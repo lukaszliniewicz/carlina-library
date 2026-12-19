@@ -1,7 +1,7 @@
 {
     "schema_version": 1,
-    "source_ref": "f874f1fa",
-    "source_commit": "f874f1fa2e4c5aeca7ce9b279352ae717d698163",
+    "source_ref": "HEAD",
+    "source_commit": "0e4a4e8e6798a793f65d730067255851634a096b",
     "files": [
         {
             "path": ".coderabbit.yaml",
@@ -11865,8 +11865,8 @@
             "path": "tests/catalogue-export-cli-regression.php",
             "type": "file",
             "mode": "0644",
-            "size": 16106,
-            "sha256": "a7db3b2b7ebb16866a74ba0a4e29ab4d647e1b357806677ba1c924b8e3386c50"
+            "size": 16238,
+            "sha256": "24dfa7bb667a77043f7cb155b25c0fa15ca31a60abf0ee6bd827e8304aa3dc44"
         },
         {
             "path": "tests/catalogue-export-rest-boundary-regression.php",
