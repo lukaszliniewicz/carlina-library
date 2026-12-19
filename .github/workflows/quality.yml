@@ -139,6 +139,9 @@ jobs:
             - name: Install locked Node dependencies
               run: npm ci
 
+            - name: Install Playwright browsers
+              run: npx playwright install --with-deps chromium firefox
+
             - name: Install locked PHP runtime dependencies
               run: composer --working-dir=free-library install --no-dev --no-interaction --no-progress --prefer-dist --no-plugins
 

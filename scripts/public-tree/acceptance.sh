@@ -70,6 +70,13 @@ fi
 
 WORK_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/free-library-public-acceptance.XXXXXX")"
 readonly WORK_ROOT
+
+# The runners' PHP has the PCRE JIT on; some distributions build PHP with it
+# off. Add it after the machine's own ini files so the contracts see the same
+# regular-expression engine as CI.
+mkdir -p "${WORK_ROOT}/php-ini"
+printf 'pcre.jit=1\n' >"${WORK_ROOT}/php-ini/zz-acceptance.ini"
+export PHP_INI_SCAN_DIR=":${WORK_ROOT}/php-ini"
 EXPORT_DIR="${WORK_ROOT}/export"
 readonly EXPORT_DIR
 
@@ -157,6 +164,12 @@ prepare_job() {
 
 step_npm_ci() {
     npm ci
+}
+
+# The workflow adds --with-deps, which installs system libraries with apt;
+# here the machine provides them, so only the browsers are fetched.
+step_playwright_browsers() {
+    npx playwright install chromium firefox
 }
 
 step_npm_quality() {
@@ -293,6 +306,7 @@ job_node_contracts() {
     fi
     skip_step 'Set up pinned npm' "using local npm $(npm --version)"
     run_step 'Install locked Node dependencies' step_npm_ci
+    run_step 'Install Playwright browsers' step_playwright_browsers
     # The deployment packaging contracts build a release archive, which needs
     # the Composer runtime the public export does not ship.
     run_step 'Install locked PHP runtime dependencies' step_composer_install_production

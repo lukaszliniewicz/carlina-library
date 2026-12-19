@@ -1,7 +1,7 @@
 {
     "schema_version": 1,
-    "source_ref": "ec9681df",
-    "source_commit": "ec9681df9c9a80f278a6d310432ca7aca9a26a94",
+    "source_ref": "f874f1fa",
+    "source_commit": "f874f1fa2e4c5aeca7ce9b279352ae717d698163",
     "files": [
         {
             "path": ".coderabbit.yaml",
@@ -35,8 +35,8 @@
             "path": ".github/workflows/quality.yml",
             "type": "file",
             "mode": "0644",
-            "size": 13677,
-            "sha256": "78173580648cfe8c513cba3cef2ee07d0f691ca2192ffa48052a9dd4118a989d"
+            "size": 13797,
+            "sha256": "b8178cc86db620804cfe56f52e6357d95ab36fc02bdd7dcdd16b84bff8e748ee"
         },
         {
             "path": ".github/workflows/release.yml",
@@ -5271,8 +5271,8 @@
             "path": "scripts/public-tree/acceptance.sh",
             "type": "file",
             "mode": "0755",
-            "size": 13818,
-            "sha256": "3abdd1ab530ce2f42ad5ac5601df7ad2adac8c2e0e5a0727a64a9f8974a4f226"
+            "size": 14440,
+            "sha256": "d99faa0cd2c4fb4ca4725dfeef077e82b735d487964caef594bcf5cd65962962"
         },
         {
             "path": "scripts/public-tree/allowed-emails.txt",
@@ -16877,8 +16877,8 @@
             "path": "tests/translation-retirement.test.php",
             "type": "file",
             "mode": "0644",
-            "size": 58011,
-            "sha256": "3c3f284df6aee21e4140c49ef6927a9a01df7845ba622e2f34631acc66e5ee5a"
+            "size": 58041,
+            "sha256": "41a542eaf9bc6ebf35be83d2f91e50337ff6b30dbf5bd262eca8c9117ec4acb2"
         },
         {
             "path": "tests/translation-review-cli.test.php",

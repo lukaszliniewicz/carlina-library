@@ -398,7 +398,7 @@ final class Translation_Retirement_Test_DB {
 			return $this->select( $rows );
 		}
 		if ( str_starts_with( $plain, 'SELECT option_name, SUBSTRING(CAST(option_value AS BINARY),1,' ) ) {
-			preg_match( "/option_name=BINARY '((?:[^']|'')*)'/", $sql, $match );
+			preg_match( "/option_name=BINARY '([^']*(?:''[^']*)*)'/", $sql, $match );
 			$name = str_replace( "''", "'", $match[1] ?? '' );
 			if ( ! isset( $this->options_rows[ $name ] ) ) {
 				return $this->select( array() );
@@ -454,7 +454,7 @@ final class Translation_Retirement_Test_DB {
 			return 1;
 		}
 		if ( str_starts_with( $plain, 'UPDATE wp_options SET option_value=' ) ) {
-			preg_match( "/SET option_value='((?:[^']|'')*)',autoload='no' WHERE option_name='((?:[^']|'')*)'.*option_value=BINARY '((?:[^']|'')*)'/", $sql, $match );
+			preg_match( "/SET option_value='([^']*(?:''[^']*)*)',autoload='no' WHERE option_name='([^']*(?:''[^']*)*)'.*option_value=BINARY '([^']*(?:''[^']*)*)'/", $sql, $match );
 			$after  = str_replace( "''", "'", $match[1] ?? '' );
 			$name   = str_replace( "''", "'", $match[2] ?? '' );
 			$before = str_replace( "''", "'", $match[3] ?? '' );
@@ -466,7 +466,7 @@ final class Translation_Retirement_Test_DB {
 			return 1;
 		}
 		if ( str_starts_with( $plain, 'DELETE FROM wp_options ' ) ) {
-			preg_match( "/option_name='((?:[^']|'')*)'.*option_value=BINARY '((?:[^']|'')*)'/", $sql, $match );
+			preg_match( "/option_name='([^']*(?:''[^']*)*)'.*option_value=BINARY '([^']*(?:''[^']*)*)'/", $sql, $match );
 			$name  = str_replace( "''", "'", $match[1] ?? '' );
 			$value = str_replace( "''", "'", $match[2] ?? '' );
 			if ( isset( $this->options_rows[ $name ] ) && $this->options_rows[ $name ]['value'] === $value ) {
