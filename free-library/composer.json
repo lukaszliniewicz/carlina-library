@@ -6,7 +6,7 @@
     "require": {
         "php": ">=8.2",
         "google/apiclient": "^2.15",
-        "psr/cache": "^1.0 || ^2.0"
+        "psr/cache": "^3.0.0"
     },
     "scripts": {
         "pre-autoload-dump": "Google\\Task\\Composer::cleanup"
