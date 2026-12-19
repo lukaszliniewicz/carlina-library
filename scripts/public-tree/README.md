@@ -104,8 +104,16 @@ not list itself. Exports are reproducible: no timestamp is recorded.
 
 ## Updating the public repository
 
-1. Export a commit to a new, empty directory and run `--check` on it.
-2. Review the manifest and the exclusion summary.
-3. In a clone of the public repository, replace everything except `.git` with
+1. Run the acceptance script on the commit before exporting it to the public
+   clone: `scripts/public-tree/acceptance.sh`. It exports the ref (HEAD by
+   default) and runs every `run:` step of each job in
+   `.github/workflows/quality.yml` in a clean copy of the export, printing one
+   line per step and a summary. Steps that need GitHub-only facilities are
+   skipped and listed, and a local Node or PHP that differs from a matrix entry
+   is reported. Name jobs to narrow a run while iterating, for example
+   `scripts/public-tree/acceptance.sh HEAD node-contracts`.
+2. Export a commit to a new, empty directory and run `--check` on it.
+3. Review the manifest and the exclusion summary.
+4. In a clone of the public repository, replace everything except `.git` with
    the export (`rsync -a --delete --exclude=.git export/ clone/`), read
    `git status` and the diff, and commit as the maintainer.
