@@ -927,19 +927,40 @@ try {
     check(is_array($materialized) && $materialized['own'] && is_file($materialized['path']) && hash_file('sha256',$path)===$materialized['sha256'],'Real bounded materializer returns independently authorized owned bytes.'); unlink($materialized['path']);
     // A genuine local PDF and the real fixed-argument supervised Poppler path.
     /**
-     * Whether this host has an executable Poppler pair on PATH.
+     * Whether the extractor's own search would find an executable Poppler pair.
      *
      * Poppler is an optional dependency (README), so a CI runner may not have
-     * it. The capability is the two executables, not a version string.
+     * it. This mirrors Free_Library_PDF_Outline_Extractor::resolve_tools(): the
+     * configured pdftoppm directory when the constant is defined, otherwise
+     * /usr/bin, /usr/local/bin and the absolute PATH entries, in that order,
+     * looking for the pdfinfo and pdftohtml pair in one directory.
      *
      * @return bool
      */
     $native_poppler_pair_available = static function (): bool {
-        $path = getenv( 'PATH' );
-        foreach ( explode( PATH_SEPARATOR, is_string( $path ) ? $path : '' ) as $directory ) {
-            if ( '' === $directory ) {
-                continue;
+        $directories = array();
+        if ( defined( 'FREE_LIBRARY_PDFTOPPM_BINARY' ) ) {
+            $configured = constant( 'FREE_LIBRARY_PDFTOPPM_BINARY' );
+            if ( false === $configured ) {
+                return false;
             }
+            if ( ! is_string( $configured ) || '' === $configured || '/' !== $configured[0] ) {
+                return false;
+            }
+            $directories[] = dirname( $configured );
+        } else {
+            $directories[] = '/usr/bin';
+            $directories[] = '/usr/local/bin';
+            $path_value    = getenv( 'PATH' );
+            if ( is_string( $path_value ) ) {
+                foreach ( explode( PATH_SEPARATOR, $path_value ) as $directory ) {
+                    if ( '' !== $directory && '/' === $directory[0] ) {
+                        $directories[] = rtrim( $directory, '/' );
+                    }
+                }
+            }
+        }
+        foreach ( array_unique( $directories ) as $directory ) {
             $info = $directory . '/pdfinfo';
             $html = $directory . '/pdftohtml';
             if ( is_file( $info ) && is_executable( $info ) && is_file( $html ) && is_executable( $html ) ) {
@@ -948,6 +969,9 @@ try {
         }
         return false;
     };
+    // A defined constant lasts for the process, so keep the answer from before
+    // the configured-directory checks below define it.
+    $native_poppler_available = $native_poppler_pair_available();
     $objects = array('<< /Type /Catalog /Pages 2 0 R /Outlines 8 0 R >>','<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R 6 0 R 7 0 R] /Count 5 >>');
     for($i=0;$i<5;$i++) $objects[]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Resources << >> >>';
     $objects[]='<< /Type /Outlines /First 9 0 R /Last 11 0 R /Count 3 >>';
@@ -959,7 +983,7 @@ try {
 	navigation_outline_protocol_contracts( $path );
     $native = new Free_Library_Version_Navigation_Service($materializer,null,new Navigation_Cache());
     $native_read=$native->prepare(1);
-    if ( $native_poppler_pair_available() ) {
+    if ( $native_poppler_available ) {
         check('ready' === $native_read['availability'] && 5 === $native_read['entries'][1]['target']['page'], 'Installed native Poppler extracts full five-page outline with first-page-only command.');
         check(2 === $native_read['entries'][0]['children'][0]['target']['page'], 'Installed Poppler nesting is parsed correctly.');
     } else {
@@ -1025,6 +1049,6 @@ fi
 		}
 		rmdir( $tools_dir );
 	}
-    $native_note = $native_poppler_pair_available() ? 'including native Poppler' : 'without native Poppler';
+    $native_note = $native_poppler_available ? 'including native Poppler' : 'without native Poppler';
     echo "Version navigation service: $checks checks passed, $native_note.\n";
 } finally { @unlink($path); }

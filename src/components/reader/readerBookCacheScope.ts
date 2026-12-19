@@ -20,7 +20,6 @@ export {
     BOOK_CACHE_OWNER_KEY,
     bookCacheIndexKey,
     bookCacheName,
-    clearBookCaches,
 };
 
 export const BOOK_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -138,7 +137,7 @@ export const sweepBookCaches = async (principal = readBookCachePrincipal()) => {
 };
 
 /** The principal whose books the browser kept at the last Library load. */
-export const readBookCacheOwner = (): string | null => {
+const readBookCacheOwner = (): string | null => {
     try {
         return localStorage.getItem(BOOK_CACHE_OWNER_KEY);
     } catch {

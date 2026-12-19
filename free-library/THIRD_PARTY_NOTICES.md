@@ -23,7 +23,7 @@ directory inside the archive. The ZIP contains:
 - `build/`: the compiled JavaScript and CSS, the PDF.js worker and viewer
   stylesheets, the PDF.js wasm components, and the reader fonts with their
   manifest and licence texts;
-- `vendor/`: the 19 Composer runtime packages from `composer.lock`, each
+- `vendor/`: the 16 Composer runtime packages from `composer.lock`, each
   keeping its own licence, copying or NOTICE file;
 - `LICENSE`, this file and `third-party-components.json`;
 - `licenses/`: the PDF.js (Apache-2.0), Lucide (ISC and MIT) and Tailwind CSS
@@ -43,7 +43,7 @@ The npm scope is every `package-lock.json` entry that is not marked
 development-only or optional, which is 139 components. That is deliberately
 broader than the exact webpack bundle, because tree shaking and platform
 conditions remove code and the inventory does not try to guess which modules
-survive. The Composer scope is all 19 locked non-development packages shipped
+survive. The Composer scope is all 16 locked non-development packages shipped
 in `vendor/`.
 
 I reviewed each licence in the inventory, plus the bundled assets that do not
@@ -56,7 +56,7 @@ a GPL-2.0-or-later work, and recorded the attribution each one requires.
 
 | Licence | Components | Compatible with GPL-2.0-or-later | Attribution duty |
 | --- | --- | --- | --- |
-| MIT | 118 npm, 15 Composer | Yes | Keep the copyright and permission notice. |
+| MIT | 118 npm, 12 Composer | Yes | Keep the copyright and permission notice. |
 | ISC | 9 npm, including `lucide-react` | Yes | Keep the copyright and permission notice. Lucide's Feather-derived portions are MIT. |
 | BSD-2-Clause | 1 npm (`epubjs`), OpenJPEG and two PDF.js glue files | Yes | Keep the notice; do not use the names to endorse. |
 | BSD-3-Clause | 1 Composer (`firebase/php-jwt`) | Yes | Keep the notice; do not use the names to endorse. |
@@ -141,41 +141,41 @@ Mozilla Foundation, and its licence is covered by the Apache-2.0 note above.
 | `@tannin/evaluate` | 1.2.0 | MIT |
 | `@tannin/plural-forms` | 1.1.0 | MIT |
 | `@tannin/postfix` | 1.1.0 | MIT |
-| `@tannin/sprintf` | 1.3.3 | MIT |
-| `@tiptap/core` | 3.31.3 | MIT |
-| `@tiptap/extension-blockquote` | 3.31.3 | MIT |
-| `@tiptap/extension-bold` | 3.31.3 | MIT |
-| `@tiptap/extension-bullet-list` | 3.31.3 | MIT |
-| `@tiptap/extension-code` | 3.31.3 | MIT |
-| `@tiptap/extension-code-block` | 3.31.3 | MIT |
-| `@tiptap/extension-document` | 3.31.3 | MIT |
-| `@tiptap/extension-dropcursor` | 3.31.3 | MIT |
-| `@tiptap/extension-gapcursor` | 3.31.3 | MIT |
-| `@tiptap/extension-hard-break` | 3.31.3 | MIT |
-| `@tiptap/extension-heading` | 3.31.3 | MIT |
-| `@tiptap/extension-horizontal-rule` | 3.31.3 | MIT |
-| `@tiptap/extension-italic` | 3.31.3 | MIT |
-| `@tiptap/extension-link` | 3.31.3 | MIT |
-| `@tiptap/extension-list` | 3.31.3 | MIT |
-| `@tiptap/extension-list-item` | 3.31.3 | MIT |
-| `@tiptap/extension-list-keymap` | 3.31.3 | MIT |
-| `@tiptap/extension-ordered-list` | 3.31.3 | MIT |
-| `@tiptap/extension-paragraph` | 3.31.3 | MIT |
-| `@tiptap/extension-strike` | 3.31.3 | MIT |
-| `@tiptap/extension-text` | 3.31.3 | MIT |
-| `@tiptap/extension-underline` | 3.31.3 | MIT |
-| `@tiptap/extensions` | 3.31.3 | MIT |
-| `@tiptap/pm` | 3.31.3 | MIT |
-| `@tiptap/react` | 3.31.3 | MIT |
-| `@tiptap/starter-kit` | 3.31.3 | MIT |
+| `@tannin/sprintf` | 1.3.4 | MIT |
+| `@tiptap/core` | 3.35.3 | MIT |
+| `@tiptap/extension-blockquote` | 3.35.3 | MIT |
+| `@tiptap/extension-bold` | 3.35.3 | MIT |
+| `@tiptap/extension-bullet-list` | 3.35.3 | MIT |
+| `@tiptap/extension-code` | 3.35.3 | MIT |
+| `@tiptap/extension-code-block` | 3.35.3 | MIT |
+| `@tiptap/extension-document` | 3.35.3 | MIT |
+| `@tiptap/extension-dropcursor` | 3.35.3 | MIT |
+| `@tiptap/extension-gapcursor` | 3.35.3 | MIT |
+| `@tiptap/extension-hard-break` | 3.35.3 | MIT |
+| `@tiptap/extension-heading` | 3.35.3 | MIT |
+| `@tiptap/extension-horizontal-rule` | 3.35.3 | MIT |
+| `@tiptap/extension-italic` | 3.35.3 | MIT |
+| `@tiptap/extension-link` | 3.35.3 | MIT |
+| `@tiptap/extension-list` | 3.35.3 | MIT |
+| `@tiptap/extension-list-item` | 3.35.3 | MIT |
+| `@tiptap/extension-list-keymap` | 3.35.3 | MIT |
+| `@tiptap/extension-ordered-list` | 3.35.3 | MIT |
+| `@tiptap/extension-paragraph` | 3.35.3 | MIT |
+| `@tiptap/extension-strike` | 3.35.3 | MIT |
+| `@tiptap/extension-text` | 3.35.3 | MIT |
+| `@tiptap/extension-underline` | 3.35.3 | MIT |
+| `@tiptap/extensions` | 3.35.3 | MIT |
+| `@tiptap/pm` | 3.35.3 | MIT |
+| `@tiptap/react` | 3.35.3 | MIT |
+| `@tiptap/starter-kit` | 3.35.3 | MIT |
 | `@types/localforage` | 0.0.34 | MIT |
 | `@types/prop-types` | 15.7.15 | MIT |
 | `@types/react` | 18.3.27 | MIT |
 | `@types/react-dom` | 18.3.7 | MIT |
 | `@types/use-sync-external-store` | 0.0.6 | MIT |
 | `@wordpress/api-fetch` | 7.37.0 | GPL-2.0-or-later |
-| `@wordpress/element` | 6.37.0 | GPL-2.0-or-later |
-| `@wordpress/escape-html` | 3.51.0 | GPL-2.0-or-later |
+| `@wordpress/element` | 10.4.1 | GPL-2.0-or-later |
+| `@wordpress/escape-html` | 4.4.1 | GPL-2.0-or-later |
 | `@wordpress/hooks` | 4.56.0 | GPL-2.0-or-later |
 | `@wordpress/i18n` | 6.29.0 | GPL-2.0-or-later |
 | `@wordpress/url` | 4.37.0 | GPL-2.0-or-later |
@@ -200,7 +200,7 @@ Mozilla Foundation, and its licence is covered by the Apache-2.0 note above.
 | `esniff` | 2.0.1 | ISC |
 | `event-emitter` | 0.3.5 | MIT |
 | `ext` | 1.7.0 | ISC |
-| `fast-equals` | 5.4.2 | MIT |
+| `fast-equals` | 5.4.8 | MIT |
 | `gettext-parser` | 1.4.0 | MIT |
 | `header-case` | 2.0.4 | MIT |
 | `iconv-lite` | 0.6.3 | MIT |
@@ -209,10 +209,10 @@ Mozilla Foundation, and its licence is covered by the Apache-2.0 note above.
 | `is-plain-object` | 5.1.0 | MIT |
 | `isarray` | 1.0.0 | MIT |
 | `js-tokens` | 4.0.0 | MIT |
-| `jszip` | 3.10.1 | (MIT OR GPL-3.0-or-later) |
+| `jszip` | 3.10.2 | (MIT OR GPL-3.0-or-later) |
 | `lie` | 3.1.1 | MIT |
 | `lie` | 3.3.0 | MIT |
-| `linkifyjs` | 4.3.3 | MIT |
+| `linkifyjs` | 4.4.0 | MIT |
 | `localforage` | 1.10.0 | Apache-2.0 |
 | `lodash` | 4.18.1 | MIT |
 | `loose-envify` | 1.4.0 | MIT |
@@ -232,19 +232,19 @@ Mozilla Foundation, and its licence is covered by the Apache-2.0 note above.
 | `path-webpack` | 0.0.3 | MIT |
 | `pdfjs-dist` | 5.4.296 | Apache-2.0 |
 | `process-nextick-args` | 2.0.1 | MIT |
-| `prosemirror-changeset` | 2.4.2 | MIT |
+| `prosemirror-changeset` | 2.4.7 | MIT |
 | `prosemirror-commands` | 1.7.2 | MIT |
-| `prosemirror-dropcursor` | 1.8.2 | MIT |
+| `prosemirror-dropcursor` | 1.8.4 | MIT |
 | `prosemirror-gapcursor` | 1.4.1 | MIT |
-| `prosemirror-history` | 1.5.0 | MIT |
-| `prosemirror-inputrules` | 1.5.1 | MIT |
+| `prosemirror-history` | 1.5.3 | MIT |
+| `prosemirror-inputrules` | 1.7.0 | MIT |
 | `prosemirror-keymap` | 1.2.3 | MIT |
-| `prosemirror-model` | 1.25.11 | MIT |
-| `prosemirror-schema-list` | 1.5.1 | MIT |
+| `prosemirror-model` | 1.25.13 | MIT |
+| `prosemirror-schema-list` | 1.6.1 | MIT |
 | `prosemirror-state` | 1.4.4 | MIT |
 | `prosemirror-tables` | 1.8.5 | MIT |
-| `prosemirror-transform` | 1.12.1 | MIT |
-| `prosemirror-view` | 1.42.3 | MIT |
+| `prosemirror-transform` | 1.13.0 | MIT |
+| `prosemirror-view` | 1.44.4 | MIT |
 | `react` | 18.3.1 | MIT |
 | `react-dom` | 18.3.1 | MIT |
 | `react-pdf` | 10.4.1 | MIT |
@@ -268,7 +268,7 @@ Mozilla Foundation, and its licence is covered by the Apache-2.0 note above.
 | `type` | 2.7.3 | ISC |
 | `upper-case` | 2.0.2 | MIT |
 | `upper-case-first` | 2.0.2 | MIT |
-| `use-sync-external-store` | 1.6.0 | MIT |
+| `use-sync-external-store` | 1.7.0 | MIT |
 | `util-deprecate` | 1.0.2 | MIT |
 | `w3c-keyname` | 2.2.8 | MIT |
 | `warning` | 4.0.3 | MIT |
@@ -283,32 +283,32 @@ bundled.
 - `@dnd-kit/core`@6.3.1: Copyright (c) 2021, Claudéric Demers
 - `@dnd-kit/sortable`@10.0.0: Copyright (c) 2021, Claudéric Demers
 - `@dnd-kit/utilities`@3.2.2: Copyright (c) 2021, Claudéric Demers
-- `@tiptap/core`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-blockquote`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-bold`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-bullet-list`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-code`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-code-block`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-document`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-dropcursor`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-gapcursor`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-hard-break`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-heading`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-horizontal-rule`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-italic`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-link`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-list`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-list-item`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-list-keymap`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-ordered-list`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-paragraph`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-strike`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-text`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-underline`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extensions`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/pm`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/react`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/starter-kit`@3.31.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/core`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-blockquote`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-bold`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-bullet-list`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-code`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-code-block`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-document`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-dropcursor`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-gapcursor`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-hard-break`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-heading`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-horizontal-rule`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-italic`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-link`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-list`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-list-item`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-list-keymap`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-ordered-list`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-paragraph`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-strike`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-text`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-underline`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extensions`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/pm`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/react`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/starter-kit`@3.35.3: Copyright (c) 2025, Tiptap GmbH
 - `@types/prop-types`@15.7.15: Copyright (c) Microsoft Corporation.
 - `@types/react`@18.3.27: Copyright (c) Microsoft Corporation.
 - `@types/react-dom`@18.3.7: Copyright (c) Microsoft Corporation.
@@ -333,7 +333,7 @@ bundled.
 - `esniff`@2.0.1: Copyright (c) 2013-2024, Mariusz Nowak, @medikoo, medikoo.com; copyright notice and this permission notice appear in all copies.
 - `event-emitter`@0.3.5: Copyright (C) 2012-2015 Mariusz Nowak (www.medikoo.com)
 - `ext`@1.7.0: Copyright (c) 2011-2022, Mariusz Nowak, @medikoo, medikoo.com; copyright notice and this permission notice appear in all copies.
-- `fast-equals`@5.4.2: Copyright (c) 2025 Tony Quetano
+- `fast-equals`@5.4.8: Copyright (c) 2025 Tony Quetano
 - `gettext-parser`@1.4.0: Copyright (c) 2014-2015 Andris Reinman
 - `header-case`@2.0.4: Copyright (c) 2014 Blake Embrey (hello@blakeembrey.com)
 - `iconv-lite`@0.6.3: Copyright (c) 2011 Alexander Shtuchkin
@@ -341,12 +341,12 @@ bundled.
 - `inherits`@2.0.4: Copyright (c) Isaac Z. Schlueter; copyright notice and this permission notice appear in all copies.
 - `is-plain-object`@5.1.0: Copyright (c) 2014-2017, Jon Schlinkert.
 - `js-tokens`@4.0.0: Copyright (c) 2014, 2015, 2016, 2017, 2018 Simon Lydell
-- `jszip`@3.10.1: Copyright (c) 2009-2016 Stuart Knightley, David Duponchel, Franz Buchinger, António Afonso
+- `jszip`@3.10.2: Copyright (c) 2009-2016 Stuart Knightley, David Duponchel, Franz Buchinger, António Afonso
 - `jszip/node_modules/readable-stream`@2.3.8: Copyright Node.js contributors. All rights reserved.; Copyright Joyent, Inc. and other Node contributors. All rights reserved.
 - `jszip/node_modules/safe-buffer`@5.1.2: Copyright (c) Feross Aboukhadijeh
 - `jszip/node_modules/string_decoder`@1.1.1: Copyright Node.js contributors. All rights reserved.; Copyright Joyent, Inc. and other Node contributors. All rights reserved.
 - `lie`@3.3.0: Copyright (c) 2014-2018 Calvin Metcalf, Jordan Harband
-- `linkifyjs`@4.3.3: Copyright (c) 2024 Nick Frasser
+- `linkifyjs`@4.4.0: Copyright (c) 2024 Nick Frasser
 - `localforage`@1.10.0: copyright notice that is included in or attached to the work; copyright license to reproduce, prepare Derivative Works of; Copyright 2014 Mozilla
 - `localforage/node_modules/lie`@3.1.1: Copyright (c) 2014 Calvin Metcalf
 - `lodash`@4.18.1: Copyright OpenJS Foundation and other contributors; Copyright and related rights for sample code are waived via CC0. Sample
@@ -365,19 +365,19 @@ bundled.
 - `path-case`@3.0.4: Copyright (c) 2014 Blake Embrey (hello@blakeembrey.com)
 - `pdfjs-dist`@5.4.296: copyright notice that is included in or attached to the work; copyright license to reproduce, prepare Derivative Works of
 - `process-nextick-args`@2.0.1: Copyright (c) 2015 Calvin Metcalf
-- `prosemirror-changeset`@2.4.2: Copyright (C) 2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+- `prosemirror-changeset`@2.4.7: Copyright (C) 2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
 - `prosemirror-commands`@1.7.2: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
-- `prosemirror-dropcursor`@1.8.2: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+- `prosemirror-dropcursor`@1.8.4: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
 - `prosemirror-gapcursor`@1.4.1: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
-- `prosemirror-history`@1.5.0: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
-- `prosemirror-inputrules`@1.5.1: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+- `prosemirror-history`@1.5.3: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+- `prosemirror-inputrules`@1.7.0: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
 - `prosemirror-keymap`@1.2.3: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
-- `prosemirror-model`@1.25.11: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
-- `prosemirror-schema-list`@1.5.1: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+- `prosemirror-model`@1.25.13: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+- `prosemirror-schema-list`@1.6.1: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
 - `prosemirror-state`@1.4.4: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
 - `prosemirror-tables`@1.8.5: Copyright (C) 2015-2016 by Marijn Haverbeke <marijnh@gmail.com> and others
-- `prosemirror-transform`@1.12.1: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
-- `prosemirror-view`@1.42.3: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+- `prosemirror-transform`@1.13.0: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+- `prosemirror-view`@1.44.4: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
 - `react`@18.3.1: Copyright (c) Facebook, Inc. and its affiliates.
 - `react-dom`@18.3.1: Copyright (c) Facebook, Inc. and its affiliates.
 - `react-pdf`@10.4.1: Copyright (c) 2017–2024 Wojciech Maj
@@ -397,7 +397,7 @@ bundled.
 - `tslib`@2.8.1: Copyright (c) Microsoft Corporation.
 - `type`@2.7.3: Copyright (c) 2019-2024, Mariusz Nowak, @medikoo, medikoo.com; copyright notice and this permission notice appear in all copies.
 - `upper-case-first`@2.0.2: Copyright (c) 2014 Blake Embrey (hello@blakeembrey.com)
-- `use-sync-external-store`@1.6.0: Copyright (c) Meta Platforms, Inc. and affiliates.
+- `use-sync-external-store`@1.7.0: Copyright (c) Meta Platforms, Inc. and affiliates.
 - `util-deprecate`@1.0.2: Copyright (c) 2014 Nathan Rajlich <nathan@tootallnate.net>
 - `w3c-keyname`@2.2.8: Copyright (C) 2016 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
 - `warning`@4.0.3: Copyright (c) 2013-present, Facebook, Inc.
@@ -406,18 +406,15 @@ bundled.
 
 | Package | Version | Licence |
 | --- | --- | --- |
-| `firebase/php-jwt` | v7.0.2 | BSD-3-Clause |
-| `google/apiclient` | v2.19.0 | Apache-2.0 |
-| `google/apiclient-services` | v0.431.0 | Apache-2.0 |
-| `google/auth` | v1.50.0 | Apache-2.0 |
+| `firebase/php-jwt` | v7.3.1 | BSD-3-Clause |
+| `google/apiclient` | v2.20.3 | Apache-2.0 |
+| `google/apiclient-services` | v0.470.0 | Apache-2.0 |
+| `google/auth` | v1.56.1 | Apache-2.0 |
 | `guzzlehttp/guzzle` | 7.19.1 | MIT |
 | `guzzlehttp/promises` | 2.6.2 | MIT |
 | `guzzlehttp/psr7` | 2.13.8 | MIT |
-| `monolog/monolog` | 3.10.0 | MIT |
-| `paragonie/constant_time_encoding` | v3.1.3 | MIT |
-| `paragonie/random_compat` | v9.99.100 | MIT |
-| `phpseclib/phpseclib` | 3.0.59 | MIT |
-| `psr/cache` | 2.0.0 | MIT |
+| `monolog/monolog` | 3.14.0 | MIT |
+| `psr/cache` | 3.0.0 | MIT |
 | `psr/http-client` | 1.0.3 | MIT |
 | `psr/http-factory` | 1.1.0 | MIT |
 | `psr/http-message` | 2.0 | MIT |

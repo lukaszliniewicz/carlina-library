@@ -25,7 +25,7 @@ msgstr ""
 #: src/components/manage/LibrarySettings.tsx:439
 #: src/components/my-library/WorkspaceSidebar.tsx:80
 #: src/components/Navigation.tsx:22
-#: src/setup/SetupAssistant.tsx:847
+#: src/setup/SetupAssistant.tsx:844
 msgid "Catalogue"
 msgstr ""
 
@@ -6630,7 +6630,7 @@ msgstr ""
 #: src/components/manage/CataloguePresentation.tsx:117
 #: src/components/manage/LibrarySettings.tsx:905
 #: src/index.tsx:696
-#: src/setup/SetupAssistant.tsx:338
+#: src/setup/SetupAssistant.tsx:335
 msgid "Loading…"
 msgstr ""
 
@@ -8061,7 +8061,7 @@ msgstr ""
 #: src/components/translation/TranslationBibliographyPanel.tsx:1201
 #: src/setup/SetupAssistant.tsx:298
 #: src/setup/SetupAssistant.tsx:304
-#: src/setup/SetupAssistant.tsx:339
+#: src/setup/SetupAssistant.tsx:336
 msgid "Saving…"
 msgstr ""
 
@@ -8104,7 +8104,7 @@ msgstr ""
 #: src/components/form/ItemLocalizationPanel.tsx:390
 #: src/setup/SetupAssistant.tsx:300
 #: src/setup/SetupAssistant.tsx:306
-#: src/setup/SetupAssistant.tsx:340
+#: src/setup/SetupAssistant.tsx:337
 msgid "Saved"
 msgstr ""
 
@@ -9533,7 +9533,7 @@ msgstr ""
 #: src/components/manage/TypeManager.tsx:311
 #: src/components/my-library/CreateCollectionDialog.tsx:76
 #: src/components/toc/VersionTocEditor.tsx:473
-#: src/setup/SetupAssistant.tsx:437
+#: src/setup/SetupAssistant.tsx:434
 msgid "Name"
 msgstr ""
 
@@ -9565,7 +9565,7 @@ msgstr ""
 
 #: src/components/manage/AuthorManager.tsx:352
 #: src/components/modals/EditAuthorModal.tsx:159
-#: src/setup/SetupAssistant.tsx:423
+#: src/setup/SetupAssistant.tsx:420
 msgid "Organization"
 msgstr ""
 
@@ -10140,15 +10140,15 @@ msgstr ""
 #: src/components/my-library/SettingsTab.tsx:46
 #: src/components/my-library/SubFilterNav.tsx:11
 #: src/setup/labels.ts:5
-#: src/setup/SetupAssistant.tsx:777
-#: src/setup/SetupAssistant.tsx:801
+#: src/setup/SetupAssistant.tsx:774
+#: src/setup/SetupAssistant.tsx:798
 msgid "Public"
 msgstr ""
 
 #: src/components/manage/LibrarySettings.tsx:351
 #: src/setup/labels.ts:6
-#: src/setup/SetupAssistant.tsx:779
-#: src/setup/SetupAssistant.tsx:803
+#: src/setup/SetupAssistant.tsx:776
+#: src/setup/SetupAssistant.tsx:800
 msgid "Members only"
 msgstr ""
 
@@ -17591,7 +17591,7 @@ msgid "Organization library"
 msgstr ""
 
 #: src/setup/labels.ts:16
-#: src/setup/SetupAssistant.tsx:525
+#: src/setup/SetupAssistant.tsx:522
 msgid "Host-managed organization"
 msgstr ""
 
@@ -17756,7 +17756,7 @@ msgid "Unknown adoption status"
 msgstr ""
 
 #: src/setup/labels.ts:102
-#: src/setup/SetupAssistant.tsx:397
+#: src/setup/SetupAssistant.tsx:394
 msgid "Installation identity"
 msgstr ""
 
@@ -17901,190 +17901,186 @@ msgid "Save public catalogue copy"
 msgstr ""
 
 #: src/setup/SetupAssistant.tsx:325
-msgid "Setup assistant"
-msgstr ""
-
-#: src/setup/SetupAssistant.tsx:328
 msgid "Define this library installation"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:331
+#: src/setup/SetupAssistant.tsx:328
 msgid "Choose the identity and compatibility profile that describe this installation. Presets below are planning previews only; they do not change library settings or permissions."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:341
+#: src/setup/SetupAssistant.tsx:338
 msgid "Review required"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:347
+#: src/setup/SetupAssistant.tsx:344
 msgid "Loading the current setup state…"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:355
+#: src/setup/SetupAssistant.tsx:352
 msgid "Retry loading"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:360
+#: src/setup/SetupAssistant.tsx:357
 msgid "Your draft is still present. Check it, then use the save button to retry against the newly loaded revision."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:378
+#: src/setup/SetupAssistant.tsx:375
 msgid "Review required fields"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:379
+#: src/setup/SetupAssistant.tsx:376
 msgid "Correct the highlighted fields before saving."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:400
+#: src/setup/SetupAssistant.tsx:397
 msgid "Identity type"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:419
+#: src/setup/SetupAssistant.tsx:416
 msgid "Choose an identity type"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:421
+#: src/setup/SetupAssistant.tsx:418
 msgid "Personal"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:464
+#: src/setup/SetupAssistant.tsx:461
 msgid "Slug (optional)"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:479
+#: src/setup/SetupAssistant.tsx:476
 msgid "The server will sanitize this value. Leave it empty to let the server keep it empty."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:488
+#: src/setup/SetupAssistant.tsx:485
 msgid "Compatibility profile"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:491
+#: src/setup/SetupAssistant.tsx:488
 msgid "Profile"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:515
+#: src/setup/SetupAssistant.tsx:512
 msgid "Choose a compatibility profile"
 msgstr ""
 
 #. translators: %s: Library name.
-#: src/setup/SetupAssistant.tsx:520
+#: src/setup/SetupAssistant.tsx:517
 #, js-format
 msgid "Neutral %s"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:532
+#: src/setup/SetupAssistant.tsx:529
 msgid "This profile is an explicit choice. It is never inferred from optional integrations."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:558
+#: src/setup/SetupAssistant.tsx:555
 msgid "Current revision:"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:572
-#: src/setup/SetupAssistant.tsx:605
+#: src/setup/SetupAssistant.tsx:569
+#: src/setup/SetupAssistant.tsx:602
 msgid "Public catalogue presentation"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:576
+#: src/setup/SetupAssistant.tsx:573
 msgid "Loading the public catalogue copy…"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:587
+#: src/setup/SetupAssistant.tsx:584
 msgid "Retry public catalogue copy"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:608
+#: src/setup/SetupAssistant.tsx:605
 msgid "These values are public catalogue copy. They are deliberately separate from the private installation identity and are never filled from it automatically."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:618
+#: src/setup/SetupAssistant.tsx:615
 msgid "Your public-copy draft is still present. Review it, then save again to retry against the newly loaded revision."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:628
+#: src/setup/SetupAssistant.tsx:625
 msgid "Public catalogue name"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:658
+#: src/setup/SetupAssistant.tsx:655
 msgid "Public catalogue summary"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:702
+#: src/setup/SetupAssistant.tsx:699
 msgid "Public copy revision:"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:715
+#: src/setup/SetupAssistant.tsx:712
 msgid "Explore setup presets"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:718
+#: src/setup/SetupAssistant.tsx:715
 msgid "These descriptors are metadata-only planning aids. Selecting one requests an exposure preview and never applies it."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:725
+#: src/setup/SetupAssistant.tsx:722
 msgid "Preset"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:747
+#: src/setup/SetupAssistant.tsx:744
 msgid "Not available yet for this preset:"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:758
+#: src/setup/SetupAssistant.tsx:755
 msgid "Exposure choices for preview"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:761
+#: src/setup/SetupAssistant.tsx:758
 msgid "Catalogue visibility"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:775
-#: src/setup/SetupAssistant.tsx:799
+#: src/setup/SetupAssistant.tsx:772
+#: src/setup/SetupAssistant.tsx:796
 msgid "Choose a visibility"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:785
+#: src/setup/SetupAssistant.tsx:782
 msgid "Content access visibility"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:813
+#: src/setup/SetupAssistant.tsx:810
 msgid "The setup state changed. Refresh the exposure preview before creating another adoption preview."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:823
+#: src/setup/SetupAssistant.tsx:820
 msgid "Refresh exposure preview"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:828
+#: src/setup/SetupAssistant.tsx:825
 msgid "Loading the exposure preview…"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:833
+#: src/setup/SetupAssistant.tsx:830
 msgid "The exposure preview is unavailable."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:838
+#: src/setup/SetupAssistant.tsx:835
 msgid "Preview only"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:840
+#: src/setup/SetupAssistant.tsx:837
 msgid "No settings, permissions, or capabilities have been changed."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:855
+#: src/setup/SetupAssistant.tsx:852
 msgid "Content access"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:876
+#: src/setup/SetupAssistant.tsx:873
 msgid "Creating this adoption preview changes nothing. Only the separately confirmed visibility controls below can change the two legacy visibility settings; roles, pages, storage, and the remaining setup stages stay untouched."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:897
+#: src/setup/SetupAssistant.tsx:894
 msgid "Creating preview…"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:898
+#: src/setup/SetupAssistant.tsx:895
 msgid "Create adoption preview"
 msgstr ""
 

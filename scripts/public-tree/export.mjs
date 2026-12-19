@@ -988,6 +988,19 @@ export async function exportTree({
             'third-party-components.json',
         );
         if (keptPaths.has('free-library/third-party-components.json')) {
+            // writeRefEntries preserves committed symlinks, so rewriting the
+            // inventory through one would modify its target instead.
+            const inventoryStat = await lstat(inventoryPath);
+            if (inventoryStat.isSymbolicLink()) {
+                throw new Error(
+                    'Refusing to rewrite free-library/third-party-components.json: it is a symlink in the exported tree.',
+                );
+            }
+            if (!inventoryStat.isFile()) {
+                throw new Error(
+                    'Refusing to rewrite free-library/third-party-components.json: it is not a regular file.',
+                );
+            }
             const inventory = JSON.parse(await readFile(inventoryPath, 'utf8'));
             if (
                 inventory.source_hashes &&

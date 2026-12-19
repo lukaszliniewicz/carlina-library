@@ -16,6 +16,8 @@ const budgets = {
     // 1.7.182: +0.2 KB raw for train B's host settings, consent policy and leave guard (measured 118,136 / 39,732).
     // 1.7.184: no code change. The entry sat at the ceiling, and the chunk hashes it embeds differ with the
     // folder it is built in, which measured 40,001 gzip outside the committing worktree (118,868 raw).
+    // Since the next release the lazy chunks are hashed by content ([contenthash]), so the entry is the same in every
+    // folder (measured 118,868 raw / 39,978 gzip).
     'index.js': { raw: 120_000, gzip: 40_500 },
     // TR-31a: the vendored review.css, imported through src/index.css for the
     // Translations screens. Measured at this change: 269,087 raw / 34,510 gzip.

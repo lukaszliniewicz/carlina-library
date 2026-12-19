@@ -91,7 +91,8 @@ $installed = read_json_file($installedPath);
 $requirements = $composerJson['require'] ?? null;
 if (!is_array($requirements)
     || ($requirements['google/apiclient'] ?? null) !== '^2.15'
-    || ($requirements['psr/cache'] ?? null) !== '^1.0 || ^2.0'
+    || ($requirements['guzzlehttp/guzzle'] ?? null) !== '^7.9'
+    || ($requirements['psr/cache'] ?? null) !== '^2.0 || ^3.0'
 ) {
     fail_runtime_verification('composer.json does not declare the reviewed production requirements');
 }

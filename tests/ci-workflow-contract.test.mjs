@@ -37,14 +37,14 @@ test('contract CI uses unprivileged triggers and immutable action revisions', ()
     assert.deepEqual(uses, [
         'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
         'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
-        'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020',
-        'shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240',
+        'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce',
+        'shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962',
         'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
-        'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020',
-        'shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240',
+        'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce',
+        'shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962',
         'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
-        'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020',
-        'shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240',
+        'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce',
+        'shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962',
     ]);
     assert.equal((workflow.match(/persist-credentials: false/g) ?? []).length, 4);
     assert.equal((workflow.match(/package-manager-cache: false/g) ?? []).length, 3);
@@ -107,11 +107,11 @@ test('production artifact job verifies a clean-built installable ZIP', () => {
     );
     assert.match(
         productionArtifactJob,
-        /uses:\s*actions\/setup-node@820762786026740c76f36085b0efc47a31fe5020[\s\S]*?node-version:\s*["']?24\.18\.0["']?[\s\S]*?package-manager-cache:\s*false/,
+        /uses:\s*actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce[\s\S]*?node-version:\s*["']?24\.18\.0["']?[\s\S]*?package-manager-cache:\s*false/,
     );
     assert.match(
         productionArtifactJob,
-        /uses:\s*shivammathur\/setup-php@f3e473d116dcccaddc5834248c87452386958240[\s\S]*?php-version:\s*["']?8\.2["']?[\s\S]*?extensions:\s*gd, mysqli, zip, exif, intl, mbstring, xml, xsl, fileinfo[\s\S]*?tools:\s*composer:2\.10\.2[\s\S]*?coverage:\s*none/,
+        /uses:\s*shivammathur\/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962[\s\S]*?php-version:\s*["']?8\.2["']?[\s\S]*?extensions:\s*gd, mysqli, zip, exif, intl, mbstring, xml, xsl, fileinfo[\s\S]*?tools:\s*composer:2\.10\.2[\s\S]*?coverage:\s*none/,
     );
 
     const pinnedNpmInstall = 'run: npm install --global npm@11.16.0';
@@ -122,7 +122,7 @@ test('production artifact job verifies a clean-built installable ZIP', () => {
 
     assert.match(
         nodeContractsJob,
-        /uses:\s*shivammathur\/setup-php@f3e473d116dcccaddc5834248c87452386958240[\s\S]*?php-version:\s*["']?8\.2["']?/,
+        /uses:\s*shivammathur\/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962[\s\S]*?php-version:\s*["']?8\.2["']?/,
     );
 
     function assertVerifiedWpCliSetup(job) {
@@ -236,8 +236,8 @@ test('the release workflow is guarded, pinned and publishes verified artifacts',
     }
     for (const shared of [
         'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
-        'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020',
-        'shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240',
+        'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce',
+        'shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962',
     ]) {
         assert.ok(uses.includes(shared), `release must reuse the contract-CI pin ${shared}`);
     }

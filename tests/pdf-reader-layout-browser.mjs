@@ -1305,7 +1305,36 @@ try {
             enabled: true,
             maxTouchPoints: 5,
         });
-        const swipe = async (dx, dy = 0) => {
+        // What a swipe can change: the page shown and the viewport's scroll offsets.
+        const readGesture = async () => ({
+            page: (await state()).visible[0]?.page ?? 0,
+            ...(await viewport.evaluate((el) => ({ left: el.scrollLeft, top: el.scrollTop }))),
+        });
+        const pollUntil = async (done, timeout = 5000) => {
+            const start = Date.now();
+            let value = await readGesture();
+            while (!done(value) && Date.now() - start < timeout) {
+                await page.waitForTimeout(50);
+                value = await readGesture();
+            }
+            return value;
+        };
+        // Quiet means unchanged for a quarter of a second, so a swipe that must change
+        // nothing is observed, and a page turn has finished resetting its scroll.
+        const settle = async (timeout = 5000) => {
+            const start = Date.now();
+            let last = JSON.stringify(await readGesture());
+            let since = Date.now();
+            while (Date.now() - since < 250 && Date.now() - start < timeout) {
+                await page.waitForTimeout(50);
+                const now = JSON.stringify(await readGesture());
+                if (now !== last) {
+                    last = now;
+                    since = Date.now();
+                }
+            }
+        };
+        const swipe = async (dx, dy = 0, expected = null) => {
             const box = await viewport.boundingBox(),
                 x = box.x + box.width * (dx < 0 ? 0.8 : 0.2),
                 y = box.y + box.height * 0.4;
@@ -1319,11 +1348,13 @@ try {
                     touchPoints: [{ x: x + (dx * step) / 5, y: y + (dy * step) / 5, id: 1 }],
                 });
             await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-            await page.waitForTimeout(350);
+            // Wait on the condition the caller expects, then for the page to go quiet.
+            if (expected) await pollUntil(expected);
+            await settle();
         };
-        await swipe(-180);
+        await swipe(-180, 0, (g) => g.page === 2);
         assert.equal((await state()).visible[0].page, 2, 'left swipe advances PDF');
-        await swipe(180);
+        await swipe(180, 0, (g) => g.page === 1);
         assert.equal((await state()).visible[0].page, 1, 'right swipe returns PDF');
         await swipe(0, -100);
         assert.equal((await state()).visible[0].page, 1, 'vertical gesture does not page');
@@ -1336,16 +1367,17 @@ try {
                 room: el.scrollWidth - el.clientWidth,
             }));
         assert.ok((await pan()).room > 40, 'Fit height page is wider than the phone');
-        await swipe(-120);
+        await swipe(-120, 0, (g) => g.left > 0 || g.page !== 1);
         assert.equal((await state()).visible[0].page, 1, 'a swipe on a wider page pans first');
         assert.ok((await pan()).left > 0, 'the first swipe panned the page');
         for (let i = 0; i < 6 && (await state()).visible[0].page === 1; i++) await swipe(-180);
+        await pollUntil((g) => g.page === 2 && g.left === 0);
         assert.equal((await state()).visible[0].page, 2, 'a swipe past the edge turns the page');
         assert.equal((await pan()).left, 0, 'the turned page opens at its start');
         await setFit('Fit page');
         await setView('Continuous scroll');
         const before = await viewport.evaluate((el) => el.scrollTop);
-        await swipe(0, -180);
+        await swipe(0, -180, (g) => g.top > before);
         assert.ok(
             (await viewport.evaluate((el) => el.scrollTop)) > before,
             'native touch scroll remains available',

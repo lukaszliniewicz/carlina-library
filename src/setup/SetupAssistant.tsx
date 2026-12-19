@@ -321,9 +321,6 @@ export const SetupAssistant = ({ client }: SetupAssistantProps) => {
         >
             <div className="free-library-setup-header">
                 <div>
-                    <p className="free-library-setup-kicker">
-                        {__('Setup assistant', 'free-library')}
-                    </p>
                     <h2 id="free-library-setup-heading">
                         {__('Define this library installation', 'free-library')}
                     </h2>
