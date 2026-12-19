@@ -6,6 +6,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const manifestRelativePath = 'docs/inventory/public-source-boundary.v1.json';
+// The exporter writes this marker into a projected public tree; its presence
+// there means private-classified paths are absent by design.
+const publicTreeMarkerPath = 'PUBLIC-TREE-MANIFEST.json';
 const supportedClassifications = new Set([
     'public',
     'public_runtime_document',
@@ -277,20 +280,28 @@ const assertReplacement = (replacement) => {
     }
 };
 
-export const validateManifest = (manifest, trackedPaths) => {
+export const validateManifest = (manifest, trackedPaths, { publicTree = false } = {}) => {
     assertManifestShape(manifest);
     assertInventoryValuesAreNonOperational(manifest);
     const normalizedTrackedPaths = new Set(trackedPaths.map(normalizePath));
     const relevantTrackedPaths = [...normalizedTrackedPaths].filter((path) =>
         isSurfacePath(path, manifest.surface_extensions),
     );
+    // A projected public tree deliberately omits private-classified paths, so
+    // only there may an absent private surface be accepted. Public surfaces
+    // must stay present in every tree.
+    const mayBeAbsent = (classification) =>
+        publicTree && privateClassifications.has(classification);
     for (const rule of manifest.rules.filter((item) => item.match_type === 'exact')) {
-        if (!normalizedTrackedPaths.has(rule.match)) {
+        if (!normalizedTrackedPaths.has(rule.match) && !mayBeAbsent(rule.classification)) {
             fail(rule.match, 'classification claims a path that is not tracked');
         }
     }
     for (const rule of manifest.rules.filter((item) => item.match_type === 'prefix')) {
-        if (!relevantTrackedPaths.some((path) => path.startsWith(rule.match))) {
+        if (
+            !relevantTrackedPaths.some((path) => path.startsWith(rule.match)) &&
+            !mayBeAbsent(rule.classification)
+        ) {
             fail(rule.match, 'classification prefix owns no tracked documentation surface');
         }
     }
@@ -317,20 +328,18 @@ export const validateManifest = (manifest, trackedPaths) => {
         }
         replacementSources.add(replacement.source);
         replacementTargets.add(replacement.target);
-        if (!normalizedTrackedPaths.has(replacement.source)) {
+        const source = classifyTrackedPath(manifest, replacement.source);
+        const target = classifyTrackedPath(manifest, replacement.target);
+        if (
+            !normalizedTrackedPaths.has(replacement.source) &&
+            !(source && mayBeAbsent(source.classification))
+        ) {
             fail(replacement.source, 'replacement source is not tracked');
         }
         if (!normalizedTrackedPaths.has(replacement.target)) {
             fail(replacement.target, 'replacement target is not tracked');
         }
-        const source = classifyTrackedPath(manifest, replacement.source);
-        const target = classifyTrackedPath(manifest, replacement.target);
-        if (
-            !source ||
-            !['private_operator', 'private_historical', 'mixed_requires_projection'].includes(
-                source.classification,
-            )
-        ) {
+        if (!source || !privateClassifications.has(source.classification)) {
             fail(replacement.source, 'replacement source is not private or mixed');
         }
         if (!target || !['public', 'public_template'].includes(target.classification)) {
@@ -593,7 +602,9 @@ export const auditProject = async ({
 } = {}) => {
     const manifest = await readJson(resolve(root, manifestRelativePath));
     const paths = trackedPaths ?? readTrackedPaths(root);
-    const inventory = validateManifest(manifest, paths);
+    const inventory = validateManifest(manifest, paths, {
+        publicTree: paths.some((path) => normalizePath(path) === publicTreeMarkerPath),
+    });
     for (const path of inventory.relevantTrackedPaths) {
         const classification = inventory.classifications.get(path);
         if (!publicClassifications.has(classification.classification)) {

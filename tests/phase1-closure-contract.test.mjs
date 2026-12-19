@@ -4,6 +4,7 @@ import { access, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { readProjectedFile } from './lib-public-tree.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (path) => readFile(join(root, path), 'utf8');
@@ -12,7 +13,7 @@ const [manifestText, plan, ledger, closure, readinessText, packageText, restApiS
     await Promise.all([
         read('docs/inventory/phase1-closure.v1.json'),
         read('IMPLEMENTATION_PLAN.md'),
-        read('IMPLEMENTATION_LEDGER.md'),
+        readProjectedFile('IMPLEMENTATION_LEDGER.md', root),
         read('docs/PHASE1_CLOSURE.md'),
         read('docs/inventory/open-source-readiness.v1.json'),
         read('package.json'),
@@ -51,10 +52,12 @@ test('Phase 1 closure exactly covers its work items and exit gate', () => {
 test('the active plan records Phase 1 as done and links its closure record', () => {
     assert.match(plan, /\| 1\. Identity, capabilities, and policy\s+\| Done\s+\|/);
     assert.match(plan, /docs\/PHASE1_CLOSURE\.md/);
-    assert.match(
-        ledger,
-        /Phases 0 and 1 are closed locally; Phase 3 is active while Phase 2 release\/governance work remains open/,
-    );
+    if (ledger !== null) {
+        assert.match(
+            ledger,
+            /Phases 0 and 1 are closed locally; Phase 3 is active while Phase 2 release\/governance work remains open/,
+        );
+    }
     assert.match(closure, /not deployed/i);
 });
 
@@ -102,7 +105,9 @@ test('the delivery and authority evidence named by closure remains present', asy
     assert.match(mcpSource, /const LATEST_PROTOCOL_VERSION = '2026-07-28';/);
     assert.match(mcpSource, /private \$legacy_protocol_versions = array\([\s\S]*?'2025-11-25'/);
     assert.match(closure, /not a full host activation/i);
-    assert.doesNotMatch(ledger, /^\| DEBT-[^\n]*\|[^\n]*Phase 1[^\n]*$/m);
+    if (ledger !== null) {
+        assert.doesNotMatch(ledger, /^\| DEBT-[^\n]*\|[^\n]*Phase 1[^\n]*$/m);
+    }
 });
 
 test('Phase 1 closure stays local evidence while the readiness decisions are closed', () => {

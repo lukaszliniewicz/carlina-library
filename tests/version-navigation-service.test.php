@@ -926,6 +926,28 @@ try {
     $materialized = (new Free_Library_Item_File_Service(null,$storage))->materialize_navigation_version(1);
     check(is_array($materialized) && $materialized['own'] && is_file($materialized['path']) && hash_file('sha256',$path)===$materialized['sha256'],'Real bounded materializer returns independently authorized owned bytes.'); unlink($materialized['path']);
     // A genuine local PDF and the real fixed-argument supervised Poppler path.
+    /**
+     * Whether this host has an executable Poppler pair on PATH.
+     *
+     * Poppler is an optional dependency (README), so a CI runner may not have
+     * it. The capability is the two executables, not a version string.
+     *
+     * @return bool
+     */
+    $native_poppler_pair_available = static function (): bool {
+        $path = getenv( 'PATH' );
+        foreach ( explode( PATH_SEPARATOR, is_string( $path ) ? $path : '' ) as $directory ) {
+            if ( '' === $directory ) {
+                continue;
+            }
+            $info = $directory . '/pdfinfo';
+            $html = $directory . '/pdftohtml';
+            if ( is_file( $info ) && is_executable( $info ) && is_file( $html ) && is_executable( $html ) ) {
+                return true;
+            }
+        }
+        return false;
+    };
     $objects = array('<< /Type /Catalog /Pages 2 0 R /Outlines 8 0 R >>','<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R 6 0 R 7 0 R] /Count 5 >>');
     for($i=0;$i<5;$i++) $objects[]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Resources << >> >>';
     $objects[]='<< /Type /Outlines /First 9 0 R /Last 11 0 R /Count 3 >>';
@@ -936,8 +958,13 @@ try {
     $xref=strlen($pdf);$pdf.="xref\n0 ".count($offsets)."\n0000000000 65535 f \n";foreach(array_slice($offsets,1) as $offset)$pdf.=sprintf("%010d 00000 n \n",$offset);$pdf.="trailer\n<< /Size ".count($offsets)." /Root 1 0 R >>\nstartxref\n$xref\n%%EOF\n";file_put_contents($path,$pdf);
 	navigation_outline_protocol_contracts( $path );
     $native = new Free_Library_Version_Navigation_Service($materializer,null,new Navigation_Cache());
-    $native_read=$native->prepare(1); check('ready' === $native_read['availability'] && 5 === $native_read['entries'][1]['target']['page'], 'Installed native Poppler extracts full five-page outline with first-page-only command.');
-    check(2 === $native_read['entries'][0]['children'][0]['target']['page'], 'Installed Poppler nesting is parsed correctly.');
+    $native_read=$native->prepare(1);
+    if ( $native_poppler_pair_available() ) {
+        check('ready' === $native_read['availability'] && 5 === $native_read['entries'][1]['target']['page'], 'Installed native Poppler extracts full five-page outline with first-page-only command.');
+        check(2 === $native_read['entries'][0]['children'][0]['target']['page'], 'Installed Poppler nesting is parsed correctly.');
+    } else {
+        check('unavailable' === $native_read['availability'] && array() === $native_read['entries'], 'A host without Poppler reports native outline extraction unavailable.');
+    }
 	check( hash( 'sha256', $pdf ) === hash_file( 'sha256', $path ), 'Native outline extraction preserves the input PDF bytes.' );
     $race_xml = '<pdf2xml><outline><item page="1">Race</item></outline></pdf2xml>';
     $mutating = new Free_Library_Version_Navigation_Service($materializer,static function($args) use($wpdb,$race_xml) { if ('pdfinfo' === $args[0])return "Pages: 5\n"; $wpdb->versions[1]->source_value='raced'; return $race_xml; },new Navigation_Cache());
@@ -998,5 +1025,6 @@ fi
 		}
 		rmdir( $tools_dir );
 	}
-    echo "Version navigation service: $checks checks passed, including native Poppler.\n";
+    $native_note = $native_poppler_pair_available() ? 'including native Poppler' : 'without native Poppler';
+    echo "Version navigation service: $checks checks passed, $native_note.\n";
 } finally { @unlink($path); }

@@ -327,6 +327,8 @@ try {
 	$target = $private_dir . DIRECTORY_SEPARATOR . 'export.ndjson';
 	catalogue_export_cli_assert( catalogue_export_cli_invoke( $command, array(), array( 'section' => 'items', 'scope' => 'public', 'output' => $target ) ), 'A valid private file export should complete.' );
 	catalogue_export_cli_assert( array( array( 'construct', 'public', null ), array( 'stream', 'public', 'items' ) ) === Free_Library_Catalogue_Export_Service::$calls, 'Section and scope should reach the service exactly once.' );
+	// PHP 8.2 keeps the command's lstat() in the stat cache after chmod(); read the mode from disk.
+	clearstatcache( true, $target );
 	catalogue_export_cli_assert( is_file( $target ) && 0600 === ( fileperms( $target ) & 0777 ), 'The export file should exist with mode 0600.' );
 	$expected_bytes = '';
 	foreach ( Free_Library_Catalogue_Export_Service::$lines as $line ) {

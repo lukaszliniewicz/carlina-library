@@ -1,10 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile as execFileCallback } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { checkFormat } from '../check-format.mjs';
 import {
     GENERIC_FAILING_CHECKS,
     MANIFEST_NAME,
@@ -78,7 +81,7 @@ async function createFixtureRepo(t, { classification = FIXTURE_CLASSIFICATION } 
         await execFile('mkdir', ['-p', path.join(repo, 'docs', 'inventory')]);
         await writeFile(
             path.join(repo, 'docs', 'inventory', 'public-source-boundary.v1.json'),
-            `${JSON.stringify(classification, null, 2)}\n`,
+            `${JSON.stringify(classification, null, 4)}\n`,
         );
     }
     await writeFile(path.join(repo, 'README.md'), 'committed readme\n');
@@ -345,11 +348,20 @@ test('package.json scripts naming excluded paths are rewritten', () => {
             c: 'npm run b',
             d: 'npm run c && node scripts/ships.mjs',
             e: 'node scripts/private.mjs --flag',
+            f: 'tools/phpstan/vendor/bin/phpstan analyse --configuration=tools/phpstan/phpstan.neon',
+            g: 'scripts/private.mjs analyse --configuration=tools/phpstan/phpstan.neon',
         },
     };
-    const relFiles = ['tests/a.test.mjs', 'scripts/ships.mjs', 'package.json'];
+    const relFiles = [
+        'tests/a.test.mjs',
+        'scripts/ships.mjs',
+        'tools/phpstan/phpstan.neon',
+        'package.json',
+    ];
     const excluded = (relPath) =>
-        relPath.startsWith('tests/private') || relPath === 'scripts/private.mjs';
+        relPath.startsWith('tests/private') ||
+        relPath === 'scripts/private.mjs' ||
+        relPath.startsWith('tools/phpstan/vendor/');
 
     const missing = findMissingScriptPaths(pkg, relFiles).map((failure) => failure.kind);
     assert.ok(
@@ -370,5 +382,115 @@ test('package.json scripts naming excluded paths are rewritten', () => {
     );
     assert.equal(rewritten.scripts.d, 'node scripts/ships.mjs');
     assert.equal(rewritten.scripts.e, undefined);
+    assert.equal(
+        rewritten.scripts.f,
+        pkg.scripts.f,
+        'a binary that Composer installs under vendor/ is kept: the documented npm run check:phpstan must work',
+    );
+    assert.ok(
+        !missing.some((kind) => kind.includes('script "f"')),
+        'an installed-dependency path is not reported as missing',
+    );
+    assert.equal(
+        'g' in rewritten.scripts,
+        false,
+        'a segment whose executable was removed is not kept as bare arguments',
+    );
     assert.equal(rewritten.scripts.a, 'node tests/a.test.mjs');
+});
+
+test('the exported third-party inventory records the rewritten package.json', async (t) => {
+    const repo = await createFixtureRepo(t);
+    await writeFile(
+        path.join(repo, 'package.json'),
+        `${JSON.stringify(
+            {
+                name: 'fixture',
+                scripts: { paired: 'php tests/private.test.php' },
+            },
+            null,
+            4,
+        )}\n`,
+    );
+    await execFile('mkdir', ['-p', path.join(repo, 'free-library')]);
+    await writeFile(
+        path.join(repo, 'free-library', 'third-party-components.json'),
+        `${JSON.stringify(
+            { schema_version: 1, source_hashes: { package_json_sha256: '0'.repeat(64) } },
+            null,
+            2,
+        )}\n`,
+    );
+    await git(repo, 'add', '-A');
+    await git(repo, 'commit', '--quiet', '-m', 'inventory fixture');
+
+    const scratch = await tempDir(t);
+    const dest = path.join(scratch, 'public-tree');
+    await exportTree({
+        repoRoot: repo,
+        ref: 'HEAD',
+        destDir: dest,
+        excludePatterns: ['tests/private.test.php'],
+    });
+    const exportedPackage = await readFile(path.join(dest, 'package.json'));
+    const inventory = JSON.parse(
+        await readFile(path.join(dest, 'free-library', 'third-party-components.json'), 'utf8'),
+    );
+    assert.equal(
+        inventory.source_hashes.package_json_sha256,
+        createHash('sha256').update(exportedPackage).digest('hex'),
+    );
+    assert.equal('paired' in JSON.parse(exportedPackage).scripts, false);
+});
+
+test('an exported package.json and manifest pass the format gate', async (t) => {
+    const repo = await createFixtureRepo(t);
+    const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
+    await writeFile(
+        path.join(repo, 'package.json'),
+        `${JSON.stringify(
+            {
+                name: 'fixture',
+                version: '1.0.0',
+                scripts: {
+                    keep: 'node scripts/keep.mjs',
+                    drop: 'node scripts/drop.mjs',
+                },
+            },
+            null,
+            4,
+        )}\n`,
+    );
+    for (const filename of ['.prettierrc.json', '.format-policy.json']) {
+        await writeFile(path.join(repo, filename), await readFile(path.join(repoRoot, filename)));
+    }
+    await git(repo, 'add', '-A');
+    await git(repo, 'commit', '--quiet', '-m', 'format fixture');
+
+    const scratch = await tempDir(t);
+    const dest = path.join(scratch, 'public-tree');
+    await exportTree({ repoRoot: repo, ref: 'HEAD', destDir: dest });
+    // The exported tree becomes a checkout-like Git repository for the gate.
+    await git(dest, 'init', '--quiet');
+    await git(dest, 'add', '-A');
+
+    const result = await checkFormat({ cwd: dest });
+    assert.deepEqual(result.diagnostics, []);
+    assert.equal(result.failures, 0);
+    assert.ok(result.checked >= 2);
+});
+
+test('the command line answers --help and refuses unknown options instead of exporting to them', async () => {
+    const execFile = promisify(execFileCallback);
+    const script = path.join(path.dirname(new URL(import.meta.url).pathname), 'export.mjs');
+    for (const flag of ['--help', '-h']) {
+        const { stdout } = await execFile(process.execPath, [script, flag]);
+        assert.match(stdout, /^Usage:/);
+        assert.match(stdout, /--check <dir>/);
+    }
+    await assert.rejects(execFile(process.execPath, [script, '--dry-run']), (error) => {
+        assert.equal(error.code, 2);
+        assert.match(error.stderr, /Unknown option --dry-run/);
+        return true;
+    });
 });

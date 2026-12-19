@@ -252,6 +252,61 @@ test('the manifest cannot disable scans or collapse to an empty contract', async
     );
 });
 
+test('an exported public tree may omit private classified paths only', async () => {
+    const manifest = await readManifest();
+    const publicOnly = minimalTrackedPaths(manifest).filter((path) => {
+        const rule = manifest.rules.find((entry) =>
+            entry.match_type === 'exact' ? path === entry.match : path.startsWith(entry.match),
+        );
+        return (
+            rule &&
+            ['public', 'public_runtime_document', 'public_template'].includes(rule.classification)
+        );
+    });
+    for (const replacement of manifest.replacements) {
+        publicOnly.push(replacement.target);
+    }
+    assert.ok(!publicOnly.includes('AGENTS.md'));
+    assert.ok(!publicOnly.some((path) => path.startsWith('docs/archive/')));
+
+    // The private repository keeps its strict inventory.
+    assert.throws(
+        () => validateManifest(manifest, publicOnly),
+        /DOCS-004 AGENTS\.md: classification claims a path that is not tracked/,
+    );
+    // An exported public tree is marked by the exporter's manifest.
+    assert.doesNotThrow(() =>
+        validateManifest(manifest, [...publicOnly, 'PUBLIC-TREE-MANIFEST.json'], {
+            publicTree: true,
+        }),
+    );
+    // A public surface stays required even in the exported tree.
+    assert.throws(
+        () =>
+            validateManifest(
+                manifest,
+                [...publicOnly.filter((path) => path !== 'README.md'), 'PUBLIC-TREE-MANIFEST.json'],
+                { publicTree: true },
+            ),
+        /DOCS-004 README\.md: classification claims a path that is not tracked/,
+    );
+    // A public replacement target stays required too.
+    assert.throws(
+        () =>
+            validateManifest(
+                manifest,
+                [
+                    ...publicOnly.filter(
+                        (path) => path !== 'docs/templates/ENVIRONMENT.md.example',
+                    ),
+                    'PUBLIC-TREE-MANIFEST.json',
+                ],
+                { publicTree: true },
+            ),
+        /DOCS-004 docs\/templates\/ENVIRONMENT\.md\.example: replacement target is not tracked/,
+    );
+});
+
 test('replacement links must point to tracked public material', async () => {
     const manifest = await readManifest();
     const trackedPaths = minimalTrackedPaths(manifest);

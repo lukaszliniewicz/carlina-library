@@ -19,6 +19,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { readProjectedFile } from './lib-public-tree.mjs';
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const deployers = [
@@ -198,8 +199,12 @@ async function createArchiveFixture(directory) {
 }
 
 for (const deployer of deployers) {
-    test(`${deployer.file} refreshes every staged regular PHP mtime without changing file bytes or modes`, async () => {
-        const source = await readFile(path.join(repositoryRoot, deployer.file), 'utf8');
+    test(`${deployer.file} refreshes every staged regular PHP mtime without changing file bytes or modes`, async (t) => {
+        const source = await readProjectedFile(deployer.file, repositoryRoot);
+        if (source === null) {
+            t.skip(`${deployer.file} is private and absent from the exported public tree`);
+            return;
+        }
         const command = commandAndBlock(source, deployer);
         const temporaryRoot = await mkdtemp(path.join(tmpdir(), 'free-library-php-timestamps-'));
 

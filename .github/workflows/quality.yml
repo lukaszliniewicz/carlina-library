@@ -67,6 +67,7 @@ jobs:
                   shellcheck --external-sources \
                     scripts/build-release-archive.sh \
                     scripts/run-php-contracts.sh \
+                    scripts/public-tree/acceptance.sh \
                     tests/integration/run-migration-rehearsal.sh \
                     tests/integration/run-producer-rehearsal.sh \
                     tests/integration/run-direct-source-rehearsal.sh \
@@ -137,6 +138,12 @@ jobs:
 
             - name: Install locked Node dependencies
               run: npm ci
+
+            - name: Install Playwright browsers
+              run: npx playwright install --with-deps chromium firefox
+
+            - name: Install locked PHP runtime dependencies
+              run: composer --working-dir=free-library install --no-dev --no-interaction --no-progress --prefer-dist --no-plugins
 
             - name: Run quality gates
               run: npm run quality
@@ -219,6 +226,11 @@ jobs:
                     -path 'free-library/vendor' -prune -o \
                     -type f -name '*.php' -print0 \
                     | xargs -0 -n1 php -l
+
+            - name: Install Poppler for native PDF contracts
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install --yes --no-install-recommends poppler-utils
 
             - name: Run PHP contracts
               run: bash scripts/run-php-contracts.sh

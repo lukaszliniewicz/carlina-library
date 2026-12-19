@@ -513,9 +513,17 @@ function segmentTokens(segmentText) {
     return segmentText.split(/\s+/).filter(Boolean);
 }
 
+// A path inside an installed dependency tree (Composer's vendor/, npm's
+// node_modules/) is created by an install in either tree and never tracked, so
+// it is neither a private source to strip nor a missing file to report.
+const INSTALLED_DEPENDENCY_SEGMENT = /(^|\/)(vendor|node_modules)\//;
+
 function isSourcePathToken(token) {
     const clean = cleanScriptToken(token);
-    return SOURCE_PREFIXES.some((prefix) => clean.startsWith(prefix));
+    return (
+        SOURCE_PREFIXES.some((prefix) => clean.startsWith(prefix)) &&
+        !INSTALLED_DEPENDENCY_SEGMENT.test(clean)
+    );
 }
 
 function npmRunTarget(tokens) {
@@ -606,9 +614,15 @@ export function rewritePackageScripts(pkg, isExcludedPath) {
         }
         const kept = [];
         for (const segment of splitScriptSegments(text)) {
-            const tokens = segmentTokens(segment.text).filter(
-                (token) => !isExcludedSourceToken(token),
-            );
+            const rawTokens = segmentTokens(segment.text);
+            const commandToken = rawTokens.find((token) => !/^[A-Za-z_][A-Za-z0-9_]*=/.test(token));
+            // If the command itself is excluded, its arguments are not a
+            // runnable script: `analyse ...` without the phpstan binary would
+            // even look like a dependency to knip.
+            if (commandToken !== undefined && isExcludedSourceToken(commandToken)) {
+                continue;
+            }
+            const tokens = rawTokens.filter((token) => !isExcludedSourceToken(token));
             if (!tokens.length || segmentIsOnlyRunner(tokens)) {
                 continue;
             }
@@ -685,7 +699,9 @@ export async function writeManifest(destDir, { ref, commit, relFiles }) {
         source_commit: commit,
         files: entries,
     };
-    await writeFile(path.join(destDir, MANIFEST_NAME), `${JSON.stringify(manifest, null, 2)}\n`);
+    // Four-space indentation is what the repository's Prettier configuration
+    // (tabWidth 4) expects from JSON, so the exported tree passes format:check.
+    await writeFile(path.join(destDir, MANIFEST_NAME), `${JSON.stringify(manifest, null, 4)}\n`);
     return manifest;
 }
 
@@ -960,7 +976,27 @@ export async function exportTree({
     if (keptPaths.has('package.json')) {
         const pkg = JSON.parse(await readFile(packagePath, 'utf8'));
         const rewritten = rewritePackageScripts(pkg, isExcludedPath);
-        await writeFile(packagePath, `${JSON.stringify(rewritten, null, 2)}\n`);
+        // Keep the repository's four-space JSON style after rewriting scripts.
+        await writeFile(packagePath, `${JSON.stringify(rewritten, null, 4)}\n`);
+
+        // The third-party inventory records a hash of package.json. Only
+        // scripts changed, so the component list is unchanged, but the
+        // recorded hash must describe the exported file or its check is stale.
+        const inventoryPath = path.join(
+            resolvedDest,
+            'free-library',
+            'third-party-components.json',
+        );
+        if (keptPaths.has('free-library/third-party-components.json')) {
+            const inventory = JSON.parse(await readFile(inventoryPath, 'utf8'));
+            if (
+                inventory.source_hashes &&
+                typeof inventory.source_hashes.package_json_sha256 === 'string'
+            ) {
+                inventory.source_hashes.package_json_sha256 = sha256(await readFile(packagePath));
+                await writeFile(inventoryPath, `${JSON.stringify(inventory, null, 2)}\n`);
+            }
+        }
     }
 
     const finalFiles = await walkFiles(resolvedDest);
@@ -1096,8 +1132,22 @@ async function loadTooling() {
     };
 }
 
+const USAGE = `Usage:
+  node scripts/public-tree/export.mjs <dest-dir> [ref]   export a committed ref (default HEAD) to an empty directory outside the repository
+  node scripts/public-tree/export.mjs --check <dir>      run the public-tree checks on an exported tree
+  node scripts/public-tree/export.mjs --help             show this help`;
+
 async function main() {
     const args = process.argv.slice(2);
+    if (args[0] === '--help' || args[0] === '-h') {
+        console.log(USAGE);
+        return;
+    }
+    if (args[0] && args[0].startsWith('-') && args[0] !== '--check') {
+        console.error(`Unknown option ${args[0]}.\n${USAGE}`);
+        process.exitCode = 2;
+        return;
+    }
     const tooling = await loadTooling();
     if (!tooling.privatePatternsAvailable) {
         console.log(
@@ -1107,7 +1157,7 @@ async function main() {
 
     if (args[0] === '--check') {
         if (!args[1]) {
-            console.error('Usage: export.mjs --check <dir>');
+            console.error(USAGE);
             process.exitCode = 2;
             return;
         }
@@ -1129,7 +1179,7 @@ async function main() {
 
     const [destArg, ref = 'HEAD'] = args;
     if (!destArg) {
-        console.error('Usage: export.mjs <dest-dir> [ref]');
+        console.error(USAGE);
         process.exitCode = 2;
         return;
     }
