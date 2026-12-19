@@ -443,6 +443,48 @@ test('the exported third-party inventory records the rewritten package.json', as
     assert.equal('paired' in JSON.parse(exportedPackage).scripts, false);
 });
 
+test('the export refuses to rewrite a symlinked third-party inventory', async (t) => {
+    const repo = await createFixtureRepo(t);
+    await writeFile(
+        path.join(repo, 'package.json'),
+        `${JSON.stringify(
+            {
+                name: 'fixture',
+                scripts: { paired: 'php tests/private.test.php' },
+            },
+            null,
+            4,
+        )}\n`,
+    );
+    await mkdir(path.join(repo, 'free-library'), { recursive: true });
+    const inventoryTarget = path.join(repo, 'free-library', 'inventory-target.json');
+    const inventory = {
+        schema_version: 1,
+        source_hashes: { package_json_sha256: '0'.repeat(64) },
+    };
+    await writeFile(inventoryTarget, `${JSON.stringify(inventory, null, 2)}\n`);
+    await symlink(
+        'inventory-target.json',
+        path.join(repo, 'free-library', 'third-party-components.json'),
+    );
+    await git(repo, 'add', '-A');
+    await git(repo, 'commit', '--quiet', '-m', 'symlinked inventory fixture');
+
+    const scratch = await tempDir(t);
+    const dest = path.join(scratch, 'public-tree');
+    await assert.rejects(
+        exportTree({
+            repoRoot: repo,
+            ref: 'HEAD',
+            destDir: dest,
+            excludePatterns: ['tests/private.test.php'],
+        }),
+        /third-party-components\.json: it is a symlink/,
+    );
+    // The rewrite must not have written through the link to its target.
+    assert.deepEqual(JSON.parse(await readFile(inventoryTarget, 'utf8')), inventory);
+});
+
 test('an exported package.json and manifest pass the format gate', async (t) => {
     const repo = await createFixtureRepo(t);
     const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
@@ -482,7 +524,7 @@ test('an exported package.json and manifest pass the format gate', async (t) => 
 
 test('the command line answers --help and refuses unknown options instead of exporting to them', async () => {
     const execFile = promisify(execFileCallback);
-    const script = path.join(path.dirname(new URL(import.meta.url).pathname), 'export.mjs');
+    const script = fileURLToPath(new URL('./export.mjs', import.meta.url));
     for (const flag of ['--help', '-h']) {
         const { stdout } = await execFile(process.execPath, [script, flag]);
         assert.match(stdout, /^Usage:/);

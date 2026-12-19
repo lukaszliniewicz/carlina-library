@@ -11446,10 +11446,6 @@ msgstr ""
 msgid "Save public catalogue copy"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:481
-msgid "Setup assistant"
-msgstr ""
-
 #: src/setup/SetupAssistant.tsx:484
 msgid "Define this library installation"
 msgstr ""

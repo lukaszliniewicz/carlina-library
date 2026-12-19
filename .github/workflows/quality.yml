@@ -106,13 +106,13 @@ jobs:
                   persist-credentials: false
 
             - name: Set up Node
-              uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version: ${{ matrix.node }}
                   package-manager-cache: false
 
             - name: Set up PHP for translation quality checks
-              uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+              uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
               with:
                   php-version: '8.2'
                   extensions: gd, mysqli, zip, exif, intl, mbstring, xml, xsl, fileinfo
@@ -169,13 +169,13 @@ jobs:
                   persist-credentials: false
 
             - name: Set up analysis Node
-              uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version: '22'
                   package-manager-cache: false
 
             - name: Set up PHP
-              uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+              uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
               with:
                   php-version: ${{ matrix.php }}
                   extensions: gd, mysqli, zip, exif, intl, mbstring, xml, xsl, fileinfo
@@ -247,7 +247,7 @@ jobs:
                   persist-credentials: false
 
             - name: Set up Node
-              uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version: '24.18.0'
                   package-manager-cache: false
@@ -256,7 +256,7 @@ jobs:
               run: npm install --global npm@11.16.0
 
             - name: Set up PHP
-              uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+              uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
               with:
                   php-version: '8.2'
                   extensions: gd, mysqli, zip, exif, intl, mbstring, xml, xsl, fileinfo

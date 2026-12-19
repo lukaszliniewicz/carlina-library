@@ -1,52 +1,123 @@
-# CodeRabbit configuration for the public repository.
-# Keys follow the published schema at https://coderabbit.ai/integrations/schema.v2.json
-language: "en-GB"
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+#
+# CodeRabbit configuration for the public repository. Reviews are requested by
+# commenting "@coderabbitai review" on a pull request.
+language: en-GB
 
-tone_instructions: "Keep reviews calm and concrete. Use short sentences and British English. Point at the code and the evidence, not the author."
+tone_instructions: Keep reviews calm and concrete. Use short sentences and British English. Point at the code and the evidence, not the author. Skip style points that the repository's own linters enforce.
 
 reviews:
-  profile: "chill"
-  high_level_summary: true
-  poem: false
-  review_status: true
-  collapse_walkthrough: true
-  auto_review:
-    enabled: true
-    drafts: false
-  path_filters:
-    - "!free-library/build/**"
-    - "!free-library/vendor/**"
-    - "!free-library/languages/*.mo"
-    - "!free-library/languages/*.json"
-    - "!package-lock.json"
-    - "!free-library/composer.lock"
-    - "!tests/fixtures/**"
-  path_instructions:
-    - path: "**/*.php"
-      instructions: |
-        Follow CONTRIBUTING.md and ARCHITECTURE.md. Keep British English in
-        comments and user-facing text. Writers enforce publication, visibility
-        and access; controllers translate. Do not accept a check that exists
-        only in a REST controller.
-    - path: "free-library/includes/rest-api/**"
-      instructions: |
-        Check that every route has an explicit permission_callback and that it
-        reproves current object authority, not just a role capability. Look for
-        missing nonce or origin checks, REST input being unslashed again, and
-        responses that leak paths, tokens or provider locators.
-    - path: "free-library/includes/services/class-free-library-catalogue-export-service.php"
-      instructions: |
-        The catalogue export is administrator-only and read-only. Check that it
-        writes no row, option, file or cache entry, that scope=public uses the
-        public policy predicates, and that no secret, sharing token, user ID,
-        path or provider locator reaches the document.
-    - path: "free-library/includes/services/class-free-library-local-storage.php"
-      instructions: |
-        Stored files: check path containment under the owned root, exact
-        byte-count writes, ownership and MIME checks, and that a failure never
-        silently leaves a partial or foreign file.
-    - path: "free-library/includes/rest-api/class-free-library-rest-uploads-controller.php"
-      instructions: |
-        Upload entry points share the adapter-backed authority and the staging
-        checks. Check that the current actor, expected revision and item
-        authority are reproved before any bytes are staged or claimed.
+    profile: chill
+    # Keep the summary in CodeRabbit's own comment and leave the PR description alone.
+    high_level_summary: true
+    high_level_summary_in_walkthrough: true
+    poem: false
+    in_progress_fortune: false
+    sequence_diagrams: false
+    suggested_reviewers: false
+    review_status: true
+    collapse_walkthrough: true
+    auto_review:
+        enabled: true
+        drafts: false
+
+    # Generated, vendored, binary and fixture content: nothing to review by eye.
+    path_filters:
+        - '!free-library/build/**'
+        - '!free-library/vendor/**'
+        - '!free-library/languages/**'
+        - '!free-library/licenses/**'
+        - '!src/assets/reader-fonts/**'
+        - '!tests/fixtures/**'
+        - '!playground/blueprint.json'
+        - '!playground/demo/**'
+        - '!docs/images/**'
+        - '!PUBLIC-TREE-MANIFEST.json'
+        - '!**/package-lock.json'
+        - '!**/composer.lock'
+        - '!**/*.png'
+        - '!**/*.jpg'
+        - '!**/*.jpeg'
+        - '!**/*.gif'
+        - '!**/*.webp'
+        - '!**/*.ico'
+        - '!**/*.svg'
+        - '!**/*.woff'
+        - '!**/*.woff2'
+        - '!**/*.ttf'
+        - '!**/*.otf'
+        - '!**/*.eot'
+        - '!**/*.epub'
+        - '!**/*.pdf'
+        - '!**/*.zip'
+        - '!**/*.wasm'
+        - '!**/*.mo'
+        - '!**/*.min.js'
+        - '!**/*.min.css'
+        - '!**/*.map'
+
+    path_instructions:
+        - path: '**/*.php'
+          instructions: |
+              Follow CONTRIBUTING.md and ARCHITECTURE.md. Keep British English in
+              comments and user-facing text, and the free-library text domain. Writers
+              enforce publication, visibility and access; controllers translate. Do not
+              accept a check that exists only in a REST controller. Output is escaped and
+              SQL goes through $wpdb->prepare. The plugin runs on PHP 8.2 and later and
+              must keep working when the optional companion plugins are absent.
+        - path: 'free-library/includes/rest-api/**'
+          instructions: |
+              Check that every route has an explicit permission_callback and that it
+              reproves current object authority, not just a role capability. Look for
+              missing nonce or origin checks, REST input being unslashed again, and
+              responses that leak paths, tokens or provider locators.
+        - path: 'free-library/includes/services/class-free-library-catalogue-export-service.php'
+          instructions: |
+              The catalogue export is administrator-only and read-only. Check that it
+              writes no row, option, file or cache entry, that scope=public uses the
+              public policy predicates, and that no secret, sharing token, user ID,
+              path or provider locator reaches the document.
+        - path: 'free-library/includes/services/class-free-library-local-storage.php'
+          instructions: |
+              Stored files: check path containment under the owned root, exact
+              byte-count writes, ownership and MIME checks, and that a failure never
+              silently leaves a partial or foreign file.
+        - path: 'free-library/includes/rest-api/class-free-library-rest-uploads-controller.php'
+          instructions: |
+              Upload entry points share the adapter-backed authority and the staging
+              checks. Check that the current actor, expected revision and item
+              authority are reproved before any bytes are staged or claimed.
+        - path: 'src/**/*.{ts,tsx}'
+          instructions: |
+              React through @wordpress/element, which uses WordPress's bundled React at
+              runtime. The app renders inside a Shadow DOM. User-facing strings go through
+              @wordpress/i18n with the free-library domain. Check labels, focus handling
+              and live regions.
+        - path: 'src/**/*.css'
+          instructions: |
+              These styles render inside arbitrary host themes, from narrow block-theme
+              content columns to full-width pages. Prefer layouts that adapt to their
+              container, and keep selectors scoped to the plugin's own classes.
+        - path: 'tests/**'
+          instructions: |
+              CI runs these on Ubuntu with PHP 8.2 and 8.5 and Node 22 and 24, as a
+              non-root user. Flag reliance on fixed sleeps, local paths, root privileges,
+              or PHP settings and caches that behave differently between versions.
+
+    tools:
+        # The repository runs PHPStan, PHPCS (WordPress Coding Standards), ESLint and
+        # Prettier with its own configuration under tools/ and in CI. These stand-ins
+        # would apply generic rules instead.
+        phpcs:
+            enabled: false
+        phpstan:
+            enabled: false
+        phpmd:
+            enabled: false
+        biome:
+            enabled: false
+        oxc:
+            enabled: false
+
+chat:
+    auto_reply: true

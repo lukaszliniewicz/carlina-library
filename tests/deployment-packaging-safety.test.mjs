@@ -1487,7 +1487,7 @@ test('packaged migration rehearsal pins and verifies WordPress, PHP, and databas
     assert.match(browserFixture, /free_library_bump_public_cache_version\(\)/);
     assert.doesNotMatch(browserFixture, /https?:\/\//);
     assert.doesNotMatch(applicationCss, /@import\s+url\(\s*['"]?https?:\/\//i);
-    assert.equal(packageJson.devDependencies['@playwright/test'], '1.62.0');
+    assert.equal(packageJson.devDependencies['@playwright/test'], '1.66.0');
     assert.equal(
         packageJson.scripts['test:browser-smoke'],
         'playwright install chromium && FL_MIGRATION_REHEARSAL_BROWSER=chromium bash tests/integration/run-migration-rehearsal.sh',
@@ -1933,32 +1933,30 @@ test('Composer metadata pins the reviewed production-compatible dependency graph
     assert.deepEqual(composerJson.require, {
         php: '>=8.2',
         'google/apiclient': '^2.15',
-        'psr/cache': '^1.0 || ^2.0',
+        'guzzlehttp/guzzle': '^7.9',
+        'psr/cache': '^2.0 || ^3.0',
     });
     assert.deepEqual(composerJson.scripts, {
         'pre-autoload-dump': 'Google\\Task\\Composer::cleanup',
     });
     assert.deepEqual(composerJson.extra['google/apiclient-services'], ['Drive', 'YouTube']);
-    assert.equal(composerLock['content-hash'], 'e9cc3370f2bf4dee244676bb380f9148');
+    assert.equal(composerLock['content-hash'], 'f5500e5a780f57fbb61605e6700d7d3c');
     assert.equal(
         createHash('sha256').update(composerLockSource).digest('hex'),
-        '370272d40241b0a9959bcfa7b0761b82fb62fba73b8c49e21a9df047e0b16683',
+        'c9b8bc492f0eea93f50608029fab0f606e50d9725b390a72d3bc4172b4a2b076',
         'the reviewed lock must not drift without updating the dependency contract',
     );
 
     const expectedVersions = {
-        'firebase/php-jwt': 'v7.0.2',
-        'google/apiclient': 'v2.19.0',
-        'google/apiclient-services': 'v0.431.0',
-        'google/auth': 'v1.50.0',
+        'firebase/php-jwt': 'v7.3.1',
+        'google/apiclient': 'v2.20.3',
+        'google/apiclient-services': 'v0.470.0',
+        'google/auth': 'v1.56.1',
         'guzzlehttp/guzzle': '7.19.1',
         'guzzlehttp/promises': '2.6.2',
         'guzzlehttp/psr7': '2.13.8',
-        'monolog/monolog': '3.10.0',
-        'paragonie/constant_time_encoding': 'v3.1.3',
-        'paragonie/random_compat': 'v9.99.100',
-        'phpseclib/phpseclib': '3.0.59',
-        'psr/cache': '2.0.0',
+        'monolog/monolog': '3.14.0',
+        'psr/cache': '3.0.0',
         'psr/http-client': '1.0.3',
         'psr/http-factory': '1.1.0',
         'psr/http-message': '2.0',
@@ -1974,7 +1972,7 @@ test('Composer metadata pins the reviewed production-compatible dependency graph
 
     const googleClient = composerLock.packages.find((entry) => entry.name === 'google/apiclient');
     assert.equal(googleClient.require.php, '^8.1');
-    assert.equal(googleClient.dist.reference, 'b18fa8aed7b2b2dd4bcce74e2c7d267e16007ea9');
+    assert.equal(googleClient.dist.reference, '11f6b845bc044f44b5ffff3c03e008afcf3829af');
 });
 
 for (const script of scripts) {

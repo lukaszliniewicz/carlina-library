@@ -17,6 +17,11 @@ module.exports = {
         ...defaultConfig.output,
         path: path.resolve(process.cwd(), 'free-library/build'),
         filename: '[name].js',
+        // wp-scripts hashes lazy chunks with [chunkhash], computed before the pdfjs build-path
+        // plugin rewrites the absolute folder it finds in that chunk, so the ?ver= value, and with
+        // it index.js, changed with the folder a build ran in. [contenthash] is recomputed from
+        // the emitted bytes (optimization.realContentHash), so it depends on content alone.
+        chunkFilename: '[name].js?ver=[contenthash]',
     },
     module: {
         ...defaultConfig.module,

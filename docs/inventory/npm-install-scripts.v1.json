@@ -44,33 +44,13 @@
     },
     {
       "path": "node_modules/esbuild",
-      "version": "0.27.7",
-      "integrity": "sha512-IxpibTjyVnmrIQo5aqNpCgoACA/dTKLTlhMHihVHhdkxKyPO1uBBthumT0rdHmcsk9uMonIWS0m4FljWzILh3w==",
+      "version": "0.28.2",
+      "integrity": "sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==",
       "lifecycle": "postinstall",
       "command": "node install.js",
       "decision": "allow-locked",
       "scope": "development",
       "reason": "Development-only bundler for the reader browser fixtures; the script selects the platform binary."
-    },
-    {
-      "path": "node_modules/playwright/node_modules/fsevents",
-      "version": "2.3.2",
-      "integrity": "sha512-xiqMQR4xAeHTuB9uWm+fFRcIOgKBMiOBP+eXiyT7jsgVCq1bkVygt00oASowB7EdtpOHaaPgKt812P9ab+DDKA==",
-      "lifecycle": "install",
-      "command": "node-gyp rebuild",
-      "decision": "allow-locked",
-      "scope": "development-optional-darwin",
-      "reason": "Optional Playwright macOS filesystem watcher native build; absent and not executed on the Linux evidence host, but exact registry lifecycle metadata and lock integrity were reviewed."
-    },
-    {
-      "path": "node_modules/unrs-resolver",
-      "version": "1.12.2",
-      "integrity": "sha512-dmlRxBJJayXjqTwC+JtF1HhJmgf3ftQ3YejFcZrf4+KKtJv0qDsK1pjqaaVjG7wJ5NJ6UVP1OqRMQ71Z4C3rxQ==",
-      "lifecycle": "postinstall",
-      "command": "node postinstall.js",
-      "decision": "allow-locked",
-      "scope": "development",
-      "reason": "Development resolver with locked optional native bindings. Its reviewed napi-postinstall helper can install or download a missing binding; this fallback is not shipped in the plugin archive."
     }
   ]
 }

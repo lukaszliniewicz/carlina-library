@@ -179,7 +179,7 @@ test('Free Library neutral theme tokens take precedence over host, WordPress, an
             '--free-library-theme-font-heading',
             '--iarf-font-heading',
             '--wp--preset--font-family--heading',
-            'sans-serif',
+            'var(--free-library-font-body)',
         ],
         ['--free-library-radius', '--free-library-theme-radius', '--iarf-radius-md', '', '0.5rem'],
     ];

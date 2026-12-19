@@ -406,7 +406,12 @@ fi
 printf 'Node %s, PHP %s\n' "${NODE_VERSION:-missing}" "${PHP_VERSION:-missing}"
 
 for selected in "${SELECTED_JOBS[@]}"; do
-    if ! run_selected_job "${selected}"; then
+    # Call the dispatcher as a plain command: inside an `if !` condition Bash
+    # suppresses errexit even in run_step's subshell, so a multi-command step
+    # could fail and still report success.
+    run_selected_job "${selected}"
+    selected_status=$?
+    if [ "${selected_status}" -ne 0 ]; then
         FAIL_COUNT=$((FAIL_COUNT + 1))
         FAILED_STEPS="${FAILED_STEPS}${selected} :: not run"$'\n'
     fi

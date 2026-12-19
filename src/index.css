@@ -103,7 +103,10 @@
         );
         --free-library-font-heading: var(
             --free-library-theme-font-heading,
-            var(--iarf-font-heading, var(--wp--preset--font-family--heading, sans-serif))
+            var(
+                --iarf-font-heading,
+                var(--wp--preset--font-family--heading, var(--free-library-font-body))
+            )
         );
         --free-library-radius: var(--free-library-theme-radius, var(--iarf-radius-md, 0.5rem));
         --free-library-focus-ring: var(--free-library-theme-focus-ring, rgba(36, 111, 189, 0.16));
