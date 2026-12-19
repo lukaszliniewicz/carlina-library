@@ -481,8 +481,10 @@ test('the export refuses to rewrite a symlinked third-party inventory', async (t
         }),
         /third-party-components\.json: it is a symlink/,
     );
-    // The rewrite must not have written through the link to its target.
-    assert.deepEqual(JSON.parse(await readFile(inventoryTarget, 'utf8')), inventory);
+    // The tree is written before the refusal, so the exported link's target is
+    // the file a write-through would change, not the fixture in the source repo.
+    const exportedTarget = path.join(dest, 'free-library', 'inventory-target.json');
+    assert.deepEqual(JSON.parse(await readFile(exportedTarget, 'utf8')), inventory);
 });
 
 test('an exported package.json and manifest pass the format gate', async (t) => {

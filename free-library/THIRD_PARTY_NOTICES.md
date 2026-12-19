@@ -283,32 +283,32 @@ bundled.
 - `@dnd-kit/core`@6.3.1: Copyright (c) 2021, Claudéric Demers
 - `@dnd-kit/sortable`@10.0.0: Copyright (c) 2021, Claudéric Demers
 - `@dnd-kit/utilities`@3.2.2: Copyright (c) 2021, Claudéric Demers
-- `@tiptap/core`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-blockquote`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-bold`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-bullet-list`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-code`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-code-block`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-document`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-dropcursor`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-gapcursor`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-hard-break`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-heading`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-horizontal-rule`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-italic`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-link`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-list`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-list-item`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-list-keymap`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-ordered-list`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-paragraph`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-strike`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-text`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extension-underline`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/extensions`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/pm`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/react`@3.31.3: Copyright (c) 2025, Tiptap GmbH
-- `@tiptap/starter-kit`@3.31.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/core`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-blockquote`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-bold`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-bullet-list`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-code`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-code-block`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-document`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-dropcursor`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-gapcursor`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-hard-break`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-heading`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-horizontal-rule`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-italic`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-link`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-list`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-list-item`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-list-keymap`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-ordered-list`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-paragraph`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-strike`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-text`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extension-underline`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/extensions`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/pm`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/react`@3.35.3: Copyright (c) 2025, Tiptap GmbH
+- `@tiptap/starter-kit`@3.35.3: Copyright (c) 2025, Tiptap GmbH
 - `@types/prop-types`@15.7.15: Copyright (c) Microsoft Corporation.
 - `@types/react`@18.3.27: Copyright (c) Microsoft Corporation.
 - `@types/react-dom`@18.3.7: Copyright (c) Microsoft Corporation.
@@ -333,7 +333,7 @@ bundled.
 - `esniff`@2.0.1: Copyright (c) 2013-2024, Mariusz Nowak, @medikoo, medikoo.com; copyright notice and this permission notice appear in all copies.
 - `event-emitter`@0.3.5: Copyright (C) 2012-2015 Mariusz Nowak (www.medikoo.com)
 - `ext`@1.7.0: Copyright (c) 2011-2022, Mariusz Nowak, @medikoo, medikoo.com; copyright notice and this permission notice appear in all copies.
-- `fast-equals`@5.4.2: Copyright (c) 2025 Tony Quetano
+- `fast-equals`@5.4.8: Copyright (c) 2025 Tony Quetano
 - `gettext-parser`@1.4.0: Copyright (c) 2014-2015 Andris Reinman
 - `header-case`@2.0.4: Copyright (c) 2014 Blake Embrey (hello@blakeembrey.com)
 - `iconv-lite`@0.6.3: Copyright (c) 2011 Alexander Shtuchkin
@@ -341,12 +341,12 @@ bundled.
 - `inherits`@2.0.4: Copyright (c) Isaac Z. Schlueter; copyright notice and this permission notice appear in all copies.
 - `is-plain-object`@5.1.0: Copyright (c) 2014-2017, Jon Schlinkert.
 - `js-tokens`@4.0.0: Copyright (c) 2014, 2015, 2016, 2017, 2018 Simon Lydell
-- `jszip`@3.10.1: Copyright (c) 2009-2016 Stuart Knightley, David Duponchel, Franz Buchinger, António Afonso
+- `jszip`@3.10.2: Copyright (c) 2009-2016 Stuart Knightley, David Duponchel, Franz Buchinger, António Afonso
 - `jszip/node_modules/readable-stream`@2.3.8: Copyright Node.js contributors. All rights reserved.; Copyright Joyent, Inc. and other Node contributors. All rights reserved.
 - `jszip/node_modules/safe-buffer`@5.1.2: Copyright (c) Feross Aboukhadijeh
 - `jszip/node_modules/string_decoder`@1.1.1: Copyright Node.js contributors. All rights reserved.; Copyright Joyent, Inc. and other Node contributors. All rights reserved.
 - `lie`@3.3.0: Copyright (c) 2014-2018 Calvin Metcalf, Jordan Harband
-- `linkifyjs`@4.3.3: Copyright (c) 2024 Nick Frasser
+- `linkifyjs`@4.4.0: Copyright (c) 2024 Nick Frasser
 - `localforage`@1.10.0: copyright notice that is included in or attached to the work; copyright license to reproduce, prepare Derivative Works of; Copyright 2014 Mozilla
 - `localforage/node_modules/lie`@3.1.1: Copyright (c) 2014 Calvin Metcalf
 - `lodash`@4.18.1: Copyright OpenJS Foundation and other contributors; Copyright and related rights for sample code are waived via CC0. Sample
@@ -365,19 +365,19 @@ bundled.
 - `path-case`@3.0.4: Copyright (c) 2014 Blake Embrey (hello@blakeembrey.com)
 - `pdfjs-dist`@5.4.296: copyright notice that is included in or attached to the work; copyright license to reproduce, prepare Derivative Works of
 - `process-nextick-args`@2.0.1: Copyright (c) 2015 Calvin Metcalf
-- `prosemirror-changeset`@2.4.2: Copyright (C) 2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+- `prosemirror-changeset`@2.4.7: Copyright (C) 2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
 - `prosemirror-commands`@1.7.2: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
-- `prosemirror-dropcursor`@1.8.2: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+- `prosemirror-dropcursor`@1.8.4: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
 - `prosemirror-gapcursor`@1.4.1: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
-- `prosemirror-history`@1.5.0: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
-- `prosemirror-inputrules`@1.5.1: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+- `prosemirror-history`@1.5.3: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+- `prosemirror-inputrules`@1.7.0: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
 - `prosemirror-keymap`@1.2.3: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
-- `prosemirror-model`@1.25.11: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
-- `prosemirror-schema-list`@1.5.1: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+- `prosemirror-model`@1.25.13: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+- `prosemirror-schema-list`@1.6.1: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
 - `prosemirror-state`@1.4.4: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
 - `prosemirror-tables`@1.8.5: Copyright (C) 2015-2016 by Marijn Haverbeke <marijnh@gmail.com> and others
-- `prosemirror-transform`@1.12.1: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
-- `prosemirror-view`@1.42.3: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+- `prosemirror-transform`@1.13.0: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+- `prosemirror-view`@1.44.4: Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
 - `react`@18.3.1: Copyright (c) Facebook, Inc. and its affiliates.
 - `react-dom`@18.3.1: Copyright (c) Facebook, Inc. and its affiliates.
 - `react-pdf`@10.4.1: Copyright (c) 2017–2024 Wojciech Maj
@@ -397,7 +397,7 @@ bundled.
 - `tslib`@2.8.1: Copyright (c) Microsoft Corporation.
 - `type`@2.7.3: Copyright (c) 2019-2024, Mariusz Nowak, @medikoo, medikoo.com; copyright notice and this permission notice appear in all copies.
 - `upper-case-first`@2.0.2: Copyright (c) 2014 Blake Embrey (hello@blakeembrey.com)
-- `use-sync-external-store`@1.6.0: Copyright (c) Meta Platforms, Inc. and affiliates.
+- `use-sync-external-store`@1.7.0: Copyright (c) Meta Platforms, Inc. and affiliates.
 - `util-deprecate`@1.0.2: Copyright (c) 2014 Nathan Rajlich <nathan@tootallnate.net>
 - `w3c-keyname`@2.2.8: Copyright (C) 2016 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
 - `warning`@4.0.3: Copyright (c) 2013-present, Facebook, Inc.

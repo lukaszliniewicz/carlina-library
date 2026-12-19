@@ -1,7 +1,7 @@
 {
     "schema_version": 1,
     "source_ref": "main",
-    "source_commit": "6c2f2a4531f0da63056b7ad10ee4b7ec91dbe134",
+    "source_commit": "222f8eb172f921da4423d076c47e90a256eec6fa",
     "files": [
         {
             "path": ".coderabbit.yaml",
@@ -1597,7 +1597,7 @@
             "type": "file",
             "mode": "0644",
             "size": 25797,
-            "sha256": "ff49c9879f5b111fc443749de635bcbc650fde660bceb9b6c9132dbccf83ebea"
+            "sha256": "258bc4b0716e4a032b97949594cd6af79e0e11a9751625062241c702d7cc6e5a"
         },
         {
             "path": "free-library/TRANSLATION_GUIDANCE.md",
@@ -5306,8 +5306,8 @@
             "path": "scripts/public-tree/public-tree.test.mjs",
             "type": "file",
             "mode": "0644",
-            "size": 21077,
-            "sha256": "24d21dcc7eda8eb0b2fe6fcc56de9cfafd3c55087b891a0f72df7934d0c7a1c8"
+            "size": 21250,
+            "sha256": "9211509e1bac91bd7b076b1d666776418a46d507b38409eabae4dd51cd4885bb"
         },
         {
             "path": "scripts/review-vendor.mjs",
