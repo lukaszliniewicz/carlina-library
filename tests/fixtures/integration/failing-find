@@ -1,0 +1,6 @@
+#!/bin/sh
+
+# GNU-find-compatible command shape for the disposable failure lane.  The
+# runner supplies the fixed eight arguments; emit one valid frame, then fail.
+printf 'one\0'
+exit 23

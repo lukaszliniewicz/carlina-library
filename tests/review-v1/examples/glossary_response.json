@@ -1,0 +1,16 @@
+{
+    "contract": 1,
+    "language": "pl",
+    "terms": [
+        {
+            "source": "religious freedom",
+            "target": "wolność religijna",
+            "note": "Termin ustalony w glosariuszu IARF."
+        },
+        {
+            "source": "Council",
+            "target": "Rada",
+            "note": "Organ zarządzający IARF."
+        }
+    ]
+}

@@ -1,0 +1,100 @@
+x-runtime: &runtime
+    WORDPRESS_DB_HOST: db:3306
+    WORDPRESS_DB_NAME: mcp_editor
+    WORDPRESS_DB_USER: mcp_editor
+    WORDPRESS_DB_PASSWORD: ${QUAL_DB_PASSWORD}
+    WORDPRESS_TABLE_PREFIX: wp_
+    MCP_EDITOR_PORT: ${QUAL_PORT:-0}
+    MCP_EDITOR_EXPECTED_PHP_VERSION: ${QUAL_PHP_VERSION}
+    WORDPRESS_CONFIG_EXTRA: |
+        define('WP_HOME', trim((string) file_get_contents('/run/mcp-editor-runtime/origin')) . (getenv('MCP_EDITOR_OAUTH_SUBPATH') ?: ''));
+        define('WP_SITEURL', WP_HOME);
+        define('WP_ENVIRONMENT_TYPE', 'local');
+        define('WP_HTTP_BLOCK_EXTERNAL', true);
+        define('DISABLE_WP_CRON', true);
+        define('AUTOMATIC_UPDATER_DISABLED', true);
+        define('WP_AUTO_UPDATE_CORE', false);
+        define('DISALLOW_FILE_MODS', true);
+        if ('1' === getenv('MCP_EDITOR_COMPOSITION')) {
+            define('WP_MEMORY_LIMIT', '512M');
+            define('WP_MAX_MEMORY_LIMIT', '512M');
+        }
+        @ini_set('display_errors', '0');
+        @ini_set('log_errors', '0');
+
+x-build: &build
+    context: .
+    dockerfile: Dockerfile
+    network: none
+    args:
+        WORDPRESS_BASE: ${QUAL_WORDPRESS_BASE}
+        CLI_BASE: ${QUAL_CLI_BASE}
+
+x-volumes: &volumes
+    - wordpress_files:/var/www/html
+    - editor_runtime:/run/mcp-editor-runtime
+    - ${QUAL_TLS_DIRECTORY}:/run/mcp-editor-tls:ro,z
+    - ${QUAL_PLUGIN_DIRECTORY}:/var/www/html/wp-content/plugins/free-library:ro,z
+    - ./:/qualification:ro,z
+    - ./apache.conf:/etc/apache2/sites-enabled/000-default.conf:ro,z
+
+services:
+    db:
+        image: ${QUAL_MYSQL_IMAGE}
+        environment:
+            MYSQL_DATABASE: mcp_editor
+            MYSQL_USER: mcp_editor
+            MYSQL_PASSWORD: ${QUAL_DB_PASSWORD}
+            MYSQL_ROOT_PASSWORD: ${QUAL_DB_ROOT_PASSWORD}
+            MYSQL_INITDB_SKIP_TZINFO: '1'
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    'mysqladmin ping -h 127.0.0.1 --protocol=tcp -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent',
+                ]
+            interval: 3s
+            timeout: 5s
+            retries: 30
+            start_period: 10s
+        volumes:
+            - database:/var/lib/mysql
+        networks:
+            - default
+
+    wordpress:
+        image: ${QUAL_IMAGE}
+        build: *build
+        ports:
+            - '127.0.0.1::443'
+        depends_on:
+            db:
+                condition: service_healthy
+        environment: *runtime
+        volumes: *volumes
+        networks:
+            - default
+            - ingress
+
+    cli:
+        image: ${QUAL_IMAGE}
+        build: *build
+        profiles: [cli]
+        user: '33:33'
+        environment: *runtime
+        working_dir: /var/www/html
+        entrypoint: [wp]
+        volumes: *volumes
+        networks:
+            - default
+
+volumes:
+    database:
+    wordpress_files:
+    editor_runtime:
+
+networks:
+    default:
+        internal: true
+    ingress:
+        internal: false

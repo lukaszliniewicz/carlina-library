@@ -1,0 +1,15 @@
+{
+    "key": "cue:1",
+    "label": "Passage 1",
+    "context": null,
+    "format": "html",
+    "line_breaks": null,
+    "source": "Welcome to the session.",
+    "working": "Willkommen zur Sitzung.",
+    "live": "Willkommen zur Sitzung.",
+    "fingerprint": "c1a2b3d4e5f60718293a4b5c6d7e8f90",
+    "source_changed": false,
+    "start_ms": 723000,
+    "end_ms": 729000,
+    "live_changed": false
+}

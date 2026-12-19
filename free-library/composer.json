@@ -1,0 +1,20 @@
+{
+    "name": "lukaszliniewicz/carlina-library",
+    "description": "Carlina Library WordPress plugin with standalone catalogue and optional Network/LMS integration.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=8.2",
+        "google/apiclient": "^2.15",
+        "psr/cache": "^1.0 || ^2.0"
+    },
+    "scripts": {
+        "pre-autoload-dump": "Google\\Task\\Composer::cleanup"
+    },
+    "extra": {
+        "google/apiclient-services": [
+            "Drive",
+            "YouTube"
+        ]
+    }
+}

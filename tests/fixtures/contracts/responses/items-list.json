@@ -1,0 +1,78 @@
+[
+    {
+        "id": 1,
+        "language_code": "en",
+        "title": "The Lantern and the Ledger",
+        "slug": "the-lantern-and-the-ledger",
+        "description": "<p>A synthetic book used by the request contract.</p>\n",
+        "date_display": "2026",
+        "item_author": "Contract Author 2",
+        "is_recommendation": false,
+        "is_unlisted": false,
+        "visibility": "public",
+        "content_summary": {
+            "readable": false,
+            "watchable": false,
+            "downloadable": false
+        },
+        "terms": {
+            "type": [
+                {
+                    "name": "Contract Type",
+                    "slug": "contract-type"
+                }
+            ]
+        },
+        "media_type": "document",
+        "assets": [],
+        "translations": [],
+        "subtitles": [],
+        "authors_full": [
+            {
+                "display_name": "Contract Author 2",
+                "id": "2",
+                "name": "Contract Author 2",
+                "role": "author",
+                "permalink": ""
+            }
+        ],
+        "library_permalink": "",
+        "permalink": "",
+        "thumbnail_image": null,
+        "thumbnail_url": null,
+        "capabilities": {
+            "edit": true,
+            "delete": true,
+            "share": true,
+            "read_content": true,
+            "highlight": true
+        },
+        "is_highlighted": false,
+        "source_language": "en",
+        "requested_language": "en",
+        "resolved_language": "en",
+        "resource_languages": [
+            "en",
+            "de"
+        ],
+        "access_level": "default",
+        "date_created": "<datetime>",
+        "date_modified": "<datetime>",
+        "status": "publish",
+        "parent_id": 0,
+        "menu_order": "0",
+        "publisher": "Contract Press",
+        "author_id": "1",
+        "submitter": null,
+        "available_languages": [
+            {
+                "language": "en",
+                "delivery_level": "text",
+                "text": true,
+                "subtitles": false,
+                "audio": false
+            }
+        ],
+        "cover_url": null
+    }
+]

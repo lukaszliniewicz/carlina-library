@@ -1,0 +1,97 @@
+{
+    "contract": 1,
+    "result": "published",
+    "item": {
+        "ref": "subtitle.12345",
+        "kind": "subtitle",
+        "title": "Sitzung 4, Deutsch",
+        "source_title": "Session 4",
+        "state": "to_review",
+        "flags": {
+            "source_changed": false,
+            "has_draft": true,
+            "submitted": false,
+            "waiting": false
+        },
+        "suggestion_count": 0,
+        "revision": 7,
+        "live": {
+            "mode": "model",
+            "version": 12,
+            "published_at": "2026-11-30T14:05:00Z",
+            "published_by": {
+                "id": 1,
+                "name": "Luke Liniewicz"
+            },
+            "worker": "agent-7b",
+            "reviewed_by": null,
+            "reviewed_at": null,
+            "reviewed_via": null
+        },
+        "machine_checked": null,
+        "urls": {
+            "source": null,
+            "translation": null
+        },
+        "within": [
+            {
+                "ref": "course.74",
+                "label": "Faith and Freedom"
+            },
+            {
+                "ref": "session.310",
+                "label": "Session 4"
+            }
+        ],
+        "opens": "editor",
+        "open_url": null,
+        "updated_at": "2026-12-06T09:12:00Z",
+        "media": {
+            "kind": "youtube",
+            "youtube_id": "dQw4w9WgXcQ",
+            "src": null,
+            "offset_ms": 0
+        },
+        "waiting": null,
+        "language": "de",
+        "dir": "ltr",
+        "source_language": "en",
+        "source_hash": "3f7a9c1e5b8d2f4a6c0e9b7d1f3a5c7e8b2d4f6a0c1e3b5d7f9a2c4e6b8d0f1a",
+        "passages": [],
+        "passages_total": 0,
+        "written_by": {
+            "id": 7,
+            "name": "Anna Kowalska"
+        },
+        "written_as": "person",
+        "handed_in": null,
+        "returned": null,
+        "suggestions": [],
+        "can": {
+            "view": true,
+            "take": true,
+            "save": true,
+            "confirm": false,
+            "submit": true,
+            "publish": false,
+            "publish_model": false,
+            "check": false,
+            "accept": false,
+            "return": false,
+            "restore": false,
+            "withdraw": false,
+            "discard": true,
+            "suggest": false,
+            "take_back": false
+        },
+        "next": null
+    },
+    "passages": [
+        {
+            "key": "cue:2",
+            "reason": "live_changed",
+            "text": "Wir beginnen mit dem Gebet.",
+            "placed": "cue:2"
+        }
+    ]
+}

@@ -1,0 +1,73 @@
+# ----------------------------------------------------------------------
+# Node.js / NPM / Build
+# ----------------------------------------------------------------------
+# Massive dependency folder - never commit this
+node_modules/
+/dist/
+
+# Logs
+npm-debug.log
+yarn-error.log
+lerna-debug.log
+
+# ----------------------------------------------------------------------
+# Build Outputs (Compiled React/CSS)
+# ----------------------------------------------------------------------
+# OPTION A: If you use a deployment pipeline (GitHub Actions/CI), 
+# keep this uncommented to keep your repo clean.
+# build/
+
+# OPTION B: If you deploy by just FTPing files or git pulling on the server,
+# comment out 'build/' below so your compiled JS/CSS is included in the repo.
+# build/
+
+# ----------------------------------------------------------------------
+# PHP / Composer
+# ----------------------------------------------------------------------
+# PHP dependencies
+vendor/
+
+# If you want to lock versions strictly, commit composer.lock. 
+# If writing a library/plugin for others, usually ignore it.
+# composer.lock
+
+# ----------------------------------------------------------------------
+# OS / System Files
+# ----------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ----------------------------------------------------------------------
+# IDE / Editor Settings
+# ----------------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ----------------------------------------------------------------------
+# Environment & Security
+# ----------------------------------------------------------------------
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.aider*
+.cecli*
+
+# Local analysis artifacts
+.cache/
+__pycache__/
+graphify-out/
+.serena/
+
+# Local previews, downloaded research files, and temporary release work
+/output/
+/tmp/

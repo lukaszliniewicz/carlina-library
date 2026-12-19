@@ -1,0 +1,5 @@
+{
+    "version": 1,
+    "vendorDir": "free-library/includes/appearance-v1",
+    "boundary": "src/utils/appearanceBoundary.ts"
+}

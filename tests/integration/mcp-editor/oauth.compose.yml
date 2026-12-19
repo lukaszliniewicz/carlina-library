@@ -1,0 +1,27 @@
+# Optional layer used only after the native acceptance has passed. Keeping this
+# mount out of the initial WordPress container preserves the native lane's
+# explicit assertion that MCP Connect is absent.
+services:
+    wordpress:
+        environment:
+            QUAL_CONNECT_DIRECTORY: /var/www/html/wp-content/plugins/wp-mcp-connect
+            MCP_EDITOR_OAUTH_SUBPATH: ${QUAL_OAUTH_SUBPATH:-}
+            HTTPS_PROXY: http://127.0.0.1:9
+            HTTP_PROXY: http://127.0.0.1:9
+            ALL_PROXY: http://127.0.0.1:9
+            NO_PROXY: localhost,127.0.0.1,wordpress,db
+        ports: !override
+            - '127.0.0.1:${QUAL_PORT}:443'
+        volumes:
+            - ${QUAL_CONNECT_DIRECTORY:?}:/var/www/html/wp-content/plugins/wp-mcp-connect:ro,z
+
+    cli:
+        environment:
+            QUAL_CONNECT_DIRECTORY: /var/www/html/wp-content/plugins/wp-mcp-connect
+            MCP_EDITOR_OAUTH_SUBPATH: ${QUAL_OAUTH_SUBPATH:-}
+            HTTPS_PROXY: http://127.0.0.1:9
+            HTTP_PROXY: http://127.0.0.1:9
+            ALL_PROXY: http://127.0.0.1:9
+            NO_PROXY: localhost,127.0.0.1,wordpress,db
+        volumes:
+            - ${QUAL_CONNECT_DIRECTORY:?}:/var/www/html/wp-content/plugins/wp-mcp-connect:ro,z

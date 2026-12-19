@@ -1,0 +1,306 @@
+{
+    "schema_version": 1,
+    "families": {
+        "literata": {
+            "version": "5.3.0",
+            "source": "https://registry.npmjs.org/@fontsource/literata/-/literata-5.3.0.tgz",
+            "archive_sha256": "b9335958dc362b0e7e4268098550bc0cb93ab4c68a2db9bc48c67154abbd75c9",
+            "license": "OFL-1.1",
+            "license_file": "literata-LICENSE.txt",
+            "license_sha256": "9895ebc015226accf416b758ac1ca02a2fb4f83a89d316791ef697c3dc0852aa",
+            "faces": [
+                {
+                    "file": "literata-latin-400-italic.woff2",
+                    "weight": "400",
+                    "style": "italic",
+                    "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+                    "bytes": 21148,
+                    "sha256": "1e98bfbbb4eb8177b9c21b3fd526e1118c4835d21ff870c0d1c25b1ef4409fba"
+                },
+                {
+                    "file": "literata-latin-400-normal.woff2",
+                    "weight": "400",
+                    "style": "normal",
+                    "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+                    "bytes": 20420,
+                    "sha256": "a60c193b55766b68b922e2327e15c2d8c145532f283a27c3411b9c47a8583d18"
+                },
+                {
+                    "file": "literata-latin-700-italic.woff2",
+                    "weight": "700",
+                    "style": "italic",
+                    "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+                    "bytes": 22900,
+                    "sha256": "8a42dbed45f1855e2dcad9709173019013991c32aa71356e80a1e0ee9bb76763"
+                },
+                {
+                    "file": "literata-latin-700-normal.woff2",
+                    "weight": "700",
+                    "style": "normal",
+                    "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+                    "bytes": 22004,
+                    "sha256": "1f2985e0fc368aac76f95b847cd05ef6ec4bac2733a648098c62edf990756cf5"
+                },
+                {
+                    "file": "literata-latin-ext-400-italic.woff2",
+                    "weight": "400",
+                    "style": "italic",
+                    "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF",
+                    "bytes": 17576,
+                    "sha256": "3c5b9d0314198a54521c8ad5e418f608d6b1ed20d576f93bcbb7a498889b0083"
+                },
+                {
+                    "file": "literata-latin-ext-400-normal.woff2",
+                    "weight": "400",
+                    "style": "normal",
+                    "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF",
+                    "bytes": 17616,
+                    "sha256": "726e1239ef9ece4c26f06475f1d35419932e8b0ce0084451110a739dd36c7a14"
+                },
+                {
+                    "file": "literata-latin-ext-700-italic.woff2",
+                    "weight": "700",
+                    "style": "italic",
+                    "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF",
+                    "bytes": 19184,
+                    "sha256": "07ed1258c20de131a05459468f60d9aaf1a513cac0aaa0ef4fde5d09d9474176"
+                },
+                {
+                    "file": "literata-latin-ext-700-normal.woff2",
+                    "weight": "700",
+                    "style": "normal",
+                    "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF",
+                    "bytes": 19080,
+                    "sha256": "559ab7b701f4d2e40d3d78832fb199a0bcb6a6ce50dfbcb1319b904827214c39"
+                }
+            ]
+        },
+        "source-serif-4": {
+            "version": "5.3.0",
+            "source": "https://registry.npmjs.org/@fontsource/source-serif-4/-/source-serif-4-5.3.0.tgz",
+            "archive_sha256": "8e80168e17a799995fb6cae53f2bde848d6f9ca4e5d282b297b5d40c86d4d545",
+            "license": "OFL-1.1",
+            "license_file": "source-serif-4-LICENSE.txt",
+            "license_sha256": "18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3",
+            "faces": [
+                {
+                    "file": "source-serif-4-latin-400-italic.woff2",
+                    "weight": "400",
+                    "style": "italic",
+                    "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+                    "bytes": 20092,
+                    "sha256": "882b7c150c29f29d4f8daae6b8dcae8662aac7f28ca34b34615305154136ecfd"
+                },
+                {
+                    "file": "source-serif-4-latin-400-normal.woff2",
+                    "weight": "400",
+                    "style": "normal",
+                    "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+                    "bytes": 20088,
+                    "sha256": "02194deb92d3975dd30e11a3824a1f1db32b48c93654e60560cb81ce8e7b5f95"
+                },
+                {
+                    "file": "source-serif-4-latin-700-italic.woff2",
+                    "weight": "700",
+                    "style": "italic",
+                    "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+                    "bytes": 21484,
+                    "sha256": "700a80f147fe1cf69dac97c3fe0245efbbff8b46fc41d2d46d6ef0b0a4ab22d8"
+                },
+                {
+                    "file": "source-serif-4-latin-700-normal.woff2",
+                    "weight": "700",
+                    "style": "normal",
+                    "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+                    "bytes": 21716,
+                    "sha256": "7691c51bc286a9014db0048277d2c3f2ad0a90b533dc8adfb16cb22a95390d39"
+                },
+                {
+                    "file": "source-serif-4-latin-ext-400-italic.woff2",
+                    "weight": "400",
+                    "style": "italic",
+                    "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF",
+                    "bytes": 18480,
+                    "sha256": "d05b8e57c5d272963ec3777e97e215aec2f8eddb06a06530d6717e9981d9d791"
+                },
+                {
+                    "file": "source-serif-4-latin-ext-400-normal.woff2",
+                    "weight": "400",
+                    "style": "normal",
+                    "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF",
+                    "bytes": 17828,
+                    "sha256": "cd757b37ff5e4ee2d18c45699df87093d233d98bac45ed682a51505a1914d25c"
+                },
+                {
+                    "file": "source-serif-4-latin-ext-700-italic.woff2",
+                    "weight": "700",
+                    "style": "italic",
+                    "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF",
+                    "bytes": 19152,
+                    "sha256": "7bc7e893676c2cf3b61360cd8933a564400366e1a5be0b8746c9b89569aeb050"
+                },
+                {
+                    "file": "source-serif-4-latin-ext-700-normal.woff2",
+                    "weight": "700",
+                    "style": "normal",
+                    "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF",
+                    "bytes": 18496,
+                    "sha256": "5b09ed06aaa810ae6ef23c97b1c1bcd38d060a2080131232b42ec691b7705533"
+                }
+            ]
+        },
+        "atkinson-hyperlegible": {
+            "version": "5.3.0",
+            "source": "https://registry.npmjs.org/@fontsource/atkinson-hyperlegible/-/atkinson-hyperlegible-5.3.0.tgz",
+            "archive_sha256": "6c22186d05f555e1ebf58431ef2c154445e64b760e381c483a56a0a0c5dc2d43",
+            "license": "OFL-1.1",
+            "license_file": "atkinson-hyperlegible-LICENSE.txt",
+            "license_sha256": "e137caeef2ff7c04fbf87078ad09cf3dcba8a3a58a4aa4e2f399d42c50bc4b18",
+            "faces": [
+                {
+                    "file": "atkinson-hyperlegible-latin-400-italic.woff2",
+                    "weight": "400",
+                    "style": "italic",
+                    "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+                    "bytes": 18292,
+                    "sha256": "bc8825fd435d4aa8e31449937826d583a7daaae15a83832c91b38375131ebf08"
+                },
+                {
+                    "file": "atkinson-hyperlegible-latin-400-normal.woff2",
+                    "weight": "400",
+                    "style": "normal",
+                    "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+                    "bytes": 17208,
+                    "sha256": "d64ba838ef5472bba248620ec4fd8b5aa7cf0db2908e0bb230600caf279ba7bc"
+                },
+                {
+                    "file": "atkinson-hyperlegible-latin-700-italic.woff2",
+                    "weight": "700",
+                    "style": "italic",
+                    "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+                    "bytes": 18484,
+                    "sha256": "73e0c9e1e284128dda599558f7c15bd5f3c056442c31dfae950528a16b3835cf"
+                },
+                {
+                    "file": "atkinson-hyperlegible-latin-700-normal.woff2",
+                    "weight": "700",
+                    "style": "normal",
+                    "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+                    "bytes": 17524,
+                    "sha256": "140e2bd25a7315c8a062508391426b0d8c3297400c947b8d847be28f73a199f0"
+                },
+                {
+                    "file": "atkinson-hyperlegible-latin-ext-400-italic.woff2",
+                    "weight": "400",
+                    "style": "italic",
+                    "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF",
+                    "bytes": 9796,
+                    "sha256": "90d887d541fe6e912d15f826aae6ca1190efcf172b65401704472475ed771049"
+                },
+                {
+                    "file": "atkinson-hyperlegible-latin-ext-400-normal.woff2",
+                    "weight": "400",
+                    "style": "normal",
+                    "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF",
+                    "bytes": 9384,
+                    "sha256": "61eeb0eb8b881a84d069e67be1723f5b353b0b9b866ad8e7ad9dba66cdc4dabd"
+                },
+                {
+                    "file": "atkinson-hyperlegible-latin-ext-700-italic.woff2",
+                    "weight": "700",
+                    "style": "italic",
+                    "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF",
+                    "bytes": 9920,
+                    "sha256": "43471ea6265ba9619c8c12d3f9f53c9e1741fa3af69f6b658100a841b09398c8"
+                },
+                {
+                    "file": "atkinson-hyperlegible-latin-ext-700-normal.woff2",
+                    "weight": "700",
+                    "style": "normal",
+                    "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF",
+                    "bytes": 9372,
+                    "sha256": "840ced16f975d8abc2594b436d0206649e0c2a7327e36750ff849d3d37c3c02e"
+                }
+            ]
+        },
+        "lexend": {
+            "version": "5.3.0",
+            "source": "https://registry.npmjs.org/@fontsource/lexend/-/lexend-5.3.0.tgz",
+            "archive_sha256": "177823a5ee0766cc0a258ebce0e439587b49552180760931b07c44be66517826",
+            "license": "OFL-1.1",
+            "license_file": "lexend-LICENSE.txt",
+            "license_sha256": "cdfed8f91b0660b004befb744757918b7c7d40dc2201b6c6d0a86b2fab9408f8",
+            "faces": [
+                {
+                    "file": "lexend-latin-400-normal.woff2",
+                    "weight": "400",
+                    "style": "normal",
+                    "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+                    "bytes": 14476,
+                    "sha256": "0601e0a909219a542cdd581e3f8f1ff8fb208978cbc9bca1c90df02fd8062bb1"
+                },
+                {
+                    "file": "lexend-latin-700-normal.woff2",
+                    "weight": "700",
+                    "style": "normal",
+                    "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+                    "bytes": 14808,
+                    "sha256": "52dcdaa127bac4a5ea4c39ee17a3f454ceacc18d9f2a45cc453eeab68d378588"
+                },
+                {
+                    "file": "lexend-latin-ext-400-normal.woff2",
+                    "weight": "400",
+                    "style": "normal",
+                    "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF",
+                    "bytes": 13144,
+                    "sha256": "b7289189cf6efefd520224a63a24bc02054f8566f33e39ce9d1a448ccd8a40a4"
+                },
+                {
+                    "file": "lexend-latin-ext-700-normal.woff2",
+                    "weight": "700",
+                    "style": "normal",
+                    "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF",
+                    "bytes": 13708,
+                    "sha256": "5ae459b6dc29461eab9f02d0ff4395d3842d6bdf280e8224a79ab2667e65ee2f"
+                }
+            ]
+        },
+        "opendyslexic": {
+            "version": "1824da5c0e41dc3e13ffc7f3a636dcaf695d61b7",
+            "source": "https://github.com/antijingoist/opendyslexic/tree/1824da5c0e41dc3e13ffc7f3a636dcaf695d61b7",
+            "license": "OFL-1.1",
+            "license_file": "opendyslexic-LICENSE.txt",
+            "license_sha256": "caafcccfb70fc72458fcbda812ec8f0a06cb300cbabb87eabbb30b946124394b",
+            "faces": [
+                {
+                    "file": "OpenDyslexic-Regular.woff2",
+                    "weight": "400",
+                    "style": "normal",
+                    "bytes": 103336,
+                    "sha256": "0441bc21071e42db57c217f93fbc48d3b55a2987c02814c94dc93621c42e8695"
+                },
+                {
+                    "file": "OpenDyslexic-Bold.woff2",
+                    "weight": "700",
+                    "style": "normal",
+                    "bytes": 108068,
+                    "sha256": "b534a0b84ef3cca941ebdb506ce3f4e0010aa4ef881271bac8b6959dbf694fbf"
+                },
+                {
+                    "file": "OpenDyslexic-Italic.woff2",
+                    "weight": "400",
+                    "style": "italic",
+                    "bytes": 107968,
+                    "sha256": "b18685dcb99b4ba903549d215c0ae2ab39a5087097614fd4100ae6d387332b47"
+                },
+                {
+                    "file": "OpenDyslexic-Bold-Italic.woff2",
+                    "weight": "700",
+                    "style": "italic",
+                    "bytes": 118048,
+                    "sha256": "1aadc8fa9656c92c09c8194790d0671bcd2b4bd961ba41fb8f7e605e5c493be0"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,73 @@
+/*
+ * The Translations tab in Manage around the shared review styles (contract v1, anatomy 7.2):
+ * only the few parts review.css leaves to its host. Unlayered and loaded after it; nothing
+ * inside .iarf-review is styled with utilities.
+ */
+
+/* Manage owns the h1, so a view's title is an h2 a step below it. */
+.fl-review {
+    --iarf-review-size-title: 1.5rem;
+}
+
+/* The Library's base headings are set tight for its catalogue; these read as the shared ones. */
+.fl-review :is(h2, h3) {
+    letter-spacing: normal;
+}
+
+/* The People link under the role line, for staff. */
+.fl-review-people-link {
+    margin-block: 0.375rem 0;
+}
+
+/* The back line above a view's heading. */
+.fl-review-back {
+    margin: 0 0 0.75rem;
+}
+
+/*
+ * A quiet button in the item's links line (withdraw, delete the draft) reads as one of the
+ * links beside it: the shared button is 44 px tall in its own size and weight, so here its
+ * 44 px target is kept as theirs is, by padding that does not grow the line.
+ */
+.fl-review .iarf-review-item__links .iarf-review-button--quiet {
+    align-self: flex-start;
+    min-block-size: 0;
+    padding-inline: 0;
+    padding-block: max(0px, (44px - 1lh) / 2);
+    margin-block: min(0px, (1lh - 44px) / 2);
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    border-width: 0;
+}
+
+.fl-review-withdraw {
+    margin-block: 2rem 0;
+}
+
+/* Handed-in text shown against the live text; it opens for editing when clicked or focused. */
+.fl-review-compare {
+    cursor: text;
+    border-radius: var(--iarf-review-radius, 4px);
+}
+
+.fl-review-compare:hover {
+    background: var(--iarf-review-sunken, var(--iarf-appearance-sunken, transparent));
+}
+
+/* A dialog's fields stand apart from the buttons under them. */
+.fl-review .iarf-review-dialog :is(.iarf-review-input, .iarf-review-textarea) {
+    margin-block-end: 1rem;
+}
+
+/* The quiet line under the people list's tabs: roles are given on the command line. */
+.fl-review-cli {
+    margin-block: 0 1rem;
+    font-size: 0.875rem;
+    color: var(--iarf-review-muted, var(--iarf-appearance-muted, inherit));
+}
+
+.fl-review-cli code {
+    font-size: 0.95em;
+    overflow-wrap: anywhere;
+}

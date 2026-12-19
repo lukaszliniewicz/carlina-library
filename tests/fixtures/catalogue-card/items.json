@@ -1,0 +1,1868 @@
+[
+    {
+        "id": 101,
+        "title": "Quest for Free Religion (synthetic)",
+        "slug": "quest-synthetic",
+        "description": "<p>ジョージ・M・ウィリアムズによる宗教間対話のための小冊子。宗教、自由、人間の可能性などをめぐる10の討議を収録しています。</p>\n<p>著者が公開のために提供した初期日本語訳（第2稿）です。公開されている英語版は第3稿のため、内容が異なる場合があります。提供原稿の付録A・Bと翻訳に関する注記を保持し、PDFとEPUBで提供します。</p>\n",
+        "status": "publish",
+        "date_created": "2026-10-26 23:07:17",
+        "date_modified": "2026-10-26 23:52:53",
+        "item_author": "George M. Williams",
+        "parent_id": 0,
+        "is_recommendation": false,
+        "tags": null,
+        "is_unlisted": false,
+        "access_level": "public",
+        "menu_order": "0",
+        "submission_reason": "",
+        "date_display": "2026",
+        "date_start": "2026-01-01 00:00:00",
+        "date_end": null,
+        "language_code": "ja",
+        "publisher": "Uniquest Publishing",
+        "container_title": "",
+        "identifier_1": "",
+        "identifier_2": "",
+        "part_detail_1": "",
+        "part_detail_2": "",
+        "extent": "",
+        "lms_mode": false,
+        "extra_data": {
+            "cover_derivatives": {
+                "status": "ready",
+                "source_path": "free-library/items/book958_%e8%87%aa%e7%94%b1%e2%80%90%e5%ae%97%e6%95%99%e3%82%92%e6%b1%82%e3%82%81%e3%81%a6/cover-46abdd6cd1694ef28800698489f2d8a5.jpg",
+                "processed_at": "2026-10-26 23:08:04",
+                "profiles": {
+                    "thumbnail": {
+                        "width": 300,
+                        "height": 425,
+                        "bytes": 33176,
+                        "converter": "wp_image_editor",
+                        "path": "free-library/items/book958_%e8%87%aa%e7%94%b1%e2%80%90%e5%ae%97%e6%95%99%e3%82%92%e6%b1%82%e3%82%81%e3%81%a6/cover-thumb.webp",
+                        "profile": "thumbnail"
+                    },
+                    "og": {
+                        "width": 600,
+                        "height": 849,
+                        "bytes": 117676,
+                        "converter": "wp_image_editor",
+                        "path": "free-library/items/book958_%e8%87%aa%e7%94%b1%e2%80%90%e5%ae%97%e6%95%99%e3%82%92%e6%b1%82%e3%82%81%e3%81%a6/cover-og.webp",
+                        "profile": "og"
+                    }
+                },
+                "converter": "wp_image_editor",
+                "last_error": ""
+            },
+            "bibliography_provenance": {
+                "supplied_by": "Synthetic Supplier",
+                "review_scope": "Synthetic review notes."
+            },
+            "bibliography_language_codes": [
+                "ja"
+            ]
+        },
+        "visibility": "public",
+        "parent_title": null,
+        "parent_slug": null,
+        "content_summary": {
+            "readable": true,
+            "watchable": false,
+            "downloadable": true
+        },
+        "terms": {
+            "type": [
+                {
+                    "name": "Book",
+                    "slug": "book"
+                }
+            ]
+        },
+        "media_type": "document",
+        "type_config": {
+            "capabilities": [
+                "google_books_import"
+            ],
+            "marc_leader": "a",
+            "fields": {
+                "identifier_1": {
+                    "label": "ISBN",
+                    "marc": "020$a",
+                    "type": "text"
+                },
+                "publisher": {
+                    "label": "Publisher",
+                    "marc": "264$b",
+                    "type": "text"
+                },
+                "date_display": {
+                    "label": "Publication Date",
+                    "marc": "264$c",
+                    "type": "date"
+                },
+                "extent": {
+                    "label": "Pages",
+                    "marc": "300$a",
+                    "type": "number"
+                }
+            },
+            "custom_fields": [
+                {
+                    "key": "edition",
+                    "label": "Edition",
+                    "marc": "250$a",
+                    "type": "text"
+                },
+                {
+                    "key": "place_of_publication",
+                    "label": "Place of Publication",
+                    "marc": "264$a",
+                    "type": "text"
+                }
+            ]
+        },
+        "versions": [
+            {
+                "id": 1307,
+                "file_type": "pdf",
+                "source_type": "local_file",
+                "source_value": "protected-local://synthetic/file",
+                "url": "http://localhost/wp-json/free-library/v1/downloads/version/1307?inline=1&media_cap=synthetic",
+                "is_encrypted": false,
+                "original_filename": "quest-for-free-religion-ja.pdf",
+                "language_code": "ja",
+                "variant_label": "",
+                "version_role": "main",
+                "is_primary": true,
+                "timeline_group": "original",
+                "source_version_id": null,
+                "readiness_status": "ready",
+                "playback_compatible": false,
+                "language_label": "日本語"
+            },
+            {
+                "id": 1316,
+                "file_type": "epub",
+                "source_type": "local_file",
+                "source_value": "protected-local://synthetic/file",
+                "url": "http://localhost/wp-json/free-library/v1/downloads/version/1316?inline=1&media_cap=synthetic",
+                "is_encrypted": false,
+                "original_filename": "quest-for-free-religion-ja.epub",
+                "language_code": "ja",
+                "variant_label": "日本語 — 第2稿 (EPUB)",
+                "version_role": "main",
+                "is_primary": true,
+                "timeline_group": "original",
+                "source_version_id": null,
+                "readiness_status": "ready",
+                "playback_compatible": false,
+                "language_label": "日本語"
+            },
+            {
+                "id": 1312,
+                "file_type": "epub",
+                "source_type": "google_drive",
+                "source_value": "synthetic-drive-id",
+                "url": "http://localhost/wp-json/free-library/v1/downloads/version/1312?inline=1&media_cap=synthetic",
+                "is_encrypted": true,
+                "original_filename": "quest-for-free-religion-ja.epub",
+                "language_code": "ja",
+                "variant_label": "旧EPUB — 原稿の目次を含む",
+                "version_role": "main",
+                "is_primary": false,
+                "timeline_group": "original",
+                "source_version_id": 1308,
+                "readiness_status": "ready",
+                "playback_compatible": false,
+                "language_label": "日本語"
+            }
+        ],
+        "assets": [
+            {
+                "id": 1307,
+                "file_type": "pdf",
+                "source_type": "local_file",
+                "source_value": "protected-local://synthetic/file",
+                "url": "http://localhost/wp-json/free-library/v1/downloads/version/1307?inline=1&media_cap=synthetic",
+                "is_encrypted": false,
+                "original_filename": "quest-for-free-religion-ja.pdf",
+                "language_code": "ja",
+                "variant_label": "",
+                "version_role": "main",
+                "is_primary": true,
+                "timeline_group": "original",
+                "source_version_id": null,
+                "readiness_status": "ready",
+                "playback_compatible": false
+            },
+            {
+                "id": 1316,
+                "file_type": "epub",
+                "source_type": "local_file",
+                "source_value": "protected-local://synthetic/file",
+                "url": "http://localhost/wp-json/free-library/v1/downloads/version/1316?inline=1&media_cap=synthetic",
+                "is_encrypted": false,
+                "original_filename": "quest-for-free-religion-ja.epub",
+                "language_code": "ja",
+                "variant_label": "日本語 — 第2稿 (EPUB)",
+                "version_role": "main",
+                "is_primary": true,
+                "timeline_group": "original",
+                "source_version_id": null,
+                "readiness_status": "ready",
+                "playback_compatible": false
+            },
+            {
+                "id": 1312,
+                "file_type": "epub",
+                "source_type": "google_drive",
+                "source_value": "synthetic-drive-id",
+                "url": "http://localhost/wp-json/free-library/v1/downloads/version/1312?inline=1&media_cap=synthetic",
+                "is_encrypted": true,
+                "original_filename": "quest-for-free-religion-ja.epub",
+                "language_code": "ja",
+                "variant_label": "旧EPUB — 原稿の目次を含む",
+                "version_role": "main",
+                "is_primary": false,
+                "timeline_group": "original",
+                "source_version_id": 1308,
+                "readiness_status": "ready",
+                "playback_compatible": false
+            }
+        ],
+        "translations": [
+            {
+                "id": 1391,
+                "file_type": "pdf",
+                "source_type": "local_file",
+                "source_value": "protected-local://synthetic/translation",
+                "source_metadata": {
+                    "path_hint": "synthetic/translation.pdf"
+                },
+                "source_hash": "synthetic-hash",
+                "provider_managed": false,
+                "source_version_id": 1307,
+                "url": "http://localhost/wp-json/free-library/v1/downloads/version/1391?media_cap=synthetic",
+                "is_encrypted": false,
+                "original_filename": "quest-for-free-religion-de.pdf",
+                "language_code": "de",
+                "language_label": "Deutsch",
+                "variant_label": "",
+                "version_role": "translated_document",
+                "is_primary": false,
+                "timeline_group": "original",
+                "readiness_status": "ready",
+                "playback_compatible": false
+            }
+        ],
+        "subtitles": [],
+        "transcripts": [],
+        "authors_full": [
+            {
+                "id": 5,
+                "name": "Synthetic Author",
+                "display_name": "S. Author",
+                "role": "author",
+                "slug": "synthetic-author",
+                "permalink": "http://localhost/library/author/synthetic-author/",
+                "photo_url": "http://localhost/photo/5.jpg",
+                "bio": "A synthetic biography that the card never shows."
+            }
+        ],
+        "submitter": null,
+        "references": [],
+        "library_permalink": "http://localhost/library/item/quest-synthetic/",
+        "permalink": "http://localhost/library/item/quest-synthetic/",
+        "thumbnail_image": null,
+        "thumbnail_url": null,
+        "cover_url": null,
+        "source_url": "http://localhost/wp-json/free-library/v1/downloads/version/1307?inline=1&media_cap=synthetic",
+        "download_url": "http://localhost/wp-json/free-library/v1/downloads/version/1307?inline=1&media_cap=synthetic",
+        "source_type": "local_file",
+        "source_value": "protected-local://synthetic/file",
+        "is_encrypted": false,
+        "original_filename": "quest-for-free-religion-ja.pdf",
+        "youtube_id": null,
+        "subtitle_source_type": null,
+        "subtitle_source_value": null,
+        "subtitle_language": null,
+        "subtitle_filename": null,
+        "can_edit": false,
+        "can_delete": false,
+        "can_share": false,
+        "capabilities": {
+            "edit": false,
+            "delete": false,
+            "share": false,
+            "read_content": true,
+            "highlight": false
+        },
+        "is_highlighted": false,
+        "sibling_translations": [],
+        "language_label": "日本語",
+        "source_language": "ja",
+        "requested_language": "en",
+        "resolved_language": "ja",
+        "fallback_used": true,
+        "media_tracks": [],
+        "available_languages": [
+            {
+                "language": "ja",
+                "delivery_level": "text",
+                "text": true,
+                "subtitles": false,
+                "audio": false
+            }
+        ],
+        "resource_languages": [
+            "ja"
+        ],
+        "hierarchy_included": false
+    },
+    {
+        "id": 102,
+        "title": "A covered book (synthetic)",
+        "slug": "covered-synthetic",
+        "description": "<p>In this late work, Nikolai Berdyaev explores the relationship between divine life and human freedom. Moving through fear, suffering, evil, war, humaneness, spirituality, beauty, immortality, and history, he challenges both religious authoritarianism and secular systems that subordinate the person to impersonal forces.</p>\n<p>At the heart of the book are the creative vocation of the human being, the irreducible dignity of the person, and the hope for a transfigured world. In dialogue with Christian mysticism and thinkers including Kant, Hegel, Kierkegaard, Marx, Nietzsche, and Dostoevsky, Berdyaev develops an account of freedom and love that resists both passive resignation and the worship of worldly power. His reflections culminate in a vision of spiritual renewal in which humanity participates actively in the transformation of life.</p>\n",
+        "status": "publish",
+        "date_created": "2026-10-26 06:00:00",
+        "date_modified": "2026-10-26 06:00:00",
+        "item_author": "Nikolai Berdyaev, Mira Halvorsen",
+        "parent_id": 0,
+        "is_recommendation": false,
+        "tags": null,
+        "is_unlisted": false,
+        "access_level": "default",
+        "menu_order": "0",
+        "submission_reason": "",
+        "date_display": "",
+        "date_start": "2026-10-26 06:00:00",
+        "date_end": null,
+        "language_code": "en",
+        "publisher": "",
+        "container_title": "",
+        "identifier_1": "",
+        "identifier_2": "",
+        "part_detail_1": "",
+        "part_detail_2": "",
+        "extent": "",
+        "lms_mode": false,
+        "extra_data": {
+            "cover_derivatives": {
+                "status": "ready",
+                "source_path": "free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-9aff537ca09dfbf4976d43f1f1c20357.jpg",
+                "processed_at": "2026-10-26 06:01:07",
+                "profiles": {
+                    "thumbnail": {
+                        "width": 300,
+                        "height": 450,
+                        "bytes": 5556,
+                        "converter": "wp_image_editor",
+                        "path": "free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+                        "profile": "thumbnail"
+                    },
+                    "og": {
+                        "width": 1200,
+                        "height": 1800,
+                        "bytes": 27596,
+                        "converter": "wp_image_editor",
+                        "path": "free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-og.webp",
+                        "profile": "og"
+                    }
+                },
+                "converter": "wp_image_editor",
+                "last_error": ""
+            }
+        },
+        "visibility": "public",
+        "parent_title": null,
+        "parent_slug": null,
+        "content_summary": {
+            "readable": true,
+            "watchable": false,
+            "downloadable": true
+        },
+        "terms": {
+            "type": [
+                {
+                    "name": "Book",
+                    "slug": "book"
+                }
+            ],
+            "content_category": [
+                {
+                    "name": "Theology & Philosophy",
+                    "slug": "theology-philosophy"
+                },
+                {
+                    "name": "Philosophy of Religion",
+                    "slug": "philosophy-of-religion"
+                },
+                {
+                    "name": "History of Ideas",
+                    "slug": "history-of-ideas"
+                }
+            ]
+        },
+        "media_type": "document",
+        "type_config": {
+            "capabilities": [
+                "google_books_import"
+            ],
+            "marc_leader": "a",
+            "fields": {
+                "identifier_1": {
+                    "label": "ISBN",
+                    "marc": "020$a",
+                    "type": "text"
+                },
+                "publisher": {
+                    "label": "Publisher",
+                    "marc": "264$b",
+                    "type": "text"
+                },
+                "date_display": {
+                    "label": "Publication Date",
+                    "marc": "264$c",
+                    "type": "date"
+                },
+                "extent": {
+                    "label": "Pages",
+                    "marc": "300$a",
+                    "type": "number"
+                }
+            },
+            "custom_fields": [
+                {
+                    "key": "edition",
+                    "label": "Edition",
+                    "marc": "250$a",
+                    "type": "text"
+                },
+                {
+                    "key": "place_of_publication",
+                    "label": "Place of Publication",
+                    "marc": "264$a",
+                    "type": "text"
+                }
+            ]
+        },
+        "versions": [],
+        "assets": [],
+        "translations": [],
+        "subtitles": [],
+        "transcripts": [],
+        "authors_full": [
+            {
+                "display_name": "Nikolai Berdyaev",
+                "id": "116",
+                "name": "Nikolai Berdyaev",
+                "bio": "<p>Nikolai Alexandrovich Berdyaev (1874–1948) was a Russian religious philosopher, born in Kyiv, whose thought centred on freedom, the dignity of the person, and creativity. Initially involved in Marxist politics, he was arrested and exiled under the Russian Empire before turning toward idealism and Christian philosophy. Expelled from Soviet Russia in 1922, he lived in Berlin and then moved to France in 1924. In the Paris region he became an influential voice in religious and philosophical debate and edited the journal <em>Put’</em> (<em>The Way</em>). He died in Clamart in 1948.</p>\n<p>Often associated with Christian existentialism and personalism, Berdyaev resisted reducing people to objects, social functions, or instruments of political and religious authority. He understood spiritual freedom and creative activity as central to human life. His writings address evil, suffering, history, community, and the tension between personal freedom and institutional power. Major works include <em>The Meaning of the Creative Act</em>, <em>The Destiny of Man</em>, <em>Slavery and Freedom</em>, and <em>The Russian Idea</em>.</p>\n<p>Sources: <a href=\"https://www.encyclopedia.com/humanities/encyclopedias-almanacs-transcripts-and-maps/berdyaev-nikolai-aleksandrovich-1874-1948\">Encyclopedia of Philosophy</a>; <a href=\"https://www.treccani.it/enciclopedia/nikolaj-aleksandrovic-berdjaev/\">Treccani</a>.</p>\n",
+                "slug": "nikolai-berdyaev",
+                "entity_type": "person",
+                "role": "author",
+                "is_editor": false,
+                "permalink": "http://localhost/library/author/nikolai-berdyaev/",
+                "photo_url": "http://localhost/wp-content/uploads/free-library/authors/116_nikolai-berdyaev/photo.webp"
+            },
+            {
+                "display_name": "Mira Halvorsen",
+                "id": "145",
+                "name": "Mira Halvorsen",
+                "bio": "<p>Mira Halvorsen is a fictional translator and editor invented for this catalogue fixture. Her record exists only to exercise contributor presentation, and any resemblance to a real person is unintended.</p>\n",
+                "slug": "mira-halvorsen",
+                "entity_type": "person",
+                "role": "translator",
+                "is_editor": false,
+                "permalink": "http://localhost/library/author/mira-halvorsen/",
+                "photo_url": "http://localhost/wp-content/uploads/free-library/authors/145_mira-halvorsen/photo.webp"
+            }
+        ],
+        "submitter": null,
+        "references": [],
+        "library_permalink": "http://localhost/library/item/covered-synthetic/",
+        "permalink": "http://localhost/library/item/covered-synthetic/",
+        "thumbnail_image": {
+            "src": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+            "width": 300,
+            "height": 450,
+            "sizes": "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 192px"
+        },
+        "thumbnail_url": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+        "cover_url": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-og.webp",
+        "source_url": null,
+        "download_url": null,
+        "source_type": null,
+        "source_value": null,
+        "is_encrypted": false,
+        "original_filename": null,
+        "youtube_id": null,
+        "subtitle_source_type": null,
+        "subtitle_source_value": null,
+        "subtitle_language": null,
+        "subtitle_filename": null,
+        "can_edit": false,
+        "can_delete": false,
+        "can_share": false,
+        "capabilities": {
+            "edit": false,
+            "delete": false,
+            "share": false,
+            "read_content": false,
+            "highlight": false
+        },
+        "is_highlighted": false,
+        "sibling_translations": [],
+        "language_label": "English",
+        "source_language": "en",
+        "requested_language": "en",
+        "resolved_language": "en",
+        "fallback_used": false,
+        "media_tracks": [],
+        "available_languages": [
+            {
+                "language": "en",
+                "delivery_level": "text",
+                "text": true,
+                "subtitles": false,
+                "audio": false
+            }
+        ],
+        "resource_languages": [
+            "en"
+        ],
+        "hierarchy_included": false
+    },
+    {
+        "id": 103,
+        "title": "A periodical (synthetic)",
+        "slug": "periodical-synthetic",
+        "description": "<p>The newsletter of the Japan Chapter of the IARF, published in Japanese and English since 2021. </p>\n",
+        "status": "publish",
+        "date_created": "2026-10-01 19:28:19",
+        "date_modified": "2026-10-01 19:28:19",
+        "item_author": "International Association for Religious Freedom, Japan Chapter",
+        "parent_id": 0,
+        "is_recommendation": false,
+        "tags": "",
+        "is_unlisted": false,
+        "access_level": "default",
+        "menu_order": "0",
+        "submission_reason": "",
+        "date_display": "",
+        "date_start": "2026-07-02 19:48:10",
+        "date_end": null,
+        "language_code": "en",
+        "publisher": "IARF Japan Chapter",
+        "container_title": "",
+        "identifier_1": "",
+        "identifier_2": "",
+        "part_detail_1": "",
+        "part_detail_2": "",
+        "extent": "",
+        "lms_mode": true,
+        "extra_data": {
+            "cover_derivatives": {
+                "status": "ready",
+                "source_path": "free-library/items/periodical25_japan-chapter-monthly-letter/cover.jpg",
+                "processed_at": "2026-07-10 02:16:43",
+                "profiles": {
+                    "thumbnail": {
+                        "width": 300,
+                        "height": 300,
+                        "bytes": 11068,
+                        "converter": "cwebp",
+                        "path": "free-library/items/periodical25_japan-chapter-monthly-letter/cover-thumb.webp",
+                        "profile": "thumbnail"
+                    },
+                    "og": {
+                        "width": 1024,
+                        "height": 1024,
+                        "bytes": 48480,
+                        "converter": "cwebp",
+                        "path": "free-library/items/periodical25_japan-chapter-monthly-letter/cover-og.webp",
+                        "profile": "og"
+                    }
+                },
+                "converter": "cwebp",
+                "last_error": ""
+            }
+        },
+        "visibility": "public",
+        "parent_title": null,
+        "parent_slug": null,
+        "content_summary": {
+            "readable": false,
+            "watchable": false,
+            "downloadable": false
+        },
+        "terms": {
+            "type": [
+                {
+                    "name": "Periodical",
+                    "slug": "periodical"
+                }
+            ],
+            "content_category": [
+                {
+                    "name": "IARF",
+                    "slug": "iarf"
+                },
+                {
+                    "name": "IARF Publications",
+                    "slug": "iarf-publications"
+                },
+                {
+                    "name": "Member Groups & Profiles",
+                    "slug": "member-groups-profiles"
+                }
+            ]
+        },
+        "media_type": "document",
+        "type_config": {
+            "display_style": "grid",
+            "child_label": "Issue",
+            "label_structure": "Archives",
+            "title_template": "Vol. {volume}, No. {issue}",
+            "allowed_child_types": [
+                "periodical-issue"
+            ],
+            "fields": {
+                "identifier_1": {
+                    "label": "ISSN",
+                    "marc": "022$a",
+                    "type": "text"
+                },
+                "publisher": {
+                    "label": "Publisher",
+                    "marc": "264$b",
+                    "type": "text"
+                }
+            }
+        },
+        "versions": [],
+        "assets": [],
+        "translations": [],
+        "subtitles": [],
+        "transcripts": [],
+        "authors_full": [
+            {
+                "display_name": "International Association for Religious Freedom, Japan Chapter",
+                "id": "153",
+                "name": "International Association for Religious Freedom, Japan Chapter",
+                "bio": "",
+                "slug": "international-association-for-religious-freedom-japan-chapter",
+                "entity_type": "person",
+                "role": "author",
+                "is_editor": false,
+                "permalink": "http://localhost/library/author/international-association-for-religious-freedom-japan-chapter/",
+                "photo_url": ""
+            }
+        ],
+        "submitter": null,
+        "structure": [],
+        "auxiliary": [],
+        "references": [],
+        "library_permalink": "http://localhost/library/item/periodical-synthetic/",
+        "permalink": "http://localhost/library/item/periodical-synthetic/",
+        "thumbnail_image": {
+            "src": "http://localhost/wp-content/uploads/free-library/items/periodical25_japan-chapter-monthly-letter/cover-thumb.webp",
+            "width": 300,
+            "height": 300,
+            "sizes": "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 192px"
+        },
+        "thumbnail_url": "http://localhost/wp-content/uploads/free-library/items/periodical25_japan-chapter-monthly-letter/cover-thumb.webp",
+        "cover_url": "http://localhost/wp-content/uploads/free-library/items/periodical25_japan-chapter-monthly-letter/cover-og.webp",
+        "source_url": null,
+        "download_url": null,
+        "source_type": null,
+        "source_value": null,
+        "is_encrypted": false,
+        "original_filename": null,
+        "youtube_id": null,
+        "subtitle_source_type": null,
+        "subtitle_source_value": null,
+        "subtitle_language": null,
+        "subtitle_filename": null,
+        "can_edit": false,
+        "can_delete": false,
+        "can_share": false,
+        "capabilities": {
+            "edit": false,
+            "delete": false,
+            "share": false,
+            "read_content": false,
+            "highlight": false
+        },
+        "is_highlighted": true,
+        "sibling_translations": [],
+        "language_label": "English",
+        "source_language": "en",
+        "requested_language": "de",
+        "resolved_language": "en",
+        "fallback_used": true,
+        "media_tracks": [],
+        "available_languages": [
+            {
+                "language": "en",
+                "delivery_level": "text",
+                "text": true,
+                "subtitles": false,
+                "audio": false
+            }
+        ],
+        "resource_languages": [
+            "en"
+        ]
+    },
+    {
+        "id": 104,
+        "title": "A recorded lecture (synthetic)",
+        "slug": "synthetic-104",
+        "description": "<p>In this late work, Nikolai Berdyaev explores the relationship between divine life and human freedom. Moving through fear, suffering, evil, war, humaneness, spirituality, beauty, immortality, and history, he challenges both religious authoritarianism and secular systems that subordinate the person to impersonal forces.</p>\n<p>At the heart of the book are the creative vocation of the human being, the irreducible dignity of the person, and the hope for a transfigured world. In dialogue with Christian mysticism and thinkers including Kant, Hegel, Kierkegaard, Marx, Nietzsche, and Dostoevsky, Berdyaev develops an account of freedom and love that resists both passive resignation and the worship of worldly power. His reflections culminate in a vision of spiritual renewal in which humanity participates actively in the transformation of life.</p>\n",
+        "status": "publish",
+        "date_created": "2026-10-26 06:00:00",
+        "date_modified": "2026-10-26 06:00:00",
+        "item_author": "Nikolai Berdyaev, Mira Halvorsen",
+        "parent_id": 0,
+        "is_recommendation": false,
+        "tags": null,
+        "is_unlisted": false,
+        "access_level": "default",
+        "menu_order": "0",
+        "submission_reason": "",
+        "date_display": "",
+        "date_start": "2026-10-26 06:00:00",
+        "date_end": null,
+        "language_code": "en",
+        "publisher": "",
+        "container_title": "",
+        "identifier_1": "",
+        "identifier_2": "",
+        "part_detail_1": "",
+        "part_detail_2": "",
+        "extent": "",
+        "lms_mode": false,
+        "extra_data": {
+            "cover_derivatives": {
+                "status": "ready",
+                "source_path": "free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-9aff537ca09dfbf4976d43f1f1c20357.jpg",
+                "processed_at": "2026-10-26 06:01:07",
+                "profiles": {
+                    "thumbnail": {
+                        "width": 300,
+                        "height": 450,
+                        "bytes": 5556,
+                        "converter": "wp_image_editor",
+                        "path": "free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+                        "profile": "thumbnail"
+                    },
+                    "og": {
+                        "width": 1200,
+                        "height": 1800,
+                        "bytes": 27596,
+                        "converter": "wp_image_editor",
+                        "path": "free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-og.webp",
+                        "profile": "og"
+                    }
+                },
+                "converter": "wp_image_editor",
+                "last_error": ""
+            }
+        },
+        "visibility": "public",
+        "parent_title": null,
+        "parent_slug": null,
+        "content_summary": {
+            "readable": false,
+            "watchable": true,
+            "downloadable": true
+        },
+        "terms": {
+            "type": [
+                {
+                    "name": "Event Recording",
+                    "slug": "event-recording",
+                    "term_id": 9
+                }
+            ],
+            "category": [
+                {
+                    "name": "Congresses",
+                    "slug": "congresses"
+                }
+            ]
+        },
+        "media_type": "video",
+        "type_config": {
+            "capabilities": [
+                "google_books_import"
+            ],
+            "marc_leader": "a",
+            "fields": {
+                "identifier_1": {
+                    "label": "ISBN",
+                    "marc": "020$a",
+                    "type": "text"
+                },
+                "publisher": {
+                    "label": "Publisher",
+                    "marc": "264$b",
+                    "type": "text"
+                },
+                "date_display": {
+                    "label": "Publication Date",
+                    "marc": "264$c",
+                    "type": "date"
+                },
+                "extent": {
+                    "label": "Pages",
+                    "marc": "300$a",
+                    "type": "number"
+                }
+            },
+            "custom_fields": [
+                {
+                    "key": "edition",
+                    "label": "Edition",
+                    "marc": "250$a",
+                    "type": "text"
+                },
+                {
+                    "key": "place_of_publication",
+                    "label": "Place of Publication",
+                    "marc": "264$a",
+                    "type": "text"
+                }
+            ]
+        },
+        "versions": [],
+        "assets": [
+            {
+                "id": 401,
+                "file_type": "mp4",
+                "source_type": "youtube",
+                "source_value": "abcdefghijk",
+                "url": null,
+                "is_encrypted": false,
+                "original_filename": "",
+                "language_code": "en",
+                "variant_label": "",
+                "version_role": "main",
+                "is_primary": true,
+                "timeline_group": "original",
+                "source_version_id": null,
+                "readiness_status": "ready",
+                "playback_compatible": true,
+                "language_label": "English"
+            },
+            {
+                "id": 402,
+                "file_type": "mp4",
+                "source_type": "local_file",
+                "source_value": "protected-local://synthetic/dub.mp4",
+                "url": "http://localhost/wp-json/free-library/v1/downloads/version/402?media_cap=synthetic",
+                "is_encrypted": false,
+                "original_filename": "lecture-de.mp4",
+                "language_code": "de",
+                "variant_label": "Deutsch",
+                "version_role": "dub",
+                "is_primary": false,
+                "timeline_group": "original",
+                "source_version_id": null,
+                "readiness_status": "ready",
+                "playback_compatible": true,
+                "language_label": "Deutsch"
+            },
+            {
+                "id": 403,
+                "file_type": "pdf",
+                "source_type": "local_file",
+                "source_value": "protected-local://synthetic/handout.pdf",
+                "url": "http://localhost/wp-json/free-library/v1/downloads/version/403?media_cap=synthetic",
+                "is_encrypted": false,
+                "original_filename": "handout.pdf",
+                "language_code": "en",
+                "variant_label": "Handout",
+                "version_role": "main",
+                "is_primary": false,
+                "timeline_group": "original",
+                "source_version_id": null,
+                "readiness_status": "ready",
+                "playback_compatible": false,
+                "language_label": "English"
+            }
+        ],
+        "translations": [
+            {
+                "id": 1492,
+                "file_type": "application/pdf",
+                "source_type": "google_drive",
+                "source_value": "synthetic-drive-file-id",
+                "source_hash": "synthetic-hash-2",
+                "provider_managed": true,
+                "source_version_id": 1401,
+                "url": "http://localhost/wp-json/free-library/v1/downloads/version/1492?media_cap=synthetic",
+                "is_encrypted": false,
+                "original_filename": "recording-handout-hu.pdf",
+                "language_code": "hu",
+                "language_label": "Magyar",
+                "variant_label": "",
+                "version_role": "translated_document",
+                "is_primary": false,
+                "timeline_group": "original",
+                "readiness_status": "ready",
+                "playback_compatible": false
+            }
+        ],
+        "subtitles": [
+            {
+                "id": 404,
+                "file_type": "vtt",
+                "source_type": "local_file",
+                "source_value": "protected-local://synthetic/en.vtt",
+                "url": "http://localhost/wp-json/free-library/v1/downloads/version/404?media_cap=synthetic",
+                "is_encrypted": false,
+                "original_filename": "en.vtt",
+                "language_code": "en",
+                "variant_label": "",
+                "version_role": "subtitle",
+                "is_primary": true,
+                "timeline_group": "original",
+                "readiness_status": "ready",
+                "playback_compatible": false,
+                "language_label": "English"
+            }
+        ],
+        "transcripts": [],
+        "authors_full": [
+            {
+                "display_name": "Nikolai Berdyaev",
+                "id": "116",
+                "name": "Nikolai Berdyaev",
+                "bio": "<p>Nikolai Alexandrovich Berdyaev (1874–1948) was a Russian religious philosopher, born in Kyiv, whose thought centred on freedom, the dignity of the person, and creativity. Initially involved in Marxist politics, he was arrested and exiled under the Russian Empire before turning toward idealism and Christian philosophy. Expelled from Soviet Russia in 1922, he lived in Berlin and then moved to France in 1924. In the Paris region he became an influential voice in religious and philosophical debate and edited the journal <em>Put’</em> (<em>The Way</em>). He died in Clamart in 1948.</p>\n<p>Often associated with Christian existentialism and personalism, Berdyaev resisted reducing people to objects, social functions, or instruments of political and religious authority. He understood spiritual freedom and creative activity as central to human life. His writings address evil, suffering, history, community, and the tension between personal freedom and institutional power. Major works include <em>The Meaning of the Creative Act</em>, <em>The Destiny of Man</em>, <em>Slavery and Freedom</em>, and <em>The Russian Idea</em>.</p>\n<p>Sources: <a href=\"https://www.encyclopedia.com/humanities/encyclopedias-almanacs-transcripts-and-maps/berdyaev-nikolai-aleksandrovich-1874-1948\">Encyclopedia of Philosophy</a>; <a href=\"https://www.treccani.it/enciclopedia/nikolaj-aleksandrovic-berdjaev/\">Treccani</a>.</p>\n",
+                "slug": "nikolai-berdyaev",
+                "entity_type": "person",
+                "role": "author",
+                "is_editor": false,
+                "permalink": "http://localhost/library/author/nikolai-berdyaev/",
+                "photo_url": "http://localhost/wp-content/uploads/free-library/authors/116_nikolai-berdyaev/photo.webp"
+            },
+            {
+                "display_name": "Mira Halvorsen",
+                "id": "145",
+                "name": "Mira Halvorsen",
+                "bio": "<p>Mira Halvorsen is a fictional translator and editor invented for this catalogue fixture. Her record exists only to exercise contributor presentation, and any resemblance to a real person is unintended.</p>\n",
+                "slug": "mira-halvorsen",
+                "entity_type": "person",
+                "role": "translator",
+                "is_editor": false,
+                "permalink": "http://localhost/library/author/mira-halvorsen/",
+                "photo_url": "http://localhost/wp-content/uploads/free-library/authors/145_mira-halvorsen/photo.webp"
+            }
+        ],
+        "submitter": null,
+        "references": [],
+        "library_permalink": "http://localhost/library/item/synthetic-104/",
+        "permalink": "http://localhost/library/item/synthetic-104/",
+        "thumbnail_image": {
+            "src": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+            "width": 300,
+            "height": 450,
+            "sizes": "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 192px"
+        },
+        "thumbnail_url": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+        "cover_url": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-og.webp",
+        "source_url": null,
+        "download_url": null,
+        "source_type": null,
+        "source_value": null,
+        "is_encrypted": false,
+        "original_filename": null,
+        "youtube_id": null,
+        "subtitle_source_type": null,
+        "subtitle_source_value": null,
+        "subtitle_language": null,
+        "subtitle_filename": null,
+        "can_edit": false,
+        "can_delete": false,
+        "can_share": false,
+        "capabilities": {
+            "read_content": true,
+            "share": false,
+            "edit": false,
+            "delete": false,
+            "highlight": false
+        },
+        "is_highlighted": false,
+        "sibling_translations": [],
+        "language_label": "English",
+        "source_language": "en",
+        "requested_language": "en",
+        "resolved_language": "en",
+        "fallback_used": false,
+        "media_tracks": [],
+        "available_languages": [
+            {
+                "language": "en",
+                "delivery_level": "text",
+                "text": true,
+                "subtitles": false,
+                "audio": false
+            }
+        ],
+        "resource_languages": [
+            "en"
+        ],
+        "hierarchy_included": false,
+        "type_slug": "event-recording"
+    },
+    {
+        "id": 105,
+        "title": "An editor’s pick (synthetic)",
+        "slug": "synthetic-105",
+        "description": "<p>In this late work, Nikolai Berdyaev explores the relationship between divine life and human freedom. Moving through fear, suffering, evil, war, humaneness, spirituality, beauty, immortality, and history, he challenges both religious authoritarianism and secular systems that subordinate the person to impersonal forces.</p>\n<p>At the heart of the book are the creative vocation of the human being, the irreducible dignity of the person, and the hope for a transfigured world. In dialogue with Christian mysticism and thinkers including Kant, Hegel, Kierkegaard, Marx, Nietzsche, and Dostoevsky, Berdyaev develops an account of freedom and love that resists both passive resignation and the worship of worldly power. His reflections culminate in a vision of spiritual renewal in which humanity participates actively in the transformation of life.</p>\n",
+        "status": "publish",
+        "date_created": "2026-10-26 06:00:00",
+        "date_modified": "2026-10-26 06:00:00",
+        "item_author": "Nikolai Berdyaev, Mira Halvorsen",
+        "parent_id": 0,
+        "is_recommendation": true,
+        "tags": null,
+        "is_unlisted": false,
+        "access_level": "default",
+        "menu_order": "0",
+        "submission_reason": "",
+        "date_display": "",
+        "date_start": "2026-10-26 06:00:00",
+        "date_end": null,
+        "language_code": "en",
+        "publisher": "",
+        "container_title": "",
+        "identifier_1": "",
+        "identifier_2": "",
+        "part_detail_1": "",
+        "part_detail_2": "",
+        "extent": "",
+        "lms_mode": false,
+        "extra_data": {
+            "cover_derivatives": {
+                "status": "ready",
+                "source_path": "free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-9aff537ca09dfbf4976d43f1f1c20357.jpg",
+                "processed_at": "2026-10-26 06:01:07",
+                "profiles": {
+                    "thumbnail": {
+                        "width": 300,
+                        "height": 450,
+                        "bytes": 5556,
+                        "converter": "wp_image_editor",
+                        "path": "free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+                        "profile": "thumbnail"
+                    },
+                    "og": {
+                        "width": 1200,
+                        "height": 1800,
+                        "bytes": 27596,
+                        "converter": "wp_image_editor",
+                        "path": "free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-og.webp",
+                        "profile": "og"
+                    }
+                },
+                "converter": "wp_image_editor",
+                "last_error": ""
+            }
+        },
+        "visibility": "public",
+        "parent_title": null,
+        "parent_slug": null,
+        "content_summary": {
+            "readable": true,
+            "watchable": false,
+            "downloadable": true
+        },
+        "terms": {
+            "type": [
+                {
+                    "name": "Book",
+                    "slug": "book"
+                }
+            ],
+            "content_category": [
+                {
+                    "name": "Theology & Philosophy",
+                    "slug": "theology-philosophy"
+                },
+                {
+                    "name": "Philosophy of Religion",
+                    "slug": "philosophy-of-religion"
+                },
+                {
+                    "name": "History of Ideas",
+                    "slug": "history-of-ideas"
+                }
+            ]
+        },
+        "media_type": "document",
+        "type_config": {
+            "capabilities": [
+                "google_books_import"
+            ],
+            "marc_leader": "a",
+            "fields": {
+                "identifier_1": {
+                    "label": "ISBN",
+                    "marc": "020$a",
+                    "type": "text"
+                },
+                "publisher": {
+                    "label": "Publisher",
+                    "marc": "264$b",
+                    "type": "text"
+                },
+                "date_display": {
+                    "label": "Publication Date",
+                    "marc": "264$c",
+                    "type": "date"
+                },
+                "extent": {
+                    "label": "Pages",
+                    "marc": "300$a",
+                    "type": "number"
+                }
+            },
+            "custom_fields": [
+                {
+                    "key": "edition",
+                    "label": "Edition",
+                    "marc": "250$a",
+                    "type": "text"
+                },
+                {
+                    "key": "place_of_publication",
+                    "label": "Place of Publication",
+                    "marc": "264$a",
+                    "type": "text"
+                }
+            ]
+        },
+        "versions": [],
+        "assets": [
+            {
+                "id": 501,
+                "file_type": "url",
+                "source_type": "url",
+                "source_value": "https://press.example/book",
+                "url": "https://press.example/book",
+                "is_encrypted": false,
+                "original_filename": "",
+                "language_code": "en",
+                "variant_label": "",
+                "version_role": "main",
+                "is_primary": true,
+                "timeline_group": "original",
+                "readiness_status": "ready",
+                "playback_compatible": false
+            }
+        ],
+        "translations": [],
+        "subtitles": [],
+        "transcripts": [],
+        "authors_full": [
+            {
+                "display_name": "Nikolai Berdyaev",
+                "id": "116",
+                "name": "Nikolai Berdyaev",
+                "bio": "<p>Nikolai Alexandrovich Berdyaev (1874–1948) was a Russian religious philosopher, born in Kyiv, whose thought centred on freedom, the dignity of the person, and creativity. Initially involved in Marxist politics, he was arrested and exiled under the Russian Empire before turning toward idealism and Christian philosophy. Expelled from Soviet Russia in 1922, he lived in Berlin and then moved to France in 1924. In the Paris region he became an influential voice in religious and philosophical debate and edited the journal <em>Put’</em> (<em>The Way</em>). He died in Clamart in 1948.</p>\n<p>Often associated with Christian existentialism and personalism, Berdyaev resisted reducing people to objects, social functions, or instruments of political and religious authority. He understood spiritual freedom and creative activity as central to human life. His writings address evil, suffering, history, community, and the tension between personal freedom and institutional power. Major works include <em>The Meaning of the Creative Act</em>, <em>The Destiny of Man</em>, <em>Slavery and Freedom</em>, and <em>The Russian Idea</em>.</p>\n<p>Sources: <a href=\"https://www.encyclopedia.com/humanities/encyclopedias-almanacs-transcripts-and-maps/berdyaev-nikolai-aleksandrovich-1874-1948\">Encyclopedia of Philosophy</a>; <a href=\"https://www.treccani.it/enciclopedia/nikolaj-aleksandrovic-berdjaev/\">Treccani</a>.</p>\n",
+                "slug": "nikolai-berdyaev",
+                "entity_type": "person",
+                "role": "author",
+                "is_editor": false,
+                "permalink": "http://localhost/library/author/nikolai-berdyaev/",
+                "photo_url": "http://localhost/wp-content/uploads/free-library/authors/116_nikolai-berdyaev/photo.webp"
+            },
+            {
+                "display_name": "Mira Halvorsen",
+                "id": "145",
+                "name": "Mira Halvorsen",
+                "bio": "<p>Mira Halvorsen is a fictional translator and editor invented for this catalogue fixture. Her record exists only to exercise contributor presentation, and any resemblance to a real person is unintended.</p>\n",
+                "slug": "mira-halvorsen",
+                "entity_type": "person",
+                "role": "translator",
+                "is_editor": false,
+                "permalink": "http://localhost/library/author/mira-halvorsen/",
+                "photo_url": "http://localhost/wp-content/uploads/free-library/authors/145_mira-halvorsen/photo.webp"
+            }
+        ],
+        "submitter": null,
+        "references": [],
+        "library_permalink": "http://localhost/library/item/synthetic-105/",
+        "permalink": "http://localhost/library/item/synthetic-105/",
+        "thumbnail_image": {
+            "src": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+            "width": 300,
+            "height": 450,
+            "sizes": "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 192px"
+        },
+        "thumbnail_url": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+        "cover_url": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-og.webp",
+        "source_url": null,
+        "download_url": null,
+        "source_type": null,
+        "source_value": null,
+        "is_encrypted": false,
+        "original_filename": null,
+        "youtube_id": null,
+        "subtitle_source_type": null,
+        "subtitle_source_value": null,
+        "subtitle_language": null,
+        "subtitle_filename": null,
+        "can_edit": false,
+        "can_delete": false,
+        "can_share": false,
+        "capabilities": {
+            "edit": false,
+            "delete": false,
+            "share": false,
+            "read_content": false,
+            "highlight": false
+        },
+        "is_highlighted": false,
+        "sibling_translations": [],
+        "language_label": "English",
+        "source_language": "en",
+        "requested_language": "en",
+        "resolved_language": "en",
+        "fallback_used": false,
+        "media_tracks": [],
+        "available_languages": [
+            {
+                "language": "en",
+                "delivery_level": "text",
+                "text": true,
+                "subtitles": false,
+                "audio": false
+            }
+        ],
+        "resource_languages": [
+            "en"
+        ],
+        "hierarchy_included": false,
+        "recommendation_kind": "editorial",
+        "recommendation": {
+            "kind": "editorial",
+            "label": "Recommended reading",
+            "curator_name": "Synthetic Curator",
+            "provider_name": "Example Press",
+            "provider_url": "https://press.example/book",
+            "editorial_note": "Worth reading."
+        }
+    },
+    {
+        "id": 106,
+        "title": "A course someone suggested (synthetic)",
+        "slug": "synthetic-106",
+        "description": "<p>In this late work, Nikolai Berdyaev explores the relationship between divine life and human freedom. Moving through fear, suffering, evil, war, humaneness, spirituality, beauty, immortality, and history, he challenges both religious authoritarianism and secular systems that subordinate the person to impersonal forces.</p>\n<p>At the heart of the book are the creative vocation of the human being, the irreducible dignity of the person, and the hope for a transfigured world. In dialogue with Christian mysticism and thinkers including Kant, Hegel, Kierkegaard, Marx, Nietzsche, and Dostoevsky, Berdyaev develops an account of freedom and love that resists both passive resignation and the worship of worldly power. His reflections culminate in a vision of spiritual renewal in which humanity participates actively in the transformation of life.</p>\n",
+        "status": "publish",
+        "date_created": "2026-10-26 06:00:00",
+        "date_modified": "2026-10-26 06:00:00",
+        "item_author": "Nikolai Berdyaev, Mira Halvorsen",
+        "parent_id": 0,
+        "is_recommendation": true,
+        "tags": null,
+        "is_unlisted": false,
+        "access_level": "default",
+        "menu_order": "0",
+        "submission_reason": "Good introduction.",
+        "date_display": "",
+        "date_start": "2026-10-26 06:00:00",
+        "date_end": null,
+        "language_code": "en",
+        "publisher": "",
+        "container_title": "",
+        "identifier_1": "",
+        "identifier_2": "",
+        "part_detail_1": "",
+        "part_detail_2": "",
+        "extent": "",
+        "lms_mode": false,
+        "extra_data": {
+            "cover_derivatives": {
+                "status": "ready",
+                "source_path": "free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-9aff537ca09dfbf4976d43f1f1c20357.jpg",
+                "processed_at": "2026-10-26 06:01:07",
+                "profiles": {
+                    "thumbnail": {
+                        "width": 300,
+                        "height": 450,
+                        "bytes": 5556,
+                        "converter": "wp_image_editor",
+                        "path": "free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+                        "profile": "thumbnail"
+                    },
+                    "og": {
+                        "width": 1200,
+                        "height": 1800,
+                        "bytes": 27596,
+                        "converter": "wp_image_editor",
+                        "path": "free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-og.webp",
+                        "profile": "og"
+                    }
+                },
+                "converter": "wp_image_editor",
+                "last_error": ""
+            }
+        },
+        "visibility": "public",
+        "parent_title": null,
+        "parent_slug": null,
+        "content_summary": {
+            "readable": true,
+            "watchable": false,
+            "downloadable": true
+        },
+        "terms": {
+            "type": [
+                {
+                    "name": "Course",
+                    "slug": "course"
+                }
+            ]
+        },
+        "media_type": "document",
+        "type_config": {
+            "capabilities": [
+                "google_books_import"
+            ],
+            "marc_leader": "a",
+            "fields": {
+                "identifier_1": {
+                    "label": "ISBN",
+                    "marc": "020$a",
+                    "type": "text"
+                },
+                "publisher": {
+                    "label": "Publisher",
+                    "marc": "264$b",
+                    "type": "text"
+                },
+                "date_display": {
+                    "label": "Publication Date",
+                    "marc": "264$c",
+                    "type": "date"
+                },
+                "extent": {
+                    "label": "Pages",
+                    "marc": "300$a",
+                    "type": "number"
+                }
+            },
+            "custom_fields": [
+                {
+                    "key": "edition",
+                    "label": "Edition",
+                    "marc": "250$a",
+                    "type": "text"
+                },
+                {
+                    "key": "place_of_publication",
+                    "label": "Place of Publication",
+                    "marc": "264$a",
+                    "type": "text"
+                }
+            ]
+        },
+        "versions": [],
+        "assets": [
+            {
+                "id": 601,
+                "file_type": "url",
+                "source_type": "url",
+                "source_value": "https://learn.example/course",
+                "url": "https://learn.example/course",
+                "is_encrypted": false,
+                "original_filename": "",
+                "language_code": "en",
+                "variant_label": "",
+                "version_role": "main",
+                "is_primary": true,
+                "timeline_group": "original",
+                "readiness_status": "ready",
+                "playback_compatible": false
+            }
+        ],
+        "translations": [],
+        "subtitles": [],
+        "transcripts": [],
+        "authors_full": [
+            {
+                "display_name": "Nikolai Berdyaev",
+                "id": "116",
+                "name": "Nikolai Berdyaev",
+                "bio": "<p>Nikolai Alexandrovich Berdyaev (1874–1948) was a Russian religious philosopher, born in Kyiv, whose thought centred on freedom, the dignity of the person, and creativity. Initially involved in Marxist politics, he was arrested and exiled under the Russian Empire before turning toward idealism and Christian philosophy. Expelled from Soviet Russia in 1922, he lived in Berlin and then moved to France in 1924. In the Paris region he became an influential voice in religious and philosophical debate and edited the journal <em>Put’</em> (<em>The Way</em>). He died in Clamart in 1948.</p>\n<p>Often associated with Christian existentialism and personalism, Berdyaev resisted reducing people to objects, social functions, or instruments of political and religious authority. He understood spiritual freedom and creative activity as central to human life. His writings address evil, suffering, history, community, and the tension between personal freedom and institutional power. Major works include <em>The Meaning of the Creative Act</em>, <em>The Destiny of Man</em>, <em>Slavery and Freedom</em>, and <em>The Russian Idea</em>.</p>\n<p>Sources: <a href=\"https://www.encyclopedia.com/humanities/encyclopedias-almanacs-transcripts-and-maps/berdyaev-nikolai-aleksandrovich-1874-1948\">Encyclopedia of Philosophy</a>; <a href=\"https://www.treccani.it/enciclopedia/nikolaj-aleksandrovic-berdjaev/\">Treccani</a>.</p>\n",
+                "slug": "nikolai-berdyaev",
+                "entity_type": "person",
+                "role": "author",
+                "is_editor": false,
+                "permalink": "http://localhost/library/author/nikolai-berdyaev/",
+                "photo_url": "http://localhost/wp-content/uploads/free-library/authors/116_nikolai-berdyaev/photo.webp"
+            },
+            {
+                "display_name": "Mira Halvorsen",
+                "id": "145",
+                "name": "Mira Halvorsen",
+                "bio": "<p>Mira Halvorsen is a fictional translator and editor invented for this catalogue fixture. Her record exists only to exercise contributor presentation, and any resemblance to a real person is unintended.</p>\n",
+                "slug": "mira-halvorsen",
+                "entity_type": "person",
+                "role": "translator",
+                "is_editor": false,
+                "permalink": "http://localhost/library/author/mira-halvorsen/",
+                "photo_url": "http://localhost/wp-content/uploads/free-library/authors/145_mira-halvorsen/photo.webp"
+            }
+        ],
+        "submitter": {
+            "id": 9,
+            "name": "Synthetic Member",
+            "avatar_url": "http://localhost/a.jpg",
+            "profile_url": "http://localhost/m/9"
+        },
+        "references": [],
+        "library_permalink": "http://localhost/library/item/synthetic-106/",
+        "permalink": "http://localhost/library/item/synthetic-106/",
+        "thumbnail_image": {
+            "src": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+            "width": 300,
+            "height": 450,
+            "sizes": "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 192px"
+        },
+        "thumbnail_url": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+        "cover_url": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-og.webp",
+        "source_url": null,
+        "download_url": null,
+        "source_type": null,
+        "source_value": null,
+        "is_encrypted": false,
+        "original_filename": null,
+        "youtube_id": null,
+        "subtitle_source_type": null,
+        "subtitle_source_value": null,
+        "subtitle_language": null,
+        "subtitle_filename": null,
+        "can_edit": false,
+        "can_delete": false,
+        "can_share": false,
+        "capabilities": {
+            "edit": false,
+            "delete": false,
+            "share": false,
+            "read_content": false,
+            "highlight": false
+        },
+        "is_highlighted": false,
+        "sibling_translations": [],
+        "language_label": "English",
+        "source_language": "en",
+        "requested_language": "en",
+        "resolved_language": "en",
+        "fallback_used": false,
+        "media_tracks": [],
+        "available_languages": [
+            {
+                "language": "en",
+                "delivery_level": "text",
+                "text": true,
+                "subtitles": false,
+                "audio": false
+            }
+        ],
+        "resource_languages": [
+            "en"
+        ],
+        "hierarchy_included": false,
+        "recommendation_kind": "community",
+        "recommendation": {
+            "kind": "community"
+        },
+        "type_slug": "course"
+    },
+    {
+        "id": 107,
+        "title": "A private draft (synthetic)",
+        "slug": "synthetic-107",
+        "description": "<p>In this late work, Nikolai Berdyaev explores the relationship between divine life and human freedom. Moving through fear, suffering, evil, war, humaneness, spirituality, beauty, immortality, and history, he challenges both religious authoritarianism and secular systems that subordinate the person to impersonal forces.</p>\n<p>At the heart of the book are the creative vocation of the human being, the irreducible dignity of the person, and the hope for a transfigured world. In dialogue with Christian mysticism and thinkers including Kant, Hegel, Kierkegaard, Marx, Nietzsche, and Dostoevsky, Berdyaev develops an account of freedom and love that resists both passive resignation and the worship of worldly power. His reflections culminate in a vision of spiritual renewal in which humanity participates actively in the transformation of life.</p>\n",
+        "status": "publish",
+        "date_created": "2026-10-26 06:00:00",
+        "date_modified": "2026-10-26 06:00:00",
+        "item_author": "Nikolai Berdyaev, Mira Halvorsen",
+        "parent_id": 0,
+        "is_recommendation": false,
+        "tags": null,
+        "is_unlisted": false,
+        "access_level": "default",
+        "menu_order": "0",
+        "submission_reason": "",
+        "date_display": "",
+        "date_start": "2026-10-26 06:00:00",
+        "date_end": null,
+        "language_code": "en",
+        "publisher": "",
+        "container_title": "",
+        "identifier_1": "",
+        "identifier_2": "",
+        "part_detail_1": "",
+        "part_detail_2": "",
+        "extent": "",
+        "lms_mode": false,
+        "extra_data": {
+            "cover_derivatives": {
+                "status": "ready",
+                "source_path": "free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-9aff537ca09dfbf4976d43f1f1c20357.jpg",
+                "processed_at": "2026-10-26 06:01:07",
+                "profiles": {
+                    "thumbnail": {
+                        "width": 300,
+                        "height": 450,
+                        "bytes": 5556,
+                        "converter": "wp_image_editor",
+                        "path": "free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+                        "profile": "thumbnail"
+                    },
+                    "og": {
+                        "width": 1200,
+                        "height": 1800,
+                        "bytes": 27596,
+                        "converter": "wp_image_editor",
+                        "path": "free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-og.webp",
+                        "profile": "og"
+                    }
+                },
+                "converter": "wp_image_editor",
+                "last_error": ""
+            }
+        },
+        "visibility": "private",
+        "parent_title": null,
+        "parent_slug": null,
+        "content_summary": {
+            "readable": true,
+            "watchable": false,
+            "downloadable": true
+        },
+        "terms": {
+            "type": [
+                {
+                    "name": "Book",
+                    "slug": "book"
+                }
+            ],
+            "content_category": [
+                {
+                    "name": "Theology & Philosophy",
+                    "slug": "theology-philosophy"
+                },
+                {
+                    "name": "Philosophy of Religion",
+                    "slug": "philosophy-of-religion"
+                },
+                {
+                    "name": "History of Ideas",
+                    "slug": "history-of-ideas"
+                }
+            ]
+        },
+        "media_type": "document",
+        "type_config": {
+            "capabilities": [
+                "google_books_import"
+            ],
+            "marc_leader": "a",
+            "fields": {
+                "identifier_1": {
+                    "label": "ISBN",
+                    "marc": "020$a",
+                    "type": "text"
+                },
+                "publisher": {
+                    "label": "Publisher",
+                    "marc": "264$b",
+                    "type": "text"
+                },
+                "date_display": {
+                    "label": "Publication Date",
+                    "marc": "264$c",
+                    "type": "date"
+                },
+                "extent": {
+                    "label": "Pages",
+                    "marc": "300$a",
+                    "type": "number"
+                }
+            },
+            "custom_fields": [
+                {
+                    "key": "edition",
+                    "label": "Edition",
+                    "marc": "250$a",
+                    "type": "text"
+                },
+                {
+                    "key": "place_of_publication",
+                    "label": "Place of Publication",
+                    "marc": "264$a",
+                    "type": "text"
+                }
+            ]
+        },
+        "versions": [],
+        "assets": [],
+        "translations": [],
+        "subtitles": [],
+        "transcripts": [],
+        "authors_full": [
+            {
+                "display_name": "Nikolai Berdyaev",
+                "id": "116",
+                "name": "Nikolai Berdyaev",
+                "bio": "<p>Nikolai Alexandrovich Berdyaev (1874–1948) was a Russian religious philosopher, born in Kyiv, whose thought centred on freedom, the dignity of the person, and creativity. Initially involved in Marxist politics, he was arrested and exiled under the Russian Empire before turning toward idealism and Christian philosophy. Expelled from Soviet Russia in 1922, he lived in Berlin and then moved to France in 1924. In the Paris region he became an influential voice in religious and philosophical debate and edited the journal <em>Put’</em> (<em>The Way</em>). He died in Clamart in 1948.</p>\n<p>Often associated with Christian existentialism and personalism, Berdyaev resisted reducing people to objects, social functions, or instruments of political and religious authority. He understood spiritual freedom and creative activity as central to human life. His writings address evil, suffering, history, community, and the tension between personal freedom and institutional power. Major works include <em>The Meaning of the Creative Act</em>, <em>The Destiny of Man</em>, <em>Slavery and Freedom</em>, and <em>The Russian Idea</em>.</p>\n<p>Sources: <a href=\"https://www.encyclopedia.com/humanities/encyclopedias-almanacs-transcripts-and-maps/berdyaev-nikolai-aleksandrovich-1874-1948\">Encyclopedia of Philosophy</a>; <a href=\"https://www.treccani.it/enciclopedia/nikolaj-aleksandrovic-berdjaev/\">Treccani</a>.</p>\n",
+                "slug": "nikolai-berdyaev",
+                "entity_type": "person",
+                "role": "author",
+                "is_editor": false,
+                "permalink": "http://localhost/library/author/nikolai-berdyaev/",
+                "photo_url": "http://localhost/wp-content/uploads/free-library/authors/116_nikolai-berdyaev/photo.webp"
+            },
+            {
+                "display_name": "Mira Halvorsen",
+                "id": "145",
+                "name": "Mira Halvorsen",
+                "bio": "<p>Mira Halvorsen is a fictional translator and editor invented for this catalogue fixture. Her record exists only to exercise contributor presentation, and any resemblance to a real person is unintended.</p>\n",
+                "slug": "mira-halvorsen",
+                "entity_type": "person",
+                "role": "translator",
+                "is_editor": false,
+                "permalink": "http://localhost/library/author/mira-halvorsen/",
+                "photo_url": "http://localhost/wp-content/uploads/free-library/authors/145_mira-halvorsen/photo.webp"
+            }
+        ],
+        "submitter": null,
+        "references": [],
+        "library_permalink": "http://localhost/library/item/synthetic-107/",
+        "permalink": "http://localhost/library/item/synthetic-107/",
+        "thumbnail_image": {
+            "src": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+            "width": 300,
+            "height": 450,
+            "sizes": "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 192px"
+        },
+        "thumbnail_url": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+        "cover_url": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-og.webp",
+        "source_url": null,
+        "download_url": null,
+        "source_type": null,
+        "source_value": null,
+        "is_encrypted": false,
+        "original_filename": null,
+        "youtube_id": null,
+        "subtitle_source_type": null,
+        "subtitle_source_value": null,
+        "subtitle_language": null,
+        "subtitle_filename": null,
+        "can_edit": false,
+        "can_delete": false,
+        "can_share": false,
+        "capabilities": {
+            "read_content": true,
+            "share": true,
+            "edit": true,
+            "delete": true,
+            "highlight": true
+        },
+        "is_highlighted": true,
+        "sibling_translations": [],
+        "language_label": "English",
+        "source_language": "en",
+        "requested_language": "de",
+        "resolved_language": "de",
+        "fallback_used": false,
+        "media_tracks": [],
+        "available_languages": [
+            {
+                "language": "en",
+                "delivery_level": "text",
+                "text": true,
+                "subtitles": false,
+                "audio": false
+            }
+        ],
+        "resource_languages": [
+            "en",
+            "de"
+        ],
+        "hierarchy_included": false,
+        "is_bookmarked": true,
+        "equivalents": {
+            "de": "http://localhost/de/library/item/synthetic-107/"
+        }
+    },
+    {
+        "id": 108,
+        "title": "An unlisted note (synthetic)",
+        "slug": "synthetic-108",
+        "description": "<p>In this late work, Nikolai Berdyaev explores the relationship between divine life and human freedom. Moving through fear, suffering, evil, war, humaneness, spirituality, beauty, immortality, and history, he challenges both religious authoritarianism and secular systems that subordinate the person to impersonal forces.</p>\n<p>At the heart of the book are the creative vocation of the human being, the irreducible dignity of the person, and the hope for a transfigured world. In dialogue with Christian mysticism and thinkers including Kant, Hegel, Kierkegaard, Marx, Nietzsche, and Dostoevsky, Berdyaev develops an account of freedom and love that resists both passive resignation and the worship of worldly power. His reflections culminate in a vision of spiritual renewal in which humanity participates actively in the transformation of life.</p>\n",
+        "status": "publish",
+        "date_created": "2026-10-26 06:00:00",
+        "date_modified": "2026-10-26 06:00:00",
+        "item_author": "Anonymous Society",
+        "parent_id": 0,
+        "is_recommendation": false,
+        "tags": null,
+        "is_unlisted": true,
+        "access_level": "default",
+        "menu_order": "0",
+        "submission_reason": "",
+        "date_display": "",
+        "date_start": "2026-10-26 06:00:00",
+        "date_end": null,
+        "language_code": "en",
+        "publisher": "",
+        "container_title": "",
+        "identifier_1": "",
+        "identifier_2": "",
+        "part_detail_1": "",
+        "part_detail_2": "",
+        "extent": "",
+        "lms_mode": false,
+        "extra_data": {
+            "cover_derivatives": {
+                "status": "ready",
+                "source_path": "free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-9aff537ca09dfbf4976d43f1f1c20357.jpg",
+                "processed_at": "2026-10-26 06:01:07",
+                "profiles": {
+                    "thumbnail": {
+                        "width": 300,
+                        "height": 450,
+                        "bytes": 5556,
+                        "converter": "wp_image_editor",
+                        "path": "free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+                        "profile": "thumbnail"
+                    },
+                    "og": {
+                        "width": 1200,
+                        "height": 1800,
+                        "bytes": 27596,
+                        "converter": "wp_image_editor",
+                        "path": "free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-og.webp",
+                        "profile": "og"
+                    }
+                },
+                "converter": "wp_image_editor",
+                "last_error": ""
+            }
+        },
+        "visibility": "public",
+        "parent_title": null,
+        "parent_slug": null,
+        "content_summary": {
+            "readable": true,
+            "watchable": false,
+            "downloadable": true
+        },
+        "terms": [],
+        "media_type": "document",
+        "type_config": {
+            "capabilities": [
+                "google_books_import"
+            ],
+            "marc_leader": "a",
+            "fields": {
+                "identifier_1": {
+                    "label": "ISBN",
+                    "marc": "020$a",
+                    "type": "text"
+                },
+                "publisher": {
+                    "label": "Publisher",
+                    "marc": "264$b",
+                    "type": "text"
+                },
+                "date_display": {
+                    "label": "Publication Date",
+                    "marc": "264$c",
+                    "type": "date"
+                },
+                "extent": {
+                    "label": "Pages",
+                    "marc": "300$a",
+                    "type": "number"
+                }
+            },
+            "custom_fields": [
+                {
+                    "key": "edition",
+                    "label": "Edition",
+                    "marc": "250$a",
+                    "type": "text"
+                },
+                {
+                    "key": "place_of_publication",
+                    "label": "Place of Publication",
+                    "marc": "264$a",
+                    "type": "text"
+                }
+            ]
+        },
+        "versions": [],
+        "assets": [],
+        "translations": [],
+        "subtitles": [],
+        "transcripts": [],
+        "authors_full": [],
+        "submitter": null,
+        "references": [],
+        "library_permalink": "http://localhost/library/item/synthetic-108/",
+        "permalink": "http://localhost/library/item/synthetic-108/",
+        "thumbnail_image": null,
+        "thumbnail_url": null,
+        "cover_url": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-og.webp",
+        "source_url": null,
+        "download_url": null,
+        "source_type": null,
+        "source_value": null,
+        "is_encrypted": false,
+        "original_filename": null,
+        "youtube_id": null,
+        "subtitle_source_type": null,
+        "subtitle_source_value": null,
+        "subtitle_language": null,
+        "subtitle_filename": null,
+        "can_edit": false,
+        "can_delete": false,
+        "can_share": false,
+        "capabilities": {
+            "edit": false,
+            "delete": false,
+            "share": false,
+            "read_content": false,
+            "highlight": false
+        },
+        "is_highlighted": false,
+        "sibling_translations": [],
+        "language_label": "English",
+        "source_language": "en",
+        "requested_language": "en",
+        "resolved_language": "en",
+        "fallback_used": false,
+        "media_tracks": [],
+        "available_languages": [
+            {
+                "language": "en",
+                "delivery_level": "text",
+                "text": true,
+                "subtitles": false,
+                "audio": false
+            }
+        ],
+        "resource_languages": [
+            "en"
+        ],
+        "hierarchy_included": false
+    }
+]

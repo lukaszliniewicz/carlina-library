@@ -1,0 +1,386 @@
+/* Library-owned boundaries only. Original images/canvases keep their content. */
+[data-free-library-display='eink'],
+[data-free-library-display='eink'][data-iarf-appearance='v1'],
+[data-free-library-display='eink'] [data-iarf-appearance='v1'],
+html[data-free-library-initial-display='eink'] [data-free-library-product='free-library'],
+:host([data-free-library-display='eink']) {
+    --iarf-appearance-canvas: #fff !important;
+    --iarf-appearance-surface: #fff !important;
+    --iarf-appearance-elevated: #fff !important;
+    --iarf-appearance-sunken: #f2f2f2 !important;
+    --iarf-appearance-text: #111 !important;
+    --iarf-appearance-muted: #333 !important;
+    --iarf-appearance-border: #555 !important;
+    --iarf-appearance-control-border: #333 !important;
+    --iarf-appearance-focus: #000 !important;
+    --iarf-appearance-action: #111 !important;
+    --iarf-appearance-action-hover: #000 !important;
+    --iarf-appearance-action-active: #000 !important;
+    --iarf-appearance-on-action: #fff !important;
+    --iarf-appearance-link: #111 !important;
+    --iarf-appearance-link-hover: #000 !important;
+    --iarf-appearance-selection: #e5e5e5 !important;
+    --iarf-appearance-selection-text: #111 !important;
+    --iarf-appearance-disabled: #fff !important;
+    --iarf-appearance-disabled-text: #555 !important;
+    --iarf-appearance-danger: #111 !important;
+    --iarf-appearance-danger-surface: #fff !important;
+    --iarf-appearance-success: #111 !important;
+    --iarf-appearance-success-surface: #fff !important;
+    --iarf-appearance-warning: #111 !important;
+    --iarf-appearance-warning-surface: #fff !important;
+    --iarf-appearance-info: #111 !important;
+    --iarf-appearance-info-surface: #fff !important;
+    color-scheme: light;
+    accent-color: #111;
+    color: #111;
+}
+
+/* Native controls must draw light even under a dark host theme. */
+:where([data-free-library-display='eink'], :host([data-free-library-display='eink'])) * {
+    color-scheme: light;
+    accent-color: #111;
+}
+
+:where([data-free-library-display='eink'], :host([data-free-library-display='eink'])) *,
+:where([data-free-library-display='eink'], :host([data-free-library-display='eink'])) *::before,
+:where([data-free-library-display='eink'], :host([data-free-library-display='eink'])) *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+[data-free-library-display='eink']
+    :is(
+        button,
+        summary,
+        select,
+        input:not([type='checkbox']):not([type='radio']):not([type='range']),
+        textarea
+    ) {
+    border-color: #333 !important;
+}
+[data-free-library-display='eink']
+    :is(
+        button:not([data-reader-saved-highlight]):not([role='switch']),
+        summary,
+        select,
+        input:not([type='checkbox']):not([type='radio']):not([type='range']),
+        textarea
+    ) {
+    min-height: 44px;
+}
+[data-free-library-display='eink']
+    :is(button:not([data-reader-saved-highlight]):not([role='switch']), summary) {
+    min-width: 44px;
+}
+/* Include legacy helpers with important text colours and links styled as buttons. */
+/* Important declarations in this first layer outrank legacy component overrides. */
+@layer free-library-display {
+    /* The normal dark theme deliberately leaves these canvases transparent. */
+    [data-free-library-display='eink'][data-free-library-product='free-library'],
+    [data-free-library-display='eink'] .free-library-react-app,
+    html[data-free-library-initial-display='eink'] [data-free-library-product='free-library'],
+    :host([data-free-library-display='eink'][data-free-library-product='free-library']) {
+        background-color: #fff !important;
+    }
+    [data-free-library-display='eink']
+        :is(
+            button:not([data-reader-saved-highlight]):not([role='switch']),
+            summary,
+            a.border,
+            a.fl-bg-action,
+            .button,
+            .button-primary
+        ) {
+        --iarf-appearance-action: #fff !important;
+        --iarf-appearance-action-hover: #fff !important;
+        --iarf-appearance-action-active: #fff !important;
+        --iarf-appearance-on-action: #111 !important;
+        background: #fff !important;
+        color: #111 !important;
+    }
+    /* Dialog backdrops stay transparent in E-ink: a full-area fill dithers
+       on e-paper. They remain in place, so a press outside still closes. */
+    [data-free-library-display='eink']
+        button[data-modal-backdrop]:not([data-reader-saved-highlight]),
+    [data-free-library-display='eink']
+        button[data-reader-note-backdrop]:not([data-reader-saved-highlight]) {
+        background: transparent !important;
+    }
+    /* Pressed toggles read by a boxed border and weight on white, never by a
+       solid fill. Swatches keep their outline below; saved highlights keep
+       their tint. An expanded toggle gets the same boxed cue only in the
+       reader's own bars; elsewhere a disclosure keeps its chevron. These
+       rules live in this layer so they outrank the global unlayered
+       border-colour rule, and their selectors outrank the semantic border
+       rule below. */
+    [data-free-library-display='eink']
+        button[aria-pressed='true']:not([data-display-swatch]):not([data-reader-saved-highlight]),
+    [data-free-library-display='eink']
+        :is(.reader-header, [data-reader-bottom-bar])
+        button[aria-expanded='true']:not([data-reader-saved-highlight]) {
+        border: 2px solid #111 !important;
+        font-weight: 700 !important;
+    }
+    /* Inside a segmented group only the pressed segment is boxed; the rest
+       carry a transparent border of the same weight so nothing shifts. The
+       group container keeps its own outer border. */
+    [data-free-library-display='eink']
+        [data-display-segmented]
+        button[aria-pressed='false']:not([data-display-swatch]) {
+        border: 2px solid transparent !important;
+    }
+    /* Tabs read by a bottom rule, so nothing shifts and no inset outline
+       sticks. In this layer the border colours outrank the global rule. */
+    [data-free-library-display='eink']
+        button[role='tab']:not([aria-selected='true']):not([data-reader-saved-highlight]) {
+        border-bottom: 3px solid transparent !important;
+    }
+    [data-free-library-display='eink']
+        button[role='tab'][aria-selected='true']:not([data-reader-saved-highlight]) {
+        border-bottom: 3px solid #111 !important;
+        font-weight: 700 !important;
+    }
+    /* The switch track border follows the pressed cue's colour. */
+    [data-free-library-display='eink']
+        [data-display-switch-hit-area]
+        [data-display-switch-track]:not([data-reader-saved-highlight]) {
+        border: 2px solid #111 !important;
+    }
+    /* A semantic button can be a plain heading, disclosure link or menu item.
+       Add chrome only to an existing visual button treatment. */
+    [data-free-library-display='eink']
+        :is(
+            .button,
+            .button-primary,
+            :is(button, a):is(.border, .border-2, .fl-bg-action),
+            .iarf-appearance-control > summary
+        ) {
+        border: 2px var(--free-library-eink-control-border-style, solid) #333 !important;
+    }
+    [data-free-library-display='eink'] :is(button, input, select, textarea):disabled {
+        --free-library-eink-control-border-style: dashed;
+        opacity: 1 !important;
+        background: #fff !important;
+        color: #555 !important;
+    }
+    [data-free-library-display='eink'] :is(input, select, textarea):disabled {
+        border-style: dashed !important;
+    }
+    [data-free-library-display='eink'] .fl-browse-controls,
+    [data-free-library-display='eink'] .fl-reader-engine-toolbar {
+        background: #fff !important;
+    }
+    /* Dotted overflow controls keep their touch targets and focus outlines.
+       The card's decorative frame is separate from its actual menu button. */
+    [data-free-library-display='eink'] .fl-item-card-menu {
+        border: 0 !important;
+    }
+    [data-free-library-display='eink'] .fl-metadata-label {
+        background: transparent !important;
+        border: 0 !important;
+        color: #111 !important;
+    }
+    /* Short type/format identifiers need separation from adjacent prose. */
+    [data-free-library-display='eink'] .fl-metadata-label--badge {
+        background: #fff !important;
+        border: 1px solid #555 !important;
+    }
+    :is(
+            [data-free-library-display='eink'],
+            html[data-free-library-initial-display='eink']
+                [data-free-library-product='free-library']
+        )
+        .fl-faux-cover {
+        background: #fff !important;
+        color: #111 !important;
+    }
+    :is(
+            [data-free-library-display='eink'],
+            html[data-free-library-initial-display='eink']
+                [data-free-library-product='free-library']
+        )
+        :is(.fl-faux-cover-sheet, .fl-faux-cover-rule) {
+        border-color: #555 !important;
+    }
+}
+/* The switch draws its own track; the wrapper keeps a 44 px hit area. */
+[data-free-library-display='eink'] [data-display-switch-hit-area] {
+    min-height: 44px;
+}
+[data-free-library-display='eink']
+    button[role='switch'][aria-checked='true']
+    [data-display-switch-track] {
+    background: #111 !important;
+}
+[data-free-library-display='eink']
+    button[role='switch'][aria-checked='false']
+    [data-display-switch-track] {
+    background: #fff !important;
+}
+[data-free-library-display='eink']
+    button[role='switch'][aria-checked='true']
+    [data-display-switch-thumb] {
+    background: #fff !important;
+}
+[data-free-library-display='eink']
+    button[role='switch'][aria-checked='false']
+    [data-display-switch-thumb] {
+    background: #111 !important;
+}
+[data-free-library-display='eink']
+    :is(a[href], button, summary, input, select, textarea):focus-visible {
+    outline: 3px solid #000;
+    outline-offset: 2px;
+}
+[data-free-library-display='eink']
+    :is(
+        [aria-current='page'],
+        [aria-current='true'],
+        [aria-current='step'],
+        [aria-current='location'],
+        [aria-current='date'],
+        [aria-current='time'],
+        [aria-pressed='true']:not(button),
+        [aria-selected='true']:not([role='tab'])
+    ) {
+    outline: 2px solid #111;
+    outline-offset: -2px;
+    font-weight: 700;
+}
+/* The current contents row is marked by its entry's outline and bold text, never a fill. */
+[data-free-library-display='eink'] .fl-reader-toc-row.fl-bg-selection {
+    background-color: transparent;
+}
+/* The tabs' own indicator span gives way to the bottom rule in the layer. */
+[data-free-library-display='eink'] [role='tab'] [aria-hidden='true'] {
+    display: none;
+}
+[data-free-library-display='eink'] [data-display-swatch][aria-pressed='true'] {
+    outline: 2px solid #111;
+    outline-offset: 2px;
+}
+[data-free-library-display='eink'] :is([role='alert'], .fl-bg-danger-surface) {
+    border: 2px solid #111;
+}
+[data-free-library-display='eink'] .group-hover\:opacity-100 {
+    opacity: 1 !important;
+}
+[data-free-library-display='eink'] .free-library-modal {
+    background: transparent;
+    opacity: 1;
+}
+[data-free-library-display='eink'] .free-library-modal-content {
+    border: 2px solid #111;
+}
+/* Sheets carry their boundary on the open edge instead of a dimmed backdrop. */
+[data-free-library-display='eink'] [data-reader-sheet-scrim] {
+    background-color: transparent !important;
+}
+[data-free-library-display='eink'] [data-reader-overlay-sheet] {
+    border-top: 2px solid #111 !important;
+}
+[data-free-library-display='eink'] [data-reader-workspace-layout='sheet'] {
+    border: 2px solid #111 !important;
+}
+[data-free-library-display='eink'] [data-reader-workspace-layout='side'] {
+    border-right: 2px solid #111 !important;
+}
+/* The shared annotation popover carries the same edge as the sheets. */
+[data-free-library-display='eink'] [data-reader-popover] {
+    border: 2px solid #111 !important;
+}
+[data-free-library-display='eink'] .react-pdf__Page__textContent .fl-reader-search-hit {
+    background: transparent;
+    color: transparent;
+    border-bottom: 2px dashed #111;
+}
+[data-free-library-display='eink'] .react-pdf__Page__textContent .fl-reader-search-hit-active {
+    outline: 2px solid #111;
+    border-bottom-style: solid;
+}
+[data-free-library-display='eink'] .fl-search-mark {
+    background: #e5e5e5;
+    color: #111;
+    text-decoration: underline;
+}
+[data-free-library-display='eink'] [data-reader-saved-highlight] {
+    background: transparent !important;
+    border-bottom: 2px solid #111;
+}
+[data-free-library-display='eink'] [data-reader-saved-highlight='active'] {
+    outline: 2px solid #111;
+}
+[data-free-library-display='eink'] [data-reader-note-quote] {
+    border-color: #111 !important;
+}
+/* The phone bottom bar's progress track is near-white on white in E-ink, so
+   only a short fill showed, as a stray tick above Contents. The place text
+   already carries the position there. */
+[data-free-library-display='eink'] [data-reader-bottom-progress] {
+    display: none;
+}
+[data-free-library-display='eink'] .fl-reader-eink-paper {
+    background: #fff;
+}
+[data-free-library-display='eink'] .free-library-setup-assistant {
+    background: #fff;
+    color: #111;
+    border-color: #333;
+}
+[data-free-library-display='eink']
+    .free-library-setup-assistant
+    :is(p, label, legend, small, h2, h3, h4, h5, span, dt, dd) {
+    color: #111;
+}
+[data-free-library-display='eink'] .free-library-setup-assistant * {
+    border-color: #333;
+    outline-color: #000;
+}
+[data-free-library-display='eink']
+    .free-library-setup-assistant
+    :is(
+        .free-library-setup-error,
+        .free-library-setup-adoption-recovery,
+        .free-library-setup-presets,
+        .free-library-setup-adoption-active,
+        .free-library-setup-adoption-terminal
+    ) {
+    background: #fff;
+}
+[data-free-library-display='eink'] ::placeholder {
+    color: #555;
+    opacity: 1;
+}
+[data-free-library-display='eink']
+    .free-library-setup-assistant
+    :is(input, select, textarea, button) {
+    background: #fff;
+    color: #111;
+}
+
+.fl-display-control label {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 0.65rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.fl-display-control input[type='checkbox'] {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+}
+.fl-display-control p {
+    margin: 0.25rem 0 0.75rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+.fl-display-control p span {
+    display: block;
+}

@@ -1,0 +1,11 @@
+{
+    "path": "comments",
+    "method": "POST",
+    "data": {
+        "item_id": 1,
+        "parent_id": 0,
+        "content": "A synthetic note.",
+        "type": "comment",
+        "rating": 0
+    }
+}

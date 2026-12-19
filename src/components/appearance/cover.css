@@ -1,0 +1,103 @@
+/* One cover shape across the reader: a 2:3 jacket. The frame never stretches
+   with the text beside it; images and generated jackets are laid inside it. */
+.free-library-app-scope .fl-cover-frame {
+    position: relative;
+    display: block;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    background: var(--iarf-appearance-sunken, #f1f5f9);
+}
+/* A hairline keeps white title pages from dissolving into a white card. */
+.free-library-app-scope .fl-cover-frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.07);
+}
+
+.free-library-app-scope .fl-cover-image {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+}
+.free-library-app-scope .fl-cover-image-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 500ms ease;
+}
+.free-library-app-scope .fl-cover-image[data-cover-fit='framed'] .fl-cover-image-art {
+    object-fit: contain;
+    padding: 9%;
+    filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.35));
+}
+.free-library-app-scope .fl-cover-image-backdrop {
+    position: absolute;
+    inset: -12%;
+    width: 124%;
+    height: 124%;
+    max-width: none;
+    object-fit: cover;
+    filter: blur(16px) saturate(1.15) brightness(0.78);
+}
+.free-library-app-scope .group:hover .fl-cover-image[data-cover-fit='fill'] .fl-cover-image-art {
+    transform: scale(1.04);
+}
+@media (prefers-reduced-motion: reduce) {
+    .free-library-app-scope .fl-cover-image-art {
+        transition: none;
+    }
+    .free-library-app-scope
+        .group:hover
+        .fl-cover-image[data-cover-fit='fill']
+        .fl-cover-image-art {
+        transform: none;
+    }
+}
+
+/* Card covers. `--side`: beside the text from 640px up, a column the height of
+   the card with the jacket at its top; stacked above the text on phones.
+   `--stage`: a shelf above the text (carousels, embeds), the jacket centred at
+   the shelf's height. Either way the jacket keeps its 2:3 shape. */
+.free-library-app-scope .fl-item-card-cover {
+    position: relative;
+    flex-shrink: 0;
+}
+.free-library-app-scope .fl-item-card-cover--side,
+.free-library-app-scope .fl-item-card-cover--stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 15rem;
+    padding: 1rem;
+}
+.free-library-app-scope .fl-item-card-cover--side > .fl-cover-frame,
+.free-library-app-scope .fl-item-card-cover--stage > .fl-cover-frame {
+    height: 100%;
+    width: auto;
+    border-radius: 3px;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.16);
+}
+@media (min-width: 640px) {
+    .free-library-app-scope .fl-item-card-cover--side {
+        display: block;
+        align-self: stretch;
+        width: 9rem;
+        height: auto;
+        padding: 0;
+    }
+    .free-library-app-scope .fl-item-card-cover--side > .fl-cover-frame {
+        width: 100%;
+        height: auto;
+        border-radius: 0;
+        box-shadow: none;
+    }
+}

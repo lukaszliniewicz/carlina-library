@@ -1,0 +1,87 @@
+# Deployment runbook template
+
+This is a neutral checklist for a low-traffic WordPress plugin deployment.
+Copy it into a private operator runbook and replace placeholders only after
+the target and authorization are known. A local build or package is evidence;
+it is not permission to deploy.
+
+## Release identity
+
+- Target installation: `<installation-name>`
+- Target URL: `https://library.example.org`
+- Source revision: `<commit-or-release-id>`
+- Artifact: `<artifact-path-or-reference>`
+- Artifact SHA-256: `sha256:<artifact-checksum-placeholder>`
+- Operator: `<operator-or-team>`
+- Authorization record: `<approval-reference>`
+- Planned window (UTC): `<YYYY-MM-DDTHH:MM:SSZ>`
+
+Never place passwords, tokens, private keys, or raw database exports in this
+document. Use a secret store and record only `<secret-reference>` values.
+
+## Local packaging evidence
+
+Before asking for deployment authorization, run the repository's relevant
+quality, contract, static-analysis, build, and packaging checks. Record the
+exact revision, command, timestamp, and result in a private evidence record:
+
+- Focused compatibility checks: `<command-and-result>`
+- Full relevant test suite: `<command-and-result>`
+- Static checks: `<command-and-result>`
+- Package build: `<command-and-result>`
+- Archive inspection: `<command-and-result>`
+- Artifact checksum: `sha256:<checksum-placeholder>`
+
+The checked-in support matrix defines what these results do and do not prove.
+Do not describe a local row as a general WordPress, PHP, browser, provider, or
+production support claim.
+
+## Preflight and compatibility
+
+1. Confirm the target, revision, artifact checksum, and authorization record
+   match this runbook.
+2. Capture a fresh, checksummed, recoverable database backup at
+   `<backup-destination-placeholder>` and record its private reference.
+3. Confirm the target's current plugin version, schema/lifecycle state, and
+   health checks at `<evidence-endpoint-placeholder>`.
+4. Run the checked-in compatibility contract for every optional integration
+   present on the target. A missing, incompatible, or unhealthy authority must
+   fail closed; do not substitute local guesses.
+5. Confirm storage/provider readiness without scanning or mutating a
+   Nextcloud raw data root or a storage-pool backing path. Future Nextcloud
+   ingestion uses authenticated server-side WebDAV with a selected root.
+
+Do not combine a deployment with unrelated database, provider, storage, or
+theme changes. Preserve the active theme in plugin mode.
+
+## Rollout and verification
+
+- Maintenance/rollback notice: `<private-notice-reference>`
+- Previous version: `<artifact-or-release-id>`
+- New version: `<artifact-or-release-id>`
+- Deploy order for paired components, if any: `<ordered-list>`
+- Public HTTP smoke: `<command-and-result>`
+- Authenticated REST smoke: `<command-and-result>`
+- Reader/media smoke: `<command-and-result>`
+- Optional integration smoke: `<command-and-result>`
+- Completion timestamp (UTC): `<YYYY-MM-DDTHH:MM:SSZ>`
+
+Use the exact checksummed artifact that passed local verification. Keep the
+deployment small and reversible, and stop if a compatibility or health check
+fails.
+
+## Rollback
+
+Rollback target: `<artifact-or-release-id>`
+
+1. Record the observed failure and timestamp in the private deployment log.
+2. Confirm the rollback target and backup references.
+3. Restore the prior artifact using the same controlled path.
+4. Restore the database only when the failure requires it and the backup's
+   integrity and recovery procedure are verified.
+5. Re-run the compatibility and smoke checks, then record the result.
+
+Rollback is not a substitute for a migration plan. Preserve additive update
+and expand/migrate/contract compatibility behavior, and document any
+irreversible external-provider or storage action separately before authorizing
+it.

@@ -1,0 +1,107 @@
+{
+    "apply_ready": false,
+    "before_fingerprint": "c20b7d2f9c81dc4e8b47a0ebbda626c7f354e8a8e0e370d24bef1ae671835335",
+    "command_version": 3,
+    "confirmation_posture": "consumed",
+    "expected_setup_revision": 0,
+    "journal_revision": 12,
+    "operation_id": "fl_adopt_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "operation_revision": 12,
+    "plan_fingerprint": "2e2390ad4c8b3fe270bfe33492d8aaab963dcfe711766b4b86f1e84592497c80",
+    "preset_id": "personal_vault",
+    "reason_codes": [],
+    "rollback": {
+        "reason_codes": [
+            "option_write_unverified"
+        ],
+        "status": "available"
+    },
+    "schema_version": 1,
+    "status": "rollback_pending",
+    "steps": [
+        {
+            "step_id": "installation_identity",
+            "status": "planned",
+            "reason_codes": []
+        },
+        {
+            "step_id": "exposure_visibility",
+            "status": "verified",
+            "reason_codes": []
+        },
+        {
+            "step_id": "role_capability_adoption",
+            "status": "verified",
+            "reason_codes": []
+        },
+        {
+            "step_id": "catalogue_page_configuration",
+            "status": "planned",
+            "reason_codes": []
+        }
+    ],
+    "target_fingerprint": "ba65c1e32ef81b9ae81b48d58c95c1d8e8dd6c88296d57e80a1257667c911333",
+    "verification": {
+        "reason_codes": [
+            "option_write_unverified"
+        ],
+        "status": "failed"
+    },
+    "issued_action": null,
+    "role_capability": {
+        "assignments": [
+            {
+                "assignment_key": "owner",
+                "role_slug": "administrator",
+                "role_name": "Administrator",
+                "template": "administrator",
+                "additions": [
+                    "free_library_manage_installation",
+                    "free_library_manage_catalogue",
+                    "free_library_manage_members",
+                    "free_library_manage_workspaces",
+                    "free_library_manage_sources",
+                    "free_library_create_items",
+                    "free_library_edit_own_items",
+                    "free_library_edit_others_items",
+                    "free_library_delete_own_items",
+                    "free_library_delete_others_items",
+                    "free_library_publish_items",
+                    "free_library_view_private_items",
+                    "free_library_share_items",
+                    "free_library_moderate",
+                    "free_library_annotate",
+                    "free_library_comment"
+                ],
+                "progress": {
+                    "completed": 0,
+                    "changed": 0,
+                    "restored": 0,
+                    "pending": 16,
+                    "in_flight": false
+                },
+                "summary": {
+                    "additions": 16
+                },
+                "status": "rolled_back",
+                "verification": {
+                    "reason_codes": [],
+                    "status": "verified"
+                }
+            }
+        ],
+        "rollback": {
+            "reason_codes": [],
+            "status": "rolled_back"
+        },
+        "status": "rolled_back",
+        "summary": {
+            "assignments": 1,
+            "additions": 16
+        },
+        "verification": {
+            "reason_codes": [],
+            "status": "verified"
+        }
+    }
+}

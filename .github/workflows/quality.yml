@@ -1,0 +1,300 @@
+name: Contract CI
+
+on:
+    pull_request:
+    push:
+        branches:
+            - main
+
+permissions:
+    contents: read
+
+concurrency:
+    group: contract-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    shell-workflow:
+        name: Shell and workflow contracts
+        runs-on: ubuntu-24.04
+        timeout-minutes: 8
+        env:
+            SHELLCHECK_VERSION: '0.11.0'
+            SHELLCHECK_SHA256: '8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198'
+            ACTIONLINT_VERSION: '1.7.12'
+            ACTIONLINT_SHA256: '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8'
+
+        steps:
+            - name: Check out source
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+
+            - name: Install pinned analysis binaries
+              shell: bash
+              run: |
+                  set -Eeuo pipefail
+                  analysis_bin="${RUNNER_TEMP}/free-library-static-bin"
+                  shellcheck_archive="${RUNNER_TEMP}/shellcheck-v${SHELLCHECK_VERSION}.linux.x86_64.tar.xz"
+                  actionlint_archive="${RUNNER_TEMP}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+                  actionlint_extract="${RUNNER_TEMP}/actionlint-${ACTIONLINT_VERSION}"
+                  mkdir -p -- "${analysis_bin}" "${actionlint_extract}"
+
+                  curl --proto '=https' --tlsv1.2 --fail --location --silent --show-error --retry 3 --retry-all-errors \
+                    "https://github.com/koalaman/shellcheck/releases/download/v${SHELLCHECK_VERSION}/shellcheck-v${SHELLCHECK_VERSION}.linux.x86_64.tar.xz" \
+                    --output "${shellcheck_archive}"
+                  printf '%s  %s\n' "${SHELLCHECK_SHA256}" "${shellcheck_archive}" | sha256sum --check --status
+                  tar -xJf "${shellcheck_archive}" -C "${RUNNER_TEMP}"
+                  install -m 0755 \
+                    "${RUNNER_TEMP}/shellcheck-v${SHELLCHECK_VERSION}/shellcheck" \
+                    "${analysis_bin}/shellcheck"
+
+                  curl --proto '=https' --tlsv1.2 --fail --location --silent --show-error --retry 3 --retry-all-errors \
+                    "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" \
+                    --output "${actionlint_archive}"
+                  printf '%s  %s\n' "${ACTIONLINT_SHA256}" "${actionlint_archive}" | sha256sum --check --status
+                  tar -xzf "${actionlint_archive}" -C "${actionlint_extract}"
+                  install -m 0755 "${actionlint_extract}/actionlint" "${analysis_bin}/actionlint"
+
+                  printf '%s\n' "${analysis_bin}" >> "${GITHUB_PATH}"
+
+            - name: Run shell and workflow analysis
+              shell: bash
+              run: |
+                  set -Eeuo pipefail
+                  test "$(shellcheck --version | sed -n 's/^version: //p')" = "${SHELLCHECK_VERSION}"
+                  test "$(actionlint -version | sed -n '1p')" = "${ACTIONLINT_VERSION}"
+                  shellcheck --external-sources \
+                    scripts/build-release-archive.sh \
+                    scripts/run-php-contracts.sh \
+                    tests/integration/run-migration-rehearsal.sh \
+                    tests/integration/run-producer-rehearsal.sh \
+                    tests/integration/run-direct-source-rehearsal.sh \
+                    tests/integration/run-managed-copy-rehearsal.sh \
+                    tests/integration/run-managed-copy-reconciliation-rehearsal.sh \
+                    tests/integration/run-source-retention-rehearsal.sh \
+                    tests/integration/run-supervised-php-child-rehearsal.sh \
+                    tests/integration/run-managed-copy-job-rehearsal.sh \
+                    tests/integration/run-production-fixture-sanitizer.sh \
+                    tests/integration/run-packaged-installation-matrix.sh \
+                    tests/integration/run-editorial-command-rehearsal.sh \
+                    tests/integration/run-file-command-rehearsal.sh \
+                    tests/integration/lib-rehearsal-skip.sh \
+                    tests/integration/run-structural-rehearsal.sh \
+                    tests/integration/run-installed-publication-control.sh \
+                    tests/integration/mcp-editor/run.sh
+                  actionlint -no-color
+                  python3 -B tests/integration/test-installed-publication-archive-inputs.py
+                  python3 -B -m unittest discover -s tests/integration/mcp-editor -p test_stage.py
+
+    node-contracts:
+        name: Node ${{ matrix.node }} contracts
+        runs-on: ubuntu-24.04
+        timeout-minutes: 20
+        strategy:
+            fail-fast: false
+            matrix:
+                node:
+                    - '22'
+                    - '24'
+
+        steps:
+            - name: Check out source
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+
+            - name: Set up Node
+              uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+              with:
+                  node-version: ${{ matrix.node }}
+                  package-manager-cache: false
+
+            - name: Set up PHP for translation quality checks
+              uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+              with:
+                  php-version: '8.2'
+                  extensions: gd, mysqli, zip, exif, intl, mbstring, xml, xsl, fileinfo
+                  coverage: none
+
+            - name: Install gettext
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install --yes gettext
+
+            - name: Install verified WP-CLI
+              run: |
+                  set -euo pipefail
+                  cli_path="$RUNNER_TEMP/iarf-wp-cli-2.12.0.phar"
+                  curl --fail --show-error --location --proto '=https' --proto-redir '=https' --tlsv1.2 \
+                    --output "$cli_path" \
+                    'https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar'
+                  printf '%s  %s\n' 'ce34ddd838f7351d6759068d09793f26755463b4a4610a5a5c0a97b68220d85c' "$cli_path" | sha256sum --check
+                  printf 'IARF_WP_CLI=%s\n' "$cli_path" >> "$GITHUB_ENV"
+
+            - name: Set up pinned npm
+              run: npm install --global npm@11.16.0
+
+            - name: Install locked Node dependencies
+              run: npm ci
+
+            - name: Run quality gates
+              run: npm run quality
+
+            - name: Run Node contracts
+              run: npm run test:node-contracts
+
+    php-contracts:
+        name: PHP ${{ matrix.php }} contracts
+        runs-on: ubuntu-24.04
+        timeout-minutes: 25
+        strategy:
+            fail-fast: false
+            matrix:
+                php:
+                    - '8.2'
+                    - '8.5'
+
+        steps:
+            - name: Check out source
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+
+            - name: Set up analysis Node
+              uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+              with:
+                  node-version: '22'
+                  package-manager-cache: false
+
+            - name: Set up PHP
+              uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+              with:
+                  php-version: ${{ matrix.php }}
+                  extensions: gd, mysqli, zip, exif, intl, mbstring, xml, xsl, fileinfo
+                  tools: composer:2.10.2
+                  coverage: none
+              env:
+                  fail-fast: true
+
+            - name: Validate Composer metadata
+              run: |
+                  composer --working-dir=free-library validate --strict --no-check-publish
+                  composer --working-dir=tools/phpcs validate --strict --no-check-publish
+
+            - name: Audit locked PHP runtime dependencies
+              run: composer --working-dir=free-library audit --locked --no-dev
+
+            - name: Install locked PHP dependencies
+              run: composer --working-dir=free-library install --no-interaction --no-progress --prefer-dist --no-dev
+
+            - name: Install locked PHP static-analysis dependencies
+              run: composer --working-dir=tools/phpstan install --no-interaction --no-progress --prefer-dist
+
+            - name: Audit locked PHP static-analysis dependencies
+              run: composer --working-dir=tools/phpstan audit --locked
+
+            - name: Install locked WordPress coding-standards dependencies
+              run: composer --working-dir=tools/phpcs install --no-interaction --no-progress --prefer-dist
+
+            - name: Audit locked WordPress coding-standards dependencies
+              run: composer --working-dir=tools/phpcs audit --locked
+
+            - name: Run bounded PHPStan analysis
+              run: |
+                  tools/phpstan/vendor/bin/phpstan analyse --configuration=tools/phpstan/phpstan.neon --memory-limit=768M --no-progress
+                  tools/phpstan/vendor/bin/phpstan analyse --configuration=tools/phpstan/phpstan-strict.neon --memory-limit=768M --no-progress
+
+            - name: Run WordPress security ratchet
+              run: node scripts/check-phpcs-baseline.mjs --check
+
+            - name: Verify PHP platform and packaged runtime
+              run: |
+                  composer --working-dir=free-library check-platform-reqs --no-dev
+                  php scripts/verify-library-runtime.php free-library
+
+            - name: Check PHP syntax
+              run: |
+                  find free-library tests \
+                    -path 'free-library/vendor' -prune -o \
+                    -type f -name '*.php' -print0 \
+                    | xargs -0 -n1 php -l
+
+            - name: Run PHP contracts
+              run: bash scripts/run-php-contracts.sh
+
+    production-artifact:
+        name: Production ZIP artifact
+        runs-on: ubuntu-24.04
+        timeout-minutes: 20
+
+        steps:
+            - name: Check out source
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+
+            - name: Set up Node
+              uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+              with:
+                  node-version: '24.18.0'
+                  package-manager-cache: false
+
+            - name: Set up pinned npm
+              run: npm install --global npm@11.16.0
+
+            - name: Set up PHP
+              uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+              with:
+                  php-version: '8.2'
+                  extensions: gd, mysqli, zip, exif, intl, mbstring, xml, xsl, fileinfo
+                  tools: composer:2.10.2
+                  coverage: none
+
+            - name: Install gettext
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install --yes gettext
+
+            - name: Install verified WP-CLI
+              run: |
+                  set -euo pipefail
+                  cli_path="$RUNNER_TEMP/iarf-wp-cli-2.12.0.phar"
+                  curl --fail --show-error --location --proto '=https' --proto-redir '=https' --tlsv1.2 \
+                    --output "$cli_path" \
+                    'https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar'
+                  printf '%s  %s\n' 'ce34ddd838f7351d6759068d09793f26755463b4a4610a5a5c0a97b68220d85c' "$cli_path" | sha256sum --check
+                  printf 'IARF_WP_CLI=%s\n' "$cli_path" >> "$GITHUB_ENV"
+
+            - name: Install locked Node dependencies
+              run: npm ci
+
+            - name: Install locked PHP runtime dependencies
+              run: composer --working-dir=free-library install --no-dev --no-interaction --no-progress --prefer-dist --no-plugins
+
+            - name: Audit locked PHP runtime dependencies
+              run: composer --working-dir=free-library audit --locked --no-dev
+
+            - name: Check PHP runtime platform requirements
+              run: composer --working-dir=free-library check-platform-reqs --no-dev
+
+            - name: Remove generated plugin build
+              run: rm -rf -- free-library/build
+
+            - name: Build production assets
+              run: npm run build
+
+            - name: Check production bundle budget
+              run: npm run check:bundle
+
+            - name: Check production build portability
+              run: npm run check:portability
+
+            - name: Check appearance configuration for the archive
+              run: npm run check:appearance
+
+            - name: Compile translations for the archive
+              run: npm run i18n:compile
+
+            - name: Build and verify production ZIP artifact
+              run: bash scripts/build-release-archive.sh dist/free-library.zip

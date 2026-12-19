@@ -1,0 +1,84 @@
+import type { ActionReadingCopy } from './itemActionFiles';
+import type { ReadingProgress } from '../../services/readingRecords';
+
+/** EPUB first: it suits the phones most readers use; the order never changes by device. */
+const FORMAT_ORDER: readonly ActionReadingCopy['format'][] = ['EPUB', 'PDF'];
+
+export interface ReadPanelCopies {
+    /** One copy per format, in reading order. */
+    readonly tiles: readonly ActionReadingCopy[];
+    /** Readable copies that are not on a tile (earlier editions, other languages, extra copies). */
+    readonly others: readonly ActionReadingCopy[];
+}
+
+const sameLanguage = (copy: ActionReadingCopy, itemLanguage: string): boolean =>
+    !copy.language_code ||
+    copy.language_code === 'und' ||
+    !itemLanguage ||
+    copy.language_code.toLowerCase().split('-')[0] === itemLanguage.toLowerCase().split('-')[0];
+
+/**
+ * The copy a reader means by "the EPUB" or "the PDF": the primary copy in the
+ * item's own language, then any primary copy, then the first in the item's
+ * language, then the first. Everything else stays reachable under Other versions.
+ */
+export function selectReadCopies(
+    readable: readonly ActionReadingCopy[],
+    itemLanguage: string,
+): ReadPanelCopies {
+    const tiles: ActionReadingCopy[] = [];
+    for (const format of FORMAT_ORDER) {
+        const candidates = readable.filter((copy) => copy.format === format);
+        const chosen =
+            candidates.find((copy) => copy.is_primary && sameLanguage(copy, itemLanguage)) ??
+            candidates.find((copy) => copy.is_primary) ??
+            candidates.find((copy) => sameLanguage(copy, itemLanguage)) ??
+            candidates[0];
+        if (chosen) tiles.push(chosen);
+    }
+    const chosenIds = new Set(tiles.map((copy) => copy.id));
+    return { tiles, others: readable.filter((copy) => !chosenIds.has(copy.id)) };
+}
+
+/**
+ * Whether the item page shows the read panel instead of the sidebar actions:
+ * a readable tile for someone allowed to read, or the login prompt for a
+ * signed-out visitor who may not read but has something to read after login.
+ * ItemView and ItemReadPanel share this one decision.
+ */
+export function selectReadingLayout(
+    copies: ReadPanelCopies,
+    state: {
+        isLoggedIn: boolean;
+        canRead: boolean;
+        hasReadableFiles: boolean;
+        summaryReadable: boolean;
+    },
+): boolean {
+    if (state.canRead && copies.tiles.length > 0) return true;
+    return !state.isLoggedIn && !state.canRead && (state.hasReadableFiles || state.summaryReadable);
+}
+
+export interface ContinueTarget {
+    readonly copy: ActionReadingCopy;
+    readonly progress: ReadingProgress;
+    /** 0 to 100. */
+    readonly percent: number;
+}
+
+/**
+ * Continue applies to the copy the saved place belongs to, whether or not it is
+ * on a tile, so a reader who chose an earlier edition finds their way back to it.
+ */
+export function selectContinueTarget(
+    progress: ReadingProgress | null,
+    readable: readonly ActionReadingCopy[],
+): ContinueTarget | null {
+    if (!progress) return null;
+    const copy = readable.find((candidate) => candidate.id === progress.version_id);
+    if (!copy) return null;
+    const percent = Number.isFinite(progress.progress_percent)
+        ? Math.min(100, Math.max(0, progress.progress_percent))
+        : 0;
+    return { copy, progress, percent };
+}

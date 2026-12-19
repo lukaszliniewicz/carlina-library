@@ -1,0 +1,41 @@
+{
+    "ref": "page.42",
+    "kind": "page",
+    "title": "Historia IARF",
+    "source_title": "IARF History",
+    "state": "to_review",
+    "flags": {
+        "source_changed": false,
+        "has_draft": true,
+        "submitted": false
+    },
+    "suggestion_count": 2,
+    "revision": 7,
+    "live": {
+        "mode": "model",
+        "version": 12,
+        "published_at": "2026-11-30T14:05:00Z",
+        "published_by": {
+            "id": 1,
+            "name": "Luke Liniewicz"
+        },
+        "worker": "agent-7b",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "reviewed_via": null
+    },
+    "machine_checked": null,
+    "urls": {
+        "source": "https://iarf.net/about/history/",
+        "translation": "https://iarf.net/pl/o-nas/historia/"
+    },
+    "within": [
+        {
+            "ref": "page.7",
+            "label": "O nas"
+        }
+    ],
+    "opens": "editor",
+    "open_url": null,
+    "updated_at": "2026-12-06T09:12:00Z"
+}

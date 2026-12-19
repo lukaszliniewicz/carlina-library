@@ -1,0 +1,1829 @@
+# Carlina Library API & Integration Guide
+
+> **MCP:** Editors and administrators can also use the stateless Streamable HTTP endpoint at `/wp-json/free-library/v1/mcp`. It authenticates with per-user WordPress Application Passwords and exposes the REST capabilities through annotated MCP tools whose read results are compact by default. Mutations support side-effect-free request preview through `library_preview` or `dry_run: true`; partial-update safety varies by resource and is published as tool metadata. See [MCP.md](MCP.md) for setup, validation limits, and the patch/replacement matrix.
+
+## 1. Introduction & Authentication
+
+*   **Base URL & Versioning**: `https://library.example.org/wp-json/free-library/v1/`
+*   **Authentication Methods**:
+    *   **Cookie/Nonce**: For frontend React components (internal use) using `X-WP-Nonce`.
+    *   **Application Passwords**: The recommended method for external scripts, cURL, and Python integrations.
+    *   **OAuth**: Standard WordPress OAuth1/OAuth2 plugins can be used for external client integrations.
+*   **Response Standards**: 
+    *   **Pagination**: Collection endpoints return standard WordPress headers: `X-WP-Total` (total items) and `X-WP-TotalPages` (total pages).
+    *   **Error Handling**: Returns standard WP REST API error JSON (`code`, `message`, `data` with HTTP status).
+
+---
+
+# 2. Core Concepts & Data Architecture
+
+Items use generic bibliographic columns and canonical media versions. Retained
+compatibility fields have separate conversion and retirement contracts; normal
+and editable projections can differ while those conversions remain open.
+
+## 2.1 The Library Item Model & Generic Metadata
+
+The central entity is the **Item** (`wp_free_library_items` table). To optimize database performance and prevent schema bloat across dozens of resource types, the system uses **Generic Columns**. The semantic meaning of these columns changes based on the Item's configured Type.
+
+Ordinary item responses use generic bibliographic keys. Journal titles use
+`container_title` in both normal and edit responses. Full saves reject the
+retired `article_journal` and `item_article_journal` keys with
+`rest_legacy_journal_input` (400), including active nested item payloads;
+the response identifies only the finite `field_path`. Empty canonical journal
+titles stay empty. Part and page metadata use `part_detail_1`, `part_detail_2`
+and `extent`, including nested structure saves. Full saves reject
+`periodical_volume`, `periodical_issue`, `periodical_pages`, `book_page_count`,
+their `item_*` forms and old child keys `volume`, `issue`, `pages` with
+`rest_legacy_part_extent_input` (400). Empty strings clear canonical values;
+null or omission retains existing values. Provider search metadata is converted
+before an ordinary save. Other retained bibliographic input aliases keep their
+separate conversion windows.
+
+ISBNs and ISSNs use `identifier_1`; DOIs use `identifier_2`. Full saves reject
+`periodical_issn` and `item_periodical_issn` with `rest_legacy_issn_input` (400),
+including active nested payloads. Empty canonical identifiers never revive an
+ISSN alias. Full saves also reject `book_isbn` and `item_book_isbn` with
+`rest_legacy_isbn_input` (400), including active nested payloads. ISBN responses,
+cards, structured data and exports use only the canonical primary identifier.
+RIS exports use `SN` for ISBN/ISSN and `DO` for DOI, including book DOIs;
+periodicals and whole issues use the `JFULL` record type.
+
+`date_display` retains the supplied precision, including a year, an ISO day or
+a human-readable date label. Editor saves and provider imports do not turn a
+year into January 1. The existing derived SQL sorting date is separate.
+
+`date_end` is an explicit endpoint in the existing nullable DATETIME field. Supply
+a valid `YYYY-MM-DD` day or `YYYY-MM-DD HH:MM:SS` date-time (a `T` separator is also
+accepted), with years 1000–9999 and no zone or fractional seconds. A day stores
+midnight. An empty string clears it to SQL NULL; omitted or null full-form values
+preserve the endpoint. Invalid input returns `rest_invalid_date_end` (400) before
+effects. This field neither computes a course schedule nor changes `date_start`.
+Full-form saves retain their existing sorting-date and partial-completion behavior.
+
+Full saves accept null or finite scalar values for `publisher`, `container_title`,
+`identifier_1`, `identifier_2`, `part_detail_1`, `part_detail_2`, `extent` and
+`date_display`. Arrays, objects and non-finite numbers return
+`rest_invalid_catalogue_metadata` (400) before effects, with the exact dotted
+`field_path`, including active nested children. Nested saves forward the canonical
+publisher, container title and identifiers as well as part/extent metadata;
+omitted or null values preserve stored values, empty strings clear them, and zero
+is retained. `extra_data` remains separate extension data. These checks do not
+make a full-form save atomic.
+
+**Standard Generic Field Mapping:**
+
+| Generic JSON / DB Key | Semantic Meaning (Book) | Semantic Meaning (Article) | Semantic Meaning (Periodical/Issue) |
+| :--- | :--- | :--- | :--- |
+| `identifier_1` | ISBN | ISSN | ISSN (Periodical) |
+| `identifier_2` | DOI (optional) | DOI | DOI (optional) |
+| `publisher` | Publisher | Publisher | Publisher |
+| `container_title` | (Unused) | Journal Name | (Unused) |
+| `part_detail_1` | (Unused) | Volume | Volume |
+| `part_detail_2` | (Unused) | Issue | Issue |
+| `extent` | Page Count | Page Range | Page Count |
+| `date_display` | Publication Date | Date | Publication Date |
+| `date_start` | Derived sorting date | Derived sorting date | Derived sorting date |
+| `date_end` | Explicit end date (optional) | Explicit end date (optional) | Explicit end date (optional) |
+| `extra_data` | JSON (e.g., Edition) | JSON | JSON |
+
+---
+
+Recommendation links use current main URL versions. Saved version IDs keep their
+source identity: submit a changed URL without reusing the old ID. The editor sends
+only its selected URL upsert and no inferred media deletion. For a recommendation,
+the first explicitly primary main URL in a successful upsert batch becomes the
+primary URL; other main URL primary flags are cleared after the upserts and the
+stored result is checked. Old source/version rows remain, and unrelated media,
+references and source metadata are preserved. Ordinary items and batches with no
+explicit primary keep their existing behavior. A completion failure can retain an
+already saved new URL and returns an error; this is not a whole-form transaction.
+
+## 2.2 Logical Archetypes
+
+Every Item must have a **Type** (assigned via the `type` taxonomy). Every Type is strictly bound to a **Logical Archetype** defined in the `Free_Library_Type_Registry`. This dictates validation rules, frontend display, and hierarchical behavior.
+
+### 1. Singular
+*   **Definition:** A standalone resource (Book, Video, Podcast, Article).
+*   **Behavior:** Visible in the main catalogue. Requires at least one media asset in the `versions` table (unless it's a metadata-only record).
+
+### 2. Container
+*   **Definition:** A wrapper that holds other items (Course, Periodical, Series).
+*   **Behavior:** Does not typically have a primary file download. Its content is dynamically generated from its child items.
+
+### 3. Unit
+*   **Definition:** A component part of a Container (Session, Issue, Lesson).
+*   **Behavior:** `is_subsidiary` is true. **Must** have a valid `parent_id`. `is_unlisted` is not forced by the archetype: a direct `POST /items` takes the payload's value (default `0`, or the existing row's on update), while nested structure children and group-collection contributions are created with `is_unlisted=1`. Top-level listings also hide children by default (see `GET /items`). Files uploaded to Units are automatically nested inside the Parent's folder in Google Drive.
+
+### 4. Auxiliary
+*   **Definition:** Supporting material (Handout, Transcript, Presentation Slides).
+*   **Behavior:** `is_subsidiary` is true. Cannot exist alone; attaches to Singular or Unit items and appears in the "Downloads & Resources" section.
+
+---
+
+## 2.3 Media Versioning, Roles & Storage
+
+Items are separated from their files. Media is stored in the unified `wp_free_library_item_versions` table. This allows a single Item to have a local PDF, an encrypted Google Drive EPUB, a direct URL, and a VTT Subtitle file—all attached to the same record.
+
+### The `source_type` System
+
+The current compatibility model accepts five source types on items and media
+versions:
+
+1. `media_library_id`: a retained WordPress attachment ID. Media Library
+   references remain supported and have not been replaced globally.
+2. `local_file`: a plugin-managed local reference. Public files may live under
+   the WordPress uploads `free-library/` directory; protected references use
+   the `protected-local://` scheme and resolve through a configured private root
+   outside the WordPress and web-server document roots.
+3. `google_drive`: a Google Drive file ID, with optional server-side encryption
+   in the existing provider workflow.
+4. `url`: an external URL such as a journal or repository link.
+5. `youtube`: a YouTube-backed media reference handled by the optional provider.
+
+These values describe the existing compatibility surface, not the future source
+registry planned for Phase 3. Protected content must still be delivered through
+the authorized Reader/media/download paths; a source value is not an access
+grant.
+
+### Version Roles & API Bucketing
+In the database, every file has a `version_role`. When you `GET` an item via the API, the Read Service automatically separates the flat versions array into logical buckets for easier frontend rendering:
+*   `assets`: Current main/dub files or viewable links (`version_role: 'main'` or `'dub'`).
+*   `subtitles`: VTT files mapped to video players (`version_role: 'subtitle'`).
+*   `transcripts`: Document-based transcripts (`version_role: 'transcript'`).
+*   `translations`: Translated documents (`version_role: 'translated_document'`). Recursive child translations also contain transcript versions.
+
+Root `versions` can retain replacement history marked by `superseded_by`; active
+role buckets and optional derived `media_tracks` omit that history. An emitted
+URL can be unavailable: consume the supplied URL instead of reconstructing one
+from a provider locator. Delivery endpoints retain their current policy checks.
+
+The path-free `content_summary` object contains only `readable`, `watchable`,
+and `downloadable` booleans. It remains available when content policy withholds
+the version buckets so an authorized metadata response can offer an
+authentication action without disclosing a version ID, count, filename,
+locator, URL, credential, or provider reference.
+These are discovery hints, not read-authorization grants.
+
+Ordinary item responses, including recursively returned children, expose the
+native boolean `capabilities.read_content`. Use exact `true` to present that
+node's content; a missing or malformed flag is unavailable. The root flag reflects
+both existing content-policy checkpoints, while children retain their own verdict
+and independently authorized outlines. Login state, a parent share link and
+`content_summary` cannot substitute for it. This is a response presentation signal,
+not a credential or a delivery/write grant: every file or command request still
+reauthorizes its current principal and target. Editing projections retain their
+separate contract.
+
+*Note: metadata localizations translate the catalogue title and description on
+the same item. A book whose publication itself is translated is a separate
+sibling item, linked through `translation_group_id` and returned in the
+`sibling_translations` array.*
+
+---
+
+## 2.4 The Author Model
+
+Authors are canonical Library records (`wp_free_library_authors`), separate from WordPress-user ownership. Profiles support structured names and item-specific credits.
+
+*   **Custom vs. linked profiles:** `author_type` can be `custom` (Library only) or `network` (linked to a WordPress `network_user_id`). BuddyPress presentation is optional; a neutral installation does not require BuddyPress or the host.
+*   **Structured Data:** Can accept plain string names, OR structured data (`first_name`, `last_name`, `honorific_prefix`) for strict bibliographical sorting.
+*   **Relationships & Pseudonyms:** The `wp_free_library_item_author_relationships` pivot table links Authors to Items. It supports specific `author_role`s (Author, Editor, Speaker) and an item-specific `display_name` (allowing "J.K. Rowling" to be credited as "Robert Galbraith" on a specific book without creating a second profile).
+
+
+Editable item reads (`GET /items/{id}?context=edit`) expose each contributor's
+canonical Library `id`, relationship `role`, and exact nullable `display_name`.
+A null, empty string, `"0"`, or literal backslash is preserved in that edit field;
+rendering a default name is a presentation concern. Existing contributors save
+through `author_id`, `role`, and `display_name`, without replaying shared-profile
+fields. New by-name profiles retain their separate existing admission. The writer
+still owns role/text normalization and authorization.
+
+For item saves, omit `authors` to retain existing relationships or supply an empty
+array to clear them. A present family must be an array of contributor objects;
+`null`, malformed rows and noncanonical IDs are rejected before persistence.
+Member recommendations retain only the allowed identity, plain name, role and
+printed credit; shared profile fields remain editor-owned.
+
+---
+
+## 2.5 Hierarchical Structure (Nested Payloads)
+
+The `Free_Library_Structure_Service` allows you to create or update massive hierarchical trees (like an entire Course with Sessions, Videos, and Handouts) in a **single API call**.
+
+When sending data to `POST /items` or `PUT /items/{id}`, you can include child items in specific arrays. The service processes them recursively, assigns parent IDs, and automatically structures the nested folders in Google Drive.
+
+*   **`structure` Array:** Used for **Unit** archetypes (e.g., Course -> Sessions).
+*   **`auxiliary` Array:** Used for **Auxiliary** archetypes (e.g., Session -> Handouts).
+*   **`references` Array:** Explicitly replaces the complete ordered reference family; `[]` clears it. Other relation families remain separate.
+*   **`reference_additions` Array:** Ensures selected existing items are referenced without replacing current edges. Supply at most 500 positive integer IDs or canonical decimal strings; duplicates are normalized in first-seen order. Targets already referenced cause no new edge. Other targets append after current reference order, preserving existing row identities, duplicates and opaque metadata.
+
+Reference additions are root-payload only, including a separately edited child's
+own item request. Do not combine them with `references` or place them in recursive
+child payloads. Invalid, mixed or oversized input returns
+`rest_invalid_item_reference_additions` (400) with `field_path` before effects.
+Existing member/group hardening and target-existence checks remain unchanged;
+linkage grants no read permission.
+
+The edit response does not provide a complete reference family, and ordinary
+reference presentation is visibility-filtered. An editor adding reused items
+therefore sends only `reference_additions`; an ordinary metadata save omits both
+fields. Do not infer an empty replacement from omitted or filtered data.
+The addition operation uses the existing transaction/savepoint owner and verifies
+its new stored tuples. A repeated target creates no duplicate edge, but full-form
+saves may still advance revisions or retain earlier effects; this is no whole-form
+transaction or general request-idempotency guarantee.
+
+### Example Hierarchical Payload
+```json
+{
+  "title": "History 101",
+  "type_slug": "course",
+  "structure": [
+    {
+      "title": "Week 1: Ancient Greece",
+      "type_slug": "session",
+      "date_display": "2023-09-01",
+      "versions": [
+        {
+          "file_type": "mp4",
+          "source_type": "google_drive",
+          "source_value": "1A2B3C...",
+          "version_role": "main",
+          "is_primary": true
+        }
+      ],
+      "auxiliary": [
+        {
+          "title": "Plato Reading",
+          "type_slug": "handout",
+          "source_type": "url",
+          "source_value": "https://example.com/plato.pdf"
+        }
+      ]
+    }
+  ],
+  "references": [105, 204] // IDs of pre-existing standard books required for this course
+}
+```
+
+### 2.6 Privacy & Sharing
+
+Items and Collections support granular visibility controls to allow for private curation and collaborative sharing.
+
+*   **Visibility Types**:
+    *   `public`: Visible to all users in the main catalogue and search results (subject to `access_level` for file downloads).
+    *   `private`: Hidden from the main catalogue and search. Only accessible by the owner, explicitly shared users, or via a secret link.
+*   **Access Methods**:
+    *   **Ownership**: `author_id` identifies the WordPress-user owner. Ownership remains subject to current workflow and delegated-source authority.
+    *   **Secret Links**: Send `X-Free-Library-Share-Token`; the `share_token` query parameter is also accepted. Exact private-item tokens can permit content access. Public-item membership restrictions and delegated LMS authority still apply. Collection-token inheritance is limited to eligible top-level private items, not nested children.
+    *   **User Sharing**: Specific users can be granted view access via the sharing endpoints, which stores relationships in the `shared_access` table.
+*   **Profile Privacy**: Users can set their entire Library Profile to `private` via `/users/me/settings`. When private, their bookmarks and contributions are only visible to themselves or via a profile-level `share_token`.
+
+---
+
+# 3. Data Dictionary
+
+## 3.1 Item Object (Read Response)
+The `Item` is the primary resource. The schema below represents the heavily formatted object returned by `GET /items/{id}` via the `Free_Library_Item_Read_Service`. 
+
+Use generic metadata and current role buckets. Read-only response mirrors remain
+for compatibility; media writes use canonical `versions` rather than flat mirrors.
+Sharing tokens are omitted from non-editor projections. Provider locators are not
+delivery fallbacks.
+
+```json
+{
+  "id": 101,
+  "parent_id": 0,
+  "title": "Moby Dick",
+  "description": "<p>Call me Ishmael...</p>",
+  "slug": "moby-dick",
+  "permalink": "https://library.example.org/library/item/moby-dick",
+  "status": "publish",
+  
+  // -- Classification --
+  "terms": {
+    "type": [
+      { "term_id": 5, "name": "Book", "slug": "book" }
+    ],
+    "content_category": [
+      { "term_id": 12, "name": "Fiction", "slug": "fiction" }
+    ]
+  },
+  "tags": "whales, sea, classics",
+  
+  // -- Generic Metadata (Mappings vary by Type) --
+  "identifier_1": "978-0142437247",  // e.g., ISBN or ISSN
+  "identifier_2": "",                // e.g., DOI
+  "publisher": "Harper & Brothers",  // Bibliographic publisher
+  "container_title": "",             // e.g., Journal Name or Conference
+  "part_detail_1": "",               // e.g., Volume
+  "part_detail_2": "",               // e.g., Issue
+  "extent": "635",                   // e.g., Pages or Duration
+  "date_display": "1851-10-18",      // Human-readable date
+  
+  // -- Custom / Extended Fields --
+  "extra_data": {
+    "edition": "First Edition",
+    "illustrator": "Rockwell Kent"
+  },
+
+  // -- Authorship --
+  "item_author": "Herman Melville",  // Denormalized string for quick display
+  "authors_full": [                  // Relational Author Profiles
+    {
+      "id": 50,
+      "name": "Herman Melville",
+      "display_name": "Herman Melville",
+      "role": "author",
+      "author_type": "custom",
+      "is_structured": true,
+      "first_name": "Herman",
+      "last_name": "Melville",
+      "permalink": "https://library.example.org/library/author/herman-melville",
+      "photo_url": "https://library.example.org/media/example-author.jpg"
+    }
+  ],
+
+  // -- Bucketed Media & Files (From unified versions table) --
+  "thumbnail_url": "https://library.example.org/media/example-cover.jpg",
+  "source_url": "https://library.example.org/media/example.pdf", // Read-only primary-file mirror
+  
+  "assets": [                        // Current main/dub files
+    {
+      "id": 202,
+      "version_role": "main",
+      "file_type": "pdf",
+      "source_type": "media_library_id",
+      "source_value": "42",          // Storage reference, for someone who can edit the item; "" for other readers (a YouTube id or outside link is kept). An unencrypted Drive or unprotected local file is still delivered by its direct address in `url`
+      "url": "https://library.example.org/media/example.pdf", // Calculated direct download/view link
+      "language_code": "en",
+      "is_primary": true,
+      "is_encrypted": false,
+      "readiness_status": "ready",
+      "playback_compatible": false
+    }
+  ],
+  "subtitles": [],                   // .vtt files (version_role: subtitle)
+  "transcripts": [],                 // Document transcripts (version_role: transcript)
+  "translations": [],                // Translated documents (version_role: translated_document)
+  "content_summary": {               // Path-free hints; present even when protected buckets are empty
+    "readable": true,
+    "watchable": false,
+    "downloadable": true
+  },
+
+  "capabilities": { "read_content": true, "edit": false, "delete": false, "share": false },
+
+  // -- Sibling Translations --
+  "translation_group_id": "550e8400-e29b-41d4-a716-446655440000",
+  "sibling_translations": [          // Links to entirely separate Item records
+    {
+      "id": 105,
+      "slug": "moby-dick-es",
+      "title": "Moby Dick (Spanish)",
+      "language_code": "es",
+      "permalink": "https://library.example.org/library/item/moby-dick-es"
+    }
+  ],
+
+  // -- Hierarchy & Relationships (Recursive) --
+  "structure": [],                   // Array of Unit/Container Item Objects (e.g. Sessions)
+  "auxiliary": [],                   // Array of Auxiliary Item Objects (e.g. Handouts)
+  "references": [],                  // Array of linked standalone Items (Reading list)
+
+  // -- Settings --
+  "is_recommendation": false,
+  "is_unlisted": false,
+  "access_level": "default",
+  "visibility": "public"             // 'public' or 'private'
+}
+```
+
+---
+
+## 3.2 Write Payload & Staged Files (POST/PUT)
+
+When writing data, the `Free_Library_Item_Write_Service` allows you to send data in a single, deeply nested payload. 
+
+**Staged Files & Claiming:** 
+When you upload a file via the API (see Scenario B), the system creates a "Staged" version record (`item_id = 0`). To attach that file to your new item, you simply pass the `id` of the staged version in the `versions` array.
+
+```json
+{
+  "title": "Introduction to Philosophy",
+  "type_slug": "course",
+  "description": "Course overview.",
+  "status": "publish",
+  "date_display": "2024-01-15",
+  "date_end": "2024-05-15", // Explicit course endpoint; publisher is independent
+  
+  // Tagging
+  "item_taxonomies": {
+    "free_library_type": 10,
+    "free_library_content_category": [14, 15]
+  },
+  
+  // Claiming a staged media file as the main asset
+  "versions": [
+    {
+      "id": 450,             // The ID of the staged file returned from the upload endpoint
+      "is_primary": true,
+      "version_role": "main"
+    },
+    {
+      // Creating a URL link directly (no staged file required)
+      "source_type": "url",
+      "source_value": "https://example.com/syllabus",
+      "file_type": "url",
+      "version_role": "main"
+    }
+  ],
+  
+  // Linking an existing author
+  "authors": [
+    { "author_id": 55, "role": "instructor" }
+  ],
+  
+  // Creating Hierarchical Children simultaneously
+  "structure": [
+    {
+      "title": "Week 1: Socrates",
+      "type_slug": "session",
+      "date_display": "2024-01-22",
+      "versions": [
+        { "id": 451, "is_primary": true } // Claiming a staged video file
+      ],
+      "auxiliary": [
+        {
+          "title": "Socrates Reading Guide",
+          "type_slug": "handout",
+          "versions": [ { "id": 452 } ] // Claiming a staged PDF
+        }
+      ]
+    }
+  ],
+  
+  // Linking pre-existing books in the library as required reading
+  "references": [101, 102]
+}
+```
+
+---
+
+### 3.3: The Author Object (Read & Write)
+
+The `wp_free_library_authors` table supports highly structured bibliographical data, BuddyPress synchronization, and manual overrides.
+
+**Endpoint:** `/authors` (GET, POST), `/authors/{slug}` (GET, PUT),
+`/authors/ensure-network-user/{user_id}` (POST)
+
+Author creation, updates, merges, and deletion require a current Library
+editor/administrator and repeat that check inside the mutation callback.
+Canonical host-user resolution additionally accepts an exact allow from the
+versioned LMS author-identity gateway for the current actor and optional
+`course_id` (zero for a new course, positive for an existing managed course).
+Missing or unhealthy LMS authority grants no fallback. Library editors retain
+their normal ensure authority on neutral installations. Public author reads remain limited to profiles attached
+to publicly discoverable standalone/linked Library items and expose only
+presentation fields.
+
+Use `POST /authors/ensure-network-user/{user_id}` when starting from a
+WordPress/host user. It idempotently resolves or creates that user's
+canonical Library author (the user is a user of the companion host plugin
+when one is installed) and reports same-name custom authors
+without merging them. This controls public attribution only; it does not grant
+LMS editing or learner access.
+
+```json
+{
+  "id": 50,
+  "name": "Dr. Jane Goodall",        // Fallback/Display string
+  "slug": "jane-goodall",
+  "author_type": "custom",           // 'network' (WP User) or 'custom' (Standalone)
+  
+  // -- BuddyPress Sync & Overrides --
+  "network_user_id": 12,             // WP User ID (Syncs Avatar and xProfile Bio automatically)
+  "override_bio": false,             // If true, ignores BP Bio and uses the "bio" field below
+  "override_photo": true,            // If true, ignores BP Avatar and uses the uploaded photo path
+  
+  // -- Media & Content --
+  "bio": "<p>Primatologist...</p>",  // Used if custom or override_bio is true
+  "photo_url": "https://library.example.org/media/example-profile.jpg", // From local photo_path or an optional linked-profile avatar
+  "photo_path": "free-library/authors/50_jane-goodall/photo.jpg", // New Local Storage path
+  
+  // -- Structured Bibliographical Data --
+  "entity_type": "person",           // 'person' or 'corporate' (e.g., "World Health Organization")
+  "is_structured": true,             // Tells the frontend/API to use the parsed fields below
+  "honorific_prefix": "Dr.",
+  "first_name": "Jane",
+  "middle_name": "",
+  "last_name_prefix": "",            // e.g., "van", "de"
+  "last_name": "Goodall",
+  "honorific_suffix": "DBE",
+  "date_of_birth": "1934",           // YYYY or YYYY-MM-DD
+  "date_of_death": "",
+  
+  // -- Aliases (Read/Write) --
+  "aliases": [
+    { "name": "Baroness Jane van Lawick-Goodall", "type": "former_name" }
+  ]
+}
+```
+*Agentic Tip for Authors:* If an AI agent or script is passing author data to the `POST /items` payload, it only strictly requires the `name`. However, passing `"is_structured": true` along with `first_name` and `last_name` ensures correct A-Z sorting in the library catalogue.
+
+
+---
+
+# 4. Workflows: Order of Operations for Media & Files
+
+Because WordPress servers often have strict PHP upload limits (e.g., 2MB - 50MB) and execution timeouts, this API uses a **"Smart Upload Routing"** system. 
+
+Before attaching a file to an Item, you must create a **Staged Version Record** (`file_id`). The sequence to get that `file_id` changes based on your file.
+
+### Workflow A: Small Files & Local Storage (The Standard Route)
+*Use for: PDFs, EPUBs, Documents under your server's upload limit.*
+
+1.  **Upload to Server:**
+    *   **Request:** `POST /uploads/file` (Multipart form-data)
+    *   **Action:** The server receives the file, checks if it should be encrypted, encrypts it via OpenSSL if needed, generates JPG preview covers (if PDF), saves it to the custom `wp-content/uploads/free-library/` directory, and creates a Staged Version.
+    *   **Response:** Includes `file_id`, `original_filename`, canonical `library_version_id`/`library_version`, and generated previews (`id`, `path`, `url`) when available.
+2.  **Attach to Item:**
+    *   **Request:** `POST /items`
+    *   **Payload:** Pass the staged ID into the versions array: `"versions": [{ "id": 450, "is_primary": true }]`.
+
+### Workflow B: Large Files (Direct-to-Google Drive)
+*Use for: Large PDFs, ZIPs, or when `gdrive_only_uploads` is strictly enforced in settings.*
+
+Because the file is too large for the WP server, the client sends the bytes directly to Google, but the WP server still needs to process it (encrypt it, generate covers) afterward.
+
+1.  **Get Google Session URL:**
+    *   **Request:** `POST /uploads/gdrive-url`
+    *   **Payload:** `{ "file_name": "large-book.pdf", "file_type": "application/pdf", "file_size": 150000000 }`
+    *   **Response:** Includes `upload_url`, `gdrive_id`, `staged_file_id`, and the canonical version envelope. Retain the staged ID for completion.
+2.  **Upload Bytes to Google:**
+    *   **Request:** `PUT {upload_url}` (Direct to Google from client)
+    *   **Response:** Google returns a JSON object containing the `id` (e.g., `1A2B3C`).
+3.  **Process the Staged Version on WP Server:**
+    *   **Request:** `POST /uploads/process-gdrive-file`
+    *   **Payload:** `{ "gdrive_id": "1A2B3C", "staged_file_id": 451, "auto_select_cover": true }`
+    *   **Action:** The server validates the exact staged row and provider reference, processes/encrypts the file when required, generates available covers, and commits the same staged version. Replaced originals remain subject to the durable cleanup/reference policy; processing does not promise physical deletion.
+    *   **Response:** Includes matching `file_id`/`staged_file_id`, the canonical version envelope, and available preview or thumbnail fields. Generic completion reports `cleanup_pending`; deferred reference coordination reports `true` without scheduling an immediate retry. LMS claim completion uses its own receipt.
+4.  **Attach to Item:**
+    *   **Request:** `POST /items`
+    *   **Payload:** `"versions": [{ "id": 451 }]`, and optionally `"thumbnail_path": "..."` to claim the generated cover.
+
+### Workflow C: Video Files (Direct-to-YouTube)
+
+_Use for: Event Recordings, Course Sessions, Documentaries._
+
+YouTube streams are canonical video versions. Ordinary item saves use the `versions` array; root `youtube_id` and `item_youtube_id` inputs are retired. Subtitle synchronization rereads canonical video versions.
+
+1.  **Get YouTube Session URL:**
+    - **Request:** `POST /uploads/youtube-url`
+    - **Payload:** `{ "title": "Session 1", "privacy_status": "unlisted" }`
+    - **Response:** `{ "upload_url": "https://googleapis.com/upload/youtube/v3/..." }`
+2.  **Upload Bytes to YouTube:**
+    - **Request:** `PUT {upload_url}`
+    - **Response:** Google returns the YouTube Video ID (e.g., `dQw4w9WgXcQ`).
+3.  **Attach the canonical video version:**
+    - **Request:** `POST /items` or `PUT /items/{id}` under the operation's current authority and revision rules.
+    - **Payload:** Use a canonical `versions` entry with `file_type: "video"`, `source_type: "youtube"`, the exact provider ID in `source_value`, and the intended `version_role`, language and primary selection. Preserve an existing version ID when updating it. LMS working-media uploads retain their separate host preflight and staged completion authority.
+
+### Workflow D: Subtitles & Translations (The Sync Flow)
+
+_Use for: VTT caption files for videos, or PDF translated editions._
+
+An explicit subtitle save with an eligible canonical YouTube stream can trigger the asynchronous Cron Job (`free_library_sync_youtube_subtitles_action`) to push that VTT file directly into the YouTube Player's caption tracks.
+
+1.  **Upload VTT File:**
+    - **Request:** `POST /uploads/file` (Small enough to go via local server).
+    - **Response:** `{ "file_id": 452 }`
+2.  **Attach to Item with Specific Role:**
+    - **Request:** `PUT /items/{id}`
+    - **Payload:** You must specify `version_role` and `language_code`.
+        ```json
+        {
+            "versions": [
+                {
+                    "id": 452,
+                    "version_role": "subtitle",
+                    "language_code": "es"
+                }
+            ]
+        }
+        ```
+    - **Result:** The Item Write Service retains explicit subtitle triggers and detects canonical primary-source changes independently of the compatibility column; the worker rereads canonical versions.
+
+### Workflow E: Author Photo Selection
+
+Select an image attachment from the WordPress Media Library, or upload one there
+with the installation's existing WordPress permissions. Send its positive ID as
+transient `photo_id` when creating/updating the author, for example:
+
+```json
+{ "name": "Jane Goodall", "photo_id": 123, "override_photo": true }
+```
+
+The service validates the attachment and copies it to the owned author folder,
+then persists canonical `photo_path`/`og_photo_path`. An existing distinct Open
+Graph image is retained. `photo_id` is a new-selection input, not a stored image
+marker. Supplied canonical paths retain their ownership guards; an arbitrary
+`temp/` substring is not a general upload/claim workflow.
+
+Metadata-only author saves skip image-storage initialization and folder lookup.
+Photo, alias or action failures may follow a committed primary update; reread the
+profile before retrying an uncertain save.
+
+# 5. Agentic Use: Automation & Function Calling
+
+The agent surface is the MCP endpoint at `/wp-json/free-library/v1/mcp`; see [MCP.md](MCP.md) for its tools, resources and prompts. The server exposes `library_get`, `library_list`, `library_search`, `library_create`, `library_update`, `library_delete`, `library_ensure`, `library_upload`, `library_toc`, `library_shortcode`, `library_preview`, `library_private_pdf_import`, `library_translation_runs` and `library_translation_review`. Each tool takes one flat envelope with a `resource` (or `action`) discriminator plus optional `id`, `slug`, `taxonomy`, `params` and `data`, and delegates to the REST routes in section 6, which remain authoritative for validation, permissions and side effects. The MCP schemas are published by the server itself (`tools/list`); this guide does not restate them.
+
+This section previously sketched per-entity function schemas that the server never exposed. Use the tools above instead; they are the one agent surface.
+
+---
+
+# 6. API Reference (Endpoint Details)
+
+Base path: `/wp-json/free-library/v1`
+
+## Route index
+
+Every route the plugin registers under `free-library/v1`, grouped by area, with
+the methods each path accepts and who may call it. The detailed sections that
+follow keep the payload and policy notes. `{name}` stands for a named URL
+capture; the registered pattern is a regular expression for that segment.
+`{type}` on downloads is `item`, `translation` or `version`, `{profile}` is
+`thumbnail` or `og`, and `{section}` is one of the catalogue export sections.
+
+"Anyone" means the route has no permission gate of its own; its handler still
+applies the item, content or language policy. "Signed-in users" is the route
+gate; a handler may require more. Methods are expanded from the WordPress
+registration: `EDITABLE` is `POST, PUT, PATCH`.
+
+### Comments and moderation
+
+| Methods | Path | Who may call it |
+| --- | --- | --- |
+| `GET, POST` | `/comments` | Anyone the item policy allows (GET); Signed-in users the item policy allows (POST) |
+| `POST, PUT, PATCH, DELETE` | `/comments/{id}` | The comment owner or an editor/administrator |
+| `POST` | `/moderation/submissions/{id}/approve` | Editors or administrators |
+| `POST` | `/moderation/submissions/{id}/reject` | Editors or administrators |
+
+### Search and import
+
+| Methods | Path | Who may call it |
+| --- | --- | --- |
+| `GET` | `/searches/authors` | Signed-in users |
+| `GET` | `/searches/users` | Signed-in users |
+| `GET` | `/searches/items` | Signed-in users |
+| `GET` | `/searches/books` | Signed-in users |
+| `POST` | `/searches/books/import` | Signed-in users |
+| `GET` | `/searches/articles` | Signed-in users |
+| `GET` | `/digest` | Signed-in users |
+
+### Languages, localizations and media variants
+
+| Methods | Path | Who may call it |
+| --- | --- | --- |
+| `GET, POST` | `/languages` | Anyone, once the language registry is ready (GET); Administrators, once the language registry is ready (POST) |
+| `POST, PUT, PATCH` | `/languages/{language}` | Administrators, once the language registry is ready |
+| `GET, POST` | `/items/{id}/localizations` | Anyone the item policy allows, when enabled (GET); Item editors, when enabled (POST) |
+| `GET, POST, PUT, PATCH` | `/items/{id}/localizations/{language}` | Anyone the item policy allows, when enabled (GET); Item editors, when enabled (POST, PUT, PATCH) |
+| `POST` | `/items/{id}/localizations/{language}/transition` | Item editors, when enabled |
+| `POST` | `/items/{id}/localizations/{language}/unpublish` | Item editors with publish authority |
+| `GET` | `/items/{id}/media-variants` | Anyone the item policy allows, when enabled |
+| `POST, PUT, PATCH` | `/items/{id}/media-variants/{version_id}` | Item editors, when enabled |
+
+### Authors and taxonomies
+
+| Methods | Path | Who may call it |
+| --- | --- | --- |
+| `GET, POST` | `/authors` | Anyone (GET); Editors or administrators (POST) |
+| `POST` | `/authors/merge` | Editors or administrators |
+| `POST` | `/authors/ensure-network-user/{user_id}` | Editors or administrators, or an LMS author-identity allow |
+| `POST` | `/authors/{slug}/aliases` | Editors or administrators |
+| `GET, POST, PUT, PATCH, DELETE` | `/authors/{slug}` | Anyone (GET); Editors or administrators (POST, PUT, PATCH, DELETE) |
+| `GET` | `/taxonomies` | Anyone |
+| `GET, POST` | `/taxonomies/{taxonomy}/terms` | Anyone (GET); Editors or administrators (POST) |
+| `POST, PUT, PATCH, DELETE` | `/taxonomies/{taxonomy}/terms/{id}` | Editors or administrators |
+| `POST` | `/taxonomies/{taxonomy}/bulk-add` | Editors or administrators |
+
+### Collections
+
+| Methods | Path | Who may call it |
+| --- | --- | --- |
+| `GET, POST` | `/collections` | Anyone (GET); Collection managers, or a signed-in user creating a private collection (POST) |
+| `GET, POST, PUT, PATCH, DELETE` | `/collections/{id}` | Anyone (GET); Collection managers, or a signed-in user creating a private collection (POST, PUT, PATCH, DELETE) |
+| `PATCH` | `/collections/{id}/items` | Signed-in users |
+| `GET, POST, DELETE` | `/collections/{id}/share` | Users who may share the collection |
+| `GET` | `/collections/shared-with-me` | Signed-in users |
+| `GET` | `/collections/slug/{slug}` | Anyone |
+
+### Items
+
+| Methods | Path | Who may call it |
+| --- | --- | --- |
+| `GET` | `/items/{id}/outline` | Anyone |
+| `GET, POST` | `/items` | Anyone (GET); Editors or administrators, or a member allowed by the request (POST) |
+| `GET` | `/items/facets` | Anyone |
+| `GET, POST, PUT, PATCH, DELETE` | `/items/{id}` | Anyone (GET); Item editors (POST, PUT, PATCH, DELETE) |
+| `GET, POST, DELETE` | `/items/{id}/share` | Users who may share the item |
+| `POST` | `/items/bulk-update` | Editors or administrators |
+| `POST` | `/items/reorder` | Editors or administrators |
+| `GET, POST` | `/items/settings/quick-filters` | Anyone (GET); Editors or administrators (POST) |
+| `GET` | `/items/shared-with-me` | Signed-in users |
+| `GET` | `/items/slug/{slug}` | Anyone |
+| `POST` | `/items/{id}/relations` | Item editors |
+| `POST` | `/items/{id}/activity` | Item editors |
+| `POST` | `/items/{id}/files/rename` | Item editors |
+| `POST` | `/items/{id}/files/replace-pdf` | Item editors |
+| `POST` | `/items/{id}/files/rollback-pdf` | Item editors |
+| `POST` | `/items/{id}/files/attach-epub` | Item editors |
+| `GET, POST` | `/items/{id}/files/trash` | Item editors |
+| `POST` | `/items/{id}/files/restore` | Item editors |
+| `POST` | `/items/{id}/files/purge` | Item editors |
+| `POST` | `/items/{id}/files/replace-epub` | Item editors |
+| `POST` | `/items/{id}/files/rollback-epub` | Item editors |
+| `POST` | `/items/{id}/files/withdraw` | Item editors |
+| `POST` | `/items/{id}/files/reinstate` | Item editors |
+
+### Reader and reading
+
+| Methods | Path | Who may call it |
+| --- | --- | --- |
+| `GET` | `/reader/versions/{id}` | Anyone |
+| `GET` | `/reader/assets/{id}` | Anyone |
+| `GET, POST, PUT, PATCH` | `/reader/progress` | Signed-in users |
+| `GET, POST` | `/reader/annotations` | Signed-in users |
+| `POST, PUT, PATCH, DELETE` | `/reader/annotations/{id}` | Signed-in users |
+
+### User profile and bookmarks
+
+| Methods | Path | Who may call it |
+| --- | --- | --- |
+| `GET` | `/users/{id}/bookmarks` | Anyone |
+| `PUT` | `/users/me/bookmarks/{item_id}` | Signed-in users |
+| `GET, POST` | `/users/me/settings` | Signed-in users |
+
+### Media, uploads and downloads
+
+| Methods | Path | Who may call it |
+| --- | --- | --- |
+| `GET` | `/downloads/{type}/{id}/link` | Signed-in users who may download now |
+| `GET, HEAD` | `/downloads/{type}/{id}` | Anyone with current content access |
+| `POST` | `/uploads/file` | Signed-in users |
+| `DELETE` | `/uploads/staged-file/{id}` | Signed-in users |
+| `POST` | `/uploads/gdrive-url` | Signed-in users |
+| `POST` | `/uploads/gdrive-adopt` | Signed-in users |
+| `POST` | `/uploads/youtube-url` | Signed-in users |
+| `POST` | `/uploads/youtube-link` | Signed-in users |
+| `POST` | `/uploads/provider-claim` | Signed-in users |
+| `POST, DELETE` | `/uploads/previews` | Signed-in users |
+| `POST` | `/uploads/process-gdrive-file` | Signed-in users |
+| `POST` | `/uploads/item-pdf-cover` | Item editors |
+| `GET` | `/media/items/{id}/cover/{profile}` | Anyone |
+| `PUT` | `/uploads/delegated/{upload_id}` | A valid delegated-upload capability |
+
+### Setup and settings
+
+| Methods | Path | Who may call it |
+| --- | --- | --- |
+| `GET, PUT` | `/setup/state` | Administrators |
+| `GET, PUT` | `/setup/presentation` | Administrators |
+| `GET` | `/setup/presets` | Administrators |
+| `POST` | `/setup/exposure-preview` | Administrators |
+| `GET` | `/setup/catalogue-page-candidates` | Administrators |
+| `GET` | `/setup/role-capability-candidates` | Administrators |
+| `GET` | `/setup/adoption` | Administrators |
+| `POST` | `/setup/adoption/preview` | Administrators |
+| `POST` | `/setup/adoption/confirm` | Administrators |
+| `POST` | `/setup/adoption/apply-visibility` | Administrators |
+| `POST` | `/setup/adoption/rollback-visibility` | Administrators |
+| `POST` | `/setup/adoption/prepare-catalogue-page` | Administrators |
+| `POST` | `/setup/adoption/prepare-role-capabilities` | Administrators |
+| `POST` | `/setup/adoption/apply-role-capabilities` | Administrators |
+| `POST` | `/setup/adoption/rollback-role-capabilities` | Administrators |
+| `POST` | `/setup/adoption/abandon` | Administrators |
+| `POST` | `/setup/adoption/apply-catalogue-page` | Administrators |
+| `POST` | `/setup/adoption/rollback-catalogue-page` | Administrators |
+| `POST` | `/setup/adoption/archive-drifted` | Administrators |
+| `POST` | `/setup/adoption/finalize` | Administrators |
+| `POST` | `/setup/adoption/resume-visibility` | Administrators |
+| `POST` | `/setup/adoption/resume-catalogue-page` | Administrators |
+| `POST` | `/setup/adoption/resume-role-capabilities` | Administrators |
+| `GET, POST` | `/settings` | Administrators |
+| `POST` | `/settings/google` | Administrators |
+| `POST` | `/settings/encryption-key` | Administrators |
+
+### Tables of contents and navigation
+
+| Methods | Path | Who may call it |
+| --- | --- | --- |
+| `GET` | `/tocs/versions/{id}` | Anyone |
+| `POST, PUT, PATCH` | `/tocs/versions/{id}/draft` | Users who may edit the item version |
+| `POST` | `/tocs/versions/{id}/publish` | Users who may edit the item version |
+| `GET` | `/navigation/versions/{id}` | Callers the version service authorises |
+| `POST` | `/navigation/versions/{id}/prepare` | Callers the version service authorises |
+| `POST` | `/navigation/versions/{id}/resolve` | Callers the version service authorises |
+
+### Highlights
+
+| Methods | Path | Who may call it |
+| --- | --- | --- |
+| `GET` | `/highlights` | Anyone |
+| `POST` | `/highlights/settings` | Signed-in users who may manage highlights |
+| `POST` | `/items/{id}/highlight` | Signed-in users who may manage highlights |
+
+### Bibliography and document resource
+
+| Methods | Path | Who may call it |
+| --- | --- | --- |
+| `GET` | `/items/{id}/document-resource` | Anyone |
+| `GET, PATCH` | `/items/{id}/bibliography` | Anyone (GET); Item editors (PATCH) |
+
+### Quick filters
+
+| Methods | Path | Who may call it |
+| --- | --- | --- |
+| `GET, POST` | `/quick-filters` | Anyone (GET); Editors or administrators (POST) |
+
+### Translation runs
+
+| Methods | Path | Who may call it |
+| --- | --- | --- |
+| `POST` | `/translation-runs` | Signed-in users the run preflight allows |
+| `GET` | `/translation-runs/overview` | Signed-in users the run preflight allows |
+| `GET` | `/translation-runs/list` | Signed-in users the run preflight allows |
+| `GET` | `/translation-runs/{run}` | Signed-in users the run preflight allows |
+| `POST` | `/translation-runs/{run}/claim` | Signed-in users the run preflight allows |
+| `POST` | `/translation-runs/{run}/batches/{batch}/packet` | Signed-in users the run preflight allows |
+| `POST` | `/translation-runs/{run}/batches/{batch}/renew` | Signed-in users the run preflight allows |
+| `POST` | `/translation-runs/{run}/batches/{batch}/release` | Signed-in users the run preflight allows |
+| `POST` | `/translation-runs/{run}/batches/{batch}/submit` | Signed-in users the run preflight allows |
+| `POST` | `/translation-runs/{run}/cancel` | Signed-in users the run preflight allows |
+| `DELETE` | `/translation-runs/{run}/delete` | Signed-in users the run preflight allows |
+
+### Catalogue export
+
+| Methods | Path | Who may call it |
+| --- | --- | --- |
+| `GET` | `/catalogue/export` | Administrators |
+| `GET` | `/catalogue/export/{section}` | Administrators |
+
+### Translation review
+
+| Methods | Path | Who may call it |
+| --- | --- | --- |
+| `GET` | `/translation-review/summary` | Review staff with a language grant |
+| `GET` | `/translation-review/grants` | Signed-in review staff |
+| `GET` | `/translation-review/items` | Review staff with a language grant |
+| `GET, POST` | `/translation-review/items/{ref}` | Review staff with a language grant |
+| `GET` | `/translation-review/items/{ref}/history` | Review staff with a language grant |
+| `GET` | `/translation-review/items/{ref}/history/{version}` | Review staff with a language grant |
+| `POST` | `/translation-review/items/{ref}/history/{version}/restore` | Review staff with a language grant |
+| `POST` | `/translation-review/confirm` | Review staff with a language grant |
+| `GET` | `/translation-review/suggestions/passages` | Signed-in users |
+| `GET, POST` | `/translation-review/suggestions` | Signed-in users |
+| `POST` | `/translation-review/suggestions/{id}` | Signed-in users |
+
+### MCP
+
+| Methods | Path | Who may call it |
+| --- | --- | --- |
+| `GET, POST, DELETE` | `/mcp` | Approved editors or administrators with an Application Password or OAuth |
+
+The MCP endpoint is documented in [MCP.md](MCP.md). The translation review
+routes are registered from the review provider's route table; their contract is
+the vendored review-v1 document.
+
+## 6.1 Items (`/items`)
+
+### `GET /items`
+Retrieve a paginated list of library items.
+*   **Key Parameters:**
+    *   `page`, `per_page`
+    *   `search`, `search_in` (`all`, `title`, `description`, `author`)
+    *   `type` (string): Taxonomy slug (e.g., `book`).
+    *   `parent_id` (int): Get children of a specific container. When omitted without `include`, `search`, `type`, `author` or `bibliographic_author_ids`, the listing covers top-level items only (`parent_id = 0`); with any of those filters it returns matching items at every level.
+    *   `include` (string): Comma-separated list of IDs.
+    *   `author` (string): Exact canonical bibliographic author name.
+    *   `submitter` (int): Owning WordPress user ID (`items.author_id`), not a bibliographic author ID.
+    *   `bibliographic_author_ids` (array of 1–100 unique positive integers): Restrict results through the item-author relationship table.
+    *   `content_category`, `tags`, and `is_recommendation` provide the corresponding safe catalogue filters.
+    *   `available_in` (legacy `language`): Declared resource language, including eligible ready media/subtitle variants. Translated listing text alone does not satisfy this filter.
+    *   Item responses expose `resource_languages` as canonical language tags for those actual resources. The separate `available_languages` field retains catalogue-text/player compatibility semantics.
+    *   `lang` (legacy `content_language`): Published catalogue title/description overlay with fallback; it does not filter membership.
+*   **Response:** Returns an array of Item Objects (bucketed into `assets`, `subtitles`, etc.). Legacy flat source columns are removed.
+
+### `GET /items/shared-with-me`
+Retrieve items that have been explicitly shared with the current authenticated user.
+
+### `GET /items/{id}`
+Retrieve a single item. Expands all relational data, including `authors_full`, hierarchical `structure`, and `sibling_translations`.
+
+### `GET /items/{id}/share`
+Retrieve sharing information for an item (visibility, sharing token, list of explicitly shared users, and `can_issue_secret_link`).
+`can_issue_secret_link` is a boolean for the current actor; it is `false` when the item belongs to a group collection and the actor is not an editor or administrator.
+Malformed replies, unavailable recipient replies and reported read/provider
+failures return `500 db_error` without partial sharing data. Healthy item absence remains 404; an empty recipient list
+is valid. Deleted WordPress users are omitted, `avatar: false` remains valid, and
+stored null/empty tokens are preserved. POST and DELETE use the same response
+reader after mutation: a failed refresh does not establish that the write was
+rolled back. Read the current sharing state before deciding to retry.
+
+### `POST /items/{id}/share`
+Grant view access to specific users.
+*   **Payload:** `{ "user_ids": [1, 2, 3] }`
+
+Recipients must be a list of at most 200 supplied positive JSON integer IDs before
+deduplication. Scalar lists, string IDs and non-boolean link flags return
+`400 bad_request`. Use JSON `create_token`, `rotate_token` or `revoke_token`;
+revocation takes precedence over rotation and creation. Creation reuses an
+existing link, and revoking an absent link preserves item metadata. Requested
+link actions require private visibility. Empty action-free sharing remains a read.
+
+Creating or rotating a secret link on an item that belongs to a group collection
+is restricted to editors and administrators. Other actors receive `403`
+`free_library_group_item_link_forbidden` with the message
+`Only editors can create a secret link for an item in a group collection.` A
+request combining named users with a refused link action is refused whole without
+writing invitations. Revoking a link, sharing with named users, editors and
+administrators, items in no group collection, and collection links are unchanged.
+
+Mutations use the matched URL identity, reprove current sharing authority on the
+locked item and require checked session, scoped postimages and completion. Actual
+link changes advance the locked item revision once. Grant-only changes preserve
+the complete item metadata. An unverified completion returns `500 db_error`
+without identity or secret; `transaction_outcome=rolled_back` appears only after
+rollback is proved. These outcomes do not authorize automatic retries.
+
+Actual secret-link changes also require the existing checked catalogue-cache
+refresh. A failed refresh returns `500 db_error` before sharing details are read;
+it does not undo the earlier token/grant writes. Unchanged links and invitation-only
+changes retain their existing cache behavior. Cache and sharing-detail refresh
+are separate follow-up operations after the checked commit.
+
+### `DELETE /items/{id}/share`
+Remove named invitations using a positive integer `user_id` (a canonical positive decimal query string is also accepted), or explicitly remove every item invitation with JSON `{ "all_users": true }`. Omitted intent returns `410 item_unshare_intent_required`; malformed or conflicting fields return `400 bad_request` before deletion. Zero, null and boolean/string aliases never mean all users. Secret links and item metadata remain unchanged. The checked owner refuses bulk removal above 200 invitations with `409 item_sharing_scope_too_large`; named removal remains available.
+
+### `POST /items` & `POST /items/{id}` / `PUT /items/{id}`
+Create an item or submit the existing complete edit form. Existing-item editors
+must retain the `expected_revision` returned by the editable read. A conflict
+returns `item_revision_conflict` (409); preserve the draft and reload the current
+record before reviewing and resubmitting. Omitted display dates preserve the
+existing sort date, but this route does not provide general PATCH semantics.
+The `sharing_token` response field is read-only. Any supplied value on an active
+item node, including null or an empty string, returns
+`item_sharing_token_input_retired` (410) with its `field_path`. Use the dedicated
+item-sharing endpoint to create, rotate or revoke a link. Ordinary metadata saves
+preserve concurrent link changes; server policy hardening may still remove links.
+Failed primary item reads, slug lookups, inserts, updates or metadata readback
+return `item_save_failed` (500). A failed create cannot reuse a previous insert
+ID. The complete form is not atomic: earlier metadata or provider preparation may
+already have persisted when a later stage fails.
+
+When the saved item is ineligible for public activity, the server verifies removal
+through the optional activity host. An unavailable, malformed or failed proof
+returns `item_activity_cleanup_failed` (500) with `item_id` identifying the saved
+record. Public caches are invalidated; earlier metadata can remain persisted.
+Reload that record and review the current revision before retrying. This failure
+must not be treated as proof that item creation was rolled back. A neutral
+installation without an activity host continues normally.
+
+### `PATCH /items/{id}`
+Apply one bounded metadata command. The JSON body requires a positive integer
+`expected_revision` and accepts only string values for `title`, `description`,
+`date_display`, `date_end`, `publisher`, `container_title`, `identifier_1`, `identifier_2`,
+`part_detail_1`, `part_detail_2`, `extent`, and `visibility` (`public` or `private`).
+Omitted fields are preserved;
+empty optional strings clear their field. A title cannot be empty. Explicit
+`date_display` changes recalculate `date_start`, including clearing it; omission
+preserves it. Explicit `date_end` edits use the endpoint format above and never
+change `date_display` or `date_start`; clearing it stores SQL NULL. As with the
+other patch fields, null is invalid. A visibility change is authorized by the
+same item publication rules as the full edit form; a principal who may only
+narrow an item cannot widen it.
+
+```json
+{ "expected_revision": 7, "publisher": "Example Press" }
+```
+
+Item changes and stale localization marking commit together. A changed command
+advances the revision once; an unchanged command writes nothing and retains the
+revision. The response includes `id`, `content_revision`, `changed`, `command`,
+and `changes`. The command cannot change ownership, media,
+recommendation provenance, hierarchy, or LMS-owned items.
+
+### `POST /items/{id}/relations`
+Apply one explicit relation-set command using a current `expected_revision`,
+`family` (`authors`, `taxonomies`, or `collections`), `mode` (`replace`, `add`, or
+`remove`), and a `values` array of at most 500 unique entries. Taxonomy commands
+also require `taxonomy: "content_category"`. Category and collection entries
+are positive integer IDs. Author entries contain a positive `author_id`, optional
+`role` (default `author`, at most 20 ASCII identifier characters), and optional
+`display_name` (string of at most 255 characters or null). Removal
+identifies an author and role and does not accept a display name.
+
+```json
+{
+  "expected_revision": 8,
+  "family": "authors",
+  "mode": "add",
+  "values": [{ "author_id": 42, "role": "editor" }]
+}
+```
+
+Replacement specifies the complete family; add/remove preserve unrelated
+memberships. An existing author credit with a different explicit display name
+conflicts on add; use replace for an intentional credit change. These commands
+do not edit canonical author profiles. All target and collection permissions
+must pass before the atomic change; the revision advances once only if changed.
+
+### `POST /items/{id}/activity`
+Publish eligible item activity separately from metadata editing. The exact body
+is `{ "expected_revision": 9 }`. The actor must still be able to edit the current
+item, and the current public-activity eligibility rules apply. Publication does
+not change item metadata or its revision.
+
+`outcome` is `published`, `ineligible`, `unavailable`, or `uncertain`. An uncertain
+provider response must not be automatically retried: a later explicit publication
+may create a second activity entry. No exactly-once delivery guarantee is made.
+
+### Retired: `POST /items/bulk-update`
+
+The raw text-batch workflow is retired. Approved editors/administrators receive
+`item_bulk_workflow_retired` (410), including for an empty body. The callback does
+not inspect the payload, dispatch a writer or invalidate catalogue caches.
+Ordinary item-edit authority still does not grant access to this route.
+
+Use `POST /items/{id}/relations` for content-category changes. Supply the current
+positive integer `expected_revision`, `family: "taxonomies"`, `mode: "add"`,
+`taxonomy: "content_category"` and a unique list of existing positive integer term
+IDs in `values`. Titles and category names do not identify command targets.
+For tags, use the complete item edit form with its current revision; a tag-only
+PUT is not a partial update and tags are not accepted by the metadata PATCH command.
+
+This non-mutating response remains for one additive-release transition. Remove
+old clients before the release after the first release carrying the retirement.
+`POST /items/reorder` remains active and requires approved editor/admin
+authority independently of any supplied item ID.
+The legacy `POST /items/settings/quick-filters` write is also retired: approved
+editors/administrators receive `quick_filter_legacy_write_retired` (410), and the
+same path's GET still reads the public quick-filter state. Write through
+`POST /quick-filters`, documented below.
+
+### Quick filters (`/quick-filters`)
+
+`GET /quick-filters` is public and returns the current state:
+`schema_version`, a `revision` (64 lowercase hexadecimal characters), `enabled`
+and `filters`. Each filter is `{ "label": string, "icon": string, "params":
+{ "<name>": string } }`; `params` is an object in responses.
+
+`POST /quick-filters` is the approved-editor/administrator command and replaces
+the complete state. The body requires `expected_revision` (the 64-hex
+`revision` from GET, as a string), `enabled` (boolean) and the complete `filters`
+list; optional `expected_user_id` (integer) refuses a changed acting user. A
+stale revision returns `409 quick_filters_conflict`, a concurrent update
+`409 quick_filters_busy`, a malformed body `400 quick_filters_invalid` or
+`400 quick_filters_revision_required`, a changed or unauthorised caller
+`403 quick_filters_principal_changed` or `403 quick_filters_forbidden`, and an
+unreadable stored filter `503 quick_filters_unavailable`. A committed write
+answers with the new state; `500 quick_filters_committed_cache_failed` means the
+settings were saved but the catalogue refresh could not be confirmed, so reload
+before retrying. `500 quick_filters_unconfirmed` may follow a partial write:
+reload before retrying.
+
+---
+
+## 6.2 Collections (`/collections`)
+
+### `GET /collections`
+List one policy-filtered page of collections. `type` (a collection-type slug), `page` and
+`per_page` (1–200, default 100) are joined by `submitter` (author ID), `bp_group_id`
+(BuddyPress group ID) and `include` (one or more collection IDs, as `include[]=23&include[]=17`
+or `include=23,17`). `include_item_ids` and `include_reading_summary` add the visible item IDs
+and the current user's reading summary to each row. Anonymous requests to public pages are
+served from the public read cache.
+
+### `GET /collections/shared-with-me`
+Retrieve collections shared explicitly with the current user.
+
+### `GET /collections/{id}/share` | `POST /share` | `DELETE /share`
+The collection sharing contract is close to the item one but not identical.
+GET returns the current sharing state. POST accepts only `user_ids` (a list of
+at most 200 supplied positive JSON integer IDs), `rotate_token` and
+`revoke_token` (booleans); other fields are ignored rather than refused.
+`rotate_token` creates or replaces the collection link, `revoke_token` removes
+it, and there is no `create_token` for collections (it is an item-only action).
+DELETE requires `user_id` or `all_users`; an empty intent returns
+`410 collection_unshare_intent_required` and a bulk removal above the scope
+limit returns `409 collection_sharing_scope_too_large` (the item route uses
+`item`-prefixed codes). A committed change whose details cannot be refreshed
+returns `500 collection_sharing_committed_read_failed` with
+`sharing_committed: true`.
+
+---
+
+## 6.3 Media, Uploads, & Downloads
+
+### `GET /downloads/{type}/{id}`
+Download a stored file through the server, which checks the reader on every request. A reader
+response's `url` points here for every encrypted or protected file, every playable video, every
+file of a private item and every file only members may read (an item whose
+`resource_content_access` is not `public`); a public item's unencrypted Drive or uploads file
+keeps its direct address, and so does one of a course-owned item, whose course access the route
+re-checks for the requesting tab. Encrypted files are decrypted on the way and refuse byte ranges
+(`415 encrypted_range_unsupported`); other files accept a single range.
+*   **Params:** `type` (`item`, `translation`, `version`), `id` (The ID of the version/item), `media_cap` (the capability in the response's address, valid a few minutes), `inline`.
+*   **Access:** a public file needs nothing; otherwise a valid `media_cap`, a signed-in request with a WP nonce or an application password, or (GET and HEAD, since 1.7.163) the member's browser session alone, as a link, a video or a caption track sends it. Such a request is decided for the member the session cookie names, under the current policy, so an address keeps working for them after its capability has run out; a course-owned file is checked against that member's course access, and an unpublished item against their edit rights. The session counts only for the site's own pages (`Sec-Fetch-Site: same-origin` or `none`) and for a page opened from elsewhere (`Sec-Fetch-Mode: navigate` with `Sec-Fetch-Dest: document`, such as a link in an email), never for another site's script, embed or frame; a browser that sends no fetch metadata is taken at its word. An agent's request keeps its delegation.
+
+### `GET /downloads/{type}/{id}/link`
+A fresh address, `{ "url": "…/downloads/{type}/{id}?inline=1&media_cap=…" }`, for a signed-in
+reader who may download the file now (the download's own decision, made without a capability).
+The application uses it when a download link's capability has run out, since a link opened in
+the browser sends no nonce (since 1.7.163 the download itself also accepts the member's session).
+Refuses visitors and requests carrying `media_cap` or `lms_course_id`. `Cache-Control: private,
+no-store`.
+
+### `POST /uploads/file`
+Smart local upload. Uploads a file to the custom local storage (`wp-content/uploads/free-library/`), encrypts it if applicable, generates PDF previews, and creates a **Staged Version Record** in the DB.
+*   **Payload:** `multipart/form-data` with a `file` field.
+*   **Returns:** `{ "file_id": 450, "previews": [...] }`
+
+### `POST /uploads/gdrive-url`
+Get a signed, resumable upload URL for bypassing the server and sending files straight to Google Drive.
+*   **Payload:** `{ "file_name": "...", "file_type": "...", "file_size": 1024 }`
+*   **Returns:** `upload_url`, `gdrive_id`, `staged_file_id`, and the canonical version envelope.
+
+### `POST /uploads/process-gdrive-file`
+Complete the existing staged version after direct-to-Drive transfer. See [Workflow B](#workflow-b-large-files-direct-to-google-drive) for processing, retention and completion receipts.
+*   **Payload:** `{ "gdrive_id": "...", "staged_file_id": 451, "auto_select_cover": true }`
+
+Native upload, Drive initiation and processing accept optional `expected_user_id`
+(a positive integer or canonical decimal string). A supplied value must match the
+current actor before staging effects; mismatch returns
+`403 rest_upload_principal_changed`. This binding supplements the existing
+operation and LMS authority.
+
+### `DELETE /uploads/staged-file/{id}`
+Cancel an owned, unattached Library-managed staged version after reference checks.
+Manager authority may act on another owner's stage. A referenced, attached or
+uncertain stage is refused. Success is `{ "deleted": true, "file_id": 451 }` for
+that exact ID, including an already absent stage. It acknowledges logical
+cancellation; provider or preview cleanup may remain deferred. A lost or malformed
+receipt does not prove that cancellation failed and must not trigger automatic replay.
+
+### `DELETE /uploads/previews`
+Clean up generated temporary covers using JSON `all_ids` and optional
+`selected_id`; the selected preview is excluded. Only canonical temporary paths
+owned by the current actor (or allowed by manager authority) are eligible. Missing
+or empty `all_ids` is a no-op; `files` is not an alias. A nonempty request returns
+`{ "message": "Cleanup complete.", "deleted": 2 }` on success. The count includes
+idempotently absent paths and does not identify individual removed bytes. Partial
+failure returns `500 preview_cleanup_failed` with `deleted` and `failed_ids`;
+invalid, foreign and selected paths are skipped.
+
+### `POST /uploads/item-pdf-cover`
+Generate and attach a cover from physical page one of an already attached,
+ready Google Drive PDF. The caller must be able to edit the item, the item must
+remain writable under the Library/LMS boundary, and no thumbnail or Open Graph
+cover may already exist. Encrypted PDFs are supported; source downloads are
+bounded to 100 MiB.
+
+*   **Payload:** `{ "item_id": 709, "version_id": 925, "expected_revision": 12 }`
+*   **Returns:** a path-free cover state with the resulting item revision.
+*   **Replay:** an exact retry returns `already_attached` only while source and
+    cover provenance still match; there is no force or replacement parameter.
+
+### Version tables of contents (`/tocs/versions`)
+
+Each eligible PDF or EPUB version can own one atomically replaced draft and one
+separately retained published snapshot under a shared optimistic
+`content_revision`.
+
+*   `GET /tocs/versions/{id}` returns the current published projection by
+    default. Use `?context=edit` with item-edit permission to retrieve draft,
+    published snapshot, warnings, stale flags, and the current revision.
+*   `PUT /tocs/versions/{id}/draft` replaces the complete draft. The body
+    requires `expected_revision`, `source_kind` (`manual` or `pdf_agent`), and
+    `entries`; `warnings` is optional.
+*   `POST /tocs/versions/{id}/publish` publishes the current nonempty,
+    source-current draft and requires only `expected_revision`.
+
+PDF targets are `{ "type": "pdf", "page": 3, "page_label": "1" }`, with
+one-based physical pages. EPUB targets are package-local
+`{ "type": "epub", "href": "Text/chapter.xhtml#opening" }`; valid
+parent-relative package paths such as `../Text/chapter.xhtml` are retained for
+nested package documents, while absolute and scheme-bearing references are
+rejected. Targetless
+entries may group children. Entry-level contributors are optional display
+credits and are not canonical author relationships. Public responses expose
+reader paths only when the caller can also read that item content.
+
+Entries may include optional `"kind": "part"` for explicitly reviewed published
+volumes or booklets. No other kind value is accepted. Omission preserves the
+legacy canonical JSON, IDs and hashes. Top-level marked entries provide an
+ordered “Parts in this copy” list; this is not a completeness assertion or a
+work identity. See [cataloguing guidance](CATALOGUING_GUIDANCE.md).
+
+EPUB 3 navigation and EPUB 2 NCX extraction create a reviewable draft during
+supported ingestion paths; extraction never publishes or overwrites reviewed or
+published content. Public item and reader navigation ignore stale snapshots.
+
+---
+
+## 6.3 Authors & Taxonomy
+
+### `POST /authors/merge`
+Merge at most 100 author profiles into a single primary profile, migrating all linked items and registered external references in one locked database transaction. The complete source set must still exist when its rows are locked; stale requests return `409 author_merge_failed`. Any relationship, including one to draft or private content, blocks ordinary author deletion—merge is the explicit reconciliation path.
+Source authors referenced by draft or published TOC entries currently return
+`409 author_merge_toc_references`. Their stored canonical IDs require a separate
+TOC-aware merge operation; this endpoint does not rewrite published history.
+*   **Payload:**
+    ```json
+    {
+      "primary_id": 10,
+      "merge_ids": [11, 12],
+      "make_pseudonyms": true // Saves the old names to the aliases table
+    }
+    ```
+
+`500 author_merge_completion_incomplete` confirms that the database merge
+committed, while cache or later processing could not be confirmed. Its data
+contains `authors_merged: true`, the integer `primary_author_id` and the complete
+ordered integer `merged_author_ids`. Refresh the author list instead of repeating
+the merge. An uncertain commit does not receive these confirmation fields.
+
+### `DELETE /authors/{slug}`
+Deletes an unreferenced author and its aliases. A confirmed deletion followed by
+unavailable final processing returns `500 rest_author_delete_completion_incomplete`
+with `author_deleted: true`, integer `author_id` and the original `author_slug`.
+Review the refreshed state instead of repeating a confirmed deletion; a generic
+failure alone does not establish whether a commit persisted.
+
+### `GET /taxonomies/{taxonomy}/terms`
+Fetch terms for `type`, `content_category`, or `collection_type`.
+*   **Note on Types:** If querying the `type` taxonomy, the response will decode the `type_config` JSON blob automatically, returning the frontend mapping configuration.
+
+### Single-term taxonomy writes
+
+`POST /taxonomies/{taxonomy}/terms` returns `201` and the native term ID;
+`PUT /taxonomies/{taxonomy}/terms/{id}` returns `200` and the existing ID.
+Both require native write acknowledgment and an exact readback of the submitted
+fields. A zero-row update succeeds only when the intended fields already match.
+
+`500 db_error` may follow a persisted write whose acknowledgment or readback
+could not be proved. It supplies no committed-identity marker. Refresh the term
+state before retrying; these endpoints provide no creation-idempotency or
+whole-form transaction guarantee. Existing permissions, input aliases, slug
+suffixes and type-configuration omission rules remain.
+
+---
+
+## 6.4 Searches & Digest
+
+### `GET /searches/authors`, `/searches/users`, and `/searches/items`
+Authenticated autocomplete endpoints returning lightweight `{ "id": 1, "label": "Jane Doe" }` objects. Author results are limited by the requester's item `view` policy. Member-facing user lookup searches public names only; editors and administrators retain login/email-assisted lookup. Item autocomplete is open to every logged-in member and returns only items the requester may discover.
+
+Item lookup accepts `term` (a title substring, sanitized to 100 characters),
+optional `archetype` (the exact logical archetype), and scalar or array `exclude`
+IDs. It examines at most ten distinct published root candidates, then applies
+the canonical item discovery policy, including current LMS authority. Denied or
+unavailable candidates are omitted; this bounded window is not an exhaustive
+search after policy filtering. Successful rows contain integer `id`, `label` and
+the retained `value` title. A clean empty read returns `[]`; an unavailable or
+malformed required read returns a generic 500 instead of partial or empty success.
+
+### `GET /searches/books` and `/searches/articles`
+Authenticated metadata searches against Google Books, Open Library, or OpenAlex. Query strings are bounded to 200 characters, provider page numbers to 1–1000, and JSON responses to 2 MiB with safe redirect validation.
+
+Book searches accept `query`, `search_by` (`all`, `title`, `author`, `isbn`),
+`api` (`auto`, `google`, `openlibrary`), `exact`, and `page`. The default `auto`
+uses Google when configured and tries Open Library after a first-page failure
+or empty result. Without a Google key it uses Open Library directly. Explicit
+provider choices do not fall back. `all` detects formatted ISBNs automatically;
+ISBN prefixes, spaces and hyphens are normalized.
+
+Successful responses retain `books` and `pagination` and include `provider` at
+the top level and on each book. Use the returned provider as `api` for subsequent
+pages of the same search, and as `source` when importing the selected book.
+Automatic fallback is confined to page one. Titles retain available subtitles.
+Each book row includes `infoLink` when a checksum-valid ISBN is available. Google
+Books rows use the Google Books ISBN URL (`books.google.com/books?vid=ISBN` followed by the ISBN),
+preferring ISBN-13 and falling back to ISBN-10; Open Library rows use its ISBN
+catalogue URL.
+
+Google Books calls use a four-second timeout. Open Library allows eight seconds
+for the first attempt and four for a retry. Both make at most one retry after a
+transient network/server failure. Authentication/quota failures are not retried.
+An unavailable provider returns `503 book_provider_unavailable` (or
+`book_provider_unconfigured` for an explicitly selected unconfigured Google
+source); malformed provider data returns `502 book_provider_invalid_response`.
+When automatic search has no results and a configured provider failed, it
+returns the failure, not an empty success. A valid completed search with no
+matches returns `200` with an empty `books` array. Article lookup is unchanged.
+
+### `POST /searches/books/import`
+Fetch merged book metadata for a well-formed ISBN-10 or ISBN-13, using Google Books or Open Library as the preferred provider.
+*   **Payload:** `{ "isbn": "9780142437247", "source": "google" }` (or `openlibrary`).
+*   **Failures:** A genuine ISBN miss returns `404 not_found`. Provider failures remain `502`/`503` even when the other provider has no match. Failed optional enrichment preserves successful primary metadata.
+*   **`infoLink`:** The response includes a provider-derived catalogue/search link without an extra request. Google primary imports use the Google Books ISBN URL (`books.google.com/books?vid=ISBN` followed by the ISBN). Open Library imports use a strictly validated edition URL when one is returned, otherwise the Open Library ISBN catalogue URL. If Google metadata is enriched from a matched Open Library record, its Open Library `infoLink` is preferred while the primary provider and ISBN remain unchanged.
+*   **Cover behavior:** A requester with WordPress `upload_files` may sideload the bounded raster cover. Other authenticated users receive the remote preview URL without an attachment write.
+
+### `GET /digest`
+Return lightweight recently published items visible under the requester's current item `view` policy. Authentication is required, hidden candidate counts are not exposed, and malformed `after` values return `400`.
+*   **Params:** `after` (ISO 8601 date-time), `page`, and `per_page` (1–100).
+*   **Known pagination boundary:** Policy filtering currently occurs after each SQL candidate page; headers describe only the visible rows in that page. A policy-aware cursor/index design is tracked for Phase 1/5.
+
+---
+
+## 6.5 Comments & Reviews (`/comments`)
+
+### `GET /comments?item_id={id}` and `POST /comments`
+Read or create an approved discussion entry for an item. Reads require the normal item `view` policy; creation additionally requires authentication. A reply parent must be approved, belong to the same item, and resolve through a bounded, non-circular thread.
+
+### `PUT /comments/{id}` and `DELETE /comments/{id}`
+Update or recursively delete a comment. The requester must be the comment owner or an editor/administrator and must still pass the underlying item's current `view` policy. Missing and unauthorized comments/items return non-enumerable errors, and callbacks repeat authorization before mutation.
+
+## 6.6 User Profile & Settings (`/users`)
+
+### `GET /users/{id}/bookmarks`
+Retrieve the normalized bookmark IDs visible to the current requester. Private profiles require the owner, an editor/administrator, or the profile sharing token. Missing or currently undiscoverable items are omitted through the normal item discovery policy; a profile token never becomes an item credential. Failed or malformed profile/bookmark metadata returns unavailable rather than a healthy public or empty profile.
+
+### `PUT /users/me/bookmarks/{item_id}`
+Set the current user's saved state with `{ "is_bookmarked": true | false }`.
+The response is `{ "item_id": 42, "is_bookmarked": false }` for removal of item
+42. The URL supplies identity; the boolean must be explicit. Addition requires the
+existing item metadata-view policy. Removal remains possible after access is
+revoked. Repeated desired state is safe and preserves other saved IDs. Storage or
+completion failures return an error, including explicit uncertainty when completion
+cannot be proved. The former toggle route is retired.
+
+### `GET /users/me/settings`
+Retrieve the current user's profile privacy settings.
+*   **Returns:** `{ "profile_visibility": "public" | "private", "profile_sharing_token": "..." }`
+
+### `POST /users/me/settings`
+Update profile visibility.
+*   **Payload:** `{ "profile_visibility": "private" }`
+*   **Action:** If set to `private`, a profile sharing token is generated if one doesn't exist. If set to `public`, the token is revoked.
+*   **Validation:** Only `public` and `private` are accepted.
+
+## 6.7 Submission Moderation (`/moderation`)
+
+### `POST /moderation/submissions/{id}/approve` and `/reject`
+Atomically transition a pending standalone Library submission to `publish` or `trash`. These endpoints require an editor/administrator, repeat that permission check in the callback, reject LMS-managed projections, and return `409 moderation_transition_conflict` if another moderator wins the pending-state transition. Approval emits public BuddyPress activity only after the status transition succeeds; a failed activity write retains its pending marker.
+
+## 6.8 Languages, Localizations & Media Variants
+
+### `GET /languages`, `POST /languages`, and `PATCH /languages/{language}`
+
+Read or administer the shared BCP 47 content-language registry after the controlled localization migration is ready. Public reads contain enabled languages only; administrators can read disabled entries. Writes require `manage_options`, repeat that check in the callback, and serialize default-language selection in an owned transaction. Disabling a language already in use requires `confirm_disable=true` and never deletes content. Cache or readback failure can follow a persisted save; reread the registry before retrying.
+
+Use JSON booleans for `enabled` and `is_default`. Existing WordPress coercions for scalars and null remain accepted; null means false. Omitted flags preserve existing values or use the new-row defaults (`enabled=true`, `is_default=false`). Arrays and objects return `400 invalid_boolean_value` with the field name before the transaction starts. Selecting a default also enables that language.
+
+### `GET|POST /items/{id}/localizations` and `GET|PATCH /items/{id}/localizations/{language}`
+
+Read published localized snapshots through the parent item's `view` policy, or read/write working rows with `context=edit` and current item-edit authority. Writes require the current `source_hash` and `expected_revision`, always return authored work to `draft`, and reject LMS-owned, legacy-owned, or ambiguous projections. Save, transition and unpublish require an idle connection and an observed target/revision. A committed write answers success even when the public-cache completion step fails: the cache version is bumped and invalidation runs directly and again at shutdown, so it recovers out of band. An error after persistence (for example a failed readback) can leave the new row in place; reread its revision before retrying.
+
+These rows localize the catalogue title and description; they do not represent
+a new translated publication. A standalone translated book edition is created
+as a separate item linked with `translation_of`/`translation_group_id`. Course
+translation remains owned by the LMS workspace, and Library projections stay
+read-only.
+
+### `POST /items/{id}/localizations/{language}/transition` and `/unpublish`
+
+Move a revision through `draft → in_review → approved → published`, using compare-and-swap revisions. Approval/publication requires a Library editor or the compatible course-manager authority; explicit unpublish uses the same manager boundary. The callbacks repeat current item, LMS-ownership, and manager authorization before mutation.
+
+### `GET /items/{id}/media-variants` and `PATCH /items/{id}/media-variants/{version_id}`
+
+Read ready media tracks through the parent item's `view` policy; edit context can include unready tracks for current item editors. Metadata patches require `expected_revision`, reject LMS-managed projections, canonicalize subtitle tracks when necessary, and update the item revision transactionally.
+
+Use a JSON boolean for `is_primary`; existing scalar coercions remain accepted. Omitting it or passing null leaves primary selection unchanged. Arrays and objects return `400 invalid_boolean_value` before playback validation, subtitle conversion or transaction start.
+
+## 6.9 Storage maintenance
+
+The legacy browser/MCP storage inspector and batch OpenGraph workflows are retired.
+Attachment conversion uses the operator CLI, `wp free-library migrate_storage`.
+It inspects by default; explicit `--write` copies verified files and updates checked
+references while retaining source attachments. It covers versions and any present
+historical item-image or author-photo markers. Review its structured report before
+further conversion; successful records may persist when later records fail.
+
+The separate `wp free-library reconcile_media_storage` command performs bounded
+visibility reconciliation for items and versions. Its scope does not include
+every attachment-conversion family.
+
+## 6.10 MCP endpoint hooks and filters
+
+The MCP endpoint rejects browser requests whose `Origin` does not match the
+WordPress site, limits request and response size, returns no-store headers and
+keeps no MCP transport sessions. Tool calls are limited per actor to 120 calls
+per minute by default, using a transient sliding window keyed by actor.
+
+- Filter `free_library_mcp_max_request_bytes` (default `1048576`) bounds the raw
+  POST body before parsing; raising it widens request memory and parsing
+  exposure.
+- Filter `free_library_mcp_max_response_bytes` (default `524288`) bounds the
+  complete serialized tool result, including text and structured content;
+  prefer `response.mode=compact` for large reads.
+- Filter `free_library_mcp_allowed_origins` (default `[home_url(), site_url()]`)
+  receives the allowed-origin array and the current request, extending the
+  same-origin browser check. Add only trusted origins: MCP never relies on a
+  browser cookie alone.
+- Action `free_library_mcp_execution_exception` fires only on unexpected
+  failures with the fixed-message `RuntimeException`, the tool name and a
+  redacted summary (`tool`, `resource`/`action`, numeric `id`, `error_code`).
+  Raw arguments are never passed unless the debug filter below enables them.
+- Filter `free_library_mcp_execution_exception_debug_arguments` defaults to
+  false; enabling it sends raw tool arguments to the diagnostics listener and
+  must stay a trusted debug-only switch.
+- Filter `free_library_mcp_rate_limit` receives the per-actor call limit
+  (default `120`, `0` disables limiting) and the actor ID; a refused call
+  returns HTTP 429 with `Retry-After` and JSON-RPC error `-32000`.
+
+## 6.11 Catalogue export
+
+An administrator can read the whole catalogue as a portable document. The
+export is read-only: it writes no row, option, file or cache entry.
+
+### `GET /catalogue/export` and `GET /catalogue/export/{section}`
+
+Both routes require an authenticated administrator (`manage_options`); anyone
+else receives 401 when signed out and 403 otherwise. The first returns the
+manifest, the second one keyset page of one section.
+
+Query parameters: `scope` (`all`, the default, or `public`), `per_page`
+(1 to 500, default 100) and `cursor` (the opaque `next_cursor` of the previous
+page). Sections are `languages`, `terms`, `authors`, `collections`,
+`collection_items`, `items`, `item_versions`, `item_relations`, `tocs`,
+`localizations` and `media`.
+
+`scope=all` includes private, group and draft records with their access
+fields. `scope=public` keeps only what an anonymous visitor may discover,
+using the same policy predicates as the public catalogue; item-owned sections
+follow their item.
+
+Every page carries a per-section watermark, a count and a SHA-256 over its
+record lines; the manifest gives the exact record count and watermark of each
+section. A cursor from an older catalogue state is refused with
+`catalogue_export_changed` (409), and a page over 4 MiB (or a record over
+2 MiB) is refused with 413. Responses are private and non-cacheable. Requests
+are limited per administrator to 120 per minute (filter
+`free_library_catalogue_export_rate_limit`, `0` disables it); a refusal is 429
+with `Retry-After`.
+
+The same projection is streamed by `wp free-library catalogue-export` with
+`--section`, `--scope` and `--output` (a new private file path; standard output
+when omitted).
+
+The document carries bibliographic records, their portable identifiers,
+aggregate shared-access counts and catalogue presentation settings. It never
+carries configuration secrets, sharing tokens, WordPress user ids, shared
+access grants, comments, reading progress, annotations, bookmarks,
+suggestions, share notifications, translation runs, caption, LMS or
+source-boundary state, Google Drive ids, absolute or protected paths, the
+installation context, the Library page id or attachments. Homepage highlight
+selections are exported as item references; readers' own highlights are not.
+
+The full field contract and JSON Schema are `docs/contracts/catalogue-export-v1.md`
+and `docs/contracts/catalogue-export-v1.schema.json` in the source repository.
+
+Error codes: `catalogue_export_unavailable`, `catalogue_export_query_failed`,
+`catalogue_export_encoding_failed`, `catalogue_export_invalid_scope`,
+`catalogue_export_invalid_section`, `catalogue_export_invalid_cursor`,
+`catalogue_export_invalid_per_page`, `catalogue_export_changed`,
+`catalogue_export_record_too_large`, `catalogue_export_page_too_large` and
+`catalogue_export_rate_limited`.
+
+## 6.12 Filters and constants
+
+These settings are not in the REST surface. The MCP filters are in section 6.10,
+and the catalogue export rate limit is in section 6.11.
+
+### EPUB validation bounds
+
+`Free_Library_EPUB_Validator::validate()` reads four filters before it admits an
+uploaded EPUB. Each value is cast to an integer and clamped to the bounds below,
+so a filter can lower a limit but never remove it. Validation needs the
+`ZipArchive` extension; without it the upload reports
+`epub_validation_unavailable` (503).
+
+| Filter | Default | Minimum | Maximum |
+| --- | --- | --- | --- |
+| `free_library_epub_max_entries` | 3000 | 100 | 5000 |
+| `free_library_epub_max_expanded_bytes` | 268435456 (256 MiB) | 16777216 (16 MiB) | 536870912 (512 MiB) |
+| `free_library_epub_max_entry_bytes` | 67108864 (64 MiB) | 1048576 (1 MiB) | 134217728 (128 MiB) |
+| `free_library_epub_max_compression_ratio` | 200 | 10 | 500 |
+
+The first bounds the number of archive entries, the second the total expanded
+size, the third one entry, and the fourth the expansion ratio. An archive outside
+a limit is refused before anything is extracted, with `epub_entry_limit`,
+`epub_entry_size_limit`, `epub_expanded_size_limit` or
+`epub_compression_ratio_limit`.
+
+### Cover image conversion
+
+`Free_Library_Cover_Derivatives` chooses its converter from two settings. Each is
+read from a PHP constant of that name, otherwise from an environment variable of
+the same name. The legacy `IARF_MEDIA_CONVERTER` and `IARF_MEDIA_CWEBP_BIN` names
+are read only when the new value is empty. The filter
+`free_library_media_config_value` receives the final value and can change it:
+
+```php
+add_filter(
+    'free_library_media_config_value',
+    function ( $value, $key, $legacy_key ) {
+        return $value;
+    },
+    10,
+    3
+);
+```
+
+| Setting | Default | Values |
+| --- | --- | --- |
+| `FREE_LIBRARY_MEDIA_CONVERTER` | `auto` | `auto`, `wp`, `cwebp`, `cwebp-only`. `wordpress`, `wp_editor` and `wp-image-editor` are aliases for `wp`. An unknown value falls back to `auto`. |
+| `FREE_LIBRARY_MEDIA_CWEBP_BIN` | empty | Path to the `cwebp` executable. When empty or unusable, `/usr/bin/cwebp`, `/usr/local/bin/cwebp` and `cwebp` on `PATH` are tried in that order. |
+
+In `wp`, only the WordPress image editor is used. In `auto` and `cwebp`, cwebp is
+tried for WebP output and the WordPress editor is the fallback. In `cwebp-only`,
+a cwebp failure is returned instead of falling back, and a missing cwebp refuses
+WebP generation. A candidate binary is used only after `cwebp -version`
+succeeds.
+
+---
+
+# 7. Configuration & Extending Types (Dynamic Schema)
+
+The Carlina Library system is polymorphic. The API dynamically maps the database's Generic Columns to human-readable UI labels based on a JSON configuration object stored in the `type` taxonomy.
+
+You can create entirely new resource types (e.g., "Thesis", "Map", "Data Set") via the API without altering PHP code.
+
+## 7.1 The `type_config` Object
+When creating or updating a Term in the `type` taxonomy, you can pass a `type_config` JSON blob.
+
+**Endpoint:** `POST /taxonomies/type/terms`
+
+```json
+{
+  "term_name": "Thesis",
+  "media_type": "document",
+  "logical_archetype": "singular",
+  "allowed_formats": "pdf,docx",
+  "type_config": {
+    "capabilities": ["openalex_import"],
+    "marc_leader": "t",
+    "fields": {
+      "identifier_2": { "label": "DOI", "type": "text", "marc": "024$a" },
+      "publisher": { "label": "University", "type": "text", "marc": "264$b" },
+      "date_display": { "label": "Defense Date", "type": "date" },
+      "extent": { "label": "Pages", "type": "number", "marc": "300$a" }
+    },
+    "custom_fields": [
+      {
+        "key": "degree_level",
+        "label": "Degree Level (e.g. PhD)",
+        "type": "text"
+      }
+    ]
+  }
+}
+```
+
+### Key Configuration Directives:
+*   **`logical_archetype`**: Determines validation behavior (`singular`, `container`, `unit`, `auxiliary`).
+*   **`fields`**: Maps standard generic columns (`publisher`, `identifier_1`, `extent`, `part_detail_1`) to UI labels. If a column is missing from this array, the frontend will not display an input for it.
+*   **`custom_fields`**: Defines additional fields that do not fit into the generic columns. These are saved automatically into the item's `extra_data` JSON column.
+*   **Display settings**: `is_public` controls the single-item metadata grid. `show_in_parent` independently controls list/accordion placement. Authorization and server response projections govern which data is delivered.
+*   **Hierarchical Settings**:
+    *   `child_label`: What to call children in the UI (e.g., "Session").
+    *   `display_style`: `accordion` (curriculum), `grid` (archive cards), or `parts` (book parts). A singular Book may opt into `parts` without LMS behavior; parts always use ascending `menu_order`.
+    *   `allowed_child_types`: configured child type slugs; the book-parts editor selects one subsidiary unit type and manages its records separately.
+    *   `supports_sub_units`: container configuration for a 3rd level of depth (Course -> Session -> Sub-session).
+
+---
+
+# 8. Appendix
+
+## 8.1 Standard Error Codes
+
+The API utilizes standard HTTP status codes (200, 201, 400, 403, 404, 500). The JSON response body will always contain a `code` string, which is highly reliable for programmatic error handling.
+
+| Error Code | HTTP | Description |
+| :--- | :--- | :--- |
+| `rest_forbidden` | 403 | User does not have permission (e.g., trying to write without Editor caps). |
+| `rest_item_not_found` | 404 | The requested Item ID or Slug does not exist in the database. |
+| `rest_title_required` | 400 | The payload is missing the required `title` field. |
+| `rest_parent_required` | 400 | Attempted to create a `unit` archetype without providing a `parent_id`. |
+| `rest_invalid_structure_type` | 400 | Attempted to nest a Container inside another Container, or placed a non-Unit in the `structure` array. |
+| `gdrive_error` | 500 | The Google Drive API is not authorized, or the refresh token expired. |
+| `gdrive_upload_failed` | 500 | File transfer to Google Drive failed mid-stream or hit a quota limit. |
+| `db_error` | 500 | Critical database insertion/update failure (often due to foreign key constraints). |
+| `imagick_missing` | 500 | Attempted to generate a PDF preview cover, but neither the PHP Imagick extension nor a usable Poppler installation is available. |
+
+## Recommendation provenance
+
+Item create/update requests accept `recommendation_kind: "community" | "editorial"`, optional `recommendation_provider_name` (190 characters), `recommendation_provider_url` (2048 characters, absolute HTTP/HTTPS without credentials), and `recommendation_editorial_note` (2000 characters). These are independent of the resource type and collection IDs. Editorial status requires recommendation mode, enabled editorial authoring for new selections, and curation permission. Use the current item revision for guarded updates. Raw provenance-envelope writes are rejected.
+
+Recommendation responses add `recommendation_kind` and a safe `recommendation` presentation object. Editorial responses suppress the personal recommender box data, retaining true creator credits and normal content access. Non-recommendation response shapes remain unchanged. The authoring setting does not change published visibility or downgrade existing selections. Default public labels are neutral and translated.
+
+Authenticated members may associate a new recommendation with one or more existing BuddyPress group collections by sending the canonical `collections: [id]` field with `is_recommendation: true`. Every selected collection must be a group collection and the submitting WordPress user must belong to each group; invalid, non-group, non-member, or mixed selections return `403`. A group recommendation is stored as published, private, and unlisted, without activity publication or a sharing token. Recommendations without collections retain the pending/public moderation contract. On updates, an existing group recommendation remains bound to its stored group collections when `collections` is omitted or empty.
+
+Member edits preserve the recommendation library scope selected at creation; an existing public recommendation cannot acquire group collections through the member submission route.
+
+
+## Document bibliography and resource choices
+
+### `GET|PATCH /items/{id}/bibliography`
+
+GET returns `item_id`, `expected_revision`, actual `language_codes`, directed
+`relations`, public `provenance` and the discovery-only `translation_group_id`.
+Private source metadata and unviewable source-file references are withheld.
+Both methods accept `context` (`view` by default, or `edit`). On GET, `edit`
+requires bibliography write authority and keeps relations to unpublished
+sources even when the caller cannot edit them; `view` also keeps those the
+caller may edit. Read with `context=edit` before
+replacing a relations section: a set built from a `view` read can omit
+relations the PATCH then removes.
+PATCH requires a native positive integer `expected_revision` and current own-item
+editing authority. Omitted sections remain unchanged; supplied sections replace
+their own content. Existing ordinary `reference` edges are not overwritten.
+A source need only be metadata-readable; it is not modified. Schema-pending
+writes fail rather than discard relation metadata.
+
+A relation contains `relation_type` (`translation_of`, `edition_of`, `revision_of`,
+`excerpt_of`, `adaptation_of`), `source_item_id` (0 for external/unknown source),
+optional `source_version_id`, `source_citation`, `source_scope` (`full`, `partial`,
+`unknown`), `scope_note`, and `toc_citation`. An external/unknown source requires
+a citation. A source-version pin must belong to its identified item.
+
+Provenance contains `prepared_by`, `supplied_by`, `review_scope`, and
+`authorisation: {basis, issuer, evidence}`. These are public descriptive fields,
+not contributor identities or confidential notes. Translator credits use the
+existing canonical author/contributor relation APIs. Multiple independent
+translations into one language are separate ordinary items.
+
+The older complete item form also accepts `translation_of`. Its required source
+read, owned discovery-group update and directed-edge persistence run as one finite
+transaction or caller-owned savepoint. Locking reads use current state even when
+the caller already established a database snapshot. Source metadata must still be readable at
+that boundary; source edit rights are not required and the source is never changed.
+When the source has no discovery group, an existing owned group is retained;
+otherwise a new owned group is minted once. Repeating the same source preserves
+the group and reuses its directed edge, without removing other existing edges.
+Omitted or zero `translation_of` does not unlink existing relations. Use the
+bibliography command for deliberate replacement of a relation section.
+
+A required read/write/readback failure returns an error and retains this family's
+prior group/edges. Earlier full-form metadata or media effects can remain, and
+failed rollback itself is reported rather than described as successful retention.
+The finite helper does not bump the item revision independently; it runs within
+the full form's existing revision behavior. This is separate from the bibliography
+PATCH command's mandatory positive `expected_revision`.
+
+### Complete-form media persistence
+
+A supplied positive media-version ID must exist; clean absence returns
+`media_version_not_found` (404). Required database read, write or persisted-state
+failure returns `media_version_save_failed` (500), or the retained
+`media_reference_save_failed` for a linked reference. Existing claim, private
+storage, trash and pending-deletion refusals keep their established errors.
+The save requires exact persisted fields, including an unchanged update's
+readback. Foreign attachments preserve the canonical source's ownership.
+A ready canonical subtitle save also requires retirement of other ready versions
+for its exact item/language/timeline.
+
+Earlier complete-form metadata or media rows can remain after an error. Public
+catalogue caches are invalidated for a failed media stage; reload and inspect the
+item before retrying. This does not make the full form atomic or change provider
+folder placement, byte conversion or file-command behavior.
+The unused internal `save_subtitles()` wrapper is retired; current attachment and
+subtitle operations retain their existing APIs and policy.
+
+### Complete-form YouTube compatibility projection
+
+Primary writes omit `youtube_id`. Ordinary saves later select the current ready
+YouTube main/dub version, ordered by primary status then ID, and require the exact
+persisted item-field readback. Clean canonical absence projects NULL; failed or
+malformed reads return `media_compatibility_save_failed` (500) without clearing
+the field. An unchanged zero update is valid only with matching readback.
+The internal cover-only path skips this projection stage.
+
+Ordinary root/child saves reject either alias before item creation or metadata,
+media, cache and activity writes. Explicit null remains an active retired input;
+use canonical version selection and explicit deletion IDs. No omitted or empty
+alias infers media detachment. The separate retained flat media compatibility
+branch and provider upload APIs keep their own contracts.
+
+Nondeferred media deletion refuses active or unknown caller transactions with
+`library_media_delete_transaction_failed` (500) before starting owned work.
+Explicit deferred staging retains caller ownership. These guarantees do not make
+the full form atomic or complete all provider cleanup. YouTube video objects are
+retained, but existing managed caption-track cleanup can still run. The stored compatibility field remains for current projection and audit consumers;
+ordinary input aliases are retired. Installation conversion and remaining consumer
+retirement are separate gates.
+
+### `GET /items/{id}/document-resource`
+
+The read-only descriptor accepts optional `version_ids[]` and `context=view|edit`.
+Version discovery exposes only accessible ready main document files; explicit
+pins must be valid exact integer versions of that item and never fall back to
+latest. The optional actor is the current policy principal, not an impersonation
+mechanism. Metadata and content access are checked separately.
+
+The response includes `item_id`, bibliographic `title`, `language_codes`,
+`edition_label`, `contributors`, `provenance`, `permalink`, `metadata_only`,
+`versions` and non-recursive metadata-permitted `related_items`. Each version
+has `id`, `language_codes`, `file_type`, `label`, and permitted `reader_url`,
+`download_url` or `external_url`. Reader links target the actual reader UI, not
+the JSON reader endpoint. Signed actions are request-local, never storage data.
+Catalogue-only and external editions are valid without a hosted download.
+
+Failed required item, contributor or related-edition queries return a generic
+`document_resource_unavailable` (500), rather than incomplete contributor or
+related-item lists. Clean absence and policy-denied related records remain valid
+omissions. The internal public/linkable projections omit related summaries and
+skip their queries; failure to read consumed contributors retains their existing
+unavailable response (503).
+
+The optional LMS consumes this descriptor through
+`Free_Library_Document_Resource_Service::describe()` / `describe_many()` while
+owning placement approval, exact pins and language preference. New translations
+use ordinary item creation (`translation_of` retains a directed source edge) and
+ordinary file controls, not a new binary-generation endpoint.
+
+MCP resources are `library_get: bibliography|document_resource` and
+`library_update: bibliography`. Capabilities advertise bibliographic management
+and document selection, while `derived_document_operations` remains false.
+
+### Explicit YouTube reconciliation
+
+`localization-migration preflight/verify` remains available, but global
+`apply` is retired for installations at Free Library 1.7.0 or later: the CLI
+refuses it with 'Historical localization/media apply is retired for Free Library
+1.7.0 or later' before any reconciliation runs. Use `youtube-conversion-plan`
+and `youtube-conversion apply|restore` (below) for remaining work.
+
+The retained pre-1.7.0 apply path keeps schema and other-family normalization.
+Its YouTube census uses checked numeric results, binary opaque identity and
+canonical eligibility/projection proof; incomplete schema cannot prove
+conversion readiness. Global apply no longer inserts YouTube attachments or
+writes item projections. Shared version normalization can still update language,
+hash or playback fields, so selected planning follows normalization.
+
+Verify blocks on unresolved identity, conflict, projection drift or incomplete
+audit and proves readiness options by exact persisted readback. Earlier option
+writes can persist if a later promotion fails. Optional `--check-drive` can refresh
+credentials and is not an operational read-only probe.
+
+`wp --user=<administrator> free-library youtube-conversion apply|restore
+--manifest=<private-path> --manifest-sha256=<file-SHA256> --yes` delegates to the
+reviewed selected family. It requires exact private held bytes and current per-item
+authority; LMS-owned ordinary edits remain refused. Catalogue changes and insert-once
+private receipts share one owned transaction. Retry proves current postimage and
+immutable receipts; the inverse advances revisions and removes only its exact,
+unchanged, reference-free created attachment. A later reconversion requires a
+fresh reviewed manifest. Fixed cache completion occurs after core cleanup; nonzero
+exit can mean committed follow-up work, unknown completion or unreported output,
+so do not assume rollback. No provider object is changed by this command.
+
+Normalize, plan and review, explicitly apply, then clean verify. Registration,
+packaged standalone proof and installed owner-specific readiness are separate;
+a live cutover retains its backup, drift and authorization requirements.
+
+### Selected read-only YouTube conversion planning
+
+`wp free-library youtube-conversion-plan --user=<administrator> --item-ids=<IDs>
+--manifest=<absolute-private-path>` accepts 1–25 unique canonical positive item
+IDs and no positional arguments. The manifest parent must already exist with
+owner-only permissions outside WordPress, the plugin and uploads roots. Existing
+files and symlink/noncanonical paths are refused; successful artifacts have mode
+0600 and verified contents. These POSIX privacy checks are required for this CLI
+operation, not a new operating-system support promise.
+
+The builder checks explicit administrator and current item edit authority, bounds
+snapshots to 100 versions and 1 MiB of version text per item, and rereads selected
+facts before returning. Owned or ambiguous LMS projections remain denied. Ready
+records contain exact opaque IDs, revision/projection preimages and HMAC proofs;
+review, missing and denied records contain no preimage or proposal. Missing
+existing authentication signing material refuses the operation without creating
+secrets. Raw metadata, titles, provider locators and signing material are omitted.
+
+A backfill requires fewer than 100 existing versions and enough remaining text
+budget for the exact legacy source-value bytes, so its resulting state stays
+within the same proof limits. Insufficient capacity returns review reason
+`conversion_version_limit` or `conversion_text_limit` with no actionable preimage
+or proposal. Retain and projection-only plans may still use all 100 existing
+versions and the full existing text budget.
+
+Success stdout is a JSON summary containing only `schema_version`,
+`manifest_sha256`, `selected_count` and `state_counts`. No manifest or local path
+is printed. Planning performs no catalogue/option writes, transaction, DDL or
+provider I/O; the requested private artifact is its only persistent effect.
+The repeated reads detect observed drift but do not freeze later writers.
+Selected apply/inverse use the separately registered reviewed command; installed
+conversion and remaining compatibility consumer retirement remain operational work. The old global `verify` promotes readiness
+options and must not be used as read-only verification for this manifest.

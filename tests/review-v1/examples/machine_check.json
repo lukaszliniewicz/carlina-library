@@ -1,0 +1,10 @@
+{
+    "at": "2026-12-08T09:40:00Z",
+    "by": {
+        "id": 1,
+        "name": "Luke Liniewicz"
+    },
+    "worker": "agent-7b",
+    "note": "Drugi model przeczytał tekst; jedna wątpliwość co do menu.",
+    "doubts": ["block:0.5:1"]
+}

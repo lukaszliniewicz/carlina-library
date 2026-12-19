@@ -1,0 +1,29 @@
+/* My Library before its application runs: navigation column and rows. Printed after free-library-boot.css. */
+.free-library-boot__workspace {
+    display: grid;
+    gap: 2rem;
+}
+.free-library-boot__workspace-nav {
+    display: none;
+}
+.free-library-boot__workspace-nav > .free-library-boot__block,
+.free-library-boot__rows > .free-library-boot__block {
+    height: 2.75rem;
+    margin-top: 0.75rem;
+}
+.free-library-boot__rows > .free-library-boot__block:first-child {
+    width: min(16rem, 60%);
+    height: 2rem;
+    margin: 0 0 1.5rem;
+}
+.free-library-boot__rows > .free-library-boot__block:not(:first-child) {
+    height: 4.5rem;
+}
+@media (min-width: 1024px) {
+    .free-library-boot__workspace {
+        grid-template-columns: 16rem minmax(0, 1fr);
+    }
+    .free-library-boot__workspace-nav {
+        display: block;
+    }
+}

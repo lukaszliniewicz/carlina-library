@@ -1,0 +1,216 @@
+/*
+ * The page a Library mount shows before its application runs. It is printed
+ * inline beside the light-DOM placeholder, so it paints before the
+ * application's CSS and script arrive, including for late embeds. This file
+ * holds what every shape shares; free-library-boot-<shape>.css holds one
+ * shape's layout, and a mount prints only its own (free_library_render_boot_skeleton).
+ * The catalogue heading and introduction and an item's title, credits and
+ * the start of its description are real text, set in the application's type
+ * and in its places, so the application can take over without moving them.
+ * Every selector stays under .free-library-boot, and text rules are doubled
+ * to outrank the host theme's heading and paragraph rules. Colours and fonts
+ * come from the appearance tokens the host defines, so dark mode and the
+ * e-ink display follow; the fallbacks read on light and dark pages. Shapes
+ * use the sunken surface tinted 10% towards the text colour: sunken alone is
+ * darker than the canvas in dark mode and disappears there.
+ */
+.free-library-boot {
+    --flb-block: var(--iarf-appearance-sunken, rgba(128, 128, 128, 0.16));
+    --flb-rule: var(--iarf-appearance-border, rgba(128, 128, 128, 0.3));
+    --flb-text: var(--iarf-appearance-text, currentColor);
+    --flb-muted: var(--iarf-appearance-muted, currentColor);
+    /* The host adapter may supply its interface fonts; a neutral host falls
+       through to the WordPress presets and then the system stack. */
+    --flb-heading: var(
+        --free-library-boot-heading-font,
+        var(--wp--preset--font-family--heading, sans-serif)
+    );
+    --flb-body: var(--free-library-boot-body-font, var(--wp--preset--font-family--primary, sans-serif));
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0 0 2rem;
+    color: var(--flb-text);
+    font-family: var(--flb-body);
+    font-size: 1rem;
+    line-height: 1.5;
+    text-align: start;
+    -webkit-font-smoothing: antialiased;
+}
+.free-library-boot *,
+.free-library-boot *::before,
+.free-library-boot *::after {
+    box-sizing: border-box;
+}
+.free-library-boot__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+.free-library-boot__block {
+    display: block;
+    height: 1rem;
+    border-radius: 0.375rem;
+    background: var(--flb-block);
+    background: color-mix(in srgb, var(--flb-block), var(--iarf-appearance-text, currentColor) 10%);
+    animation: free-library-boot-pulse 1.5s ease-in-out infinite;
+}
+@keyframes free-library-boot-pulse {
+    50% {
+        opacity: 0.5;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .free-library-boot__block {
+        animation: none;
+    }
+}
+html[data-free-library-initial-display='eink'] .free-library-boot__block {
+    animation: none;
+    background: #f2f2f2;
+    box-shadow: inset 0 0 0 1px #555;
+}
+
+/* Text: the application's type, outranking the host theme's h1 and p rules. */
+.free-library-boot .free-library-boot__title,
+.free-library-boot .free-library-boot__item-title,
+.free-library-boot .free-library-boot__summary,
+.free-library-boot .free-library-boot__description p {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-transform: none;
+    text-wrap: wrap;
+    overflow-wrap: normal;
+    hyphens: manual;
+}
+.free-library-boot .free-library-boot__title,
+.free-library-boot .free-library-boot__item-title {
+    margin-bottom: 0.5rem;
+    color: var(--flb-text);
+    font-family: var(--flb-heading);
+    font-style: normal;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+
+/* Application bar (LibraryLayout and Navigation) and the page column. */
+.free-library-boot__bar,
+.free-library-boot__page {
+    max-width: 120rem;
+    margin: 0 auto;
+    padding: 1rem 0.75rem 0;
+}
+.free-library-boot__page {
+    padding-bottom: 1rem;
+}
+.free-library-boot__tabs {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+    height: 2.875rem;
+    overflow: hidden;
+    padding: 0 0.75rem;
+    border-bottom: 1px solid var(--flb-rule);
+}
+.free-library-boot__tabs > .free-library-boot__block {
+    flex: 0 0 6.5rem;
+}
+.free-library-boot__tabs > .free-library-boot__block:last-child {
+    flex-basis: 4.5rem;
+    margin-inline-start: auto;
+}
+
+/* A catalogue card: the catalogue's results and the compact embed. */
+.free-library-boot__card {
+    display: grid;
+    grid-template-columns: clamp(6.5rem, 30%, 9rem) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+    padding: 1rem;
+    border: 1px solid var(--flb-rule);
+    border-radius: 0.75rem;
+}
+.free-library-boot__cover {
+    height: auto !important;
+    aspect-ratio: 2 / 3;
+    border-radius: 0.25rem !important;
+}
+.free-library-boot__lines > .free-library-boot__block + .free-library-boot__block {
+    margin-top: 0.75rem;
+}
+.free-library-boot__lines > .free-library-boot__block:first-child {
+    height: 1.25rem;
+}
+.free-library-boot__lines > .free-library-boot__block:nth-child(2) {
+    width: 55%;
+}
+.free-library-boot__lines > .free-library-boot__block:nth-child(3) {
+    width: 85%;
+    margin-top: 1.25rem;
+}
+
+/* A page shape holds at least a screen, so the host footer stays below the
+   fold until the application replaces it. */
+.free-library-boot:not(.free-library-boot--compact) {
+    min-height: 100vh;
+}
+
+/* Embeds and other views: one card outline, no page chrome. */
+.free-library-boot--compact {
+    max-width: 40rem;
+    padding: 0.5rem 0;
+}
+
+@media (min-width: 640px) {
+    .free-library-boot__bar,
+    .free-library-boot__page {
+        padding: 2rem 1.5rem 0;
+    }
+    .free-library-boot__page {
+        padding-bottom: 2rem;
+    }
+    .free-library-boot__tabs {
+        height: 3.375rem;
+    }
+}
+@media (max-width: 767px) {
+    .free-library-boot__card {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .free-library-boot__card > .free-library-boot__cover {
+        width: min(100%, 11rem);
+        justify-self: center;
+    }
+    .free-library-boot__card:nth-child(n + 4) {
+        display: none;
+    }
+}
+@media (min-width: 1024px) {
+    .free-library-boot__bar,
+    .free-library-boot__page {
+        padding-inline: 2rem;
+    }
+}
+
+/* The bootstrap failure is a separate element from the loading status. */
+.free-library-boot-error {
+    box-sizing: border-box;
+    max-width: 40rem;
+    margin: 1.5rem auto;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--iarf-appearance-danger, currentColor);
+    border-radius: 0.5rem;
+    background: var(--iarf-appearance-danger-surface, transparent);
+    color: var(--iarf-appearance-danger, inherit);
+    font-size: 1rem;
+    line-height: 1.5;
+}

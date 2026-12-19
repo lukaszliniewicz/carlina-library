@@ -1,0 +1,278 @@
+{
+    "schema_version": 1,
+    "policy_ids": {
+        "classification": "DOCS-004",
+        "replacement": "DOCS-004",
+        "public_scan": "DOCS-004",
+        "public_link": "DOCS-004",
+        "runtime_document": "DOCS-004"
+    },
+    "surface_extensions": [".md", ".ps1", ".example"],
+    "rules": [
+        {
+            "id": "mcp-oauth-qualification-fixture",
+            "match": "tests/integration/mcp-editor/README.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
+            "id": "reader-editions-fixture",
+            "match": "tests/fixtures/reader-editions/README.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
+            "id": "root-agents",
+            "match": "AGENTS.md",
+            "match_type": "exact",
+            "classification": "private_operator"
+        },
+        {
+            "id": "root-architecture",
+            "match": "ARCHITECTURE.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
+            "id": "root-contributing",
+            "match": "CONTRIBUTING.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
+            "id": "root-deployment",
+            "match": "DEPLOYMENT.md",
+            "match_type": "exact",
+            "classification": "private_operator"
+        },
+        {
+            "id": "root-environment",
+            "match": "ENVIRONMENT.md",
+            "match_type": "exact",
+            "classification": "private_operator"
+        },
+        {
+            "id": "root-ledger",
+            "match": "IMPLEMENTATION_LEDGER.md",
+            "match_type": "exact",
+            "classification": "mixed_requires_projection"
+        },
+        {
+            "id": "root-plan",
+            "match": "IMPLEMENTATION_PLAN.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
+            "id": "root-readme",
+            "match": "README.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
+            "id": "root-security",
+            "match": "SECURITY.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
+            "id": "public-tree-readme",
+            "match": "scripts/public-tree/README.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
+            "id": "playground-documents",
+            "match": "playground/",
+            "match_type": "prefix",
+            "classification": "public"
+        },
+        {
+            "id": "root-video-migration",
+            "match": "VIDEO_STORAGE_MIGRATION.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
+            "id": "development-deployment-script",
+            "match": "deploy-dev.ps1",
+            "match_type": "exact",
+            "classification": "private_operator"
+        },
+        {
+            "id": "production-deployment-script",
+            "match": "deploy.ps1",
+            "match_type": "exact",
+            "classification": "private_operator"
+        },
+        {
+            "id": "adr-documents",
+            "match": "docs/adr/",
+            "match_type": "prefix",
+            "classification": "public"
+        },
+        {
+            "id": "archive-documents",
+            "match": "docs/archive/",
+            "match_type": "prefix",
+            "classification": "private_historical"
+        },
+        {
+            "id": "inventory-documents",
+            "match": "docs/inventory/",
+            "match_type": "prefix",
+            "classification": "public"
+        },
+        {
+            "id": "vendored-contract-documents",
+            "match": "docs/contracts/",
+            "match_type": "prefix",
+            "classification": "public"
+        },
+        {
+            "id": "public-templates",
+            "match": "docs/templates/",
+            "match_type": "prefix",
+            "classification": "public_template"
+        },
+        {
+            "id": "open-source-documents",
+            "match": "docs/OPEN_SOURCE_READINESS.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
+            "id": "releasing-documents",
+            "match": "docs/RELEASING.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
+            "id": "external-services-documents",
+            "match": "docs/EXTERNAL_SERVICES.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
+            "id": "maintainer-workflows",
+            "match": "docs/MAINTAINER_WORKFLOWS.md",
+            "match_type": "exact",
+            "classification": "private_operator"
+        },
+        {
+            "id": "phase-zero-closure",
+            "match": "docs/PHASE0_CLOSURE.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
+            "id": "phase-one-closure",
+            "match": "docs/PHASE1_CLOSURE.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
+            "id": "static-analysis-documents",
+            "match": "docs/STATIC_ANALYSIS.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
+            "id": "maintenance-review",
+            "match": "docs/MAINTENANCE_REVIEW.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
+            "id": "support-matrix",
+            "match": "docs/SUPPORT_MATRIX.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
+            "id": "library-api-reference",
+            "match": "free-library/API_REFERENCE.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
+            "id": "library-cataloguing-guidance",
+            "match": "free-library/CATALOGUING_GUIDANCE.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
+            "id": "library-mcp-runtime-document",
+            "match": "free-library/MCP.md",
+            "match_type": "exact",
+            "classification": "public_runtime_document"
+        },
+        {
+            "id": "library-notices",
+            "match": "free-library/THIRD_PARTY_NOTICES.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
+            "id": "library-translation-guidance",
+            "match": "free-library/TRANSLATION_GUIDANCE.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
+            "id": "fixture-migration-guide",
+            "match": "tests/fixtures/migration/README.md",
+            "match_type": "exact",
+            "classification": "public_template"
+        },
+        {
+            "id": "neutral-release-manifest-helper",
+            "match": "scripts/free-library-release-manifest.ps1",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
+            "id": "resource-translation-implementation-contract",
+            "match": "docs/RESOURCE_TRANSLATION_IMPLEMENTATION_CONTRACT.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
+            "id": "library-mcp-topic-guides",
+            "match": "free-library/docs/mcp/",
+            "match_type": "prefix",
+            "classification": "public_runtime_document"
+        },
+        {
+            "id": "retained-artifact-helper",
+            "match": "scripts/retained-artifact.ps1",
+            "match_type": "exact",
+            "classification": "private_operator"
+        },
+        {
+            "id": "retained-artifact-contract",
+            "match": "tests/retained-artifact-contract.ps1",
+            "match_type": "exact",
+            "classification": "private_operator"
+        }
+    ],
+    "replacements": [
+        {
+            "source": "ENVIRONMENT.md",
+            "target": "docs/templates/ENVIRONMENT.md.example",
+            "policy_id": "DOCS-004"
+        },
+        {
+            "source": "DEPLOYMENT.md",
+            "target": "docs/templates/DEPLOYMENT.md.example",
+            "policy_id": "DOCS-004"
+        }
+    ],
+    "runtime_documents": [
+        {
+            "source": "free-library/MCP.md",
+            "plugin_path": "MCP.md",
+            "policy_id": "DOCS-004"
+        }
+    ]
+}

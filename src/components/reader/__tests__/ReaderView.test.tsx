@@ -1,0 +1,363 @@
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
+import ReaderView from '../ReaderView';
+
+(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
+    true;
+
+jest.mock('react-router-dom', () => {
+    const React = jest.requireActual<typeof import('react')>('react');
+    return {
+        Link: ({
+            children,
+            to,
+            ...rest
+        }: {
+            children?: import('react').ReactNode;
+            to?: unknown;
+            [key: string]: unknown;
+        }) =>
+            React.createElement(
+                'a',
+                { href: typeof to === 'string' ? to : '#', ...rest },
+                children,
+            ),
+        useHref: (to: unknown) => (typeof to === 'string' ? to : '/'),
+        useNavigate: () => jest.fn(),
+        useParams: () => ({ versionId: '8' }),
+        useSearchParams: () => [new URLSearchParams(), jest.fn()],
+    };
+});
+jest.mock('../ReaderPdfEngine', () => {
+    const React = jest.requireActual<typeof import('react')>('react');
+    const { ReaderDisplayContext } =
+        jest.requireMock<typeof import('../ReaderDisplayPanel')>('../ReaderDisplayPanel');
+    const Engine = () => {
+        const { registerPager } = React.useContext(ReaderDisplayContext);
+        React.useEffect(() => {
+            registerPager({
+                previous: () => undefined,
+                next: () => undefined,
+                canGoPrevious: true,
+                canGoNext: true,
+                rightToLeft: false,
+                page: { value: 3, count: 10, onGoTo: (page: number) => mockGoTo(page) },
+            });
+            return () => registerPager(null);
+        }, [registerPager]);
+        return React.createElement('div', { 'data-testid': 'pdf-reader' });
+    };
+    return { __esModule: true, default: Engine };
+});
+jest.mock('../ReaderEpubEngine', () => ({
+    __esModule: true,
+    default: () => null,
+}));
+jest.mock('../ReaderWorkspaceSidebar', () => {
+    const React = jest.requireActual<typeof import('react')>('react');
+    const MobileReaderSidebar = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) =>
+        isOpen
+            ? React.createElement(
+                  'div',
+                  { 'data-reader-workspace-drawer': '' },
+                  React.createElement('button', { autoFocus: true, onClick: onClose }, 'Done'),
+              )
+            : null;
+    return {
+        ReaderWorkspaceSidebar: () => React.createElement('aside', { 'data-testid': 'sidebar' }),
+        MobileReaderSidebar,
+    };
+});
+jest.mock('../ReaderDisplayPanel', () => {
+    const React = jest.requireActual<typeof import('react')>('react');
+    return {
+        ReaderDisplayContext: React.createContext(null),
+        ReaderDisplayPanel: () => null,
+    };
+});
+jest.mock('../ReaderMoreMenu', () => ({ ReaderMoreMenu: () => null }));
+jest.mock('../ReaderShortcutsDialog', () => ({ ReaderShortcutsDialog: () => null }));
+jest.mock('../ReaderSelectionToolbar', () => ({ __esModule: true, default: () => null }));
+jest.mock('../BookSearch', () => {
+    const React = jest.requireActual<typeof import('react')>('react');
+    return {
+        BookSearch: ({
+            renderTrigger,
+        }: {
+            renderTrigger: (trigger: {
+                ref: React.RefObject<HTMLButtonElement | null>;
+                onClick: () => void;
+                open: boolean;
+                label: string;
+            }) => React.ReactNode;
+        }) =>
+            renderTrigger({
+                ref: React.createRef<HTMLButtonElement>(),
+                onClick: () => {},
+                open: false,
+                label: 'Search',
+            }),
+    };
+});
+jest.mock('../../ui/ReaderToast', () => ({ ReaderToast: () => null }));
+jest.mock('../../modals/ShareModal', () => ({ __esModule: true, default: () => null }));
+jest.mock('../../../hooks/useShareToken', () => ({
+    __esModule: true,
+    default: () => '',
+    withShareTokenFragment: (href: string) => href,
+    shareTokenHeaders: () => ({}),
+}));
+jest.mock('../../../display/useLibraryDisplay', () => ({
+    useDisplayPolicy: () => ({ autoHideReaderControls: false, profile: 'default' }),
+    useDisplayVariant: <T,>(standard: T) => [standard, jest.fn()],
+}));
+jest.mock('../useReaderPayload', () => {
+    const payload = jest
+        .requireActual<typeof import('../__fixtures__/readerState')>('../__fixtures__/readerState')
+        .readerPayload(8);
+    const owner = { isCurrent: () => true };
+    return {
+        readReaderSession: () => ({ isLoggedIn: true, userId: 17, nonce: 'nonce-1' }),
+        useReaderPayload: () => ({
+            payload,
+            owner,
+            isLoading: false,
+            error: '',
+            updatePayload: jest.fn(),
+            isCurrent: () => true,
+        }),
+    };
+});
+const savedStateSnapshot = (overrides: Record<string, unknown> = {}) => ({
+    initialProgress: null,
+    bookmarks: [],
+    selectionAnnotations: [],
+    readingStateError: '',
+    isProgressStateLoading: false,
+    isAnnotationsLoading: false,
+    progressReadFailed: false,
+    readyAt: { current: 0 },
+    canPersistReadingState: true,
+    setBookmarks: jest.fn(),
+    setSelectionAnnotations: jest.fn(),
+    setReadingStateError: jest.fn(),
+    ...overrides,
+});
+let mockSavedState = savedStateSnapshot();
+jest.mock('../useReaderSavedState', () => ({ useReaderSavedState: () => mockSavedState }));
+const mockUseReaderProgress = jest.fn();
+jest.mock('../readerProgress', () => ({
+    useReaderProgress: (options: unknown) => mockUseReaderProgress(options),
+}));
+jest.mock('../useReaderAssetWindow', () => ({
+    useReaderAssetWindow: () => ({
+        openAsset: jest.fn(),
+        isOpeningAsset: false,
+        assetOpenError: '',
+    }),
+}));
+jest.mock('../useReaderAssetSource', () => ({
+    useReaderAssetSource: () => ({
+        versionId: 8,
+        contentKey: 'a'.repeat(32),
+        fileSize: 1024,
+        storable: true,
+        renewAssetUrl: jest.fn(),
+    }),
+}));
+jest.mock('../useReaderAnnotationWrites', () => ({
+    useReaderAnnotationWrites: () => ({
+        create: jest.fn(async () => false),
+        update: jest.fn(async () => false),
+        remove: jest.fn(async () => false),
+        isBookmarking: false,
+        isSavingLocationNote: false,
+        isSavingSelection: false,
+        busyAnnotationIds: [],
+        error: '',
+    }),
+}));
+jest.mock('../useReaderOpenControls', () => ({
+    useReaderOpenControls: () => undefined,
+}));
+
+let root: Root;
+let host: HTMLDivElement;
+const mockGoTo = jest.fn();
+const mediaDescriptor = Object.getOwnPropertyDescriptor(window, 'matchMedia');
+
+beforeEach(() => {
+    localStorage.clear();
+    mockSavedState = savedStateSnapshot();
+    mockUseReaderProgress.mockClear();
+    Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        value: (query: string) => ({
+            matches: false,
+            media: query,
+            onchange: null,
+            addEventListener: jest.fn(),
+            removeEventListener: jest.fn(),
+        }),
+    });
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    root = createRoot(host);
+});
+afterEach(() => {
+    act(() => root.unmount());
+    host.remove();
+    if (mediaDescriptor) Object.defineProperty(window, 'matchMedia', mediaDescriptor);
+    else Reflect.deleteProperty(window, 'matchMedia');
+});
+
+test('full screen is offered without the Fullscreen API and falls back to the expanded viewport', async () => {
+    const descriptor = Object.getOwnPropertyDescriptor(document, 'fullscreenEnabled');
+    Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, value: false });
+    try {
+        await act(async () => {
+            root.render(<ReaderView />);
+        });
+        const button = host.querySelector<HTMLButtonElement>('[aria-label="Full screen"]');
+        expect(button).not.toBeNull();
+        await act(async () => button!.click());
+        expect(document.body.classList.contains('free-library-reader-expanded')).toBe(true);
+        const exit = host.querySelector<HTMLButtonElement>('[aria-label="Exit full screen"]');
+        expect(exit).not.toBeNull();
+        await act(async () => exit!.click());
+        expect(document.body.classList.contains('free-library-reader-expanded')).toBe(false);
+    } finally {
+        if (descriptor) Object.defineProperty(document, 'fullscreenEnabled', descriptor);
+        else Reflect.deleteProperty(document, 'fullscreenEnabled');
+    }
+});
+
+test('closing the contents drawer returns focus to its opener', async () => {
+    Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        value: (query: string) => ({
+            matches: query === '(max-width: 899px)',
+            media: query,
+            onchange: null,
+            addEventListener: jest.fn(),
+            removeEventListener: jest.fn(),
+        }),
+    });
+    await act(async () => {
+        root.render(<ReaderView />);
+    });
+    const opener = Array.from(host.querySelectorAll('button')).find((button) =>
+        button.textContent?.includes('Contents'),
+    );
+    expect(opener).toBeDefined();
+    await act(async () => opener!.focus());
+    await act(async () => opener!.click());
+    await act(async () => {});
+    const done = host.querySelector<HTMLButtonElement>('[data-reader-workspace-drawer] button');
+    expect(done).not.toBeNull();
+    expect(host.ownerDocument.activeElement).toBe(done);
+    await act(async () => done!.click());
+    await act(async () => {});
+    expect(host.ownerDocument.activeElement).toBe(opener);
+});
+
+test('the search shortcut names the command key only on Apple platforms', async () => {
+    Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        value: (query: string) => ({
+            matches: query === '(max-width: 899px)',
+            media: query,
+            onchange: null,
+            addEventListener: jest.fn(),
+            removeEventListener: jest.fn(),
+        }),
+    });
+    const platform = Object.getOwnPropertyDescriptor(navigator, 'platform');
+    const userAgent = Object.getOwnPropertyDescriptor(navigator, 'userAgent');
+    const searchTitle = () =>
+        Array.from(host.querySelectorAll('button'))
+            .map((button) => button.title)
+            .find((title) => /\+F\)$/.test(title));
+    const setName = (name: 'platform' | 'userAgent', value: string) =>
+        Object.defineProperty(navigator, name, { configurable: true, value });
+    try {
+        setName('platform', 'MacIntel');
+        setName('userAgent', 'Macintosh');
+        await act(async () => root.render(<ReaderView />));
+        expect(searchTitle()).toBe('Search (⌘+F)');
+
+        act(() => root.unmount());
+        setName('platform', 'Win32');
+        setName('userAgent', 'Windows NT');
+        root = createRoot(host);
+        await act(async () => root.render(<ReaderView />));
+        expect(searchTitle()).toBe('Search (Ctrl+F)');
+    } finally {
+        for (const [name, descriptor] of [
+            ['platform', platform],
+            ['userAgent', userAgent],
+        ] as const) {
+            if (descriptor) Object.defineProperty(navigator, name, descriptor);
+            else Reflect.deleteProperty(navigator, name);
+        }
+    }
+});
+
+test('the reader shell is a labelled region, not an application role', async () => {
+    await act(async () => {
+        root.render(<ReaderView />);
+    });
+    const shell = host.querySelector('[data-free-library-reader-shell="true"]');
+    expect(shell).not.toBeNull();
+    expect(shell!.getAttribute('role')).not.toBe('application');
+    expect(shell!.getAttribute('role')).toBe('region');
+    expect(shell!.getAttribute('aria-label')).toBe('Document reader');
+    expect(host.querySelector('[data-testid="pdf-reader"]')).not.toBeNull();
+});
+
+test('a failed saved-progress read reaches the progress writer', async () => {
+    mockSavedState = savedStateSnapshot({ progressReadFailed: true });
+    await act(async () => {
+        root.render(<ReaderView />);
+    });
+    expect(mockUseReaderProgress).toHaveBeenLastCalledWith(
+        expect.objectContaining({ savedProgressUnavailable: true }),
+    );
+    mockSavedState = savedStateSnapshot();
+});
+
+test('the phone bottom bar offers the engine page field with a full touch target', async () => {
+    Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        value: (query: string) => ({
+            matches: query === '(max-width: 899px)',
+            media: query,
+            onchange: null,
+            addEventListener: jest.fn(),
+            removeEventListener: jest.fn(),
+        }),
+    });
+    await act(async () => {
+        root.render(<ReaderView />);
+    });
+    const bar = host.querySelector('[data-reader-bottom-bar]');
+    expect(bar).not.toBeNull();
+    const field = bar?.querySelector<HTMLInputElement>('input[inputmode="numeric"]');
+    expect(field).not.toBeNull();
+    expect(field!.value).toBe('3');
+    // A phone touch target, while both page arrows stay in the bar.
+    expect(field!.className).toContain('h-11');
+    expect(field!.className).toContain('shrink-0');
+    expect(bar!.querySelectorAll('button[aria-label$="page"]')).toHaveLength(2);
+    act(() => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field, '7');
+        field!.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => {
+        field!
+            .closest('form')!
+            .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    expect(mockGoTo).toHaveBeenCalledWith(7);
+});

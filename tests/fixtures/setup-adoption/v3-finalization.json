@@ -1,0 +1,227 @@
+{
+    "role_applied_with_catalogue_page": {
+        "apply_ready": false,
+        "before_fingerprint": "1eec60bff9e882d027cfe9a7ad97c5b4657ab3b20f22649bebc15986f6cc6d06",
+        "command_version": 3,
+        "confirmation_posture": "consumed",
+        "expected_setup_revision": 0,
+        "journal_revision": 45,
+        "operation_id": "fl_adopt_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "operation_revision": 45,
+        "plan_fingerprint": "ca7e2486d0aca70050460dce6a45b1c8ecd8caff4f63aee5bc3e2e7ea1ec5321",
+        "preset_id": "personal_vault",
+        "reason_codes": [],
+        "rollback": {
+            "reason_codes": [],
+            "status": "available"
+        },
+        "schema_version": 1,
+        "status": "awaiting_next_step",
+        "steps": [
+            {
+                "step_id": "installation_identity",
+                "status": "planned",
+                "reason_codes": []
+            },
+            {
+                "step_id": "exposure_visibility",
+                "status": "verified",
+                "reason_codes": []
+            },
+            {
+                "step_id": "role_capability_adoption",
+                "status": "verified",
+                "reason_codes": []
+            },
+            {
+                "step_id": "catalogue_page_configuration",
+                "status": "verified",
+                "reason_codes": []
+            }
+        ],
+        "target_fingerprint": "c3c12ffb44c405f8741a9f1bb5b5502fffa8c9c495b9915493dd461b6e3c5b9b",
+        "verification": {
+            "reason_codes": [
+                "no_changes_required"
+            ],
+            "status": "verified"
+        },
+        "catalogue_page": {
+            "choice": {
+                "kind": "preserve_current"
+            },
+            "page": null,
+            "rollback": {
+                "reason_codes": [],
+                "status": "rolled_back"
+            },
+            "status": "verified",
+            "verification": {
+                "reason_codes": [
+                    "no_changes_required"
+                ],
+                "status": "verified"
+            }
+        },
+        "issued_action": null,
+        "role_capability": {
+            "assignments": [
+                {
+                    "assignment_key": "owner",
+                    "role_slug": "administrator",
+                    "role_name": "Administrator",
+                    "template": "administrator",
+                    "additions": [
+                        "free_library_manage_installation",
+                        "free_library_manage_catalogue",
+                        "free_library_manage_members",
+                        "free_library_manage_workspaces",
+                        "free_library_manage_sources",
+                        "free_library_create_items",
+                        "free_library_edit_own_items",
+                        "free_library_edit_others_items",
+                        "free_library_delete_own_items",
+                        "free_library_delete_others_items",
+                        "free_library_publish_items",
+                        "free_library_view_private_items",
+                        "free_library_share_items",
+                        "free_library_moderate",
+                        "free_library_annotate",
+                        "free_library_comment"
+                    ],
+                    "progress": {
+                        "completed": 16,
+                        "changed": 16,
+                        "restored": 0,
+                        "pending": 0,
+                        "in_flight": false
+                    },
+                    "summary": {
+                        "additions": 16
+                    },
+                    "status": "verified",
+                    "verification": {
+                        "reason_codes": [],
+                        "status": "verified"
+                    }
+                }
+            ],
+            "rollback": {
+                "reason_codes": [],
+                "status": "available"
+            },
+            "status": "verified",
+            "summary": {
+                "assignments": 1,
+                "additions": 16
+            },
+            "verification": {
+                "reason_codes": [],
+                "status": "verified"
+            }
+        }
+    },
+    "role_rolled_back_with_visibility_rollback": {
+        "apply_ready": false,
+        "before_fingerprint": "1eec60bff9e882d027cfe9a7ad97c5b4657ab3b20f22649bebc15986f6cc6d06",
+        "command_version": 3,
+        "confirmation_posture": "consumed",
+        "expected_setup_revision": 0,
+        "journal_revision": 80,
+        "operation_id": "fl_adopt_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "operation_revision": 80,
+        "plan_fingerprint": "45dd52cee5425380f7c4fbfb59bc4afc0460515a42ac5ed5c3550e53e648906b",
+        "preset_id": "personal_vault",
+        "reason_codes": [],
+        "rollback": {
+            "reason_codes": [],
+            "status": "rolled_back"
+        },
+        "schema_version": 1,
+        "status": "awaiting_next_step",
+        "steps": [
+            {
+                "step_id": "installation_identity",
+                "status": "planned",
+                "reason_codes": []
+            },
+            {
+                "step_id": "exposure_visibility",
+                "status": "verified",
+                "reason_codes": []
+            },
+            {
+                "step_id": "role_capability_adoption",
+                "status": "verified",
+                "reason_codes": []
+            },
+            {
+                "step_id": "catalogue_page_configuration",
+                "status": "planned",
+                "reason_codes": []
+            }
+        ],
+        "target_fingerprint": "ba65c1e32ef81b9ae81b48d58c95c1d8e8dd6c88296d57e80a1257667c911333",
+        "verification": {
+            "reason_codes": [],
+            "status": "verified"
+        },
+        "issued_action": null,
+        "role_capability": {
+            "assignments": [
+                {
+                    "assignment_key": "owner",
+                    "role_slug": "administrator",
+                    "role_name": "Administrator",
+                    "template": "administrator",
+                    "additions": [
+                        "free_library_manage_installation",
+                        "free_library_manage_catalogue",
+                        "free_library_manage_members",
+                        "free_library_manage_workspaces",
+                        "free_library_manage_sources",
+                        "free_library_create_items",
+                        "free_library_edit_own_items",
+                        "free_library_edit_others_items",
+                        "free_library_delete_own_items",
+                        "free_library_delete_others_items",
+                        "free_library_publish_items",
+                        "free_library_view_private_items",
+                        "free_library_share_items",
+                        "free_library_moderate",
+                        "free_library_annotate",
+                        "free_library_comment"
+                    ],
+                    "progress": {
+                        "completed": 16,
+                        "changed": 16,
+                        "restored": 16,
+                        "pending": 0,
+                        "in_flight": false
+                    },
+                    "summary": {
+                        "additions": 16
+                    },
+                    "status": "rolled_back",
+                    "verification": {
+                        "reason_codes": [],
+                        "status": "verified"
+                    }
+                }
+            ],
+            "rollback": {
+                "reason_codes": [],
+                "status": "rolled_back"
+            },
+            "status": "rolled_back",
+            "summary": {
+                "assignments": 1,
+                "additions": 16
+            },
+            "verification": {
+                "reason_codes": [],
+                "status": "verified"
+            }
+        }
+    }
+}

@@ -1,0 +1,10 @@
+# Opt-in isolated fixture ranges when Docker's automatic address pool is full.
+networks:
+    default:
+        ipam:
+            config:
+                - subnet: ${QUAL_DEFAULT_SUBNET:?}
+    ingress:
+        ipam:
+            config:
+                - subnet: ${QUAL_INGRESS_SUBNET:?}

@@ -1,0 +1,137 @@
+{
+  "version_id": 4,
+  "cases": [
+    {
+      "name": "pdf page number",
+      "locator": { "page": 9 },
+      "toc_id": "",
+      "path": "reader/4?reader_page=9"
+    },
+    {
+      "name": "pdf page numeric string",
+      "locator": { "page": "12" },
+      "toc_id": "",
+      "path": "reader/4?reader_page=12"
+    },
+    {
+      "name": "pdf page_number alias",
+      "locator": { "page_number": 3 },
+      "toc_id": "",
+      "path": "reader/4?reader_page=3"
+    },
+    {
+      "name": "pdf pageNumber alias",
+      "locator": { "pageNumber": "7" },
+      "toc_id": "",
+      "path": "reader/4?reader_page=7"
+    },
+    {
+      "name": "padded numeric page string",
+      "locator": { "page": " 12 " },
+      "toc_id": "",
+      "path": "reader/4?reader_page=12"
+    },
+    {
+      "name": "zero page dropped",
+      "locator": { "page": 0 },
+      "toc_id": "",
+      "path": "reader/4"
+    },
+    {
+      "name": "negative page dropped",
+      "locator": { "page": -3 },
+      "toc_id": "",
+      "path": "reader/4"
+    },
+    {
+      "name": "fractional page dropped",
+      "locator": { "page": 1.5 },
+      "toc_id": "",
+      "path": "reader/4"
+    },
+    {
+      "name": "non-numeric page string dropped",
+      "locator": { "page": "12abc" },
+      "toc_id": "",
+      "path": "reader/4"
+    },
+    {
+      "name": "boolean page dropped",
+      "locator": { "page": true },
+      "toc_id": "",
+      "path": "reader/4"
+    },
+    {
+      "name": "epub cfi",
+      "locator": { "cfi": "epubcfi(/6/2[rozdział]!/4/2/1:0)" },
+      "toc_id": "",
+      "path": "reader/4?cfi=epubcfi%28%2F6%2F2%5Brozdzia%C5%82%5D%21%2F4%2F2%2F1%3A0%29"
+    },
+    {
+      "name": "epub_cfi alias",
+      "locator": { "epub_cfi": "epubcfi(/6/2!/4/2:1)" },
+      "toc_id": "",
+      "path": "reader/4?cfi=epubcfi%28%2F6%2F2%21%2F4%2F2%3A1%29"
+    },
+    {
+      "name": "cfi wins over href",
+      "locator": { "cfi": "epubcfi(/6/2!/4/2:1)", "href": "chapter.xhtml" },
+      "toc_id": "",
+      "path": "reader/4?cfi=epubcfi%28%2F6%2F2%21%2F4%2F2%3A1%29"
+    },
+    {
+      "name": "invalid page falls back to cfi",
+      "locator": { "page": -1, "cfi": "epubcfi(/6/2!/4/2:1)" },
+      "toc_id": "",
+      "path": "reader/4?cfi=epubcfi%28%2F6%2F2%21%2F4%2F2%3A1%29"
+    },
+    {
+      "name": "malformed cfi dropped",
+      "locator": { "cfi": "epubcfi(/6/2" },
+      "toc_id": "",
+      "path": "reader/4"
+    },
+    {
+      "name": "href fallback",
+      "locator": { "href": "OEBPS/chapters/chapter2.xhtml?mode=reading#section3" },
+      "toc_id": "",
+      "path": "reader/4?reader_href=OEBPS%2Fchapters%2Fchapter2.xhtml%3Fmode%3Dreading%23section3"
+    },
+    {
+      "name": "epubHref alias",
+      "locator": { "epubHref": "chapter.xhtml#frag" },
+      "toc_id": "",
+      "path": "reader/4?reader_href=chapter.xhtml%23frag"
+    },
+    {
+      "name": "remote href dropped",
+      "locator": { "href": "https://outside.example/book" },
+      "toc_id": "",
+      "path": "reader/4"
+    },
+    {
+      "name": "absolute href dropped",
+      "locator": { "href": "/outside/book" },
+      "toc_id": "",
+      "path": "reader/4"
+    },
+    {
+      "name": "toc wins over page",
+      "locator": { "page": 9 },
+      "toc_id": "toc_aaaaaaaaaaaaaaaaaaaaaaaa",
+      "path": "reader/4?toc=toc_aaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "name": "pdf outline toc",
+      "locator": { "page": 2 },
+      "toc_id": "pdf-outline-0-2",
+      "path": "reader/4?toc=pdf-outline-0-2"
+    },
+    {
+      "name": "invalid toc falls back to page",
+      "locator": { "page": 9 },
+      "toc_id": "https://outside.example",
+      "path": "reader/4?reader_page=9"
+    }
+  ]
+}

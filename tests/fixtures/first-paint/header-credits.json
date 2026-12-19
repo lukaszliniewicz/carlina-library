@@ -1,0 +1,72 @@
+{
+    "about": "Item header credits as the server prints them before the app runs (free-library-first-paint.php) and as the app's ItemHeader draws them. tests/first-paint.test.php and src/components/item-view/__tests__/firstPaintHeaderParity.test.tsx both read this file.",
+    "cases": [
+        {
+            "item": {
+                "id": 41,
+                "title": "Credits of every kind",
+                "item_author": "Never shown when credits exist",
+                "authors_full": [
+                    {
+                        "id": "1",
+                        "name": "Ada Lovelace",
+                        "display_name": "Ada L.",
+                        "role": "author",
+                        "slug": "ada-lovelace"
+                    },
+                    { "id": "2", "name": "Bert Editor", "role": " Editor " },
+                    {
+                        "id": "3",
+                        "name": "Cleo Translator",
+                        "role": "translator",
+                        "permalink": "https://library.invalid/library/author/cleo/"
+                    },
+                    {
+                        "id": "4",
+                        "name": "Dan Compiler",
+                        "role": "compiler",
+                        "permalink": "null",
+                        "slug": "dan"
+                    },
+                    {
+                        "id": "5",
+                        "name": "Eve Contributor",
+                        "role": "contributor",
+                        "permalink": "mailto:eve@example.invalid"
+                    },
+                    { "id": "6", "name": "IARF", "role": "corporate_author", "slug": "" },
+                    {
+                        "id": "7",
+                        "name": "Fay Illustrator",
+                        "role": "illustrator",
+                        "display_name": ""
+                    },
+                    { "id": "8", "name": "Gil Éditrice", "role": "éditrice" },
+                    { "id": "9", "name": "Hal Anonymous", "role": "" }
+                ]
+            },
+            "credits": [
+                ["Ada L.", "", true],
+                ["Bert Editor", "Ed.", false],
+                ["Cleo Translator", "Translator", true],
+                ["Dan Compiler", "Compiler", false],
+                ["Eve Contributor", "Contributor", false],
+                ["IARF", "Corporate author", false],
+                ["Fay Illustrator", "Illustrator", false],
+                ["Gil Éditrice", "Éditrice", false],
+                ["Hal Anonymous", "", false]
+            ],
+            "fallback": ""
+        },
+        {
+            "item": {
+                "id": 42,
+                "title": "A plain author line",
+                "item_author": "Plain Author",
+                "authors_full": []
+            },
+            "credits": [],
+            "fallback": "Plain Author"
+        }
+    ]
+}

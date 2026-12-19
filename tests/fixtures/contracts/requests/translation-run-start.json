@@ -1,0 +1,7 @@
+{
+    "item_ids": [1],
+    "target_language": "es",
+    "source_language": "en",
+    "submit_for_review": true,
+    "idempotency_key": "contract-translation-run-1"
+}

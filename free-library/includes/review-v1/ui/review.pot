@@ -1,0 +1,1364 @@
+# Translation review: the words the three review screens share.
+# Generated from wording.json by tools/make-pot.mjs. Do not edit.
+msgid ""
+msgstr ""
+"Project-Id-Version: Translation review 1\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. The page where volunteers review the site's translations.
+msgctxt "translation review"
+msgid "Translations"
+msgstr ""
+
+#. Label for the row of languages the person reviews.
+msgctxt "translation review"
+msgid "Language"
+msgstr ""
+
+#. Heading: the pieces of work this person has taken.
+msgctxt "translation review"
+msgid "My work"
+msgstr ""
+
+#. Heading: pieces of work offered to anyone who reviews this language.
+msgctxt "translation review"
+msgid "Open work"
+msgstr ""
+
+#. Heading over one line per kind of content. %s: the language's name as written mid-sentence in the interface language, from the host's own list (Polish in English, polski in Polish, Pools in Dutch).
+#, php-format
+msgctxt "translation review"
+msgid "Everything in %s"
+msgstr ""
+
+#. Link to the help page.
+msgctxt "translation review"
+msgid "How to review a translation"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Back to the list"
+msgstr ""
+
+#. %s: the title of a piece of work.
+#, php-format
+msgctxt "translation review"
+msgid "Back to %s"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Sign in to review translations."
+msgstr ""
+
+msgctxt "translation review"
+msgid "Sign in"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Reviewers read this site’s translations, correct what is wrong and confirm what is right. If you read one of our languages well and would like to help, write to us and we will set you up."
+msgstr ""
+
+msgctxt "translation review"
+msgid "Write to us"
+msgstr ""
+
+#. %s: the language's name as written mid-sentence in the interface language, from the host's own list (Polish in English, polski in Polish, Pools in Dutch). An editor publishes corrections and accepts what reviewers hand in.
+#, php-format
+msgctxt "translation review"
+msgid "You are an editor for %s."
+msgstr ""
+
+#. %s: the language's name as written mid-sentence in the interface language, from the host's own list (Polish in English, polski in Polish, Pools in Dutch). A reviewer corrects translations and hands them in to an editor.
+#, php-format
+msgctxt "translation review"
+msgid "You are a reviewer for %s."
+msgstr ""
+
+msgctxt "translation review"
+msgid "As staff, you can do everything an editor can."
+msgstr ""
+
+#. %s: the language's name as written mid-sentence in the interface language, from the host's own list (Polish in English, polski in Polish, Pools in Dutch).
+#, php-format
+msgctxt "translation review"
+msgid "%s has no editor yet, so staff will accept what you hand in."
+msgstr ""
+
+msgctxt "translation review"
+msgid "You have not taken any work."
+msgstr ""
+
+#. %s: a date, such as 22 December.
+#, php-format
+msgctxt "translation review"
+msgid "Due %s"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Due today"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Due tomorrow"
+msgstr ""
+
+#, php-format
+msgctxt "translation review"
+msgid "%d day late"
+msgid_plural "%d days late"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Progress through a piece of work: 3 of 5 done.
+#, php-format
+msgctxt "translation review"
+msgid "%1$d of %2$d done"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Handed in, waiting for an editor"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Continue"
+msgstr ""
+
+#. Button: return a piece of work so someone else can take it.
+msgctxt "translation review"
+msgid "Give back"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Give this back? What you saved stays with the pages, and someone else can take it."
+msgstr ""
+
+msgctxt "translation review"
+msgid "Given back."
+msgstr ""
+
+msgctxt "translation review"
+msgid "Nothing is waiting to be taken."
+msgstr ""
+
+#. How many pages, posts or other items a piece of work holds.
+#, php-format
+msgctxt "translation review"
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] ""
+msgstr[1] ""
+
+#. %s: a person's name.
+#, php-format
+msgctxt "translation review"
+msgid "Offered by %s"
+msgstr ""
+
+#. Button: take a page or a piece of work to review it.
+msgctxt "translation review"
+msgid "Take this"
+msgstr ""
+
+#. Label for a choice of how long the person has, followed by 1 week, 2 weeks...
+msgctxt "translation review"
+msgid "Due in"
+msgstr ""
+
+#, php-format
+msgctxt "translation review"
+msgid "%d week"
+msgid_plural "%d weeks"
+msgstr[0] ""
+msgstr[1] ""
+
+#. %s: a date.
+#, php-format
+msgctxt "translation review"
+msgid "Taken. It is yours until %s."
+msgstr ""
+
+msgctxt "translation review"
+msgid "Someone else took this a moment ago."
+msgstr ""
+
+#. How many translations nobody has read yet.
+#, php-format
+msgctxt "translation review"
+msgid "%d to review"
+msgid_plural "%d to review"
+msgstr[0] ""
+msgstr[1] ""
+
+#, php-format
+msgctxt "translation review"
+msgid "%d reviewed"
+msgid_plural "%d reviewed"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Translations whose English original was edited after they were made.
+#, php-format
+msgctxt "translation review"
+msgid "%d with the English changed"
+msgid_plural "%d with the English changed"
+msgstr[0] ""
+msgstr[1] ""
+
+#, php-format
+msgctxt "translation review"
+msgid "%d not translated"
+msgid_plural "%d not translated"
+msgstr[0] ""
+msgstr[1] ""
+
+#, php-format
+msgctxt "translation review"
+msgid "%d handed in"
+msgid_plural "%d handed in"
+msgstr[0] ""
+msgstr[1] ""
+
+#, php-format
+msgctxt "translation review"
+msgid "%d with suggestions"
+msgid_plural "%d with suggestions"
+msgstr[0] ""
+msgstr[1] ""
+
+msgctxt "translation review"
+msgid "Nothing left to review."
+msgstr ""
+
+#. Label for the row of filters above the list.
+msgctxt "translation review"
+msgid "Filter"
+msgstr ""
+
+#. Filter: every item.
+msgctxt "translation review"
+msgid "All"
+msgstr ""
+
+#. State and filter: published by a machine translation, not yet read by a person.
+msgctxt "translation review"
+msgid "To review"
+msgstr ""
+
+#. State and filter: the English original was edited after the translation was made.
+msgctxt "translation review"
+msgid "English changed"
+msgstr ""
+
+#. Filter: items with saved corrections that are not live yet.
+msgctxt "translation review"
+msgid "Drafts"
+msgstr ""
+
+#. State and filter: a reviewer handed in corrections that wait for an editor.
+msgctxt "translation review"
+msgid "Handed in"
+msgstr ""
+
+#. Filter: items where readers suggested a correction.
+msgctxt "translation review"
+msgid "Suggestions"
+msgstr ""
+
+#. State and filter: a person has read or corrected the live translation.
+msgctxt "translation review"
+msgid "Reviewed"
+msgstr ""
+
+#. State and filter: there is no translation on the site yet.
+msgctxt "translation review"
+msgid "Not translated"
+msgstr ""
+
+#. State: saved corrections that are not live yet.
+msgctxt "translation review"
+msgid "Draft"
+msgstr ""
+
+#, php-format
+msgctxt "translation review"
+msgid "%d suggestion"
+msgid_plural "%d suggestions"
+msgstr[0] ""
+msgstr[1] ""
+
+msgctxt "translation review"
+msgid "Search titles"
+msgstr ""
+
+#. Button.
+msgctxt "translation review"
+msgid "Search"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Nothing here."
+msgstr ""
+
+msgctxt "translation review"
+msgid "Nothing matches your search."
+msgstr ""
+
+#. %1$s: a person's name. %2$s: a date.
+#, php-format
+msgctxt "translation review"
+msgid "Taken by %1$s until %2$s"
+msgstr ""
+
+#. %s: a date.
+#, php-format
+msgctxt "translation review"
+msgid "Taken by you until %s"
+msgstr ""
+
+#. State of a piece of work somebody has taken, beside its title where no due date is named.
+msgctxt "translation review"
+msgid "Taken"
+msgstr ""
+
+#. %s: the title of a piece of work nobody has taken yet.
+#, php-format
+msgctxt "translation review"
+msgid "In a piece of work: %s"
+msgstr ""
+
+#. Read by screen readers before the English title shown under a translated one.
+msgctxt "translation review"
+msgid "English title"
+msgstr ""
+
+#. Button: the previous page of the list.
+msgctxt "translation review"
+msgid "Previous"
+msgstr ""
+
+#. Button: the next page of the list.
+msgctxt "translation review"
+msgid "Next"
+msgstr ""
+
+#, php-format
+msgctxt "translation review"
+msgid "Page %1$d of %2$d"
+msgstr ""
+
+#. Checkbox label, read by screen readers. %s: a title.
+#, php-format
+msgctxt "translation review"
+msgid "Select %s"
+msgstr ""
+
+#. %s: a date. The translation was made and published by machine translation.
+#, php-format
+msgctxt "translation review"
+msgid "Published by a model on %s"
+msgstr ""
+
+#. %1$s: a person's name. %2$s: a date.
+#, php-format
+msgctxt "translation review"
+msgid "Reviewed by %1$s on %2$s"
+msgstr ""
+
+#. On a row or an earlier version: a second model read the live translation against the English.
+msgctxt "translation review"
+msgid "Checked by a second model"
+msgstr ""
+
+#. Above an item's passages. %1$s: a date. %2$s: the note the second model left.
+#, php-format
+msgctxt "translation review"
+msgid "Checked by a second model on %1$s: %2$s"
+msgstr ""
+
+#. Button: open an item that is reviewed on another screen, such as a course.
+msgctxt "translation review"
+msgid "Open"
+msgstr ""
+
+#. Read by screen readers after the Open button.
+msgctxt "translation review"
+msgid "Opens another screen"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Open the English page"
+msgstr ""
+
+#. %s: the language's name as written mid-sentence in the interface language, from the host's own list (Polish in English, polski in Polish, Pools in Dutch).
+#, php-format
+msgctxt "translation review"
+msgid "Open the %s page"
+msgstr ""
+
+#. Heading of the column with the original text.
+msgctxt "translation review"
+msgid "English"
+msgstr ""
+
+#. Position in a piece of work: 2 of 5 in Congress pages. %3$s: the piece's title.
+#, php-format
+msgctxt "translation review"
+msgid "%1$d of %2$d in %3$s"
+msgstr ""
+
+msgctxt "translation review"
+msgid "The English changed since this was translated."
+msgstr ""
+
+msgctxt "translation review"
+msgid "The English of this passage changed."
+msgstr ""
+
+#. Under a passage that the second model's check marked as doubtful.
+msgctxt "translation review"
+msgid "A second model doubted this passage."
+msgstr ""
+
+msgctxt "translation review"
+msgid "Not translated yet."
+msgstr ""
+
+#. Marks a passage the person changed in this visit.
+msgctxt "translation review"
+msgid "Changed"
+msgstr ""
+
+#. %s: the name of the reader who suggested a correction.
+#, php-format
+msgctxt "translation review"
+msgid "Suggested by %s"
+msgstr ""
+
+#. Button: put a reader's suggestion into the passage.
+msgctxt "translation review"
+msgid "Use this"
+msgstr ""
+
+#. Button: decline a reader's suggestion.
+msgctxt "translation review"
+msgid "Dismiss"
+msgstr ""
+
+msgctxt "translation review"
+msgid "You can read this. To correct it, take it first."
+msgstr ""
+
+#. Button and link, and the title of its form: a reader proposes a better translation of one part of a page.
+msgctxt "translation review"
+msgid "Suggest a correction"
+msgstr ""
+
+#. Heading over the agreed translations of key terms for this language.
+msgctxt "translation review"
+msgid "Terms"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Earlier versions"
+msgstr ""
+
+#. %1$s: a person's name. %2$s: a date.
+#, php-format
+msgctxt "translation review"
+msgid "Handed in by %1$s on %2$s"
+msgstr ""
+
+#. %s: the note a reviewer, an editor or a reader wrote.
+#, php-format
+msgctxt "translation review"
+msgid "Their note: %s"
+msgstr ""
+
+#. %1$s: an editor's name. %2$s: a date.
+#, php-format
+msgctxt "translation review"
+msgid "Sent back by %1$s on %2$s"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Changes are marked against the live text."
+msgstr ""
+
+#. Read by screen readers before words a reviewer added.
+msgctxt "translation review"
+msgid "added"
+msgstr ""
+
+#. Read by screen readers before words a reviewer removed.
+msgctxt "translation review"
+msgid "removed"
+msgstr ""
+
+#. Read by screen readers. %1$s: the name of a passage, such as Paragraph 3.
+#, php-format
+msgctxt "translation review"
+msgid "%1$s, part %2$d of %3$d"
+msgstr ""
+
+msgctxt "translation review"
+msgid "The formatting of the earlier text did not match the English, so it was put in one place. Check this passage."
+msgstr ""
+
+#. Button: confirm the translation is correct as it is.
+msgctxt "translation review"
+msgid "Looks right"
+msgstr ""
+
+#. Button: a reviewer sends their corrections to an editor.
+msgctxt "translation review"
+msgid "Hand in corrections"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Save for later"
+msgstr ""
+
+#. Button: go to the next item without doing anything.
+msgctxt "translation review"
+msgid "Skip"
+msgstr ""
+
+#. Button: an editor puts their corrections on the site.
+msgctxt "translation review"
+msgid "Publish corrections"
+msgstr ""
+
+#. Button: an editor accepts a reviewer's corrections and puts them on the site.
+msgctxt "translation review"
+msgid "Accept and publish"
+msgstr ""
+
+#. Button: an editor returns corrections to the reviewer with a note.
+msgctxt "translation review"
+msgid "Send back"
+msgstr ""
+
+#. Label for the note sent back to a reviewer.
+msgctxt "translation review"
+msgid "What should be changed?"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Cancel"
+msgstr ""
+
+#. Button for staff: take a translation off the site.
+msgctxt "translation review"
+msgid "Withdraw from the site"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Take this translation off the site? Readers will see the English until it is published again."
+msgstr ""
+
+msgctxt "translation review"
+msgid "Saving…"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Saved."
+msgstr ""
+
+msgctxt "translation review"
+msgid "Unsaved changes"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Marked as right."
+msgstr ""
+
+msgctxt "translation review"
+msgid "Handed in. An editor will read your corrections."
+msgstr ""
+
+msgctxt "translation review"
+msgid "Published."
+msgstr ""
+
+msgctxt "translation review"
+msgid "Accepted and published."
+msgstr ""
+
+msgctxt "translation review"
+msgid "Sent back with your note."
+msgstr ""
+
+msgctxt "translation review"
+msgid "Withdrawn."
+msgstr ""
+
+#, php-format
+msgctxt "translation review"
+msgid "%d left in this piece."
+msgid_plural "%d left in this piece."
+msgstr[0] ""
+msgstr[1] ""
+
+msgctxt "translation review"
+msgid "That was the last one. Thank you. An editor will read what you handed in, and it goes live when they accept it."
+msgstr ""
+
+msgctxt "translation review"
+msgid "That was the last one. Thank you."
+msgstr ""
+
+msgctxt "translation review"
+msgid "Restored. Check it and publish it."
+msgstr ""
+
+msgctxt "translation review"
+msgid "Someone saved this while you were working. Your text is kept under each passage, so you can compare it with theirs."
+msgstr ""
+
+msgctxt "translation review"
+msgid "The English changed while you were working. Your text is kept; the passages marked below need a look."
+msgstr ""
+
+msgctxt "translation review"
+msgid "Keep the links and formatting as they are."
+msgstr ""
+
+msgctxt "translation review"
+msgid "Use plain text here."
+msgstr ""
+
+#, php-format
+msgctxt "translation review"
+msgid "Keep %d line break."
+msgid_plural "Keep %d line breaks."
+msgstr[0] ""
+msgstr[1] ""
+
+msgctxt "translation review"
+msgid "A link or formatted part is empty. Fill it in, or it will be lost."
+msgstr ""
+
+msgctxt "translation review"
+msgid "This cannot be empty."
+msgstr ""
+
+msgctxt "translation review"
+msgid "This is too long."
+msgstr ""
+
+msgctxt "translation review"
+msgid "This contains characters that cannot be saved."
+msgstr ""
+
+msgctxt "translation review"
+msgid "This passage is no longer in the English."
+msgstr ""
+
+msgctxt "translation review"
+msgid "The English was rearranged, and your text was put where it now belongs."
+msgstr ""
+
+msgctxt "translation review"
+msgid "Your earlier text:"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Could not reach the site. Your text is still here."
+msgstr ""
+
+msgctxt "translation review"
+msgid "Try again"
+msgstr ""
+
+msgctxt "translation review"
+msgid "You cannot do this."
+msgstr ""
+
+msgctxt "translation review"
+msgid "Something went wrong. Your text is still here."
+msgstr ""
+
+msgctxt "translation review"
+msgid "This could not be found. It may have been removed or made private."
+msgstr ""
+
+#. When a correction was sent without the person's own browser session (review_requires_person).
+msgctxt "translation review"
+msgid "This needs a person’s own sign-in. Open the page in your browser and try again."
+msgstr ""
+
+#. When an agent would replace a version a person wrote or confirmed (review_person_version_present).
+msgctxt "translation review"
+msgid "A person reviewed this version. Ask staff before an agent replaces it."
+msgstr ""
+
+#. %s: a date.
+#, php-format
+msgctxt "translation review"
+msgid "Published %s"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Translated by a model"
+msgstr ""
+
+#. %1$s: a reviewer's name. %2$s: an editor's name.
+#, php-format
+msgctxt "translation review"
+msgid "Written by %1$s, accepted by %2$s"
+msgstr ""
+
+#. %s: a person's name.
+#, php-format
+msgctxt "translation review"
+msgid "Written and published by %s"
+msgstr ""
+
+#. In the list of earlier versions: machine translation published this version.
+msgctxt "translation review"
+msgid "Published by a model"
+msgstr ""
+
+#. In the list of earlier versions. %s: the name of the person on whose instruction a model published this version.
+#, php-format
+msgctxt "translation review"
+msgid "Published by a model on %s’s instruction"
+msgstr ""
+
+#. %s: a person's name, for something an agent did on that person's instruction (through an MCP tool or a token, not in their own browser).
+#, php-format
+msgctxt "translation review"
+msgid "%s (through an agent)"
+msgstr ""
+
+#. In the list of earlier versions: a model wrote the text and a person published it as reviewed. %s: that person's name.
+#, php-format
+msgctxt "translation review"
+msgid "Written by a model, accepted by %s"
+msgstr ""
+
+#. In the list of earlier versions: a model published the text and a person later confirmed it as right. %s: that person's name.
+#, php-format
+msgctxt "translation review"
+msgid "Published by a model, confirmed by %s"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Live now"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Show this version"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Restore this version"
+msgstr ""
+
+#. How many rows are ticked.
+#, php-format
+msgctxt "translation review"
+msgid "%d selected"
+msgid_plural "%d selected"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Read by screen readers: the name of the bar that acts on the ticked rows.
+msgctxt "translation review"
+msgid "Selected"
+msgstr ""
+
+#. Button: untick every ticked row.
+msgctxt "translation review"
+msgid "Clear selection"
+msgstr ""
+
+#. After Looks right on several rows: this row was confirmed.
+msgctxt "translation review"
+msgid "Confirmed"
+msgstr ""
+
+#. After Looks right on several rows: this row changed after the list was loaded, so it was not confirmed.
+msgctxt "translation review"
+msgid "Someone changed it meanwhile"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Offer as a piece of work"
+msgstr ""
+
+#. Button: give the selected items to a named person.
+msgctxt "translation review"
+msgid "Give to…"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Title"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Note (optional)"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Person"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Due date"
+msgstr ""
+
+msgctxt "translation review"
+msgid "They can publish directly"
+msgstr ""
+
+#. Button: make the selected items a piece of work anyone may take.
+msgctxt "translation review"
+msgid "Offer"
+msgstr ""
+
+#. Button: give a piece of work to the chosen person.
+msgctxt "translation review"
+msgid "Give"
+msgstr ""
+
+#. %s: the language's name as written mid-sentence in the interface language, from the host's own list (Polish in English, polski in Polish, Pools in Dutch).
+#, php-format
+msgctxt "translation review"
+msgid "Offered. Anyone who reviews %s can take it."
+msgstr ""
+
+#. %s: a person's name.
+#, php-format
+msgctxt "translation review"
+msgid "Given to %s."
+msgstr ""
+
+#. Button: move a due date later.
+msgctxt "translation review"
+msgid "Extend"
+msgstr ""
+
+msgctxt "translation review"
+msgid "New due date"
+msgstr ""
+
+#. %s: a date.
+#, php-format
+msgctxt "translation review"
+msgid "Extended to %s."
+msgstr ""
+
+msgctxt "translation review"
+msgid "Close this piece"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Closed."
+msgstr ""
+
+msgctxt "translation review"
+msgid "Offer again"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Offered again."
+msgstr ""
+
+msgctxt "translation review"
+msgid "Some items are already in another piece of work and were left out."
+msgstr ""
+
+#. Choice when offering a course or a collection as work: everything in one piece.
+msgctxt "translation review"
+msgid "Offer it whole"
+msgstr ""
+
+#. Choice when offering a course as work: one piece for each session (lesson) of the course.
+msgctxt "translation review"
+msgid "One piece per session"
+msgstr ""
+
+#. Choice when offering work: split it into pieces of this many items each. %d: the number of items.
+#, php-format
+msgctxt "translation review"
+msgid "Pieces of %d item"
+msgid_plural "Pieces of %d items"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Heading: who reviews or edits which language.
+msgctxt "translation review"
+msgid "People"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Give a role"
+msgstr ""
+
+#. Label for the choice between reviewer and editor.
+msgctxt "translation review"
+msgid "Role"
+msgstr ""
+
+#. Role: corrects translations and hands them in.
+msgctxt "translation review"
+msgid "Reviewer"
+msgstr ""
+
+#. Role: publishes corrections and accepts what reviewers hand in.
+msgctxt "translation review"
+msgid "Editor"
+msgstr ""
+
+#. Label for the choice of what a role covers.
+msgctxt "translation review"
+msgid "What it covers"
+msgstr ""
+
+#. What a role covers: every kind of content in the language.
+msgctxt "translation review"
+msgid "Everything"
+msgstr ""
+
+#. What a role covers. %s: a part of the site, such as the Library.
+#, php-format
+msgctxt "translation review"
+msgid "Only %s"
+msgstr ""
+
+#. What a role covers. %s: a list of titles.
+#, php-format
+msgctxt "translation review"
+msgid "Only these: %s"
+msgstr ""
+
+#. %s: a date.
+#, php-format
+msgctxt "translation review"
+msgid "Until %s"
+msgstr ""
+
+#. Label for the last day a role lasts.
+msgctxt "translation review"
+msgid "End date (optional)"
+msgstr ""
+
+#. Button: take a role away from a person.
+msgctxt "translation review"
+msgid "Withdraw"
+msgstr ""
+
+#. %s: a person's name.
+#, php-format
+msgctxt "translation review"
+msgid "Withdraw this role from %s?"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Search members"
+msgstr ""
+
+#. Hint under the search for members.
+msgctxt "translation review"
+msgid "Type at least two letters to search."
+msgstr ""
+
+#. Beside a role someone holds only because they took or were given a piece of work.
+msgctxt "translation review"
+msgid "From a piece of work"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Recent changes"
+msgstr ""
+
+#. %s: the language's name as written mid-sentence in the interface language, from the host's own list (Polish in English, polski in Polish, Pools in Dutch).
+#, php-format
+msgctxt "translation review"
+msgid "No one reviews %s yet."
+msgstr ""
+
+#. Heading and link: the pieces of work in a language, for editors and staff.
+msgctxt "translation review"
+msgid "Pieces of work"
+msgstr ""
+
+#. Heading over pieces of work finished or given back recently.
+msgctxt "translation review"
+msgid "Ended in the last 30 days"
+msgstr ""
+
+#. A piece of work nobody has taken yet.
+msgctxt "translation review"
+msgid "Waiting to be taken"
+msgstr ""
+
+#. A piece of work that is finished.
+msgctxt "translation review"
+msgid "Done"
+msgstr ""
+
+#. A piece of work its person gave back. No full stop: "Given back." is the message after giving one back.
+msgctxt "translation review"
+msgid "Given back"
+msgstr ""
+
+#. A piece of work nobody worked on for a week after its due date.
+msgctxt "translation review"
+msgid "Given back automatically after its due date"
+msgstr ""
+
+#. The person who has this piece publishes their corrections themselves.
+msgctxt "translation review"
+msgid "Published directly, without an editor"
+msgstr ""
+
+#. A page that is in a piece of work whose title this person may not see.
+msgctxt "translation review"
+msgid "In a piece of work"
+msgstr ""
+
+#. A course or collection some of whose contents someone has taken.
+msgctxt "translation review"
+msgid "Part of this is in a piece of work"
+msgstr ""
+
+#. Button on a page: give this one page to a named person.
+msgctxt "translation review"
+msgid "Give this page to…"
+msgstr ""
+
+#. Label of the field holding the page's link.
+msgctxt "translation review"
+msgid "Link to this page"
+msgstr ""
+
+#. Button.
+msgctxt "translation review"
+msgid "Copy link"
+msgstr ""
+
+msgctxt "translation review"
+msgid "Link copied."
+msgstr ""
+
+#. When the browser does not let the page copy the link.
+msgctxt "translation review"
+msgid "Select the link and copy it."
+msgstr ""
+
+#. Under the link. The site sends no email itself.
+msgctxt "translation review"
+msgid "Send them this link. Once they sign in, it opens this page."
+msgstr ""
+
+msgctxt "translation review"
+msgid "This page is already in a piece of work."
+msgstr ""
+
+#. Default title of a piece made from several rows. %1$s: the first row's title. %2$d: how many others.
+#, php-format
+msgctxt "translation review"
+msgid "%1$s and %2$d more"
+msgid_plural "%1$s and %2$d more"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Button: cut the list, as filtered, into pieces of work.
+msgctxt "translation review"
+msgid "Make pieces from this list"
+msgstr ""
+
+#, php-format
+msgctxt "translation review"
+msgid "%d piece will be made."
+msgid_plural "%d pieces will be made."
+msgstr[0] ""
+msgstr[1] ""
+
+#. Title of one of several pieces cut from a list. %1$s: the title given. %2$d of %3$d: which piece.
+#, php-format
+msgctxt "translation review"
+msgid "%1$s, %2$d of %3$d"
+msgstr ""
+
+#, php-format
+msgctxt "translation review"
+msgid "Made %d piece."
+msgid_plural "Made %d pieces."
+msgstr[0] ""
+msgstr[1] ""
+
+#. Plural by %2$d.
+#, php-format
+msgctxt "translation review"
+msgid "Made %1$d of %2$d piece. The rest could not be made."
+msgid_plural "Made %1$d of %2$d pieces. The rest could not be made."
+msgstr[0] ""
+msgstr[1] ""
+
+#. Under a list's title. %s: the collection or course the list is limited to.
+#, php-format
+msgctxt "translation review"
+msgid "In %s"
+msgstr ""
+
+#. In the make-pieces dialog. Pieces are cut from the first 400 free items in the list, in its order; running it again cuts the rest. The word for taking a piece yourself is not used.
+msgctxt "translation review"
+msgid "Pieces are cut from the first 400 free items; run it again for the rest."
+msgstr ""
+
+#. In the make-pieces dialog, when every row read is already in a piece of work.
+msgctxt "translation review"
+msgid "Everything in this list is already in a piece of work."
+msgstr ""
+
+#. In the make-pieces dialog, while pieces are being made one by one. %1$d: which piece. %2$d: how many pieces in all.
+#, php-format
+msgctxt "translation review"
+msgid "Making piece %1$d of %2$d"
+msgstr ""
+
+#. Button: close this dialog.
+msgctxt "translation review"
+msgid "Close"
+msgstr ""
+
+#. Status line after offering ticked rows that all turned out to be in another piece of work.
+msgctxt "translation review"
+msgid "Nothing was offered. Every item is already in a piece of work."
+msgstr ""
+
+#. Status line after giving ticked rows that all turned out to be in another piece of work.
+msgctxt "translation review"
+msgid "Nothing was given. Every item is already in a piece of work."
+msgstr ""
+
+#. Refusal in words, when staff without manage_options may not hand out another owner's work.
+msgctxt "translation review"
+msgid "An administrator is needed for this."
+msgstr ""
+
+#. In the make-pieces dialog, when the first 1,000 items read are all already in a piece of work and the list goes on past them.
+msgctxt "translation review"
+msgid "None of the first 1,000 items in this list is free. Narrow the list, for example to one collection, and try again."
+msgstr ""
+
+#. State of a piece of work an editor closed before its work was done.
+msgctxt "translation review"
+msgid "Closed"
+msgstr ""
+
+#. For a reader who is not signed in: a link to the sign-in page, in the language menu and under a translated post.
+msgctxt "translation review"
+msgid "Sign in to suggest a correction."
+msgstr ""
+
+#. Status line while the parts of a page are read from the site.
+msgctxt "translation review"
+msgid "Loading…"
+msgstr ""
+
+#. Label of the search field in the form for suggesting a correction: the reader types words they saw on the page to find the part to correct.
+msgctxt "translation review"
+msgid "Find the words you saw"
+msgstr ""
+
+#. How many parts of the page (paragraphs, headings, the title) hold the words the reader typed.
+#, php-format
+msgctxt "translation review"
+msgid "%d part matches."
+msgid_plural "%d parts match."
+msgstr[0] ""
+msgstr[1] ""
+
+#. Read by screen readers: the name of the list of the page's parts (paragraphs, headings, the title) a reader may correct.
+msgctxt "translation review"
+msgid "Parts of this page"
+msgstr ""
+
+#. Button: go back to the list of the page's parts.
+msgctxt "translation review"
+msgid "Choose another part"
+msgstr ""
+
+#. Above the Send button in the form for suggesting a correction.
+msgctxt "translation review"
+msgid "Editors will see your suggestion and your name. The page changes only if they use it."
+msgstr ""
+
+#. Button: send a suggested correction to the editors.
+msgctxt "translation review"
+msgid "Send"
+msgstr ""
+
+#. Status line while a suggestion is being sent.
+msgctxt "translation review"
+msgid "Sending…"
+msgstr ""
+
+#. After a reader's suggestion was sent. Nobody writes back to the reader.
+msgctxt "translation review"
+msgid "Thank you. Your suggestion has gone to the editors. If they use it, the page will change."
+msgstr ""
+
+#. Button after a suggestion was sent: choose another part of the same page.
+msgctxt "translation review"
+msgid "Suggest another correction"
+msgstr ""
+
+#. Under a suggested correction that changes nothing.
+msgctxt "translation review"
+msgid "This is the same as the text on the page."
+msgstr ""
+
+#. Someone changed this part of the page after the form opened. The field above now holds the new text; the reader's own text is shown under this note.
+msgctxt "translation review"
+msgid "This part of the page changed while you were writing. Above is the text as it is now; yours is kept below."
+msgstr ""
+
+#. When the part a reader corrected was removed from the page while they wrote.
+msgctxt "translation review"
+msgid "This part is no longer on the page."
+msgstr ""
+
+#. Each person may send a limited number of suggestions in any hour.
+msgctxt "translation review"
+msgid "You have sent as many suggestions as one person may in an hour. Try again later; your text is still here."
+msgstr ""
+
+#. Beside a reader's suggestion made before the English original of its passage was edited.
+msgctxt "translation review"
+msgid "The English changed after this was suggested."
+msgstr ""
+
+#. Title of the dialog in which an editor declines a reader's suggestion, with an optional note.
+msgctxt "translation review"
+msgid "Dismiss this suggestion?"
+msgstr ""
+
+#. Status line after an editor declined a reader's suggestion.
+msgctxt "translation review"
+msgid "Dismissed."
+msgstr ""
+
+#. Read by screen readers: the heading of the region that plays a course session's recording beside its subtitles, and the title of the recording's frame.
+msgctxt "translation review"
+msgid "The recording"
+msgstr ""
+
+#. Button: plays the recording of a session from where it stands.
+msgctxt "translation review"
+msgid "Play"
+msgstr ""
+
+#. Button: pauses the recording. It takes the place of Play, and of Play this passage on the passage that is playing.
+msgctxt "translation review"
+msgid "Pause"
+msgstr ""
+
+#. Button on each subtitle passage: plays the recording from the passage's start and stops at its end.
+msgctxt "translation review"
+msgid "Play this passage"
+msgstr ""
+
+#. After a subtitle passage's label and time while the recording plays that passage.
+msgctxt "translation review"
+msgid "Playing"
+msgstr ""
+
+#. A subtitle passage's place in the recording, such as 12:03 to 12:09. %1$s: when it starts; %2$s: when it ends (minutes and seconds, or hours, minutes and seconds). Use the range your language writes for times.
+#, php-format
+msgctxt "translation review"
+msgid "%1$s to %2$s"
+msgstr ""
+
+#. Button: shows the video of the recording, folded away to leave room for the subtitles (on a phone, at first).
+msgctxt "translation review"
+msgid "Show the picture"
+msgstr ""
+
+#. Button: folds the video of the recording away to leave room for the subtitles. The recording pauses.
+msgctxt "translation review"
+msgid "Hide the picture"
+msgstr ""
+
+#. Button beside the subtitle passage the recording is playing: shows that passage in the list and puts the cursor in its translation.
+msgctxt "translation review"
+msgid "Go to this passage"
+msgstr ""
+
+#. When a session's recording does not load or play on the page. The subtitles can still be corrected.
+msgctxt "translation review"
+msgid "The recording cannot be played here. You can still review the passages."
+msgstr ""
+
+#. State of subtitles whose corrections were published or accepted while the subtitle service was offline. They go in when it is back. The subtitle service is the program that keeps the site's subtitles; it is not always switched on.
+msgctxt "translation review"
+msgid "Waiting to be applied"
+msgstr ""
+
+#. Notice on subtitles the person published (or accepted) while the subtitle service was offline. Calm, not an error: nothing is lost and nothing is needed from them.
+msgctxt "translation review"
+msgid "Published. Your corrections will be applied as soon as the subtitle service is back online. You don’t need to do anything else. If someone changes a passage you corrected in the meantime, we’ll tell you and show you both."
+msgstr ""
+
+#. The same notice, for someone who did not publish these corrections.
+msgctxt "translation review"
+msgid "Published. These corrections will be applied as soon as the subtitle service is back online."
+msgstr ""
+
+#. Button on published subtitle corrections that wait to be applied: takes them back into the person's draft, to change them.
+msgctxt "translation review"
+msgid "Edit again"
+msgstr ""
+
+#. Takes the place of Edit again, inactive, while the waiting corrections are being sent to the subtitle service.
+msgctxt "translation review"
+msgid "Being applied now"
+msgstr ""
+
+#. Status line after Edit again: the corrections are back to be changed, as a draft (or, after an editor accepted them, as handed in again).
+msgctxt "translation review"
+msgid "Taken back. You can edit it again."
+msgstr ""
+
+#. When Edit again comes too late: the corrections started being sent to the subtitle service a moment ago.
+msgctxt "translation review"
+msgid "This is being applied now, so it cannot be taken back."
+msgstr ""
+
+#. On a piece of work's line in My work: how many of its items have corrections that wait for the subtitle service.
+#, php-format
+msgctxt "translation review"
+msgid "%d waiting to be applied"
+msgid_plural "%d waiting to be applied"
+msgstr[0] ""
+msgstr[1] ""
+
+#. After a subtitle passage's label: someone changed the live text of this passage while the person's corrections waited, so the person's text for it was not applied.
+msgctxt "translation review"
+msgid "Changed meanwhile"
+msgstr ""
+
+#. Under a passage marked Changed meanwhile: someone changed its live text after the person started correcting it (in a draft, or while their published corrections waited), so the person's text was not applied. The field above holds the other person's text; the person's own text is shown under this note, with a button to use it.
+msgctxt "translation review"
+msgid "Someone changed this passage after you started correcting it. Their text is above; yours is kept below."
+msgstr ""
+
+#. Status line after publishing subtitles: the rest went in, but someone else had changed these passages meanwhile, so the person chooses what each says.
+#, php-format
+msgctxt "translation review"
+msgid "Published. %d passage was changed meanwhile and needs your decision."
+msgid_plural "Published. %d passages were changed meanwhile and need your decision."
+msgstr[0] ""
+msgstr[1] ""

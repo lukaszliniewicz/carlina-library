@@ -1,0 +1,43 @@
+{
+    "id": "1",
+    "bp_group_id": 0,
+    "parent_id": 0,
+    "term_id": "0",
+    "title": "Contract Collection",
+    "slug": "contract-collection",
+    "description": "A synthetic collection, revised.",
+    "display_mode": "subcollections",
+    "author_id": "1",
+    "visibility": "public",
+    "sharing_token": null,
+    "date_created": "<datetime>",
+    "date_modified": "<datetime>",
+    "permalink": "",
+    "type": null,
+    "can_manage": true,
+    "can_share": true,
+    "capabilities": {
+        "manage": true,
+        "share": true
+    },
+    "item_count": 0,
+    "subcollections": [],
+    "items": [],
+    "preview_images": [],
+    "thumbnail_image": null,
+    "thumbnail_url": null,
+    "_links": {
+        "self": [
+            {
+                "href": "http://structural-rehearsal.invalid/wp-json/free-library/v1/collections/1",
+                "attributes": []
+            }
+        ],
+        "collection": [
+            {
+                "href": "http://structural-rehearsal.invalid/wp-json/free-library/v1/collections",
+                "attributes": []
+            }
+        ]
+    }
+}

@@ -1,0 +1,80 @@
+import { describe, expect, test } from '@jest/globals';
+import {
+    catalogueDiscoveryParams,
+    facetChoices,
+    isCatalogueFacets,
+    readCatalogueFacets,
+} from '../catalogueFacets';
+
+describe('catalogue facet request and response boundary', () => {
+    test('copies only consumed values and counts without retaining mutable response aliases', () => {
+        const row = { value: 'book', count: 3, private_extra: 'ignored' };
+        const value = {
+            type: [row],
+            content_category: [],
+            language: [],
+        };
+        const model = readCatalogueFacets(value);
+        row.count = 99;
+        expect(model).toEqual({
+            type: [{ value: 'book', count: 3 }],
+            content_category: [],
+            language: [],
+        });
+        expect(() => readCatalogueFacets({ type: [] })).toThrow('Invalid catalogue facets');
+    });
+    test('shares search, recommendation and language semantics without pagination', () => {
+        const filters = {
+            searchIn: 'title',
+            category: 'history',
+            type: 'book',
+            language: 'de',
+            contentLanguage: 'en',
+            includeRecommendations: false,
+        };
+        expect(
+            Object.fromEntries(catalogueDiscoveryParams(filters, 'belief', true, false)),
+        ).toEqual({
+            search: 'belief',
+            search_mode: 'terms',
+            search_in: 'title',
+            content_category: 'history',
+            type: 'book',
+            available_in: 'de',
+            lang: 'en',
+            is_recommendation: '0',
+        });
+        expect(catalogueDiscoveryParams(filters, '', false, true).get('is_recommendation')).toBe(
+            '1',
+        );
+        expect(catalogueDiscoveryParams(filters, '', false, true).get('available_in')).toBe('de');
+        expect(
+            catalogueDiscoveryParams(
+                { ...filters, includeRecommendations: true },
+                '',
+                true,
+                false,
+            ).has('is_recommendation'),
+        ).toBe(false);
+    });
+    test('does not interpret malformed or failed responses as authoritative empty availability', () => {
+        expect(isCatalogueFacets({ type: [], content_category: [], language: [] })).toBe(true);
+        for (const value of [
+            null,
+            [],
+            {},
+            { type: [] },
+            { type: [{ value: 'book', count: -1 }], content_category: [], language: [] },
+            { type: [{ value: 'book', count: '1' }], content_category: [], language: [] },
+        ]) {
+            expect(isCatalogueFacets(value)).toBe(false);
+        }
+    });
+    test('selected unavailable and missing vocabulary values remain removable', () => {
+        expect(facetChoices([{ value: 'book', count: 3 }], 'book,missing')).toEqual([
+            'book',
+            'missing',
+        ]);
+        expect(facetChoices(undefined, 'missing')).toEqual(['missing']);
+    });
+});

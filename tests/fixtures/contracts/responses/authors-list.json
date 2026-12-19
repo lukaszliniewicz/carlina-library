@@ -1,0 +1,47 @@
+[
+    {
+        "id": "2",
+        "name": "Contract Author 2",
+        "slug": "contract-author-2",
+        "author_type": "custom",
+        "entity_type": "person",
+        "is_structured": false,
+        "honorific_prefix": null,
+        "first_name": null,
+        "middle_name": null,
+        "last_name_prefix": null,
+        "last_name": null,
+        "honorific_suffix": null,
+        "date_of_birth": null,
+        "date_of_death": null,
+        "network_user_id": "0",
+        "bio": "",
+        "override_bio": false,
+        "photo_path": null,
+        "og_photo_path": null,
+        "override_photo": false,
+        "date_created": "<datetime>",
+        "date_modified": "<datetime>",
+        "aliases": [],
+        "network_user_name": "",
+        "network_user_avatar": "",
+        "network_user_link": "",
+        "photo_url": "",
+        "permalink": "",
+        "toc_contributions": [],
+        "_links": {
+            "self": [
+                {
+                    "href": "http://structural-rehearsal.invalid/wp-json/free-library/v1/authors/contract-author-2",
+                    "attributes": []
+                }
+            ],
+            "collection": [
+                {
+                    "href": "http://structural-rehearsal.invalid/wp-json/free-library/v1/authors",
+                    "attributes": []
+                }
+            ]
+        }
+    }
+]

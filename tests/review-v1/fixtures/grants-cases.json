@@ -1,0 +1,1357 @@
+[
+    {
+        "name": "user-zero",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 0,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000001\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "no-meta",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": null,
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "corrupt-json",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{not json",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "envelope-is-a-list",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "[]",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "envelope-wrong-version",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":2,\"grants\":[{\"id\":\"g000000000002\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "envelope-v-as-string",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":\"1\",\"grants\":[{\"id\":\"g000000000003\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "grants-not-a-list",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":{\"first\":{\"id\":\"g000000000004\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}}}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "envelope-extra-keys",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000005\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}],\"kept\":\"for a later revision\"}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "everything-matches",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000006\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "everything-other-language",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000007\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "ja",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "owner-matches",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000008\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{\"owner\":\"site\"},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "owner-other",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000009\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{\"owner\":\"library\"},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "kind-matches",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000010\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{\"owner\":\"site\",\"kind\":\"page\"},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "kind-other",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000011\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{\"owner\":\"site\",\"kind\":\"post\"},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "refs-direct",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000012\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{\"owner\":\"site\",\"refs\":[\"page.42\"]},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "refs-other",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000013\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{\"owner\":\"site\",\"refs\":[\"page.43\"]},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "refs-within",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000014\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{\"owner\":\"network\",\"refs\":[\"course.74\"]},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "network",
+            "kind": "session",
+            "ref": "session.310",
+            "within": ["course.74"]
+        },
+        "expect": true
+    },
+    {
+        "name": "refs-within-other",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000015\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{\"owner\":\"network\",\"refs\":[\"course.75\"]},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "network",
+            "kind": "session",
+            "ref": "session.310",
+            "within": ["course.74"]
+        },
+        "expect": false
+    },
+    {
+        "name": "refs-without-within",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000016\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{\"owner\":\"network\",\"refs\":[\"course.74\"]},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "network",
+            "kind": "session",
+            "ref": "session.310",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "item-ref-kind-mismatch",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000017\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "post",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "item-invalid-language",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000018\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl_PL",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "item-invalid-owner",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000019\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "Site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "item-without-within",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000020\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42"
+        },
+        "expect": true
+    },
+    {
+        "name": "expired-before",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000021\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":\"2026-12-08T19:59:59Z\",\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "expired-boundary-equal-now",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000022\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":\"2026-12-08T20:00:00Z\",\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "not-expired",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000023\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":\"2026-12-08T20:00:01Z\",\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "expired-entry-beside-valid",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000024\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":\"2026-12-01T00:00:00Z\",\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"},{\"id\":\"g000000000025\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "reviewer-take-language-wide",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000026\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "take",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "reviewer-take-with-ledger",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": {
+            "live": []
+        },
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000027\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "take",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "reviewer-save-no-ledger",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000028\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "save",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "reviewer-save-with-ledger",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": {
+            "live": []
+        },
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000029\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "save",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "reviewer-save-live-assignment",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": {
+            "live": [[7, 5]]
+        },
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000030\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":7,\"note\":\"\"}]}",
+        "action": "save",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "reviewer-save-dead-assignment",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": {
+            "live": []
+        },
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000031\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":7,\"note\":\"\"}]}",
+        "action": "save",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "reviewer-save-assignment-other-user",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": {
+            "live": [[7, 6]]
+        },
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000032\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":7,\"note\":\"\"}]}",
+        "action": "save",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "reviewer-save-no-ledger-ignores-assignment",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000033\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":7,\"note\":\"\"}]}",
+        "action": "save",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "reviewer-confirm-live-assignment",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": {
+            "live": [[7, 5]]
+        },
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000034\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":7,\"note\":\"\"}]}",
+        "action": "confirm",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "reviewer-submit-live-assignment",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": {
+            "live": [[7, 5]]
+        },
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000035\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":7,\"note\":\"\"}]}",
+        "action": "submit",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "reviewer-view-live-assignment",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": {
+            "live": [[7, 5]]
+        },
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000036\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":7,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "reviewer-take-with-assignment",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": {
+            "live": [[7, 5]]
+        },
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000037\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":7,\"note\":\"\"}]}",
+        "action": "take",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "reviewer-publish-with-assignment",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": {
+            "live": [[7, 5]]
+        },
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000038\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":7,\"note\":\"\"}]}",
+        "action": "publish",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "reviewer-accept-with-assignment",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": {
+            "live": [[7, 5]]
+        },
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000039\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":7,\"note\":\"\"}]}",
+        "action": "accept",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "reviewer-publish-plain-entry",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000040\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "publish",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "editor-view",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000041\",\"language\":\"pl\",\"role\":\"editor\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "editor-take",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000042\",\"language\":\"pl\",\"role\":\"editor\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "take",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "editor-save",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000043\",\"language\":\"pl\",\"role\":\"editor\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "save",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "editor-confirm",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000044\",\"language\":\"pl\",\"role\":\"editor\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "confirm",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "editor-submit",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000045\",\"language\":\"pl\",\"role\":\"editor\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "submit",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "editor-publish",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000046\",\"language\":\"pl\",\"role\":\"editor\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "publish",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "editor-accept",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000047\",\"language\":\"pl\",\"role\":\"editor\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "accept",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "editor-publish-with-ledger",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": {
+            "live": []
+        },
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000048\",\"language\":\"pl\",\"role\":\"editor\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "publish",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "editor-assignment-take-refused",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": {
+            "live": [[7, 5]]
+        },
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000049\",\"language\":\"pl\",\"role\":\"editor\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":7,\"note\":\"\"}]}",
+        "action": "take",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "editor-assignment-save",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": {
+            "live": [[7, 5]]
+        },
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000050\",\"language\":\"pl\",\"role\":\"editor\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":7,\"note\":\"\"}]}",
+        "action": "save",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "invalid-entry-beside-valid",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000051\",\"language\":\"pl\",\"role\":\"translator\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"},{\"id\":\"g000000000052\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "only-invalid-entry",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000053\",\"language\":\"pl\",\"role\":\"translator\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "language-mixed-case-grant",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000054\",\"language\":\"PL\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "language-mixed-case-item",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000055\",\"language\":\"pt-br\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pt-BR",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "language-region-is-exact",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000056\",\"language\":\"pt\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pt-BR",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "unknown-action",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000057\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "delete",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "scope-kind-and-refs",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000058\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{\"owner\":\"site\",\"kind\":\"page\",\"refs\":[\"page.42\"]},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "scope-refs-duplicate",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000059\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{\"owner\":\"site\",\"refs\":[\"page.42\",\"page.42\"]},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "scope-refs-empty",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000060\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{\"owner\":\"site\",\"refs\":[]},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "entry-missing-note",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000061\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "entry-note-too-long",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000062\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"żżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżżż\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "entry-granted-by-negative",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000063\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":-1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "entry-bad-granted-at",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000064\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "editor-refs-within-save",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000065\",\"language\":\"pl\",\"role\":\"editor\",\"scope\":{\"owner\":\"network\",\"refs\":[\"course.74\"]},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "save",
+        "item": {
+            "language": "pl",
+            "owner": "network",
+            "kind": "session",
+            "ref": "session.310",
+            "within": ["course.74"]
+        },
+        "expect": true
+    },
+    {
+        "name": "other-users-valid-entry",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 6,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000066\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "de",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "kind-course-covers-session-within",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000112\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{\"owner\":\"network\",\"kind\":\"course\"},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "network",
+            "kind": "session",
+            "ref": "session.310",
+            "within": ["course.74"]
+        },
+        "expect": true
+    },
+    {
+        "name": "kind-course-covers-session-any-within",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000113\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{\"owner\":\"network\",\"kind\":\"course\"},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "network",
+            "kind": "session",
+            "ref": "session.310",
+            "within": ["collection.9", "course.74"]
+        },
+        "expect": true
+    },
+    {
+        "name": "kind-course-editor-publishes-session",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000114\",\"language\":\"pl\",\"role\":\"editor\",\"scope\":{\"owner\":\"network\",\"kind\":\"course\"},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "publish",
+        "item": {
+            "language": "pl",
+            "owner": "network",
+            "kind": "session",
+            "ref": "session.310",
+            "within": ["course.74"]
+        },
+        "expect": true
+    },
+    {
+        "name": "kind-course-covers-course-itself",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000115\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{\"owner\":\"network\",\"kind\":\"course\"},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "network",
+            "kind": "course",
+            "ref": "course.74",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "kind-course-session-in-no-course",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000116\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{\"owner\":\"network\",\"kind\":\"course\"},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "network",
+            "kind": "session",
+            "ref": "session.310",
+            "within": ["collection.9"]
+        },
+        "expect": false
+    },
+    {
+        "name": "kind-course-session-without-within",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000117\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{\"owner\":\"network\",\"kind\":\"course\"},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "network",
+            "kind": "session",
+            "ref": "session.310",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "kind-session-does-not-cover-its-course",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000118\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{\"owner\":\"network\",\"kind\":\"session\"},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "network",
+            "kind": "course",
+            "ref": "course.74",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "kind-course-other-owner",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000119\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{\"owner\":\"site\",\"kind\":\"course\"},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "network",
+            "kind": "session",
+            "ref": "session.310",
+            "within": ["course.74"]
+        },
+        "expect": false
+    },
+    {
+        "name": "envelope-v3-gives-nothing",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":3,\"grants\":[{\"id\":\"g000000000120\",\"language\":\"pl\",\"role\":\"editor\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "view",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "suggest-signed-in-no-grants",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": null,
+        "action": "suggest",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "suggest-user-zero",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 0,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000001\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "suggest",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "suggest-with-reviewer-entry",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000001\",\"language\":\"pl\",\"role\":\"reviewer\",\"scope\":{},\"expires_at\":null,\"granted_by\":1,\"granted_at\":\"2026-12-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "suggest",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "suggest-expired-entry-still-signed-in",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": "{\"v\":1,\"grants\":[{\"id\":\"g000000000001\",\"language\":\"pl\",\"role\":\"editor\",\"scope\":{},\"expires_at\":\"2026-12-01T10:00:00Z\",\"granted_by\":1,\"granted_at\":\"2026-11-01T10:00:00Z\",\"assignment\":null,\"note\":\"\"}]}",
+        "action": "suggest",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": true
+    },
+    {
+        "name": "suggest-english",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": null,
+        "action": "suggest",
+        "item": {
+            "language": "en",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "suggest-english-region",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": null,
+        "action": "suggest",
+        "item": {
+            "language": "en-GB",
+            "owner": "site",
+            "kind": "page",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    },
+    {
+        "name": "suggest-invalid-item",
+        "now": "2026-12-08T20:00:00Z",
+        "ledger": null,
+        "user_id": 5,
+        "grants_meta": null,
+        "action": "suggest",
+        "item": {
+            "language": "pl",
+            "owner": "site",
+            "kind": "post",
+            "ref": "page.42",
+            "within": []
+        },
+        "expect": false
+    }
+]

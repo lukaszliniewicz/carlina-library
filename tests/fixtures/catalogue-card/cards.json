@@ -1,0 +1,687 @@
+[
+    {
+        "id": 101,
+        "title": "Quest for Free Religion (synthetic)",
+        "slug": "quest-synthetic",
+        "description": "<p>ジョージ・M・ウィリアムズによる宗教間対話のための小冊子。宗教、自由、人間の可能性などをめぐる10の討議を収録しています。</p>\n<p>著者が公開のために提供した初期日本語訳（第2稿）です。公開されている英語版は第3稿のため、内容が異なる場合があります。提供原稿の付録A・Bと翻訳に関する注記を保持し、PDFとEPUBで提供します。</p>\n",
+        "item_author": "George M. Williams",
+        "is_recommendation": false,
+        "is_unlisted": false,
+        "date_display": "2026",
+        "language_code": "ja",
+        "visibility": "public",
+        "content_summary": {
+            "readable": true,
+            "watchable": false,
+            "downloadable": true
+        },
+        "terms": {
+            "type": [
+                {
+                    "name": "Book",
+                    "slug": "book"
+                }
+            ]
+        },
+        "media_type": "document",
+        "assets": [
+            {
+                "id": 1307,
+                "file_type": "pdf",
+                "source_type": "local_file",
+                "url": "http://localhost/wp-json/free-library/v1/downloads/version/1307?inline=1&media_cap=synthetic",
+                "is_encrypted": false,
+                "original_filename": "quest-for-free-religion-ja.pdf",
+                "language_code": "ja",
+                "variant_label": "",
+                "version_role": "main",
+                "is_primary": true,
+                "timeline_group": "original",
+                "readiness_status": "ready",
+                "playback_compatible": false
+            },
+            {
+                "id": 1316,
+                "file_type": "epub",
+                "source_type": "local_file",
+                "url": "http://localhost/wp-json/free-library/v1/downloads/version/1316?inline=1&media_cap=synthetic",
+                "is_encrypted": false,
+                "original_filename": "quest-for-free-religion-ja.epub",
+                "language_code": "ja",
+                "variant_label": "日本語 — 第2稿 (EPUB)",
+                "version_role": "main",
+                "is_primary": true,
+                "timeline_group": "original",
+                "readiness_status": "ready",
+                "playback_compatible": false
+            },
+            {
+                "id": 1312,
+                "file_type": "epub",
+                "source_type": "google_drive",
+                "url": "http://localhost/wp-json/free-library/v1/downloads/version/1312?inline=1&media_cap=synthetic",
+                "is_encrypted": true,
+                "original_filename": "quest-for-free-religion-ja.epub",
+                "language_code": "ja",
+                "variant_label": "旧EPUB — 原稿の目次を含む",
+                "version_role": "main",
+                "is_primary": false,
+                "timeline_group": "original",
+                "readiness_status": "ready",
+                "playback_compatible": false
+            }
+        ],
+        "translations": [
+            {
+                "id": 1391,
+                "file_type": "pdf",
+                "source_type": "local_file",
+                "url": "http://localhost/wp-json/free-library/v1/downloads/version/1391?media_cap=synthetic",
+                "is_encrypted": false,
+                "original_filename": "quest-for-free-religion-de.pdf",
+                "language_code": "de",
+                "language_label": "Deutsch",
+                "variant_label": "",
+                "version_role": "translated_document",
+                "is_primary": false,
+                "timeline_group": "original",
+                "readiness_status": "ready",
+                "playback_compatible": false
+            }
+        ],
+        "subtitles": [],
+        "authors_full": [
+            {
+                "id": 5,
+                "name": "Synthetic Author",
+                "display_name": "S. Author",
+                "role": "author"
+            }
+        ],
+        "library_permalink": "http://localhost/library/item/quest-synthetic/",
+        "permalink": "http://localhost/library/item/quest-synthetic/",
+        "thumbnail_image": null,
+        "thumbnail_url": null,
+        "capabilities": {
+            "edit": false,
+            "delete": false,
+            "share": false,
+            "read_content": true,
+            "highlight": false
+        },
+        "is_highlighted": false,
+        "source_language": "ja",
+        "requested_language": "en",
+        "resolved_language": "ja",
+        "resource_languages": [
+            "ja"
+        ]
+    },
+    {
+        "id": 102,
+        "title": "A covered book (synthetic)",
+        "slug": "covered-synthetic",
+        "description": "<p>In this late work, Nikolai Berdyaev explores the relationship between divine life and human freedom. Moving through fear, suffering, evil, war, humaneness, spirituality, beauty, immortality, and history, he challenges both religious authoritarianism and secular systems that subordinate the person to impersonal forces.</p>\n<p>At the heart of the book are the creative vocation of the human being, the irreducible dignity of the person, and the hope for a transfigured world. In dialogue with Christian mysticism and thinkers including Kant, Hegel, Kierkegaard, Marx, Nietzsche, and Dostoevsky, Berdyaev develops an account of freedom and love that resists both passive resignation and the worship of worldly power. His reflections culminate in a vision of spiritual renewal in which humanity participates actively in the transformation of life.</p>\n",
+        "item_author": "Nikolai Berdyaev, Mira Halvorsen",
+        "is_recommendation": false,
+        "is_unlisted": false,
+        "date_display": "",
+        "language_code": "en",
+        "visibility": "public",
+        "content_summary": {
+            "readable": true,
+            "watchable": false,
+            "downloadable": true
+        },
+        "terms": {
+            "type": [
+                {
+                    "name": "Book",
+                    "slug": "book"
+                }
+            ]
+        },
+        "media_type": "document",
+        "assets": [],
+        "translations": [],
+        "subtitles": [],
+        "authors_full": [
+            {
+                "display_name": "Nikolai Berdyaev",
+                "id": "116",
+                "name": "Nikolai Berdyaev",
+                "role": "author"
+            },
+            {
+                "display_name": "Mira Halvorsen",
+                "id": "145",
+                "name": "Mira Halvorsen",
+                "role": "translator"
+            }
+        ],
+        "library_permalink": "http://localhost/library/item/covered-synthetic/",
+        "permalink": "http://localhost/library/item/covered-synthetic/",
+        "thumbnail_image": {
+            "src": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+            "width": 300,
+            "height": 450,
+            "sizes": "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 192px"
+        },
+        "thumbnail_url": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+        "capabilities": {
+            "edit": false,
+            "delete": false,
+            "share": false,
+            "read_content": false,
+            "highlight": false
+        },
+        "is_highlighted": false,
+        "source_language": "en",
+        "requested_language": "en",
+        "resolved_language": "en",
+        "resource_languages": [
+            "en"
+        ]
+    },
+    {
+        "id": 103,
+        "title": "A periodical (synthetic)",
+        "slug": "periodical-synthetic",
+        "description": "<p>The newsletter of the Japan Chapter of the IARF, published in Japanese and English since 2021. </p>\n",
+        "item_author": "International Association for Religious Freedom, Japan Chapter",
+        "is_recommendation": false,
+        "is_unlisted": false,
+        "date_display": "",
+        "language_code": "en",
+        "visibility": "public",
+        "content_summary": {
+            "readable": false,
+            "watchable": false,
+            "downloadable": false
+        },
+        "terms": {
+            "type": [
+                {
+                    "name": "Periodical",
+                    "slug": "periodical"
+                }
+            ]
+        },
+        "media_type": "document",
+        "assets": [],
+        "translations": [],
+        "subtitles": [],
+        "authors_full": [
+            {
+                "display_name": "International Association for Religious Freedom, Japan Chapter",
+                "id": "153",
+                "name": "International Association for Religious Freedom, Japan Chapter",
+                "role": "author"
+            }
+        ],
+        "library_permalink": "http://localhost/library/item/periodical-synthetic/",
+        "permalink": "http://localhost/library/item/periodical-synthetic/",
+        "thumbnail_image": {
+            "src": "http://localhost/wp-content/uploads/free-library/items/periodical25_japan-chapter-monthly-letter/cover-thumb.webp",
+            "width": 300,
+            "height": 300,
+            "sizes": "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 192px"
+        },
+        "thumbnail_url": "http://localhost/wp-content/uploads/free-library/items/periodical25_japan-chapter-monthly-letter/cover-thumb.webp",
+        "capabilities": {
+            "edit": false,
+            "delete": false,
+            "share": false,
+            "read_content": false,
+            "highlight": false
+        },
+        "is_highlighted": true,
+        "source_language": "en",
+        "requested_language": "de",
+        "resolved_language": "en",
+        "resource_languages": [
+            "en"
+        ]
+    },
+    {
+        "id": 104,
+        "title": "A recorded lecture (synthetic)",
+        "slug": "synthetic-104",
+        "description": "<p>In this late work, Nikolai Berdyaev explores the relationship between divine life and human freedom. Moving through fear, suffering, evil, war, humaneness, spirituality, beauty, immortality, and history, he challenges both religious authoritarianism and secular systems that subordinate the person to impersonal forces.</p>\n<p>At the heart of the book are the creative vocation of the human being, the irreducible dignity of the person, and the hope for a transfigured world. In dialogue with Christian mysticism and thinkers including Kant, Hegel, Kierkegaard, Marx, Nietzsche, and Dostoevsky, Berdyaev develops an account of freedom and love that resists both passive resignation and the worship of worldly power. His reflections culminate in a vision of spiritual renewal in which humanity participates actively in the transformation of life.</p>\n",
+        "item_author": "Nikolai Berdyaev, Mira Halvorsen",
+        "is_recommendation": false,
+        "is_unlisted": false,
+        "date_display": "",
+        "language_code": "en",
+        "visibility": "public",
+        "content_summary": {
+            "readable": false,
+            "watchable": true,
+            "downloadable": true
+        },
+        "terms": {
+            "type": [
+                {
+                    "name": "Event Recording",
+                    "slug": "event-recording"
+                }
+            ]
+        },
+        "media_type": "video",
+        "assets": [
+            {
+                "id": 401,
+                "file_type": "mp4",
+                "source_type": "youtube",
+                "url": null,
+                "is_encrypted": false,
+                "original_filename": "",
+                "language_code": "en",
+                "variant_label": "",
+                "version_role": "main",
+                "is_primary": true,
+                "timeline_group": "original",
+                "readiness_status": "ready",
+                "playback_compatible": true,
+                "language_label": "English",
+                "source_value": "abcdefghijk"
+            },
+            {
+                "id": 402,
+                "file_type": "mp4",
+                "source_type": "local_file",
+                "url": "http://localhost/wp-json/free-library/v1/downloads/version/402?media_cap=synthetic",
+                "is_encrypted": false,
+                "original_filename": "lecture-de.mp4",
+                "language_code": "de",
+                "variant_label": "Deutsch",
+                "version_role": "dub",
+                "is_primary": false,
+                "timeline_group": "original",
+                "readiness_status": "ready",
+                "playback_compatible": true,
+                "language_label": "Deutsch"
+            },
+            {
+                "id": 403,
+                "file_type": "pdf",
+                "source_type": "local_file",
+                "url": "http://localhost/wp-json/free-library/v1/downloads/version/403?media_cap=synthetic",
+                "is_encrypted": false,
+                "original_filename": "handout.pdf",
+                "language_code": "en",
+                "variant_label": "Handout",
+                "version_role": "main",
+                "is_primary": false,
+                "timeline_group": "original",
+                "readiness_status": "ready",
+                "playback_compatible": false,
+                "language_label": "English"
+            }
+        ],
+        "translations": [
+            {
+                "id": 1492,
+                "file_type": "application/pdf",
+                "source_type": "google_drive",
+                "url": "http://localhost/wp-json/free-library/v1/downloads/version/1492?media_cap=synthetic",
+                "is_encrypted": false,
+                "original_filename": "recording-handout-hu.pdf",
+                "language_code": "hu",
+                "language_label": "Magyar",
+                "variant_label": "",
+                "version_role": "translated_document",
+                "is_primary": false,
+                "timeline_group": "original",
+                "readiness_status": "ready",
+                "playback_compatible": false
+            }
+        ],
+        "subtitles": [
+            {
+                "id": 404,
+                "file_type": "vtt",
+                "source_type": "local_file",
+                "url": "http://localhost/wp-json/free-library/v1/downloads/version/404?media_cap=synthetic",
+                "is_encrypted": false,
+                "original_filename": "en.vtt",
+                "language_code": "en",
+                "variant_label": "",
+                "version_role": "subtitle",
+                "is_primary": true,
+                "timeline_group": "original",
+                "readiness_status": "ready",
+                "playback_compatible": false,
+                "language_label": "English"
+            }
+        ],
+        "authors_full": [
+            {
+                "display_name": "Nikolai Berdyaev",
+                "id": "116",
+                "name": "Nikolai Berdyaev",
+                "role": "author"
+            },
+            {
+                "display_name": "Mira Halvorsen",
+                "id": "145",
+                "name": "Mira Halvorsen",
+                "role": "translator"
+            }
+        ],
+        "library_permalink": "http://localhost/library/item/synthetic-104/",
+        "permalink": "http://localhost/library/item/synthetic-104/",
+        "thumbnail_image": {
+            "src": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+            "width": 300,
+            "height": 450,
+            "sizes": "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 192px"
+        },
+        "thumbnail_url": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+        "capabilities": {
+            "read_content": true,
+            "share": false,
+            "edit": false,
+            "delete": false,
+            "highlight": false
+        },
+        "is_highlighted": false,
+        "source_language": "en",
+        "requested_language": "en",
+        "resolved_language": "en",
+        "resource_languages": [
+            "en"
+        ],
+        "type_slug": "event-recording"
+    },
+    {
+        "id": 105,
+        "title": "An editor’s pick (synthetic)",
+        "slug": "synthetic-105",
+        "description": "<p>In this late work, Nikolai Berdyaev explores the relationship between divine life and human freedom. Moving through fear, suffering, evil, war, humaneness, spirituality, beauty, immortality, and history, he challenges both religious authoritarianism and secular systems that subordinate the person to impersonal forces.</p>\n<p>At the heart of the book are the creative vocation of the human being, the irreducible dignity of the person, and the hope for a transfigured world. In dialogue with Christian mysticism and thinkers including Kant, Hegel, Kierkegaard, Marx, Nietzsche, and Dostoevsky, Berdyaev develops an account of freedom and love that resists both passive resignation and the worship of worldly power. His reflections culminate in a vision of spiritual renewal in which humanity participates actively in the transformation of life.</p>\n",
+        "item_author": "Nikolai Berdyaev, Mira Halvorsen",
+        "is_recommendation": true,
+        "is_unlisted": false,
+        "date_display": "",
+        "language_code": "en",
+        "visibility": "public",
+        "content_summary": {
+            "readable": true,
+            "watchable": false,
+            "downloadable": true
+        },
+        "terms": {
+            "type": [
+                {
+                    "name": "Book",
+                    "slug": "book"
+                }
+            ]
+        },
+        "media_type": "document",
+        "assets": [
+            {
+                "id": 501,
+                "file_type": "url",
+                "source_type": "url",
+                "url": "https://press.example/book",
+                "is_encrypted": false,
+                "original_filename": "",
+                "language_code": "en",
+                "variant_label": "",
+                "version_role": "main",
+                "is_primary": true,
+                "timeline_group": "original",
+                "readiness_status": "ready",
+                "playback_compatible": false
+            }
+        ],
+        "translations": [],
+        "subtitles": [],
+        "authors_full": [
+            {
+                "display_name": "Nikolai Berdyaev",
+                "id": "116",
+                "name": "Nikolai Berdyaev",
+                "role": "author"
+            },
+            {
+                "display_name": "Mira Halvorsen",
+                "id": "145",
+                "name": "Mira Halvorsen",
+                "role": "translator"
+            }
+        ],
+        "library_permalink": "http://localhost/library/item/synthetic-105/",
+        "permalink": "http://localhost/library/item/synthetic-105/",
+        "thumbnail_image": {
+            "src": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+            "width": 300,
+            "height": 450,
+            "sizes": "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 192px"
+        },
+        "thumbnail_url": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+        "capabilities": {
+            "edit": false,
+            "delete": false,
+            "share": false,
+            "read_content": false,
+            "highlight": false
+        },
+        "is_highlighted": false,
+        "source_language": "en",
+        "requested_language": "en",
+        "resolved_language": "en",
+        "resource_languages": [
+            "en"
+        ],
+        "recommendation_kind": "editorial",
+        "recommendation": {
+            "kind": "editorial",
+            "label": "Recommended reading",
+            "curator_name": "Synthetic Curator",
+            "provider_name": "Example Press",
+            "provider_url": "https://press.example/book",
+            "editorial_note": "Worth reading."
+        }
+    },
+    {
+        "id": 106,
+        "title": "A course someone suggested (synthetic)",
+        "slug": "synthetic-106",
+        "description": "<p>In this late work, Nikolai Berdyaev explores the relationship between divine life and human freedom. Moving through fear, suffering, evil, war, humaneness, spirituality, beauty, immortality, and history, he challenges both religious authoritarianism and secular systems that subordinate the person to impersonal forces.</p>\n<p>At the heart of the book are the creative vocation of the human being, the irreducible dignity of the person, and the hope for a transfigured world. In dialogue with Christian mysticism and thinkers including Kant, Hegel, Kierkegaard, Marx, Nietzsche, and Dostoevsky, Berdyaev develops an account of freedom and love that resists both passive resignation and the worship of worldly power. His reflections culminate in a vision of spiritual renewal in which humanity participates actively in the transformation of life.</p>\n",
+        "item_author": "Nikolai Berdyaev, Mira Halvorsen",
+        "is_recommendation": true,
+        "is_unlisted": false,
+        "date_display": "",
+        "language_code": "en",
+        "visibility": "public",
+        "content_summary": {
+            "readable": true,
+            "watchable": false,
+            "downloadable": true
+        },
+        "terms": {
+            "type": [
+                {
+                    "name": "Course",
+                    "slug": "course"
+                }
+            ]
+        },
+        "media_type": "document",
+        "assets": [
+            {
+                "id": 601,
+                "file_type": "url",
+                "source_type": "url",
+                "url": "https://learn.example/course",
+                "is_encrypted": false,
+                "original_filename": "",
+                "language_code": "en",
+                "variant_label": "",
+                "version_role": "main",
+                "is_primary": true,
+                "timeline_group": "original",
+                "readiness_status": "ready",
+                "playback_compatible": false
+            }
+        ],
+        "translations": [],
+        "subtitles": [],
+        "authors_full": [
+            {
+                "display_name": "Nikolai Berdyaev",
+                "id": "116",
+                "name": "Nikolai Berdyaev",
+                "role": "author"
+            },
+            {
+                "display_name": "Mira Halvorsen",
+                "id": "145",
+                "name": "Mira Halvorsen",
+                "role": "translator"
+            }
+        ],
+        "library_permalink": "http://localhost/library/item/synthetic-106/",
+        "permalink": "http://localhost/library/item/synthetic-106/",
+        "thumbnail_image": {
+            "src": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+            "width": 300,
+            "height": 450,
+            "sizes": "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 192px"
+        },
+        "thumbnail_url": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+        "capabilities": {
+            "edit": false,
+            "delete": false,
+            "share": false,
+            "read_content": false,
+            "highlight": false
+        },
+        "is_highlighted": false,
+        "source_language": "en",
+        "requested_language": "en",
+        "resolved_language": "en",
+        "resource_languages": [
+            "en"
+        ],
+        "recommendation_kind": "community",
+        "recommendation": {
+            "kind": "community"
+        },
+        "type_slug": "course"
+    },
+    {
+        "id": 107,
+        "title": "A private draft (synthetic)",
+        "slug": "synthetic-107",
+        "description": "<p>In this late work, Nikolai Berdyaev explores the relationship between divine life and human freedom. Moving through fear, suffering, evil, war, humaneness, spirituality, beauty, immortality, and history, he challenges both religious authoritarianism and secular systems that subordinate the person to impersonal forces.</p>\n<p>At the heart of the book are the creative vocation of the human being, the irreducible dignity of the person, and the hope for a transfigured world. In dialogue with Christian mysticism and thinkers including Kant, Hegel, Kierkegaard, Marx, Nietzsche, and Dostoevsky, Berdyaev develops an account of freedom and love that resists both passive resignation and the worship of worldly power. His reflections culminate in a vision of spiritual renewal in which humanity participates actively in the transformation of life.</p>\n",
+        "item_author": "Nikolai Berdyaev, Mira Halvorsen",
+        "is_recommendation": false,
+        "is_unlisted": false,
+        "date_display": "",
+        "language_code": "en",
+        "visibility": "private",
+        "content_summary": {
+            "readable": true,
+            "watchable": false,
+            "downloadable": true
+        },
+        "terms": {
+            "type": [
+                {
+                    "name": "Book",
+                    "slug": "book"
+                }
+            ]
+        },
+        "media_type": "document",
+        "assets": [],
+        "translations": [],
+        "subtitles": [],
+        "authors_full": [
+            {
+                "display_name": "Nikolai Berdyaev",
+                "id": "116",
+                "name": "Nikolai Berdyaev",
+                "role": "author"
+            },
+            {
+                "display_name": "Mira Halvorsen",
+                "id": "145",
+                "name": "Mira Halvorsen",
+                "role": "translator"
+            }
+        ],
+        "library_permalink": "http://localhost/library/item/synthetic-107/",
+        "permalink": "http://localhost/library/item/synthetic-107/",
+        "thumbnail_image": {
+            "src": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+            "width": 300,
+            "height": 450,
+            "sizes": "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 192px"
+        },
+        "thumbnail_url": "http://localhost/wp-content/uploads/free-library/items/book953_the-existential-dialectic-of-the-divine-and-the-hu/cover-thumb.webp",
+        "capabilities": {
+            "read_content": true,
+            "share": true,
+            "edit": true,
+            "delete": true,
+            "highlight": true
+        },
+        "is_highlighted": true,
+        "source_language": "en",
+        "requested_language": "de",
+        "resolved_language": "de",
+        "resource_languages": [
+            "en",
+            "de"
+        ],
+        "is_bookmarked": true,
+        "equivalents": {
+            "de": "http://localhost/de/library/item/synthetic-107/"
+        }
+    },
+    {
+        "id": 108,
+        "title": "An unlisted note (synthetic)",
+        "slug": "synthetic-108",
+        "description": "<p>In this late work, Nikolai Berdyaev explores the relationship between divine life and human freedom. Moving through fear, suffering, evil, war, humaneness, spirituality, beauty, immortality, and history, he challenges both religious authoritarianism and secular systems that subordinate the person to impersonal forces.</p>\n<p>At the heart of the book are the creative vocation of the human being, the irreducible dignity of the person, and the hope for a transfigured world. In dialogue with Christian mysticism and thinkers including Kant, Hegel, Kierkegaard, Marx, Nietzsche, and Dostoevsky, Berdyaev develops an account of freedom and love that resists both passive resignation and the worship of worldly power. His reflections culminate in a vision of spiritual renewal in which humanity participates actively in the transformation of life.</p>\n",
+        "item_author": "Anonymous Society",
+        "is_recommendation": false,
+        "is_unlisted": true,
+        "date_display": "",
+        "language_code": "en",
+        "visibility": "public",
+        "content_summary": {
+            "readable": true,
+            "watchable": false,
+            "downloadable": true
+        },
+        "terms": [],
+        "media_type": "document",
+        "assets": [],
+        "translations": [],
+        "subtitles": [],
+        "authors_full": [],
+        "library_permalink": "http://localhost/library/item/synthetic-108/",
+        "permalink": "http://localhost/library/item/synthetic-108/",
+        "thumbnail_image": null,
+        "thumbnail_url": null,
+        "capabilities": {
+            "edit": false,
+            "delete": false,
+            "share": false,
+            "read_content": false,
+            "highlight": false
+        },
+        "is_highlighted": false,
+        "source_language": "en",
+        "requested_language": "en",
+        "resolved_language": "en",
+        "resource_languages": [
+            "en"
+        ]
+    }
+]

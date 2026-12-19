@@ -1,0 +1,118 @@
+/*
+ * The catalogue before its application runs (CatalogueLayout, Browse,
+ * CatalogueIntro): the heading and introduction as text, then the shapes of
+ * the search, toolbar and results. Printed after free-library-boot.css.
+ */
+.free-library-boot__columns {
+    display: grid;
+    gap: 2rem;
+    min-width: 0;
+}
+.free-library-boot__sidebar {
+    display: none;
+}
+.free-library-boot__main {
+    container-type: inline-size;
+    min-width: 0;
+}
+.free-library-boot__intro {
+    max-width: 48rem;
+}
+.free-library-boot__intro-row {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+}
+.free-library-boot .free-library-boot__title {
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+}
+.free-library-boot__intro-tool {
+    flex: none;
+    width: 2rem;
+    height: 2.5rem;
+}
+.free-library-boot .free-library-boot__summary {
+    margin: 1em 0;
+    color: var(--flb-muted);
+    font-family: var(--flb-body);
+    font-size: 1rem;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.625;
+    letter-spacing: normal;
+}
+.free-library-boot__heading {
+    width: min(18rem, 70%);
+    height: 2.25rem !important;
+    margin-bottom: 0.5rem;
+}
+.free-library-boot__lead {
+    width: min(36rem, 90%);
+    margin: 1rem 0;
+}
+.free-library-boot__browse {
+    margin-top: 1.5rem;
+}
+.free-library-boot__search {
+    height: 9.75rem !important;
+    border-radius: 0.5rem !important;
+}
+.free-library-boot__hint {
+    width: min(30rem, 90%);
+    height: 0.75rem !important;
+    margin-top: 1.5rem;
+}
+.free-library-boot__toolbar {
+    height: 3.75rem !important;
+    margin-top: 2.5rem;
+}
+.free-library-boot__cards {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+@container (min-width: 52rem) {
+    .free-library-boot__cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@container (min-width: 84rem) {
+    .free-library-boot__cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+@media (min-width: 640px) {
+    .free-library-boot .free-library-boot__title {
+        font-size: 2.25rem;
+        line-height: 2.5rem;
+    }
+    .free-library-boot .free-library-boot__summary {
+        font-size: 1.125rem;
+    }
+    .free-library-boot__heading {
+        height: 2.5rem !important;
+    }
+    .free-library-boot__search {
+        height: 3.625rem !important;
+    }
+}
+@media (min-width: 1024px) {
+    .free-library-boot__columns {
+        grid-template-columns: 16rem minmax(0, 1fr);
+    }
+    .free-library-boot__sidebar {
+        display: block;
+        padding-inline-end: 1.25rem;
+        border-inline-end: 1px solid var(--flb-rule);
+    }
+    .free-library-boot__sidebar > .free-library-boot__block {
+        height: 2.75rem;
+        margin-top: 0.75rem;
+    }
+    .free-library-boot__sidebar > .free-library-boot__block:first-child {
+        width: 40%;
+        height: 1.25rem;
+        margin-top: 0;
+    }
+}

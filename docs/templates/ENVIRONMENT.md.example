@@ -1,0 +1,83 @@
+# Environment reference template
+
+Copy this template into a private operator document and replace the
+placeholders with evidence from the environment being tested. This example is
+not a support declaration, deployment authorization, or a place to store
+credentials. Keep the completed reference outside a public source projection.
+
+## Snapshot
+
+- Installation label: `<installation-name>`
+- Environment: `<local|staging|production>`
+- Base URL: `https://library.example.org`
+- Evidence captured at (UTC): `<YYYY-MM-DDTHH:MM:SSZ>`
+- Operator or team: `<operator-or-team>`
+- Source revision: `<commit-or-release-id>`
+
+Record the command, tool version, and result for every probe. A successful
+probe is evidence about this snapshot only; it does not widen the published
+support matrix.
+
+## Hosts and runtime
+
+- Application host: `<host-placeholder>`
+- Access alias: `<ssh-alias-placeholder>`
+- Operating system and version: `<value-from-probe>`
+- Web server/proxy: `<value-from-probe>`
+- PHP version and extensions: `<value-from-probe>`
+- WordPress version: `<value-from-probe>`
+- Database engine/version: `<value-from-probe>`
+- Node/package tool versions used for local builds: `<value-from-probe>`
+
+Do not record private hostnames, access tokens, passwords, private keys, or
+raw request headers in a public document. Store secrets in the deployment
+secret store and record only a secret-reference identifier such as
+`<secret-reference>`.
+
+## Integrations and providers
+
+| Capability | Enabled? | Version/contract | Evidence timestamp | Notes |
+| --- | --- | --- | --- | --- |
+| WordPress authentication | `<yes|no>` | `<version>` | `<timestamp>` | `<redacted note>` |
+| Optional integration host | `<yes|no>` | `<contract-version>` | `<timestamp>` | `<redacted note>` |
+| WebDAV/Nextcloud source | `<yes|no>` | `<provider/version>` | `<timestamp>` | `<redacted note>` |
+| S3-compatible storage | `<yes|no>` | `<provider/version>` | `<timestamp>` | `<redacted note>` |
+| Other provider | `<yes|no>` | `<version>` | `<timestamp>` | `<redacted note>` |
+
+Use the application's checked-in compatibility contracts for optional
+integrations. Do not infer support from a provider being installed or
+reachable.
+
+## Storage safety
+
+- Catalogue root or logical storage name: `<logical-storage-reference>`
+- Protected media root: `<logical-private-storage-reference>`
+- Source registry identifiers: `<source-id-1>, <source-id-2>`
+- Default upload destination (if configured): `<source-id-or-none>`
+- Credentials reference: `<secret-reference>`
+
+The first Nextcloud connector is authenticated, server-side, read-only
+WebDAV. Configure a selected WebDAV root, such as `<webdav-root>`, through the
+source registry and record its stable source identifier. Do not scan, index,
+write, or mutate a Nextcloud raw data directory or its storage-pool backing
+path. A mounted filesystem path is not a substitute for authenticated WebDAV.
+
+If a future connector permits writes, document its separate authority,
+confirmation, retry, and recovery evidence. Catalogue removal must not be
+treated as permission to delete a remote original.
+
+## Evidence and recovery
+
+- Local verification record: `<private-evidence-reference>`
+- Checks performed: `<test-or-contract-list>`
+- Database backup reference: `<backup-reference>`
+- Backup captured at (UTC): `<YYYY-MM-DDTHH:MM:SSZ>`
+- Backup checksum: `sha256:<checksum-placeholder>`
+- Rollback target: `<artifact-or-release-id>`
+- Recovery owner: `<operator-or-team>`
+
+Keep backup names, paths, checksums, logs, and recovery commands private when
+they reveal infrastructure or user data. The completed private reference
+should distinguish source/package evidence from a separately authorized
+deployment and should document whether a rollback was rehearsed or merely
+planned.

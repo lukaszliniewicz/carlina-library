@@ -1,0 +1,110 @@
+{
+  "format": "carlina-library-catalogue",
+  "schema_version": 1,
+  "scope": "all",
+  "section": "items",
+  "watermark": "6666666666666666666666666666666666666666666666666666666666666666",
+  "cursor": null,
+  "next_cursor": "eyJ2IjoxLCJzZWN0aW9uIjoiaXRlbXMiLCJzY29wZSI6ImFsbCIsIndhdGVybWFyayI6IjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjYiLCJhZnRlciI6WzJdfQ",
+  "record_count": 2,
+  "records": [
+    {
+      "id": "item:an-example-book",
+      "title": "An Example Book",
+      "slug": "an-example-book",
+      "description": "A synthetic book used by the export contract fixtures.",
+      "language_code": "en",
+      "content_revision": 3,
+      "parent": null,
+      "translation_group_id": "0f0e0d0c-0b0a-4908-8706-050403020100",
+      "date_display": "2024",
+      "date_start": "2024-01-01",
+      "date_end": null,
+      "status": "publish",
+      "visibility": "public",
+      "access_level": "public",
+      "is_unlisted": false,
+      "is_recommendation": false,
+      "post_to_activity": true,
+      "menu_order": 0,
+      "youtube_privacy": "unlisted",
+      "tags": "poetry, essays",
+      "author_text": null,
+      "publisher": "Example Press",
+      "container_title": null,
+      "identifier_1": "978-0-00-000000-0",
+      "identifier_2": null,
+      "part_detail_1": null,
+      "part_detail_2": null,
+      "extent": "184 pages",
+      "thumbnail": "media:item_thumbnail:1234567890abcdef",
+      "og_image": null,
+      "contributors": [
+        {
+          "author": "author:jane-doe",
+          "role": "author",
+          "display_name": null,
+          "sort_order": 0
+        },
+        {
+          "author": null,
+          "author_origin_id": 99,
+          "role": "translator",
+          "display_name": "A Missing Contributor",
+          "sort_order": 1
+        }
+      ],
+      "terms": [
+        "term:content_category:poetry",
+        "term:type:book"
+      ],
+      "shared_access_count": 2,
+      "origin": {
+        "id": 1,
+        "created_at": "2024-02-03T04:05:06Z",
+        "modified_at": "2024-06-07T08:09:10Z"
+      }
+    },
+    {
+      "id": "item:an-example-periodical",
+      "title": "An Example Periodical, issue 4",
+      "slug": "an-example-periodical",
+      "description": null,
+      "language_code": "pl",
+      "content_revision": 1,
+      "parent": "item:an-example-book",
+      "translation_group_id": null,
+      "date_display": "1926",
+      "date_start": "1926-04-01",
+      "date_end": "1926-04-30",
+      "status": "draft",
+      "visibility": "private",
+      "access_level": "default",
+      "is_unlisted": true,
+      "is_recommendation": true,
+      "post_to_activity": false,
+      "menu_order": 4,
+      "youtube_privacy": "private",
+      "tags": null,
+      "author_text": "Jan Kowalski",
+      "publisher": null,
+      "container_title": "Wiadomości",
+      "identifier_1": null,
+      "identifier_2": null,
+      "part_detail_1": "1",
+      "part_detail_2": "4",
+      "extent": null,
+      "thumbnail": null,
+      "og_image": "media:item_og_image:fedcba0987654321",
+      "contributors": [],
+      "terms": [],
+      "shared_access_count": 0,
+      "origin": {
+        "id": 2,
+        "created_at": null,
+        "modified_at": "2026-01-02T03:04:05Z"
+      }
+    }
+  ],
+  "page_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+}

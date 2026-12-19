@@ -1,0 +1,102 @@
+/* Keep the jacket's own ink/paper contrast in both site themes. Container units
+   scale its typography from compact thumbnails to the item-page cover. */
+.fl-faux-cover {
+    position: absolute;
+    inset: 0;
+    container-type: inline-size;
+    overflow: hidden;
+    color: #f5ecda;
+    background: #263f42;
+    background-image: linear-gradient(90deg, #0003, transparent 6%, #ffffff08 7%, transparent 9%);
+    text-align: center;
+}
+.fl-faux-cover[data-cover-tone='1'] {
+    background-color: #49334a;
+}
+.fl-faux-cover[data-cover-tone='2'] {
+    background-color: #233c53;
+}
+.fl-faux-cover[data-cover-tone='3'] {
+    background-color: #46503c;
+}
+.fl-faux-cover[data-cover-tone='4'] {
+    background-color: #573536;
+}
+.fl-faux-cover-sheet {
+    position: absolute;
+    inset: 7cqi 8cqi 7cqi 10cqi;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4cqi;
+    padding: 9cqi 5cqi;
+    border: 1px solid #cbb88d70;
+}
+.fl-faux-cover-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    flex-shrink: 0;
+    width: 100%;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: min(12cqi, 42px);
+    font-weight: 400;
+    line-height: 1.16;
+    text-wrap: balance;
+}
+.fl-faux-cover-author {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    flex-shrink: 0;
+    width: 100%;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    font-family: system-ui, sans-serif;
+    font-size: min(5.5cqi, 18px);
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.07em;
+}
+.fl-faux-cover[data-cover-title-length='medium'] .fl-faux-cover-title {
+    -webkit-line-clamp: 5;
+    font-size: min(10cqi, 36px);
+}
+.fl-faux-cover[data-cover-title-length='long'] .fl-faux-cover-title {
+    -webkit-line-clamp: 7;
+    font-size: min(8cqi, 30px);
+}
+.fl-faux-cover-rule {
+    flex-shrink: 0;
+    width: 20cqi;
+    border-top: 1px solid #cbb88d;
+}
+.fl-faux-cover-year {
+    flex-shrink: 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: min(5.5cqi, 18px);
+    line-height: 1.2;
+    letter-spacing: 0.15em;
+}
+.fl-faux-cover--compact .fl-faux-cover-sheet {
+    gap: 5cqi;
+    padding: 5cqi 3cqi;
+}
+.fl-faux-cover--compact .fl-faux-cover-title {
+    -webkit-line-clamp: 4;
+    font-size: 13cqi;
+}
+.fl-faux-cover--compact[data-cover-title-length] .fl-faux-cover-title {
+    -webkit-line-clamp: 4;
+    font-size: 13cqi;
+}
+.fl-faux-cover--compact .fl-faux-cover-author {
+    font-size: 9cqi;
+}
+.fl-faux-cover--compact .fl-faux-cover-rule,
+.fl-faux-cover--compact .fl-faux-cover-year {
+    display: none;
+}

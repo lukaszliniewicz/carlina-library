@@ -1,0 +1,7 @@
+{
+    "$schema": "https://unpkg.com/knip@6/schema.json",
+    "entry": ["src/**/*.test.ts", "tests/**/*.mjs", "scripts/**/*.mjs"],
+    "project": ["src/**/*.{ts,tsx}", "tests/**/*.mjs", "scripts/**/*.mjs"],
+    "ignoreBinaries": ["actionlint", "composer", "msgfmt", "php", "shellcheck"],
+    "ignoreDependencies": ["esbuild", "lightningcss"]
+}

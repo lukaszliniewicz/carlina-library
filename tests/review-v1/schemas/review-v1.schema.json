@@ -1,0 +1,3795 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://iarf.net/contracts/review/v1/review-v1.schema.json",
+    "$defs": {
+        "person": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "name": {
+                    "type": "string"
+                }
+            },
+            "required": ["id", "name"],
+            "additionalProperties": false
+        },
+        "time": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+        },
+        "date": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "language": {
+            "type": "string",
+            "maxLength": 35,
+            "pattern": "^[a-z]{2,8}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|[0-9]{3}))?(?:-[a-z0-9]{1,8})*$"
+        },
+        "ref": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,31}\\.[A-Za-z0-9_-]{1,64}$"
+        },
+        "owner": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+        },
+        "kind": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,31}$"
+        },
+        "scope": {
+            "oneOf": [
+                {
+                    "type": "object",
+                    "properties": {},
+                    "additionalProperties": false
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "owner": {
+                            "$ref": "#/$defs/owner"
+                        }
+                    },
+                    "required": ["owner"],
+                    "additionalProperties": false
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "owner": {
+                            "$ref": "#/$defs/owner"
+                        },
+                        "kind": {
+                            "$ref": "#/$defs/kind"
+                        }
+                    },
+                    "required": ["owner", "kind"],
+                    "additionalProperties": false
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "owner": {
+                            "$ref": "#/$defs/owner"
+                        },
+                        "refs": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": 200,
+                            "uniqueItems": true,
+                            "items": {
+                                "$ref": "#/$defs/ref"
+                            }
+                        }
+                    },
+                    "required": ["owner", "refs"],
+                    "additionalProperties": false
+                }
+            ]
+        },
+        "grant_entry": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "pattern": "^g[a-f0-9]{12}$"
+                },
+                "language": {
+                    "$ref": "#/$defs/language"
+                },
+                "role": {
+                    "enum": ["reviewer", "editor"]
+                },
+                "scope": {
+                    "$ref": "#/$defs/scope"
+                },
+                "expires_at": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/time"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "granted_by": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "granted_at": {
+                    "$ref": "#/$defs/time"
+                },
+                "granted_via": {
+                    "enum": ["person", "agent"]
+                },
+                "assignment": {
+                    "oneOf": [
+                        {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "note": {
+                    "type": "string",
+                    "maxLength": 500
+                }
+            },
+            "required": [
+                "id",
+                "language",
+                "role",
+                "scope",
+                "expires_at",
+                "granted_by",
+                "granted_at",
+                "granted_via",
+                "assignment",
+                "note"
+            ],
+            "additionalProperties": false
+        },
+        "grants_list": {
+            "type": "object",
+            "properties": {
+                "contract": {
+                    "const": 1
+                },
+                "page": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "per_page": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "total": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "people": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "user": {
+                                "$ref": "#/$defs/person"
+                            },
+                            "grants": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/$defs/grant_entry"
+                                }
+                            }
+                        },
+                        "required": ["user", "grants"],
+                        "additionalProperties": false
+                    }
+                }
+            },
+            "required": ["contract", "page", "per_page", "total", "people"],
+            "additionalProperties": false
+        },
+        "grant_request": {
+            "type": "object",
+            "properties": {
+                "user_id": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "language": {
+                    "$ref": "#/$defs/language"
+                },
+                "role": {
+                    "enum": ["reviewer", "editor"]
+                },
+                "scope": {
+                    "$ref": "#/$defs/scope"
+                },
+                "expires_at": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/time"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "note": {
+                    "type": "string",
+                    "maxLength": 500
+                }
+            },
+            "required": ["user_id", "language", "role", "scope"],
+            "additionalProperties": false
+        },
+        "grant_response": {
+            "type": "object",
+            "properties": {
+                "contract": {
+                    "const": 1
+                },
+                "user": {
+                    "$ref": "#/$defs/person"
+                },
+                "grant": {
+                    "$ref": "#/$defs/grant_entry"
+                }
+            },
+            "required": ["contract", "user", "grant"],
+            "additionalProperties": false
+        },
+        "withdraw_response": {
+            "type": "object",
+            "properties": {
+                "contract": {
+                    "const": 1
+                },
+                "user": {
+                    "$ref": "#/$defs/person"
+                },
+                "withdrawn": {
+                    "const": true
+                }
+            },
+            "required": ["contract", "user", "withdrawn"],
+            "additionalProperties": false
+        },
+        "people_response": {
+            "type": "object",
+            "properties": {
+                "contract": {
+                    "const": 1
+                },
+                "people": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                        "$ref": "#/$defs/person"
+                    }
+                }
+            },
+            "required": ["contract", "people"],
+            "additionalProperties": false
+        },
+        "provider": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "$ref": "#/$defs/owner"
+                },
+                "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                },
+                "version": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "rest_base": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9-]+/v[0-9]+(?:/[a-z0-9-]+)*$"
+                },
+                "kinds": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 16,
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "kind": {
+                                "$ref": "#/$defs/kind"
+                            },
+                            "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 60
+                            },
+                            "opens": {
+                                "enum": ["editor", "link"]
+                            }
+                        },
+                        "required": ["kind", "label", "opens"],
+                        "additionalProperties": false
+                    }
+                },
+                "features": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "maxItems": 3,
+                    "items": {
+                        "enum": ["history", "suggestions", "waiting"]
+                    }
+                }
+            },
+            "required": ["id", "label", "version", "rest_base", "kinds", "features"],
+            "additionalProperties": false
+        },
+        "summary": {
+            "type": "object",
+            "properties": {
+                "contract": {
+                    "const": 1
+                },
+                "owner": {
+                    "$ref": "#/$defs/owner"
+                },
+                "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                },
+                "features": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                        "enum": ["history", "suggestions", "waiting"]
+                    }
+                },
+                "languages": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "language": {
+                                "$ref": "#/$defs/language"
+                            },
+                            "role": {
+                                "enum": ["staff", "editor", "reviewer"]
+                            },
+                            "kinds": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "kind": {
+                                            "$ref": "#/$defs/kind"
+                                        },
+                                        "label": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 60
+                                        },
+                                        "opens": {
+                                            "enum": ["editor", "link"]
+                                        },
+                                        "total": {
+                                            "type": "integer",
+                                            "minimum": 0
+                                        },
+                                        "counts": {
+                                            "type": "object",
+                                            "properties": {
+                                                "missing": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "to_review": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "reviewed": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "source_changed": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "has_draft": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "submitted": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "suggestions": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "waiting": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "missing",
+                                                "to_review",
+                                                "reviewed",
+                                                "source_changed",
+                                                "has_draft",
+                                                "submitted",
+                                                "suggestions"
+                                            ],
+                                            "additionalProperties": false
+                                        }
+                                    },
+                                    "required": ["kind", "label", "opens", "total", "counts"],
+                                    "additionalProperties": false
+                                }
+                            }
+                        },
+                        "required": ["language", "role", "kinds"],
+                        "additionalProperties": false
+                    }
+                }
+            },
+            "required": ["contract", "owner", "label", "features", "languages"],
+            "additionalProperties": false
+        },
+        "item_row": {
+            "type": "object",
+            "properties": {
+                "ref": {
+                    "$ref": "#/$defs/ref"
+                },
+                "kind": {
+                    "$ref": "#/$defs/kind"
+                },
+                "title": {
+                    "type": ["string", "null"]
+                },
+                "source_title": {
+                    "type": "string"
+                },
+                "state": {
+                    "enum": ["missing", "to_review", "reviewed"]
+                },
+                "flags": {
+                    "type": "object",
+                    "properties": {
+                        "source_changed": {
+                            "type": "boolean"
+                        },
+                        "has_draft": {
+                            "type": "boolean"
+                        },
+                        "submitted": {
+                            "type": "boolean"
+                        },
+                        "waiting": {
+                            "type": "boolean"
+                        },
+                        "unsupported": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": ["source_changed", "has_draft", "submitted"],
+                    "additionalProperties": false
+                },
+                "suggestion_count": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "live": {
+                    "oneOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "type": "object",
+                            "properties": {
+                                "mode": {
+                                    "enum": ["model", "review"]
+                                },
+                                "version": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                },
+                                "published_at": {
+                                    "$ref": "#/$defs/time"
+                                },
+                                "published_by": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/$defs/person"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "worker": {
+                                    "oneOf": [
+                                        {
+                                            "type": "string",
+                                            "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._:/()+-]{0,79}$"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "reviewed_by": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/$defs/person"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "reviewed_at": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/$defs/time"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "reviewed_via": {
+                                    "oneOf": [
+                                        {
+                                            "enum": ["person", "agent"]
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "mode",
+                                "version",
+                                "published_at",
+                                "published_by",
+                                "worker",
+                                "reviewed_by",
+                                "reviewed_at",
+                                "reviewed_via"
+                            ],
+                            "additionalProperties": false
+                        }
+                    ]
+                },
+                "machine_checked": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/machine_check"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "urls": {
+                    "type": "object",
+                    "properties": {
+                        "source": {
+                            "oneOf": [
+                                {
+                                    "type": "string",
+                                    "pattern": "^https?://[^\\x00-\\x20\\x7f]+$",
+                                    "maxLength": 2048
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "translation": {
+                            "oneOf": [
+                                {
+                                    "type": "string",
+                                    "pattern": "^https?://[^\\x00-\\x20\\x7f]+$",
+                                    "maxLength": 2048
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    "required": ["source", "translation"],
+                    "additionalProperties": false
+                },
+                "within": {
+                    "type": "array",
+                    "maxItems": 32,
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "ref": {
+                                "$ref": "#/$defs/ref"
+                            },
+                            "label": {
+                                "type": "string"
+                            }
+                        },
+                        "required": ["ref", "label"],
+                        "additionalProperties": false
+                    }
+                },
+                "opens": {
+                    "enum": ["editor", "link"]
+                },
+                "open_url": {
+                    "oneOf": [
+                        {
+                            "type": "string",
+                            "pattern": "^https?://[^\\x00-\\x20\\x7f]+$",
+                            "maxLength": 2048
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "updated_at": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/time"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "note": {
+                    "type": "string",
+                    "maxLength": 200
+                }
+            },
+            "required": [
+                "ref",
+                "kind",
+                "title",
+                "source_title",
+                "state",
+                "flags",
+                "suggestion_count",
+                "revision",
+                "live",
+                "machine_checked",
+                "urls",
+                "within",
+                "opens",
+                "open_url",
+                "updated_at"
+            ],
+            "additionalProperties": false
+        },
+        "items_response": {
+            "type": "object",
+            "properties": {
+                "contract": {
+                    "const": 1
+                },
+                "owner": {
+                    "$ref": "#/$defs/owner"
+                },
+                "language": {
+                    "$ref": "#/$defs/language"
+                },
+                "page": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "per_page": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50
+                },
+                "total": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/item_row"
+                    }
+                }
+            },
+            "required": ["contract", "owner", "language", "page", "per_page", "total", "items"],
+            "additionalProperties": false
+        },
+        "passage": {
+            "oneOf": [
+                {
+                    "type": "object",
+                    "properties": {
+                        "key": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_.:-]{1,191}$"
+                        },
+                        "label": {
+                            "type": "string"
+                        },
+                        "context": {
+                            "type": ["string", "null"]
+                        },
+                        "format": {
+                            "enum": ["plain", "text", "html"]
+                        },
+                        "line_breaks": {
+                            "oneOf": [
+                                {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "source": {
+                            "type": "string"
+                        },
+                        "working": {
+                            "type": ["string", "null"]
+                        },
+                        "live": {
+                            "type": ["string", "null"]
+                        },
+                        "fingerprint": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{16,64}$"
+                        },
+                        "source_changed": {
+                            "type": "boolean"
+                        },
+                        "live_changed": {
+                            "type": "boolean"
+                        },
+                        "start_ms": {
+                            "type": "integer",
+                            "minimum": 0
+                        },
+                        "end_ms": {
+                            "type": "integer",
+                            "minimum": 0
+                        }
+                    },
+                    "required": [
+                        "key",
+                        "label",
+                        "context",
+                        "format",
+                        "line_breaks",
+                        "source",
+                        "working",
+                        "live",
+                        "fingerprint",
+                        "source_changed",
+                        "start_ms",
+                        "end_ms"
+                    ],
+                    "additionalProperties": false
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "key": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_.:-]{1,191}$"
+                        },
+                        "label": {
+                            "type": "string"
+                        },
+                        "context": {
+                            "type": ["string", "null"]
+                        },
+                        "format": {
+                            "enum": ["plain", "text", "html"]
+                        },
+                        "line_breaks": {
+                            "oneOf": [
+                                {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "source": {
+                            "type": "string"
+                        },
+                        "working": {
+                            "type": ["string", "null"]
+                        },
+                        "live": {
+                            "type": ["string", "null"]
+                        },
+                        "fingerprint": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{16,64}$"
+                        },
+                        "source_changed": {
+                            "type": "boolean"
+                        },
+                        "live_changed": {
+                            "type": "boolean"
+                        },
+                        "start_ms": {
+                            "type": "null"
+                        },
+                        "end_ms": {
+                            "type": "null"
+                        }
+                    },
+                    "required": [
+                        "key",
+                        "label",
+                        "context",
+                        "format",
+                        "line_breaks",
+                        "source",
+                        "working",
+                        "live",
+                        "fingerprint",
+                        "source_changed",
+                        "start_ms",
+                        "end_ms"
+                    ],
+                    "additionalProperties": false
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "key": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_.:-]{1,191}$"
+                        },
+                        "label": {
+                            "type": "string"
+                        },
+                        "context": {
+                            "type": ["string", "null"]
+                        },
+                        "format": {
+                            "enum": ["plain", "text", "html"]
+                        },
+                        "line_breaks": {
+                            "oneOf": [
+                                {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "source": {
+                            "type": "string"
+                        },
+                        "working": {
+                            "type": ["string", "null"]
+                        },
+                        "live": {
+                            "type": ["string", "null"]
+                        },
+                        "fingerprint": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{16,64}$"
+                        },
+                        "source_changed": {
+                            "type": "boolean"
+                        },
+                        "live_changed": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": [
+                        "key",
+                        "label",
+                        "context",
+                        "format",
+                        "line_breaks",
+                        "source",
+                        "working",
+                        "live",
+                        "fingerprint",
+                        "source_changed"
+                    ],
+                    "additionalProperties": false
+                }
+            ]
+        },
+        "item": {
+            "type": "object",
+            "properties": {
+                "ref": {
+                    "$ref": "#/$defs/ref"
+                },
+                "kind": {
+                    "$ref": "#/$defs/kind"
+                },
+                "title": {
+                    "type": ["string", "null"]
+                },
+                "source_title": {
+                    "type": "string"
+                },
+                "state": {
+                    "enum": ["missing", "to_review", "reviewed"]
+                },
+                "flags": {
+                    "type": "object",
+                    "properties": {
+                        "source_changed": {
+                            "type": "boolean"
+                        },
+                        "has_draft": {
+                            "type": "boolean"
+                        },
+                        "submitted": {
+                            "type": "boolean"
+                        },
+                        "waiting": {
+                            "type": "boolean"
+                        },
+                        "unsupported": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": ["source_changed", "has_draft", "submitted"],
+                    "additionalProperties": false
+                },
+                "suggestion_count": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "live": {
+                    "oneOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "type": "object",
+                            "properties": {
+                                "mode": {
+                                    "enum": ["model", "review"]
+                                },
+                                "version": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                },
+                                "published_at": {
+                                    "$ref": "#/$defs/time"
+                                },
+                                "published_by": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/$defs/person"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "worker": {
+                                    "oneOf": [
+                                        {
+                                            "type": "string",
+                                            "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._:/()+-]{0,79}$"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "reviewed_by": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/$defs/person"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "reviewed_at": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/$defs/time"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "reviewed_via": {
+                                    "oneOf": [
+                                        {
+                                            "enum": ["person", "agent"]
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "mode",
+                                "version",
+                                "published_at",
+                                "published_by",
+                                "worker",
+                                "reviewed_by",
+                                "reviewed_at",
+                                "reviewed_via"
+                            ],
+                            "additionalProperties": false
+                        }
+                    ]
+                },
+                "machine_checked": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/machine_check"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "urls": {
+                    "type": "object",
+                    "properties": {
+                        "source": {
+                            "oneOf": [
+                                {
+                                    "type": "string",
+                                    "pattern": "^https?://[^\\x00-\\x20\\x7f]+$",
+                                    "maxLength": 2048
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "translation": {
+                            "oneOf": [
+                                {
+                                    "type": "string",
+                                    "pattern": "^https?://[^\\x00-\\x20\\x7f]+$",
+                                    "maxLength": 2048
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    "required": ["source", "translation"],
+                    "additionalProperties": false
+                },
+                "within": {
+                    "type": "array",
+                    "maxItems": 32,
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "ref": {
+                                "$ref": "#/$defs/ref"
+                            },
+                            "label": {
+                                "type": "string"
+                            }
+                        },
+                        "required": ["ref", "label"],
+                        "additionalProperties": false
+                    }
+                },
+                "opens": {
+                    "enum": ["editor", "link"]
+                },
+                "open_url": {
+                    "oneOf": [
+                        {
+                            "type": "string",
+                            "pattern": "^https?://[^\\x00-\\x20\\x7f]+$",
+                            "maxLength": 2048
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "updated_at": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/time"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "note": {
+                    "type": "string",
+                    "maxLength": 200
+                },
+                "language": {
+                    "$ref": "#/$defs/language"
+                },
+                "dir": {
+                    "enum": ["ltr", "rtl"]
+                },
+                "source_language": {
+                    "$ref": "#/$defs/language"
+                },
+                "source_hash": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                },
+                "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "passages": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/passage"
+                    }
+                },
+                "passages_total": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "written_by": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/person"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "written_as": {
+                    "oneOf": [
+                        {
+                            "enum": ["person", "model"]
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "handed_in": {
+                    "oneOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "type": "object",
+                            "properties": {
+                                "by": {
+                                    "oneOf": [
+                                        {
+                                            "$ref": "#/$defs/person"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "via": {
+                                    "enum": ["person", "agent"]
+                                },
+                                "worker": {
+                                    "oneOf": [
+                                        {
+                                            "type": "string",
+                                            "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._:/()+-]{0,79}$"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "at": {
+                                    "$ref": "#/$defs/time"
+                                },
+                                "note": {
+                                    "type": "string",
+                                    "maxLength": 2000
+                                }
+                            },
+                            "required": ["by", "via", "worker", "at", "note"],
+                            "additionalProperties": false
+                        }
+                    ]
+                },
+                "returned": {
+                    "oneOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "type": "object",
+                            "properties": {
+                                "by": {
+                                    "$ref": "#/$defs/person"
+                                },
+                                "via": {
+                                    "enum": ["person", "agent"]
+                                },
+                                "at": {
+                                    "$ref": "#/$defs/time"
+                                },
+                                "note": {
+                                    "type": "string",
+                                    "maxLength": 2000
+                                }
+                            },
+                            "required": ["by", "via", "at", "note"],
+                            "additionalProperties": false
+                        }
+                    ]
+                },
+                "suggestions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/suggestion"
+                    },
+                    "maxItems": 100
+                },
+                "can": {
+                    "type": "object",
+                    "properties": {
+                        "view": {
+                            "type": "boolean"
+                        },
+                        "take": {
+                            "type": "boolean"
+                        },
+                        "save": {
+                            "type": "boolean"
+                        },
+                        "confirm": {
+                            "type": "boolean"
+                        },
+                        "submit": {
+                            "type": "boolean"
+                        },
+                        "publish": {
+                            "type": "boolean"
+                        },
+                        "publish_model": {
+                            "type": "boolean"
+                        },
+                        "check": {
+                            "type": "boolean"
+                        },
+                        "accept": {
+                            "type": "boolean"
+                        },
+                        "return": {
+                            "type": "boolean"
+                        },
+                        "restore": {
+                            "type": "boolean"
+                        },
+                        "withdraw": {
+                            "type": "boolean"
+                        },
+                        "discard": {
+                            "type": "boolean"
+                        },
+                        "suggest": {
+                            "type": "boolean"
+                        },
+                        "take_back": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": [
+                        "view",
+                        "take",
+                        "save",
+                        "confirm",
+                        "submit",
+                        "publish",
+                        "publish_model",
+                        "check",
+                        "accept",
+                        "return",
+                        "restore",
+                        "withdraw",
+                        "discard",
+                        "suggest"
+                    ],
+                    "additionalProperties": false
+                },
+                "next": {
+                    "oneOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "type": "object",
+                            "properties": {
+                                "ref": {
+                                    "$ref": "#/$defs/ref"
+                                },
+                                "title": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": ["ref", "title"],
+                            "additionalProperties": false
+                        }
+                    ]
+                },
+                "media": {
+                    "oneOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "type": "object",
+                            "properties": {
+                                "kind": {
+                                    "const": "youtube"
+                                },
+                                "youtube_id": {
+                                    "type": "string",
+                                    "pattern": "^[A-Za-z0-9_-]{11}$"
+                                },
+                                "src": {
+                                    "type": "null"
+                                },
+                                "offset_ms": {
+                                    "type": "integer"
+                                }
+                            },
+                            "required": ["kind", "youtube_id", "src", "offset_ms"],
+                            "additionalProperties": false
+                        },
+                        {
+                            "type": "object",
+                            "properties": {
+                                "kind": {
+                                    "enum": ["video", "audio"]
+                                },
+                                "youtube_id": {
+                                    "type": "null"
+                                },
+                                "src": {
+                                    "type": "string",
+                                    "pattern": "^/[^/\\x00-\\x20\\x7f\\x80-\\x9f\u2028\u2029\u202a-\u202e\\\\][^\\x00-\\x20\\x7f\\x80-\\x9f\u2028\u2029\u202a-\u202e\\\\]*$",
+                                    "maxLength": 2048
+                                },
+                                "offset_ms": {
+                                    "type": "integer"
+                                }
+                            },
+                            "required": ["kind", "youtube_id", "src", "offset_ms"],
+                            "additionalProperties": false
+                        }
+                    ]
+                },
+                "waiting": {
+                    "oneOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "type": "object",
+                            "properties": {
+                                "since": {
+                                    "$ref": "#/$defs/time"
+                                },
+                                "sending": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "required": ["since", "sending"],
+                            "additionalProperties": false
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "ref",
+                "kind",
+                "title",
+                "source_title",
+                "state",
+                "flags",
+                "suggestion_count",
+                "revision",
+                "live",
+                "machine_checked",
+                "urls",
+                "within",
+                "opens",
+                "open_url",
+                "updated_at",
+                "language",
+                "dir",
+                "source_language",
+                "source_hash",
+                "passages",
+                "passages_total",
+                "written_by",
+                "written_as",
+                "handed_in",
+                "returned",
+                "suggestions",
+                "can",
+                "next"
+            ],
+            "additionalProperties": false
+        },
+        "intent_request": {
+            "oneOf": [
+                {
+                    "type": "object",
+                    "properties": {
+                        "language": {
+                            "$ref": "#/$defs/language"
+                        },
+                        "intent": {
+                            "const": "save"
+                        },
+                        "source_hash": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "revision": {
+                            "type": "integer",
+                            "minimum": 0
+                        },
+                        "passages": {
+                            "type": "array",
+                            "maxItems": 500,
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "key": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9_.:-]{1,191}$"
+                                    },
+                                    "fingerprint": {
+                                        "type": "string",
+                                        "pattern": "^[a-f0-9]{16,64}$"
+                                    },
+                                    "text": {
+                                        "type": "string",
+                                        "maxLength": 65536
+                                    }
+                                },
+                                "required": ["key", "fingerprint", "text"],
+                                "additionalProperties": false
+                            },
+                            "minItems": 1
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 2000
+                        },
+                        "replace_person_version": {
+                            "type": "boolean"
+                        },
+                        "worker": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._:/()+-]{0,79}$"
+                        }
+                    },
+                    "required": ["language", "intent", "source_hash", "revision", "passages"],
+                    "additionalProperties": false
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "language": {
+                            "$ref": "#/$defs/language"
+                        },
+                        "intent": {
+                            "const": "mark_reviewed"
+                        },
+                        "source_hash": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "revision": {
+                            "type": "integer",
+                            "minimum": 0
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 2000
+                        }
+                    },
+                    "required": ["language", "intent", "source_hash", "revision"],
+                    "additionalProperties": false
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "language": {
+                            "$ref": "#/$defs/language"
+                        },
+                        "intent": {
+                            "const": "submit"
+                        },
+                        "source_hash": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "revision": {
+                            "type": "integer",
+                            "minimum": 0
+                        },
+                        "passages": {
+                            "type": "array",
+                            "maxItems": 500,
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "key": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9_.:-]{1,191}$"
+                                    },
+                                    "fingerprint": {
+                                        "type": "string",
+                                        "pattern": "^[a-f0-9]{16,64}$"
+                                    },
+                                    "text": {
+                                        "type": "string",
+                                        "maxLength": 65536
+                                    }
+                                },
+                                "required": ["key", "fingerprint", "text"],
+                                "additionalProperties": false
+                            }
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 2000
+                        }
+                    },
+                    "required": ["language", "intent", "source_hash", "revision"],
+                    "additionalProperties": false
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "language": {
+                            "$ref": "#/$defs/language"
+                        },
+                        "intent": {
+                            "const": "publish"
+                        },
+                        "source_hash": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "revision": {
+                            "type": "integer",
+                            "minimum": 0
+                        },
+                        "as": {
+                            "const": "person"
+                        },
+                        "passages": {
+                            "type": "array",
+                            "maxItems": 500,
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "key": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9_.:-]{1,191}$"
+                                    },
+                                    "fingerprint": {
+                                        "type": "string",
+                                        "pattern": "^[a-f0-9]{16,64}$"
+                                    },
+                                    "text": {
+                                        "type": "string",
+                                        "maxLength": 65536
+                                    }
+                                },
+                                "required": ["key", "fingerprint", "text"],
+                                "additionalProperties": false
+                            }
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 2000
+                        }
+                    },
+                    "required": ["language", "intent", "source_hash", "revision", "as"],
+                    "additionalProperties": false
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "language": {
+                            "$ref": "#/$defs/language"
+                        },
+                        "intent": {
+                            "const": "publish"
+                        },
+                        "source_hash": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "revision": {
+                            "type": "integer",
+                            "minimum": 0
+                        },
+                        "as": {
+                            "const": "model"
+                        },
+                        "passages": {
+                            "type": "array",
+                            "maxItems": 500,
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "key": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9_.:-]{1,191}$"
+                                    },
+                                    "fingerprint": {
+                                        "type": "string",
+                                        "pattern": "^[a-f0-9]{16,64}$"
+                                    },
+                                    "text": {
+                                        "type": "string",
+                                        "maxLength": 65536
+                                    }
+                                },
+                                "required": ["key", "fingerprint", "text"],
+                                "additionalProperties": false
+                            }
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 2000
+                        },
+                        "replace_person_version": {
+                            "type": "boolean"
+                        },
+                        "worker": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._:/()+-]{0,79}$"
+                        },
+                        "check": {
+                            "type": "object",
+                            "properties": {
+                                "note": {
+                                    "type": "string",
+                                    "maxLength": 2000
+                                },
+                                "doubts": {
+                                    "type": "array",
+                                    "maxItems": 200,
+                                    "uniqueItems": true,
+                                    "items": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9_.:-]{1,191}$"
+                                    }
+                                }
+                            },
+                            "required": ["doubts"],
+                            "additionalProperties": false
+                        }
+                    },
+                    "required": ["language", "intent", "source_hash", "revision", "as"],
+                    "additionalProperties": false
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "language": {
+                            "$ref": "#/$defs/language"
+                        },
+                        "intent": {
+                            "const": "check"
+                        },
+                        "source_hash": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "version": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "doubts": {
+                            "type": "array",
+                            "maxItems": 200,
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9_.:-]{1,191}$"
+                            }
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 2000
+                        },
+                        "worker": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._:/()+-]{0,79}$"
+                        }
+                    },
+                    "required": ["language", "intent", "source_hash", "version", "doubts"],
+                    "additionalProperties": false
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "language": {
+                            "$ref": "#/$defs/language"
+                        },
+                        "intent": {
+                            "const": "accept"
+                        },
+                        "source_hash": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "revision": {
+                            "type": "integer",
+                            "minimum": 0
+                        },
+                        "passages": {
+                            "type": "array",
+                            "maxItems": 500,
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "key": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9_.:-]{1,191}$"
+                                    },
+                                    "fingerprint": {
+                                        "type": "string",
+                                        "pattern": "^[a-f0-9]{16,64}$"
+                                    },
+                                    "text": {
+                                        "type": "string",
+                                        "maxLength": 65536
+                                    }
+                                },
+                                "required": ["key", "fingerprint", "text"],
+                                "additionalProperties": false
+                            }
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 2000
+                        }
+                    },
+                    "required": ["language", "intent", "source_hash", "revision"],
+                    "additionalProperties": false
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "language": {
+                            "$ref": "#/$defs/language"
+                        },
+                        "intent": {
+                            "const": "return"
+                        },
+                        "source_hash": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "revision": {
+                            "type": "integer",
+                            "minimum": 0
+                        },
+                        "note": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000
+                        }
+                    },
+                    "required": ["language", "intent", "source_hash", "revision", "note"],
+                    "additionalProperties": false
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "language": {
+                            "$ref": "#/$defs/language"
+                        },
+                        "intent": {
+                            "const": "withdraw"
+                        },
+                        "source_hash": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "revision": {
+                            "type": "integer",
+                            "minimum": 0
+                        },
+                        "replace_person_version": {
+                            "type": "boolean"
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 2000
+                        }
+                    },
+                    "required": ["language", "intent", "source_hash", "revision"],
+                    "additionalProperties": false
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "language": {
+                            "$ref": "#/$defs/language"
+                        },
+                        "intent": {
+                            "const": "discard"
+                        },
+                        "source_hash": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "revision": {
+                            "type": "integer",
+                            "minimum": 0
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 2000
+                        }
+                    },
+                    "required": ["language", "intent", "source_hash", "revision"],
+                    "additionalProperties": false
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "language": {
+                            "$ref": "#/$defs/language"
+                        },
+                        "intent": {
+                            "const": "take_back"
+                        },
+                        "source_hash": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "revision": {
+                            "type": "integer",
+                            "minimum": 0
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 2000
+                        }
+                    },
+                    "required": ["language", "intent", "source_hash", "revision"],
+                    "additionalProperties": false
+                }
+            ]
+        },
+        "intent_response": {
+            "type": "object",
+            "properties": {
+                "contract": {
+                    "const": 1
+                },
+                "result": {
+                    "enum": [
+                        "saved",
+                        "confirmed",
+                        "handed_in",
+                        "published",
+                        "checked",
+                        "accepted",
+                        "returned",
+                        "withdrawn",
+                        "restored",
+                        "discarded",
+                        "queued"
+                    ]
+                },
+                "item": {
+                    "$ref": "#/$defs/item"
+                },
+                "passages": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/refused_passage"
+                    }
+                }
+            },
+            "required": ["contract", "result", "item"],
+            "additionalProperties": false
+        },
+        "history_list": {
+            "type": "object",
+            "properties": {
+                "contract": {
+                    "const": 1
+                },
+                "versions": {
+                    "type": "array",
+                    "maxItems": 50,
+                    "items": {
+                        "$ref": "#/$defs/history_version"
+                    }
+                }
+            },
+            "required": ["contract", "versions"],
+            "additionalProperties": false
+        },
+        "history_version": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "published_at": {
+                    "$ref": "#/$defs/time"
+                },
+                "mode": {
+                    "enum": ["model", "review"]
+                },
+                "written_by": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/person"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "accepted_by": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/person"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "accepted_via": {
+                    "oneOf": [
+                        {
+                            "enum": ["person", "agent"]
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "published_by": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/person"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "machine_checked": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/machine_check"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "source_hash": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                },
+                "current": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "id",
+                "published_at",
+                "mode",
+                "written_by",
+                "accepted_by",
+                "accepted_via",
+                "published_by",
+                "machine_checked",
+                "source_hash",
+                "current"
+            ],
+            "additionalProperties": false
+        },
+        "version_response": {
+            "type": "object",
+            "properties": {
+                "contract": {
+                    "const": 1
+                },
+                "version": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "published_at": {
+                            "$ref": "#/$defs/time"
+                        },
+                        "mode": {
+                            "enum": ["model", "review"]
+                        },
+                        "written_by": {
+                            "oneOf": [
+                                {
+                                    "$ref": "#/$defs/person"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "accepted_by": {
+                            "oneOf": [
+                                {
+                                    "$ref": "#/$defs/person"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "accepted_via": {
+                            "oneOf": [
+                                {
+                                    "enum": ["person", "agent"]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "published_by": {
+                            "oneOf": [
+                                {
+                                    "$ref": "#/$defs/person"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "machine_checked": {
+                            "oneOf": [
+                                {
+                                    "$ref": "#/$defs/machine_check"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "source_hash": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "current": {
+                            "type": "boolean"
+                        },
+                        "passages": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "key": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9_.:-]{1,191}$"
+                                    },
+                                    "label": {
+                                        "type": "string"
+                                    },
+                                    "format": {
+                                        "enum": ["plain", "text", "html"]
+                                    },
+                                    "text": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": ["key", "label", "format", "text"],
+                                "additionalProperties": false
+                            }
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "published_at",
+                        "mode",
+                        "written_by",
+                        "accepted_by",
+                        "accepted_via",
+                        "published_by",
+                        "machine_checked",
+                        "source_hash",
+                        "current",
+                        "passages"
+                    ],
+                    "additionalProperties": false
+                }
+            },
+            "required": ["contract", "version"],
+            "additionalProperties": false
+        },
+        "restore_request": {
+            "type": "object",
+            "properties": {
+                "language": {
+                    "$ref": "#/$defs/language"
+                },
+                "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                }
+            },
+            "required": ["language", "revision"],
+            "additionalProperties": false
+        },
+        "suggestion": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "language": {
+                    "$ref": "#/$defs/language"
+                },
+                "ref": {
+                    "$ref": "#/$defs/ref"
+                },
+                "kind": {
+                    "$ref": "#/$defs/kind"
+                },
+                "key": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,191}$"
+                },
+                "fingerprint": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{16,64}$"
+                },
+                "text": {
+                    "type": "string",
+                    "maxLength": 10000
+                },
+                "note": {
+                    "type": "string",
+                    "maxLength": 2000
+                },
+                "state": {
+                    "enum": ["open", "applied", "declined"]
+                },
+                "by": {
+                    "$ref": "#/$defs/person"
+                },
+                "by_via": {
+                    "enum": ["person", "agent"]
+                },
+                "at": {
+                    "$ref": "#/$defs/time"
+                },
+                "decided_by": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/person"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "decided_via": {
+                    "oneOf": [
+                        {
+                            "enum": ["person", "agent"]
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "decided_at": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/time"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "decided_note": {
+                    "oneOf": [
+                        {
+                            "type": "string",
+                            "maxLength": 2000
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "base_text": {
+                    "type": ["string", "null"]
+                }
+            },
+            "required": [
+                "id",
+                "language",
+                "ref",
+                "kind",
+                "key",
+                "fingerprint",
+                "text",
+                "note",
+                "state",
+                "by",
+                "by_via",
+                "at",
+                "decided_by",
+                "decided_via",
+                "decided_at",
+                "decided_note",
+                "base_text"
+            ],
+            "additionalProperties": false
+        },
+        "suggestion_request": {
+            "type": "object",
+            "properties": {
+                "language": {
+                    "$ref": "#/$defs/language"
+                },
+                "ref": {
+                    "$ref": "#/$defs/ref"
+                },
+                "key": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,191}$"
+                },
+                "fingerprint": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{16,64}$"
+                },
+                "live_fingerprint": {
+                    "oneOf": [
+                        {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{16,64}$"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "text": {
+                    "type": "string"
+                },
+                "note": {
+                    "type": "string",
+                    "maxLength": 2000
+                }
+            },
+            "required": ["language", "ref", "key", "fingerprint", "live_fingerprint", "text"],
+            "additionalProperties": false
+        },
+        "suggestion_response": {
+            "type": "object",
+            "properties": {
+                "contract": {
+                    "const": 1
+                },
+                "suggestion": {
+                    "$ref": "#/$defs/suggestion"
+                }
+            },
+            "required": ["contract", "suggestion"],
+            "additionalProperties": false
+        },
+        "suggestion_passage": {
+            "type": "object",
+            "properties": {
+                "key": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,191}$"
+                },
+                "label": {
+                    "type": "string"
+                },
+                "context": {
+                    "type": ["string", "null"]
+                },
+                "format": {
+                    "enum": ["plain", "text", "html"]
+                },
+                "line_breaks": {
+                    "oneOf": [
+                        {
+                            "type": "integer",
+                            "minimum": 0
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "english": {
+                    "type": "string"
+                },
+                "text": {
+                    "type": ["string", "null"]
+                },
+                "fingerprint": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{16,64}$"
+                },
+                "live_fingerprint": {
+                    "oneOf": [
+                        {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{16,64}$"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "key",
+                "label",
+                "context",
+                "format",
+                "line_breaks",
+                "english",
+                "text",
+                "fingerprint",
+                "live_fingerprint"
+            ],
+            "additionalProperties": false
+        },
+        "suggestion_passages": {
+            "type": "object",
+            "properties": {
+                "contract": {
+                    "const": 1
+                },
+                "ref": {
+                    "$ref": "#/$defs/ref"
+                },
+                "kind": {
+                    "$ref": "#/$defs/kind"
+                },
+                "title": {
+                    "type": ["string", "null"]
+                },
+                "language": {
+                    "$ref": "#/$defs/language"
+                },
+                "dir": {
+                    "enum": ["ltr", "rtl"]
+                },
+                "passages": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/suggestion_passage"
+                    }
+                }
+            },
+            "required": ["contract", "ref", "kind", "title", "language", "dir", "passages"],
+            "additionalProperties": false
+        },
+        "suggestions_list": {
+            "type": "object",
+            "properties": {
+                "contract": {
+                    "const": 1
+                },
+                "page": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "per_page": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50
+                },
+                "total": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "suggestions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/suggestion"
+                    }
+                }
+            },
+            "required": ["contract", "page", "per_page", "total", "suggestions"],
+            "additionalProperties": false
+        },
+        "suggestion_decision": {
+            "type": "object",
+            "properties": {
+                "state": {
+                    "enum": ["applied", "declined"]
+                },
+                "note": {
+                    "type": "string",
+                    "maxLength": 2000
+                }
+            },
+            "required": ["state"],
+            "additionalProperties": false
+        },
+        "refused_passage": {
+            "type": "object",
+            "properties": {
+                "key": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,191}$"
+                },
+                "reason": {
+                    "enum": [
+                        "markup_changed",
+                        "not_plain",
+                        "line_breaks",
+                        "empty",
+                        "too_long",
+                        "invalid_text",
+                        "unknown_passage",
+                        "source_changed",
+                        "moved",
+                        "person_passage",
+                        "same_as_live",
+                        "live_changed"
+                    ]
+                },
+                "text": {
+                    "oneOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "placed": {
+                    "oneOf": [
+                        {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_.:-]{1,191}$"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "required": ["key", "reason", "text", "placed"],
+            "additionalProperties": false
+        },
+        "error": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "oneOf": [
+                        {
+                            "enum": [
+                                "review_not_signed_in",
+                                "review_forbidden",
+                                "review_requires_person",
+                                "review_not_found",
+                                "review_language_unknown",
+                                "review_invalid_request",
+                                "review_conflict",
+                                "review_source_changed",
+                                "review_passage_changed",
+                                "review_passages_invalid",
+                                "review_state_invalid",
+                                "review_not_waiting",
+                                "review_being_applied",
+                                "review_waiting",
+                                "review_unsupported_source",
+                                "review_person_version_present",
+                                "review_model_publication_not_granted",
+                                "review_rate_limited",
+                                "review_suggestion_decided",
+                                "review_feature_unavailable",
+                                "review_unavailable",
+                                "review_grant_invalid",
+                                "review_grant_limit",
+                                "review_grant_not_found",
+                                "review_grant_busy",
+                                "review_grant_newer",
+                                "assignment_not_found",
+                                "assignment_invalid",
+                                "assignment_taken",
+                                "assignment_item_busy",
+                                "assignment_state_invalid",
+                                "assignment_conflict"
+                            ]
+                        },
+                        {
+                            "type": "string",
+                            "pattern": "^rest_[a-z0-9_]{1,60}$"
+                        }
+                    ]
+                },
+                "message": {
+                    "type": "string"
+                },
+                "data": {
+                    "type": "object",
+                    "properties": {
+                        "status": {
+                            "type": "integer",
+                            "minimum": 400,
+                            "maximum": 599
+                        },
+                        "item": {
+                            "$ref": "#/$defs/item"
+                        },
+                        "passages": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/refused_passage"
+                            }
+                        },
+                        "passage": {
+                            "$ref": "#/$defs/suggestion_passage"
+                        },
+                        "suggestion": {
+                            "$ref": "#/$defs/suggestion"
+                        },
+                        "fields": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "note": {
+                            "type": "string",
+                            "maxLength": 200
+                        },
+                        "assignment": {
+                            "$ref": "#/$defs/assignment"
+                        },
+                        "items": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "owner": {
+                                        "$ref": "#/$defs/owner"
+                                    },
+                                    "ref": {
+                                        "$ref": "#/$defs/ref"
+                                    },
+                                    "assignment_id": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    }
+                                },
+                                "required": ["owner", "ref", "assignment_id"],
+                                "additionalProperties": false
+                            }
+                        }
+                    },
+                    "required": ["status"],
+                    "additionalProperties": false
+                }
+            },
+            "required": ["code", "message", "data"],
+            "additionalProperties": false
+        },
+        "assignment_item": {
+            "type": "object",
+            "properties": {
+                "owner": {
+                    "$ref": "#/$defs/owner"
+                },
+                "kind": {
+                    "$ref": "#/$defs/kind"
+                },
+                "ref": {
+                    "$ref": "#/$defs/ref"
+                },
+                "label": {
+                    "type": "string"
+                },
+                "url": {
+                    "type": "string"
+                }
+            },
+            "required": ["owner", "kind", "ref", "label"],
+            "additionalProperties": false
+        },
+        "assignment": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "revision": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "language": {
+                    "$ref": "#/$defs/language"
+                },
+                "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                },
+                "note": {
+                    "type": "string",
+                    "maxLength": 2000
+                },
+                "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 200,
+                    "items": {
+                        "$ref": "#/$defs/assignment_item"
+                    }
+                },
+                "state": {
+                    "enum": ["open", "taken", "handed_in", "done", "given_back", "lapsed"]
+                },
+                "assignee": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/person"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "publishes": {
+                    "type": "boolean"
+                },
+                "due_on": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/date"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "taken_at": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/time"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "last_activity_at": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/time"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "closed_at": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/time"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "created_by": {
+                    "$ref": "#/$defs/person"
+                },
+                "created_at": {
+                    "$ref": "#/$defs/time"
+                },
+                "external_ref": {
+                    "type": ["string", "null"],
+                    "maxLength": 191
+                },
+                "progress": {
+                    "oneOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "type": "object",
+                            "properties": {
+                                "total": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "reviewed": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "handed_in": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "left": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                }
+                            },
+                            "required": ["total", "reviewed", "handed_in", "left"],
+                            "additionalProperties": false
+                        }
+                    ]
+                },
+                "can": {
+                    "type": "object",
+                    "properties": {
+                        "take": {
+                            "type": "boolean"
+                        },
+                        "give_back": {
+                            "type": "boolean"
+                        },
+                        "extend": {
+                            "type": "boolean"
+                        },
+                        "give": {
+                            "type": "boolean"
+                        },
+                        "close": {
+                            "type": "boolean"
+                        },
+                        "offer_again": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": ["take", "give_back", "extend", "give", "close", "offer_again"],
+                    "additionalProperties": false
+                }
+            },
+            "required": [
+                "id",
+                "revision",
+                "language",
+                "title",
+                "note",
+                "items",
+                "state",
+                "assignee",
+                "publishes",
+                "due_on",
+                "taken_at",
+                "last_activity_at",
+                "closed_at",
+                "created_by",
+                "created_at",
+                "external_ref",
+                "progress",
+                "can"
+            ],
+            "additionalProperties": false
+        },
+        "assignment_list": {
+            "type": "object",
+            "properties": {
+                "contract": {
+                    "const": 1
+                },
+                "language": {
+                    "$ref": "#/$defs/language"
+                },
+                "view": {
+                    "enum": ["open", "mine", "live", "recent"]
+                },
+                "page": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "per_page": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "total": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "assignments": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/assignment"
+                    }
+                }
+            },
+            "required": [
+                "contract",
+                "language",
+                "view",
+                "page",
+                "per_page",
+                "total",
+                "assignments"
+            ],
+            "additionalProperties": false
+        },
+        "assignment_create": {
+            "type": "object",
+            "properties": {
+                "language": {
+                    "$ref": "#/$defs/language"
+                },
+                "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                },
+                "note": {
+                    "type": "string",
+                    "maxLength": 2000
+                },
+                "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 200,
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "owner": {
+                                "$ref": "#/$defs/owner"
+                            },
+                            "ref": {
+                                "$ref": "#/$defs/ref"
+                            }
+                        },
+                        "required": ["owner", "ref"],
+                        "additionalProperties": false
+                    }
+                },
+                "take": {
+                    "type": "boolean"
+                },
+                "due_on": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/date"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "publishes": {
+                    "type": "boolean"
+                },
+                "user_id": {
+                    "type": "integer",
+                    "minimum": 1
+                }
+            },
+            "required": ["language", "title", "note", "items", "take", "due_on"],
+            "additionalProperties": false
+        },
+        "assignment_take": {
+            "type": "object",
+            "properties": {
+                "due_on": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/date"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "required": ["due_on"],
+            "additionalProperties": false
+        },
+        "assignment_give": {
+            "type": "object",
+            "properties": {
+                "revision": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "user_id": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "due_on": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/date"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "publishes": {
+                    "type": "boolean"
+                }
+            },
+            "required": ["revision", "user_id", "due_on"],
+            "additionalProperties": false
+        },
+        "assignment_extend": {
+            "type": "object",
+            "properties": {
+                "revision": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "due_on": {
+                    "$ref": "#/$defs/date"
+                }
+            },
+            "required": ["revision", "due_on"],
+            "additionalProperties": false
+        },
+        "assignment_note": {
+            "type": "object",
+            "properties": {
+                "revision": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "note": {
+                    "type": "string",
+                    "maxLength": 2000
+                }
+            },
+            "required": ["revision", "note"],
+            "additionalProperties": false
+        },
+        "assignment_revision": {
+            "type": "object",
+            "properties": {
+                "revision": {
+                    "type": "integer",
+                    "minimum": 1
+                }
+            },
+            "required": ["revision"],
+            "additionalProperties": false
+        },
+        "assignment_response": {
+            "type": "object",
+            "properties": {
+                "contract": {
+                    "const": 1
+                },
+                "assignment": {
+                    "$ref": "#/$defs/assignment"
+                }
+            },
+            "required": ["contract", "assignment"],
+            "additionalProperties": false
+        },
+        "offer_again_response": {
+            "type": "object",
+            "properties": {
+                "contract": {
+                    "const": 1
+                },
+                "assignment": {
+                    "$ref": "#/$defs/assignment"
+                },
+                "skipped": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "owner": {
+                                "$ref": "#/$defs/owner"
+                            },
+                            "ref": {
+                                "$ref": "#/$defs/ref"
+                            },
+                            "assignment_id": {
+                                "type": "integer",
+                                "minimum": 1
+                            }
+                        },
+                        "required": ["owner", "ref", "assignment_id"],
+                        "additionalProperties": false
+                    }
+                }
+            },
+            "required": ["contract", "assignment", "skipped"],
+            "additionalProperties": false
+        },
+        "assignment_held": {
+            "type": "object",
+            "properties": {
+                "ref": {
+                    "$ref": "#/$defs/ref"
+                },
+                "relation": {
+                    "enum": ["same", "within", "contains"]
+                },
+                "assignment_id": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "state": {
+                    "enum": ["open", "taken", "handed_in"]
+                },
+                "assignee": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/person"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "due_on": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/date"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "title": {
+                    "type": ["string", "null"],
+                    "maxLength": 120
+                },
+                "mine": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "ref",
+                "relation",
+                "assignment_id",
+                "state",
+                "assignee",
+                "due_on",
+                "title",
+                "mine"
+            ],
+            "additionalProperties": false
+        },
+        "assignment_held_response": {
+            "type": "object",
+            "properties": {
+                "contract": {
+                    "const": 1
+                },
+                "language": {
+                    "$ref": "#/$defs/language"
+                },
+                "owner": {
+                    "$ref": "#/$defs/owner"
+                },
+                "held": {
+                    "type": "array",
+                    "maxItems": 50,
+                    "items": {
+                        "$ref": "#/$defs/assignment_held"
+                    }
+                }
+            },
+            "required": ["contract", "language", "owner", "held"],
+            "additionalProperties": false
+        },
+        "glossary_response": {
+            "type": "object",
+            "properties": {
+                "contract": {
+                    "const": 1
+                },
+                "language": {
+                    "$ref": "#/$defs/language"
+                },
+                "terms": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "source": {
+                                "type": "string"
+                            },
+                            "target": {
+                                "type": "string"
+                            },
+                            "note": {
+                                "type": "string",
+                                "maxLength": 2000
+                            }
+                        },
+                        "required": ["source", "target", "note"],
+                        "additionalProperties": false
+                    }
+                }
+            },
+            "required": ["contract", "language", "terms"],
+            "additionalProperties": false
+        },
+        "item_changed": {
+            "type": "object",
+            "properties": {
+                "item": {
+                    "type": "object",
+                    "properties": {
+                        "language": {
+                            "$ref": "#/$defs/language"
+                        },
+                        "owner": {
+                            "$ref": "#/$defs/owner"
+                        },
+                        "kind": {
+                            "$ref": "#/$defs/kind"
+                        },
+                        "ref": {
+                            "$ref": "#/$defs/ref"
+                        },
+                        "within": {
+                            "type": "array",
+                            "maxItems": 32,
+                            "items": {
+                                "$ref": "#/$defs/ref"
+                            }
+                        },
+                        "title": {
+                            "type": ["string", "null"]
+                        }
+                    },
+                    "required": ["language", "owner", "kind", "ref", "within", "title"],
+                    "additionalProperties": false
+                },
+                "result": {
+                    "enum": [
+                        "saved",
+                        "confirmed",
+                        "handed_in",
+                        "published",
+                        "checked",
+                        "accepted",
+                        "returned",
+                        "withdrawn",
+                        "restored",
+                        "discarded",
+                        "queued"
+                    ]
+                },
+                "actor_id": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "context": {
+                    "type": "object",
+                    "properties": {
+                        "note": {
+                            "type": "string",
+                            "maxLength": 2000
+                        },
+                        "written_by": {
+                            "type": "integer",
+                            "minimum": 0
+                        },
+                        "as": {
+                            "enum": ["person", "model"]
+                        },
+                        "via": {
+                            "enum": ["person", "agent"]
+                        },
+                        "at": {
+                            "$ref": "#/$defs/time"
+                        }
+                    },
+                    "required": ["note", "written_by", "as", "via"],
+                    "additionalProperties": false
+                }
+            },
+            "required": ["item", "result", "actor_id", "context"],
+            "additionalProperties": false
+        },
+        "assignment_hook": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "revision": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "language": {
+                    "$ref": "#/$defs/language"
+                },
+                "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                },
+                "note": {
+                    "type": "string",
+                    "maxLength": 2000
+                },
+                "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 200,
+                    "items": {
+                        "$ref": "#/$defs/assignment_item"
+                    }
+                },
+                "state": {
+                    "enum": ["open", "taken", "handed_in", "done", "given_back", "lapsed"]
+                },
+                "assignee": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/person"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "publishes": {
+                    "type": "boolean"
+                },
+                "due_on": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/date"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "taken_at": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/time"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "last_activity_at": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/time"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "closed_at": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/time"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "created_by": {
+                    "$ref": "#/$defs/person"
+                },
+                "created_at": {
+                    "$ref": "#/$defs/time"
+                },
+                "external_ref": {
+                    "type": ["string", "null"],
+                    "maxLength": 191
+                }
+            },
+            "required": [
+                "id",
+                "revision",
+                "language",
+                "title",
+                "note",
+                "items",
+                "state",
+                "assignee",
+                "publishes",
+                "due_on",
+                "taken_at",
+                "last_activity_at",
+                "closed_at",
+                "created_by",
+                "created_at",
+                "external_ref"
+            ],
+            "additionalProperties": false
+        },
+        "assignment_changed": {
+            "type": "object",
+            "properties": {
+                "after": {
+                    "$ref": "#/$defs/assignment_hook"
+                },
+                "before": {
+                    "oneOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "$ref": "#/$defs/assignment_hook"
+                        }
+                    ]
+                },
+                "event": {
+                    "enum": [
+                        "created",
+                        "taken",
+                        "given",
+                        "extended",
+                        "handed_in",
+                        "returned",
+                        "done",
+                        "closed",
+                        "given_back",
+                        "lapsed"
+                    ]
+                },
+                "actor_id": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "context": {
+                    "type": "object",
+                    "properties": {
+                        "note": {
+                            "type": "string",
+                            "maxLength": 2000
+                        },
+                        "items": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "owner": {
+                                        "$ref": "#/$defs/owner"
+                                    },
+                                    "ref": {
+                                        "$ref": "#/$defs/ref"
+                                    }
+                                },
+                                "required": ["owner", "ref"],
+                                "additionalProperties": false
+                            }
+                        },
+                        "via": {
+                            "enum": ["person", "agent"]
+                        }
+                    },
+                    "required": ["note", "items"],
+                    "additionalProperties": false
+                }
+            },
+            "required": ["after", "before", "event", "actor_id", "context"],
+            "additionalProperties": false
+        },
+        "assignment_due": {
+            "type": "object",
+            "properties": {
+                "assignment": {
+                    "$ref": "#/$defs/assignment_hook"
+                },
+                "when": {
+                    "enum": ["three_days", "today"]
+                }
+            },
+            "required": ["assignment", "when"],
+            "additionalProperties": false
+        },
+        "machine_check": {
+            "type": "object",
+            "properties": {
+                "at": {
+                    "$ref": "#/$defs/time"
+                },
+                "by": {
+                    "$ref": "#/$defs/person"
+                },
+                "worker": {
+                    "oneOf": [
+                        {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._:/()+-]{0,79}$"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "note": {
+                    "type": "string",
+                    "maxLength": 2000
+                },
+                "doubts": {
+                    "type": "array",
+                    "maxItems": 200,
+                    "uniqueItems": true,
+                    "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,191}$"
+                    }
+                }
+            },
+            "required": ["at", "by", "worker", "note", "doubts"],
+            "additionalProperties": false
+        },
+        "confirm_request": {
+            "type": "object",
+            "properties": {
+                "language": {
+                    "$ref": "#/$defs/language"
+                },
+                "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "ref": {
+                                "$ref": "#/$defs/ref"
+                            },
+                            "revision": {
+                                "type": "integer",
+                                "minimum": 0
+                            }
+                        },
+                        "required": ["ref", "revision"],
+                        "additionalProperties": false
+                    },
+                    "uniqueItems": true
+                }
+            },
+            "required": ["language", "items"],
+            "additionalProperties": false
+        },
+        "confirm_response": {
+            "type": "object",
+            "properties": {
+                "contract": {
+                    "const": 1
+                },
+                "language": {
+                    "$ref": "#/$defs/language"
+                },
+                "results": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "items": {
+                        "oneOf": [
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "ref": {
+                                        "$ref": "#/$defs/ref"
+                                    },
+                                    "result": {
+                                        "const": "confirmed"
+                                    }
+                                },
+                                "required": ["ref", "result"],
+                                "additionalProperties": false
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "ref": {
+                                        "$ref": "#/$defs/ref"
+                                    },
+                                    "error": {
+                                        "type": "object",
+                                        "properties": {
+                                            "code": {
+                                                "type": "string"
+                                            },
+                                            "message": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": ["code", "message"],
+                                        "additionalProperties": false
+                                    }
+                                },
+                                "required": ["ref", "error"],
+                                "additionalProperties": false
+                            }
+                        ]
+                    }
+                }
+            },
+            "required": ["contract", "language", "results"],
+            "additionalProperties": false
+        },
+        "mcp_arguments": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "enum": [
+                        "summary",
+                        "items",
+                        "item",
+                        "save",
+                        "publish",
+                        "check",
+                        "withdraw",
+                        "discard",
+                        "history",
+                        "version",
+                        "confirm",
+                        "accept",
+                        "return",
+                        "restore",
+                        "people",
+                        "grants",
+                        "grant",
+                        "withdraw_grant",
+                        "suggestions",
+                        "decide_suggestion",
+                        "take_back"
+                    ]
+                },
+                "language": {
+                    "$ref": "#/$defs/language"
+                },
+                "ref": {
+                    "$ref": "#/$defs/ref"
+                },
+                "filter": {
+                    "enum": [
+                        "all",
+                        "missing",
+                        "to_review",
+                        "reviewed",
+                        "source_changed",
+                        "has_draft",
+                        "submitted",
+                        "suggestions",
+                        "waiting"
+                    ]
+                },
+                "kind": {
+                    "$ref": "#/$defs/kind"
+                },
+                "search": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "within": {
+                    "$ref": "#/$defs/ref"
+                },
+                "refs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "items": {
+                        "$ref": "#/$defs/ref"
+                    }
+                },
+                "orderby": {
+                    "enum": ["title", "updated"]
+                },
+                "page": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "per_page": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50
+                },
+                "passages": {
+                    "oneOf": [
+                        {
+                            "enum": ["all", "changed", "doubted"]
+                        },
+                        {
+                            "type": "array",
+                            "maxItems": 500,
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "key": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9_.:-]{1,191}$"
+                                    },
+                                    "fingerprint": {
+                                        "type": "string",
+                                        "pattern": "^[a-f0-9]{16,64}$"
+                                    },
+                                    "text": {
+                                        "type": "string",
+                                        "maxLength": 65536
+                                    }
+                                },
+                                "required": ["key", "fingerprint", "text"],
+                                "additionalProperties": false
+                            },
+                            "minItems": 1
+                        }
+                    ]
+                },
+                "from": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200
+                },
+                "source_hash": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                },
+                "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "version": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "version_id": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "doubts": {
+                    "type": "array",
+                    "maxItems": 200,
+                    "uniqueItems": true,
+                    "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,191}$"
+                    }
+                },
+                "note": {
+                    "type": "string",
+                    "maxLength": 2000
+                },
+                "replace_person_version": {
+                    "type": "boolean"
+                },
+                "worker": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._:/()+-]{0,79}$"
+                },
+                "check": {
+                    "type": "object",
+                    "properties": {
+                        "note": {
+                            "type": "string",
+                            "maxLength": 2000
+                        },
+                        "doubts": {
+                            "type": "array",
+                            "maxItems": 200,
+                            "uniqueItems": true,
+                            "items": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9_.:-]{1,191}$"
+                            }
+                        }
+                    },
+                    "required": ["doubts"],
+                    "additionalProperties": false
+                },
+                "as": {
+                    "enum": ["model", "person"]
+                },
+                "user_id": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "role": {
+                    "enum": ["reviewer", "editor"]
+                },
+                "scope": {
+                    "$ref": "#/$defs/scope"
+                },
+                "expires_at": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/time"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "grant_id": {
+                    "type": "string",
+                    "pattern": "^g[a-f0-9]{12}$"
+                },
+                "state": {
+                    "enum": ["open", "applied", "declined"]
+                },
+                "suggestion_id": {
+                    "type": "integer",
+                    "minimum": 1
+                }
+            },
+            "required": ["action"],
+            "additionalProperties": false
+        }
+    }
+}

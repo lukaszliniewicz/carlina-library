@@ -1,0 +1,40 @@
+/* The reader before it runs: the sheet it shows while a book loads, filling its host. Printed after free-library-boot.css. */
+.free-library-boot.free-library-boot--reader {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    max-width: none;
+    padding: 1rem;
+    overflow: hidden;
+    background: var(--iarf-appearance-sunken, rgba(128, 128, 128, 0.08));
+}
+.free-library-boot--reader > div {
+    width: 100%;
+    max-width: 42rem;
+}
+.free-library-boot__sheet {
+    aspect-ratio: 1 / 1.3;
+    padding: 2rem;
+    border-radius: 0.25rem;
+    background: var(--iarf-appearance-surface, #fff);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+.free-library-boot__sheet > .free-library-boot__block + .free-library-boot__block {
+    margin-top: 0.75rem;
+}
+.free-library-boot__sheet > .free-library-boot__block:first-child {
+    width: 50%;
+    height: 1.5rem;
+    margin-bottom: 2rem;
+}
+.free-library-boot__sheet > .free-library-boot__block:nth-child(4n + 1):not(:first-child) {
+    width: 66.667%;
+}
+@media (min-width: 640px) {
+    .free-library-boot.free-library-boot--reader {
+        padding: 2rem;
+    }
+    .free-library-boot__sheet {
+        padding: 3rem;
+    }
+}

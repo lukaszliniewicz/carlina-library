@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-08-21",
+  "state": "complete_locally_not_deployed",
+  "work_items": [
+    { "id": "P0-01", "state": "complete" },
+    { "id": "P0-02", "state": "complete" },
+    { "id": "P0-03", "state": "complete" },
+    { "id": "P0-04", "state": "complete" },
+    { "id": "P0-05", "state": "complete" },
+    { "id": "P0-06", "state": "complete" },
+    { "id": "P0-07", "state": "complete" },
+    { "id": "P0-08", "state": "complete" },
+    { "id": "P0-09", "state": "complete" },
+    { "id": "P0-10", "state": "complete" }
+  ],
+  "exit_gate": [
+    {
+      "id": "iarf_compatibility_matrix",
+      "state": "satisfied_locally",
+      "evidence": [
+        "tests/policy-legacy-matrix.test.php",
+        "tests/policy-optional-integrations.test.php",
+        "../iarf_network/tests/lms_free_library_compatibility_contract_test.php"
+      ]
+    },
+    {
+      "id": "neutral_optional_integrations_absent",
+      "state": "satisfied_locally",
+      "evidence": [
+        "tests/installation-context-contract.test.php",
+        "tests/feature-registry-contract.test.php",
+        "tests/policy-optional-integrations.test.php"
+      ]
+    },
+    {
+      "id": "accepted_ownership_and_authorization_semantics",
+      "state": "satisfied",
+      "evidence": [
+        "docs/adr/0003-policy-vocabulary-and-legacy-mapping.md",
+        "docs/adr/0004-policy-decision-contract.md",
+        "docs/adr/0006-lms-projection-authority-boundary.md"
+      ]
+    },
+    {
+      "id": "protected_route_observability",
+      "state": "satisfied_locally",
+      "evidence": [
+        "docs/inventory/runtime-state.v1.json",
+        "tests/phase0-contract-inventory.test.php",
+        "tests/rest-controller-regressions.php",
+        "tests/reader-delivery-regression.php",
+        "tests/media-capability-regression.php"
+      ]
+    },
+    {
+      "id": "public_release_blockers_known",
+      "state": "satisfied_release_closed",
+      "evidence": [
+        "docs/inventory/open-source-readiness.v1.json",
+        "scripts/audit-open-source-readiness.mjs",
+        "tests/open-source-readiness.test.mjs"
+      ]
+    },
+    {
+      "id": "static_analysis_debt_ratcheted",
+      "state": "satisfied_locally",
+      "evidence": [
+        "docs/STATIC_ANALYSIS.md",
+        "docs/inventory/eslint-baseline.v1.json",
+        "docs/inventory/phpcs-security-baseline.v1.json",
+        "tests/static-analysis-contract.test.mjs"
+      ]
+    }
+  ],
+  "carried_constraints": [
+    {
+      "id": "remote_retained_artifact",
+      "state": "externally_blocked",
+      "planned_home": "Phase 2 release evidence",
+      "reason": "GitHub-hosted jobs do not start while the account billing or spending-limit condition remains."
+    },
+    {
+      "id": "production_derived_fixture",
+      "state": "operator_authorization_required",
+      "planned_home": "Release evidence",
+      "reason": "A real fixture requires an explicitly authorized local dump plus manual privacy and provenance review."
+    },
+    {
+      "id": "public_release_decisions",
+      "state": "owner_decisions_required",
+      "planned_home": "Phase 2 public-release hygiene",
+      "reason": "RIGHTS-001, NOTICE-002, DOCS-004, GOV-005, and RELEASE-006 remain open."
+    },
+    {
+      "id": "production_lms_migration",
+      "state": "operator_authorization_required",
+      "planned_home": "Host production release gate",
+      "reason": "The host state migration is backup-gated and owned LMS projections intentionally remain fail closed until it is applied and reverified."
+    }
+  ]
+}

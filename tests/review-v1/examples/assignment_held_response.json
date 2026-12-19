@@ -1,0 +1,17 @@
+{
+    "contract": 1,
+    "language": "pl",
+    "owner": "site",
+    "held": [
+        {
+            "ref": "page.42",
+            "relation": "same",
+            "assignment_id": 12,
+            "state": "taken",
+            "assignee": { "id": 1049, "name": "test5" },
+            "due_on": "2026-12-26",
+            "title": null,
+            "mine": false
+        }
+    ]
+}

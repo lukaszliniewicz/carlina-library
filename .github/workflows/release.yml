@@ -1,0 +1,142 @@
+name: Release
+
+# Runs only in the public repository (lukaszliniewicz/carlina-library). In the
+# private maintainer repository the job is skipped, so a tag pushed there does
+# nothing.
+on:
+    push:
+        tags:
+            - 'v*'
+    workflow_dispatch:
+        inputs:
+            tag:
+                description: 'Existing tag to release, for example v1.7.183'
+                required: true
+                type: string
+
+permissions:
+    contents: read
+
+concurrency:
+    group: release-${{ inputs.tag || github.ref_name }}
+    cancel-in-progress: false
+
+jobs:
+    release:
+        name: Build and publish the release
+        if: github.repository == 'lukaszliniewicz/carlina-library'
+        runs-on: ubuntu-24.04
+        timeout-minutes: 30
+        permissions:
+            contents: write
+            id-token: write
+            attestations: write
+        env:
+            RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+
+        steps:
+            - name: Check out the tag
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  ref: ${{ env.RELEASE_TAG }}
+                  persist-credentials: false
+
+            - name: Refuse a tag that does not match the plugin version
+              shell: bash
+              run: |
+                  set -Eeuo pipefail
+                  header_version="$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*\([^[:space:]]*\).*$/\1/p' free-library/free-library.php | head -n 1)"
+                  constant_version="$(sed -n "s/^define([[:space:]]*'FREE_LIBRARY_VERSION'[[:space:]]*,[[:space:]]*'\([^']*\)'[[:space:]]*);/\1/p" free-library/free-library.php | head -n 1)"
+                  tag_version="${RELEASE_TAG#v}"
+                  if [ -z "$header_version" ]; then
+                    printf 'Could not read the plugin header version.\n' >&2
+                    exit 1
+                  fi
+                  if [ "$tag_version" != "$header_version" ]; then
+                    printf 'Release tag %s does not match the plugin header version %s.\n' "$RELEASE_TAG" "$header_version" >&2
+                    exit 1
+                  fi
+                  if [ -n "$constant_version" ] && [ "$constant_version" != "$header_version" ]; then
+                    printf 'FREE_LIBRARY_VERSION %s disagrees with the plugin header %s.\n' "$constant_version" "$header_version" >&2
+                    exit 1
+                  fi
+
+            - name: Set up Node
+              uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+              with:
+                  node-version: '24.18.0'
+                  package-manager-cache: false
+
+            - name: Set up pinned npm
+              run: npm install --global npm@11.16.0
+
+            - name: Set up PHP
+              uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+              with:
+                  php-version: '8.2'
+                  extensions: gd, mysqli, zip, exif, intl, mbstring, xml, xsl, fileinfo
+                  tools: composer:2.10.2
+                  coverage: none
+
+            - name: Install gettext
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install --yes gettext
+
+            - name: Install verified WP-CLI
+              run: |
+                  set -euo pipefail
+                  cli_path="$RUNNER_TEMP/iarf-wp-cli-2.12.0.phar"
+                  curl --fail --show-error --location --proto '=https' --proto-redir '=https' --tlsv1.2 \
+                    --output "$cli_path" \
+                    'https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar'
+                  printf '%s  %s\n' 'ce34ddd838f7351d6759068d09793f26755463b4a4610a5a5c0a97b68220d85c' "$cli_path" | sha256sum --check
+                  printf 'IARF_WP_CLI=%s\n' "$cli_path" >> "$GITHUB_ENV"
+
+            - name: Install locked Node dependencies
+              run: npm ci
+
+            - name: Install locked PHP dependencies
+              run: composer --working-dir=free-library install --no-dev --no-interaction --no-progress --prefer-dist --no-plugins
+
+            - name: Build and verify the plugin ZIP
+              run: npm run zip
+
+            # Syft, via anchore/sbom-action, reads package-lock.json and
+            # composer.lock in one pass and writes one CycloneDX document for
+            # both ecosystems. `npm sbom` covers only npm, so it would need a
+            # second generator (cyclonedx-php-composer) and a merge tool.
+            - name: Generate the CycloneDX SBOM
+              uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
+              with:
+                  path: .
+                  format: cyclonedx-json
+                  output-file: dist/free-library.sbom.cdx.json
+                  artifact-name: free-library.sbom.cdx.json
+                  upload-artifact: false
+                  upload-release-assets: false
+                  dependency-snapshot: false
+
+            - name: Write the checksums
+              working-directory: dist
+              run: sha256sum free-library.zip free-library.sbom.cdx.json > SHA256SUMS.txt
+
+            - name: Attest the ZIP and the SBOM
+              uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+              with:
+                  subject-path: |
+                      dist/free-library.zip
+                      dist/free-library.sbom.cdx.json
+
+            - name: Publish the GitHub release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  set -Eeuo pipefail
+                  gh release create "$RELEASE_TAG" \
+                    --verify-tag \
+                    --title "Carlina Library $RELEASE_TAG" \
+                    --generate-notes \
+                    dist/free-library.zip \
+                    dist/SHA256SUMS.txt \
+                    dist/free-library.sbom.cdx.json

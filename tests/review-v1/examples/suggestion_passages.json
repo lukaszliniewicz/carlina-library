@@ -1,0 +1,32 @@
+{
+    "contract": 1,
+    "ref": "page.42",
+    "kind": "page",
+    "title": "Historia IARF",
+    "language": "pl",
+    "dir": "ltr",
+    "passages": [
+        {
+            "key": "block:0.2:1",
+            "label": "Akapit 2",
+            "context": "Pod nagłówkiem „Miejsce”",
+            "format": "html",
+            "line_breaks": null,
+            "english": "The <a href=\"https://iarf.net/about/\">International Association for Religious Freedom</a> was founded in <strong>1900</strong>.",
+            "text": "<a href=\"https://iarf.net/about/\">Międzynarodowe Stowarzyszenie ds. Wolności Religijnej</a> powstało w <strong>1900</strong> r.",
+            "fingerprint": "c1a2b3d4e5f60718293a4b5c6d7e8f90",
+            "live_fingerprint": "a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4"
+        },
+        {
+            "key": "block:0.5:1",
+            "label": "Menu: O nas, Historia",
+            "context": null,
+            "format": "text",
+            "line_breaks": 2,
+            "english": "About us\nHistory\nContact",
+            "text": "O nas\nHistoria\nKontakt",
+            "fingerprint": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+            "live_fingerprint": "1a2b3c4d5e6f708192a3b4c5d6e7f8a9"
+        }
+    ]
+}

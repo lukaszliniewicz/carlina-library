@@ -1,0 +1,67 @@
+/*
+ * Host adapter: the host site's own chrome yields to a Library workspace
+ * or reader, and the first-paint skeleton uses the host interface fonts.
+ *
+ * Loaded only when the site's host adapter is `iarf` (the option
+ * free_library_host_adapter, read through its filter). A neutral host loads
+ * nothing here: the plugin's own full-viewport container covers the page, and
+ * no generic theme class is restyled on its behalf.
+ */
+
+@media (scripting: enabled) {
+    /* Reader: the reading shell owns the screen, so the host chrome steps aside. */
+    body.free-library-reader-active .header,
+    body.free-library-reader-active .header-placeholder-spacer,
+    body.free-library-reader-active #iarf-universal-action-launcher,
+    body.free-library-reader-active #glt-translate-trigger,
+    body.free-library-reader-active .tool-container.iarf-translate-toolbar,
+    body.free-library-reader-active .iarf-network .fixed:has(.quick-message-widget-header) {
+        display: none !important;
+    }
+
+    /* My Library workspace: the site header gives way to the workspace. */
+    body.free-library-library-workspace-active .header,
+    body.free-library-library-workspace-active .header-placeholder-spacer {
+        display: none !important;
+    }
+
+    body.free-library-reader-active .site-content,
+    body.free-library-reader-active .entry-content,
+    body.free-library-reader-active .iarf-content,
+    body.free-library-reader-active .content-area,
+    body.free-library-library-workspace-active .site-content,
+    body.free-library-library-workspace-active .entry-content,
+    body.free-library-library-workspace-active .iarf-content,
+    body.free-library-library-workspace-active .content-area {
+        margin-top: 0 !important;
+        max-width: none !important;
+    }
+
+    body.free-library-reader-active .site-content,
+    body.free-library-library-workspace-active .site-content {
+        padding: 0 !important;
+    }
+
+    body.free-library-reader-active .entry-content > *,
+    body.free-library-library-workspace-active .entry-content > * {
+        margin-right: 0 !important;
+        margin-left: 0 !important;
+        max-width: none !important;
+    }
+}
+
+/* The host's app sidebar narrows the Library container beside it. */
+@media (scripting: enabled) and (min-width: 1024px) {
+    body.has-app-sidebar.free-library-reader-active #free-library-app-root.free-library-reader-host,
+    body.has-app-sidebar.free-library-library-workspace-active
+        #free-library-app-root.free-library-library-workspace-host {
+        left: var(--sidebar-width, 84px) !important;
+        width: calc(100vw - var(--sidebar-width, 84px)) !important;
+    }
+}
+
+/* The first-paint skeleton before the application's CSS arrives. */
+.free-library-boot {
+    --free-library-boot-heading-font: var(--iarf-font-heading);
+    --free-library-boot-body-font: var(--iarf-font-body);
+}

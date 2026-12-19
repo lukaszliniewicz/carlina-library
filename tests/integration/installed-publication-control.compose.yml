@@ -1,0 +1,62 @@
+services:
+    db:
+        image: ${FL_PUBLICATION_DB_IMAGE}
+        environment:
+            MYSQL_DATABASE: ${FL_PUBLICATION_DB_NAME}
+            MYSQL_USER: ${FL_PUBLICATION_DB_USER}
+            MYSQL_PASSWORD: ${FL_PUBLICATION_DB_PASSWORD}
+            MYSQL_ROOT_PASSWORD: ${FL_PUBLICATION_DB_ROOT_PASSWORD}
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    'if command -v mysql >/dev/null 2>&1; then c=mysql; else c=mariadb; fi; MYSQL_PWD="$$MYSQL_PASSWORD" "$$c" -h127.0.0.1 -u"$$MYSQL_USER" "$$MYSQL_DATABASE" -e "SELECT 1" >/dev/null',
+                ]
+            interval: 2s
+            timeout: 5s
+            retries: 45
+            start_period: 120s
+        volumes:
+            - database:/var/lib/mysql
+
+    wordpress:
+        image: wordpress:7.1.3-php8.2-apache@sha256:ebfc4b47343dec0494d947b87ff5fb557645552f1831bece71cb73ac3789b03e
+        depends_on:
+            db:
+                condition: service_healthy
+        environment: &wordpress_environment
+            WORDPRESS_DB_HOST: db:3306
+            WORDPRESS_DB_NAME: ${FL_PUBLICATION_DB_NAME}
+            WORDPRESS_DB_USER: ${FL_PUBLICATION_DB_USER}
+            WORDPRESS_DB_PASSWORD: ${FL_PUBLICATION_DB_PASSWORD}
+            WORDPRESS_CONFIG_EXTRA: "define('DISABLE_WP_CRON', true);"
+            FL_PUBLICATION_CONTROL: '1'
+            FL_PUBLICATION_DB_ENGINE: ${FL_PUBLICATION_DB_ENGINE}
+        volumes:
+            - wordpress_files:/var/www/html
+            - ${FL_PUBLICATION_FROZEN}/plugins/free-library:/var/www/html/wp-content/plugins/free-library:ro,z
+            - ${FL_PUBLICATION_FROZEN}/plugins/iarf-network:/var/www/html/wp-content/plugins/iarf-network:ro,z
+            - ${FL_PUBLICATION_FROZEN}/plugins/buddypress:/var/www/html/wp-content/plugins/buddypress:ro,z
+
+    cli:
+        image: wordpress:cli-2.12.0-php8.2@sha256:837d55d02196b5f4c92d236317c6d089ab1471348b31d1708888d444a0390979
+        profiles: ['cli']
+        user: '0:0'
+        environment: *wordpress_environment
+        working_dir: /var/www/html
+        entrypoint: ['wp']
+        volumes:
+            - wordpress_files:/var/www/html
+            - ${FL_PUBLICATION_FROZEN}/plugins/free-library:/var/www/html/wp-content/plugins/free-library:ro,z
+            - ${FL_PUBLICATION_FROZEN}/plugins/iarf-network:/var/www/html/wp-content/plugins/iarf-network:ro,z
+            - ${FL_PUBLICATION_FROZEN}/plugins/buddypress:/var/www/html/wp-content/plugins/buddypress:ro,z
+            - ${FL_PUBLICATION_FROZEN}/fixtures:/fixtures:ro,z
+
+volumes:
+    wordpress_files:
+    database:
+
+# The isolated network has no published ports and denies container egress.
+networks:
+    default:
+        internal: true

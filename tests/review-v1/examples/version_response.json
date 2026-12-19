@@ -1,0 +1,32 @@
+{
+    "contract": 1,
+    "version": {
+        "id": 12,
+        "published_at": "2026-11-30T14:05:00Z",
+        "mode": "model",
+        "written_by": null,
+        "accepted_by": null,
+        "accepted_via": null,
+        "published_by": {
+            "id": 1,
+            "name": "Luke Liniewicz"
+        },
+        "machine_checked": null,
+        "source_hash": "3f7a9c1e5b8d2f4a6c0e9b7d1f3a5c7e8b2d4f6a0c1e3b5d7f9a2c4e6b8d0f1a",
+        "current": true,
+        "passages": [
+            {
+                "key": "block:0.2:1",
+                "label": "Akapit 2",
+                "format": "html",
+                "text": "<a href=\"https://iarf.net/about/\">Międzynarodowe Stowarzyszenie na rzecz Wolności Religijnej</a> powstało w <strong>1900</strong> roku."
+            },
+            {
+                "key": "block:0.5:1",
+                "label": "Menu: O nas, Historia",
+                "format": "text",
+                "text": "O nas\nHistoria\nKontakt"
+            }
+        ]
+    }
+}

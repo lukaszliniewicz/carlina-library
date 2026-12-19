@@ -1,0 +1,55 @@
+<?php
+/** Analysis-only optional host contract; never loaded by the plugin. */
+class IARF_Library_Share_Notification_Gateway {
+	public static function contract_version(): int {}
+	/** @return 'sent'|'skipped'|'retry'|'cancelled' */
+	public static function deliver( int $grant_id, string $channel ): string {}
+}
+
+/** BuddyPress 14.5.0 notification and email entry points. */
+class BP_Notifications_Notification {
+	/** @return array<object>|null Native wpdb results, including failed reads. */
+	public static function get( array $args = array() ) {}
+}
+/** @return bool */
+function bp_is_active( $component = '', $feature = '' ) {}
+/** @return int|false */
+function bp_notifications_add_notification( $args = array() ) {}
+/** @return string */
+function bp_core_current_time( $gmt = true ) {}
+/** @return bool|WP_Error */
+function bp_send_email( $type, $to, $args = array() ) {}
+/** @return object|WP_Error */
+function bp_get_email( $type ) {}
+/** @return string */
+function bp_get_email_post_type() {}
+/** @return string */
+function bp_get_email_tax_type() {}
+/** @return int */
+function bp_displayed_user_id() {}
+
+/** @return bool */
+function bp_is_user() {}
+/**
+ * @param array<string,mixed>|string $args Navigation configuration.
+ * @param string $component Host component.
+ * @return null|false
+ */
+function bp_core_new_nav_item( $args, $component = 'members' ) {}
+/**
+ * Build the displayed user's URL for optional component/action path chunks.
+ *
+ * @param array<string,mixed> $path_chunks Profile component/action path.
+ * @return string
+ */
+function bp_displayed_user_url( $path_chunks = array() ) {}
+/**
+ * @param mixed $templates Native host casts the supplied value to a template list.
+ * @return mixed Native template completion or termination; callers discard it.
+ */
+function bp_core_load_template( $templates ) {}
+/**
+ * @param int|string|bool $user_id_or_username Native host identity selector.
+ * @return string|bool
+ */
+function bp_core_get_user_displayname( $user_id_or_username ) {}

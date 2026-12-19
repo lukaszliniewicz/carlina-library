@@ -1,0 +1,39 @@
+{
+  "format": "carlina-library-catalogue",
+  "schema_version": 1,
+  "scope": "public",
+  "section": "localizations",
+  "watermark": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "cursor": "eyJ2IjoxLCJzZWN0aW9uIjoibG9jYWxpemF0aW9ucyIsInNjb3BlIjoicHVibGljIiwid2F0ZXJtYXJrIjoiYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEiLCJhZnRlciI6WzEsMjBdfQ",
+  "next_cursor": null,
+  "record_count": 1,
+  "records": [
+    {
+      "id": "localization:an-example-book:pl",
+      "item": "item:an-example-book",
+      "language_code": "pl",
+      "title": null,
+      "description": null,
+      "workflow_status": null,
+      "source_hash": null,
+      "is_stale": null,
+      "provenance": null,
+      "managed_by": null,
+      "content_revision": null,
+      "published_title": "Przykładowa książka",
+      "published_description": null,
+      "published_source_hash": "published-localization-hash",
+      "published_revision": 3,
+      "published_at": "2026-02-02T00:00:00Z",
+      "working": null,
+      "published_mode": "ltr",
+      "published_unit_hashes": ["hash-one"],
+      "origin": {
+        "id": 20,
+        "created_at": "2026-01-10T00:00:00Z",
+        "modified_at": "2026-02-02T00:00:00Z"
+      }
+    }
+  ],
+  "page_sha256": "1212121212121212121212121212121212121212121212121212121212121212"
+}

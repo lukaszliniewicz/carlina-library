@@ -1,0 +1,2035 @@
+<?php
+/**
+ * Protected, transport-free source-scan session and observation persistence.
+ *
+ * ADR-0034 deliberately keeps this service detached from enumeration, jobs,
+ * routes, and catalogue ownership.
+ *
+ * @package FreeLibrary
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+if ( ! class_exists( 'Free_Library_Transaction_State', false ) ) {
+	require_once __DIR__ . '/class-free-library-transaction-state.php';
+}
+
+if ( ! class_exists( 'Free_Library_Source_Canonical_JSON' ) ) {
+	require_once __DIR__ . '/class-free-library-source-canonical-json.php';
+}
+if ( ! class_exists( 'Free_Library_Local_Mount_Allowlist' ) ) {
+	require_once __DIR__ . '/class-free-library-local-mount-allowlist.php';
+}
+
+/**
+ * Persist protected scan sessions, observations and membership evidence.
+ *
+ * @phpstan-type RawRecord array<array-key,mixed>
+ */
+final class Free_Library_Source_Scan_Store {
+	const SCHEMA_VERSION           = 1;
+	const SOURCE_SCHEMA_VERSION    = 11;
+	const ENTRY_FINGERPRINT_DOMAIN = 'free-library/source-scan-entry/v1';
+	const FINDING_EVIDENCE_DOMAIN  = 'free-library/source-scan-finding-evidence/v1';
+	const MAX_COUNT                = 9007199254740991;
+	const MAX_SCAN_REF_BYTES       = 191;
+	const MAX_PAGE_SIZE            = 100;
+
+	/**
+	 * Generic database port with capability checks, not a native wpdb guarantee.
+	 *
+	 * @var object
+	 */
+	private $wpdb;
+	/**
+	 * Validated canonical table prefix.
+	 *
+	 * @var string
+	 */
+	private $table_prefix;
+	/**
+	 * Optional raw verifier dependency whose report is admitted on use.
+	 *
+	 * @var mixed
+	 */
+	private $schema_verifier;
+	/**
+	 * Callable whose raw output is validated before UUID use.
+	 *
+	 * @var callable
+	 */
+	private $uuid_factory;
+	/**
+	 * Callable whose raw output is validated before timestamp use.
+	 *
+	 * @var callable
+	 */
+	private $clock;
+	/**
+	 * Whether this store retains its owned transaction state.
+	 *
+	 * @var bool
+	 */
+	private $in_transaction = false;
+
+	/**
+	 * Configure the generic database port and optional raw dependency overrides.
+	 *
+	 * @param object $wpdb Generic object port; method results and public cells remain raw.
+	 * @param string $table_prefix Per-site WordPress prefix.
+	 * @param mixed  $schema_verifier Raw optional read-only verifier dependency; its report is admitted later.
+	 * @param mixed  $uuid_factory Raw optional UUID factory; callback output is admitted later.
+	 * @param mixed  $clock Raw optional clock factory; callback output is admitted later.
+	 * @throws InvalidArgumentException When the database port, prefix or verifier is invalid.
+	 */
+	public function __construct( object $wpdb, string $table_prefix, $schema_verifier = null, $uuid_factory = null, $clock = null ) {
+		if ( ! method_exists( $wpdb, 'prepare' ) || ! method_exists( $wpdb, 'query' ) || ! method_exists( $wpdb, 'get_row' ) || ! method_exists( $wpdb, 'get_results' ) || ! preg_match( '/^[A-Za-z0-9_]+$/D', $table_prefix ) || strlen( $table_prefix ) > 64 || ( null !== $schema_verifier && ! is_callable( $schema_verifier ) && ! method_exists( $schema_verifier, 'verify' ) ) ) {
+			throw new InvalidArgumentException( 'Invalid source scan store dependency.' );
+		}
+		$this->wpdb            = $wpdb;
+		$this->table_prefix    = substr( $table_prefix, -strlen( 'free_library_' ) ) === 'free_library_' ? $table_prefix : $table_prefix . 'free_library_';
+		$this->schema_verifier = $schema_verifier;
+		$this->uuid_factory    = is_callable( $uuid_factory ) ? $uuid_factory : static function (): string {
+			$bytes    = random_bytes( 16 );
+			$bytes[6] = chr( ( ord( $bytes[6] ) & 0x0f ) | 0x40 );
+			$bytes[8] = chr( ( ord( $bytes[8] ) & 0x3f ) | 0x80 );
+			$hex      = bin2hex( $bytes );
+			return substr( $hex, 0, 8 ) . '-' . substr( $hex, 8, 4 ) . '-' . substr( $hex, 12, 4 ) . '-' . substr( $hex, 16, 4 ) . '-' . substr( $hex, 20 );
+		};
+		$this->clock           = is_callable( $clock ) ? $clock : static function (): string {
+			return gmdate( 'Y-m-d H:i:s' );
+		};
+	}
+
+	/**
+	 * Create or reread one immutable scan-session candidate.
+	 *
+	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
+	 * @return array<string,mixed>
+	 */
+	public function create_session( array $request ): array {
+		$candidate = $this->validate_create( $request );
+		if ( null === $candidate ) {
+			return self::failure( 'invalid_request' );
+		}
+		$timestamp = $this->now();
+		if ( null === $timestamp ) {
+			return self::failure( 'invalid_request' );
+		}
+		$failure = $this->schema_ready();
+		$tables  = $this->tables();
+		if ( null !== $failure || null === $tables ) {
+			return $failure ?? self::failure( 'invalid_request' );
+		}
+		$existing = $this->read_session( $tables, $candidate['scan_fingerprint'] );
+		if ( 'accepted' === $existing['state'] ) {
+			return self::same_create( $existing['row'], $candidate ) ? self::success( $this->descriptor( $existing['row'] ) ) : self::failure( 'conflict', 'conflict' );
+		}
+		if ( 'not_found' !== $existing['state'] ) {
+			return self::failure( 'transient_failure', 'unavailable' ); }
+		if ( ! $this->insert_session( $tables, $candidate, $timestamp ) ) {
+			$retry = $this->read_session( $tables, $candidate['scan_fingerprint'] );
+			return 'accepted' === $retry['state'] ? ( self::same_create( $retry['row'], $candidate ) ? self::success( $this->descriptor( $retry['row'] ) ) : self::failure( 'conflict', 'conflict' ) ) : self::failure( 'transient_failure', 'unavailable' );
+		}
+		$readback = $this->read_session( $tables, $candidate['scan_fingerprint'] );
+		return 'accepted' === $readback['state'] && self::same_create( $readback['row'], $candidate ) ? self::success( $this->descriptor( $readback['row'] ) ) : self::failure( 'transient_failure', 'unavailable' );
+	}
+	/**
+	 * Read the current scan-session descriptor.
+	 *
+	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
+	 * @return array<string,mixed>
+	 */
+	public function inspect_session( array $request ): array {
+		$fingerprint = $this->validate_lookup( $request );
+		if ( null === $fingerprint ) {
+			return self::failure( 'invalid_request' );
+		}
+		$failure = $this->schema_ready();
+		$tables  = $this->tables();
+		if ( null !== $failure || null === $tables ) {
+			return $failure ?? self::failure( 'invalid_request' );
+		}
+		$row = $this->read_session( $tables, $fingerprint );
+		return 'accepted' === $row['state'] ? self::success( $this->descriptor( $row['row'] ) ) : self::failure( 'not_found' === $row['state'] ? 'not_found' : 'transient_failure', 'not_found' === $row['state'] ? 'failed' : 'unavailable' );
+	}
+	/**
+	 * Load the verified cursor for the requested session revision.
+	 *
+	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
+	 * @return array<string,mixed>
+	 */
+	public function load_cursor( array $request ): array {
+		if ( array_keys( $request ) !== array( 'schema_version', 'scan_ref', 'revision', 'cursor_fingerprint' ) || self::SCHEMA_VERSION !== ( $request['schema_version'] ?? null ) || ! self::valid_scan_ref( $request['scan_ref'] ?? null ) || ! self::valid_positive_input( $request['revision'] ?? null ) || ! self::valid_fingerprint( $request['cursor_fingerprint'] ?? null ) ) {
+			return self::failure( 'invalid_request' ); }
+		$failure = $this->schema_ready();
+		$tables  = $this->tables();
+		if ( null !== $failure || null === $tables ) {
+			return $failure ?? self::failure( 'transient_failure', 'unavailable' );
+		}
+		$row = $this->read_session( $tables, hash( 'sha256', $request['scan_ref'] ) );
+		if ( 'accepted' !== $row['state'] ) {
+			return self::failure( 'not_found' === $row['state'] ? 'not_found' : 'transient_failure', 'not_found' === $row['state'] ? 'failed' : 'unavailable' ); }
+		$session = $row['row'];
+		if ( self::positive_int( $request['revision'] ) !== $session['revision'] || ! hash_equals( $session['cursor_fingerprint'], $request['cursor_fingerprint'] ) ) {
+			return self::failure( 'conflict', 'conflict' ); }
+		$cursor = self::cursor_from_payload( $session['cursor_state'], $session['cursor_fingerprint'], $session['traversal_contract_version'] );
+		return null === $cursor ? self::failure( 'transient_failure', 'unavailable' ) : array(
+			'schema_version'     => self::SCHEMA_VERSION,
+			'state'              => 'ok',
+			'cursor'             => $cursor,
+			'cursor_fingerprint' => $session['cursor_fingerprint'],
+			'reason_code'        => 'accepted',
+		);
+	}
+	/**
+	 * Persist one bounded observation page under the session transaction.
+	 *
+	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
+	 * @return array<string,mixed>
+	 */
+	public function apply_page( array $request ): array {
+		$command = $this->validate_page( $request );
+		if ( null === $command ) {
+			return self::failure( 'invalid_request' );
+		}
+		$timestamp = $this->now();
+		if ( null === $timestamp ) {
+			return self::failure( 'invalid_request' );
+		}
+		$failure = $this->schema_ready();
+		$tables  = $this->tables();
+		if ( null !== $failure || null === $tables ) {
+			return $failure ?? self::failure( 'invalid_request' );
+		}
+		if ( ! $this->begin_transaction() ) {
+			return self::failure( 'transient_failure', 'unavailable' ); }
+		try {
+			$session_result = $this->read_session( $tables, $command['scan_fingerprint'], true );
+			if ( 'accepted' !== $session_result['state'] ) {
+				$this->rollback();
+				return self::failure( 'conflict', 'conflict' ); }
+			$session = $session_result['row'];
+			if ( ! $this->current_source_matches( $tables, $session ) ) {
+				$this->rollback();
+				return self::failure( 'conflict', 'conflict' ); }
+			$replay = $this->replayed_page( $tables, $session, $command );
+			if ( null !== $replay ) {
+				$this->rollback();
+				return $replay ? self::success( $this->descriptor( $session ) ) : self::failure( 'conflict', 'conflict' ); }
+			if ( ! $this->page_precondition( $session, $command ) ) {
+				$this->rollback();
+				return self::failure( 'conflict', 'conflict' ); }
+			if ( 0 === $command['delta'] && $session['cursor_fingerprint'] === $command['cursor_fingerprint'] ) {
+				$this->rollback();
+				return self::failure( 'invalid_request' ); }
+			$memberships = array();
+			foreach ( $command['observations'] as $observation ) {
+				$observation = self::bind_observation( $session, $observation );
+				if ( null === $observation ) {
+					$this->rollback();
+					return self::failure( 'transient_failure', 'unavailable' ); }
+				$existing_membership = $this->membership_exists_for_identity( $tables, $session, $observation );
+				if ( null === $existing_membership ) {
+					$this->rollback();
+					return self::failure( 'transient_failure', 'unavailable' ); }
+				if ( $existing_membership ) {
+					$this->rollback();
+					return self::failure( 'conflict', 'conflict' ); }
+				$object = $this->upsert_observation( $tables, $session, $observation, $timestamp );
+				if ( null === $object || ! $this->insert_membership( $tables, $session, $object, $observation['evidence_fingerprint'], $timestamp ) ) {
+					$this->rollback();
+					return self::failure( 'transient_failure', 'unavailable' ); }
+				$memberships[] = array(
+					'source_object_id'                   => $object['id'],
+					'object_uuid'                        => $object['object_uuid'],
+					'source_object_observation_revision' => $object['observation_revision'],
+					'evidence_fingerprint'               => $observation['evidence_fingerprint'],
+					'created_at'                         => $timestamp,
+				);
+			}
+			$next = $this->next_session( $session, $command, $timestamp );
+			if ( ! $this->cas_session_page( $tables, $session, $next ) ) {
+				$this->rollback();
+				return self::failure( 'conflict', 'conflict' ); }
+			$this->commit();
+			$postcondition = $this->page_postcondition( $tables, $next, $memberships );
+			return $postcondition ? self::success( $this->descriptor( $next ) ) : self::failure( 'transient_failure', 'unavailable' );
+		} catch ( Throwable $exception ) {
+			$this->rollback();
+			return self::failure( 'transient_failure', 'unavailable' );
+		}
+	}
+
+	/**
+	 * Apply one bounded mixed discovery page.  This additive command carries
+	 * findings without changing apply_page()'s observation-only contract.
+	 *
+	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
+	 * @return array<string,mixed>
+	 */
+	public function apply_discovery_page( array $request ): array {
+		$command = $this->validate_discovery_page( $request );
+		if ( null === $command ) {
+			return self::failure( 'invalid_request' );
+		}
+		$timestamp = $this->now();
+		if ( null === $timestamp ) {
+			return self::failure( 'invalid_request' );
+		}
+		$failure = $this->schema_ready();
+		$tables  = $this->tables();
+		if ( null !== $failure || null === $tables ) {
+			return $failure ?? self::failure( 'invalid_request' );
+		}
+		return $this->apply_discovery_page_command( $command, $tables, $timestamp, null );
+	}
+
+	/**
+	 * Apply one mixed discovery page while proving the exact ready-spool
+	 * authority used to produce it.  This additive operation is intentionally
+	 * separate from apply_discovery_page(), whose v1/v2 contract is unchanged.
+	 *
+	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
+	 * @return array<string,mixed>
+	 */
+	public function apply_ready_spool_discovery_page( array $request ): array {
+		$keys = array( 'schema_version', 'scan_ref', 'expected_revision', 'expected_cursor_fingerprint', 'expected_counts', 'next_cursor', 'observations', 'findings', 'actor', 'spool_authority' );
+		if ( array_keys( $request ) !== $keys || ! is_array( $request['spool_authority'] ?? null ) ) {
+			return self::failure( 'invalid_request' );
+		}
+		$authority = self::validate_spool_authority( $request['spool_authority'] );
+		$base      = $request;
+		unset( $base['spool_authority'] );
+		$command = $this->validate_discovery_page( $base );
+		if ( null === $command || 3 !== $command['cursor_version'] || null === $authority || ! self::cursor_spool_matches_authority( $command, $authority ) ) {
+			return self::failure( 'invalid_request' );
+		}
+		$timestamp = $this->now();
+		if ( null === $timestamp ) {
+			return self::failure( 'invalid_request' );
+		}
+		$failure = $this->schema_ready();
+		$tables  = $this->tables();
+		if ( null !== $failure || null === $tables ) {
+			return $failure ?? self::failure( 'invalid_request' );
+		}
+		return $this->apply_discovery_page_command( $command, $tables, $timestamp, $authority );
+	}
+
+	/**
+	 * Shared mixed-page transaction.  The authority branch runs only after the
+	 * existing replay proof and page precondition, so a committed final page can
+	 * replay after its spool has been purged and terminalization cannot invert
+	 * the session-first lock order.
+	 *
+	 * @param array<array-key,mixed>   $command Command record supplied by the owning operation.
+	 * @param array<string,string>     $tables Constructed canonical table mappings.
+	 * @param string                   $timestamp Timestamp.
+	 * @param array<string,mixed>|null $authority Supplied spool authority fields.
+	 * @return array<string,mixed>
+	 */
+	private function apply_discovery_page_command( array $command, array $tables, string $timestamp, ?array $authority ): array {
+		if ( ! $this->begin_transaction() ) {
+			return self::failure( 'transient_failure', 'unavailable' );
+		}
+		try {
+			$session_result = $this->read_session( $tables, $command['scan_fingerprint'], true );
+			if ( 'accepted' !== $session_result['state'] ) {
+				$this->rollback();
+				return self::failure( 'conflict', 'conflict' );
+			}
+			$session = $session_result['row'];
+			if ( ! $this->current_source_matches( $tables, $session ) ) {
+				$this->rollback();
+				return self::failure( 'conflict', 'conflict' );
+			}
+			$replay = $this->replayed_page( $tables, $session, $command );
+			if ( null !== $replay ) {
+				$this->rollback();
+				return $replay ? self::success( $this->descriptor( $session ) ) : self::failure( 'conflict', 'conflict' );
+			}
+			if ( ! $this->discovery_page_precondition( $session, $command ) ) {
+				$this->rollback();
+				return self::failure( 'conflict', 'conflict' );
+			}
+			if ( null !== $authority ) {
+				$spool = $this->ready_spool_for_page( $tables, $session, $authority );
+				if ( null === $spool ) {
+					$this->rollback();
+					return self::failure( 'conflict', 'conflict' );
+				}
+				if ( false === $spool ) {
+					$this->rollback();
+					return self::failure( 'transient_failure', 'unavailable' );
+				}
+			}
+			if ( 0 === $command['delta'] && $session['cursor_fingerprint'] === $command['cursor_fingerprint'] ) {
+				$this->rollback();
+				return self::failure( 'invalid_request' );
+			}
+			$memberships = array();
+			foreach ( $command['observations'] as $observation ) {
+				$observation = self::bind_observation( $session, $observation );
+				if ( null === $observation ) {
+					$this->rollback();
+					return self::failure( 'transient_failure', 'unavailable' );
+				}
+				$existing_membership = $this->membership_exists_for_identity( $tables, $session, $observation );
+				if ( null === $existing_membership ) {
+					$this->rollback();
+					return self::failure( 'transient_failure', 'unavailable' );
+				}
+				if ( $existing_membership ) {
+					$this->rollback();
+					return self::failure( 'conflict', 'conflict' );
+				}
+				$object = $this->upsert_observation( $tables, $session, $observation, $timestamp );
+				if ( null === $object || ! $this->insert_membership( $tables, $session, $object, $observation['evidence_fingerprint'], $timestamp ) ) {
+					$this->rollback();
+					return self::failure( 'transient_failure', 'unavailable' );
+				}
+				$memberships[] = array(
+					'source_object_id'                   => $object['id'],
+					'object_uuid'                        => $object['object_uuid'],
+					'source_object_observation_revision' => $object['observation_revision'],
+					'evidence_fingerprint'               => $observation['evidence_fingerprint'],
+					'created_at'                         => $timestamp,
+				);
+			}
+			$findings = array();
+			foreach ( $command['findings'] as $finding ) {
+				$exists = $this->finding_exists( $tables, $session, $finding['entry_fingerprint'] );
+				if ( null === $exists ) {
+					$this->rollback();
+					return self::failure( 'transient_failure', 'unavailable' );
+				}
+				if ( $exists ) {
+					$this->rollback();
+					return self::failure( 'conflict', 'conflict' );
+				}
+				if ( ! $this->insert_finding( $tables, $session, $finding, $timestamp ) ) {
+					$this->rollback();
+					return self::failure( 'transient_failure', 'unavailable' );
+				}
+				$findings[] = array(
+					'entry_fingerprint'    => $finding['entry_fingerprint'],
+					'evidence_fingerprint' => $finding['evidence_fingerprint'],
+					'reason_code'          => $finding['reason_code'],
+					'created_at'           => $timestamp,
+				);
+			}
+			$next = $this->next_discovery_session( $session, $command, $timestamp );
+			if ( ! $this->cas_session_page( $tables, $session, $next ) ) {
+				$this->rollback();
+				return self::failure( 'conflict', 'conflict' );
+			}
+			$this->commit();
+			return $this->discovery_page_postcondition( $tables, $next, $memberships, $findings ) ? self::success( $this->descriptor( $next ) ) : self::failure( 'transient_failure', 'unavailable' );
+		} catch ( Throwable $exception ) {
+			$this->rollback();
+			return self::failure( 'transient_failure', 'unavailable' );
+		}
+	}
+	/**
+	 * Complete the exact current session after its cursor is exhausted.
+	 *
+	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
+	 * @return array<string,mixed>
+	 */
+	public function complete_session( array $request ): array {
+		if ( array_keys( $request ) !== array( 'schema_version', 'scan_ref', 'expected_revision', 'expected_cursor_fingerprint', 'actor' ) || self::SCHEMA_VERSION !== ( $request['schema_version'] ?? null ) || ! self::valid_scan_ref( $request['scan_ref'] ?? null ) || ! self::valid_positive_input( $request['expected_revision'] ?? null ) || ! self::valid_fingerprint( $request['expected_cursor_fingerprint'] ?? null ) || ! self::valid_positive_input( $request['actor'] ?? null ) ) {
+			return self::failure( 'invalid_request' ); }
+		$timestamp = $this->now();
+		$failure   = $this->schema_ready();
+		$tables    = $this->tables();
+		if ( null === $timestamp || null !== $failure || null === $tables || ! $this->begin_transaction() ) {
+			return $failure ?? self::failure( 'transient_failure', 'unavailable' );
+		}
+		try {
+			$result = $this->read_session( $tables, hash( 'sha256', $request['scan_ref'] ), true );
+			if ( 'accepted' !== $result['state'] || 'active' !== $result['row']['lifecycle_state'] || self::positive_int( $request['expected_revision'] ) !== $result['row']['revision'] || self::MAX_COUNT <= $result['row']['revision'] || ! hash_equals( $result['row']['cursor_fingerprint'], $request['expected_cursor_fingerprint'] ) || ! self::cursor_completed( $result['row']['cursor_state'], $result['row']['cursor_fingerprint'], $result['row']['traversal_contract_version'] ) || ! $this->current_source_matches( $tables, $result['row'] ) ) {
+				$this->rollback();
+				return self::failure( 'conflict', 'conflict' ); }
+			$next                    = $result['row'];
+			$next['lifecycle_state'] = 'completed';
+			++$next['revision'];
+			$next['updated_by']   = self::positive_int( $request['actor'] );
+			$next['updated_at']   = $timestamp;
+			$next['completed_at'] = $timestamp;
+			if ( ! $this->cas_complete( $tables, $result['row'], $next ) ) {
+				$this->rollback();
+				return self::failure( 'conflict', 'conflict' ); }
+			$this->commit();
+			return $this->read_session_exact( $tables, $next ) ? self::success( $this->descriptor( $next ) ) : self::failure( 'transient_failure', 'unavailable' );
+		} catch ( Throwable $exception ) {
+			$this->rollback();
+			return self::failure( 'transient_failure', 'unavailable' ); }
+	}
+	/**
+	 * Compare completed scan membership with current source evidence.
+	 *
+	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
+	 * @return array<string,mixed>
+	 */
+	public function review_status( array $request ): array {
+		$fingerprint = $this->validate_lookup( $request );
+		if ( null === $fingerprint ) {
+			return self::review( 'invalid' );
+		}
+		$failure = $this->schema_ready();
+		$tables  = $this->tables();
+		if ( null !== $failure || null === $tables ) {
+			return $failure ?? self::review( 'invalid' );
+		}
+		$session = $this->read_session( $tables, $fingerprint );
+		if ( 'not_found' === $session['state'] ) {
+			return self::review( 'not_found' ); }
+		if ( 'accepted' !== $session['state'] || 'completed' !== $session['row']['lifecycle_state'] ) {
+			return self::review( 'invalid' ); }
+		if ( ! $this->current_source_matches( $tables, $session['row'] ) ) {
+			return self::review( 'stale' ); }
+		$entries = $this->read_memberships( $tables, $session['row']['id'] );
+		if ( null === $entries ) {
+			return self::review( 'invalid' ); }
+		if ( count( $entries ) !== $session['row']['examined_count'] || $session['row']['examined_count'] !== $session['row']['observed_count'] + $session['row']['finding_count'] ) {
+			return self::review( 'invalid' ); }
+		foreach ( $entries as $entry ) {
+			if ( ! is_array( $entry ) ) {
+				return self::review( 'invalid' );
+			}
+			$status = $this->review_entry_status( $entry, $session['row'] );
+			if ( 'invalid' === $status ) {
+				return self::review( 'invalid' ); }
+			if ( 'stale' === $status ) {
+				return self::review( 'stale' ); }
+		}
+		return self::review( 'current' );
+	}
+
+	/**
+	 * Admit the raw creation request and canonical initial cursor.
+	 *
+	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
+	 * @return array<string,mixed>|null
+	 */
+	private function validate_create( array $request ): ?array {
+		$keys = array( 'schema_version', 'scan_ref', 'source_uuid', 'source_configuration_generation', 'traversal_contract_version', 'traversal_policy_fingerprint', 'initial_cursor', 'actor' );
+		if ( array_keys( $request ) !== $keys || self::SCHEMA_VERSION !== $request['schema_version'] || ! self::valid_scan_ref( $request['scan_ref'] ) || ! self::valid_uuid( $request['source_uuid'] ) || ! self::valid_positive_input( $request['source_configuration_generation'] ) || ! self::valid_traversal_contract( $request['traversal_contract_version'] ) || ! self::valid_fingerprint( $request['traversal_policy_fingerprint'] ) || ! self::valid_positive_input( $request['actor'] ) || ! is_array( $request['initial_cursor'] ) ) {
+			return null; }
+		$cursor = self::canonical_cursor( $request['initial_cursor'], true, $request['traversal_contract_version'] );
+		if ( null === $cursor ) {
+			return null; }
+		return array(
+			'scan_ref'                        => $request['scan_ref'],
+			'scan_fingerprint'                => hash( 'sha256', $request['scan_ref'] ),
+			'source_uuid'                     => $request['source_uuid'],
+			'source_configuration_generation' => $request['source_configuration_generation'],
+			'traversal_contract_version'      => $request['traversal_contract_version'],
+			'traversal_policy_fingerprint'    => $request['traversal_policy_fingerprint'],
+			'cursor_state'                    => $cursor['payload'],
+			'cursor_fingerprint'              => $cursor['fingerprint'],
+			'actor'                           => $request['actor'],
+		);
+	}
+
+	/**
+	 * Admit the raw lookup request and derive its fingerprint.
+	 *
+	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
+	 * @return string|null
+	 */
+	private function validate_lookup( array $request ): ?string {
+		$keys = array( 'schema_version', 'scan_ref' );
+		return array_keys( $request ) === $keys && self::SCHEMA_VERSION === ( $request['schema_version'] ?? null ) && self::valid_scan_ref( $request['scan_ref'] ?? null ) ? hash( 'sha256', $request['scan_ref'] ) : null;
+	}
+
+	/**
+	 * Admit the raw observation page and canonical next cursor.
+	 *
+	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
+	 * @return array<string,mixed>|null
+	 */
+	private function validate_page( array $request ): ?array {
+		$keys = array( 'schema_version', 'scan_ref', 'expected_revision', 'expected_cursor_fingerprint', 'expected_counts', 'next_cursor', 'observations', 'actor' );
+		if ( array_keys( $request ) !== $keys || self::SCHEMA_VERSION !== ( $request['schema_version'] ?? null ) || ! self::valid_scan_ref( $request['scan_ref'] ?? null ) || ! self::valid_positive_input( $request['expected_revision'] ?? null ) || ! self::valid_input_counts( $request['expected_counts'] ?? null ) || ! self::valid_fingerprint( $request['expected_cursor_fingerprint'] ?? null ) || ! is_array( $request['next_cursor'] ?? null ) || ! is_array( $request['observations'] ?? null ) || self::MAX_PAGE_SIZE < count( $request['observations'] ) || ! self::valid_positive_input( $request['actor'] ?? null ) ) {
+			return null; }
+		$cursor = self::canonical_cursor( $request['next_cursor'], false );
+		if ( null === $cursor ) {
+			return null; }
+		$observations = array();
+		$identities   = array();
+		foreach ( $request['observations'] as $observation ) {
+			$validated = self::validate_observation( $observation );
+			if ( null === $validated || isset( $identities[ $validated['locator_fingerprint'] ] ) ) {
+				return null; }
+			$identities[ $validated['locator_fingerprint'] ] = true;
+			$observations[]                                  = $validated;
+		}
+		if ( array() === $observations && self::initial_cursor( $cursor['version'] )['payload'] === $cursor['payload'] ) {
+			return null; }
+		return array(
+			'scan_fingerprint'            => hash( 'sha256', $request['scan_ref'] ),
+			'expected_revision'           => $request['expected_revision'],
+			'expected_cursor_fingerprint' => $request['expected_cursor_fingerprint'],
+			'expected_counts'             => $request['expected_counts'],
+			'cursor_state'                => $cursor['payload'],
+			'cursor_fingerprint'          => $cursor['fingerprint'],
+			'cursor_version'              => $cursor['version'],
+			'observations'                => $observations,
+			'findings'                    => array(),
+			'delta'                       => count( $observations ),
+			'actor'                       => $request['actor'],
+		);
+	}
+
+	/**
+	 * Admit the raw mixed page and canonical next cursor.
+	 *
+	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
+	 * @return array<string,mixed>|null
+	 */
+	private function validate_discovery_page( array $request ): ?array {
+		$keys = array( 'schema_version', 'scan_ref', 'expected_revision', 'expected_cursor_fingerprint', 'expected_counts', 'next_cursor', 'observations', 'findings', 'actor' );
+		if ( array_keys( $request ) !== $keys || self::SCHEMA_VERSION !== ( $request['schema_version'] ?? null ) || ! self::valid_scan_ref( $request['scan_ref'] ?? null ) || ! self::valid_positive_input( $request['expected_revision'] ?? null ) || ! self::valid_input_counts( $request['expected_counts'] ?? null ) || ! self::valid_fingerprint( $request['expected_cursor_fingerprint'] ?? null ) || ! is_array( $request['next_cursor'] ?? null ) || ! is_array( $request['observations'] ?? null ) || ! is_array( $request['findings'] ?? null ) || self::MAX_PAGE_SIZE < count( $request['observations'] ) + count( $request['findings'] ) || ! self::valid_positive_input( $request['actor'] ?? null ) ) {
+			return null;
+		}
+		$cursor = self::canonical_cursor( $request['next_cursor'], false );
+		if ( null === $cursor ) {
+			return null;
+		}
+		$observations = array();
+		$identities   = array();
+		foreach ( $request['observations'] as $observation ) {
+			$validated = self::validate_observation( $observation );
+			if ( null === $validated || isset( $identities[ $validated['locator_fingerprint'] ] ) ) {
+				return null;
+			}
+			$identities[ $validated['locator_fingerprint'] ] = true;
+			$observations[]                                  = $validated;
+		}
+		$findings     = array();
+		$fingerprints = array();
+		foreach ( $request['findings'] as $finding ) {
+			$validated = self::validate_finding( $finding );
+			if ( null === $validated || isset( $fingerprints[ $validated['entry_fingerprint'] ] ) ) {
+				return null;
+			}
+			$fingerprints[ $validated['entry_fingerprint'] ] = true;
+			$findings[]                                      = $validated;
+		}
+		$delta = count( $observations ) + count( $findings );
+		if ( 0 === $delta && self::initial_cursor( $cursor['version'] )['payload'] === $cursor['payload'] ) {
+			return null;
+		}
+		return array(
+			'scan_fingerprint'            => hash( 'sha256', $request['scan_ref'] ),
+			'expected_revision'           => $request['expected_revision'],
+			'expected_cursor_fingerprint' => $request['expected_cursor_fingerprint'],
+			'expected_counts'             => $request['expected_counts'],
+			'cursor_state'                => $cursor['payload'],
+			'cursor_fingerprint'          => $cursor['fingerprint'],
+			'cursor_version'              => $cursor['version'],
+			'observations'                => $observations,
+			'findings'                    => $findings,
+			'delta'                       => $delta,
+			'actor'                       => $request['actor'],
+		);
+	}
+
+	/**
+	 * Validate the producer-owned, path-free ready-spool authority document.
+	 *
+	 * @param mixed $authority Supplied spool authority fields.
+	 * @return array<string,mixed>|null
+	 */
+	private static function validate_spool_authority( $authority ): ?array {
+		$keys = array( 'spool_ref', 'revision', 'manifest_fingerprint', 'expected_entry_count', 'expected_byte_count', 'directory_fingerprint', 'directory_identity_fingerprint', 'producer_kind', 'producer_contract_version' );
+		if ( ! is_array( $authority ) || array_keys( $authority ) !== $keys || ! self::valid_spool_ref( $authority['spool_ref'] ?? null ) || ! self::valid_positive_input( $authority['revision'] ?? null ) || ! self::valid_fingerprint( $authority['manifest_fingerprint'] ?? null ) || ! self::valid_input_count( $authority['expected_entry_count'] ?? null ) || ! self::valid_input_count( $authority['expected_byte_count'] ?? null ) || ! self::valid_fingerprint( $authority['directory_fingerprint'] ?? null ) || ! self::valid_fingerprint( $authority['directory_identity_fingerprint'] ?? null ) || 'linux_sqlite_find' !== ( $authority['producer_kind'] ?? null ) || 1 !== ( $authority['producer_contract_version'] ?? null ) ) {
+			return null;
+		}
+		if ( 0 === $authority['expected_entry_count'] ? 0 !== $authority['expected_byte_count'] : $authority['expected_byte_count'] < $authority['expected_entry_count'] ) {
+			return null;
+		}
+		return $authority;
+	}
+
+	/**
+	 * Compare decoded spool-cursor fields with the supplied authority.
+	 *
+	 * @param array<array-key,mixed> $command Command record supplied by the owning operation.
+	 * @param array<array-key,mixed> $authority Supplied spool authority fields.
+	 */
+	private static function cursor_spool_matches_authority( array $command, array $authority ): bool {
+		try {
+			$cursor = json_decode( $command['cursor_state'], true, 32, JSON_THROW_ON_ERROR );
+		} catch ( Throwable $exception ) {
+			return false;
+		}
+		if ( ! is_array( $cursor ) || 3 !== ( $cursor['schema_version'] ?? null ) ) {
+			return false;
+		}
+		foreach ( array( 'spool_ref', 'spool_revision', 'manifest_fingerprint', 'expected_entry_count', 'expected_byte_count' ) as $field ) {
+			if ( $cursor[ $field ] !== $authority[ 'spool_revision' === $field ? 'revision' : $field ] ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Lock and verify a ready spool after the owning scan session is locked.
+	 * Null means a current but conflicting row; false means read or shape
+	 * uncertainty.  The caller must not write in either case.
+	 *
+	 * @param array<string,string>   $tables Constructed canonical table mappings.
+	 * @param array<array-key,mixed> $session Session record supplied by the owning operation.
+	 * @param array<array-key,mixed> $authority Supplied spool authority fields.
+	 * @return bool|null
+	 */
+	private function ready_spool_for_page( array $tables, array $session, array $authority ): ?bool {
+		$columns = 'id, spool_uuid, scan_id, directory_fingerprint, directory_identity_fingerprint, producer_kind, producer_contract_version, producer_state_fingerprint, manifest_fingerprint, lifecycle_state, revision, entry_quota, byte_quota, expected_entry_count, expected_byte_count, persisted_entry_count, persisted_byte_count, created_by, updated_by, created_at, updated_at, ready_at, terminal_at';
+		$row     = $this->row( "SELECT {$columns} FROM {$tables['spools']} WHERE spool_uuid = %s LIMIT 1 FOR UPDATE", array( substr( $authority['spool_ref'], 9 ) ) );
+		if ( false === $row ) {
+			return false;
+		}
+		if ( null === $row ) {
+			return null;
+		}
+		$keys = array( 'id', 'spool_uuid', 'scan_id', 'directory_fingerprint', 'directory_identity_fingerprint', 'producer_kind', 'producer_contract_version', 'producer_state_fingerprint', 'manifest_fingerprint', 'lifecycle_state', 'revision', 'entry_quota', 'byte_quota', 'expected_entry_count', 'expected_byte_count', 'persisted_entry_count', 'persisted_byte_count', 'created_by', 'updated_by', 'created_at', 'updated_at', 'ready_at', 'terminal_at' );
+		if ( array_keys( $row ) !== $keys ) {
+			return false;
+		}
+		$positive = array();
+		foreach ( array( 'id', 'scan_id', 'revision', 'entry_quota', 'byte_quota', 'created_by', 'updated_by' ) as $field ) {
+			$positive[ $field ] = self::positive_int( $row[ $field ] );
+			if ( null === $positive[ $field ] ) {
+				return false;
+			}
+		}
+		$count = array();
+		foreach ( array( 'expected_entry_count', 'expected_byte_count', 'persisted_entry_count', 'persisted_byte_count' ) as $field ) {
+			$count[ $field ] = null === $row[ $field ] ? null : self::count_int( $row[ $field ] );
+			if ( null === $count[ $field ] ) {
+				return false;
+			}
+		}
+		if ( ! self::valid_uuid( $row['spool_uuid'] ) || ! self::valid_fingerprint( $row['directory_fingerprint'] ) || ! self::valid_fingerprint( $row['directory_identity_fingerprint'] ) || 'linux_sqlite_find' !== $row['producer_kind'] || 1 !== self::positive_int( $row['producer_contract_version'] ) || ! self::valid_fingerprint( $row['producer_state_fingerprint'] ) || ! self::valid_fingerprint( $row['manifest_fingerprint'] ) || 'ready' !== $row['lifecycle_state'] || ! self::valid_timestamp( $row['created_at'] ) || ! self::valid_timestamp( $row['updated_at'] ) || ! self::valid_timestamp( $row['ready_at'] ) || null !== $row['terminal_at'] ) {
+			return false;
+		}
+		if ( $positive['revision'] !== $authority['revision'] || substr( $authority['spool_ref'], 9 ) !== $row['spool_uuid'] || $positive['scan_id'] !== $session['id'] || $row['directory_fingerprint'] !== $authority['directory_fingerprint'] || $row['directory_identity_fingerprint'] !== $authority['directory_identity_fingerprint'] || ! hash_equals( $row['manifest_fingerprint'], $authority['manifest_fingerprint'] ) || $count['expected_entry_count'] !== $authority['expected_entry_count'] || $count['expected_byte_count'] !== $authority['expected_byte_count'] || $count['persisted_entry_count'] !== $count['expected_entry_count'] || $count['persisted_byte_count'] !== $count['expected_byte_count'] || $count['expected_entry_count'] > $positive['entry_quota'] || $count['expected_byte_count'] > $positive['byte_quota'] || $positive['entry_quota'] > self::MAX_COUNT || $positive['byte_quota'] > self::MAX_COUNT || strcmp( $row['created_at'], $row['ready_at'] ) > 0 || strcmp( $row['ready_at'], $row['updated_at'] ) > 0 ) {
+			return null;
+		}
+		return true;
+	}
+
+	/**
+	 * Admit one raw discovery finding and its evidence fingerprint.
+	 *
+	 * @param mixed $finding Finding.
+	 * @return array{entry_fingerprint:string,evidence_fingerprint:string,reason_code:string}|null
+	 */
+	private static function validate_finding( $finding ): ?array {
+		$keys = array( 'entry_fingerprint', 'evidence_fingerprint', 'reason_code' );
+		if ( ! is_array( $finding ) || array_keys( $finding ) !== $keys || ! self::valid_fingerprint( $finding['entry_fingerprint'] ) || ! self::valid_fingerprint( $finding['evidence_fingerprint'] ) || ! self::valid_finding_reason( $finding['reason_code'] ) || ! hash_equals( $finding['evidence_fingerprint'], self::finding_evidence_fingerprint( $finding['entry_fingerprint'], $finding['reason_code'] ) ) ) {
+			return null;
+		}
+		return array(
+			'entry_fingerprint'    => $finding['entry_fingerprint'],
+			'evidence_fingerprint' => $finding['evidence_fingerprint'],
+			'reason_code'          => $finding['reason_code'],
+		);
+	}
+
+	/**
+	 * Admit one raw observation and derive locator/display fields.
+	 *
+	 * @param mixed $observation Observation fields admitted inside this boundary.
+	 * @return array<string,mixed>|null
+	 */
+	private static function validate_observation( $observation ): ?array {
+		$keys = array( 'source_locator', 'media_type', 'size_bytes', 'modified_at', 'etag_fingerprint', 'checksum_algorithm', 'checksum_fingerprint' );
+		if ( ! is_array( $observation ) || array_keys( $observation ) !== $keys || ! Free_Library_Local_Mount_Allowlist::valid_locator( $observation['source_locator'] ) || ! self::valid_nullable_text( $observation['media_type'], 191 ) || ! self::valid_nullable_input_count( $observation['size_bytes'] ) || ! self::valid_nullable_timestamp( $observation['modified_at'] ) || ! self::valid_nullable_fingerprint( $observation['etag_fingerprint'] ) || ! self::valid_nullable_algorithm( $observation['checksum_algorithm'] ) || ! self::valid_nullable_fingerprint( $observation['checksum_fingerprint'] ) || ( null === $observation['checksum_algorithm'] ) !== ( null === $observation['checksum_fingerprint'] ) ) {
+			return null; }
+		$parts   = explode( '/', $observation['source_locator'] );
+		$display = end( $parts );
+		if ( strlen( $display ) > 255 ) {
+			return null; }
+		$locator_fingerprint = hash( 'sha256', $observation['source_locator'] );
+		return array(
+			'source_locator'       => $observation['source_locator'],
+			'locator_fingerprint'  => $locator_fingerprint,
+			'display_name'         => $display,
+			'media_type'           => $observation['media_type'],
+			'size_bytes'           => $observation['size_bytes'],
+			'modified_at'          => $observation['modified_at'],
+			'etag_fingerprint'     => $observation['etag_fingerprint'],
+			'checksum_algorithm'   => $observation['checksum_algorithm'],
+			'checksum_fingerprint' => $observation['checksum_fingerprint'],
+		);
+	}
+
+	/**
+	 * Bind observation evidence to the supplied source-session identity.
+	 *
+	 * @param array<array-key,mixed> $session Session record supplied by the owning operation.
+	 * @param array<array-key,mixed> $observation Observation fields admitted inside this boundary.
+	 * @return RawRecord|null
+	 */
+	private static function bind_observation( array $session, array $observation ): ?array {
+		$observation['identity_kind'] = 'source_locator';
+		$identity                     = Free_Library_Source_Canonical_JSON::encode(
+			array(
+				'identity_kind'  => 'source_locator',
+				'locator_ref'    => $observation['source_locator'],
+				'schema_version' => self::SCHEMA_VERSION,
+				'source_id'      => $session['source_uuid'],
+			)
+		);
+		if ( 'accepted' !== ( $identity['state'] ?? null ) ) {
+			return null; }
+		$observation['identity_fingerprint'] = $identity['fingerprint'];
+		$evidence                            = array(
+			'source_uuid'                     => $session['source_uuid'],
+			'source_configuration_generation' => $session['source_configuration_generation'],
+			'identity_kind'                   => $observation['identity_kind'],
+			'identity_fingerprint'            => $observation['identity_fingerprint'],
+			'source_locator'                  => $observation['source_locator'],
+			'locator_fingerprint'             => $observation['locator_fingerprint'],
+			'availability'                    => 'available',
+			'display_name'                    => $observation['display_name'],
+			'media_type'                      => $observation['media_type'],
+			'size_bytes'                      => $observation['size_bytes'],
+			'modified_at'                     => $observation['modified_at'],
+			'etag_fingerprint'                => $observation['etag_fingerprint'],
+			'checksum_algorithm'              => $observation['checksum_algorithm'],
+			'checksum_fingerprint'            => $observation['checksum_fingerprint'],
+		);
+		$encoded                             = Free_Library_Source_Canonical_JSON::encode( $evidence );
+		if ( 'accepted' !== ( $encoded['state'] ?? null ) ) {
+			return null; }
+		$observation['evidence_fingerprint'] = $encoded['fingerprint'];
+		return $observation;
+	}
+
+	/**
+	 * Admit and encode the selected traversal cursor contract.
+	 *
+	 * @param array<array-key,mixed> $cursor Raw decoded cursor fields.
+	 * @param bool                   $initial_only Whether only the initial cursor is admitted.
+	 * @param int|null               $expected_version Required traversal version, when supplied.
+	 * @return array{payload:string,fingerprint:string,version:int}|null
+	 */
+	private static function canonical_cursor( array $cursor, bool $initial_only, ?int $expected_version = null ): ?array {
+		$version = self::valid_traversal_contract( $cursor['schema_version'] ?? null ) ? (int) $cursor['schema_version'] : null;
+		if ( null === $version || ( null !== $expected_version && $version !== $expected_version ) ) {
+			return null;
+		}
+		if ( 3 === $version ) {
+			return self::canonical_ready_spool_cursor( $cursor, $initial_only );
+		}
+		if ( ! self::exact_keys( $cursor, array( 'schema_version', 'ordering', 'frames' ) ) || 'bytewise-v1' !== ( $cursor['ordering'] ?? null ) || ! is_array( $cursor['frames'] ?? null ) || count( $cursor['frames'] ) > 64 || ( $initial_only && 1 !== count( $cursor['frames'] ) ) ) {
+			return null; }
+		foreach ( $cursor['frames'] as $index => $frame ) {
+			if ( ! is_array( $frame ) || ! self::exact_keys( $frame, array( 'directory', 'after_name_b64url' ) ) || ( 0 === $index ? null !== $frame['directory'] : ! Free_Library_Local_Mount_Allowlist::valid_locator( $frame['directory'] ) ) || ! self::valid_after_name( $frame['after_name_b64url'], 2 === $version ? 4096 : 255 ) ) {
+				return null; }
+		}
+		if ( $initial_only && ( null !== $cursor['frames'][0]['directory'] || null !== $cursor['frames'][0]['after_name_b64url'] ) ) {
+			return null; }
+		$encoded = Free_Library_Source_Canonical_JSON::encode( $cursor );
+		return 'accepted' === ( $encoded['state'] ?? null ) ? array(
+			'payload'     => $encoded['payload'],
+			'fingerprint' => $encoded['fingerprint'],
+			'version'     => $version,
+		) : null;
+	}
+
+	/**
+	 * Admit and encode a ready-spool traversal cursor.
+	 *
+	 * @param array<array-key,mixed> $cursor Raw decoded cursor fields.
+	 * @param bool                   $initial_only Whether only the initial cursor is admitted.
+	 * @return array{payload:string,fingerprint:string,version:int}|null
+	 */
+	private static function canonical_ready_spool_cursor( array $cursor, bool $initial_only ): ?array {
+		$keys = array( 'schema_version', 'ordering', 'directory_locator', 'spool_ref', 'spool_revision', 'manifest_fingerprint', 'expected_entry_count', 'expected_byte_count', 'after_ordinal', 'complete' );
+		if ( ! self::exact_keys( $cursor, $keys ) || 3 !== ( $cursor['schema_version'] ?? null ) || 'bytewise-v1' !== ( $cursor['ordering'] ?? null ) || ( null !== $cursor['directory_locator'] && ! Free_Library_Local_Mount_Allowlist::valid_locator( $cursor['directory_locator'] ) ) || ! is_bool( $cursor['complete'] ?? null ) ) {
+			return null;
+		}
+		$unbound = null === $cursor['spool_ref'] && null === $cursor['spool_revision'] && null === $cursor['manifest_fingerprint'] && null === $cursor['expected_entry_count'] && null === $cursor['expected_byte_count'];
+		if ( $unbound ) {
+			if ( 0 !== $cursor['after_ordinal'] || false !== $cursor['complete'] ) {
+				return null;
+			}
+		} else {
+			$entry_count   = self::count_int( $cursor['expected_entry_count'] );
+			$byte_count    = self::count_int( $cursor['expected_byte_count'] );
+			$after_ordinal = self::count_int( $cursor['after_ordinal'] );
+			if ( ! self::valid_spool_ref( $cursor['spool_ref'] ) || null === self::positive_int( $cursor['spool_revision'] ) || ! self::valid_fingerprint( $cursor['manifest_fingerprint'] ) || null === $entry_count || null === $byte_count || ( 0 === $entry_count ? 0 !== $byte_count : $byte_count < $entry_count ) || null === $after_ordinal || $after_ordinal > $entry_count || ( $after_ordinal === $entry_count ) !== $cursor['complete'] ) {
+				return null;
+			}
+		}
+		if ( $initial_only && ! $unbound ) {
+			return null;
+		}
+		$encoded = Free_Library_Source_Canonical_JSON::encode( $cursor );
+		return 'accepted' === ( $encoded['state'] ?? null ) ? array(
+			'payload'     => $encoded['payload'],
+			'fingerprint' => $encoded['fingerprint'],
+			'version'     => 3,
+		) : null;
+	}
+
+	/**
+	 * Construct and encode the initial cursor for a traversal version.
+	 *
+	 * @param int $version Version.
+	 * @return array{payload:string,fingerprint:string,version:int}
+	 */
+	private static function initial_cursor( int $version = 1 ): array {
+		if ( 3 === $version ) {
+			return self::canonical_cursor(
+				array(
+					'schema_version'       => 3,
+					'ordering'             => 'bytewise-v1',
+					'directory_locator'    => null,
+					'spool_ref'            => null,
+					'spool_revision'       => null,
+					'manifest_fingerprint' => null,
+					'expected_entry_count' => null,
+					'expected_byte_count'  => null,
+					'after_ordinal'        => 0,
+					'complete'             => false,
+				),
+				true,
+				3
+			);
+		}
+		return self::canonical_cursor(
+			array(
+				'schema_version' => $version,
+				'ordering'       => 'bytewise-v1',
+				'frames'         => array(
+					array(
+						'directory'         => null,
+						'after_name_b64url' => null,
+					),
+				),
+			),
+			true,
+			$version
+		); }
+
+	/**
+	 * Validate the raw nullable continuation name and decoded byte bound.
+	 *
+	 * @param mixed $value Raw value to validate.
+	 * @param int   $max_bytes Max bytes.
+	 */
+	private static function valid_after_name( $value, int $max_bytes = 255 ): bool {
+		if ( null === $value ) {
+			return true; }
+		if ( ! is_string( $value ) || '' === $value || 1 !== preg_match( '/^[A-Za-z0-9_-]+$/D', $value ) || false !== strpos( $value, '=' ) ) {
+			return false; }
+		$decoded = base64_decode( strtr( $value . str_repeat( '=', ( 4 - strlen( $value ) % 4 ) % 4 ), '-_', '+/' ), true );
+		return is_string( $decoded ) && strlen( $decoded ) >= 1 && strlen( $decoded ) <= $max_bytes && rtrim( strtr( base64_encode( $decoded ), '+/', '-_' ), '=' ) === $value;
+	}
+
+	/**
+	 * Decode an exact verified canonical cursor payload.
+	 *
+	 * @param mixed    $payload Raw encoded cursor payload.
+	 * @param mixed    $fingerprint Raw expected payload fingerprint.
+	 * @param int|null $expected_version Required traversal version, when supplied.
+	 * @return RawRecord|null
+	 */
+	private static function cursor_from_payload( $payload, $fingerprint, ?int $expected_version = null ): ?array {
+		$verified = Free_Library_Source_Canonical_JSON::verify_payload( $payload, $fingerprint );
+		if ( 'accepted' !== ( $verified['state'] ?? null ) ) {
+			return null; }
+		try {
+			$value = json_decode( $payload, true, 16, JSON_BIGINT_AS_STRING | JSON_THROW_ON_ERROR );
+		} catch ( Throwable $exception ) {
+			return null; }
+		$canonical = is_array( $value ) ? self::canonical_cursor( $value, false, $expected_version ) : null;
+		return null !== $canonical && $canonical['payload'] === $payload && hash_equals( $canonical['fingerprint'], $fingerprint ) ? $value : null;
+	}
+
+	/**
+	 * Check completion in the verified version-specific cursor.
+	 *
+	 * @param mixed    $payload Raw encoded cursor payload.
+	 * @param mixed    $fingerprint Raw expected payload fingerprint.
+	 * @param int|null $expected_version Required traversal version, when supplied.
+	 */
+	private static function cursor_completed( $payload, $fingerprint, ?int $expected_version = null ): bool {
+		$cursor = self::cursor_from_payload( $payload, $fingerprint, $expected_version );
+		return is_array( $cursor ) && ( 3 === ( $cursor['schema_version'] ?? null ) ? true === ( $cursor['complete'] ?? null ) : array() === ( $cursor['frames'] ?? null ) ); }
+
+	/**
+	 * Admit the raw verifier report or return the finite readiness refusal.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function schema_ready(): ?array {
+		try {
+			$report = null === $this->schema_verifier ? null : ( is_callable( $this->schema_verifier ) ? call_user_func( $this->schema_verifier ) : $this->schema_verifier->verify() );
+		} catch ( Throwable $exception ) {
+			$report = null; }
+		return is_array( $report ) && true === ( $report['verified'] ?? null ) && 'verify' === ( $report['phase'] ?? null ) && self::SOURCE_SCHEMA_VERSION === ( $report['schema_version'] ?? null ) && self::SOURCE_SCHEMA_VERSION === ( $report['target_schema_version'] ?? null ) && 'verified' === ( $report['status'] ?? null ) && 'verified' === ( $report['phase_state'] ?? null ) && 'ready' === ( $report['schema_state'] ?? null ) && 'valid' === ( $report['marker_state'] ?? null ) && 'ready' === ( $report['marker_status'] ?? null ) && self::SOURCE_SCHEMA_VERSION === ( $report['marker_schema_version'] ?? null ) && array() === ( $report['writes']['tables'] ?? null ) && array() === ( $report['writes']['options'] ?? null ) && array() === ( $report['errors'] ?? null ) ? null : self::failure( 'not_ready', 'unavailable' );
+	}
+
+	/**
+	 * Construct the canonical source-scan table mappings.
+	 *
+	 * @return array<string,string>|null
+	 */
+	private function tables(): ?array {
+		return 1 === preg_match( '/^[A-Za-z0-9_]+$/D', $this->table_prefix ) ? array(
+			'sources'  => $this->table_prefix . 'catalogue_sources',
+			'objects'  => $this->table_prefix . 'source_objects',
+			'sessions' => $this->table_prefix . 'source_scan_sessions',
+			'entries'  => $this->table_prefix . 'source_scan_entries',
+			'spools'   => $this->table_prefix . 'source_scan_spools',
+		) : null;
+	}
+
+	/**
+	 * Insert the candidate session only for the selected enabled source.
+	 *
+	 * @param array<string,string>   $tables Constructed canonical table mappings.
+	 * @param array<array-key,mixed> $candidate Creation candidate fields.
+	 * @param string                 $timestamp Timestamp.
+	 */
+	private function insert_session( array $tables, array $candidate, string $timestamp ): bool {
+		$sql = "INSERT INTO {$tables['sessions']} (scan_ref, scan_fingerprint, source_id, source_configuration_generation, traversal_contract_version, traversal_policy_fingerprint, lifecycle_state, revision, cursor_state, cursor_fingerprint, examined_count, observed_count, finding_count, created_by, updated_by, created_at, updated_at, completed_at) SELECT %s, %s, s.id, s.configuration_generation, %d, %s, 'prepared', 1, %s, %s, 0, 0, 0, %d, %d, %s, %s, NULL FROM {$tables['sources']} s WHERE s.source_uuid = %s AND s.configuration_generation = %d AND s.enabled = 1 LIMIT 1";
+		return $this->write( $sql, array( $candidate['scan_ref'], $candidate['scan_fingerprint'], $candidate['traversal_contract_version'], $candidate['traversal_policy_fingerprint'], $candidate['cursor_state'], $candidate['cursor_fingerprint'], $candidate['actor'], $candidate['actor'], $timestamp, $timestamp, $candidate['source_uuid'], $candidate['source_configuration_generation'] ) );
+	}
+
+	/**
+	 * Read and normalize one session with a finite read-status envelope.
+	 *
+	 * @param array<string,string> $tables Constructed canonical table mappings.
+	 * @param string               $scan_fingerprint Scan fingerprint.
+	 * @param bool                 $for_update For update.
+	 * @return array{state:'database_error'|'not_found'|'malformed'}|array{state:'accepted',row:RawRecord}
+	 */
+	private function read_session( array $tables, string $scan_fingerprint, bool $for_update = false ): array {
+		$sql = "SELECT ss.id, ss.scan_ref, ss.scan_fingerprint, ss.source_id, ss.source_configuration_generation, ss.traversal_contract_version, ss.traversal_policy_fingerprint, ss.lifecycle_state, ss.revision, ss.cursor_state, ss.cursor_fingerprint, ss.examined_count, ss.observed_count, ss.finding_count, ss.created_by, ss.updated_by, ss.created_at, ss.updated_at, ss.completed_at, s.source_uuid AS projected_source_uuid, s.configuration_generation AS projected_source_configuration_generation, s.enabled AS projected_source_enabled FROM {$tables['sessions']} ss LEFT JOIN {$tables['sources']} s ON s.id = ss.source_id WHERE ss.scan_fingerprint = %s LIMIT 1" . ( $for_update ? ' FOR UPDATE' : '' );
+		$row = $this->row( $sql, array( $scan_fingerprint ) );
+		if ( false === $row ) {
+			return array( 'state' => 'database_error' ); }
+		if ( null === $row ) {
+			return array( 'state' => 'not_found' ); }
+		$normalized = self::normalize_session( $row );
+		return null === $normalized ? array( 'state' => 'malformed' ) : array(
+			'state' => 'accepted',
+			'row'   => $normalized,
+		);
+	}
+
+	/**
+	 * Validate raw session cells and construct the normalized session record.
+	 *
+	 * @param mixed $row Raw database-port observation.
+	 * @return array<string,mixed>|null
+	 */
+	private static function normalize_session( $row ): ?array {
+		$keys = array( 'id', 'scan_ref', 'scan_fingerprint', 'source_id', 'source_configuration_generation', 'traversal_contract_version', 'traversal_policy_fingerprint', 'lifecycle_state', 'revision', 'cursor_state', 'cursor_fingerprint', 'examined_count', 'observed_count', 'finding_count', 'created_by', 'updated_by', 'created_at', 'updated_at', 'completed_at', 'projected_source_uuid', 'projected_source_configuration_generation', 'projected_source_enabled' );
+		if ( ! is_array( $row ) || array_keys( $row ) !== $keys ) {
+			return null;
+		}
+		$id                = self::positive_int( $row['id'] );
+		$source_id         = self::positive_int( $row['source_id'] );
+		$generation        = self::positive_int( $row['source_configuration_generation'] );
+		$revision          = self::positive_int( $row['revision'] );
+		$created_by        = self::positive_int( $row['created_by'] );
+		$updated_by        = self::positive_int( $row['updated_by'] );
+		$traversal_version = self::positive_int( $row['traversal_contract_version'] );
+		if ( null === $id || ! self::valid_scan_ref( $row['scan_ref'] ) || ! self::valid_fingerprint( $row['scan_fingerprint'] ) || ! hash_equals( hash( 'sha256', $row['scan_ref'] ), $row['scan_fingerprint'] ) || null === $source_id || null === $generation || ! self::valid_traversal_contract( $traversal_version ) || ! self::valid_fingerprint( $row['traversal_policy_fingerprint'] ) || ! in_array( $row['lifecycle_state'], array( 'prepared', 'active', 'completed' ), true ) || null === $revision || ! is_string( $row['cursor_state'] ) || ! self::valid_fingerprint( $row['cursor_fingerprint'] ) || ! self::valid_counts(
+			array(
+				'examined_count' => $row['examined_count'],
+				'observed_count' => $row['observed_count'],
+				'finding_count'  => $row['finding_count'],
+			)
+		) || self::count_int( $row['examined_count'] ) !== self::count_int( $row['observed_count'] ) + self::count_int( $row['finding_count'] ) || null === $created_by || null === $updated_by || ! self::valid_timestamp( $row['created_at'] ) || ! self::valid_timestamp( $row['updated_at'] ) || ( null !== $row['completed_at'] && ! self::valid_timestamp( $row['completed_at'] ) ) || ! self::valid_uuid( $row['projected_source_uuid'] ) || null === self::positive_int( $row['projected_source_configuration_generation'] ) || null === self::binary_int( $row['projected_source_enabled'] ) || null === self::cursor_from_payload( $row['cursor_state'], $row['cursor_fingerprint'], $traversal_version ) || ( 'completed' === $row['lifecycle_state'] ) !== ( null !== $row['completed_at'] ) || ( 'prepared' === $row['lifecycle_state'] && ( 1 !== $revision || 0 !== self::count_int( $row['examined_count'] ) ) ) || ( 'active' === $row['lifecycle_state'] && 2 > $revision ) || ( 'completed' === $row['lifecycle_state'] && ( 3 > $revision || ! self::cursor_completed( $row['cursor_state'], $row['cursor_fingerprint'], $traversal_version ) ) ) ) {
+			return null; }
+		return array(
+			'id'                              => $id,
+			'scan_ref'                        => $row['scan_ref'],
+			'scan_fingerprint'                => $row['scan_fingerprint'],
+			'source_id'                       => $source_id,
+			'source_uuid'                     => $row['projected_source_uuid'],
+			'source_configuration_generation' => $generation,
+			'traversal_contract_version'      => $traversal_version,
+			'traversal_policy_fingerprint'    => $row['traversal_policy_fingerprint'],
+			'lifecycle_state'                 => $row['lifecycle_state'],
+			'revision'                        => $revision,
+			'cursor_state'                    => $row['cursor_state'],
+			'cursor_fingerprint'              => $row['cursor_fingerprint'],
+			'examined_count'                  => self::count_int( $row['examined_count'] ),
+			'observed_count'                  => self::count_int( $row['observed_count'] ),
+			'finding_count'                   => self::count_int( $row['finding_count'] ),
+			'created_by'                      => $created_by,
+			'updated_by'                      => $updated_by,
+			'created_at'                      => $row['created_at'],
+			'updated_at'                      => $row['updated_at'],
+			'completed_at'                    => $row['completed_at'],
+		);
+	}
+
+	/**
+	 * Compare the retained session with the creation candidate.
+	 *
+	 * @param array<array-key,mixed> $row Raw database-port observation.
+	 * @param array<array-key,mixed> $candidate Creation candidate fields.
+	 */
+	private static function same_create( array $row, array $candidate ): bool {
+		return 'prepared' === $row['lifecycle_state'] && 1 === $row['revision'] && $row['scan_ref'] === $candidate['scan_ref'] && hash_equals( $row['scan_fingerprint'], $candidate['scan_fingerprint'] ) && $row['source_uuid'] === $candidate['source_uuid'] && $row['source_configuration_generation'] === $candidate['source_configuration_generation'] && $row['traversal_contract_version'] === $candidate['traversal_contract_version'] && hash_equals( $row['traversal_policy_fingerprint'], $candidate['traversal_policy_fingerprint'] ) && hash_equals( $row['cursor_fingerprint'], $candidate['cursor_fingerprint'] ) && $row['cursor_state'] === $candidate['cursor_state'] && 0 === $row['examined_count'] && 0 === $row['observed_count'] && 0 === $row['finding_count'] && $row['created_by'] === $candidate['actor'] && $row['updated_by'] === $candidate['actor'] && self::valid_timestamp( $row['created_at'] ) && $row['created_at'] === $row['updated_at'] && null === $row['completed_at'];
+	}
+
+	/**
+	 * Reprove the current source identity and configuration generation.
+	 *
+	 * @param array<string,string>   $tables Constructed canonical table mappings.
+	 * @param array<array-key,mixed> $session Session record supplied by the owning operation.
+	 */
+	private function current_source_matches( array $tables, array $session ): bool {
+		$row = $this->row( "SELECT id, source_uuid, configuration_generation, enabled FROM {$tables['sources']} WHERE id = %d AND source_uuid = %s AND configuration_generation = %d AND enabled = 1 LIMIT 1" . ( $this->in_transaction ? ' FOR UPDATE' : '' ), array( $session['source_id'], $session['source_uuid'], $session['source_configuration_generation'] ) );
+		return is_array( $row ) && array( 'id', 'source_uuid', 'configuration_generation', 'enabled' ) === array_keys( $row ) && self::positive_int( $row['id'] ) === $session['source_id'] && $row['source_uuid'] === $session['source_uuid'] && self::positive_int( $row['configuration_generation'] ) === $session['source_configuration_generation'] && 1 === self::positive_int( $row['enabled'] );
+	}
+
+	/**
+	 * Persist and reread one source-bound observation.
+	 *
+	 * @param array<string,string>   $tables Constructed canonical table mappings.
+	 * @param array<array-key,mixed> $session Session record supplied by the owning operation.
+	 * @param array<array-key,mixed> $observation Observation fields admitted inside this boundary.
+	 * @param string                 $timestamp Timestamp.
+	 * @return array<string,mixed>|null
+	 */
+	private function upsert_observation( array $tables, array $session, array $observation, string $timestamp ): ?array {
+		$row = $this->row( "SELECT id, object_uuid, source_id, source_configuration_generation, identity_kind, identity_fingerprint, locator_ref, locator_fingerprint, observation_revision, observation_state, display_name, media_type, size_bytes, modified_at, etag_fingerprint, checksum_algorithm, checksum_fingerprint, first_observed_at, last_observed_at, created_at, updated_at FROM {$tables['objects']} WHERE source_id = %d AND identity_kind = %s AND identity_fingerprint = %s LIMIT 1 FOR UPDATE", array( $session['source_id'], $observation['identity_kind'], $observation['identity_fingerprint'] ) );
+		if ( false === $row ) {
+			return null; }
+		if ( null === $row ) {
+			$uuid = $this->new_uuid();
+			if ( null === $uuid ) {
+				return null; }
+			$sql = "INSERT INTO {$tables['objects']} (object_uuid, source_id, source_configuration_generation, identity_kind, identity_fingerprint, locator_ref, locator_fingerprint, observation_revision, observation_state, display_name, media_type, size_bytes, modified_at, etag_fingerprint, checksum_algorithm, checksum_fingerprint, first_observed_at, last_observed_at, created_at, updated_at) VALUES (%s, %d, %d, %s, %s, %s, %s, 1, 'available', %s, NULLIF(%s, ''), NULLIF(%s, ''), NULLIF(%s, ''), NULLIF(%s, ''), NULLIF(%s, ''), NULLIF(%s, ''), %s, %s, %s, %s)";
+			if ( ! $this->write( $sql, array( $uuid, $session['source_id'], $session['source_configuration_generation'], $observation['identity_kind'], $observation['identity_fingerprint'], $observation['source_locator'], $observation['locator_fingerprint'], $observation['display_name'], null === $observation['media_type'] ? '' : $observation['media_type'], null === $observation['size_bytes'] ? null : $observation['size_bytes'], null === $observation['modified_at'] ? '' : $observation['modified_at'], null === $observation['etag_fingerprint'] ? '' : $observation['etag_fingerprint'], null === $observation['checksum_algorithm'] ? '' : $observation['checksum_algorithm'], null === $observation['checksum_fingerprint'] ? '' : $observation['checksum_fingerprint'], $timestamp, $timestamp, $timestamp, $timestamp ) ) ) {
+				return null; }
+			$row = $this->row( "SELECT id, object_uuid, source_id, source_configuration_generation, identity_kind, identity_fingerprint, locator_ref, locator_fingerprint, observation_revision, observation_state, display_name, media_type, size_bytes, modified_at, etag_fingerprint, checksum_algorithm, checksum_fingerprint, first_observed_at, last_observed_at, created_at, updated_at FROM {$tables['objects']} WHERE object_uuid = %s LIMIT 1 FOR UPDATE", array( $uuid ) );
+			return is_array( $row ) ? self::normalize_object( $row, $session ) : null;
+		}
+		$current = self::normalize_object( $row, $session );
+		if ( null === $current ) {
+			return null; }
+		$changed = $current['source_configuration_generation'] !== $session['source_configuration_generation'] || $current['evidence_fingerprint'] !== $observation['evidence_fingerprint'];
+		if ( ! $changed ) {
+			if ( $current['last_observed_at'] === $timestamp && $current['updated_at'] === $timestamp ) {
+				return $current; }
+			$this->write( "UPDATE {$tables['objects']} SET last_observed_at = %s, updated_at = %s WHERE id = %d AND observation_revision = %d", array( $timestamp, $timestamp, $current['id'], $current['observation_revision'] ) );
+			$readback = $this->read_object( $tables, $current['id'], $session );
+			return null !== $readback && $readback['observation_revision'] === $current['observation_revision'] && $readback['last_observed_at'] === $timestamp && $readback['updated_at'] === $timestamp ? $readback : null;
+		}
+		if ( self::MAX_COUNT <= $current['observation_revision'] ) {
+			return null; }
+		$next_revision = $current['observation_revision'] + 1;
+		$sql           = "UPDATE {$tables['objects']} SET source_configuration_generation = %d, locator_ref = %s, locator_fingerprint = %s, observation_revision = %d, observation_state = 'available', display_name = %s, media_type = NULLIF(%s, ''), size_bytes = NULLIF(%s, ''), modified_at = NULLIF(%s, ''), etag_fingerprint = NULLIF(%s, ''), checksum_algorithm = NULLIF(%s, ''), checksum_fingerprint = NULLIF(%s, ''), last_observed_at = %s, updated_at = %s WHERE id = %d AND observation_revision = %d AND source_configuration_generation = %d";
+		if ( ! $this->write( $sql, array( $session['source_configuration_generation'], $observation['source_locator'], $observation['locator_fingerprint'], $next_revision, $observation['display_name'], null === $observation['media_type'] ? '' : $observation['media_type'], $observation['size_bytes'], null === $observation['modified_at'] ? '' : $observation['modified_at'], null === $observation['etag_fingerprint'] ? '' : $observation['etag_fingerprint'], null === $observation['checksum_algorithm'] ? '' : $observation['checksum_algorithm'], null === $observation['checksum_fingerprint'] ? '' : $observation['checksum_fingerprint'], $timestamp, $timestamp, $current['id'], $current['observation_revision'], $current['source_configuration_generation'] ) ) ) {
+			return null; }
+		$row = $this->row( "SELECT id, object_uuid, source_id, source_configuration_generation, identity_kind, identity_fingerprint, locator_ref, locator_fingerprint, observation_revision, observation_state, display_name, media_type, size_bytes, modified_at, etag_fingerprint, checksum_algorithm, checksum_fingerprint, first_observed_at, last_observed_at, created_at, updated_at FROM {$tables['objects']} WHERE id = %d LIMIT 1 FOR UPDATE", array( $current['id'] ) );
+		return is_array( $row ) ? self::normalize_object( $row, $session ) : null;
+	}
+
+	/**
+	 * Validate raw object cells and reconstruct their bound evidence.
+	 *
+	 * @param mixed                  $row Raw database-port observation.
+	 * @param array<array-key,mixed> $session Session record supplied by the owning operation.
+	 * @return array<string,mixed>|null
+	 */
+	private static function normalize_object( $row, array $session ): ?array {
+		$keys = array( 'id', 'object_uuid', 'source_id', 'source_configuration_generation', 'identity_kind', 'identity_fingerprint', 'locator_ref', 'locator_fingerprint', 'observation_revision', 'observation_state', 'display_name', 'media_type', 'size_bytes', 'modified_at', 'etag_fingerprint', 'checksum_algorithm', 'checksum_fingerprint', 'first_observed_at', 'last_observed_at', 'created_at', 'updated_at' );
+		if ( ! is_array( $row ) || array_keys( $row ) !== $keys ) {
+			return null;
+		}
+		$id         = self::positive_int( $row['id'] );
+		$generation = self::positive_int( $row['source_configuration_generation'] );
+		$revision   = self::positive_int( $row['observation_revision'] );
+		if ( null === $id || ! self::valid_uuid( $row['object_uuid'] ) || self::positive_int( $row['source_id'] ) !== $session['source_id'] || null === $generation || 'source_locator' !== $row['identity_kind'] || ! self::valid_fingerprint( $row['identity_fingerprint'] ) || ! Free_Library_Local_Mount_Allowlist::valid_locator( $row['locator_ref'] ) || ! self::valid_fingerprint( $row['locator_fingerprint'] ) || null === $revision || 'available' !== $row['observation_state'] || ! is_string( $row['display_name'] ) || 255 < strlen( $row['display_name'] ) || ! self::valid_nullable_text( $row['media_type'], 191 ) || ! self::valid_nullable_count( $row['size_bytes'] ) || ! self::valid_nullable_timestamp( $row['modified_at'] ) || ! self::valid_nullable_fingerprint( $row['etag_fingerprint'] ) || ! self::valid_nullable_algorithm( $row['checksum_algorithm'] ) || ! self::valid_nullable_fingerprint( $row['checksum_fingerprint'] ) || ( null === $row['checksum_algorithm'] ) !== ( null === $row['checksum_fingerprint'] ) || ! self::valid_timestamp( $row['first_observed_at'] ) || ! self::valid_timestamp( $row['last_observed_at'] ) || ! self::valid_timestamp( $row['created_at'] ) || ! self::valid_timestamp( $row['updated_at'] ) ) {
+			return null; }
+		$parts   = explode( '/', $row['locator_ref'] );
+		$display = end( $parts );
+		$value   = self::bind_observation(
+			$session,
+			array(
+				'source_locator'       => $row['locator_ref'],
+				'locator_fingerprint'  => $row['locator_fingerprint'],
+				'display_name'         => $row['display_name'],
+				'media_type'           => $row['media_type'],
+				'size_bytes'           => null === $row['size_bytes'] ? null : self::count_int( $row['size_bytes'] ),
+				'modified_at'          => $row['modified_at'],
+				'etag_fingerprint'     => $row['etag_fingerprint'],
+				'checksum_algorithm'   => $row['checksum_algorithm'],
+				'checksum_fingerprint' => $row['checksum_fingerprint'],
+			)
+		);
+		if ( null === $value || $display !== $row['display_name'] || ! hash_equals( hash( 'sha256', $row['locator_ref'] ), $row['locator_fingerprint'] ) || ! hash_equals( $value['identity_fingerprint'], $row['identity_fingerprint'] ) ) {
+			return null; }
+		return array_merge(
+			$value,
+			array(
+				'id'                              => $id,
+				'object_uuid'                     => $row['object_uuid'],
+				'source_configuration_generation' => $generation,
+				'observation_revision'            => $revision,
+				'first_observed_at'               => $row['first_observed_at'],
+				'last_observed_at'                => $row['last_observed_at'],
+				'created_at'                      => $row['created_at'],
+				'updated_at'                      => $row['updated_at'],
+			)
+		);
+	}
+
+	/**
+	 * Persist observed membership for the retained source object.
+	 *
+	 * @param array<string,string>   $tables Constructed canonical table mappings.
+	 * @param array<array-key,mixed> $session Session record supplied by the owning operation.
+	 * @param array<array-key,mixed> $source_object Retained source-object fields.
+	 * @param string                 $evidence_fingerprint Evidence fingerprint.
+	 * @param string                 $timestamp Timestamp.
+	 */
+	private function insert_membership( array $tables, array $session, array $source_object, string $evidence_fingerprint, string $timestamp ): bool {
+		$entry_fingerprint = self::entry_fingerprint( $source_object['object_uuid'] );
+		$sql               = "INSERT INTO {$tables['entries']} (scan_id, entry_fingerprint, source_object_id, source_object_observation_revision, entry_state, evidence_fingerprint, reason_code, created_at) VALUES (%d, %s, %d, %d, 'observed', %s, NULL, %s)";
+		return $this->write( $sql, array( $session['id'], $entry_fingerprint, $source_object['id'], $source_object['observation_revision'], $evidence_fingerprint, $timestamp ) );
+	}
+
+	/**
+	 * Inspect an exact finding entry under the retained session lock.
+	 *
+	 * @param array<string,string>   $tables Constructed canonical table mappings.
+	 * @param array<array-key,mixed> $session Session record supplied by the owning operation.
+	 * @param string                 $entry_fingerprint Entry fingerprint.
+	 */
+	private function finding_exists( array $tables, array $session, string $entry_fingerprint ): ?bool {
+		$row = $this->row( "SELECT e.entry_fingerprint FROM {$tables['entries']} e WHERE e.scan_id = %d AND e.entry_fingerprint = %s LIMIT 1 FOR UPDATE", array( $session['id'], $entry_fingerprint ) );
+		if ( false === $row ) {
+			return null;
+		}
+		if ( null === $row ) {
+			return false;
+		}
+		return array( 'entry_fingerprint' ) === array_keys( $row ) && self::valid_fingerprint( $row['entry_fingerprint'] ) ? true : null;
+	}
+
+	/**
+	 * Persist the supplied finding membership.
+	 *
+	 * @param array<string,string>   $tables Constructed canonical table mappings.
+	 * @param array<array-key,mixed> $session Session record supplied by the owning operation.
+	 * @param array<array-key,mixed> $finding Finding.
+	 * @param string                 $timestamp Timestamp.
+	 */
+	private function insert_finding( array $tables, array $session, array $finding, string $timestamp ): bool {
+		$sql = "INSERT INTO {$tables['entries']} (scan_id, entry_fingerprint, source_object_id, source_object_observation_revision, entry_state, evidence_fingerprint, reason_code, created_at) VALUES (%d, %s, NULL, NULL, 'finding', %s, %s, %s)";
+		return $this->write( $sql, array( $session['id'], $finding['entry_fingerprint'], $finding['evidence_fingerprint'], $finding['reason_code'], $timestamp ) );
+	}
+
+	/**
+	 * Inspect existing membership for the bound object identity.
+	 *
+	 * @param array<string,string>   $tables Constructed canonical table mappings.
+	 * @param array<array-key,mixed> $session Session record supplied by the owning operation.
+	 * @param array<array-key,mixed> $observation Observation fields admitted inside this boundary.
+	 */
+	private function membership_exists_for_identity( array $tables, array $session, array $observation ): ?bool {
+		$row = $this->row( "SELECT e.source_object_id FROM {$tables['entries']} e INNER JOIN {$tables['objects']} o ON o.id = e.source_object_id WHERE e.scan_id = %d AND o.source_id = %d AND o.identity_kind = %s AND o.identity_fingerprint = %s LIMIT 1 FOR UPDATE", array( $session['id'], $session['source_id'], $observation['identity_kind'], $observation['identity_fingerprint'] ) );
+		if ( false === $row ) {
+			return null; }
+		if ( null === $row ) {
+			return false; }
+		return array( 'source_object_id' ) === array_keys( $row ) && null !== self::positive_int( $row['source_object_id'] ) ? true : null;
+	}
+
+	/**
+	 * Check the retained revision, counts and cursor transition.
+	 *
+	 * @param array<array-key,mixed> $session Session record supplied by the owning operation.
+	 * @param array<array-key,mixed> $command Command record supplied by the owning operation.
+	 */
+	private function page_precondition( array $session, array $command ): bool {
+		$delta = $command['delta'];
+		return in_array( $session['lifecycle_state'], array( 'prepared', 'active' ), true ) && self::MAX_COUNT > $session['revision'] && $command['cursor_version'] === $session['traversal_contract_version'] && $command['expected_revision'] === $session['revision'] && hash_equals( $session['cursor_fingerprint'], $command['expected_cursor_fingerprint'] ) && self::count_int( $command['expected_counts']['examined_count'] ) === $session['examined_count'] && self::count_int( $command['expected_counts']['observed_count'] ) === $session['observed_count'] && self::count_int( $command['expected_counts']['finding_count'] ) === $session['finding_count'] && self::MAX_COUNT - $delta >= $session['examined_count'] && self::MAX_COUNT - $delta >= $session['observed_count'] && self::MAX_COUNT - $delta >= $session['finding_count'] && self::cursor_transition_matches( $session, $command );
+	}
+
+	/**
+	 * Check the supported ready-spool cursor transition.
+	 *
+	 * @param array<array-key,mixed> $session Session record supplied by the owning operation.
+	 * @param array<array-key,mixed> $command Command record supplied by the owning operation.
+	 */
+	private static function cursor_transition_matches( array $session, array $command ): bool {
+		if ( 3 !== $session['traversal_contract_version'] ) {
+			return true;
+		}
+		$current = self::cursor_from_payload( $session['cursor_state'], $session['cursor_fingerprint'], 3 );
+		$next    = self::cursor_from_payload( $command['cursor_state'], $command['cursor_fingerprint'], 3 );
+		if ( ! is_array( $current ) || ! is_array( $next ) || $current['directory_locator'] !== $next['directory_locator'] || null === $next['spool_ref'] || true === $current['complete'] ) {
+			return false;
+		}
+		$current_unbound = null === $current['spool_ref'];
+		if ( ! $current_unbound ) {
+			foreach ( array( 'spool_ref', 'spool_revision', 'manifest_fingerprint', 'expected_entry_count', 'expected_byte_count' ) as $field ) {
+				if ( $current[ $field ] !== $next[ $field ] ) {
+					return false;
+				}
+			}
+		}
+		$after      = self::count_int( $current['after_ordinal'] );
+		$next_after = self::count_int( $next['after_ordinal'] );
+		$expected   = self::count_int( $next['expected_entry_count'] );
+		if ( null === $after || null === $next_after || null === $expected || $command['delta'] > self::MAX_COUNT - $after || $after + $command['delta'] !== $next_after ) {
+			return false;
+		}
+		if ( 0 === $command['delta'] && ( ! $current_unbound || 0 !== $expected || true !== $next['complete'] ) ) {
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Check the mixed page against current session preconditions.
+	 *
+	 * @param array<array-key,mixed> $session Session record supplied by the owning operation.
+	 * @param array<array-key,mixed> $command Command record supplied by the owning operation.
+	 */
+	private function discovery_page_precondition( array $session, array $command ): bool {
+		return $this->page_precondition( $session, $command ) && self::MAX_COUNT - $command['delta'] >= $session['examined_count'];
+	}
+
+	/**
+	 * `null` means this is not a replay candidate; otherwise the boolean is the
+	 * independently verified outcome of a commit-ambiguity replay proof.
+	 *
+	 * @param array<string,string>   $tables Constructed canonical table mappings.
+	 * @param array<array-key,mixed> $session Session record supplied by the owning operation.
+	 * @param array<array-key,mixed> $command Command record supplied by the owning operation.
+	 */
+	private function replayed_page( array $tables, array $session, array $command ): ?bool {
+		if ( $command['expected_revision'] + 1 !== $session['revision'] || ! hash_equals( $session['cursor_fingerprint'], $command['cursor_fingerprint'] ) ) {
+			return null;
+		}
+		$delta = $command['delta'];
+		if ( 'active' !== $session['lifecycle_state'] || $command['actor'] !== $session['updated_by'] || $command['cursor_version'] !== $session['traversal_contract_version'] || self::count_int( $command['expected_counts']['examined_count'] ) + $delta !== $session['examined_count'] || self::count_int( $command['expected_counts']['observed_count'] ) + count( $command['observations'] ) !== $session['observed_count'] || self::count_int( $command['expected_counts']['finding_count'] ) + count( $command['findings'] ) !== $session['finding_count'] ) {
+			return false;
+		}
+		$expected = array();
+		foreach ( $command['observations'] as $observation ) {
+			$bound = self::bind_observation( $session, $observation );
+			if ( null === $bound ) {
+				return false;
+			}
+			$object = $this->read_object_for_identity( $tables, $session, $bound );
+			if ( null === $object ) {
+				return false;
+			}
+			$entry_fingerprint = self::entry_fingerprint( $object['object_uuid'] );
+			if ( isset( $expected[ $entry_fingerprint ] ) ) {
+				return false;
+			}
+			$expected[ $entry_fingerprint ] = array(
+				'state'                => 'observed',
+				'object_id'            => $object['id'],
+				'object_revision'      => $object['observation_revision'],
+				'object_uuid'          => $object['object_uuid'],
+				'evidence_fingerprint' => $bound['evidence_fingerprint'],
+				'reason_code'          => null,
+			);
+		}
+		foreach ( $command['findings'] as $finding ) {
+			if ( isset( $expected[ $finding['entry_fingerprint'] ] ) ) {
+				return false;
+			}
+			$expected[ $finding['entry_fingerprint'] ] = array(
+				'state'                => 'finding',
+				'object_id'            => null,
+				'object_revision'      => null,
+				'object_uuid'          => null,
+				'evidence_fingerprint' => $finding['evidence_fingerprint'],
+				'reason_code'          => $finding['reason_code'],
+			);
+		}
+		$rows = $this->newest_entries( $tables, $session['id'], $delta );
+		if ( null === $rows || count( $rows ) !== $delta || count( $expected ) !== $delta ) {
+			return false;
+		}
+		$seen = array();
+		foreach ( $rows as $row ) {
+			$keys = array( 'id', 'scan_id', 'entry_fingerprint', 'source_object_id', 'source_object_observation_revision', 'entry_state', 'evidence_fingerprint', 'reason_code', 'created_at', 'object_uuid', 'source_id', 'identity_kind', 'identity_fingerprint', 'observation_revision', 'source_configuration_generation' );
+			if ( ! is_array( $row ) || array_keys( $row ) !== $keys || null === self::positive_int( $row['id'] ) || self::positive_int( $row['scan_id'] ) !== $session['id'] || ! self::valid_fingerprint( $row['entry_fingerprint'] ) || isset( $seen[ $row['entry_fingerprint'] ] ) || ! self::valid_timestamp( $row['created_at'] ) ) {
+				return false;
+			}
+			$seen[ $row['entry_fingerprint'] ] = true;
+			if ( ! isset( $expected[ $row['entry_fingerprint'] ] ) ) {
+				return false;
+			}
+			$wanted = $expected[ $row['entry_fingerprint'] ];
+			if ( $wanted['state'] !== $row['entry_state'] || ! self::valid_fingerprint( $row['evidence_fingerprint'] ) || ! hash_equals( $row['evidence_fingerprint'], $wanted['evidence_fingerprint'] ) || $row['reason_code'] !== $wanted['reason_code'] ) {
+				return false;
+			}
+			if ( 'finding' === $row['entry_state'] ) {
+				if ( null !== $row['source_object_id'] || null !== $row['source_object_observation_revision'] || null !== $row['object_uuid'] || null !== $row['source_id'] || null !== $row['identity_kind'] || null !== $row['identity_fingerprint'] || null !== $row['observation_revision'] || null !== $row['source_configuration_generation'] || ! self::valid_finding_reason( $row['reason_code'] ) || ! hash_equals( $row['evidence_fingerprint'], self::finding_evidence_fingerprint( $row['entry_fingerprint'], $row['reason_code'] ) ) ) {
+					return false;
+				}
+				continue;
+			}
+			if ( null === self::positive_int( $row['source_object_id'] ) || null === self::positive_int( $row['source_object_observation_revision'] ) || ! self::valid_uuid( $row['object_uuid'] ) || self::entry_fingerprint( $row['object_uuid'] ) !== $row['entry_fingerprint'] || null !== $row['reason_code'] || self::positive_int( $row['source_object_id'] ) !== $wanted['object_id'] || self::positive_int( $row['source_object_observation_revision'] ) !== $wanted['object_revision'] || $row['object_uuid'] !== $wanted['object_uuid'] ) {
+				return false;
+			}
+			$object = $this->read_object( $tables, self::positive_int( $row['source_object_id'] ), $session );
+			if ( null === $object || $object['observation_revision'] !== $wanted['object_revision'] || ! hash_equals( $object['evidence_fingerprint'], $wanted['evidence_fingerprint'] ) ) {
+				return false;
+			}
+		}
+		return count( $seen ) === $delta;
+	}
+
+	/**
+	 * Read and normalize the object for the bound identity.
+	 *
+	 * @param array<string,string>   $tables Constructed canonical table mappings.
+	 * @param array<array-key,mixed> $session Session record supplied by the owning operation.
+	 * @param array<array-key,mixed> $bound Source-bound observation fields.
+	 * @return array<string,mixed>|null
+	 */
+	private function read_object_for_identity( array $tables, array $session, array $bound ): ?array {
+		$row = $this->row( "SELECT id, object_uuid, source_id, source_configuration_generation, identity_kind, identity_fingerprint, locator_ref, locator_fingerprint, observation_revision, observation_state, display_name, media_type, size_bytes, modified_at, etag_fingerprint, checksum_algorithm, checksum_fingerprint, first_observed_at, last_observed_at, created_at, updated_at FROM {$tables['objects']} WHERE source_id = %d AND identity_kind = %s AND identity_fingerprint = %s LIMIT 1", array( $session['source_id'], $bound['identity_kind'], $bound['identity_fingerprint'] ) );
+		return is_array( $row ) ? self::normalize_object( $row, $session ) : null;
+	}
+
+	/**
+	 * Read the newest raw database-port members without member admission.
+	 *
+	 * @param array<string,string> $tables Constructed canonical table mappings.
+	 * @param int                  $scan_id Scan id.
+	 * @param int                  $limit Limit.
+	 * @return array<array-key,mixed>|null
+	 */
+	private function newest_entries( array $tables, int $scan_id, int $limit ): ?array {
+		if ( 0 === $limit ) {
+			return array();
+		}
+		$sql = "SELECT e.id, e.scan_id, e.entry_fingerprint, e.source_object_id, e.source_object_observation_revision, e.entry_state, e.evidence_fingerprint, e.reason_code, e.created_at, o.object_uuid, o.source_id, o.identity_kind, o.identity_fingerprint, o.observation_revision, o.source_configuration_generation FROM {$tables['entries']} e LEFT JOIN {$tables['objects']} o ON o.id = e.source_object_id WHERE e.scan_id = %d ORDER BY e.id DESC LIMIT %d";
+		try {
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The fixed SQL interpolates only constructor-validated table identifiers and binds scan ID and bounded limit immediately here.
+			$query = $this->wpdb->prepare( $sql, array( $scan_id, $limit ) );
+			$this->clear_error();
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Query was prepared on the preceding line.
+			$rows = $this->wpdb->get_results( $query, defined( 'ARRAY_A' ) ? ARRAY_A : 'ARRAY_A' );
+		} catch ( Throwable $exception ) {
+			return null;
+		}
+		return $this->has_error() || ! is_array( $rows ) ? null : $rows;
+	}
+
+	/**
+	 * Derive the next session record for an observation-only page.
+	 *
+	 * @param array<array-key,mixed> $session Session record supplied by the owning operation.
+	 * @param array<array-key,mixed> $command Command record supplied by the owning operation.
+	 * @param string                 $timestamp Timestamp.
+	 * @return array<string,mixed>
+	 */
+	private function next_session( array $session, array $command, string $timestamp ): array {
+		$next                    = $session;
+		$delta                   = count( $command['observations'] );
+		$next['lifecycle_state'] = 'active';
+		++$next['revision'];
+		$next['cursor_state']       = $command['cursor_state'];
+		$next['cursor_fingerprint'] = $command['cursor_fingerprint'];
+		$next['examined_count']    += $delta;
+		$next['observed_count']    += $delta;
+		$next['updated_by']         = $command['actor'];
+		$next['updated_at']         = $timestamp;
+		return $next;
+	}
+
+	/**
+	 * Derive the next session record for a mixed discovery page.
+	 *
+	 * @param array<array-key,mixed> $session Session record supplied by the owning operation.
+	 * @param array<array-key,mixed> $command Command record supplied by the owning operation.
+	 * @param string                 $timestamp Timestamp.
+	 * @return array<string,mixed>
+	 */
+	private function next_discovery_session( array $session, array $command, string $timestamp ): array {
+		$next                    = $session;
+		$next['lifecycle_state'] = 'active';
+		++$next['revision'];
+		$next['cursor_state']       = $command['cursor_state'];
+		$next['cursor_fingerprint'] = $command['cursor_fingerprint'];
+		$next['examined_count']    += $command['delta'];
+		$next['observed_count']    += count( $command['observations'] );
+		$next['finding_count']     += count( $command['findings'] );
+		$next['updated_by']         = $command['actor'];
+		$next['updated_at']         = $timestamp;
+		return $next;
+	}
+
+	/**
+	 * Write the next page only against its retained session preimage.
+	 *
+	 * @param array<string,string>   $tables Constructed canonical table mappings.
+	 * @param array<array-key,mixed> $current Retained current session fields.
+	 * @param array<array-key,mixed> $next Expected next session fields.
+	 */
+	private function cas_session_page( array $tables, array $current, array $next ): bool {
+		$sql = "UPDATE {$tables['sessions']} SET lifecycle_state = %s, revision = %d, cursor_state = %s, cursor_fingerprint = %s, examined_count = %d, observed_count = %d, finding_count = %d, updated_by = %d, updated_at = %s WHERE id = %d AND lifecycle_state = %s AND revision = %d AND cursor_fingerprint = %s AND examined_count = %d AND observed_count = %d AND finding_count = %d AND completed_at IS NULL";
+		return $this->write( $sql, array( $next['lifecycle_state'], $next['revision'], $next['cursor_state'], $next['cursor_fingerprint'], $next['examined_count'], $next['observed_count'], $next['finding_count'], $next['updated_by'], $next['updated_at'], $current['id'], $current['lifecycle_state'], $current['revision'], $current['cursor_fingerprint'], $current['examined_count'], $current['observed_count'], $current['finding_count'] ) );
+	}
+
+	/**
+	 * Write completion only against its retained session preimage.
+	 *
+	 * @param array<string,string>   $tables Constructed canonical table mappings.
+	 * @param array<array-key,mixed> $current Retained current session fields.
+	 * @param array<array-key,mixed> $next Expected next session fields.
+	 */
+	private function cas_complete( array $tables, array $current, array $next ): bool {
+		$sql = "UPDATE {$tables['sessions']} SET lifecycle_state = 'completed', revision = %d, updated_by = %d, updated_at = %s, completed_at = %s WHERE id = %d AND lifecycle_state = 'active' AND revision = %d AND cursor_fingerprint = %s AND completed_at IS NULL";
+		return $this->write( $sql, array( $next['revision'], $next['updated_by'], $next['updated_at'], $next['completed_at'], $current['id'], $current['revision'], $current['cursor_fingerprint'] ) );
+	}
+
+	/**
+	 * Reread the session, membership and object evidence after the page.
+	 *
+	 * @param array<string,string>   $tables Constructed canonical table mappings.
+	 * @param array<array-key,mixed> $next Expected next session fields.
+	 * @param array<int,RawRecord>   $memberships Constructed page-membership records.
+	 */
+	private function page_postcondition( array $tables, array $next, array $memberships ): bool {
+		if ( ! $this->read_session_exact( $tables, $next ) || ! $this->current_source_matches( $tables, $next ) ) {
+			return false; }
+		foreach ( $memberships as $membership ) {
+			$row = $this->row( "SELECT scan_id, entry_fingerprint, source_object_id, source_object_observation_revision, entry_state, evidence_fingerprint, reason_code, created_at FROM {$tables['entries']} WHERE scan_id = %d AND source_object_id = %d LIMIT 1", array( $next['id'], $membership['source_object_id'] ) );
+			if ( ! is_array( $row ) || self::positive_int( $row['scan_id'] ) !== $next['id'] || ! self::valid_fingerprint( $row['entry_fingerprint'] ) || ! hash_equals( $row['entry_fingerprint'], self::entry_fingerprint( $membership['object_uuid'] ) ) || self::positive_int( $row['source_object_id'] ) !== $membership['source_object_id'] || self::positive_int( $row['source_object_observation_revision'] ) !== $membership['source_object_observation_revision'] || 'observed' !== $row['entry_state'] || ! hash_equals( (string) $row['evidence_fingerprint'], $membership['evidence_fingerprint'] ) || null !== $row['reason_code'] || $row['created_at'] !== $membership['created_at'] || ! self::valid_timestamp( $row['created_at'] ) ) {
+				return false; }
+			$object = $this->read_object( $tables, $membership['source_object_id'], $next );
+			if ( null === $object || $object['observation_revision'] !== $membership['source_object_observation_revision'] || ! hash_equals( $object['evidence_fingerprint'], $membership['evidence_fingerprint'] ) ) {
+				return false; }
+		}
+		return true;
+	}
+
+	/**
+	 * Reread observation and finding evidence after the mixed page.
+	 *
+	 * @param array<string,string>   $tables Constructed canonical table mappings.
+	 * @param array<array-key,mixed> $next Expected next session fields.
+	 * @param array<int,RawRecord>   $memberships Constructed page-membership records.
+	 * @param array<int,RawRecord>   $findings Admitted finding records.
+	 */
+	private function discovery_page_postcondition( array $tables, array $next, array $memberships, array $findings ): bool {
+		if ( ! $this->page_postcondition( $tables, $next, $memberships ) ) {
+			return false;
+		}
+		foreach ( $findings as $finding ) {
+			$row = $this->row( "SELECT scan_id, entry_fingerprint, source_object_id, source_object_observation_revision, entry_state, evidence_fingerprint, reason_code, created_at FROM {$tables['entries']} WHERE scan_id = %d AND entry_fingerprint = %s LIMIT 1", array( $next['id'], $finding['entry_fingerprint'] ) );
+			if ( ! is_array( $row ) || self::positive_int( $row['scan_id'] ) !== $next['id'] || ! self::valid_fingerprint( $row['entry_fingerprint'] ) || ! hash_equals( $row['entry_fingerprint'], $finding['entry_fingerprint'] ) || null !== $row['source_object_id'] || null !== $row['source_object_observation_revision'] || 'finding' !== $row['entry_state'] || ! self::valid_fingerprint( $row['evidence_fingerprint'] ) || ! hash_equals( $row['evidence_fingerprint'], $finding['evidence_fingerprint'] ) || ! self::valid_finding_reason( $row['reason_code'] ) || $row['reason_code'] !== $finding['reason_code'] || $row['created_at'] !== $finding['created_at'] || ! self::valid_timestamp( $row['created_at'] ) || ! hash_equals( $row['evidence_fingerprint'], self::finding_evidence_fingerprint( $row['entry_fingerprint'], $row['reason_code'] ) ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Read and normalize one exact source object.
+	 *
+	 * @param array<string,string>   $tables Constructed canonical table mappings.
+	 * @param int                    $object_id Object id.
+	 * @param array<array-key,mixed> $session Session record supplied by the owning operation.
+	 * @return array<string,mixed>|null
+	 */
+	private function read_object( array $tables, int $object_id, array $session ): ?array {
+		$row = $this->row( "SELECT id, object_uuid, source_id, source_configuration_generation, identity_kind, identity_fingerprint, locator_ref, locator_fingerprint, observation_revision, observation_state, display_name, media_type, size_bytes, modified_at, etag_fingerprint, checksum_algorithm, checksum_fingerprint, first_observed_at, last_observed_at, created_at, updated_at FROM {$tables['objects']} WHERE id = %d LIMIT 1", array( $object_id ) );
+		return is_array( $row ) ? self::normalize_object( $row, $session ) : null;
+	}
+
+	/**
+	 * Compare the normalized readback with the expected session fields.
+	 *
+	 * @param array<string,string>   $tables Constructed canonical table mappings.
+	 * @param array<array-key,mixed> $expected Expected keys or session fields.
+	 */
+	private function read_session_exact( array $tables, array $expected ): bool {
+		$row = $this->read_session( $tables, $expected['scan_fingerprint'] );
+		if ( 'accepted' !== $row['state'] ) {
+			return false; }
+		foreach ( array( 'id', 'scan_ref', 'scan_fingerprint', 'source_id', 'source_uuid', 'source_configuration_generation', 'traversal_contract_version', 'traversal_policy_fingerprint', 'lifecycle_state', 'revision', 'cursor_state', 'cursor_fingerprint', 'examined_count', 'observed_count', 'finding_count', 'created_by', 'updated_by', 'created_at', 'updated_at', 'completed_at' ) as $field ) {
+			if ( $row['row'][ $field ] !== $expected[ $field ] ) {
+				return false; }
+		}
+		return true;
+	}
+
+	/**
+	 * Read the outer membership array without admitting its raw members.
+	 *
+	 * @param array<string,string> $tables Constructed canonical table mappings.
+	 * @param int                  $scan_id Scan id.
+	 * @return array<array-key,mixed>|null
+	 */
+	private function read_memberships( array $tables, int $scan_id ): ?array {
+		$sql = "SELECT e.scan_id, e.entry_fingerprint, e.source_object_id, e.source_object_observation_revision, e.entry_state, e.evidence_fingerprint, e.reason_code, e.created_at, o.id AS object_id, o.object_uuid, o.source_id, o.source_configuration_generation, o.identity_kind, o.identity_fingerprint, o.locator_ref, o.locator_fingerprint, o.observation_revision, o.observation_state, o.display_name, o.media_type, o.size_bytes, o.modified_at, o.etag_fingerprint, o.checksum_algorithm, o.checksum_fingerprint, o.first_observed_at, o.last_observed_at, o.created_at AS object_created_at, o.updated_at AS object_updated_at FROM {$tables['entries']} e LEFT JOIN {$tables['objects']} o ON o.id = e.source_object_id WHERE e.scan_id = %d ORDER BY e.id ASC";
+		try {
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The fixed SQL above interpolates only constructor-validated table identifiers and binds scan_id immediately here.
+			$query = $this->wpdb->prepare( $sql, array( $scan_id ) );
+			$this->clear_error();
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Query was prepared on the preceding line.
+			$rows = $this->wpdb->get_results( $query, defined( 'ARRAY_A' ) ? ARRAY_A : 'ARRAY_A' );
+		} catch ( Throwable $exception ) {
+			return null; }
+		return $this->has_error() || ! is_array( $rows ) ? null : $rows;
+	}
+
+	/**
+	 * Compare one array entry with the normalized session and object evidence.
+	 *
+	 * @param array<array-key,mixed> $entry Array entry with raw cells; field admission occurs here.
+	 * @param array<array-key,mixed> $session Session record supplied by the owning operation.
+	 */
+	private function review_entry_status( array $entry, array $session ): string {
+		$keys = array( 'scan_id', 'entry_fingerprint', 'source_object_id', 'source_object_observation_revision', 'entry_state', 'evidence_fingerprint', 'reason_code', 'created_at', 'object_id', 'object_uuid', 'source_id', 'source_configuration_generation', 'identity_kind', 'identity_fingerprint', 'locator_ref', 'locator_fingerprint', 'observation_revision', 'observation_state', 'display_name', 'media_type', 'size_bytes', 'modified_at', 'etag_fingerprint', 'checksum_algorithm', 'checksum_fingerprint', 'first_observed_at', 'last_observed_at', 'object_created_at', 'object_updated_at' );
+		if ( array_keys( $entry ) !== $keys || self::positive_int( $entry['scan_id'] ) !== $session['id'] || ! self::valid_fingerprint( $entry['entry_fingerprint'] ) || ! self::valid_fingerprint( $entry['evidence_fingerprint'] ) || ! self::valid_timestamp( $entry['created_at'] ) ) {
+			return 'invalid';
+		}
+		if ( 'finding' === $entry['entry_state'] ) {
+			$object_fields = array( 'source_object_id', 'source_object_observation_revision', 'object_id', 'object_uuid', 'source_id', 'source_configuration_generation', 'identity_kind', 'identity_fingerprint', 'locator_ref', 'locator_fingerprint', 'observation_revision', 'observation_state', 'display_name', 'media_type', 'size_bytes', 'modified_at', 'etag_fingerprint', 'checksum_algorithm', 'checksum_fingerprint', 'first_observed_at', 'last_observed_at', 'object_created_at', 'object_updated_at' );
+			foreach ( $object_fields as $field ) {
+				if ( null !== $entry[ $field ] ) {
+					return 'invalid';
+				}
+			}
+			return self::valid_finding_reason( $entry['reason_code'] ) && hash_equals( $entry['evidence_fingerprint'], self::finding_evidence_fingerprint( $entry['entry_fingerprint'], $entry['reason_code'] ) ) ? 'current' : 'invalid';
+		}
+		$membership_revision = self::positive_int( $entry['source_object_observation_revision'] );
+		$current_revision    = self::positive_int( $entry['observation_revision'] );
+		if ( 'observed' !== $entry['entry_state'] || null === self::positive_int( $entry['source_object_id'] ) || ! self::valid_uuid( $entry['object_uuid'] ) || ! hash_equals( $entry['entry_fingerprint'], self::entry_fingerprint( $entry['object_uuid'] ) ) || self::positive_int( $entry['object_id'] ) !== self::positive_int( $entry['source_object_id'] ) || null === $membership_revision || null === $current_revision || $membership_revision > $current_revision || null !== $entry['reason_code'] ) {
+			return 'invalid';
+		}
+		$object = self::normalize_object(
+			array(
+				'id'                              => $entry['object_id'],
+				'object_uuid'                     => $entry['object_uuid'],
+				'source_id'                       => $entry['source_id'],
+				'source_configuration_generation' => $entry['source_configuration_generation'],
+				'identity_kind'                   => $entry['identity_kind'],
+				'identity_fingerprint'            => $entry['identity_fingerprint'],
+				'locator_ref'                     => $entry['locator_ref'],
+				'locator_fingerprint'             => $entry['locator_fingerprint'],
+				'observation_revision'            => $entry['observation_revision'],
+				'observation_state'               => $entry['observation_state'],
+				'display_name'                    => $entry['display_name'],
+				'media_type'                      => $entry['media_type'],
+				'size_bytes'                      => $entry['size_bytes'],
+				'modified_at'                     => $entry['modified_at'],
+				'etag_fingerprint'                => $entry['etag_fingerprint'],
+				'checksum_algorithm'              => $entry['checksum_algorithm'],
+				'checksum_fingerprint'            => $entry['checksum_fingerprint'],
+				'first_observed_at'               => $entry['first_observed_at'],
+				'last_observed_at'                => $entry['last_observed_at'],
+				'created_at'                      => $entry['object_created_at'],
+				'updated_at'                      => $entry['object_updated_at'],
+			),
+			$session
+		);
+		if ( null === $object ) {
+			return 'invalid';
+		}
+		return $object['source_configuration_generation'] === $session['source_configuration_generation'] && $object['observation_revision'] === $membership_revision && hash_equals( $object['evidence_fingerprint'], $entry['evidence_fingerprint'] ) ? 'current' : 'stale';
+	}
+
+	/**
+	 * Start an owned transaction only after idle-session admission.
+	 */
+	private function begin_transaction(): bool {
+		if ( ! method_exists( $this->wpdb, 'suppress_errors' ) ) {
+			return false;
+		}
+		if ( false !== Free_Library_Transaction_State::is_active( $this->wpdb ) ) {
+			return false; }
+		try {
+			$this->clear_error();
+			$started = $this->wpdb->query( 'START TRANSACTION' );
+		} catch ( Throwable $exception ) {
+			return false; }
+		$this->in_transaction = false !== $started && ! $this->has_error();
+		return $this->in_transaction;
+	}
+
+
+	/**
+	 * Request commit and retain the existing uncertainty handling.
+	 */
+	private function commit(): bool {
+		try {
+			$this->clear_error();
+			$result = $this->wpdb->query( 'COMMIT AND NO CHAIN NO RELEASE' );
+		} catch ( Throwable $exception ) {
+			$result = false; }
+		$this->in_transaction = false;
+		if ( false === $result || $this->has_error() ) {
+			$this->rollback();
+			return false; }
+		return true;
+	}
+
+	/**
+	 * Request rollback while leaving explicit rereads authoritative.
+	 */
+	private function rollback(): void {
+		try {
+			$this->clear_error();
+			$this->wpdb->query( 'ROLLBACK AND NO CHAIN NO RELEASE' );
+		} catch ( Throwable $exception ) {
+			// Explicit rereads stay authoritative after a rollback failure.
+			return;
+		} finally {
+			$this->in_transaction = false;
+		}
+	}
+
+	/**
+	 * Prepare and execute one write using raw database-port results.
+	 *
+	 * @param string                 $sql Sql.
+	 * @param array<array-key,mixed> $args Raw bound SQL argument cells.
+	 */
+	private function write( string $sql, array $args ): bool {
+		try {
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- SQL is assembled from fixed text and validated table names; all data values are bound.
+			$query = $this->wpdb->prepare( $sql, $args );
+			if ( ! is_string( $query ) || '' === $query ) {
+				return false; }
+			$this->clear_error();
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Query was prepared immediately above.
+			$result = $this->wpdb->query( $query );
+		} catch ( Throwable $exception ) {
+			return false; }
+		return false !== $result && 1 === (int) $result && ! $this->has_error();
+	}
+
+	/**
+	 * Admit only an outer array row or the finite absence/failure sentinels.
+	 *
+	 * @param string                 $sql Sql.
+	 * @param array<array-key,mixed> $args Raw bound SQL argument cells.
+	 * @return RawRecord|null|false
+	 */
+	private function row( string $sql, array $args ) {
+		try {
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- SQL is assembled from fixed text and validated table names; all data values are bound.
+			$query = $this->wpdb->prepare( $sql, $args );
+			if ( ! is_string( $query ) || '' === $query ) {
+				return false; }
+			$this->clear_error();
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Query was prepared immediately above.
+			$row = $this->wpdb->get_row( $query, defined( 'ARRAY_A' ) ? ARRAY_A : 'ARRAY_A' );
+		} catch ( Throwable $exception ) {
+			return false; }
+		return $this->has_error() ? false : ( null === $row || false === $row ? null : ( is_array( $row ) ? $row : false ) );
+	}
+
+	/**
+	 * Admit a raw factory result as a version-four UUID.
+	 */
+	private function new_uuid(): ?string {
+		try {
+			$uuid = call_user_func( $this->uuid_factory );
+		} catch ( Throwable $exception ) {
+			return null;
+		} return self::valid_uuid( $uuid ) && '4' === $uuid[14] ? $uuid : null; }
+	/**
+	 * Admit a raw clock result as a UTC SQL timestamp.
+	 */
+	private function now(): ?string {
+		try {
+			$timestamp = call_user_func( $this->clock );
+		} catch ( Throwable $exception ) {
+			return null;
+		} return self::valid_timestamp( $timestamp ) ? $timestamp : null; }
+	/**
+	 * Clear the optional database-port error cell.
+	 */
+	private function clear_error(): void {
+		if ( property_exists( $this->wpdb, 'last_error' ) ) {
+			$this->wpdb->last_error = ''; } }
+	/**
+	 * Inspect the optional raw database-port error cell.
+	 */
+	private function has_error(): bool {
+		return property_exists( $this->wpdb, 'last_error' ) && '' !== (string) $this->wpdb->last_error; }
+
+	/**
+	 * Project the supplied session cells into its redacted descriptor.
+	 *
+	 * @param array<array-key,mixed> $row Raw database-port observation.
+	 * @return array<string,mixed>
+	 */
+	private function descriptor( array $row ): array {
+		return array(
+			'scan_ref'                        => $row['scan_ref'],
+			'source_uuid'                     => $row['source_uuid'],
+			'source_configuration_generation' => $row['source_configuration_generation'],
+			'traversal_contract_version'      => $row['traversal_contract_version'],
+			'traversal_policy_fingerprint'    => $row['traversal_policy_fingerprint'],
+			'lifecycle_state'                 => $row['lifecycle_state'],
+			'revision'                        => $row['revision'],
+			'cursor_fingerprint'              => $row['cursor_fingerprint'],
+			'counts'                          => array(
+				'examined_count' => $row['examined_count'],
+				'observed_count' => $row['observed_count'],
+				'finding_count'  => $row['finding_count'],
+			),
+			'created_by'                      => $row['created_by'],
+			'updated_by'                      => $row['updated_by'],
+			'created_at'                      => $row['created_at'],
+			'updated_at'                      => $row['updated_at'],
+			'completed_at'                    => $row['completed_at'],
+		);
+	}
+
+	/**
+	 * Wrap the supplied descriptor in the constructed success envelope.
+	 *
+	 * @param array<array-key,mixed> $descriptor Descriptor.
+	 * @return array{schema_version:int,state:'ok',session:RawRecord,reason_code:'accepted'}
+	 */
+	private static function success( array $descriptor ): array {
+		return array(
+			'schema_version' => self::SCHEMA_VERSION,
+			'state'          => 'ok',
+			'session'        => $descriptor,
+			'reason_code'    => 'accepted',
+		); }
+	/**
+	 * Construct a bounded review-status envelope.
+	 *
+	 * @param string $status Status.
+	 * @return array{schema_version:int,state:'ok',review_status:'current'|'stale'|'invalid'|'not_found',reason_code:'accepted'}
+	 */
+	private static function review( string $status ): array {
+		return array(
+			'schema_version' => self::SCHEMA_VERSION,
+			'state'          => 'ok',
+			'review_status'  => in_array( $status, array( 'current', 'stale', 'invalid', 'not_found' ), true ) ? $status : 'invalid',
+			'reason_code'    => 'accepted',
+		); }
+
+	/**
+	 * Validate the raw scan ref.
+	 *
+	 * @param mixed $value Raw value to validate.
+	 */
+	private static function valid_scan_ref( $value ): bool {
+		return is_string( $value ) && strlen( $value ) <= self::MAX_SCAN_REF_BYTES && 1 === preg_match( '/^scan_v1_[A-Za-z0-9_-]{8,183}$/D', $value ); }
+	/**
+	 * Validate the raw uuid.
+	 *
+	 * @param mixed $value Raw value to validate.
+	 */
+	private static function valid_uuid( $value ): bool {
+		return is_string( $value ) && strtolower( $value ) === $value && 1 === preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', $value ); }
+	/**
+	 * Validate the raw fingerprint.
+	 *
+	 * @param mixed $value Raw value to validate.
+	 */
+	private static function valid_fingerprint( $value ): bool {
+		return is_string( $value ) && 1 === preg_match( '/^[a-f0-9]{64}$/D', $value ); }
+	/**
+	 * Validate the raw traversal contract.
+	 *
+	 * @param mixed $value Raw value to validate.
+	 */
+	private static function valid_traversal_contract( $value ): bool {
+		return is_int( $value ) && in_array( $value, array( 1, 2, 3 ), true ); }
+	/**
+	 * Validate the raw spool ref.
+	 *
+	 * @param mixed $value Raw value to validate.
+	 */
+	private static function valid_spool_ref( $value ): bool {
+		return is_string( $value ) && 1 === preg_match( '/^spool_v1_[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', $value ); }
+	/**
+	 * Validate the raw finding reason.
+	 *
+	 * @param mixed $value Raw value to validate.
+	 */
+	private static function valid_finding_reason( $value ): bool {
+		return is_string( $value ) && in_array( $value, array( 'invalid_utf8', 'locator_too_long', 'component_too_long', 'unsafe_locator', 'symlink', 'not_regular_file', 'unreadable', 'vanished' ), true ); }
+	/**
+	 * Derive the domain-separated fingerprint for an object UUID.
+	 *
+	 * @param string $object_uuid Object uuid.
+	 */
+	private static function entry_fingerprint( string $object_uuid ): string {
+		return hash( 'sha256', self::ENTRY_FINGERPRINT_DOMAIN . "\0" . $object_uuid ); }
+	/**
+	 * Derive the domain-separated evidence fingerprint for a finding.
+	 *
+	 * @param string $entry_fingerprint Entry fingerprint.
+	 * @param string $reason_code Reason code.
+	 */
+	private static function finding_evidence_fingerprint( string $entry_fingerprint, string $reason_code ): string {
+		return hash( 'sha256', self::FINDING_EVIDENCE_DOMAIN . "\0" . $entry_fingerprint . "\0" . $reason_code ); }
+	/**
+	 * Validate the raw nullable fingerprint.
+	 *
+	 * @param mixed $value Raw value to validate.
+	 */
+	private static function valid_nullable_fingerprint( $value ): bool {
+		return null === $value || self::valid_fingerprint( $value ); }
+	/**
+	 * Validate the raw nullable algorithm.
+	 *
+	 * @param mixed $value Raw value to validate.
+	 */
+	private static function valid_nullable_algorithm( $value ): bool {
+		return null === $value || ( is_string( $value ) && 1 === preg_match( '/^[a-z0-9][a-z0-9._-]{0,31}$/D', $value ) ); }
+	/**
+	 * Validate the raw nullable text.
+	 *
+	 * @param mixed $value Raw value to validate.
+	 * @param int   $max Max.
+	 */
+	private static function valid_nullable_text( $value, int $max ): bool {
+		return null === $value || ( is_string( $value ) && '' !== $value && strlen( $value ) <= $max && self::valid_utf8( $value ) && false === strpos( $value, "\0" ) && 1 !== preg_match( '/[\x00-\x1F\x7F]/', $value ) ); }
+	/**
+	 * Validate the raw nullable count.
+	 *
+	 * @param mixed $value Raw value to validate.
+	 */
+	private static function valid_nullable_count( $value ): bool {
+		return null === $value || null !== self::count_int( $value ); }
+	/**
+	 * Validate the raw nullable input count.
+	 *
+	 * @param mixed $value Raw value to validate.
+	 */
+	private static function valid_nullable_input_count( $value ): bool {
+		return null === $value || ( is_int( $value ) && $value >= 0 && $value <= self::MAX_COUNT ); }
+	/**
+	 * Validate the raw input count.
+	 *
+	 * @param mixed $value Raw value to validate.
+	 */
+	private static function valid_input_count( $value ): bool {
+		return is_int( $value ) && $value >= 0 && $value <= self::MAX_COUNT;
+	}
+	/**
+	 * Validate the raw nullable timestamp.
+	 *
+	 * @param mixed $value Raw value to validate.
+	 */
+	private static function valid_nullable_timestamp( $value ): bool {
+		return null === $value || self::valid_timestamp( $value ); }
+	/**
+	 * Validate the raw counts.
+	 *
+	 * @param mixed $counts Raw count fields to validate.
+	 */
+	private static function valid_counts( $counts ): bool {
+		return is_array( $counts ) && array_keys( $counts ) === array( 'examined_count', 'observed_count', 'finding_count' ) && null !== self::count_int( $counts['examined_count'] ) && null !== self::count_int( $counts['observed_count'] ) && null !== self::count_int( $counts['finding_count'] ) && self::count_int( $counts['observed_count'] ) <= self::count_int( $counts['examined_count'] ) && self::count_int( $counts['finding_count'] ) <= self::count_int( $counts['examined_count'] ); }
+	/**
+	 * Validate the raw input counts.
+	 *
+	 * @param mixed $counts Raw count fields to validate.
+	 */
+	private static function valid_input_counts( $counts ): bool {
+		return is_array( $counts ) && array_keys( $counts ) === array( 'examined_count', 'observed_count', 'finding_count' ) && self::valid_nullable_input_count( $counts['examined_count'] ) && self::valid_nullable_input_count( $counts['observed_count'] ) && self::valid_nullable_input_count( $counts['finding_count'] ) && null !== $counts['examined_count'] && null !== $counts['observed_count'] && null !== $counts['finding_count'] && $counts['observed_count'] <= $counts['examined_count'] && $counts['finding_count'] <= $counts['examined_count']; }
+	/**
+	 * Validate the raw positive input.
+	 *
+	 * @param mixed $value Raw value to validate.
+	 */
+	private static function valid_positive_input( $value ): bool {
+		return is_int( $value ) && $value > 0 && $value <= self::MAX_COUNT; }
+	/**
+	 * Positive int.
+	 *
+	 * @param mixed $value Raw value to validate.
+	 */
+	private static function positive_int( $value ): ?int {
+		$value = self::count_int( $value );
+		return null !== $value && $value > 0 ? $value : null; }
+	/**
+	 * Binary int.
+	 *
+	 * @param mixed $value Raw value to validate.
+	 */
+	private static function binary_int( $value ): ?int {
+		$value = self::count_int( $value );
+		return null !== $value && $value <= 1 ? $value : null; }
+	/**
+	 * Count int.
+	 *
+	 * @param mixed $value Raw value to validate.
+	 */
+	private static function count_int( $value ): ?int {
+		return is_int( $value ) && $value >= 0 && $value <= self::MAX_COUNT ? $value : ( is_string( $value ) && 1 === preg_match( '/^(0|[1-9][0-9]*)$/D', $value ) && strlen( $value ) < 17 && (int) $value <= self::MAX_COUNT ? (int) $value : null ); }
+	/**
+	 * Validate the raw timestamp.
+	 *
+	 * @param mixed $value Raw value to validate.
+	 */
+	private static function valid_timestamp( $value ): bool {
+		if ( ! is_string( $value ) || 1 !== preg_match( '/^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$/D', $value ) ) {
+			return false;
+		} try {
+			$date = DateTimeImmutable::createFromFormat( '!Y-m-d H:i:s', $value, new DateTimeZone( 'UTC' ) );
+		} catch ( Throwable $exception ) {
+			return false;
+		} $errors = DateTimeImmutable::getLastErrors();
+		return false !== $date && ( false === $errors || ( 0 === $errors['warning_count'] && 0 === $errors['error_count'] ) ) && $date->format( 'Y-m-d H:i:s' ) === $value; }
+	/**
+	 * Validate the raw utf8.
+	 *
+	 * @param string $value Raw value to validate.
+	 */
+	private static function valid_utf8( string $value ): bool {
+		return function_exists( 'mb_check_encoding' ) ? mb_check_encoding( $value, 'UTF-8' ) : 1 === preg_match( '//u', $value ); }
+	/**
+	 * Compare key sets independently of their input order.
+	 *
+	 * @param array<array-key,mixed>  $value Raw value to validate.
+	 * @param array<array-key,string> $expected Expected keys or session fields.
+	 */
+	private static function exact_keys( array $value, array $expected ): bool {
+		$keys = array_keys( $value );
+		sort( $keys, SORT_STRING );
+		sort( $expected, SORT_STRING );
+		return $keys === $expected; }
+
+	/**
+	 * Construct a bounded failure envelope without a session payload.
+	 *
+	 * @param string $reason Reason.
+	 * @param string $state State.
+	 * @return array{schema_version:int,state:'failed'|'unavailable'|'conflict',session:null,reason_code:'invalid_request'|'not_ready'|'not_found'|'conflict'|'transient_failure'}
+	 */
+	private static function failure( string $reason, string $state = 'failed' ): array {
+		return array(
+			'schema_version' => self::SCHEMA_VERSION,
+			'state'          => in_array( $state, array( 'failed', 'unavailable', 'conflict' ), true ) ? $state : 'failed',
+			'session'        => null,
+			'reason_code'    => in_array( $reason, array( 'invalid_request', 'not_ready', 'not_found', 'conflict', 'transient_failure' ), true ) ? $reason : 'transient_failure',
+		);
+	}
+}

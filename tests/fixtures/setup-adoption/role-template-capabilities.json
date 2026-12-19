@@ -1,0 +1,62 @@
+{
+    "administrator": [
+        "free_library_manage_installation",
+        "free_library_manage_catalogue",
+        "free_library_manage_members",
+        "free_library_manage_workspaces",
+        "free_library_manage_sources",
+        "free_library_create_items",
+        "free_library_edit_own_items",
+        "free_library_edit_others_items",
+        "free_library_delete_own_items",
+        "free_library_delete_others_items",
+        "free_library_publish_items",
+        "free_library_view_private_items",
+        "free_library_share_items",
+        "free_library_moderate",
+        "free_library_annotate",
+        "free_library_comment"
+    ],
+    "manager": [
+        "free_library_manage_catalogue",
+        "free_library_manage_members",
+        "free_library_manage_workspaces",
+        "free_library_manage_sources",
+        "free_library_create_items",
+        "free_library_edit_own_items",
+        "free_library_edit_others_items",
+        "free_library_delete_own_items",
+        "free_library_delete_others_items",
+        "free_library_publish_items",
+        "free_library_view_private_items",
+        "free_library_share_items",
+        "free_library_moderate",
+        "free_library_annotate",
+        "free_library_comment"
+    ],
+    "editor": [
+        "free_library_create_items",
+        "free_library_edit_own_items",
+        "free_library_edit_others_items",
+        "free_library_delete_own_items",
+        "free_library_delete_others_items",
+        "free_library_publish_items",
+        "free_library_view_private_items",
+        "free_library_share_items",
+        "free_library_moderate",
+        "free_library_annotate",
+        "free_library_comment"
+    ],
+    "contributor": [
+        "free_library_create_items",
+        "free_library_edit_own_items",
+        "free_library_delete_own_items",
+        "free_library_share_items",
+        "free_library_annotate",
+        "free_library_comment"
+    ],
+    "member": [
+        "free_library_annotate",
+        "free_library_comment"
+    ]
+}

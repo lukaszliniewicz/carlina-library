@@ -1,0 +1,1070 @@
+/*
+ * Translation review styles, contract v1 (ui/anatomy.md sections 2, 3 and 5).
+ *
+ * Custom properties a host may set on .iarf-review or an ancestor: --iarf-review-text, -muted,
+ * -canvas, -sunken, -rule, -control, -action, -action-hover, -on-action, -link, -focus, -mark,
+ * -warning, -warning-surface, -success, -success-surface, -danger, -danger-surface,
+ * -info-surface (each falls back to its --iarf-appearance-* token, then a system colour),
+ * -font, -heading-font, -size-title, -size-heading, -size-small, -page-width, -sticky-top,
+ * -sticky-bottom and -radius. Colours are read into private --_names, so a host's value is never overridden.
+ *
+ * Neutral warning, success and danger mix a hue with CanvasText. Contrast as text on Canvas
+ * and on the sunken colour, white canvas then dark (#121212):
+ *   warning #b25e00 70%: 7.95, 6.96; 6.67, 5.79
+ *   success #1f8a4c 70%: 7.55, 6.61; 6.98, 6.06
+ *   danger  #d32f2f 65%: 9.22, 8.07; 6.42, 5.57 (4.82 on Firefox's and Safari's dark sunken)
+ */
+
+/* prettier-ignore */
+:where(.iarf-review, iarf-passage-editor) {
+	--_text: var(--iarf-review-text, var(--iarf-appearance-text, CanvasText));
+	--_muted: var(--iarf-review-muted, var(--iarf-appearance-muted, color-mix(in srgb, CanvasText 68%, Canvas)));
+	--_canvas: var(--iarf-review-canvas, var(--iarf-appearance-surface, Canvas));
+	--_sunken: var(--iarf-review-sunken, var(--iarf-appearance-sunken, color-mix(in srgb, CanvasText 6%, Canvas)));
+	--_rule: var(--iarf-review-rule, var(--iarf-appearance-border, color-mix(in srgb, CanvasText 16%, Canvas)));
+	--_control: var(--iarf-review-control, var(--iarf-appearance-control-border, color-mix(in srgb, CanvasText 48%, Canvas)));
+	--_action: var(--iarf-review-action, var(--iarf-appearance-action, LinkText));
+	--_action-hover: var(--iarf-review-action-hover, var(--iarf-appearance-action-hover, var(--_action)));
+	--_on-action: var(--iarf-review-on-action, var(--iarf-appearance-on-action, Canvas));
+	--_link: var(--iarf-review-link, var(--iarf-appearance-link, LinkText));
+	/* LinkText, not Highlight: Highlight stays under 3:1 on Canvas in some systems. */
+	--_focus: var(--iarf-review-focus, var(--iarf-appearance-focus, LinkText));
+	--_mark: var(--iarf-review-mark, var(--iarf-appearance-selection, color-mix(in srgb, LinkText 14%, Canvas)));
+	--_warning: var(--iarf-review-warning, var(--iarf-appearance-warning, color-mix(in srgb, #b25e00 70%, CanvasText)));
+	--_warning-surface: var(--iarf-review-warning-surface, var(--iarf-appearance-warning-surface, color-mix(in srgb, #b25e00 12%, Canvas)));
+	--_success: var(--iarf-review-success, var(--iarf-appearance-success, color-mix(in srgb, #1f8a4c 70%, CanvasText)));
+	--_success-surface: var(--iarf-review-success-surface, var(--iarf-appearance-success-surface, color-mix(in srgb, #1f8a4c 12%, Canvas)));
+	--_danger: var(--iarf-review-danger, var(--iarf-appearance-danger, color-mix(in srgb, #d32f2f 65%, CanvasText)));
+	--_danger-surface: var(--iarf-review-danger-surface, var(--iarf-appearance-danger-surface, color-mix(in srgb, #d32f2f 12%, Canvas)));
+	--_info-surface: var(--iarf-review-info-surface, var(--iarf-appearance-info-surface, color-mix(in srgb, LinkText 10%, Canvas)));
+	--_small: var(--iarf-review-size-small, 0.875rem);
+	--_radius: var(--iarf-review-radius, 4px);
+}
+
+/* The page and its text */
+
+.iarf-review {
+	font-family: var(--iarf-review-font, inherit);
+	color: var(--_text);
+	/* German, Dutch and Hungarian compounds wrap instead of scrolling sideways. */
+	overflow-wrap: break-word;
+}
+
+.iarf-review
+	:is(h1, h2, h3, .iarf-review-button, .iarf-review-filter, .iarf-review-passage__label) {
+	overflow-wrap: anywhere;
+}
+
+.iarf-review__page {
+	max-inline-size: var(--iarf-review-page-width, 76rem);
+	padding-inline: 1rem;
+	margin-inline: auto;
+}
+
+.iarf-review__title,
+.iarf-review-item__title,
+.iarf-review-section__title,
+.iarf-review-dialog__title {
+	margin-block: 0 0.5rem;
+	font-family: var(--iarf-review-heading-font, var(--iarf-font-heading, inherit));
+	font-size: var(--iarf-review-size-title, 1.75rem);
+	font-weight: 600;
+	line-height: 1.25;
+	color: inherit;
+}
+
+.iarf-review-section__title,
+.iarf-review-dialog__title {
+	font-size: var(--iarf-review-size-heading, 1.25rem);
+}
+
+.iarf-review__header {
+	margin-block-end: 2rem;
+}
+
+.iarf-review-section {
+	margin-block: 2.5rem 0;
+}
+
+.iarf-review__role,
+.iarf-review-empty,
+.iarf-review-item__source,
+.iarf-review-item__position,
+.iarf-review-item__checked,
+.iarf-review-status,
+.iarf-review-passage__note,
+.iarf-review-field__hint {
+	margin-block: 0.375rem;
+}
+
+.iarf-review-row__source,
+.iarf-review-row__meta,
+.iarf-review-item__position,
+.iarf-review-item__checked,
+.iarf-review-passages__heads,
+.iarf-review-passage__lead,
+.iarf-review-suggestion__by,
+.iarf-review-kept__label {
+	font-size: var(--_small);
+	color: var(--_muted);
+}
+
+.iarf-review-passage__time,
+.iarf-review-player__source {
+	color: var(--_muted);
+}
+
+.iarf-review-item__links,
+.iarf-review-passage__label,
+.iarf-review-passage__note,
+.iarf-review-field__hint,
+.iarf-review-label,
+.iarf-review-status,
+.iarf-review-suggestion__note,
+.iarf-review-player__where,
+.iarf-review-player__failed {
+	font-size: var(--_small);
+}
+
+.iarf-review-empty,
+.iarf-review-item__source,
+.iarf-review-filter__count,
+.iarf-review-passage__source,
+.iarf-review-passage__context,
+.iarf-review-del {
+	color: var(--_muted);
+}
+
+/* Links that stand alone are 44 px tall; the negative margin gives the padding back. */
+.iarf-review__help,
+.iarf-review-item__back,
+.iarf-review-item__links a,
+a.iarf-review-row__title {
+	position: relative;
+	align-self: flex-start;
+	padding-block: max(0px, (44px - 1lh) / 2);
+	margin-block: min(0px, (1lh - 44px) / 2);
+	color: var(--_link);
+}
+
+.iarf-review__help,
+.iarf-review-item__back {
+	display: inline-block;
+	margin-block: 0;
+}
+
+.iarf-review-row__title,
+.iarf-review-filter,
+.iarf-review-langs__link {
+	text-decoration: none;
+}
+
+.iarf-review-row__title:hover,
+.iarf-review-filter:hover,
+.iarf-review-langs__link:hover,
+.iarf-review-button--quiet:hover {
+	text-decoration: underline;
+}
+
+/* Rows */
+
+.iarf-review-list {
+	padding: 0;
+	margin: 0;
+	list-style: none;
+	border-block-start: 1px solid var(--_rule);
+}
+
+.iarf-review-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+	align-items: center;
+	padding-block: 0.875rem;
+	margin: 0;
+	border-block-end: 1px solid var(--_rule);
+}
+
+.iarf-review-row__text {
+	display: flex;
+	flex: 1 1 16rem;
+	flex-direction: column;
+	gap: 0.125rem;
+	min-inline-size: 0;
+}
+
+.iarf-review-row__title {
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.iarf-review-row__meta {
+	margin: 0;
+}
+
+.iarf-review-row__sep {
+	margin-inline: 0.375em;
+}
+
+.iarf-review-row__action,
+.iarf-review-filters,
+.iarf-review-langs,
+.iarf-review-item__links,
+.iarf-review-search,
+.iarf-review-pager,
+.iarf-review-actions,
+.iarf-review-actions__buttons,
+.iarf-review-bulk,
+.iarf-review-bulk__buttons,
+.iarf-review-suggestion__buttons,
+.iarf-review-kept__buttons,
+.iarf-review-player__buttons,
+.iarf-review-dialog__buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	align-items: center;
+}
+
+.iarf-review-row__action {
+	flex: none;
+	align-items: flex-end;
+}
+
+/* The checkbox's label is its 44 px hit area. */
+.iarf-review-row__check {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 44px;
+	block-size: 44px;
+	margin-inline-start: -12px;
+	cursor: pointer;
+}
+
+.iarf-review-row__select {
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+	margin: 0;
+	accent-color: var(--_action);
+}
+
+/* States are words with a small shape before them. */
+
+.iarf-review-state::before {
+	display: inline-block;
+	box-sizing: border-box;
+	inline-size: 0.5em;
+	block-size: 0.5em;
+	margin-inline-end: 0.4em;
+	vertical-align: 0.05em;
+	content: '';
+	border-radius: 50%;
+}
+
+.iarf-review-state--to_review::before {
+	border: 1.5px solid currentColor;
+}
+
+.iarf-review-state--reviewed::before,
+.iarf-review-state--missing::before {
+	background: currentColor;
+}
+
+.iarf-review-state--missing::before {
+	block-size: 2px;
+	vertical-align: 0.25em;
+	border-radius: 0;
+}
+
+.iarf-review-state--reviewed,
+.iarf-review-result--confirmed {
+	color: var(--_success);
+}
+
+.iarf-review-flag--source_changed,
+.iarf-review-due--late,
+.iarf-review-passage__note,
+.iarf-review-passage__meanwhile,
+.iarf-review-player__failed,
+.iarf-review-field__hint {
+	color: var(--_warning);
+}
+
+.iarf-review-result--refused,
+.iarf-review-passage__note--error {
+	color: var(--_danger);
+}
+
+/* Filters, languages, search and pages */
+
+.iarf-review-filters,
+.iarf-review-langs,
+.iarf-review-item__links {
+	column-gap: 1.25rem;
+	margin-block: 0.5rem 1rem;
+}
+
+.iarf-review-item__links {
+	margin-block: 0.25rem 0;
+}
+
+.iarf-review-filter,
+.iarf-review-langs__link {
+	display: inline-flex;
+	gap: 0.35em;
+	align-items: center;
+	box-sizing: border-box;
+	min-block-size: 44px;
+	color: var(--_link);
+	border-block-end: 2px solid transparent;
+}
+
+.iarf-review-filter[aria-current],
+.iarf-review-langs__link[aria-current] {
+	font-weight: 600;
+	color: var(--_text);
+	border-block-end-color: var(--_action);
+}
+
+.iarf-review-filter__count {
+	font-weight: 400;
+}
+
+.iarf-review-search {
+	max-inline-size: 32rem;
+	margin-block-end: 1.5rem;
+}
+
+.iarf-review-search .iarf-review-input {
+	flex: 1 1 12rem;
+}
+
+.iarf-review-pager {
+	column-gap: 1rem;
+	margin-block-start: 1.5rem;
+}
+
+/* Buttons, fields and notices */
+
+.iarf-review-button {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-block-size: 44px;
+	padding: 0.5rem 1rem;
+	margin: 0;
+	font: inherit;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	line-height: 1.25;
+	color: var(--_text);
+	text-decoration: none;
+	cursor: pointer;
+	background: transparent;
+	border: 1px solid var(--_control);
+	border-radius: var(--_radius);
+}
+
+.iarf-review-button:hover,
+.iarf-review-choice:hover {
+	background: var(--_sunken);
+}
+
+/* A part of the page in the reader's form (anatomy 3.12): the whole row is one button. */
+.iarf-review-choice {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 0.125rem;
+	inline-size: 100%;
+	padding: 0.75rem 0.5rem;
+	font: inherit;
+	color: inherit;
+	text-align: start;
+	cursor: pointer;
+	background: none;
+	border: 0;
+	border-block-end: 1px solid var(--_rule);
+}
+
+.iarf-review-button--primary {
+	color: var(--_on-action);
+	background: var(--_action);
+	border-color: var(--_action);
+}
+
+.iarf-review-button--primary:hover {
+	background: var(--_action-hover);
+	border-color: var(--_action-hover);
+}
+
+.iarf-review-button--quiet,
+.iarf-review-button--quiet:hover {
+	color: var(--_link);
+	background: transparent;
+	border-color: transparent;
+}
+
+.iarf-review-button:disabled,
+.iarf-review-button[aria-disabled='true'] {
+	color: var(--_muted);
+	cursor: not-allowed;
+	background: transparent;
+	border-color: var(--_rule);
+}
+
+.iarf-review :focus-visible,
+iarf-passage-editor :focus-visible {
+	outline: 2px solid var(--_focus);
+	outline-offset: 2px;
+}
+
+.iarf-review-input,
+.iarf-review-textarea,
+.iarf-review-select {
+	box-sizing: border-box;
+	max-inline-size: 100%;
+	min-block-size: 44px;
+	padding: 0.5rem 0.75rem;
+	margin: 0;
+	font: inherit;
+	color: var(--_text);
+	background: var(--_canvas);
+	border: 1px solid var(--_control);
+	border-radius: var(--_radius);
+}
+
+.iarf-review-textarea {
+	display: block;
+	inline-size: 100%;
+	min-block-size: 6rem;
+	resize: vertical;
+}
+
+.iarf-review-label {
+	display: block;
+	margin-block-end: 0.25rem;
+	font-weight: 600;
+}
+
+.iarf-review-input::placeholder,
+.iarf-review-textarea::placeholder,
+.iarf-review-field::placeholder {
+	color: var(--_muted);
+	opacity: 1;
+}
+
+.iarf-review-notice {
+	padding: 0.75rem 1rem;
+	margin-block: 1rem;
+	color: var(--_text);
+	background: var(--_info-surface);
+	border-inline-start: 3px solid var(--_link);
+}
+
+.iarf-review-notice p {
+	margin-block: 0.25rem;
+}
+
+.iarf-review-notice--warning {
+	background: var(--_warning-surface);
+	border-inline-start-color: var(--_warning);
+}
+
+.iarf-review-notice--success {
+	background: var(--_success-surface);
+	border-inline-start-color: var(--_success);
+}
+
+.iarf-review-notice--error {
+	background: var(--_danger-surface);
+	border-inline-start-color: var(--_danger);
+}
+
+.iarf-review-sr {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	white-space: nowrap;
+	border: 0;
+	clip-path: inset(50%);
+}
+
+/* The item page */
+
+.iarf-review-item__head {
+	margin-block-end: 1.5rem;
+}
+
+.iarf-review-passage {
+	padding-block: 1.25rem;
+	border-block-start: 1px solid var(--_rule);
+}
+
+.iarf-review-passages__heads {
+	display: none;
+}
+
+.iarf-review-passage__label {
+	margin-block: 0 0.5rem;
+	font-family: inherit;
+	font-weight: 600;
+}
+
+.iarf-review-passage__context,
+.iarf-review-passage__changed,
+.iarf-review-passage__meanwhile,
+.iarf-review-passage__time,
+.iarf-review-passage__playing {
+	margin-inline-start: 0.5em;
+	font-weight: 400;
+}
+
+.iarf-review-passage__changed {
+	color: var(--_muted);
+}
+
+.iarf-review-passage__source,
+.iarf-review-passage__target {
+	min-inline-size: 0;
+	font-size: 1.0625rem;
+	line-height: 1.65;
+	border-inline-start: 3px solid transparent;
+}
+
+.iarf-review-passage__source {
+	margin-block-end: 0.75rem;
+}
+
+.iarf-review-passage__target:lang(ja) {
+	line-break: strict;
+}
+
+.iarf-review-passage__lead,
+.iarf-review-passages__heads > * {
+	display: block;
+	padding-inline-start: calc(1px + 0.5rem);
+	line-height: 1.5;
+}
+
+.iarf-review-passage--changed .iarf-review-passage__target {
+	border-inline-start-color: var(--_action);
+}
+
+/* Doubted (and changed meanwhile) wins the rule; the word "Changed" still shows. */
+.iarf-review-passage--doubted .iarf-review-passage__target,
+.iarf-review-passage--live-changed .iarf-review-passage__target {
+	border-inline-start-color: var(--_warning);
+}
+
+/* A passage with times (anatomy 3.13): its time and "Play this passage" on the label line. */
+.iarf-review-passage__head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 1rem;
+	align-items: baseline;
+	justify-content: space-between;
+	margin-block-end: 0.5rem;
+}
+
+.iarf-review-passage__head > .iarf-review-passage__label {
+	margin: 0;
+}
+
+.iarf-review-passage__time {
+	font-variant-numeric: tabular-nums;
+}
+
+/* The passage being said: a rule beside its English and the word "Playing". */
+.iarf-review-passage__playing {
+	font-weight: 600;
+	color: var(--_link);
+}
+
+.iarf-review-passage--playing .iarf-review-passage__source {
+	border-inline-start-color: var(--_link);
+}
+
+/* Its 44 px target without a taller line, as the links beside a heading do. */
+.iarf-review-passage__play {
+	min-block-size: 0;
+	padding-block: max(0px, (44px - 1lh) / 2);
+	padding-inline: 0;
+	margin-block: min(0px, (1lh - 44px) / 2);
+	font-size: var(--_small);
+}
+
+/* A play shape, or a pause shape while that passage plays: media controls are not mirrored. */
+.iarf-review-play::before {
+	inline-size: 0.6em;
+	block-size: 0.7em;
+	margin-inline-end: 0.45em;
+	content: '';
+	background: currentColor;
+	clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.iarf-review-play[data-playing]::before {
+	background: linear-gradient(90deg, currentColor 35%, transparent 35% 65%, currentColor 65%);
+	clip-path: none;
+}
+
+/* The recording (anatomy 3.13): a strip above the passages, a line on a phone, a column when wide. */
+.iarf-review-player {
+	position: sticky;
+	inset-block-start: var(--iarf-review-sticky-top, 0px);
+	z-index: 2;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 1.5rem;
+	align-items: flex-start;
+	padding-block: 0.75rem;
+	background: var(--_canvas);
+	border-block-end: 1px solid var(--_rule);
+}
+
+.iarf-review-player__media {
+	flex: none;
+	inline-size: 22.5rem;
+	max-inline-size: 100%;
+}
+
+.iarf-review-player__frame,
+.iarf-review-player__audio {
+	display: block;
+	inline-size: 100%;
+	border: 0;
+}
+
+.iarf-review-player__frame {
+	aspect-ratio: 16 / 9;
+	background: var(--_sunken);
+}
+
+.iarf-review-player__now {
+	flex: 1 1 14rem;
+	min-inline-size: 0;
+}
+
+.iarf-review-player__now > * {
+	margin-block: 0 0.375rem;
+}
+
+.iarf-review-player__where {
+	font-weight: 600;
+}
+
+.iarf-review-player__text,
+.iarf-review-player__source {
+	font-size: 1.0625rem;
+	line-height: 1.65;
+}
+
+.iarf-review-player[data-folded] .iarf-review-player__media {
+	display: none;
+}
+
+/* The bar at the top never hides what has focus, as the bar at the bottom does not (3.5). */
+:root:has(.iarf-review-player) {
+	scroll-padding-block-start: calc(var(--iarf-review-sticky-top, 0px) + 16rem);
+}
+
+:root:has(.iarf-review-player[data-folded]) {
+	scroll-padding-block-start: calc(var(--iarf-review-sticky-top, 0px) + 7rem);
+}
+
+.iarf-review-suggestion,
+.iarf-review-kept {
+	padding: 0.75rem 1rem;
+	margin-block-start: 0.75rem;
+	background: var(--_sunken);
+}
+
+.iarf-review-suggestion__by,
+.iarf-review-suggestion__note,
+.iarf-review-kept__label,
+.iarf-review-kept__text {
+	margin-block: 0 0.25rem;
+}
+
+.iarf-review-kept__text {
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+}
+
+.iarf-review-kept__buttons {
+	margin-block-start: 0.5rem;
+}
+
+/* The action bar, and the bar for ticked rows */
+
+.iarf-review-actions,
+.iarf-review-bulk {
+	gap: 0.75rem 1.5rem;
+	padding-block: 0.75rem;
+	background: var(--_canvas);
+}
+
+.iarf-review-actions {
+	position: sticky;
+	inset-block-end: var(--iarf-review-sticky-bottom, 0px);
+	z-index: 2;
+	justify-content: space-between;
+	margin-block-start: 1.5rem;
+	border-block-start: 1px solid var(--_rule);
+}
+
+.iarf-review-actions__buttons {
+	justify-content: flex-end;
+	margin-inline-start: auto;
+}
+
+.iarf-review-bulk {
+	margin-block-end: 0.75rem;
+}
+
+.iarf-review-bulk[hidden] {
+	display: none;
+}
+
+@media (width < 900px) {
+	.iarf-review-player__text,
+	.iarf-review-player__source {
+		display: none;
+	}
+}
+
+/* From 1200 px the recording is a column beside the passages, as tall as the screen allows. */
+@media (width >= 1200px) {
+	:root:has(.iarf-review-player),
+	:root:has(.iarf-review-player[data-folded]) {
+		scroll-padding-block-start: calc(var(--iarf-review-sticky-top, 0px) + 1rem);
+	}
+
+	.iarf-review-recorded {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 22.5rem;
+		column-gap: 2rem;
+		align-items: start;
+	}
+
+	.iarf-review-recorded > .iarf-review-passages {
+		grid-area: 1 / 1;
+	}
+
+	.iarf-review-recorded > .iarf-review-player {
+		inset-block-start: calc(var(--iarf-review-sticky-top, 0px) + 1rem);
+		grid-area: 1 / 2;
+		display: block;
+		padding: 0;
+		border: 0;
+	}
+
+	.iarf-review-player__media {
+		margin-block-end: 0.75rem;
+	}
+
+	.iarf-review-player[data-folded] .iarf-review-player__media {
+		display: block;
+	}
+
+	.iarf-review-player__fold {
+		display: none;
+	}
+}
+
+@media (width >= 900px) {
+	.iarf-review-passages__heads,
+	.iarf-review-passage {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		column-gap: 2rem;
+	}
+
+	.iarf-review-passages__heads {
+		padding-block-end: 0.5rem;
+		padding-inline-start: 3px;
+		font-weight: 600;
+	}
+
+	.iarf-review-passage > * {
+		grid-column: 2;
+	}
+
+	.iarf-review-passage > .iarf-review-passage__label,
+	.iarf-review-passage > .iarf-review-passage__head {
+		grid-column: 1 / -1;
+	}
+
+	/* The English spans the rows of the translation, its notes and suggestion. */
+	.iarf-review-passage > .iarf-review-passage__source {
+		grid-row: 2 / span 4;
+		grid-column: 1;
+		align-self: start;
+		margin: 0;
+	}
+
+	.iarf-review-passage__lead {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+}
+
+@media (width < 600px) {
+	:root:has(.iarf-review-actions, .iarf-review-bulk:not([hidden])) {
+		scroll-padding-block-end: calc(12rem + var(--iarf-review-sticky-bottom, 0px));
+	}
+
+	.iarf-review-row__action {
+		box-sizing: border-box;
+		flex-basis: 100%;
+	}
+
+	.iarf-review-row__check ~ .iarf-review-row__action {
+		padding-inline-start: calc(32px + 1rem);
+	}
+
+	.iarf-review-actions,
+	.iarf-review-bulk {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.iarf-review-actions__buttons > *,
+	.iarf-review-bulk__buttons > * {
+		flex: 1 1 auto;
+	}
+
+	/* On a phone the bar for ticked rows sits at the bottom of the screen. */
+	.iarf-review-bulk {
+		position: fixed;
+		inset-inline: 0;
+		inset-block-end: var(--iarf-review-sticky-bottom, 0px);
+		z-index: 2;
+		padding-inline: 1rem;
+		margin: 0;
+		border-block-start: 1px solid var(--_rule);
+	}
+
+	.iarf-review-section:has(.iarf-review-bulk:not([hidden])) {
+		padding-block-end: 11rem;
+	}
+
+	.iarf-review-dialog {
+		max-inline-size: none;
+	}
+
+	/* On a phone the picture waits, folded, until the recording plays; then it stays in view. */
+	.iarf-review-player__media {
+		inline-size: 100%;
+	}
+
+	.iarf-review-player[data-folded] {
+		position: static;
+	}
+
+	:root:has(.iarf-review-player) {
+		scroll-padding-block-start: calc(var(--iarf-review-sticky-top, 0px) + 56.25vw + 8rem);
+	}
+
+	:root:has(.iarf-review-player[data-folded]) {
+		scroll-padding-block-start: var(--iarf-review-sticky-top, 0px);
+	}
+
+	/* Playing, two lines under the picture: the passage and "Hide the picture", then the rest. */
+	.iarf-review-player__now:has(> .iarf-review-player__where) {
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: 0.5rem;
+		align-items: center;
+	}
+
+	.iarf-review-player__where {
+		flex: 1 1 auto;
+		margin: 0;
+	}
+
+	.iarf-review-player__where ~ .iarf-review-player__buttons {
+		display: contents;
+	}
+
+	.iarf-review-player__where ~ .iarf-review-player__buttons > * {
+		order: 2;
+	}
+
+	.iarf-review-player__where ~ .iarf-review-player__buttons > .iarf-review-player__fold,
+	.iarf-review-player__now:has(> .iarf-review-player__where)::after {
+		order: 1;
+	}
+
+	.iarf-review-player__now:has(> .iarf-review-player__where)::after {
+		flex-basis: 100%;
+		content: '';
+	}
+}
+
+/* Dialogs */
+
+.iarf-review-dialog {
+	box-sizing: border-box;
+	inline-size: calc(100% - 2rem);
+	max-inline-size: 32rem;
+	padding: 1.5rem;
+	color: var(--_text);
+	background: var(--_canvas);
+	border: 1px solid var(--_rule);
+}
+
+.iarf-review-dialog::backdrop {
+	background: color-mix(in srgb, var(--_text) 40%, transparent);
+}
+
+.iarf-review-dialog__buttons {
+	justify-content: flex-end;
+	margin-block-start: 1.25rem;
+}
+
+/* Each step of the reader's form (anatomy 3.12) spaces its own lines, whatever a host's reset does. */
+.iarf-review-suggest > * {
+	margin-block: 0 1rem;
+}
+
+.iarf-review-suggest > .iarf-review-label {
+	margin-block-end: 0.25rem;
+}
+
+.iarf-review-suggest > :last-child {
+	margin-block-end: 0;
+}
+
+/* A reader has not met the quiet fields of the review screens: the form's field shows its edge. */
+.iarf-review-suggest .iarf-review-field {
+	border-color: var(--_control);
+}
+
+/* The passage editor */
+
+iarf-passage-editor {
+	display: block;
+}
+
+.iarf-review-field,
+.iarf-review-text {
+	box-sizing: border-box;
+	display: block;
+	inline-size: 100%;
+	padding: 0.375rem 0.5rem;
+	margin: 0;
+	font: inherit;
+	color: inherit;
+	overflow-wrap: anywhere;
+	border: 1px solid transparent;
+	border-radius: var(--_radius);
+}
+
+/*
+ * The bars at the bottom never hide what has focus (WCAG 2.4.11). Browsers bring a focused
+ * control clear of the page's scroll padding; a scroll margin alone is ignored when the control
+ * is already partly on screen. A host whose page scrolls inside another element sets the same
+ * padding there.
+ */
+:root:has(.iarf-review-actions) {
+	scroll-padding-block-end: calc(6rem + var(--iarf-review-sticky-bottom, 0px));
+}
+
+.iarf-review-field,
+.iarf-review-gap {
+	scroll-margin-block: 1rem;
+}
+
+.iarf-review-field {
+	background: var(--_canvas);
+}
+
+textarea.iarf-review-field {
+	overflow: hidden;
+	resize: none;
+}
+
+.iarf-review-field:hover {
+	background: var(--_sunken);
+}
+
+.iarf-review-field:focus-within {
+	background: var(--_canvas);
+	border-color: var(--_control);
+	outline: 2px solid var(--_focus);
+	outline-offset: 2px;
+}
+
+iarf-passage-editor[format='text'] .iarf-review-text,
+.iarf-review-gap {
+	white-space: pre-wrap;
+}
+
+.iarf-review-gap:focus-visible {
+	outline: none;
+}
+
+/*
+ * An empty gap has width to click into, but none at rest beside text, where it reads as an
+ * indent. With focus it has its width and a faint line to write on.
+ */
+.iarf-review-gap[data-empty] {
+	padding-inline: 0.5ch;
+}
+
+iarf-passage-editor:not(:focus-within):has(.iarf-review-gap:not([data-empty]))
+	.iarf-review-gap[data-empty] {
+	padding-inline: 0;
+}
+
+iarf-passage-editor:focus-within .iarf-review-gap[data-empty] {
+	box-shadow: inset 0 -1px 0 var(--_control);
+}
+
+/* An untranslated passage says so in its first gap. */
+.iarf-review-gap[data-empty][data-placeholder]::before {
+	color: var(--_muted);
+	content: attr(data-placeholder);
+}
+
+.iarf-review-link {
+	color: var(--_link);
+	text-decoration: underline;
+}
+
+/* A block element the editor rebuilds as a span still starts its own line. */
+.iarf-review-block {
+	display: block;
+}
+
+.iarf-review mark,
+.iarf-review-rich mark,
+.iarf-review-ins {
+	color: inherit;
+	background: var(--_mark);
+}
+
+.iarf-review-ins {
+	text-decoration: underline;
+}
+
+.iarf-review-del {
+	text-decoration: line-through;
+}
+
+/* A removed word and the word put in its place do not run together. */
+.iarf-review-del + .iarf-review-ins,
+.iarf-review-ins + .iarf-review-del {
+	margin-inline-start: 0.25em;
+}

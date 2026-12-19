@@ -1,0 +1,141 @@
+{
+    "id": 1,
+    "status": "publish",
+    "content_revision": 2,
+    "parent_id": 0,
+    "translation_group_id": null,
+    "language_code": "en",
+    "title": "The Lantern and the Ledger",
+    "description": "A synthetic book used by the request contract.",
+    "is_recommendation": 0,
+    "is_unlisted": 0,
+    "lms_mode": 0,
+    "access_level": "default",
+    "visibility": "public",
+    "sharing_token": "<redacted>",
+    "thumbnail_path": "",
+    "submission_reason": "Contract regression",
+    "image_url": "",
+    "thumbnail_url": "",
+    "cover_url": "",
+    "source_type": null,
+    "source_value": null,
+    "source_media_filename": "",
+    "tags": "contract, synthetic",
+    "subtitle_source_type": null,
+    "subtitle_source_value": null,
+    "subtitle_language": null,
+    "subtitle_filename": "",
+    "youtube_id": null,
+    "youtube_privacy": "unlisted",
+    "identifier_1": "ISBN 000-0-000000-00-0",
+    "identifier_2": "DOI 10.0000/contract",
+    "publisher": "Contract Press",
+    "container_title": "Contract Series",
+    "part_detail_1": "Part 1",
+    "part_detail_2": "Part 2",
+    "extent": "123 pages",
+    "date_display": "2026",
+    "date_end": "<datetime>",
+    "extra_data": {
+        "bibliography_provenance": {
+            "prepared_by": "Contract Fixture",
+            "supplied_by": "Contract Fixture",
+            "authorisation": {
+                "basis": "synthetic",
+                "issuer": "Contract Fixture",
+                "evidence": "synthetic"
+            },
+            "review_scope": "synthetic"
+        },
+        "bibliography_language_codes": [
+            "en",
+            "de"
+        ]
+    },
+    "taxonomies": {
+        "free_library_content_category": [
+            "9003",
+            "9004"
+        ],
+        "free_library_type": "9005"
+    },
+    "authors": [
+        {
+            "id": "2",
+            "name": "Contract Author 2",
+            "slug": "contract-author-2",
+            "author_type": "custom",
+            "entity_type": "person",
+            "is_structured": "0",
+            "honorific_prefix": null,
+            "first_name": null,
+            "middle_name": null,
+            "last_name_prefix": null,
+            "last_name": null,
+            "honorific_suffix": null,
+            "date_of_birth": null,
+            "date_of_death": null,
+            "network_user_id": "0",
+            "bio": "",
+            "override_bio": false,
+            "photo_path": null,
+            "og_photo_path": null,
+            "override_photo": false,
+            "date_created": "<datetime>",
+            "date_modified": "<datetime>",
+            "author_role": "author",
+            "display_name": null,
+            "role": "author",
+            "is_editor": false,
+            "network_user_name": "",
+            "network_user_avatar": ""
+        }
+    ],
+    "collections": [
+        8
+    ],
+    "related_materials": [],
+    "versions": [],
+    "structure": [],
+    "auxiliary": [],
+    "media_type": "document",
+    "allowed_formats": [
+        "pdf",
+        "epub"
+    ],
+    "terms": {
+        "content_category": [
+            {
+                "term_id": "9003",
+                "name": "Contract Category A",
+                "slug": "contract-category-a"
+            },
+            {
+                "term_id": "9004",
+                "name": "Contract Category B",
+                "slug": "contract-category-b"
+            }
+        ],
+        "type": [
+            {
+                "term_id": "9005",
+                "name": "Contract Type",
+                "slug": "contract-type"
+            }
+        ]
+    },
+    "can_edit": true,
+    "can_delete": true,
+    "can_share": true,
+    "capabilities": {
+        "edit": true,
+        "delete": true,
+        "share": true,
+        "highlight": true
+    },
+    "is_highlighted": false,
+    "source_language": "en",
+    "source_hash": "c0d1380cccb7e904c5ce5bc807a5c19e6f327cd3fbe33ace6d5965435e1f0ca5",
+    "localizations": []
+}

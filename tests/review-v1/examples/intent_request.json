@@ -1,0 +1,21 @@
+{
+    "language": "pl",
+    "intent": "publish",
+    "source_hash": "3f7a9c1e5b8d2f4a6c0e9b7d1f3a5c7e8b2d4f6a0c1e3b5d7f9a2c4e6b8d0f1a",
+    "revision": 7,
+    "as": "model",
+    "passages": [
+        {
+            "key": "block:0.2:1",
+            "fingerprint": "c1a2b3d4e5f60718293a4b5c6d7e8f90",
+            "text": "Międzynarodowe Stowarzyszenie na rzecz Wolności Religijnej powstało w <strong>1900</strong> roku."
+        }
+    ],
+    "note": "Publikacja modelu po drugim czytaniu.",
+    "replace_person_version": false,
+    "worker": "agent-7b",
+    "check": {
+        "note": "Drugi model przeczytał tekst; wątpliwość tylko co do menu.",
+        "doubts": ["block:0.5:1"]
+    }
+}

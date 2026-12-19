@@ -1,0 +1,8 @@
+{
+    "id": "library",
+    "label": "Biblioteka",
+    "version": 1,
+    "rest_base": "iarf-library/v1/review",
+    "kinds": [{ "kind": "item", "label": "Pozycje", "opens": "editor" }],
+    "features": ["history", "suggestions"]
+}

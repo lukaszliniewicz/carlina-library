@@ -1,0 +1,35 @@
+services:
+    reconciliation-init:
+        image: wordpress:7.1.3-php8.2-apache@sha256:ebfc4b47343dec0494d947b87ff5fb557645552f1831bece71cb73ac3789b03e
+        profiles: ['reconciliation']
+        user: '0:0'
+        entrypoint: ['sh', '-ceu']
+        command:
+            [
+                'mkdir -p /var/lib/free-library-reconciliation && chown 33:33 /var/lib/free-library-reconciliation && chmod 0700 /var/lib/free-library-reconciliation',
+            ]
+        volumes:
+            - reconciliation_private:/var/lib/free-library-reconciliation
+
+    reconciler:
+        image: wordpress:7.1.3-php8.2-apache@sha256:ebfc4b47343dec0494d947b87ff5fb557645552f1831bece71cb73ac3789b03e
+        profiles: ['reconciliation']
+        user: '33:33'
+        depends_on:
+            db:
+                condition: service_healthy
+        environment:
+            WORDPRESS_DB_HOST: db:3306
+            WORDPRESS_DB_NAME: ${FL_REHEARSAL_DB_NAME}
+            WORDPRESS_DB_USER: ${FL_REHEARSAL_DB_USER}
+            WORDPRESS_DB_PASSWORD: ${FL_REHEARSAL_DB_PASSWORD}
+            WORDPRESS_TABLE_PREFIX: ${FL_REHEARSAL_TABLE_PREFIX:-wp_}
+        working_dir: /var/www/html
+        entrypoint: ['php']
+        volumes:
+            - wordpress_files:/var/www/html:ro
+            - reconciliation_private:/var/lib/free-library-reconciliation
+            - ${FL_MANAGED_COPY_RECONCILIATION_FIXTURE}:/fixtures/managed-copy-reconciliation-rehearsal.php:ro,z
+
+volumes:
+    reconciliation_private:

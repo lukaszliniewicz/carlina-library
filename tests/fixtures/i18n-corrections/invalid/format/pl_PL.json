@@ -1,0 +1,14 @@
+{
+    "format": "iarf-catalogue-corrections/2",
+    "product": "free-library",
+    "locale": "pl_PL",
+    "corrections": [
+        {
+            "id": "fa053e1731",
+            "msgctxt": null,
+            "msgid": "Access until",
+            "expect": "Dostęp do",
+            "replace": "Dostęp ważny do"
+        }
+    ]
+}

@@ -1,0 +1,52 @@
+# CodeRabbit configuration for the public repository.
+# Keys follow the published schema at https://coderabbit.ai/integrations/schema.v2.json
+language: "en-GB"
+
+tone_instructions: "Keep reviews calm and concrete. Use short sentences and British English. Point at the code and the evidence, not the author."
+
+reviews:
+  profile: "chill"
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: true
+  auto_review:
+    enabled: true
+    drafts: false
+  path_filters:
+    - "!free-library/build/**"
+    - "!free-library/vendor/**"
+    - "!free-library/languages/*.mo"
+    - "!free-library/languages/*.json"
+    - "!package-lock.json"
+    - "!free-library/composer.lock"
+    - "!tests/fixtures/**"
+  path_instructions:
+    - path: "**/*.php"
+      instructions: |
+        Follow CONTRIBUTING.md and ARCHITECTURE.md. Keep British English in
+        comments and user-facing text. Writers enforce publication, visibility
+        and access; controllers translate. Do not accept a check that exists
+        only in a REST controller.
+    - path: "free-library/includes/rest-api/**"
+      instructions: |
+        Check that every route has an explicit permission_callback and that it
+        reproves current object authority, not just a role capability. Look for
+        missing nonce or origin checks, REST input being unslashed again, and
+        responses that leak paths, tokens or provider locators.
+    - path: "free-library/includes/services/class-free-library-catalogue-export-service.php"
+      instructions: |
+        The catalogue export is administrator-only and read-only. Check that it
+        writes no row, option, file or cache entry, that scope=public uses the
+        public policy predicates, and that no secret, sharing token, user ID,
+        path or provider locator reaches the document.
+    - path: "free-library/includes/services/class-free-library-local-storage.php"
+      instructions: |
+        Stored files: check path containment under the owned root, exact
+        byte-count writes, ownership and MIME checks, and that a failure never
+        silently leaves a partial or foreign file.
+    - path: "free-library/includes/rest-api/class-free-library-rest-uploads-controller.php"
+      instructions: |
+        Upload entry points share the adapter-backed authority and the staging
+        checks. Check that the current actor, expected revision and item
+        authority are reproved before any bytes are staged or claimed.

@@ -1,0 +1,14 @@
+services:
+    wordpress:
+        environment:
+            MCP_EDITOR_COMPOSITION: '1'
+        volumes:
+            - ${QUAL_NETWORK_DIRECTORY:?}:/var/www/html/wp-content/plugins/iarf-network:ro,z
+            - ${QUAL_BUDDYPRESS_DIRECTORY:?}:/var/www/html/wp-content/plugins/buddypress:ro,z
+
+    cli:
+        environment:
+            MCP_EDITOR_COMPOSITION: '1'
+        volumes:
+            - ${QUAL_NETWORK_DIRECTORY:?}:/var/www/html/wp-content/plugins/iarf-network:ro,z
+            - ${QUAL_BUDDYPRESS_DIRECTORY:?}:/var/www/html/wp-content/plugins/buddypress:ro,z

@@ -1,0 +1,115 @@
+<?php
+/**
+ * Analysis-only declarations for the optional Network search API.
+ *
+ * Native signatures follow Network's provider, base, query and access-context
+ * declarations. PHPDoc describes their observed values without tightening the
+ * runtime ABI. This file is never loaded by the plugin or a runtime fallback.
+ */
+
+interface IARF_Search_Provider {
+	/**
+	 * @param mixed $scope
+	 * @param mixed $group
+	 * @return mixed
+	 */
+	public function descriptor( IARF_Search_Access_Context $context, $scope, $group = null );
+
+	/**
+	 * @param mixed $group
+	 * @return mixed The interface does not define a universal result/error shape.
+	 */
+	public function search( IARF_Search_Query $query, IARF_Search_Access_Context $context, $group = null );
+}
+
+abstract class IARF_Search_Provider_Base implements IARF_Search_Provider {
+	/** @var string */
+	protected $key;
+	/** @var string */
+	protected $label;
+	/** @var string */
+	protected $result_noun;
+	/** @var string */
+	protected $icon;
+	/** @var string */
+	protected $owner;
+	/** @var int */
+	protected $order;
+	/** @var list<string> */
+	protected $scopes;
+	/** @var string */
+	protected $audience;
+	/** @var bool */
+	protected $default_enabled;
+	/** @var string */
+	protected $execution;
+
+	/**
+	 * @param mixed $scope
+	 * @param mixed $group
+	 * @return array<string, mixed>|null
+	 */
+	public function descriptor( IARF_Search_Access_Context $context, $scope, $group = null ) {}
+
+	/**
+	 * @param mixed $scope
+	 * @param mixed $group
+	 * @return mixed Overrides are tested for truthiness by the base descriptor.
+	 */
+	protected function is_available( IARF_Search_Access_Context $context, $scope, $group ) {}
+
+	/**
+	 * @param array<array-key, mixed> $values
+	 * @return array<array-key, mixed>
+	 */
+	protected function result( array $values ) {}
+}
+
+class IARF_Search_Access_Context {
+	/** @return bool */
+	public function is_admin() {}
+
+	/** @return bool */
+	public function has_member_access() {}
+}
+
+class IARF_Search_Query {
+	/** @return string */
+	public function normalized() {}
+
+	/** @return list<string> */
+	public function include_terms() {}
+
+	/** @return list<string> */
+	public function exact_phrases() {}
+
+	/** @return list<string> */
+	public function excluded_terms() {}
+
+	/** @return 'group'|'global' */
+	public function scope() {}
+
+	/**
+	 * @param mixed $title
+	 * @param mixed $body
+	 * @param mixed $meta
+	 * @return bool
+	 */
+	public function matches( $title, $body = '', $meta = '' ) {}
+
+	/**
+	 * @param mixed $title
+	 * @param mixed $body
+	 * @param mixed $meta
+	 * @param mixed $date
+	 * @return float
+	 */
+	public function score( $title, $body = '', $meta = '', $date = '' ) {}
+
+	/**
+	 * @param mixed $content
+	 * @param mixed $radius
+	 * @return string
+	 */
+	public function smart_excerpt( $content, $radius = 190 ) {}
+}

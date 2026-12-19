@@ -1,0 +1,45 @@
+version: 2
+
+# Dependency updates for the public repository. Grouped minor and patch
+# updates keep the pull-request queue short; majors stay individual so their
+# breaking changes get a deliberate review.
+
+updates:
+    - package-ecosystem: npm
+      directory: /
+      schedule:
+          interval: weekly
+      open-pull-requests-limit: 3
+      groups:
+          npm-minor-patch:
+              patterns:
+                  - '*'
+              update-types:
+                  - minor
+                  - patch
+
+    - package-ecosystem: composer
+      directory: /free-library
+      schedule:
+          interval: weekly
+      open-pull-requests-limit: 3
+      groups:
+          composer-minor-patch:
+              patterns:
+                  - '*'
+              update-types:
+                  - minor
+                  - patch
+
+    - package-ecosystem: github-actions
+      directory: /
+      schedule:
+          interval: weekly
+      open-pull-requests-limit: 3
+      groups:
+          actions-minor-patch:
+              patterns:
+                  - '*'
+              update-types:
+                  - minor
+                  - patch

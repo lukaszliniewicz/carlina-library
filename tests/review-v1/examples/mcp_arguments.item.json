@@ -1,0 +1,8 @@
+{
+    "action": "item",
+    "ref": "page.42",
+    "language": "pl",
+    "passages": "changed",
+    "from": 0,
+    "limit": 100
+}

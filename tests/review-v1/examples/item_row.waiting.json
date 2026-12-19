@@ -1,0 +1,46 @@
+{
+    "ref": "subtitle.12345",
+    "kind": "subtitle",
+    "title": "Sitzung 4, Deutsch",
+    "source_title": "Session 4",
+    "state": "to_review",
+    "flags": {
+        "source_changed": false,
+        "has_draft": false,
+        "submitted": false,
+        "waiting": true
+    },
+    "suggestion_count": 0,
+    "revision": 7,
+    "live": {
+        "mode": "model",
+        "version": 12,
+        "published_at": "2026-11-30T14:05:00Z",
+        "published_by": {
+            "id": 1,
+            "name": "Luke Liniewicz"
+        },
+        "worker": "agent-7b",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "reviewed_via": null
+    },
+    "machine_checked": null,
+    "urls": {
+        "source": null,
+        "translation": null
+    },
+    "within": [
+        {
+            "ref": "course.74",
+            "label": "Faith and Freedom"
+        },
+        {
+            "ref": "session.310",
+            "label": "Session 4"
+        }
+    ],
+    "opens": "editor",
+    "open_url": null,
+    "updated_at": "2026-12-06T09:12:00Z"
+}

@@ -1,0 +1,295 @@
+/* Semantic classes are used only by the admitted catalogue components. */
+.fl-appearance {
+    background-color: var(--iarf-appearance-surface);
+    color: var(--iarf-appearance-text);
+}
+.fl-appearance :focus-visible {
+    outline: 2px solid var(--iarf-appearance-focus);
+    outline-offset: 2px;
+}
+.fl-appearance input::placeholder {
+    color: var(--iarf-appearance-muted);
+    opacity: 1;
+}
+/* Translation review fields keep the shared stylesheet's own look (anatomy 5); :where adds nothing. */
+.fl-appearance
+    :is(input:not([type='checkbox']):not([type='radio']), select, textarea):not(
+        :where(.iarf-review *)
+    ) {
+    background-color: var(--iarf-appearance-surface);
+    color: var(--iarf-appearance-text);
+    border-color: var(--iarf-appearance-border);
+}
+.fl-appearance input:is([type='checkbox'], [type='radio']) {
+    accent-color: var(--iarf-appearance-action);
+}
+.fl-appearance .free-library-modal .free-library-modal-content,
+.fl-appearance .free-library-modal .free-library-modal-header {
+    background: var(--iarf-appearance-elevated);
+    color: var(--iarf-appearance-text);
+    border-color: var(--iarf-appearance-border);
+}
+.fl-appearance .free-library-modal .free-library-modal-content h4 {
+    color: var(--iarf-appearance-text);
+}
+.fl-appearance .free-library-modal .free-library-modal-close {
+    color: var(--iarf-appearance-muted);
+}
+.fl-bg-action {
+    background-color: var(--iarf-appearance-action, #246fbd);
+}
+.fl-bg-canvas {
+    background-color: var(--iarf-appearance-canvas, #f8f9fa);
+}
+.fl-bg-danger-surface {
+    background-color: var(--iarf-appearance-danger-surface, #fff1f2);
+}
+.fl-bg-elevated {
+    background-color: var(--iarf-appearance-elevated, #fff);
+}
+.fl-bg-info-surface {
+    background-color: var(--iarf-appearance-info-surface, #edf6ff);
+}
+.fl-bg-selection {
+    background-color: var(--iarf-appearance-selection, #dcecff);
+}
+.fl-bg-success {
+    background-color: var(--iarf-appearance-success, #22633d);
+}
+.fl-bg-success-surface {
+    background-color: var(--iarf-appearance-success-surface, #ecfdf3);
+}
+.fl-bg-sunken {
+    background-color: var(--iarf-appearance-sunken, #eef1f5);
+}
+.fl-bg-surface {
+    background-color: var(--iarf-appearance-surface, #fff);
+}
+.fl-bg-warning-surface {
+    background-color: var(--iarf-appearance-warning-surface, #fff7db);
+}
+.fl-border-action {
+    border-color: var(--iarf-appearance-action, #246fbd);
+}
+.fl-border-border {
+    border-color: var(--iarf-appearance-border, #d4dae1);
+}
+.fl-border-danger {
+    border-color: var(--iarf-appearance-danger, #9b1c1c);
+}
+.fl-border-focus {
+    border-color: var(--iarf-appearance-focus, #1a5494);
+}
+.fl-border-surface {
+    border-color: var(--iarf-appearance-surface, #fff);
+}
+/* Resting field and button edges share the muted structural role. Focus is separate. */
+.fl-border-control-border {
+    border-color: var(--iarf-appearance-border, #d4dae1);
+}
+.fl-placeholder-muted::placeholder {
+    color: var(--iarf-appearance-muted, #5f6872);
+}
+.fl-ring-focus {
+    --tw-ring-color: var(--iarf-appearance-focus, #1a5494);
+}
+.fl-text-danger {
+    color: var(--iarf-appearance-danger, #9b1c1c);
+}
+.fl-text-info {
+    color: var(--iarf-appearance-info, #175489);
+}
+.fl-text-link {
+    color: var(--iarf-appearance-link, #1a5494);
+}
+.fl-text-muted {
+    color: var(--iarf-appearance-muted, #5f6872);
+}
+.fl-text-on-action {
+    color: var(--iarf-appearance-on-action, #fff);
+}
+.fl-text-success {
+    color: var(--iarf-appearance-success, #22633d);
+}
+.fl-text-text {
+    color: var(--iarf-appearance-text, #343a40);
+}
+.fl-text-warning {
+    color: var(--iarf-appearance-warning, #6b4900);
+}
+.focus-visible\:fl-ring-focus:focus-visible {
+    --tw-ring-color: var(--iarf-appearance-focus, #1a5494);
+}
+.focus\:fl-border-focus:focus {
+    border-color: var(--iarf-appearance-focus, #1a5494);
+}
+.focus\:fl-bg-selection:focus {
+    background-color: var(--iarf-appearance-selection, #dcecff);
+}
+.focus\:fl-text-link:focus {
+    color: var(--iarf-appearance-link, #1a5494);
+}
+.focus\:fl-ring-focus:focus {
+    --tw-ring-color: var(--iarf-appearance-focus, #1a5494);
+}
+.focus-within\:fl-ring-focus:focus-within {
+    --tw-ring-color: var(--iarf-appearance-focus, #1a5494);
+}
+/* Hover states must not stick on touch pointers. */
+@media (hover: hover) {
+    .hover\:fl-bg-action-hover:hover {
+        background-color: var(--iarf-appearance-action-hover, #1a5494);
+    }
+    .hover\:fl-bg-action:hover {
+        background-color: var(--iarf-appearance-action, #246fbd);
+    }
+    .hover\:fl-text-on-action:hover {
+        color: var(--iarf-appearance-on-action, #fff);
+    }
+    .hover\:fl-border-action:hover {
+        border-color: var(--iarf-appearance-action, #246fbd);
+    }
+    .hover\:fl-bg-danger-surface:hover {
+        background-color: var(--iarf-appearance-danger-surface, #fff1f2);
+    }
+    .hover\:fl-bg-info-surface:hover {
+        background-color: var(--iarf-appearance-info-surface, #edf6ff);
+    }
+    .hover\:fl-bg-success-surface:hover {
+        background-color: var(--iarf-appearance-success-surface, #ecfdf3);
+    }
+    .hover\:fl-bg-elevated:hover {
+        background-color: var(--iarf-appearance-elevated);
+    }
+    .hover\:fl-bg-surface:hover {
+        background-color: var(--iarf-appearance-surface, #fff);
+    }
+    .hover\:fl-bg-warning-surface:hover {
+        background-color: var(--iarf-appearance-warning-surface, #fff7db);
+    }
+    .hover\:fl-bg-selection:hover {
+        background-color: var(--iarf-appearance-selection, #dcecff);
+    }
+    .hover\:fl-bg-sunken:hover {
+        background-color: var(--iarf-appearance-sunken, #eef1f5);
+    }
+    .hover\:fl-border-control-border:hover {
+        border-color: var(--iarf-appearance-border, #d4dae1);
+    }
+    .hover\:fl-border-danger:hover {
+        border-color: var(--iarf-appearance-danger, #9b1c1c);
+    }
+    .hover\:fl-text-danger:hover {
+        color: var(--iarf-appearance-danger, #9b1c1c);
+    }
+    .hover\:fl-text-link:hover {
+        color: var(--iarf-appearance-link, #1a5494);
+    }
+    .hover\:fl-text-warning:hover {
+        color: var(--iarf-appearance-warning, #6b4900);
+    }
+    .hover\:fl-text-link-hover:hover {
+        color: var(--iarf-appearance-link-hover, #154477);
+    }
+}
+.divide-fl-border-border > :not([hidden]) ~ :not([hidden]) {
+    border-color: var(--iarf-appearance-border, #d4dae1);
+}
+@media (hover: hover) {
+    .group:hover .group-hover\:fl-text-link {
+        color: var(--iarf-appearance-link, #1a5494);
+    }
+    .group:hover .group-hover\:fl-text-muted {
+        color: var(--iarf-appearance-muted, #5f6872);
+    }
+}
+.disabled\:fl-bg-sunken:disabled {
+    background-color: var(--iarf-appearance-sunken, #eef1f5);
+}
+.disabled\:fl-text-muted:disabled {
+    color: var(--iarf-appearance-muted, #5f6872);
+}
+
+/* Bibliographic prose (descriptions, bios, comments) follows the same
+   semantic pair in both modes. Code blocks keep their own explicit
+   pairing and are never remapped here. */
+.fl-appearance .prose {
+    --tw-prose-body: var(--iarf-appearance-text);
+    --tw-prose-headings: var(--iarf-appearance-text);
+    --tw-prose-lead: var(--iarf-appearance-muted);
+    --tw-prose-links: var(--iarf-appearance-link);
+    --tw-prose-bold: var(--iarf-appearance-text);
+    --tw-prose-counters: var(--iarf-appearance-muted);
+    --tw-prose-bullets: var(--iarf-appearance-muted);
+    --tw-prose-hr: var(--iarf-appearance-border);
+    --tw-prose-quotes: var(--iarf-appearance-text);
+    --tw-prose-quote-borders: var(--iarf-appearance-border);
+    --tw-prose-captions: var(--iarf-appearance-muted);
+    --tw-prose-code: var(--iarf-appearance-text);
+    --tw-prose-th-borders: var(--iarf-appearance-border);
+    --tw-prose-td-borders: var(--iarf-appearance-border);
+}
+@media (hover: hover) {
+    .hover\:fl-text-text:hover {
+        color: var(--iarf-appearance-text, #343a40);
+    }
+}
+
+/* Outer Library canvas follows the page in dark mode. The React app root,
+   the catalogue layout wrapper and the Browse wrapper
+   stay transparent so the catalogue reads as one canvas with the page;
+   purposeful cards, dialogs, inputs and the sticky catalogue nav keep
+   their explicit surfaces. Reader paper/ink and portal inheritance are
+   untouched: no rule here targets the reader host or remaps portal text. */
+[data-iarf-mode='dark'] .free-library-react-app.fl-bg-surface {
+    background-color: transparent;
+}
+.fl-appearance[data-iarf-mode='dark'].free-library-browse,
+.fl-appearance[data-iarf-mode='dark'].free-library-catalogue-layout {
+    background-color: transparent;
+}
+/* Keep the current client navigation on the dark canvas. */
+.fl-appearance.free-library-navigation[data-iarf-mode='dark'] {
+    background-color: var(--iarf-appearance-canvas);
+}
+.free-library-notifications-root :focus-visible {
+    outline: 2px solid var(--iarf-appearance-focus);
+    outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .fl-appearance *,
+    .fl-appearance {
+        transition-duration: 0s;
+        animation-duration: 0s;
+    }
+}
+@media (forced-colors: active) {
+    .fl-appearance :focus-visible {
+        outline-color: Highlight;
+    }
+}
+
+/* Reader note entry uses a quiet inset focus cue inside its existing panel. */
+.fl-appearance .fl-reader-note-input:focus-visible {
+    outline: 1px solid var(--iarf-appearance-control-border);
+    outline-offset: -1px;
+    box-shadow: none;
+}
+
+.fl-appearance .free-library-modal .button {
+    background: var(--iarf-appearance-surface);
+    border-color: var(--iarf-appearance-border);
+}
+.fl-appearance .free-library-modal .button:not(.button-primary):not(.fl-text-danger) {
+    color: var(--iarf-appearance-text);
+}
+.fl-appearance .free-library-modal .button:not(.button-primary):hover {
+    background: var(--iarf-appearance-sunken);
+}
+.fl-appearance .free-library-modal .button.button-primary {
+    background: var(--iarf-appearance-action);
+    color: var(--iarf-appearance-on-action);
+}
+.fl-appearance .free-library-modal .button.button-primary:hover {
+    background: var(--iarf-appearance-action-hover);
+}

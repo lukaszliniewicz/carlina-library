@@ -1,0 +1,18 @@
+{
+    "version": 1,
+    "domain": "free-library",
+    "sourceRoots": ["free-library", "src"],
+    "exclude": ["free-library/includes/appearance-v1", "src/**/__tests__"],
+    "languages": "free-library/languages",
+    "handles": ["free-library-react"],
+    "typedProjection": true,
+    "toolchain": ".",
+    "plurals": {
+        "de_DE_formal": 2,
+        "hi_IN": 2,
+        "hu_HU": 2,
+        "ja": 1,
+        "nl_NL": 2,
+        "pl_PL": 3
+    }
+}

@@ -1,0 +1,17 @@
+{
+    "contract": 1,
+    "language": "pl",
+    "results": [
+        {
+            "ref": "page.42",
+            "result": "confirmed"
+        },
+        {
+            "ref": "page.43",
+            "error": {
+                "code": "review_conflict",
+                "message": "Tekst roboczy zmienił się od czasu wczytania."
+            }
+        }
+    ]
+}

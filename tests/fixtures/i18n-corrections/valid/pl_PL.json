@@ -1,0 +1,31 @@
+{
+    "format": "iarf-catalogue-corrections/1",
+    "product": "free-library",
+    "locale": "pl_PL",
+    "corrections": [
+        {
+            "id": "fa053e1731",
+            "msgctxt": null,
+            "msgid": "Access until",
+            "expect": "Dostęp do",
+            "replace": "Dostęp ważny do",
+            "note": "Reviewed 12 December"
+        },
+        {
+            "id": "e117532273",
+            "msgctxt": "comments",
+            "msgid": "%d comment",
+            "msgid_plural": "%d comments",
+            "expect": [
+                "%d komentarz",
+                "%d komentarze",
+                "%d komentarzy"
+            ],
+            "replace": [
+                "%d komentarz",
+                "%d komentarze",
+                "%d komentarzy w wątku"
+            ]
+        }
+    ]
+}

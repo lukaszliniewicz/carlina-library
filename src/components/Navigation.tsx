@@ -1,0 +1,113 @@
+import AppearanceControl from './appearance/AppearanceControl';
+import AppearanceSurface from './appearance/AppearanceSurface';
+import { catalogueReturnPath } from '../utils/catalogueNavigation';
+import { Link, useLocation } from 'react-router-dom';
+import { __ } from '@wordpress/i18n';
+import { useSettings } from '../contexts/SettingsContext';
+import Icon from './Icon';
+import { useCarouselDrag } from '../hooks/useCarouselDrag';
+import { useOverflowEdges } from '../hooks/useOverflowEdges';
+
+const Navigation = ({ embedded = false }: { embedded?: boolean }) => {
+    const settings = useSettings();
+    const drag = useCarouselDrag<HTMLElement>();
+    const location = useLocation();
+    const pathname = location.pathname.replace(/\/+$/, '') || '/';
+    // On a phone the row is wider than the screen: fade the clipped side and
+    // keep the current tab in view.
+    useOverflowEdges(drag.ref, '[aria-current="page"]', pathname);
+    const links = [
+        {
+            to: catalogueReturnPath(location.state?.catalogueReturn),
+            label: __('Catalogue', 'free-library'),
+            icon: 'book-alt',
+            active: pathname === '/' || pathname.startsWith('/item/'),
+        },
+        ...(settings.is_logged_in
+            ? [
+                  {
+                      to: '/my-library',
+                      label: __('My Library', 'free-library'),
+                      icon: 'book-alt',
+                      active: pathname === '/my-library',
+                  },
+              ]
+            : []),
+        {
+            to: '/recommendations',
+            label: __('Recommendations', 'free-library'),
+            icon: 'star-empty',
+            active: pathname === '/recommendations',
+        },
+        {
+            to: '/collections',
+            label: __('Collections', 'free-library'),
+            icon: 'portfolio',
+            active: pathname === '/collections' || pathname.startsWith('/collection/'),
+        },
+        {
+            to: '/authors',
+            label: __('Authors', 'free-library'),
+            icon: 'admin-users',
+            active: pathname === '/authors' || pathname.startsWith('/author/'),
+        },
+        ...(settings.is_editor_or_admin || settings.can_manage_settings
+            ? [
+                  {
+                      to: '/add-item',
+                      label: __('Add Item', 'free-library'),
+                      icon: 'plus-alt2',
+                      active: pathname === '/add-item',
+                  },
+                  {
+                      to: '/manage',
+                      label: __('Manage', 'free-library'),
+                      icon: 'admin-generic',
+                      active: pathname === '/manage',
+                  },
+              ]
+            : settings.translation_review?.access
+              ? [
+                    {
+                        to: '/manage',
+                        label: __('Manage', 'free-library'),
+                        icon: 'admin-generic',
+                        active: pathname === '/manage',
+                    },
+                ]
+              : []),
+    ];
+
+    return (
+        <AppearanceSurface
+            className={`free-library-navigation border-b fl-border-border ${embedded ? '' : 'fl-bg-surface sticky top-0 z-30'}`}
+        >
+            <div
+                className={`min-w-0 flex items-center gap-2 ${embedded ? '' : 'mx-auto max-w-7xl px-2 sm:px-6 lg:px-8'}`}
+            >
+                <nav
+                    ref={drag.ref}
+                    {...drag.events}
+                    className="free-library-navigation-track is-draggable scrollbar-hide -mb-px flex flex-1 min-w-0 max-w-full touch-auto gap-1 overflow-x-auto overscroll-x-contain sm:gap-3"
+                    aria-label={__('Main navigation', 'free-library')}
+                    style={{ WebkitOverflowScrolling: 'touch' }}
+                >
+                    {links.map((link) => (
+                        <Link
+                            key={link.label}
+                            to={link.to}
+                            aria-current={link.active ? 'page' : undefined}
+                            className={`inline-flex flex-shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm font-semibold transition-colors sm:py-4 ${link.active ? 'fl-border-action fl-text-link' : 'border-transparent fl-text-muted hover:fl-text-text'}`}
+                        >
+                            <Icon name={link.icon} className="text-base opacity-70" />
+                            {link.label}
+                        </Link>
+                    ))}
+                </nav>
+                <AppearanceControl />
+            </div>
+        </AppearanceSurface>
+    );
+};
+
+export default Navigation;

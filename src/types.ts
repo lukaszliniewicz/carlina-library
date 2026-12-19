@@ -1,0 +1,237 @@
+import type { LocaleContext } from './utils/appearanceBoundary';
+type FreeLibraryInstallationSetupStatus = 'legacy' | 'unconfigured' | 'configured';
+type FreeLibraryCompatibilityProfile = 'legacy' | 'neutral' | 'iarf';
+
+interface FreeLibraryInstallationContext {
+    schema_version: number;
+    setup_status: FreeLibraryInstallationSetupStatus;
+    compatibility_profile: FreeLibraryCompatibilityProfile;
+    detected_integrations: {
+        buddypress: boolean;
+        iarf_network: {
+            search_provider_contract: boolean;
+            membership_approval: boolean;
+            available: boolean;
+        };
+        lms: {
+            publication_contract: boolean;
+            access_policy_contract: boolean;
+            localization_contract: boolean;
+            publication_access_available: boolean;
+            media_upload_available: boolean;
+            available: boolean;
+        };
+    };
+    plugin_version: string;
+}
+
+interface FreeLibraryPublicPresentation {
+    catalogue_name: string;
+    catalogue_summary: string;
+    /** Language of the served values; `en` when no published translation answered. */
+    display_language?: string;
+}
+
+export interface RecommendationPresentation {
+    kind: 'community' | 'editorial';
+    label?: string;
+    curator_name?: string;
+    provider_name?: string;
+    provider_url?: string;
+    editorial_note?: string;
+}
+
+/** What the Library's own Translations screen reads before its first request. */
+interface FreeLibraryTranslationReviewSettings {
+    /** Whether this person may review at least one served language. */
+    access: boolean;
+    /** The provider's REST base under the Library namespace. */
+    rest_base: string;
+    /** The signed-in person's identifier, or 0. */
+    user_id: number;
+    /** Today in the site's time zone, YYYY-MM-DD. */
+    today: string;
+    /** The site's time zone name, for example Europe/Warsaw. */
+    time_zone: string;
+}
+
+export interface FreeLibrarySettings {
+    rest_url: string;
+    rest_nonce: string;
+    pdfjs_wasm_url: string;
+    app_base_path?: string;
+    /** Whether the site's permalinks, and so item addresses, end in a slash. */
+    permalink_trailing_slash?: boolean;
+    public_content_languages?: string[];
+    content_language?: string | null;
+    /** Under a prefix, the item's own language when it has no translation into the prefix language; else ''. */
+    item_text_language?: string;
+    /** The language the server settled the first catalogue page in; '' when localization is off. */
+    catalogue_language?: string;
+    /** 'theme' when the active theme's global control owns the language choice. */
+    content_language_control?: string;
+    can_manage_settings?: boolean;
+    settings_url?: string;
+    setup_css_url?: string;
+    management_entry?: boolean;
+    settings_notice?: Record<string, unknown>;
+    locale?: string;
+    localeContext?: LocaleContext | null;
+    is_logged_in: boolean;
+    translation_review?: FreeLibraryTranslationReviewSettings;
+    is_editor_or_admin?: boolean;
+    user_id: number;
+    access_visibility: 'public' | 'members_only';
+    library_page_url: string;
+    login_url: string;
+    gdrive_only_uploads: string; // '1' or ''
+    gdrive_enabled: boolean; // Server snapshot of local Drive authorization state
+    youtube_enabled: boolean;
+    video_stream_provider: 'youtube' | 'original_file';
+    video_archive_provider: 'google_drive' | 'local';
+    prefix?: string;
+    direct_upload_threshold_bytes?: number;
+    features?: {
+        localization?: boolean;
+        variant_player?: boolean;
+        localization_ready?: boolean;
+        /** False when no host can publish activity (no BuddyPress activity component). */
+        activity?: boolean;
+    };
+    /** Host integration styling: 'iarf' loads the host adapter, 'none' stays neutral. */
+    host_adapter?: 'iarf' | 'none';
+    installation?: FreeLibraryInstallationContext;
+    /** The product name this installation shows; the fallback when no catalogue name is saved. */
+    product_name?: string;
+    presentation?: FreeLibraryPublicPresentation | null;
+    /** Stored source copy, for editing paths; `presentation` carries the reader language. */
+    presentationSource?: FreeLibraryPublicPresentation | null;
+    recommendation_settings?: {
+        enabled: boolean;
+        label: string;
+        curator_name: string;
+        show_note: boolean;
+    };
+    can_curate_recommendations?: boolean;
+    [key: string]: unknown;
+}
+
+export interface ResponsiveImageData {
+    src: string;
+    srcset?: string;
+    sizes?: string;
+    width?: number;
+    height?: number;
+    alt?: string;
+}
+
+export interface LibraryItem {
+    id: number;
+    title: string;
+    description: string;
+    slug: string;
+    permalink: string;
+    library_permalink?: string;
+    bare_url?: string;
+    equivalents?: Record<string, string>;
+    resource_languages?: string[];
+    source_language?: string;
+    resolved_language?: string;
+    fallback_used?: boolean;
+    available_languages?: Array<{
+        language: string;
+        delivery_level?: string;
+        text?: boolean;
+        subtitles?: boolean;
+        audio?: boolean;
+    }>;
+    thumbnail_url: string | null;
+    thumbnail_image?: ResponsiveImageData | null;
+    cover_url: string | null;
+    is_recommendation: boolean;
+    is_highlighted?: boolean;
+    highlight_unavailable?: boolean;
+    submission_reason?: string;
+    recommendation_kind?: 'community' | 'editorial';
+    recommendation?: RecommendationPresentation;
+    submitter?: {
+        id: number;
+        name: string;
+        avatar_url: string;
+        profile_url: string;
+    };
+    authors_full?: Array<{
+        id: number;
+        name: string;
+        role: string;
+        permalink: string;
+        [key: string]: unknown;
+    }>;
+    schedule?: {
+        display: string;
+        start: string;
+        end: string;
+        year: string;
+    };
+    organization?: {
+        publisher: string;
+        isbn: string;
+        issn: string;
+    };
+    assets?: Array<{
+        id: number;
+        url: string | null;
+        file_type: string;
+        source_type: string;
+        source_value: string;
+        is_encrypted: boolean;
+        original_filename: string;
+        version_role?: string;
+    }>;
+    translations?: unknown[];
+    subtitles?: unknown[];
+    transcripts?: unknown[];
+    content_summary?: {
+        readable: boolean;
+        watchable: boolean;
+        downloadable: boolean;
+    };
+    structure?: LibraryItem[];
+    resources?: LibraryItem[];
+    auxiliary?: LibraryItem[];
+    extra_data?: Record<string, unknown>;
+
+    publisher?: string;
+    identifier_1?: string;
+    identifier_2?: string;
+    container_title?: string;
+    part_detail_1?: string;
+    part_detail_2?: string;
+    extent?: string;
+    date_display?: string;
+    date_end?: string | null;
+    parent_title?: string;
+    parent_slug?: string;
+
+    [key: string]: unknown;
+}
+
+interface FreeLibraryInitialState {
+    route: 'catalogue' | 'item' | 'author' | 'collection' | 'my-library' | string;
+    params: {
+        slug?: string;
+        user_id?: number;
+        [key: string]: unknown;
+    };
+    data?: unknown;
+    /** Present when `data` is the item read an anonymous visitor's first view would make. */
+    item_read?: { requested_language?: unknown; fresh_until?: unknown };
+}
+
+declare global {
+    interface Window {
+        mountFreeLibrary?: () => void;
+        freeLibrarySettings: FreeLibrarySettings;
+        freeLibraryInitialState?: FreeLibraryInitialState;
+    }
+}

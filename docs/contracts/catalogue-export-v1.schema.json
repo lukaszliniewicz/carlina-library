@@ -1,0 +1,1515 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://free-library.invalid/contracts/catalogue-export-v1.schema.json",
+  "title": "Free Library catalogue export v1",
+  "description": "One manifest, one page or one streamed NDJSON line of the carlina-library-catalogue format. The prose contract is catalogue-export-v1.md.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/manifest"
+    },
+    {
+      "$ref": "#/$defs/page"
+    },
+    {
+      "$ref": "#/$defs/stream_line"
+    }
+  ],
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "timestamp": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "timestamp_required": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "text": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "json_value": {},
+    "section_name": {
+      "type": "string",
+      "enum": [
+        "languages",
+        "terms",
+        "authors",
+        "collections",
+        "collection_items",
+        "items",
+        "item_versions",
+        "item_relations",
+        "tocs",
+        "localizations",
+        "media"
+      ]
+    },
+    "scope": {
+      "type": "string",
+      "enum": [
+        "all",
+        "public"
+      ]
+    },
+    "origin": {
+      "type": "object",
+      "required": [
+        "id",
+        "created_at",
+        "modified_at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "created_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "modified_at": {
+          "$ref": "#/$defs/timestamp"
+        }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "required": [
+        "catalogue_visibility",
+        "access_visibility",
+        "localization_enabled",
+        "variant_player_enabled",
+        "public_presentation",
+        "quick_filters",
+        "recommendations",
+        "highlights",
+        "public_languages"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "catalogue_visibility": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "access_visibility": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "localization_enabled": {
+          "type": "boolean"
+        },
+        "variant_player_enabled": {
+          "type": "boolean"
+        },
+        "public_presentation": {
+          "$ref": "#/$defs/json_value"
+        },
+        "quick_filters": {
+          "$ref": "#/$defs/json_value"
+        },
+        "recommendations": {
+          "$ref": "#/$defs/json_value"
+        },
+        "highlights": {
+          "type": "object",
+          "required": [
+            "enabled",
+            "mode",
+            "limit",
+            "items",
+            "unresolved_count"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "mode": {
+              "$ref": "#/$defs/text"
+            },
+            "limit": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^item:"
+              }
+            },
+            "unresolved_count": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "public_languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "required": [
+        "format",
+        "schema_version",
+        "scope",
+        "generated_at",
+        "settings",
+        "sections",
+        "limits"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": "carlina-library-catalogue"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "generated_at": {
+          "$ref": "#/$defs/timestamp_required"
+        },
+        "settings": {
+          "$ref": "#/$defs/settings"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "record_count",
+              "watermark"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/section_name"
+              },
+              "record_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "watermark": {
+                "$ref": "#/$defs/hex64"
+              }
+            }
+          }
+        },
+        "limits": {
+          "type": "object",
+          "required": [
+            "per_page_default",
+            "per_page_max",
+            "record_bytes",
+            "page_bytes"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "per_page_default": {
+              "type": "integer"
+            },
+            "per_page_max": {
+              "type": "integer"
+            },
+            "record_bytes": {
+              "type": "integer"
+            },
+            "page_bytes": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "page": {
+      "type": "object",
+      "required": [
+        "format",
+        "schema_version",
+        "scope",
+        "section",
+        "watermark",
+        "cursor",
+        "next_cursor",
+        "record_count",
+        "records",
+        "page_sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": "carlina-library-catalogue"
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "section": {
+          "$ref": "#/$defs/section_name"
+        },
+        "watermark": {
+          "$ref": "#/$defs/hex64"
+        },
+        "cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "next_cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "record_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "page_sha256": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "stream_line": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/manifest_line"
+        },
+        {
+          "$ref": "#/$defs/section_start_line"
+        },
+        {
+          "$ref": "#/$defs/record_line"
+        },
+        {
+          "$ref": "#/$defs/section_end_line"
+        },
+        {
+          "$ref": "#/$defs/end_line"
+        }
+      ]
+    },
+    "manifest_line": {
+      "type": "object",
+      "required": [
+        "type",
+        "manifest"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "manifest"
+        },
+        "manifest": {
+          "$ref": "#/$defs/manifest"
+        }
+      }
+    },
+    "section_start_line": {
+      "type": "object",
+      "required": [
+        "type",
+        "section",
+        "record_count",
+        "watermark"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "section_start"
+        },
+        "section": {
+          "$ref": "#/$defs/section_name"
+        },
+        "record_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "watermark": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "record_line": {
+      "type": "object",
+      "required": [
+        "type",
+        "section",
+        "record",
+        "record_sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "record"
+        },
+        "section": {
+          "$ref": "#/$defs/section_name"
+        },
+        "record": {
+          "$ref": "#/$defs/record"
+        },
+        "record_sha256": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "section_end_line": {
+      "type": "object",
+      "required": [
+        "type",
+        "section",
+        "record_count",
+        "section_sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "section_end"
+        },
+        "section": {
+          "$ref": "#/$defs/section_name"
+        },
+        "record_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "section_sha256": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "end_line": {
+      "type": "object",
+      "required": [
+        "type",
+        "sections",
+        "record_count",
+        "document_sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "end"
+        },
+        "sections": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "record_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "document_sha256": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "record": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/language_record"
+        },
+        {
+          "$ref": "#/$defs/term_record"
+        },
+        {
+          "$ref": "#/$defs/author_record"
+        },
+        {
+          "$ref": "#/$defs/collection_record"
+        },
+        {
+          "$ref": "#/$defs/collection_item_record"
+        },
+        {
+          "$ref": "#/$defs/item_record"
+        },
+        {
+          "$ref": "#/$defs/version_record"
+        },
+        {
+          "$ref": "#/$defs/item_relation_record"
+        },
+        {
+          "$ref": "#/$defs/toc_record"
+        },
+        {
+          "$ref": "#/$defs/localization_record"
+        },
+        {
+          "$ref": "#/$defs/media_record"
+        }
+      ]
+    },
+    "language_record": {
+      "type": "object",
+      "required": [
+        "id",
+        "code",
+        "english_name",
+        "native_name",
+        "text_direction",
+        "enabled",
+        "is_default",
+        "sort_order",
+        "youtube_code",
+        "origin"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^language:"
+        },
+        "code": {
+          "type": "string"
+        },
+        "english_name": {
+          "type": "string"
+        },
+        "native_name": {
+          "type": "string"
+        },
+        "text_direction": {
+          "type": "string",
+          "enum": [
+            "ltr",
+            "rtl"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "is_default": {
+          "type": "boolean"
+        },
+        "sort_order": {
+          "type": "integer"
+        },
+        "youtube_code": {
+          "type": "string"
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        }
+      }
+    },
+    "term_record": {
+      "type": "object",
+      "required": [
+        "id",
+        "taxonomy",
+        "name",
+        "slug",
+        "description",
+        "parent",
+        "media_type",
+        "allowed_formats",
+        "allowed_roles",
+        "is_subsidiary",
+        "show_in_catalogue",
+        "logical_archetype",
+        "origin"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^term:"
+        },
+        "taxonomy": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "description": {
+          "$ref": "#/$defs/text"
+        },
+        "parent": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^term:"
+        },
+        "media_type": {
+          "type": "string"
+        },
+        "allowed_formats": {
+          "$ref": "#/$defs/json_value"
+        },
+        "allowed_roles": {
+          "$ref": "#/$defs/json_value"
+        },
+        "is_subsidiary": {
+          "type": "boolean"
+        },
+        "show_in_catalogue": {
+          "type": "boolean"
+        },
+        "logical_archetype": {
+          "$ref": "#/$defs/text"
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        }
+      }
+    },
+    "author_record": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "slug",
+        "author_type",
+        "entity_type",
+        "is_structured",
+        "name_parts",
+        "date_of_birth",
+        "date_of_death",
+        "bio",
+        "overrides",
+        "photo",
+        "og_photo",
+        "aliases",
+        "origin"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^author:"
+        },
+        "name": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "author_type": {
+          "type": "string"
+        },
+        "entity_type": {
+          "type": "string"
+        },
+        "is_structured": {
+          "type": "boolean"
+        },
+        "name_parts": {
+          "type": "object",
+          "required": [
+            "honorific_prefix",
+            "first_name",
+            "middle_name",
+            "last_name_prefix",
+            "last_name",
+            "honorific_suffix"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "honorific_prefix": {
+              "$ref": "#/$defs/text"
+            },
+            "first_name": {
+              "$ref": "#/$defs/text"
+            },
+            "middle_name": {
+              "$ref": "#/$defs/text"
+            },
+            "last_name_prefix": {
+              "$ref": "#/$defs/text"
+            },
+            "last_name": {
+              "$ref": "#/$defs/text"
+            },
+            "honorific_suffix": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "date_of_birth": {
+          "$ref": "#/$defs/text"
+        },
+        "date_of_death": {
+          "$ref": "#/$defs/text"
+        },
+        "bio": {
+          "$ref": "#/$defs/text"
+        },
+        "overrides": {
+          "type": "object",
+          "required": [
+            "bio",
+            "photo"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "bio": {
+              "type": "boolean"
+            },
+            "photo": {
+              "type": "boolean"
+            }
+          }
+        },
+        "photo": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^media:"
+        },
+        "og_photo": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^media:"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "type"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        }
+      }
+    },
+    "collection_record": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "slug",
+        "description",
+        "display_mode",
+        "visibility",
+        "parent",
+        "term",
+        "group",
+        "shared_access_count",
+        "origin"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^collection:"
+        },
+        "title": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "description": {
+          "$ref": "#/$defs/text"
+        },
+        "display_mode": {
+          "type": "string"
+        },
+        "visibility": {
+          "type": "string"
+        },
+        "parent": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^collection:"
+        },
+        "term": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^term:"
+        },
+        "group": {
+          "type": "object",
+          "required": [
+            "bound",
+            "origin_id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "bound": {
+              "type": "boolean"
+            },
+            "origin_id": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        },
+        "shared_access_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        }
+      }
+    },
+    "collection_item_record": {
+      "type": "object",
+      "required": [
+        "id",
+        "collection",
+        "item",
+        "origin"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^collection_item:"
+        },
+        "collection": {
+          "type": "string",
+          "pattern": "^collection:"
+        },
+        "item": {
+          "type": "string",
+          "pattern": "^item:"
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        }
+      }
+    },
+    "item_record": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "slug",
+        "description",
+        "language_code",
+        "content_revision",
+        "parent",
+        "translation_group_id",
+        "date_display",
+        "date_start",
+        "date_end",
+        "status",
+        "visibility",
+        "access_level",
+        "is_unlisted",
+        "is_recommendation",
+        "post_to_activity",
+        "menu_order",
+        "youtube_privacy",
+        "tags",
+        "author_text",
+        "publisher",
+        "container_title",
+        "identifier_1",
+        "identifier_2",
+        "part_detail_1",
+        "part_detail_2",
+        "extent",
+        "thumbnail",
+        "og_image",
+        "contributors",
+        "terms",
+        "shared_access_count",
+        "origin"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^item:"
+        },
+        "title": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "description": {
+          "$ref": "#/$defs/text"
+        },
+        "language_code": {
+          "$ref": "#/$defs/text"
+        },
+        "content_revision": {
+          "type": "integer"
+        },
+        "parent": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^item:"
+        },
+        "translation_group_id": {
+          "$ref": "#/$defs/text"
+        },
+        "date_display": {
+          "$ref": "#/$defs/text"
+        },
+        "date_start": {
+          "$ref": "#/$defs/text"
+        },
+        "date_end": {
+          "$ref": "#/$defs/text"
+        },
+        "status": {
+          "type": "string"
+        },
+        "visibility": {
+          "type": "string"
+        },
+        "access_level": {
+          "type": "string"
+        },
+        "is_unlisted": {
+          "type": "boolean"
+        },
+        "is_recommendation": {
+          "type": "boolean"
+        },
+        "post_to_activity": {
+          "type": "boolean"
+        },
+        "menu_order": {
+          "type": "integer"
+        },
+        "youtube_privacy": {
+          "type": "string"
+        },
+        "tags": {
+          "$ref": "#/$defs/text"
+        },
+        "author_text": {
+          "$ref": "#/$defs/text"
+        },
+        "publisher": {
+          "$ref": "#/$defs/text"
+        },
+        "container_title": {
+          "$ref": "#/$defs/text"
+        },
+        "identifier_1": {
+          "$ref": "#/$defs/text"
+        },
+        "identifier_2": {
+          "$ref": "#/$defs/text"
+        },
+        "part_detail_1": {
+          "$ref": "#/$defs/text"
+        },
+        "part_detail_2": {
+          "$ref": "#/$defs/text"
+        },
+        "extent": {
+          "$ref": "#/$defs/text"
+        },
+        "thumbnail": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^media:"
+        },
+        "og_image": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^media:"
+        },
+        "contributors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "author",
+              "role",
+              "display_name",
+              "sort_order"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "author": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^author:"
+              },
+              "author_origin_id": {
+                "type": "integer"
+              },
+              "role": {
+                "type": "string"
+              },
+              "display_name": {
+                "$ref": "#/$defs/text"
+              },
+              "sort_order": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "terms": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^term:"
+          }
+        },
+        "shared_access_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        }
+      }
+    },
+    "version_record": {
+      "type": "object",
+      "required": [
+        "id",
+        "item",
+        "file_type",
+        "source_type",
+        "source_media",
+        "is_encrypted",
+        "original_filename",
+        "language_code",
+        "variant_label",
+        "version_role",
+        "is_primary",
+        "timeline_group",
+        "source_version",
+        "readiness_status",
+        "playback_compatible",
+        "provider_managed",
+        "origin"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^version:"
+        },
+        "item": {
+          "type": "string",
+          "pattern": "^item:"
+        },
+        "file_type": {
+          "type": "string"
+        },
+        "source_type": {
+          "$ref": "#/$defs/text"
+        },
+        "source_media": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^media:"
+        },
+        "is_encrypted": {
+          "type": "boolean"
+        },
+        "original_filename": {
+          "$ref": "#/$defs/text"
+        },
+        "language_code": {
+          "$ref": "#/$defs/text"
+        },
+        "variant_label": {
+          "$ref": "#/$defs/text"
+        },
+        "version_role": {
+          "$ref": "#/$defs/text"
+        },
+        "is_primary": {
+          "type": "boolean"
+        },
+        "timeline_group": {
+          "type": "string"
+        },
+        "source_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^version:"
+        },
+        "readiness_status": {
+          "type": "string"
+        },
+        "playback_compatible": {
+          "type": "boolean"
+        },
+        "provider_managed": {
+          "type": "boolean"
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        }
+      }
+    },
+    "item_relation_record": {
+      "type": "object",
+      "required": [
+        "id",
+        "parent",
+        "child",
+        "relation_type",
+        "menu_order",
+        "origin"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^item_relation:"
+        },
+        "parent": {
+          "type": "string",
+          "pattern": "^item:"
+        },
+        "child": {
+          "type": "string",
+          "pattern": "^item:"
+        },
+        "relation_type": {
+          "type": "string"
+        },
+        "menu_order": {
+          "type": "integer"
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        }
+      }
+    },
+    "toc_record": {
+      "type": "object",
+      "required": [
+        "id",
+        "version",
+        "content_revision",
+        "draft",
+        "published",
+        "origin"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^toc:"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^version:"
+        },
+        "content_revision": {
+          "type": "integer"
+        },
+        "draft": {
+          "$ref": "#/$defs/toc_snapshot"
+        },
+        "published": {
+          "$ref": "#/$defs/toc_snapshot"
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        }
+      }
+    },
+    "toc_snapshot": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "entries",
+        "source_kind",
+        "source_fingerprint",
+        "content_hash",
+        "stamp"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "entries": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/toc_entry"
+          }
+        },
+        "source_kind": {
+          "$ref": "#/$defs/text"
+        },
+        "source_fingerprint": {
+          "$ref": "#/$defs/text"
+        },
+        "content_hash": {
+          "$ref": "#/$defs/text"
+        },
+        "stamp": {
+          "$ref": "#/$defs/timestamp"
+        }
+      }
+    },
+    "toc_entry": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "contributors",
+        "target",
+        "children"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "contributors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "role"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "author": {
+                "type": "string",
+                "pattern": "^author:"
+              },
+              "display_name": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "target": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "type",
+                "page"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "pdf"
+                },
+                "page": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "page_label": {
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "type",
+                "href"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "epub"
+                },
+                "href": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/toc_entry"
+          }
+        }
+      }
+    },
+    "localization_record": {
+      "type": "object",
+      "required": [
+        "id",
+        "item",
+        "language_code",
+        "title",
+        "description",
+        "workflow_status",
+        "source_hash",
+        "is_stale",
+        "provenance",
+        "managed_by",
+        "content_revision",
+        "published_title",
+        "published_description",
+        "published_source_hash",
+        "published_revision",
+        "published_at",
+        "working",
+        "published_mode",
+        "published_unit_hashes",
+        "origin"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^localization:"
+        },
+        "item": {
+          "type": "string",
+          "pattern": "^item:"
+        },
+        "language_code": {
+          "type": "string"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "$ref": "#/$defs/text"
+        },
+        "workflow_status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_hash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "is_stale": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "provenance": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "managed_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "content_revision": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "published_title": {
+          "$ref": "#/$defs/text"
+        },
+        "published_description": {
+          "$ref": "#/$defs/text"
+        },
+        "published_source_hash": {
+          "$ref": "#/$defs/text"
+        },
+        "published_revision": {
+          "type": "integer"
+        },
+        "published_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "working": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "written_as",
+                "unit_hashes"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "written_as": {
+                  "$ref": "#/$defs/text"
+                },
+                "unit_hashes": {
+                  "$ref": "#/$defs/json_value"
+                }
+              }
+            }
+          ]
+        },
+        "published_mode": {
+          "$ref": "#/$defs/text"
+        },
+        "published_unit_hashes": {
+          "$ref": "#/$defs/json_value"
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        }
+      }
+    },
+    "media_record": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "provider",
+        "identity_sha256",
+        "public",
+        "public_path",
+        "public_url",
+        "content_sha256",
+        "source",
+        "origin"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^media:"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "item_thumbnail",
+            "item_og_image",
+            "author_photo",
+            "author_og_photo",
+            "version_source"
+          ]
+        },
+        "provider": {
+          "type": "string",
+          "enum": [
+            "local",
+            "google_drive",
+            "youtube",
+            "url",
+            "unknown"
+          ]
+        },
+        "identity_sha256": {
+          "$ref": "#/$defs/hex64"
+        },
+        "public": {
+          "type": "boolean"
+        },
+        "public_path": {
+          "$ref": "#/$defs/text"
+        },
+        "public_url": {
+          "$ref": "#/$defs/text"
+        },
+        "content_sha256": {
+          "type": "null"
+        },
+        "source": {
+          "type": "string"
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        }
+      }
+    }
+  }
+}

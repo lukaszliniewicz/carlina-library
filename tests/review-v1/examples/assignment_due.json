@@ -1,0 +1,35 @@
+{
+    "assignment": {
+        "id": 8,
+        "revision": 3,
+        "language": "pl",
+        "title": "Tłumaczenie sesji kongresu",
+        "note": "Sesja 3 z kongresu w 2026 roku, do publikacji przed piątkiem.",
+        "items": [
+            {
+                "owner": "network",
+                "kind": "session",
+                "ref": "session.310",
+                "label": "Sesja 3: Wspólnota i praktyka",
+                "url": "https://iarf.net/translations/pl/network/session.310/"
+            }
+        ],
+        "state": "taken",
+        "assignee": {
+            "id": 7,
+            "name": "Anna Kowalska"
+        },
+        "publishes": false,
+        "due_on": "2026-12-22",
+        "taken_at": "2026-12-08T09:10:00Z",
+        "last_activity_at": "2026-12-08T09:10:00Z",
+        "closed_at": null,
+        "created_by": {
+            "id": 1,
+            "name": "Luke Liniewicz"
+        },
+        "created_at": "2026-12-07T17:00:00Z",
+        "external_ref": null
+    },
+    "when": "three_days"
+}

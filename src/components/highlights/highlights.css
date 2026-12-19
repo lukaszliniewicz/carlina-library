@@ -1,0 +1,260 @@
+/* Deliberately scoped overrides: ordinary catalogue cards are unchanged. */
+.free-library-app-scope .fl-highlights-track,
+.free-library-app-scope .fl-highlights-cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.free-library-app-scope .fl-highlights-header h2 > button {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+.free-library-app-scope .fl-highlights-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc(100% - 1.5rem);
+    align-items: stretch;
+    gap: 1rem;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 0.25rem;
+    padding: 0.25rem 0.25rem 0.6rem;
+    margin: -0.25rem;
+}
+/* Chrome ignores the -webkit- scrollbar parts and draws arrow buttons once scrollbar-width or
+   scrollbar-color is set, and repaints the -webkit- parts only when the scroller's own style
+   changes. So Chromium and Safari get the -webkit- parts (a hover-only bar changes caret-color,
+   which shows nowhere, so Chrome repaints it) and Firefox gets the standard properties. */
+.free-library-app-scope .fl-highlights-track::-webkit-scrollbar {
+    height: 6px;
+}
+.free-library-app-scope .fl-highlights-track::-webkit-scrollbar-track,
+.free-library-app-scope .fl-highlights-track::-webkit-scrollbar-thumb {
+    background: transparent;
+}
+.free-library-app-scope .fl-highlights-track::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+}
+.free-library-app-scope .fl-highlights-track::-webkit-scrollbar-button {
+    display: none;
+}
+@supports not selector(::-webkit-scrollbar) {
+    .free-library-app-scope .fl-highlights-track {
+        scrollbar-width: thin;
+        scrollbar-color: transparent transparent;
+    }
+}
+/* Desktop click-hold-drag affordance: grab cursor only for fine pointers, so
+   touch keeps its native swipe and never sees a misleading cursor. */
+@media (hover: hover) and (pointer: fine) {
+    .free-library-app-scope .fl-highlights-track.is-draggable {
+        cursor: grab;
+    }
+}
+/* Active-drag state only: snap and smooth scrolling are parked inline while
+   the pointer owns the scroll position, then the prior inline values are
+   restored so CSS snap resumes. */
+.free-library-app-scope .fl-highlights-track.is-carousel-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+}
+/* Selection prevention applies only for the duration of an active drag;
+   ordinary clicks, focus and keyboard navigation are unaffected. */
+.free-library-app-scope .fl-highlights-track.is-carousel-dragging,
+.free-library-app-scope .fl-highlights-track.is-carousel-dragging * {
+    user-select: none;
+    -webkit-user-select: none;
+}
+.free-library-app-scope .fl-highlights-track.is-carousel-dragging img {
+    -webkit-user-drag: none;
+}
+.free-library-app-scope .fl-highlight-item {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    scroll-snap-align: start;
+    overflow-wrap: anywhere;
+}
+.free-library-app-scope .fl-highlight-item > .fl-item-card {
+    margin-bottom: 0;
+    flex: 1;
+    min-width: 0;
+}
+/* The carousel shelf: the same 2:3 jacket as the catalogue, a little smaller. */
+.free-library-app-scope .fl-highlights-track .fl-item-card-cover--stage {
+    height: 13rem;
+}
+.free-library-app-scope .fl-highlights-track .fl-item-card-body {
+    padding: 1rem;
+}
+.free-library-app-scope .fl-highlights-track .fl-item-card h3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.free-library-app-scope .fl-highlights-cards {
+    display: grid;
+    gap: 1rem;
+}
+.free-library-app-scope .fl-highlights button:focus-visible,
+.free-library-app-scope .fl-highlight-manager button:focus-visible,
+.free-library-app-scope .fl-highlight-manager input:focus-visible,
+.free-library-app-scope .fl-highlight-manager select:focus-visible {
+    outline: 2px solid var(--iarf-appearance-focus, #1a5494);
+    outline-offset: 2px;
+}
+.free-library-app-scope .fl-highlight-manager > .free-library-app-scope {
+    max-width: 42rem;
+}
+.free-library-app-scope .fl-highlight-manager .free-library-modal-content {
+    width: min(42rem, calc(100vw - 2rem));
+    max-width: 42rem;
+}
+.free-library-app-scope .fl-highlight-manager .free-library-modal-scroll {
+    padding: 1.5rem;
+    scrollbar-gutter: stable;
+    scroll-padding-block: 1rem 4rem;
+}
+.free-library-app-scope .fl-highlight-manager fieldset {
+    min-inline-size: 0;
+}
+.free-library-app-scope .fl-highlight-manager legend {
+    max-width: 100%;
+    padding-inline: 0.5rem;
+}
+.free-library-app-scope .fl-highlights-track .fl-item-card-cover .text-gray-300 {
+    color: var(--iarf-appearance-muted, #5f6872);
+}
+.free-library-app-scope .fl-highlights-track .fl-item-card-cover svg {
+    opacity: 0.65;
+}
+.free-library-app-scope .fl-highlight-manager .free-library-modal-header {
+    position: relative;
+    padding: 1.5rem 1.5rem 0.75rem;
+    background: var(--iarf-appearance-elevated, #fff);
+    border-bottom: 1px solid var(--iarf-appearance-border, #d4dae1);
+    z-index: 2;
+}
+.free-library-app-scope .fl-highlight-manager .free-library-modal-header h4 {
+    margin: 0;
+    padding-right: 2rem;
+}
+.free-library-app-scope .fl-highlight-manager .fl-highlight-remove {
+    flex-shrink: 0;
+}
+.free-library-app-scope .fl-highlight-manager-footer {
+    position: sticky;
+    bottom: -1.5rem;
+    margin-inline: -1.5rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--iarf-appearance-elevated, #fff);
+    z-index: 1;
+}
+/* Respond to the catalogue's usable width, rather than the outer viewport. */
+@container catalogue (min-width: 34rem) {
+    .free-library-app-scope .fl-highlights-track {
+        grid-auto-columns: calc((100% - 1rem) / 2);
+    }
+}
+@container catalogue (min-width: 51rem) {
+    .free-library-app-scope .fl-highlights-track {
+        grid-auto-columns: calc((100% - 2rem) / 3);
+    }
+}
+@container catalogue (min-width: 68rem) {
+    .free-library-app-scope .fl-highlights-track {
+        grid-auto-columns: calc((100% - 3rem) / 4);
+    }
+}
+@container catalogue (min-width: 85rem) {
+    .free-library-app-scope .fl-highlights-track {
+        grid-auto-columns: calc((100% - 4rem) / 5);
+    }
+}
+@media (max-width: 479px) {
+    .free-library-app-scope .fl-highlight-manager .free-library-modal-scroll {
+        padding: 1rem;
+    }
+    .free-library-app-scope .fl-highlight-manager .free-library-modal-header {
+        padding: 1rem 1rem 0.75rem;
+    }
+    .free-library-app-scope .fl-highlight-manager .fl-highlight-remove-label {
+        display: none;
+    }
+    .free-library-app-scope .fl-highlight-manager .fl-highlight-remove {
+        justify-content: center;
+        gap: 0;
+    }
+    .free-library-app-scope .fl-highlight-manager-footer {
+        bottom: -1rem;
+        margin-inline: -1rem;
+        padding-inline: 1rem;
+    }
+}
+@media (max-width: 639px) {
+    .free-library-app-scope .fl-highlight-manager {
+        padding: 0;
+        height: 100dvh;
+        align-items: stretch;
+    }
+    .free-library-app-scope .fl-highlight-manager > .free-library-app-scope {
+        max-width: none;
+        max-height: 100%;
+        height: 100%;
+    }
+    .free-library-app-scope .fl-highlight-manager .free-library-modal-content {
+        width: 100%;
+        max-width: none;
+        max-height: 100%;
+        height: 100%;
+        border-radius: 0;
+    }
+    .free-library-app-scope .fl-highlight-manager .free-library-modal-scroll {
+        padding: 1rem;
+        scrollbar-gutter: auto;
+    }
+    .free-library-app-scope .fl-highlight-manager .free-library-modal-header {
+        padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0.75rem
+            max(1rem, env(safe-area-inset-left));
+    }
+    .free-library-app-scope .fl-highlight-manager-footer {
+        bottom: -1rem;
+        margin-inline: -1rem;
+        padding: 0.75rem max(1rem, env(safe-area-inset-right))
+            max(0.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .free-library-app-scope .fl-highlights-track {
+        scroll-behavior: auto;
+    }
+    .free-library-app-scope .fl-highlights .fl-item-card,
+    .free-library-app-scope .fl-highlights .fl-item-card img {
+        transition: none;
+        transform: none;
+    }
+}
+
+.free-library-app-scope .fl-highlights-track:is(:hover, :focus-within) {
+    caret-color: currentColor;
+}
+.free-library-app-scope .fl-highlights-track:is(:hover, :focus-within)::-webkit-scrollbar-thumb {
+    background: var(--iarf-appearance-muted, #5f6872);
+}
+@media (hover: none) {
+    .free-library-app-scope .fl-highlights-track::-webkit-scrollbar-thumb {
+        background: var(--iarf-appearance-muted, #5f6872);
+    }
+}
+@supports not selector(::-webkit-scrollbar) {
+    .free-library-app-scope .fl-highlights-track:is(:hover, :focus-within) {
+        scrollbar-color: var(--iarf-appearance-muted, #5f6872) transparent;
+    }
+    @media (hover: none) {
+        .free-library-app-scope .fl-highlights-track {
+            scrollbar-color: var(--iarf-appearance-muted, #5f6872) transparent;
+        }
+    }
+}

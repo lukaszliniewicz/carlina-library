@@ -1,0 +1,202 @@
+services:
+    db:
+        image: ${FL_FILECMD_DB_IMAGE}
+        environment:
+            MYSQL_DATABASE: ${FL_FILECMD_DB_NAME}
+            MYSQL_USER: ${FL_FILECMD_DB_USER}
+            MYSQL_PASSWORD: ${FL_FILECMD_DB_PASSWORD}
+            MYSQL_ROOT_PASSWORD: ${FL_FILECMD_DB_ROOT_PASSWORD}
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    'if command -v mysqladmin >/dev/null 2>&1; then mysqladmin ping -h localhost -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent; elif command -v mariadb-admin >/dev/null 2>&1; then mariadb-admin ping -h localhost -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent; else exit 1; fi',
+                ]
+            interval: 2s
+            timeout: 5s
+            retries: 45
+            start_period: 10s
+
+    wordpress:
+        image: wordpress:7.1.3-php8.2-apache@sha256:ebfc4b47343dec0494d947b87ff5fb557645552f1831bece71cb73ac3789b03e
+        depends_on:
+            db:
+                condition: service_healthy
+        environment:
+            WORDPRESS_DB_HOST: db:3306
+            WORDPRESS_DB_NAME: ${FL_FILECMD_DB_NAME}
+            WORDPRESS_DB_USER: ${FL_FILECMD_DB_USER}
+            WORDPRESS_DB_PASSWORD: ${FL_FILECMD_DB_PASSWORD}
+            WORDPRESS_TABLE_PREFIX: wp_
+        volumes:
+            - wordpress_files:/var/www/html
+
+    fixture:
+        image: wordpress:7.1.3-php8.2-apache@sha256:ebfc4b47343dec0494d947b87ff5fb557645552f1831bece71cb73ac3789b03e
+        # The current checkout intentionally keeps selected source directories
+        # owner-only. Root is confined to this disposable read-only fixture mount;
+        # it has no host write path or production credentials.
+        user: '0:0'
+        depends_on:
+            db:
+                condition: service_healthy
+            wordpress:
+                condition: service_started
+        environment:
+            WORDPRESS_DB_HOST: db:3306
+            WORDPRESS_DB_NAME: ${FL_FILECMD_DB_NAME}
+            WORDPRESS_DB_USER: ${FL_FILECMD_DB_USER}
+            WORDPRESS_DB_PASSWORD: ${FL_FILECMD_DB_PASSWORD}
+            WORDPRESS_TABLE_PREFIX: wp_
+            FL_FILECMD_DB_ENGINE: ${FL_FILECMD_DB_ENGINE}
+            FL_FILECMD_SOURCE_REVISION: ${FL_FILECMD_SOURCE_REVISION}
+            FL_FILECMD_SOURCE_DIRTY: ${FL_FILECMD_SOURCE_DIRTY}
+            FL_FILECMD_REHEARSAL_SCOPE: ${FL_FILECMD_REHEARSAL_SCOPE}
+            # Lock observation is confined to this disposable synthetic database.
+            FL_FILECMD_CATEGORY_PARENT_REHEARSAL: '1'
+            FL_FILECMD_OBSERVER_PASSWORD: ${FL_FILECMD_DB_ROOT_PASSWORD}
+        working_dir: /var/www/html
+        entrypoint: ['sh', '-ceu']
+        command:
+            - |
+                for attempt in $(seq 1 120); do
+                  if test -f /var/www/html/wp-load.php; then
+                    # Keep the normal low-memory boundary: tiny encrypted files must
+                    # not allocate the global PDF size cap during verification.
+                    exec php -d memory_limit=128M /fixtures/file-command-rehearsal.php
+                  fi
+                  sleep 1
+                done
+                echo 'WordPress core did not become available within 120 seconds.' >&2
+                exit 1
+        volumes:
+            - wordpress_files:/var/www/html:ro
+            - type: bind
+              source: ${FL_FILECMD_PLUGIN_DIR}
+              target: /fixtures/free-library
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_FILECMD_FIXTURE}
+              target: /fixtures/file-command-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_FILECMD_COVER_RECOVERY_FIXTURE}
+              target: /fixtures/file-command-cover-recovery-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_FILECMD_IMAGE_REFERENCE_FIXTURE}
+              target: /fixtures/file-command-image-reference-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_FILECMD_STORAGE_MIGRATION_FIXTURE}
+              target: /fixtures/file-command-storage-migration-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_FILECMD_COVER_BACKFILL_FIXTURE}
+              target: /fixtures/file-command-cover-backfill-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_FILECMD_IMAGE_READERS_FIXTURE}
+              target: /fixtures/file-command-image-readers-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_FILECMD_HISTORICAL_IMAGE_MARKER_FIXTURE}
+              target: /fixtures/class-free-library-historical-image-marker-fixture.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_FILECMD_BIBLIOGRAPHY_FIXTURE}
+              target: /fixtures/file-command-bibliography-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_FILECMD_DIGEST_READ_FIXTURE}
+              target: /fixtures/digest-read-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_FILECMD_TAXONOMY_PARENT_FIXTURE}
+              target: /fixtures/taxonomy-parent-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_FILECMD_TYPE_CONFIGURATION_FIXTURE}
+              target: /fixtures/type-configuration-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_FILECMD_REQUIRED_REST_READ_FIXTURE}
+              target: /fixtures/required-rest-read-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_FILECMD_ITEM_LMS_METADATA_FIXTURE}
+              target: /fixtures/item-lms-metadata-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_FILECMD_ITEM_LMS_GATEWAY_FIXTURE}
+              target: /fixtures/class-iarf-lms-library-gateway.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_FILECMD_QUICK_FILTER_OPTIONS_FIXTURE}
+              target: /fixtures/quick-filter-options-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_FILECMD_ITEM_READ_SQL_FIXTURE}
+              target: /fixtures/item-read-sql-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_FILECMD_AUTHOR_ALIAS_PERSISTENCE_FIXTURE}
+              target: /fixtures/author-alias-persistence-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_FILECMD_VISIBILITY_STORAGE_FIXTURE}
+              target: /fixtures/file-command-visibility-storage-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_FILECMD_ITEM_ORDER_FIXTURE}
+              target: /fixtures/item-order-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_FILECMD_NETWORK_RECOMMEND_SEARCH_FIXTURE}
+              target: /fixtures/network-recommend-search-contract-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+
+volumes:
+    wordpress_files:

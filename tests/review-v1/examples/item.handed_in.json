@@ -1,0 +1,135 @@
+{
+    "ref": "page.42",
+    "kind": "page",
+    "title": "Historia IARF",
+    "source_title": "IARF History",
+    "state": "to_review",
+    "flags": {
+        "source_changed": false,
+        "has_draft": true,
+        "submitted": true
+    },
+    "suggestion_count": 1,
+    "revision": 7,
+    "live": {
+        "mode": "model",
+        "version": 12,
+        "published_at": "2026-11-30T14:05:00Z",
+        "published_by": {
+            "id": 1,
+            "name": "Luke Liniewicz"
+        },
+        "worker": "agent-7b",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "reviewed_via": null
+    },
+    "machine_checked": {
+        "at": "2026-12-08T09:40:00Z",
+        "by": {
+            "id": 1,
+            "name": "Luke Liniewicz"
+        },
+        "worker": "agent-7b",
+        "note": "Drugi model przeczytał tekst; jedna wątpliwość co do menu.",
+        "doubts": ["block:0.5:1"]
+    },
+    "urls": {
+        "source": "https://iarf.net/about/history/",
+        "translation": "https://iarf.net/pl/o-nas/historia/"
+    },
+    "within": [
+        {
+            "ref": "page.7",
+            "label": "O nas"
+        }
+    ],
+    "opens": "editor",
+    "open_url": null,
+    "updated_at": "2026-12-06T09:12:00Z",
+    "language": "pl",
+    "dir": "ltr",
+    "source_language": "en",
+    "source_hash": "3f7a9c1e5b8d2f4a6c0e9b7d1f3a5c7e8b2d4f6a0c1e3b5d7f9a2c4e6b8d0f1a",
+    "passages": [
+        {
+            "key": "block:0.2:1",
+            "label": "Akapit 2",
+            "context": "Pod nagłówkiem „Miejsce”",
+            "format": "html",
+            "line_breaks": null,
+            "source": "The <a href=\"https://iarf.net/about/\">International Association for Religious Freedom</a> was founded in <strong>1900</strong>.",
+            "working": "<a href=\"https://iarf.net/about/\">Międzynarodowe Stowarzyszenie na rzecz Wolności Religijnej</a> powstało w <strong>1900</strong> roku.",
+            "live": "<a href=\"https://iarf.net/about/\">Międzynarodowe Stowarzyszenie ds. Wolności Religijnej</a> powstało w <strong>1900</strong> r.",
+            "fingerprint": "c1a2b3d4e5f60718293a4b5c6d7e8f90",
+            "source_changed": false
+        },
+        {
+            "key": "block:0.5:1",
+            "label": "Menu: O nas, Historia",
+            "context": null,
+            "format": "text",
+            "line_breaks": 2,
+            "source": "About us\nHistory\nContact",
+            "working": "O nas\nHistoria\nKontakt",
+            "live": "O nas\nHistoria\nKontakt",
+            "fingerprint": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+            "source_changed": false
+        }
+    ],
+    "passages_total": 2,
+    "written_by": null,
+    "written_as": "model",
+    "handed_in": {
+        "by": null,
+        "via": "agent",
+        "worker": "agent-7b",
+        "at": "2026-12-08T10:05:00Z",
+        "note": "Przekład zakończony; czeka na osobę."
+    },
+    "returned": null,
+    "suggestions": [
+        {
+            "id": 51,
+            "language": "pl",
+            "ref": "page.42",
+            "kind": "page",
+            "key": "block:0.2:1",
+            "fingerprint": "c1a2b3d4e5f60718293a4b5c6d7e8f90",
+            "text": "<a href=\"https://iarf.net/about/\">Międzynarodowe Stowarzyszenie na rzecz Wolności Religijnej</a> powstało w <strong>1900</strong> roku.",
+            "note": "Pełna nazwa jest używana w statucie.",
+            "state": "open",
+            "by": {
+                "id": 7,
+                "name": "Anna Kowalska"
+            },
+            "by_via": "person",
+            "at": "2026-12-07T08:30:00Z",
+            "decided_by": null,
+            "decided_via": null,
+            "decided_at": null,
+            "decided_note": null,
+            "base_text": "<a href=\"https://iarf.net/about/\">Międzynarodowe Stowarzyszenie ds. Wolności Religijnej</a> powstało w <strong>1900</strong> r."
+        }
+    ],
+    "can": {
+        "view": true,
+        "take": false,
+        "save": true,
+        "confirm": false,
+        "submit": false,
+        "publish": true,
+        "publish_model": true,
+        "check": true,
+        "accept": true,
+        "return": true,
+        "restore": true,
+        "withdraw": true,
+        "discard": true,
+        "suggest": true
+    },
+    "next": {
+        "ref": "page.43",
+        "title": "Wartości i cele"
+    }
+}

@@ -1,0 +1,8 @@
+{
+    "path": "items/1",
+    "method": "PATCH",
+    "data": {
+        "visibility": "public",
+        "expected_revision": 1
+    }
+}

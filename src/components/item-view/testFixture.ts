@@ -1,0 +1,74 @@
+/** Synthetic test seeds only; runtime consumers admit fields through their own readers. */
+export interface ItemViewFixture {
+    id: number;
+    title: string;
+    type_config?: unknown;
+    description: string;
+    media_type: 'document' | 'video' | 'audio' | 'event-recording';
+    access_level?: 'default' | 'public' | 'members_only' | 'public_view_private_access';
+    visibility?: 'public' | 'private';
+    is_recommendation: boolean;
+    is_highlighted?: boolean;
+    thumbnail_url?: string;
+    cover_url?: string;
+    author_name?: string;
+    date_formatted?: string;
+    type_label?: string;
+    language?: string;
+    language_code?: string | null;
+    slug?: string;
+    permalink: string;
+    youtube_id?: string;
+    source_language?: string;
+    requested_language?: string;
+    resolved_language?: string;
+    fallback_used?: boolean;
+    available_languages?: unknown[];
+    media_tracks?: unknown[];
+    identifier_1?: string;
+    publisher?: string;
+    date_display?: string | null;
+    date_end?: string | null;
+    book_pages?: string;
+    files?: unknown[];
+    assets?: unknown[];
+    translations?: unknown;
+    content_summary?: {
+        readable: boolean;
+        watchable: boolean;
+        downloadable: boolean;
+    };
+    structure?: ItemViewFixture[];
+    resources?: unknown;
+    versions?: Array<{
+        file_type: string;
+        source_type: 'url' | 'google_drive' | 'media_library_id' | 'youtube';
+        url: string;
+        label?: string;
+        id?: number;
+        source_value?: string;
+        language_code?: string;
+        version_role?: 'main' | 'dub' | 'subtitle' | 'transcript' | 'translated_document';
+        timeline_group?: string;
+        readiness_status?: string;
+        playback_compatible?: boolean | number;
+        is_encrypted?: boolean | number;
+        is_primary?: boolean | number;
+    }>;
+    terms?: unknown;
+    subtitles?: unknown[];
+    extra_data?: Record<string, unknown>;
+    parent_title?: string;
+    parent_slug?: string;
+    can_edit?: boolean;
+    can_delete?: boolean;
+    can_share?: boolean;
+    capabilities?: {
+        read_content?: boolean;
+        highlight?: boolean;
+        edit?: boolean;
+        delete?: boolean;
+        share?: boolean;
+        [key: string]: boolean | undefined;
+    };
+}

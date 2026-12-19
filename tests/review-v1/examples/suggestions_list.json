@@ -1,0 +1,30 @@
+{
+    "contract": 1,
+    "page": 1,
+    "per_page": 25,
+    "total": 1,
+    "suggestions": [
+        {
+            "id": 51,
+            "language": "pl",
+            "ref": "page.42",
+            "kind": "page",
+            "key": "block:0.2:1",
+            "fingerprint": "c1a2b3d4e5f60718293a4b5c6d7e8f90",
+            "text": "<a href=\"https://iarf.net/about/\">Międzynarodowe Stowarzyszenie na rzecz Wolności Religijnej</a> powstało w <strong>1900</strong> roku.",
+            "note": "Pełna nazwa jest używana w statucie.",
+            "state": "open",
+            "by": {
+                "id": 7,
+                "name": "Anna Kowalska"
+            },
+            "by_via": "person",
+            "at": "2026-12-07T08:30:00Z",
+            "decided_by": null,
+            "decided_via": null,
+            "decided_at": null,
+            "decided_note": null,
+            "base_text": "<a href=\"https://iarf.net/about/\">Międzynarodowe Stowarzyszenie ds. Wolności Religijnej</a> powstało w <strong>1900</strong> r."
+        }
+    ]
+}

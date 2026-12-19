@@ -1,0 +1,7 @@
+{
+    "code": "rest_cookie_invalid_nonce",
+    "message": "Sprawdzenie ciasteczka nie powiodło się, zaloguj się ponownie.",
+    "data": {
+        "status": 403
+    }
+}

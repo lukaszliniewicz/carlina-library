@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-08-22",
+  "command": "tools/phpcs/vendor/bin/phpcs --standard=tools/phpcs/free-library-security.xml --report=json --basepath=. -q",
+  "policy": "Exact PHPCS security ratchet for the WordPress PHP lane: checks an exact match against per-file and per-source counts in this inventory. Use --write only after reviewing the report to intentionally accept any increase, decrease, new or missing source/file. The inventory retains counts and relative paths only; diagnostics are not stored.",
+  "errors": 2,
+  "warnings": 0,
+  "sources": [
+    {
+      "source": "WordPress.Security.ValidatedSanitizedInput.MissingUnslash",
+      "errors": 2,
+      "warnings": 0
+    }
+  ],
+  "files": [
+    {
+      "path": "free-library/includes/review-v1/class-translation-review-v1.php",
+      "errors": 2,
+      "warnings": 0,
+      "sources": [
+        {
+          "source": "WordPress.Security.ValidatedSanitizedInput.MissingUnslash",
+          "errors": 2,
+          "warnings": 0
+        }
+      ]
+    }
+  ]
+}

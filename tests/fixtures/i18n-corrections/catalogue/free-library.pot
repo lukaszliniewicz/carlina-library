@@ -1,0 +1,57 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: free-library\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: free-library\n"
+
+#: src/fixture.js
+msgid "Access until"
+msgstr ""
+
+#. translators: %s: a name.
+#: src/fixture.js
+#, js-format
+msgid "Hello %s"
+msgstr ""
+
+#: src/fixture.js
+msgid "Save"
+msgstr ""
+
+#: src/fixture.js
+msgid "Cancel"
+msgstr ""
+
+#: src/fixture.js
+msgid "New"
+msgstr ""
+
+#: src/fixture.js
+#, js-format
+msgctxt "comments"
+msgid "%d comment"
+msgid_plural "%d comments"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/fixture.js
+#, js-format
+msgid "%d change"
+msgid_plural "%d changes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/fixture.js
+#, js-format
+msgid "%d member"
+msgid_plural "%d members"
+msgstr[0] ""
+msgstr[1] ""

@@ -1,0 +1,74 @@
+{
+    "lms_mode": false,
+    "item_title": "The Lantern and the Ledger",
+    "item_description": "A synthetic book used by the request contract.",
+    "item_parent_id": 0,
+    "taxonomies": {
+        "type": 9005,
+        "content_category": [
+            9003,
+            9004
+        ]
+    },
+    "tags": [
+        "contract",
+        "synthetic"
+    ],
+    "item_status": "publish",
+    "is_recommendation": false,
+    "recommendation_kind": "community",
+    "recommendation_provider_name": "",
+    "recommendation_provider_url": "",
+    "recommendation_editorial_note": "",
+    "is_unlisted": false,
+    "post_to_activity": false,
+    "access_level": "default",
+    "visibility": "private",
+    "language_code": "en",
+    "language": "en",
+    "publisher": "Contract Press",
+    "identifier_1": "ISBN 000-0-000000-00-0",
+    "identifier_2": "DOI 10.0000/contract",
+    "container_title": "Contract Series",
+    "part_detail_1": "Part 1",
+    "part_detail_2": "Part 2",
+    "extent": "123 pages",
+    "date_display": "2026",
+    "date_end": "2026-12-31",
+    "item_image_id": 0,
+    "thumbnail_path": "",
+    "item_youtube_privacy": "unlisted",
+    "submission_reason": "Contract regression",
+    "authors": [
+        {
+            "author_id": 2,
+            "role": "author",
+            "display_name": null
+        }
+    ],
+    "versions": [],
+    "structure": [],
+    "auxiliary": [],
+    "item_collections": [
+        8
+    ],
+    "delete_authors": [],
+    "delete_versions": [],
+    "translation_of": null,
+    "extra_data": {
+        "bibliography_provenance": {
+            "prepared_by": "Contract Fixture",
+            "supplied_by": "Contract Fixture",
+            "authorisation": {
+                "basis": "synthetic",
+                "issuer": "Contract Fixture",
+                "evidence": "synthetic"
+            },
+            "review_scope": "synthetic"
+        },
+        "bibliography_language_codes": [
+            "en",
+            "de"
+        ]
+    }
+}

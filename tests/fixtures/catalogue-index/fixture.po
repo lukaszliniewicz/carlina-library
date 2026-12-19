@@ -1,0 +1,36 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: fixture\n"
+"Language: pl_PL\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+#. translators: %s is the member name.
+#: inc/greeting.php:12 inc/greeting.php:40 inc/mail.php:3
+#, php-format
+msgid "Hello %s"
+msgstr "Cześć %s"
+
+#: src/comments.ts:8
+msgctxt "comments"
+msgid "%d comment"
+msgid_plural "%d comments"
+msgstr[0] "%d komentarz"
+msgstr[1] "%d komentarze"
+msgstr[2] "%d komentarzy"
+
+msgid "Save"
+msgstr "Zapisz"
+
+#, fuzzy
+msgid "Draft"
+msgstr "Szkic"
+
+msgid "Untranslated"
+msgstr ""
+
+#: src/count.ts:20
+msgid "%d change"
+msgid_plural "%d changes"
+msgstr[0] "%d zmiana"
+msgstr[1] ""
+msgstr[2] "%d zmian"

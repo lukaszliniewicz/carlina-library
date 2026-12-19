@@ -1,0 +1,8 @@
+{
+    "code": "review_unsupported_source",
+    "message": "Paginated content cannot be translated yet.",
+    "data": {
+        "status": 409,
+        "note": "Paginated content cannot be translated yet."
+    }
+}

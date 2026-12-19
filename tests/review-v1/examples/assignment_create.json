@@ -1,0 +1,9 @@
+{
+    "language": "pl",
+    "title": "Tłumaczenie sesji kongresu",
+    "note": "Sesja 3 z kongresu w 2026 roku.",
+    "items": [{ "owner": "network", "ref": "session.310" }],
+    "take": true,
+    "due_on": null,
+    "publishes": false
+}

@@ -1,0 +1,11 @@
+{
+    "path": "collections",
+    "method": "POST",
+    "data": {
+        "title": "Contract Collection",
+        "description": "A synthetic collection.",
+        "parent_id": 0,
+        "visibility": "private",
+        "display_mode": "items"
+    }
+}

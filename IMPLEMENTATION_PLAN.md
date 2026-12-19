@@ -1,0 +1,406 @@
+# Carlina Library: plan
+
+**Status:** current\
+**Last updated:** 2026-12-19\
+**Architecture:** [`ARCHITECTURE.md`](ARCHITECTURE.md)
+
+Carlina Library is the product's neutral name, decided on 17 December 2026. The code, the plugin
+header and the other documents say Free Library until the rename in step O, the plan's
+public-release stage, and the organisational installation goes on calling its own instance the
+Free Library.
+
+## How to use this document
+
+This is the only forward-looking plan. It says what the product is for, where things stand, the
+order of work, and which decisions are settled or open.
+
+- [`ARCHITECTURE.md`](ARCHITECTURE.md) describes how the system is built and the rules that hold.
+- [`docs/adr/`](docs/adr/README.md) keeps decisions as they were made; the architecture lists
+  them by topic.
+- A release is recorded by its annotated Git tag. The older implementation ledger is not
+  published and receives no new entries.
+- Statuses are **Done** (released and checked on a real installation), **Now**, **Next** and
+  **Later**.
+
+When a step finishes, update its status here and, if a rule changed, the architecture. Only the
+step in hand and the one after it are described in detail; later steps are sized when they become
+Next.
+
+## What it is and who it is for
+
+Carlina Library is a WordPress plugin for keeping, reading and publishing a library. It serves
+two audiences with one codebase:
+
+- **An organisation, community or publisher** that curates a library for its members or the
+  public: an association's archive, a periodical with its back issues, a publisher's list.
+- **A scholar or reader with a private research library**: their own books, articles and scans,
+  often already in Nextcloud or a folder, read in the browser with notes and citations and shared
+  with nobody or with a few named people.
+
+Both get:
+
+- a rich catalogue: periodicals and their issues, multipart works, tables of contents with
+  contributors, editions and translations linked to each other;
+- reading in the browser (EPUB and PDF) with highlights, notes, citations and saved places, and
+  recordings with captions;
+- access that runs from public, through members and groups, to one named person;
+- a multilingual catalogue with reviewed translations of titles and descriptions;
+- community features where BuddyPress is installed: group libraries, activity, notifications;
+- operation by AI agents over MCP, with the permissions of the person they act for.
+
+It is deliberately not:
+
+- a podcast or comics server, or an audiobook app (audio editions of catalogued works are in
+  scope);
+- a lending system with DRM (ticket #681 decides whether to pilot Readium LCP);
+- a library management system with circulation;
+- an OCR, speech or conversion engine: processors such as Pandrator and Carlina Documents do
+  that work, and the Library records where each result came from;
+- a sign-on system: accounts are WordPress accounts, and single sign-on comes from WordPress
+  plugins;
+- a native app: reading apps connect through OPDS.
+
+## Principles
+
+1. **One codebase.** The organisational installation, a personal library and a publisher's catalogue run
+   the same plugin and the same migrations. Presets write explicit settings; code never branches
+   on a mode.
+2. **WordPress is the back end.** It supplies accounts, sessions, capabilities, REST, the
+   database and the plugin lifecycle. There is no second back end.
+3. **Journey first.** A feature starts as the thinnest thing a person can do from start to
+   finish, is released, and is then hardened. The import machinery built before any journey used
+   it (about a fifth of the back end, declared and never run) is the lesson.
+4. **Writers enforce, controllers translate.** Access, publication and visibility checks belong
+   in the code that saves, so that every route, MCP tool and command passes them.
+5. **Private by default.** A member's reading data (progress, notes, shelves, bookmarks) is
+   private unless the member publishes it. A new installation publishes nothing until someone
+   says so. Bookmark lists are private unless the member made them public (1.7.182).
+6. **Retain by default.** A lost source, a failed connector or an uncertain write never deletes
+   catalogue records or files.
+7. **Three tiers of integration.** The core works on plain WordPress. Community features come
+   from BuddyPress, for any adopter. The host and its LMS are another open product,
+   joined through versioned contracts. An organisation installation is an identity and a set of
+   defaults.
+8. **Helpers are optional.** PHP coordinates and decides. Heavy or long work runs outside the
+   request, in a worker, a standard tool or an external service, through a small contract whose
+   results can be checked. A plain install does everything a small library needs.
+9. **An editor publishes.** Nothing an agent or a processor produces is published without an
+   editor's act, and a derived edition needs its rights basis recorded first.
+10. **No telemetry, no hosted account, and you can leave with your data.**
+11. **Experiments decide what measurement can decide.** Each is listed under "Experiments" with
+    the choice it settles.
+
+## Where things stand
+
+**Maintenance M closed locally on 2026-11-02** and was accepted in production the same day as
+release 1.7.135. The releases since, up to 1.7.178 on 16 December 2026, delivered:
+
+- the multilingual catalogue: translated titles and descriptions with their own addresses,
+  translation runs for agents with a checking pass, the review screens and readers' suggestions;
+- speed: pages that start from reads carried in the page, cached signed-out catalogue reads,
+  books kept in the browser, large PDFs loaded by range;
+- the reader and My Library: one read panel on the item page, new reader controls, E-ink
+  display, the contents tree, complete lists in My Library;
+- access hardening: unpublished items reach only their editors, and members-only files go
+  through the download route.
+
+A review of the whole product in December 2026 read every file twice with different models and
+checked each finding against the code. It recorded 757 findings: none critical, 13 high, 122
+medium, 509 low and 113 minor. It is static analysis for the most part, so each fix brings the
+test that proves it. Findings are cited by their register code, LIB-R-nnn.
+
+| | |
+| --- | --- |
+| Now | Step R (remediation) is complete: trains (batches of merged work released together) A, B and C shipped in 1.7.181 to 1.7.183 (18 December 2026), and every confirmed finding has a status in the register; step O (public release) comes next |
+| Next | Step O, the public release |
+| Supported | PHP 8.2 or later and WordPress 6.9 or later. The plugin header states the WordPress minimum since 1.7.182 (LIB-R-219). The [support matrix](docs/SUPPORT_MATRIX.md) owns the evidence. |
+| Publication | All readiness decisions are closed in the [readiness inventory](docs/inventory/open-source-readiness.v1.json), RELEASE-006 included: the public release process is established and no blocker remains open. |
+| Import machinery | Declared and never run: normal start-up builds no source, store or worker and registers no trigger. Step 1 puts it to use or sets parts of it aside. |
+| File clean-up | Physical deletion of external media stays switched off until every writer that can reference a file coordinates with retirement (step 3). |
+
+## Order of work
+
+| Step | Outcome | Status |
+| --- | --- | --- |
+| R. Remediation | The review's hot fix, its high and medium findings and its open-source blockers are fixed, with the tests that stop them coming back | Done: 1.7.183, 18 December 2026 |
+| O. Public release | Carlina Library is public on GitHub, with CI, automated review and an installable release | Next |
+| 1. Getting material in | Folder import with draft items, then Nextcloud read-only; the maintainer's own private research library works end to end | Later |
+| 2. Reading apps | OPDS 1.2, KOReader progress sync and catalogue import | Later |
+| 3. Storage and files | One storage interface; S3 and writable WebDAV; file management | Later |
+| 4. Catalogue depth | Author authority, contribution kinds and search, provenance, periodical workflow, Library Doctor | Later |
+| 5. Derived editions through agents | Audio, scan-to-EPUB and translated editions attached safely, with lineage and a player | Later |
+| 6. Installer and distribution | Setup assistant polish, a Compose bundle, WordPress.org | Later |
+| 7. Sharing | Hashed and expiring links, invitations, moderation settings | Later |
+| 8. Agents | MCP on WordPress abilities, if the trial succeeds | Later |
+
+Low and minor findings from the review are cleared in sweeps by area, or when a feature touches
+the area.
+
+## Step R: remediation
+
+Everything here is fixed before the repository goes public.
+
+**Trains (17 December 2026: fewer trains).** After 1.7.180 the rest of step R goes out in
+about three larger trains instead of one per area, each released as soon as it is ready (no fixed cadence) and
+packed as full as is practical: (A) the remaining medium findings
+and the agents block, (B) structural fixes, neutral installs, decided changes and tickets, (C) whatever low findings
+and nits did not ride along, the browser harnesses and the translations of new messages. Low findings and nits in the files a builder already changes ride with that builder by default. Each builder branch gets its OpenCode review as it finishes; the
+train keeps one Opus review, aimed at the seams between branches and at access. Builders run `format:check` and
+`check:unused` before handing back. A high security fix still goes out alone.
+
+| Part | Content | Status |
+| --- | --- | --- |
+| Hot fix | LIB-R-293, 294 and 382 (a group member or an item's owner could publish outside the group's rules), 357 (group collections follow current group management), 494 (an agent's non-boolean `dry_run` ran the real operation). A train of one. | Done: 1.7.179, 17 December 2026 |
+| Next train | The other high findings: LIB-R-169 (EPUB previous and next at chapter boundaries), 208 (queries per author on the public authors list), 331 (tag edits dropped), 332 (removed structure units never deleted), 390 (a Drive image import leaves a public copy of a private image), 535 and 540 (the setup assistant cannot finish), 633 (keyboard navigation in the review editor), 775 (Make public or private in the Share dialog), 898 (plain permalinks). With them the medium findings the register lists for this train, the access ones first: 197 (staged course rows completed through the general Drive path), 207 (upload staging open to any signed-in user), 249 (a visitor sees a member's shelf as their own), 380 (audience fields outside the sharing scope), 469 (author pages list contributions in unpublished items), 658 (the checking pass skips item authority). | Done: 1.7.180, 17 December 2026 (35 findings, the 1.7.179 review follow-ups and secret links on group items for editors only) |
+| Remaining medium findings | 125 after 1.7.180, grouped by area into builder surfaces; train A with the agents block. | Done: 1.7.181, 18 December 2026 (251 of the 757 findings with the low ones that rode along, 13 of them partial with the rest in train B) |
+| Agents | Compact reads by default and a smaller tool list (LIB-R-495 to 498, 506, 507, 515), one actor per call (517), a rate limit per actor (520), strict input schemas. Splitting the server class (516) waits for experiment E2. | Done: 1.7.181, 18 December 2026 (MCP contract 4), except 516 |
+| Structural fixes | See below. | Done: 1.7.182 and 1.7.183, 18 December 2026 |
+| Neutral installs | Host styles in an adapter and consent through the storage policy (LIB-R-051, 001, 436, 734, 740); integrations shown only when available (320, 682, 381, 509, 014, 563); notifications, share-email opt-out and sign-out behaviour without BuddyPress or the host (110, 162, 174); the protected media root and file modes (391 to 393); an uninstall routine (213); WordPress 6.9 as the minimum in the plugin header (219); privacy export, erasure and deletion residue (163, 168, 212); private or stale content in public files (006, 007, 011, 422, 815, 816, 818, 820, 865). | Done: 1.7.182, 18 December 2026 (the neutral-installation rehearsal runs in the gate) |
+| Decided changes | The answers to the review's open questions, listed under "Decisions". | Done: 1.7.182, 18 December 2026 |
+| Tickets | #662 reader deep links through MCP; #838 the deferred caption-sync mismatch and #952 recommendation posts through MCP (the Library's side of each); #441 the icon fallback; #440 closes with LIB-R-775 and #426 with the agents part. | Done: 1.7.182, 18 December 2026 (the Library side; #838 has host follow-ups for thread C) |
+| Train C | The low findings and nits that did not ride along; follow-ups from the 1.7.182 train review (lock order in unpublish and localization transitions, an exclusive upgrade lock, editors' 409 on LMS-owned items, the race fixtures' lock-wait polling); locale catalogues for the new messages (LIB-R-896); the browser harnesses. | Done: 1.7.183, 18 December 2026 (about 170 findings, ten in part, and the shared-contract fixes that came with it) |
+
+**Structural fixes.** The review found twelve recurring patterns. These fixes remove their
+causes:
+
+- contract tests that call each REST route with the payload the application builds, and feed
+  real responses to the application's validators, so the two sides cannot drift apart unseen;
+- publication, visibility and access checks inside the writers, tested at service level with a
+  principal who is not an editor (LIB-R-314);
+- partial updates as sparse, revision-bound commands, so a field that was not sent keeps its
+  value;
+- one small set of input helpers (strict id, bounded string, strict boolean, UTC time) and a
+  rule against unslashing REST input;
+- one database-result helper that tells an error from zero rows, and one file-write helper that
+  checks the byte count;
+- a memo per request for readiness probes, batch loaders for lists, and a query-count check on
+  the main list routes;
+- every list complete or marked as cut short;
+- a neutral-install test lane with BuddyPress, the host and Google absent;
+- dialogs that trap focus by default, and DOM helpers that know about the shadow root;
+- one unsaved-changes hook for every editor.
+
+Lint rules for tokens, logical properties and literal strings, the shared journal plumbing, and
+the splitting of very large classes follow as sweeps; a large class is split when a change
+touches it.
+
+**How it is tracked.** A fix names its finding in the commit, and a train's tag lists the
+findings it closes.
+
+**Done when** every high and medium finding is fixed or has a written disposition, the
+structural tests run in the gate, and the neutral-install lane passes.
+
+## Step O: public release
+
+The repository becomes public so that CI and automated review can run on it. Distribution starts
+on GitHub Releases; WordPress.org comes in step 6.
+
+- **Owner decisions.** RIGHTS-001 (authority to publish, provenance, AI-assisted work),
+  NOTICE-002 (licences and notices of the exact distribution), GOV-005 (security contact,
+  contribution and conduct rules, trade mark terms for the organisation's names and logos; the support
+  promise is one maintainer, best effort) and RELEASE-006 (tags and artefact provenance; the
+  history question is settled, below) are decided; the readiness inventory records them closed.
+- **The rename.** What people see becomes Carlina Library: plugin name and header, readme,
+  documents, Composer package, repository (LIB-R-002, 008 to 010, 013, 508, 544, 628, 640, 735,
+  843, 853). Stored and integration identifiers stay as documented compatibility names.
+- **Shared contracts.** One public repository holds the contracts the Library now copies from
+  the host (appearance, translation, review, equivalents), so that a public Library
+  does not depend on a private source.
+- **A new repository.** The public repository is new and starts with one clean commit at the
+  release; the present repository stays private as the history. An export script builds the
+  public tree from a commit, following the document classification. At first the private
+  repository remains the working one, and each release train is exported to the public one as a
+  pull request, so that CI and automated review run on it.
+- **Its contents.** A README for outsiders, contribution, security and conduct files, the
+  external services and what is sent to each, the documents an outsider needs (LIB-R-027, 417,
+  503, 518, 519, 808 to 810, 812, 861), CI and CodeRabbit.
+- **The release.** The plugin ZIP on GitHub Releases with checksums and an attestation, built
+  from a fresh clone; the archive guards and portability fixes (LIB-R-881, 884, 888 to 890, 894);
+  a fresh history scan.
+- **Catalogue export.** Versioned JSON through WP-CLI and an administrator-only REST route
+  (LIB-R-093). The importer follows in step 2.
+- **A try-it demo** in WordPress Playground: catalogue, reader and setup.
+- **The import machinery** ships as it is, labelled experimental.
+
+**Done when** `npm run audit:open-source-release` passes and a stranger can install the release
+on plain WordPress, finish setup, add a book and read it.
+
+## Step 1: getting material in
+
+Two journeys, the second built on the first:
+
+1. **A folder.** An administrator points the Library at a folder the server is allowed to read,
+   reviews what was found (title, authors, language, cover, likely duplicates) and gets draft
+   items to edit and publish. Metadata comes from the files, with optional lookup by ISBN or DOI.
+2. **Nextcloud.** The same against a Nextcloud folder, read-only over WebDAV. The originals stay
+   in Nextcloud; the Library keeps the catalogue, reading places and notes.
+
+**Accepted when** the maintainer's own research library in Nextcloud works end to end: connect,
+scan, review, drafts, read, annotate, cite, and scan again after changes with nothing duplicated
+and nothing lost.
+
+Rules carried from the earlier design: only folders an administrator has allowed; never
+Nextcloud's own data directory; credentials stay on the server; a source that disappears deletes
+nothing; a repeated scan duplicates nothing. Experiments E1 (helpers for large folders) and E6
+(the one job runner) run inside this step. Writing to Nextcloud, S3, archive extraction and
+deleting originals are outside it.
+
+One gate comes before any source writer or worker is registered: the source registry, the
+analysis store and the journals are shown to behave correctly when a commit or a rollback fails
+or throws. The present tests do not show that for a failed rollback.
+
+The step ends with a short disposition of the import machinery built earlier: what the journey
+uses, what stays experimental and why, and what could be removed. Removing any of it needs the
+maintainer's word.
+
+When this step is accepted, day-to-day development moves to the public repository, and no later
+than the start of step 2. Before the move: push protection and the audits run there, operator
+records live outside the tree, and security fixes have a private route.
+
+## Steps 2 to 8
+
+**2. Reading apps.** An OPDS 1.2 catalogue that honours the access policy; KOReader progress
+sync; catalogue import, from the export format first. Experiment E3 evaluates Readium's web
+toolkit as the reader engine.
+
+**3. Storage and files.** One storage interface with today's local and Google Drive storage
+behind it and no change in behaviour, then S3 and writable WebDAV as further drivers. File
+management: see every stored file with its item, size and location; replace it, move it between
+back ends, trash, restore and purge it; find orphans. Physical clean-up is switched on only when
+every writer coordinates with retirement and both race orders pass.
+
+**4. Catalogue depth.** Author authority (#632); contribution kinds and work identity (#633)
+with search across contents (#637); ingest provenance kept apart from display metadata (#636,
+needed by step 5); a one-step workflow for periodical issues (#634); Library Doctor as read-only
+diagnostics (#630); partner display (#554).
+
+**5. Derived editions through agents.** The groundwork that makes agent-driven work safe: a
+content hash on every stored file; a checked, repeat-safe attach command for any format; lineage
+on every result (source hash, processor, version); a processor as a source of contents drafts;
+the rights basis recorded before a derived edition can be published (a rule for editors until
+this step makes the Library check it); an audio player with saved place, chapters and speed. Then the pilots, E4 with Pandrator and E5 with Carlina Documents, both
+run by agents over MCP.
+
+**6. Installer and distribution.** The remaining setup assistant findings; a Compose bundle
+(WordPress, a database, the same plugin ZIP, a minimal shell theme, a bootstrap command, an
+optional worker); WordPress.org, with its rules on the text domain, disclosed services and
+bundled code.
+
+**7. Sharing.** Share links stored as hashes, with scope, expiry, revocation and an audit
+trail, while old links keep working until migrated; invitations; settings for who may comment
+and annotate; the public interaction defaults.
+
+**8. Agents.** If experiment E2 succeeds, Library operations are registered as WordPress
+abilities and the official MCP adapter carries protocol and transport, one tool family at a
+time; the custom server retires at parity. E2 itself may run any time after the hot fix.
+
+**Later, on demand:** a request queue with direct connections to Pandrator and Carlina
+Documents (with a small connection contract shared with the host, so that each product still
+works alone); read-along from timed text; MARC output, then OAI-PMH; OPDS 2.0 and annotations in
+the W3C format; PDF splitting inside the Library (#631); a full-text search service (E7);
+durable retries for LMS and provider uploads; export of native Google documents; a detached
+client; an in-app assistant; native workspaces.
+
+## Experiments
+
+| | Question | How | Decides |
+| --- | --- | --- | --- |
+| E1 | Is PHP with `find` enough for large libraries, or does a helper earn its place? | List, hash and copy 10,000, 100,000 and 1,000,000 files on local disk, a network mount and WebDAV with PHP and `find`, with rclone, and if needed with a small tool of our own; record rates, memory and behaviour on a hung mount | Step 1. A helper is adopted only if it cuts time by a large factor on the big set or lets a substantial part of the PHP machinery go |
+| E2 | Can MCP run on WordPress abilities and the official adapter? | One tool family, with Application Passwords and OAuth delegation, compared with the custom server for permissions, results and payload size | Step 8, and whether LIB-R-516 is done at all |
+| E3 | Should the reader engine change? | Readium's web toolkit behind the reader adapter, on the EPUBs that trouble the present engine; saved places and notes must survive | Step 2 onwards |
+| E4 | What does an audio edition cost through an agent? | Pandrator: ten EPUBs to audiobooks and five recordings to transcripts and captions, interrupted once | Whether a direct connection is worth building; whether chapter proposals beat the files' own contents |
+| E5 | What does scan-to-EPUB and translation cost through an agent? | Carlina Documents: three scanned PDFs to EPUB and one translation, attached back with the checked command | Model calls, cost and review time per book; whether a direct connection is worth building |
+| E6 | Which job runner? | Folder import on the durable-job store built earlier, against the translation-run tables made general | The one runner for step 1 and everything after. There is no fourth mechanism |
+| E7 | Does cleaned text search better than plain extraction? | Fifty books | Only if full-text search is scheduled |
+
+## Tickets
+
+| Ticket | Where |
+| --- | --- |
+| #440, #441, #426, #662, #838, #952 | Step R |
+| #632, #633, #637, #636, #634, #630, #554 | Step 4 |
+| #631 | Later |
+| #864 | The multilingual work has its own cross-product plan; the Library's part is delivered release by release |
+| #681 | A decision on a Readium LCP pilot; outside this plan until taken |
+| #442, #324 | Content work; good test material for step 1 and experiment E4 |
+| #575, #425 | Other products; they would touch the reader if pursued |
+| #147, #635, #910 | Closed on 17 December 2026 after checks on production |
+
+A ticket stays open until its whole stated scope is met; a delivered part is noted on the ticket.
+
+## Decisions
+
+Settled, with the date where it is not 17 December 2026:
+
+| Area | Decision |
+| --- | --- |
+| Name | Carlina Library. Rename what people see; keep stored and integration identifiers as documented compatibility names |
+| Audience | Organisations and publishers, and the individual scholar's private research library |
+| Integrations | They stay in the plugin behind availability checks. BuddyPress is a community integration for any adopter; the host is another open product. This closes the old question of a separate organisation adapter package |
+| Workspaces | Native workspaces are deferred; BuddyPress groups and named sharing cover collaboration |
+| Import | Folder import with draft items. The machinery built earlier stays in the repository and the ZIP, labelled experimental |
+| Distribution | GitHub Releases first; WordPress.org after Nextcloud support |
+| Public repository | A new repository started from one clean commit; the present one stays private as the history. Each train is exported to it as a pull request at first. Development moves to the public repository when step 1 is accepted, and no later than the start of step 2 |
+| Shared contracts | One public repository; the source of the shared contracts stays private for now |
+| Processors | Through agents and MCP first; direct connections later. A connection shared with the host must leave each product able to work alone |
+| Derived editions | Not published until the basis for making them is recorded on the item |
+| Agents | MCP on WordPress abilities if E2 succeeds; one actor per call, tested with no signed-in WordPress user; a rate limit per actor of about 120 calls a minute, adjustable |
+| Reading data | Bookmark lists are private unless the member chose public |
+| Groups | A group collection follows current group management; its author keeps special rights only on personal collections; detaching a collection from its group needs group authority |
+| Translation | Text written by a model and handed in through an agent is published without a "written by". Staff may mark texts reviewed through an agent; the queue and exports show how a text was reviewed, and nothing public presents it as reviewed by a person. A kind-scoped editor may delegate work of that kind: the change is made in the shared review contract first, then copied in. Finished runs can be deleted by an owner or administrator; a retention period is optional and off by default |
+| Comments | Deleting a comment that has replies keeps the replies and leaves a "removed" placeholder. A new decision record supersedes the subtree deletion in ADR-0093 |
+| Deletion | `DELETE` on an item refuses `force=false` with 501 |
+| Setup | A previewed or planned adoption with nothing applied can be abandoned |
+| MARC | A separate later feature; the mapping editor and the Auto-Title Template control stay hidden until something uses them |
+| Languages | The organisational installation keeps its six language prefixes and en-GB; a neutral install takes its English variant from the WordPress locale; the prefix list is derived from settings only when an adopter needs that |
+| Sharing mail | An opt-out for installs without BuddyPress |
+| Export | Catalogue export before the public release; the importer after |
+| Course documents | Files uploaded for LMS courses are stored privately whatever the request says |
+| Interoperability | Ordered by what clients use: export, OPDS 1.2, KOReader sync, import. RO-Crate is dropped |
+| Documents | Plain language. A new decision record only for a public contract, the data model or a security boundary |
+| Public interaction (direction) | Explicit publication, anonymous reading only, no anonymous comments or uploads, `noindex` until enabled; settled in step 7 |
+
+Open: the text domain when the plugin goes to
+WordPress.org; #681; and the choices that experiments E1 to E6 settle.
+
+## How the work is done
+
+A change ends at a branch that has passed its checks and is merged to `main`. Production
+receives merged work as release trains; a hot fix travels alone. A change that alters stored
+data is a migration and is rehearsed on a development installation first, with its numbers and
+its rollback in the tag.
+
+Builders run light checks: lint, types, unit and targeted tests. The full suites and the browser
+steps run once per train. A change to documents only runs the documentation contracts and the
+public-documentation audit.
+
+A change to access is tested for each kind of person it can affect: anonymous, signed-in
+non-member, named recipient, group member, owner, editor, administrator, and the holder of an
+expired or revoked link. A change that touches an integration passes the host compatibility
+checks as well as the neutral-install lane; the organisational installation's behaviour is a gate on every
+release that could affect it.
+
+## Earlier numbering
+
+Decision records, tests and code comments use the numbering of the previous plan. This table
+says where each part went.
+
+| Earlier phase or tranche | State | Now |
+| --- | --- | --- |
+| M. Maintenance and legacy retirement | Done | Closed on 2026-11-02 under ADR-0073 |
+| 0. Semantics and compatibility harness | Done | [`docs/PHASE0_CLOSURE.md`](docs/PHASE0_CLOSURE.md) |
+| 1. Identity, capabilities, and policy | Done | [`docs/PHASE1_CLOSURE.md`](docs/PHASE1_CLOSURE.md) |
+| 2. Setup and open-source baseline | Setup done | Publication (P2-07) is step O |
+| 3. Sources, local/Nextcloud scan, and durable jobs | Foundations built, never run | Steps 1 and 3; LMS and provider durability (P3-13 to P3-16) is Later |
+| 4. Container and neutral standalone alpha | Not started | Step 6; the first public release is step O and no longer waits for a container |
+| 5. Workspaces, sharing, and publishing | Not started | Step 7; native workspaces are Later |
+| 6. S3 and remote-storage expansion | Not started | Step 3 |
+| 7. Optional detached client | Not started | Later |
+| 8. Commands, MCP, and assistant groundwork | Partly done | Step R (agents) and step 8 |
+| D1 to D3: commands, filters, collection previews | Done | |
+| D4: authors and contributions | Guard done | Step 4 |
+| D5: provenance, periodicals, Library Doctor | Issue chronology done | Step 4 |
+| D6: PDF decomposition | Not started | Later |
+| LOC-02: translation runs | Done in 1.7.138, extended since | |
+| Speed and reading 1.2 to 1.9 | Done by 1.7.156 | |
+| Reader and My Library R0 to R4 | Done in 1.7.174 to 1.7.177 | |

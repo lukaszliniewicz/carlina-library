@@ -1,0 +1,22 @@
+{
+    "counts": {
+        "free-library/includes/core/class-free-library-router.php": 15,
+        "free-library/includes/core/class-free-library-term-input-contract.php": 1,
+        "free-library/includes/rest-api/class-free-library-rest-authors-controller.php": 5,
+        "free-library/includes/rest-api/class-free-library-rest-collections-controller.php": 11,
+        "free-library/includes/rest-api/class-free-library-rest-comments-controller.php": 1,
+        "free-library/includes/rest-api/class-free-library-rest-digest-controller.php": 4,
+        "free-library/includes/rest-api/class-free-library-rest-downloads-controller.php": 1,
+        "free-library/includes/rest-api/class-free-library-rest-items-controller.php": 3,
+        "free-library/includes/rest-api/class-free-library-rest-searches-controller.php": 4,
+        "free-library/includes/rest-api/class-free-library-rest-taxonomies-controller.php": 1,
+        "free-library/includes/rest-api/class-free-library-rest-uploads-controller.php": 3,
+        "free-library/includes/services/class-free-library-author-service.php": 2,
+        "free-library/includes/services/class-free-library-course-resource-copy-service.php": 2,
+        "free-library/includes/services/class-free-library-document-resource-service.php": 6,
+        "free-library/includes/services/class-free-library-item-read-service.php": 44,
+        "free-library/includes/services/class-free-library-item-write-service.php": 7,
+        "free-library/includes/services/class-free-library-network-search-provider.php": 1,
+        "free-library/includes/services/class-free-library-version-toc-service.php": 3
+    }
+}

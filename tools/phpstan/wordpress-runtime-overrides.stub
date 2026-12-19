@@ -1,0 +1,17 @@
+<?php
+/**
+ * Analysis-only corrections to the locked WordPress stubs.
+ *
+ * WordPress 7.1.3 accepts any value here, lowercases strings before recognizing
+ * false/zero, and casts the result to bool. The upstream scalar-only template
+ * also misclassifies mixed-case false strings. Preserve runtime admission and
+ * the boolean result without claiming an inaccurate literal return type.
+ */
+
+/**
+ * Normalize WordPress boolean input without narrowing the untyped core API.
+ *
+ * @param mixed $value Raw value accepted by WordPress.
+ * @return bool Normalized value.
+ */
+function rest_sanitize_boolean( $value ) {}

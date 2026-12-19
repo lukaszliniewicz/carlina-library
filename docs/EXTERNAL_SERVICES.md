@@ -1,0 +1,91 @@
+# External services
+
+Carlina Library runs on your own WordPress installation and keeps its own data
+there. It contacts an outside service only for the features below. This page
+lists every one, what starts it, what it sends, and how to stop it. It matches
+the code in this repository.
+
+## Contacted without an administrator's setting
+
+These calls can happen on a fresh installation, usually because a person used a
+feature or a page showed an avatar or a cover. None is a background job.
+
+| Service | Host | What starts it | What is sent | How to stop it |
+| --- | --- | --- | --- | --- |
+| Open Library | `openlibrary.org` | A signed-in person searches books (`GET /searches/books`). It is used when no Google Books API key is set, or when the search explicitly asks for it, or when page one of an automatic search has no Google result. | The search words, author or ISBN, the page number, and the server's IP address. No account, user ID or API key. | Block the host with the `pre_http_request` filter below, or do not use book search. |
+| Open Library covers | `covers.openlibrary.org` | A book search result shows a cover, or a member with the `upload_files` capability imports a book with a cover. | The cover ID in the image URL; the browser or server IP address. | Block the host, or do not search or import books with covers. |
+| OpenAlex | `api.openalex.org` | A signed-in person searches articles (`GET /searches/articles`). | The search words, author name or DOI, the page number, and the server's IP address. No key. | Block the host with the `pre_http_request` filter below, or do not use article search. |
+| Google Books cover images | The image host in the URL Google returns | A book search result shows a Google cover. | The image URL and the browser's IP address. | Block the host, or do not use Google Books results. |
+| YouTube player | `www.youtube.com/iframe_api` | A page mounts a YouTube video player. The script is loaded in the browser. | The page's origin, the browser's IP address and user agent. | Do not attach YouTube videos, or block the host. |
+| YouTube embed | `www.youtube-nocookie.com` | The visitor plays a YouTube video. | The video ID, player settings (language, captions, origin), the browser's IP address. The nocookie host limits cookies until playback starts. | Do not attach YouTube videos, or block the host. |
+| Gravatar | `secure.gravatar.com` (WordPress core decides) | Any avatar is displayed: comments, collection sharing, the digest, item and author pages. WordPress builds the URL from the user's email hash. | A hash of the user's email address, the image size, and the browser's IP address. The plain email address is not sent. | Turn off avatars in **Settings > Discussion**, or replace the avatar URL with a plugin or the `get_avatar_url` filter. |
+| Google Drive thumbnails | `drive.google.com` | A digest item with a stored Drive cover ID (`thumbnail_gdrive_id`) displays its thumbnail. | The Drive file ID and the browser's IP address. | Replace or remove the stored Drive cover. |
+| Search result thumbnails | The provider image hosts above | Book search results are displayed. | The cover URL and the browser's IP address. | Block the hosts, or do not display book search results. |
+
+To block the server-side calls that use the WordPress HTTP API, add a filter in
+a small site plugin or `functions.php`:
+
+```php
+add_filter(
+    'pre_http_request',
+    function ( $response, $args, $url ) {
+        $blocked = array( 'openlibrary.org', 'api.openalex.org' );
+        foreach ( $blocked as $host ) {
+            if ( false !== strpos( (string) $url, $host ) ) {
+                return new WP_Error( 'external_blocked', 'External request blocked.' );
+            }
+        }
+        return $response;
+    },
+    10,
+    3
+);
+```
+
+Cover fetching uses its own bounded cURL transport, not the WordPress HTTP API,
+so the filter does not cover it. Block the host at the network, DNS or firewall
+level for that, or leave covers unimported.
+
+## Never contacted
+
+Carlina Library itself never contacts:
+
+- a font service or a front-end CDN: fonts, scripts, styles and the PDF.js and
+  epub.js assets are bundled in the plugin;
+- a telemetry, analytics or crash-reporting service;
+- a plugin update server of its own: releases are published on GitHub and are
+  installed by the site's operator. WordPress core's own update checks belong
+  to WordPress, not to this plugin;
+- an oEmbed provider: the plugin does not call oEmbed, and it removes the
+  oEmbed discovery links on its own pages.
+
+## Switched on by an administrator
+
+These services are used only after credentials are entered and an account is
+connected in **Manage > Settings**.
+
+| Service | Host | What it adds | Credentials | Data sent |
+| --- | --- | --- | --- | --- |
+| Google Books | `www.googleapis.com/books/v1` | Google as the preferred book metadata source | A Google Books API key (`free_library_google_api_key`) | The search words or ISBN, the page number, the API key, the server's IP address |
+| Google OAuth | `accounts.google.com`, `oauth2.googleapis.com`, `www.googleapis.com` | Connecting a Google account for Drive or YouTube | OAuth client ID and secret | The client ID, requested scopes, the authorization code; then the refresh and access tokens |
+| Google Drive | `www.googleapis.com/drive/v3`, `www.googleapis.com/upload/drive/v3` | Media and cover storage in Drive, direct uploads, Drive covers | The connected Google account | The files the operator uploads or downloads, their names and metadata, folder IDs, tokens |
+| YouTube Data API | `www.googleapis.com/youtube/v3`, `www.googleapis.com/upload/youtube/v3` | Video upload, caption tracks and metadata | The connected Google account with YouTube permission | The video and caption files, titles, descriptions, privacy settings, tokens |
+
+Removing the credentials or disconnecting the account in Settings stops these
+calls. Stored Drive or YouTube media references remain on their items until an
+editor removes them.
+
+## Host services, not third parties
+
+- **Mail** goes through `wp_mail`, so it uses whatever mail transport the
+  WordPress installation configures, including an SMTP plugin if one is
+  installed. Carlina Library does not choose a mail provider.
+- **The host and LMS adapter** runs in the same WordPress installation
+  as the Library, as PHP contracts between the two plugins. It makes no call of
+  its own to the host's site. A delegated upload may send bytes to the upload
+  URL the host or LMS supplies, which can be the site itself or a storage
+  service the host configured.
+- **MCP** is an inbound endpoint at
+  `/wp-json/free-library/v1/mcp`, not an outbound service. An agent client
+  connects to it with an Application Password or OAuth, and the Library makes no
+  call to the agent.

@@ -1,0 +1,19 @@
+{
+    "item": {
+        "language": "pl",
+        "owner": "site",
+        "kind": "page",
+        "ref": "page.42",
+        "within": ["page.7"],
+        "title": "Historia IARF"
+    },
+    "result": "published",
+    "actor_id": 7,
+    "context": {
+        "note": "",
+        "written_by": 7,
+        "as": "person",
+        "via": "person",
+        "at": "2026-12-08T09:40:00Z"
+    }
+}

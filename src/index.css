@@ -1,0 +1,1347 @@
+@layer free-library-display, theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@import './components/highlights/highlights.css';
+@import '../free-library/includes/appearance-v1/tokens.css';
+@import './components/appearance/controls.css';
+@import './components/appearance/catalogue.css';
+@import './components/appearance/catalogue-layout.css';
+@import './components/appearance/faux-cover.css';
+@import './components/appearance/cover.css';
+@import './display/eink.css';
+@import './components/ui/skeleton.css';
+/* The shared translation review styles come after the Library's own (anatomy 7.2), then
+   the few host parts of the Translations tab. */
+@import '../free-library/includes/review-v1/ui/review.css';
+@import './components/manage/translations/translations.css';
+@config "../tailwind.config.js";
+@source "./";
+@source not "./**/__tests__/**";
+@source not "./**/test-fixtures/**";
+@source not "./**/*TestFixture.*";
+
+/* Optional display-only enhancement. Text/annotation layers and source bytes stay intact. */
+[data-pdf-high-contrast='true'] .react-pdf__Page__canvas {
+    filter: brightness(0.8) contrast(1.8);
+}
+
+/* The boot skeleton (free-library/assets/css/free-library-boot.css, printed
+   inline with the mount) is the only pre-React paint. Basic public HTML is
+   confined to noscript and has no separate approximation of the application. */
+.free-library-public-fallback {
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: 1.25rem;
+    overflow-wrap: anywhere;
+}
+.free-library-public-fallback :is(ul, ol) {
+    padding-inline-start: 1.5rem;
+}
+.free-library-public-fallback li + li {
+    margin-top: 0.5rem;
+}
+
+@layer base {
+    /* Scoped Reset for the App Wrapper */
+    .free-library-app-scope,
+    .iarf-app--free-library,
+    .free-library-app,
+    .free-library-app--free-library,
+    [data-iarf-app='free-library'],
+    [data-free-library-app='free-library'] {
+        --free-library-color-primary: var(
+            --free-library-theme-color-primary,
+            var(--iarf-color-primary, var(--wp--preset--color--primary, #2563eb))
+        );
+        --free-library-color-primary-dark: var(
+            --free-library-theme-color-primary-dark,
+            var(--iarf-color-primary-dark, var(--wp--preset--color--primary-dark, #1d4ed8))
+        );
+        --free-library-color-text: var(
+            --free-library-theme-color-text,
+            var(--iarf-color-text, var(--wp--preset--color--foreground, #1f2937))
+        );
+        --free-library-color-heading: var(
+            --free-library-theme-color-heading,
+            var(--iarf-color-primary-dark, var(--wp--preset--color--primary-dark, #1e293b))
+        );
+        --free-library-color-muted: var(
+            --free-library-theme-color-muted,
+            var(--iarf-color-muted, var(--wp--preset--color--text-muted, #64748b))
+        );
+        --free-library-color-border: var(
+            --free-library-theme-color-border,
+            var(--iarf-color-border, var(--wp--preset--color--border, #d1d5db))
+        );
+        --free-library-color-border-subtle: var(--free-library-theme-color-border-subtle, #e5e7eb);
+        --free-library-color-surface: var(
+            --free-library-theme-color-surface,
+            var(--iarf-color-surface, var(--wp--preset--color--white, #ffffff))
+        );
+        --free-library-color-surface-muted: var(
+            --free-library-theme-color-surface-muted,
+            var(--iarf-color-surface-muted, var(--wp--preset--color--background-alt, #f8fafc))
+        );
+        --free-library-font-body: var(
+            --free-library-theme-font-body,
+            var(
+                --iarf-font-body,
+                var(
+                    --wp--preset--font-family--primary,
+                    -apple-system,
+                    BlinkMacSystemFont,
+                    'Segoe UI',
+                    Roboto,
+                    Oxygen-Sans,
+                    Ubuntu,
+                    Cantarell,
+                    'Helvetica Neue',
+                    sans-serif
+                )
+            )
+        );
+        --free-library-font-heading: var(
+            --free-library-theme-font-heading,
+            var(--iarf-font-heading, var(--wp--preset--font-family--heading, sans-serif))
+        );
+        --free-library-radius: var(--free-library-theme-radius, var(--iarf-radius-md, 0.5rem));
+        --free-library-focus-ring: var(--free-library-theme-focus-ring, rgba(36, 111, 189, 0.16));
+
+        font-family: var(--free-library-font-body);
+        color: var(--free-library-color-text);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        box-sizing: border-box;
+        isolation: isolate;
+    }
+
+    /* Force box-sizing inheritance */
+    .free-library-app-scope *,
+    .free-library-app-scope *::before,
+    .free-library-app-scope *::after {
+        box-sizing: border-box;
+        border-width: 0;
+        border-style: solid;
+        border-color: var(--free-library-color-border-subtle);
+    }
+
+    /* --- TYPOGRAPHY & LINKS --- */
+
+    /* Native controls otherwise retain browser-default fonts, even in Shadow DOM. */
+    :where(.free-library-app-scope) :is(button, input, select, textarea) {
+        font-family: inherit;
+    }
+
+    /* Base Links - No Underline by default */
+    :where(.free-library-app-scope) a {
+        text-decoration: none;
+        color: inherit;
+        transition: all 0.2s ease-in-out;
+    }
+
+    :where(.free-library-app-scope) a:hover {
+        text-decoration: none;
+    }
+
+    /* Headings */
+    :where(.free-library-app-scope) h1,
+    :where(.free-library-app-scope) h2,
+    :where(.free-library-app-scope) h3,
+    :where(.free-library-app-scope) h4,
+    :where(.free-library-app-scope) h5,
+    :where(.free-library-app-scope) h6 {
+        font-family: var(--free-library-font-heading);
+        margin-top: 0;
+        margin-bottom: 0.75rem;
+        color: var(--free-library-color-heading);
+    }
+
+    :where(.free-library-app-scope) h1 {
+        font-size: 2.25rem;
+        line-height: 1.2;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--free-library-color-heading);
+    }
+    :where(.free-library-app-scope) h2 {
+        font-size: 1.875rem;
+        line-height: 1.2;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: var(--free-library-color-heading);
+    }
+    :where(.free-library-app-scope) h3 {
+        font-size: 1.5rem;
+        line-height: 1.3;
+        font-weight: 600;
+    }
+    :where(.free-library-app-scope) h4 {
+        font-size: 1.25rem;
+        line-height: 1.4;
+        font-weight: 500;
+    }
+    :where(.free-library-app-scope) h5 {
+        font-size: 1.125rem;
+        line-height: 1.5;
+        font-weight: 600;
+    }
+    :where(.free-library-app-scope) h6 {
+        font-size: 1rem;
+        line-height: 1.5;
+        font-weight: 600;
+    }
+
+    /* Global Image Reset */
+    :where(.free-library-app-scope) img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+        border-style: none;
+    }
+
+    /* Keep semantic content elements from inheriting browser-default margins inside app panels. */
+    :where(.free-library-app-scope) :where(blockquote, figure) {
+        margin: 0;
+    }
+
+    /* Reset DL/DD for the Metadata Grid */
+    :where(.free-library-app-scope) dd {
+        margin-left: 0;
+    }
+}
+
+/* Utility to hide scrollbars on horizontal navigation ribbons */
+@layer utilities {
+    .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+    }
+    .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+    .screen-reader-text {
+        @apply sr-only;
+    }
+}
+
+@layer components {
+    /* Form Elements - Modernized */
+    .free-library-app-scope input[type='text'],
+    .free-library-app-scope input[type='email'],
+    .free-library-app-scope input[type='search'],
+    .free-library-app-scope input[type='password'],
+    .free-library-app-scope input[type='number'],
+    .free-library-app-scope input[type='date'],
+    .free-library-app-scope input[type='url'],
+    .free-library-app-scope textarea,
+    .free-library-app-scope select {
+        appearance: none;
+        background-color: var(--free-library-color-surface);
+        border: 1px solid var(--free-library-color-border);
+        border-radius: var(--free-library-radius);
+        padding: 0.625rem 0.875rem;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        display: block;
+        width: 100%;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        margin-bottom: 0;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .free-library-app-scope input:focus,
+    .free-library-app-scope textarea:focus,
+    .free-library-app-scope select:focus {
+        outline: none;
+        border-color: var(--free-library-color-primary);
+        box-shadow: 0 0 0 3px var(--free-library-focus-ring);
+    }
+
+    /* Some host themes restore list markers inside modal overlays. */
+    .free-library-app-scope .free-library-user-autocomplete-results,
+    .free-library-app-scope .free-library-user-autocomplete-results > li,
+    .free-library-app-scope .free-library-item-autocomplete-results,
+    .free-library-app-scope .free-library-item-autocomplete-results > li {
+        list-style: none !important;
+        margin-left: 0 !important;
+        padding-left: 0 !important;
+    }
+
+    .free-library-app-scope .free-library-user-autocomplete-results > li::marker,
+    .free-library-app-scope .free-library-item-autocomplete-results > li::marker {
+        content: '';
+    }
+
+    /* TOC labels retain source numbering; host themes must not add another sequence. */
+    .free-library-app-scope .fl-toc-list,
+    .free-library-app-scope .fl-toc-list > li {
+        list-style: none !important;
+    }
+
+    .free-library-app-scope .fl-toc-list > li::marker {
+        content: '' !important;
+    }
+
+    /* Sidebar download actions are buttons in a list; host-theme list markers
+   (bullets/numbers) must never appear beside them. This uses the same
+   high-specificity + !important pattern as the TOC/autocomplete resets
+   because the scoped `:where()` reset above has zero specificity and loses
+   to ordinary host-theme `ul li` rules. */
+    .free-library-app-scope .fl-download-list,
+    .free-library-app-scope .fl-download-list > li {
+        list-style: none !important;
+        list-style-type: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .free-library-app-scope .fl-download-list > li::marker {
+        content: '' !important;
+    }
+
+    /* Download buttons stack with a flex gap instead of space-y margins: the
+   list reset above must zero li margins to beat host themes, which would
+   otherwise also kill space-y spacing. */
+    .free-library-app-scope .fl-download-list {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.5rem !important;
+    }
+
+    /* Visible secondary names under sidebar download buttons (a meaningful
+   custom variant, or the filename distinguishing same-format copies).
+   Buttons themselves stay canonical "Download PDF/EPUB". */
+    .free-library-app-scope .fl-download-caption {
+        margin: 0.25rem 0 0 !important;
+        font-size: 0.75rem !important;
+        line-height: 1.25rem !important;
+        color: var(--iarf-appearance-muted, #6b7280);
+        text-align: center !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    /* --- BUTTONS: Modern & Borderless --- */
+    :where(.free-library-app-scope) button {
+        background: transparent;
+        border: none;
+        padding: 0;
+        margin: 0;
+        cursor: pointer;
+        font-family: inherit;
+        color: inherit;
+    }
+
+    .free-library-app-scope .button,
+    .free-library-app-scope .button-primary {
+        font-family: inherit;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        text-decoration: none;
+    }
+
+    /* Default / Secondary Button */
+    .free-library-app-scope .button {
+        background-color: #fff;
+        color: #374151; /* Gray-700 */
+        border: 1px solid #e5e7eb; /* Very subtle border */
+    }
+
+    .free-library-app-scope .button:hover {
+        background-color: #f9fafb;
+        color: #111827;
+        border-color: #d1d5db;
+        transform: translateY(-1px);
+        box-shadow:
+            0 4px 6px -1px rgba(0, 0, 0, 0.1),
+            0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Primary Button */
+    .free-library-app-scope .button-primary {
+        background-color: #2563eb; /* Blue-600 */
+        color: #ffffff !important;
+        border: 1px solid transparent;
+    }
+
+    .fl-appearance .free-library-modal .button-primary {
+        color: var(--iarf-appearance-on-action, #ffffff) !important;
+    }
+
+    .free-library-app-scope .button-primary:hover {
+        background-color: #1d4ed8; /* Blue-700 */
+        box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.3);
+    }
+
+    /* Small Button Variant */
+    .free-library-app-scope .button-small {
+        padding: 0.375rem 0.75rem;
+        font-size: 0.875rem;
+    }
+
+    .free-library-loader {
+        display: flex;
+        justify-content: center;
+        padding: 2rem;
+        color: var(--iarf-appearance-muted, #6b7280);
+        font-weight: 500;
+    }
+
+    /* Grid fixes */
+    .free-library-app-scope .grid {
+        display: grid;
+    }
+
+    /* --- MODAL STYLES (Global Scope) --- */
+    /* These are outside the .free-library-app-scope wrapper typically, but the content inside handles that */
+
+    .free-library-modal {
+        position: fixed !important;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 100000 !important; /* Extremely high to cover WP Admin bar */
+        background-color: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    /* WordPress frames must clear the isolated modal host's 999999 stacking context,
+   only while the uploader owns an open frame. */
+    body.free-library-media-frame-open .media-modal-backdrop {
+        z-index: 1000010 !important;
+    }
+
+    body.free-library-media-frame-open .media-modal {
+        z-index: 1000011 !important;
+    }
+
+    /* Reset margins inside the modal wrapper so the flex centering works */
+    .free-library-modal .free-library-app-scope {
+        width: 100%;
+        max-width: 600px; /* Default max width */
+        max-height: 90vh;
+        display: flex;
+    }
+
+    .free-library-modal-content {
+        background-color: #ffffff;
+        border-radius: 0.75rem;
+        box-shadow:
+            0 20px 25px -5px rgba(0, 0, 0, 0.1),
+            0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        position: relative;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        max-height: min(85dvh, calc(100dvh - 2.5rem));
+        margin: 0 !important; /* Override potential theme margins */
+    }
+
+    .free-library-modal-scroll {
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+        padding: 1.5rem;
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+        .free-library-modal-scroll {
+            scrollbar-width: thin;
+            scrollbar-color: var(--iarf-appearance-border, #cbd5e1) transparent;
+        }
+    }
+
+    .free-library-modal-scroll::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    .free-library-modal-scroll::-webkit-scrollbar-button {
+        display: none;
+    }
+
+    .free-library-modal-scroll::-webkit-scrollbar-thumb {
+        border: 2px solid transparent;
+        border-radius: 999px;
+        background: var(--iarf-appearance-border, #cbd5e1);
+        background-clip: padding-box;
+    }
+
+    .free-library-modal-header {
+        position: relative;
+        flex-shrink: 0;
+        padding: 1.5rem 1.5rem 0;
+    }
+
+    /* Large Modal variant */
+    .free-library-modal-large .free-library-app-scope {
+        max-width: 900px;
+    }
+
+    .free-library-modal-small .free-library-app-scope {
+        max-width: 480px;
+    }
+
+    .free-library-modal-close {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+        display: flex;
+        width: 2.75rem;
+        height: 2.75rem;
+        align-items: center;
+        justify-content: center;
+        color: #9ca3af;
+        cursor: pointer;
+        font-size: 1.5rem;
+        line-height: 1;
+        z-index: 10;
+        transition: color 0.2s;
+    }
+
+    .free-library-modal-close:hover {
+        color: #111827;
+    }
+
+    .free-library-modal-content h4 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #111827;
+        margin-top: 0;
+        margin-bottom: 1rem;
+        padding-right: 2rem; /* Make space for close button */
+    }
+
+    /* FIX 5: Scroll Margin for Anchors */
+    /* This ensures the browser natively offsets the scroll position */
+    .scroll-mt-32 {
+        scroll-margin-top: 8rem; /* Approx 128px to clear sticky headers */
+    }
+
+    /* Animation for opening the edit form */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-5px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-fade-in {
+        animation: fadeIn 0.2s ease-out forwards;
+    }
+
+    /* Larger Modal variant for Type Editing */
+    .free-library-modal-xl .free-library-app-scope {
+        max-width: 1100px !important;
+        width: 95% !important;
+    }
+
+    /* Grid layout fix for archives to prevent squashing */
+    .free-library-structure-grid-container {
+        width: 100%;
+        container-type: inline-size;
+    }
+
+    /* Make table headings stick on vertical scroll if list is very long */
+    .free-library-app-scope thead th {
+        position: sticky;
+        top: 0;
+        background-color: var(--iarf-appearance-sunken, #f9fafb);
+        color: var(--iarf-appearance-text, #343a40);
+        z-index: 10;
+    }
+
+    /* --- COMPONENT LAYOUTS (No !important overrides needed due to Shadow DOM) --- */
+
+    .free-library-app-scope .fl-avatar {
+        object-fit: cover;
+        aspect-ratio: 1 / 1;
+    }
+
+    .free-library-app-scope .fl-cover-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        position: absolute;
+        inset: 0;
+        margin: 0;
+    }
+
+    /* Single Item View Grid Layout */
+    .free-library-app-scope .fl-item-grid {
+        display: grid;
+        width: 100%;
+        gap: 2rem;
+        grid-template-columns: 100%;
+        grid-template-areas:
+            'header'
+            'sidebar'
+            'content';
+    }
+
+    @media (min-width: 768px) {
+        .free-library-app-scope .fl-item-grid {
+            grid-template-columns: 300px 1fr;
+            grid-template-areas:
+                'sidebar header'
+                'sidebar content';
+            align-items: start;
+        }
+    }
+
+    /* A book's page: Read sits under the title; on phones the cover is a thumbnail beside it. */
+    .free-library-app-scope .fl-item-grid--reading {
+        row-gap: 1.5rem;
+        grid-template-areas:
+            'header'
+            'read'
+            'content';
+    }
+    .free-library-app-scope .fl-item-grid--reading > .fl-area-sidebar {
+        display: none;
+    }
+    @media (min-width: 768px) {
+        .free-library-app-scope .fl-item-grid--reading {
+            grid-template-rows: auto auto 1fr;
+            grid-template-areas:
+                'sidebar header'
+                'sidebar read'
+                'sidebar content';
+        }
+        .free-library-app-scope .fl-item-grid--reading > .fl-area-sidebar {
+            display: block;
+        }
+    }
+    .free-library-app-scope .fl-area-read {
+        grid-area: read;
+        min-width: 0;
+    }
+
+    .free-library-app-scope .fl-area-header {
+        grid-area: header;
+        min-width: 0;
+    }
+    .free-library-app-scope .fl-area-sidebar {
+        grid-area: sidebar;
+        width: 100%;
+    }
+    .free-library-app-scope .fl-area-content {
+        grid-area: content;
+        min-width: 0;
+    }
+}
+
+/* Collection previews size to their host column, independently of the page. */
+.fl-collection-embed {
+    container: library-embed / inline-size;
+    min-width: 0;
+}
+.fl-collection-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+.fl-collection-heading-copy {
+    flex: 1 1 15rem;
+    min-width: 0;
+}
+.free-library-app-scope .fl-collection-heading h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+.fl-collection-description {
+    color: var(--iarf-appearance-muted, #64748b);
+    font-size: 0.9375rem;
+    margin-top: 0.4rem;
+    overflow-wrap: anywhere;
+}
+.fl-collection-description > :first-child {
+    margin-top: 0;
+}
+.fl-collection-description > :last-child {
+    margin-bottom: 0;
+}
+.fl-collection-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: auto;
+}
+.fl-collection-controls > a,
+.fl-embed-card-link a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--free-library-color-primary, #2563eb);
+}
+.fl-collection-arrows {
+    display: flex;
+    gap: 0.375rem;
+}
+.fl-collection-arrows button {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--iarf-appearance-border, #cbd5e1);
+    border-radius: 0.5rem;
+    background: var(--iarf-appearance-surface, #fff);
+    color: var(--iarf-appearance-text, #334155);
+}
+.fl-collection-arrows button:hover:not(:disabled) {
+    background: var(--iarf-appearance-sunken, #f1f5f9);
+}
+.fl-collection-arrows button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+.fl-collection-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 1rem;
+    align-items: stretch;
+}
+@container library-embed (min-width: 36rem) {
+    .fl-collection-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@container library-embed (min-width: 60rem) {
+    .fl-collection-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+.fl-collection-embed.is-compact .fl-collection-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+}
+.fl-collection-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(19rem, calc(100% - 2rem));
+    align-items: stretch;
+    gap: 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    padding: 0.125rem 0.125rem 0.75rem;
+}
+.fl-collection-track > * {
+    scroll-snap-align: start;
+    min-width: 0;
+}
+/* Chrome ignores the -webkit- scrollbar parts and draws arrow buttons once scrollbar-width or
+   scrollbar-color is set, and repaints the -webkit- parts only when the scroller's own style
+   changes. So Chromium and Safari get the -webkit- parts (a hover-only bar changes caret-color,
+   which shows nowhere, so Chrome repaints it) and Firefox gets the standard properties. */
+.fl-collection-track::-webkit-scrollbar {
+    height: 8px;
+}
+.fl-collection-track::-webkit-scrollbar-track {
+    background: transparent;
+}
+.fl-collection-track::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 999px;
+}
+.fl-collection-track::-webkit-scrollbar-button {
+    display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+    .fl-collection-track::-webkit-scrollbar-thumb {
+        background: transparent;
+    }
+    .fl-collection-embed:is(:hover, :focus-within) .fl-collection-track {
+        caret-color: currentColor;
+    }
+    .fl-collection-embed:is(:hover, :focus-within) .fl-collection-track::-webkit-scrollbar-thumb {
+        background: #94a3b8;
+    }
+}
+@supports not selector(::-webkit-scrollbar) {
+    .fl-collection-track {
+        scrollbar-width: thin;
+        scrollbar-color: #94a3b8 transparent;
+    }
+    @media (hover: hover) and (pointer: fine) {
+        .fl-collection-track {
+            scrollbar-color: transparent transparent;
+        }
+        .fl-collection-embed:is(:hover, :focus-within) .fl-collection-track {
+            scrollbar-color: #94a3b8 transparent;
+        }
+    }
+}
+@media (forced-colors: active) {
+    .fl-collection-embed .fl-collection-track {
+        scrollbar-color: auto;
+    }
+}
+.fl-collection-embed.is-compact .fl-collection-track {
+    grid-auto-columns: min(25rem, calc(100% - 1rem));
+}
+.fl-collection-entry {
+    display: flex;
+    min-width: 0;
+}
+.fl-item-card--embedded {
+    width: 100%;
+    height: auto;
+    margin-bottom: 0;
+}
+.fl-item-card--embedded .fl-item-card-cover {
+    aspect-ratio: 16 / 10;
+    background: var(--iarf-appearance-sunken, #f1f5f9);
+}
+.fl-item-card--embedded .fl-item-card-cover img {
+    object-fit: contain;
+}
+.fl-item-card--embedded .fl-item-card-body {
+    padding: 1rem;
+}
+.fl-item-card--embedded h3 {
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+}
+.fl-item-card--embedded .fl-item-card-body > div:first-child {
+    flex-grow: 0;
+}
+.fl-item-card--embedded .fl-embed-card-link {
+    margin-top: auto;
+    border-top: 1px solid var(--iarf-appearance-border, #e2e8f0);
+    padding-top: 0.375rem;
+}
+.fl-item-card-compact--embedded {
+    width: 100%;
+    border: 1px solid var(--iarf-appearance-border, #e2e8f0);
+    border-radius: 0.625rem;
+    min-width: 0;
+}
+.fl-item-card-compact--embedded h3 {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+.fl-item-card-compact--embedded img {
+    object-fit: contain;
+}
+.fl-collection-child {
+    border: 1px solid var(--iarf-appearance-border, #e2e8f0);
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    background: var(--iarf-appearance-surface, #fff);
+}
+.free-library-app-scope .fl-collection-child h4 {
+    margin: 0.75rem 0 0.375rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--iarf-appearance-text, #334155);
+}
+.fl-collection-child p {
+    font-size: 0.875rem;
+    color: var(--iarf-appearance-muted, #64748b);
+}
+.fl-collection-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.25rem;
+    border: 1px solid var(--iarf-appearance-border, #e2e8f0);
+    border-radius: 0.75rem;
+    color: var(--iarf-appearance-muted, #475569);
+}
+.fl-collection-embed :is(a, button, [tabindex]):focus-visible,
+.fl-action-popover :is(a, button):focus-visible {
+    outline: 2px solid var(--iarf-appearance-focus, #2563eb);
+    outline-offset: 2px;
+}
+
+.fl-item-card--embedded .line-clamp-2 > :first-child {
+    margin-top: 0;
+}
+.fl-item-card--embedded .line-clamp-2 > :last-child {
+    margin-bottom: 0;
+}
+
+.fl-collection-embed-dialog .free-library-modal-content {
+    max-width: 34rem;
+    text-align: left;
+}
+.fl-collection-embed-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+.fl-collection-embed-options label {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+.fl-collection-embed-options select {
+    display: block;
+    width: 100%;
+    margin-top: 0.4rem;
+    padding: 0.625rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    background: #fff;
+    color: #334155;
+    font: inherit;
+    font-weight: 400;
+}
+.fl-collection-embed-width {
+    grid-column: 1 / -1;
+}
+
+/* Catalogue filters share content between the desktop sidebar and mobile drawer. */
+.free-library-modal.fl-catalogue-drawer {
+    padding: 0;
+    justify-content: flex-end;
+    align-items: stretch;
+}
+.fl-catalogue-drawer > .free-library-app-scope {
+    max-width: 26rem;
+    max-height: 100%;
+}
+.fl-catalogue-drawer .free-library-modal-content {
+    max-height: 100%;
+    height: 100%;
+    border-radius: 0;
+    overscroll-behavior: contain;
+}
+.fl-catalogue-drawer .free-library-modal-scroll {
+    padding: 1rem;
+}
+.fl-catalogue-drawer .free-library-modal-header {
+    z-index: 20;
+    background: var(--iarf-appearance-elevated);
+    padding: 1rem;
+    border-bottom: 1px solid var(--iarf-appearance-border);
+}
+.fl-catalogue-drawer .free-library-modal-header h4 {
+    margin-bottom: 0;
+}
+.fl-catalogue-drawer #free-library-catalogue-filters {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    background: transparent;
+}
+
+.fl-catalogue-drawer .free-library-modal-close {
+    top: 0.5rem;
+    right: 0.5rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    display: grid;
+    place-items: center;
+}
+
+/* Edition navigation is a list of links, independent of host-theme list rules. */
+.free-library-app-scope .fl-edition-list {
+    display: grid;
+    gap: 0.625rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.free-library-app-scope .fl-edition-list > li {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.fl-edition-card {
+    display: grid;
+    gap: 0.25rem;
+    border: 1px solid var(--iarf-appearance-border);
+    border-radius: 0.625rem;
+    padding: 0.875rem 1rem;
+    color: var(--iarf-appearance-text);
+    background: var(--iarf-appearance-surface);
+    text-decoration: none;
+}
+a.fl-edition-card:hover {
+    background: var(--iarf-appearance-sunken);
+    border-color: var(--iarf-appearance-control-border);
+    text-decoration: none;
+}
+a.fl-edition-card:focus-visible {
+    outline: 2px solid var(--iarf-appearance-focus);
+    outline-offset: 3px;
+}
+.fl-edition-relation {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--iarf-appearance-muted);
+}
+.fl-edition-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+.fl-edition-details {
+    font-size: 0.75rem;
+    color: var(--iarf-appearance-muted);
+    line-height: 1.5;
+}
+.fl-edition-action {
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--iarf-appearance-link);
+}
+.fl-editions-dialog .free-library-modal-content {
+    text-align: left;
+}
+
+/* The dialog clips the scroll viewport, so scrollbar tracks respect its corners. */
+.free-library-modal.fl-workspace-drawer {
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 0;
+}
+.fl-workspace-drawer > .free-library-app-scope {
+    max-width: min(22rem, 90vw);
+    max-height: 100%;
+}
+.fl-workspace-drawer .free-library-modal-content {
+    height: 100%;
+    max-height: 100%;
+    border-radius: 0 0.75rem 0.75rem 0;
+}
+.fl-workspace-drawer .free-library-modal-header {
+    border-bottom: 1px solid var(--iarf-appearance-border, #e5e7eb);
+    padding: 1rem;
+}
+.fl-workspace-drawer .free-library-modal-header h4 {
+    margin-bottom: 0;
+}
+.fl-workspace-drawer .free-library-modal-scroll {
+    flex: 1;
+    padding: 0.5rem;
+}
+/* A metadata part draws its separator centred in the row gap before it, outside
+   its own box, so no line ends with a stray mark. A part that wraps to the start
+   of a line puts its mark past the row's start edge, where the row clips it, so
+   no line starts with one either. The clip margin keeps focus rings whole. */
+.free-library-app-scope .fl-metadata-row {
+    column-gap: 0.75rem;
+    overflow-x: clip;
+    overflow-clip-margin: 4px;
+}
+.free-library-app-scope .fl-metadata-item + .fl-metadata-item {
+    position: relative;
+}
+.free-library-app-scope .fl-metadata-item + .fl-metadata-item::before {
+    content: '·';
+    position: absolute;
+    inset-inline-end: 100%;
+    width: 0.75rem;
+    text-align: center;
+}
+.fl-saved-note-card,
+.fl-workspace-sidebar {
+    overflow-wrap: anywhere;
+}
+.fl-reader-engine {
+    container-type: inline-size;
+}
+/* The place bar sits below the page at every width, like the phone's bottom bar and
+   the floating full-screen bar, so the sidebar tabs have no neighbour to line up with.
+   Tablets keep more room above the browser's own controls. */
+.fl-reader-engine-toolbar[data-reader-toolbar-layout='inline'] {
+    order: 1;
+    flex-shrink: 0;
+    padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
+}
+@media (max-width: 1023px) {
+    .fl-reader-engine-toolbar[data-reader-toolbar-layout='inline'] {
+        padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+}
+@media (hover: hover) and (pointer: fine) {
+    .fl-toc-actions:not([open]) > summary {
+        opacity: 0;
+    }
+    .fl-reader-toc-row:hover .fl-toc-actions > summary,
+    .fl-toc-actions:focus-within > summary {
+        opacity: 1;
+    }
+}
+.fl-editions-intro {
+    margin: 0 0 0.5rem;
+    font-size: 0.875rem;
+    color: var(--iarf-appearance-text, #334155);
+}
+.fl-editions-hint {
+    margin: 0 0 1.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--iarf-appearance-muted, #64748b);
+}
+.fl-editions-footer {
+    display: inline-block;
+    margin-top: 1.25rem;
+    font-size: 0.8125rem;
+    color: var(--iarf-appearance-link, #1d4ed8);
+    text-decoration: underline;
+}
+.fl-reader-scroll {
+    scrollbar-gutter: stable;
+}
+.fl-reader-scroll::-webkit-scrollbar {
+    width: 6px;
+}
+.fl-reader-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+.fl-reader-scroll::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 999px;
+}
+.fl-reader-scroll::-webkit-scrollbar-button {
+    display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+    .fl-reader-scroll::-webkit-scrollbar-thumb {
+        background: transparent;
+    }
+    .fl-reader-scroll:is(:hover, :focus-within) {
+        caret-color: currentColor;
+    }
+    .fl-reader-scroll:is(:hover, :focus-within)::-webkit-scrollbar-thumb {
+        background: #94a3b8;
+    }
+}
+@supports not selector(::-webkit-scrollbar) {
+    .fl-reader-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: #94a3b8 transparent;
+    }
+    @media (hover: hover) and (pointer: fine) {
+        .fl-reader-scroll {
+            scrollbar-color: transparent transparent;
+        }
+        .fl-reader-scroll:is(:hover, :focus-within) {
+            scrollbar-color: #94a3b8 transparent;
+        }
+    }
+}
+@media (forced-colors: active) {
+    .fl-reader-scroll {
+        scrollbar-color: auto;
+    }
+}
+
+/* Search marks are transient and stay distinct from saved annotations. */
+.fl-search-mark {
+    background: #fde68a;
+    color: #1c1917;
+    border-radius: 2px;
+}
+.react-pdf__Page__textContent .fl-reader-search-hit {
+    background: rgba(250, 204, 21, 0.4);
+    color: transparent;
+}
+.react-pdf__Page__textContent .fl-reader-search-hit-active {
+    background: rgba(251, 146, 60, 0.65);
+    color: transparent;
+    outline: 2px solid #9a3412;
+}
+
+/* A saved item the reader has just opened blinks twice so the eye finds it. */
+@keyframes fl-reader-located {
+    0%,
+    50%,
+    100% {
+        opacity: 1;
+    }
+    25%,
+    75% {
+        opacity: 0.3;
+    }
+}
+.free-library-epub-highlight-located,
+[data-reader-saved-highlight='active'] {
+    animation: fl-reader-located 1.6s ease-in-out 1;
+}
+@media (prefers-reduced-motion: reduce) {
+    .free-library-epub-highlight-located,
+    [data-reader-saved-highlight='active'] {
+        animation: none;
+    }
+}
+
+.reader-selection-popover {
+    --reader-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+.reader-selection-label {
+    font-size: 0.875rem;
+}
+.reader-selection-popover[data-selection-layout='docked'] {
+    border-radius: 0;
+}
+.reader-selection-popover[data-selection-layout='docked'] .reader-selection-actions {
+    width: 100%;
+    border-radius: 0;
+    padding: 0.25rem max(0.25rem, env(safe-area-inset-right)) 0.25rem
+        max(0.25rem, env(safe-area-inset-left));
+}
+.reader-selection-popover[data-selection-layout='docked']
+    .reader-selection-actions
+    > button:not(:last-child) {
+    flex: 1;
+}
+.reader-selection-popover[data-selection-layout='docked'] .reader-selection-editor-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+        env(safe-area-inset-left);
+}
+.reader-selection-popover[data-selection-layout='docked'] .reader-selection-editor-title {
+    display: block;
+    flex-shrink: 0;
+}
+.reader-selection-popover[data-selection-layout='docked'] .reader-selection-editor-content > p {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0.75rem 1rem;
+}
+.reader-selection-popover.reader-selection-editor[data-selection-layout='docked'] form,
+.reader-selection-popover.reader-selection-editor[data-selection-layout='docked']
+    form
+    > div:last-child {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex: 1;
+    min-height: 0;
+}
+.reader-selection-popover.reader-selection-editor[data-selection-layout='docked']
+    form
+    > div:first-child {
+    flex-shrink: 0;
+}
+.reader-selection-popover.reader-selection-editor[data-selection-layout='docked'] textarea {
+    max-height: none;
+    resize: none;
+}
+.reader-selection-popover.reader-selection-editor[data-selection-layout='docked']
+    button[type='submit'] {
+    width: 100%;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+}
+.reader-selection-popover.reader-selection-editor[data-selection-layout='docked']
+    .reader-note-submit-label {
+    display: inline;
+}
+.reader-selection-popover[data-selection-layout='docked'] .reader-selection-actions > button {
+    min-width: 52px;
+    min-height: 52px;
+    padding: 0.25rem;
+    flex-direction: column;
+    gap: 0.25rem;
+    border-radius: 0.75rem;
+}
+.reader-selection-popover[data-selection-layout='docked']
+    .reader-selection-actions
+    > button:last-child {
+    min-width: 44px;
+}
+.reader-selection-popover[data-selection-layout='docked'] .reader-selection-label {
+    font-size: 0.6875rem;
+    line-height: 1rem;
+}
+.reader-selection-popover[data-selection-layout='docked'] [role='toolbar'] button,
+.reader-selection-popover[data-selection-layout='docked'] form button {
+    min-width: 44px;
+    min-height: 44px;
+}
+.reader-selection-popover[data-selection-layout='docked'] textarea {
+    font-family: inherit;
+    font-size: 16px;
+}
+@media (max-width: 767px) {
+    .reader-header {
+        padding-top: max(0.25rem, env(safe-area-inset-top));
+    }
+    [data-free-library-reader-shell] .reader-header button,
+    [data-free-library-reader-shell] .reader-header a,
+    [data-free-library-reader-shell] .reader-header select,
+    [data-free-library-reader-shell] .reader-header summary,
+    [data-free-library-reader-shell] [role='toolbar'] > div > button,
+    [data-free-library-reader-shell] [role='toolbar'] > div > div > button,
+    [data-free-library-reader-shell] [role='toolbar'] summary {
+        min-height: 44px;
+        min-width: 44px;
+    }
+    .reader-header > div:first-child > div {
+        display: none;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .free-library-navigation-track.is-draggable,
+    .free-library-navigation-track.is-draggable a {
+        cursor: grab;
+    }
+    .free-library-navigation-track.is-carousel-dragging,
+    .free-library-navigation-track.is-carousel-dragging a {
+        cursor: grabbing;
+    }
+}
+
+/* The tab row scrolls when it is wider than its column: a soft edge on the
+   side that has more tabs shows that it does. */
+.free-library-navigation-track[data-overflow='right'] {
+    mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+}
+.free-library-navigation-track[data-overflow='left'] {
+    mask-image: linear-gradient(to left, #000 calc(100% - 3rem), transparent);
+}
+.free-library-navigation-track[data-overflow='both'] {
+    mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 3rem,
+        #000 calc(100% - 3rem),
+        transparent
+    );
+}

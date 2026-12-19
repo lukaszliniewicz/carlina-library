@@ -1,0 +1,274 @@
+services:
+    db:
+        image: ${FL_EDITORIAL_DB_IMAGE}
+        environment:
+            MYSQL_DATABASE: ${FL_EDITORIAL_DB_NAME}
+            MYSQL_USER: ${FL_EDITORIAL_DB_USER}
+            MYSQL_PASSWORD: ${FL_EDITORIAL_DB_PASSWORD}
+            MYSQL_ROOT_PASSWORD: ${FL_EDITORIAL_DB_ROOT_PASSWORD}
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    'if command -v mysql >/dev/null 2>&1; then db_client=mysql; elif command -v mariadb >/dev/null 2>&1; then db_client=mariadb; else exit 1; fi; MYSQL_PWD="$$MYSQL_PASSWORD" "$$db_client" --host=127.0.0.1 --batch --skip-column-names --user="$$MYSQL_USER" "$$MYSQL_DATABASE" --execute="SELECT 1" >/dev/null',
+                ]
+            interval: 2s
+            timeout: 5s
+            retries: 45
+            # The bootstrap socket is insufficient: require the initialized
+            # application database over TCP, with bounded cold-start grace.
+            start_period: 120s
+
+    wordpress:
+        image: wordpress:7.1.3-php8.2-apache@sha256:ebfc4b47343dec0494d947b87ff5fb557645552f1831bece71cb73ac3789b03e
+        depends_on:
+            db:
+                condition: service_healthy
+        environment:
+            WORDPRESS_DB_HOST: db:3306
+            WORDPRESS_DB_NAME: ${FL_EDITORIAL_DB_NAME}
+            WORDPRESS_DB_USER: ${FL_EDITORIAL_DB_USER}
+            WORDPRESS_DB_PASSWORD: ${FL_EDITORIAL_DB_PASSWORD}
+            WORDPRESS_TABLE_PREFIX: wp_
+        volumes:
+            - wordpress_files:/var/www/html
+
+    fixture:
+        image: wordpress:7.1.3-php8.2-apache@sha256:ebfc4b47343dec0494d947b87ff5fb557645552f1831bece71cb73ac3789b03e
+        # The current checkout intentionally keeps selected source directories
+        # owner-only. Root is confined to this disposable read-only fixture mount;
+        # it has no host write path or production credentials.
+        user: '0:0'
+        depends_on:
+            db:
+                condition: service_healthy
+            wordpress:
+                condition: service_started
+        environment:
+            WORDPRESS_DB_HOST: db:3306
+            WORDPRESS_DB_NAME: ${FL_EDITORIAL_DB_NAME}
+            WORDPRESS_DB_USER: ${FL_EDITORIAL_DB_USER}
+            WORDPRESS_DB_PASSWORD: ${FL_EDITORIAL_DB_PASSWORD}
+            WORDPRESS_TABLE_PREFIX: wp_
+            FL_EDITORIAL_DB_ENGINE: ${FL_EDITORIAL_DB_ENGINE}
+            FL_EDITORIAL_SOURCE_REVISION: ${FL_EDITORIAL_SOURCE_REVISION}
+            FL_EDITORIAL_SOURCE_DIRTY: ${FL_EDITORIAL_SOURCE_DIRTY}
+            FL_EDITORIAL_REHEARSAL_SCOPE: ${FL_EDITORIAL_REHEARSAL_SCOPE:-all}
+            FL_EDITORIAL_BIBLIOGRAPHIC_STORAGE_FIXTURE: ${FL_EDITORIAL_BIBLIOGRAPHIC_STORAGE_FIXTURE}
+        working_dir: /var/www/html
+        entrypoint: ['sh', '-ceu']
+        command:
+            - |
+                for attempt in $(seq 1 120); do
+                  if test -f /var/www/html/wp-load.php; then
+                    exec php /fixtures/editorial-command-rehearsal.php
+                  fi
+                  sleep 1
+                done
+                echo 'WordPress core did not become available within 120 seconds.' >&2
+                exit 1
+        volumes:
+            - wordpress_files:/var/www/html
+            - type: bind
+              source: ${FL_EDITORIAL_PLUGIN_DIR}
+              target: /fixtures/free-library
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_EDITORIAL_FIXTURE}
+              target: /fixtures/editorial-command-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_EDITORIAL_BIBLIOGRAPHIC_STORAGE_FIXTURE}
+              target: /fixtures/bibliographic-storage-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_EDITORIAL_YOUTUBE_STORAGE_FIXTURE}
+              target: /fixtures/youtube-storage-retirement-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_EDITORIAL_NATIVE_STATE_FIXTURE}
+              target: /fixtures/editorial-native-state.php
+              read_only: true
+              bind:
+                  selinux: z
+            - ./public-cache-completion-rehearsal.php:/fixtures/public-cache-completion-rehearsal.php:ro,z
+            - ./author-identity-ownership-rehearsal.php:/fixtures/author-identity-ownership-rehearsal.php:ro,z
+            - ./localization-save-admission-rehearsal.php:/fixtures/localization-save-admission-rehearsal.php:ro,z
+            - ./translation-download-identity-rehearsal.php:/fixtures/translation-download-identity-rehearsal.php:ro,z
+            - ./translation-retirement-rehearsal.php:/fixtures/translation-retirement-rehearsal.php:ro,z
+            - ./historical-translation-table-fixture.php:/fixtures/historical-translation-table-fixture.php:ro,z
+            - type: bind
+              source: ${FL_EDITORIAL_READ_ONLY_STORAGE_FIXTURE}
+              target: /fixtures/read-only-media-storage-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_EDITORIAL_TOC_RACE_FIXTURE}
+              target: /fixtures/toc-author-guard-races.php
+              read_only: true
+              bind:
+                  selinux: z
+
+            - type: bind
+              source: ${FL_EDITORIAL_YOUTUBE_RECONCILIATION_FIXTURE}
+              target: /fixtures/youtube-reconciliation-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+
+            - type: bind
+              source: ${FL_EDITORIAL_YOUTUBE_PLAN_FIXTURE}
+              target: /fixtures/youtube-conversion-plan-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+
+            - type: bind
+              source: ${FL_EDITORIAL_YOUTUBE_APPLY_CORE_FIXTURE}
+              target: /fixtures/youtube-conversion-apply-core-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+
+            - type: bind
+              source: ${FL_EDITORIAL_SHARE_NOTIFICATION_FIXTURE}
+              target: /fixtures/share-notification-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+
+            - type: bind
+              source: ${FL_EDITORIAL_ITEM_SHARING_FIXTURE}
+              target: /fixtures/item-sharing-transaction-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+
+            - type: bind
+              source: ${FL_EDITORIAL_TOC_TRANSACTION_FIXTURE}
+              target: /fixtures/version-toc-transaction-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+
+            - type: bind
+              source: ${FL_EDITORIAL_ITEM_DELETION_FIXTURE}
+              target: /fixtures/item-deletion-transaction-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+
+            - type: bind
+              source: ${FL_EDITORIAL_STALE_MARKER_FIXTURE}
+              target: /fixtures/class-editorial-stale-marker-db.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_EDITORIAL_BOOTSTRAP_CAPTION_FIXTURE}
+              target: /fixtures/bootstrap-caption-read-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_EDITORIAL_PARENT_DATE_FIXTURE}
+              target: /fixtures/class-editorial-parent-date-db.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_EDITORIAL_HIERARCHY_REFERENCE_FIXTURE}
+              target: /fixtures/class-editorial-hierarchy-reference-db.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_EDITORIAL_CANONICAL_SUBTITLE_FIXTURE}
+              target: /fixtures/class-editorial-canonical-subtitle-db.php
+              read_only: true
+              bind:
+                  selinux: z
+
+            - type: bind
+              source: ${FL_EDITORIAL_SUBTITLE_REFERENCE_FIXTURE}
+              target: /fixtures/subtitle-reference-completion-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+
+            - type: bind
+              source: ${FL_EDITORIAL_COMMENT_OWNERSHIP_FIXTURE}
+              target: /fixtures/class-editorial-comment-ownership-db.php
+              read_only: true
+              bind:
+                  selinux: z
+
+            - type: bind
+              source: ${FL_EDITORIAL_PDF_COVER_IDENTITY_FIXTURE}
+              target: /fixtures/item-pdf-cover-identity-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+
+            - type: bind
+              source: ${FL_EDITORIAL_PERIODICAL_PERSISTENCE_FIXTURE}
+              target: /fixtures/periodical-canonical-persistence-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+
+            - type: bind
+              source: ${FL_EDITORIAL_CANONICAL_AUTHOR_PHOTO_FIXTURE}
+              target: /fixtures/canonical-author-photo-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_EDITORIAL_COMMON_COVER_FIXTURE}
+              target: /fixtures/class-editorial-common-cover-db.php
+              read_only: true
+              bind:
+                  selinux: z
+
+            - type: bind
+              source: ${FL_EDITORIAL_MEDIA_FINALIZER_FIXTURE}
+              target: /fixtures/class-editorial-media-finalizer-db.php
+              read_only: true
+              bind:
+                  selinux: z
+
+            - type: bind
+              source: ${FL_EDITORIAL_CAPTION_COORDINATION_FIXTURE}
+              target: /fixtures/published-caption-coordination-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z
+
+            - type: bind
+              source: ${FL_EDITORIAL_CAPTION_COORDINATION_DB}
+              target: /fixtures/class-editorial-caption-coordination-db.php
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_EDITORIAL_HISTORICAL_IMAGE_MARKER_FIXTURE}
+              target: /fixtures/class-free-library-historical-image-marker-fixture.php
+              read_only: true
+              bind:
+                  selinux: z
+
+volumes:
+    wordpress_files:
+
+networks:
+    default:
+        internal: true

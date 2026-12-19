@@ -1,0 +1,12 @@
+{
+    "action": "grant",
+    "user_id": 7,
+    "language": "pl",
+    "role": "reviewer",
+    "scope": {
+        "owner": "site",
+        "kind": "page"
+    },
+    "expires_at": "2027-01-31T00:00:00Z",
+    "note": "Do stron."
+}

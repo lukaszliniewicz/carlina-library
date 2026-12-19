@@ -1,0 +1,7 @@
+services:
+  wordpress:
+    image: !reset null
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: wordpress-6.9.6.Dockerfile

@@ -1,0 +1,39 @@
+# Paths left out of the public tree in addition to the document
+# classification (docs/inventory/public-source-boundary.v1.json, ADR-0024).
+# One pattern per line; blank lines and lines starting with # are ignored.
+# A pattern without a slash matches the basename at any depth. A trailing
+# slash matches a directory. * and ? match within one path segment, and a
+# ** segment matches across segments. Patterns with a slash match from the
+# repository root. This list is the public tree's own rules, separate from
+# the plugin ZIP rules in package.json and scripts/build-release-archive.sh.
+
+# Internal agent instructions, wherever they appear. The root AGENTS.md is
+# already private_operator in the document classification; CLAUDE.md is not a
+# classified surface, so it is named here.
+AGENTS.md
+CLAUDE.md
+
+# Assistant and tool state, if it is ever committed.
+.serena/
+.claude/
+
+# Built, packaged and local output. free-library/build/ is deliberately not
+# matched: it is committed runtime output that the shipped plugin uses.
+dist/
+release/
+out/
+coverage/
+node_modules/
+vendor/
+
+# Rehearsal fixtures that bind or load a private Network sibling
+# checkout (../iarf_network). The harness runners stay: the CI shellcheck job
+# checks them, and they refuse a Network scope with a clear message when
+# these fixtures are absent.
+tests/integration/network-*
+tests/integration/language-registry-save*
+tests/integration/lms-resource-translation-pair.test.php
+
+# The maintainer-specific content checks are read beside the script in the
+# private tree; the exported tree runs the generic checks only.
+scripts/public-tree/private-patterns.json

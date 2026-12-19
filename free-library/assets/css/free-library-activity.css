@@ -1,0 +1,242 @@
+/* Library owns activity-card styling wherever the optional activity host renders it.
+ * Inherit the host appearance contract; literal fallbacks keep unbound hosts usable. */
+
+/* --- Card Container --- */
+.fl-bp-card {
+    display: flex;
+    flex-direction: row;
+    background: var(--iarf-appearance-surface, #ffffff);
+    border: 1px solid var(--iarf-appearance-border, #e2e8f0);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    margin-top: 12px;
+    margin-bottom: 12px;
+    font-family:
+        -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+    position: relative;
+    text-align: left;
+    width: 100%;
+}
+
+/* Kill Ghost Paragraphs if PHP fix doesn't catch them all */
+.fl-bp-card > p,
+.fl-bp-card-content > p {
+    display: none;
+}
+
+.fl-bp-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.1);
+    border-color: var(--iarf-appearance-border, #cbd5e1);
+}
+
+/* --- Image Column --- */
+.fl-bp-card-thumb {
+    /* Fixed width prevents squishing */
+    flex: 0 0 120px;
+    width: 120px;
+    /* The column runs the card's height; the 2:3 cover sits at its top. */
+    align-self: stretch;
+    position: relative;
+    background-color: var(--iarf-appearance-sunken, #f1f5f9);
+    overflow: hidden;
+    text-decoration: none !important;
+    border: none;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0;
+}
+
+/* The cover is the Library's 2:3 jacket at the top of the column; it never
+   stretches with the text beside it. */
+.fl-bp-card-thumb img {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border: none;
+    margin: 0;
+    padding: 0;
+    display: block;
+    transition: transform 0.5s ease;
+}
+
+.fl-bp-card:hover .fl-bp-card-thumb img {
+    transform: scale(1.05);
+}
+
+.fl-bp-card-placeholder {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--iarf-appearance-muted, #cbd5e1);
+}
+.fl-bp-card-placeholder .free-library-icon {
+    width: 32px;
+    height: 32px;
+}
+
+/* --- Content Column --- */
+.fl-bp-card-content {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 20px; /* Increased padding */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start; /* Aligns content to top */
+}
+
+/* Reset internal elements */
+.fl-bp-card-content * {
+    box-sizing: border-box !important;
+}
+
+/* --- Badge --- */
+.fl-bp-card-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 4px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px !important;
+    line-height: 1;
+    align-self: flex-start;
+}
+
+.fl-bp-card-badge.recomm {
+    background: var(--iarf-appearance-selection, #eff6ff);
+    color: var(--iarf-appearance-link, #2563eb);
+    border: 1px solid var(--iarf-appearance-border, #dbeafe);
+}
+
+.fl-bp-card-badge.item {
+    background: var(--iarf-appearance-sunken, #f8fafc);
+    color: var(--iarf-appearance-muted, #64748b);
+    border: 1px solid var(--iarf-appearance-border, #e2e8f0);
+}
+
+/* --- Typography --- */
+.fl-bp-card-title {
+    font-size: 18px; /* Larger title */
+    font-weight: 700;
+    line-height: 1.3;
+    margin: 0 0 4px 0 !important;
+}
+
+.fl-bp-card-link {
+    text-decoration: none !important;
+    color: var(--iarf-appearance-text, #1e293b) !important;
+    display: block;
+    transition: color 0.2s;
+}
+.fl-bp-card-link:hover {
+    color: var(--iarf-appearance-link, #2563eb) !important;
+}
+
+.fl-bp-card-meta {
+    font-size: 13px;
+    color: var(--iarf-appearance-muted, #64748b);
+    margin-bottom: 12px !important;
+    font-weight: 500;
+}
+
+/* --- Recommendation Quote (Fixed Squishing) --- */
+.fl-bp-card-reason {
+    font-size: 14px;
+    line-height: 1.6; /* Better readability */
+    color: var(--iarf-appearance-text, #334155);
+    font-style: italic;
+    background: var(--iarf-appearance-sunken, #f8fafc);
+    border-left: 3px solid var(--iarf-appearance-border, #60a5fa);
+    border-radius: 0 6px 6px 0;
+    padding: 12px 16px !important; /* Generous padding */
+    margin-bottom: 16px !important; /* Space below quote */
+    position: relative;
+}
+
+/* Add decorative quote mark */
+.fl-bp-card-reason::before {
+    content: '“';
+    font-family: serif;
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    font-size: 24px;
+    color: var(--iarf-appearance-muted, #cbd5e1);
+    line-height: 1;
+}
+
+/* --- Description & Context Label --- */
+.fl-bp-card-desc-group {
+    margin-top: auto; /* Push to bottom if height permits */
+    padding-top: 8px;
+    border-top: 1px dashed var(--iarf-appearance-border, #e2e8f0);
+}
+
+.fl-bp-card-context-label {
+    display: block;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--iarf-appearance-muted, #94a3b8);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px !important;
+}
+
+.fl-bp-card-desc {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--iarf-appearance-muted, #64748b);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* --- Mobile Responsiveness --- */
+@media (max-width: 550px) {
+    .fl-bp-card {
+        flex-direction: column;
+        height: auto;
+    }
+
+    .fl-bp-card-thumb {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        flex: 0 0 auto;
+        height: 13rem;
+        min-height: 0;
+        padding: 12px !important;
+    }
+
+    .fl-bp-card-thumb img,
+    .fl-bp-card-thumb .fl-bp-card-placeholder {
+        width: auto;
+        height: 100%;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+    }
+
+    .fl-bp-card-content {
+        padding: 16px;
+    }
+}
+
+.fl-bp-card-link:focus-visible {
+    outline: 2px solid var(--iarf-appearance-focus, #2563eb);
+    outline-offset: 3px;
+}

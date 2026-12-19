@@ -1,0 +1,6 @@
+.cache/
+.serena/
+dist/
+free-library/vendor/
+graphify-out/
+node_modules/

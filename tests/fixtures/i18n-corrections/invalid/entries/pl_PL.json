@@ -1,0 +1,95 @@
+{
+    "format": "iarf-catalogue-corrections/1",
+    "product": "free-library",
+    "locale": "pl_PL",
+    "corrections": [
+        {
+            "msgctxt": null,
+            "msgid": "No such string",
+            "expect": "Nieznany",
+            "replace": "Inny"
+        },
+        {
+            "id": "0000000000",
+            "msgctxt": null,
+            "msgid": "Access until",
+            "expect": "Dostęp do",
+            "replace": "Dostęp ważny do"
+        },
+        {
+            "id": "e117532273",
+            "msgctxt": "comments",
+            "msgid": "%d comment",
+            "msgid_plural": "%d wrong comments",
+            "expect": [
+                "%d komentarz",
+                "%d komentarze",
+                "%d komentarzy"
+            ],
+            "replace": [
+                "%d komentarz",
+                "%d komentarze",
+                "%d komentarzy w wątku"
+            ]
+        },
+        {
+            "id": "1509f561f2",
+            "msgctxt": null,
+            "msgid": "Save",
+            "expect": "Inne słowo",
+            "replace": "Zachowaj"
+        },
+        {
+            "id": "066cb6c24f",
+            "msgctxt": null,
+            "msgid": "%d change",
+            "msgid_plural": "%d changes",
+            "expect": [
+                "%d zmiana",
+                "",
+                ""
+            ],
+            "replace": [
+                "%d zmiana",
+                "%d zmiany",
+                "%d zmian"
+            ]
+        },
+        {
+            "id": "18fdd549b2",
+            "msgctxt": null,
+            "msgid": "New",
+            "expect": "",
+            "replace": "Nowy"
+        },
+        {
+            "id": "6fcb117c4b",
+            "msgctxt": null,
+            "msgid": "%d member",
+            "msgid_plural": "%d members",
+            "expect": [
+                "%d członek",
+                "%d członkowie",
+                "%d członków"
+            ],
+            "replace": [
+                "%d członek",
+                "%d członkowie"
+            ]
+        },
+        {
+            "id": "75313f8876",
+            "msgctxt": null,
+            "msgid": "Hello %s",
+            "expect": "Cześć %s",
+            "replace": "Cześć"
+        },
+        {
+            "id": "19766ed6cc",
+            "msgctxt": null,
+            "msgid": "Cancel",
+            "expect": "Anuluj",
+            "replace": "Anuluj "
+        }
+    ]
+}

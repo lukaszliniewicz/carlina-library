@@ -1,0 +1,469 @@
+{
+  "schema_version": 1,
+  "artifact": "free_library_non_database_side_effects",
+  "scope": {
+    "production_php_root": "free-library",
+    "source_checked": true,
+    "live_execution_performed": false,
+    "contains_live_values": false,
+    "purpose": "Phase 0 provider/filesystem commit, compensation, retry, and residual-risk matrix. It describes current source and does not authorize provider or filesystem mutation.",
+    "status_vocabulary": [
+      "contained",
+      "operator_contained",
+      "best_effort",
+      "open",
+      "deferred_by_design",
+      "retired"
+    ]
+  },
+  "invariants": [
+    "A provider or filesystem source is not deleted before its replacement reference or durable cleanup intent can be recovered.",
+    "Destructive provider cleanup requires shared coordination with every reference writer, a fresh audit of all known reference families and literal provider success; a zero-reference snapshot alone is insufficient.",
+    "Ambiguous database or option writes require an exact post-read before destructive follow-up.",
+    "Provider and filesystem operations are never described as participating in a WordPress database transaction.",
+    "An open or best-effort row remains a documented compatibility boundary, not evidence of rollback safety."
+  ],
+  "operations": [
+    {
+      "id": "resumable_drive_session_staging",
+      "status": "best_effort",
+      "trigger": "Native Drive upload staging, including the internal personal-PDF MCP workflow",
+      "side_effects": [
+        "for personal private PDFs, create an opaque parentless empty file with default-visibility bypass and prove complete owner-only permissions before opening a PATCH session",
+        "allocate Google Drive resumable upload session/object",
+        "insert staged item-version row"
+      ],
+      "commit_boundary": "Provider assigns the object ID before the staged Library row is inserted; a failed insert acknowledgement does not prove the row was absent.",
+      "durable_state": "A successful insert creates a provider_managed pending item-version row eligible for the existing staged-media GC path.",
+      "retry_or_compensation": "Failed ordinary/resumable/subtitle staging inserts retain the allocated object and return the established error with deferred cleanup/reference_write_coordination_required. No raw provider/local deletion is attempted. Successful pending rows retain existing GC eligibility; physical provider cleanup remains separately deferred.",
+      "operator_gate": "Authenticated upload capacity/LMS-context checks; normal provider upload authorization. Personal private PDFs require current approved editorial authority and exact owner-only provider proof; replay performs a fresh permission read before returning a retained session.",
+      "residual_risk": "A crash or ambiguous insert after provider allocation can retain an untracked session/object or an existing row. Provider-assigned IDs cannot be pre-journalled with the current API; this containment does not make allocation and insertion atomic. A refused personal-PDF privacy/session check can retain an empty opaque placeholder. Previously issued provider URLs and external provider-owner permission changes cannot be recalled by application policy.",
+      "sources": [
+        {
+          "path": "free-library/includes/rest-api/class-free-library-rest-uploads-controller.php",
+          "anchor": "Free_Library_REST_Uploads_Controller::get_gdrive_upload_url"
+        },
+        {
+          "path": "free-library/includes/class-free-library-google-drive-api.php",
+          "anchor": "Free_Library_Google_Drive_API::get_private_pdf_resumable_upload_url"
+        },
+        {
+          "path": "free-library/includes/services/class-free-library-mcp-private-pdf-import-service.php",
+          "anchor": "Free_Library_MCP_Private_PDF_Import_Service::verify_private_staged_upload"
+        }
+      ]
+    },
+    {
+      "id": "oauth_delegated_resumable_transfer",
+      "status": "best_effort",
+      "trigger": "OAuth MCP provider initiation followed by signed PUT /uploads/delegated/{upload_id}",
+      "side_effects": [
+        "allocate a native provider resumable session and optional pending Library version",
+        "publish bounded expiring authenticated encrypted transfer state",
+        "forward bounded chunks or status queries to the fixed provider session"
+      ],
+      "commit_boundary": "Persist and reread encrypted pending reservation before provider allocation; bind the acknowledged native stage and provider URL before issuing the signed local capability. Allocation, staging and encrypted publication are not atomic.",
+      "durable_state": "Existing native pending version where that workflow creates one. The encrypted transient holds actor, credential reference, exact native identity, target, provider URL, size/type and expiry; it is expiring state rather than a durable recovery journal.",
+      "retry_or_compensation": "Repeat native processing/completion independently; signed status/chunk requests reprove current grant, actor, stage and applicable course authority. Ambiguous allocation/publication retains provider state under existing cleanup rules; no unproven remote deletion or forwarding-driven readiness change.",
+      "operator_gate": "Approved existing OAuth principal plus read/content-write/import scopes and native upload/private-import/LMS authority. Provider URL is server-only, forwarding headers are constructed, redirects refused and transfers bounded.",
+      "residual_risk": "A crash can retain an allocated session or pending stage without a usable local URL. Grant revocation prevents subsequent forwarding but cannot recall already forwarded bytes or an in-flight provider request. Capability/state lifetime is bounded by the original access token; generic renewal is deferred.",
+      "sources": [
+        {
+          "path": "free-library/includes/services/class-free-library-delegated-upload-service.php",
+          "anchor": "Free_Library_Delegated_Upload_Service::forward"
+        },
+        {
+          "path": "free-library/includes/services/class-free-library-delegated-upload-authority.php",
+          "anchor": "Free_Library_Delegated_Upload_Authority::check"
+        }
+      ]
+    },
+    {
+      "id": "auxiliary_drive_cover_and_photo_uploads",
+      "status": "retired",
+      "trigger": "None; the legacy cover and WordPress-attachment-to-Drive upload routes are retired.",
+      "side_effects": [],
+      "commit_boundary": "No current producer creates new auxiliary cover/photo cleanup jobs. Jobs journalled before retirement remain under the shared external cleanup worker.",
+      "durable_state": "Previously journalled provider-qualified jobs remain in free_library_external_media_cleanup_queue.",
+      "retry_or_compensation": "Existing jobs retain bounded retries, fresh all-family reference audits, and committed-guard acknowledgement. Physical deletion remains deferred with reference_write_coordination_required until reference writers share coordination.",
+      "operator_gate": "No current auxiliary producer; the retained cleanup worker rechecks every existing job and current references.",
+      "residual_risk": "Previously journalled assets remain queued until cleanup can prove safe under shared reference coordination; retiring the producer neither cancels nor deletes them.",
+      "sources": []
+    },
+    {
+      "id": "staged_drive_processing_replacement",
+      "status": "contained",
+      "trigger": "POST /uploads/process-gdrive-file",
+      "side_effects": [
+        "download/process/re-upload Drive object",
+        "optionally create previews/OG attachment",
+        "replace staged item-version reference",
+        "retire original Drive object"
+      ],
+      "commit_boundary": "Replacement orphan guard and original retirement are journalled before the staged-row update; ambiguous updates require an exact post-read.",
+      "durable_state": "Provider-ID keyed cleanup journal plus the canonical staged item-version row.",
+      "retry_or_compensation": "Committed references acknowledge replacement guards; unreferenced guards and original retirement entries are audited but retained with reference_write_coordination_required. No physical deletion is performed by this journal worker.",
+      "operator_gate": "Exact staged row, uploader/editor ownership, provider-reference match, and optional LMS claim binding.",
+      "residual_risk": "The narrow interval after provider upload returns an assigned ID and before the first queue write can still orphan a replacement if the process dies. Queue-write failure attempts immediate provider compensation.",
+      "sources": [
+        {
+          "path": "free-library/includes/services/class-free-library-media-service.php",
+          "anchor": "Free_Library_Media_Service::process_gdrive_file"
+        },
+        {
+          "path": "free-library/includes/rest-api/class-free-library-rest-uploads-controller.php",
+          "anchor": "Free_Library_REST_Uploads_Controller::process_gdrive_file"
+        }
+      ]
+    },
+    {
+      "id": "drive_to_local_visibility_reconciliation",
+      "status": "contained",
+      "trigger": "Explicit reconcile_media_storage --write --sync-external; --delete-source only requests deferred cleanup",
+      "side_effects": [
+        "download Drive source outside SQL transactions",
+        "write checksum-verified local copy",
+        "bind canonical version reference through an owned exact-row transaction"
+      ],
+      "commit_boundary": "After detached download/copy, prove the unchanged full item/version preimages, native update acknowledgement and exact full postimages before committing that binding.",
+      "durable_state": "Only a proven committed canonical local reference; this workflow no longer creates or processes external retirement jobs.",
+      "retry_or_compensation": "Failed or ambiguous binding retains original and destination copies and stops later work for that item. Earlier proven bindings survive. Cleanup requests report reference_write_coordination_required without provider deletion or journal work.",
+      "operator_gate": "Explicit CLI write and external-sync flags, idle connection, two InnoDB tables and shared item lock; ordinary item writes never invoke reconciliation.",
+      "residual_risk": "Copies and existing provider API actions remain detached from SQL, and failures/crashes may retain redundant files. This does not attest remote provider bytes, grant provider-original deletion or provide whole-item atomicity.",
+      "sources": [
+        {
+          "path": "free-library/includes/services/class-free-library-media-storage-migration.php",
+          "anchor": "Free_Library_Media_Storage_Migration::reconcile_item"
+        }
+      ]
+    },
+    {
+      "id": "local_and_attachment_visibility_cleanup",
+      "status": "operator_contained",
+      "trigger": "Explicit reconcile_media_storage --write; --delete-source only requests deferred cleanup",
+      "side_effects": [
+        "copy local/attachment bytes outside SQL transactions",
+        "bind each replacement through an owned exact-row transaction"
+      ],
+      "commit_boundary": "Checked copies precede short per-binding transactions with exact full item/version preimages and postimages; provider/filesystem work never participates in those transactions.",
+      "durable_state": "Proven canonical replacement references; no original-file or attachment deletion intent is created by this workflow.",
+      "retry_or_compensation": "Original paths and WordPress attachments are always retained. Uncertain destination copies remain, later item work stops, and a cleanup request reports deferred/reference_write_coordination_required.",
+      "operator_gate": "Explicit CLI write flag, idle connection, both InnoDB tables and shared item lock. The compatibility delete-source flag grants no deletion authority.",
+      "residual_risk": "A failed binding or process crash can leave redundant copies. Earlier proven bindings remain committed; no whole-item or filesystem rollback is claimed.",
+      "sources": [
+        {
+          "path": "free-library/includes/services/class-free-library-media-storage-migration.php",
+          "anchor": "Free_Library_Media_Storage_Migration::reconcile_item"
+        }
+      ]
+    },
+    {
+      "id": "legacy_attachment_storage_migration",
+      "status": "operator_contained",
+      "trigger": "WP-CLI migrate_storage --write [--delete-source --offline-confirmed]",
+      "side_effects": [
+        "copy attachment bytes",
+        "update Library references",
+        "report retained source attachment cleanup candidates"
+      ],
+      "commit_boundary": "Checksum-verified copies and exact row post-reads precede a separate full-family reference audit; physical source deletion is deferred with reference_write_coordination_required.",
+      "durable_state": "Canonical replacement rows plus complete retained candidate IDs in the operator report; no persistent cleanup queue.",
+      "retry_or_compensation": "Bounded cleanup-only retry accepts reported IDs and repeats the full audit, retaining originals even at zero references; failed destination cleanup is reported.",
+      "operator_gate": "Write flag controls conversion; delete-source requests cleanup review only, and deprecated offline-confirmed grants no deletion authority.",
+      "residual_risk": "No cross-system transaction; physical cleanup requires shared reference-writer coordination. Retain the report and originals for explicit later review.",
+      "sources": [
+        {
+          "path": "free-library/includes/core/class-free-library-migration-storage.php",
+          "anchor": "Free_Library_Migration_Storage::migrate_all_media_to_custom_storage"
+        }
+      ]
+    },
+    {
+      "id": "drive_cover_backfill_and_retirement",
+      "status": "operator_contained",
+      "trigger": "WP-CLI generate_thumbnails [--delete-source --offline-confirmed]",
+      "side_effects": [
+        "download/save cover",
+        "update item reference",
+        "persist derivative job",
+        "retain Drive source marker and report deferred cleanup"
+      ],
+      "commit_boundary": "Verified local copy, item reference and exact durable derivative queue precede a cleanup decision; physical provider deletion is deferred with reference_write_coordination_required.",
+      "durable_state": "Item retains its Drive marker and provider original; the derivative queue is exact-post-read verified.",
+      "retry_or_compensation": "Ambiguous rows retain possible local copies; requested source cleanup remains pending with its marker, even when backfill succeeds.",
+      "operator_gate": "Local backfill writes by default; dry-run is zero-write. delete-source and deprecated offline-confirmed grant no provider deletion authority.",
+      "residual_risk": "No cross-system transaction; retain provider originals and markers until shared reference-writer coordination and a separate reviewed cleanup exist.",
+      "sources": [
+        {
+          "path": "free-library/includes/core/class-free-library-migration.php",
+          "anchor": "Free_Library_Migration::migrate_and_generate_thumbnails"
+        }
+      ]
+    },
+    {
+      "id": "canonical_media_tombstone_cleanup",
+      "status": "contained",
+      "trigger": "Version/item deletion, staged cancellation, scheduled retry, and daily GC",
+      "side_effects": [
+        "stage database tombstone",
+        "retain managed assets, caption bindings, previews and TOC under coordination deferral",
+        "remove only reference-only tombstones without physical effects"
+      ],
+      "commit_boundary": "Logical deletion commits its tombstone first; managed physical cleanup is then deferred before binding, TOC or tombstone deletion.",
+      "durable_state": "item_versions pending_delete plus original locator/metadata and the finite reference_write_coordination_required reason; caption bindings, preview and TOC remain.",
+      "retry_or_compensation": "Transient failures keep single-event retry and daily GC. Coordination-only failures do not reschedule, and repeated deferral does not rewrite its recorded checkpoint. Held-copy compensation outside this finalizer stays separate.",
+      "operator_gate": "Original authorized delete/cancel operation; automatic workers operate only on tombstones.",
+      "residual_risk": "Shared-reference writer coordination remains required before physical deletion can be enabled. A failed reason checkpoint cannot authorize deletion; the tombstone stays discoverable.",
+      "sources": [
+        {
+          "path": "free-library/includes/services/class-free-library-media-service.php",
+          "anchor": "Free_Library_Media_Service::finalize_pending_deletions"
+        }
+      ]
+    },
+    {
+      "id": "cover_derivative_queue_processing",
+      "status": "contained",
+      "trigger": "free_library_process_cover_derivatives or CLI process_cover_queue",
+      "side_effects": [
+        "write derivative files",
+        "update item cover references/state",
+        "remove or retry queue job"
+      ],
+      "commit_boundary": "A per-item advisory lock covers current-source validation, deterministic file generation, exact item update/post-read classification, and a short separately serialized queue checkpoint merged against the latest option state.",
+      "durable_state": "Job-ID-keyed item entries in the exact-write-verified queue option; canonical item paths and ready metadata after an exact update or post-read; terminal failures remain in the queue for explicit force requeue.",
+      "retry_or_compensation": "Unverified item writes retain deterministic files and the job for idempotent retry. Queue acknowledgement failure also retains the job. Source/job supersession blocks stale writes, concurrent different-item entries survive latest-state checkpointing, and MAX_ATTEMPTS stops automatic scheduling while preserving terminal repair state.",
+      "operator_gate": "No operator gate for queued work; CLI can process manually.",
+      "residual_risk": "Derivative files and database rows still cannot share a transaction. Failed attempts can retain redundant deterministic files, but the queue records the repair state and no ambiguous path is deleted. Item-state diagnostics are secondary to the durable queue and can themselves fail independently.",
+      "sources": [
+        {
+          "path": "free-library/includes/services/class-free-library-cover-derivatives.php",
+          "anchor": "Free_Library_Cover_Derivatives::process_job"
+        },
+        {
+          "path": "free-library/includes/services/class-free-library-cover-derivatives.php",
+          "anchor": "Free_Library_Cover_Derivatives::process_queue"
+        }
+      ]
+    },
+    {
+      "id": "periodical_cover_collage_processing",
+      "status": "contained",
+      "trigger": "Periodical/issue cover mutation, successful issue-cover derivative, free_library_process_periodical_cover_collages, or explicit CLI apply",
+      "side_effects": [
+        "persist or checkpoint the periodical-parent queue",
+        "read at most four bounded direct issue-cover files that pass every anonymous policy gate except the exact expected subsidiary-type denial",
+        "write deterministic thumbnail and Open Graph collage files",
+        "update the parent item cover tuple and private provenance marker",
+        "delete only detached marker-owned predecessor files"
+      ],
+      "commit_boundary": "An atomic processor advisory lock admits one worker. The shared per-item storage lock then covers source selection, render, fresh source/parent reproof, exact item update/post-read, and predecessor cleanup; a separately serialized latest-state queue checkpoint follows reconciliation.",
+      "durable_state": "Parent-ID-keyed jobs remain in an exact-write-verified queue option. A successful item row owns both generated references through the periodical_cover_collage_v1 marker, which binds the parent, selected issue IDs and hashes, output paths, and source fingerprint.",
+      "retry_or_compensation": "Known failures before the item commit delete new files; ambiguous item writes retain them rather than risking deletion of a referenced path. Failed jobs retain bounded diagnostics and become terminal repair state after three attempts; processor or parent-lock contention leaves the exact retry budget untouched; exact current fingerprints are no-ops.",
+      "operator_gate": "Ordinary authorized item/cover changes may queue work automatically. Explicit catalogue-wide apply requires --yes; preflight and verify perform no writes. Manual parent covers always win.",
+      "residual_risk": "Image files, the parent row, and the queue cannot share one transaction. A process death or ambiguous commit can leave redundant deterministic files, but it cannot replace a manual cover or consume a non-public issue cover.",
+      "sources": [
+        {
+          "path": "free-library/includes/services/class-free-library-periodical-cover-collage.php",
+          "anchor": "Free_Library_Periodical_Cover_Collage::reconcile_parent"
+        },
+        {
+          "path": "free-library/includes/services/class-free-library-periodical-cover-collage.php",
+          "anchor": "Free_Library_Periodical_Cover_Collage::process_queue"
+        }
+      ]
+    },
+    {
+      "id": "temporary_preview_cleanup",
+      "status": "contained",
+      "trigger": "Preview selection/cancellation and DELETE /uploads/previews",
+      "side_effects": [
+        "delete eligible generated temporary preview files"
+      ],
+      "commit_boundary": "Normalize and deduplicate the generated free-library/temp/u<id>-<12 alphanumeric characters>-<filename> namespace, preserve the selected preview, and prove existing uploader/admin authority before deletion; canonical paths are ineligible.",
+      "durable_state": "A staged cancellation can carry staged_preview_path inside its media tombstone metadata; ad-hoc preview cleanup has no journal.",
+      "retry_or_compensation": "Only literal storage success increments the deleted count, including idempotent missing-file success. Partial or failed cleanup returns preview_cleanup_failed with a truthful count and validated failed IDs. Staged-cancellation previews remain in the separately deferred tombstone without an automatic retry loop.",
+      "operator_gate": "Existing uploader authority or administrator override within the generated temporary namespace; staged cancellation retains its separate canonical authorization.",
+      "residual_risk": "Failed ad-hoc deletion can leave bounded temporary files until an explicit retry; there is no durable retry loop and no authority to delete canonical media.",
+      "sources": [
+        {
+          "path": "free-library/includes/rest-api/class-free-library-rest-uploads-controller.php",
+          "anchor": "Free_Library_REST_Uploads_Controller::cleanup_previews"
+        },
+        {
+          "path": "free-library/includes/services/class-free-library-media-service.php",
+          "anchor": "Free_Library_Media_Service::preflight_finalizer_references"
+        }
+      ]
+    },
+    {
+      "id": "existing_item_pdf_cover_generation",
+      "status": "contained",
+      "trigger": "POST /uploads/item-pdf-cover and MCP library_upload generate_item_pdf_cover",
+      "side_effects": [
+        "bounded read-only download of one ready Google Drive PDF",
+        "optionally decrypt PDF bytes into a temporary file",
+        "render page one into an uploader-owned temporary JPEG",
+        "copy the JPEG into item-owned cover storage",
+        "commit cover provenance and queue cover derivatives"
+      ],
+      "commit_boundary": "Exact item/version/revision, Library/LMS writability, source identity, provider size, MIME, and downloaded-byte checks precede rendering. The item writer serializes the cover-only update, copies into item storage, commits the exact cover tuple and path-free provenance, verifies the row, then queues derivatives separately.",
+      "durable_state": "The item row owns the generated cover path and item_pdf_cover_v1 source/hash/cover-identity provenance; the existing derivative queue records asynchronous profile generation.",
+      "retry_or_compensation": "Downloaded and decrypted system files are always removed. Known pre-commit failures delete the generated preview; an ambiguous writer boundary retains it for diagnosis rather than risking deletion. Exact replay succeeds only while the source fingerprint, complete cover identity, and current cover hash still match.",
+      "operator_gate": "Existing item edit permission, canonical Library/LMS writable decision, an exact attached ready Google Drive PDF, no existing cover, and the current positive content revision.",
+      "residual_risk": "Provider reads, temporary/item files, the item row, and the derivative queue cannot share one transaction. A process or ambiguous write failure can retain redundant staged or item-owned files, while derivative readiness remains a distinct asynchronous state.",
+      "sources": [
+        {
+          "path": "free-library/includes/services/class-free-library-item-pdf-cover-service.php",
+          "anchor": "Free_Library_Item_PDF_Cover_Service::execute"
+        },
+        {
+          "path": "free-library/includes/services/class-free-library-item-write-service.php",
+          "anchor": "Free_Library_Item_Write_Service::update_item"
+        }
+      ]
+    },
+    {
+      "id": "batch_og_attachment_link",
+      "status": "retired",
+      "trigger": "None; the OG batch routes and MCP action are removed after verified managed-image conversion.",
+      "side_effects": [],
+      "commit_boundary": "No ordinary attachment creation or OG marker write remains.",
+      "durable_state": "Converted primary and independent OG images use canonical managed paths; historical physical markers remain recovery/reference storage only.",
+      "retry_or_compensation": "No ordinary queue or retry remains.",
+      "operator_gate": "No exposed batch OG operation remains.",
+      "residual_risk": "Physical historical columns and original-provider guards remain intentionally retained; this retirement performs no deletion.",
+      "sources": []
+    },
+    {
+      "id": "lms_caption_provider_saga",
+      "status": "contained",
+      "trigger": "LMS projection stage/promote/localization and managed media cleanup",
+      "side_effects": [
+        "stage/copy caption versions",
+        "upload/delete YouTube captions",
+        "bind provider IDs",
+        "compensate staged captions"
+      ],
+      "commit_boundary": "Caption requirements and staged bindings are persisted before promotion; compensation/finalization operate on those durable bindings.",
+      "durable_state": "LMS media source/binding rows with readiness/sync status, attempts, and last error.",
+      "retry_or_compensation": "Explicit compensate/finalize methods and scheduled subtitle retry update binding state; exhausted retries remain diagnostically dead-lettered.",
+      "operator_gate": "LMS gateway/policy authority and exact course/entity/revision context.",
+      "residual_risk": "Cross-repository/provider work remains non-atomic, and dead-lettered bindings need a future operator repair surface rather than log-only discovery.",
+      "sources": [
+        {
+          "path": "free-library/includes/services/class-free-library-lms-projection-service.php",
+          "anchor": "Free_Library_LMS_Projection_Service::prepare_caption_saga"
+        },
+        {
+          "path": "free-library/includes/services/class-free-library-lms-projection-service.php",
+          "anchor": "Free_Library_LMS_Projection_Service::compensate_staged_captions"
+        },
+        {
+          "path": "free-library/includes/services/class-free-library-lms-projection-service.php",
+          "anchor": "Free_Library_LMS_Projection_Service::finalize_staged_captions"
+        }
+      ]
+    },
+    {
+      "id": "unsafe_implicit_visibility_reconciliation",
+      "status": "deferred_by_design",
+      "trigger": "Ordinary item visibility update",
+      "side_effects": [
+        "none beyond the normal metadata write"
+      ],
+      "commit_boundary": "A read-only preflight blocks public-to-private metadata changes while publicly addressable sources remain.",
+      "durable_state": "No hidden provider/filesystem job is created from an ordinary request.",
+      "retry_or_compensation": "Operator must use the explicit controlled reconciliation workflow, then retry the visibility change.",
+      "operator_gate": "Normal item authorization plus item-scoped lock and storage preflight.",
+      "residual_risk": "The product cannot yet offer an automatic one-click private transition for public-backed media; it fails closed instead of risking partial provider/file mutation.",
+      "sources": [
+        {
+          "path": "free-library/includes/services/class-free-library-media-storage-migration.php",
+          "anchor": "Free_Library_Media_Storage_Migration::assert_private_transition_safe"
+        },
+        {
+          "path": "free-library/includes/services/class-free-library-item-write-service.php",
+          "anchor": "Free_Library_Item_Write_Service::update_item"
+        }
+      ]
+    },
+    {
+      "id": "explicit_item_activity_publication",
+      "status": "best_effort",
+      "trigger": "POST /items/{id}/activity",
+      "side_effects": [
+        "publish one optional-host activity entry"
+      ],
+      "commit_boundary": "The activity host may commit before the command receives its result; no bibliographic write accompanies publication.",
+      "durable_state": "The activity host owns its entry. This command has no outbox or persistent replay receipt.",
+      "retry_or_compensation": "Uncertain results disable automatic retry. A repeated explicit publication may create another entry; no compensating deletion is inferred.",
+      "operator_gate": "Explicit current item edit authority, matching item revision, public-activity eligibility and shared item storage lock.",
+      "residual_risk": "Process death or an ambiguous provider response can leave a published entry without a success response. The command does not promise exactly-once publication.",
+      "sources": [
+        {
+          "path": "free-library/includes/services/class-free-library-item-activity-command.php",
+          "anchor": "Free_Library_Item_Activity_Command::publish"
+        },
+        {
+          "path": "free-library/includes/core/class-free-library-item-activity-adapter.php",
+          "anchor": "Free_Library_Item_Activity_Adapter::publish_item_activity"
+        }
+      ]
+    },
+    {
+      "id": "book_cover_import",
+      "status": "best_effort",
+      "trigger": "Authenticated ISBN metadata import with the existing upload_files capability for cover sideload.",
+      "side_effects": [
+        "fetch bounded public cover bytes through the current optional host owner or neutral DNS-pinned direct cURL",
+        "write a caller-owned temporary file",
+        "create a WordPress media attachment through the existing sideload path"
+      ],
+      "commit_boundary": "WordPress attachment creation is separate from later catalogue persistence; metadata success is retained on cover failure.",
+      "durable_state": "A successful sideload returns the attachment ID and thumbnail URL; no new catalogue row, source/job journal or provider original is created by this boundary.",
+      "retry_or_compensation": "Unavailable or rejected fetching creates no temporary file. Existing temporary cleanup remains caller-owned and best effort; repeated imports have no new attachment idempotency guarantee.",
+      "operator_gate": "Existing authenticated import and upload_files checks remain; no provider credentials or policy grant are introduced.",
+      "residual_risk": "Native HTTP/TLS qualification is separate from installed provider delivery, actual host proxy DNS behavior and whole-import/attachment atomicity. DNS resolution is not preempted by cooperative transfer timeouts.",
+      "sources": [
+        {
+          "path": "free-library/includes/services/class-free-library-cover-fetcher.php",
+          "anchor": "Free_Library_Cover_Fetcher::fetch"
+        },
+        {
+          "path": "free-library/includes/core/class-free-library-network-public-resource-adapter.php",
+          "anchor": "Free_Library_Network_Public_Resource_Adapter"
+        },
+        {
+          "path": "free-library/includes/rest-api/class-free-library-rest-searches-controller.php",
+          "anchor": "Free_Library_REST_Searches_Controller::import_book"
+        }
+      ]
+    },
+    {
+      "id": "prepared_lms_source_subtitle_revision",
+      "status": "best_effort",
+      "trigger": "Same-process contract-v2 source-caption revision for an exact host prepared journal.",
+      "side_effects": [
+        "stage bounded canonical VTT in protected local storage",
+        "optionally archive original and canonical copies through the existing private Drive owner",
+        "insert one canonical successor and immutable Library receipt in a checked owned database unit"
+      ],
+      "commit_boundary": "Provider and local staging precede SQL. The host current authority locks precede Library receipt/predecessor locks; a proved native commit and exact postimages acknowledge the successor without changing the predecessor.",
+      "durable_state": "A committed Library revision receipt retains both version identities and the legacy actor-bound fingerprint. Returned archive IDs use the existing archive journal; an interrupted allocation/stage may have no Library receipt.",
+      "retry_or_compensation": "Identical committed replay makes no managed copies or writes. Failed, racing or uncertain attempts retain managed local/archive copies; no physical compensation follows a commit attempt. Explicit reconciliation owns retained copies; reference_write_coordination_required still blocks physical external cleanup.",
+      "operator_gate": "Exact optional gateway-v1 prepared-source allow, original principal, current course/source/revision and saved grant or manager authority; Library separately proves the canonical predecessor and unchanged configuration/connection.",
+      "residual_risk": "Simultaneous requests can create retained duplicate copies before one database receipt wins. Process death can interrupt provider journalling or local staging. This boundary promises canonical row/audit idempotency, not atomic provider creation or automatic cleanup.",
+      "sources": [
+        {
+          "path": "free-library/includes/services/class-free-library-lms-source-subtitle-revision.php",
+          "anchor": "Free_Library_LMS_Source_Subtitle_Revision::replace"
+        },
+        {
+          "path": "free-library/includes/services/class-free-library-media-service.php",
+          "anchor": "Free_Library_Media_Service::archive_subtitle_bytes_to_drive"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+    "contract": 1,
+    "owner": "site",
+    "label": "Witryna",
+    "features": ["history"],
+    "languages": [
+        {
+            "language": "pl",
+            "role": "editor",
+            "kinds": [
+                {
+                    "kind": "page",
+                    "label": "Strony",
+                    "opens": "editor",
+                    "total": 150,
+                    "counts": {
+                        "missing": 0,
+                        "to_review": 120,
+                        "reviewed": 30,
+                        "source_changed": 4,
+                        "has_draft": 2,
+                        "submitted": 1,
+                        "suggestions": 3,
+                        "waiting": 0
+                    }
+                }
+            ]
+        },
+        {
+            "language": "ja",
+            "role": "reviewer",
+            "kinds": [
+                {
+                    "kind": "post",
+                    "label": "投稿",
+                    "opens": "link",
+                    "total": 12,
+                    "counts": {
+                        "missing": 12,
+                        "to_review": 0,
+                        "reviewed": 0,
+                        "source_changed": 0,
+                        "has_draft": 0,
+                        "submitted": 0,
+                        "suggestions": 0,
+                        "waiting": 0
+                    }
+                }
+            ]
+        }
+    ]
+}

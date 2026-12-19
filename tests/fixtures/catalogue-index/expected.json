@@ -1,0 +1,57 @@
+{
+  "format": "iarf-catalogue-index/1",
+  "product": "free-library",
+  "label": "Carlina Library",
+  "version": "1.2.3",
+  "locale": "pl_PL",
+  "po_sha256": "88fff2f32c4c4fd5cceb4b7b54a844381c9efb5b9b23e7f720f5105dee6d27c6",
+  "nplurals": 3,
+  "entries": [
+    {
+      "id": "1509f561f2",
+      "msgctxt": null,
+      "msgid": "Save",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [],
+      "flags": [],
+      "msgstr": "Zapisz",
+      "msgstr_plural": null
+    },
+    {
+      "id": "75313f8876",
+      "msgctxt": null,
+      "msgid": "Hello %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s is the member name."
+      ],
+      "files": [
+        "inc/greeting.php",
+        "inc/mail.php"
+      ],
+      "flags": [
+        "php-format"
+      ],
+      "msgstr": "Cześć %s",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e117532273",
+      "msgctxt": "comments",
+      "msgid": "%d comment",
+      "msgid_plural": "%d comments",
+      "comments": [],
+      "files": [
+        "src/comments.ts"
+      ],
+      "flags": [],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d komentarz",
+        "%d komentarze",
+        "%d komentarzy"
+      ]
+    }
+  ]
+}

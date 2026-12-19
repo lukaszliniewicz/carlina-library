@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "policy": "Every package-lock entry marked hasInstallScript must match an exact reviewed path, version, integrity, lifecycle command, and decision. Drift fails the open-source audit before normal quality checks continue.",
+  "entries": [
+    {
+      "path": "node_modules/@parcel/watcher",
+      "version": "2.6.0",
+      "integrity": "sha512-7FNeNl8NCE7aINx7WXiKQrPYZWC/hvrTsmk6zmxbI7LTXE7hVek/n8AfVgpe2y82zl3w0HvCHN0bVKMBoJcC0w==",
+      "lifecycle": "install",
+      "command": "node scripts/build-from-source.js",
+      "decision": "allow-locked",
+      "scope": "development",
+      "reason": "Development filesystem watcher with integrity-pinned optional platform bindings; its reviewed install hook builds local native source only when build-from-source is explicitly requested."
+    },
+    {
+      "path": "node_modules/core-js",
+      "version": "3.47.0",
+      "integrity": "sha512-c3Q2VVkGAUyupsjRnaNX6u8Dq2vAdzm9iuPj5FW0fRxzlxgq9Q39MDq10IvmQSpLgHQNyQzQmOo6bgGHmH3NNg==",
+      "lifecycle": "postinstall",
+      "command": "node -e \"try{require('./postinstall')}catch(e){}\"",
+      "decision": "allow-locked",
+      "scope": "production-capable-build-dependency",
+      "reason": "Best-effort informational postinstall from the integrity-pinned polyfill package; no generated plugin runtime file is consumed from the script."
+    },
+    {
+      "path": "node_modules/core-js-pure",
+      "version": "3.51.0",
+      "integrity": "sha512-NE4SFDJ+qzQeqHG2vVSNwopzS6zZNPYJ5kinIqs+OofTqGzOmICgT89E/yvS9XY7rwb3eU1utWXTJ9nVFqv74A==",
+      "lifecycle": "postinstall",
+      "command": "node -e \"try{require('./postinstall')}catch(e){}\"",
+      "decision": "allow-locked",
+      "scope": "development",
+      "reason": "Best-effort informational postinstall from the integrity-pinned polyfill package; no generated plugin runtime file is consumed from the script."
+    },
+    {
+      "path": "node_modules/es5-ext",
+      "version": "0.10.64",
+      "integrity": "sha512-p2snDhiLaXe6dahss1LddxqEm+SkuDvV8dnIQG0MWjyHpcMNfXKPE+/Cc0y+PhxJX3A4xGNeFCj5oc0BUh6deg==",
+      "lifecycle": "postinstall",
+      "command": " node -e \"try{require('./_postinstall')}catch(e){}\" || exit 0",
+      "decision": "allow-locked",
+      "scope": "production-capable-build-dependency",
+      "reason": "Best-effort informational postinstall from the integrity-pinned compatibility package; failures are explicitly ignored and no packaged runtime file is generated."
+    },
+    {
+      "path": "node_modules/esbuild",
+      "version": "0.27.7",
+      "integrity": "sha512-IxpibTjyVnmrIQo5aqNpCgoACA/dTKLTlhMHihVHhdkxKyPO1uBBthumT0rdHmcsk9uMonIWS0m4FljWzILh3w==",
+      "lifecycle": "postinstall",
+      "command": "node install.js",
+      "decision": "allow-locked",
+      "scope": "development",
+      "reason": "Development-only bundler for the reader browser fixtures; the script selects the platform binary."
+    },
+    {
+      "path": "node_modules/playwright/node_modules/fsevents",
+      "version": "2.3.2",
+      "integrity": "sha512-xiqMQR4xAeHTuB9uWm+fFRcIOgKBMiOBP+eXiyT7jsgVCq1bkVygt00oASowB7EdtpOHaaPgKt812P9ab+DDKA==",
+      "lifecycle": "install",
+      "command": "node-gyp rebuild",
+      "decision": "allow-locked",
+      "scope": "development-optional-darwin",
+      "reason": "Optional Playwright macOS filesystem watcher native build; absent and not executed on the Linux evidence host, but exact registry lifecycle metadata and lock integrity were reviewed."
+    },
+    {
+      "path": "node_modules/unrs-resolver",
+      "version": "1.12.2",
+      "integrity": "sha512-dmlRxBJJayXjqTwC+JtF1HhJmgf3ftQ3YejFcZrf4+KKtJv0qDsK1pjqaaVjG7wJ5NJ6UVP1OqRMQ71Z4C3rxQ==",
+      "lifecycle": "postinstall",
+      "command": "node postinstall.js",
+      "decision": "allow-locked",
+      "scope": "development",
+      "reason": "Development resolver with locked optional native bindings. Its reviewed napi-postinstall helper can install or download a missing binding; this fallback is not shipped in the plugin archive."
+    }
+  ]
+}

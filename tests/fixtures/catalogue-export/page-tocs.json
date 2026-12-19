@@ -1,0 +1,62 @@
+{
+  "format": "carlina-library-catalogue",
+  "schema_version": 1,
+  "scope": "all",
+  "section": "tocs",
+  "watermark": "9999999999999999999999999999999999999999999999999999999999999999",
+  "cursor": null,
+  "next_cursor": null,
+  "record_count": 1,
+  "records": [
+    {
+      "id": "toc:version:an-example-book:0123456789abcdef",
+      "version": "version:an-example-book:0123456789abcdef",
+      "content_revision": 2,
+      "draft": {
+        "entries": [
+          {
+            "id": "entry-1",
+            "label": "First chapter",
+            "kind": "chapter",
+            "contributors": [
+              {
+                "name": "Jane Doe",
+                "role": "author",
+                "author": "author:jane-doe",
+                "display_name": "J. Doe"
+              }
+            ],
+            "target": {
+              "type": "pdf",
+              "page": 3,
+              "page_label": "iii"
+            },
+            "children": [
+              {
+                "id": "entry-2",
+                "label": "Section",
+                "contributors": [],
+                "target": {
+                  "type": "epub",
+                  "href": "chapter.xhtml#part"
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "source_kind": "manual",
+        "source_fingerprint": "draft-fingerprint",
+        "content_hash": "draft-hash",
+        "stamp": "2026-01-04T00:00:00Z"
+      },
+      "published": null,
+      "origin": {
+        "id": 10,
+        "created_at": "2026-01-02T00:00:00Z",
+        "modified_at": "2026-01-05T00:00:00Z"
+      }
+    }
+  ],
+  "page_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+}

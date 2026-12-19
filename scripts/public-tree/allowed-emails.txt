@@ -1,0 +1,6 @@
+# Email addresses allowed everywhere in the public tree, one per line.
+# Addresses in reserved documentation domains (example.com/org/net and the
+# .test, .invalid, .example, .localhost and .local suffixes) and URL
+# userinfo are always accepted; files that reproduce upstream licence
+# contacts (lockfiles, third-party notices, licences) are exempt by path.
+# A real project address belongs here with the reason it is public.

@@ -1,0 +1,18 @@
+{
+    "code": "review_passage_changed",
+    "message": "Angielski tekst tego akapitu zmienił się od czasu, gdy go wczytałeś. Oto jego obecna treść.",
+    "data": {
+        "status": 409,
+        "passage": {
+            "key": "block:0.2:1",
+            "label": "Akapit 2",
+            "context": "Pod nagłówkiem „Miejsce”",
+            "format": "html",
+            "line_breaks": null,
+            "english": "<a href=\"https://iarf.net/about/\">International Association for Religious Freedom</a> was founded in <strong>1901</strong>.",
+            "text": "<a href=\"https://iarf.net/about/\">Międzynarodowe Stowarzyszenie ds. Wolności Religijnej</a> powstało w <strong>1900</strong> r.",
+            "fingerprint": "f0a2b3d4e5f60718293a4b5c6d7e8f90",
+            "live_fingerprint": "b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4"
+        }
+    }
+}

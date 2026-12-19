@@ -1,0 +1,72 @@
+services:
+    db:
+        image: mysql:8.0.45@sha256:4af1f8815716546f5b12410f7621f37f93db8dd11a184706ef59111930b8c2ff
+        environment:
+            MYSQL_DATABASE: ${FL_REHEARSAL_DB_NAME}
+            MYSQL_USER: ${FL_REHEARSAL_DB_USER}
+            MYSQL_PASSWORD: ${FL_REHEARSAL_DB_PASSWORD}
+            MYSQL_ROOT_PASSWORD: ${FL_REHEARSAL_DB_ROOT_PASSWORD}
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    'mysqladmin ping -h localhost -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent',
+                ]
+            interval: 3s
+            timeout: 5s
+            retries: 30
+            start_period: 10s
+        volumes:
+            - wordpress_db:/var/lib/mysql
+
+    wordpress:
+        image: wordpress:7.1.3-php8.2-apache@sha256:ebfc4b47343dec0494d947b87ff5fb557645552f1831bece71cb73ac3789b03e
+        depends_on:
+            db:
+                condition: service_healthy
+        environment:
+            WORDPRESS_DB_HOST: db:3306
+            WORDPRESS_DB_NAME: ${FL_REHEARSAL_DB_NAME}
+            WORDPRESS_DB_USER: ${FL_REHEARSAL_DB_USER}
+            WORDPRESS_DB_PASSWORD: ${FL_REHEARSAL_DB_PASSWORD}
+            WORDPRESS_TABLE_PREFIX: ${FL_REHEARSAL_TABLE_PREFIX:-wp_}
+        volumes:
+            - wordpress_files:/var/www/html
+
+    cli:
+        image: wordpress:cli-2.12.0-php8.2@sha256:837d55d02196b5f4c92d236317c6d089ab1471348b31d1708888d444a0390979
+        profiles: ['cli']
+        # The checkout/fixture parent and temporary archive may be owner-readable
+        # only. Root is confined to this disposable CLI container; HOME/cache stay
+        # under writable /tmp and neither host mount is writable.
+        user: '0:0'
+        depends_on:
+            db:
+                condition: service_healthy
+        environment:
+            WORDPRESS_DB_HOST: db:3306
+            WORDPRESS_DB_NAME: ${FL_REHEARSAL_DB_NAME}
+            WORDPRESS_DB_USER: ${FL_REHEARSAL_DB_USER}
+            WORDPRESS_DB_PASSWORD: ${FL_REHEARSAL_DB_PASSWORD}
+            WORDPRESS_TABLE_PREFIX: ${FL_REHEARSAL_TABLE_PREFIX:-wp_}
+            HOME: /tmp
+            WP_CLI_CACHE_DIR: /tmp/wp-cli-cache
+        working_dir: /var/www/html
+        entrypoint: ['wp']
+        volumes:
+            - wordpress_files:/var/www/html
+            # The archive lives in a new private /tmp directory on SELinux hosts;
+            # shared relabeling makes it readable across the repeated ephemeral CLI
+            # containers without weakening any secret/output mounts.
+            - ${FL_REHEARSAL_PLUGIN_ZIP}:/fixtures/package/free-library.zip:ro,z
+            - ../../scripts/verify-library-runtime.php:/fixtures/verify-library-runtime.php:ro,z
+            - ../fixtures/migration:/fixtures/migration:ro,z
+            - ./class-free-library-historical-image-marker-fixture.php:/fixtures/class-free-library-historical-image-marker-fixture.php:ro,z
+            # Reviewed synthetic manifests persist across actual CLI processes
+            # outside the public WordPress root; owned by this disposable project.
+            - youtube_manifests:/private-youtube
+
+volumes:
+    wordpress_db:
+    wordpress_files:
+    youtube_manifests:

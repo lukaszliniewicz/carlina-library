@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-08-22",
+  "state": "complete_locally_not_deployed",
+  "work_items": [
+    { "id": "P1-01", "state": "complete" },
+    { "id": "P1-02", "state": "complete" },
+    { "id": "P1-03", "state": "complete" },
+    { "id": "P1-04", "state": "complete" },
+    { "id": "P1-05", "state": "complete" },
+    { "id": "P1-06", "state": "complete" },
+    { "id": "P1-07", "state": "complete" },
+    { "id": "P1-08", "state": "complete" }
+  ],
+  "exit_gate": [
+    {
+      "id": "one_artifact_neutral_and_iarf_gateway_matrix",
+      "state": "satisfied_locally",
+      "evidence": [
+        "tests/integration/run-packaged-installation-matrix.sh",
+        "tests/packaged-installation-matrix-contract.test.mjs"
+      ]
+    },
+    {
+      "id": "wordpress_user_ownership_preserved",
+      "state": "satisfied",
+      "evidence": [
+        "docs/adr/0003-policy-vocabulary-and-legacy-mapping.md",
+        "tests/installation-context-contract.test.php",
+        "tests/capability-adoption-plan-contract.test.php"
+      ]
+    },
+    {
+      "id": "identity_creator_and_permissions_separated",
+      "state": "satisfied",
+      "evidence": [
+        "docs/adr/0001-additive-installation-context.md",
+        "docs/adr/0008-capability-vocabulary-before-assignment.md",
+        "tests/item-creator-presentation-adapter-contract.test.php"
+      ]
+    },
+    {
+      "id": "canonical_public_and_protected_delivery_policy",
+      "state": "satisfied_locally",
+      "evidence": [
+        "tests/item-read-policy-boundary-regression.php",
+        "tests/reader-delivery-regression.php",
+        "tests/uploads-media-delivery-regression.php",
+        "tests/media-capability-regression.php",
+        "tests/item-cover-policy-boundary-regression.php",
+        "tests/mcp-server.test.php"
+      ]
+    },
+    {
+      "id": "optional_authorities_fail_closed_and_adapter_owned",
+      "state": "satisfied_locally",
+      "evidence": [
+        "docs/adr/0006-lms-projection-authority-boundary.md",
+        "docs/adr/0009-lms-authoring-media-authority-boundary.md",
+        "tests/policy-optional-integrations.test.php",
+        "tests/lms-authoring-adapter-contract.test.php",
+        "tests/item-creator-presentation-adapter-contract.test.php"
+      ]
+    },
+    {
+      "id": "additive_existing_install_upgrade",
+      "state": "satisfied_locally",
+      "evidence": [
+        "tests/capability-adoption-plan-contract.test.php",
+        "tests/integration/run-migration-rehearsal.sh",
+        "docs/inventory/phase0-closure.v1.json"
+      ]
+    }
+  ],
+  "external_evidence": [
+    {
+      "id": "iarf_network_gateway_compatibility",
+      "state": "verified_locally",
+      "repository": "../iarf_network",
+      "source_commit": "37634ce07a357121593846ddf84fc0810e680289",
+      "paths": ["tests/lms_free_library_compatibility_contract_test.php"]
+    }
+  ],
+  "authority_boundaries": [
+    {
+      "id": "canonical_item_policy",
+      "contract_version": 1,
+      "operations": [
+        "metadata.view",
+        "discover",
+        "content.read",
+        "content.download",
+        "index"
+      ]
+    },
+    {
+      "id": "lms_projection_gateway",
+      "contract_version": 1,
+      "owner": "Network",
+      "failure_posture": "owned_and_legacy_owned_projections_fail_closed"
+    },
+    {
+      "id": "lms_authoring_gateway",
+      "contract_version": 1,
+      "owner": "Network",
+      "failure_posture": "finite_mutable_authority_fails_closed"
+    },
+    {
+      "id": "optional_host_adapters",
+      "owner": "Free Library compatibility boundary",
+      "failure_posture": "absent_hosts_preserve_neutral_runtime"
+    },
+    {
+      "id": "legacy_mcp_rest_bridge",
+      "owner": "Free Library REST routes",
+      "rest_namespace": "free-library/v1",
+      "mcp_latest_protocol_version": "2025-11-25",
+      "failure_posture": "typed_commands_and_abilities_deferred_to_phase_8"
+    }
+  ],
+  "carried_constraints": [
+    {
+      "id": "protected_setup_and_identity_writes",
+      "state": "deferred_by_design",
+      "planned_home": "Phase 2",
+      "reason": "Revisioned setup state, presets, capability adoption, and public identity/copy projection require protected commands and explicit adoption evidence."
+    },
+    {
+      "id": "durable_jobs_sources_and_provider_reconciliation",
+      "state": "deferred_by_design",
+      "planned_home": "Phase 3",
+      "reason": "Outboxes, retries, local and WebDAV source registries, scans, and provider cleanup require durable job semantics rather than request-time compatibility adapters."
+    },
+    {
+      "id": "native_collaboration_and_mutation_redesign",
+      "state": "deferred_by_design",
+      "planned_home": "Phase 5",
+      "reason": "Native workspaces, sharing, creator relationships, and collaborative mutation semantics must not change legacy behavior during policy extraction."
+    },
+    {
+      "id": "typed_commands_abilities_and_mcp_refactor",
+      "state": "deferred_by_design",
+      "planned_home": "Phase 8",
+      "reason": "The existing MCP remains a REST compatibility dispatcher until typed application commands and WordPress Abilities have their own versioned contracts."
+    },
+    {
+      "id": "production_lms_migration_and_readiness",
+      "state": "operator_authorization_required",
+      "planned_home": "Host production release gate",
+      "reason": "Local gateway contracts and packaged fixture evidence do not apply the backup-gated host migration or prove current production readiness."
+    },
+    {
+      "id": "public_release_decisions",
+      "state": "owner_decisions_required",
+      "planned_home": "Phase 2 public-release hygiene",
+      "reason": "RIGHTS-001, NOTICE-002, DOCS-004, GOV-005, and RELEASE-006 remain open."
+    }
+  ]
+}

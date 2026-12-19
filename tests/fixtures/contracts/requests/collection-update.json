@@ -1,0 +1,10 @@
+{
+    "path": "collections/1",
+    "method": "PUT",
+    "data": {
+        "title": "Contract Collection",
+        "description": "A synthetic collection, revised.",
+        "visibility": "public",
+        "display_mode": "subcollections"
+    }
+}

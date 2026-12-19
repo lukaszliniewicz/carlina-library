@@ -1,0 +1,8 @@
+{
+    "user_id": 7,
+    "language": "pl",
+    "role": "reviewer",
+    "scope": { "owner": "library", "refs": ["item.881"] },
+    "expires_at": "2027-01-31T23:59:59Z",
+    "note": "Jedna pozycja, do końca stycznia."
+}

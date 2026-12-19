@@ -1,0 +1,15 @@
+services:
+    fixture:
+        volumes:
+            - type: bind
+              source: ${FL_EDITORIAL_WP_CLI_PHAR}
+              target: /fixtures/wp-cli.phar
+              read_only: true
+              bind:
+                  selinux: z
+            - type: bind
+              source: ${FL_EDITORIAL_YOUTUBE_CLI_FIXTURE}
+              target: /fixtures/youtube-conversion-cli-rehearsal.php
+              read_only: true
+              bind:
+                  selinux: z

@@ -1,0 +1,15 @@
+{
+    "name": "free-library/phpstan-tools",
+    "description": "Pinned static-analysis tooling for the Free Library plugin",
+    "type": "project",
+    "license": "GPL-2.0-or-later",
+    "require-dev": {
+        "php-stubs/wordpress-stubs": "7.1.0",
+        "phpstan/phpstan": "2.3.1",
+        "szepeviktor/phpstan-wordpress": "2.0.4"
+    },
+    "config": {
+        "allow-plugins": false,
+        "sort-packages": true
+    }
+}

@@ -1,0 +1,28 @@
+{
+    "type": [
+        {
+            "value": "contract-type",
+            "count": 1
+        }
+    ],
+    "content_category": [
+        {
+            "value": "contract-category-a",
+            "count": 1
+        },
+        {
+            "value": "contract-category-b",
+            "count": 1
+        }
+    ],
+    "language": [
+        {
+            "value": "de",
+            "count": 1
+        },
+        {
+            "value": "en",
+            "count": 1
+        }
+    ]
+}

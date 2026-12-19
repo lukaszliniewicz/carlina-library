@@ -1,0 +1,269 @@
+# Carlina Library
+
+Carlina Library turns a WordPress site into a library that people can browse and
+read. You add books, articles, journals and recordings; visitors find them in a
+catalogue and read them in the browser, keeping their own highlights, notes and
+bookmarks as they go. You decide who sees each thing: everyone, your members, a
+group, a few named people or only you.
+
+![The catalogue of a small demo library: search, filters, and the first results shown as cards with their covers](docs/images/catalogue.png)
+
+You can try it without installing anything:
+[open the demo in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/lukaszliniewicz/carlina-library/main/playground/blueprint.json).
+The demo runs entirely in your browser with a few sample books. It is meant for
+browsing and reading: Playground stores its data in SQLite, which the plugin
+does not support yet, so editing may not work there
+([more about the demo](playground/README.md)).
+
+## Who it is for
+
+Carlina Library is written for two kinds of people, and one installation can
+serve either:
+
+- **Organisations, communities and publishers** that look after a collection
+  for their members or the public: an association's archive, a journal with
+  its back issues, a small publisher's list.
+- **Scholars and readers** with a research library of their own: books,
+  articles and scans, read in the browser with notes and citations, and shared
+  with nobody or with a few colleagues.
+
+The setup assistant offers presets for both, from **Personal vault** to
+**Organization library**. A preset only fills in ordinary settings, so
+every installation runs the same code and receives the same updates.
+
+## What it does
+
+|                                                                                                             |                                                                                                       |
+| ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| ![An item page with its cover, author, reading and download options, and description](docs/images/item.png) | ![The reader with a chapter of an EPUB open and the contents panel beside it](docs/images/reader.png) |
+
+- **A catalogue with depth.** Books, articles, journals and their issues, works
+  published in several parts, tables of contents with their own contributors,
+  and editions and translations linked to one another.
+- **Reading in the browser.** EPUB and PDF, with highlights, notes, citations
+  and the place you stopped; video and audio with captions. Each reader's
+  notes and progress stay private unless they choose to share them.
+- **Access that fits.** A new library publishes nothing until you say so.
+  After that, each item or collection can be open to the public, to all
+  members, to a group or to one person, and secret links are there when you
+  need them.
+- **More than one language.** Titles and descriptions can be translated and
+  reviewed, and the catalogue and reader are available in Dutch, German,
+  Hindi, Hungarian, Japanese and Polish as well as English.
+- **Collections you can show anywhere.** A collection can be embedded in any
+  post or page as a list or a carousel.
+- **Community features** when BuddyPress is installed: group libraries,
+  activity and notifications.
+- **Help from AI assistants, under your control.** An assistant connected
+  over MCP can search, catalogue and organise, always with the permissions of
+  the person it works for. The translations it drafts wait for review.
+- **Your data stays yours.** There is no hosted account and no telemetry, and
+  the whole catalogue can be exported in an open, documented format.
+
+It is deliberately not a lending system with DRM, a library management system
+with loans and circulation, or an OCR or conversion engine. Those jobs belong to
+other tools; the Library records where a file came from.
+
+## Where it is going
+
+The aim is a library that a single scholar and a large organisation can both
+run on an ordinary WordPress host, with the same code: private by default,
+complete without any outside service, and never holding anyone's books or data
+hostage. Heavier work such as importing thousands of files, making an audiobook
+or turning a scan into an EPUB should happen in separate, optional helpers, with
+an editor deciding what gets published.
+
+The next steps, roughly in order:
+
+1. **Getting material in.** Import a folder of files as draft items, then read
+   from Nextcloud.
+2. **Reading apps.** An OPDS catalogue for e-reader apps, and reading progress
+   synced with KOReader.
+3. **Storage.** One storage layer for local disk, S3 and WebDAV, with file
+   management.
+4. **A deeper catalogue.** Author records, contributor roles in search,
+   provenance, a workflow for periodicals, and a tool that checks the catalogue
+   for problems.
+5. **Derived editions.** Audiobooks, EPUBs made from scans and translated
+   editions, produced by external tools and attached with a record of where
+   they came from.
+6. **Easier installation.** A smoother setup assistant, a Docker Compose
+   bundle and a listing on WordPress.org.
+7. **Sharing.** Expiring links, invitations and moderation settings.
+8. **Assistants on WordPress's own foundations.** Moving the MCP server onto
+   the WordPress Abilities API, if a trial shows it works as well.
+
+## Getting started
+
+### What you need
+
+WordPress 6.9 or later and PHP 8.2 or later, with MySQL 8.0 or later, or MariaDB 10.6 or later.
+
+Most hosts already have the PHP extensions the plugin uses: `ZipArchive` and
+`DOM` for EPUBs, `OpenSSL` for encrypted and private files, `fileinfo` for
+checking uploads and `cURL` for fetching covers and talking to Google. A few
+optional extras make it better: `Imagick` or Poppler (`pdftoppm`, `pdfinfo` and
+`pdftohtml`) for PDF previews and outlines, `cwebp` for lighter cover images and
+`GD` as a fallback for image work. Without an optional extra the Library still
+runs and says which feature is missing when someone asks for it.
+
+To point the plugin at a particular Poppler installation, add this to
+`wp-config.php` (`pdftoppm` and `pdfinfo` must be in the same folder):
+
+```php
+define( 'FREE_LIBRARY_PDFTOPPM_BINARY', '/absolute/path/to/poppler/pdftoppm' );
+```
+
+Set it to `false` to use Imagick only.
+
+### Installing
+
+1. Download `free-library.zip` from the
+   [latest release](https://github.com/lukaszliniewicz/carlina-library/releases).
+   Each release also carries `SHA256SUMS.txt` and a software bill of materials.
+2. If you want to check the download, run `sha256sum -c SHA256SUMS.txt`, or
+   verify its build provenance with
+   `gh attestation verify free-library.zip --repo lukaszliniewicz/carlina-library`
+   ([details](docs/RELEASING.md)).
+3. In WordPress, go to **Plugins > Add New > Upload Plugin**, choose the ZIP,
+   then **Install Now** and **Activate**.
+
+The plugin works with your existing theme and leaves it as it is.
+
+### Setting it up
+
+After activation, follow the plugin's **Settings** link to the Library's
+management area (or go to `/?free_library_manage=1&tab=settings` on your site)
+and open **Installation setup**.
+
+![The setup assistant previewing what the Personal vault preset would change](docs/images/setup.png)
+
+Choose the preset closest to what you want. The assistant shows what each
+choice will change and applies it one confirmed step at a time: who can see the
+library, the catalogue page and which roles may do what. You can stop and come
+back later, and running it again on a library that is already set up adjusts it
+without replacing anything.
+
+The catalogue lives on an ordinary page with the `[free_library]` shortcode; the
+assistant can create that page or use one you already have. Then add your first
+items, or look books up by ISBN, and arrange them in collections. A new library
+publishes nothing until you open something up.
+
+### Embedding a collection
+
+Every collection has its own page in the catalogue.
+
+![A collection's page in the catalogue, with a collage of its covers and the items below](docs/images/collection.png)
+
+**Embed Collection** in the collection manager gives you a shortcode that shows
+it in any post or page as a list or a carousel:
+
+```text
+[free_library_collection id="123" display="carousel" width="90vw"]
+```
+
+`limit` (1 to 100) and `item_ids` (up to 100) narrow what is shown. Embedding
+never grants access: visitors see only what they are already allowed to see.
+[MCP.md](free-library/MCP.md#collection-embed-shortcodes) describes every
+option.
+
+### Optional connections
+
+| Connection            | What it adds                                               | How to switch it on                                                                                                                         |
+| --------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| BuddyPress            | Group libraries, activity and member directories           | Install BuddyPress; the Library notices it                                                                                                  |
+| Google Drive          | Keeping files and covers in Drive                          | Add a Google OAuth client in **Settings**, then connect the Drive account                                                                   |
+| YouTube               | Uploading and playing videos, with captions                | Add YouTube OAuth credentials in **Settings**, then connect the account                                                                     |
+| Google Books          | Book details for cataloguing                               | Add a Google Books API key; without one, Open Library is used                                                                               |
+| An AI assistant (MCP) | Searching, cataloguing and organising through an assistant | Create an Application Password for the assistant's user and point the MCP client at `https://your-site.example/wp-json/free-library/v1/mcp` |
+
+[External services](docs/EXTERNAL_SERVICES.md) lists every outside service the
+plugin can contact, what it sends and how to turn it off.
+
+## About the name
+
+The product is called Carlina Library, but the plugin keeps its older technical
+name, `free-library`, wherever changing it would break existing sites: the
+plugin folder and ZIP, the text domain, the REST namespace `free-library/v1`,
+the `[free_library]` shortcodes, and the stored tables, options and code
+prefixes. [ARCHITECTURE.md](ARCHITECTURE.md#names) explains each one.
+
+## Help and support
+
+Carlina Library is looked after by one maintainer, on a best-effort basis, and
+only the latest release is supported. If something does not work, please
+[open an issue](https://github.com/lukaszliniewicz/carlina-library/issues) with
+the version, what you did, and what you expected to happen. Please report
+security problems privately, as [SECURITY.md](SECURITY.md) describes.
+
+Further reading:
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) on contributing and the conduct expected
+- [ARCHITECTURE.md](ARCHITECTURE.md) on how the plugin is built and why
+- [API_REFERENCE.md](free-library/API_REFERENCE.md) on the REST API, with a
+  route index, filters and constants
+- [MCP.md](free-library/MCP.md) on the MCP server and its tools
+- [SUPPORT_MATRIX.md](docs/SUPPORT_MATRIX.md) on what has been tested
+- [RELEASING.md](docs/RELEASING.md) on how releases are made and verified
+
+## Development
+
+The PHP plugin lives in `free-library/`. The editor and reader are written in
+TypeScript and React in `src/` and built into `free-library/build/`. Tests are in
+`tests/`, and architecture records, inventories and support evidence in `docs/`.
+
+You need Node.js 22.22.2 or later in the 22 series, 24.15 or later in the 24
+series, or 26 and later (24.18.0 is the version the project is tested with), and
+PHP 8.2 or later. Install the locked dependencies:
+
+```sh
+npm ci
+composer --working-dir=free-library install
+composer --working-dir=tools/phpstan install
+composer --working-dir=tools/phpcs install
+```
+
+The everyday commands:
+
+```sh
+npm run build            # build the assets into free-library/build
+npm test                 # JavaScript and PHP contract and regression suites
+npm run quality          # formatting, lint, types, cycles and audits
+npm run check:phpstan    # static analysis (also check:phpstan:strict)
+npm run check:phpcs      # coding standards
+npm run zip              # the installable plugin archive
+```
+
+The baselines in `docs/inventory/` record existing debt and may only shrink;
+[STATIC_ANALYSIS.md](docs/STATIC_ANALYSIS.md) has the details.
+
+Translations use WP-CLI 2.12.0 and GNU gettext. The i18n script finds WP-CLI
+through `--wp-cli`, the `FREE_LIBRARY_WP_CLI` variable, or a
+`wp-cli-2.12.0.phar` under `~/.local/share/free-library-tools/` (or
+`$XDG_DATA_HOME/free-library-tools/`):
+
+```sh
+npm run i18n:update      # refresh the template after changing messages
+npm run i18n:merge       # bring the language files in step with it
+npm run i18n:compile     # check the language files and build MO and JSON files
+npm run i18n:check       # confirm everything is current
+```
+
+`npm run zip` also needs Python 3, Info-ZIP (`zip` and `unzip`), GNU gettext
+and WP-CLI 2.12.0, and stops if one of them is missing.
+
+`wp free-library source-schema` is an experimental command. It belongs to the
+import machinery that the coming folder import will use, and nothing in the
+plugin uses it yet.
+
+## Licence
+
+Carlina Library is free software, licensed under the
+[GNU General Public License, version 2 or later](LICENSE). Copyright (C)
+2024-2026 Lukasz Liniewicz. The release ZIP includes components under the
+Apache License 2.0 (PDF.js, localforage and the Google API client), so the
+plugin as distributed is conveyed under version 3 of the GPL or later. Each
+release carries an inventory of its components and their
+[licence notices](free-library/THIRD_PARTY_NOTICES.md).
+
+Carlina Library was originally developed for the International Association for Religious Freedom, whose [library](https://iarf.net/library/) runs on it.

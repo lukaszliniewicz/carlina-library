@@ -1,0 +1,100 @@
+{
+  "format": "carlina-library-catalogue",
+  "schema_version": 1,
+  "scope": "all",
+  "generated_at": "2026-12-19T10:00:00Z",
+  "settings": {
+    "catalogue_visibility": "public",
+    "access_visibility": "public",
+    "localization_enabled": true,
+    "variant_player_enabled": false,
+    "public_presentation": {
+      "schema_version": 1,
+      "presentation": {
+        "catalogue_name": "The Free Library",
+        "catalogue_summary": "Books, papers and media, freely shared."
+      }
+    },
+    "quick_filters": {
+      "enabled": true,
+      "filters": ["type", "language"]
+    },
+    "recommendations": {
+      "enabled": true,
+      "label": "Editorial selection",
+      "curator_name": "The editors",
+      "show_note": true
+    },
+    "highlights": {
+      "enabled": true,
+      "mode": "carousel",
+      "limit": 8,
+      "items": ["item:an-example-book", "item:a-periodical"],
+      "unresolved_count": 0
+    },
+    "public_languages": ["en", "pl", "de"]
+  },
+  "sections": [
+    {
+      "name": "languages",
+      "record_count": 3,
+      "watermark": "1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    {
+      "name": "terms",
+      "record_count": 12,
+      "watermark": "2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    {
+      "name": "authors",
+      "record_count": 4,
+      "watermark": "3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    {
+      "name": "collections",
+      "record_count": 2,
+      "watermark": "4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    {
+      "name": "collection_items",
+      "record_count": 3,
+      "watermark": "5555555555555555555555555555555555555555555555555555555555555555"
+    },
+    {
+      "name": "items",
+      "record_count": 5,
+      "watermark": "6666666666666666666666666666666666666666666666666666666666666666"
+    },
+    {
+      "name": "item_versions",
+      "record_count": 6,
+      "watermark": "7777777777777777777777777777777777777777777777777777777777777777"
+    },
+    {
+      "name": "item_relations",
+      "record_count": 1,
+      "watermark": "8888888888888888888888888888888888888888888888888888888888888888"
+    },
+    {
+      "name": "tocs",
+      "record_count": 2,
+      "watermark": "9999999999999999999999999999999999999999999999999999999999999999"
+    },
+    {
+      "name": "localizations",
+      "record_count": 2,
+      "watermark": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "name": "media",
+      "record_count": 7,
+      "watermark": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ],
+  "limits": {
+    "per_page_default": 100,
+    "per_page_max": 500,
+    "record_bytes": 2097152,
+    "page_bytes": 4194304
+  }
+}

@@ -1,0 +1,15 @@
+# Paths whose content is exempt from specific public-tree checks.
+# One pattern per line, in the same syntax as exclude.txt, optionally
+# followed by a tab and a reason starting with #.
+# A plain pattern exempts the path from checks marked allowListedPaths
+# (the home-path checks). A pattern starting with ! exempts the path from
+# every content check; that is only for checker files and their detection
+# fixtures, which must name the forbidden patterns to work.
+
+!scripts/public-tree/**	# The checker and its fixtures name the forbidden patterns
+free-library/build/pdf.worker.*.js	# Generated PDF.js worker: Emscripten's virtual /home/web_user filesystem path
+free-library/build/pdfjs-wasm/openjpeg_nowasm_fallback.js	# Generated OpenJPEG glue: Emscripten's virtual /home/web_user filesystem path
+scripts/audit-public-documentation.mjs	# The public-documentation checker names the path forms it rejects
+tests/deployment-packaging-safety.test.mjs	# Portability checker fixtures name rejected home paths
+tests/public-documentation-boundary.test.mjs	# Audit fixtures name rejected home paths
+tests/reading-workspace-regression.php	# Notes fixture contains a synthetic C:\Users\Ada path
