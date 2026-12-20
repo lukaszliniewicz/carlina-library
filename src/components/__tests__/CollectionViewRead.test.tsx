@@ -225,6 +225,41 @@ describe('owned collection detail reads', () => {
         expect(document.querySelector('[data-testid="item-2"]')).not.toBeNull();
     });
 
+    test('a jump to another entry of the same collection shows and keeps that entry own controls', async () => {
+        window.freeLibraryInitialState = { route: 'collection', params: { slug: 'one' } };
+        const seed = {
+            collection: normal({ item_count: 2, items: [{ id: 1 }, { id: 2 }] }),
+            items: [
+                itemFixture({ id: 1, title: 'Zeta congress' }),
+                itemFixture({ id: 2, title: 'Alpha' }),
+            ],
+        };
+        const searchBox = () =>
+            required(document.querySelector<HTMLInputElement>('input[type="search"]'));
+        const type = (value: string) =>
+            act(() => {
+                required(
+                    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set,
+                ).call(searchBox(), value);
+                searchBox().dispatchEvent(new Event('input', { bubbles: true }));
+            });
+        mockRoute.key = 'entry-a';
+        await render(seed);
+        type('congress');
+        // A later entry of the same collection, reached without unmounting the view.
+        mockRoute.key = 'entry-b';
+        await render(seed);
+        expect(searchBox().value).toBe('');
+        type('alpha');
+        // Back to the first entry straight from the history menu: still mounted.
+        mockRoute.key = 'entry-a';
+        await render(seed);
+        expect(searchBox().value).toBe('congress');
+        mockRoute.key = 'entry-b';
+        await render(seed);
+        expect(searchBox().value).toBe('alpha');
+    });
+
     test('removing a member drops its card and lowers the header count at once', async () => {
         window.freeLibraryInitialState = { route: 'collection', params: { slug: 'one' } };
         await render({

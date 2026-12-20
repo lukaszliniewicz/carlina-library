@@ -28,6 +28,8 @@ interface CollectionViewProps {
 interface CollectionControls {
     scope: CollectionReadScope;
     collectionId: number | null;
+    /** The history entry these controls belong to. */
+    entryKey: string;
     query: string;
     sort: 'collection' | 'title' | 'newest';
     shown: number;
@@ -37,9 +39,11 @@ interface CollectionControls {
 const emptyControls = (
     scope: CollectionReadScope,
     collectionId: number | null,
+    entryKey: string,
 ): CollectionControls => ({
     scope,
     collectionId,
+    entryKey,
     query: '',
     sort: 'collection',
     shown: LIBRARY_ITEM_PAGE_SIZE,
@@ -71,31 +75,36 @@ const CollectionView = ({ initialData }: CollectionViewProps) => {
     // Back from an item restores this entry's search, sort and depth.
     const scopeKey = entryScopeKey(scope);
     const startControls = (): CollectionControls => {
-        const base = emptyControls(scope, collectionId);
+        const base = emptyControls(scope, collectionId, entryKey);
         const saved = readEntryControls(entryKey);
         return saved && saved.scopeKey === scopeKey && saved.collectionId === collectionId
             ? { ...base, query: saved.query, sort: saved.sort, shown: saved.shown }
             : base;
     };
     const [storedControls, setControls] = useState(startControls);
-    const controls =
-        storedControls.scope === scope && storedControls.collectionId === collectionId
-            ? storedControls
-            : startControls();
+    // Controls belong to one read of one collection on one history entry; a jump
+    // to another entry of the same collection (the browser's history menu) keeps
+    // this view mounted but must show, and save, that entry's own controls.
+    const owns = (candidate: CollectionControls) =>
+        candidate.scope === scope &&
+        candidate.collectionId === collectionId &&
+        candidate.entryKey === entryKey;
+    const controls = owns(storedControls) ? storedControls : startControls();
     const { query, sort, shown, embedItemId } = controls;
     useEffect(() => {
         if (collectionId === null) return;
         saveEntryControls(entryKey, { scopeKey, collectionId, query, sort, shown });
     }, [entryKey, scopeKey, collectionId, query, sort, shown]);
-    const updateControls = (patch: Partial<Omit<CollectionControls, 'scope' | 'collectionId'>>) => {
+    const updateControls = (
+        patch: Partial<Omit<CollectionControls, 'scope' | 'collectionId' | 'entryKey'>>,
+    ) => {
         if (!isCurrent()) return;
         setControls((previous) => ({
-            ...(previous.scope === scope && previous.collectionId === collectionId
-                ? previous
-                : startControls()),
+            ...(owns(previous) ? previous : startControls()),
             ...patch,
             scope,
             collectionId,
+            entryKey,
         }));
     };
     const updateSort = (value: string) => {
