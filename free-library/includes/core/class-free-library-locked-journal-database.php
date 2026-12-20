@@ -160,6 +160,9 @@ abstract class Free_Library_Locked_Journal_Database {
 	 * @return bool
 	 */
 	protected function write( string $sql, array $args ): bool {
+		if ( $this->rollback_unconfirmed ) {
+			return false;
+		}
 		try {
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name comes only from constructor-validated prefix; all values are bound here.
 			$query = $this->wpdb->prepare( $sql, $args );

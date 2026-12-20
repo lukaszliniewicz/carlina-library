@@ -822,6 +822,10 @@ $refused_after_commit = $unconfirmed_commit_store->apply_page( $page( $unconfirm
 source_scan_store_same( $unconfirmed_commit_starts + 1, $unconfirmed_commit_db->transaction_start_count, 'after an unconfirmed rollback no further START TRANSACTION is issued' );
 source_scan_store_same( $unconfirmed_commit_writes, $unconfirmed_commit_db->write_count, 'after an unconfirmed rollback no further write is issued' );
 source_scan_store_same( 'transient_failure', $refused_after_commit['reason_code'], 'the refused operation reports its finite begin failure' );
+$refused_create_after_commit = $unconfirmed_commit_store->create_session( $create_request( 'scan_v1_refused_create_after_commit' ) );
+source_scan_store_same( 'rollback_unconfirmed', $refused_create_after_commit['reason_code'], 'create_session refuses after an unconfirmed rollback' );
+source_scan_store_same( $unconfirmed_commit_starts + 1, $unconfirmed_commit_db->transaction_start_count, 'the refused create_session issues no START TRANSACTION' );
+source_scan_store_same( $unconfirmed_commit_writes, $unconfirmed_commit_db->write_count, 'the refused create_session issues no write' );
 
 $thrown_rollback_db = new Source_Scan_Store_Fake_WPDB();
 $thrown_rollback_db->seed_source( $source_uuid );
@@ -840,5 +844,9 @@ $refused_after_throw = $thrown_rollback_store->apply_page( $page( $thrown_rollba
 source_scan_store_same( $thrown_rollback_starts + 1, $thrown_rollback_db->transaction_start_count, 'after a throwing rollback no further START TRANSACTION is issued' );
 source_scan_store_same( $thrown_rollback_writes, $thrown_rollback_db->write_count, 'after a throwing rollback no further write is issued' );
 source_scan_store_same( 'transient_failure', $refused_after_throw['reason_code'], 'the refused operation after a throw reports its finite begin failure' );
+$refused_create_after_throw = $thrown_rollback_store->create_session( $create_request( 'scan_v1_refused_create_after_throw' ) );
+source_scan_store_same( 'rollback_unconfirmed', $refused_create_after_throw['reason_code'], 'create_session refuses after a throwing rollback' );
+source_scan_store_same( $thrown_rollback_starts + 1, $thrown_rollback_db->transaction_start_count, 'the refused create_session issues no START TRANSACTION' );
+source_scan_store_same( $thrown_rollback_writes, $thrown_rollback_db->write_count, 'the refused create_session issues no write' );
 
 fwrite( STDOUT, "Stateful source scan store contract tests passed.\n" );

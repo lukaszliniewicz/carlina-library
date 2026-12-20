@@ -127,6 +127,11 @@ managed_copy_job_contract_assert( 'fail' === Free_Library_Managed_Copy_Job_Contr
 $authority_invalid = $authority_failure;
 $authority_invalid['reason_code'] = 'invalid_request';
 managed_copy_job_contract_assert( 'quarantine' === Free_Library_Managed_Copy_Job_Contract::from_authority_result( $authority_invalid )['outcome'], 'Authority invalid-request must quarantine.' );
+$authority_rollback = $authority_failure;
+$authority_rollback['reason_code'] = 'rollback_unconfirmed';
+managed_copy_job_contract_assert( is_array( Free_Library_Managed_Copy_Job_Contract::validate_authority_result( $authority_rollback ) ), 'An unconfirmed rollback authority result must validate.' );
+$rollback_retry = Free_Library_Managed_Copy_Job_Contract::from_authority_result( $authority_rollback );
+managed_copy_job_contract_assert( 'retry' === $rollback_retry['outcome'] && 'transient_failure' === $rollback_retry['reason_code'] && 60 === $rollback_retry['retry_delay_seconds'], 'An unconfirmed rollback authority result must retry, never quarantine.' );
 
 $managed_blob = array( 'schema_version' => 1, 'blob_id' => $blob_uuid, 'store_kind' => 'local_private', 'lifecycle_state' => 'available' );
 $managed_success = array( 'schema_version' => 1, 'state' => 'ok', 'application' => $descriptor, 'managed_blob' => $managed_blob, 'reason_code' => 'accepted' );

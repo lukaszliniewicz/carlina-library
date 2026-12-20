@@ -334,7 +334,7 @@ final class Free_Library_Source_Import_Application_Journal {
 					}
 				}
 				if ( ! $this->commit() ) {
-					return self::failure( 'transient_failure', 'unavailable' );
+					return $this->abort( 'transient_failure', 'unavailable' );
 				}
 				return self::success( $this->descriptor( $existing ) );
 			}
@@ -351,7 +351,7 @@ final class Free_Library_Source_Import_Application_Journal {
 				return $this->abort( 'transient_failure', 'unavailable' );
 			}
 			if ( ! $this->commit() ) {
-				return self::failure( 'transient_failure', 'unavailable' );
+				return $this->abort( 'transient_failure', 'unavailable' );
 			}
 			return self::success( $this->descriptor( $stored ) );
 		} catch ( Throwable $exception ) {
@@ -427,7 +427,7 @@ final class Free_Library_Source_Import_Application_Journal {
 				return self::direct_probe_failure( $this->rollback_reason( 'transient_failure' ) );
 			}
 			if ( ! $this->commit() ) {
-				return self::direct_probe_failure( 'transient_failure' );
+				return self::direct_probe_failure( $this->rollback_reason( 'transient_failure' ) );
 			}
 			return array(
 				'schema_version' => 1,
@@ -517,7 +517,7 @@ final class Free_Library_Source_Import_Application_Journal {
 					return $this->abort( 'conflict' === $proof ? 'conflict' : 'transient_failure', 'conflict' === $proof ? 'conflict' : 'unavailable' );
 				}
 				if ( ! $this->commit() ) {
-					return self::failure( 'transient_failure', 'unavailable' );
+					return $this->abort( 'transient_failure', 'unavailable' );
 				}
 				return self::success( $this->descriptor( $current ) );
 			}
@@ -555,7 +555,7 @@ final class Free_Library_Source_Import_Application_Journal {
 				return $this->abort( 'transient_failure', 'unavailable' );
 			}
 			if ( ! $this->commit() ) {
-				return self::failure( 'transient_failure', 'unavailable' );
+				return $this->abort( 'transient_failure', 'unavailable' );
 			}
 			return self::success( $this->descriptor( $after ) );
 		} catch ( Throwable $exception ) {
@@ -701,7 +701,7 @@ final class Free_Library_Source_Import_Application_Journal {
 			$proved = $this->reprove_stored( $tables, $current, $fresh_store, 'absent' );
 			if ( true === $proved ) {
 				if ( ! $this->commit() ) {
-					return self::reconciliation_failure( 'transient_failure' );
+					return $this->reconciliation_abort( 'transient_failure' );
 				}
 				return self::reconciliation_result( 'resume_required', $this->descriptor( $current ), 'accepted' );
 			}
@@ -711,7 +711,7 @@ final class Free_Library_Source_Import_Application_Journal {
 					return $this->reconciliation_abort( 'conflict' );
 				}
 				if ( ! $this->commit() ) {
-					return self::reconciliation_failure( 'transient_failure' );
+					return $this->reconciliation_abort( 'transient_failure' );
 				}
 				return self::reconciliation_result( 'recovery_required', $this->descriptor( $current ), $reason );
 			}
@@ -724,7 +724,7 @@ final class Free_Library_Source_Import_Application_Journal {
 				return $this->reconciliation_abort( 'transient_failure' );
 			}
 			if ( ! $this->commit() ) {
-				return self::reconciliation_failure( 'transient_failure' );
+				return $this->reconciliation_abort( 'transient_failure' );
 			}
 			return self::reconciliation_result( 'recovery_required', $this->descriptor( $after ), $reason );
 		} catch ( Throwable $e ) {
@@ -1033,8 +1033,13 @@ final class Free_Library_Source_Import_Application_Journal {
 				return $this->abort( 'transient_failure', 'unavailable' );
 			}
 			if ( 'begin_copy' === $operation ) {
-				if ( $replay && $this->commit() ) {
-					return self::success( $this->descriptor( $current ) );
+				if ( $replay ) {
+					if ( $this->commit() ) {
+						return self::success( $this->descriptor( $current ) );
+					}
+					if ( $this->rollback_unconfirmed ) {
+						return $this->abort( 'rollback_unconfirmed', 'unavailable' );
+					}
 				}
 				if ( 'prepared' !== $current['lifecycle_state'] || 1 !== $current['revision'] || null !== $current['managed_blob_uuid'] || null !== $current['binding_uuid'] ) {
 					return $this->abort( 'conflict', 'conflict' );
@@ -1047,7 +1052,7 @@ final class Free_Library_Source_Import_Application_Journal {
 					return $this->abort( 'transient_failure', 'unavailable' );
 				}
 				if ( ! $this->commit() ) {
-					return self::failure( 'transient_failure', 'unavailable' );
+					return $this->abort( 'transient_failure', 'unavailable' );
 				}
 				return self::success( $this->descriptor( $after ) );
 			}
@@ -1057,8 +1062,13 @@ final class Free_Library_Source_Import_Application_Journal {
 				return $this->abort( 'conflict' === $blob ? 'conflict' : 'transient_failure', 'conflict' === $blob ? 'conflict' : 'unavailable' );
 			}
 			if ( 'record_blob_ready' === $operation ) {
-				if ( $replay && $current['managed_blob_uuid'] === $blob['blob_uuid'] && $this->commit() ) {
-					return self::success( $this->descriptor( $current ) );
+				if ( $replay && $current['managed_blob_uuid'] === $blob['blob_uuid'] ) {
+					if ( $this->commit() ) {
+						return self::success( $this->descriptor( $current ) );
+					}
+					if ( $this->rollback_unconfirmed ) {
+						return $this->abort( 'rollback_unconfirmed', 'unavailable' );
+					}
 				}
 				if ( 'copying' !== $current['lifecycle_state'] || 2 !== $current['revision'] || null !== $current['managed_blob_uuid'] || null !== $current['binding_uuid'] ) {
 					return $this->abort( 'conflict', 'conflict' );
@@ -1071,15 +1081,20 @@ final class Free_Library_Source_Import_Application_Journal {
 					return $this->abort( 'transient_failure', 'unavailable' );
 				}
 				if ( ! $this->commit() ) {
-					return self::failure( 'transient_failure', 'unavailable' );
+					return $this->abort( 'transient_failure', 'unavailable' );
 				}
 				return self::success( $this->descriptor( $after ) );
 			}
 
 			if ( 'applied' === $current['lifecycle_state'] && 4 === $current['revision'] && $current['managed_blob_uuid'] === $blob['blob_uuid'] && null !== $current['binding_uuid'] ) {
 				$binding = $this->bindings( $tables, $current['target_item_id'], $current['target_item_version_id'] );
-				if ( is_array( $binding ) && $this->same_applied_binding( $binding, $current, $actor ) && $this->commit() ) {
-					return self::success( $this->descriptor( $current ) );
+				if ( is_array( $binding ) && $this->same_applied_binding( $binding, $current, $actor ) ) {
+					if ( $this->commit() ) {
+						return self::success( $this->descriptor( $current ) );
+					}
+					if ( $this->rollback_unconfirmed ) {
+						return $this->abort( 'rollback_unconfirmed', 'unavailable' );
+					}
 				}
 				return $this->abort( 'conflict', 'conflict' );
 			}
@@ -1119,7 +1134,7 @@ final class Free_Library_Source_Import_Application_Journal {
 				return $this->abort( 'transient_failure', 'unavailable' );
 			}
 			if ( ! $this->commit() ) {
-				return self::failure( 'transient_failure', 'unavailable' );
+				return $this->abort( 'transient_failure', 'unavailable' );
 			}
 			return self::success( $this->descriptor( $after ) );
 		} catch ( Throwable $e ) {
@@ -2639,6 +2654,9 @@ final class Free_Library_Source_Import_Application_Journal {
 	 * @return bool
 	 */
 	private function write( string $sql, array $args ): bool {
+		if ( $this->rollback_unconfirmed ) {
+			return false;
+		}
 		try {
             // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Constructor-validated table identifiers; values are prepared directly below.
 			$q = $this->wpdb->prepare( $sql, $args );

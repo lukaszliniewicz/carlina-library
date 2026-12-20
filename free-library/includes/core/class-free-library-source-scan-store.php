@@ -129,6 +129,9 @@ final class Free_Library_Source_Scan_Store {
 		if ( null !== $failure || null === $tables ) {
 			return $failure ?? self::failure( 'invalid_request' );
 		}
+		if ( $this->rollback_unconfirmed ) {
+			return self::failure( 'rollback_unconfirmed', 'unavailable' );
+		}
 		$existing = $this->read_session( $tables, $candidate['scan_fingerprint'] );
 		if ( 'accepted' === $existing['state'] ) {
 			return self::same_create( $existing['row'], $candidate ) ? self::success( $this->descriptor( $existing['row'] ) ) : self::failure( 'conflict', 'conflict' );
@@ -1729,6 +1732,9 @@ final class Free_Library_Source_Scan_Store {
 	 * @param array<array-key,mixed> $args Raw bound SQL argument cells.
 	 */
 	private function write( string $sql, array $args ): bool {
+		if ( $this->rollback_unconfirmed ) {
+			return false;
+		}
 		try {
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- SQL is assembled from fixed text and validated table names; all data values are bound.
 			$query = $this->wpdb->prepare( $sql, $args );

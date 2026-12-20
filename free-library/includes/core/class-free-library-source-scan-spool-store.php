@@ -1509,6 +1509,9 @@ final class Free_Library_Source_Scan_Spool_Store {
 	 * @param array<array-key,mixed> $args Raw bound SQL argument cells.
 	 */
 	private function write( string $sql, array $args ): bool {
+		if ( $this->rollback_unconfirmed ) {
+			return false;
+		}
 		try {
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- SQL is assembled only from fixed text and validated table identifiers; all values are bound here.
 			$query = $this->wpdb->prepare( $sql, $args );

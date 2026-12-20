@@ -208,7 +208,7 @@ final class Free_Library_Managed_Copy_Job_Child {
 	 * @return array<string,mixed> Finite authority failure result.
 	 */
 	private static function authority_failure( string $reason ): array {
-		$reason = in_array( $reason, array( 'invalid_request', 'not_ready', 'not_found', 'forbidden', 'conflict', 'transient_failure' ), true ) ? $reason : 'transient_failure';
+		$reason = in_array( $reason, array( 'invalid_request', 'not_ready', 'not_found', 'forbidden', 'conflict', 'transient_failure', 'rollback_unconfirmed' ), true ) ? $reason : 'transient_failure';
 		return array(
 			'schema_version'                  => 1,
 			'state'                           => 'conflict' === $reason ? 'conflict' : ( in_array( $reason, array( 'invalid_request', 'not_found', 'forbidden' ), true ) ? 'failed' : 'unavailable' ),

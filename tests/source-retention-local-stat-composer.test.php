@@ -239,4 +239,13 @@ $registry_result = ( new Free_Library_Source_Retention_Local_Stat_Composer( $reg
 retention_local_stat_composer_same( array( 'unavailable', 'not_found' ), array( $registry_result['state'], $registry_result['reason_code'] ), 'Registry absence is bounded.' );
 retention_local_stat_composer_same( 0, count( $registry_journal->finalize_calls ), 'Registry failure never finalizes.' );
 
+$rollback_journal = new Retention_Local_Stat_Composer_Test_Journal(
+	array( 'schema_version' => 1, 'state' => 'unavailable', 'authority' => null, 'fact' => null, 'reason_code' => 'rollback_unconfirmed' ),
+	retention_local_stat_composer_fact( 'object_not_found' )
+);
+$rollback_registry = new Retention_Local_Stat_Composer_Test_Registry( retention_local_stat_composer_registry_result( new Retention_Local_Stat_Composer_Test_Source(), $admission ) );
+$rollback_result = ( new Free_Library_Source_Retention_Local_Stat_Composer( $rollback_registry, $rollback_journal ) )->record( retention_local_stat_composer_request( $authority ) );
+retention_local_stat_composer_same( array( 'unavailable', 'rollback_unconfirmed' ), array( $rollback_result['state'], $rollback_result['reason_code'] ), 'An unconfirmed rollback authority reason survives the composer.' );
+retention_local_stat_composer_same( 0, count( $rollback_journal->finalize_calls ), 'An unconfirmed rollback never finalizes.' );
+
 echo "source-retention-local-stat-composer: ok\n";

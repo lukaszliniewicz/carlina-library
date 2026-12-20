@@ -525,7 +525,7 @@ final class Free_Library_Source_Retention_Local_Stat_Contract {
 	private static function failure_compatible( $state, $reason ): bool {
 		return ( 'failed' === $state && in_array( $reason, array( 'invalid_request', 'not_found' ), true ) )
 			|| ( 'conflict' === $state && 'conflict' === $reason )
-			|| ( 'unavailable' === $state && in_array( $reason, array( 'not_ready', 'transient_failure' ), true ) );
+			|| ( 'unavailable' === $state && in_array( $reason, array( 'not_ready', 'transient_failure', 'rollback_unconfirmed' ), true ) );
 	}
 
 	/**

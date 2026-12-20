@@ -2120,6 +2120,9 @@ final class Free_Library_Source_Retention_Journal {
 	 * @return bool
 	 */
 	private function write( string $sql, array $args ): bool {
+		if ( $this->rollback_unconfirmed ) {
+			return false;
+		}
 		try {
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Callers provide fixed statements whose identifiers come only from the validated table map; every value is bound here.
 			$query = $this->wpdb->prepare( $sql, $args );

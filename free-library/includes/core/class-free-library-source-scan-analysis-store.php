@@ -1791,6 +1791,9 @@ final class Free_Library_Source_Scan_Analysis_Store {
 	 * @return bool
 	 */
 	private function write( string $sql, array $args ): bool {
+		if ( $this->rollback_unconfirmed ) {
+			return false;
+		}
 		try {
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- SQL is fixed text plus constructor-validated table names; all values are bound here.
 			$query = $this->wpdb->prepare( $sql, $args );

@@ -407,4 +407,11 @@ retention_quarantine_composer_same( array( 'failed', 'invalid_request' ), array(
 retention_quarantine_composer_same( 0, $invalid_journal->authority_calls, 'Invalid command makes zero authority calls.' );
 retention_quarantine_composer_same( 0, count( $invalid_journal->finalize_calls ), 'Invalid command never finalizes.' );
 
+$rollback_authority_journal = new Retention_Quarantine_Composer_Test_Journal(
+	array( 'schema_version' => 1, 'state' => 'unavailable', 'mode' => null, 'authority' => null, 'reason_code' => 'rollback_unconfirmed' ),
+	$final_result
+);
+$rollback_authority_result = ( new Free_Library_Source_Retention_Quarantine_Composer( new Retention_Quarantine_Composer_Test_Registry( retention_quarantine_composer_registry_result( new Retention_Quarantine_Composer_Test_Source(), $admission ) ), $rollback_authority_journal ) )->quarantine( $command );
+retention_quarantine_composer_same( array( 'unavailable', 'rollback_unconfirmed' ), array( $rollback_authority_result['state'], $rollback_authority_result['reason_code'] ), 'An unconfirmed rollback authority reason survives the composer.' );
+
 echo "source-retention-quarantine-composer: ok\n";

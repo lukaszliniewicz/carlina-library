@@ -291,7 +291,7 @@ final class Free_Library_Source_Import_Managed_Copy_Reconciler {
 				'result' => self::failure( 'conflict' ),
 			);
 		}
-		if ( 'unavailable' === $state && in_array( $reason, array( 'not_ready', 'not_found', 'transient_failure' ), true ) ) {
+		if ( 'unavailable' === $state && in_array( $reason, array( 'not_ready', 'not_found', 'transient_failure', 'rollback_unconfirmed' ), true ) ) {
 			return array(
 				'state'  => 'failure',
 				'result' => self::failure( $reason ),

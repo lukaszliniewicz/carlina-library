@@ -373,7 +373,7 @@ final class Free_Library_Source_Retention_Local_Stat_Composer {
 			'schema_version' => self::SCHEMA_VERSION,
 			'state'          => in_array( $state, $states, true ) ? $state : 'unavailable',
 			'case'           => null,
-			'reason_code'    => in_array( $reason, array( 'invalid_request', 'not_ready', 'not_found', 'conflict', 'transient_failure' ), true ) ? $reason : 'transient_failure',
+			'reason_code'    => in_array( $reason, array( 'invalid_request', 'not_ready', 'not_found', 'conflict', 'transient_failure', 'rollback_unconfirmed' ), true ) ? $reason : 'transient_failure',
 		);
 	}
 }

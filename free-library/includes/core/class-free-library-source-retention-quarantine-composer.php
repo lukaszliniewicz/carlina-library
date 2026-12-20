@@ -428,8 +428,8 @@ final class Free_Library_Source_Retention_Quarantine_Composer {
 	 */
 	private static function result( string $state, string $reason ): array {
 		$states  = array( 'failed', 'conflict', 'unavailable' );
-		$reasons = array( 'invalid_request', 'not_found', 'forbidden', 'conflict', 'not_ready', 'transient_failure' );
-		if ( ! in_array( $state, $states, true ) || ! in_array( $reason, $reasons, true ) || ( 'failed' === $state && ! in_array( $reason, array( 'invalid_request', 'not_found', 'forbidden' ), true ) ) || ( 'conflict' === $state && 'conflict' !== $reason ) || ( 'unavailable' === $state && ! in_array( $reason, array( 'not_ready', 'transient_failure' ), true ) ) ) {
+		$reasons = array( 'invalid_request', 'not_found', 'forbidden', 'conflict', 'not_ready', 'transient_failure', 'rollback_unconfirmed' );
+		if ( ! in_array( $state, $states, true ) || ! in_array( $reason, $reasons, true ) || ( 'failed' === $state && ! in_array( $reason, array( 'invalid_request', 'not_found', 'forbidden' ), true ) ) || ( 'conflict' === $state && 'conflict' !== $reason ) || ( 'unavailable' === $state && ! in_array( $reason, array( 'not_ready', 'transient_failure', 'rollback_unconfirmed' ), true ) ) ) {
 			$state  = 'unavailable';
 			$reason = 'transient_failure';
 		}

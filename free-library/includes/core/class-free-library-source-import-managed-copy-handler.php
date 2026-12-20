@@ -334,7 +334,7 @@ final class Free_Library_Source_Import_Managed_Copy_Handler {
 			);
 		}
 		if ( 'recovery_required' === ( $result['state'] ?? null ) ) {
-			if ( ! self::valid_recovery_authority( $result['authority'] ?? null, $request ) || ! in_array( $result['reason_code'] ?? null, array( 'forbidden', 'conflict', 'transient_failure' ), true ) ) {
+			if ( ! self::valid_recovery_authority( $result['authority'] ?? null, $request ) || ! in_array( $result['reason_code'] ?? null, array( 'forbidden', 'conflict', 'transient_failure', 'rollback_unconfirmed' ), true ) ) {
 				return array(
 					'state'  => 'unavailable',
 					'result' => self::result( 'unavailable', null, null, 'transient_failure' ),

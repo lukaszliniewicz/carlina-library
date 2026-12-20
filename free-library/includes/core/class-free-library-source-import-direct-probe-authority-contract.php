@@ -170,7 +170,7 @@ final class Free_Library_Source_Import_Direct_Probe_Authority_Contract {
 		if ( 'ok' !== ( $result['state'] ?? null ) ) {
 			return in_array( $result['state'] ?? null, array( 'failed', 'conflict', 'unavailable' ), true )
 				&& null === ( $result['authority'] ?? null )
-				&& in_array( $result['reason_code'] ?? null, array( 'invalid_request', 'not_ready', 'not_found', 'conflict', 'transient_failure' ), true );
+				&& in_array( $result['reason_code'] ?? null, array( 'invalid_request', 'not_ready', 'not_found', 'conflict', 'transient_failure', 'rollback_unconfirmed' ), true );
 		}
 
 		$authority = $result['authority'] ?? null;

@@ -40,7 +40,7 @@ final class Free_Library_Managed_Copy_Job_Contract {
 	 *
 	 * @var array<int,string> Finite reason codes accepted for journal authority results.
 	 */
-	const AUTHORITY_REASONS = array( 'accepted', 'invalid_request', 'forbidden', 'unsupported', 'not_ready', 'not_found', 'conflict', 'transient_failure' );
+	const AUTHORITY_REASONS = array( 'accepted', 'invalid_request', 'forbidden', 'unsupported', 'not_ready', 'not_found', 'conflict', 'transient_failure', 'rollback_unconfirmed' );
 	/**
 	 * Finite states accepted for managed-copy operation results.
 	 *
@@ -237,7 +237,7 @@ final class Free_Library_Managed_Copy_Job_Contract {
 		if ( 'invalid_request' === $reason ) {
 			return self::quarantine( 'authority_invalid_request' );
 		}
-		if ( 'unavailable' === $validated['state'] || in_array( $reason, array( 'not_ready', 'transient_failure', 'conflict' ), true ) ) {
+		if ( 'unavailable' === $validated['state'] || in_array( $reason, array( 'not_ready', 'transient_failure', 'rollback_unconfirmed', 'conflict' ), true ) ) {
 			return self::retry( 'authority_' . $reason );
 		}
 		if ( in_array( $reason, array( 'not_found', 'forbidden', 'unsupported' ), true ) ) {
@@ -260,7 +260,7 @@ final class Free_Library_Managed_Copy_Job_Contract {
 		if ( 'ok' === $validated['state'] && 'accepted' === $validated['reason_code'] ) {
 			return self::complete();
 		}
-		if ( in_array( $validated['state'], array( 'unavailable', 'recovery_required', 'conflict' ), true ) || in_array( $validated['reason_code'], array( 'conflict', 'not_ready', 'transient_failure' ), true ) ) {
+		if ( in_array( $validated['state'], array( 'unavailable', 'recovery_required', 'conflict' ), true ) || in_array( $validated['reason_code'], array( 'conflict', 'not_ready', 'transient_failure', 'rollback_unconfirmed' ), true ) ) {
 			return self::retry( 'managed_copy_' . ( in_array( $validated['state'], array( 'unavailable', 'recovery_required', 'conflict' ), true ) ? $validated['state'] : $validated['reason_code'] ) );
 		}
 		return self::fail( 'managed_copy_' . $validated['reason_code'] );

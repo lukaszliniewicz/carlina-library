@@ -2379,6 +2379,9 @@ final class Free_Library_Source_Import_Review_Journal {
 	 * @return bool
 	 */
 	private function write( string $sql, array $args ): bool {
+		if ( $this->rollback_unconfirmed ) {
+			return false;
+		}
 		try {
 			/* phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Constructor-validated table identifiers and bound values are prepared immediately below. */
 			$query = $this->wpdb->prepare( $sql, $args );

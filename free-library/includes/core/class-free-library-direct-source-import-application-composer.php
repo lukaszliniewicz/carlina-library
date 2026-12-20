@@ -470,7 +470,7 @@ final class Free_Library_Direct_Source_Import_Application_Composer {
 	 * @return bool Whether the reason belongs to the allowed vocabulary.
 	 */
 	private static function finite_reason( $value ): bool {
-		return is_string( $value ) && in_array( $value, array( 'accepted', 'invalid_request', 'forbidden', 'not_ready', 'not_found', 'conflict', 'transient_failure' ), true );
+		return is_string( $value ) && in_array( $value, array( 'accepted', 'invalid_request', 'forbidden', 'not_ready', 'not_found', 'conflict', 'transient_failure', 'rollback_unconfirmed' ), true );
 	}
 
 	/**
