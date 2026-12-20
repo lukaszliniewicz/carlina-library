@@ -34,6 +34,10 @@ final class Source_Scan_Analysis_Fake_WPDB {
 	public $in_transaction = false;
 	public $fail_next_write = null;
 	public $fail_next_read = null;
+	public $commit_mode = null;
+	public $rollback_mode = null;
+	public $rollback_count = 0;
+	public $transaction_start_count = 0;
 	private $snapshot = null;
 	private $prepared = array();
 	private $token = 0;
@@ -59,13 +63,27 @@ final class Source_Scan_Analysis_Fake_WPDB {
 			if ( $this->in_transaction ) { $this->last_error = 'nested transaction'; return false; }
 			$this->snapshot = array( $this->analyses, $this->candidates, $this->next_analysis_id, $this->next_candidate_id );
 			$this->in_transaction = true;
+			++$this->transaction_start_count;
 			return 0;
 		}
 		if ( 'ROLLBACK AND NO CHAIN NO RELEASE' === $query ) {
+			++$this->rollback_count;
+			if ( 'throw' === $this->rollback_mode ) { $this->rollback_mode = null; throw new RuntimeException( 'rollback transport failure' ); }
+			if ( 'error' === $this->rollback_mode ) { $this->rollback_mode = null; $this->last_error = 'rollback failed'; return false; }
+			if ( 'false' === $this->rollback_mode ) { $this->rollback_mode = null; return false; }
 			if ( $this->in_transaction && is_array( $this->snapshot ) ) { list( $this->analyses, $this->candidates, $this->next_analysis_id, $this->next_candidate_id ) = $this->snapshot; }
 			$this->snapshot = null; $this->in_transaction = false; return 0;
 		}
-		if ( 'COMMIT AND NO CHAIN NO RELEASE' === $query ) { $this->snapshot = null; $this->in_transaction = false; return 0; }
+		if ( 'COMMIT AND NO CHAIN NO RELEASE' === $query ) {
+			if ( 'open' === $this->commit_mode ) { $this->commit_mode = null; $this->last_error = 'commit failed'; return false; }
+			if ( 'rolled_back' === $this->commit_mode ) {
+				$this->commit_mode = null;
+				if ( is_array( $this->snapshot ) ) { list( $this->analyses, $this->candidates, $this->next_analysis_id, $this->next_candidate_id ) = $this->snapshot; }
+				$this->snapshot = null; $this->in_transaction = false; $this->last_error = 'ambiguous rollback'; return false;
+			}
+			if ( 'committed' === $this->commit_mode ) { $this->commit_mode = null; $this->snapshot = null; $this->in_transaction = false; $this->last_error = 'ambiguous commit'; return false; }
+			$this->snapshot = null; $this->in_transaction = false; return 0;
+		}
 		$prepared = $this->prepared[ $query ] ?? null;
 		if ( ! is_array( $prepared ) ) { $this->last_error = 'unprepared query'; return false; }
 		$sql = $prepared['query']; $args = $prepared['args'];
@@ -282,4 +300,40 @@ $db->fail_next_read = 'source_scan_sessions';
 $uncertain_review = $store->review_status( array( 'schema_version' => 1, 'scan_ref' => $scan_ref, 'analysis_contract_version' => 1, 'analysis_policy_fingerprint' => 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' ) ); source_scan_analysis_same( 'unavailable', $uncertain_review['state'], 'uncertain review reads fail closed as unavailable' ); source_scan_analysis_same( 'transient_failure', $uncertain_review['reason_code'], 'uncertain review uses the finite transient reason' );
 $not_ready = new Free_Library_Source_Scan_Analysis_Store( $db, 'wp_', static function (): array { return array(); } ); source_scan_analysis_same( 'not_ready', $not_ready->inspect( array( 'schema_version' => 1, 'scan_ref' => $scan_ref, 'entry_fingerprint' => $entry_one_fp, 'analysis_contract_version' => 1, 'analysis_policy_fingerprint' => 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' ) )['reason_code'], 'schema v11 verification is a hard read gate' );
 source_scan_analysis_same( $writes + 5, $db->write_count, 'failed validation never writes and only four analyses plus one candidate were persisted' );
+
+$fault_uuid_counter = 0;
+$fault_uuid = static function () use ( &$fault_uuid_counter ) {
+	++$fault_uuid_counter;
+	return sprintf( '99999999-9999-4999-8999-%012x', $fault_uuid_counter );
+};
+$commit_fault_store = new Free_Library_Source_Scan_Analysis_Store( $db, 'wp_', $verifier, $fault_uuid, static function () use ( $timestamp ) { return $timestamp; } );
+$db->commit_mode = 'open';
+$db->rollback_mode = 'false';
+$commit_fault_starts = $db->transaction_start_count;
+$commit_fault_rollbacks = $db->rollback_count;
+$commit_fault_result = $commit_fault_store->record( $request( $entry_one_fp, $analysis( str_repeat( 'e', 64 ) ), str_repeat( 'e', 64 ) ) );
+source_scan_analysis_same( 'rollback_unconfirmed', $commit_fault_result['reason_code'], 'a failed commit with an unconfirmed rollback reports rollback_unconfirmed' );
+source_scan_analysis_same( 'unavailable', $commit_fault_result['state'], 'an unconfirmed rollback is an unavailable outcome' );
+source_scan_analysis_same( $commit_fault_rollbacks + 1, $db->rollback_count, 'the failed commit issues exactly one rollback' );
+$db->in_transaction = false;
+$commit_fault_writes = $db->write_count;
+$refused_after_commit = $commit_fault_store->record( $request( $entry_one_fp, $analysis( str_repeat( 'e', 64 ) ), str_repeat( 'f', 64 ) ) );
+source_scan_analysis_same( $commit_fault_starts + 1, $db->transaction_start_count, 'after an unconfirmed rollback no further START TRANSACTION is issued' );
+source_scan_analysis_same( $commit_fault_writes, $db->write_count, 'after an unconfirmed rollback no further write is issued' );
+source_scan_analysis_same( 'transient_failure', $refused_after_commit['reason_code'], 'the refused operation reports its finite begin failure' );
+
+$throw_fault_store = new Free_Library_Source_Scan_Analysis_Store( $db, 'wp_', $verifier, $fault_uuid, static function () use ( $timestamp ) { return $timestamp; } );
+$db->fail_next_write = 'analysis_insert';
+$db->rollback_mode = 'throw';
+$throw_fault_starts = $db->transaction_start_count;
+$throw_fault_result = $throw_fault_store->record( $request( $entry_one_fp, $analysis( str_repeat( 'e', 64 ) ), str_repeat( 'd', 64 ) ) );
+source_scan_analysis_same( 'rollback_unconfirmed', $throw_fault_result['reason_code'], 'a mid-operation write failure whose rollback throws reports rollback_unconfirmed: ' . var_export( $throw_fault_result, true ) );
+source_scan_analysis_same( 'unavailable', $throw_fault_result['state'], 'a throwing rollback is an unavailable outcome' );
+$db->in_transaction = false;
+$throw_fault_writes = $db->write_count;
+$refused_after_throw = $throw_fault_store->record( $request( $entry_one_fp, $analysis( str_repeat( 'e', 64 ) ), str_repeat( 'f', 64 ) ) );
+source_scan_analysis_same( $throw_fault_starts + 1, $db->transaction_start_count, 'after a throwing rollback no further START TRANSACTION is issued' );
+source_scan_analysis_same( $throw_fault_writes, $db->write_count, 'after a throwing rollback no further write is issued' );
+source_scan_analysis_same( 'transient_failure', $refused_after_throw['reason_code'], 'the refused operation after a throw reports its finite begin failure' );
+
 fwrite( STDOUT, "source-scan-analysis-store: ok\n" );

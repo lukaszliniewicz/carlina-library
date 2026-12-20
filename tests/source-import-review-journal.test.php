@@ -80,6 +80,7 @@ final class Source_Import_Journal_Fake_WPDB {
 	public $fail_start_transaction = false;
 	public $fail_commit = false;
 	public $commit_durable = false;
+	public $rollback_mode = null;
 	public $fail_header = false;
 	public $fail_entry_on = null;
 	public $fail_savepoint = false;
@@ -136,6 +137,19 @@ final class Source_Import_Journal_Fake_WPDB {
 		}
 		if ( 'ROLLBACK AND NO CHAIN NO RELEASE' === $query ) {
 			++$this->rollback_count;
+			if ( 'throw' === $this->rollback_mode ) {
+				$this->rollback_mode = null;
+				throw new RuntimeException( 'rollback transport failure' );
+			}
+			if ( 'error' === $this->rollback_mode ) {
+				$this->rollback_mode = null;
+				$this->last_error = 'rollback failed';
+				return false;
+			}
+			if ( 'false' === $this->rollback_mode ) {
+				$this->rollback_mode = null;
+				return false;
+			}
 			if ( is_array( $this->snapshot ) ) {
 				list( $this->reviews, $this->review_entries, $this->next_review, $this->next_entry, $this->entry_write_attempt ) = $this->snapshot;
 			}
@@ -1082,4 +1096,37 @@ $shared_session = Free_Library_Source_Row_Admission::normalize_review_session( $
 source_import_journal_assert( is_array( $shared_session ) && (int) $shared_session['id'] === (int) $fixture['db']->sessions[0]['id'], 'the shared row admission normalizes the journal compact session row' );
 
 source_import_journal_assert_clean( $db, 'final shared fixture' );
+
+$commit_fault_fixture = source_import_journal_fixture( array( array() ) );
+$commit_fault_db = $commit_fault_fixture['db'];
+$commit_fault_db->fail_commit = true;
+$commit_fault_db->rollback_mode = 'false';
+$commit_fault_journal = source_import_journal_new( $commit_fault_db, $schema_ready, array( 'abababab-abab-4bab-8bab-abababababab' ) );
+$commit_fault_result = $commit_fault_journal->create( source_import_journal_intent( $commit_fault_fixture['scan_ref'], $commit_fault_fixture['entries'], $commit_fault_fixture['policy'] ) );
+source_import_journal_same( 'rollback_unconfirmed', $commit_fault_result['reason_code'], 'a failed commit with an unconfirmed rollback reports rollback_unconfirmed' );
+source_import_journal_same( 'unavailable', $commit_fault_result['state'], 'an unconfirmed rollback is an unavailable outcome' );
+$commit_fault_db->in_transaction = false;
+$commit_fault_begins = $commit_fault_db->begin_count;
+$commit_fault_writes = $commit_fault_db->write_count;
+$commit_fault_refused = $commit_fault_journal->create( source_import_journal_intent( $commit_fault_fixture['scan_ref'], $commit_fault_fixture['entries'], $commit_fault_fixture['policy'] ) );
+source_import_journal_same( $commit_fault_begins, $commit_fault_db->begin_count, 'after an unconfirmed rollback no further START TRANSACTION is issued' );
+source_import_journal_same( $commit_fault_writes, $commit_fault_db->write_count, 'after an unconfirmed rollback no further write is issued' );
+source_import_journal_same( 'unavailable', $commit_fault_refused['state'], 'the refused operation reports its finite begin failure' );
+
+$throw_fault_fixture = source_import_journal_fixture( array( array(), array( 'object_uuid' => '22222222-2222-4222-8222-222222222222' ) ) );
+$throw_fault_db = $throw_fault_fixture['db'];
+$throw_fault_db->fail_entry_on = 2;
+$throw_fault_db->rollback_mode = 'throw';
+$throw_fault_journal = source_import_journal_new( $throw_fault_db, $schema_ready, array( 'cdcdcdcd-cdcd-4cdc-8cdc-cdcdcdcdcdcd' ) );
+$throw_fault_result = $throw_fault_journal->create( source_import_journal_intent( $throw_fault_fixture['scan_ref'], $throw_fault_fixture['entries'], $throw_fault_fixture['policy'] ) );
+source_import_journal_same( 'rollback_unconfirmed', $throw_fault_result['reason_code'], 'a mid-operation write failure whose rollback throws reports rollback_unconfirmed' );
+source_import_journal_same( 'unavailable', $throw_fault_result['state'], 'a throwing rollback is an unavailable outcome' );
+$throw_fault_db->in_transaction = false;
+$throw_fault_begins = $throw_fault_db->begin_count;
+$throw_fault_writes = $throw_fault_db->write_count;
+$throw_fault_refused = $throw_fault_journal->create( source_import_journal_intent( $throw_fault_fixture['scan_ref'], $throw_fault_fixture['entries'], $throw_fault_fixture['policy'] ) );
+source_import_journal_same( $throw_fault_begins, $throw_fault_db->begin_count, 'after a throwing rollback no further START TRANSACTION is issued' );
+source_import_journal_same( $throw_fault_writes, $throw_fault_db->write_count, 'after a throwing rollback no further write is issued' );
+source_import_journal_same( 'unavailable', $throw_fault_refused['state'], 'the refused operation after a throw reports its finite begin failure' );
+
 fwrite( STDOUT, "Source import review journal acceptance tests passed.\n" );

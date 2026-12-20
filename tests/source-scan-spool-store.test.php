@@ -38,7 +38,10 @@ final class Source_Scan_Spool_Fake_WPDB {
 	public $write_count = 0;
 	public $in_transaction = false;
 	public $fail_commit = false;
-		public $commit_mode = null;
+	public $commit_mode = null;
+	public $rollback_mode = null;
+	public $rollback_count = 0;
+	public $transaction_start_count = 0;
 		public $fail_next_write = null;
 		public $fail_next_read = null;
 
@@ -73,13 +76,19 @@ final class Source_Scan_Spool_Fake_WPDB {
 			if ( $this->in_transaction ) { $this->last_error = 'transaction already active'; return false; }
 			$this->snapshot = array( $this->spools, $this->entries, $this->next_spool_id, $this->next_entry_id );
 			$this->in_transaction = true;
+			++$this->transaction_start_count;
 			return 0;
 		}
 		if ( 'ROLLBACK AND NO CHAIN NO RELEASE' === $query ) {
+			++$this->rollback_count;
+			if ( 'throw' === $this->rollback_mode ) { $this->rollback_mode = null; throw new RuntimeException( 'rollback transport failure' ); }
+			if ( 'error' === $this->rollback_mode ) { $this->rollback_mode = null; $this->last_error = 'rollback failed'; return false; }
+			if ( 'false' === $this->rollback_mode ) { $this->rollback_mode = null; return false; }
 			if ( $this->in_transaction && is_array( $this->snapshot ) ) { $this->spools = $this->snapshot[0]; $this->entries = $this->snapshot[1]; $this->next_spool_id = $this->snapshot[2]; $this->next_entry_id = $this->snapshot[3]; }
 			$this->snapshot = null; $this->in_transaction = false; return 0;
 		}
 		if ( 'COMMIT AND NO CHAIN NO RELEASE' === $query ) {
+			if ( 'open' === $this->commit_mode ) { $this->commit_mode = null; $this->last_error = 'ambiguous commit'; return false; }
 			if ( $this->fail_commit || 'committed' === $this->commit_mode ) { $this->fail_commit = false; $this->commit_mode = null; $this->snapshot = null; $this->in_transaction = false; $this->last_error = 'ambiguous commit'; return false; }
 			if ( 'rolled_back' === $this->commit_mode ) { $this->commit_mode = null; if ( is_array( $this->snapshot ) ) { $this->spools = $this->snapshot[0]; $this->entries = $this->snapshot[1]; $this->next_spool_id = $this->snapshot[2]; $this->next_entry_id = $this->snapshot[3]; } $this->snapshot = null; $this->in_transaction = false; $this->last_error = 'ambiguous rollback'; return false; }
 			$this->snapshot = null; $this->in_transaction = false; return 0;
@@ -339,4 +348,50 @@ $partial_create = $create; $partial_create['directory_fingerprint'] = $fp( 'part
 $wpdb->sessions[7]['lifecycle_state'] = 'completed'; $building_terminal = $store->terminalize( array( 'schema_version' => 1, 'spool_ref' => $building['spool']['spool_ref'], 'revision' => 1, 'actor_id' => 9 ) ); source_scan_spool_assert( 'ok' === $building_terminal['state'], 'building spool terminalizes after source drift' ); $building_plan = $store->prepare_cleanup( array( 'schema_version' => 1, 'spool_ref' => $building['spool']['spool_ref'], 'revision' => 2, 'limit' => 100 ) ); $building_purged = $store->cleanup( array( 'schema_version' => 1, 'spool_ref' => $building['spool']['spool_ref'], 'revision' => 2, 'cleanup_plan' => $building_plan['page'], 'actor_id' => 9 ) ); source_scan_spool_assert( 'ok' === $building_purged['state'] && 'purged' === $building_purged['spool']['lifecycle_state'], 'building-origin spool completes an authenticated empty purge' ); source_scan_spool_same( $building_purged, $store->cleanup( array( 'schema_version' => 1, 'spool_ref' => $building['spool']['spool_ref'], 'revision' => 2, 'cleanup_plan' => $building_plan['page'], 'actor_id' => 9 ) ), 'building-origin empty purge replays exactly' ); $partial_terminal = $store->terminalize( array( 'schema_version' => 1, 'spool_ref' => $partial_ref, 'revision' => 2, 'actor_id' => 9 ) ); source_scan_spool_assert( 'ok' === $partial_terminal['state'], 'partially-ingested spool terminalizes after source drift' ); $partial_plan = $store->prepare_cleanup( array( 'schema_version' => 1, 'spool_ref' => $partial_ref, 'revision' => 3, 'limit' => 100 ) ); $partial_purged = $store->cleanup( array( 'schema_version' => 1, 'spool_ref' => $partial_ref, 'revision' => 3, 'cleanup_plan' => $partial_plan['page'], 'actor_id' => 9 ) ); source_scan_spool_assert( 'ok' === $partial_purged['state'] && 'purged' === $partial_purged['spool']['lifecycle_state'] && 1 === $partial_purged['spool']['expected_entry_count'], 'declared partial spool purges while retaining immutable manifest totals' );
 $wpdb->sessions[7]['lifecycle_state'] = 'completed'; $zero_terminal = $store->terminalize( array( 'schema_version' => 1, 'spool_ref' => $zero_ref, 'revision' => 3, 'actor_id' => 9 ) ); source_scan_spool_assert( 'ok' === $zero_terminal['state'] && null === $zero_terminal['spool']['sequence_fingerprint'], 'zero-entry ready spool terminalizes after source drift' ); $zero_plan = $store->prepare_cleanup( array( 'schema_version' => 1, 'spool_ref' => $zero_ref, 'revision' => 4, 'limit' => 100 ) ); source_scan_spool_assert( 'ok' === $zero_plan['state'] && 0 === $zero_plan['page']['entry_count'], 'empty cleanup plan is explicit' ); $zero_final = $store->cleanup( array( 'schema_version' => 1, 'spool_ref' => $zero_ref, 'revision' => 4, 'cleanup_plan' => $zero_plan['page'], 'actor_id' => 9 ) ); source_scan_spool_assert( 'ok' === $zero_final['state'] && 'purged' === $zero_final['spool']['lifecycle_state'] && null === $zero_final['spool']['sequence_fingerprint'], 'empty final cleanup stores a receipt and purges' ); source_scan_spool_same( $zero_final, $store->cleanup( array( 'schema_version' => 1, 'spool_ref' => $zero_ref, 'revision' => 4, 'cleanup_plan' => $zero_plan['page'], 'actor_id' => 9 ) ), 'empty final cleanup replay is authenticated' ); source_scan_spool_same( 'conflict', $store->terminalize( array( 'schema_version' => 1, 'spool_ref' => $zero_ref, 'revision' => 5, 'actor_id' => 9 ) )['reason_code'], 'purged spools are immutable' ); $wpdb->sessions[7]['lifecycle_state'] = 'active';
 source_scan_spool_same( 'purged', $store->inspect( array( 'schema_version' => 1, 'spool_ref' => $ref ) )['spool']['lifecycle_state'], 'inspect preserves purged lifecycle' );
+
+$rollback_fixture = static function () use ( $verifier ): array {
+	$database                    = new Source_Scan_Spool_Fake_WPDB();
+	$database->sources[2]        = array( 'id' => 2, 'source_uuid' => '22222222-2222-4222-8222-222222222222', 'configuration_generation' => 3, 'enabled' => 1 );
+	$database->sessions[7]      = array( 'id' => 7, 'scan_ref' => 'scan_v1_abcdefgh', 'source_id' => 2, 'source_configuration_generation' => 3, 'traversal_contract_version' => 1, 'lifecycle_state' => 'active', 'cursor_state' => '{}', 'cursor_fingerprint' => str_repeat( '0', 64 ) );
+	$counter                     = 0;
+	$factory                     = static function () use ( &$counter ): string {
+		++$counter;
+		return sprintf( 'aaaaaaaa-aaaa-4aaa-8aaa-%012x', $counter );
+	};
+	$journal                     = new Free_Library_Source_Scan_Spool_Store( $database, 'wp_', $verifier, $factory, static function (): string { return '2026-08-25 12:00:00'; } );
+	return array( $database, $journal );
+};
+
+$commit_fault = $create;
+$commit_fault['directory_fingerprint'] = $fp( 'rollback-commit-directory' );
+$commit_fault['directory_identity_fingerprint'] = $fp( 'rollback-commit-identity' );
+list( $commit_fault_db, $commit_fault_store ) = $rollback_fixture();
+$commit_fault_created = $commit_fault_store->create( $commit_fault );
+source_scan_spool_assert( 'ok' === $commit_fault_created['state'], 'The rollback fault fixture creates its spool.' );
+$commit_fault_prepare = array( 'schema_version' => 1, 'spool_ref' => $commit_fault_created['spool']['spool_ref'], 'revision' => 1, 'expected_entry_count' => 0, 'expected_byte_count' => 0 );
+$commit_fault_db->commit_mode = 'open';
+$commit_fault_db->rollback_mode = 'false';
+$commit_fault_starts = $commit_fault_db->transaction_start_count;
+$commit_fault_result = $commit_fault_store->prepare_manifest( $commit_fault_prepare );
+source_scan_spool_assert( 'unavailable' === $commit_fault_result['state'] && 'rollback_unconfirmed' === $commit_fault_result['reason_code'], 'A failed commit with an unconfirmed rollback reports rollback_unconfirmed.' );
+source_scan_spool_same( 1, $commit_fault_db->rollback_count, 'The failed commit issues exactly one rollback.' );
+$commit_fault_db->in_transaction = false;
+$commit_fault_writes = $commit_fault_db->write_count;
+$commit_fault_refused = $commit_fault_store->prepare_manifest( $commit_fault_prepare );
+source_scan_spool_assert( 'unavailable' === $commit_fault_refused['state'] && $commit_fault_starts + 1 === $commit_fault_db->transaction_start_count && $commit_fault_writes === $commit_fault_db->write_count, 'After an unconfirmed rollback, a further operation is refused without START or a write query.' );
+
+$throw_fault = $create;
+$throw_fault['directory_fingerprint'] = $fp( 'rollback-throw-directory' );
+$throw_fault['directory_identity_fingerprint'] = $fp( 'rollback-throw-identity' );
+list( $throw_fault_db, $throw_fault_store ) = $rollback_fixture();
+$throw_fault_db->fail_next_write = 'source_scan_spools';
+$throw_fault_db->rollback_mode = 'throw';
+$throw_fault_starts = $throw_fault_db->transaction_start_count;
+$throw_fault_result = $throw_fault_store->create( $throw_fault );
+source_scan_spool_assert( 'unavailable' === $throw_fault_result['state'] && 'rollback_unconfirmed' === $throw_fault_result['reason_code'], 'A mid-operation write failure whose rollback throws reports rollback_unconfirmed.' );
+$throw_fault_db->in_transaction = false;
+$throw_fault_writes = $throw_fault_db->write_count;
+$throw_fault_refused = $throw_fault_store->create( $throw_fault );
+source_scan_spool_assert( 'unavailable' === $throw_fault_refused['state'] && $throw_fault_starts + 1 === $throw_fault_db->transaction_start_count && $throw_fault_writes === $throw_fault_db->write_count, 'After a throwing rollback, a further operation is refused without START or a write query.' );
+
 fwrite( STDOUT, "Source scan spool store contract tests passed.\n" );

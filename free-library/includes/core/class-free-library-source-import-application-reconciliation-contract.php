@@ -67,7 +67,7 @@ final class Free_Library_Source_Import_Application_Reconciliation_Contract {
 	const FAILURE_REASONS = array(
 		'failed'      => array( 'invalid_request', 'forbidden', 'unsupported' ),
 		'conflict'    => array( 'conflict' ),
-		'unavailable' => array( 'not_ready', 'not_found', 'transient_failure' ),
+		'unavailable' => array( 'not_ready', 'not_found', 'transient_failure', 'rollback_unconfirmed' ),
 	);
 
 	/**

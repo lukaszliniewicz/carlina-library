@@ -58,6 +58,12 @@ final class Free_Library_Source_Registry {
 	 */
 	private $schema_verifier;
 
+	/** Whether a rollback attempt left its outcome unconfirmed.
+	 *
+	 * @var bool
+	 */
+	private $rollback_unconfirmed = false;
+
 	/**
 	 * The two stores are deliberately accepted as internal ports rather than
 	 * constructed here. Runtime composition supplies the concrete protected
@@ -139,8 +145,7 @@ final class Free_Library_Source_Registry {
 				)
 			);
 			if ( null === $configuration ) {
-				$this->rollback();
-				return self::failure( 'create', 'unavailable', 'dependency_unavailable' );
+				return $this->abort( 'create', 'dependency_unavailable', 'unavailable' );
 			}
 
 			$credential_ref = null;
@@ -150,8 +155,7 @@ final class Free_Library_Source_Registry {
 					array( $source_uuid, $validated['credential']['secret_kind'], $validated['credential']['plaintext'], $validated['actor'] )
 				);
 				if ( null === $secret || ! self::valid_secret_success( $secret, 'create' ) ) {
-					$this->rollback();
-					return self::failure( 'create', 'unavailable', 'dependency_unavailable' );
+					return $this->abort( 'create', 'dependency_unavailable', 'unavailable' );
 				}
 				$credential_ref = $secret['secret_ref'];
 			}
@@ -177,13 +181,11 @@ final class Free_Library_Source_Registry {
 			$this->insert_source_row( $table, $expected );
 			$readback = $this->read_source_row( $source_uuid, true );
 			if ( null === $readback || ! self::rows_match( $readback, $expected ) ) {
-				$this->rollback();
-				return self::failure( 'create', 'conflict', 'conflict' );
+				return $this->abort( 'create', 'conflict', 'conflict' );
 			}
 			return $this->commit_and_report( 'create', $expected, 'ok' );
 		} catch ( Throwable $exception ) {
-			$this->rollback();
-			return self::failure( 'create', 'unavailable', 'database_unavailable' );
+			return $this->abort( 'create', 'database_unavailable', 'unavailable' );
 		}
 	}
 
@@ -234,16 +236,13 @@ final class Free_Library_Source_Registry {
 		try {
 			$current = $this->read_source_row( $validated['source_id'], true );
 			if ( null === $current ) {
-				$this->rollback();
-				return self::failure( 'update', $this->last_error() ? 'unavailable' : 'failed', $this->last_error() ? 'database_unavailable' : 'source_not_found' );
+				return $this->abort( 'update', $this->last_error() ? 'database_unavailable' : 'source_not_found', $this->last_error() ? 'unavailable' : 'failed' );
 			}
 			if ( $validated['expected_revision'] !== $current['revision'] ) {
-				$this->rollback();
-				return self::failure( 'update', 'conflict', 'conflict' );
+				return $this->abort( 'update', 'conflict', 'conflict' );
 			}
 			if ( ! self::credential_action_matches_current( $validated['credential_change'], $current['credential_ref'] ) ) {
-				$this->rollback();
-				return self::failure( 'update', 'failed', 'invalid_command' );
+				return $this->abort( 'update', 'invalid_command', 'failed' );
 			}
 
 			$configuration_changed = 'replace' === $validated['configuration_change']['action'];
@@ -252,7 +251,9 @@ final class Free_Library_Source_Registry {
 			$label_changed         = $validated['label'] !== $current['label'];
 			$generation_changed    = $configuration_changed || $credential_changed || $enabled_changed;
 			if ( ! $generation_changed && ! $label_changed ) {
-				$this->rollback();
+				if ( ! $this->rollback() ) {
+					return self::failure( 'update', 'unavailable', 'rollback_unconfirmed' );
+				}
 				return self::success( 'update', 'unchanged', $current );
 			}
 
@@ -261,13 +262,11 @@ final class Free_Library_Source_Registry {
 			if ( $generation_changed ) {
 				$current_configuration = $this->configuration_read( $current );
 				if ( null === $current_configuration ) {
-					$this->rollback();
-					return self::failure( 'update', 'unavailable', 'dependency_unavailable' );
+					return $this->abort( 'update', 'dependency_unavailable', 'unavailable' );
 				}
 				$configuration_payload = $this->decode_configuration_payload( $current_configuration['payload'] );
 				if ( null === $configuration_payload ) {
-					$this->rollback();
-					return self::failure( 'update', 'failed', 'malformed_state' );
+					return $this->abort( 'update', 'malformed_state', 'failed' );
 				}
 				if ( $configuration_changed ) {
 					$configuration_payload = $validated['configuration_change']['value'];
@@ -284,22 +283,19 @@ final class Free_Library_Source_Registry {
 					)
 				);
 				if ( null === $next_configuration ) {
-					$this->rollback();
-					return self::failure( 'update', 'unavailable', 'dependency_unavailable' );
+					return $this->abort( 'update', 'dependency_unavailable', 'unavailable' );
 				}
 				$configuration_ref = $next_configuration['configuration_ref'];
 			}
 
 			$credential_ref = $this->apply_credential_change( $current, $validated['credential_change'], $validated['actor'] );
 			if ( false === $credential_ref ) {
-				$this->rollback();
-				return self::failure( 'update', 'unavailable', 'dependency_unavailable' );
+				return $this->abort( 'update', 'dependency_unavailable', 'unavailable' );
 			}
 
 			$timestamp = $this->now();
 			if ( null === $timestamp ) {
-				$this->rollback();
-				return self::failure( 'update', 'unavailable', 'dependency_unavailable' );
+				return $this->abort( 'update', 'dependency_unavailable', 'unavailable' );
 			}
 			$expected                             = $current;
 			$expected['label']                    = $validated['label'];
@@ -318,13 +314,11 @@ final class Free_Library_Source_Registry {
 			$this->update_source_row( $table, $current, $expected );
 			$readback = $this->read_source_row( $current['source_uuid'], true );
 			if ( null === $readback || ! self::rows_match( $readback, $expected ) ) {
-				$this->rollback();
-				return self::failure( 'update', 'conflict', 'conflict' );
+				return $this->abort( 'update', 'conflict', 'conflict' );
 			}
 			return $this->commit_and_report( 'update', $expected, 'ok' );
 		} catch ( Throwable $exception ) {
-			$this->rollback();
-			return self::failure( 'update', 'unavailable', 'database_unavailable' );
+			return $this->abort( 'update', 'database_unavailable', 'unavailable' );
 		}
 	}
 
@@ -353,6 +347,9 @@ final class Free_Library_Source_Registry {
 	 */
 	private function begin_transaction(): bool {
 		global $wpdb;
+		if ( $this->rollback_unconfirmed ) {
+			return false;
+		}
 		try {
 			if ( ! is_object( $wpdb ) || ! method_exists( $wpdb, 'suppress_errors' ) ) {
 				return false;
@@ -371,16 +368,38 @@ final class Free_Library_Source_Registry {
 
 	/** Attempts to roll back the current database transaction.
 	 *
-	 * @return void
+	 * @return bool Whether rollback completed.
 	 */
-	private function rollback(): void {
+	private function rollback(): bool {
 		global $wpdb;
+		$result = false;
 		try {
 			$this->clear_last_error();
-			$wpdb->query( 'ROLLBACK AND NO CHAIN NO RELEASE' );
+			$result = $wpdb->query( 'ROLLBACK AND NO CHAIN NO RELEASE' );
 		} catch ( Throwable $exception ) {
-			// The next explicit read remains authoritative.
+			$this->rollback_unconfirmed = true;
+			return false;
 		}
+		if ( false === $result || $this->last_error() ) {
+			$this->rollback_unconfirmed = true;
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Rolls back and builds a failure, reporting an unconfirmed rollback distinctly.
+	 *
+	 * @param string $operation Source operation name.
+	 * @param string $reason Primary failure reason.
+	 * @param string $state Primary result state.
+	 * @return array<string,mixed> Source-operation failure result.
+	 */
+	private function abort( string $operation, string $reason, string $state ): array {
+		if ( $this->rollback_unconfirmed || ! $this->rollback() ) {
+			return self::failure( $operation, 'unavailable', 'rollback_unconfirmed' );
+		}
+		return self::failure( $operation, $state, $reason );
 	}
 
 	/**
@@ -400,14 +419,15 @@ final class Free_Library_Source_Registry {
 		} catch ( Throwable $exception ) {
 			$committed = false;
 		}
+		$rollback_confirmed = true;
 		if ( ! $committed ) {
-			$this->rollback();
+			$rollback_confirmed = $this->rollback() && ! $this->rollback_unconfirmed;
 		}
 		$postcondition = $this->read_source_row( $expected['source_uuid'], false );
-		if ( null !== $postcondition && self::rows_match( $postcondition, $expected ) ) {
+		if ( $rollback_confirmed && null !== $postcondition && self::rows_match( $postcondition, $expected ) ) {
 			return self::success( $operation, $state, $postcondition );
 		}
-		return self::failure( $operation, 'unavailable', 'database_unavailable' );
+		return self::failure( $operation, 'unavailable', $rollback_confirmed ? 'database_unavailable' : 'rollback_unconfirmed' );
 	}
 
 	/** Inserts the initial source row using the validated table name.
@@ -889,7 +909,7 @@ final class Free_Library_Source_Registry {
 	private static function failure( string $operation, string $state, string $reason ): array {
 		$operations = array( 'create', 'read', 'update' );
 		$states     = array( 'failed', 'conflict', 'unavailable' );
-		$reasons    = array( 'invalid_command', 'schema_not_ready', 'database_unavailable', 'source_not_found', 'conflict', 'dependency_unavailable', 'malformed_state' );
+		$reasons    = array( 'invalid_command', 'schema_not_ready', 'database_unavailable', 'source_not_found', 'conflict', 'dependency_unavailable', 'malformed_state', 'rollback_unconfirmed' );
 		return array(
 			'schema_version' => self::RESULT_SCHEMA_VERSION,
 			'operation'      => in_array( $operation, $operations, true ) ? $operation : 'read',

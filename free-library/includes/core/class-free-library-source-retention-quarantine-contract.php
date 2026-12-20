@@ -64,7 +64,7 @@ final class Free_Library_Source_Retention_Quarantine_Contract {
 	 *
 	 * @var array<int,string>
 	 */
-	const REASONS = array( 'accepted', 'invalid_request', 'not_found', 'forbidden', 'conflict', 'not_ready', 'transient_failure' );
+	const REASONS = array( 'accepted', 'invalid_request', 'not_found', 'forbidden', 'conflict', 'not_ready', 'transient_failure', 'rollback_unconfirmed' );
 	/**
 	 * Provider fact kind values used by the contract.
 	 *
@@ -928,6 +928,6 @@ final class Free_Library_Source_Retention_Quarantine_Contract {
 	 * @param mixed $reason Failure reason to check.
 	 */
 	private static function failure_compatible( $state, $reason ): bool {
-		return ( 'failed' === $state && in_array( $reason, array( 'invalid_request', 'not_found', 'forbidden' ), true ) ) || ( 'conflict' === $state && 'conflict' === $reason ) || ( 'unavailable' === $state && in_array( $reason, array( 'not_ready', 'transient_failure' ), true ) );
+		return ( 'failed' === $state && in_array( $reason, array( 'invalid_request', 'not_found', 'forbidden' ), true ) ) || ( 'conflict' === $state && 'conflict' === $reason ) || ( 'unavailable' === $state && in_array( $reason, array( 'not_ready', 'transient_failure', 'rollback_unconfirmed' ), true ) );
 	}
 }

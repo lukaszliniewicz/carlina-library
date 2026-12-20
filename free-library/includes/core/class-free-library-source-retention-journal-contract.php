@@ -40,14 +40,14 @@ final class Free_Library_Source_Retention_Journal_Contract {
 	 *
 	 * @var array<int,string>
 	 */
-	const REASONS = array( 'accepted', 'no_fact', 'invalid_request', 'not_ready', 'not_found', 'conflict', 'transient_failure' );
+	const REASONS = array( 'accepted', 'no_fact', 'invalid_request', 'not_ready', 'not_found', 'conflict', 'transient_failure', 'rollback_unconfirmed' );
 
 	/**
 	 * Allowed review-journal reason codes.
 	 *
 	 * @var array<int,string>
 	 */
-	const REVIEW_REASONS = array( 'accepted', 'invalid_request', 'not_ready', 'not_found', 'conflict', 'transient_failure' );
+	const REVIEW_REASONS = array( 'accepted', 'invalid_request', 'not_ready', 'not_found', 'conflict', 'transient_failure', 'rollback_unconfirmed' );
 
 	/**
 	 * Fact kinds derived from database evidence.
@@ -121,7 +121,7 @@ final class Free_Library_Source_Retention_Journal_Contract {
 				'failure_reasons' => array(
 					'failed'      => array( 'invalid_request', 'not_found' ),
 					'conflict'    => array( 'conflict' ),
-					'unavailable' => array( 'not_ready', 'transient_failure' ),
+					'unavailable' => array( 'not_ready', 'transient_failure', 'rollback_unconfirmed' ),
 				),
 				'redacted'        => true,
 			),
@@ -302,7 +302,7 @@ final class Free_Library_Source_Retention_Journal_Contract {
 			return null === ( $result['case'] ?? null ) && 'conflict' === $result['reason_code'];
 		}
 		if ( 'unavailable' === $result['state'] ) {
-			return null === ( $result['case'] ?? null ) && in_array( $result['reason_code'], array( 'not_ready', 'transient_failure' ), true );
+			return null === ( $result['case'] ?? null ) && in_array( $result['reason_code'], array( 'not_ready', 'transient_failure', 'rollback_unconfirmed' ), true );
 		}
 		if ( 'no_fact' === $result['reason_code'] ) {
 			return null === ( $result['case'] ?? null );
@@ -345,7 +345,7 @@ final class Free_Library_Source_Retention_Journal_Contract {
 			return null === ( $result['review'] ?? null ) && 'conflict' === $result['reason_code'];
 		}
 		if ( 'unavailable' === $result['state'] ) {
-			return null === ( $result['review'] ?? null ) && in_array( $result['reason_code'], array( 'not_ready', 'transient_failure' ), true );
+			return null === ( $result['review'] ?? null ) && in_array( $result['reason_code'], array( 'not_ready', 'transient_failure', 'rollback_unconfirmed' ), true );
 		}
 		return 'accepted' === $result['reason_code'] && self::valid_review_descriptor( $result['review'] ?? null );
 	}

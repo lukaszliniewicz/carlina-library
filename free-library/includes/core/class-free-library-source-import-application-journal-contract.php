@@ -42,7 +42,7 @@ final class Free_Library_Source_Import_Application_Journal_Contract {
 	 *
 	 * @var array<int,string>
 	 */
-	const REASONS = array( 'accepted', 'invalid_request', 'forbidden', 'unsupported', 'not_ready', 'not_found', 'conflict', 'transient_failure' );
+	const REASONS = array( 'accepted', 'invalid_request', 'forbidden', 'unsupported', 'not_ready', 'not_found', 'conflict', 'transient_failure', 'rollback_unconfirmed' );
 
 	/** Return the application-journal schema declaration.
 	 *

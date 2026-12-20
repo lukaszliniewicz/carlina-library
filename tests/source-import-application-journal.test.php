@@ -86,6 +86,7 @@ final class Source_Import_Application_WPDB_Proxy {
 	public $fail_start_transaction = false;
 	public $fail_commit = false;
 	public $commit_durable = false;
+	public $rollback_mode = null;
 	public $fail_application_insert = false;
 	public $fail_application_read = false;
 	public $fail_application_read_after_writes = null;
@@ -154,6 +155,19 @@ final class Source_Import_Application_WPDB_Proxy {
 		}
 		if ( 'ROLLBACK AND NO CHAIN NO RELEASE' === $query ) {
 			++$this->rollback_count;
+			if ( 'throw' === $this->rollback_mode ) {
+				$this->rollback_mode = null;
+				throw new RuntimeException( 'rollback transport failure' );
+			}
+			if ( 'error' === $this->rollback_mode ) {
+				$this->rollback_mode = null;
+				$this->last_error = 'rollback failed';
+				return false;
+			}
+			if ( 'false' === $this->rollback_mode ) {
+				$this->rollback_mode = null;
+				return false;
+			}
 			if ( is_array( $this->snapshot ) ) {
 				list( $this->applications, $this->bindings, $this->next_application_id, $this->next_binding_id, $this->write_count, $this->attempted_write_count ) = $this->snapshot;
 			}
@@ -1190,4 +1204,33 @@ foreach ( array( 'prepared' => $prepared, 'replay' => $replay, 'inspect' => $ins
 	source_import_application_journal_assert( Free_Library_Source_Import_Application_Journal_Contract::valid_result( $result ), $label . ' journal result validates against application contract: ' . var_export( $result, true ) );
 }
 source_import_application_journal_assert( Free_Library_Source_Import_Application_Journal_Contract::SOURCE_SCHEMA_VERSION === 9, 'application journal uses exact v9 schema report' );
+
+$commit_fault = source_import_application_fixture();
+$commit_fault['proxy']->fail_commit = true;
+$commit_fault['proxy']->rollback_mode = 'false';
+$commit_fault_result = $commit_fault['application']->prepare( $commit_fault['intent'], 9 );
+source_import_application_journal_same( 'rollback_unconfirmed', $commit_fault_result['reason_code'], 'a failed commit with an unconfirmed rollback reports rollback_unconfirmed' );
+source_import_application_journal_same( 'unavailable', $commit_fault_result['state'], 'an unconfirmed rollback is an unavailable outcome' );
+$commit_fault['proxy']->in_transaction = false;
+$commit_fault_begins = $commit_fault['proxy']->begin_count;
+$commit_fault_writes = $commit_fault['proxy']->write_count;
+$commit_fault_refused = $commit_fault['application']->prepare( $commit_fault['intent'], 9 );
+source_import_application_journal_same( $commit_fault_begins, $commit_fault['proxy']->begin_count, 'after an unconfirmed rollback no further START TRANSACTION is issued' );
+source_import_application_journal_same( $commit_fault_writes, $commit_fault['proxy']->write_count, 'after an unconfirmed rollback no further write is issued' );
+source_import_application_journal_same( 'unavailable', $commit_fault_refused['state'], 'the refused operation reports its finite begin failure' );
+
+$throw_fault = source_import_application_fixture();
+$throw_fault['proxy']->fail_application_insert = true;
+$throw_fault['proxy']->rollback_mode = 'throw';
+$throw_fault_result = $throw_fault['application']->prepare( $throw_fault['intent'], 9 );
+source_import_application_journal_same( 'rollback_unconfirmed', $throw_fault_result['reason_code'], 'a mid-operation write failure whose rollback throws reports rollback_unconfirmed' );
+source_import_application_journal_same( 'unavailable', $throw_fault_result['state'], 'a throwing rollback is an unavailable outcome' );
+$throw_fault['proxy']->in_transaction = false;
+$throw_fault_begins = $throw_fault['proxy']->begin_count;
+$throw_fault_writes = $throw_fault['proxy']->write_count;
+$throw_fault_refused = $throw_fault['application']->prepare( $throw_fault['intent'], 9 );
+source_import_application_journal_same( $throw_fault_begins, $throw_fault['proxy']->begin_count, 'after a throwing rollback no further START TRANSACTION is issued' );
+source_import_application_journal_same( $throw_fault_writes, $throw_fault['proxy']->write_count, 'after a throwing rollback no further write is issued' );
+source_import_application_journal_same( 'unavailable', $throw_fault_refused['state'], 'the refused operation after a throw reports its finite begin failure' );
+
 fwrite( STDOUT, "source import application journal acceptance tests passed\n" );

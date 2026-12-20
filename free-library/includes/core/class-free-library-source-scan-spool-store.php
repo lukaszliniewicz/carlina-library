@@ -76,6 +76,12 @@ final class Free_Library_Source_Scan_Spool_Store {
 	 * @var bool
 	 */
 	private $in_transaction = false;
+	/**
+	 * Whether a rollback attempt left its outcome unconfirmed.
+	 *
+	 * @var bool
+	 */
+	private $rollback_unconfirmed = false;
 
 	/**
 	 * Configure the generic database port and optional raw dependency overrides.
@@ -129,50 +135,50 @@ final class Free_Library_Source_Scan_Spool_Store {
 		try {
 			$session = $this->session_by_ref( $tables, $candidate['scan_ref'], true );
 			if ( false === $session ) {
-				$this->rollback();
-				return self::failure( 'unavailable', 'unavailable' );
+				return $this->abort( 'unavailable', 'unavailable' );
 			}
 			if ( null === $session || ! in_array( $session['lifecycle_state'], array( 'prepared', 'active' ), true ) ) {
-				$this->rollback();
-				return self::failure( null === $session ? 'not_found' : 'conflict', null === $session ? 'failed' : 'conflict' );
+				return $this->abort( null === $session ? 'not_found' : 'conflict', null === $session ? 'failed' : 'conflict' );
 			}
 			$source = $this->source_for_session( $tables, $session, true );
 			if ( false === $source ) {
-				$this->rollback();
-				return self::failure( 'unavailable', 'unavailable' );
+				return $this->abort( 'unavailable', 'unavailable' );
 			}
 			if ( null === $source ) {
-				$this->rollback();
-				return self::failure( 'conflict', 'conflict' );
+				return $this->abort( 'conflict', 'conflict' );
 			}
 			$existing = $this->spool_by_scan_directory( $tables, (int) $session['id'], $candidate['directory_fingerprint'], true );
 			if ( false === $existing ) {
-				$this->rollback();
-				return self::failure( 'unavailable', 'unavailable' );
+				return $this->abort( 'unavailable', 'unavailable' );
 			}
 			if ( is_array( $existing ) ) {
-				$this->rollback();
+				if ( ! $this->rollback() ) {
+					return self::failure( 'rollback_unconfirmed', 'unavailable' );
+				}
 				return self::same_create( $existing, $session, $candidate ) ? self::success( self::descriptor( $existing ) ) : self::failure( 'conflict', 'conflict' );
 			}
 			$uuid = $this->new_uuid();
 			if ( null === $uuid ) {
-				$this->rollback();
-				return self::failure( 'unavailable', 'unavailable' );
+				return $this->abort( 'unavailable', 'unavailable' );
 			}
 			$sql = "INSERT INTO {$tables['spools']} (spool_uuid, scan_id, directory_fingerprint, directory_identity_fingerprint, producer_kind, producer_contract_version, producer_state_fingerprint, manifest_fingerprint, lifecycle_state, revision, entry_quota, byte_quota, expected_entry_count, expected_byte_count, persisted_entry_count, persisted_byte_count, created_by, updated_by, created_at, updated_at, ready_at, terminal_at) VALUES (%s, %d, %s, %s, %s, %d, NULL, NULL, 'building', 1, %d, %d, NULL, NULL, 0, 0, %d, %d, %s, %s, NULL, NULL)";
 			if ( ! $this->write( $sql, array( $uuid, $session['id'], $candidate['directory_fingerprint'], $candidate['directory_identity_fingerprint'], $candidate['producer_kind'], 1, $candidate['entry_quota'], $candidate['byte_quota'], $candidate['actor_id'], $candidate['actor_id'], $timestamp, $timestamp ) ) ) {
 				$retry = $this->spool_by_scan_directory( $tables, (int) $session['id'], $candidate['directory_fingerprint'], true );
-				$this->rollback();
+				if ( ! $this->rollback() ) {
+					return self::failure( 'rollback_unconfirmed', 'unavailable' );
+				}
 				return is_array( $retry ) && self::same_create( $retry, $session, $candidate ) ? self::success( self::descriptor( $retry ) ) : self::failure( 'unavailable', 'unavailable' );
 			}
 			$row   = $this->spool_by_uuid( $tables, $uuid, false );
 			$exact = is_array( $row ) && self::same_new_create( $row, $session, $candidate, $timestamp );
 			$this->commit();
+			if ( $this->rollback_unconfirmed ) {
+				return self::failure( 'rollback_unconfirmed', 'unavailable' );
+			}
 			$post = $this->spool_by_uuid( $tables, $uuid, false );
 			return $exact && is_array( $post ) && self::same_new_create( $post, $session, $candidate, $timestamp ) ? self::success( self::descriptor( $post ) ) : self::failure( 'unavailable', 'unavailable' );
 		} catch ( Throwable $exception ) {
-			$this->rollback();
-			return self::failure( 'unavailable', 'unavailable' );
+			return $this->abort( 'unavailable', 'unavailable' );
 		}
 	}
 
@@ -220,33 +226,27 @@ final class Free_Library_Source_Scan_Spool_Store {
 		try {
 			$locked = $this->lock_authority_and_spool( $tables, substr( $request['spool_ref'], 9 ), true );
 			if ( null === $locked ) {
-				$this->rollback();
-				return self::failure( 'not_found' );
+				return $this->abort( 'not_found' );
 			}
 			if ( isset( $locked['failure'] ) ) {
-				$this->rollback();
-				return $locked['failure'];
+				return $this->abort( (string) ( $locked['failure']['reason_code'] ?? 'transient_failure' ), (string) ( $locked['failure']['state'] ?? 'failed' ) );
 			}
 			$row = $locked['spool'];
 			if ( 'building' !== $row['lifecycle_state'] || $row['revision'] !== $request['revision'] || 0 !== $row['persisted_entry_count'] || 0 !== $row['persisted_byte_count'] ) {
-				$this->rollback();
-				return self::failure( 'conflict', 'conflict' );
+				return $this->abort( 'conflict', 'conflict' );
 			}
 			if ( $request['expected_entry_count'] > $row['entry_quota'] || $request['expected_byte_count'] > $row['byte_quota'] ) {
-				$this->rollback();
-				return self::failure( 'quota_exceeded' );
+				return $this->abort( 'quota_exceeded' );
 			}
 			$base       = self::manifest_base( $row, $request['expected_entry_count'], $request['expected_byte_count'] );
 			$base_fp    = self::canonical_fingerprint( $base );
 			$initial_fp = null === $base_fp ? null : hash( 'sha256', self::INITIAL_SEQUENCE_DOMAIN . "\0" . $base_fp );
 			if ( null === $initial_fp || ! self::valid_fingerprint( $initial_fp ) || ! $this->commit() ) {
-				$this->rollback();
-				return self::failure( 'unavailable', 'unavailable' );
+				return $this->abort( 'unavailable', 'unavailable' );
 			}
 			return self::manifest_seed_success( self::descriptor( $row ), $initial_fp, $request['expected_entry_count'], $request['expected_byte_count'] );
 		} catch ( Throwable $exception ) {
-			$this->rollback();
-			return self::failure( 'unavailable', 'unavailable' );
+			return $this->abort( 'unavailable', 'unavailable' );
 		}
 	}
 
@@ -462,34 +462,31 @@ final class Free_Library_Source_Scan_Spool_Store {
 		try {
 			$locked = $this->lock_authority_and_spool( $tables, substr( $request['spool_ref'], 9 ), true );
 			if ( null === $locked ) {
-				$this->rollback();
-				return self::failure( 'not_found' );
+				return $this->abort( 'not_found' );
 			}
 			if ( isset( $locked['failure'] ) ) {
-				$this->rollback();
-				return $locked['failure'];
+				return $this->abort( (string) ( $locked['failure']['reason_code'] ?? 'transient_failure' ), (string) ( $locked['failure']['state'] ?? 'failed' ) );
 			}
 			$row = $locked['spool'];
 			if ( 'ready' !== $row['lifecycle_state'] || $row['revision'] !== $request['revision'] || $row['manifest_fingerprint'] !== $request['manifest_fingerprint'] || $request['after_ordinal'] > $row['expected_entry_count'] ) {
-				$this->rollback();
-				return self::failure( 'conflict', 'conflict' );
+				return $this->abort( 'conflict', 'conflict' );
 			}
 			$entries = $this->entries_after( $tables, $row['id'], $request['after_ordinal'], min( $request['limit'], $row['expected_entry_count'] - $request['after_ordinal'] ), $row['spool_uuid'] );
 			if ( null === $entries ) {
-				$this->rollback();
-				return self::failure( 'unavailable', 'unavailable' );
+				return $this->abort( 'unavailable', 'unavailable' );
 			}
 			$required = min( $request['limit'], $row['expected_entry_count'] - $request['after_ordinal'] );
 			if ( count( $entries ) !== $required || ! self::consecutive_entries( $entries, $request['after_ordinal'] ) ) {
-				$this->rollback();
-				return self::failure( 'unavailable', 'unavailable' );
+				return $this->abort( 'unavailable', 'unavailable' );
 			}
 			$page = self::page( $request['after_ordinal'], $entries, $row['expected_entry_count'] );
 			$this->commit();
+			if ( $this->rollback_unconfirmed ) {
+				return self::failure( 'rollback_unconfirmed', 'unavailable' );
+			}
 			return self::success_with_page( self::descriptor( $row ), $page );
 		} catch ( Throwable $exception ) {
-			$this->rollback();
-			return self::failure( 'unavailable', 'unavailable' );
+			return $this->abort( 'unavailable', 'unavailable' );
 		}
 	}
 
@@ -511,32 +508,29 @@ final class Free_Library_Source_Scan_Spool_Store {
 		try {
 			$row = $this->spool_by_uuid( $tables, substr( $request['spool_ref'], 9 ), true );
 			if ( false === $row ) {
-				$this->rollback();
-				return self::failure( 'unavailable', 'unavailable' );
+				return $this->abort( 'unavailable', 'unavailable' );
 			}
 			if ( ! is_array( $row ) ) {
-				$this->rollback();
-				return self::failure( 'not_found' );
+				return $this->abort( 'not_found' );
 			}
 			if ( 'purging' !== $row['lifecycle_state'] || $row['revision'] !== $request['revision'] ) {
-				$this->rollback();
-				return self::failure( 'conflict', 'conflict' );
+				return $this->abort( 'conflict', 'conflict' );
 			}
 			$entries = $this->entries_after( $tables, $row['id'], 0, $request['limit'], $row['spool_uuid'] );
 			if ( null === $entries || ! self::contiguous_entries( $entries ) || ( count( $entries ) < $request['limit'] && count( $entries ) !== $row['persisted_entry_count'] ) ) {
-				$this->rollback();
-				return self::failure( 'unavailable', 'unavailable' );
+				return $this->abort( 'unavailable', 'unavailable' );
 			}
 			$plan = self::cleanup_plan( $row, $request['revision'], $entries );
 			if ( count( $entries ) < $request['limit'] && $plan['byte_count'] !== $row['persisted_byte_count'] ) {
-				$this->rollback();
-				return self::failure( 'unavailable', 'unavailable' );
+				return $this->abort( 'unavailable', 'unavailable' );
 			}
 			$this->commit();
+			if ( $this->rollback_unconfirmed ) {
+				return self::failure( 'rollback_unconfirmed', 'unavailable' );
+			}
 			return self::success_with_page( self::descriptor( $row ), $plan );
 		} catch ( Throwable $exception ) {
-			$this->rollback();
-			return self::failure( 'unavailable', 'unavailable' );
+			return $this->abort( 'unavailable', 'unavailable' );
 		}
 	}
 
@@ -674,20 +668,20 @@ final class Free_Library_Source_Scan_Spool_Store {
 		try {
 			$locked = $this->lock_authority_and_spool( $tables, substr( $request['spool_ref'], 9 ), true );
 			if ( null === $locked ) {
-				$this->rollback();
-				return self::failure( 'not_found' );
+				return $this->abort( 'not_found' );
 			}
 			if ( isset( $locked['failure'] ) ) {
-				$this->rollback();
-				return $locked['failure'];
+				return $this->abort( (string) ( $locked['failure']['reason_code'] ?? 'transient_failure' ), (string) ( $locked['failure']['state'] ?? 'failed' ) );
 			}
 			$result = $callback( $locked['spool'], $locked['session'], $locked['source'], $tables, $timestamp );
 			if ( isset( $result['failure'] ) ) {
-				$this->rollback();
-				return $result['failure'];
+				return $this->abort( (string) ( $result['failure']['reason_code'] ?? 'transient_failure' ), (string) ( $result['failure']['state'] ?? 'failed' ) );
 			}
 			$row = $result['row'] ?? $result['next'];
 			$this->commit();
+			if ( $this->rollback_unconfirmed ) {
+				return self::failure( 'rollback_unconfirmed', 'unavailable' );
+			}
 			$post = $this->spool_by_uuid( $tables, $row['spool_uuid'], false );
 			if ( ! is_array( $post ) ) {
 				return self::failure( 'unavailable', 'unavailable' );
@@ -706,8 +700,7 @@ final class Free_Library_Source_Scan_Spool_Store {
 			}
 			return self::success( self::descriptor( $post ) );
 		} catch ( Throwable $exception ) {
-			$this->rollback();
-			return self::failure( 'unavailable', 'unavailable' );
+			return $this->abort( 'unavailable', 'unavailable' );
 		}
 	}
 
@@ -729,20 +722,20 @@ final class Free_Library_Source_Scan_Spool_Store {
 		try {
 			$row = $this->spool_by_uuid( $tables, substr( $request['spool_ref'], 9 ), true );
 			if ( false === $row ) {
-				$this->rollback();
-				return self::failure( 'unavailable', 'unavailable' );
+				return $this->abort( 'unavailable', 'unavailable' );
 			}
 			if ( ! is_array( $row ) ) {
-				$this->rollback();
-				return self::failure( 'not_found' );
+				return $this->abort( 'not_found' );
 			}
 			$result = $callback( $row, $tables, $timestamp );
 			if ( isset( $result['failure'] ) ) {
-				$this->rollback();
-				return $result['failure'];
+				return $this->abort( (string) ( $result['failure']['reason_code'] ?? 'transient_failure' ), (string) ( $result['failure']['state'] ?? 'failed' ) );
 			}
 			$expected = $result['row'] ?? $result['next'];
 			$this->commit();
+			if ( $this->rollback_unconfirmed ) {
+				return self::failure( 'rollback_unconfirmed', 'unavailable' );
+			}
 			$post = $this->spool_by_uuid( $tables, $row['spool_uuid'], false );
 			if ( ! is_array( $post ) ) {
 				return self::failure( 'unavailable', 'unavailable' );
@@ -758,8 +751,7 @@ final class Free_Library_Source_Scan_Spool_Store {
 			}
 			return self::success( self::descriptor( $post ) );
 		} catch ( Throwable $exception ) {
-			$this->rollback();
-			return self::failure( 'unavailable', 'unavailable' );
+			return $this->abort( 'unavailable', 'unavailable' );
 		}
 	}
 
@@ -787,15 +779,15 @@ final class Free_Library_Source_Scan_Spool_Store {
 			$uuid    = substr( $request['spool_ref'], 9 );
 			$initial = $this->spool_by_uuid( $tables, $uuid, false );
 			if ( false === $initial ) {
-				$this->rollback();
-				return self::failure( 'unavailable', 'unavailable' );
+				return $this->abort( 'unavailable', 'unavailable' );
 			}
 			if ( ! is_array( $initial ) ) {
-				$this->rollback();
-				return self::failure( 'not_found' );
+				return $this->abort( 'not_found' );
 			}
 			if ( 'ready' !== $initial['lifecycle_state'] ) {
-				$this->rollback();
+				if ( ! $this->rollback() ) {
+					return self::failure( 'rollback_unconfirmed', 'unavailable' );
+				}
 				return $this->mutate_spool_only(
 					$request,
 					'terminalize',
@@ -809,29 +801,27 @@ final class Free_Library_Source_Scan_Spool_Store {
 			}
 			$session = $this->session_by_id( $tables, $initial['scan_id'], true );
 			if ( false === $session || null === $session ) {
-				$this->rollback();
-				return self::failure( 'unavailable', 'unavailable' );
+				return $this->abort( 'unavailable', 'unavailable' );
 			}
 			$row = $this->spool_by_uuid( $tables, $uuid, true );
 			if ( false === $row ) {
-				$this->rollback();
-				return self::failure( 'unavailable', 'unavailable' );
+				return $this->abort( 'unavailable', 'unavailable' );
 			}
 			if ( ! is_array( $row ) ) {
-				$this->rollback();
-				return self::failure( 'conflict', 'conflict' );
+				return $this->abort( 'conflict', 'conflict' );
 			}
 			if ( $row['scan_id'] !== $session['id'] ) {
-				$this->rollback();
-				return self::failure( 'conflict', 'conflict' );
+				return $this->abort( 'conflict', 'conflict' );
 			}
 			$result = $callback( $row, $session, $tables, $timestamp );
 			if ( isset( $result['failure'] ) ) {
-				$this->rollback();
-				return $result['failure'];
+				return $this->abort( (string) ( $result['failure']['reason_code'] ?? 'transient_failure' ), (string) ( $result['failure']['state'] ?? 'failed' ) );
 			}
 			$expected = $result['row'] ?? $result['next'];
 			$this->commit();
+			if ( $this->rollback_unconfirmed ) {
+				return self::failure( 'rollback_unconfirmed', 'unavailable' );
+			}
 			$post = $this->spool_by_uuid( $tables, $row['spool_uuid'], false );
 			if ( ! is_array( $post ) ) {
 				return self::failure( 'unavailable', 'unavailable' );
@@ -841,8 +831,7 @@ final class Free_Library_Source_Scan_Spool_Store {
 				: self::post_mutation_matches( $post, $expected );
 			return $exact ? self::success( self::descriptor( $post ) ) : self::failure( 'unavailable', 'unavailable' );
 		} catch ( Throwable $exception ) {
-			$this->rollback();
-			return self::failure( 'unavailable', 'unavailable' );
+			return $this->abort( 'unavailable', 'unavailable' );
 		}
 	}
 
@@ -1400,7 +1389,7 @@ final class Free_Library_Source_Scan_Spool_Store {
 	 * @return array{schema_version:int,state:'failed'|'unavailable'|'conflict',spool:null,page:null,reason_code:string}
 	 */
 	private static function failure( ?string $reason, string $state = 'failed' ): array {
-		$reason = in_array( $reason, array( 'accepted', 'invalid_request', 'not_ready', 'not_found', 'conflict', 'quota_exceeded', 'transient_failure', 'unavailable' ), true ) ? $reason : 'transient_failure';
+		$reason = in_array( $reason, array( 'accepted', 'invalid_request', 'not_ready', 'not_found', 'conflict', 'quota_exceeded', 'transient_failure', 'unavailable', 'rollback_unconfirmed' ), true ) ? $reason : 'transient_failure';
 		if ( 'unavailable' === $reason ) {
 			$reason = 'transient_failure';
 		}
@@ -1444,6 +1433,9 @@ final class Free_Library_Source_Scan_Spool_Store {
 	 * Start an owned transaction only after idle-session admission.
 	 */
 	private function begin_transaction(): bool {
+		if ( $this->rollback_unconfirmed ) {
+			return false;
+		}
 		if ( false !== Free_Library_Transaction_State::is_active( $this->wpdb ) ) {
 			return false;
 		}
@@ -1466,26 +1458,49 @@ final class Free_Library_Source_Scan_Spool_Store {
 		} catch ( Throwable $exception ) {
 			$result = false;
 		}
-		$this->in_transaction = false;
 		if ( false === $result || $this->has_error() ) {
 			$this->rollback();
+			$this->in_transaction = false;
 			return false;
 		}
+		$this->in_transaction = false;
 		return true;
 	}
 	/**
 	 * Request rollback while leaving explicit postconditions authoritative.
 	 */
-	private function rollback(): void {
+	private function rollback(): bool {
+		if ( ! $this->in_transaction ) {
+			return true;
+		}
+		$result = false;
 		try {
 			$this->clear_error();
-			$this->wpdb->query( 'ROLLBACK AND NO CHAIN NO RELEASE' );
+			$result = $this->wpdb->query( 'ROLLBACK AND NO CHAIN NO RELEASE' );
 		} catch ( Throwable $exception ) {
-			// Postconditions remain authoritative after a rollback failure.
-			return;
-		} finally {
-			$this->in_transaction = false;
+			$this->in_transaction        = false;
+			$this->rollback_unconfirmed = true;
+			return false;
 		}
+		$this->in_transaction = false;
+		if ( false === $result || $this->has_error() ) {
+			$this->rollback_unconfirmed = true;
+			return false;
+		}
+		return true;
+	}
+	/**
+	 * Roll back and build a failure, reporting an unconfirmed rollback distinctly.
+	 *
+	 * @param string|null $reason Primary failure reason.
+	 * @param string      $state Primary result state.
+	 * @return array<string,mixed>
+	 */
+	private function abort( ?string $reason, string $state = 'failed' ): array {
+		if ( $this->rollback_unconfirmed || ! $this->rollback() ) {
+			return self::failure( 'rollback_unconfirmed', 'unavailable' );
+		}
+		return self::failure( $reason, $state );
 	}
 	/**
 	 * Prepare and execute one write using raw database-port results.
@@ -1494,6 +1509,9 @@ final class Free_Library_Source_Scan_Spool_Store {
 	 * @param array<array-key,mixed> $args Raw bound SQL argument cells.
 	 */
 	private function write( string $sql, array $args ): bool {
+		if ( $this->rollback_unconfirmed ) {
+			return false;
+		}
 		try {
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- SQL is assembled only from fixed text and validated table identifiers; all values are bound here.
 			$query = $this->wpdb->prepare( $sql, $args );

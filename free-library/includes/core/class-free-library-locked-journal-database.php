@@ -44,6 +44,13 @@ abstract class Free_Library_Locked_Journal_Database {
 	protected $in_transaction = false;
 
 	/**
+	 * Whether a rollback attempt left its outcome unconfirmed.
+	 *
+	 * @var bool
+	 */
+	private $rollback_unconfirmed = false;
+
+	/**
 	 * Recorded advisory-lock name, if any.
 	 *
 	 * @var string|null
@@ -83,6 +90,9 @@ abstract class Free_Library_Locked_Journal_Database {
 	 * @return bool
 	 */
 	protected function begin_transaction(): bool {
+		if ( $this->rollback_unconfirmed ) {
+			return false;
+		}
 		if ( false !== Free_Library_Transaction_State::is_active( $this->wpdb ) ) {
 			return false;
 		}
@@ -119,19 +129,27 @@ abstract class Free_Library_Locked_Journal_Database {
 	/**
 	 * Attempt rollback when this journal records transaction ownership.
 	 *
-	 * @return void
+	 * @return bool Whether rollback completed or no owned transaction remained.
 	 */
-	protected function rollback(): void {
+	protected function rollback(): bool {
 		if ( ! $this->in_transaction ) {
-			return;
+			return true;
 		}
+		$result = false;
 		try {
 			$this->clear_error();
-			$this->wpdb->query( 'ROLLBACK AND NO CHAIN NO RELEASE' );
+			$result = $this->wpdb->query( 'ROLLBACK AND NO CHAIN NO RELEASE' );
 		} catch ( Throwable $exception ) {
-			// Rollback is attempted cleanup; keep the caller's result handling if it throws.
+			$this->in_transaction        = false;
+			$this->rollback_unconfirmed = true;
+			return false;
 		}
 		$this->in_transaction = false;
+		if ( false === $result || $this->has_error() ) {
+			$this->rollback_unconfirmed = true;
+			return false;
+		}
+		return true;
 	}
 
 	/**
@@ -142,6 +160,9 @@ abstract class Free_Library_Locked_Journal_Database {
 	 * @return bool
 	 */
 	protected function write( string $sql, array $args ): bool {
+		if ( $this->rollback_unconfirmed ) {
+			return false;
+		}
 		try {
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name comes only from constructor-validated prefix; all values are bound here.
 			$query = $this->wpdb->prepare( $sql, $args );

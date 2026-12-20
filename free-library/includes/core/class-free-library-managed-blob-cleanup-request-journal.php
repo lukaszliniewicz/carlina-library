@@ -139,7 +139,9 @@ final class Free_Library_Managed_Blob_Cleanup_Request_Journal extends Free_Libra
 			if ( is_array( $existing ) ) {
 				$replay = $this->replay_result( $existing, $input );
 				if ( null !== $replay ) {
-					$this->rollback();
+					if ( ! $this->rollback() ) {
+						return self::failure( 'transient_failure', 'unavailable' );
+					}
 					return $replay;
 				}
 				return $this->abort( 'conflict', 'conflict' );
@@ -627,7 +629,9 @@ final class Free_Library_Managed_Blob_Cleanup_Request_Journal extends Free_Libra
 	 * @return array<string,mixed>
 	 */
 	private function abort( string $reason, string $state = 'failed' ): array {
-		$this->rollback();
+		if ( ! $this->rollback() ) {
+			return self::failure( 'transient_failure', 'unavailable' );
+		}
 		return self::failure( $reason, $state );
 	}
 

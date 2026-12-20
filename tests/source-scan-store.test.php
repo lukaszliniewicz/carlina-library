@@ -51,6 +51,8 @@ final class Source_Scan_Store_Fake_WPDB {
 	public $fail_next_write = null;
 	public $fail_guard_probe = false;
 	public $fail_commit = false;
+	public $fail_rollback = '';
+	public $rollback_count = 0;
 
 	/**
 	 * Selected raw review rows; null retains the ordinary joined result.
@@ -116,6 +118,20 @@ final class Source_Scan_Store_Fake_WPDB {
 			return 0;
 		}
 		if ( 'ROLLBACK AND NO CHAIN NO RELEASE' === $query ) {
+			++$this->rollback_count;
+			if ( 'throw' === $this->fail_rollback ) {
+				$this->fail_rollback = '';
+				throw new RuntimeException( 'rollback transport failure' );
+			}
+			if ( 'error' === $this->fail_rollback ) {
+				$this->fail_rollback = '';
+				$this->last_error = 'rollback failed';
+				return false;
+			}
+			if ( 'false' === $this->fail_rollback ) {
+				$this->fail_rollback = '';
+				return false;
+			}
 			if ( $this->in_transaction && is_array( $this->snapshot ) ) {
 				list( $this->sessions, $this->objects, $this->entries, $this->spools ) = $this->snapshot;
 			}
@@ -124,6 +140,11 @@ final class Source_Scan_Store_Fake_WPDB {
 			return 0;
 		}
 		if ( 'COMMIT AND NO CHAIN NO RELEASE' === $query ) {
+			if ( 'open' === $this->fail_commit ) {
+				$this->fail_commit = '';
+				$this->last_error = 'commit failed';
+				return false;
+			}
 			if ( $this->fail_commit ) {
 				$this->fail_commit = false;
 				$this->snapshot = null;
@@ -781,5 +802,51 @@ $db->in_transaction = true;
 $guarded = $store->apply_page( $page( 'scan_v1_guarded_one', 1, str_repeat( 'a', 64 ), $counts_zero, $done_cursor, array( $observation( 'books/guarded.pdf' ) ) ) );
 source_scan_store_same( 'transient_failure', $guarded['reason_code'], 'active transaction is rejected by idle guard' );
 $db->in_transaction = false;
+
+$unconfirmed_commit_db = new Source_Scan_Store_Fake_WPDB();
+$unconfirmed_commit_db->seed_source( $source_uuid );
+$unconfirmed_commit_store = $make_store( $unconfirmed_commit_db );
+$unconfirmed_commit_ref = 'scan_v1_unconfirmed_commit';
+$unconfirmed_commit_created = $unconfirmed_commit_store->create_session( $create_request( $unconfirmed_commit_ref ) );
+$unconfirmed_commit_db->fail_commit = 'open';
+$unconfirmed_commit_db->fail_rollback = 'false';
+$unconfirmed_commit_starts = $unconfirmed_commit_db->transaction_start_count;
+$unconfirmed_commit_result = $unconfirmed_commit_store->apply_page( $page( $unconfirmed_commit_ref, 1, $unconfirmed_commit_created['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/unconfirmed-commit.pdf' ) ) ) );
+source_scan_store_same( 'rollback_unconfirmed', $unconfirmed_commit_result['reason_code'], 'a failed commit with an unconfirmed rollback reports rollback_unconfirmed' );
+source_scan_store_same( 'unavailable', $unconfirmed_commit_result['state'], 'an unconfirmed rollback is an unavailable outcome' );
+source_scan_store_same( $unconfirmed_commit_starts + 1, $unconfirmed_commit_db->transaction_start_count, 'the unconfirmed commit issued exactly one start' );
+source_scan_store_same( 1, $unconfirmed_commit_db->rollback_count, 'the unconfirmed commit issued exactly one rollback' );
+$unconfirmed_commit_db->in_transaction = false;
+$unconfirmed_commit_writes = $unconfirmed_commit_db->write_count;
+$refused_after_commit = $unconfirmed_commit_store->apply_page( $page( $unconfirmed_commit_ref, 1, $unconfirmed_commit_created['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/refused.pdf' ) ) ) );
+source_scan_store_same( $unconfirmed_commit_starts + 1, $unconfirmed_commit_db->transaction_start_count, 'after an unconfirmed rollback no further START TRANSACTION is issued' );
+source_scan_store_same( $unconfirmed_commit_writes, $unconfirmed_commit_db->write_count, 'after an unconfirmed rollback no further write is issued' );
+source_scan_store_same( 'transient_failure', $refused_after_commit['reason_code'], 'the refused operation reports its finite begin failure' );
+$refused_create_after_commit = $unconfirmed_commit_store->create_session( $create_request( 'scan_v1_refused_create_after_commit' ) );
+source_scan_store_same( 'rollback_unconfirmed', $refused_create_after_commit['reason_code'], 'create_session refuses after an unconfirmed rollback' );
+source_scan_store_same( $unconfirmed_commit_starts + 1, $unconfirmed_commit_db->transaction_start_count, 'the refused create_session issues no START TRANSACTION' );
+source_scan_store_same( $unconfirmed_commit_writes, $unconfirmed_commit_db->write_count, 'the refused create_session issues no write' );
+
+$thrown_rollback_db = new Source_Scan_Store_Fake_WPDB();
+$thrown_rollback_db->seed_source( $source_uuid );
+$thrown_rollback_store = $make_store( $thrown_rollback_db );
+$thrown_rollback_ref = 'scan_v1_thrown_rollback';
+$thrown_rollback_created = $thrown_rollback_store->create_session( $create_request( $thrown_rollback_ref ) );
+$thrown_rollback_db->fail_next_write = 'membership_insert';
+$thrown_rollback_db->fail_rollback = 'throw';
+$thrown_rollback_starts = $thrown_rollback_db->transaction_start_count;
+$thrown_rollback_result = $thrown_rollback_store->apply_page( $page( $thrown_rollback_ref, 1, $thrown_rollback_created['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/thrown-rollback.pdf' ) ) ) );
+source_scan_store_same( 'rollback_unconfirmed', $thrown_rollback_result['reason_code'], 'a mid-operation write failure whose rollback throws reports rollback_unconfirmed' );
+source_scan_store_same( 'unavailable', $thrown_rollback_result['state'], 'a throwing rollback is an unavailable outcome' );
+$thrown_rollback_db->in_transaction = false;
+$thrown_rollback_writes = $thrown_rollback_db->write_count;
+$refused_after_throw = $thrown_rollback_store->apply_page( $page( $thrown_rollback_ref, 1, $thrown_rollback_created['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/refused-after-throw.pdf' ) ) ) );
+source_scan_store_same( $thrown_rollback_starts + 1, $thrown_rollback_db->transaction_start_count, 'after a throwing rollback no further START TRANSACTION is issued' );
+source_scan_store_same( $thrown_rollback_writes, $thrown_rollback_db->write_count, 'after a throwing rollback no further write is issued' );
+source_scan_store_same( 'transient_failure', $refused_after_throw['reason_code'], 'the refused operation after a throw reports its finite begin failure' );
+$refused_create_after_throw = $thrown_rollback_store->create_session( $create_request( 'scan_v1_refused_create_after_throw' ) );
+source_scan_store_same( 'rollback_unconfirmed', $refused_create_after_throw['reason_code'], 'create_session refuses after a throwing rollback' );
+source_scan_store_same( $thrown_rollback_starts + 1, $thrown_rollback_db->transaction_start_count, 'the refused create_session issues no START TRANSACTION' );
+source_scan_store_same( $thrown_rollback_writes, $thrown_rollback_db->write_count, 'the refused create_session issues no write' );
 
 fwrite( STDOUT, "Stateful source scan store contract tests passed.\n" );

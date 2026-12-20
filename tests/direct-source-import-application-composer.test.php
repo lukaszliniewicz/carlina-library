@@ -460,6 +460,23 @@ direct_source_composer_same( 'unavailable', $probe_failure_result['state'], 'Pro
 direct_source_composer_same( 'transient_failure', $probe_failure_result['reason_code'], 'Probe journal failure reasons are preserved.' );
 direct_source_composer_assert( is_array( $probe_failure_result['application'] ), 'Probe failure retains the prepared application descriptor.' );
 
+$probe_rollback_journal = new Direct_Source_Composer_Test_Journal(
+	direct_source_composer_journal_success( $application ),
+	direct_source_composer_probe_failure( 'unavailable', 'rollback_unconfirmed' ),
+	array()
+);
+$probe_rollback = new Free_Library_Direct_Source_Import_Application_Composer(
+	new Direct_Source_Composer_Test_Registry(
+		array(
+			direct_source_composer_registry_result( new Direct_Source_Composer_Test_Source(), $admission ),
+		)
+	),
+	$probe_rollback_journal
+);
+$probe_rollback_result = $probe_rollback->execute( direct_source_composer_request( $admission ), 9 );
+direct_source_composer_same( 'unavailable', $probe_rollback_result['state'], 'An unconfirmed rollback probe failure keeps its state.' );
+direct_source_composer_same( 'rollback_unconfirmed', $probe_rollback_result['reason_code'], 'An unconfirmed rollback probe failure keeps its reason.' );
+
 $final_failure_journal = new Direct_Source_Composer_Test_Journal(
 	direct_source_composer_journal_success( $application ),
 	direct_source_composer_probe( $admission ),
