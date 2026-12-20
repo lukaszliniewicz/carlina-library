@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import apiFetch from '@wordpress/api-fetch';
 import { SettingsProvider } from '../../../src/contexts/SettingsContext';
 import { AppearanceProvider } from '../../../src/contexts/AppearanceContext';
+import { libraryCanvasSource } from '../../../src/utils/libraryCanvas';
 import {
     NotificationsProvider,
     useNotifications,
@@ -97,6 +98,8 @@ const root = document.createElement('div');
 root.dataset.iarfAppearance = 'v1';
 root.dataset.iarfProduct = 'free-library';
 root.dataset.freeLibraryProduct = 'free-library';
+// As in src/index.tsx: the page paints the dark canvas only under a document owner.
+root.dataset.freeLibraryCanvas = libraryCanvasSource();
 root.className = 'free-library-app-scope';
 if (new URLSearchParams(location.search).get('uiFont') === 'serif') {
     root.style.setProperty('--free-library-theme-font-body', 'Georgia, serif');

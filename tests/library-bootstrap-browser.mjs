@@ -218,9 +218,16 @@ const server = createServer(async (request, response) => {
                 params: { slug: 'fixture-book' },
                 data: mode === 'catalogue' ? seed : fixture.item,
             };
+            // `appearance=products` is the Library's own packaged provider, as on
+            // any theme without appearance integration (Twenty Twenty-Five);
+            // `appearance=document` stands for a theme that owns the whole page.
+            const appearanceScope = url.searchParams.get('appearance');
+            const appearance = ['products', 'document'].includes(appearanceScope)
+                ? `<script src="/appearance-bootstrap.js" data-iarf-owner="${appearanceScope === 'document' ? 'iarf-theme' : 'free-library'}" data-iarf-scope="${appearanceScope}" data-iarf-storage-policy="allowed"></script>`
+                : '';
             response.setHeader('Content-Type', 'text/html');
             response.end(
-                `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link id="free-library-react-css" rel="stylesheet" href="/build/index.css"><style>body{margin:0;font-family:Arial,sans-serif}.theme-shell{padding-top:120px}</style></head><body><main class="theme-shell"><div id="free-library-app-root" class="free-library-app-scope">${fixture.html}</div></main><script>window.freeLibrarySettings=${json(settings)};window.freeLibraryInitialState=${json(initial)};history.replaceState(null,'',${json(url.pathname + (editor || manager || categoryScenario || presentationUser ? url.search : ''))}+location.hash);</script><script src="/wordpress.js"></script><script src="/build/index.js"></script></body></html>`,
+                `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${appearance}<link id="free-library-react-css" rel="stylesheet" href="/build/index.css"><style>body{margin:0;font-family:Arial,sans-serif}.theme-shell{padding-top:120px}</style></head><body><main class="theme-shell"><div id="free-library-app-root" class="free-library-app-scope">${fixture.html}</div></main><script>window.freeLibrarySettings=${json(settings)};window.freeLibraryInitialState=${json(initial)};history.replaceState(null,'',${json(url.pathname + (editor || manager || categoryScenario || presentationUser ? url.search : ''))}+location.hash);</script><script src="/wordpress.js"></script><script src="/build/index.js"></script></body></html>`,
             );
             return;
         }
@@ -693,7 +700,9 @@ const server = createServer(async (request, response) => {
         const file =
             url.pathname === '/wordpress.js'
                 ? path.join(build, filename)
-                : path.join(root, 'free-library/build', filename);
+                : url.pathname === '/appearance-bootstrap.js'
+                  ? path.join(root, 'free-library/includes/appearance-v1/bootstrap.js')
+                  : path.join(root, 'free-library/build', filename);
         response.setHeader(
             'Content-Type',
             filename.endsWith('.css') ? 'text/css' : 'application/javascript',
@@ -822,6 +831,99 @@ try {
     await expect(broken.getByRole('status')).toHaveCount(0);
     await expect(broken.locator('h1:visible')).toHaveCount(0);
     await broken.close();
+    // A light host page keeps its own background when the Library is dark, so
+    // the app root paints the dark canvas: no text may sit on the light page.
+    // The ratio composites the text over every background up to the page, the
+    // shadow host included, over a white browser canvas.
+    const contrastOnPage = (locator) =>
+        locator.evaluate((element) => {
+            const context = document.createElement('canvas').getContext('2d', {
+                willReadFrequently: true,
+            });
+            const rgba = (value) => {
+                context.clearRect(0, 0, 1, 1);
+                context.fillStyle = value;
+                context.fillRect(0, 0, 1, 1);
+                const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data;
+                return [r, g, b, a / 255];
+            };
+            const layers = [];
+            for (let node = element; node; node = node.parentElement ?? node.getRootNode().host)
+                layers.push(rgba(getComputedStyle(node).backgroundColor));
+            const over = (top, bottom) =>
+                top.slice(0, 3).map((c, i) => c * top[3] + bottom[i] * (1 - top[3]));
+            let background = [255, 255, 255];
+            for (const layer of layers.reverse()) background = over(layer, background);
+            const text = over(rgba(getComputedStyle(element).color), background);
+            const luminance = (rgb) => {
+                const [r, g, b] = rgb.map((c) => {
+                    const v = c / 255;
+                    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+                });
+                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            };
+            const [lighter, darker] = [luminance(text), luminance(background)].sort(
+                (a, b) => b - a,
+            );
+            return Math.round(((lighter + 0.05) / (darker + 0.05)) * 100) / 100;
+        });
+    const appearanceEvidence = [];
+    for (const scenario of [
+        { appearance: 'none', scheme: 'dark' },
+        { appearance: 'products', scheme: 'dark' },
+        { appearance: 'products', scheme: 'light', choose: 'Dark' },
+        { appearance: 'document', scheme: 'dark' },
+    ]) {
+        const page = await browser.newPage({
+            viewport: { width: 1280, height: 900 },
+            locale: 'en-US',
+            colorScheme: scenario.scheme,
+        });
+        const errors = [];
+        page.on('pageerror', (error) => errors.push(error.message));
+        await page.goto(origin + `/?appearance=${scenario.appearance}`);
+        await page.locator('#free-library-app-root.mounted').waitFor();
+        await page.locator('.fl-item-card').first().waitFor();
+        if (scenario.choose) {
+            await page.locator('summary[aria-label="Theme"]').click();
+            await page.getByRole('radio', { name: scenario.choose, exact: true }).check();
+            await page.keyboard.press('Escape');
+        }
+        const appRoot = page.locator('.free-library-react-app');
+        await expect(
+            page.locator('.free-library-app-scope[data-iarf-mode]').first(),
+        ).toHaveAttribute('data-iarf-mode', 'dark');
+        const canvas = await page
+            .locator('.free-library-app-scope[data-free-library-canvas]')
+            .last()
+            .getAttribute('data-free-library-canvas');
+        const rootBackground = await appRoot.evaluate(
+            (element) => getComputedStyle(element).backgroundColor,
+        );
+        const evidence = { ...scenario, canvas, rootBackground };
+        if (scenario.appearance === 'document') {
+            // The coordinating theme darkens the page; the root still follows it.
+            assert.equal(canvas, 'page');
+            assert.equal(rootBackground, 'rgba(0, 0, 0, 0)');
+        } else {
+            assert.equal(canvas, 'own');
+            evidence.title = await contrastOnPage(
+                page.getByRole('heading', { level: 1, name: 'Carlina Library' }),
+            );
+            evidence.count = await contrastOnPage(page.getByText(/^\d+ results?$/).first());
+            assert.ok(evidence.title >= 4.5, `${JSON.stringify(evidence)}: catalogue title`);
+            assert.ok(evidence.count >= 4.5, `${JSON.stringify(evidence)}: results count`);
+            await page.screenshot({
+                path: path.join(
+                    output,
+                    `catalogue-light-host-${scenario.appearance}-${scenario.choose ? 'chosen' : 'system'}-dark.png`,
+                ),
+            });
+        }
+        assert.deepEqual(errors, []);
+        appearanceEvidence.push(evidence);
+        await page.close();
+    }
     const editorNavigation = [];
     for (const destination of ['group', 'local', 'unavailable']) {
         editorDestination = destination;
@@ -1969,6 +2071,7 @@ try {
                 bibliographySourceReads,
                 discussionWire,
                 itemPresentationEvidence,
+                appearanceEvidence,
             },
             null,
             2,
@@ -1992,6 +2095,7 @@ try {
                 bibliographySourceReads,
                 discussionWire,
                 itemPresentationEvidence,
+                appearanceEvidence,
             },
             null,
             2,

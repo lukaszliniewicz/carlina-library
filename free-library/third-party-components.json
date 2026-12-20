@@ -2,8 +2,8 @@
   "schema_version": 1,
   "generated_by": "scripts/generate-third-party-inventory.mjs",
   "source_hashes": {
-    "package_json_sha256": "05de97d8a75dda30db007da289aa035995cdbffa2e06a9304dc9b542257cdcea",
-    "package_lock_sha256": "929f127d22b18f3eeb86ebabdc9642e3adf67563ddec8762ebe4748ddd887f9f",
+    "package_json_sha256": "b0297710ab52a24aea88067e2aa534747cdb97cdc7c6098fbb4b5a12d17a1bd4",
+    "package_lock_sha256": "a8861c156a533cee186bd2179c6fe34f71c31af482363fed3ad3fc7568197622",
     "composer_lock_sha256": "c9b8bc492f0eea93f50608029fab0f606e50d9725b390a72d3bc4172b4a2b076"
   },
   "scope": {

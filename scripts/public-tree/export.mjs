@@ -59,6 +59,20 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import {
+    GENERIC_FAILING_CHECKS,
+    matchesAny,
+    parseAllowlist,
+    parseEmailAllowlist,
+    parsePatterns,
+    parsePrivatePatterns,
+    scanTree,
+    walkFiles,
+} from './scan.mjs';
+
+// The scanning helpers live in scan.mjs so the push guard can use them after
+// this exporter is retired. Re-export them for the export's own consumers.
+export * from './scan.mjs';
 
 const execFileAsync = promisify(execFile);
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
@@ -73,81 +87,6 @@ const PRIVATE_CLASSIFICATIONS = new Set([
     'mixed_requires_projection',
 ]);
 const PUBLIC_CLASSIFICATIONS = new Set(['public', 'public_runtime_document', 'public_template']);
-
-// ---------------------------------------------------------------------------
-// Path patterns
-// ---------------------------------------------------------------------------
-
-// One pattern per line; blank lines and lines starting with # are ignored.
-// A pattern without a slash matches the basename at any depth. A trailing
-// slash matches a directory. * and ? match within one path segment, and a
-// ** segment matches across segments. Patterns with a slash match from the
-// repository root.
-export function parsePatterns(text) {
-    return text
-        .split('\n')
-        .map((line) => line.split('#')[0].trim().replace(/^!/, ''))
-        .filter(Boolean);
-}
-
-// Allow-list lines starting with ! exempt a path from every content check
-// (only for the checker itself and its detection fixtures, which must name
-// the forbidden patterns to work). Other allow-listed paths are exempt
-// only from checks marked allowListedPaths.
-export function parseAllowlist(text) {
-    const all = [];
-    const fullyExempt = [];
-    for (const raw of text.split('\n')) {
-        const line = raw.split('#')[0].trim();
-        if (!line) {
-            continue;
-        }
-        if (line.startsWith('!')) {
-            fullyExempt.push(line.slice(1));
-            all.push(line.slice(1));
-        } else {
-            all.push(line);
-        }
-    }
-    return { all, fullyExempt };
-}
-
-function segmentToRegExpSource(segment) {
-    let source = '';
-    for (const char of segment) {
-        if (char === '*') {
-            source += '[^/]*';
-        } else if (char === '?') {
-            source += '[^/]';
-        } else {
-            source += char.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        }
-    }
-    return source;
-}
-
-export function matchesPattern(pattern, relPath) {
-    const dirOnly = pattern.endsWith('/');
-    const body = dirOnly ? pattern.slice(0, -1) : pattern;
-    if (!body.includes('/')) {
-        const regex = new RegExp(`^${segmentToRegExpSource(body)}$`);
-        const segments = relPath.split('/');
-        // A directory pattern matches any directory segment; any other
-        // pattern matches the basename.
-        const candidates = dirOnly ? segments.slice(0, -1) : [segments[segments.length - 1]];
-        return candidates.some((segment) => regex.test(segment));
-    }
-    const source = body
-        .split('/')
-        .map((segment) => (segment === '**' ? '.*' : segmentToRegExpSource(segment)))
-        .join('/');
-    const regex = new RegExp(`^${source}${dirOnly ? '(?:/.*)?$' : '$'}`);
-    return regex.test(relPath);
-}
-
-export function matchesAny(patterns, relPath) {
-    return patterns.some((pattern) => matchesPattern(pattern, relPath));
-}
 
 // ---------------------------------------------------------------------------
 // Document classification (ADR-0024)
@@ -197,291 +136,6 @@ export function validateReplacementProjection(manifest, includedPaths) {
         }
     }
     return failures;
-}
-
-// ---------------------------------------------------------------------------
-// Content checks
-// ---------------------------------------------------------------------------
-
-const EMAIL_TOKEN_SOURCE = '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}';
-export const RESERVED_EMAIL_DOMAINS = Object.freeze(['example.com', 'example.org', 'example.net']);
-export const RESERVED_EMAIL_SUFFIXES = Object.freeze([
-    '.test',
-    '.invalid',
-    '.example',
-    '.localhost',
-    '.local',
-]);
-const FILE_EXTENSION_TLDS = new Set([
-    'png',
-    'jpg',
-    'jpeg',
-    'gif',
-    'svg',
-    'webp',
-    'ico',
-    'css',
-    'js',
-    'mjs',
-    'ts',
-    'json',
-    'md',
-    'txt',
-    'html',
-    'htm',
-    'pdf',
-    'zip',
-    'gz',
-    'woff',
-    'woff2',
-    'ttf',
-    'eot',
-]);
-
-// Generic checks run in every tree, including the exported one. The home-path
-// checks honour allowlist.txt: generated wasm glue and checker fixtures name
-// these forms on purpose, and a reviewed allowlist entry is the only way to
-// pass them.
-export const GENERIC_FAILING_CHECKS = Object.freeze([
-    { kind: '/home/ path', regex: /\/home\/[A-Za-z0-9._-]+/, allowListedPaths: true },
-    {
-        kind: 'Windows home path',
-        regex: /\b[A-Za-z]:[\\/]Users[\\/][A-Za-z0-9._-]+/,
-        allowListedPaths: true,
-    },
-    { kind: 'macOS home path', regex: /\/Users\/[A-Za-z0-9._-]+/, allowListedPaths: true },
-    // A named user's tilde path (~someone/...). A bare ~/ names no one.
-    {
-        kind: 'tilde home path',
-        regex: /(?:^|[\s'":=])~[A-Za-z][A-Za-z0-9._-]*\//,
-        allowListedPaths: true,
-    },
-]);
-
-export function isReservedEmailDomain(domain) {
-    const lowered = domain.toLowerCase();
-    return (
-        RESERVED_EMAIL_DOMAINS.some(
-            (reserved) => lowered === reserved || lowered.endsWith(`.${reserved}`),
-        ) || RESERVED_EMAIL_SUFFIXES.some((suffix) => lowered.endsWith(suffix))
-    );
-}
-
-export function isEmailExemptPath(relPath) {
-    const segments = relPath.split('/');
-    const base = segments[segments.length - 1];
-    if (base === 'composer.lock' || base === 'package-lock.json') {
-        return true;
-    }
-    // Notices files reproduce upstream licence texts verbatim, including
-    // their authors' published licence contact addresses.
-    if (/(?:^|[-_.])LICENSE\.txt$/i.test(base) || /^THIRD[-_]PARTY/i.test(base)) {
-        return true;
-    }
-    return segments.some((segment) => segment.toLowerCase() === 'licenses');
-}
-
-export function emailHitLines(lines, relPath = '', allowedEmails = new Set()) {
-    const tokenPattern = new RegExp(EMAIL_TOKEN_SOURCE, 'g');
-    const hits = [];
-    lines.forEach((line, index) => {
-        tokenPattern.lastIndex = 0;
-        for (const match of line.matchAll(tokenPattern)) {
-            const token = match[0];
-            // URL userinfo (https://user@host/...) is not a contact address.
-            if (line.slice(Math.max(0, match.index - 2), match.index) === '//') {
-                continue;
-            }
-            // Image density names (128x128@2x.png and friends) are file
-            // names, not addresses.
-            if (/@\d+x/i.test(token)) {
-                continue;
-            }
-            // Gettext header placeholders in catalogues are not contact addresses.
-            if (
-                /\.(?:pot|po)$/i.test(relPath) &&
-                ((token === 'LL@li.org' && /Language-Team:\s*LANGUAGE\s*<LL@li\.org>/.test(line)) ||
-                    (token === 'EMAIL@ADDRESS' &&
-                        /Last-Translator:\s*FULL NAME\s*<EMAIL@ADDRESS>/.test(line)))
-            ) {
-                continue;
-            }
-            const domain = token.slice(token.indexOf('@') + 1).toLowerCase();
-            const tld = domain.slice(domain.lastIndexOf('.') + 1);
-            if (FILE_EXTENSION_TLDS.has(tld)) {
-                continue;
-            }
-            if (allowedEmails.has(token.toLowerCase())) {
-                continue;
-            }
-            if (!isReservedEmailDomain(domain)) {
-                hits.push(index + 1);
-                break;
-            }
-        }
-    });
-    return hits;
-}
-
-export function compileChecks(entries, label = 'checks') {
-    if (!Array.isArray(entries)) {
-        throw new Error(`Private content-pattern field "${label}" must be an array.`);
-    }
-    return entries.map((check) => {
-        if (!check || typeof check.kind !== 'string' || typeof check.source !== 'string') {
-            throw new Error(
-                `Every entry in private content-pattern field "${label}" needs a kind and source.`,
-            );
-        }
-        try {
-            return { ...check, regex: new RegExp(check.source, check.flags ?? '') };
-        } catch (error) {
-            throw new Error(
-                `Private content-pattern "${check.id ?? check.kind}" is not a valid regular expression: ${error.message}`,
-            );
-        }
-    });
-}
-
-export function scanText(
-    relPath,
-    text,
-    {
-        allowListed = false,
-        fullyExempt = false,
-        checks = GENERIC_FAILING_CHECKS,
-        allowedEmails = new Set(),
-    } = {},
-) {
-    if (fullyExempt) {
-        return [];
-    }
-    const failures = [];
-    const lines = text.split('\n');
-    for (const check of checks) {
-        if (check.allowListedPaths && allowListed) {
-            continue;
-        }
-        const hits = [];
-        lines.forEach((line, index) => {
-            check.regex.lastIndex = 0;
-            if (check.regex.test(line)) {
-                hits.push(index + 1);
-            }
-        });
-        if (hits.length) {
-            failures.push({ path: relPath, kind: check.kind, lines: hits });
-        }
-    }
-    if (!isEmailExemptPath(relPath)) {
-        const hits = emailHitLines(lines, relPath, allowedEmails);
-        if (hits.length) {
-            failures.push({ path: relPath, kind: 'email address', lines: hits });
-        }
-    }
-    return failures;
-}
-
-// Extensions whose bytes are never scanned as text. Every other file is
-// decoded (UTF-16 BOM files included) and scanned.
-export const BINARY_EXTENSIONS = new Set([
-    'bin',
-    'eot',
-    'gif',
-    'gz',
-    'ico',
-    'icns',
-    'jpeg',
-    'jpg',
-    'mo',
-    'mp3',
-    'mp4',
-    'otf',
-    'pdf',
-    'png',
-    'tgz',
-    'ttf',
-    'wav',
-    'wasm',
-    'webp',
-    'woff',
-    'woff2',
-    'zip',
-]);
-
-export function decodeText(buffer) {
-    if (buffer.length >= 2 && buffer[0] === 0xff && buffer[1] === 0xfe) {
-        return new TextDecoder('utf-16le').decode(buffer);
-    }
-    if (buffer.length >= 2 && buffer[0] === 0xfe && buffer[1] === 0xff) {
-        return new TextDecoder('utf-16be').decode(buffer);
-    }
-    return buffer.toString('utf8');
-}
-
-export async function scanTree(
-    rootDir,
-    relFiles,
-    {
-        isExcluded = () => false,
-        isAllowed = () => false,
-        isFullyExempt = () => false,
-        checks = GENERIC_FAILING_CHECKS,
-        allowedEmails = new Set(),
-    } = {},
-) {
-    const failures = [];
-    let scanned = 0;
-    for (const relPath of [...relFiles].sort()) {
-        const absolute = path.join(rootDir, relPath);
-        if (isExcluded(relPath)) {
-            failures.push({ path: relPath, kind: 'excluded path present', lines: [] });
-            continue;
-        }
-        const info = await lstat(absolute);
-        const allowListed = isAllowed(relPath);
-        const fullyExempt = isFullyExempt(relPath);
-        if (info.isSymbolicLink()) {
-            // Refuse absolute targets and targets that resolve outside the
-            // tree; scan the target string itself, which is what would be
-            // published, and never follow the link to read another file.
-            const target = await readlink(absolute);
-            if (path.isAbsolute(target)) {
-                failures.push({ path: relPath, kind: `absolute symlink (${target})`, lines: [] });
-            } else {
-                const resolved = path.resolve(rootDir, path.dirname(relPath), target);
-                const relative = path.relative(path.resolve(rootDir), resolved);
-                if (
-                    relative === '..' ||
-                    relative.startsWith(`..${path.sep}`) ||
-                    path.isAbsolute(relative)
-                ) {
-                    failures.push({
-                        path: relPath,
-                        kind: `symlink escapes tree (${target})`,
-                        lines: [],
-                    });
-                }
-            }
-            failures.push(
-                ...scanText(relPath, target, { allowListed, fullyExempt, checks, allowedEmails }),
-            );
-            continue;
-        }
-        if (!info.isFile()) {
-            continue;
-        }
-        const extension = path.extname(relPath).slice(1).toLowerCase();
-        if (BINARY_EXTENSIONS.has(extension)) {
-            continue;
-        }
-        const text = decodeText(await readFile(absolute));
-        failures.push(
-            ...scanText(relPath, text, { allowListed, fullyExempt, checks, allowedEmails }),
-        );
-        scanned += 1;
-    }
-    return { failures, scanned };
 }
 
 // ---------------------------------------------------------------------------
@@ -891,23 +545,6 @@ async function writeRefEntries(repoRoot, entries, destDir) {
     }
 }
 
-export async function walkFiles(dir, prefix = '') {
-    const entries = await readdir(dir, { withFileTypes: true });
-    const files = [];
-    for (const entry of entries.sort((left, right) => left.name.localeCompare(right.name))) {
-        if (entry.name === '.git') {
-            continue;
-        }
-        const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
-        if (entry.isDirectory()) {
-            files.push(...(await walkFiles(path.join(dir, entry.name), rel)));
-        } else if (entry.isFile() || entry.isSymbolicLink()) {
-            files.push(rel);
-        }
-    }
-    return files;
-}
-
 // ---------------------------------------------------------------------------
 // Export and check
 // ---------------------------------------------------------------------------
@@ -1119,22 +756,9 @@ async function loadTooling() {
     const privateText = await readOptional('private-patterns.json');
     const emailText = (await readOptional('allowed-emails.txt')) ?? '';
     const allowlist = parseAllowlist(allowText);
-    let privateChecks = [];
-    if (privateText !== null) {
-        let parsed;
-        try {
-            parsed = JSON.parse(privateText);
-        } catch (error) {
-            throw new Error(`private-patterns.json is not valid JSON: ${error.message}`);
-        }
-        privateChecks = compileChecks(parsed.checks ?? [], 'checks');
-    }
-    const allowedEmails = new Set(
-        emailText
-            .split('\n')
-            .map((line) => line.split('#')[0].trim().toLowerCase())
-            .filter(Boolean),
-    );
+    const privateChecks =
+        privateText === null ? [] : parsePrivatePatterns(privateText, 'private-patterns.json');
+    const allowedEmails = parseEmailAllowlist(emailText);
     return {
         excludePatterns: parsePatterns(excludeText),
         allowPatterns: allowlist.all,

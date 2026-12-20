@@ -190,7 +190,7 @@ msgid "Library Management"
 msgstr ""
 
 #: free-library/includes/class-free-library-settings.php:172
-#: src/index.tsx:640
+#: src/index.tsx:642
 msgid "Loading Library Management…"
 msgstr ""
 
@@ -6629,7 +6629,7 @@ msgstr ""
 #: src/components/Manage.tsx:196
 #: src/components/manage/CataloguePresentation.tsx:117
 #: src/components/manage/LibrarySettings.tsx:905
-#: src/index.tsx:696
+#: src/index.tsx:698
 #: src/setup/SetupAssistant.tsx:335
 msgid "Loading…"
 msgstr ""
@@ -15733,7 +15733,7 @@ msgid "Citation copied"
 msgstr ""
 
 #: src/components/reader/ReaderView.tsx:850
-#: src/index.tsx:187
+#: src/index.tsx:188
 msgid "Loading reader..."
 msgstr ""
 
@@ -15939,7 +15939,7 @@ msgid "Item"
 msgstr ""
 
 #: src/components/ScrollToTop.tsx:82
-#: src/index.tsx:308
+#: src/index.tsx:309
 msgid "Page not found"
 msgstr ""
 
@@ -17042,38 +17042,38 @@ msgstr ""
 msgid "The upload could not be confirmed. Check your files before trying again."
 msgstr ""
 
-#: src/index.tsx:107
+#: src/index.tsx:108
 msgid "Something went wrong."
 msgstr ""
 
-#: src/index.tsx:108
+#: src/index.tsx:109
 msgid "Please refresh the page or try a different view."
 msgstr ""
 
-#: src/index.tsx:110
+#: src/index.tsx:111
 msgid "Reload Library"
 msgstr ""
 
 #. translators: %s: Library name.
-#: src/index.tsx:141
+#: src/index.tsx:142
 #, js-format
 msgid "The catalogue page is not configured yet. Configure it in %s Settings to enable canonical sharing links."
 msgstr ""
 
-#: src/index.tsx:152
+#: src/index.tsx:153
 msgid "Open Settings"
 msgstr ""
 
-#: src/index.tsx:311
+#: src/index.tsx:312
 msgid "This Library address does not match an available view."
 msgstr ""
 
-#: src/index.tsx:317
-#: src/index.tsx:631
+#: src/index.tsx:318
+#: src/index.tsx:633
 msgid "Return to the Library"
 msgstr ""
 
-#: src/index.tsx:361
+#: src/index.tsx:363
 msgid "The Library could not be loaded. Reload this page to try again."
 msgstr ""
 

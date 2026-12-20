@@ -27,6 +27,7 @@ const EmbedItem = lazy(() => import('./components/EmbedItem'));
 const EmbedCollection = lazy(() => import('./components/EmbedCollection'));
 
 import { SettingsProvider } from './contexts/SettingsContext';
+import { libraryCanvasSource } from './utils/libraryCanvas';
 import { NotificationsProvider } from './contexts/NotificationsContext';
 import PrefixedRouteGuard from './components/PrefixedRouteGuard';
 import { normalizeBasename, prefixedInitialEntry, relativeToBasename } from './utils/prefixedRoute';
@@ -344,6 +345,7 @@ const applyFreeLibraryBoundary = (element: HTMLElement, kind = 'react-shadow') =
     element.setAttribute('data-free-library-product', 'free-library');
     element.setAttribute('data-free-library-app', 'free-library');
     element.setAttribute('data-free-library-product-kind', kind);
+    element.setAttribute('data-free-library-canvas', libraryCanvasSource());
 };
 
 const mountWithShadow = (container: HTMLElement, routeComponent: React.ReactNode) => {

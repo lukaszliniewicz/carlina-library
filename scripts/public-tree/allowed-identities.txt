@@ -1,0 +1,9 @@
+# Author and committer addresses allowed in the public repository, one per
+# line; blank lines and # comments are ignored. Checked by guard.mjs
+# --identity, which the pre-push hook uses.
+#
+# The maintainer's GitHub noreply address, GitHub's web-flow committer used
+# for squash merges, and Dependabot's address for its commits.
+75737665+lukaszliniewicz@users.noreply.github.com
+noreply@github.com
+49699333+dependabot[bot]@users.noreply.github.com

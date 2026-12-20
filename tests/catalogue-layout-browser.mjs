@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { chromium } from '@playwright/test';
@@ -95,19 +95,29 @@ try {
                     columns,
                     overflow: document.documentElement.scrollWidth > innerWidth + 1,
                     cardOverflow: cards.some((card) => card.scrollWidth > card.clientWidth + 1),
-                    coverLeft: cards.every(
-                        (card) =>
-                            card.querySelector('.fl-item-card-cover').getBoundingClientRect()
-                                .right <=
-                            card.querySelector('h3').getBoundingClientRect().left + 1,
-                    ),
+                    // Below 768px the cover stacks above the details, centred in the card;
+                    // from 768px it sits to the left of the title.
+                    coverPlaced: cards.every((card) => {
+                        const cover = card
+                            .querySelector('.fl-item-card-cover')
+                            .getBoundingClientRect();
+                        const title = card.querySelector('h3').getBoundingClientRect();
+                        if (innerWidth >= 768) {
+                            return cover.right <= title.left + 1;
+                        }
+                        const box = card.getBoundingClientRect();
+                        const centred =
+                            Math.abs(cover.left + cover.width / 2 - (box.left + box.width / 2)) <=
+                            2;
+                        return cover.bottom <= title.top + 1 && centred;
+                    }),
                     mode: document.querySelector('.free-library-browse').dataset.iarfMode,
                 };
             });
             assert.equal(metrics.mode, mode);
             assert.equal(metrics.overflow, false, `${mode} ${width}: page overflow`);
             assert.equal(metrics.cardOverflow, false, `${mode} ${width}: card overflow`);
-            assert.equal(metrics.coverLeft, true, `${mode} ${width}: cover position`);
+            assert.equal(metrics.coverPlaced, true, `${mode} ${width}: cover position`);
             assert.equal(
                 metrics.columns,
                 width >= 2000 ? 3 : width >= 1573 ? 2 : 1,
@@ -128,10 +138,11 @@ try {
     await page.getByRole('dialog').waitFor({ state: 'hidden' });
     await page.goto(`${origin}/?layout=1&localization=1`);
     await page.getByRole('button', { name: /Filters/ }).click();
-    await page
-        .getByRole('dialog')
-        .getByLabel('Content language', { exact: true })
-        .selectOption('pl');
+    // The catalogue (listing text) language sits in the collapsed "Catalogue display"
+    // section; "Resource language" filters by the resources' own language.
+    const drawer = page.getByRole('dialog');
+    await drawer.getByText('Catalogue display', { exact: true }).click();
+    await drawer.getByLabel('Catalogue language', { exact: true }).selectOption('pl');
     await page.keyboard.press('Escape');
     await page.waitForFunction(() =>
         window.__highlightsFixture.requests.some(
@@ -139,11 +150,14 @@ try {
         ),
     );
     await page.setViewportSize({ width: 1573, height: 1000 });
-    await page
-        .getByRole('complementary', { name: 'Catalogue filters' })
-        .getByLabel('Content language', { exact: true })
-        .waitFor();
-    assert.equal(await page.getByLabel('Content language', { exact: true }).count(), 1);
+    const sidebar = page.getByRole('complementary', { name: 'Catalogue filters' });
+    await sidebar.getByLabel('Resource language', { exact: true }).waitFor();
+    assert.equal(await page.getByLabel('Resource language', { exact: true }).count(), 1);
+    assert.equal(await page.getByLabel('Catalogue language', { exact: true }).count(), 1);
+    assert.equal(
+        await sidebar.getByLabel('Catalogue language', { exact: true }).inputValue(),
+        'pl',
+    );
     await page.goto(`${origin}/?presentation=1`);
     await page.getByLabel('Catalogue heading', { exact: true }).fill('IARF Library');
     await page

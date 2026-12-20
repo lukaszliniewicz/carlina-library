@@ -58,7 +58,7 @@ The table deliberately avoids a second release-by-release history.
 | `npm run test:reader-pdf:browser` | Synthetic actual-PDF sizing/controls in the reader shadow host. |
 | `npm run test:reader-location:browser` | Synthetic PDF preload/scroll and protected/EPUB recipient-location sharing. |
 | `npm run test:cover-fetch:native` | PHP 8.2 cURL/TLS and real Core URL/error helpers against an owned isolated HTTP(S) peer; no database/external provider. |
-| `npm run test:library-bootstrap:browser` | Built-app loading, editor destinations and discussion mutations against synthetic loopback APIs. |
+| `npm run test:library-bootstrap:browser` | Built-app loading, editor destinations, discussion mutations and the dark-mode canvas on light and coordinated host pages, against synthetic loopback APIs. |
 | `npm run test:related-editions:browser` | Reader edition controls with generated EPUB, current links, responsive geometry, focus and Escape. |
 | `npm run test:source-subtitle-revision-rehearsal` | Focused paired source-caption revision, immutable predecessor, recovery and current-authority protocols. |
 | `npm run test:youtube-conversion-cli-rehearsal` | Registered source-bootstrap conversion/recovery on fresh pinned engines. |

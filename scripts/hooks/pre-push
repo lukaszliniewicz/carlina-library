@@ -1,0 +1,59 @@
+#!/bin/sh
+# Pre-push guard for the public tree. Install it for this clone with
+# `npm run hooks:install` (sets core.hooksPath=scripts/hooks).
+#
+# Every pushed ref is checked with guard.mjs: the working tree and the
+# commits the push adds, including their messages and identities. The private
+# content patterns come from $CARLINA_PRIVATE_PATTERNS, or from the sibling
+# ../free_library_ops checkout. When either is expected but the file cannot
+# be used, the push is refused; without either, the generic checks run
+# without --identity and say that the private patterns were not checked.
+set -u
+
+hook_dir=$(unset CDPATH; cd -- "$(dirname -- "$0")" && pwd) || exit 1
+repo_root=$(git rev-parse --show-toplevel) || exit 1
+guard="${hook_dir}/../public-tree/guard.mjs"
+
+patterns=''
+expect_patterns=0
+if [ -n "${CARLINA_PRIVATE_PATTERNS:-}" ]; then
+    patterns=${CARLINA_PRIVATE_PATTERNS}
+    expect_patterns=1
+elif [ -d "${repo_root}/../free_library_ops" ]; then
+    patterns="${repo_root}/../free_library_ops/scripts/public-tree/private-patterns.json"
+    expect_patterns=1
+fi
+
+status=0
+
+guard_tree() {
+    if [ "${expect_patterns}" -eq 1 ]; then
+        node "${guard}" --tree --identity --patterns "${patterns}" || status=1
+    else
+        node "${guard}" --tree || status=1
+    fi
+}
+
+guard_range() {
+    if [ "${expect_patterns}" -eq 1 ]; then
+        node "${guard}" --range "$1" --identity --patterns "${patterns}" || status=1
+    else
+        node "${guard}" --range "$1" || status=1
+    fi
+}
+
+if [ "${expect_patterns}" -eq 0 ]; then
+    printf '%s\n' 'guard: private content patterns were not checked (neither CARLINA_PRIVATE_PATTERNS nor ../free_library_ops exists).' >&2
+fi
+
+guard_tree
+
+while read -r _local_ref local_sha _remote_ref remote_sha; do
+    # A deleted ref has no commits to check.
+    case "${local_sha}" in
+        0000000000000000000000000000000000000000) continue ;;
+    esac
+    guard_range "${remote_sha}..${local_sha}"
+done
+
+exit "${status}"

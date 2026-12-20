@@ -235,13 +235,20 @@
     }
 }
 
-/* Outer Library canvas follows the page in dark mode. The React app root,
-   the catalogue layout wrapper and the Browse wrapper
-   stay transparent so the catalogue reads as one canvas with the page;
+/* Outer Library canvas in dark mode. The catalogue layout wrapper and the
+   Browse wrapper stay transparent so the catalogue reads as one canvas;
    purposeful cards, dialogs, inputs and the sticky catalogue nav keep
-   their explicit surfaces. Reader paper/ink and portal inheritance are
-   untouched: no rule here targets the reader host or remaps portal text. */
+   their explicit surfaces. The React app root paints the dark canvas
+   itself, because on a host theme without coordinated appearance the page
+   stays light and text placed on it would be unreadable. Only where the
+   appearance owner themes the whole document (data-free-library-canvas
+   "page", the IARF theme) does the root stay transparent and follow the
+   page. Reader paper/ink and portal inheritance are untouched: no rule
+   here targets the reader host or remaps portal text. */
 [data-iarf-mode='dark'] .free-library-react-app.fl-bg-surface {
+    background-color: var(--iarf-appearance-canvas);
+}
+[data-free-library-canvas='page'][data-iarf-mode='dark'] .free-library-react-app.fl-bg-surface {
     background-color: transparent;
 }
 .fl-appearance[data-iarf-mode='dark'].free-library-browse,
