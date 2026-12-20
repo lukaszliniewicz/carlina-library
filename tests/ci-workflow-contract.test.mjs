@@ -1,5 +1,16 @@
 import assert from 'node:assert/strict';
-import { readdir, readFile } from 'node:fs/promises';
+import { execFileSync, spawnSync } from 'node:child_process';
+import {
+    chmod,
+    copyFile,
+    mkdir,
+    mkdtemp,
+    readdir,
+    readFile,
+    rm,
+    writeFile,
+} from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -333,4 +344,190 @@ test('the Node aggregate retains every focused Node contract script', () => {
     }
     assert.match(packageJson.scripts.test, /npm run test:node-contracts/);
     assert.match(packageJson.scripts.test, /npm run test:php-contracts/);
+});
+
+test('the release rehearsal workflow is label-gated, pinned and named after the gate steps', async () => {
+    const rehearsals = await readFile(join(root, '.github/workflows/rehearsals.yml'), 'utf8');
+
+    assert.match(rehearsals, /^name: Release rehearsals$/m);
+    assert.match(rehearsals, /^\s+workflow_dispatch:$/m);
+    assert.match(
+        rehearsals,
+        /^\s+pull_request:\s*\n\s+types: \[opened, synchronize, reopened, labeled\]$/m,
+    );
+    assert.match(rehearsals, /^permissions:\s*\n\s+contents: read$/m);
+    assert.match(rehearsals, /cancel-in-progress: true/);
+    assert.doesNotMatch(rehearsals, /pull_request_target|secrets\.|permissions:[\s\S]*?write/);
+    for (const match of rehearsals.matchAll(/^\s*uses: (.+)$/gm)) {
+        assert.match(
+            match[1],
+            /^[^@\s]+@[0-9a-f]{40}(?:\s+#.*)?$/,
+            `action ${match[1]} must be pinned by full SHA`,
+        );
+    }
+    assert.match(
+        rehearsals,
+        /contains\(github\.event\.pull_request\.labels\.\*\.name, 'release-rehearsals'\)/,
+    );
+
+    assert.match(rehearsals, /fail-fast: false/);
+    const matrixStart = rehearsals.indexOf('matrix:');
+    assert.ok(matrixStart > 0, 'the rehearsal matrix must exist');
+    const matrix = rehearsals.slice(matrixStart, rehearsals.indexOf('steps:', matrixStart));
+    const names = [...matrix.matchAll(/^\s+- name: (\S+)$/gm)].map((match) => match[1]);
+    assert.deepEqual(names, [
+        'migration-chromium',
+        'migration-editor-save',
+        'migration-mariadb',
+        'migration-wp69',
+        'structural-rehearsal',
+        'neutral-installation-rehearsal',
+    ]);
+    // --ci-run matches a successful job by name, so every matrix row must be a
+    // step the gate knows.
+    const gateSteps = execFileSync('bash', ['scripts/release-gate.sh', '--list'], {
+        cwd: root,
+        encoding: 'utf8',
+    })
+        .split('\n')
+        .map((line) => line.split('\t')[1])
+        .filter(Boolean);
+    for (const name of names) {
+        assert.ok(gateSteps.includes(name), `${name} must be a release-gate step`);
+    }
+
+    // One archive, built by the same script the gate uses, shared by the rows.
+    assert.match(
+        rehearsals,
+        /run: bash scripts\/build-release-archive\.sh dist\/free-library\.zip --replace/,
+    );
+    assert.match(rehearsals, /uses: actions\/upload-artifact@[0-9a-f]{40}/);
+    assert.match(rehearsals, /uses: actions\/download-artifact@[0-9a-f]{40}/);
+    assert.match(rehearsals, /sha256sum free-library\.zip > free-library\.zip\.sha256/);
+    assert.match(rehearsals, /sha256sum --check free-library\.zip\.sha256/);
+    assert.match(rehearsals, /FL_MIGRATION_REHEARSAL_PACKAGE_PATH=/);
+    assert.match(rehearsals, /FL_MIGRATION_REHEARSAL_PACKAGE_SHA256=/);
+    assert.match(rehearsals, /npx playwright install --with-deps chromium/);
+    assert.match(rehearsals, /if: always\(\)/);
+    assert.match(rehearsals, /retention-days: 3/);
+});
+
+test('the release gate takes a verified rehearsal run as step evidence', async (t) => {
+    const temp = await mkdtemp(join(tmpdir(), 'release-gate-ci-run-'));
+    t.after(() => rm(temp, { recursive: true, force: true }));
+    const repo = join(temp, 'repo');
+    const bin = join(temp, 'bin');
+    await mkdir(join(repo, 'scripts'), { recursive: true });
+    await mkdir(bin, { recursive: true });
+    await copyFile(join(root, 'scripts/release-gate.sh'), join(repo, 'scripts/release-gate.sh'));
+    await writeFile(join(repo, 'README.md'), 'first tree\n');
+    execFileSync('git', ['init', '--quiet', '--initial-branch=main', repo]);
+    execFileSync('git', ['-C', repo, 'config', 'user.name', 'Rehearsal Test']);
+    execFileSync('git', ['-C', repo, 'config', 'user.email', 'test@example.invalid']);
+    execFileSync('git', ['-C', repo, 'add', '.']);
+    execFileSync('git', ['-C', repo, 'commit', '--quiet', '-m', 'first tree']);
+    execFileSync('git', [
+        '-C',
+        repo,
+        'remote',
+        'add',
+        'origin',
+        'https://github.com/example/rehearsals.git',
+    ]);
+    const git = (...args) =>
+        execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8' }).trim();
+    const firstCommit = git('rev-parse', 'HEAD');
+    await writeFile(join(repo, 'README.md'), 'second tree\n');
+    execFileSync('git', ['-C', repo, 'commit', '--quiet', '-am', 'second tree']);
+    const secondCommit = git('rev-parse', 'HEAD');
+
+    const ghStub = `#!/usr/bin/env bash
+set -euo pipefail
+json=''
+while [ "$#" -gt 0 ]; do
+    if [ "$1" = '--json' ]; then json=$2; fi
+    shift
+done
+case "$json" in
+    jobs) cat "$(dirname "$0")/jobs.json" ;;
+    *) cat "$(dirname "$0")/run.json" ;;
+esac
+`;
+    await writeFile(join(bin, 'gh'), ghStub);
+    await writeFile(join(bin, 'npx'), '#!/usr/bin/env bash\nexit 0\n');
+    await chmod(join(bin, 'gh'), 0o755);
+    await chmod(join(bin, 'npx'), 0o755);
+    const writeRun = async (headCommit, jobConclusion) => {
+        await writeFile(
+            join(bin, 'run.json'),
+            JSON.stringify({
+                status: 'completed',
+                conclusion: 'success',
+                workflowName: 'Release rehearsals',
+                headSha: headCommit,
+                url: 'https://github.com/example/rehearsals/actions/runs/7',
+            }),
+        );
+        await writeFile(
+            join(bin, 'jobs.json'),
+            JSON.stringify({
+                jobs: [
+                    {
+                        name: 'structural-rehearsal',
+                        status: 'completed',
+                        conclusion: jobConclusion,
+                    },
+                    { name: 'migration-mariadb', status: 'completed', conclusion: 'failure' },
+                ],
+            }),
+        );
+    };
+    let outNumber = 0;
+    const runGate = async () => {
+        outNumber += 1;
+        const out = join(temp, `out-${outNumber}`);
+        const result = spawnSync(
+            'bash',
+            [
+                'scripts/release-gate.sh',
+                '--out',
+                out,
+                '--ci-run',
+                '7',
+                '--no-network',
+                '--only',
+                'structural-rehearsal',
+            ],
+            {
+                cwd: repo,
+                encoding: 'utf8',
+                env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+            },
+        );
+        const summary =
+            result.status === 0 || result.status === 1
+                ? await readFile(join(out, 'summary.tsv'), 'utf8')
+                : '';
+        return { result, summary };
+    };
+
+    await writeRun(secondCommit, 'success');
+    const covered = await runGate();
+    assert.equal(covered.result.status, 0, `${covered.result.stdout}\n${covered.result.stderr}`);
+    assert.match(
+        covered.summary,
+        /^structural-rehearsal\t0\t0\tpassed by CI: https:\/\/github\.com\/example\/rehearsals\/actions\/runs\/7$/m,
+    );
+    assert.match(covered.result.stdout, /CI evidence: run 7 /);
+
+    await writeRun(firstCommit, 'success');
+    const mismatched = await runGate();
+    assert.equal(mismatched.result.status, 2, 'a run for another tree is a usage error');
+    assert.match(mismatched.result.stderr, /differs from HEAD's tree/);
+
+    await writeRun(secondCommit, 'failure');
+    const failedJob = await runGate();
+    assert.equal(failedJob.result.status, 1, 'a failed CI job leaves the step to run locally');
+    assert.doesNotMatch(failedJob.summary, /passed by CI/);
+    assert.match(failedJob.summary, /^structural-rehearsal\t[1-9]\d*\t/m);
 });
