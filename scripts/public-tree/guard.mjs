@@ -10,8 +10,9 @@
 // (git ls-files), every file in a plain directory. --range checks every
 // commit in the range: its message and the lines it adds, so a value added
 // and removed in the same push is still caught. A base of forty zeros (a new
-// branch) checks the commits no remote-tracking ref reaches, falling back to
-// origin/main and then to the whole history.
+// branch) checks the commits no remote-tracking ref reaches, except a ref at
+// the pushed head itself (a checkout of the push has one), or the whole
+// history when nothing else is published.
 //
 // --identity additionally requires author and committer emails to be in
 // allowed-identities.txt and the message to carry no AI attribution.
@@ -37,6 +38,7 @@ import {
     parseEmailAllowlist,
     scanText,
     scanTree,
+    symlinkTargetFailures,
     walkFiles,
 } from './scan.mjs';
 
@@ -229,8 +231,10 @@ export function parseRange(value) {
 }
 
 // The commits a range introduces, oldest first. A zero or empty base is a new
-// branch: check what no remote-tracking ref reaches, then origin/main, then
-// everything reachable from the head.
+// branch: check what no remote-tracking ref reaches, then everything reachable
+// from the head. A remote-tracking ref at the pushed head itself is not a
+// published boundary: a checkout of the push has one for the branch just
+// pushed, and excluding it would hide every commit the push introduces.
 export async function resolveRangeCommits(repoRoot, range) {
     const { base, head } = parseRange(range);
     const headCommit = (
@@ -245,17 +249,21 @@ export async function resolveRangeCommits(repoRoot, range) {
         (await git(repoRoot, ['rev-list', '--reverse', ...args])).split('\n').filter(Boolean);
     if (!base || /^0+$/.test(base)) {
         const remoteRefs = (
-            await git(repoRoot, ['for-each-ref', '--format=%(refname)', 'refs/remotes'])
-        ).trim();
-        if (remoteRefs) {
-            return list([headCommit, '--not', '--remotes']);
-        }
-        try {
-            await git(repoRoot, ['rev-parse', '--verify', 'origin/main^{commit}']);
-            return list([`origin/main..${headCommit}`]);
-        } catch {
-            return list([headCommit]);
-        }
+            await git(repoRoot, [
+                'for-each-ref',
+                '--format=%(refname) %(objectname)',
+                'refs/remotes',
+            ])
+        )
+            .split('\n')
+            .filter(Boolean)
+            .map((line) => {
+                const [ref, object] = line.split(' ');
+                return { ref, object };
+            })
+            .filter((entry) => entry.object !== headCommit)
+            .map((entry) => entry.ref);
+        return list(remoteRefs.length ? [headCommit, '--not', ...remoteRefs] : [headCommit]);
     }
     const baseCommit = (
         await git(repoRoot, ['rev-parse', '--verify', '--end-of-options', `${base}^{commit}`])
@@ -330,6 +338,79 @@ export function parseAddedLines(patch) {
     return { added, binaryPaths };
 }
 
+// A UTF-16 text file is only recognisable by its byte-order mark; without
+// one it is scanned as UTF-8 (or skipped) like any other file.
+export function hasUtf16Bom(buffer) {
+    return (
+        buffer.length >= 2 &&
+        ((buffer[0] === 0xff && buffer[1] === 0xfe) || (buffer[0] === 0xfe && buffer[1] === 0xff))
+    );
+}
+
+// Lines of the child text that the parent does not account for, matched as a
+// multiset so unchanged lines (and duplicates) keep their number. This is a
+// line comparison for decoded text whose patch Git cannot represent, not an
+// alignment: a line moved within the file is not reported as added.
+export function addedTextLines(parentText, childText) {
+    const remaining = new Map();
+    for (const line of parentText.split('\n')) {
+        remaining.set(line, (remaining.get(line) ?? 0) + 1);
+    }
+    const added = [];
+    childText.split('\n').forEach((text, index) => {
+        const count = remaining.get(text) ?? 0;
+        if (count > 0) {
+            remaining.set(text, count - 1);
+        } else {
+            added.push({ line: index + 1, text });
+        }
+    });
+    return added;
+}
+
+async function blobAt(repoRoot, commit, relPath) {
+    if (commit === EMPTY_TREE) {
+        return Buffer.alloc(0);
+    }
+    try {
+        return await git(repoRoot, ['cat-file', 'blob', `${commit}:${relPath}`], {
+            encoding: 'buffer',
+        });
+    } catch {
+        // A path absent on that side (a new or deleted file) has no lines.
+        return Buffer.alloc(0);
+    }
+}
+
+// Paths whose committed entry is a symlink after this commit, from the raw
+// diff (the patch would only show the target as text). Rename detection is
+// off, as for the patch, so a moved link is an addition at its destination.
+async function changedSymlinks(repoRoot, parent, commit) {
+    const raw = await git(repoRoot, [
+        'diff-tree',
+        '--no-commit-id',
+        '--raw',
+        '-r',
+        '-z',
+        '--no-renames',
+        parent,
+        commit,
+    ]);
+    const fields = raw.split('\0');
+    const symlinks = [];
+    for (let index = 0; index + 1 < fields.length; index += 2) {
+        const meta = fields[index];
+        if (!meta.startsWith(':')) {
+            continue;
+        }
+        const newMode = meta.slice(1).split(' ')[1];
+        if (newMode === '120000') {
+            symlinks.push(fields[index + 1]);
+        }
+    }
+    return symlinks;
+}
+
 async function addedLinesForCommit(repoRoot, commit) {
     let parent;
     try {
@@ -351,6 +432,9 @@ async function addedLinesForCommit(repoRoot, commit) {
         '--no-ext-diff',
         '--no-textconv',
         '--no-color',
+        // A rename shows no added lines, but a file moved out of an exempt
+        // path must be checked under its destination's rules.
+        '--no-renames',
         '--src-prefix=a/',
         '--dst-prefix=b/',
         '-U0',
@@ -366,10 +450,32 @@ async function addedLinesForCommit(repoRoot, commit) {
         if (BINARY_EXTENSIONS.has(extension)) {
             continue;
         }
+        // --text does not transcode: a UTF-16 file's added lines keep their
+        // NUL bytes and the checks miss them. Decode both sides first.
+        const [parentBlob, childBlob] = [
+            await blobAt(repoRoot, parent, relPath),
+            await blobAt(repoRoot, commit, relPath),
+        ];
+        if (hasUtf16Bom(parentBlob) || hasUtf16Bom(childBlob)) {
+            for (const { line, text } of addedTextLines(
+                decodeText(parentBlob),
+                decodeText(childBlob),
+            )) {
+                added.push({ path: relPath, line, text });
+            }
+            continue;
+        }
         const retried = await git(repoRoot, [...diffArgs, '--text', parent, commit, '--', relPath]);
         added.push(...parseAddedLines(retried).added);
     }
-    return added;
+    const symlinks = [];
+    for (const relPath of await changedSymlinks(repoRoot, parent, commit)) {
+        symlinks.push({
+            path: relPath,
+            target: decodeText(await blobAt(repoRoot, commit, relPath)),
+        });
+    }
+    return { added, symlinks };
 }
 
 function textFailures(wherePrefix, relPath, text, options) {
@@ -390,7 +496,7 @@ function textFailures(wherePrefix, relPath, text, options) {
     );
 }
 
-export function aiAttributionFailures(shortCommit, message) {
+export function aiAttributionFailures(shortCommit, message, checks = []) {
     const failures = [];
     message.split('\n').forEach((line, index) => {
         const number = index + 1;
@@ -398,10 +504,9 @@ export function aiAttributionFailures(shortCommit, message) {
             failures.push({
                 where: `commit ${shortCommit} message line ${number}`,
                 rule,
-                excerpt: line
-                    .trim()
-                    .replace(EMAIL_LIKE, (match) => maskValue(match))
-                    .slice(0, 160),
+                // Same masking as the ordinary message diagnostic: a private
+                // value is never echoed, whichever check reports the line.
+                excerpt: maskExcerpt(line, checks),
             });
         if (/\u{1F916}/u.test(line)) {
             add('AI attribution (robot emoji)');
@@ -444,22 +549,25 @@ export async function checkCommitRange(
             const raw = (
                 await git(repoRoot, ['show', '-s', '--format=%an%x00%ae%x00%cn%x00%ce', commit])
             ).replace(/\n$/, '');
-            const [authorName, authorEmail, committerName, committerEmail] = raw.split('\0');
-            for (const [role, name, email] of [
-                ['author', authorName, authorEmail],
-                ['committer', committerName, committerEmail],
+            const [, authorEmail, , committerEmail] = raw.split('\0');
+            for (const [role, email] of [
+                ['author', authorEmail],
+                ['committer', committerEmail],
             ]) {
                 if (!identityAllowList.has(String(email).toLowerCase())) {
                     failures.push({
                         where: `commit ${shortCommit} ${role}`,
                         rule: 'identity not allowed',
-                        excerpt: `${name} <${email}>`,
+                        // Neither the name nor the address is repeated: the
+                        // report may end up in a public CI log.
+                        excerpt: 'not listed in allowed-identities.txt',
                     });
                 }
             }
-            failures.push(...aiAttributionFailures(shortCommit, message));
+            failures.push(...aiAttributionFailures(shortCommit, message, checks));
         }
-        for (const { path: relPath, line, text } of await addedLinesForCommit(repoRoot, commit)) {
+        const { added, symlinks } = await addedLinesForCommit(repoRoot, commit);
+        for (const { path: relPath, line, text } of added) {
             if (!relPath) {
                 continue;
             }
@@ -471,6 +579,15 @@ export async function checkCommitRange(
                     }),
                 ),
             );
+        }
+        for (const { path: relPath, target } of symlinks) {
+            for (const failure of symlinkTargetFailures(repoRoot, relPath, target)) {
+                failures.push({
+                    where: `commit ${shortCommit} ${relPath}`,
+                    rule: failure.kind.replace(/\s+\(.*\)$/, ''),
+                    excerpt: maskExcerpt(target, checks),
+                });
+            }
         }
     }
     return { commits: commits.length, failures };

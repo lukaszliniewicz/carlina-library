@@ -66,6 +66,7 @@ jobs:
                   test "$(actionlint -version | sed -n '1p')" = "${ACTIONLINT_VERSION}"
                   shellcheck --external-sources \
                     scripts/build-release-archive.sh \
+                    scripts/release-gate.sh \
                     scripts/run-php-contracts.sh \
                     scripts/public-tree/acceptance.sh \
                     scripts/hooks/pre-push \

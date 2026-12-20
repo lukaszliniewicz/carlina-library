@@ -55,6 +55,8 @@ services:
             FL_EDITORIAL_SOURCE_DIRTY: ${FL_EDITORIAL_SOURCE_DIRTY}
             FL_EDITORIAL_REHEARSAL_SCOPE: ${FL_EDITORIAL_REHEARSAL_SCOPE:-all}
             FL_EDITORIAL_BIBLIOGRAPHIC_STORAGE_FIXTURE: ${FL_EDITORIAL_BIBLIOGRAPHIC_STORAGE_FIXTURE}
+            # Private scenarios are mounted beside the public fixtures.
+            FL_REHEARSAL_SCENARIO_DIR: /fixtures
         working_dir: /var/www/html
         entrypoint: ['sh', '-ceu']
         command:

@@ -52,6 +52,8 @@ services:
             FL_FILECMD_SOURCE_REVISION: ${FL_FILECMD_SOURCE_REVISION}
             FL_FILECMD_SOURCE_DIRTY: ${FL_FILECMD_SOURCE_DIRTY}
             FL_FILECMD_REHEARSAL_SCOPE: ${FL_FILECMD_REHEARSAL_SCOPE}
+            # Private scenarios are mounted beside the public fixtures.
+            FL_REHEARSAL_SCENARIO_DIR: /fixtures
             # Lock observation is confined to this disposable synthetic database.
             FL_FILECMD_CATEGORY_PARENT_REHEARSAL: '1'
             FL_FILECMD_OBSERVER_PASSWORD: ${FL_FILECMD_DB_ROOT_PASSWORD}
@@ -188,12 +190,6 @@ services:
             - type: bind
               source: ${FL_FILECMD_ITEM_ORDER_FIXTURE}
               target: /fixtures/item-order-rehearsal.php
-              read_only: true
-              bind:
-                  selinux: z
-            - type: bind
-              source: ${FL_FILECMD_NETWORK_RECOMMEND_SEARCH_FIXTURE}
-              target: /fixtures/network-recommend-search-contract-rehearsal.php
               read_only: true
               bind:
                   selinux: z

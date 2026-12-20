@@ -19,6 +19,40 @@ rehearsal_skip_name() {
 	esac
 }
 
+# Print the Library checkout root that contains this helper.
+rehearsal_library_root() {
+	local helper_dir
+	helper_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+	(cd -- "${helper_dir}/../.." && pwd)
+}
+
+# Print the directory holding the private rehearsal scenarios.
+#
+# FL_REHEARSAL_SCENARIO_DIR selects it; a relative value is resolved against
+# the Library root, and the default is the repository's tests/integration.
+rehearsal_scenario_dir() {
+	local configured=${FL_REHEARSAL_SCENARIO_DIR:-tests/integration}
+	case "${configured}" in
+		/*) printf '%s' "${configured}" ;;
+		*) printf '%s/%s' "$(rehearsal_library_root)" "${configured}" ;;
+	esac
+}
+
+# Print the path of one private rehearsal scenario.
+rehearsal_scenario_path() {
+	printf '%s/%s' "$(rehearsal_scenario_dir)" "$1"
+}
+
+# Whether every named private scenario is readable.
+rehearsal_scenarios_available() {
+	local name
+	for name in "$@"; do
+		[ -r "$(rehearsal_scenario_path "$name")" ] || return 1
+	done
+	return 0
+}
+
+
 # Whether one family was explicitly allowed to stay skipped.
 rehearsal_skip_allowed() {
 	local family=$1 entry

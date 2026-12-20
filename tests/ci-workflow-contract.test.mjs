@@ -3,6 +3,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { matchesAny, parsePatterns } from '../scripts/public-tree/scan.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const packageJson = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
@@ -298,11 +299,17 @@ test('the PHP contract runner includes every top-level PHP regression exactly on
     assert.equal(new Set(runnerTests).size, runnerTests.length);
 });
 
-test('CI shellcheck covers every script the package lints', () => {
+test('CI shellcheck covers every script the package lints', async () => {
+    // CI runs in the public repository; a script the public tree leaves out is linted
+    // locally only (the exporter strips it from check:shell).
+    const privatePatterns = parsePatterns(
+        await readFile(join(root, 'scripts/public-tree/exclude.txt'), 'utf8'),
+    );
     const linted = [
         ...packageJson.scripts['check:shell'].matchAll(/(?:^|\s)((?:scripts|tests)\/[^\s]+\.sh)/g),
     ]
         .map((match) => match[1])
+        .filter((script) => !matchesAny(privatePatterns, script))
         .sort();
     const shellcheckBlock = workflow.slice(
         workflow.indexOf('shellcheck --external-sources'),

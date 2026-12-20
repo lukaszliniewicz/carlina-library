@@ -1,7 +1,7 @@
 {
     "schema_version": 1,
-    "source_ref": "04199446",
-    "source_commit": "04199446dc419ea28a9fe7b6a1b0661cbcc01f3f",
+    "source_ref": "4a53d83b",
+    "source_commit": "4a53d83b7773a40b3063634733fc503e5fd4d334",
     "files": [
         {
             "path": ".coderabbit.yaml",
@@ -35,8 +35,8 @@
             "path": ".github/workflows/quality.yml",
             "type": "file",
             "mode": "0644",
-            "size": 15488,
-            "sha256": "7a1ccceeaa14bffe5803c0c704aec673a3d56fd2dde3ff992040abbf4a8692cd"
+            "size": 15534,
+            "sha256": "dc2ed2d7f4d0c012b329a01b6b91d6601edeb9cf9aa043976beb7748bcf383f5"
         },
         {
             "path": ".github/workflows/release.yml",
@@ -1533,8 +1533,8 @@
             "path": "docs/inventory/public-source-boundary.v1.json",
             "type": "file",
             "mode": "0644",
-            "size": 8625,
-            "sha256": "6fd541ef3a1f0f80ecebac504142dc72bb05fdc9329631444c68b2707d370570"
+            "size": 9040,
+            "sha256": "32aeb51a4f1168c6b40ef641a17d2a3ddcf85af697427fce02a04d770879e492"
         },
         {
             "path": "docs/inventory/runtime-state.v1.json",
@@ -4908,7 +4908,7 @@
             "type": "file",
             "mode": "0644",
             "size": 61163,
-            "sha256": "dc2381dcdb94a7953f66fd08fcc91e33bc8bc7442c46727e763c291c7170d638"
+            "sha256": "0ba1b1044ac64efe03a18ebd0c2dfc45b7b1314c8223e305dc3fafe98bf06079"
         },
         {
             "path": "free-library/uninstall.php",
@@ -4949,8 +4949,8 @@
             "path": "package.json",
             "type": "file",
             "mode": "0644",
-            "size": 34982,
-            "sha256": "b0297710ab52a24aea88067e2aa534747cdb97cdc7c6098fbb4b5a12d17a1bd4"
+            "size": 34997,
+            "sha256": "a501381242de210dbfa3801a94feefe65f83d0c05122ee9bd6fcd7b7ba65eded"
         },
         {
             "path": "playground/README.md",
@@ -5191,6 +5191,13 @@
             "sha256": "5f71459a167c1ad2306d7f4ac807a0b5b412b271ae13d5d107b62e4b5ba72e77"
         },
         {
+            "path": "scripts/hooks/install.mjs",
+            "type": "file",
+            "mode": "0644",
+            "size": 3198,
+            "sha256": "1d47a9e1631f14c1034defae972cdb854f7f8465de70d7851eafd8a77621849c"
+        },
+        {
             "path": "scripts/hooks/pre-push",
             "type": "file",
             "mode": "0755",
@@ -5271,15 +5278,15 @@
             "path": "scripts/public-tree/README.md",
             "type": "file",
             "mode": "0644",
-            "size": 7614,
-            "sha256": "4223b5744f2de8620eba98ce277d0a116e8da451cc4e3a0b1a9c4299f12dcd4d"
+            "size": 7813,
+            "sha256": "b347b898b3540ce7a91298cfdb517ceeca00610b7a57597ee2eba30d059b275f"
         },
         {
             "path": "scripts/public-tree/acceptance.sh",
             "type": "file",
             "mode": "0755",
-            "size": 15339,
-            "sha256": "1ba0b0c5e9882237df815b195ad0582b247659a52e08a04f0510ef9633e2badd"
+            "size": 16609,
+            "sha256": "42497dbc0bf8fab944d1de9711f2b4e03a48e03d9b463f3f4bfb9e1d69e4578e"
         },
         {
             "path": "scripts/public-tree/allowed-emails.txt",
@@ -5306,8 +5313,8 @@
             "path": "scripts/public-tree/exclude.txt",
             "type": "file",
             "mode": "0644",
-            "size": 1635,
-            "sha256": "f17ea27eb494e5d1a58a8e0e4be2a654c9c3c55a6d7e9f1eb18006ac6c57ed3b"
+            "size": 1878,
+            "sha256": "36e63feb67b2546cc95767c30ea9644e0bd09261cd37e67173c2e2fa5910c629"
         },
         {
             "path": "scripts/public-tree/export.mjs",
@@ -5320,15 +5327,15 @@
             "path": "scripts/public-tree/guard.mjs",
             "type": "file",
             "mode": "0644",
-            "size": 23068,
-            "sha256": "061dc4d10eaf0802660c149f9bcf0659c6d123ae8049d35d372f89a108e169f5"
+            "size": 27571,
+            "sha256": "3a84b769ef2843330148416804111e5b9df1e840c855076f87a4887d8b4cfc92"
         },
         {
             "path": "scripts/public-tree/guard.test.mjs",
             "type": "file",
             "mode": "0644",
-            "size": 10746,
-            "sha256": "52963f96ee1d8582f85ab04975a9a147d8bdf4284804b131c380b9b5b95f4563"
+            "size": 17437,
+            "sha256": "06d8cc402bbe03e32d84b843910cd4487353159055166d5d738709079de4910e"
         },
         {
             "path": "scripts/public-tree/public-tree.test.mjs",
@@ -5341,8 +5348,15 @@
             "path": "scripts/public-tree/scan.mjs",
             "type": "file",
             "mode": "0644",
-            "size": 14244,
-            "sha256": "2929ed09ff5f3fe8d084b9be49a120afa89d1f6d697cf0b2c5add17b02630f20"
+            "size": 14496,
+            "sha256": "67da40b3c41507475d27907c09d9ce6e100b9218306a89129805489cfd5701a0"
+        },
+        {
+            "path": "scripts/release-gate.sh",
+            "type": "file",
+            "mode": "0755",
+            "size": 14420,
+            "sha256": "549ca176e6067a74700646633431c32ac1c00155ba4b571b25f844226db4bd01"
         },
         {
             "path": "scripts/review-vendor.mjs",
@@ -11984,8 +11998,8 @@
             "path": "tests/ci-workflow-contract.test.mjs",
             "type": "file",
             "mode": "0644",
-            "size": 15636,
-            "sha256": "c5eca83632b553b3cef9779b1da3e11a875577b464949d81cf6e3314dbc37176"
+            "size": 16064,
+            "sha256": "24c143a8e6c9c394016f612ddd8f667ed3b1ca3b4a604a98f17431925b5a8913"
         },
         {
             "path": "tests/collection-deletion-service-regression.php",
@@ -13531,15 +13545,15 @@
             "path": "tests/integration/editorial-command-rehearsal.compose.yml",
             "type": "file",
             "mode": "0644",
-            "size": 10853,
-            "sha256": "cc0a695cce8a1dce03d10c77300d036d880bdc3f924db7bb1551cf28e6d60dc6"
+            "size": 10974,
+            "sha256": "e390bfae65b4c6853bac343572a7b1376e1aea01b1b26baca8ac2be6f40db838"
         },
         {
             "path": "tests/integration/editorial-command-rehearsal.php",
             "type": "file",
             "mode": "0644",
-            "size": 302498,
-            "sha256": "1dfe2ef7ba07472ed8741d3dfccb73b71ed1cfd5616cbb4d8533575a3e7e2d48"
+            "size": 303257,
+            "sha256": "085aae9127e65e4f177045216df998aa9c8f810ad5e99f223b5456edbd271fdb"
         },
         {
             "path": "tests/integration/editorial-native-state.php",
@@ -13587,15 +13601,15 @@
             "path": "tests/integration/file-command-rehearsal.compose.yml",
             "type": "file",
             "mode": "0644",
-            "size": 8195,
-            "sha256": "3c5a35c494b07664ef8e61370241a2fa5908a9086c1b2404904556445b07aff7"
+            "size": 8063,
+            "sha256": "03e4e5a45f5d86f009298524bc4005cc12c51fbcd6a43f43e66252b3ee4cf1ae"
         },
         {
             "path": "tests/integration/file-command-rehearsal.php",
             "type": "file",
             "mode": "0644",
-            "size": 115220,
-            "sha256": "07a8fd87eda32b8b166cf5caed871222b22318edca539eee0054e91436ef9add"
+            "size": 116890,
+            "sha256": "1c25b6eb75fa776813fe4886900f6b10d43b82131e8d82d644adc241adb19296"
         },
         {
             "path": "tests/integration/file-command-storage-migration-rehearsal.php",
@@ -13734,8 +13748,8 @@
             "path": "tests/integration/lib-rehearsal-skip.sh",
             "type": "file",
             "mode": "0644",
-            "size": 1553,
-            "sha256": "202d1e9d3ee72b96d625b0ad5afc665d0d65c4a87ec45d56a3c3eefeee84f26b"
+            "size": 2544,
+            "sha256": "3ff2ddd0b0b6a7c14652fb79275143abaf8b48511839276da494b23fe7652b15"
         },
         {
             "path": "tests/integration/localization-save-admission-rehearsal.php",
@@ -14070,15 +14084,15 @@
             "path": "tests/integration/run-editorial-command-rehearsal.sh",
             "type": "file",
             "mode": "0755",
-            "size": 35626,
-            "sha256": "67694f4d107c6546a77c8dd5661a4264116ca6a00de549312632ef56126e33a6"
+            "size": 39264,
+            "sha256": "6f2ec33e3c0f89dc2f06633e55e5b160e42810e1aa60325169d9f5df61dd9478"
         },
         {
             "path": "tests/integration/run-file-command-rehearsal.sh",
             "type": "file",
             "mode": "0755",
-            "size": 16895,
-            "sha256": "c5fa324b060289fbcb2bd437be65b48b390b91f5167e711d63cb7cb43afd544c"
+            "size": 18417,
+            "sha256": "329c03cdafd32b5a055e7603ff7f7277639e216b668c17a95c11b55d160c7091"
         },
         {
             "path": "tests/integration/run-installed-publication-control.sh",
@@ -16807,8 +16821,8 @@
             "path": "tests/static-analysis-contract.test.mjs",
             "type": "file",
             "mode": "0644",
-            "size": 36825,
-            "sha256": "42b3dbdfee2822691143c44de37a998d329c19b464c6b494f3f0ad8c7cb3ef7f"
+            "size": 37293,
+            "sha256": "8926a4a273456bcf4fa36185284d48c800eb7d1bee73acccd65659d01abf9d1b"
         },
         {
             "path": "tests/structural/contracts/request-builders.test.tsx",
@@ -16828,8 +16842,8 @@
             "path": "tests/structural/rehearsal-skip-contract.test.mjs",
             "type": "file",
             "mode": "0644",
-            "size": 2093,
-            "sha256": "ad610b7be46424e3dd954dff9f23213632c5ec7b1ec50a1cc1fb1d118c5d9fab"
+            "size": 4305,
+            "sha256": "9fda798730a69aa30b7df979590fd66152644eea949aef610e4b5f13fe953048"
         },
         {
             "path": "tests/subtitle-archive-folder-contract.test.php",

@@ -4,8 +4,9 @@
 # Usage:
 #   scripts/public-tree/acceptance.sh [ref] [job ...]
 #
-# ref defaults to HEAD. With no job names every job in
-# .github/workflows/quality.yml runs; naming jobs runs only those.
+# ref defaults to HEAD. With no job names every job the exported ref's
+# .github/workflows/quality.yml defines runs; naming jobs runs only those,
+# and a named job the ref does not define is an error.
 #
 # The ref is exported to a fresh temporary directory outside the repository.
 # Each job then runs in its own clean copy of that export, made a Git
@@ -49,8 +50,10 @@ if [ "$#" -gt 0 ]; then
     shift
 fi
 SELECTED_JOBS=("$@")
+DEFAULT_JOBS=0
 if [ "${#SELECTED_JOBS[@]}" -eq 0 ]; then
     SELECTED_JOBS=("${JOBS[@]}")
+    DEFAULT_JOBS=1
 fi
 
 NODE_BIN="${NODE_BIN:-node}"
@@ -129,6 +132,19 @@ skip_step() {
 
 note() {
     printf '[note] %s :: %s\n' "${JOB_LABEL}" "$1"
+}
+
+# The job names of the workflow in the export. The script's job list mirrors
+# the current workflow, but an older ref may define fewer jobs (or steps for
+# files it does not carry), so what the ref defines decides what can run.
+workflow_jobs() {
+    sed -n '/^jobs:[[:space:]]*$/,/^[^[:space:]]/ {
+        s/^    \([A-Za-z0-9_-]*\):[[:space:]]*$/\1/p
+    }' "${EXPORT_DIR}/.github/workflows/quality.yml" 2>/dev/null
+}
+
+job_defined() {
+    workflow_jobs | grep -qx -- "$1"
 }
 
 prepare_job() {
@@ -421,6 +437,28 @@ if ! node "${PROJECT_ROOT}/scripts/public-tree/export.mjs" "${EXPORT_DIR}" "${RE
     exit 1
 fi
 printf 'Node %s, PHP %s\n' "${NODE_VERSION:-missing}" "${PHP_VERSION:-missing}"
+
+if [ "${DEFAULT_JOBS}" -eq 1 ]; then
+    SELECTED_JOBS=()
+    for job in "${JOBS[@]}"; do
+        if job_defined "${job}"; then
+            SELECTED_JOBS+=("${job}")
+        else
+            printf 'Skipping job %s: the workflow at %s does not define it.\n' "${job}" "${REF}"
+        fi
+    done
+    if [ "${#SELECTED_JOBS[@]}" -eq 0 ]; then
+        printf 'The workflow at %s defines none of the known jobs; nothing to run.\n' "${REF}" >&2
+        exit 1
+    fi
+else
+    for job in "${SELECTED_JOBS[@]}"; do
+        if ! job_defined "${job}"; then
+            printf 'Job %s is not defined by the workflow at %s.\n' "${job}" "${REF}" >&2
+            exit 1
+        fi
+    done
+fi
 
 for selected in "${SELECTED_JOBS[@]}"; do
     # Call the dispatcher as a plain command: inside an `if !` condition Bash

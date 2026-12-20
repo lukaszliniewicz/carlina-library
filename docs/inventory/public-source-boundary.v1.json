@@ -254,6 +254,18 @@
             "match": "tests/retained-artifact-contract.ps1",
             "match_type": "exact",
             "classification": "private_operator"
+        },
+        {
+            "id": "ops-library-path-helper",
+            "match": "scripts/ops-library-path.ps1",
+            "match_type": "exact",
+            "classification": "private_operator"
+        },
+        {
+            "id": "ops-library-path-contract",
+            "match": "tests/ops-library-path-contract.ps1",
+            "match_type": "exact",
+            "classification": "private_operator"
         }
     ],
     "replacements": [

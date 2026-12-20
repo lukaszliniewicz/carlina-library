@@ -9,6 +9,10 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 readonly SCRIPT_DIR
 PROJECT_ROOT="$(cd -- "${SCRIPT_DIR}/../.." && pwd)"
 readonly PROJECT_ROOT
+# shellcheck source=tests/integration/lib-rehearsal-skip.sh
+source "${SCRIPT_DIR}/lib-rehearsal-skip.sh"
+SCENARIO_DIR="$(rehearsal_scenario_dir)"
+readonly SCENARIO_DIR
 COMPOSE_FILE="${SCRIPT_DIR}/file-command-rehearsal.compose.yml"
 readonly COMPOSE_FILE
 compose_files=(--file "${COMPOSE_FILE}")
@@ -20,7 +24,6 @@ if [[ -n "${FL_FILE_COMMAND_REHEARSAL_COMPOSE_OVERLAY:-}" ]]; then
   }
   compose_files+=(--file "${FL_FILE_COMMAND_REHEARSAL_COMPOSE_OVERLAY}")
 fi
-readonly -a compose_files
 FIXTURE_FILE="${SCRIPT_DIR}/file-command-rehearsal.php"
 readonly FIXTURE_FILE
 COVER_RECOVERY_FIXTURE="${SCRIPT_DIR}/file-command-cover-recovery-rehearsal.php"
@@ -59,8 +62,10 @@ QUICK_FILTER_OPTIONS_FIXTURE="${SCRIPT_DIR}/quick-filter-options-rehearsal.php"
 readonly QUICK_FILTER_OPTIONS_FIXTURE
 ITEM_ORDER_FIXTURE="${SCRIPT_DIR}/item-order-rehearsal.php"
 readonly ITEM_ORDER_FIXTURE
-NETWORK_RECOMMEND_SEARCH_FIXTURE="${SCRIPT_DIR}/network-recommend-search-contract-rehearsal.php"
+NETWORK_RECOMMEND_SEARCH_FIXTURE="$(rehearsal_scenario_path network-recommend-search-contract-rehearsal.php)"
 readonly NETWORK_RECOMMEND_SEARCH_FIXTURE
+NETWORK_RECOMMEND_SEARCH_OVERLAY="$(rehearsal_scenario_path network-recommend-search.compose.yml)"
+readonly NETWORK_RECOMMEND_SEARCH_OVERLAY
 OUTPUT_DIR="${PROJECT_ROOT}/output/file-command-rehearsal"
 readonly OUTPUT_DIR
 
@@ -86,10 +91,6 @@ test -r "$ITEM_ORDER_FIXTURE" || {
 }
 test -r "$QUICK_FILTER_OPTIONS_FIXTURE" || {
   printf '%s\n' 'Quick-filter option fixture is unavailable.' >&2
-  exit 1
-}
-test -r "$NETWORK_RECOMMEND_SEARCH_FIXTURE" || {
-  printf '%s\n' 'Network recommendation search fixture is unavailable.' >&2
   exit 1
 }
 test -r "$TAXONOMY_PARENT_FIXTURE" || {
@@ -151,7 +152,8 @@ if [[ -n "$(git -C "$PROJECT_ROOT" status --porcelain --untracked-files=normal -
   source_dirty=1
 fi
 
-if [[ -n "$(git -C "$PROJECT_ROOT" status --porcelain --untracked-files=normal -- tests/integration/network-recommend-search-contract-rehearsal.php)" ]]; then
+if git -C "$SCENARIO_DIR" rev-parse --git-dir >/dev/null 2>&1 \
+  && [[ -n "$(git -C "$SCENARIO_DIR" status --porcelain --untracked-files=normal -- network-recommend-search-contract-rehearsal.php)" ]]; then
   source_dirty=1
 fi
 
@@ -185,6 +187,20 @@ case "${requested_scope}" in
     ;;
 esac
 readonly requested_scope
+
+# The Network recommendation search scenario is private. A scope that needs
+# it skips loudly when the checkout is absent; the all scope lets the driver
+# report the family as skipped so the remaining cases still run.
+if [[ "${requested_scope}" = 'network-recommend-search' || "${requested_scope}" = 'all' ]]; then
+  if rehearsal_scenarios_available network-recommend-search-contract-rehearsal.php network-recommend-search.compose.yml; then
+    compose_files+=(--file "${NETWORK_RECOMMEND_SEARCH_OVERLAY}")
+  elif [[ "${requested_scope}" = 'network-recommend-search' ]]; then
+    rehearsal_skip_warn network-recommend-search "private scenario is unavailable in ${SCENARIO_DIR}"
+    rehearsal_skip_exit network-recommend-search || exit 1
+    exit 0
+  fi
+fi
+readonly -a compose_files
 
 requested_database="${FL_FILE_COMMAND_REHEARSAL_DATABASE:-both}"
 case "${requested_database}" in
@@ -364,6 +380,17 @@ EOF
     printf 'File command fixture returned no compact JSON result (project=%s; inspect %s).\n' "${project}" "${log_file}" >&2
     return 1
   fi
+  # A skipped family did not run: name it loudly, never as passed.
+  local entry family reason
+  local -a skipped_families=()
+  while IFS= read -r entry; do
+    [ -n "${entry}" ] || continue
+    family="${entry%%|*}"
+    reason="${entry#*|}"
+    skipped_families+=( "${family}" )
+    rehearsal_skip_warn "${family}" "${reason}"
+  done < <(grep -o '"family":"[^"]*","reason":"[^"]*"' <<<"${result_line}" | sed -E 's/^"family":"([^"]*)","reason":"([^"]*)"$/\1|\2/' || true)
+  rehearsal_skip_exit "${skipped_families[@]}" || return 1
   printf 'File command rehearsal result saved: %s\n' "${result_file}" >&2
   printf '%s\n' "${result_line}"
 )

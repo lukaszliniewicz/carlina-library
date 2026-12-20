@@ -1,15 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile as execFileCallback, spawn } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { parseAddedLines } from './guard.mjs';
+import { parsePrivatePatterns } from './scan.mjs';
 
 const execFile = promisify(execFileCallback);
 const guardScript = fileURLToPath(new URL('./guard.mjs', import.meta.url));
+const installScript = fileURLToPath(new URL('../hooks/install.mjs', import.meta.url));
 const repositoryRoot = fileURLToPath(new URL('../..', import.meta.url));
 const ZERO_SHA = '0'.repeat(40);
 const FIXTURE_HOST = 'guard-fixture.internal';
@@ -25,8 +27,14 @@ async function tempDir(t) {
     return dir;
 }
 
-async function createRepo(t, { email = 'noreply@github.com' } = {}) {
-    const repo = await tempDir(t);
+async function createRepo(t, { email = 'noreply@github.com', parent = null } = {}) {
+    let repo;
+    if (parent) {
+        repo = path.join(parent, 'repo');
+        await mkdir(repo, { recursive: true });
+    } else {
+        repo = await tempDir(t);
+    }
     await git(repo, 'init', '--quiet', '--initial-branch=main');
     await git(repo, 'config', 'user.name', 'Fixture');
     await git(repo, 'config', 'user.email', email);
@@ -78,6 +86,15 @@ async function runGuard(cwd, args, env = {}) {
     }
 }
 
+async function runInstaller(cwd) {
+    try {
+        const { stdout, stderr } = await execFile(process.execPath, [installScript], { cwd });
+        return { code: 0, stdout, stderr };
+    } catch (error) {
+        return { code: error.code, stdout: error.stdout ?? '', stderr: error.stderr ?? '' };
+    }
+}
+
 function runHook(cwd, stdin, env) {
     return new Promise((resolve) => {
         const child = spawn('sh', ['scripts/hooks/pre-push'], { cwd, env });
@@ -93,6 +110,13 @@ function runHook(cwd, stdin, env) {
         child.stdin.end(stdin);
     });
 }
+
+test('a private-pattern document needs a checks array', () => {
+    assert.deepEqual(parsePrivatePatterns('{"checks":[]}'), []);
+    for (const text of ['null', '{}', '{"checks":null}', '{"checks":{}}', '[]']) {
+        assert.throws(() => parsePrivatePatterns(text), /checks array/, text);
+    }
+});
 
 test('added content that looks like a diff header is still an added line', () => {
     const patch = [
@@ -133,12 +157,34 @@ test('a private pattern in a commit message is refused and never echoed', async 
     assert.match(output, /\*/);
 });
 
+test('an AI attribution excerpt masks a private pattern too', async (t) => {
+    const repo = await createRepo(t);
+    await commit(repo, 'base');
+    await commit(repo, `Generated with AI on ${FIXTURE_HOST}`);
+    const patterns = await writePatterns(t, FIXTURE_CHECKS);
+
+    const result = await runGuard(repo, [
+        '--range',
+        'HEAD^..HEAD',
+        '--identity',
+        '--patterns',
+        patterns,
+    ]);
+
+    assert.equal(result.code, 1);
+    const output = `${result.stdout}${result.stderr}`;
+    assert.match(output, /AI attribution \(generated-with trailer\)/);
+    assert.ok(!output.includes(FIXTURE_HOST), 'the private value must be masked in the AI excerpt');
+});
+
 test('a personal author address is refused only with --identity', async (t) => {
     const repo = await createRepo(t);
     await commit(repo, 'base');
     await commit(repo, 'personal author', {
         env: {
+            GIT_AUTHOR_NAME: 'Private Person',
             GIT_AUTHOR_EMAIL: 'person@example.invalid',
+            GIT_COMMITTER_NAME: 'Private Person',
             GIT_COMMITTER_EMAIL: 'person@example.invalid',
         },
     });
@@ -148,7 +194,10 @@ test('a personal author address is refused only with --identity', async (t) => {
 
     const withIdentity = await runGuard(repo, ['--range', 'HEAD^..HEAD', '--identity']);
     assert.equal(withIdentity.code, 1);
-    assert.match(`${withIdentity.stdout}${withIdentity.stderr}`, /identity not allowed/);
+    const output = `${withIdentity.stdout}${withIdentity.stderr}`;
+    assert.match(output, /identity not allowed/);
+    assert.ok(!output.includes('person@example.invalid'), 'the rejected address is not echoed');
+    assert.ok(!output.includes('Private Person'), 'the rejected name is not echoed');
 });
 
 test('an AI Co-Authored-By trailer is refused with --identity', async (t) => {
@@ -242,16 +291,92 @@ test('a zero base checks the commits no remote reaches', async (t) => {
     assert.match(result.stdout, /notes\.txt line 1/);
 });
 
+test('a zero base does not treat a remote-tracking ref at the pushed head as published', async (t) => {
+    const repo = await createRepo(t);
+    await commit(repo, 'base', { files: { 'README.md': '# Fixture\n' } });
+    await commit(repo, 'leak', { files: { 'notes.txt': 'Deploy to /home/operator/secret\n' } });
+    await commit(repo, 'remove', { files: { 'notes.txt': 'Deploy to nobody\n' } });
+    // actions/checkout with fetch-depth: 0 leaves origin/main at the pushed head.
+    await git(repo, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+
+    const result = await runGuard(repo, ['--range', `${ZERO_SHA}..HEAD`]);
+
+    assert.equal(result.code, 1);
+    assert.match(result.stdout, /notes\.txt line 1/);
+    assert.match(result.stdout, /\/home\/ path/);
+});
+
+test('a zero base still skips history another remote ref publishes', async (t) => {
+    const repo = await createRepo(t);
+    const base = await commit(repo, 'base', {
+        files: { 'notes.txt': 'Deploy to /home/operator/secret\n' },
+    });
+    // Published on another branch: its history is already public.
+    await git(repo, 'update-ref', 'refs/remotes/origin/main', base);
+    await commit(repo, 'later', { files: { 'README.md': '# Fixture\n' } });
+
+    const result = await runGuard(repo, ['--range', `${ZERO_SHA}..HEAD`]);
+
+    assert.equal(result.code, 0, result.stdout + result.stderr);
+});
+
+test('a UTF-16 file added and removed in the range is decoded before scanning', async (t) => {
+    const repo = await createRepo(t);
+    const base = await commit(repo, 'base', { files: { 'README.md': '# Fixture\n' } });
+    await commit(repo, 'add', {
+        files: {
+            'notes.txt': Buffer.from('\uFEFFDeploy to /home/operator/secret\n', 'utf16le'),
+        },
+    });
+    await commit(repo, 'remove', { files: { 'notes.txt': '' } });
+
+    const result = await runGuard(repo, ['--range', `${base}..HEAD`]);
+
+    assert.equal(result.code, 1);
+    assert.match(result.stdout, /notes\.txt line 1/);
+    assert.match(result.stdout, /\/home\/ path/);
+    assert.ok(!`${result.stdout}${result.stderr}`.includes('/home/operator'));
+});
+
+test('a file renamed out of an exempt directory is checked at its destination', async (t) => {
+    const repo = await createRepo(t);
+    const base = await commit(repo, 'base', {
+        files: { 'scripts/public-tree/fixture.txt': 'Deploy to /home/operator/secret\n' },
+    });
+    await mkdir(path.join(repo, 'src'), { recursive: true });
+    await git(repo, 'mv', 'scripts/public-tree/fixture.txt', 'src/notes.txt');
+    await commit(repo, 'move out of the exempt checker directory');
+
+    const result = await runGuard(repo, ['--range', `${base}..HEAD`]);
+
+    assert.equal(result.code, 1);
+    assert.match(result.stdout, /src\/notes\.txt line 1/);
+});
+
+test('a symlink added and removed in the range is checked like the tree', async (t) => {
+    const repo = await createRepo(t);
+    const base = await commit(repo, 'base', { files: { 'README.md': '# Fixture\n' } });
+    await symlink('/etc/hostname', path.join(repo, 'absolute-link'));
+    await symlink('../outside.txt', path.join(repo, 'escape-link'));
+    await symlink('README.md', path.join(repo, 'good-link'));
+    await commit(repo, 'add links');
+    for (const name of ['absolute-link', 'escape-link', 'good-link']) {
+        await rm(path.join(repo, name));
+    }
+    await commit(repo, 'remove links');
+
+    const result = await runGuard(repo, ['--range', `${base}..HEAD`]);
+
+    assert.equal(result.code, 1);
+    assert.match(result.stdout, /absolute symlink/);
+    assert.match(result.stdout, /symlink escapes tree/);
+    assert.doesNotMatch(result.stdout, /good-link/);
+});
+
 test('the pre-push hook fails closed when the ops checkout exists but its patterns file is unusable', async (t) => {
     const base = await tempDir(t);
-    const repo = path.join(base, 'repo');
-    await mkdir(repo, { recursive: true });
-    await git(repo, 'init', '--quiet', '--initial-branch=main');
-    await git(repo, 'config', 'user.name', 'Fixture');
-    await git(repo, 'config', 'user.email', 'noreply@github.com');
-    await writeFile(path.join(repo, 'README.md'), '# Fixture\n');
-    await git(repo, 'add', '-A');
-    await git(repo, 'commit', '--quiet', '-m', 'base');
+    const repo = await createRepo(t, { parent: base });
+    await commit(repo, 'base', { files: { 'README.md': '# Fixture\n' } });
 
     // The checkout carries the hook and the guard it runs.
     for (const relative of [
@@ -280,4 +405,37 @@ test('the pre-push hook fails closed when the ops checkout exists but its patter
 
     assert.notEqual(result.code, 0, 'the hook must refuse the push');
     assert.match(`${result.stdout}${result.stderr}`, /unreadable/);
+});
+
+test('hooks:install sets the hooks path when nothing would be shadowed', async (t) => {
+    const repo = await createRepo(t);
+    await git(repo, 'config', '--unset', 'core.hooksPath');
+
+    const installed = await runInstaller(repo);
+    assert.equal(installed.code, 0, installed.stderr);
+    assert.equal((await git(repo, 'config', '--get', 'core.hooksPath')).trim(), 'scripts/hooks');
+
+    const again = await runInstaller(repo);
+    assert.equal(again.code, 0, again.stderr);
+    assert.match(again.stdout, /already installed/);
+});
+
+test('hooks:install leaves existing hooks and a custom hooks path unchanged', async (t) => {
+    const repo = await createRepo(t);
+    await git(repo, 'config', '--unset', 'core.hooksPath');
+    await writeFile(path.join(repo, '.git', 'hooks', 'pre-commit'), '#!/bin/sh\nexit 0\n');
+
+    const shadowed = await runInstaller(repo);
+    assert.equal(shadowed.code, 1);
+    assert.match(shadowed.stderr, /pre-commit/);
+    assert.match(shadowed.stderr, /chain the guard/);
+    await assert.rejects(git(repo, 'config', '--get', 'core.hooksPath'));
+
+    const custom = await createRepo(t);
+    await git(custom, 'config', 'core.hooksPath', '.husky');
+
+    const conflict = await runInstaller(custom);
+    assert.equal(conflict.code, 1);
+    assert.match(conflict.stderr, /\.husky/);
+    assert.equal((await git(custom, 'config', '--get', 'core.hooksPath')).trim(), '.husky');
 });
