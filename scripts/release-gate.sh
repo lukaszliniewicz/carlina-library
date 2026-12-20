@@ -3,7 +3,8 @@
 # reported together.
 #
 #   scripts/release-gate.sh --out <dir> [--only <step>[,<step>...]] [--serial]
-#                           [--migration-jobs <n>] [--patterns <file>] [--no-network]
+#                           [--ci-run <run-id>]... [--migration-jobs <n>]
+#                           [--patterns <file>] [--no-network]
 #   scripts/release-gate.sh --list
 #
 # Steps run from a clean checkout of the commit to release and write one log
@@ -28,6 +29,17 @@
 # and lists it as flaky: name it in the release record, and fix a step that is
 # flaky twice in a week.
 #
+# --ci-run reads one or more completed, successful "Release rehearsals" runs
+# (.github/workflows/rehearsals.yml) whose head commit has the same tree as
+# HEAD (a squash-merged release commit differs from the pull request head, so
+# the tree, not the commit, is compared), and records every step that has a
+# successful job of the same name there as passed by CI instead of running it.
+# The run is verified with gh against the checkout's origin repository; a run
+# that cannot be verified stops the gate as a usage error, never a silent
+# fallback. Steps without such a job run locally, so without --ci-run the gate
+# runs everything here, as before (the path for hot fixes and when CI is
+# unavailable).
+#
 # After a failing gate, fix every finding, then rerun only the failed steps
 # and those the fixes touch: --only takes their names as summary.tsv lists
 # them (--list prints every step). Rerun everything when a fix reaches the
@@ -46,7 +58,7 @@ script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 script_path="${script_dir}/$(basename -- "${BASH_SOURCE[0]}")"
 
 usage() {
-	sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
+	sed -n '2,/--list/p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 out=''
@@ -55,6 +67,7 @@ serial=0
 migration_jobs=1
 patterns=''
 no_network=0
+ci_runs=()
 list_mode=0
 # An option that takes a value must have one: without errexit a bare
 # "shift 2" fails silently, leaves the arguments unchanged and loops forever.
@@ -73,6 +86,7 @@ while [ "$#" -gt 0 ]; do
 		--migration-jobs) require_value "$@"; migration_jobs=$2; shift 2 ;;
 		--patterns) require_value "$@"; patterns=$2; shift 2 ;;
 		--no-network) no_network=1; shift ;;
+		--ci-run) require_value "$@"; ci_runs+=("$2"); shift 2 ;;
 		--list) list_mode=1; shift ;;
 		-h | --help) usage; exit 0 ;;
 		*) printf 'Unknown argument: %s\n' "$1" >&2; usage >&2; exit 2 ;;
@@ -82,6 +96,14 @@ case "${migration_jobs}" in
 	1 | 2) ;;
 	*) printf '%s\n' '--migration-jobs takes 1 or 2.' >&2; exit 2 ;;
 esac
+for run_id in ${ci_runs[@]+"${ci_runs[@]}"}; do
+	case "${run_id}" in
+		'' | *[!0-9]*)
+			printf 'Invalid --ci-run run id: %s (a numeric run id is expected).\n' "${run_id}" >&2
+			exit 2
+			;;
+	esac
+done
 if [ "${list_mode}" -eq 0 ] && [ -z "${out}" ]; then
 	usage >&2
 	exit 2
@@ -108,6 +130,124 @@ if [ -n "${only}" ]; then
 		printf '%s\n' '--list prints the step names.' >&2
 		exit 2
 	fi
+fi
+
+# --- CI evidence (--ci-run) ---------------------------------------------------
+# A verified "Release rehearsals" run stands in for the steps it ran. Arrays
+# are read by run_into and migration_row; an empty set means no CI evidence and
+# every step runs locally, exactly as without the option.
+declare -A ci_covered=()
+declare -A ci_covered_by=()
+
+ci_evidence_fail() {
+	printf 'release-gate: --ci-run %s: %s\n' "$1" "$2" >&2
+	exit 2
+}
+
+# The origin remote as owner/repository, or nothing when it is not GitHub.
+origin_repository() {
+	local url
+	url=$(git remote get-url origin 2>/dev/null) || return 1
+	url=${url%.git}
+	url=${url%/}
+	case "${url}" in
+		*://*) url=${url#*://} ;;
+	esac
+	# Drop any user part (ssh or https) before the host.
+	url=${url#*@}
+	case "${url}" in
+		github.com:*) url=${url#github.com:} ;;
+		github.com/*) url=${url#github.com/} ;;
+		*) return 1 ;;
+	esac
+	case "${url}" in
+		*/*)
+			if [ "$(printf '%s' "${url}" | tr -cd '/' | wc -c)" -ne 1 ]; then
+				return 1
+			fi
+			printf '%s\n' "${url}"
+			;;
+		*) return 1 ;;
+	esac
+}
+
+# json_fields <field>... reads one JSON object and prints those fields,
+# tab-separated (an absent or null field is empty).
+json_fields() {
+	node -e '
+		const fs = require("node:fs");
+		const fields = process.argv.slice(1);
+		const data = JSON.parse(fs.readFileSync(0, "utf8"));
+		process.stdout.write(fields.map((field) => {
+			const value = data[field];
+			return value === null || value === undefined ? "" : String(value);
+		}).join("\t"));
+	' "$@"
+}
+
+# successful_job_names reads a gh run record and prints the name of every job
+# that concluded successfully.
+successful_job_names() {
+	node -e '
+		const fs = require("node:fs");
+		const data = JSON.parse(fs.readFileSync(0, "utf8"));
+		for (const job of data.jobs ?? []) {
+			if (job.conclusion === "success" && typeof job.name === "string" && job.name) process.stdout.write(job.name + "\n");
+		}
+	'
+}
+
+verify_ci_run() {
+	local run_id=$1 repo metadata parsed status conclusion workflow_name run_head url
+	local head_tree run_tree jobs names name matched=0
+	repo=$(origin_repository) || ci_evidence_fail "${run_id}" 'the origin remote is not a GitHub repository.'
+	if ! metadata=$(gh run view "${run_id}" --repo "${repo}" --json status,conclusion,workflowName,headSha,url 2>&1); then
+		ci_evidence_fail "${run_id}" "gh could not read the run: ${metadata}"
+	fi
+	if ! parsed=$(printf '%s' "${metadata}" | json_fields status conclusion workflowName headSha url 2>/dev/null); then
+		ci_evidence_fail "${run_id}" 'gh returned an unreadable run record.'
+	fi
+	IFS=$'\t' read -r status conclusion workflow_name run_head url <<<"${parsed}"
+	if [ "${workflow_name}" != 'Release rehearsals' ]; then
+		ci_evidence_fail "${run_id}" "the run is \"${workflow_name:-unknown}\", not \"Release rehearsals\"."
+	fi
+	if [ "${status}" != 'completed' ] || [ "${conclusion}" != 'success' ]; then
+		ci_evidence_fail "${run_id}" "the run is not a completed success (status ${status:-unknown}, conclusion ${conclusion:-none})."
+	fi
+	if [[ ! "${run_head}" =~ ^[0-9a-f]{40}$ ]]; then
+		ci_evidence_fail "${run_id}" 'the run has no head commit.'
+	fi
+	head_tree=$(git rev-parse 'HEAD^{tree}') || ci_evidence_fail "${run_id}" 'could not read the HEAD tree.'
+	if git cat-file -e "${run_head}^{commit}" 2>/dev/null; then
+		run_tree=$(git rev-parse "${run_head}^{tree}")
+	else
+		if ! git fetch --quiet origin "${run_head}" 2>/dev/null; then
+			ci_evidence_fail "${run_id}" "the run's commit ${run_head} is not local and could not be fetched from origin."
+		fi
+		run_tree=$(git rev-parse 'FETCH_HEAD^{tree}')
+	fi
+	if [ "${run_tree}" != "${head_tree}" ]; then
+		ci_evidence_fail "${run_id}" "the run's tree ${run_tree} differs from HEAD's tree ${head_tree}."
+	fi
+	if ! jobs=$(gh run view "${run_id}" --repo "${repo}" --json jobs 2>&1); then
+		ci_evidence_fail "${run_id}" "gh could not read the run's jobs: ${jobs}"
+	fi
+	if ! names=$(printf '%s' "${jobs}" | successful_job_names 2>/dev/null); then
+		ci_evidence_fail "${run_id}" "gh returned an unreadable job list."
+	fi
+	while IFS= read -r name; do
+		[ -n "${name}" ] || continue
+		ci_covered["${name}"]=1
+		ci_covered_by["${name}"]=${url}
+		matched=$((matched + 1))
+	done <<<"${names}"
+	printf 'CI evidence: run %s %s (%s successful job(s))\n' "${run_id}" "${url}" "${matched}"
+}
+
+if [ "${list_mode}" -eq 0 ]; then
+	for run_id in ${ci_runs[@]+"${ci_runs[@]}"}; do
+		verify_ci_run "${run_id}"
+	done
 fi
 
 if [ "${list_mode}" -eq 1 ]; then
@@ -209,6 +349,11 @@ run_into() {
 		printf '%s\t%s\n' "${phase}" "${name}"
 		return 0
 	fi
+	if [ -n "${ci_covered["${name}"]+set}" ]; then
+		printf '%s\t0\t0\t%s\n' "${name}" "passed by CI: ${ci_covered_by["${name}"]}" >>"${file}"
+		printf '%s passed by CI :: %s\n' "${name}" "${ci_covered_by["${name}"]}"
+		return 0
+	fi
 	started=$(date +%s)
 	"$@" >"${out}/logs/${name}.log" 2>&1
 	rc=$?
@@ -239,6 +384,7 @@ archive_sha=''
 start_phase archive
 needs_archive=0
 for step in archive mcp-editor-http migration-chromium migration-editor-save migration-mariadb migration-wp69; do
+	[ -n "${ci_covered["${step}"]+set}" ] && continue
 	selected "${step}" && needs_archive=1
 done
 if [ "${needs_archive}" -eq 1 ]; then
@@ -259,7 +405,7 @@ fi
 migration_row() {
 	local file=$1 name=$2
 	shift 2
-	if [ "${list_mode}" -eq 0 ] && [ -z "${archive_sha}" ]; then
+	if [ "${list_mode}" -eq 0 ] && [ -z "${ci_covered["${name}"]+set}" ] && [ -z "${archive_sha}" ]; then
 		selected "${name}" && printf '%s\t1\t0\t%s\n' "${name}" 'no release archive' >>"${file}"
 		return 0
 	fi
