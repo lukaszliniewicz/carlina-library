@@ -272,7 +272,7 @@ wp_cli free-library source-schema apply --yes >/dev/null
 schema_verification="$(wp_cli free-library source-schema verify)"
 grep -Eq '"status"[[:space:]]*:[[:space:]]*"verified"' <<<"${schema_verification}"
 grep -Eq '"verified"[[:space:]]*:[[:space:]]*true' <<<"${schema_verification}"
-grep -Eq '"schema_version"[[:space:]]*:[[:space:]]*11' <<<"${schema_verification}"
+grep -Eq '"schema_version"[[:space:]]*:[[:space:]]*12' <<<"${schema_verification}"
 grep -Eq '"schema_state"[[:space:]]*:[[:space:]]*"ready"' <<<"${schema_verification}"
 
 # The substitutions are deliberately evaluated in the disposable non-root

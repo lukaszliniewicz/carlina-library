@@ -313,6 +313,7 @@ REQUIRED_ENTRIES=(
 	'free-library/includes/core/class-free-library-managed-copy-job-child.php'
 	'free-library/includes/core/class-free-library-managed-copy-job-child-composer.php'
 	'free-library/bin/managed-copy-job-child.php'
+	'free-library/includes/core/class-free-library-source-link-store.php'
 	'free-library/includes/core/class-free-library-source-scan-analysis-store.php'
 	'free-library/includes/core/class-free-library-local-mount-source-analyzer.php'
 	'free-library/includes/core/class-free-library-local-mount-import-reader.php'

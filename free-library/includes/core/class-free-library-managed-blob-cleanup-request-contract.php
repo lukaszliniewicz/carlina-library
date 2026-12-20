@@ -23,7 +23,7 @@ if ( ! class_exists( 'Free_Library_Source_Canonical_JSON', false ) ) {
  */
 final class Free_Library_Managed_Blob_Cleanup_Request_Contract {
 	const SCHEMA_VERSION         = 1;
-	const SOURCE_SCHEMA_VERSION  = 11;
+	const SOURCE_SCHEMA_VERSION  = 12;
 	const AUDIT_CONTRACT_VERSION = 1;
 	const REQUEST_INTENT_DOMAIN  = 'free-library/managed-blob-cleanup-request-intent/v1';
 	const BLOB_SNAPSHOT_DOMAIN   = 'free-library/managed-blob-cleanup-blob-snapshot/v1';

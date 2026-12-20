@@ -169,7 +169,7 @@ $composer = new Free_Library_Managed_Copy_Job_Child_Composer(
 	$valid_configuration,
 	static function () use ( &$verifier_calls ): array {
 		++$verifier_calls;
-		return array( 'status' => 'verified', 'schema_version' => 11, 'target_schema_version' => 11, 'verified' => true );
+		return array( 'status' => 'verified', 'schema_version' => 12, 'target_schema_version' => 12, 'verified' => true );
 	}
 );
 managed_copy_job_child_composer_same( 0, array_sum( $wpdb->calls ), 'constructor performs no database I/O' );
@@ -205,7 +205,7 @@ $unavailable = new Free_Library_Managed_Copy_Job_Child_Composer(
 	$valid_configuration,
 	static function () use ( &$unavailable_calls ): array {
 		++$unavailable_calls;
-		return array( 'status' => 'not_ready', 'schema_version' => 11, 'target_schema_version' => 11, 'verified' => false );
+		return array( 'status' => 'not_ready', 'schema_version' => 12, 'target_schema_version' => 12, 'verified' => false );
 	}
 );
 $request = managed_copy_job_child_composer_request();
@@ -243,7 +243,7 @@ $verified = new Free_Library_Managed_Copy_Job_Child_Composer(
 	'wp_',
 	$valid_configuration,
 	static function (): array {
-		return array( 'status' => 'verified', 'schema_version' => 11, 'target_schema_version' => 11, 'verified' => true );
+		return array( 'status' => 'verified', 'schema_version' => 12, 'target_schema_version' => 12, 'verified' => true );
 	}
 );
 $mismatch_payload = $verified->respond( $request['payload'] );

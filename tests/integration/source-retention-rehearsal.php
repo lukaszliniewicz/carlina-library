@@ -127,7 +127,7 @@ final class Free_Library_Source_Retention_Rehearsal_WPDB {
 /** @return array<string,string> */
 function fl_retention_rehearsal_tables(): array {
 	$tables = Free_Library_Source_Boundary_Storage::table_names();
-	fl_retention_rehearsal_require( is_array( $tables ) && 21 === count( $tables ), 'Retention rehearsal requires the exact twenty-one-table source map.' );
+	fl_retention_rehearsal_require( is_array( $tables ) && 28 === count( $tables ), 'Retention rehearsal requires the exact twenty-eight-table source map.' );
 	return $tables;
 }
 
@@ -226,7 +226,7 @@ function fl_retention_rehearsal_run(): void {
 	fl_retention_rehearsal_require( 33 === (int) posix_geteuid() && 33 === (int) posix_getegid(), 'Retention fixture must run as UID/GID 33.' );
 	$tables = fl_retention_rehearsal_tables();
 	$verified = Free_Library_Source_Boundary_Migration::verify();
-	fl_retention_rehearsal_require( is_array( $verified ) && true === ( $verified['verified'] ?? false ) && 11 === (int) ( $verified['schema_version'] ?? 0 ) && 'ready' === ( $verified['schema_state'] ?? null ), 'Retention fixture requires exact ready schema-v11.' );
+	fl_retention_rehearsal_require( is_array( $verified ) && true === ( $verified['verified'] ?? false ) && 12 === (int) ( $verified['schema_version'] ?? 0 ) && 'ready' === ( $verified['schema_state'] ?? null ), 'Retention fixture requires exact ready schema-v12.' );
 	$proxy = new Free_Library_Source_Retention_Rehearsal_WPDB( $wpdb );
 	$case_uuid_ordinal = 0;
 	$cleanup_uuid_ordinal = 0;

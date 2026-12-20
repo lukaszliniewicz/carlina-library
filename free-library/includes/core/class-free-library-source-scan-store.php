@@ -30,7 +30,7 @@ if ( ! class_exists( 'Free_Library_Local_Mount_Allowlist' ) ) {
  */
 final class Free_Library_Source_Scan_Store {
 	const SCHEMA_VERSION           = 1;
-	const SOURCE_SCHEMA_VERSION    = 11;
+	const SOURCE_SCHEMA_VERSION    = 12;
 	const ENTRY_FINGERPRINT_DOMAIN = 'free-library/source-scan-entry/v1';
 	const FINDING_EVIDENCE_DOMAIN  = 'free-library/source-scan-finding-evidence/v1';
 	const MAX_COUNT                = 9007199254740991;

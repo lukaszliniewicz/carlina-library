@@ -169,6 +169,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-managed
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-managed-copy-job-child.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-managed-copy-job-child-composer.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-scan-store.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-link-store.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-scan-analysis-store.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-local-mount-source-analyzer.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-local-mount-import-reader.php';

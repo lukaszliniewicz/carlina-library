@@ -297,6 +297,7 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-source-canonical-json.php
 		- ../../free-library/includes/core/class-free-library-source-scalar-contract.php
 		- ../../free-library/includes/core/class-free-library-source-scan-store.php
+		- ../../free-library/includes/core/class-free-library-source-link-store.php
 		- ../../free-library/includes/core/class-free-library-source-scan-spool-store.php
 		- ../../free-library/includes/core/class-free-library-source-scan-analysis-store.php
 		- ../../free-library/includes/core/class-free-library-source-configuration-handler-registry.php

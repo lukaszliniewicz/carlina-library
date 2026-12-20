@@ -88,7 +88,7 @@ $clock           = static function (): string {
 };
 $ready           = static function (): array {
 	return array(
-		'schema_version' => 11,
+		'schema_version' => 12,
 		'status'         => 'verified',
 		'verified'       => true,
 	);
@@ -344,7 +344,7 @@ $not_ready        = new Free_Library_Catalogue_Asset_Resolver(
 	$clock,
 	static function (): array {
 		return array(
-		'schema_version' => 11,
+		'schema_version' => 12,
 			'status'         => 'not_ready',
 		);
 	}

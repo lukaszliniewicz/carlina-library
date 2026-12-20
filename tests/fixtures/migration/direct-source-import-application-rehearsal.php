@@ -157,9 +157,9 @@ function rehearse_direct_source_import_application(): void {
 	global $wpdb;
 
 	$tables = Free_Library_Source_Boundary_Storage::table_names();
-	free_library_direct_source_import_application_rehearsal_require( is_array( $tables ) && 21 === count( $tables ), 'Direct application rehearsal requires the exact twenty-one-table descriptor.' );
+	free_library_direct_source_import_application_rehearsal_require( is_array( $tables ) && 28 === count( $tables ), 'Direct application rehearsal requires the exact twenty-eight-table descriptor.' );
 	$schema = Free_Library_Source_Boundary_Migration::verify();
-	free_library_direct_source_import_application_rehearsal_require( is_array( $schema ) && true === ( $schema['verified'] ?? false ) && 11 === (int) ( $schema['schema_version'] ?? 0 ) && 'ready' === ( $schema['schema_state'] ?? null ), 'Direct application rehearsal requires verified schema-v11 readiness.' );
+	free_library_direct_source_import_application_rehearsal_require( is_array( $schema ) && true === ( $schema['verified'] ?? false ) && 12 === (int) ( $schema['schema_version'] ?? 0 ) && 'ready' === ( $schema['schema_state'] ?? null ), 'Direct application rehearsal requires verified schema-v12 readiness.' );
 	free_library_direct_source_import_application_rehearsal_require( class_exists( 'Free_Library_Source_Import_Application_Journal' ) && class_exists( 'Free_Library_Direct_Source_Delivery_Proof_Store' ), 'Packaged direct application classes are not loaded.' );
 
 	$timestamp       = '2026-08-28 14:00:00';
@@ -392,7 +392,7 @@ function rehearse_direct_source_import_application(): void {
 	free_library_direct_source_import_application_rehearsal_restore_proof( $wpdb, $tables['direct_source_delivery_proofs'], $persisted_proof );
 
 	free_library_direct_source_import_application_rehearsal_require( 3 <= $policy_calls, 'Direct application replay did not exercise the explicit policy boundary.' );
-	WP_CLI::log( 'Concrete direct source-import application real-database rehearsal passed (schema-v11 operational readiness with retained review/analysis authority, prepared-to-applied binding and proof, exact zero-write replay, missing/tampered proof fail-closed recovery, and shared WPDB composition).' );
+	WP_CLI::log( 'Concrete direct source-import application real-database rehearsal passed (schema-v12 operational readiness with retained review/analysis authority, prepared-to-applied binding and proof, exact zero-write replay, missing/tampered proof fail-closed recovery, and shared WPDB composition).' );
 }
 
 rehearse_direct_source_import_application();
