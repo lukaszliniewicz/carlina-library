@@ -148,6 +148,10 @@ for candidate in ../free_library_ops "${main_checkout:+${main_checkout}/../free_
 		break
 	fi
 done
+# The deployment tests read the deploy scripts from there.
+if [ -n "${ops_root}" ] && [ -z "${FL_OPERATIONS_ROOT:-}" ]; then
+	export FL_OPERATIONS_ROOT=${ops_root}
+fi
 
 if [ -z "${patterns}" ]; then
 	for candidate in scripts/public-tree/private-patterns.json "${ops_root:+${ops_root}/scripts/public-tree/private-patterns.json}"; do

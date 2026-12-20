@@ -5,9 +5,12 @@ import { fileURLToPath } from 'node:url';
 export const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 // The IARF operations material (deployment scripts, the implementation
-// ledger) lives in a sibling checkout of the operations repository; this
-// repository is the Library source.
-const operationsRoot = path.resolve(repositoryRoot, '..', 'free_library_ops');
+// ledger) lives in a checkout of the operations repository beside this one;
+// this repository is the Library source. The release gate passes its location
+// in FL_OPERATIONS_ROOT when it runs in a worktree elsewhere.
+const operationsRoot = process.env.FL_OPERATIONS_ROOT
+    ? path.resolve(process.env.FL_OPERATIONS_ROOT)
+    : path.resolve(repositoryRoot, '..', 'free_library_ops');
 
 /**
  * Read a file that may live in the sibling operations checkout, or null when
