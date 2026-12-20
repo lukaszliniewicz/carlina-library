@@ -6,23 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const manifestRelativePath = 'docs/inventory/public-source-boundary.v1.json';
-// The exporter writes this marker into a projected public tree; its presence
-// there means private-classified paths are absent by design.
-const publicTreeMarkerPath = 'PUBLIC-TREE-MANIFEST.json';
-const supportedClassifications = new Set([
-    'public',
-    'public_runtime_document',
-    'public_template',
-    'private_operator',
-    'private_historical',
-    'mixed_requires_projection',
-]);
 const publicClassifications = new Set(['public', 'public_runtime_document', 'public_template']);
-const privateClassifications = new Set([
-    'private_operator',
-    'private_historical',
-    'mixed_requires_projection',
-]);
 const policyId = 'DOCS-004';
 const referenceHosts = new Set([
     'react.dev',
@@ -129,7 +113,6 @@ const assertManifestShape = (manifest) => {
         JSON.stringify(
             [
                 'policy_ids',
-                'replacements',
                 'rules',
                 'runtime_documents',
                 'schema_version',
@@ -144,7 +127,6 @@ const assertManifestShape = (manifest) => {
     if (
         !Array.isArray(manifest.surface_extensions) ||
         !Array.isArray(manifest.rules) ||
-        !Array.isArray(manifest.replacements) ||
         !Array.isArray(manifest.runtime_documents)
     ) {
         throw new PublicDocumentationAuditError(
@@ -158,11 +140,7 @@ const assertManifestShape = (manifest) => {
             `${policyId} ${manifestRelativePath}: unexpected surface extension contract`,
         );
     }
-    if (
-        manifest.rules.length === 0 ||
-        manifest.replacements.length === 0 ||
-        manifest.runtime_documents.length === 0
-    ) {
+    if (manifest.rules.length === 0 || manifest.runtime_documents.length === 0) {
         throw new PublicDocumentationAuditError(
             `${policyId} ${manifestRelativePath}: classification inventory cannot be empty`,
         );
@@ -177,7 +155,7 @@ const assertManifestShape = (manifest) => {
             typeof rule.id !== 'string' ||
             typeof rule.match !== 'string' ||
             !['exact', 'prefix'].includes(rule.match_type) ||
-            !supportedClassifications.has(rule.classification) ||
+            !publicClassifications.has(rule.classification) ||
             !/^[a-z0-9-]+$/.test(rule.id) ||
             !rule.match ||
             rule.match.startsWith('/') ||
@@ -200,8 +178,8 @@ const assertManifestShape = (manifest) => {
         usedClassifications.add(rule.classification);
     }
     if (
-        usedClassifications.size !== supportedClassifications.size ||
-        [...supportedClassifications].some((value) => !usedClassifications.has(value))
+        usedClassifications.size !== publicClassifications.size ||
+        [...publicClassifications].some((value) => !usedClassifications.has(value))
     ) {
         throw new PublicDocumentationAuditError(
             `${policyId} ${manifestRelativePath}: every supported classification requires an owned surface`,
@@ -221,13 +199,7 @@ const assertManifestShape = (manifest) => {
             `${policyId} ${manifestRelativePath}: missing policy identifiers`,
         );
     }
-    const expectedPolicyKeys = [
-        'classification',
-        'public_link',
-        'public_scan',
-        'replacement',
-        'runtime_document',
-    ];
+    const expectedPolicyKeys = ['classification', 'public_link', 'public_scan', 'runtime_document'];
     if (
         JSON.stringify(Object.keys(manifest.policy_ids).sort()) !==
         JSON.stringify(expectedPolicyKeys)
@@ -260,48 +232,20 @@ const assertInventoryValuesAreNonOperational = (manifest) => {
     }
 };
 
-const assertReplacement = (replacement) => {
-    if (
-        !replacement ||
-        JSON.stringify(Object.keys(replacement).sort()) !==
-            JSON.stringify(['policy_id', 'source', 'target']) ||
-        typeof replacement.source !== 'string' ||
-        typeof replacement.target !== 'string' ||
-        replacement.policy_id !== policyId ||
-        replacement.source === replacement.target ||
-        replacement.source.startsWith('/') ||
-        replacement.target.startsWith('/') ||
-        replacement.source.includes('\\') ||
-        replacement.target.includes('\\')
-    ) {
-        throw new PublicDocumentationAuditError(
-            `${policyId} ${manifestRelativePath}: malformed replacement relationship`,
-        );
-    }
-};
-
-export const validateManifest = (manifest, trackedPaths, { publicTree = false } = {}) => {
+export const validateManifest = (manifest, trackedPaths) => {
     assertManifestShape(manifest);
     assertInventoryValuesAreNonOperational(manifest);
     const normalizedTrackedPaths = new Set(trackedPaths.map(normalizePath));
     const relevantTrackedPaths = [...normalizedTrackedPaths].filter((path) =>
         isSurfacePath(path, manifest.surface_extensions),
     );
-    // A projected public tree deliberately omits private-classified paths, so
-    // only there may an absent private surface be accepted. Public surfaces
-    // must stay present in every tree.
-    const mayBeAbsent = (classification) =>
-        publicTree && privateClassifications.has(classification);
     for (const rule of manifest.rules.filter((item) => item.match_type === 'exact')) {
-        if (!normalizedTrackedPaths.has(rule.match) && !mayBeAbsent(rule.classification)) {
+        if (!normalizedTrackedPaths.has(rule.match)) {
             fail(rule.match, 'classification claims a path that is not tracked');
         }
     }
     for (const rule of manifest.rules.filter((item) => item.match_type === 'prefix')) {
-        if (
-            !relevantTrackedPaths.some((path) => path.startsWith(rule.match)) &&
-            !mayBeAbsent(rule.classification)
-        ) {
+        if (!relevantTrackedPaths.some((path) => path.startsWith(rule.match))) {
             fail(rule.match, 'classification prefix owns no tracked documentation surface');
         }
     }
@@ -312,38 +256,6 @@ export const validateManifest = (manifest, trackedPaths, { publicTree = false } 
         }
         if (matches.length > 1) {
             fail(path, 'tracked documentation surface has overlapping classifications');
-        }
-    }
-    const replacementSources = new Set();
-    const replacementTargets = new Set();
-    for (const replacement of manifest.replacements) {
-        assertReplacement(replacement);
-        if (
-            replacementSources.has(replacement.source) ||
-            replacementTargets.has(replacement.target)
-        ) {
-            throw new PublicDocumentationAuditError(
-                `${policyId} ${manifestRelativePath}: duplicate replacement relationship`,
-            );
-        }
-        replacementSources.add(replacement.source);
-        replacementTargets.add(replacement.target);
-        const source = classifyTrackedPath(manifest, replacement.source);
-        const target = classifyTrackedPath(manifest, replacement.target);
-        if (
-            !normalizedTrackedPaths.has(replacement.source) &&
-            !(source && mayBeAbsent(source.classification))
-        ) {
-            fail(replacement.source, 'replacement source is not tracked');
-        }
-        if (!normalizedTrackedPaths.has(replacement.target)) {
-            fail(replacement.target, 'replacement target is not tracked');
-        }
-        if (!source || !privateClassifications.has(source.classification)) {
-            fail(replacement.source, 'replacement source is not private or mixed');
-        }
-        if (!target || !['public', 'public_template'].includes(target.classification)) {
-            fail(replacement.target, 'replacement target is not public');
         }
     }
     const runtimeSources = new Set();
@@ -542,7 +454,7 @@ const resolveDocumentationLink = (sourcePath, rawTarget) => {
         resolvedTarget.startsWith('../') ||
         posix.isAbsolute(resolvedTarget)
     ) {
-        fail(sourcePath, 'documentation link escapes the public source projection', {
+        fail(sourcePath, 'documentation link escapes the repository', {
             policyId: 'DOCS-004-LINK',
         });
     }
@@ -556,11 +468,6 @@ export const validatePublicLinks = (text, { path, manifest }) => {
             continue;
         }
         const classification = classifyTrackedPath(manifest, target);
-        if (classification && privateClassifications.has(classification.classification)) {
-            fail(path, 'public document links outside the public source projection', {
-                policyId: 'DOCS-004-LINK',
-            });
-        }
         if (!classification && isSurfacePath(target, manifest.surface_extensions)) {
             fail(path, 'public document links to an unclassified documentation surface', {
                 policyId: 'DOCS-004-LINK',
@@ -602,9 +509,7 @@ export const auditProject = async ({
 } = {}) => {
     const manifest = await readJson(resolve(root, manifestRelativePath));
     const paths = trackedPaths ?? readTrackedPaths(root);
-    const inventory = validateManifest(manifest, paths, {
-        publicTree: paths.some((path) => normalizePath(path) === publicTreeMarkerPath),
-    });
+    const inventory = validateManifest(manifest, paths);
     for (const path of inventory.relevantTrackedPaths) {
         const classification = inventory.classifications.get(path);
         if (!publicClassifications.has(classification.classification)) {

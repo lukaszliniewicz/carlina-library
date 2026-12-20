@@ -4,7 +4,7 @@ import { access, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { readProjectedFile } from './lib-public-tree.mjs';
+import { readOperationsFile } from './lib-public-tree.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (path) => readFile(join(root, path), 'utf8');
@@ -13,7 +13,7 @@ const [manifestText, plan, ledger, closure, readinessText, packageText, restApiS
     await Promise.all([
         read('docs/inventory/phase1-closure.v1.json'),
         read('IMPLEMENTATION_PLAN.md'),
-        readProjectedFile('IMPLEMENTATION_LEDGER.md', root),
+        readOperationsFile('IMPLEMENTATION_LEDGER.md', root),
         read('docs/PHASE1_CLOSURE.md'),
         read('docs/inventory/open-source-readiness.v1.json'),
         read('package.json'),

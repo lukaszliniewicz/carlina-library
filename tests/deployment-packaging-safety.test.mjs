@@ -12,7 +12,7 @@ import {
     normalizeAssetPhpWhitespace,
     normalizeCssEof,
 } from '../scripts/normalize-build-output.mjs';
-import { readProjectedFile } from './lib-public-tree.mjs';
+import { readOperationsFile } from './lib-public-tree.mjs';
 import './deployment-php-timestamps.test.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -1977,9 +1977,9 @@ test('Composer metadata pins the reviewed production-compatible dependency graph
 
 for (const script of scripts) {
     test(`${script} builds and verifies an immutable Composer runtime`, async (t) => {
-        const source = await readProjectedFile(script, fileURLToPath(root));
+        const source = await readOperationsFile(script, fileURLToPath(root));
         if (source === null) {
-            t.skip(`${script} is private and absent from the exported public tree`);
+            t.skip(`${script} is not present in this checkout or the operations checkout`);
             return;
         }
 
@@ -2064,9 +2064,9 @@ for (const script of scripts) {
 }
 
 test('production dry run keeps the verified package it reports', async (t) => {
-    const production = await readProjectedFile('deploy.ps1', fileURLToPath(root));
+    const production = await readOperationsFile('deploy.ps1', fileURLToPath(root));
     if (production === null) {
-        t.skip('deploy.ps1 is private and absent from the exported public tree');
+        t.skip('deploy.ps1 is not present in this checkout or the operations checkout');
         return;
     }
     const dryRunBranch = production.slice(
@@ -2089,9 +2089,9 @@ test('production dry run keeps the verified package it reports', async (t) => {
 });
 
 test('production promotion uses the neutral retained-artifact manifest', async (t) => {
-    const production = await readProjectedFile('deploy.ps1', fileURLToPath(root));
+    const production = await readOperationsFile('deploy.ps1', fileURLToPath(root));
     if (production === null) {
-        t.skip('deploy.ps1 is private and absent from the exported public tree');
+        t.skip('deploy.ps1 is not present in this checkout or the operations checkout');
         return;
     }
     const manifestHelper = await readFile(
@@ -2157,9 +2157,9 @@ test('production promotion uses the neutral retained-artifact manifest', async (
 });
 
 test('development deployment writes a factual sidecar only after exact remote verification', async (t) => {
-    const development = await readProjectedFile('deploy-dev.ps1', fileURLToPath(root));
+    const development = await readOperationsFile('deploy-dev.ps1', fileURLToPath(root));
     if (development === null) {
-        t.skip('deploy-dev.ps1 is private and absent from the exported public tree');
+        t.skip('deploy-dev.ps1 is not present in this checkout or the operations checkout');
         return;
     }
 

@@ -3,18 +3,11 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { matchesAny, parsePatterns } from '../scripts/public-tree/export.mjs';
 
 const root = new URL('../', import.meta.url);
 const rootPath = fileURLToPath(root);
 
 const read = (path) => readFile(new URL(path, root), 'utf8');
-
-const PRIVATE_CLASSIFICATIONS = new Set([
-    'private_operator',
-    'private_historical',
-    'mixed_requires_projection',
-]);
 
 // Directories that never hold source documentation worth scanning.
 const SKIPPED_DIRECTORIES = new Set(['.git', 'node_modules', 'vendor']);
@@ -33,11 +26,6 @@ async function markdownFiles(directory = rootPath, prefix = '') {
     }
     return found;
 }
-
-const matchingRules = (manifest, path) =>
-    manifest.rules.filter((rule) =>
-        rule.match_type === 'exact' ? path === rule.match : path.startsWith(rule.match),
-    );
 
 // The prose of a Markdown file, one string per line so reported line numbers
 // stay exact: fenced blocks and inline code spans are dropped. Code spans hold
@@ -107,10 +95,8 @@ function readmeViolations(mentions) {
 }
 
 // The prose of every public Markdown file that matches the pattern, with
-// vendored copies, private documents and the README allowance applied.
+// vendored copies and the README allowance applied.
 async function publicMarkdownViolations(pattern) {
-    const manifest = JSON.parse(await read('docs/inventory/public-source-boundary.v1.json'));
-    const excludePatterns = parsePatterns(await read('scripts/public-tree/exclude.txt'));
     const vendorDirs = await vendorDirectories();
     const isVendored = (path) =>
         VENDORED_MARKDOWN.includes(path) ||
@@ -118,16 +104,6 @@ async function publicMarkdownViolations(pattern) {
 
     const violations = [];
     for (const path of (await markdownFiles()).sort()) {
-        if (matchesAny(excludePatterns, path)) {
-            continue;
-        }
-        if (
-            matchingRules(manifest, path).some((rule) =>
-                PRIVATE_CLASSIFICATIONS.has(rule.classification),
-            )
-        ) {
-            continue;
-        }
         if (isVendored(path)) {
             continue;
         }

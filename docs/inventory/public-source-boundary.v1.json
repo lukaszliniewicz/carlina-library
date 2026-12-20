@@ -2,7 +2,6 @@
     "schema_version": 1,
     "policy_ids": {
         "classification": "DOCS-004",
-        "replacement": "DOCS-004",
         "public_scan": "DOCS-004",
         "public_link": "DOCS-004",
         "runtime_document": "DOCS-004"
@@ -22,12 +21,6 @@
             "classification": "public"
         },
         {
-            "id": "root-agents",
-            "match": "AGENTS.md",
-            "match_type": "exact",
-            "classification": "private_operator"
-        },
-        {
             "id": "root-architecture",
             "match": "ARCHITECTURE.md",
             "match_type": "exact",
@@ -38,24 +31,6 @@
             "match": "CONTRIBUTING.md",
             "match_type": "exact",
             "classification": "public"
-        },
-        {
-            "id": "root-deployment",
-            "match": "DEPLOYMENT.md",
-            "match_type": "exact",
-            "classification": "private_operator"
-        },
-        {
-            "id": "root-environment",
-            "match": "ENVIRONMENT.md",
-            "match_type": "exact",
-            "classification": "private_operator"
-        },
-        {
-            "id": "root-ledger",
-            "match": "IMPLEMENTATION_LEDGER.md",
-            "match_type": "exact",
-            "classification": "mixed_requires_projection"
         },
         {
             "id": "root-plan",
@@ -94,28 +69,10 @@
             "classification": "public"
         },
         {
-            "id": "development-deployment-script",
-            "match": "deploy-dev.ps1",
-            "match_type": "exact",
-            "classification": "private_operator"
-        },
-        {
-            "id": "production-deployment-script",
-            "match": "deploy.ps1",
-            "match_type": "exact",
-            "classification": "private_operator"
-        },
-        {
             "id": "adr-documents",
             "match": "docs/adr/",
             "match_type": "prefix",
             "classification": "public"
-        },
-        {
-            "id": "archive-documents",
-            "match": "docs/archive/",
-            "match_type": "prefix",
-            "classification": "private_historical"
         },
         {
             "id": "inventory-documents",
@@ -152,12 +109,6 @@
             "match": "docs/EXTERNAL_SERVICES.md",
             "match_type": "exact",
             "classification": "public"
-        },
-        {
-            "id": "maintainer-workflows",
-            "match": "docs/MAINTAINER_WORKFLOWS.md",
-            "match_type": "exact",
-            "classification": "private_operator"
         },
         {
             "id": "phase-zero-closure",
@@ -242,42 +193,6 @@
             "match": "free-library/docs/mcp/",
             "match_type": "prefix",
             "classification": "public_runtime_document"
-        },
-        {
-            "id": "retained-artifact-helper",
-            "match": "scripts/retained-artifact.ps1",
-            "match_type": "exact",
-            "classification": "private_operator"
-        },
-        {
-            "id": "retained-artifact-contract",
-            "match": "tests/retained-artifact-contract.ps1",
-            "match_type": "exact",
-            "classification": "private_operator"
-        },
-        {
-            "id": "ops-library-path-helper",
-            "match": "scripts/ops-library-path.ps1",
-            "match_type": "exact",
-            "classification": "private_operator"
-        },
-        {
-            "id": "ops-library-path-contract",
-            "match": "tests/ops-library-path-contract.ps1",
-            "match_type": "exact",
-            "classification": "private_operator"
-        }
-    ],
-    "replacements": [
-        {
-            "source": "ENVIRONMENT.md",
-            "target": "docs/templates/ENVIRONMENT.md.example",
-            "policy_id": "DOCS-004"
-        },
-        {
-            "source": "DEPLOYMENT.md",
-            "target": "docs/templates/DEPLOYMENT.md.example",
-            "policy_id": "DOCS-004"
         }
     ],
     "runtime_documents": [
