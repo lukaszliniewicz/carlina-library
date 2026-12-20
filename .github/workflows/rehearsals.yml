@@ -8,8 +8,10 @@ name: Release rehearsals
 
 on:
     workflow_dispatch:
+    # A pull request opened with the label sends a labeled event, so opened
+    # would only start a duplicate run.
     pull_request:
-        types: [opened, synchronize, reopened, labeled]
+        types: [synchronize, reopened, labeled]
 
 permissions:
     contents: read
@@ -21,9 +23,9 @@ concurrency:
 jobs:
     package:
         name: Release archive
-        # A pull request runs the rehearsals only with the label; a manual run
-        # has no pull request and is always deliberate.
-        if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'release-rehearsals')
+        # A pull request runs the rehearsals only with the label (adding another
+        # label does not restart them); a manual run is always deliberate.
+        if: github.event_name == 'workflow_dispatch' || (contains(github.event.pull_request.labels.*.name, 'release-rehearsals') && (github.event.action != 'labeled' || github.event.label.name == 'release-rehearsals'))
         runs-on: ubuntu-24.04
         timeout-minutes: 20
 
@@ -71,7 +73,7 @@ jobs:
     rehearsal:
         name: ${{ matrix.name }}
         needs: package
-        if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'release-rehearsals')
+        if: github.event_name == 'workflow_dispatch' || (contains(github.event.pull_request.labels.*.name, 'release-rehearsals') && (github.event.action != 'labeled' || github.event.label.name == 'release-rehearsals'))
         runs-on: ubuntu-24.04
         timeout-minutes: ${{ matrix.timeout_minutes }}
         strategy:

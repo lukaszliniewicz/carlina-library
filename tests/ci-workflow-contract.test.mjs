@@ -353,7 +353,12 @@ test('the release rehearsal workflow is label-gated, pinned and named after the 
     assert.match(rehearsals, /^\s+workflow_dispatch:$/m);
     assert.match(
         rehearsals,
-        /^\s+pull_request:\s*\n\s+types: \[opened, synchronize, reopened, labeled\]$/m,
+        /^\s+pull_request:\s*\n\s+types: \[synchronize, reopened, labeled\]$/m,
+    );
+    // Only the rehearsal label starts a run on a labeled event.
+    assert.match(
+        rehearsals,
+        /github\.event\.action != 'labeled' \|\| github\.event\.label\.name == 'release-rehearsals'/,
     );
     assert.match(rehearsals, /^permissions:\s*\n\s+contents: read$/m);
     assert.match(rehearsals, /cancel-in-progress: true/);
