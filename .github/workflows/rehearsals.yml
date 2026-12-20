@@ -1,0 +1,193 @@
+name: Release rehearsals
+
+# The slow release-gate rehearsals, one job per gate step and named exactly as
+# scripts/release-gate.sh names it, so the gate can accept a successful run as
+# evidence with --ci-run. One package job builds the frozen release archive
+# from scripts/build-release-archive.sh; the migration rows read it. Runs on a
+# pull request labeled `release-rehearsals`, or by hand on any chosen ref.
+
+on:
+    workflow_dispatch:
+    pull_request:
+        types: [opened, synchronize, reopened, labeled]
+
+permissions:
+    contents: read
+
+concurrency:
+    group: release-rehearsals-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    package:
+        name: Release archive
+        # A pull request runs the rehearsals only with the label; a manual run
+        # has no pull request and is always deliberate.
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'release-rehearsals')
+        runs-on: ubuntu-24.04
+        timeout-minutes: 20
+
+        steps:
+            - name: Check out source
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+
+            - name: Set up Node
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version: '24.18.0'
+                  package-manager-cache: false
+
+            - name: Set up PHP
+              uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+              with:
+                  php-version: '8.2'
+                  extensions: gd, mysqli, zip, exif, intl, mbstring, xml, xsl, fileinfo
+                  tools: composer:2.10.2
+                  coverage: none
+
+            - name: Install locked PHP runtime dependencies
+              run: composer --working-dir=free-library install --no-dev --no-interaction --no-progress --prefer-dist --no-plugins
+
+            # Exactly the gate's archive step: same builder, same verification.
+            - name: Build and verify the release archive
+              run: bash scripts/build-release-archive.sh dist/free-library.zip --replace
+
+            - name: Write the archive checksum
+              working-directory: dist
+              run: sha256sum free-library.zip > free-library.zip.sha256
+
+            - name: Upload the release archive
+              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+              with:
+                  name: release-archive
+                  path: |
+                      dist/free-library.zip
+                      dist/free-library.zip.sha256
+                  retention-days: 7
+                  if-no-files-found: error
+
+    rehearsal:
+        name: ${{ matrix.name }}
+        needs: package
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'release-rehearsals')
+        runs-on: ubuntu-24.04
+        timeout-minutes: ${{ matrix.timeout_minutes }}
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    # The command is the gate's command for the step. The two
+                    # migrations with a browser are the slowest rows.
+                    - name: migration-chromium
+                      command: env FL_MIGRATION_REHEARSAL_BROWSER=chromium bash tests/integration/run-migration-rehearsal.sh
+                      package: true
+                      browser: true
+                      plugin_source: false
+                      timeout_minutes: 180
+                    - name: migration-editor-save
+                      command: env FL_MIGRATION_REHEARSAL_BROWSER=chromium FL_MIGRATION_REHEARSAL_SCOPE=editor-save bash tests/integration/run-migration-rehearsal.sh
+                      package: true
+                      browser: true
+                      plugin_source: false
+                      timeout_minutes: 90
+                    - name: migration-mariadb
+                      command: env FL_MIGRATION_REHEARSAL_DATABASE=mariadb10.11 bash tests/integration/run-migration-rehearsal.sh
+                      package: true
+                      browser: false
+                      plugin_source: false
+                      timeout_minutes: 150
+                    - name: migration-wp69
+                      command: env FL_MIGRATION_REHEARSAL_WORDPRESS=wp6.9 bash tests/integration/run-migration-rehearsal.sh
+                      package: true
+                      browser: false
+                      plugin_source: false
+                      timeout_minutes: 150
+                    # The structural rows build their own plugin copy from the
+                    # checkout and never read the archive.
+                    - name: structural-rehearsal
+                      command: bash tests/integration/run-structural-rehearsal.sh
+                      package: false
+                      browser: false
+                      plugin_source: true
+                      timeout_minutes: 60
+                    - name: neutral-installation-rehearsal
+                      command: env FL_STRUCTURAL_REHEARSAL_SCOPES=neutral bash tests/integration/run-structural-rehearsal.sh
+                      package: false
+                      browser: false
+                      plugin_source: true
+                      timeout_minutes: 30
+
+        steps:
+            - name: Check out source
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+
+            - name: Set up Node
+              if: matrix.browser
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version: '24.18.0'
+                  package-manager-cache: false
+
+            - name: Install locked Node dependencies
+              if: matrix.browser
+              run: npm ci
+
+            # The browser rows drive the packaged loopback site with Chromium;
+            # nothing else here needs a browser.
+            - name: Install Playwright Chromium
+              if: matrix.browser
+              run: npx playwright install --with-deps chromium
+
+            - name: Set up PHP
+              if: matrix.plugin_source
+              uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+              with:
+                  php-version: '8.2'
+                  extensions: gd, mysqli, zip, exif, intl, mbstring, xml, xsl, fileinfo
+                  tools: composer:2.10.2
+                  coverage: none
+
+            # The structural rows mount free-library/ including its vendor tree
+            # (the neutral scope removes the Google SDK from its own copy).
+            - name: Install locked PHP runtime dependencies
+              if: matrix.plugin_source
+              run: composer --working-dir=free-library install --no-dev --no-interaction --no-progress --prefer-dist --no-plugins
+
+            - name: Download the release archive
+              if: matrix.package
+              uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+              with:
+                  name: release-archive
+                  path: dist
+
+            - name: Verify the release archive
+              if: matrix.package
+              working-directory: dist
+              shell: bash
+              run: |
+                  set -Eeuo pipefail
+                  sha256sum --check free-library.zip.sha256
+                  {
+                      printf 'FL_MIGRATION_REHEARSAL_PACKAGE_PATH=%s\n' "${PWD}/free-library.zip"
+                      printf 'FL_MIGRATION_REHEARSAL_PACKAGE_SHA256=%s\n' "$(sha256sum free-library.zip | cut -d' ' -f1)"
+                  } >> "$GITHUB_ENV"
+
+            - name: Run ${{ matrix.name }}
+              shell: bash
+              run: |
+                  set -Eeuo pipefail
+                  mkdir -p rehearsal-logs
+                  ${{ matrix.command }} 2>&1 | tee "rehearsal-logs/${{ matrix.name }}.log"
+
+            - name: Upload the rehearsal log
+              if: always()
+              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+              with:
+                  name: rehearsal-${{ matrix.name }}
+                  path: rehearsal-logs
+                  retention-days: 3
+                  if-no-files-found: warn
