@@ -30,7 +30,12 @@ test('open-source contracts are current and the public release gate has no open 
 
     assert.equal(rootLicense, pluginLicense);
     assert.match(rootLicense, /GNU GENERAL PUBLIC LICENSE\s+Version 2/);
-    assert.equal(inventory.schema_version, 1);
+    assert.equal(inventory.schema_version, 2);
+    assert.equal(
+        inventory.source_hashes,
+        undefined,
+        'the inventory records shipped components only',
+    );
     assert.equal(inventory.npm.component_count, inventory.npm.components.length);
     assert.equal(inventory.composer.component_count, inventory.composer.components.length);
     assert.ok(inventory.npm.components.every((entry) => entry.license));

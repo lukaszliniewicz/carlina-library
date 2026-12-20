@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { access, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import process from 'node:process';
@@ -10,7 +9,6 @@ const outputPath = resolve(projectRoot, 'free-library/third-party-components.jso
 
 const readJson = async (relativePath) =>
     JSON.parse(await readFile(resolve(projectRoot, relativePath), 'utf8'));
-const sha256 = (source) => createHash('sha256').update(source).digest('hex');
 
 const packageNameFromLockPath = (packagePath) => {
     const marker = 'node_modules/';
@@ -166,14 +164,12 @@ const buildInventory = async () => {
         }))
         .sort((left, right) => left.name.localeCompare(right.name));
 
+    // Only what ships is recorded, so a version bump or a development-only
+    // dependency change leaves the inventory current (schema 2 dropped the
+    // whole-file hashes of package.json and the two lockfiles for that reason).
     const inventory = {
-        schema_version: 1,
+        schema_version: 2,
         generated_by: 'scripts/generate-third-party-inventory.mjs',
-        source_hashes: {
-            package_json_sha256: sha256(packageJsonSource),
-            package_lock_sha256: sha256(packageLockSource),
-            composer_lock_sha256: sha256(composerLockSource),
-        },
         scope: {
             npm: 'Conservative, platform-independent package-lock entries whose dev and optional flags are not true. This is broader than an exact webpack bundle bill of materials.',
             composer:

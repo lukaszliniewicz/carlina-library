@@ -264,6 +264,20 @@ test('the report masks a disallowed email address', async (t) => {
     assert.ok(!output.includes(`someone@${FIXTURE_HOST}`));
 });
 
+test("a Dependabot commit's sign-off address passes", async (t) => {
+    const repo = await createRepo(t);
+    await commit(repo, 'base');
+    await commit(
+        repo,
+        'Build(deps): bump a package\n\nSigned-off-by: dependabot[bot] <support@github.com>',
+        { files: { 'notes.txt': 'bumped\n' } },
+    );
+
+    const result = await runGuard(repo, ['--range', 'HEAD^..HEAD']);
+
+    assert.equal(result.code, 0, result.stdout + result.stderr);
+});
+
 test('a clean tree and range pass', async (t) => {
     const repo = await createRepo(t);
     await commit(repo, 'base', {
