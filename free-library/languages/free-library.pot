@@ -20,7 +20,7 @@ msgstr ""
 
 #: free-library/free-library.php:559
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
-#: src/components/CollectionView.tsx:165
+#: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:335
 #: src/components/manage/LibrarySettings.tsx:439
 #: src/components/my-library/WorkspaceSidebar.tsx:80
@@ -263,7 +263,7 @@ msgstr ""
 #: free-library/includes/core/class-free-library-collection-deletion-service.php:573
 #: free-library/includes/core/class-free-library-collection-record-service.php:157
 #: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:2212
-#: src/components/CollectionView.tsx:90
+#: src/components/CollectionView.tsx:118
 msgid "Collection not found."
 msgstr ""
 
@@ -1518,9 +1518,9 @@ msgid "Authors"
 msgstr ""
 
 #: free-library/includes/free-library-public-fallback.php:125
-#: src/components/CollectionView.tsx:169
-#: src/components/CollectionView.tsx:222
-#: src/components/CollectionView.tsx:224
+#: src/components/CollectionView.tsx:197
+#: src/components/CollectionView.tsx:250
+#: src/components/CollectionView.tsx:252
 #: src/components/Manage.tsx:60
 #: src/components/manage/CollectionManager.tsx:444
 #: src/components/Navigation.tsx:44
@@ -1909,7 +1909,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1890
 #: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1916
 #: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1958
-#: src/components/CollectionView.tsx:100
+#: src/components/CollectionView.tsx:128
 msgid "The collection could not be loaded."
 msgstr ""
 
@@ -6099,7 +6099,7 @@ msgstr ""
 
 #: free-library/includes/services/class-free-library-translation-review-item-view.php:127
 #: src/components/Browse.tsx:573
-#: src/components/CollectionView.tsx:290
+#: src/components/CollectionView.tsx:318
 #: src/components/form/StructureBuilder.tsx:381
 #: src/components/manage/EditTypeModal.tsx:217
 #: src/components/modals/ArticleSearchModal.tsx:80
@@ -6523,7 +6523,7 @@ msgid "Others"
 msgstr ""
 
 #: src/components/AuthorProfile.tsx:156
-#: src/components/CollectionView.tsx:88
+#: src/components/CollectionView.tsx:116
 #: src/components/EmbedItem.tsx:13
 #: src/components/layout/LibraryLayout.tsx:30
 #: src/components/manage/AuthorManager.tsx:249
@@ -6537,7 +6537,7 @@ msgstr ""
 
 #: src/components/AuthorProfile.tsx:162
 #: src/components/AuthorsList.tsx:45
-#: src/components/CollectionView.tsx:96
+#: src/components/CollectionView.tsx:124
 #: src/components/comments/CommentsSection.tsx:57
 #: src/components/comments/useCommentForm.ts:195
 #: src/components/form/UserAutocomplete.tsx:152
@@ -6549,7 +6549,7 @@ msgstr ""
 
 #: src/components/AuthorProfile.tsx:180
 #: src/components/AuthorsList.tsx:109
-#: src/components/CollectionView.tsx:108
+#: src/components/CollectionView.tsx:136
 #: src/components/comments/CommentsSection.tsx:69
 #: src/components/EmbedItem.tsx:29
 #: src/components/form/ChildItemManager.tsx:140
@@ -6566,8 +6566,8 @@ msgstr ""
 
 #: src/components/AuthorProfile.tsx:181
 #: src/components/AuthorsList.tsx:110
-#: src/components/CollectionView.tsx:109
-#: src/components/CollectionView.tsx:323
+#: src/components/CollectionView.tsx:137
+#: src/components/CollectionView.tsx:351
 #: src/components/EmbedCollection.tsx:196
 #: src/components/EmbedItem.tsx:30
 #: src/components/filters/CategoryFilter.tsx:208
@@ -6911,7 +6911,7 @@ msgstr ""
 
 #. translators: %s: number of visible collection items.
 #. translators: %s: number of items in the collection.
-#: src/components/CollectionView.tsx:154
+#: src/components/CollectionView.tsx:182
 #: src/components/EmbedCollection.tsx:312
 #: src/components/my-library/CollectionCard.tsx:58
 #: src/components/PublicCollectionsList.tsx:166
@@ -6921,11 +6921,11 @@ msgid_plural "%s items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/CollectionView.tsx:161
+#: src/components/CollectionView.tsx:189
 msgid "Breadcrumb"
 msgstr ""
 
-#: src/components/CollectionView.tsx:189
+#: src/components/CollectionView.tsx:217
 #: src/components/form/CollectionSelector.tsx:171
 #: src/components/item-view/ItemCollections.tsx:79
 #: src/components/ItemCard.tsx:302
@@ -6938,7 +6938,7 @@ msgstr ""
 msgid "Private"
 msgstr ""
 
-#: src/components/CollectionView.tsx:203
+#: src/components/CollectionView.tsx:231
 #: src/components/ItemCardActions.tsx:584
 #: src/components/ItemCardActions.tsx:841
 #: src/components/ItemView.tsx:365
@@ -6951,55 +6951,55 @@ msgstr ""
 msgid "Share"
 msgstr ""
 
-#: src/components/CollectionView.tsx:257
+#: src/components/CollectionView.tsx:285
 msgid "Collection items"
 msgstr ""
 
-#: src/components/CollectionView.tsx:261
+#: src/components/CollectionView.tsx:289
 #: src/components/modals/EditCollectionModal.tsx:199
 #: src/components/modals/EditCollectionModal.tsx:207
 #: src/components/my-library/myLibraryLabels.ts:40
 msgid "Items"
 msgstr ""
 
-#: src/components/CollectionView.tsx:266
-#: src/components/CollectionView.tsx:275
+#: src/components/CollectionView.tsx:294
+#: src/components/CollectionView.tsx:303
 msgid "Search this collection"
 msgstr ""
 
-#: src/components/CollectionView.tsx:280
+#: src/components/CollectionView.tsx:308
 msgid "Sort items"
 msgstr ""
 
-#: src/components/CollectionView.tsx:288
+#: src/components/CollectionView.tsx:316
 msgid "Collection order"
 msgstr ""
 
-#: src/components/CollectionView.tsx:292
+#: src/components/CollectionView.tsx:320
 msgid "Newest first"
 msgstr ""
 
 #. translators: %s: number of search results.
-#: src/components/CollectionView.tsx:302
+#: src/components/CollectionView.tsx:330
 #, js-format
 msgid "%s matching item"
 msgid_plural "%s matching items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/CollectionView.tsx:317
+#: src/components/CollectionView.tsx:345
 msgid "Some items could not be loaded."
 msgstr ""
 
-#: src/components/CollectionView.tsx:349
+#: src/components/CollectionView.tsx:377
 msgid "Show more"
 msgstr ""
 
-#: src/components/CollectionView.tsx:355
+#: src/components/CollectionView.tsx:383
 msgid "No items match your search."
 msgstr ""
 
-#: src/components/CollectionView.tsx:362
+#: src/components/CollectionView.tsx:390
 msgid "This collection has no items."
 msgstr ""
 

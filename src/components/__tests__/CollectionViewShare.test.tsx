@@ -12,6 +12,7 @@ jest.mock('react-router-dom', () => ({
     __esModule: true,
     useParams: () => ({ slug: 'my-col' }),
     useNavigate: () => () => undefined,
+    useLocation: () => ({ key: 'share-test' }),
     Link: ({ to, children, ...rest }: any) => (
         <a
             href={typeof to === 'string' && to ? to : '/collections'}

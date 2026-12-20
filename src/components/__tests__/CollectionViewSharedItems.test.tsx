@@ -19,6 +19,7 @@ jest.mock('react-router-dom', () => ({
     useParams: () => ({ slug: mockRoute.slug }),
     useNavigate: () => () => undefined,
     useLocation: () => ({
+        key: `entry-${mockRoute.slug}`,
         pathname: `/collection/${mockRoute.slug}`,
         search: '',
         state: null,
