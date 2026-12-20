@@ -86,6 +86,36 @@ wasm glue and checker fixtures that name the forbidden forms on purpose); a
 leading `!` exempts a path from every content check, which is reserved for this
 checker and its own fixtures.
 
+## Guard on every push
+
+`guard.mjs` applies the same generic checks to a working tree and to the
+commits a push adds, including their messages:
+
+```sh
+node scripts/public-tree/guard.mjs --tree [<dir>] [--range <base>..<head>] [--identity] [--patterns <file>]
+```
+
+`--tree` checks tracked files in a Git work tree (every file in a plain
+directory such as an export). `--range` checks each commit's message and the
+lines it adds, so a value added and removed in the same push is still caught;
+a zero base (a new branch) checks the commits no remote-tracking ref reaches.
+`--identity` additionally requires the author and committer to be listed in
+`allowed-identities.txt` and the message to carry no AI attribution.
+`--patterns` applies a private-patterns document (the same format as
+`private-patterns.json`); a missing or invalid file is a failure. The report
+names the rule and a masked excerpt, never the matched value.
+
+The tracked pre-push hook (`npm run hooks:install` sets
+`core.hooksPath=scripts/hooks` for this clone) runs the guard with
+`--identity`, and with `--patterns` when `$CARLINA_PRIVATE_PATTERNS` or the
+sibling `../free_library_ops` checkout provides the private patterns. If
+either is expected but the file is unusable, the push is refused.
+
+CI (`.github/workflows/quality.yml`, public repository only) runs `--tree` and
+`--range` without `--identity` or `--patterns`: outside contributors commit
+under their own addresses, and the private patterns never leave the
+maintainer's workstation.
+
 ## Manifest
 
 After the guards pass, `PUBLIC-TREE-MANIFEST.json` is written into the export:
@@ -99,8 +129,8 @@ not list itself. Exports are reproducible: no timestamp is recorded.
   (compiled JS/CSS, reader fonts, PDF.js wasm), not a disposable artefact; the
   disposable outputs (`dist/`, `release/`, `out/`, `coverage/`) are excluded.
 - The tests run directly with
-  `node --test scripts/public-tree/public-tree.test.mjs`; the only npm entry is
-  `export:public`.
+  `node --test scripts/public-tree/public-tree.test.mjs scripts/public-tree/guard.test.mjs`;
+  the npm entries are `export:public`, `guard` and `hooks:install`.
 
 ## Updating the public repository
 

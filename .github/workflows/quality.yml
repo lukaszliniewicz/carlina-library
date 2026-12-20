@@ -68,6 +68,7 @@ jobs:
                     scripts/build-release-archive.sh \
                     scripts/run-php-contracts.sh \
                     scripts/public-tree/acceptance.sh \
+                    scripts/hooks/pre-push \
                     tests/integration/run-migration-rehearsal.sh \
                     tests/integration/run-producer-rehearsal.sh \
                     tests/integration/run-direct-source-rehearsal.sh \
@@ -310,3 +311,43 @@ jobs:
 
             - name: Build and verify production ZIP artifact
               run: bash scripts/build-release-archive.sh dist/free-library.zip
+
+    public-tree-guard:
+        name: Public tree guard
+        # The guard checks a tree meant to be public. This repository is private
+        # on purpose (operator records name home paths), so the job runs only in
+        # the public clone, like the release workflow.
+        if: github.repository == 'lukaszliniewicz/carlina-library'
+        runs-on: ubuntu-24.04
+        timeout-minutes: 8
+
+        steps:
+            - name: Check out source
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+
+            - name: Set up Node
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version: '24'
+                  package-manager-cache: false
+
+            - name: Guard the working tree and the pushed commits
+              shell: bash
+              env:
+                  EVENT_NAME: ${{ github.event_name }}
+                  EVENT_BEFORE: ${{ github.event.before }}
+                  PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+                  PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+              run: |
+                  set -Eeuo pipefail
+                  if [ "${EVENT_NAME}" = "pull_request" ]; then
+                      base=${PR_BASE_SHA}
+                      head=${PR_HEAD_SHA}
+                  else
+                      base=${EVENT_BEFORE}
+                      head=${GITHUB_SHA}
+                  fi
+                  node scripts/public-tree/guard.mjs --tree --range "${base}..${head}"

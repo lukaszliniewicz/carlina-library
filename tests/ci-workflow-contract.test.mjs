@@ -45,9 +45,40 @@ test('contract CI uses unprivileged triggers and immutable action revisions', ()
         'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
         'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce',
         'shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962',
+        'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
+        'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce',
     ]);
-    assert.equal((workflow.match(/persist-credentials: false/g) ?? []).length, 4);
-    assert.equal((workflow.match(/package-manager-cache: false/g) ?? []).length, 3);
+    assert.equal((workflow.match(/persist-credentials: false/g) ?? []).length, 5);
+    assert.equal((workflow.match(/package-manager-cache: false/g) ?? []).length, 4);
+});
+
+test('the public tree guard runs only in the public repository and never with private inputs', () => {
+    const guardJob = workflowJob('public-tree-guard');
+
+    assert.match(guardJob, /^\s*name: Public tree guard$/m);
+    assert.match(
+        guardJob,
+        /^\s*if: github\.repository == 'lukaszliniewicz\/carlina-library'$/m,
+        'the private repository holds operator records and must not run the tree guard',
+    );
+    assert.match(guardJob, /^\s*timeout-minutes: 8$/m);
+    assert.match(
+        guardJob,
+        /uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1[\s\S]*?fetch-depth: 0/,
+        'the range check needs the full history',
+    );
+    assert.match(
+        guardJob,
+        /node scripts\/public-tree\/guard\.mjs --tree --range "\$\{base\}\.\.\$\{head\}"/,
+    );
+    assert.match(guardJob, /PR_BASE_SHA: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/);
+    assert.match(guardJob, /PR_HEAD_SHA: \$\{\{ github\.event\.pull_request\.head\.sha \}\}/);
+    assert.match(guardJob, /EVENT_BEFORE: \$\{\{ github\.event\.before \}\}/);
+    assert.doesNotMatch(
+        guardJob,
+        /--identity|--patterns/,
+        'outside contributors use their own addresses and the private patterns stay local',
+    );
 });
 
 test('shell and workflow analysis uses checksum-pinned official binaries', () => {

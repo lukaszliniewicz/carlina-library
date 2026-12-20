@@ -1,7 +1,7 @@
 {
     "schema_version": 1,
-    "source_ref": "main",
-    "source_commit": "222f8eb172f921da4423d076c47e90a256eec6fa",
+    "source_ref": "04199446",
+    "source_commit": "04199446dc419ea28a9fe7b6a1b0661cbcc01f3f",
     "files": [
         {
             "path": ".coderabbit.yaml",
@@ -35,8 +35,8 @@
             "path": ".github/workflows/quality.yml",
             "type": "file",
             "mode": "0644",
-            "size": 13797,
-            "sha256": "13281e05eaa16a4702e9aab4f86fc4a654483e5594ebf9016f0c464ca8950ffa"
+            "size": 15488,
+            "sha256": "7a1ccceeaa14bffe5803c0c704aec673a3d56fd2dde3ff992040abbf4a8692cd"
         },
         {
             "path": ".github/workflows/release.yml",
@@ -189,8 +189,8 @@
             "path": "docs/SUPPORT_MATRIX.md",
             "type": "file",
             "mode": "0644",
-            "size": 15495,
-            "sha256": "10cf8c1bd5c1d14b3d4cff29c6de7798b2da399842921b8083f8d5badfb65430"
+            "size": 15554,
+            "sha256": "2784fdb242b663361dbdb35726ead1f8eca3edf4fd0ac755a3ad1c7ae937759c"
         },
         {
             "path": "docs/adr/0001-additive-installation-context.md",
@@ -1897,29 +1897,29 @@
             "path": "free-library/build/index-rtl.css",
             "type": "file",
             "mode": "0644",
-            "size": 272167,
-            "sha256": "b94ab32ee461773cd71f8172c646e74f4d9826c5106ff55e26e620e779d96b4a"
+            "size": 272305,
+            "sha256": "302cecc4e93eb23c4bad15a5173a407a0ee2d94bdf043f565fd7df69c5701e51"
         },
         {
             "path": "free-library/build/index.asset.php",
             "type": "file",
             "mode": "0644",
             "size": 185,
-            "sha256": "994eec60f7546f84dca77c3c6ed9255b01a964ca4147859f8293d29b79fcf871"
+            "sha256": "f73c786da7b1d4d87455db63d7cc5656a406a7a1ecb62562089e3d368749feee"
         },
         {
             "path": "free-library/build/index.css",
             "type": "file",
             "mode": "0644",
-            "size": 272082,
-            "sha256": "072bfd8a5fdb6d35fc6672bb9f0d084205c2e33bdb8e54481a659481e49ed6d7"
+            "size": 272220,
+            "sha256": "eb8cd743a84c9a7f5afd8a24ad05c66b3ffe9132c20a11ae10378eb0bda897e5"
         },
         {
             "path": "free-library/build/index.js",
             "type": "file",
             "mode": "0644",
-            "size": 118917,
-            "sha256": "4f095415f6abbe812002d2ff078cdf75f340a109e4d5c11c59c66bc9f87a2c89"
+            "size": 119109,
+            "sha256": "e9b5c86d04eb46f36a7c6040ad443bfca1d203b9b79e90ebcb01eb743e6688ae"
         },
         {
             "path": "free-library/build/library-author-editor.js",
@@ -2360,7 +2360,7 @@
             "type": "file",
             "mode": "0644",
             "size": 74970,
-            "sha256": "bd01dcb440a44e3887d759f8d6931356a54898c5a47266b14acc1dfb063357c6"
+            "sha256": "6bfca2d7d538907d3ea2333699ee423ad676b7134b60f6fb2e208980b944a135"
         },
         {
             "path": "free-library/includes/appearance-v1/bootstrap.js",
@@ -4677,7 +4677,7 @@
             "type": "file",
             "mode": "0644",
             "size": 1295052,
-            "sha256": "07cb1d7fafab4790a026ec8b7c83d754b96c4441198eaa2dd31919558602dc82"
+            "sha256": "88b21b44e12dae705a7bfe73810f0e4928fc4454307166794ff099570921f8b0"
         },
         {
             "path": "free-library/languages/free-library-de_DE_formal.mo",
@@ -4712,7 +4712,7 @@
             "type": "file",
             "mode": "0644",
             "size": 1439973,
-            "sha256": "6ac2c89000b321d8544eae00f924e3847b7526bf1a01c35850fea01c7aec485a"
+            "sha256": "e43eb34c5349dd096759f3e85a4ccffaa71ac135cebc5f586296ac11848bdf14"
         },
         {
             "path": "free-library/languages/free-library-hi_IN.mo",
@@ -4747,7 +4747,7 @@
             "type": "file",
             "mode": "0644",
             "size": 1288773,
-            "sha256": "1c86af2f3b91929cb977c002aaea2c6e9e6f9032f1970fc69fe52994b8a64536"
+            "sha256": "2c36896c85888d27fe9c8ee19f66d836e5b37bd229bdc15b464cb155aca0ea7f"
         },
         {
             "path": "free-library/languages/free-library-hu_HU.mo",
@@ -4782,7 +4782,7 @@
             "type": "file",
             "mode": "0644",
             "size": 1316250,
-            "sha256": "f02daf6edcb13100f32552b343b7490d11f821e3c77be88732dc4d0a4355a12f"
+            "sha256": "8dc40cf0e576777cb2233bbd72cf96db4b00503a79cef1709a2891a6b17366e0"
         },
         {
             "path": "free-library/languages/free-library-ja.mo",
@@ -4817,7 +4817,7 @@
             "type": "file",
             "mode": "0644",
             "size": 1281258,
-            "sha256": "7e0616b5e5320d3731486e495b09622344fa799abc04144011575f8b3cb29e87"
+            "sha256": "ddead1bb0412c6ea7a261a708123a25354d07ef7fbd66bba484e4ddb816b1aa0"
         },
         {
             "path": "free-library/languages/free-library-nl_NL.mo",
@@ -4852,7 +4852,7 @@
             "type": "file",
             "mode": "0644",
             "size": 1278939,
-            "sha256": "816eb274217bfea9a2faeaee21e5e2c4c49f00a3b634cc7266582256e69c6136"
+            "sha256": "b730995e1d9025097366dc57eee1ce5f11aed453c59386195361068615fb2554"
         },
         {
             "path": "free-library/languages/free-library-pl_PL.mo",
@@ -4873,7 +4873,7 @@
             "type": "file",
             "mode": "0644",
             "size": 602769,
-            "sha256": "960769803d69c8800e3223244416f0c0636f92e3a545c3a56a98a69aa626ba01"
+            "sha256": "68256d85e7262469b5421f0e31ff8d72592e4ed90dacc04e6d638cd6c6453696"
         },
         {
             "path": "free-library/licenses/lucide-react-ISC-MIT.txt",
@@ -4908,7 +4908,7 @@
             "type": "file",
             "mode": "0644",
             "size": 61163,
-            "sha256": "a446ab3006476408e581d2f0654246194730a14e2180a0ee6a936d8cef1428c4"
+            "sha256": "dc2381dcdb94a7953f66fd08fcc91e33bc8bc7442c46727e763c291c7170d638"
         },
         {
             "path": "free-library/uninstall.php",
@@ -4943,14 +4943,14 @@
             "type": "file",
             "mode": "0644",
             "size": 1128863,
-            "sha256": "929f127d22b18f3eeb86ebabdc9642e3adf67563ddec8762ebe4748ddd887f9f"
+            "sha256": "a8861c156a533cee186bd2179c6fe34f71c31af482363fed3ad3fc7568197622"
         },
         {
             "path": "package.json",
             "type": "file",
             "mode": "0644",
-            "size": 34634,
-            "sha256": "05de97d8a75dda30db007da289aa035995cdbffa2e06a9304dc9b542257cdcea"
+            "size": 34982,
+            "sha256": "b0297710ab52a24aea88067e2aa534747cdb97cdc7c6098fbb4b5a12d17a1bd4"
         },
         {
             "path": "playground/README.md",
@@ -5191,6 +5191,13 @@
             "sha256": "5f71459a167c1ad2306d7f4ac807a0b5b412b271ae13d5d107b62e4b5ba72e77"
         },
         {
+            "path": "scripts/hooks/pre-push",
+            "type": "file",
+            "mode": "0755",
+            "size": 1969,
+            "sha256": "98dc43a4d9263badf74793b0d8f6af3efd569c32c6127d64fdb191723275ebb8"
+        },
+        {
             "path": "scripts/i18n-catalogue-index.test.mjs",
             "type": "file",
             "mode": "0644",
@@ -5264,15 +5271,15 @@
             "path": "scripts/public-tree/README.md",
             "type": "file",
             "mode": "0644",
-            "size": 6040,
-            "sha256": "9ba21d0e39c0da747259f4088e9ee3578526f3b66fe57ae0c26de245f5717356"
+            "size": 7614,
+            "sha256": "4223b5744f2de8620eba98ce277d0a116e8da451cc4e3a0b1a9c4299f12dcd4d"
         },
         {
             "path": "scripts/public-tree/acceptance.sh",
             "type": "file",
             "mode": "0755",
-            "size": 14695,
-            "sha256": "f1814a173382320a8e42fb3ea0b241dd98181d1ee4a6b647df18d0b13f9a4c9d"
+            "size": 15339,
+            "sha256": "1ba0b0c5e9882237df815b195ad0582b247659a52e08a04f0510ef9633e2badd"
         },
         {
             "path": "scripts/public-tree/allowed-emails.txt",
@@ -5280,6 +5287,13 @@
             "mode": "0644",
             "size": 427,
             "sha256": "7017a151d4741f129c867f106db8db47bf5defe91f1f9856026a1ddb8d2fb18f"
+        },
+        {
+            "path": "scripts/public-tree/allowed-identities.txt",
+            "type": "file",
+            "mode": "0644",
+            "size": 448,
+            "sha256": "9d1c152f3893b6a59ee255782800f192f8782489df11430738ed487ff053557d"
         },
         {
             "path": "scripts/public-tree/allowlist.txt",
@@ -5299,8 +5313,22 @@
             "path": "scripts/public-tree/export.mjs",
             "type": "file",
             "mode": "0644",
-            "size": 45115,
-            "sha256": "3c3b5e4a5077ce30e968950d04e008920fbef7852b9758f27f8dd8916be87ef1"
+            "size": 32706,
+            "sha256": "13f077700d201171df33319b929d767bb42cadc6f5f9de2e3533b6584cf94f90"
+        },
+        {
+            "path": "scripts/public-tree/guard.mjs",
+            "type": "file",
+            "mode": "0644",
+            "size": 23068,
+            "sha256": "061dc4d10eaf0802660c149f9bcf0659c6d123ae8049d35d372f89a108e169f5"
+        },
+        {
+            "path": "scripts/public-tree/guard.test.mjs",
+            "type": "file",
+            "mode": "0644",
+            "size": 10746,
+            "sha256": "52963f96ee1d8582f85ab04975a9a147d8bdf4284804b131c380b9b5b95f4563"
         },
         {
             "path": "scripts/public-tree/public-tree.test.mjs",
@@ -5308,6 +5336,13 @@
             "mode": "0644",
             "size": 21250,
             "sha256": "9211509e1bac91bd7b076b1d666776418a46d507b38409eabae4dd51cd4885bb"
+        },
+        {
+            "path": "scripts/public-tree/scan.mjs",
+            "type": "file",
+            "mode": "0644",
+            "size": 14244,
+            "sha256": "2929ed09ff5f3fe8d084b9be49a120afa89d1f6d697cf0b2c5add17b02630f20"
         },
         {
             "path": "scripts/review-vendor.mjs",
@@ -6146,8 +6181,8 @@
             "path": "src/components/appearance/catalogue.css",
             "type": "file",
             "mode": "0644",
-            "size": 10030,
-            "sha256": "207e3c473459380dc94de87fa92e551075e981ff0775c8d411b30fd687e8da64"
+            "size": 10472,
+            "sha256": "da59976a1379bc0d964aa3ea2dc0487feeb21f3bf4ac52f8645971fff6ee45ec"
         },
         {
             "path": "src/components/appearance/controls.css",
@@ -10647,8 +10682,8 @@
             "path": "src/index.tsx",
             "type": "file",
             "mode": "0644",
-            "size": 32701,
-            "sha256": "d8863ad3adbd7cfef35ac248d5242470c686449aef86a14f4fe7135d1d4f5bea"
+            "size": 32839,
+            "sha256": "702e0a98d453ebd39c9caacded1e01bc29479f56547b31dae1490b69b3459025"
         },
         {
             "path": "src/services/__tests__/catalogueFacets.test.ts",
@@ -11148,6 +11183,13 @@
             "sha256": "584c57f49d3ecf0b9e0412d2d23fb705976aa964ed6f2619a86df43ecb792ff1"
         },
         {
+            "path": "src/utils/__tests__/libraryCanvas.test.ts",
+            "type": "file",
+            "mode": "0644",
+            "size": 888,
+            "sha256": "d52a1f934fae2e5fe86e4aef8f50ebcf8b7c80823bf4eed2366c99d3580e42dd"
+        },
+        {
             "path": "src/utils/__tests__/libraryFiles.test.ts",
             "type": "file",
             "mode": "0644",
@@ -11491,6 +11533,13 @@
             "sha256": "194c85193472e65d54d9723c86adef8b470a817b205c9d3b6c6cb23f957f5338"
         },
         {
+            "path": "src/utils/libraryCanvas.ts",
+            "type": "file",
+            "mode": "0644",
+            "size": 830,
+            "sha256": "874d7c018fa89f49150e28e59285b919ecdf7626d9831e730eb1c88fe2d8bb4c"
+        },
+        {
             "path": "src/utils/libraryFiles.ts",
             "type": "file",
             "mode": "0644",
@@ -11697,8 +11746,8 @@
             "path": "tests/appearance-dark-coverage.test.mjs",
             "type": "file",
             "mode": "0644",
-            "size": 21338,
-            "sha256": "52655bf9e1fac870c7d94376d336997affdfe808369d984fec4c5d735bd6894e"
+            "size": 22305,
+            "sha256": "a5a41e6719cb03491a6ba504618fc0c544bb148b04f933d73ca904df3c05afd8"
         },
         {
             "path": "tests/article-lookup-provider-regression.php",
@@ -11914,8 +11963,8 @@
             "path": "tests/catalogue-layout-browser.mjs",
             "type": "file",
             "mode": "0644",
-            "size": 7947,
-            "sha256": "bae35ecccaefc581ff5cad3b602b4a7203806f3f1cd342e475a1101afb2cf624"
+            "size": 9015,
+            "sha256": "34b72750fd4d98abacc1d95e6ca0ceec681e4022944898f5585fa75cb8939c03"
         },
         {
             "path": "tests/catalogue-seed-service.test.php",
@@ -11935,8 +11984,8 @@
             "path": "tests/ci-workflow-contract.test.mjs",
             "type": "file",
             "mode": "0644",
-            "size": 14236,
-            "sha256": "60b0d7d6b883aa61a40790f72d652164404484b05b0b2c724ce4c3422894c2aa"
+            "size": 15636,
+            "sha256": "c5eca83632b553b3cef9779b1da3e11a875577b464949d81cf6e3314dbc37176"
         },
         {
             "path": "tests/collection-deletion-service-regression.php",
@@ -12607,8 +12656,8 @@
             "path": "tests/fixtures/eink/entry.tsx",
             "type": "file",
             "mode": "0644",
-            "size": 7922,
-            "sha256": "f74db77a018f017cbed752e079b3a07364abe1b22024f9a72d2d707216d5af74"
+            "size": 8135,
+            "sha256": "193fbc53fab9f5515a6d92b916d19f6a8176f0485507f850fcf9f162d20e73b3"
         },
         {
             "path": "tests/fixtures/eink/setup.mjs",
@@ -14532,8 +14581,8 @@
             "path": "tests/library-bootstrap-browser.mjs",
             "type": "file",
             "mode": "0644",
-            "size": 94385,
-            "sha256": "c5738921d3273a49939ea1a0eaf5de71ece1771a4c8dd368b6c4ed3962ad00f2"
+            "size": 99897,
+            "sha256": "ac3015573f9b6e9bf62153985cefc1cb0181cfe300f119751f223665da3413e6"
         },
         {
             "path": "tests/library-display-assets-test.php",

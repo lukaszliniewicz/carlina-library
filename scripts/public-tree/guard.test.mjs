@@ -1,0 +1,283 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFile as execFileCallback, spawn } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { parseAddedLines } from './guard.mjs';
+
+const execFile = promisify(execFileCallback);
+const guardScript = fileURLToPath(new URL('./guard.mjs', import.meta.url));
+const repositoryRoot = fileURLToPath(new URL('../..', import.meta.url));
+const ZERO_SHA = '0'.repeat(40);
+const FIXTURE_HOST = 'guard-fixture.internal';
+
+async function git(cwd, ...args) {
+    const { stdout } = await execFile('git', args, { cwd });
+    return stdout;
+}
+
+async function tempDir(t) {
+    const dir = await mkdtemp(path.join(tmpdir(), 'public-tree-guard-test-'));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    return dir;
+}
+
+async function createRepo(t, { email = 'noreply@github.com' } = {}) {
+    const repo = await tempDir(t);
+    await git(repo, 'init', '--quiet', '--initial-branch=main');
+    await git(repo, 'config', 'user.name', 'Fixture');
+    await git(repo, 'config', 'user.email', email);
+    // Neutralise a global hooks path so fixture commits run no hooks.
+    await git(repo, 'config', 'core.hooksPath', '.git/hooks');
+    return repo;
+}
+
+async function commit(repo, message, { files = {}, env = {} } = {}) {
+    for (const [name, content] of Object.entries(files)) {
+        await mkdir(path.dirname(path.join(repo, name)), { recursive: true });
+        await writeFile(path.join(repo, name), content);
+    }
+    await git(repo, 'add', '-A');
+    await execFile(
+        'git',
+        ['-c', 'commit.gpgsign=false', 'commit', '--quiet', '--allow-empty', '-m', message],
+        { cwd: repo, env: { ...process.env, ...env } },
+    );
+    return (await git(repo, 'rev-parse', 'HEAD')).trim();
+}
+
+// The patterns document has the private-patterns.json shape; the tests never
+// read the real file.
+async function writePatterns(t, checks) {
+    const dir = await tempDir(t);
+    const file = path.join(dir, 'private-patterns.json');
+    await writeFile(file, `${JSON.stringify({ checks }, null, 4)}\n`);
+    return file;
+}
+
+const FIXTURE_CHECKS = [
+    {
+        id: 'fixture-host',
+        kind: 'Fixture private host',
+        source: '\\bguard-fixture\\.internal\\b',
+    },
+];
+
+async function runGuard(cwd, args, env = {}) {
+    try {
+        const { stdout, stderr } = await execFile(process.execPath, [guardScript, ...args], {
+            cwd,
+            env: { ...process.env, ...env },
+        });
+        return { code: 0, stdout, stderr };
+    } catch (error) {
+        return { code: error.code, stdout: error.stdout ?? '', stderr: error.stderr ?? '' };
+    }
+}
+
+function runHook(cwd, stdin, env) {
+    return new Promise((resolve) => {
+        const child = spawn('sh', ['scripts/hooks/pre-push'], { cwd, env });
+        let stdout = '';
+        let stderr = '';
+        child.stdout.on('data', (chunk) => {
+            stdout += chunk;
+        });
+        child.stderr.on('data', (chunk) => {
+            stderr += chunk;
+        });
+        child.on('close', (code) => resolve({ code, stdout, stderr }));
+        child.stdin.end(stdin);
+    });
+}
+
+test('added content that looks like a diff header is still an added line', () => {
+    const patch = [
+        'diff --git a/notes.txt b/notes.txt',
+        '--- a/notes.txt',
+        '+++ b/notes.txt',
+        '@@ -1,2 +1,3 @@',
+        ' first',
+        '+++ not a header',
+        '+@@ also not a header',
+        '-removed',
+    ].join('\n');
+
+    const { added } = parseAddedLines(patch);
+
+    assert.deepEqual(
+        added.map(({ path: relPath, line, text }) => [relPath, line, text]),
+        [
+            ['notes.txt', 2, '++ not a header'],
+            ['notes.txt', 3, '@@ also not a header'],
+        ],
+    );
+});
+
+test('a private pattern in a commit message is refused and never echoed', async (t) => {
+    const repo = await createRepo(t);
+    await commit(repo, 'base', { files: { 'README.md': '# Fixture\n' } });
+    await commit(repo, `Rotate ${FIXTURE_HOST} credentials`);
+    const patterns = await writePatterns(t, FIXTURE_CHECKS);
+
+    const result = await runGuard(repo, ['--range', 'HEAD^..HEAD', '--patterns', patterns]);
+
+    assert.equal(result.code, 1);
+    const output = `${result.stdout}${result.stderr}`;
+    assert.match(output, /message line 1/);
+    assert.match(output, /Fixture private host/);
+    assert.ok(!output.includes(FIXTURE_HOST), 'the matched value must never be echoed');
+    assert.match(output, /\*/);
+});
+
+test('a personal author address is refused only with --identity', async (t) => {
+    const repo = await createRepo(t);
+    await commit(repo, 'base');
+    await commit(repo, 'personal author', {
+        env: {
+            GIT_AUTHOR_EMAIL: 'person@example.invalid',
+            GIT_COMMITTER_EMAIL: 'person@example.invalid',
+        },
+    });
+
+    const without = await runGuard(repo, ['--range', 'HEAD^..HEAD']);
+    assert.equal(without.code, 0, without.stdout + without.stderr);
+
+    const withIdentity = await runGuard(repo, ['--range', 'HEAD^..HEAD', '--identity']);
+    assert.equal(withIdentity.code, 1);
+    assert.match(`${withIdentity.stdout}${withIdentity.stderr}`, /identity not allowed/);
+});
+
+test('an AI Co-Authored-By trailer is refused with --identity', async (t) => {
+    const repo = await createRepo(t);
+    await commit(repo, 'base');
+    await commit(repo, 'feat: add thing\n\nCo-Authored-By: Claude <noreply@anthropic.com>');
+
+    const result = await runGuard(repo, ['--range', 'HEAD^..HEAD', '--identity']);
+
+    assert.equal(result.code, 1);
+    assert.match(result.stdout, /AI attribution \(Co-Authored-By trailer\)/);
+});
+
+test('a value added in one commit and removed in the next is still refused by --range', async (t) => {
+    const repo = await createRepo(t);
+    const base = await commit(repo, 'base');
+    await commit(repo, 'add', { files: { 'notes.txt': 'Write to /home/operator/secret\n' } });
+    await commit(repo, 'remove', { files: { 'notes.txt': 'Write to nobody\n' } });
+
+    const full = await runGuard(repo, ['--range', `${base}..HEAD`]);
+    assert.equal(full.code, 1);
+    assert.match(full.stdout, /notes\.txt line 1/);
+    assert.match(full.stdout, /\/home\/ path/);
+    assert.ok(!`${full.stdout}${full.stderr}`.includes('/home/operator'));
+
+    // The tip commit alone no longer shows the value; the range still does.
+    const tip = await runGuard(repo, ['--range', 'HEAD^..HEAD']);
+    assert.equal(tip.code, 0);
+});
+
+test('the report masks a disallowed email address', async (t) => {
+    const repo = await createRepo(t);
+    await commit(repo, 'base');
+    await commit(repo, 'contact', {
+        files: { 'notes.txt': `Mail someone@${FIXTURE_HOST}\n` },
+    });
+
+    const result = await runGuard(repo, ['--range', 'HEAD^..HEAD']);
+
+    assert.equal(result.code, 1);
+    const output = `${result.stdout}${result.stderr}`;
+    assert.match(output, /email address/);
+    assert.ok(!output.includes(`someone@${FIXTURE_HOST}`));
+});
+
+test('a clean tree and range pass', async (t) => {
+    const repo = await createRepo(t);
+    await commit(repo, 'base', {
+        files: { 'README.md': '# Fixture\n', 'src/a.mjs': 'export const a = 1;\n' },
+    });
+    await commit(repo, 'second', { files: { 'src/b.mjs': 'export const b = 2;\n' } });
+
+    const result = await runGuard(repo, ['--tree', '--range', 'HEAD^..HEAD', '--identity']);
+
+    assert.equal(result.code, 0, result.stdout + result.stderr);
+    assert.match(result.stdout, /Public tree guard passed/);
+});
+
+test('--tree checks tracked files only', async (t) => {
+    const repo = await createRepo(t);
+    await commit(repo, 'base', { files: { 'README.md': '# Fixture\n' } });
+    await writeFile(path.join(repo, 'notes.txt'), `Contact reader@${FIXTURE_HOST}\n`);
+
+    const untracked = await runGuard(repo, ['--tree']);
+    assert.equal(untracked.code, 0, untracked.stdout + untracked.stderr);
+
+    await git(repo, 'add', '-A');
+    const tracked = await runGuard(repo, ['--tree']);
+    assert.equal(tracked.code, 1);
+    assert.match(tracked.stdout, /notes\.txt line 1/);
+});
+
+test('an empty range passes', async (t) => {
+    const repo = await createRepo(t);
+    await commit(repo, 'base');
+
+    const result = await runGuard(repo, ['--range', 'HEAD..HEAD']);
+
+    assert.equal(result.code, 0, result.stdout + result.stderr);
+    assert.match(result.stdout, /0 commit\(s\)/);
+});
+
+test('a zero base checks the commits no remote reaches', async (t) => {
+    const repo = await createRepo(t);
+    await commit(repo, 'base', { files: { 'README.md': '# Fixture\n' } });
+    await commit(repo, 'leak', { files: { 'notes.txt': 'Deploy to /home/operator/secret\n' } });
+
+    const result = await runGuard(repo, ['--range', `${ZERO_SHA}..HEAD`]);
+
+    assert.equal(result.code, 1);
+    assert.match(result.stdout, /notes\.txt line 1/);
+});
+
+test('the pre-push hook fails closed when the ops checkout exists but its patterns file is unusable', async (t) => {
+    const base = await tempDir(t);
+    const repo = path.join(base, 'repo');
+    await mkdir(repo, { recursive: true });
+    await git(repo, 'init', '--quiet', '--initial-branch=main');
+    await git(repo, 'config', 'user.name', 'Fixture');
+    await git(repo, 'config', 'user.email', 'noreply@github.com');
+    await writeFile(path.join(repo, 'README.md'), '# Fixture\n');
+    await git(repo, 'add', '-A');
+    await git(repo, 'commit', '--quiet', '-m', 'base');
+
+    // The checkout carries the hook and the guard it runs.
+    for (const relative of [
+        'scripts/hooks/pre-push',
+        'scripts/public-tree/guard.mjs',
+        'scripts/public-tree/scan.mjs',
+        'scripts/public-tree/allowlist.txt',
+        'scripts/public-tree/allowed-emails.txt',
+        'scripts/public-tree/allowed-identities.txt',
+    ]) {
+        const target = path.join(repo, relative);
+        await mkdir(path.dirname(target), { recursive: true });
+        await writeFile(target, await readFile(path.join(repositoryRoot, relative)));
+    }
+    // The sibling ops checkout exists, but its patterns file does not.
+    await mkdir(path.join(base, 'free_library_ops'));
+
+    const head = (await git(repo, 'rev-parse', 'HEAD')).trim();
+    const env = { ...process.env };
+    delete env.CARLINA_PRIVATE_PATTERNS;
+    const result = await runHook(
+        repo,
+        `refs/heads/main ${head} refs/heads/main ${ZERO_SHA}\n`,
+        env,
+    );
+
+    assert.notEqual(result.code, 0, 'the hook must refuse the push');
+    assert.match(`${result.stdout}${result.stderr}`, /unreadable/);
+});

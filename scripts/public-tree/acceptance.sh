@@ -26,7 +26,7 @@ readonly SCRIPT_DIR
 PROJECT_ROOT="$(cd -- "${SCRIPT_DIR}/../.." && pwd)"
 readonly PROJECT_ROOT
 
-JOBS=(shell-workflow node-contracts php-contracts production-artifact)
+JOBS=(shell-workflow node-contracts php-contracts production-artifact public-tree-guard)
 
 usage() {
     sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
@@ -282,6 +282,13 @@ step_release_archive() {
     bash scripts/build-release-archive.sh dist/free-library.zip
 }
 
+# The workflow checks a PR/push range against the repository; in the prepared
+# export the whole single commit is the range, with a zero base.
+step_guard() {
+    node scripts/public-tree/guard.mjs \
+        --tree --range "0000000000000000000000000000000000000000..HEAD"
+}
+
 # --- The workflow jobs -----------------------------------------------------
 
 job_shell_workflow() {
@@ -341,6 +348,12 @@ job_php_contracts() {
     run_step 'Run PHP contracts' step_php_contracts
 }
 
+job_public_tree_guard() {
+    skip_step 'Check out source' 'actions/checkout is GitHub-only'
+    skip_step 'Set up Node' "using local Node ${NODE_VERSION}"
+    run_step 'Guard the working tree and the pushed commits' step_guard
+}
+
 job_production_artifact() {
     skip_step 'Check out source' 'actions/checkout is GitHub-only'
     skip_step 'Set up Node' "using local Node ${NODE_VERSION}"
@@ -388,6 +401,10 @@ run_selected_job() {
         production-artifact)
             prepare_job production-artifact ''
             job_production_artifact
+            ;;
+        public-tree-guard)
+            prepare_job public-tree-guard ''
+            job_public_tree_guard
             ;;
         *)
             printf 'Unknown job: %s\n' "$1" >&2

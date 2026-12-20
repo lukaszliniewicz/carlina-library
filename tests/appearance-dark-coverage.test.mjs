@@ -488,7 +488,7 @@ test('Root self-bind keeps v1 ownership and portals inherit resolved tokens', as
     }
 });
 
-test('Dark outer Library canvas stays transparent without flattening purposeful surfaces', () => {
+test('Dark outer Library canvas follows a coordinated page without flattening purposeful surfaces', () => {
     const css = read('src/components/appearance/catalogue.css');
     const bare = css.replace(/\/\*[\s\S]*?\*\//g, '');
     const rules = [...bare.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((match) => ({
@@ -516,6 +516,25 @@ test('Dark outer Library canvas stays transparent without flattening purposeful 
             );
         }
     }
+
+    // The app root leaves the dark canvas to the page only where the appearance
+    // owner themes the whole document; on any other host it paints the canvas
+    // itself, so no text sits on a page that stayed light.
+    for (const rule of transparent.filter((r) => r.selector.includes('.free-library-react-app')))
+        assert.ok(
+            rule.selector.includes("[data-free-library-canvas='page']"),
+            `root transparency must require a document-scope owner (${rule.selector})`,
+        );
+    assert.ok(
+        rules.some(
+            (rule) =>
+                rule.selector === "[data-iarf-mode='dark'] .free-library-react-app.fl-bg-surface" &&
+                /background-color\s*:\s*var\(--iarf-appearance-canvas\)/.test(rule.body),
+        ),
+        'the dark app root paints its own canvas by default',
+    );
+    const mount = read('src/index.tsx');
+    assert.match(mount, /data-free-library-canvas', libraryCanvasSource\(\)/);
 
     // No global surface reset: transparency must name an outer wrapper, and
     // the base .fl-appearance surface must remain.
