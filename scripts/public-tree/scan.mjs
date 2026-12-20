@@ -1,9 +1,8 @@
-// Shared scanning for the public-tree tools.
+// Shared scanning for the public-tree guard.
 //
-// export.mjs uses this to check the tree it exports; guard.mjs uses the same
-// checks on a working tree and on the commits a push adds. Keeping them here
-// means the guard survives when the export and its manifest are retired at
-// the cutover to the public repository.
+// guard.mjs uses these checks on a working tree and on the commits a push
+// adds. The helpers stay in their own module so the guard's tests can exercise
+// them directly.
 //
 // A finding names the path, the rule ("kind") and the line numbers it hit. It
 // never carries the matched text: the guard masks the value before printing.
@@ -13,18 +12,6 @@ import path from 'node:path';
 // ---------------------------------------------------------------------------
 // Path patterns
 // ---------------------------------------------------------------------------
-
-// One pattern per line; blank lines and lines starting with # are ignored.
-// A pattern without a slash matches the basename at any depth. A trailing
-// slash matches a directory. * and ? match within one path segment, and a
-// ** segment matches across segments. Patterns with a slash match from the
-// repository root.
-export function parsePatterns(text) {
-    return text
-        .split('\n')
-        .map((line) => line.split('#')[0].trim().replace(/^!/, ''))
-        .filter(Boolean);
-}
 
 // Allow-list lines starting with ! exempt a path from every content check
 // (only for the checker itself and its detection fixtures, which must name
@@ -62,6 +49,10 @@ function segmentToRegExpSource(segment) {
     return source;
 }
 
+// A pattern without a slash matches the basename at any depth. A trailing
+// slash matches a directory. * and ? match within one path segment, and a
+// ** segment matches across segments. Patterns with a slash match from the
+// repository root.
 export function matchesPattern(pattern, relPath) {
     const dirOnly = pattern.endsWith('/');
     const body = dirOnly ? pattern.slice(0, -1) : pattern;

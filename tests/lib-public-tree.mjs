@@ -1,48 +1,34 @@
-import { access, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-/**
- * Whether this checkout is the exporter's public projection.
- *
- * The exporter writes PUBLIC-TREE-MANIFEST.json at the root of an exported
- * tree, so its presence is the explicit marker for material the projection
- * deliberately leaves out.
- *
- * @param {string} root Repository root.
- * @return {Promise<boolean>} Whether the marker is present.
- */
-export async function isExportedPublicTree(root = repositoryRoot) {
-    try {
-        await access(path.join(root, 'PUBLIC-TREE-MANIFEST.json'));
-        return true;
-    } catch (error) {
-        if (error?.code === 'ENOENT') {
-            return false;
-        }
-        throw error;
-    }
-}
+// The IARF operations material (deployment scripts, the implementation
+// ledger) lives in a checkout of the operations repository beside this one;
+// this repository is the Library source. The release gate passes its location
+// in FL_OPERATIONS_ROOT when it runs in a worktree elsewhere.
+const operationsRoot = process.env.FL_OPERATIONS_ROOT
+    ? path.resolve(process.env.FL_OPERATIONS_ROOT)
+    : path.resolve(repositoryRoot, '..', 'free_library_ops');
 
 /**
- * Read a file the public projection may omit, or null when it does.
- *
- * A missing file anywhere else stays an error, so the private repository keeps
- * its strict checks.
+ * Read a file that may live in the sibling operations checkout, or null when
+ * it is checked out in neither repository.
  *
  * @param {string} relativePath Repository-relative path.
- * @param {string} root Repository root.
- * @return {Promise<string|null>} File contents, or null when the projection omits it.
+ * @param {string} root Library repository root.
+ * @return {Promise<string|null>} File contents, or null when it is not present.
  */
-export async function readProjectedFile(relativePath, root = repositoryRoot) {
-    try {
-        return await readFile(path.join(root, relativePath), 'utf8');
-    } catch (error) {
-        if (error?.code === 'ENOENT' && (await isExportedPublicTree(root))) {
-            return null;
+export async function readOperationsFile(relativePath, root = repositoryRoot) {
+    for (const base of [root, operationsRoot]) {
+        try {
+            return await readFile(path.join(base, relativePath), 'utf8');
+        } catch (error) {
+            if (error?.code !== 'ENOENT') {
+                throw error;
+            }
         }
-        throw error;
     }
+    return null;
 }

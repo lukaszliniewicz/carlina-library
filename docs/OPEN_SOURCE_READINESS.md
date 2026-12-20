@@ -18,9 +18,9 @@ operation.
   declarations alone do not establish ownership of contributions.
 - Source checks cover tracked sensitive-file patterns, dependency inventories,
   workflow permission/pin policy and neutral packaged MCP examples.
-- ADR-0024's [public/private projection](inventory/public-source-boundary.v1.json)
-  classifies documentation and operator surfaces. Private operations/history stay
-  in the maintainer tree; neutral templates represent environment/deployment.
+- ADR-0024's [documentation boundary](inventory/public-source-boundary.v1.json)
+  classifies every tracked documentation surface. Neutral templates describe
+  environment and deployment configuration without naming a host.
 - The redacting reachable-history/nested-archive scanner is available. Historical
   scans are dated evidence; first publication needs a fresh reviewed source,
   history/artifact scan and fresh-clone rehearsal.
@@ -46,7 +46,7 @@ workflow and its documentation were in place.
 | RIGHTS-001 | Closed. Publication authority is confirmed. [LICENSE](../LICENSE) carries `Copyright (C) 2024-2026 Lukasz Liniewicz` above the GPL-2.0 text, the project stays GPL-2.0-or-later, and contributions are accepted under the same licence. No AI-provenance statement appears in public files. |
 | NOTICE-002 | Closed. My licence review of the npm and Composer inventory, the copyleft and attribution duties and the copied Lucide paths is in [the third-party notices](../free-library/THIRD_PARTY_NOTICES.md), with the lock-derived inventory in `free-library/third-party-components.json`. |
 | GOV-005 | Closed. [SECURITY.md](../SECURITY.md) uses GitHub private vulnerability reporting. [CONTRIBUTING.md](../CONTRIBUTING.md) records the inbound GPL terms, best-effort support from one maintainer for the latest release, two conduct lines moderated by the maintainer, and that organisation names and logos are compatibility identifiers only, with no trade-mark grant. The product name is Carlina Library. |
-| RELEASE-006 | Closed. The public repository is `lukaszliniewicz/carlina-library`, fed by the reviewed export of this repository. The tag-driven [release workflow](../.github/workflows/release.yml) builds the ZIP from a fresh checkout and publishes SHA-256 checksums, a CycloneDX SBOM and provenance attestations; [RELEASING.md](RELEASING.md) documents it, and `.github/dependabot.yml` handles dependency updates. |
+| RELEASE-006 | Closed. The public repository is `lukaszliniewicz/carlina-library`, where Library development happens by pull request; operations material lives in a separate private operations repository. The tag-driven [release workflow](../.github/workflows/release.yml) builds the ZIP from a fresh checkout and publishes SHA-256 checksums, a CycloneDX SBOM and provenance attestations; [RELEASING.md](RELEASING.md) documents it, and `.github/dependabot.yml` handles dependency updates. |
 
 Later doc edits must continue to satisfy DOCS-004. No public branch or rewritten
 history is created by this page; those stay owner operations.

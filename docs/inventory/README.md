@@ -29,13 +29,13 @@ deliberate cleanup.
 `open-source-readiness.v1.json` is the finite public-release decision ledger.
 Its `release_ready` value must agree with the open/closed state of every blocker;
 a closed blocker retains concrete closure evidence instead of disappearing.
-`public-source-boundary.v1.json` implements ADR-0024's documentation projection:
-every tracked Markdown, PowerShell, and public-template surface matches exactly
-one public, private, historical, runtime, template, or mixed rule. It records
-paths and policy relationships only—never the private content itself. The
-documentation audit also rejects public links into excluded records and scans
-public source/runtime/template content with redacted failures. Adding or moving
-one of those surfaces therefore requires an intentional inventory update.
+`public-source-boundary.v1.json` implements ADR-0024's classified documentation
+boundary: every tracked Markdown, PowerShell, and public-template surface matches
+exactly one public, runtime, or template rule. It records paths and policy
+identifiers only. The documentation audit also rejects links to unclassified
+documentation surfaces and scans the classified content with redacted failures.
+Adding or moving one of those surfaces therefore requires an intentional
+inventory update.
 
 The inventory deliberately records source paths and stable symbol anchors
 rather than line numbers. It contains no configured values, credentials,

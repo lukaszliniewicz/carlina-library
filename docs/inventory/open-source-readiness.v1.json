@@ -10,11 +10,11 @@
 		"Current tracked paths exclude environment files, private key containers, database dumps, credential JSON, wp-config.php, and .serena state.",
 		"The release builder excludes ignored assistant state and credential-shaped JSON names, and the packaging regression proves a nested ignored .serena marker cannot enter the ZIP.",
 		"Historical ZIP inspection is bounded by compressed, entry, aggregate-uncompressed, expansion-ratio, entry-count, command-time, and history-stream limits; unsafe paths and symbolic-link entries fail closed.",
-		"ADR-0024 classifies every tracked Markdown, PowerShell, and public-template surface; neutral operator templates replace private runbooks in the future public projection, and the source plus extracted plugin MCP guide pass a redacting fail-closed documentation audit.",
+		"ADR-0024 classifies every tracked Markdown, PowerShell, and public-template surface; neutral templates cover environment and deployment configuration, and the source plus extracted plugin MCP guide pass a redacting fail-closed documentation audit.",
 		"The owner's 17 December 2026 step O decisions confirm publication authority, set the copyright line in LICENSE, and accept the maintainer's licence review as the notice closure.",
 		"THIRD_PARTY_NOTICES.md records the reviewed npm and Composer licence inventory, GPL-2.0-or-later compatibility and attribution duties, the copied Lucide paths, and the contents of the distributed ZIP.",
 		"SECURITY.md and CONTRIBUTING.md record the security contact, contribution terms, support and conduct policy, and the organisation name and logo statement; the product name is Carlina Library.",
-		"The public release process is established: the public repository lukaszliniewicz/carlina-library receives reviewed exported trees, .github/workflows/release.yml builds and attests the tagged ZIP, .github/dependabot.yml keeps npm, Composer and Actions dependencies current, and docs/RELEASING.md documents tagging and verification."
+		"The public release process is established: the public repository lukaszliniewicz/carlina-library is the Library source, .github/workflows/release.yml builds and attests the tagged ZIP, .github/dependabot.yml keeps npm, Composer and Actions dependencies current, and docs/RELEASING.md documents tagging and verification."
 	],
 	"blockers": [
 		{
@@ -34,9 +34,9 @@
 		{
 			"id": "DOCS-004",
 			"state": "closed",
-			"summary": "Public product documentation now has an exact classified projection boundary while private operator and historical material remains in the maintainer repository.",
+			"summary": "Public product documentation has an exact classification boundary for every tracked documentation surface.",
 			"owner_action": "Maintain the exact documentation classification, neutral templates, public-link boundary, and source/extracted runtime-document scans as files are added or renamed.",
-			"closure_evidence": "ADR-0024, public-source-boundary.v1.json, the neutral environment and deployment templates, the neutral packaged MCP guide, and the focused plus archive-integrated audits establish the bounded technical separation without deleting private records."
+			"closure_evidence": "ADR-0024, public-source-boundary.v1.json, the neutral environment and deployment templates, the neutral packaged MCP guide, and the focused plus archive-integrated audits keep every public documentation surface classified and scan it for the fingerprints they check (concrete addresses, host paths, SSH and deployment commands, backup artefacts and MCP framing); operations material lives in a separate private operations repository."
 		},
 		{
 			"id": "GOV-005",
@@ -50,7 +50,7 @@
 			"state": "closed",
 			"summary": "The public branch/tag policy and reproducible retained-artifact release process are not established.",
 			"owner_action": "Choose the public default history, rehearse a fresh-clone build, generate a reviewed SBOM and checksums or attestation, tag the retained artifact, and document dependency and release update policy.",
-			"closure_evidence": "The owner's 17 December 2026 step O decision (RELEASE-006): the public repository is lukaszliniewicz/carlina-library, fed by the reviewed export of this repository; .github/workflows/release.yml checks out the pushed v* tag fresh, refuses a tag that disagrees with the plugin header version, builds and verifies the ZIP with npm run zip, and publishes the ZIP with SHA-256 checksums, a CycloneDX SBOM of the npm and Composer dependencies and a build-provenance attestation; docs/RELEASING.md documents the tag, the CI build and checksum, SBOM and gh attestation verification; .github/dependabot.yml keeps npm, Composer and GitHub Actions dependencies current."
+			"closure_evidence": "The owner's 17 December 2026 step O decision (RELEASE-006): the public repository is lukaszliniewicz/carlina-library, where Library development happens by pull request; .github/workflows/release.yml checks out the pushed v* tag fresh, refuses a tag that disagrees with the plugin header version, builds and verifies the ZIP with npm run zip, and publishes the ZIP with SHA-256 checksums, a CycloneDX SBOM of the npm and Composer dependencies and a build-provenance attestation; docs/RELEASING.md documents the tag, the CI build and checksum, SBOM and gh attestation verification; .github/dependabot.yml keeps npm, Composer and GitHub Actions dependencies current."
 		}
 	]
 }

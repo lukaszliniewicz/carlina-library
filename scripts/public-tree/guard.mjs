@@ -385,8 +385,10 @@ async function blobAt(repoRoot, commit, relPath) {
     // A path absent on that side (a new or deleted file) has no lines. Any other
     // failure, such as a blob over the read limit, must stop the check rather
     // than pass it off as an empty file.
+    // A directory or submodule at that path (a file that replaces one) has no
+    // previous file content either.
     const entry = await git(repoRoot, ['ls-tree', '-z', commit, '--', relPath]);
-    if ('' === entry) {
+    if ('' === entry || entry.split(' ')[1] !== 'blob') {
         return Buffer.alloc(0);
     }
     return await git(repoRoot, ['cat-file', 'blob', `${commit}:${relPath}`], {

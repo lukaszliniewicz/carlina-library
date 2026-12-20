@@ -35,7 +35,10 @@
 #
 # The Network-reference rehearsals need a Network checkout at ../iarf_network.
 # Without one the gate fails; --no-network skips them and the summary says the
-# gate is incomplete. The YouTube conversion CLI scope needs WP-CLI from
+# gate is incomplete. Their private scenarios come from the operations
+# checkout (free_library_ops/tests/integration, beside this checkout or beside
+# the main checkout of this worktree) when this checkout does not hold them.
+# The YouTube conversion CLI scope needs WP-CLI from
 # FL_EDITORIAL_WP_CLI_PATH or IARF_WP_CLI.
 set -uo pipefail
 
@@ -135,13 +138,38 @@ if [ "${list_mode}" -eq 0 ]; then
 	fi
 fi
 
+# The operations checkout sits beside this one, or, when the gate runs in a
+# worktree elsewhere, beside the main checkout that owns it.
+ops_root=''
+main_checkout=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) && main_checkout=$(dirname -- "${main_checkout}")
+for candidate in ../free_library_ops "${main_checkout:+${main_checkout}/../free_library_ops}"; do
+	if [ -n "${candidate}" ] && [ -d "${candidate}" ]; then
+		ops_root=$(cd -- "${candidate}" && pwd)
+		break
+	fi
+done
+# The deployment tests read the deploy scripts from there.
+if [ -n "${ops_root}" ] && [ -z "${FL_OPERATIONS_ROOT:-}" ]; then
+	export FL_OPERATIONS_ROOT=${ops_root}
+fi
+
 if [ -z "${patterns}" ]; then
-	for candidate in scripts/public-tree/private-patterns.json ../free_library_ops/scripts/public-tree/private-patterns.json; do
-		if [ -f "${candidate}" ]; then
+	for candidate in scripts/public-tree/private-patterns.json "${ops_root:+${ops_root}/scripts/public-tree/private-patterns.json}"; do
+		if [ -n "${candidate}" ] && [ -f "${candidate}" ]; then
 			patterns=$(cd -- "$(dirname -- "${candidate}")" && pwd)/$(basename -- "${candidate}")
 			break
 		fi
 	done
+fi
+
+# The rehearsal runners read their private scenarios from
+# FL_REHEARSAL_SCENARIO_DIR (default tests/integration). Point it at the
+# operations checkout when the scenarios are not in this one.
+if [ -z "${FL_REHEARSAL_SCENARIO_DIR:-}" ] &&
+	! compgen -G 'tests/integration/network-*' >/dev/null &&
+	[ -n "${ops_root}" ] && [ -d "${ops_root}/tests/integration" ]; then
+	FL_REHEARSAL_SCENARIO_DIR=${ops_root}/tests/integration
+	export FL_REHEARSAL_SCENARIO_DIR
 fi
 
 phase=''
@@ -277,27 +305,11 @@ run phpstan-strict npm run check:phpstan:strict
 run phpcs npm run check:phpcs
 run route-index npm run test:route-index
 
-# Before the move to the public repository the release commit is exported and
-# checked; afterwards the checkout itself is the public tree.
+# The checkout is the public tree: the guard checks it directly, with the
+# private patterns when a private-patterns document was found.
 guard_args=()
 [ -n "${patterns}" ] && guard_args=(--patterns "${patterns}")
-if [ -f scripts/public-tree/export.mjs ] && [ -f scripts/public-tree/private-patterns.json ]; then
-	public_tree="${out}/public-tree"
-	# A selected consumer needs the export: rebuild the tree instead of
-	# deleting it and leaving the check an empty directory.
-	if selected public-tree-export || selected public-tree-check || selected public-tree-guard; then
-		rm -rf -- "${public_tree}"
-		mkdir -p -- "${public_tree}"
-		only_saved=${only}
-		only=''
-		run public-tree-export node scripts/public-tree/export.mjs "${public_tree}" HEAD
-		only=${only_saved}
-	fi
-	run public-tree-check node scripts/public-tree/export.mjs --check "${public_tree}"
-	run public-tree-guard node scripts/public-tree/guard.mjs --tree "${public_tree}" "${guard_args[@]}"
-else
-	run public-tree-guard node scripts/public-tree/guard.mjs --tree "${guard_args[@]}"
-fi
+run public-tree-guard node scripts/public-tree/guard.mjs --tree "${guard_args[@]}"
 
 start_phase browser
 for suite in library-bootstrap:browser catalogue-facets:browser catalogue-layout:browser collection-embed:browser \

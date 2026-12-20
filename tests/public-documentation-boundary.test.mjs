@@ -53,18 +53,6 @@ test('the synthetic reader fixture guide is classified for public documentation'
     assert.equal(rule?.classification, 'public');
 });
 
-test('the retained deployment helper and its contract stay operator-private', async () => {
-    const manifest = await readManifest();
-    const helper = manifest.rules.find((entry) => entry.match === 'scripts/retained-artifact.ps1');
-    assert.equal(helper?.classification, 'private_operator');
-    assert.equal(helper?.match_type, 'exact');
-    const contract = manifest.rules.find(
-        (entry) => entry.match === 'tests/retained-artifact-contract.ps1',
-    );
-    assert.equal(contract?.classification, 'private_operator');
-    assert.equal(contract?.match_type, 'exact');
-});
-
 test('infrastructure fingerprints fail with policy and path but redact matched values', () => {
     expectPolicyFailure(
         'Use https://private-library.org/wp-json/free-library/v1/mcp for the service.',
@@ -178,20 +166,8 @@ test('reserved examples, reference links, placeholders, product discussion, and 
     );
 });
 
-test('public documentation cannot link to private or unclassified documentation', async () => {
+test('public documentation cannot link to an unclassified documentation surface', async () => {
     const manifest = await readManifest();
-    assert.throws(
-        () =>
-            validatePublicLinks('[private history](../IMPLEMENTATION_LEDGER.md)', {
-                path: 'docs/public.md',
-                manifest,
-            }),
-        (error) => {
-            assert.match(error.message, /DOCS-004-LINK docs\/public\.md/);
-            assert.doesNotMatch(error.message, /IMPLEMENTATION_LEDGER/);
-            return true;
-        },
-    );
     assert.throws(
         () =>
             validatePublicLinks('[missing](new-public-guide.md)', {
@@ -243,7 +219,6 @@ test('the manifest cannot disable scans or collapse to an empty contract', async
     const empty = structuredClone(manifest);
     empty.surface_extensions = [];
     empty.rules = [];
-    empty.replacements = [];
     empty.runtime_documents = [];
     empty.policy_ids = {};
     assert.throws(
@@ -252,78 +227,23 @@ test('the manifest cannot disable scans or collapse to an empty contract', async
     );
 });
 
-test('an exported public tree may omit private classified paths only', async () => {
-    const manifest = await readManifest();
-    const publicOnly = minimalTrackedPaths(manifest).filter((path) => {
-        const rule = manifest.rules.find((entry) =>
-            entry.match_type === 'exact' ? path === entry.match : path.startsWith(entry.match),
-        );
-        return (
-            rule &&
-            ['public', 'public_runtime_document', 'public_template'].includes(rule.classification)
-        );
-    });
-    for (const replacement of manifest.replacements) {
-        publicOnly.push(replacement.target);
-    }
-    assert.ok(!publicOnly.includes('AGENTS.md'));
-    assert.ok(!publicOnly.some((path) => path.startsWith('docs/archive/')));
-
-    // The private repository keeps its strict inventory.
-    assert.throws(
-        () => validateManifest(manifest, publicOnly),
-        /DOCS-004 AGENTS\.md: classification claims a path that is not tracked/,
-    );
-    // An exported public tree is marked by the exporter's manifest.
-    assert.doesNotThrow(() =>
-        validateManifest(manifest, [...publicOnly, 'PUBLIC-TREE-MANIFEST.json'], {
-            publicTree: true,
-        }),
-    );
-    // A public surface stays required even in the exported tree.
-    assert.throws(
-        () =>
-            validateManifest(
-                manifest,
-                [...publicOnly.filter((path) => path !== 'README.md'), 'PUBLIC-TREE-MANIFEST.json'],
-                { publicTree: true },
-            ),
-        /DOCS-004 README\.md: classification claims a path that is not tracked/,
-    );
-    // A public replacement target stays required too.
-    assert.throws(
-        () =>
-            validateManifest(
-                manifest,
-                [
-                    ...publicOnly.filter(
-                        (path) => path !== 'docs/templates/ENVIRONMENT.md.example',
-                    ),
-                    'PUBLIC-TREE-MANIFEST.json',
-                ],
-                { publicTree: true },
-            ),
-        /DOCS-004 docs\/templates\/ENVIRONMENT\.md\.example: replacement target is not tracked/,
-    );
-});
-
-test('replacement links must point to tracked public material', async () => {
+test('a classified path that is no longer tracked fails the inventory', async () => {
     const manifest = await readManifest();
     const trackedPaths = minimalTrackedPaths(manifest);
     assert.throws(
         () =>
             validateManifest(
                 manifest,
-                trackedPaths.filter((path) => path !== 'AGENTS.md'),
+                trackedPaths.filter((path) => path !== 'README.md'),
             ),
-        /DOCS-004 AGENTS\.md: classification claims a path that is not tracked/,
+        /DOCS-004 README\.md: classification claims a path that is not tracked/,
     );
     assert.throws(
         () =>
             validateManifest(
                 manifest,
-                trackedPaths.filter((path) => path !== 'docs/templates/ENVIRONMENT.md.example'),
+                trackedPaths.filter((path) => !path.startsWith('docs/templates/')),
             ),
-        /DOCS-004 docs\/templates\/ENVIRONMENT\.md\.example: replacement target is not tracked/,
+        /DOCS-004 docs\/templates\/: classification prefix owns no tracked documentation surface/,
     );
 });

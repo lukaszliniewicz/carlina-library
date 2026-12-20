@@ -1,5 +1,5 @@
 # Paths whose content is exempt from specific public-tree checks.
-# One pattern per line, in the same syntax as exclude.txt, optionally
+# One pattern per line in the guard's path-pattern syntax, optionally
 # followed by a tab and a reason starting with #.
 # A plain pattern exempts the path from checks marked allowListedPaths
 # (the home-path checks). A pattern starting with ! exempts the path from

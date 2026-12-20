@@ -7,7 +7,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { parseAddedLines, ruleOfKind } from './guard.mjs';
-import { parsePrivatePatterns } from './scan.mjs';
+import {
+    GENERIC_FAILING_CHECKS,
+    compileChecks,
+    matchesPattern,
+    parseAllowlist,
+    parsePrivatePatterns,
+    scanText,
+    scanTree,
+} from './scan.mjs';
 
 const execFile = promisify(execFileCallback);
 const guardScript = fileURLToPath(new URL('./guard.mjs', import.meta.url));
@@ -351,6 +359,23 @@ test('a UTF-16 file added and removed in the range is decoded before scanning', 
     assert.ok(!`${result.stdout}${result.stderr}`.includes('/home/operator'));
 });
 
+test('a UTF-16 file that replaces a directory is scanned against no previous content', async (t) => {
+    const repo = await createRepo(t);
+    const base = await commit(repo, 'base', { files: { 'notes.txt/child': 'plain\n' } });
+    await rm(path.join(repo, 'notes.txt'), { recursive: true });
+    await commit(repo, 'replace the directory', {
+        files: {
+            'notes.txt': Buffer.from('\uFEFFDeploy to /home/operator/secret\n', 'utf16le'),
+        },
+    });
+
+    const result = await runGuard(repo, ['--range', `${base}..HEAD`]);
+
+    assert.equal(result.code, 1, result.stdout + result.stderr);
+    assert.match(result.stdout, /notes\.txt line 1/);
+    assert.ok(!`${result.stdout}${result.stderr}`.includes('/home/operator'));
+});
+
 test('a binary rename is not retried at /dev/null', async (t) => {
     const repo = await createRepo(t);
     const base = await commit(repo, 'base', { files: { 'old.custom': 'a\0b\0c' } });
@@ -515,4 +540,147 @@ test('hooks:install leaves existing hooks and a custom hooks path unchanged', as
     assert.equal(conflict.code, 1);
     assert.match(conflict.stderr, /\.husky/);
     assert.equal((await git(custom, 'config', '--get', 'core.hooksPath')).trim(), '.husky');
+});
+
+test('the allowlist parses comments, blanks and exemption marks', () => {
+    const allowlist = parseAllowlist(
+        '!scripts/public-tree/**\t# checker\ntests/fixture.php\t# synthetic\n',
+    );
+    assert.deepEqual(allowlist.all, ['scripts/public-tree/**', 'tests/fixture.php']);
+    assert.deepEqual(allowlist.fullyExempt, ['scripts/public-tree/**']);
+});
+
+test('path patterns follow the documented syntax', () => {
+    assert.ok(matchesPattern('notes.md', 'notes.md'));
+    assert.ok(
+        matchesPattern('notes.md', 'nested/notes.md'),
+        'a basename pattern matches at any depth',
+    );
+    assert.ok(matchesPattern('docs/archive/', 'docs/archive/deep/file.md'));
+    assert.ok(!matchesPattern('docs/archive/', 'docs/archive-extra/file.md'));
+    assert.ok(
+        matchesPattern('tests/integration/runner-*', 'tests/integration/runner-migration.sh'),
+    );
+    assert.ok(
+        !matchesPattern('tests/integration/runner-*', 'tools/phpstan/runner-search-hosts.stub'),
+    );
+    assert.ok(
+        matchesPattern(
+            'free-library/build/pdf.worker.*.js',
+            'free-library/build/pdf.worker.abc.js',
+        ),
+    );
+    assert.ok(matchesPattern('**/fixture.json', 'a/b/fixture.json'));
+});
+
+test('home paths, email addresses and private patterns are guarded', () => {
+    const homeFailures = (text) => scanText('notes.txt', text).map((failure) => failure.kind);
+    assert.deepEqual(homeFailures('Install under /home/operator/library.'), ['/home/ path']);
+    assert.deepEqual(homeFailures('Restore from C:\\Users\\operator\\library.sql.'), [
+        'Windows home path',
+    ]);
+    assert.deepEqual(homeFailures('The copy lives in /Users/operator/library.'), [
+        'macOS home path',
+    ]);
+    assert.deepEqual(homeFailures('Switch to ~operator/library and back.'), ['tilde home path']);
+    assert.deepEqual(homeFailures('A container path /var/www/html is not a home.'), []);
+    assert.deepEqual(homeFailures('A bare ~/.local/share path names no one.'), []);
+
+    const emailFailures = (text, options = {}, relPath = 'notes.txt') =>
+        scanText(relPath, text, options).filter((failure) => failure.kind === 'email address');
+    assert.equal(emailFailures('Write to reader@example.test.').length, 0);
+    assert.equal(emailFailures('Write to someone@gmail.com.').length, 1);
+    assert.equal(
+        emailFailures('Write to someone@gmail.com.', {
+            allowedEmails: new Set(['someone@gmail.com']),
+        }).length,
+        0,
+    );
+    assert.equal(
+        emailFailures('See https://user@accounts.google.com/o/oauth2.', {}).length,
+        0,
+        'URL userinfo is not a contact',
+    );
+    assert.equal(
+        emailFailures('Maintained by upstream@example.org.', {}, 'composer.lock').length,
+        0,
+        'lockfiles reproduce upstream contacts',
+    );
+    assert.equal(
+        emailFailures('Copyright upstream@example.org.', {}, 'free-library/licenses/thing-MIT.txt')
+            .length,
+        0,
+    );
+    assert.equal(
+        emailFailures(
+            'Copyright upstream@example.org.',
+            {},
+            'src/assets/reader-fonts/opendyslexic-LICENSE.txt',
+        ).length,
+        0,
+    );
+
+    const privateChecks = compileChecks([
+        { id: 'dev-host', kind: 'IARF development host', source: '\\bdev\\.private\\.test\\b' },
+        {
+            id: 'ssh-path',
+            kind: 'SSH alias',
+            source: '(?:^|[\\s\'"`:=])iarf(?:-dev)?:(?!//)(?=[/~])',
+        },
+    ]);
+    const privateFailures = scanText('notes.txt', 'Deploy to dev.private.test.', {
+        checks: [...GENERIC_FAILING_CHECKS, ...privateChecks],
+    });
+    assert.deepEqual(
+        privateFailures.map((failure) => failure.kind),
+        ['IARF development host'],
+    );
+    assert.deepEqual(
+        scanText('notes.txt', 'The iarf_network identifier is a compatibility name.', {
+            checks: [...GENERIC_FAILING_CHECKS, ...privateChecks],
+        }),
+        [],
+    );
+    assert.deepEqual(
+        scanText('notes.txt', 'Read `iarf://site-translation-work/guidance` first.', {
+            checks: [...GENERIC_FAILING_CHECKS, ...privateChecks],
+        }),
+        [],
+        'an iarf:// resource URI is a compatibility name, not an SSH path',
+    );
+    assert.deepEqual(
+        scanText('notes.txt', "addEventListener('iarf:branding-change:v1', update)", {
+            checks: [...GENERIC_FAILING_CHECKS, ...privateChecks],
+        }),
+        [],
+        'an iarf: event name is a compatibility name, not an SSH path',
+    );
+    assert.deepEqual(
+        scanText('notes.txt', 'Copy to iarf:/var/www/plugin.', {
+            checks: [...GENERIC_FAILING_CHECKS, ...privateChecks],
+        }).map((failure) => failure.kind),
+        ['SSH alias'],
+    );
+    assert.deepEqual(scanText('notes.txt', '/home/operator', { fullyExempt: true }), []);
+});
+
+test('symlinks are refused when absolute or escaping the tree', async (t) => {
+    const root = await tempDir(t);
+    await execFile('mkdir', ['-p', path.join(root, 'sub')]);
+    await writeFile(path.join(root, 'sub', 'target.txt'), 'inside\n');
+    await writeFile(path.join(root, 'excluded.txt'), 'excluded\n');
+    await symlink('sub/target.txt', path.join(root, 'good-link'));
+    await symlink('../outside.txt', path.join(root, 'escape-link'));
+    await symlink('/etc/hostname', path.join(root, 'absolute-link'));
+
+    const report = await scanTree(
+        root,
+        ['good-link', 'escape-link', 'absolute-link', 'excluded.txt'],
+        { isExcluded: (relPath) => relPath === 'excluded.txt' },
+    );
+    const kinds = report.failures.map((failure) => `${failure.path}: ${failure.kind}`);
+    assert.ok(!kinds.some((kind) => kind.startsWith('good-link:')));
+    assert.ok(kinds.some((kind) => kind.startsWith('escape-link: symlink escapes tree')));
+    assert.ok(kinds.some((kind) => kind.startsWith('absolute-link: absolute symlink')));
+    assert.ok(kinds.includes('excluded.txt: excluded path present'));
 });

@@ -68,7 +68,6 @@ jobs:
                     scripts/build-release-archive.sh \
                     scripts/release-gate.sh \
                     scripts/run-php-contracts.sh \
-                    scripts/public-tree/acceptance.sh \
                     scripts/hooks/pre-push \
                     tests/integration/run-migration-rehearsal.sh \
                     tests/integration/run-producer-rehearsal.sh \
@@ -315,9 +314,9 @@ jobs:
 
     public-tree-guard:
         name: Public tree guard
-        # The guard checks a tree meant to be public. This repository is private
-        # on purpose (operator records name home paths), so the job runs only in
-        # the public clone, like the release workflow.
+        # The guard checks a tree meant to be public, so it runs on the
+        # canonical repository; a fork runs its own copy under its own
+        # identity.
         if: github.repository == 'lukaszliniewicz/carlina-library'
         runs-on: ubuntu-24.04
         timeout-minutes: 8

@@ -32,7 +32,6 @@ reviews:
         - '!playground/blueprint.json'
         - '!playground/demo/**'
         - '!docs/images/**'
-        - '!PUBLIC-TREE-MANIFEST.json'
         - '!**/package-lock.json'
         - '!**/composer.lock'
         - '!**/*.png'
