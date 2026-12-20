@@ -111,8 +111,8 @@ test that proves it. Findings are cited by their register code, LIB-R-nnn.
 
 | | |
 | --- | --- |
-| Now | Step R (remediation) is complete: trains (batches of merged work released together) A, B and C shipped in 1.7.181 to 1.7.183 (18 December 2026), and every confirmed finding has a status in the register; step O (public release) comes next |
-| Next | Step O, the public release |
+| Now | Step O (public release): the repository is public and its first release, 1.7.186, shipped on 20 December 2026; the setup wizard remains. Step R (remediation) is complete: trains (batches of merged work released together) A, B and C shipped in 1.7.181 to 1.7.183 (18 December 2026), and every confirmed finding has a status in the register |
+| Next | Step 1, getting material in: the design is accepted ([ADR-0175](docs/adr/0175-scanned-sources-links-and-reconciliation.md)) and its first change, the failed-rollback gate, has started |
 | Supported | PHP 8.2 or later and WordPress 6.9 or later. The plugin header states the WordPress minimum since 1.7.182 (LIB-R-219). The [support matrix](docs/SUPPORT_MATRIX.md) owns the evidence. |
 | Publication | All readiness decisions are closed in the [readiness inventory](docs/inventory/open-source-readiness.v1.json), RELEASE-006 included: the public release process is established and no blocker remains open. |
 | Import machinery | Declared and never run: normal start-up builds no source, store or worker and registers no trigger. Step 1 puts it to use or sets parts of it aside. |
@@ -123,8 +123,8 @@ test that proves it. Findings are cited by their register code, LIB-R-nnn.
 | Step | Outcome | Status |
 | --- | --- | --- |
 | R. Remediation | The review's hot fix, its high and medium findings and its open-source blockers are fixed, with the tests that stop them coming back | Done: 1.7.183, 18 December 2026 |
-| O. Public release | Carlina Library is public on GitHub, with CI, automated review and an installable release | Next |
-| 1. Getting material in | Folder import with draft items, then Nextcloud read-only; the maintainer's own private research library works end to end | Later |
+| O. Public release | Carlina Library is public on GitHub, with CI, automated review and an installable release | Now |
+| 1. Getting material in | Folder import with draft items, then Nextcloud and S3-compatible storage read-only; the maintainer's own private research library works end to end | Next |
 | 2. Reading apps | OPDS 1.2, KOReader progress sync and catalogue import | Later |
 | 3. Storage and files | One storage interface; S3 and writable WebDAV; file management | Later |
 | 4. Catalogue depth | Author authority, contribution kinds and search, provenance, periodical workflow, Library Doctor | Later |
@@ -227,13 +227,16 @@ on plain WordPress, finish setup, add a book and read it.
 
 ## Step 1: getting material in
 
-Two journeys, the second built on the first:
+Three journeys, each built on the one before. The design is in
+[`docs/design/step-1-scanner.md`](docs/design/step-1-scanner.md) and its decisions in
+[ADR-0175](docs/adr/0175-scanned-sources-links-and-reconciliation.md).
 
 1. **A folder.** An administrator points the Library at a folder the server is allowed to read,
    reviews what was found (title, authors, language, cover, likely duplicates) and gets draft
    items to edit and publish. Metadata comes from the files, with optional lookup by ISBN or DOI.
 2. **Nextcloud.** The same against a Nextcloud folder, read-only over WebDAV. The originals stay
    in Nextcloud; the Library keeps the catalogue, reading places and notes.
+3. **S3-compatible storage.** The same against a bucket, read-only, last in the step.
 
 **Accepted when** the maintainer's own research library in Nextcloud works end to end: connect,
 scan, review, drafts, read, annotate, cite, and scan again after changes with nothing duplicated
@@ -242,8 +245,9 @@ and nothing lost.
 Rules carried from the earlier design: only folders an administrator has allowed; never
 Nextcloud's own data directory; credentials stay on the server; a source that disappears deletes
 nothing; a repeated scan duplicates nothing. Experiments E1 (helpers for large folders) and E6
-(the one job runner) run inside this step. Writing to Nextcloud, S3, archive extraction and
-deleting originals are outside it.
+(the one job runner) run inside this step. Writing to Nextcloud or S3, archive extraction and
+deleting originals are outside it. Files are read where they are or copied into the protected
+storage; scans never publish, never delete and never rewrite an item they created.
 
 One gate comes before any source writer or worker is registered: the source registry, the
 analysis store and the journals are shown to behave correctly when a commit or a rollback fails
@@ -305,7 +309,7 @@ client; an in-app assistant; native workspaces.
 
 | | Question | How | Decides |
 | --- | --- | --- | --- |
-| E1 | Is PHP with `find` enough for large libraries, or does a helper earn its place? | List, hash and copy 10,000, 100,000 and 1,000,000 files on local disk, a network mount and WebDAV with PHP and `find`, with rclone, and if needed with a small tool of our own; record rates, memory and behaviour on a hung mount | Step 1. A helper is adopted only if it cuts time by a large factor on the big set or lets a substantial part of the PHP machinery go |
+| E1 | Is PHP with `find` enough for large libraries, or does a helper earn its place? | List, hash and copy 10,000, 100,000 and 1,000,000 files on local disk, a network mount, WebDAV and S3-compatible storage with PHP and `find`, with rclone, and with a small compiled helper (Rust or Go); record rates, memory and behaviour on a hung mount | Step 1. A helper is adopted only if it cuts time by a large factor on the big set or lets a substantial part of the PHP machinery go |
 | E2 | Can MCP run on WordPress abilities and the official adapter? | One tool family, with Application Passwords and OAuth delegation, compared with the custom server for permissions, results and payload size | Step 8, and whether LIB-R-516 is done at all |
 | E3 | Should the reader engine change? | Readium's web toolkit behind the reader adapter, on the EPUBs that trouble the present engine; saved places and notes must survive | Step 2 onwards |
 | E4 | What does an audio edition cost through an agent? | Pandrator: ten EPUBs to audiobooks and five recordings to transcripts and captions, interrupted once | Whether a direct connection is worth building; whether chapter proposals beat the files' own contents |

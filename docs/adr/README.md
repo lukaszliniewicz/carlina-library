@@ -260,3 +260,5 @@ decision changes.
 - [ADR-0173: Library localization record and publication history](0173-localization-record-and-publication-history.md): the server records whose text a localization holds and its English fingerprints, and an append-only versions table keeps every publication while reviewed text is protected from model writes.
 
 - [ADR-0174: Unpublished items reach only their editors](0174-unpublished-items-reach-only-their-editors.md): one publication check refuses an unpublished item to anyone who may not edit it on the document resource, bibliography, reading data, version navigation and download credentials, as the reader already did.
+
+- [ADR-0175: Scanned sources: links, identity and reconciliation](0175-scanned-sources-links-and-reconciliation.md): step 1's scanner ties versions to source objects through links of its own instead of the ADR-0048 binding and proof, keeps locator identity with provider ids as evidence, marks nothing missing without a completed scan and never rewrites an item it created.
