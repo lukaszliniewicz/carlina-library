@@ -55,8 +55,8 @@ guard and its own fixtures.
 
 The tracked pre-push hook runs the guard on the tree and on each pushed range
 with `--identity` and, when it finds a private-pattern source,
-`--patterns`: `$CARLINA_PRIVATE_PATTERNS` or the sibling
-`../free_library_ops` checkout. Without one it runs the generic checks alone
+`--patterns`: `$CARLINA_PRIVATE_PATTERNS`, or a `free_library_ops` checkout
+beside this one or beside the main checkout of a worktree. Without one it runs the generic checks alone
 and says so; if a source is expected but the file is unusable, the push is
 refused.
 

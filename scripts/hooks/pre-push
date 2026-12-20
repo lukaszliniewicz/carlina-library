@@ -4,8 +4,9 @@
 #
 # Every pushed ref is checked with guard.mjs: the working tree and the
 # commits the push adds, including their messages and identities. The private
-# content patterns come from $CARLINA_PRIVATE_PATTERNS, or from the sibling
-# ../free_library_ops checkout. When either is expected but the file cannot
+# content patterns come from $CARLINA_PRIVATE_PATTERNS, or from a
+# free_library_ops checkout beside this one or beside the main checkout of
+# this worktree. When either is expected but the file cannot
 # be used, the push is refused; without either, the generic checks run
 # without --identity and say that the private patterns were not checked.
 set -u
@@ -19,6 +20,9 @@ if [ ! -f "${guard}" ]; then
     guard="${hook_dir}/../public-tree/guard.mjs"
 fi
 
+# A worktree elsewhere finds the operations checkout beside its main checkout.
+main_checkout=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) && main_checkout=$(dirname -- "${main_checkout}")
+
 patterns=''
 expect_patterns=0
 if [ -n "${CARLINA_PRIVATE_PATTERNS:-}" ]; then
@@ -26,6 +30,9 @@ if [ -n "${CARLINA_PRIVATE_PATTERNS:-}" ]; then
     expect_patterns=1
 elif [ -d "${repo_root}/../free_library_ops" ]; then
     patterns="${repo_root}/../free_library_ops/scripts/public-tree/private-patterns.json"
+    expect_patterns=1
+elif [ -n "${main_checkout}" ] && [ -d "${main_checkout}/../free_library_ops" ]; then
+    patterns="${main_checkout}/../free_library_ops/scripts/public-tree/private-patterns.json"
     expect_patterns=1
 fi
 
@@ -48,7 +55,7 @@ guard_range() {
 }
 
 if [ "${expect_patterns}" -eq 0 ]; then
-    printf '%s\n' 'guard: private content patterns were not checked (neither CARLINA_PRIVATE_PATTERNS nor ../free_library_ops exists).' >&2
+    printf '%s\n' 'guard: private content patterns were not checked (neither CARLINA_PRIVATE_PATTERNS nor a free_library_ops checkout exists).' >&2
 fi
 
 guard_tree
