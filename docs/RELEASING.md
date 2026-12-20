@@ -2,8 +2,8 @@
 
 Releases are published from the public repository,
 [lukaszliniewicz/carlina-library](https://github.com/lukaszliniewicz/carlina-library).
-The source lives in the maintainer's repository and reaches the public one as
-an exported tree; this page describes only what happens once it is there.
+Development happens there too: changes arrive through pull requests, and a
+release is cut by tagging the merged commit.
 
 ## Cutting a release
 
@@ -16,7 +16,7 @@ an exported tree; this page describes only what happens once it is there.
    checks it out fresh and builds it.
 
 A maintainer can also run the workflow by hand from the Actions tab, giving an
-existing tag. In the maintainer's private repository the workflow is skipped.
+existing tag.
 
 ## What CI publishes
 

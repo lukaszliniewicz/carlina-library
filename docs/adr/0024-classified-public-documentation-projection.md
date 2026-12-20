@@ -1,9 +1,16 @@
 # ADR-0024: Publish documentation through a classified projection
 
-**Status:** Accepted\
+**Status:** Accepted for the documentation classification; the projection is retired (December 2026)\
 **Date:** 2026-08-24\
 **Target:** Phase 2 P2-07 / DOCS-004\
 **Complements:** ADR-0019 and the open-source readiness contract
+
+> **Update (December 2026):** this repository is now the public source and
+> Library development happens here by pull request. The classified
+> documentation boundary remains in force for public surfaces; the source
+> projection, the `private_*` classifications and the replacement
+> relationships are retired, and operations material lives in a separate
+> operations repository.
 
 ## Context
 
