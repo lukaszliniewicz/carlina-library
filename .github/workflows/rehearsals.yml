@@ -19,7 +19,7 @@ permissions:
 # An unrelated label event gets a group of its own, so the run it starts (whose
 # jobs all skip) never cancels an active rehearsal.
 concurrency:
-    group: release-rehearsals-${{ github.event.pull_request.number || github.ref }}${{ (github.event.action == 'labeled' && github.event.label.name != 'release-rehearsals') && '-ignored' || '' }}
+    group: release-rehearsals-${{ github.event.pull_request.number || github.ref }}${{ (github.event.action == 'labeled' && github.event.label.name != 'release-rehearsals') && format('-ignored-{0}', github.run_id) || '' }}
     cancel-in-progress: true
 
 jobs:

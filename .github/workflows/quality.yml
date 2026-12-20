@@ -297,6 +297,19 @@ jobs:
             - name: Build production assets
               run: npm run build
 
+            # The release workflow builds the ZIP from a clean install, so the
+            # committed build must be what a clean install builds; otherwise the
+            # rehearsals (which package the committed build) and the release
+            # would test and ship different bytes.
+            - name: Check the committed build is what a clean install builds
+              run: |
+                  set -Eeuo pipefail
+                  if [ -n "$(git status --porcelain -- free-library/build)" ]; then
+                    git status --short -- free-library/build
+                    printf 'The committed free-library/build differs from a clean build: run npm ci and npm run build, and commit the result.\n' >&2
+                    exit 1
+                  fi
+
             - name: Check production bundle budget
               run: npm run check:bundle
 

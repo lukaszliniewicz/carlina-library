@@ -216,6 +216,8 @@ test('production artifact job verifies a clean-built installable ZIP', () => {
         'run: composer --working-dir=free-library check-platform-reqs --no-dev',
         'run: rm -rf -- free-library/build',
         'run: npm run build',
+        // The committed build must be what this clean install builds.
+        'git status --porcelain -- free-library/build',
         'run: npm run check:bundle',
         'run: npm run check:portability',
         'run: npm run check:appearance',
@@ -362,8 +364,13 @@ test('the release rehearsal workflow is label-gated, pinned and named after the 
     );
     assert.match(rehearsals, /^permissions:\s*\n\s+contents: read$/m);
     assert.match(rehearsals, /cancel-in-progress: true/);
-    // An unrelated label event runs in its own group and cannot cancel a rehearsal.
-    assert.match(rehearsals, /github\.event\.label\.name != 'release-rehearsals'\) && '-ignored'/);
+    // An unrelated label event runs in a group of its own, so it cannot cancel a
+    // rehearsal, and a burst of them (Dependabot adds several labels) cannot cancel
+    // one another either: each ends as skipped.
+    assert.match(
+        rehearsals,
+        /github\.event\.label\.name != 'release-rehearsals'\) && format\('-ignored-\{0\}', github\.run_id\)/,
+    );
     // Every checkout tests the pull request head, the commit the gate compares.
     const checkouts = [
         ...rehearsals.matchAll(

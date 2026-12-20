@@ -158,6 +158,8 @@ export function isEmailExemptPath(relPath) {
     return segments.some((segment) => segment.toLowerCase() === 'licenses');
 }
 
+const ALLOWED_EMAIL_LEFT_BOUNDARY = /^$|^[\s<([{"'`,;:=]$/;
+
 export function emailHitLines(lines, relPath = '', allowedEmails = new Set()) {
     const tokenPattern = new RegExp(EMAIL_TOKEN_SOURCE, 'g');
     const hits = [];
@@ -188,7 +190,15 @@ export function emailHitLines(lines, relPath = '', allowedEmails = new Set()) {
             if (FILE_EXTENSION_TLDS.has(tld)) {
                 continue;
             }
-            if (allowedEmails.has(token.toLowerCase())) {
+            // An allowed address counts only as a whole address: the token
+            // pattern stops at characters such as ! or / that an address may
+            // still contain, so private!support@github.com yields the token
+            // support@github.com. The allow-list applies only after a delimiter.
+            const before = match.index === 0 ? '' : line[match.index - 1];
+            if (
+                allowedEmails.has(token.toLowerCase()) &&
+                ALLOWED_EMAIL_LEFT_BOUNDARY.test(before)
+            ) {
                 continue;
             }
             if (!isReservedEmailDomain(domain)) {
