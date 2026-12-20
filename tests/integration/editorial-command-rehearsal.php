@@ -13,6 +13,13 @@ declare( strict_types=1 );
 
 final class Editorial_Command_Rehearsal_Failure extends RuntimeException {}
 
+// Private scenarios are mounted under this directory; the runner selects the
+// checkout on the host. Public fixtures stay beside this driver.
+$rehearsal_scenario_dir = getenv( 'FL_REHEARSAL_SCENARIO_DIR' );
+$rehearsal_scenario_dir = is_string( $rehearsal_scenario_dir ) && '' !== $rehearsal_scenario_dir
+	? rtrim( $rehearsal_scenario_dir, '/' )
+	: __DIR__;
+
 // The CLI fixture has no HTTP server, but WordPress installation helpers use
 // these request fields to derive a deterministic disposable site URL.
 $_SERVER['HTTP_HOST'] = $_SERVER['HTTP_HOST'] ?? 'editorial-command-rehearsal.invalid';
@@ -4692,8 +4699,29 @@ function editorial_rehearsal_skip_family( string $family, string $reason ): bool
 	return true;
 }
 
+/**
+ * Run the all-scope families in order, naming each as it starts and passes, so
+ * a run stopped by the runner's time limit shows where it stalled. The lines go
+ * to stdout, the result's own stream: Compose relays stderr separately, so a
+ * last stderr line could land after the result, which must be the last line.
+ *
+ * @param array<string,callable():mixed> $families Families keyed by measurement name.
+ * @return array<string,mixed> Measurements keyed by the same names.
+ */
+function editorial_rehearsal_run_families( array $families ): array {
+	$measurements = array();
+	foreach ( $families as $name => $family ) {
+		$started = microtime( true );
+		fwrite( STDOUT, 'Editorial rehearsal family ' . $name . ' started.' . PHP_EOL );
+		$measurements[ $name ] = $family();
+		fwrite( STDOUT, sprintf( 'Editorial rehearsal family %s passed in %.1f s.', $name, microtime( true ) - $started ) . PHP_EOL );
+	}
+	return $measurements;
+}
+
 function editorial_rehearsal_main(): array {
 	global $wpdb;
+	global $rehearsal_scenario_dir;
 
 	if ( 'bibliographic-storage' === (string) getenv( 'FL_EDITORIAL_REHEARSAL_SCOPE' ) ) {
 		require_once '/var/www/html/wp-load.php';
@@ -4805,7 +4833,7 @@ function editorial_rehearsal_main(): array {
 			);
 			break;
 		case 'language-registry-save':
-			require_once '/fixtures/language-registry-save-rehearsal.php';
+			require_once $rehearsal_scenario_dir . '/language-registry-save-rehearsal.php';
 			$measurements = array( 'language_registry_save' => editorial_rehearsal_language_registry_save( $users ) );
 			break;
 		case 'canonical-media-save-retirement':
@@ -4889,10 +4917,10 @@ function editorial_rehearsal_main(): array {
 			break;
 		case 'network-owned-alias-maintenance':
 		case 'network-owned-marker-cli':
-			require_once '/fixtures/network-owned-marker-cli-rehearsal.php';
+			require_once $rehearsal_scenario_dir . '/network-owned-marker-cli-rehearsal.php';
 			// Reuse the service fault matrix and its exact synthetic bindings.
 		case 'network-owned-marker-maintenance':
-			require_once '/fixtures/network-owned-marker-maintenance-rehearsal.php';
+			require_once $rehearsal_scenario_dir . '/network-owned-marker-maintenance-rehearsal.php';
 			$measurements = array( 'network_owned_marker_maintenance' => editorial_rehearsal_network_owned_marker_maintenance( $users ) );
 			break;
 		case 'network-cross-reference-authority':
@@ -4998,37 +5026,38 @@ function editorial_rehearsal_main(): array {
 		default:
 			require_once __DIR__ . '/author-identity-ownership-rehearsal.php';
 			// This all-item maintenance census precedes unrelated dirty fixture rows.
-			$measurements = array(
-				'youtube_reconciliation'         => editorial_rehearsal_youtube_reconciliation( $users ),
-				'youtube_conversion_plan'        => editorial_rehearsal_youtube_conversion_plan( $users ),
-				'transaction_and_metadata'       => editorial_rehearsal_metadata_and_transactions( $users, $service ),
-				'metadata_end_date'              => editorial_rehearsal_end_date( $users, $service ),
-				'canonical_token_inputs'         => editorial_rehearsal_item_token_inputs( $users ),
-				'primary_item_persistence'       => editorial_rehearsal_primary_persistence( $users ),
-				'catalogue_write_permissions'    => editorial_rehearsal_catalogue_write_permissions( $users ),
-				'legacy_bulk_retirement'         => editorial_rehearsal_bulk_retirement( $users ),
-				'translation_group_integrity'    => editorial_rehearsal_translation_group( $users ),
-				'legacy_relationship_integrity'  => editorial_rehearsal_legacy_relationships( $users ),
-				'localization_atomic_rollback'   => editorial_rehearsal_localization_fault( $users, $service ),
-				'localization_stale_writes'      => editorial_rehearsal_stale_marker_writes( $users ),
-				'parent_date_completion'         => editorial_rehearsal_parent_dates( $users ),
-				'hierarchy_reference_completion' => editorial_rehearsal_hierarchy_references( $users ),
-				'canonical_subtitle_completion'  => editorial_rehearsal_canonical_subtitles( $users ),
-				'revision_race' => editorial_rehearsal_revision_race( $users, $service ),
-				'relations_and_permissions' => editorial_rehearsal_relations_and_permissions( $users, $service ),
-				'author_identity' => editorial_rehearsal_author_identity( $users ),
-				'author_identity_ownership'      => editorial_rehearsal_author_identity_ownership( $users ),
-				'toc_author_guard' => editorial_rehearsal_toc_author_guard( $users ),
-				'toc_author_races' => editorial_rehearsal_toc_author_races( $users ),
-				'highlights' => editorial_rehearsal_highlights( $users ),
-				'catalogue_facets' => editorial_rehearsal_catalogue_facets( $users ),
-				'media_persistence' => editorial_rehearsal_media_persistence( $users ),
-				'ineligible_activity_cleanup' => editorial_rehearsal_activity_cleanup( $users ),
-				'youtube_projection' => editorial_rehearsal_youtube_projection( $users ),
+			// Each family is named as it starts and passes, so a run that stalls shows where.
+			$measurements = editorial_rehearsal_run_families( array(
+				'youtube_reconciliation'         => static fn() => editorial_rehearsal_youtube_reconciliation( $users ),
+				'youtube_conversion_plan'        => static fn() => editorial_rehearsal_youtube_conversion_plan( $users ),
+				'transaction_and_metadata'       => static fn() => editorial_rehearsal_metadata_and_transactions( $users, $service ),
+				'metadata_end_date'              => static fn() => editorial_rehearsal_end_date( $users, $service ),
+				'canonical_token_inputs'         => static fn() => editorial_rehearsal_item_token_inputs( $users ),
+				'primary_item_persistence'       => static fn() => editorial_rehearsal_primary_persistence( $users ),
+				'catalogue_write_permissions'    => static fn() => editorial_rehearsal_catalogue_write_permissions( $users ),
+				'legacy_bulk_retirement'         => static fn() => editorial_rehearsal_bulk_retirement( $users ),
+				'translation_group_integrity'    => static fn() => editorial_rehearsal_translation_group( $users ),
+				'legacy_relationship_integrity'  => static fn() => editorial_rehearsal_legacy_relationships( $users ),
+				'localization_atomic_rollback'   => static fn() => editorial_rehearsal_localization_fault( $users, $service ),
+				'localization_stale_writes'      => static fn() => editorial_rehearsal_stale_marker_writes( $users ),
+				'parent_date_completion'         => static fn() => editorial_rehearsal_parent_dates( $users ),
+				'hierarchy_reference_completion' => static fn() => editorial_rehearsal_hierarchy_references( $users ),
+				'canonical_subtitle_completion'  => static fn() => editorial_rehearsal_canonical_subtitles( $users ),
+				'revision_race' => static fn() => editorial_rehearsal_revision_race( $users, $service ),
+				'relations_and_permissions' => static fn() => editorial_rehearsal_relations_and_permissions( $users, $service ),
+				'author_identity' => static fn() => editorial_rehearsal_author_identity( $users ),
+				'author_identity_ownership'      => static fn() => editorial_rehearsal_author_identity_ownership( $users ),
+				'toc_author_guard' => static fn() => editorial_rehearsal_toc_author_guard( $users ),
+				'toc_author_races' => static fn() => editorial_rehearsal_toc_author_races( $users ),
+				'highlights' => static fn() => editorial_rehearsal_highlights( $users ),
+				'catalogue_facets' => static fn() => editorial_rehearsal_catalogue_facets( $users ),
+				'media_persistence' => static fn() => editorial_rehearsal_media_persistence( $users ),
+				'ineligible_activity_cleanup' => static fn() => editorial_rehearsal_activity_cleanup( $users ),
+				'youtube_projection' => static fn() => editorial_rehearsal_youtube_projection( $users ),
 				// Item deletion needs a host without BuddyPress or the LMS
 				// gateway, which the cases above declare in this process; it runs
 				// in its own scope (FL_EDITORIAL_COMMAND_REHEARSAL_SCOPE=item-deletion-transactions).
-			);
+			) );
 	}
 	return array(
 		'status'          => 'passed',
@@ -5080,57 +5109,57 @@ require_once __DIR__ . '/published-caption-coordination-rehearsal.php';
 require_once __DIR__ . '/class-editorial-comment-ownership-db.php';
 require_once __DIR__ . '/class-editorial-common-cover-db.php';
 if ( 'network-cross-reference-authority' === (string) getenv( 'FL_EDITORIAL_REHEARSAL_SCOPE' ) ) {
-	require_once '/fixtures/network-cross-reference-authority-rehearsal.php';
+	require_once $rehearsal_scenario_dir . '/network-cross-reference-authority-rehearsal.php';
 }
 if ( 'network-historical-owner-publication' === (string) getenv( 'FL_EDITORIAL_REHEARSAL_SCOPE' ) ) {
-	require_once '/fixtures/network-historical-owner-publication-rehearsal.php';
+	require_once $rehearsal_scenario_dir . '/network-historical-owner-publication-rehearsal.php';
 }
 if ( 'network-shared-root-publication' === (string) getenv( 'FL_EDITORIAL_REHEARSAL_SCOPE' ) ) {
-	require_once '/fixtures/network-shared-root-publication-rehearsal.php';
+	require_once $rehearsal_scenario_dir . '/network-shared-root-publication-rehearsal.php';
 }
 if ( 'network-media-adoption-authority' === (string) getenv( 'FL_EDITORIAL_REHEARSAL_SCOPE' ) ) {
-	require_once '/fixtures/network-media-adoption-authority-rehearsal.php';
+	require_once $rehearsal_scenario_dir . '/network-media-adoption-authority-rehearsal.php';
 }
 if ( 'network-canonical-delivery' === (string) getenv( 'FL_EDITORIAL_REHEARSAL_SCOPE' ) ) {
-	require_once '/fixtures/network-canonical-delivery-rehearsal.php';
+	require_once $rehearsal_scenario_dir . '/network-canonical-delivery-rehearsal.php';
 }
 if ( 'network-publication-inverse-retention' === (string) getenv( 'FL_EDITORIAL_REHEARSAL_SCOPE' ) ) {
-	require_once '/fixtures/network-publication-inverse-retention-rehearsal.php';
+	require_once $rehearsal_scenario_dir . '/network-publication-inverse-retention-rehearsal.php';
 }
 if ( 'network-publication-persistence' === (string) getenv( 'FL_EDITORIAL_REHEARSAL_SCOPE' ) ) {
-	require_once '/fixtures/network-publication-persistence-rehearsal.php';
+	require_once $rehearsal_scenario_dir . '/network-publication-persistence-rehearsal.php';
 }
 if ( 'network-publication-transaction-admission' === (string) getenv( 'FL_EDITORIAL_REHEARSAL_SCOPE' ) ) {
-	require_once '/fixtures/network-media-transaction-admission-rehearsal.php';
+	require_once $rehearsal_scenario_dir . '/network-media-transaction-admission-rehearsal.php';
 }
 if ( 'network-media-transaction-admission' === (string) getenv( 'FL_EDITORIAL_REHEARSAL_SCOPE' ) ) {
-	require_once '/fixtures/network-media-transaction-admission-rehearsal.php';
-	require_once '/fixtures/network-media-transaction-completion-rehearsal.php';
+	require_once $rehearsal_scenario_dir . '/network-media-transaction-admission-rehearsal.php';
+	require_once $rehearsal_scenario_dir . '/network-media-transaction-completion-rehearsal.php';
 }
 if ( 'network-publication-withdrawal' === (string) getenv( 'FL_EDITORIAL_REHEARSAL_SCOPE' ) ) {
-	require_once '/fixtures/network-publication-withdrawal-rehearsal.php';
+	require_once $rehearsal_scenario_dir . '/network-publication-withdrawal-rehearsal.php';
 }
 if ( in_array( (string) getenv( 'FL_EDITORIAL_REHEARSAL_SCOPE' ), array( 'network-reference-deletion', 'canonical-subtitle-retirement', 'source-subtitle-revisions' ), true ) ) {
 	require_once '/fixtures/canonical-subtitle-reference-retirement-rehearsal.php';
-	require_once __DIR__ . '/network-reference-deletion-rehearsal.php';
-	require_once __DIR__ . '/network-working-media-reference-rehearsal.php';
-	require_once __DIR__ . '/network-syllabus-reference-rehearsal.php';
-	require_once __DIR__ . '/network-subtitle-finalization-rehearsal.php';
+	require_once $rehearsal_scenario_dir . '/network-reference-deletion-rehearsal.php';
+	require_once $rehearsal_scenario_dir . '/network-working-media-reference-rehearsal.php';
+	require_once $rehearsal_scenario_dir . '/network-syllabus-reference-rehearsal.php';
+	require_once $rehearsal_scenario_dir . '/network-subtitle-finalization-rehearsal.php';
 	if ( 'source-subtitle-revisions' === (string) getenv( 'FL_EDITORIAL_REHEARSAL_SCOPE' ) ) {
 		require_once '/fixtures/prepared-source-subtitle-authority-rehearsal.php';
 	}
-	require_once __DIR__ . '/network-publication-reference-rehearsal.php';
+	require_once $rehearsal_scenario_dir . '/network-publication-reference-rehearsal.php';
 }
 if ( 'network-reference-snapshot' === (string) getenv( 'FL_EDITORIAL_REHEARSAL_SCOPE' ) ) {
-	require_once __DIR__ . '/network-reference-snapshot-rehearsal.php';
+	require_once $rehearsal_scenario_dir . '/network-reference-snapshot-rehearsal.php';
 }
 
 if ( 'network-retained-reconciliation' === (string) getenv( 'FL_EDITORIAL_REHEARSAL_SCOPE' ) ) {
-	require_once __DIR__ . '/network-retained-reconciliation-rehearsal.php';
+	require_once $rehearsal_scenario_dir . '/network-retained-reconciliation-rehearsal.php';
 }
 
 if ( in_array( (string) getenv( 'FL_EDITORIAL_REHEARSAL_SCOPE' ), array( 'network-import-atomic', 'network-contributor-classification' ), true ) ) {
-	require_once __DIR__ . '/network-import-atomic-rehearsal.php';
+	require_once $rehearsal_scenario_dir . '/network-import-atomic-rehearsal.php';
 }
 
 if ( '' !== (string) getenv( 'EDITORIAL_REHEARSAL_CHILD_MODE' ) ) {

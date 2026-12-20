@@ -1,6 +1,11 @@
 services:
     db:
         image: ${FL_EDITORIAL_DB_IMAGE}
+        # A disposable database in memory: on the workstation's btrfs every
+        # commit waited for a flush, and with other rehearsals running the
+        # all-item census in youtube_reconciliation outran the time limit.
+        tmpfs:
+            - /var/lib/mysql
         environment:
             MYSQL_DATABASE: ${FL_EDITORIAL_DB_NAME}
             MYSQL_USER: ${FL_EDITORIAL_DB_USER}
@@ -55,6 +60,8 @@ services:
             FL_EDITORIAL_SOURCE_DIRTY: ${FL_EDITORIAL_SOURCE_DIRTY}
             FL_EDITORIAL_REHEARSAL_SCOPE: ${FL_EDITORIAL_REHEARSAL_SCOPE:-all}
             FL_EDITORIAL_BIBLIOGRAPHIC_STORAGE_FIXTURE: ${FL_EDITORIAL_BIBLIOGRAPHIC_STORAGE_FIXTURE}
+            # Private scenarios are mounted beside the public fixtures.
+            FL_REHEARSAL_SCENARIO_DIR: /fixtures
         working_dir: /var/www/html
         entrypoint: ['sh', '-ceu']
         command:

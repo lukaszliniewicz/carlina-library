@@ -25,6 +25,21 @@ declare( strict_types=1 );
 
 final class File_Command_Rehearsal_Failure extends RuntimeException {}
 
+// Private scenarios are mounted under this directory; the runner selects the
+// checkout on the host. Public fixtures stay beside this driver.
+function filecmd_scenario_path( string $name ): string {
+	static $dir = null;
+	if ( null === $dir ) {
+		$configured = getenv( 'FL_REHEARSAL_SCENARIO_DIR' );
+		$dir        = is_string( $configured ) && '' !== $configured
+			? rtrim( $configured, '/' )
+			: __DIR__;
+	}
+	return $dir . '/' . $name;
+}
+
+$GLOBALS['filecmd_rehearsal_skipped'] = array();
+
 $_SERVER['HTTP_HOST'] = $_SERVER['HTTP_HOST'] ?? 'file-command-rehearsal.invalid';
 $_SERVER['REQUEST_URI'] = $_SERVER['REQUEST_URI'] ?? '/';
 $_SERVER['SERVER_PROTOCOL'] = $_SERVER['SERVER_PROTOCOL'] ?? 'HTTP/1.1';
@@ -40,6 +55,24 @@ function filecmd_assert( bool $condition, string $message ): void {
 	if ( ! $condition ) {
 		throw new File_Command_Rehearsal_Failure( $message );
 	}
+}
+
+/**
+ * Record a family that cannot run here and say why.
+ *
+ * The result lists it under `skipped`, so it is never counted as passed.
+ *
+ * @param string $family Family identity.
+ * @param string $reason Why it cannot run here.
+ * @return true Always; the caller skips the family.
+ */
+function filecmd_rehearsal_skip_family( string $family, string $reason ): bool {
+	$GLOBALS['filecmd_rehearsal_skipped'][ $family ] = array(
+		'family' => $family,
+		'reason' => $reason,
+	);
+	fwrite( STDERR, 'File command rehearsal skipped ' . $family . ': ' . $reason . PHP_EOL );
+	return true;
 }
 
 function filecmd_error( $value ): array {
@@ -1924,7 +1957,8 @@ function filecmd_main(): array {
 		require_once '/fixtures/quick-filter-options-rehearsal.php';
 		$measurements = array( 'quick_filter_options' => filecmd_quick_filter_option_cases( $users ) );
 	} elseif ( 'network-recommend-search' === $scope ) {
-		require_once '/fixtures/network-recommend-search-contract-rehearsal.php';
+		filecmd_assert( is_file( filecmd_scenario_path( 'network-recommend-search-contract-rehearsal.php' ) ), 'Network recommendation search scenario is unavailable.' );
+		require_once filecmd_scenario_path( 'network-recommend-search-contract-rehearsal.php' );
 		$measurements = array( 'network_recommend_search' => filecmd_network_recommend_search_cases( $users ) );
 	} elseif ( 'download-read-sql' === $scope ) {
 		require_once '/fixtures/required-rest-read-rehearsal.php';
@@ -1989,7 +2023,6 @@ function filecmd_main(): array {
 		require_once __DIR__ . '/type-configuration-rehearsal.php';
 		require_once __DIR__ . '/file-command-visibility-storage-rehearsal.php';
 		require_once __DIR__ . '/author-alias-persistence-rehearsal.php';
-		require_once __DIR__ . '/network-recommend-search-contract-rehearsal.php';
 		$measurements = array(
 			'author_alias_persistence' => filecmd_author_alias_persistence_cases( $users ),
 			'rename'                   => filecmd_rename_cases( $users ),
@@ -2020,8 +2053,14 @@ function filecmd_main(): array {
 			'descriptor_read'          => filecmd_descriptor_read_cases( $users ),
 			'upload_staging'           => filecmd_upload_staging_persistence_cases( $users ),
 			'item_order'               => filecmd_item_order_cases( $users ),
-			'network_recommend_search' => filecmd_network_recommend_search_cases( $users ),
 		);
+		$network_recommend_search = filecmd_scenario_path( 'network-recommend-search-contract-rehearsal.php' );
+		if ( is_file( $network_recommend_search ) ) {
+			require_once $network_recommend_search;
+			$measurements['network_recommend_search'] = filecmd_network_recommend_search_cases( $users );
+		} else {
+			filecmd_rehearsal_skip_family( 'network-recommend-search', 'private scenario is unavailable' );
+		}
 	}
 	return array(
 		'status'          => 'passed',
@@ -2034,6 +2073,7 @@ function filecmd_main(): array {
 		'service_methods' => $service['methods'],
 		'service_bootstrap' => $service['bootstrap'],
 		'measurements'    => $measurements,
+		'skipped'         => array_values( $GLOBALS['filecmd_rehearsal_skipped'] ?? array() ),
 	);
 }
 

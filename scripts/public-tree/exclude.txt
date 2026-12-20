@@ -37,3 +37,9 @@ tests/integration/lms-resource-translation-pair.test.php
 # The maintainer-specific content checks are read beside the script in the
 # private tree; the exported tree runs the generic checks only.
 scripts/public-tree/private-patterns.json
+
+# Private operations entry points: the Library checkout moves to its own
+# repository, so these scripts resolve it instead of assuming it is embedded.
+scripts/ops-library-path.ps1
+scripts/ops-rehearsals.sh
+tests/ops-library-path-contract.ps1

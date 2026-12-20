@@ -10,6 +10,8 @@ PROJECT_ROOT="$(cd -- "${SCRIPT_DIR}/../.." && pwd)"
 readonly PROJECT_ROOT
 # shellcheck source=tests/integration/lib-rehearsal-skip.sh
 source "${SCRIPT_DIR}/lib-rehearsal-skip.sh"
+SCENARIO_DIR="$(rehearsal_scenario_dir)"
+readonly SCENARIO_DIR
 COMPOSE_FILE="${SCRIPT_DIR}/editorial-command-rehearsal.compose.yml"
 readonly COMPOSE_FILE
 FIXTURE_FILE="${SCRIPT_DIR}/editorial-command-rehearsal.php"
@@ -44,6 +46,20 @@ random_hex() {
   else
     od -An -N "$1" -tx1 /dev/urandom | tr -d ' \n'
   fi
+}
+
+# A scope whose fixed fixtures live among the private scenarios skips loudly
+# when that checkout is unavailable instead of failing on a missing file.
+require_scenarios() {
+  local family=$1 name
+  shift
+  for name in "$@"; do
+    if ! rehearsal_scenarios_available "${name}"; then
+      rehearsal_skip_warn "${family}" "private scenario ${name} is unavailable in ${SCENARIO_DIR}"
+      rehearsal_skip_exit "${family}" || exit 1
+      exit 0
+    fi
+  done
 }
 
 source_revision="$(git -C "${PROJECT_ROOT}" rev-parse HEAD 2>/dev/null || printf '%s' 'unknown')"
@@ -89,6 +105,60 @@ case "${requested_scope}" in
     ;;
 esac
 readonly requested_scope
+
+# Every private fixture the Network-reference overlay mounts travels together:
+# a partial scenario checkout skips loudly instead of failing inside Compose.
+network_reference_scenarios=(
+  network-reference-deletion-rehearsal.php
+  network-working-media-reference-rehearsal.php
+  network-syllabus-reference-rehearsal.php
+  network-subtitle-finalization-rehearsal.php
+  network-publication-reference-rehearsal.php
+  network-reference-snapshot-rehearsal.php
+  network-retained-reconciliation-rehearsal.php
+  network-import-atomic-rehearsal.php
+  network-import-type-rehearsal.php
+  network-import-credit-rehearsal.php
+  network-import-credit-races.php
+  network-instructor-projection-rehearsal.php
+  network-contributor-enrollment-rehearsal.php
+  network-contributor-classification-rehearsal.php
+  network-contributor-profile-rehearsal.php
+  network-publication-withdrawal-rehearsal.php
+  network-course-deletion-reference-rehearsal.php
+  network-media-transaction-admission-rehearsal.php
+  network-media-transaction-completion-rehearsal.php
+  network-publication-persistence-rehearsal.php
+  network-publication-inverse-retention-rehearsal.php
+  network-canonical-delivery-rehearsal.php
+  network-historical-owner-publication-rehearsal.php
+  network-shared-root-publication-rehearsal.php
+  network-media-adoption-authority-rehearsal.php
+  network-cross-reference-authority-rehearsal.php
+  network-owned-marker-maintenance-rehearsal.php
+)
+readonly -a network_reference_scenarios
+
+case "${requested_scope}" in
+  source-subtitle-revisions|canonical-subtitle-retirement|network-reference-deletion|network-reference-snapshot|network-retained-reconciliation|network-import-atomic|network-contributor-classification|network-publication-withdrawal|network-media-transaction-admission|network-publication-transaction-admission|network-publication-persistence|network-publication-inverse-retention|network-canonical-delivery|network-media-adoption-authority|network-historical-owner-publication|network-cross-reference-authority|network-owned-marker-maintenance|network-owned-marker-cli|network-owned-alias-maintenance|network-shared-root-publication)
+    require_scenarios "${requested_scope}" network-reference-deletion.compose.yml "${network_reference_scenarios[@]}"
+    ;;
+esac
+case "${requested_scope}" in
+  network-owned-marker-cli|network-owned-alias-maintenance)
+    require_scenarios "${requested_scope}" network-owned-marker-cli.compose.yml network-owned-marker-cli-rehearsal.php
+    ;;
+esac
+case "${requested_scope}" in
+  network-owned-alias-maintenance)
+    require_scenarios "${requested_scope}" network-owned-alias-maintenance.compose.yml network-owned-youtube-alias-rehearsal.php network-owned-maintenance-witness-rehearsal.php
+    ;;
+esac
+case "${requested_scope}" in
+  language-registry-save)
+    require_scenarios language-registry-save language-registry-save-rehearsal.php language-registry-save.compose.yml
+    ;;
+esac
 
 if [[ "${requested_scope}" = 'author-identity-ownership' ]]; then
   test -r "${SCRIPT_DIR}/author-identity-ownership-rehearsal.php" || {
@@ -201,40 +271,40 @@ if [[ "${requested_scope}" = 'source-subtitle-revisions' || "${requested_scope}"
     printf '%s\n' 'The Network-reference overlay requires its prepared source-subtitle authority fixture.' >&2
     exit 1
   }
-  test -r "${SCRIPT_DIR}/network-working-media-reference-rehearsal.php" || {
+  test -r "${SCENARIO_DIR}/network-working-media-reference-rehearsal.php" || {
     printf '%s\n' 'The Network-reference overlay requires its working-media fixture.' >&2
     exit 1
   }
-  test -r "${SCRIPT_DIR}/network-syllabus-reference-rehearsal.php" || {
+  test -r "${SCENARIO_DIR}/network-syllabus-reference-rehearsal.php" || {
     printf '%s\n' 'The Network-reference overlay requires its syllabus-reference fixture.' >&2
     exit 1
   }
-  test -r "${SCRIPT_DIR}/network-publication-reference-rehearsal.php" || {
+  test -r "${SCENARIO_DIR}/network-publication-reference-rehearsal.php" || {
     printf '%s\n' 'The Network-reference overlay requires its publication-reference fixture.' >&2
     exit 1
   }
   if [[ "${requested_scope}" = 'network-historical-owner-publication' ]]; then
-    test -r "${SCRIPT_DIR}/network-historical-owner-publication-rehearsal.php" || {
+    test -r "${SCENARIO_DIR}/network-historical-owner-publication-rehearsal.php" || {
       printf '%s\n' 'The historical owner publication scope requires its fixed native fixture.' >&2
       exit 1
     }
   fi
   if [[ "${requested_scope}" = 'network-media-adoption-authority' ]]; then
-    test -r "${SCRIPT_DIR}/network-media-adoption-authority-rehearsal.php" || {
+    test -r "${SCENARIO_DIR}/network-media-adoption-authority-rehearsal.php" || {
       printf '%s\n' 'The media adoption scope requires its fixed native fixture.' >&2
       exit 1
     }
   fi
   if [[ "${requested_scope}" = 'network-canonical-delivery' ]]; then
-    test -r "${SCRIPT_DIR}/network-canonical-delivery-rehearsal.php" || {
+    test -r "${SCENARIO_DIR}/network-canonical-delivery-rehearsal.php" || {
       printf '%s\n' 'The canonical delivery scope requires its fixed native fixture.' >&2
       exit 1
     }
   fi
   if [[ "${requested_scope}" = 'network-shared-root-publication' ]]; then
     shared_network_dir="${FL_EDITORIAL_NETWORK_FIXTURE_PLUGIN_DIR:-${PROJECT_ROOT}/../iarf_network/wp-content/plugins/iarf-network}"
-    for fixture in network-shared-root-publication-rehearsal.php class-editorial-shared-root-db.php; do
-      test -r "${SCRIPT_DIR}/${fixture}" || {
+    for fixture in "${SCENARIO_DIR}/network-shared-root-publication-rehearsal.php" "${SCRIPT_DIR}/class-editorial-shared-root-db.php"; do
+      test -r "${fixture}" || {
         printf '%s\n' 'The shared-root publication scope requires its fixed native fixtures.' >&2
         exit 1
       }
@@ -245,38 +315,38 @@ if [[ "${requested_scope}" = 'source-subtitle-revisions' || "${requested_scope}"
     }
   fi
   if [[ "${requested_scope}" = 'network-publication-inverse-retention' ]]; then
-    for fixture in network-publication-inverse-retention-rehearsal.php class-editorial-publication-inverse-db.php; do
-      test -r "${SCRIPT_DIR}/${fixture}" || {
+    for fixture in "${SCENARIO_DIR}/network-publication-inverse-retention-rehearsal.php" "${SCRIPT_DIR}/class-editorial-publication-inverse-db.php"; do
+      test -r "${fixture}" || {
         printf '%s\n' 'The publication inverse scope requires its fixed native fixtures.' >&2
         exit 1
       }
     done
   fi
   if [[ "${requested_scope}" = 'network-publication-persistence' ]]; then
-    for fixture in network-publication-persistence-rehearsal.php class-editorial-publication-persistence-db.php; do
-      test -r "${SCRIPT_DIR}/${fixture}" || {
+    for fixture in "${SCENARIO_DIR}/network-publication-persistence-rehearsal.php" "${SCRIPT_DIR}/class-editorial-publication-persistence-db.php"; do
+      test -r "${fixture}" || {
         printf '%s\n' 'The publication persistence scope requires its fixed native fixtures.' >&2
         exit 1
       }
     done
   fi
   if [[ "${requested_scope}" = 'network-publication-transaction-admission' ]]; then
-    test -r "${SCRIPT_DIR}/network-media-transaction-admission-rehearsal.php" || {
+    test -r "${SCENARIO_DIR}/network-media-transaction-admission-rehearsal.php" || {
       printf '%s\n' 'The publication admission scope requires its shared native fixture.' >&2
       exit 1
     }
   fi
   if [[ "${requested_scope}" = 'network-media-transaction-admission' ]]; then
-    for fixture in network-media-transaction-admission-rehearsal.php network-media-transaction-completion-rehearsal.php class-editorial-media-transaction-db.php; do
-      test -r "${SCRIPT_DIR}/${fixture}" || {
+    for fixture in "${SCENARIO_DIR}/network-media-transaction-admission-rehearsal.php" "${SCENARIO_DIR}/network-media-transaction-completion-rehearsal.php" "${SCRIPT_DIR}/class-editorial-media-transaction-db.php"; do
+      test -r "${fixture}" || {
         printf '%s\n' 'The media transaction scope requires its native fixtures.' >&2
         exit 1
       }
     done
   fi
   if [[ "${requested_scope}" = 'network-publication-withdrawal' ]]; then
-    for fixture in network-publication-withdrawal-rehearsal.php network-course-deletion-reference-rehearsal.php class-editorial-publication-withdrawal-db.php; do
-      test -r "${SCRIPT_DIR}/${fixture}" || {
+    for fixture in "${SCENARIO_DIR}/network-publication-withdrawal-rehearsal.php" "${SCENARIO_DIR}/network-course-deletion-reference-rehearsal.php" "${SCRIPT_DIR}/class-editorial-publication-withdrawal-db.php"; do
+      test -r "${fixture}" || {
         printf '%s\n' 'The withdrawal scope requires its native fixture.' >&2
         exit 1
       }
@@ -286,13 +356,13 @@ if [[ "${requested_scope}" = 'source-subtitle-revisions' || "${requested_scope}"
   # A frozen declaration artifact makes the pair reproducible during sibling work.
   network_plugin_dir="${FL_EDITORIAL_NETWORK_FIXTURE_PLUGIN_DIR:-${network_root}/wp-content/plugins/iarf-network}"
   if [[ "${requested_scope}" = 'network-owned-marker-maintenance' || "${requested_scope}" = 'network-owned-marker-cli' || "${requested_scope}" = 'network-owned-alias-maintenance' ]]; then
-    test -r "${SCRIPT_DIR}/network-owned-marker-maintenance-rehearsal.php" && test -r "${network_plugin_dir}/inc/lms/services/class-library-marker-maintenance-service.php" || {
+    test -r "${SCENARIO_DIR}/network-owned-marker-maintenance-rehearsal.php" && test -r "${network_plugin_dir}/inc/lms/services/class-library-marker-maintenance-service.php" || {
       printf '%s\n' 'The owned-marker scope requires its fixed fixture and maintenance declaration.' >&2
       exit 1
     }
   fi
   if [[ "${requested_scope}" = 'network-owned-marker-cli' || "${requested_scope}" = 'network-owned-alias-maintenance' ]]; then
-    test -r "${SCRIPT_DIR}/network-owned-marker-cli-rehearsal.php" && test -r "${network_plugin_dir}/inc/lms/class-lms-library-owned-marker-command.php" || {
+    test -r "${SCENARIO_DIR}/network-owned-marker-cli-rehearsal.php" && test -r "${network_plugin_dir}/inc/lms/class-lms-library-owned-marker-command.php" || {
       printf '%s\n' 'The owned-marker CLI scope requires its fixed fixture and registration file.' >&2
       exit 1
     }
@@ -304,7 +374,7 @@ if [[ "${requested_scope}" = 'source-subtitle-revisions' || "${requested_scope}"
     }
   done
   if [[ "${requested_scope}" = 'network-cross-reference-authority' ]]; then
-    test -r "${network_plugin_dir}/inc/helpers.php" && test -r "${SCRIPT_DIR}/network-cross-reference-authority-rehearsal.php" || {
+    test -r "${network_plugin_dir}/inc/helpers.php" && test -r "${SCENARIO_DIR}/network-cross-reference-authority-rehearsal.php" || {
       printf '%s\n' 'The cross-reference scope requires actual Network helpers and its native fixture.' >&2
       exit 1
     }
@@ -337,20 +407,20 @@ if [[ "${requested_scope}" = 'source-subtitle-revisions' || "${requested_scope}"
       network_source_dirty=1
     fi
   fi
-  compose_files+=(--file "${SCRIPT_DIR}/network-reference-deletion.compose.yml")
+  compose_files+=(--file "${SCENARIO_DIR}/network-reference-deletion.compose.yml")
 fi
 if [[ "${requested_scope}" = 'youtube-conversion-cli' ]]; then
   compose_files+=(--file "${SCRIPT_DIR}/youtube-conversion-cli.compose.yml")
 fi
 if [[ "${requested_scope}" = 'network-owned-marker-cli' || "${requested_scope}" = 'network-owned-alias-maintenance' ]]; then
-  compose_files+=(--file "${SCRIPT_DIR}/network-owned-marker-cli.compose.yml")
+  compose_files+=(--file "${SCENARIO_DIR}/network-owned-marker-cli.compose.yml")
 fi
 if [[ "${requested_scope}" = 'network-owned-alias-maintenance' ]]; then
-  test -r "${SCRIPT_DIR}/network-owned-youtube-alias-rehearsal.php" || {
+  test -r "${SCENARIO_DIR}/network-owned-youtube-alias-rehearsal.php" || {
     printf '%s\n' 'The owned-alias scope requires its fixed native fixture.' >&2
     exit 1
   }
-  test -r "${SCRIPT_DIR}/network-owned-maintenance-witness-rehearsal.php" || {
+  test -r "${SCENARIO_DIR}/network-owned-maintenance-witness-rehearsal.php" || {
     printf '%s\n' 'The owned-alias scope requires its finite owner-witness fixture.' >&2
     exit 1
   }
@@ -360,18 +430,18 @@ if [[ "${requested_scope}" = 'network-owned-alias-maintenance' ]]; then
       exit 1
     }
   done
-  compose_files+=(--file "${SCRIPT_DIR}/network-owned-alias-maintenance.compose.yml")
+  compose_files+=(--file "${SCENARIO_DIR}/network-owned-alias-maintenance.compose.yml")
 fi
 if [[ "${requested_scope}" = 'language-registry-save' ]]; then
   language_registry_network_dir="${PROJECT_ROOT}/../iarf_network/wp-content/plugins/iarf-network"
-  test -r "${SCRIPT_DIR}/language-registry-save-rehearsal.php" \
-    && test -r "${SCRIPT_DIR}/language-registry-save.compose.yml" \
+  test -r "${SCENARIO_DIR}/language-registry-save-rehearsal.php" \
+    && test -r "${SCENARIO_DIR}/language-registry-save.compose.yml" \
     && test -r "${language_registry_network_dir}/inc/lms/services/class-language-registry.php" \
     && test -r "${language_registry_network_dir}/inc/class-database-transaction-control.php" || {
       printf '%s\n' 'The language-registry scope requires its fixed fixture and the two passive Network declarations.' >&2
       exit 1
     }
-  compose_files+=(--file "${SCRIPT_DIR}/language-registry-save.compose.yml")
+  compose_files+=(--file "${SCENARIO_DIR}/language-registry-save.compose.yml")
 fi
 readonly -a compose_files
 readonly network_plugin_dir language_registry_network_dir network_source_revision network_source_dirty
@@ -466,44 +536,45 @@ FL_EDITORIAL_SOURCE_DIRTY=${source_dirty}
 FL_EDITORIAL_REHEARSAL_SCOPE=${requested_scope}
 FL_EDITORIAL_NETWORK_PLUGIN_DIR=${network_plugin_dir}
 FL_EDITORIAL_LANGUAGE_REGISTRY_NETWORK_DIR=${language_registry_network_dir}
-FL_EDITORIAL_NETWORK_FIXTURE=${SCRIPT_DIR}/network-reference-deletion-rehearsal.php
+FL_EDITORIAL_LANGUAGE_REGISTRY_FIXTURE=${SCENARIO_DIR}/language-registry-save-rehearsal.php
+FL_EDITORIAL_NETWORK_FIXTURE=${SCENARIO_DIR}/network-reference-deletion-rehearsal.php
 FL_EDITORIAL_CANONICAL_SUBTITLE_RETIREMENT_FIXTURE=${SCRIPT_DIR}/canonical-subtitle-reference-retirement-rehearsal.php
-FL_EDITORIAL_NETWORK_WORKING_MEDIA_REFERENCE_FIXTURE=${SCRIPT_DIR}/network-working-media-reference-rehearsal.php
-FL_EDITORIAL_NETWORK_SYLLABUS_REFERENCE_FIXTURE=${SCRIPT_DIR}/network-syllabus-reference-rehearsal.php
-FL_EDITORIAL_NETWORK_SUBTITLE_FINALIZATION_FIXTURE=${SCRIPT_DIR}/network-subtitle-finalization-rehearsal.php
+FL_EDITORIAL_NETWORK_WORKING_MEDIA_REFERENCE_FIXTURE=${SCENARIO_DIR}/network-working-media-reference-rehearsal.php
+FL_EDITORIAL_NETWORK_SYLLABUS_REFERENCE_FIXTURE=${SCENARIO_DIR}/network-syllabus-reference-rehearsal.php
+FL_EDITORIAL_NETWORK_SUBTITLE_FINALIZATION_FIXTURE=${SCENARIO_DIR}/network-subtitle-finalization-rehearsal.php
 FL_EDITORIAL_PREPARED_SOURCE_SUBTITLE_AUTHORITY_FIXTURE=${SCRIPT_DIR}/prepared-source-subtitle-authority-rehearsal.php
-FL_EDITORIAL_NETWORK_PUBLICATION_REFERENCE_FIXTURE=${SCRIPT_DIR}/network-publication-reference-rehearsal.php
-FL_EDITORIAL_NETWORK_SNAPSHOT_FIXTURE=${SCRIPT_DIR}/network-reference-snapshot-rehearsal.php
-FL_EDITORIAL_NETWORK_RECONCILIATION_FIXTURE=${SCRIPT_DIR}/network-retained-reconciliation-rehearsal.php
-FL_EDITORIAL_NETWORK_IMPORT_FIXTURE=${SCRIPT_DIR}/network-import-atomic-rehearsal.php
-FL_EDITORIAL_NETWORK_IMPORT_TYPE_FIXTURE=${SCRIPT_DIR}/network-import-type-rehearsal.php
-FL_EDITORIAL_NETWORK_IMPORT_CREDIT_FIXTURE=${SCRIPT_DIR}/network-import-credit-rehearsal.php
-FL_EDITORIAL_NETWORK_IMPORT_CREDIT_RACE_FIXTURE=${SCRIPT_DIR}/network-import-credit-races.php
-FL_EDITORIAL_NETWORK_INSTRUCTOR_PROJECTION_FIXTURE=${SCRIPT_DIR}/network-instructor-projection-rehearsal.php
-FL_EDITORIAL_NETWORK_CONTRIBUTOR_ENROLLMENT_FIXTURE=${SCRIPT_DIR}/network-contributor-enrollment-rehearsal.php
-FL_EDITORIAL_NETWORK_CONTRIBUTOR_CLASSIFICATION_FIXTURE=${SCRIPT_DIR}/network-contributor-classification-rehearsal.php
-FL_EDITORIAL_NETWORK_CONTRIBUTOR_PROFILE_FIXTURE=${SCRIPT_DIR}/network-contributor-profile-rehearsal.php
-FL_EDITORIAL_NETWORK_WITHDRAWAL_FIXTURE=${SCRIPT_DIR}/network-publication-withdrawal-rehearsal.php
-FL_EDITORIAL_NETWORK_COURSE_DELETION_REFERENCE_FIXTURE=${SCRIPT_DIR}/network-course-deletion-reference-rehearsal.php
+FL_EDITORIAL_NETWORK_PUBLICATION_REFERENCE_FIXTURE=${SCENARIO_DIR}/network-publication-reference-rehearsal.php
+FL_EDITORIAL_NETWORK_SNAPSHOT_FIXTURE=${SCENARIO_DIR}/network-reference-snapshot-rehearsal.php
+FL_EDITORIAL_NETWORK_RECONCILIATION_FIXTURE=${SCENARIO_DIR}/network-retained-reconciliation-rehearsal.php
+FL_EDITORIAL_NETWORK_IMPORT_FIXTURE=${SCENARIO_DIR}/network-import-atomic-rehearsal.php
+FL_EDITORIAL_NETWORK_IMPORT_TYPE_FIXTURE=${SCENARIO_DIR}/network-import-type-rehearsal.php
+FL_EDITORIAL_NETWORK_IMPORT_CREDIT_FIXTURE=${SCENARIO_DIR}/network-import-credit-rehearsal.php
+FL_EDITORIAL_NETWORK_IMPORT_CREDIT_RACE_FIXTURE=${SCENARIO_DIR}/network-import-credit-races.php
+FL_EDITORIAL_NETWORK_INSTRUCTOR_PROJECTION_FIXTURE=${SCENARIO_DIR}/network-instructor-projection-rehearsal.php
+FL_EDITORIAL_NETWORK_CONTRIBUTOR_ENROLLMENT_FIXTURE=${SCENARIO_DIR}/network-contributor-enrollment-rehearsal.php
+FL_EDITORIAL_NETWORK_CONTRIBUTOR_CLASSIFICATION_FIXTURE=${SCENARIO_DIR}/network-contributor-classification-rehearsal.php
+FL_EDITORIAL_NETWORK_CONTRIBUTOR_PROFILE_FIXTURE=${SCENARIO_DIR}/network-contributor-profile-rehearsal.php
+FL_EDITORIAL_NETWORK_WITHDRAWAL_FIXTURE=${SCENARIO_DIR}/network-publication-withdrawal-rehearsal.php
+FL_EDITORIAL_NETWORK_COURSE_DELETION_REFERENCE_FIXTURE=${SCENARIO_DIR}/network-course-deletion-reference-rehearsal.php
 FL_EDITORIAL_NETWORK_WITHDRAWAL_DB=${SCRIPT_DIR}/class-editorial-publication-withdrawal-db.php
-FL_EDITORIAL_NETWORK_MEDIA_ADMISSION_FIXTURE=${SCRIPT_DIR}/network-media-transaction-admission-rehearsal.php
-FL_EDITORIAL_NETWORK_MEDIA_COMPLETION_FIXTURE=${SCRIPT_DIR}/network-media-transaction-completion-rehearsal.php
+FL_EDITORIAL_NETWORK_MEDIA_ADMISSION_FIXTURE=${SCENARIO_DIR}/network-media-transaction-admission-rehearsal.php
+FL_EDITORIAL_NETWORK_MEDIA_COMPLETION_FIXTURE=${SCENARIO_DIR}/network-media-transaction-completion-rehearsal.php
 FL_EDITORIAL_NETWORK_MEDIA_COMPLETION_DB=${SCRIPT_DIR}/class-editorial-media-transaction-db.php
-FL_EDITORIAL_NETWORK_PUBLICATION_PERSISTENCE_FIXTURE=${SCRIPT_DIR}/network-publication-persistence-rehearsal.php
+FL_EDITORIAL_NETWORK_PUBLICATION_PERSISTENCE_FIXTURE=${SCENARIO_DIR}/network-publication-persistence-rehearsal.php
 FL_EDITORIAL_NETWORK_PUBLICATION_PERSISTENCE_DB=${SCRIPT_DIR}/class-editorial-publication-persistence-db.php
-FL_EDITORIAL_NETWORK_PUBLICATION_INVERSE_FIXTURE=${SCRIPT_DIR}/network-publication-inverse-retention-rehearsal.php
+FL_EDITORIAL_NETWORK_PUBLICATION_INVERSE_FIXTURE=${SCENARIO_DIR}/network-publication-inverse-retention-rehearsal.php
 FL_EDITORIAL_NETWORK_PUBLICATION_INVERSE_DB=${SCRIPT_DIR}/class-editorial-publication-inverse-db.php
-FL_EDITORIAL_NETWORK_CANONICAL_DELIVERY_FIXTURE=${SCRIPT_DIR}/network-canonical-delivery-rehearsal.php
-FL_EDITORIAL_NETWORK_MEDIA_ADOPTION_FIXTURE=${SCRIPT_DIR}/network-media-adoption-authority-rehearsal.php
-FL_EDITORIAL_NETWORK_HISTORICAL_OWNER_FIXTURE=${SCRIPT_DIR}/network-historical-owner-publication-rehearsal.php
-FL_EDITORIAL_NETWORK_SHARED_ROOT_FIXTURE=${SCRIPT_DIR}/network-shared-root-publication-rehearsal.php
+FL_EDITORIAL_NETWORK_CANONICAL_DELIVERY_FIXTURE=${SCENARIO_DIR}/network-canonical-delivery-rehearsal.php
+FL_EDITORIAL_NETWORK_MEDIA_ADOPTION_FIXTURE=${SCENARIO_DIR}/network-media-adoption-authority-rehearsal.php
+FL_EDITORIAL_NETWORK_HISTORICAL_OWNER_FIXTURE=${SCENARIO_DIR}/network-historical-owner-publication-rehearsal.php
+FL_EDITORIAL_NETWORK_SHARED_ROOT_FIXTURE=${SCENARIO_DIR}/network-shared-root-publication-rehearsal.php
 FL_EDITORIAL_NETWORK_SHARED_ROOT_DB=${SCRIPT_DIR}/class-editorial-shared-root-db.php
 FL_MEDIA_ADOPTION_EXPECT_PREIMAGE=${media_adoption_preimage}
-FL_EDITORIAL_NETWORK_CROSS_REFERENCE_FIXTURE=${SCRIPT_DIR}/network-cross-reference-authority-rehearsal.php
-FL_EDITORIAL_NETWORK_OWNED_MARKER_FIXTURE=${SCRIPT_DIR}/network-owned-marker-maintenance-rehearsal.php
-FL_EDITORIAL_NETWORK_OWNED_MARKER_CLI_FIXTURE=${SCRIPT_DIR}/network-owned-marker-cli-rehearsal.php
-FL_EDITORIAL_NETWORK_OWNED_ALIAS_FIXTURE=${SCRIPT_DIR}/network-owned-youtube-alias-rehearsal.php
-FL_EDITORIAL_NETWORK_OWNED_WITNESS_FIXTURE=${SCRIPT_DIR}/network-owned-maintenance-witness-rehearsal.php
+FL_EDITORIAL_NETWORK_CROSS_REFERENCE_FIXTURE=${SCENARIO_DIR}/network-cross-reference-authority-rehearsal.php
+FL_EDITORIAL_NETWORK_OWNED_MARKER_FIXTURE=${SCENARIO_DIR}/network-owned-marker-maintenance-rehearsal.php
+FL_EDITORIAL_NETWORK_OWNED_MARKER_CLI_FIXTURE=${SCENARIO_DIR}/network-owned-marker-cli-rehearsal.php
+FL_EDITORIAL_NETWORK_OWNED_ALIAS_FIXTURE=${SCENARIO_DIR}/network-owned-youtube-alias-rehearsal.php
+FL_EDITORIAL_NETWORK_OWNED_WITNESS_FIXTURE=${SCENARIO_DIR}/network-owned-maintenance-witness-rehearsal.php
 FL_CROSS_REFERENCE_EXPECT_PREIMAGE=${cross_reference_preimage}
 FL_EDITORIAL_NETWORK_SOURCE_REVISION=${network_source_revision}
 FL_EDITORIAL_NETWORK_SOURCE_DIRTY=${network_source_dirty}
@@ -595,7 +666,11 @@ EOF
     printf 'Disposable native-trigger admission verified.\n' >>"${log_file}"
   fi
 
-  local fixture_timeout=120s
+  # A hang guard, not a speed check. With the database in memory the all scope
+  # needs about 90 s of fixture time on a quiet workstation; at load 42 it
+  # outran 120 s (20 Dec 2026). Each family's own races are bounded, the family
+  # lines show where a run stopped, and the sessions are recorded before the limit.
+  local fixture_timeout=300s
   # Import races and the expanded reference/finalization census need a longer
   # aggregate allowance on a cold disposable database.
   # Individual lock/race deadlines remain independently bounded in each fixture.
@@ -607,14 +682,45 @@ EOF
   if [[ "${requested_scope}" = 'network-import-atomic' ]]; then
     fixture_timeout=600s
   fi
-  if timeout --signal=TERM --kill-after=5s "${fixture_timeout}" docker compose --project-name "${project}" --env-file "${env_file}" "${compose_files[@]}" run --rm --no-deps fixture >>"${log_file}" 2>&1; then
-    :
-  else
-    local fixture_status=$?
+  # A metadata lock wait (DDL behind another connection's open transaction)
+  # otherwise waits for a year and turns a failing family into a silent hang.
+  # shellcheck disable=SC2016
+  if ! compose exec --no-TTY db sh -eu -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" "$1" --batch --skip-column-names -uroot -e "SET GLOBAL lock_wait_timeout=90"' sh "${db_client}" >>"${log_file}" 2>&1; then
+    printf 'Disposable metadata lock timeout could not be set (project=%s; inspect %s).\n' "${project}" "${log_file}" >&2
+    return 1
+  fi
+
+  # Shortly before the time limit, record what the database is doing, while the
+  # fixture's connections still exist; it joins the log only if the run fails.
+  local sessions_file="${log_file}.sessions"
+  local limit_seconds=${fixture_timeout%s}
+  (
+    sleeper=''
+    trap 'kill "${sleeper}" 2>/dev/null; exit 0' TERM
+    sleep "$((limit_seconds - 10))" &
+    sleeper=$!
+    wait "${sleeper}"
+    # Bounded: the trap above waits for a foreground command, so a stalled
+    # diagnostic would otherwise hold the runner after the fixture's limit.
+    # shellcheck disable=SC2016
+    timeout --kill-after=2s 20s docker compose --project-name "${project}" --env-file "${env_file}" "${compose_files[@]}" exec --no-TTY db sh -eu -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" "$1" -uroot -e "SHOW FULL PROCESSLIST; SHOW ENGINE INNODB STATUS\G"' sh "${db_client}" >"${sessions_file}" 2>&1 || true
+  ) </dev/null >/dev/null 2>&1 &
+  local watchdog_pid=$!
+  local fixture_status=0
+  timeout --signal=TERM --kill-after=5s "${fixture_timeout}" docker compose --project-name "${project}" --env-file "${env_file}" "${compose_files[@]}" run --rm --no-deps fixture >>"${log_file}" 2>&1 || fixture_status=$?
+  kill "${watchdog_pid}" 2>/dev/null || true
+  wait "${watchdog_pid}" 2>/dev/null || true
+  if [ "${fixture_status}" -ne 0 ]; then
     printf 'Editorial fixture failed (project=%s; exit=%s; inspect %s).\n' "${project}" "${fixture_status}" "${log_file}" >&2
+    if [ -s "${sessions_file}" ]; then
+      printf '%s\n' '--- Database sessions 10 s before the time limit ---' >>"${log_file}"
+      cat -- "${sessions_file}" >>"${log_file}"
+    fi
+    rm -f -- "${sessions_file}"
     compose logs --no-color db wordpress fixture >>"${log_file}" 2>&1 || true
     return 1
   fi
+  rm -f -- "${sessions_file}"
 
   local result_line
   result_line="$(tail -n 1 -- "${log_file}")"

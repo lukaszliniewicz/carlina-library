@@ -305,6 +305,21 @@ export function decodeText(buffer) {
     return buffer.toString('utf8');
 }
 
+// Absolute or escaping symlink targets are refused wherever the link would
+// be published. The kind names the target so tree diagnostics can show it
+// masked; callers that print it themselves mask it too.
+export function symlinkTargetFailures(rootDir, relPath, target) {
+    if (path.isAbsolute(target)) {
+        return [{ path: relPath, kind: `absolute symlink (${target})`, lines: [] }];
+    }
+    const resolved = path.resolve(rootDir, path.dirname(relPath), target);
+    const relative = path.relative(path.resolve(rootDir), resolved);
+    if (relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+        return [{ path: relPath, kind: `symlink escapes tree (${target})`, lines: [] }];
+    }
+    return [];
+}
+
 export async function scanTree(
     rootDir,
     relFiles,
@@ -332,23 +347,7 @@ export async function scanTree(
             // tree; scan the target string itself, which is what would be
             // published, and never follow the link to read another file.
             const target = await readlink(absolute);
-            if (path.isAbsolute(target)) {
-                failures.push({ path: relPath, kind: `absolute symlink (${target})`, lines: [] });
-            } else {
-                const resolved = path.resolve(rootDir, path.dirname(relPath), target);
-                const relative = path.relative(path.resolve(rootDir), resolved);
-                if (
-                    relative === '..' ||
-                    relative.startsWith(`..${path.sep}`) ||
-                    path.isAbsolute(relative)
-                ) {
-                    failures.push({
-                        path: relPath,
-                        kind: `symlink escapes tree (${target})`,
-                        lines: [],
-                    });
-                }
-            }
+            failures.push(...symlinkTargetFailures(rootDir, relPath, target));
             failures.push(
                 ...scanText(relPath, target, { allowListed, fullyExempt, checks, allowedEmails }),
             );
@@ -410,7 +409,10 @@ export function parsePrivatePatterns(text, label = 'private patterns') {
     } catch (error) {
         throw new Error(`${label} is not valid JSON: ${error.message}`);
     }
-    return compileChecks(parsed?.checks ?? [], 'checks');
+    if (parsed === null || typeof parsed !== 'object' || !Array.isArray(parsed.checks)) {
+        throw new Error(`${label} must be a JSON object with a checks array.`);
+    }
+    return compileChecks(parsed.checks, 'checks');
 }
 
 export async function loadPrivatePatterns(filePath) {

@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { readFile, readdir } from 'node:fs/promises';
 import test from 'node:test';
+import { matchesAny, parsePatterns } from '../scripts/public-tree/scan.mjs';
 
 const root = new URL('../', import.meta.url);
 const require = createRequire(import.meta.url);
@@ -549,10 +550,14 @@ test('the PHP CI lane audits dependencies and runs bounded PHPStan', async () =>
 });
 
 test('the local shell command covers every tracked shell script', async () => {
-    const [packageSource, workflow] = await Promise.all([
+    const [packageSource, workflow, publicTreeExclusions] = await Promise.all([
         readFile(new URL('package.json', root), 'utf8'),
         readFile(new URL('.github/workflows/quality.yml', root), 'utf8'),
+        readFile(new URL('scripts/public-tree/exclude.txt', root), 'utf8'),
     ]);
+    // The workflow runs in the public repository, which has no private scripts; the
+    // exporter strips them from package.json, so check:shell may name them.
+    const privatePatterns = parsePatterns(publicTreeExclusions);
     const packageJson = JSON.parse(packageSource);
     const trackedScripts = execFileSync('git', ['ls-files', '*.sh'], {
         cwd: new URL('.', root),
@@ -582,7 +587,9 @@ test('the local shell command covers every tracked shell script', async () => {
     );
     for (const script of trackedScripts) {
         assert.match(shellCommand, new RegExp(`(?:^| )${script}(?: |$)`));
-        assert.match(workflow, new RegExp(`(?:^|\\s)${script}(?:\\s|$)`));
+        if (!matchesAny(privatePatterns, script)) {
+            assert.match(workflow, new RegExp(`(?:^|\\s)${script}(?:\\s|$)`));
+        }
     }
     assert.equal(packageJson.scripts['check:workflows'], 'actionlint -no-color');
 });

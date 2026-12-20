@@ -98,7 +98,8 @@ node scripts/public-tree/guard.mjs --tree [<dir>] [--range <base>..<head>] [--id
 `--tree` checks tracked files in a Git work tree (every file in a plain
 directory such as an export). `--range` checks each commit's message and the
 lines it adds, so a value added and removed in the same push is still caught;
-a zero base (a new branch) checks the commits no remote-tracking ref reaches.
+a zero base (a new branch) checks the commits no remote-tracking ref reaches,
+ignoring a remote-tracking ref at the pushed head itself.
 `--identity` additionally requires the author and committer to be listed in
 `allowed-identities.txt` and the message to carry no AI attribution.
 `--patterns` applies a private-patterns document (the same format as
@@ -106,10 +107,12 @@ a zero base (a new branch) checks the commits no remote-tracking ref reaches.
 names the rule and a masked excerpt, never the matched value.
 
 The tracked pre-push hook (`npm run hooks:install` sets
-`core.hooksPath=scripts/hooks` for this clone) runs the guard with
-`--identity`, and with `--patterns` when `$CARLINA_PRIVATE_PATTERNS` or the
-sibling `../free_library_ops` checkout provides the private patterns. If
-either is expected but the file is unusable, the push is refused.
+`core.hooksPath=scripts/hooks` for this clone; an existing hooks setup is
+left unchanged with a note on chaining the guard) runs the guard with
+`--identity` and `--patterns` only when it finds a private-pattern source:
+`$CARLINA_PRIVATE_PATTERNS` or the sibling `../free_library_ops` checkout.
+Without one it runs the generic checks alone and says so. If a source is
+expected but the file is unusable, the push is refused.
 
 CI (`.github/workflows/quality.yml`, public repository only) runs `--tree` and
 `--range` without `--identity` or `--patterns`: outside contributors commit
