@@ -1,7 +1,7 @@
 {
     "schema_version": 1,
     "source_ref": "HEAD",
-    "source_commit": "07227a486479548405bf38a24d0e5c9901d4de1d",
+    "source_commit": "7835cad5e869a8f331f11d7035515d7a5065287a",
     "files": [
         {
             "path": ".coderabbit.yaml",
@@ -5327,8 +5327,8 @@
             "path": "scripts/public-tree/guard.mjs",
             "type": "file",
             "mode": "0644",
-            "size": 28053,
-            "sha256": "4e313bca6081733a7f8ddca6f83565c42826e80c19f4383523a7075def10000f"
+            "size": 28249,
+            "sha256": "5c8a693c0564e8375f6edc32adc11226fe0e731c1eae34eb005cae981aeed87c"
         },
         {
             "path": "scripts/public-tree/guard.test.mjs",
@@ -14084,8 +14084,8 @@
             "path": "tests/integration/run-editorial-command-rehearsal.sh",
             "type": "file",
             "mode": "0755",
-            "size": 41293,
-            "sha256": "e072196149e58df6cd9141a74e8cc97eed0349c6aaf6267620294f7dc56652f1"
+            "size": 41554,
+            "sha256": "119e74ecf651d44b704540b3869dcf2bf72df6c64f328a4b02107165c6380ec5"
         },
         {
             "path": "tests/integration/run-file-command-rehearsal.sh",

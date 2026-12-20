@@ -382,14 +382,16 @@ async function blobAt(repoRoot, commit, relPath) {
     if (commit === EMPTY_TREE) {
         return Buffer.alloc(0);
     }
-    try {
-        return await git(repoRoot, ['cat-file', 'blob', `${commit}:${relPath}`], {
-            encoding: 'buffer',
-        });
-    } catch {
-        // A path absent on that side (a new or deleted file) has no lines.
+    // A path absent on that side (a new or deleted file) has no lines. Any other
+    // failure, such as a blob over the read limit, must stop the check rather
+    // than pass it off as an empty file.
+    const entry = await git(repoRoot, ['ls-tree', '-z', commit, '--', relPath]);
+    if ('' === entry) {
         return Buffer.alloc(0);
     }
+    return await git(repoRoot, ['cat-file', 'blob', `${commit}:${relPath}`], {
+        encoding: 'buffer',
+    });
 }
 
 // Paths whose committed entry is a symlink after this commit, from the raw

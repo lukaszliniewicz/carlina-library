@@ -700,8 +700,10 @@ EOF
     sleep "$((limit_seconds - 10))" &
     sleeper=$!
     wait "${sleeper}"
+    # Bounded: the trap above waits for a foreground command, so a stalled
+    # diagnostic would otherwise hold the runner after the fixture's limit.
     # shellcheck disable=SC2016
-    compose exec --no-TTY db sh -eu -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" "$1" -uroot -e "SHOW FULL PROCESSLIST; SHOW ENGINE INNODB STATUS\G"' sh "${db_client}" >"${sessions_file}" 2>&1 || true
+    timeout --kill-after=2s 20s docker compose --project-name "${project}" --env-file "${env_file}" "${compose_files[@]}" exec --no-TTY db sh -eu -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" "$1" -uroot -e "SHOW FULL PROCESSLIST; SHOW ENGINE INNODB STATUS\G"' sh "${db_client}" >"${sessions_file}" 2>&1 || true
   ) </dev/null >/dev/null 2>&1 &
   local watchdog_pid=$!
   local fixture_status=0
