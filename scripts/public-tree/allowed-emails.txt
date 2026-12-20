@@ -4,3 +4,4 @@
 # userinfo are always accepted; files that reproduce upstream licence
 # contacts (lockfiles, third-party notices, licences) are exempt by path.
 # A real project address belongs here with the reason it is public.
+support@github.com    # GitHub's own address, in the Signed-off-by trailer of every Dependabot commit

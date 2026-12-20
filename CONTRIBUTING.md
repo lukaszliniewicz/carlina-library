@@ -40,8 +40,10 @@ to verify a download.
 
 ## Changing dependencies and licences
 
-When `package-lock.json` or `free-library/composer.lock` changes, regenerate
-the lock-derived inventory and review the result:
+When a shipped dependency changes (a non-development entry in
+`package-lock.json`, or `free-library/composer.lock`), regenerate the
+lock-derived inventory and review the result. A development-only update or a
+version bump of the project itself leaves it current:
 
 ```sh
 npm run inventory:third-party
