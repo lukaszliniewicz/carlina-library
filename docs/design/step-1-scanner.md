@@ -66,7 +66,7 @@ Out of this step: writing to Nextcloud or S3, extracting archives, deleting orig
 | Piece | Status today | In step 1 |
 | --- | --- | --- |
 | Source tables (21, schema 11) | installed only by WP-CLI (ADR-0026) | used; installed on first use through a confirmed action |
-| Source registry, configurations | built, unused | used for all three kinds, as they are |
+| Source registry, configurations | built, unused; the local configuration accepts only a root alias | used for all three kinds; the local configuration gains a folder under the root |
 | Secret store (XChaCha20-Poly1305) | built, no key provider | used as it is; key provider added |
 | Source interface `Free_Library_Catalogue_Source` | built, local implementation | extended (readiness, ranged reads); WebDAV and S3 implement it |
 | `source_objects`, identity by source and locator | built, unused | used unchanged; the provider file id is stored as an indexed attribute |
@@ -108,9 +108,12 @@ Back ends:
 
 - **Server folders.** The existing allowlist and enumerator. Roots come from a constant in `wp-config.php`, read where
   the allowlist is composed, for example `define( 'CARLINA_LIBRARY_SOURCE_ROOTS', array( 'books' => '/path/to/books' ) );`.
-  The allowlist already walks each component with `lstat`, refuses links anywhere and checks `realpath()`
-  containment. Refused at composition: a root inside or containing `ABSPATH` or the library's protected storage, and
-  a root with Nextcloud's data marker (`.ncdata`, or the older `.ocdata`) in it or above it.
+  A source is a root alias plus the folder chosen under it in the tree; its configuration stores both (today it
+  accepts only the alias), and discovery, `stat()` and reads are confined to that folder. The allowlist already walks
+  each component with `lstat`, refuses links anywhere and checks `realpath()` containment. Refused at composition: a
+  root inside or containing `ABSPATH` or the library's protected storage, and a root with Nextcloud's data marker
+  (`.ncdata`, or the older `.ocdata`) in it or above it. Below the root, traversal and path resolution, the spool
+  path included, refuse to enter a directory that holds either marker and record it as a finding.
 - **Nextcloud and other WebDAV servers.** A client of our own over the WordPress HTTP API, one request at a time:
   PROPFIND with `Depth: 1`, depth first in the cursor shape the local enumerator already uses (a bounded stack of
   folder frames), asking for `getetag`, `getlastmodified`, `getcontentlength`, `resourcetype`, `oc:fileid`, `oc:size`
@@ -161,7 +164,8 @@ Pruning saves the most work on Nextcloud and can also hide changes, so it is fen
   subtrees are listed next time.
 - Folders at or below a mount whose `nc:mount-type` is `shared`, `group` or `external` are always listed: Nextcloud
   propagates changes unreliably there (its admin manual calls detection on external storage unreliable for deep
-  hierarchies).
+  hierarchies). Each completed full listing also records which folders contain such a mount at any depth, and those
+  ancestors are never skipped either, since their own tags may not move when something inside the mount changes.
 - Every seventh scan of a source, or a scan the person starts with "Scan everything", lists every folder.
 - A generic WebDAV server, or one that did not report folder change tags at connection, is always listed in full.
 
@@ -247,10 +251,12 @@ the review are remembered for later scans of the same objects.
 
 ### Applying a proposal
 
-- **No duplicates on retry.** Applying writes a reservation row unique per proposal (and the proposal revision the
-  person saw) before calling `Free_Library_Item_Write_Service::create_item()`, and completes it with the item's id.
-  A retried job reads the reservation and resumes instead of creating a second draft. A proposal changed by a later
-  scan since the person saw it is not applied; the row is shown again.
+- **No duplicates on retry.** `Free_Library_Item_Write_Service::create_item()` gains an optional creation key,
+  stored with the item in the same write under a unique constraint; when the key already exists it returns that item
+  instead of creating another. Applying passes the proposal's key, so a retry after a crash at any point, including
+  after the draft was written and before the job recorded it, finds the draft. A reservation row unique per proposal
+  (with the proposal revision the person saw) records the rest of the job's progress: versions, links, cover. A
+  proposal changed by a later scan since the person saw it is not applied; the row is shown again.
 - **Who.** The job runs as the person who decided (the current user is set to them), so the draft's owner and its
   history are right even under cron.
 - **The draft.** `status` `draft`: title, authors (the writer already resolves existing records or creates them by
@@ -346,12 +352,14 @@ E1 runs alongside steps 4 to 6 and decides whether a compiled helper earns its p
   scan: no duplicate item, no lost link, every link's content as accepted or a proposal saying otherwise, nothing
   missing that is still present, and an unchanged rescan writing nothing but its session.
 - Rules as unit tests: the change ladder; the same-second guard; grouping, including conflicting identifiers; the
-  move rule and its one-to-one limit; the brake after matching; staged folder tags; the reservation on retry.
+  move rule and its one-to-one limit; the brake after matching; staged folder tags and never-skipped ancestors of
+  unreliable mounts; a crash between writing the draft and recording it, and every other retry of apply.
 - WebDAV: recorded responses in unit tests; `rclone serve webdav` in CI for a generic server; a real Nextcloud
   container at the train gate, since only a real server shows ETag propagation, shared and external mounts, and
   what an unavailable mount looks like in a listing.
 - S3: MinIO in CI, including a dropped continuation token.
-- Security: path traversal and link escape, `.ncdata` and `.ocdata` refusal, roots overlapping `ABSPATH` or the
+- Security: path traversal and link escape, `.ncdata` and `.ocdata` refusal at the root and in a child folder (on
+  both the walk and the spool path), a selected folder that cannot be escaped by `stat()` or reads, roots overlapping `ABSPATH` or the
   protected storage, XML entities, ZIP bombs, refused redirects and private addresses, a rebinding name, secrets
   never in responses or logs.
 - Performance: flat memory across 100,000 entries; E1's numbers recorded in the plan.

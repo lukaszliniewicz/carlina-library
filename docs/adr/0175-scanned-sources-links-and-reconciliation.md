@@ -45,16 +45,20 @@ The source foundation built earlier was checked against that journey:
    missing, whichever is smaller, marks none and asks. A missing mark clears itself when the file returns. Scans
    never delete.
 4. **Folder change tags.** Tags are staged in the scan and promoted only when it completes. Folders at or below
-   shared, group or external Nextcloud mounts are always listed, every seventh scan lists everything, and servers
-   without reliable tags are always listed in full.
-5. **Applying a proposal.** A reservation row unique per proposal, written before the draft is created and completed
-   with its id, makes a retry resume instead of duplicating. The job runs as the person who decided. A proposal
-   changed since that person saw it is not applied.
+   shared, group or external Nextcloud mounts, and every folder that contains one at any depth, are always listed;
+   every seventh scan lists everything, and servers without reliable tags are always listed in full.
+5. **Applying a proposal.** The item write service gains an optional creation key, stored with the item in the same
+   write under a unique constraint, and returns the existing item when the key is already present; applying passes
+   the proposal's key, so a retry after a crash at any point finds the draft instead of creating another. A
+   reservation row per proposal records the rest of the job's progress. The job runs as the person who decided. A
+   proposal changed since that person saw it is not applied.
 6. **After creation, scans never rewrite an item**, drafts included; changed metadata is a suggestion. Changed bytes
    under a published item are held, and the version says it is waiting for review, until a person accepts them; for
    drafts and private items the link follows the file and a suggestion records it.
 7. **Configuration.** Folder roots come only from `CARLINA_LIBRARY_SOURCE_ROOTS` in `wp-config.php`; a root inside or
-   containing `ABSPATH` or the protected storage, or holding Nextcloud's data marker, is refused. Credentials for
+   containing `ABSPATH` or the protected storage, or with Nextcloud's data marker in it or above it, is refused, and
+   traversal and path resolution never enter a directory below the root that holds the marker. A server-folder
+   source is a root alias plus a folder under it, and its reads are confined to that folder. Credentials for
    Nextcloud and S3 need `CARLINA_LIBRARY_SECRETS_KEY` in `wp-config.php`; there is no fallback derived from the
    salts. Private-network endpoints need `CARLINA_LIBRARY_ALLOWED_HOSTS`. Online DOI and ISBN lookups are off by
    default and offered per source. The source tables are created on first use through a confirmed action, not on
