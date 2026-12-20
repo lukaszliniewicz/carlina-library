@@ -359,6 +359,23 @@ test('a UTF-16 file added and removed in the range is decoded before scanning', 
     assert.ok(!`${result.stdout}${result.stderr}`.includes('/home/operator'));
 });
 
+test('a UTF-16 file that replaces a directory is scanned against no previous content', async (t) => {
+    const repo = await createRepo(t);
+    const base = await commit(repo, 'base', { files: { 'notes.txt/child': 'plain\n' } });
+    await rm(path.join(repo, 'notes.txt'), { recursive: true });
+    await commit(repo, 'replace the directory', {
+        files: {
+            'notes.txt': Buffer.from('\uFEFFDeploy to /home/operator/secret\n', 'utf16le'),
+        },
+    });
+
+    const result = await runGuard(repo, ['--range', `${base}..HEAD`]);
+
+    assert.equal(result.code, 1, result.stdout + result.stderr);
+    assert.match(result.stdout, /notes\.txt line 1/);
+    assert.ok(!`${result.stdout}${result.stderr}`.includes('/home/operator'));
+});
+
 test('a binary rename is not retried at /dev/null', async (t) => {
     const repo = await createRepo(t);
     const base = await commit(repo, 'base', { files: { 'old.custom': 'a\0b\0c' } });
