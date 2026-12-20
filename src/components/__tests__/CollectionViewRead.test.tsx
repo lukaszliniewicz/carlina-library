@@ -17,6 +17,7 @@ jest.mock('../../utils/libraryReadRequest', () => ({
 }));
 jest.mock('react-router-dom', () => ({
     useParams: () => ({ slug: mockRoute.slug }),
+    useLocation: () => ({ key: mockRoute.key }),
     Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,
 }));
 jest.mock('../../contexts/SettingsContext', () => ({ useSettings: () => mockSettings }));
@@ -72,7 +73,8 @@ const mockedFetch =
     jest.mocked<(options: Parameters<typeof libraryReadRequest>[0]) => Promise<unknown>>(
         libraryReadRequest,
     );
-const mockRoute = { slug: 'one' };
+const mockRoute = { slug: 'one', key: 'entry-0' };
+let entryCounter = 0;
 const mockSettings = {
     rest_url: 'https://example.test/wp-json/free-library/v1/',
     is_logged_in: false,
@@ -125,6 +127,8 @@ beforeEach(() => {
     document.body.innerHTML = '<div id="collection-test"></div>';
     root = createRoot(required(document.getElementById('collection-test')));
     mockRoute.slug = 'one';
+    entryCounter += 1;
+    mockRoute.key = `entry-${entryCounter}`;
     mockToken.value = '';
     mockShareProps = null;
     Object.assign(mockSettings, {
@@ -172,6 +176,53 @@ describe('owned collection detail reads', () => {
             sort.dispatchEvent(new Event('change', { bubbles: true }));
         });
         expect(mockedFetch).not.toHaveBeenCalled();
+    });
+
+    test('back from an item restores the search and sort of that history entry only', async () => {
+        window.freeLibraryInitialState = { route: 'collection', params: { slug: 'one' } };
+        const seed = () => ({
+            collection: normal({ item_count: 2, items: [{ id: 1 }, { id: 2 }] }),
+            items: [
+                itemFixture({ id: 1, title: 'Zeta congress' }),
+                itemFixture({ id: 2, title: 'Alpha' }),
+            ],
+        });
+        const searchBox = () =>
+            required(document.querySelector<HTMLInputElement>('input[type="search"]'));
+        const sortBox = () => required(document.querySelector('select'));
+        await render(seed());
+        act(() => {
+            const setValue = required(
+                Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set,
+            );
+            setValue.call(searchBox(), 'congress');
+            searchBox().dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        act(() => {
+            sortBox().value = 'title';
+            sortBox().dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        expect(document.querySelector('[data-testid="item-2"]')).toBeNull();
+
+        // Opening an item replaces the view; going back mounts it again on the same entry.
+        await act(async () => {
+            root.render(<p>item page</p>);
+        });
+        await render(seed());
+        expect(searchBox().value).toBe('congress');
+        expect(sortBox().value).toBe('title');
+        expect(document.querySelector('[data-testid="item-1"]')).not.toBeNull();
+        expect(document.querySelector('[data-testid="item-2"]')).toBeNull();
+
+        // A new visit to the same collection is a new entry and starts afresh.
+        mockRoute.key = 'entry-new-visit';
+        await act(async () => {
+            root.render(<p>elsewhere</p>);
+        });
+        await render(seed());
+        expect(searchBox().value).toBe('');
+        expect(sortBox().value).toBe('collection');
+        expect(document.querySelector('[data-testid="item-2"]')).not.toBeNull();
     });
 
     test('removing a member drops its card and lowers the header count at once', async () => {

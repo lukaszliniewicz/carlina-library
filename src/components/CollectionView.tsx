@@ -1,7 +1,7 @@
 import { useInitialViewReady } from '../hooks/useInitialViewReady';
-import { useState, useId } from '@wordpress/element';
+import { useEffect, useState, useId } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { useParams, Link } from 'react-router-dom';
+import { useLocation, useParams, Link } from 'react-router-dom';
 import ItemCard from './ItemCard';
 import CollectionCover from './collections/CollectionCover';
 import EmbedModal from './modals/EmbedModal';
@@ -15,6 +15,11 @@ import { slugSegment } from '../utils/itemPath';
 import { LIBRARY_ITEM_PAGE_SIZE } from '../utils/itemListRecords';
 import { sortChildItems } from '../utils/sorting';
 import { useCollectionRead, type CollectionReadScope } from './collection-view/useCollectionRead';
+import {
+    entryScopeKey,
+    readEntryControls,
+    saveEntryControls,
+} from './collection-view/entryControls';
 
 interface CollectionViewProps {
     initialData?: unknown;
@@ -44,6 +49,7 @@ const emptyControls = (
 
 const CollectionView = ({ initialData }: CollectionViewProps) => {
     const { slug } = useParams();
+    const { key: entryKey } = useLocation();
     const searchId = useId();
     const sortId = useId();
     const settings = useSettings();
@@ -62,18 +68,31 @@ const CollectionView = ({ initialData }: CollectionViewProps) => {
     } = useCollectionRead(initialData, slug, session, shareToken, settings.rest_url);
     useInitialViewReady(status !== 'loading');
     const collectionId = collection?.id ?? null;
-    const [storedControls, setControls] = useState(() => emptyControls(scope, collectionId));
+    // Back from an item restores this entry's search, sort and depth.
+    const scopeKey = entryScopeKey(scope);
+    const startControls = (): CollectionControls => {
+        const base = emptyControls(scope, collectionId);
+        const saved = readEntryControls(entryKey);
+        return saved && saved.scopeKey === scopeKey && saved.collectionId === collectionId
+            ? { ...base, query: saved.query, sort: saved.sort, shown: saved.shown }
+            : base;
+    };
+    const [storedControls, setControls] = useState(startControls);
     const controls =
         storedControls.scope === scope && storedControls.collectionId === collectionId
             ? storedControls
-            : emptyControls(scope, collectionId);
+            : startControls();
     const { query, sort, shown, embedItemId } = controls;
+    useEffect(() => {
+        if (collectionId === null) return;
+        saveEntryControls(entryKey, { scopeKey, collectionId, query, sort, shown });
+    }, [entryKey, scopeKey, collectionId, query, sort, shown]);
     const updateControls = (patch: Partial<Omit<CollectionControls, 'scope' | 'collectionId'>>) => {
         if (!isCurrent()) return;
         setControls((previous) => ({
             ...(previous.scope === scope && previous.collectionId === collectionId
                 ? previous
-                : emptyControls(scope, collectionId)),
+                : startControls()),
             ...patch,
             scope,
             collectionId,
