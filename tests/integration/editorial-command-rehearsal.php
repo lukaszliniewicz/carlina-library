@@ -4699,6 +4699,26 @@ function editorial_rehearsal_skip_family( string $family, string $reason ): bool
 	return true;
 }
 
+/**
+ * Run the all-scope families in order, naming each as it starts and passes, so
+ * a run stopped by the runner's time limit shows where it stalled. The lines go
+ * to stdout, the result's own stream: Compose relays stderr separately, so a
+ * last stderr line could land after the result, which must be the last line.
+ *
+ * @param array<string,callable():mixed> $families Families keyed by measurement name.
+ * @return array<string,mixed> Measurements keyed by the same names.
+ */
+function editorial_rehearsal_run_families( array $families ): array {
+	$measurements = array();
+	foreach ( $families as $name => $family ) {
+		$started = microtime( true );
+		fwrite( STDOUT, 'Editorial rehearsal family ' . $name . ' started.' . PHP_EOL );
+		$measurements[ $name ] = $family();
+		fwrite( STDOUT, sprintf( 'Editorial rehearsal family %s passed in %.1f s.', $name, microtime( true ) - $started ) . PHP_EOL );
+	}
+	return $measurements;
+}
+
 function editorial_rehearsal_main(): array {
 	global $wpdb;
 	global $rehearsal_scenario_dir;
@@ -5006,37 +5026,38 @@ function editorial_rehearsal_main(): array {
 		default:
 			require_once __DIR__ . '/author-identity-ownership-rehearsal.php';
 			// This all-item maintenance census precedes unrelated dirty fixture rows.
-			$measurements = array(
-				'youtube_reconciliation'         => editorial_rehearsal_youtube_reconciliation( $users ),
-				'youtube_conversion_plan'        => editorial_rehearsal_youtube_conversion_plan( $users ),
-				'transaction_and_metadata'       => editorial_rehearsal_metadata_and_transactions( $users, $service ),
-				'metadata_end_date'              => editorial_rehearsal_end_date( $users, $service ),
-				'canonical_token_inputs'         => editorial_rehearsal_item_token_inputs( $users ),
-				'primary_item_persistence'       => editorial_rehearsal_primary_persistence( $users ),
-				'catalogue_write_permissions'    => editorial_rehearsal_catalogue_write_permissions( $users ),
-				'legacy_bulk_retirement'         => editorial_rehearsal_bulk_retirement( $users ),
-				'translation_group_integrity'    => editorial_rehearsal_translation_group( $users ),
-				'legacy_relationship_integrity'  => editorial_rehearsal_legacy_relationships( $users ),
-				'localization_atomic_rollback'   => editorial_rehearsal_localization_fault( $users, $service ),
-				'localization_stale_writes'      => editorial_rehearsal_stale_marker_writes( $users ),
-				'parent_date_completion'         => editorial_rehearsal_parent_dates( $users ),
-				'hierarchy_reference_completion' => editorial_rehearsal_hierarchy_references( $users ),
-				'canonical_subtitle_completion'  => editorial_rehearsal_canonical_subtitles( $users ),
-				'revision_race' => editorial_rehearsal_revision_race( $users, $service ),
-				'relations_and_permissions' => editorial_rehearsal_relations_and_permissions( $users, $service ),
-				'author_identity' => editorial_rehearsal_author_identity( $users ),
-				'author_identity_ownership'      => editorial_rehearsal_author_identity_ownership( $users ),
-				'toc_author_guard' => editorial_rehearsal_toc_author_guard( $users ),
-				'toc_author_races' => editorial_rehearsal_toc_author_races( $users ),
-				'highlights' => editorial_rehearsal_highlights( $users ),
-				'catalogue_facets' => editorial_rehearsal_catalogue_facets( $users ),
-				'media_persistence' => editorial_rehearsal_media_persistence( $users ),
-				'ineligible_activity_cleanup' => editorial_rehearsal_activity_cleanup( $users ),
-				'youtube_projection' => editorial_rehearsal_youtube_projection( $users ),
+			// Each family is named as it starts and passes, so a run that stalls shows where.
+			$measurements = editorial_rehearsal_run_families( array(
+				'youtube_reconciliation'         => static fn() => editorial_rehearsal_youtube_reconciliation( $users ),
+				'youtube_conversion_plan'        => static fn() => editorial_rehearsal_youtube_conversion_plan( $users ),
+				'transaction_and_metadata'       => static fn() => editorial_rehearsal_metadata_and_transactions( $users, $service ),
+				'metadata_end_date'              => static fn() => editorial_rehearsal_end_date( $users, $service ),
+				'canonical_token_inputs'         => static fn() => editorial_rehearsal_item_token_inputs( $users ),
+				'primary_item_persistence'       => static fn() => editorial_rehearsal_primary_persistence( $users ),
+				'catalogue_write_permissions'    => static fn() => editorial_rehearsal_catalogue_write_permissions( $users ),
+				'legacy_bulk_retirement'         => static fn() => editorial_rehearsal_bulk_retirement( $users ),
+				'translation_group_integrity'    => static fn() => editorial_rehearsal_translation_group( $users ),
+				'legacy_relationship_integrity'  => static fn() => editorial_rehearsal_legacy_relationships( $users ),
+				'localization_atomic_rollback'   => static fn() => editorial_rehearsal_localization_fault( $users, $service ),
+				'localization_stale_writes'      => static fn() => editorial_rehearsal_stale_marker_writes( $users ),
+				'parent_date_completion'         => static fn() => editorial_rehearsal_parent_dates( $users ),
+				'hierarchy_reference_completion' => static fn() => editorial_rehearsal_hierarchy_references( $users ),
+				'canonical_subtitle_completion'  => static fn() => editorial_rehearsal_canonical_subtitles( $users ),
+				'revision_race' => static fn() => editorial_rehearsal_revision_race( $users, $service ),
+				'relations_and_permissions' => static fn() => editorial_rehearsal_relations_and_permissions( $users, $service ),
+				'author_identity' => static fn() => editorial_rehearsal_author_identity( $users ),
+				'author_identity_ownership'      => static fn() => editorial_rehearsal_author_identity_ownership( $users ),
+				'toc_author_guard' => static fn() => editorial_rehearsal_toc_author_guard( $users ),
+				'toc_author_races' => static fn() => editorial_rehearsal_toc_author_races( $users ),
+				'highlights' => static fn() => editorial_rehearsal_highlights( $users ),
+				'catalogue_facets' => static fn() => editorial_rehearsal_catalogue_facets( $users ),
+				'media_persistence' => static fn() => editorial_rehearsal_media_persistence( $users ),
+				'ineligible_activity_cleanup' => static fn() => editorial_rehearsal_activity_cleanup( $users ),
+				'youtube_projection' => static fn() => editorial_rehearsal_youtube_projection( $users ),
 				// Item deletion needs a host without BuddyPress or the LMS
 				// gateway, which the cases above declare in this process; it runs
 				// in its own scope (FL_EDITORIAL_COMMAND_REHEARSAL_SCOPE=item-deletion-transactions).
-			);
+			) );
 	}
 	return array(
 		'status'          => 'passed',

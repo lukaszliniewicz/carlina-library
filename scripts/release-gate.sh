@@ -39,6 +39,9 @@
 # FL_EDITORIAL_WP_CLI_PATH or IARF_WP_CLI.
 set -uo pipefail
 
+script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+script_path="${script_dir}/$(basename -- "${BASH_SOURCE[0]}")"
+
 usage() {
 	sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
 }
@@ -50,13 +53,22 @@ migration_jobs=1
 patterns=''
 no_network=0
 list_mode=0
+# An option that takes a value must have one: without errexit a bare
+# "shift 2" fails silently, leaves the arguments unchanged and loops forever.
+require_value() {
+	if [ "$#" -lt 2 ]; then
+		printf '%s needs a value.\n' "$1" >&2
+		usage >&2
+		exit 2
+	fi
+}
 while [ "$#" -gt 0 ]; do
 	case "$1" in
-		--out) out=${2:-}; shift 2 ;;
-		--only) only=${2:-}; shift 2 ;;
+		--out) require_value "$@"; out=$2; shift 2 ;;
+		--only) require_value "$@"; only=$2; shift 2 ;;
 		--serial) serial=1; shift ;;
-		--migration-jobs) migration_jobs=${2:-}; shift 2 ;;
-		--patterns) patterns=${2:-}; shift 2 ;;
+		--migration-jobs) require_value "$@"; migration_jobs=$2; shift 2 ;;
+		--patterns) require_value "$@"; patterns=$2; shift 2 ;;
 		--no-network) no_network=1; shift ;;
 		--list) list_mode=1; shift ;;
 		-h | --help) usage; exit 0 ;;
@@ -75,6 +87,25 @@ fi
 repo_root=$(git rev-parse --show-toplevel) || exit 2
 cd -- "${repo_root}" || exit 2
 head_sha=$(git rev-parse HEAD)
+
+# --only takes the names --list prints. An unknown name would select no step
+# (or silently drop one from a mixed list), and the gate could pass having run
+# nothing, so reject every unknown name before any check starts.
+if [ -n "${only}" ]; then
+	known_names=$("${BASH:-bash}" "${script_path}" --list | cut -f 2)
+	unknown_names=()
+	IFS=',' read -r -a requested_names <<<"${only}"
+	for name in "${requested_names[@]}"; do
+		if ! grep -qxF -- "${name}" <<<"${known_names}"; then
+			unknown_names+=("${name}")
+		fi
+	done
+	if [ "${#unknown_names[@]}" -gt 0 ]; then
+		printf 'Unknown --only step(s): %s\n' "$(IFS=,; printf '%s' "${unknown_names[*]}")" >&2
+		printf '%s\n' '--list prints the step names.' >&2
+		exit 2
+	fi
+fi
 
 if [ "${list_mode}" -eq 1 ]; then
 	out=$(mktemp -d)
@@ -179,7 +210,7 @@ archive="${out}/rehearsal/free-library-${head_sha:0:8}.zip"
 archive_sha=''
 start_phase archive
 needs_archive=0
-for step in mcp-editor-http migration-chromium migration-editor-save migration-mariadb migration-wp69; do
+for step in archive mcp-editor-http migration-chromium migration-editor-save migration-mariadb migration-wp69; do
 	selected "${step}" && needs_archive=1
 done
 if [ "${needs_archive}" -eq 1 ]; then
@@ -252,9 +283,16 @@ guard_args=()
 [ -n "${patterns}" ] && guard_args=(--patterns "${patterns}")
 if [ -f scripts/public-tree/export.mjs ] && [ -f scripts/public-tree/private-patterns.json ]; then
 	public_tree="${out}/public-tree"
-	rm -rf -- "${public_tree}"
-	mkdir -p -- "${public_tree}"
-	run public-tree-export node scripts/public-tree/export.mjs "${public_tree}" HEAD
+	# A selected consumer needs the export: rebuild the tree instead of
+	# deleting it and leaving the check an empty directory.
+	if selected public-tree-export || selected public-tree-check || selected public-tree-guard; then
+		rm -rf -- "${public_tree}"
+		mkdir -p -- "${public_tree}"
+		only_saved=${only}
+		only=''
+		run public-tree-export node scripts/public-tree/export.mjs "${public_tree}" HEAD
+		only=${only_saved}
+	fi
 	run public-tree-check node scripts/public-tree/export.mjs --check "${public_tree}"
 	run public-tree-guard node scripts/public-tree/guard.mjs --tree "${public_tree}" "${guard_args[@]}"
 else

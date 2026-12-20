@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { parseAddedLines } from './guard.mjs';
+import { parseAddedLines, ruleOfKind } from './guard.mjs';
 import { parsePrivatePatterns } from './scan.mjs';
 
 const execFile = promisify(execFileCallback);
@@ -15,9 +15,19 @@ const installScript = fileURLToPath(new URL('../hooks/install.mjs', import.meta.
 const repositoryRoot = fileURLToPath(new URL('../..', import.meta.url));
 const ZERO_SHA = '0'.repeat(40);
 const FIXTURE_HOST = 'guard-fixture.internal';
+// Git fixtures must not see the developer's global or system configuration:
+// a global core.hooksPath would surface as soon as a fixture removes its
+// local override.
+const ISOLATED_GIT_CONFIG = {
+    GIT_CONFIG_GLOBAL: '/dev/null',
+    GIT_CONFIG_NOSYSTEM: '1',
+};
 
 async function git(cwd, ...args) {
-    const { stdout } = await execFile('git', args, { cwd });
+    const { stdout } = await execFile('git', args, {
+        cwd,
+        env: { ...process.env, ...ISOLATED_GIT_CONFIG },
+    });
     return stdout;
 }
 
@@ -88,16 +98,19 @@ async function runGuard(cwd, args, env = {}) {
 
 async function runInstaller(cwd) {
     try {
-        const { stdout, stderr } = await execFile(process.execPath, [installScript], { cwd });
+        const { stdout, stderr } = await execFile(process.execPath, [installScript], {
+            cwd,
+            env: { ...process.env, ...ISOLATED_GIT_CONFIG },
+        });
         return { code: 0, stdout, stderr };
     } catch (error) {
         return { code: error.code, stdout: error.stdout ?? '', stderr: error.stderr ?? '' };
     }
 }
 
-function runHook(cwd, stdin, env) {
+function runHook(cwd, stdin, env, hook = 'scripts/hooks/pre-push') {
     return new Promise((resolve) => {
-        const child = spawn('sh', ['scripts/hooks/pre-push'], { cwd, env });
+        const child = spawn('sh', [hook], { cwd, env });
         let stdout = '';
         let stderr = '';
         child.stdout.on('data', (chunk) => {
@@ -338,6 +351,17 @@ test('a UTF-16 file added and removed in the range is decoded before scanning', 
     assert.ok(!`${result.stdout}${result.stderr}`.includes('/home/operator'));
 });
 
+test('a binary rename is not retried at /dev/null', async (t) => {
+    const repo = await createRepo(t);
+    const base = await commit(repo, 'base', { files: { 'old.custom': 'a\0b\0c' } });
+    await git(repo, 'mv', 'old.custom', 'new.custom');
+    await commit(repo, 'rename the binary');
+
+    const result = await runGuard(repo, ['--range', `${base}..HEAD`]);
+
+    assert.equal(result.code, 0, result.stdout + result.stderr);
+});
+
 test('a file renamed out of an exempt directory is checked at its destination', async (t) => {
     const repo = await createRepo(t);
     const base = await commit(repo, 'base', {
@@ -351,6 +375,30 @@ test('a file renamed out of an exempt directory is checked at its destination', 
 
     assert.equal(result.code, 1);
     assert.match(result.stdout, /src\/notes\.txt line 1/);
+});
+
+test('a multiline symlink target is stripped from the rule', () => {
+    assert.equal(
+        ruleOfKind('absolute symlink (/srv/private\n/home/operator/secret)'),
+        'absolute symlink',
+    );
+    assert.equal(ruleOfKind('symlink escapes tree (../outside.txt)'), 'symlink escapes tree');
+    assert.equal(ruleOfKind('email address'), 'email address');
+});
+
+test('a multiline symlink target is never echoed through the rule', async (t) => {
+    const repo = await createRepo(t);
+    const base = await commit(repo, 'base', { files: { 'README.md': '# Fixture\n' } });
+    await symlink('/srv/private\n/home/operator/secret', path.join(repo, 'link'));
+    await commit(repo, 'a link with a multiline target');
+
+    for (const args of [['--tree'], ['--range', `${base}..HEAD`]]) {
+        const result = await runGuard(repo, args);
+        assert.equal(result.code, 1, result.stdout + result.stderr);
+        const output = `${result.stdout}${result.stderr}`;
+        assert.match(output, /absolute symlink/);
+        assert.ok(!output.includes('/home/operator'), `the target must not be echoed: ${output}`);
+    }
 });
 
 test('a symlink added and removed in the range is checked like the tree', async (t) => {
@@ -405,6 +453,35 @@ test('the pre-push hook fails closed when the ops checkout exists but its patter
 
     assert.notEqual(result.code, 0, 'the hook must refuse the push');
     assert.match(`${result.stdout}${result.stderr}`, /unreadable/);
+});
+
+test('a pre-push hook copied into another hooks directory still finds the guard', async (t) => {
+    const repo = await createRepo(t);
+    await commit(repo, 'base', { files: { 'README.md': '# Fixture\n' } });
+    for (const relative of [
+        'scripts/public-tree/guard.mjs',
+        'scripts/public-tree/scan.mjs',
+        'scripts/public-tree/allowlist.txt',
+        'scripts/public-tree/allowed-emails.txt',
+    ]) {
+        const target = path.join(repo, relative);
+        await mkdir(path.dirname(target), { recursive: true });
+        await writeFile(target, await readFile(path.join(repositoryRoot, relative)));
+    }
+    const copied = path.join(repo, '.git', 'hooks', 'pre-push');
+    await writeFile(copied, await readFile(path.join(repositoryRoot, 'scripts/hooks/pre-push')));
+
+    const head = (await git(repo, 'rev-parse', 'HEAD')).trim();
+    const env = { ...process.env };
+    delete env.CARLINA_PRIVATE_PATTERNS;
+    const result = await runHook(
+        repo,
+        `refs/heads/main ${head} refs/heads/main ${ZERO_SHA}\n`,
+        env,
+        copied,
+    );
+
+    assert.equal(result.code, 0, `${result.stdout}${result.stderr}`);
 });
 
 test('hooks:install sets the hooks path when nothing would be shadowed', async (t) => {

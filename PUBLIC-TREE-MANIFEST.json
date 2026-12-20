@@ -1,7 +1,7 @@
 {
     "schema_version": 1,
-    "source_ref": "4a53d83b",
-    "source_commit": "4a53d83b7773a40b3063634733fc503e5fd4d334",
+    "source_ref": "HEAD",
+    "source_commit": "07227a486479548405bf38a24d0e5c9901d4de1d",
     "files": [
         {
             "path": ".coderabbit.yaml",
@@ -5194,15 +5194,15 @@
             "path": "scripts/hooks/install.mjs",
             "type": "file",
             "mode": "0644",
-            "size": 3198,
-            "sha256": "1d47a9e1631f14c1034defae972cdb854f7f8465de70d7851eafd8a77621849c"
+            "size": 3269,
+            "sha256": "0d7a24a975206eea77342b20d23d7a5ab319bd37ca114b180bd653ccdca17b0d"
         },
         {
             "path": "scripts/hooks/pre-push",
             "type": "file",
             "mode": "0755",
-            "size": 1969,
-            "sha256": "98dc43a4d9263badf74793b0d8f6af3efd569c32c6127d64fdb191723275ebb8"
+            "size": 2205,
+            "sha256": "84ab33824c2fed2bcaa8d4ae1dd76435ceb1ff196cfdf4075bee6e52e6fba98f"
         },
         {
             "path": "scripts/i18n-catalogue-index.test.mjs",
@@ -5327,15 +5327,15 @@
             "path": "scripts/public-tree/guard.mjs",
             "type": "file",
             "mode": "0644",
-            "size": 27571,
-            "sha256": "3a84b769ef2843330148416804111e5b9df1e840c855076f87a4887d8b4cfc92"
+            "size": 28053,
+            "sha256": "4e313bca6081733a7f8ddca6f83565c42826e80c19f4383523a7075def10000f"
         },
         {
             "path": "scripts/public-tree/guard.test.mjs",
             "type": "file",
             "mode": "0644",
-            "size": 17437,
-            "sha256": "06d8cc402bbe03e32d84b843910cd4487353159055166d5d738709079de4910e"
+            "size": 20599,
+            "sha256": "de425e425970f62910755fc70954e19258eb1d1db4f45d16be0068ba1b4dbeaf"
         },
         {
             "path": "scripts/public-tree/public-tree.test.mjs",
@@ -5355,8 +5355,8 @@
             "path": "scripts/release-gate.sh",
             "type": "file",
             "mode": "0755",
-            "size": 14420,
-            "sha256": "549ca176e6067a74700646633431c32ac1c00155ba4b571b25f844226db4bd01"
+            "size": 15880,
+            "sha256": "845ccd74356f9b2d4743ce5bc40faf151186802a45709f5a6ebf530c73389719"
         },
         {
             "path": "scripts/review-vendor.mjs",
@@ -13545,15 +13545,15 @@
             "path": "tests/integration/editorial-command-rehearsal.compose.yml",
             "type": "file",
             "mode": "0644",
-            "size": 10974,
-            "sha256": "e390bfae65b4c6853bac343572a7b1376e1aea01b1b26baca8ac2be6f40db838"
+            "size": 11244,
+            "sha256": "1b369241f2343ad64c9eaf011ed6667d4f6c598b10ddfe46d014ba3401dfde2c"
         },
         {
             "path": "tests/integration/editorial-command-rehearsal.php",
             "type": "file",
             "mode": "0644",
-            "size": 303257,
-            "sha256": "085aae9127e65e4f177045216df998aa9c8f810ad5e99f223b5456edbd271fdb"
+            "size": 304705,
+            "sha256": "3df9ddb5f5c244ae4e5804be1f5fe02f86a4ba728253634c52913241c019bc2f"
         },
         {
             "path": "tests/integration/editorial-native-state.php",
@@ -13601,15 +13601,15 @@
             "path": "tests/integration/file-command-rehearsal.compose.yml",
             "type": "file",
             "mode": "0644",
-            "size": 8063,
-            "sha256": "03e4e5a45f5d86f009298524bc4005cc12c51fbcd6a43f43e66252b3ee4cf1ae"
+            "size": 8263,
+            "sha256": "eb1cfcceefe927f5974d660346446e5d40981f849b4e6f74285293377ba3cbd4"
         },
         {
             "path": "tests/integration/file-command-rehearsal.php",
             "type": "file",
             "mode": "0644",
-            "size": 116890,
-            "sha256": "1c25b6eb75fa776813fe4886900f6b10d43b82131e8d82d644adc241adb19296"
+            "size": 116813,
+            "sha256": "60b5a15957550c741325ad1e7227af62b0843b4b96e72fafcae0c1c19afabcc1"
         },
         {
             "path": "tests/integration/file-command-storage-migration-rehearsal.php",
@@ -14084,8 +14084,8 @@
             "path": "tests/integration/run-editorial-command-rehearsal.sh",
             "type": "file",
             "mode": "0755",
-            "size": 39264,
-            "sha256": "6f2ec33e3c0f89dc2f06633e55e5b160e42810e1aa60325169d9f5df61dd9478"
+            "size": 41293,
+            "sha256": "e072196149e58df6cd9141a74e8cc97eed0349c6aaf6267620294f7dc56652f1"
         },
         {
             "path": "tests/integration/run-file-command-rehearsal.sh",

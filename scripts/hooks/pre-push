@@ -12,7 +12,12 @@ set -u
 
 hook_dir=$(unset CDPATH; cd -- "$(dirname -- "$0")" && pwd) || exit 1
 repo_root=$(git rev-parse --show-toplevel) || exit 1
-guard="${hook_dir}/../public-tree/guard.mjs"
+# The guard is tracked in the repository, so find it there first: a copy of
+# this hook in .git/hooks (or any other hooks directory) still finds it.
+guard="${repo_root}/scripts/public-tree/guard.mjs"
+if [ ! -f "${guard}" ]; then
+    guard="${hook_dir}/../public-tree/guard.mjs"
+fi
 
 patterns=''
 expect_patterns=0

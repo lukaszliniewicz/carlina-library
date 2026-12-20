@@ -1,6 +1,10 @@
 services:
     db:
         image: ${FL_FILECMD_DB_IMAGE}
+        # A disposable database in memory, as in the editorial rehearsal: on a
+        # busy workstation each commit otherwise waits for a flush to btrfs.
+        tmpfs:
+            - /var/lib/mysql
         environment:
             MYSQL_DATABASE: ${FL_FILECMD_DB_NAME}
             MYSQL_USER: ${FL_FILECMD_DB_USER}

@@ -1,6 +1,11 @@
 services:
     db:
         image: ${FL_EDITORIAL_DB_IMAGE}
+        # A disposable database in memory: on the workstation's btrfs every
+        # commit waited for a flush, and with other rehearsals running the
+        # all-item census in youtube_reconciliation outran the time limit.
+        tmpfs:
+            - /var/lib/mysql
         environment:
             MYSQL_DATABASE: ${FL_EDITORIAL_DB_NAME}
             MYSQL_USER: ${FL_EDITORIAL_DB_USER}

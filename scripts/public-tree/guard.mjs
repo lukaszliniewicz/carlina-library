@@ -166,6 +166,14 @@ export async function listWorkingTreeFiles(rootDir) {
     return { files: await existingPaths(resolved, files), tracked: true };
 }
 
+// A symlink failure kind carries its target in parentheses after the rule
+// ("absolute symlink (/srv/...)"). The report never echoes the target,
+// whatever characters it holds: a newline is part of the target too.
+export function ruleOfKind(kind) {
+    const target = kind.indexOf(' (');
+    return target < 0 ? kind : kind.slice(0, target);
+}
+
 async function describeTreeFailure(rootDir, failure, checks) {
     const absolute = path.join(rootDir, failure.path);
     let lines = [];
@@ -180,7 +188,7 @@ async function describeTreeFailure(rootDir, failure, checks) {
         // The path may have disappeared between listing and reporting.
     }
     // Symlink kinds carry the target in parentheses; the excerpt masks it.
-    const rule = failure.kind.replace(/\s+\(.*\)$/, '');
+    const rule = ruleOfKind(failure.kind);
     if (failure.lines.length) {
         return failure.lines.map((number) => ({
             where: `${failure.path} line ${number}`,
@@ -330,7 +338,9 @@ export function parseAddedLines(patch) {
             }
         } else {
             const binary = /^Binary files (.+) and (.+) differ$/.exec(line);
-            if (binary) {
+            // A deleted or renamed-away file names /dev/null as its target;
+            // there is nothing to read or retry there.
+            if (binary && binary[2] !== '/dev/null') {
                 binaryPaths.push(binary[2].startsWith('b/') ? binary[2].slice(2) : binary[2]);
             }
         }
@@ -584,7 +594,7 @@ export async function checkCommitRange(
             for (const failure of symlinkTargetFailures(repoRoot, relPath, target)) {
                 failures.push({
                     where: `commit ${shortCommit} ${relPath}`,
-                    rule: failure.kind.replace(/\s+\(.*\)$/, ''),
+                    rule: ruleOfKind(failure.kind),
                     excerpt: maskExcerpt(target, checks),
                 });
             }

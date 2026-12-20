@@ -2023,7 +2023,6 @@ function filecmd_main(): array {
 		require_once __DIR__ . '/type-configuration-rehearsal.php';
 		require_once __DIR__ . '/file-command-visibility-storage-rehearsal.php';
 		require_once __DIR__ . '/author-alias-persistence-rehearsal.php';
-		require_once __DIR__ . '/network-recommend-search-contract-rehearsal.php';
 		$measurements = array(
 			'author_alias_persistence' => filecmd_author_alias_persistence_cases( $users ),
 			'rename'                   => filecmd_rename_cases( $users ),

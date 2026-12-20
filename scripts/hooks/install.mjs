@@ -51,7 +51,8 @@ function printChainHelp() {
     );
     console.error('    (the guard reads the pushed refs from stdin; if your hook needs them');
     console.error('     too, save them first with refs=$(cat) and feed both hooks)');
-    console.error('  - or copy scripts/hooks/pre-push into your own hooks directory.');
+    console.error('  - or copy scripts/hooks/pre-push into your own hooks directory:');
+    console.error('    it finds the guard from the repository root.');
 }
 
 function installHooks(repoRoot) {

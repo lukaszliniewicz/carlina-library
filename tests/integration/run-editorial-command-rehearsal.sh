@@ -303,8 +303,8 @@ if [[ "${requested_scope}" = 'source-subtitle-revisions' || "${requested_scope}"
   fi
   if [[ "${requested_scope}" = 'network-shared-root-publication' ]]; then
     shared_network_dir="${FL_EDITORIAL_NETWORK_FIXTURE_PLUGIN_DIR:-${PROJECT_ROOT}/../iarf_network/wp-content/plugins/iarf-network}"
-    for fixture in network-shared-root-publication-rehearsal.php class-editorial-shared-root-db.php; do
-      test -r "${SCRIPT_DIR}/${fixture}" || {
+    for fixture in "${SCENARIO_DIR}/network-shared-root-publication-rehearsal.php" "${SCRIPT_DIR}/class-editorial-shared-root-db.php"; do
+      test -r "${fixture}" || {
         printf '%s\n' 'The shared-root publication scope requires its fixed native fixtures.' >&2
         exit 1
       }
@@ -315,16 +315,16 @@ if [[ "${requested_scope}" = 'source-subtitle-revisions' || "${requested_scope}"
     }
   fi
   if [[ "${requested_scope}" = 'network-publication-inverse-retention' ]]; then
-    for fixture in network-publication-inverse-retention-rehearsal.php class-editorial-publication-inverse-db.php; do
-      test -r "${SCRIPT_DIR}/${fixture}" || {
+    for fixture in "${SCENARIO_DIR}/network-publication-inverse-retention-rehearsal.php" "${SCRIPT_DIR}/class-editorial-publication-inverse-db.php"; do
+      test -r "${fixture}" || {
         printf '%s\n' 'The publication inverse scope requires its fixed native fixtures.' >&2
         exit 1
       }
     done
   fi
   if [[ "${requested_scope}" = 'network-publication-persistence' ]]; then
-    for fixture in network-publication-persistence-rehearsal.php class-editorial-publication-persistence-db.php; do
-      test -r "${SCRIPT_DIR}/${fixture}" || {
+    for fixture in "${SCENARIO_DIR}/network-publication-persistence-rehearsal.php" "${SCRIPT_DIR}/class-editorial-publication-persistence-db.php"; do
+      test -r "${fixture}" || {
         printf '%s\n' 'The publication persistence scope requires its fixed native fixtures.' >&2
         exit 1
       }
@@ -337,16 +337,16 @@ if [[ "${requested_scope}" = 'source-subtitle-revisions' || "${requested_scope}"
     }
   fi
   if [[ "${requested_scope}" = 'network-media-transaction-admission' ]]; then
-    for fixture in network-media-transaction-admission-rehearsal.php network-media-transaction-completion-rehearsal.php class-editorial-media-transaction-db.php; do
-      test -r "${SCRIPT_DIR}/${fixture}" || {
+    for fixture in "${SCENARIO_DIR}/network-media-transaction-admission-rehearsal.php" "${SCENARIO_DIR}/network-media-transaction-completion-rehearsal.php" "${SCRIPT_DIR}/class-editorial-media-transaction-db.php"; do
+      test -r "${fixture}" || {
         printf '%s\n' 'The media transaction scope requires its native fixtures.' >&2
         exit 1
       }
     done
   fi
   if [[ "${requested_scope}" = 'network-publication-withdrawal' ]]; then
-    for fixture in network-publication-withdrawal-rehearsal.php network-course-deletion-reference-rehearsal.php class-editorial-publication-withdrawal-db.php; do
-      test -r "${SCRIPT_DIR}/${fixture}" || {
+    for fixture in "${SCENARIO_DIR}/network-publication-withdrawal-rehearsal.php" "${SCENARIO_DIR}/network-course-deletion-reference-rehearsal.php" "${SCRIPT_DIR}/class-editorial-publication-withdrawal-db.php"; do
+      test -r "${fixture}" || {
         printf '%s\n' 'The withdrawal scope requires its native fixture.' >&2
         exit 1
       }
@@ -666,7 +666,11 @@ EOF
     printf 'Disposable native-trigger admission verified.\n' >>"${log_file}"
   fi
 
-  local fixture_timeout=120s
+  # A hang guard, not a speed check. With the database in memory the all scope
+  # needs about 90 s of fixture time on a quiet workstation; at load 42 it
+  # outran 120 s (20 Dec 2026). Each family's own races are bounded, the family
+  # lines show where a run stopped, and the sessions are recorded before the limit.
+  local fixture_timeout=300s
   # Import races and the expanded reference/finalization census need a longer
   # aggregate allowance on a cold disposable database.
   # Individual lock/race deadlines remain independently bounded in each fixture.
@@ -678,14 +682,43 @@ EOF
   if [[ "${requested_scope}" = 'network-import-atomic' ]]; then
     fixture_timeout=600s
   fi
-  if timeout --signal=TERM --kill-after=5s "${fixture_timeout}" docker compose --project-name "${project}" --env-file "${env_file}" "${compose_files[@]}" run --rm --no-deps fixture >>"${log_file}" 2>&1; then
-    :
-  else
-    local fixture_status=$?
+  # A metadata lock wait (DDL behind another connection's open transaction)
+  # otherwise waits for a year and turns a failing family into a silent hang.
+  # shellcheck disable=SC2016
+  if ! compose exec --no-TTY db sh -eu -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" "$1" --batch --skip-column-names -uroot -e "SET GLOBAL lock_wait_timeout=90"' sh "${db_client}" >>"${log_file}" 2>&1; then
+    printf 'Disposable metadata lock timeout could not be set (project=%s; inspect %s).\n' "${project}" "${log_file}" >&2
+    return 1
+  fi
+
+  # Shortly before the time limit, record what the database is doing, while the
+  # fixture's connections still exist; it joins the log only if the run fails.
+  local sessions_file="${log_file}.sessions"
+  local limit_seconds=${fixture_timeout%s}
+  (
+    sleeper=''
+    trap 'kill "${sleeper}" 2>/dev/null; exit 0' TERM
+    sleep "$((limit_seconds - 10))" &
+    sleeper=$!
+    wait "${sleeper}"
+    # shellcheck disable=SC2016
+    compose exec --no-TTY db sh -eu -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" "$1" -uroot -e "SHOW FULL PROCESSLIST; SHOW ENGINE INNODB STATUS\G"' sh "${db_client}" >"${sessions_file}" 2>&1 || true
+  ) </dev/null >/dev/null 2>&1 &
+  local watchdog_pid=$!
+  local fixture_status=0
+  timeout --signal=TERM --kill-after=5s "${fixture_timeout}" docker compose --project-name "${project}" --env-file "${env_file}" "${compose_files[@]}" run --rm --no-deps fixture >>"${log_file}" 2>&1 || fixture_status=$?
+  kill "${watchdog_pid}" 2>/dev/null || true
+  wait "${watchdog_pid}" 2>/dev/null || true
+  if [ "${fixture_status}" -ne 0 ]; then
     printf 'Editorial fixture failed (project=%s; exit=%s; inspect %s).\n' "${project}" "${fixture_status}" "${log_file}" >&2
+    if [ -s "${sessions_file}" ]; then
+      printf '%s\n' '--- Database sessions 10 s before the time limit ---' >>"${log_file}"
+      cat -- "${sessions_file}" >>"${log_file}"
+    fi
+    rm -f -- "${sessions_file}"
     compose logs --no-color db wordpress fixture >>"${log_file}" 2>&1 || true
     return 1
   fi
+  rm -f -- "${sessions_file}"
 
   local result_line
   result_line="$(tail -n 1 -- "${log_file}")"
