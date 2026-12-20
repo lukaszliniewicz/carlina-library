@@ -35,8 +35,9 @@
 #
 # The Network-reference rehearsals need a Network checkout at ../iarf_network.
 # Without one the gate fails; --no-network skips them and the summary says the
-# gate is incomplete. Their private scenarios come from
-# ../free_library_ops/tests/integration when this checkout does not hold them.
+# gate is incomplete. Their private scenarios come from the operations
+# checkout (free_library_ops/tests/integration, beside this checkout or beside
+# the main checkout of this worktree) when this checkout does not hold them.
 # The YouTube conversion CLI scope needs WP-CLI from
 # FL_EDITORIAL_WP_CLI_PATH or IARF_WP_CLI.
 set -uo pipefail
@@ -137,9 +138,20 @@ if [ "${list_mode}" -eq 0 ]; then
 	fi
 fi
 
+# The operations checkout sits beside this one, or, when the gate runs in a
+# worktree elsewhere, beside the main checkout that owns it.
+ops_root=''
+main_checkout=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) && main_checkout=$(dirname -- "${main_checkout}")
+for candidate in ../free_library_ops "${main_checkout:+${main_checkout}/../free_library_ops}"; do
+	if [ -n "${candidate}" ] && [ -d "${candidate}" ]; then
+		ops_root=$(cd -- "${candidate}" && pwd)
+		break
+	fi
+done
+
 if [ -z "${patterns}" ]; then
-	for candidate in scripts/public-tree/private-patterns.json ../free_library_ops/scripts/public-tree/private-patterns.json; do
-		if [ -f "${candidate}" ]; then
+	for candidate in scripts/public-tree/private-patterns.json "${ops_root:+${ops_root}/scripts/public-tree/private-patterns.json}"; do
+		if [ -n "${candidate}" ] && [ -f "${candidate}" ]; then
 			patterns=$(cd -- "$(dirname -- "${candidate}")" && pwd)/$(basename -- "${candidate}")
 			break
 		fi
@@ -151,8 +163,8 @@ fi
 # operations checkout when the scenarios are not in this one.
 if [ -z "${FL_REHEARSAL_SCENARIO_DIR:-}" ] &&
 	! compgen -G 'tests/integration/network-*' >/dev/null &&
-	[ -d ../free_library_ops/tests/integration ]; then
-	FL_REHEARSAL_SCENARIO_DIR=$(cd -- ../free_library_ops/tests/integration && pwd)
+	[ -n "${ops_root}" ] && [ -d "${ops_root}/tests/integration" ]; then
+	FL_REHEARSAL_SCENARIO_DIR=${ops_root}/tests/integration
 	export FL_REHEARSAL_SCENARIO_DIR
 fi
 
