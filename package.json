@@ -91,7 +91,7 @@
         "test:source-import-application": "php tests/source-import-application-contract.test.php && php tests/direct-source-import-application-execution-contract.test.php && php tests/source-import-application-reconciliation-contract.test.php && php tests/catalogue-import-policy-contract.test.php && php tests/blob-store-registry.test.php && php tests/source-import-application-journal-contract.test.php && php tests/source-import-application-journal.test.php && php tests/direct-source-import-application-composer.test.php && php tests/source-import-managed-copy-handler.test.php && php tests/source-import-managed-copy-reconciler.test.php",
         "test:source-retention-review": "php tests/source-retention-review-contract.test.php && php tests/source-retention-local-stat-contract.test.php && php tests/source-retention-quarantine-contract.test.php && php tests/source-retention-journal-contract.test.php && php tests/source-retention-journal.test.php && php tests/source-retention-local-stat-composer.test.php && php tests/source-retention-quarantine-composer.test.php",
         "test:managed-blob-cleanup-request": "php tests/managed-blob-cleanup-request-contract.test.php && php tests/managed-blob-cleanup-request-journal.test.php",
-    "test:source-link-store": "php tests/source-link-store.test.php",
+        "test:source-link-store": "php tests/source-link-store.test.php",
         "test:durable-job-execution-contract": "php tests/durable-job-execution-contract.test.php",
         "test:durable-job-executor": "php tests/durable-job-executor.test.php",
         "test:supervised-php-child-protocol": "php tests/supervised-php-child-protocol.test.php",
