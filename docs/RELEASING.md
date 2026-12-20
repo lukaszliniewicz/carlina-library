@@ -54,6 +54,34 @@ gh attestation verify free-library.zip --repo lukaszliniewicz/carlina-library
 The attestation proves where the file was built; the checksum proves it is the
 file that was published.
 
+## Rehearsals in CI
+
+The slowest steps of the local release gate are the packaged migration
+rehearsals and the two structural rehearsals. They run in the public
+repository's "Release rehearsals" workflow as separate jobs, one per gate
+step. I start it by adding the `release-rehearsals` label to a pull request.
+It runs again on every push while the label stays, and I can also run it by
+hand from the Actions tab on any branch.
+
+One job builds the release archive exactly as the gate does and uploads it
+with its SHA-256. Each rehearsal job downloads it, runs the same command the
+gate runs, and keeps its log as an artefact whether it passes or fails.
+
+When a run is green, the gate can take it as evidence:
+
+```sh
+scripts/release-gate.sh --out gate --ci-run <run-id>
+```
+
+The gate verifies with `gh` that the run is a completed, successful "Release
+rehearsals" run whose head commit has the same tree as `HEAD`. A release pull
+request is squash-merged, so its commit differs from the pull request head
+even when the content is the same, and the tree is what is compared. It then
+records every step with a successful job of the same name as passed by CI
+instead of running it; the other steps still run locally. A run it cannot
+verify stops the gate with a usage error. Without `--ci-run` I run everything
+locally, which is the path for hot fixes and when CI is unavailable.
+
 ## Dependencies
 
 [`.github/dependabot.yml`](../.github/dependabot.yml) asks Dependabot for weekly
