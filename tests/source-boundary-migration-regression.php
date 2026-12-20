@@ -434,7 +434,7 @@ $fresh_apply = Free_Library_Source_Boundary_Migration::apply( true );
 source_boundary_migration_assert( 'applied' === $fresh_apply['status'] && true === $fresh_apply['verified'], 'Fresh source-boundary apply must verify the complete schema.' );
 source_boundary_migration_assert( 'valid' === $fresh_apply['marker_state'] && 'ready' === $fresh_apply['marker_status'], 'A successful apply report must describe the final ready marker.' );
 source_boundary_migration_assert( 28 === $fresh->dbdelta_calls, 'Fresh apply must invoke dbDelta once for each canonical table.' );
-source_boundary_migration_assert( array( 'catalogue_sources', 'source_objects', 'managed_blobs', 'durable_jobs', 'source_configurations', 'source_secrets', 'catalogue_asset_bindings', 'source_scan_sessions', 'source_scan_entries', 'source_scan_spools', 'source_scan_spool_entries', 'source_scan_entry_analyses', 'source_scan_duplicate_candidates', 'source_import_reviews', 'source_import_review_entries', 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores', 'managed_blob_cleanup_requests' ) === $fresh_apply['writes']['tables'], 'Apply reports must name all twenty-eight logical tables.' );
+source_boundary_migration_assert( array( 'catalogue_sources', 'source_objects', 'managed_blobs', 'durable_jobs', 'source_configurations', 'source_secrets', 'catalogue_asset_bindings', 'source_scan_sessions', 'source_scan_entries', 'source_scan_spools', 'source_scan_spool_entries', 'source_scan_entry_analyses', 'source_scan_duplicate_candidates', 'source_import_reviews', 'source_import_review_entries', 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests', 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ) === $fresh_apply['writes']['tables'], 'Apply reports must name all twenty-eight logical tables.' );
 source_boundary_migration_assert( array( 'get_lock', 'query', 'dbdelta', 'dbdelta', 'dbdelta', 'dbdelta' ) === array_slice( $fresh->events, 0, 6 ), 'The initializing marker must be persisted before DDL.' );
 source_boundary_migration_assert( source_boundary_migration_ready_marker()['option_value'] === $fresh->options_rows['free_library_source_boundary_schema']['option_value'], 'Successful apply must use the exact ordered ready marker payload.' );
 source_boundary_migration_assert( 'no' === $fresh->options_rows['free_library_source_boundary_schema']['autoload'], 'The schema marker must be explicitly non-autoloaded.' );
@@ -1184,6 +1184,17 @@ $v11_ready_drift->options_rows['free_library_source_boundary_schema'] = source_b
 $v11_ready_drift_marker = $v11_ready_drift->options_rows['free_library_source_boundary_schema']['option_value'];
 $v11_ready_drift_result = Free_Library_Source_Boundary_Migration::apply( true );
 source_boundary_migration_assert( 'repair_required' === $v11_ready_drift_result['status'] && 0 === $v11_ready_drift->dbdelta_calls && $v11_ready_drift_marker === $v11_ready_drift->options_rows['free_library_source_boundary_schema']['option_value'], 'A current v11 ready marker beside a missing cleanup-request table must remain write-free repair work.' );
+
+// A v11 surface whose observation table drifted to another engine is repair
+// work: the v12 predicate must not treat the missing evidence columns as a
+// resumable upgrade and must leave the marker and every table untouched.
+$v11_wrong_engine = source_boundary_migration_fake( true, 11 );
+$v11_wrong_engine->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'ready', 'no', 11 );
+$v11_wrong_engine_tables = Free_Library_Source_Boundary_Storage::table_names();
+$v11_wrong_engine->engines[ $v11_wrong_engine_tables['source_objects'] ] = 'MyISAM';
+$v11_wrong_engine_marker = $v11_wrong_engine->options_rows['free_library_source_boundary_schema']['option_value'];
+$v11_wrong_engine_result = Free_Library_Source_Boundary_Migration::apply( true );
+source_boundary_migration_assert( 'repair_required' === $v11_wrong_engine_result['status'] && 0 === $v11_wrong_engine->dbdelta_calls && $v11_wrong_engine_marker === $v11_wrong_engine->options_rows['free_library_source_boundary_schema']['option_value'], 'A v11 surface with a non-InnoDB observation table must stop write-free as repair work.' );
 
 // ADR-0175 appends seven relations and two observation columns over a
 // populated exact v11 surface. Its resumable v12 crash shape is the exact

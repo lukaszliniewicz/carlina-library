@@ -410,7 +410,7 @@ $cross_source = $store->repoint( $repoint( $link_uuid, 1, 200, $evidence( 1 ) ) 
 source_link_store_same( 'source_mismatch', $cross_source['reason_code'], 'repoint never applies a cross-source move' );
 source_link_store_same( 'conflict', $cross_source['state'], 'a cross-source repoint is a conflict' );
 source_link_store_same( $writes_before_transitions, $db->write_count, 'refused repoints write nothing' );
-$repointed = $store->repoint( $repoint( $link_uuid, 1, 101, $evidence( 4, 84, str_repeat( 'd', 64 ) ) ) );
+$repointed = $store->repoint( $repoint( $link_uuid, 1, 101, $evidence( 4, 84, str_repeat( 'd', 64 ), str_repeat( 'c', 32 ) ) ) );
 source_link_store_same( 'ok', $repointed['state'], 'same-source repoint is accepted' );
 source_link_store_same( 2, $repointed['link']['revision'], 'repoint advances the link revision once' );
 source_link_store_same( 101, $repointed['link']['source_object_id'], 'repoint follows the target object' );
@@ -429,30 +429,33 @@ source_link_store_same( 3, $missing['link']['revision'], 'mark_missing advances 
 source_link_store_same( 'marked_missing', $db->events[3]['event_kind'], 'mark_missing appends its event' );
 $missing_again = $store->mark_missing( array( 'link_uuid' => $link_uuid, 'expected_revision' => 3, 'scan_id' => 30, 'actor' => 7 ) );
 source_link_store_same( 'state_conflict', $missing_again['reason_code'], 'mark_missing refuses an already missing link' );
-$cleared = $store->clear_missing( array( 'link_uuid' => $link_uuid, 'expected_revision' => 3, 'evidence' => $evidence( 4, 84, str_repeat( 'd', 64 ) ), 'scan_id' => 30, 'actor' => 7 ) );
+$cleared = $store->clear_missing( array( 'link_uuid' => $link_uuid, 'expected_revision' => 3, 'evidence' => $evidence( 4, 84, str_repeat( 'd', 64 ), str_repeat( 'c', 32 ) ), 'scan_id' => 30, 'actor' => 7 ) );
 source_link_store_same( 'ok', $cleared['state'], 'clear_missing is accepted from missing' );
 source_link_store_same( 'current', $cleared['link']['link_state'], 'matching evidence clears the missing mark' );
 source_link_store_same( 'cleared_missing', $db->events[4]['event_kind'], 'matching evidence appends the cleared_missing event' );
-$clear_current = $store->clear_missing( array( 'link_uuid' => $link_uuid, 'expected_revision' => 4, 'evidence' => $evidence( 4, 84, str_repeat( 'd', 64 ) ), 'scan_id' => 30, 'actor' => 7 ) );
+$clear_current = $store->clear_missing( array( 'link_uuid' => $link_uuid, 'expected_revision' => 4, 'evidence' => $evidence( 4, 84, str_repeat( 'd', 64 ), str_repeat( 'c', 32 ) ), 'scan_id' => 30, 'actor' => 7 ) );
 source_link_store_same( 'state_conflict', $clear_current['reason_code'], 'clear_missing refuses a current link' );
 
 $held = $store->hold( array( 'link_uuid' => $link_uuid, 'expected_revision' => 4, 'evidence' => $evidence( 4, 90, str_repeat( 'e', 64 ) ), 'scan_id' => 30, 'actor' => 7 ) );
 source_link_store_same( 'ok', $held['state'], 'hold is accepted for a changed in-place link' );
 source_link_store_same( 'held', $held['link']['link_state'], 'hold sets the held state' );
-source_link_store_same( $evidence( 4, 84, str_repeat( 'd', 64 ) ), $held['link']['accepted_evidence'], 'hold keeps the accepted evidence' );
+source_link_store_same( $evidence( 4, 84, str_repeat( 'd', 64 ), str_repeat( 'c', 32 ) ), $held['link']['accepted_evidence'], 'hold keeps the accepted evidence' );
 source_link_store_same( 'held', $db->events[5]['event_kind'], 'hold appends the held event' );
+$db->seed_object( 101, 5, 5 );
 $accepted = $store->accept_change( array( 'link_uuid' => $link_uuid, 'expected_revision' => 5, 'evidence' => $evidence( 5, 95, str_repeat( 'f', 64 ) ), 'actor' => 7 ) );
 source_link_store_same( 'ok', $accepted['state'], 'accept_change is accepted from held' );
 source_link_store_same( 'current', $accepted['link']['link_state'], 'accept_change returns the link to current' );
 source_link_store_same( $evidence( 5, 95, str_repeat( 'f', 64 ) ), $accepted['link']['accepted_evidence'], 'accept_change replaces the accepted evidence' );
 source_link_store_same( 'accepted_change', $db->events[6]['event_kind'], 'accept_change appends its event' );
 $missing_again = $store->mark_missing( array( 'link_uuid' => $link_uuid, 'expected_revision' => 6, 'scan_id' => 30, 'actor' => 7 ) );
-$db->seed_object( 101, 5, 5 );
 $held_by_mismatch = $store->clear_missing( array( 'link_uuid' => $link_uuid, 'expected_revision' => 7, 'evidence' => $evidence( 5, 96, str_repeat( 'f', 64 ) ), 'scan_id' => 30, 'actor' => 7 ) );
 source_link_store_same( 'held', $held_by_mismatch['link']['link_state'], 'mismatching evidence holds the link instead of clearing it' );
 source_link_store_same( 'held', $db->events[8]['event_kind'], 'mismatching evidence appends the held event' );
 $hold_missing = $store->hold( array( 'link_uuid' => $link_uuid, 'expected_revision' => 8, 'evidence' => $evidence( 5 ), 'scan_id' => 30, 'actor' => 7 ) );
 source_link_store_same( 'state_conflict', $hold_missing['reason_code'], 'hold refuses a held link' );
+$stale_accept = $store->accept_change( array( 'link_uuid' => $link_uuid, 'expected_revision' => 8, 'evidence' => $evidence( 6, 100 ), 'actor' => 7 ) );
+source_link_store_same( 'observation_conflict', $stale_accept['reason_code'], 'accept_change refuses evidence for an observation the object does not have' );
+$db->seed_object( 101, 5, 6 );
 $accepted_late = $store->accept_change( array( 'link_uuid' => $link_uuid, 'expected_revision' => 8, 'evidence' => $evidence( 6, 100 ), 'actor' => 7 ) );
 source_link_store_same( 'ok', $accepted_late['state'], 'accept_change is accepted from held after a mismatch' );
 
@@ -476,6 +479,15 @@ $restore_store->mark_missing( array( 'link_uuid' => $restore_uuid, 'expected_rev
 $restore_db->seed_object( 100, 5, 5 );
 $replaced = $restore_store->clear_missing( array( 'link_uuid' => $restore_uuid, 'expected_revision' => 4, 'evidence' => $evidence( 5, 42, str_repeat( 'b', 64 ), str_repeat( '1', 32 ), str_repeat( '3', 32 ) ), 'scan_id' => 34, 'actor' => 7 ) );
 source_link_store_same( 'held', $replaced['link']['link_state'], 'a different full hash holds the link even when size, sample and change tag agree' );
+
+// A change tag alone never proves content: equal tags without a digest on both sides hold the link for review.
+$tag_db = new Source_Link_Store_Fake_WPDB();
+$tag_db->seed_object( 100, 5, 3 );
+$tag_store   = $make_store( $tag_db );
+$tag_created = $tag_store->create( array( 'item_id' => 10, 'item_version_id' => 31, 'source_id' => 5, 'source_object_id' => 100, 'link_mode' => 'in_place', 'evidence' => $evidence( 3, 42, str_repeat( 'a', 64 ) ), 'actor' => 7 ) );
+$tag_store->mark_missing( array( 'link_uuid' => $tag_created['link']['link_uuid'], 'expected_revision' => 1, 'scan_id' => 35, 'actor' => 7 ) );
+$tag_cleared = $tag_store->clear_missing( array( 'link_uuid' => $tag_created['link']['link_uuid'], 'expected_revision' => 2, 'evidence' => $evidence( 3, 42, str_repeat( 'a', 64 ) ), 'scan_id' => 36, 'actor' => 7 ) );
+source_link_store_same( 'held', $tag_cleared['link']['link_state'], 'an equal change tag without a shared digest holds the link instead of clearing it' );
 
 $copied_create = array( 'item_id' => 10, 'item_version_id' => 21, 'source_id' => 5, 'source_object_id' => 100, 'link_mode' => 'copied', 'evidence' => $evidence( 3 ), 'actor' => 7 );
 $copied        = $store->create( $copied_create );

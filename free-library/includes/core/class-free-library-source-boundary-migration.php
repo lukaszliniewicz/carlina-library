@@ -1128,7 +1128,8 @@ final class Free_Library_Source_Boundary_Migration {
 		);
 		foreach ( $added as $logical_name => $suffix ) {
 			$table = $schema['tables'][ $logical_name ] ?? null;
-			if ( ! is_array( $table ) || 'mismatch' !== ( $table['state'] ?? null ) ) {
+			// Only an InnoDB table may be projected as its historical shape; any other engine stays drift.
+			if ( ! is_array( $table ) || 'mismatch' !== ( $table['state'] ?? null ) || 'innodb' !== ( $table['engine'] ?? null ) ) {
 				continue;
 			}
 			if ( array() !== $table['mismatched_indexes'] || ( array() !== $table['mismatched_columns'] && array( 'column_order' ) !== $table['mismatched_columns'] ) || array() !== array_diff( $table['extra_columns'], $suffix[0] ) || array() !== array_diff( $table['extra_indexes'], $suffix[1] ) || array() !== array_diff( $table['missing_columns'], $suffix[0] ) || array() !== array_diff( $table['missing_indexes'], $suffix[1] ) ) {
@@ -1251,8 +1252,9 @@ final class Free_Library_Source_Boundary_Migration {
 				? array( 'source_provider_file', 'source_local_identity', 'source_size_sample' )
 				: ( 'source_scan_sessions' === $logical_name ? array( 'active_source' ) : array() );
 			// A resumed v12 DDL pass may already have added a subset of the
-			// declared columns and keys, but never anything else.
-			if ( array() === $allowed_columns || 'mismatch' !== ( $table['state'] ?? null ) || array() !== $table['mismatched_indexes'] || ( array() !== $table['mismatched_columns'] && array( 'column_order' ) !== $table['mismatched_columns'] ) || array() !== array_diff( $table['missing_columns'], $allowed_columns ) || array() !== array_diff( $table['missing_indexes'], $allowed_indexes ) || array() !== array_diff( $table['extra_columns'], $allowed_columns ) || array() !== array_diff( $table['extra_indexes'], $allowed_indexes ) ) {
+			// declared columns and keys, but never anything else, and the
+			// table must already be InnoDB: engine drift is repair work.
+			if ( array() === $allowed_columns || 'mismatch' !== ( $table['state'] ?? null ) || 'innodb' !== ( $table['engine'] ?? null ) || array() !== $table['mismatched_indexes'] || ( array() !== $table['mismatched_columns'] && array( 'column_order' ) !== $table['mismatched_columns'] ) || array() !== array_diff( $table['missing_columns'], $allowed_columns ) || array() !== array_diff( $table['missing_indexes'], $allowed_indexes ) || array() !== array_diff( $table['extra_columns'], $allowed_columns ) || array() !== array_diff( $table['extra_indexes'], $allowed_indexes ) ) {
 				return false;
 			}
 		}

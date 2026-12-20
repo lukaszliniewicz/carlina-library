@@ -462,12 +462,9 @@ final class Free_Library_Source_Link_Store {
 			if ( 'missing' !== $current['link_state'] ) {
 				return array( 'state' => 'conflict', 'reason' => 'state_conflict' );
 			}
-			$object = $this->read_object( $tables, $current['source_object_id'], true );
-			if ( 'accepted' !== $object['state'] ) {
-				return array( 'state' => 'invalid', 'reason' => 'not_found' === $object['state'] ? 'object_not_found' : 'transient_failure' );
-			}
-			if ( $object['row']['observation_revision'] !== $evidence['observation_revision'] ) {
-				return array( 'state' => 'conflict', 'reason' => 'observation_conflict' );
+			$fence = $this->fence_observation( $tables, $current['source_object_id'], $evidence );
+			if ( null !== $fence ) {
+				return $fence;
 			}
 			$matches            = self::same_content( $evidence, $current['accepted_evidence'] );
 			$next['link_state'] = $matches ? 'current' : 'held';
@@ -489,11 +486,19 @@ final class Free_Library_Source_Link_Store {
 			if ( 'current' !== $current['link_state'] ) {
 				return array( 'state' => 'conflict', 'reason' => 'state_conflict' );
 			}
+			$fence = $this->fence_observation( $tables, $current['source_object_id'], $evidence );
+			if ( null !== $fence ) {
+				return $fence;
+			}
 			$next['link_state'] = 'held';
 			$kind               = 'held';
 		} elseif ( 'accept_change' === $operation ) {
 			if ( ! in_array( $current['link_state'], array( 'held', 'current' ), true ) ) {
 				return array( 'state' => 'conflict', 'reason' => 'state_conflict' );
+			}
+			$fence = $this->fence_observation( $tables, $current['source_object_id'], $evidence );
+			if ( null !== $fence ) {
+				return $fence;
 			}
 			$next['link_state']        = 'current';
 			$next['accepted_evidence'] = $evidence;
@@ -1026,7 +1031,8 @@ final class Free_Library_Source_Link_Store {
 	 *
 	 * Observation revisions and change tags move when a file is restored, copied back or touched, so content is
 	 * compared through its size and the strongest digest both sides carry: the full hash, else the sample
-	 * fingerprint. Only when neither digest is on both sides does the change tag decide.
+	 * fingerprint. A change tag alone never proves content (the store cannot tell an MD5-form S3 ETag from any other
+	 * tag), so without a digest on both sides the answer is no and the link waits for review.
 	 *
 	 * @param array<string,mixed> $left Normalized evidence.
 	 * @param array<string,mixed> $right Normalized evidence.
@@ -1042,7 +1048,26 @@ final class Free_Library_Source_Link_Store {
 		if ( null !== $left['sample_fingerprint'] && null !== $right['sample_fingerprint'] ) {
 			return $left['sample_fingerprint'] === $right['sample_fingerprint'];
 		}
-		return null !== $left['etag_fingerprint'] && $left['etag_fingerprint'] === $right['etag_fingerprint'];
+		return false;
+	}
+
+	/**
+	 * Refuse evidence for an observation the linked object does not currently have.
+	 *
+	 * @param array<string,string> $tables Validated table names.
+	 * @param int                  $object_id Linked source-object id.
+	 * @param array<string,mixed>  $evidence Normalized evidence.
+	 * @return array<string,string>|null Null when the evidence describes the object's current observation.
+	 */
+	private function fence_observation( array $tables, int $object_id, array $evidence ): ?array {
+		$object = $this->read_object( $tables, $object_id, true );
+		if ( 'accepted' !== $object['state'] ) {
+			return array( 'state' => 'invalid', 'reason' => 'not_found' === $object['state'] ? 'object_not_found' : 'transient_failure' );
+		}
+		if ( $object['row']['observation_revision'] !== $evidence['observation_revision'] ) {
+			return array( 'state' => 'conflict', 'reason' => 'observation_conflict' );
+		}
+		return null;
 	}
 
 	/**

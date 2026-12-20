@@ -82,7 +82,7 @@ final class Free_Library_Managed_Blob_Cleanup_Request_Journal extends Free_Libra
 	}
 
 	/**
-	 * Record one actor-bound cleanup request after the existing v12 audit.
+	 * Record one actor-bound cleanup request after the existing v11 audit.
 	 *
 	 * @param array<array-key,mixed> $request Raw cleanup request.
 	 * @return array<string,mixed>

@@ -89,7 +89,7 @@ managed_blob_cleanup_contract_assert( null === $class::validate_blob_snapshot( $
 
 $audit = array(
 	'schema_version'              => 1,
-	'source_schema_version'       => 12,
+	'source_schema_version'       => 11,
 	'audit_contract_version'      => 1,
 	'blob_snapshot_fingerprint'   => $class::blob_snapshot_fingerprint( $snapshot ),
 	'reference_families'          => $class::BLOB_REFERENCE_FAMILIES,
@@ -143,7 +143,7 @@ $tampered_result['cleanup_request']['revision'] = 2;
 managed_blob_cleanup_contract_assert( ! $class::valid_result( $tampered_result ), 'tampered redacted descriptor is rejected' );
 
 $schema = $class::schema();
-managed_blob_cleanup_contract_assert( 12 === $schema['source_schema_version'] && true === $schema['authority']['reference_audit'] && true === $schema['authority']['request_persistence'], 'schema declares v12 audit and request persistence' );
+managed_blob_cleanup_contract_assert( 11 === $schema['source_schema_version'] && true === $schema['authority']['reference_audit'] && true === $schema['authority']['request_persistence'], 'schema declares v11 audit and request persistence' );
 foreach ( array( 'policy', 'confirmation', 'provider_io', 'stat', 'open', 'read', 'put', 'request_delete', 'blob_transition', 'binding_mutation', 'application_mutation', 'job_mutation', 'job_enqueue', 'job_handler', 'route', 'browser', 'mcp', 'runtime_construction', 'detach', 'delete', 'trash', 'physical_cleanup' ) as $capability ) {
 	managed_blob_cleanup_contract_assert( false === $schema['authority'][ $capability ], "{$capability} remains outside authority" );
 }
