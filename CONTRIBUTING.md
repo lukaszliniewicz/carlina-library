@@ -83,5 +83,6 @@ interface change. Keep each change to one concern where you can.
 Every change, mine included, arrives by pull request, and the CI checks must
 pass before it merges. One of them is the public tree guard
 (`scripts/public-tree/README.md`), which refuses personal home paths,
-non-public email addresses, symlinks that leave the tree and AI attribution in
-commit messages. `npm run hooks:install` runs the same guard before each push.
+non-public email addresses and symlinks that leave the tree, in files and in
+the lines each commit adds. `npm run hooks:install` runs the same guard before
+each push.

@@ -36,7 +36,7 @@
 			"state": "closed",
 			"summary": "Public product documentation has an exact classification boundary for every tracked documentation surface.",
 			"owner_action": "Maintain the exact documentation classification, neutral templates, public-link boundary, and source/extracted runtime-document scans as files are added or renamed.",
-			"closure_evidence": "ADR-0024, public-source-boundary.v1.json, the neutral environment and deployment templates, the neutral packaged MCP guide, and the focused plus archive-integrated audits keep every public documentation surface classified and free of concrete infrastructure fingerprints; operations material lives in a separate private operations repository."
+			"closure_evidence": "ADR-0024, public-source-boundary.v1.json, the neutral environment and deployment templates, the neutral packaged MCP guide, and the focused plus archive-integrated audits keep every public documentation surface classified and scan it for the fingerprints they check (concrete addresses, host paths, SSH and deployment commands, backup artefacts and MCP framing); operations material lives in a separate private operations repository."
 		},
 		{
 			"id": "GOV-005",
