@@ -43,7 +43,7 @@ to verify a download.
 When a shipped dependency changes (a non-development entry in
 `package-lock.json`, or `free-library/composer.lock`), regenerate the
 lock-derived inventory and review the result. A development-only update or a
-version bump leaves it current:
+version bump of the project itself leaves it current:
 
 ```sh
 npm run inventory:third-party

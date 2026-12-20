@@ -10,6 +10,7 @@ import { parseAddedLines, ruleOfKind } from './guard.mjs';
 import {
     GENERIC_FAILING_CHECKS,
     compileChecks,
+    emailHitLines,
     matchesPattern,
     parseAllowlist,
     parsePrivatePatterns,
@@ -276,6 +277,27 @@ test("a Dependabot commit's sign-off address passes", async (t) => {
     const result = await runGuard(repo, ['--range', 'HEAD^..HEAD']);
 
     assert.equal(result.code, 0, result.stdout + result.stderr);
+});
+
+test('an allowed address is accepted only as a whole address', () => {
+    const allowed = new Set(['support@github.com']);
+    assert.deepEqual(
+        emailHitLines(
+            [
+                'Signed-off-by: dependabot[bot] <support@github.com>',
+                'support@github.com',
+                "contact: 'support@github.com'",
+                'see `support@github.com`',
+            ],
+            'notes.txt',
+            allowed,
+        ),
+        [],
+    );
+    assert.deepEqual(
+        emailHitLines(['private!support@github.com', 'a/support@github.com'], 'notes.txt', allowed),
+        [1, 2],
+    );
 });
 
 test('a clean tree and range pass', async (t) => {
