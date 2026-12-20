@@ -108,6 +108,13 @@ final class Free_Library_Source_Retention_Journal {
 	private $in_transaction = false;
 
 	/**
+	 * Whether a rollback attempt left its outcome unconfirmed.
+	 *
+	 * @var bool
+	 */
+	private $rollback_unconfirmed = false;
+
+	/**
 	 * Remembered advisory lock name, or null when none is retained.
 	 *
 	 * @var string|null
@@ -209,7 +216,9 @@ final class Free_Library_Source_Retention_Journal {
 			}
 
 			if ( null !== $fact ) {
-				$this->rollback();
+				if ( ! $this->rollback() ) {
+					return self::quarantine_authority_failure( 'rollback_unconfirmed', 'unavailable' );
+				}
 				return self::quarantine_authority_database();
 			}
 
@@ -222,7 +231,9 @@ final class Free_Library_Source_Retention_Journal {
 				return $this->abort_quarantine_authority( 'conflict', 'conflict' );
 			}
 
-			$this->rollback();
+			if ( ! $this->rollback() ) {
+				return self::quarantine_authority_failure( 'rollback_unconfirmed', 'unavailable' );
+			}
 			return array(
 				'schema_version' => self::SCHEMA_VERSION,
 				'state'          => 'ok',
@@ -293,7 +304,9 @@ final class Free_Library_Source_Retention_Journal {
 		try {
 			$replay = $this->quarantine_completed_replay( $tables, $input );
 			if ( null !== $replay ) {
-				$this->rollback();
+				if ( ! $this->rollback() ) {
+					return self::quarantine_failure( 'rollback_unconfirmed', 'unavailable' );
+				}
 				return $replay;
 			}
 
@@ -376,6 +389,9 @@ final class Free_Library_Source_Retention_Journal {
 			}
 
 			if ( ! $this->commit() ) {
+				if ( $this->rollback_unconfirmed ) {
+					return self::quarantine_failure( 'rollback_unconfirmed', 'unavailable' );
+				}
 				return $may_replay ? $this->retry_after_quarantine_ambiguity( $input, $receipt ) : self::quarantine_failure( 'transient_failure', 'unavailable' );
 			}
 
@@ -437,7 +453,9 @@ final class Free_Library_Source_Retention_Journal {
 				return self::authority_from_standard( $this->abort( 'conflict', 'conflict' ) );
 			}
 
-			$this->rollback();
+			if ( ! $this->rollback() ) {
+				return self::authority_from_standard( $this->abort( 'rollback_unconfirmed', 'unavailable' ) );
+			}
 			return array(
 				'schema_version' => self::SCHEMA_VERSION,
 				'state'          => 'ok',
@@ -528,7 +546,9 @@ final class Free_Library_Source_Retention_Journal {
 			}
 
 			if ( null === $provider_fact ) {
-				$this->rollback();
+				if ( ! $this->rollback() ) {
+					return $this->abort( 'rollback_unconfirmed', 'unavailable' );
+				}
 				return self::no_fact();
 			}
 
@@ -575,7 +595,9 @@ final class Free_Library_Source_Retention_Journal {
 			}
 
 			if ( null === $fact ) {
-				$this->rollback();
+				if ( ! $this->rollback() ) {
+					return $this->abort( 'rollback_unconfirmed', 'unavailable' );
+				}
 				return self::no_fact();
 			}
 
@@ -690,6 +712,9 @@ final class Free_Library_Source_Retention_Journal {
 			}
 
 			if ( ! $this->commit() ) {
+				if ( $this->rollback_unconfirmed ) {
+					return self::failure( 'rollback_unconfirmed', 'unavailable' );
+				}
 				return $may_replay ? $this->retry_after_fact_ambiguity( $mode, $retry_input ) : self::failure( 'transient_failure', 'unavailable' );
 			}
 
@@ -706,6 +731,9 @@ final class Free_Library_Source_Retention_Journal {
 		}
 
 		if ( ! $this->commit() ) {
+			if ( $this->rollback_unconfirmed ) {
+				return self::failure( 'rollback_unconfirmed', 'unavailable' );
+			}
 			return $may_replay ? $this->retry_after_fact_ambiguity( $mode, $retry_input ) : self::failure( 'transient_failure', 'unavailable' );
 		}
 
@@ -790,6 +818,9 @@ final class Free_Library_Source_Retention_Journal {
 				}
 
 				if ( ! $this->commit() ) {
+					if ( $this->rollback_unconfirmed ) {
+						return self::review_failure( 'rollback_unconfirmed', 'unavailable' );
+					}
 					return $may_replay ? $this->retry_after_review_ambiguity( $input ) : self::review_failure( 'transient_failure', 'unavailable' );
 				}
 
@@ -820,6 +851,9 @@ final class Free_Library_Source_Retention_Journal {
 			}
 
 			if ( ! $this->commit() ) {
+				if ( $this->rollback_unconfirmed ) {
+					return self::review_failure( 'rollback_unconfirmed', 'unavailable' );
+				}
 				return $may_replay ? $this->retry_after_review_ambiguity( $input ) : self::review_failure( 'transient_failure', 'unavailable' );
 			}
 
@@ -1814,6 +1848,9 @@ final class Free_Library_Source_Retention_Journal {
 	 * @return bool
 	 */
 	private function begin_transaction(): bool {
+		if ( $this->rollback_unconfirmed ) {
+			return false;
+		}
 		if ( false !== Free_Library_Transaction_State::is_active( $this->wpdb ) ) {
 			return false;
 		}
@@ -1850,19 +1887,27 @@ final class Free_Library_Source_Retention_Journal {
 	/**
 	 * Attempt owned rollback without replacing the primary failure on uncertainty.
 	 *
-	 * @return void
+	 * @return bool Whether rollback completed or no owned transaction remained.
 	 */
-	private function rollback(): void {
+	private function rollback(): bool {
 		if ( ! $this->in_transaction ) {
-			return;
+			return true;
 		}
+		$result = false;
 		try {
 			$this->clear_error();
-			$this->wpdb->query( 'ROLLBACK AND NO CHAIN NO RELEASE' );
+			$result = $this->wpdb->query( 'ROLLBACK AND NO CHAIN NO RELEASE' );
 		} catch ( Throwable $e ) {
-			// Preserve the primary failure; rollback completion remains unproved.
+			$this->in_transaction        = false;
+			$this->rollback_unconfirmed = true;
+			return false;
 		}
 		$this->in_transaction = false;
+		if ( false === $result || $this->has_error() ) {
+			$this->rollback_unconfirmed = true;
+			return false;
+		}
+		return true;
 	}
 
 	/**
@@ -1873,8 +1918,21 @@ final class Free_Library_Source_Retention_Journal {
 	 * @return array<string,mixed>
 	 */
 	private function abort( string $reason, string $state = 'failed' ): array {
-		$this->rollback();
-		return self::failure( $reason, $state );
+		$reason = $this->rollback_reason( $reason );
+		return self::failure( $reason, 'rollback_unconfirmed' === $reason ? 'unavailable' : $state );
+	}
+
+	/**
+	 * Attempt rollback and substitute the unconfirmed reason when it cannot be proved.
+	 *
+	 * @param string $reason Primary operation failure reason.
+	 * @return string The primary reason, or rollback_unconfirmed.
+	 */
+	private function rollback_reason( string $reason ): string {
+		if ( $this->rollback_unconfirmed || ! $this->rollback() ) {
+			return 'rollback_unconfirmed';
+		}
+		return $reason;
 	}
 
 	/**
@@ -1887,7 +1945,10 @@ final class Free_Library_Source_Retention_Journal {
 	 * @return array<string,mixed>
 	 */
 	private function retry_after_fact_ambiguity( string $mode, array $input ): array {
-		$this->rollback();
+		if ( $this->rollback_unconfirmed || ! $this->rollback() ) {
+			$this->release_lock();
+			return self::failure( 'rollback_unconfirmed', 'unavailable' );
+		}
 		$this->release_lock();
 		if ( 'provider' === $mode ) {
 			return $this->finalize_local_stat( $input, false );
@@ -1903,7 +1964,10 @@ final class Free_Library_Source_Retention_Journal {
 	 * @return array<string,mixed>
 	 */
 	private function retry_after_review_ambiguity( array $input ): array {
-		$this->rollback();
+		if ( $this->rollback_unconfirmed || ! $this->rollback() ) {
+			$this->release_lock();
+			return self::review_failure( 'rollback_unconfirmed', 'unavailable' );
+		}
 		$this->release_lock();
 		return $this->append_review( $input, false );
 	}
@@ -2339,7 +2403,7 @@ final class Free_Library_Source_Retention_Journal {
 			$allowed = array( 'conflict' );
 		}
 		if ( 'unavailable' === $state ) {
-				$allowed = array( 'not_ready', 'transient_failure' );
+				$allowed = array( 'not_ready', 'transient_failure', 'rollback_unconfirmed' );
 		}
 		if ( ! in_array( $reason, $allowed, true ) ) {
 				$reason = 'transient_failure';
@@ -2394,8 +2458,8 @@ final class Free_Library_Source_Retention_Journal {
 	 * @return array<string,mixed>
 	 */
 	private function abort_quarantine( string $reason, string $state = 'failed' ): array {
-		$this->rollback();
-		return self::quarantine_failure( $reason, $state );
+		$reason = $this->rollback_reason( $reason );
+		return self::quarantine_failure( $reason, 'rollback_unconfirmed' === $reason ? 'unavailable' : $state );
 	}
 
 	/**
@@ -2406,8 +2470,8 @@ final class Free_Library_Source_Retention_Journal {
 	 * @return array<string,mixed>
 	 */
 	private function abort_quarantine_authority( string $reason, string $state = 'failed' ): array {
-		$this->rollback();
-		return self::quarantine_authority_failure( $reason, $state );
+		$reason = $this->rollback_reason( $reason );
+		return self::quarantine_authority_failure( $reason, 'rollback_unconfirmed' === $reason ? 'unavailable' : $state );
 	}
 
 	/**
@@ -2418,7 +2482,10 @@ final class Free_Library_Source_Retention_Journal {
 	 * @return array<string,mixed>
 	 */
 	private function retry_after_quarantine_ambiguity( array $input, $receipt ): array {
-		$this->rollback();
+		if ( $this->rollback_unconfirmed || ! $this->rollback() ) {
+			$this->release_lock();
+			return self::quarantine_failure( 'rollback_unconfirmed', 'unavailable' );
+		}
 		$this->release_lock();
 		return $this->finalize_quarantine_inner( $input, $receipt, false );
 	}
@@ -2492,7 +2559,7 @@ final class Free_Library_Source_Retention_Journal {
 		if ( 'conflict' === $state ) {
 			$allowed = array( 'conflict' );
 		} elseif ( 'unavailable' === $state ) {
-				$allowed = array( 'not_ready', 'transient_failure' );
+				$allowed = array( 'not_ready', 'transient_failure', 'rollback_unconfirmed' );
 		}
 
 		if ( ! in_array( $reason, $allowed, true ) ) {
@@ -2516,7 +2583,7 @@ final class Free_Library_Source_Retention_Journal {
 	 * @return array<string,mixed>
 	 */
 	private function abort_review( string $reason, string $state = 'failed' ): array {
-		$this->rollback();
-		return self::review_failure( $reason, $state );
+		$reason = $this->rollback_reason( $reason );
+		return self::review_failure( $reason, 'rollback_unconfirmed' === $reason ? 'unavailable' : $state );
 	}
 }

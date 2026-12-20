@@ -76,6 +76,12 @@ final class Retention_Journal_Fake_WPDB {
 	public $fail_commit = 0;
 	/** @var bool */
 	public $durable_commit_failure = false;
+	/** @var string|null */
+	public $rollback_mode = null;
+	/** @var int */
+	public $rollback_count = 0;
+	/** @var int */
+	public $start_count = 0;
 
 	/** @var int */
 	private $prepared_counter = 0;
@@ -121,6 +127,7 @@ final class Retention_Journal_Fake_WPDB {
 			return 0;
 		}
 		if ( 'START TRANSACTION' === $query ) {
+			++$this->start_count;
 			if ( $this->fail_start ) {
 				return false;
 			}
@@ -143,6 +150,20 @@ final class Retention_Journal_Fake_WPDB {
 			return 0;
 		}
 		if ( 'ROLLBACK AND NO CHAIN NO RELEASE' === $query ) {
+			++$this->rollback_count;
+			if ( 'throw' === $this->rollback_mode ) {
+				$this->rollback_mode = null;
+				throw new RuntimeException( 'rollback transport failure' );
+			}
+			if ( 'error' === $this->rollback_mode ) {
+				$this->rollback_mode = null;
+				$this->last_error = 'rollback failed';
+				return false;
+			}
+			if ( 'false' === $this->rollback_mode ) {
+				$this->rollback_mode = null;
+				return false;
+			}
 			if ( ! $this->preserve_durable_rows ) {
 				$this->cases    = $this->case_snapshot ?? $this->cases;
 				$this->evidence = $this->evidence_snapshot ?? $this->evidence;
@@ -1267,5 +1288,35 @@ $timestamp_replay_db->cases[0]['quarantined_at'] = $altered_action_at;
 $timestamp_replay_writes = $timestamp_replay_db->writes;
 retention_journal_same( 'conflict', retention_journal_new( $timestamp_replay_db )->finalize_quarantine( $timestamp_replay_command )['state'], 'Completed replay rejects coherently shifted binding and case action timestamps.' );
 retention_journal_same( $timestamp_replay_writes, $timestamp_replay_db->writes, 'Altered action timestamp is never repaired.' );
+
+$commit_fault_db = new Retention_Journal_Fake_WPDB();
+$commit_fault_db->row = retention_journal_base_row();
+$commit_fault_journal = retention_journal_new( $commit_fault_db );
+$commit_fault_db->fail_commit = 1;
+$commit_fault_db->rollback_mode = 'false';
+$commit_fault_starts = $commit_fault_db->start_count;
+$commit_fault_result = $commit_fault_journal->record_database_fact( retention_journal_request( $commit_fault_db->row ) );
+retention_journal_same( 'rollback_unconfirmed', $commit_fault_result['reason_code'], 'A failed commit with an unconfirmed rollback reports rollback_unconfirmed.' );
+retention_journal_same( 'unavailable', $commit_fault_result['state'], 'An unconfirmed rollback is an unavailable outcome.' );
+$commit_fault_writes = $commit_fault_db->writes;
+$commit_fault_refused = $commit_fault_journal->record_database_fact( retention_journal_request( $commit_fault_db->row ) );
+retention_journal_same( $commit_fault_starts + 1, $commit_fault_db->start_count, 'After an unconfirmed rollback no further START TRANSACTION is issued.' );
+retention_journal_same( $commit_fault_writes, $commit_fault_db->writes, 'After an unconfirmed rollback no further write is issued.' );
+retention_journal_same( 'transient_failure', $commit_fault_refused['reason_code'], 'The refused operation reports its finite begin failure.' );
+
+$throw_fault_db = new Retention_Journal_Fake_WPDB();
+$throw_fault_db->row = retention_journal_base_row();
+$throw_fault_journal = retention_journal_new( $throw_fault_db );
+$throw_fault_db->fail_case_insert = 1;
+$throw_fault_db->rollback_mode = 'throw';
+$throw_fault_starts = $throw_fault_db->start_count;
+$throw_fault_result = $throw_fault_journal->record_database_fact( retention_journal_request( $throw_fault_db->row ) );
+retention_journal_same( 'rollback_unconfirmed', $throw_fault_result['reason_code'], 'A mid-operation write failure whose rollback throws reports rollback_unconfirmed.' );
+retention_journal_same( 'unavailable', $throw_fault_result['state'], 'A throwing rollback is an unavailable outcome.' );
+$throw_fault_writes = $throw_fault_db->writes;
+$throw_fault_refused = $throw_fault_journal->record_database_fact( retention_journal_request( $throw_fault_db->row ) );
+retention_journal_same( $throw_fault_starts + 1, $throw_fault_db->start_count, 'After a throwing rollback no further START TRANSACTION is issued.' );
+retention_journal_same( $throw_fault_writes, $throw_fault_db->writes, 'After a throwing rollback no further write is issued.' );
+retention_journal_same( 'transient_failure', $throw_fault_refused['reason_code'], 'The refused operation after a throw reports its finite begin failure.' );
 
 echo "source-retention-journal: ok\n";

@@ -73,6 +73,12 @@ final class Free_Library_Source_Scan_Store {
 	 * @var bool
 	 */
 	private $in_transaction = false;
+	/**
+	 * Whether a rollback attempt left its outcome unconfirmed.
+	 *
+	 * @var bool
+	 */
+	private $rollback_unconfirmed = false;
 
 	/**
 	 * Configure the generic database port and optional raw dependency overrides.
@@ -209,39 +215,32 @@ final class Free_Library_Source_Scan_Store {
 		try {
 			$session_result = $this->read_session( $tables, $command['scan_fingerprint'], true );
 			if ( 'accepted' !== $session_result['state'] ) {
-				$this->rollback();
-				return self::failure( 'conflict', 'conflict' ); }
+				return $this->abort( 'conflict', 'conflict' ); }
 			$session = $session_result['row'];
 			if ( ! $this->current_source_matches( $tables, $session ) ) {
-				$this->rollback();
-				return self::failure( 'conflict', 'conflict' ); }
+				return $this->abort( 'conflict', 'conflict' ); }
 			$replay = $this->replayed_page( $tables, $session, $command );
 			if ( null !== $replay ) {
-				$this->rollback();
+				if ( ! $this->rollback() ) {
+					return self::failure( 'rollback_unconfirmed', 'unavailable' ); }
 				return $replay ? self::success( $this->descriptor( $session ) ) : self::failure( 'conflict', 'conflict' ); }
 			if ( ! $this->page_precondition( $session, $command ) ) {
-				$this->rollback();
-				return self::failure( 'conflict', 'conflict' ); }
+				return $this->abort( 'conflict', 'conflict' ); }
 			if ( 0 === $command['delta'] && $session['cursor_fingerprint'] === $command['cursor_fingerprint'] ) {
-				$this->rollback();
-				return self::failure( 'invalid_request' ); }
+				return $this->abort( 'invalid_request' ); }
 			$memberships = array();
 			foreach ( $command['observations'] as $observation ) {
 				$observation = self::bind_observation( $session, $observation );
 				if ( null === $observation ) {
-					$this->rollback();
-					return self::failure( 'transient_failure', 'unavailable' ); }
+					return $this->abort( 'transient_failure', 'unavailable' ); }
 				$existing_membership = $this->membership_exists_for_identity( $tables, $session, $observation );
 				if ( null === $existing_membership ) {
-					$this->rollback();
-					return self::failure( 'transient_failure', 'unavailable' ); }
+					return $this->abort( 'transient_failure', 'unavailable' ); }
 				if ( $existing_membership ) {
-					$this->rollback();
-					return self::failure( 'conflict', 'conflict' ); }
+					return $this->abort( 'conflict', 'conflict' ); }
 				$object = $this->upsert_observation( $tables, $session, $observation, $timestamp );
 				if ( null === $object || ! $this->insert_membership( $tables, $session, $object, $observation['evidence_fingerprint'], $timestamp ) ) {
-					$this->rollback();
-					return self::failure( 'transient_failure', 'unavailable' ); }
+					return $this->abort( 'transient_failure', 'unavailable' ); }
 				$memberships[] = array(
 					'source_object_id'                   => $object['id'],
 					'object_uuid'                        => $object['object_uuid'],
@@ -252,14 +251,15 @@ final class Free_Library_Source_Scan_Store {
 			}
 			$next = $this->next_session( $session, $command, $timestamp );
 			if ( ! $this->cas_session_page( $tables, $session, $next ) ) {
-				$this->rollback();
-				return self::failure( 'conflict', 'conflict' ); }
+				return $this->abort( 'conflict', 'conflict' ); }
 			$this->commit();
+			if ( $this->rollback_unconfirmed ) {
+				return self::failure( 'rollback_unconfirmed', 'unavailable' );
+			}
 			$postcondition = $this->page_postcondition( $tables, $next, $memberships );
 			return $postcondition ? self::success( $this->descriptor( $next ) ) : self::failure( 'transient_failure', 'unavailable' );
 		} catch ( Throwable $exception ) {
-			$this->rollback();
-			return self::failure( 'transient_failure', 'unavailable' );
+			return $this->abort( 'transient_failure', 'unavailable' );
 		}
 	}
 
@@ -338,58 +338,50 @@ final class Free_Library_Source_Scan_Store {
 		try {
 			$session_result = $this->read_session( $tables, $command['scan_fingerprint'], true );
 			if ( 'accepted' !== $session_result['state'] ) {
-				$this->rollback();
-				return self::failure( 'conflict', 'conflict' );
+				return $this->abort( 'conflict', 'conflict' );
 			}
 			$session = $session_result['row'];
 			if ( ! $this->current_source_matches( $tables, $session ) ) {
-				$this->rollback();
-				return self::failure( 'conflict', 'conflict' );
+				return $this->abort( 'conflict', 'conflict' );
 			}
 			$replay = $this->replayed_page( $tables, $session, $command );
 			if ( null !== $replay ) {
-				$this->rollback();
+				if ( ! $this->rollback() ) {
+					return self::failure( 'rollback_unconfirmed', 'unavailable' );
+				}
 				return $replay ? self::success( $this->descriptor( $session ) ) : self::failure( 'conflict', 'conflict' );
 			}
 			if ( ! $this->discovery_page_precondition( $session, $command ) ) {
-				$this->rollback();
-				return self::failure( 'conflict', 'conflict' );
+				return $this->abort( 'conflict', 'conflict' );
 			}
 			if ( null !== $authority ) {
 				$spool = $this->ready_spool_for_page( $tables, $session, $authority );
 				if ( null === $spool ) {
-					$this->rollback();
-					return self::failure( 'conflict', 'conflict' );
+					return $this->abort( 'conflict', 'conflict' );
 				}
 				if ( false === $spool ) {
-					$this->rollback();
-					return self::failure( 'transient_failure', 'unavailable' );
+					return $this->abort( 'transient_failure', 'unavailable' );
 				}
 			}
 			if ( 0 === $command['delta'] && $session['cursor_fingerprint'] === $command['cursor_fingerprint'] ) {
-				$this->rollback();
-				return self::failure( 'invalid_request' );
+				return $this->abort( 'invalid_request' );
 			}
 			$memberships = array();
 			foreach ( $command['observations'] as $observation ) {
 				$observation = self::bind_observation( $session, $observation );
 				if ( null === $observation ) {
-					$this->rollback();
-					return self::failure( 'transient_failure', 'unavailable' );
+					return $this->abort( 'transient_failure', 'unavailable' );
 				}
 				$existing_membership = $this->membership_exists_for_identity( $tables, $session, $observation );
 				if ( null === $existing_membership ) {
-					$this->rollback();
-					return self::failure( 'transient_failure', 'unavailable' );
+					return $this->abort( 'transient_failure', 'unavailable' );
 				}
 				if ( $existing_membership ) {
-					$this->rollback();
-					return self::failure( 'conflict', 'conflict' );
+					return $this->abort( 'conflict', 'conflict' );
 				}
 				$object = $this->upsert_observation( $tables, $session, $observation, $timestamp );
 				if ( null === $object || ! $this->insert_membership( $tables, $session, $object, $observation['evidence_fingerprint'], $timestamp ) ) {
-					$this->rollback();
-					return self::failure( 'transient_failure', 'unavailable' );
+					return $this->abort( 'transient_failure', 'unavailable' );
 				}
 				$memberships[] = array(
 					'source_object_id'                   => $object['id'],
@@ -403,16 +395,13 @@ final class Free_Library_Source_Scan_Store {
 			foreach ( $command['findings'] as $finding ) {
 				$exists = $this->finding_exists( $tables, $session, $finding['entry_fingerprint'] );
 				if ( null === $exists ) {
-					$this->rollback();
-					return self::failure( 'transient_failure', 'unavailable' );
+					return $this->abort( 'transient_failure', 'unavailable' );
 				}
 				if ( $exists ) {
-					$this->rollback();
-					return self::failure( 'conflict', 'conflict' );
+					return $this->abort( 'conflict', 'conflict' );
 				}
 				if ( ! $this->insert_finding( $tables, $session, $finding, $timestamp ) ) {
-					$this->rollback();
-					return self::failure( 'transient_failure', 'unavailable' );
+					return $this->abort( 'transient_failure', 'unavailable' );
 				}
 				$findings[] = array(
 					'entry_fingerprint'    => $finding['entry_fingerprint'],
@@ -423,14 +412,15 @@ final class Free_Library_Source_Scan_Store {
 			}
 			$next = $this->next_discovery_session( $session, $command, $timestamp );
 			if ( ! $this->cas_session_page( $tables, $session, $next ) ) {
-				$this->rollback();
-				return self::failure( 'conflict', 'conflict' );
+				return $this->abort( 'conflict', 'conflict' );
 			}
 			$this->commit();
+			if ( $this->rollback_unconfirmed ) {
+				return self::failure( 'rollback_unconfirmed', 'unavailable' );
+			}
 			return $this->discovery_page_postcondition( $tables, $next, $memberships, $findings ) ? self::success( $this->descriptor( $next ) ) : self::failure( 'transient_failure', 'unavailable' );
 		} catch ( Throwable $exception ) {
-			$this->rollback();
-			return self::failure( 'transient_failure', 'unavailable' );
+			return $this->abort( 'transient_failure', 'unavailable' );
 		}
 	}
 	/**
@@ -451,8 +441,7 @@ final class Free_Library_Source_Scan_Store {
 		try {
 			$result = $this->read_session( $tables, hash( 'sha256', $request['scan_ref'] ), true );
 			if ( 'accepted' !== $result['state'] || 'active' !== $result['row']['lifecycle_state'] || self::positive_int( $request['expected_revision'] ) !== $result['row']['revision'] || self::MAX_COUNT <= $result['row']['revision'] || ! hash_equals( $result['row']['cursor_fingerprint'], $request['expected_cursor_fingerprint'] ) || ! self::cursor_completed( $result['row']['cursor_state'], $result['row']['cursor_fingerprint'], $result['row']['traversal_contract_version'] ) || ! $this->current_source_matches( $tables, $result['row'] ) ) {
-				$this->rollback();
-				return self::failure( 'conflict', 'conflict' ); }
+				return $this->abort( 'conflict', 'conflict' ); }
 			$next                    = $result['row'];
 			$next['lifecycle_state'] = 'completed';
 			++$next['revision'];
@@ -460,13 +449,14 @@ final class Free_Library_Source_Scan_Store {
 			$next['updated_at']   = $timestamp;
 			$next['completed_at'] = $timestamp;
 			if ( ! $this->cas_complete( $tables, $result['row'], $next ) ) {
-				$this->rollback();
-				return self::failure( 'conflict', 'conflict' ); }
+				return $this->abort( 'conflict', 'conflict' ); }
 			$this->commit();
+			if ( $this->rollback_unconfirmed ) {
+				return self::failure( 'rollback_unconfirmed', 'unavailable' );
+			}
 			return $this->read_session_exact( $tables, $next ) ? self::success( $this->descriptor( $next ) ) : self::failure( 'transient_failure', 'unavailable' );
 		} catch ( Throwable $exception ) {
-			$this->rollback();
-			return self::failure( 'transient_failure', 'unavailable' ); }
+			return $this->abort( 'transient_failure', 'unavailable' ); }
 	}
 	/**
 	 * Compare completed scan membership with current source evidence.
@@ -1659,6 +1649,9 @@ final class Free_Library_Source_Scan_Store {
 	 * Start an owned transaction only after idle-session admission.
 	 */
 	private function begin_transaction(): bool {
+		if ( $this->rollback_unconfirmed ) {
+			return false;
+		}
 		if ( ! method_exists( $this->wpdb, 'suppress_errors' ) ) {
 			return false;
 		}
@@ -1683,26 +1676,50 @@ final class Free_Library_Source_Scan_Store {
 			$result = $this->wpdb->query( 'COMMIT AND NO CHAIN NO RELEASE' );
 		} catch ( Throwable $exception ) {
 			$result = false; }
-		$this->in_transaction = false;
 		if ( false === $result || $this->has_error() ) {
 			$this->rollback();
+			$this->in_transaction = false;
 			return false; }
+		$this->in_transaction = false;
 		return true;
 	}
 
 	/**
 	 * Request rollback while leaving explicit rereads authoritative.
 	 */
-	private function rollback(): void {
+	private function rollback(): bool {
+		if ( ! $this->in_transaction ) {
+			return true;
+		}
+		$result = false;
 		try {
 			$this->clear_error();
-			$this->wpdb->query( 'ROLLBACK AND NO CHAIN NO RELEASE' );
+			$result = $this->wpdb->query( 'ROLLBACK AND NO CHAIN NO RELEASE' );
 		} catch ( Throwable $exception ) {
-			// Explicit rereads stay authoritative after a rollback failure.
-			return;
-		} finally {
-			$this->in_transaction = false;
+			$this->in_transaction        = false;
+			$this->rollback_unconfirmed = true;
+			return false;
 		}
+		$this->in_transaction = false;
+		if ( false === $result || $this->has_error() ) {
+			$this->rollback_unconfirmed = true;
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Roll back and build a failure, reporting an unconfirmed rollback distinctly.
+	 *
+	 * @param string $reason Primary failure reason.
+	 * @param string $state Primary result state.
+	 * @return array<string,mixed>
+	 */
+	private function abort( string $reason, string $state = 'failed' ): array {
+		if ( $this->rollback_unconfirmed || ! $this->rollback() ) {
+			return self::failure( 'rollback_unconfirmed', 'unavailable' );
+		}
+		return self::failure( $reason, $state );
 	}
 
 	/**
@@ -2022,14 +2039,14 @@ final class Free_Library_Source_Scan_Store {
 	 *
 	 * @param string $reason Reason.
 	 * @param string $state State.
-	 * @return array{schema_version:int,state:'failed'|'unavailable'|'conflict',session:null,reason_code:'invalid_request'|'not_ready'|'not_found'|'conflict'|'transient_failure'}
+	 * @return array{schema_version:int,state:'failed'|'unavailable'|'conflict',session:null,reason_code:'invalid_request'|'not_ready'|'not_found'|'conflict'|'transient_failure'|'rollback_unconfirmed'}
 	 */
 	private static function failure( string $reason, string $state = 'failed' ): array {
 		return array(
 			'schema_version' => self::SCHEMA_VERSION,
 			'state'          => in_array( $state, array( 'failed', 'unavailable', 'conflict' ), true ) ? $state : 'failed',
 			'session'        => null,
-			'reason_code'    => in_array( $reason, array( 'invalid_request', 'not_ready', 'not_found', 'conflict', 'transient_failure' ), true ) ? $reason : 'transient_failure',
+			'reason_code'    => in_array( $reason, array( 'invalid_request', 'not_ready', 'not_found', 'conflict', 'transient_failure', 'rollback_unconfirmed' ), true ) ? $reason : 'transient_failure',
 		);
 	}
 }

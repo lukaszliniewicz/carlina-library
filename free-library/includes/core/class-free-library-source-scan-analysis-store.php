@@ -76,6 +76,12 @@ final class Free_Library_Source_Scan_Analysis_Store {
 	 * @var bool
 	 */
 	private $in_transaction = false;
+	/**
+	 * Whether a rollback attempt left its outcome unconfirmed.
+	 *
+	 * @var bool
+	 */
+	private $rollback_unconfirmed = false;
 
 	/**
 	 * Capture the database, schema, identity and clock ports.
@@ -178,7 +184,7 @@ final class Free_Library_Source_Scan_Analysis_Store {
 					return $this->abort( 'conflict', 'conflict' );
 				}
 				if ( ! $this->commit() ) {
-					return self::failure( 'transient_failure', 'unavailable' );
+					return $this->abort( 'transient_failure', 'unavailable' );
 				}
 				$post = $this->analysis_by_uuid( $tables, $existing['analysis_uuid'], false );
 				return is_array( $post ) && $this->same_analysis( $post, $evidence, $input['actor'], $session['id'], $entry['id'], $object['id'] ) ? self::success( $this->descriptor( $post ) ) : self::failure( 'transient_failure', 'unavailable' );
@@ -195,7 +201,9 @@ final class Free_Library_Source_Scan_Analysis_Store {
 			$new_row = $this->analysis_row( $analysis_uuid, $session, $entry, $source, $object, $input, $analysis, $evidence['evidence_fingerprint'], $timestamp );
 			if ( ! $this->insert_analysis( $tables, $new_row ) ) {
 				$race = $this->analysis_by_key( $tables, $session['id'], $entry['id'], $input['analysis_contract_version'], $input['analysis_policy_fingerprint'], true );
-				$this->rollback();
+				if ( ! $this->rollback() ) {
+					return self::failure( 'rollback_unconfirmed', 'unavailable' );
+				}
 				if ( is_array( $race ) && $this->same_analysis( $race, $evidence, $input['actor'], $session['id'], $entry['id'], $object['id'] ) ) {
 					return self::success( $this->descriptor( $race ) );
 				}
@@ -247,7 +255,7 @@ final class Free_Library_Source_Scan_Analysis_Store {
 					$candidates[] = $stored_candidate;
 			}
 			if ( ! $this->commit() ) {
-				return self::failure( 'transient_failure', 'unavailable' );
+				return $this->abort( 'transient_failure', 'unavailable' );
 			}
 			$post = $this->analysis_by_uuid( $tables, $analysis_uuid, false );
 			if ( ! is_array( $post ) || ! $this->same_new_analysis( $post, $new_row ) ) {
@@ -261,8 +269,7 @@ final class Free_Library_Source_Scan_Analysis_Store {
 			}
 			return self::success( $this->descriptor( $post ) );
 		} catch ( Throwable $exception ) {
-			$this->rollback();
-			return self::failure( 'transient_failure', 'unavailable' );
+			return $this->abort( 'transient_failure', 'unavailable' );
 		}
 	}
 
@@ -365,12 +372,11 @@ final class Free_Library_Source_Scan_Analysis_Store {
 				'etag_fingerprint'                => $object['etag_fingerprint'],
 			);
 			if ( ! $this->commit() ) {
-				return self::target_failure( 'transient_failure', 'unavailable' );
+				return $this->target_abort( 'transient_failure', 'unavailable' );
 			}
 			return self::target_success( $target );
 		} catch ( Throwable $exception ) {
-			$this->rollback();
-			return self::target_failure( 'transient_failure', 'unavailable' );
+			return $this->target_abort( 'transient_failure', 'unavailable' );
 		}
 	}
 
@@ -415,7 +421,7 @@ final class Free_Library_Source_Scan_Analysis_Store {
 				}
 				$counts['analysed_count'] = count( $analyses );
 				if ( ! $this->commit() ) {
-					return self::review_failure( 'transient_failure', 'unavailable' );
+					return $this->review_abort_failure( 'transient_failure', 'unavailable' );
 				}
 				return self::review_with_counts( 'incomplete', $counts );
 			}
@@ -476,15 +482,14 @@ final class Free_Library_Source_Scan_Analysis_Store {
 				++$counts[ $analysis['analysis_state'] . '_count' ];
 			}
 			if ( ! $this->commit() ) {
-				return self::review_failure( 'transient_failure', 'unavailable' );
+				return $this->review_abort_failure( 'transient_failure', 'unavailable' );
 			}
 			if ( $counts['analysed_count'] < $counts['observed_count'] ) {
 				return self::review_with_counts( 'incomplete', $counts );
 			}
 			return self::review_with_counts( $counts['analysed_count'] === $counts['observed_count'] ? 'current' : 'invalid', $counts );
 		} catch ( Throwable $exception ) {
-			$this->rollback();
-			return self::review_failure( 'transient_failure', 'unavailable' );
+			return $this->review_abort_failure( 'transient_failure', 'unavailable' );
 		}
 	}
 
@@ -802,7 +807,7 @@ final class Free_Library_Source_Scan_Analysis_Store {
 	 * @return array<string,mixed>
 	 */
 	private static function failure( string $reason, string $state = 'failed' ): array {
-		$reason = in_array( $reason, array( 'accepted', 'invalid_request', 'not_ready', 'not_found', 'conflict', 'transient_failure' ), true ) ? $reason : 'transient_failure';
+		$reason = in_array( $reason, array( 'accepted', 'invalid_request', 'not_ready', 'not_found', 'conflict', 'transient_failure', 'rollback_unconfirmed' ), true ) ? $reason : 'transient_failure';
 		return array(
 			'schema_version' => self::SCHEMA_VERSION,
 			'state'          => in_array( $state, array( 'failed', 'unavailable', 'conflict' ), true ) ? $state : 'failed',
@@ -832,7 +837,7 @@ final class Free_Library_Source_Scan_Analysis_Store {
 	 * @return array<string,mixed>
 	 */
 	private static function target_failure( string $reason, string $state = 'failed' ): array {
-		$reason = in_array( $reason, array( 'invalid_request', 'not_ready', 'not_found', 'conflict', 'transient_failure' ), true ) ? $reason : 'transient_failure';
+		$reason = in_array( $reason, array( 'invalid_request', 'not_ready', 'not_found', 'conflict', 'transient_failure', 'rollback_unconfirmed' ), true ) ? $reason : 'transient_failure';
 		return array(
 			'schema_version' => self::SCHEMA_VERSION,
 			'state'          => in_array( $state, array( 'failed', 'unavailable', 'conflict' ), true ) ? $state : 'failed',
@@ -893,7 +898,7 @@ final class Free_Library_Source_Scan_Analysis_Store {
 				'partial_count'     => 0,
 				'unsupported_count' => 0,
 			),
-			'reason_code'    => in_array( $reason, array( 'invalid_request', 'not_ready', 'not_found', 'conflict', 'transient_failure' ), true ) ? $reason : 'transient_failure',
+			'reason_code'    => in_array( $reason, array( 'invalid_request', 'not_ready', 'not_found', 'conflict', 'transient_failure', 'rollback_unconfirmed' ), true ) ? $reason : 'transient_failure',
 		);
 	}
 	/**
@@ -904,7 +909,9 @@ final class Free_Library_Source_Scan_Analysis_Store {
 	 * @return array<string,mixed>
 	 */
 	private function abort( string $reason, string $state = 'failed' ): array {
-		$this->rollback();
+		if ( $this->rollback_unconfirmed || ! $this->rollback() ) {
+			return self::failure( 'rollback_unconfirmed', 'unavailable' );
+		}
 		return self::failure( $reason, $state );
 	}
 	/**
@@ -915,7 +922,9 @@ final class Free_Library_Source_Scan_Analysis_Store {
 	 * @return array<string,mixed>
 	 */
 	private function target_abort( string $reason, string $state = 'failed' ): array {
-		$this->rollback();
+		if ( $this->rollback_unconfirmed || ! $this->rollback() ) {
+			return self::target_failure( 'rollback_unconfirmed', 'unavailable' );
+		}
 		return self::target_failure( $reason, $state );
 	}
 	/**
@@ -925,7 +934,9 @@ final class Free_Library_Source_Scan_Analysis_Store {
 	 * @return array<string,mixed>
 	 */
 	private function review_abort( string $status ): array {
-		$this->rollback();
+		if ( $this->rollback_unconfirmed || ! $this->rollback() ) {
+			return self::review_failure( 'rollback_unconfirmed', 'unavailable' );
+		}
 		return self::review( $status );
 	}
 	/**
@@ -936,7 +947,9 @@ final class Free_Library_Source_Scan_Analysis_Store {
 	 * @return array<string,mixed>
 	 */
 	private function review_abort_failure( string $reason, string $state ): array {
-		$this->rollback();
+		if ( $this->rollback_unconfirmed || ! $this->rollback() ) {
+			return self::review_failure( 'rollback_unconfirmed', 'unavailable' );
+		}
 		return self::review_failure( $reason, $state );
 	}
 
@@ -1710,6 +1723,9 @@ final class Free_Library_Source_Scan_Analysis_Store {
 	 * @return bool
 	 */
 	private function begin_transaction(): bool {
+		if ( $this->rollback_unconfirmed ) {
+			return false;
+		}
 		if ( false !== Free_Library_Transaction_State::is_active( $this->wpdb ) ) {
 			return false;
 		}
@@ -1734,26 +1750,38 @@ final class Free_Library_Source_Scan_Analysis_Store {
 		} catch ( Throwable $exception ) {
 			$result = false;
 		}
-		$this->in_transaction = false;
 		if ( false === $result || $this->has_error() ) {
 			$this->rollback();
+			$this->in_transaction = false;
 			return false;
 		}
+		$this->in_transaction = false;
 		return true;
 	}
 	/**
 	 * Attempt rollback without treating an unchecked return as acknowledgement.
 	 *
-	 * @return void
+	 * @return bool Whether rollback completed.
 	 */
-	private function rollback(): void {
+	private function rollback(): bool {
+		if ( ! $this->in_transaction ) {
+			return true;
+		}
+		$result = false;
 		try {
 			$this->clear_error();
-			$this->wpdb->query( 'ROLLBACK AND NO CHAIN NO RELEASE' );
+			$result = $this->wpdb->query( 'ROLLBACK AND NO CHAIN NO RELEASE' );
 		} catch ( Throwable $exception ) {
-			// Clearing local tracking does not prove native rollback completion.
+			$this->in_transaction        = false;
+			$this->rollback_unconfirmed = true;
+			return false;
 		}
 		$this->in_transaction = false;
+		if ( false === $result || $this->has_error() ) {
+			$this->rollback_unconfirmed = true;
+			return false;
+		}
+		return true;
 	}
 	/**
 	 * Prepare and execute fixed write SQL with bound values.

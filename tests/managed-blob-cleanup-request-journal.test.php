@@ -31,6 +31,9 @@ final class Managed_Blob_Cleanup_Journal_Fake_WPDB {
 	public $fail_start = false;
 	public $fail_commit = false;
 	public $durable_commit_failure = false;
+	public $rollback_mode = null;
+	public $rollback_count = 0;
+	public $start_count = 0;
 	public $in_transaction = false;
 	private $prepared = array();
 	private $sequence = 0;
@@ -65,9 +68,24 @@ final class Managed_Blob_Cleanup_Journal_Fake_WPDB {
 			}
 			$this->snapshot = array( $this->requests, $this->writes, $this->attempted_writes );
 			$this->in_transaction = true;
+			++$this->start_count;
 			return 0;
 		}
 		if ( 'ROLLBACK AND NO CHAIN NO RELEASE' === $query ) {
+			++$this->rollback_count;
+			if ( 'throw' === $this->rollback_mode ) {
+				$this->rollback_mode = null;
+				throw new RuntimeException( 'rollback transport failure' );
+			}
+			if ( 'error' === $this->rollback_mode ) {
+				$this->rollback_mode = null;
+				$this->last_error = 'rollback failure';
+				return false;
+			}
+			if ( 'false' === $this->rollback_mode ) {
+				$this->rollback_mode = null;
+				return false;
+			}
 			if ( is_array( $this->snapshot ) ) {
 				$this->requests = $this->snapshot[0];
 				$this->writes = $this->snapshot[1];
@@ -288,5 +306,43 @@ foreach ( array( 'request_uuid', 'actor_id', 'request_fingerprint', 'request_int
 	managed_blob_cleanup_journal_assert( 'conflict' === $tampered['state'] && 'conflict' === $tampered['reason_code'], "tampered persisted {$field} fails exact replay" );
 	$tamper_db->requests[0][ $field ] = 'request_uuid' === $field ? $accepted['cleanup_request']['request_id'] : ( 'actor_id' === $field ? 7 : ( 'request_fingerprint' === $field ? $accepted['cleanup_request']['request_fingerprint'] : ( 'request_intent_fingerprint' === $field ? $accepted['cleanup_request']['request_intent_fingerprint'] : ( 'reference_audit_fingerprint' === $field ? $accepted['cleanup_request']['reference_audit_fingerprint'] : ( 'size_bytes' === $field ? 42 : hash( 'sha256', 'primary_store' ) ) ) ) ) );
 }
+
+$abort_fault_db = new Managed_Blob_Cleanup_Journal_Fake_WPDB();
+$abort_fault_db->managed_blobs[] = managed_blob_cleanup_journal_blob();
+$abort_fault_db->fail_get_results = true;
+$abort_fault_db->rollback_mode = 'false';
+$abort_fault_journal = managed_blob_cleanup_journal_factory( $abort_fault_db );
+$abort_fault_starts = $abort_fault_db->start_count;
+$abort_fault_result = $abort_fault_journal->request_cleanup( $request );
+managed_blob_cleanup_journal_assert( 'unavailable' === $abort_fault_result['state'] && 'transient_failure' === $abort_fault_result['reason_code'], 'an abort with a failed rollback reports transient_failure/unavailable' );
+managed_blob_cleanup_journal_assert( 1 === $abort_fault_db->rollback_count, 'the abort issues exactly one rollback' );
+$abort_fault_db->in_transaction = false;
+$abort_fault_db->fail_get_results = false;
+$abort_fault_writes = $abort_fault_db->writes;
+$abort_fault_following = $abort_fault_journal->request_cleanup( $request );
+managed_blob_cleanup_journal_assert( $abort_fault_starts + 1 === $abort_fault_db->start_count && $abort_fault_writes === $abort_fault_db->writes && 'unavailable' === $abort_fault_following['state'], 'after a failed abort rollback a following call issues no START TRANSACTION or write' );
+
+$replay_fault_db = new Managed_Blob_Cleanup_Journal_Fake_WPDB();
+$replay_fault_db->managed_blobs[] = managed_blob_cleanup_journal_blob();
+$replay_fault_journal = managed_blob_cleanup_journal_factory( $replay_fault_db );
+$replay_fault_first = $replay_fault_journal->request_cleanup( $request );
+managed_blob_cleanup_journal_assert( 'ok' === $replay_fault_first['state'], 'the replay fixture persists its request' );
+$replay_fault_db->rollback_mode = 'false';
+$replay_fault_starts = $replay_fault_db->start_count;
+$replay_fault_result = $replay_fault_journal->request_cleanup( $request );
+managed_blob_cleanup_journal_assert( $replay_fault_first !== $replay_fault_result && 'unavailable' === $replay_fault_result['state'] && 'transient_failure' === $replay_fault_result['reason_code'], 'a replay with a failed rollback does not return the replay' );
+$replay_fault_db->in_transaction = false;
+$replay_fault_writes = $replay_fault_db->writes;
+$replay_fault_following = $replay_fault_journal->request_cleanup( $request );
+managed_blob_cleanup_journal_assert( $replay_fault_starts + 1 === $replay_fault_db->start_count && $replay_fault_writes === $replay_fault_db->writes && 'unavailable' === $replay_fault_following['state'], 'after a failed replay rollback a following call issues no START TRANSACTION or write' );
+
+$retry_fault_db = new Managed_Blob_Cleanup_Journal_Fake_WPDB();
+$retry_fault_db->managed_blobs[] = managed_blob_cleanup_journal_blob();
+$retry_fault_db->fail_insert = true;
+$retry_fault_db->rollback_mode = 'throw';
+$retry_fault_journal = managed_blob_cleanup_journal_factory( $retry_fault_db );
+$retry_fault_result = $retry_fault_journal->request_cleanup( $request );
+managed_blob_cleanup_journal_assert( 'unavailable' === $retry_fault_result['state'] && 'transient_failure' === $retry_fault_result['reason_code'], 'the ambiguity retry after a throwing rollback fails closed' );
+managed_blob_cleanup_journal_assert( 1 === $retry_fault_db->start_count && 0 === $retry_fault_db->writes, 'the ambiguity retry starts no second transaction and writes nothing' );
 
 fwrite( STDOUT, "managed blob cleanup request journal tests passed\n" );

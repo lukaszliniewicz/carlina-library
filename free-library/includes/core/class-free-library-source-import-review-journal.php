@@ -123,6 +123,13 @@ final class Free_Library_Source_Import_Review_Journal {
 	private $in_transaction = false;
 
 	/**
+	 * Whether a rollback attempt left its outcome unconfirmed.
+	 *
+	 * @var bool
+	 */
+	private $rollback_unconfirmed = false;
+
+	/**
 	 * Remembered advisory lock name, or null when none is retained.
 	 *
 	 * @var string|null
@@ -210,7 +217,9 @@ final class Free_Library_Source_Import_Review_Journal {
 			}
 
 			if ( 'incomplete' === $proved || 'unsupported_analysis' === $proved ) {
-				$this->rollback();
+				if ( ! $this->rollback() ) {
+					return self::failure( 'rollback_unconfirmed', 'unavailable' );
+				}
 				return self::review_result( $proved, null );
 			}
 
@@ -239,6 +248,9 @@ final class Free_Library_Source_Import_Review_Journal {
 				}
 
 				if ( ! $this->commit() ) {
+					if ( $this->rollback_unconfirmed ) {
+						return $this->abort( 'rollback_unconfirmed', 'unavailable' );
+					}
 					return $this->replay_after_ambiguous_write( $tables, $material, $intent, $proved );
 				}
 
@@ -252,7 +264,9 @@ final class Free_Library_Source_Import_Review_Journal {
 
 			$header = $this->header_row( $uuid, $fingerprint, $material, $intent, $timestamp );
 			if ( ! $this->insert_header( $tables, $header ) ) {
-				$this->rollback();
+				if ( ! $this->rollback() ) {
+					return self::failure( 'rollback_unconfirmed', 'unavailable' );
+				}
 				return $this->replay_after_ambiguous_write( $tables, $material, $intent, $proved );
 			}
 
@@ -264,7 +278,9 @@ final class Free_Library_Source_Import_Review_Journal {
 			foreach ( $material['entries'] as $entry ) {
 				$row = $this->entry_row( $stored['id'], $entry, $timestamp );
 				if ( ! $this->insert_entry( $tables, $row ) ) {
-					$this->rollback();
+					if ( ! $this->rollback() ) {
+						return self::failure( 'rollback_unconfirmed', 'unavailable' );
+					}
 					return $this->replay_after_ambiguous_write( $tables, $material, $intent, $proved );
 				}
 			}
@@ -274,13 +290,15 @@ final class Free_Library_Source_Import_Review_Journal {
 			}
 
 			if ( ! $this->commit() ) {
+				if ( $this->rollback_unconfirmed ) {
+					return $this->abort( 'rollback_unconfirmed', 'unavailable' );
+				}
 				return $this->replay_after_ambiguous_write( $tables, $material, $intent, $proved );
 			}
 
 			return self::review_result( $proved['duplicate'] ? 'duplicate_review_required' : 'current', $this->descriptor( $stored, $material['entries'] ) );
 		} catch ( Throwable $exception ) {
-			$this->rollback();
-			return self::failure( 'transient_failure', 'unavailable' );
+			return $this->abort( 'transient_failure', 'unavailable' );
 		} finally {
 			$this->release_lock();
 		}
@@ -2214,7 +2232,7 @@ final class Free_Library_Source_Import_Review_Journal {
 	 * @return array<string,mixed>
 	 */
 	private static function failure( string $reason, string $state = 'failed' ): array {
-		$reason = in_array( $reason, array( 'accepted', 'invalid_request', 'not_ready', 'not_found', 'conflict', 'transient_failure' ), true ) ? $reason : 'transient_failure';
+		$reason = in_array( $reason, array( 'accepted', 'invalid_request', 'not_ready', 'not_found', 'conflict', 'transient_failure', 'rollback_unconfirmed' ), true ) ? $reason : 'transient_failure';
 		return array(
 			'schema_version' => self::SCHEMA_VERSION,
 			'state'          => in_array( $state, array( 'failed', 'unavailable', 'conflict' ), true ) ? $state : 'failed',
@@ -2250,7 +2268,9 @@ final class Free_Library_Source_Import_Review_Journal {
 	 * @return array<string,mixed>
 	 */
 	private function abort( string $reason, string $state = 'failed' ): array {
-		$this->rollback();
+		if ( $this->rollback_unconfirmed || ! $this->rollback() ) {
+			return self::failure( 'rollback_unconfirmed', 'unavailable' );
+		}
 		return self::failure( $reason, $state );
 	}
 
@@ -2289,6 +2309,9 @@ final class Free_Library_Source_Import_Review_Journal {
 	 * @return bool
 	 */
 	private function begin_transaction(): bool {
+		if ( $this->rollback_unconfirmed ) {
+			return false;
+		}
 		if ( false !== Free_Library_Transaction_State::is_active( $this->wpdb ) ) {
 			return false;
 		}
@@ -2325,19 +2348,27 @@ final class Free_Library_Source_Import_Review_Journal {
 	/**
 	 * Attempt owned rollback without replacing the primary failure on uncertainty.
 	 *
-	 * @return void
+	 * @return bool Whether rollback completed or no owned transaction remained.
 	 */
-	private function rollback(): void {
+	private function rollback(): bool {
 		if ( ! $this->in_transaction ) {
-			return;
+			return true;
 		}
+		$result = false;
 		try {
 			$this->clear_error();
-			$this->wpdb->query( 'ROLLBACK AND NO CHAIN NO RELEASE' );
+			$result = $this->wpdb->query( 'ROLLBACK AND NO CHAIN NO RELEASE' );
 		} catch ( Throwable $exception ) {
-			// Preserve the primary failure; rollback completion remains unproved.
+			$this->in_transaction        = false;
+			$this->rollback_unconfirmed = true;
+			return false;
 		}
 		$this->in_transaction = false;
+		if ( false === $result || $this->has_error() ) {
+			$this->rollback_unconfirmed = true;
+			return false;
+		}
+		return true;
 	}
 
 	/**

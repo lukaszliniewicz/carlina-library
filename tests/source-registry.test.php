@@ -15,6 +15,8 @@ final class Source_Registry_Fake_WPDB {
 	public $in_transaction = false;
 	public $fail_start = false;
 	public $fail_commit = '';
+	public $fail_rollback = '';
+	public $rollback_count = 0;
 	public $fail_guard_probe = false;
 	public $update_noop = false;
 	public $fail_reads = false;
@@ -79,6 +81,20 @@ final class Source_Registry_Fake_WPDB {
 			return 0;
 		}
 		if ( 'ROLLBACK AND NO CHAIN NO RELEASE' === $query ) {
+			$this->rollback_count++;
+			if ( 'throw' === $this->fail_rollback ) {
+				$this->fail_rollback = '';
+				throw new RuntimeException( 'rollback transport failure' );
+			}
+			if ( 'error' === $this->fail_rollback ) {
+				$this->fail_rollback = '';
+				$this->last_error = 'rollback failed';
+				return false;
+			}
+			if ( 'false' === $this->fail_rollback ) {
+				$this->fail_rollback = '';
+				return false;
+			}
 			if ( $this->in_transaction && is_array( $this->snapshot ) ) {
 				list( $this->sources, $this->configurations, $this->secrets ) = $this->snapshot;
 			}
@@ -87,6 +103,11 @@ final class Source_Registry_Fake_WPDB {
 			return 0;
 		}
 		if ( 'COMMIT AND NO CHAIN NO RELEASE' === $query ) {
+			if ( 'failed' === $this->fail_commit ) {
+				$this->fail_commit = '';
+				$this->last_error = 'commit failed';
+				return false;
+			}
 			if ( 'rolled_back' === $this->fail_commit ) {
 				list( $this->sources, $this->configurations, $this->secrets ) = $this->snapshot;
 				$this->snapshot = null;
@@ -600,5 +621,75 @@ foreach ( array( 'rotated-synthetic-password', 'synthetic-token', 'cfg_v1_', 'se
 }
 
 source_registry_assert( ! method_exists( $registry, 'delete' ) && ! method_exists( $registry, 'list' ), 'P3-01c must not add hard deletion or generic listing.' );
+
+/*
+ * A rollback that cannot be confirmed blocks the instance: the operation
+ * reports the unconfirmed reason and no later call may start a transaction or
+ * issue a write.
+ */
+$fault_fixture = static function () use ( $clock, $ready ): array {
+	$database       = new Source_Registry_Fake_WPDB();
+	$GLOBALS['wpdb'] = $database;
+	$configuration  = new Source_Registry_Fake_Configuration_Store( $database );
+	$secret         = new Source_Registry_Fake_Secret_Store( $database );
+	$uuids          = array( '44444444-4444-4444-8444-444444444444', '55555555-5555-4555-8555-555555555555' );
+	$registry       = new Free_Library_Source_Registry(
+		$configuration,
+		$secret,
+		static function () use ( &$uuids ) {
+			return array_shift( $uuids );
+		},
+		$clock,
+		$ready
+	);
+	$created = $registry->create(
+		array(
+			'actor'         => 20,
+			'configuration' => array( 'mount_alias' => 'fault-library' ),
+			'credential'    => null,
+			'enabled'       => false,
+			'label'         => 'Fault source',
+			'schema_version' => 1,
+			'source_type'   => 'local_mount',
+		)
+	);
+	source_registry_assert( 'ok' === $created['state'], 'The rollback fault fixture creates its source.' );
+	return array( $database, $registry, $created['source']['source_id'] );
+};
+$fault_update = static function ( string $label, int $revision, string $source_id ): array {
+	return array(
+		'actor'               => 21,
+		'configuration_change' => array( 'action' => 'preserve' ),
+		'credential_change'    => array( 'action' => 'preserve' ),
+		'enabled'             => false,
+		'expected_revision'   => $revision,
+		'label'               => $label,
+		'schema_version'      => 1,
+		'source_id'           => $source_id,
+	);
+};
+
+list( $commit_fault_db, $commit_fault_registry, $commit_fault_source ) = $fault_fixture();
+$commit_fault_db->fail_commit   = 'failed';
+$commit_fault_db->fail_rollback = 'false';
+$commit_starts                 = $commit_fault_db->transaction_start_count;
+$unconfirmed_commit           = $commit_fault_registry->update( $fault_update( 'Unconfirmed commit', 1, $commit_fault_source ) );
+source_registry_assert( 'unavailable' === $unconfirmed_commit['state'] && 'rollback_unconfirmed' === $unconfirmed_commit['reason_code'], 'A failed commit with an unconfirmed rollback reports rollback_unconfirmed.' );
+source_registry_assert( 1 === $commit_fault_db->rollback_count && $commit_starts + 1 === $commit_fault_db->transaction_start_count, 'The failed operation issues exactly one rollback after its start.' );
+$commit_fault_db->in_transaction = false;
+$commit_fault_writes            = $commit_fault_db->write_count;
+$refused_after_commit           = $commit_fault_registry->update( $fault_update( 'Refused after commit', 1, $commit_fault_source ) );
+source_registry_assert( 'unavailable' === $refused_after_commit['state'] && $commit_starts + 1 === $commit_fault_db->transaction_start_count && $commit_fault_writes === $commit_fault_db->write_count, 'After an unconfirmed rollback, a further write is refused without START or a write query.' );
+
+list( $throw_fault_db, $throw_fault_registry, $throw_fault_source ) = $fault_fixture();
+$throw_fault_db->update_noop     = true;
+$throw_fault_db->fail_rollback   = 'throw';
+$throw_starts                   = $throw_fault_db->transaction_start_count;
+$thrown_rollback                = $throw_fault_registry->update( $fault_update( 'Thrown rollback', 1, $throw_fault_source ) );
+source_registry_assert( 'unavailable' === $thrown_rollback['state'] && 'rollback_unconfirmed' === $thrown_rollback['reason_code'], 'A mid-operation write failure whose rollback throws reports rollback_unconfirmed.' );
+$throw_fault_db->in_transaction = false;
+$throw_fault_writes            = $throw_fault_db->write_count;
+$refused_after_throw          = $throw_fault_registry->update( $fault_update( 'Refused after throw', 1, $throw_fault_source ) );
+source_registry_assert( 'unavailable' === $refused_after_throw['state'] && $throw_starts + 1 === $throw_fault_db->transaction_start_count && $throw_fault_writes === $throw_fault_db->write_count, 'After a throwing rollback, a further write is refused without START or a write query.' );
 
 echo "Source registry tests passed.\n";
