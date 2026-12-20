@@ -16,8 +16,10 @@ on:
 permissions:
     contents: read
 
+# An unrelated label event gets a group of its own, so the run it starts (whose
+# jobs all skip) never cancels an active rehearsal.
 concurrency:
-    group: release-rehearsals-${{ github.event.pull_request.number || github.ref }}
+    group: release-rehearsals-${{ github.event.pull_request.number || github.ref }}${{ (github.event.action == 'labeled' && github.event.label.name != 'release-rehearsals') && '-ignored' || '' }}
     cancel-in-progress: true
 
 jobs:
@@ -33,6 +35,9 @@ jobs:
             - name: Check out source
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
+                  # The pull request head itself, not GitHub's merge commit: the
+                  # gate compares this commit's tree with the release commit's.
+                  ref: ${{ github.event.pull_request.head.sha || github.sha }}
                   persist-credentials: false
 
             - name: Set up Node
@@ -125,6 +130,9 @@ jobs:
             - name: Check out source
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
+                  # The pull request head itself, not GitHub's merge commit: the
+                  # gate compares this commit's tree with the release commit's.
+                  ref: ${{ github.event.pull_request.head.sha || github.sha }}
                   persist-credentials: false
 
             - name: Set up Node

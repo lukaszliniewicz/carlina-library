@@ -63,14 +63,16 @@ step. I start it by adding the `release-rehearsals` label to a pull request.
 It runs again on every push while the label stays, and I can also run it by
 hand from the Actions tab on any branch.
 
-One job builds the release archive exactly as the gate does and uploads it
+Every job checks out the pull request head itself, not GitHub's merge commit,
+so a run tests exactly the commit it names. One job builds the release archive
+exactly as the gate does and uploads it
 with its SHA-256. Each rehearsal job downloads it, runs the same command the
 gate runs, and keeps its log as an artefact whether it passes or fails.
 
 When a run is green, the gate can take it as evidence:
 
 ```sh
-scripts/release-gate.sh --out gate --ci-run <run-id>
+scripts/release-gate.sh --out tmp/gate --ci-run <run-id>
 ```
 
 The gate verifies with `gh` that the run is a completed, successful "Release

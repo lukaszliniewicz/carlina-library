@@ -362,6 +362,18 @@ test('the release rehearsal workflow is label-gated, pinned and named after the 
     );
     assert.match(rehearsals, /^permissions:\s*\n\s+contents: read$/m);
     assert.match(rehearsals, /cancel-in-progress: true/);
+    // An unrelated label event runs in its own group and cannot cancel a rehearsal.
+    assert.match(rehearsals, /github\.event\.label\.name != 'release-rehearsals'\) && '-ignored'/);
+    // Every checkout tests the pull request head, the commit the gate compares.
+    const checkouts = [
+        ...rehearsals.matchAll(
+            /uses: actions\/checkout@[^\n]*\n\s+with:\n((?:\s+#[^\n]*\n)*)\s+ref: ([^\n]+)/g,
+        ),
+    ];
+    assert.equal(checkouts.length, (rehearsals.match(/uses: actions\/checkout@/g) ?? []).length);
+    for (const checkout of checkouts) {
+        assert.equal(checkout[2].trim(), '${{ github.event.pull_request.head.sha || github.sha }}');
+    }
     assert.doesNotMatch(rehearsals, /pull_request_target|secrets\.|permissions:[\s\S]*?write/);
     for (const match of rehearsals.matchAll(/^\s*uses: (.+)$/gm)) {
         assert.match(
