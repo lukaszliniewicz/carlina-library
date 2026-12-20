@@ -25,8 +25,8 @@ function readSourceTree(directory) {
         .join('\n');
 }
 
-if (manifest.dependencies?.['react-router-dom'] !== '7.18.7') {
-    throw new Error('react-router-dom must remain pinned to the reviewed 7.18.7 release.');
+if (manifest.dependencies?.['react-router-dom'] !== '7.18.8') {
+    throw new Error('react-router-dom must remain pinned to the reviewed 7.18.8 release.');
 }
 
 const source = readSourceTree(join(projectRoot, 'src'));
