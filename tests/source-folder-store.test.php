@@ -162,7 +162,7 @@ final class Source_Folder_Store_Fake_WPDB {
 			++$this->write_count;
 			return 1;
 		}
-		if ( 'folder_stage_update' === $which ) {
+		if ( 'folder_stage_update' === $which || 'folder_stage_reset_update' === $which ) {
 			$id  = (int) $args[8];
 			$row = $this->folders[ $id ] ?? null;
 			if ( ! is_array( $row ) || (int) $row['revision'] !== (int) $args[9] ) {
@@ -171,12 +171,21 @@ final class Source_Folder_Store_Fake_WPDB {
 			$row['source_configuration_generation'] = (int) $args[0];
 			$row['locator_ref']                     = $args[1];
 			$row['folder_state']                    = 'present';
-			$row['staged_change_tag_fingerprint']    = '' === $args[2] ? null : $args[2];
-			$row['staged_scan_id']                   = (int) $args[3];
-			$row['mount_kind']                      = '' === $args[4] ? null : $args[4];
-			$row['last_listed_scan_id']              = (int) $args[5];
-			$row['revision']                        = (int) $args[6];
-			$row['updated_at']                      = $args[7];
+			if ( 'folder_stage_reset_update' === $which ) {
+				$row['change_tag_fingerprint'] = null;
+				$row['mount_kind']             = '' === $args[4] ? null : $args[4];
+			} elseif ( false !== strpos( $sql, 'COALESCE' ) ) {
+				if ( '' !== $args[4] ) {
+					$row['mount_kind'] = $args[4];
+				}
+			} else {
+				$row['mount_kind'] = '' === $args[4] ? null : $args[4];
+			}
+			$row['staged_change_tag_fingerprint'] = '' === $args[2] ? null : $args[2];
+			$row['staged_scan_id']                = (int) $args[3];
+			$row['last_listed_scan_id']           = (int) $args[5];
+			$row['revision']                      = (int) $args[6];
+			$row['updated_at']                    = $args[7];
 			$this->folders[ $id ] = $row;
 			++$this->write_count;
 			return 1;
@@ -197,7 +206,7 @@ final class Source_Folder_Store_Fake_WPDB {
 		if ( 'folder_promote_update' === $which ) {
 			$id  = (int) $args[1];
 			$row = $this->folders[ $id ] ?? null;
-			if ( ! is_array( $row ) || (int) $row['revision'] !== (int) $args[2] || (int) $row['staged_scan_id'] !== (int) $args[3] ) {
+			if ( ! is_array( $row ) || (int) $row['revision'] !== (int) $args[2] || (int) $row['staged_scan_id'] !== (int) $args[3] || (int) $row['source_configuration_generation'] !== (int) $args[4] ) {
 				return 0;
 			}
 			$row['change_tag_fingerprint']        = $row['staged_change_tag_fingerprint'];
@@ -295,7 +304,7 @@ final class Source_Folder_Store_Fake_WPDB {
 				return array( 'parent_folder_id' => $row['parent_folder_id'], 'mount_kind' => $row['mount_kind'] );
 			}
 			if ( 0 === strpos( $sql, 'SELECT contains_unreliable_mount' ) ) {
-				return array( 'contains_unreliable_mount' => $row['contains_unreliable_mount'] );
+				return array( 'contains_unreliable_mount' => $row['contains_unreliable_mount'], 'folder_state' => $row['folder_state'], 'last_listed_scan_id' => $row['last_listed_scan_id'], 'source_configuration_generation' => $row['source_configuration_generation'] );
 			}
 			if ( 0 === strpos( $sql, 'SELECT parent_folder_id' ) ) {
 				return array( 'parent_folder_id' => $row['parent_folder_id'] );
@@ -305,7 +314,7 @@ final class Source_Folder_Store_Fake_WPDB {
 		if ( false !== strpos( $sql, 'SELECT COUNT(*) AS remaining FROM wp_free_library_source_folders WHERE staged_scan_id = %d' ) ) {
 			$remaining = 0;
 			foreach ( $this->folders as $row ) {
-				if ( null !== $row['staged_scan_id'] && (int) $row['staged_scan_id'] === (int) $args[0] ) {
+				if ( null !== $row['staged_scan_id'] && (int) $row['staged_scan_id'] === (int) $args[0] && (int) $row['source_configuration_generation'] === (int) $args[1] ) {
 					++$remaining;
 				}
 			}
@@ -323,25 +332,29 @@ final class Source_Folder_Store_Fake_WPDB {
 		}
 		$sql  = $prepared['query'];
 		$args = $prepared['args'];
-		if ( false !== strpos( $sql, 'WHERE staged_scan_id = %d AND id > %d' ) ) {
+		if ( false !== strpos( $sql, 'WHERE staged_scan_id = %d AND source_configuration_generation = %d AND id > %d' ) ) {
 			$rows = array();
 			foreach ( $this->folders as $row ) {
-				if ( null === $row['staged_scan_id'] || (int) $row['staged_scan_id'] !== (int) $args[0] || (int) $row['id'] <= (int) $args[1] ) {
+				if ( null === $row['staged_scan_id'] || (int) $row['staged_scan_id'] !== (int) $args[0] || (int) $row['source_configuration_generation'] !== (int) $args[1] || (int) $row['id'] <= (int) $args[2] ) {
 					continue;
 				}
 				$rows[] = array( 'id' => $row['id'], 'revision' => $row['revision'], 'staged_change_tag_fingerprint' => $row['staged_change_tag_fingerprint'] );
 			}
 			usort( $rows, static function ( array $left, array $right ): int { return (int) $left['id'] <=> (int) $right['id']; } );
-			return array_slice( $rows, 0, (int) $args[2] );
+			return array_slice( $rows, 0, (int) $args[3] );
 		}
-		if ( false !== strpos( $sql, 'AND ( mount_kind IS NOT NULL OR contains_unreliable_mount = 1 )' ) ) {
+		if ( false !== strpos( $sql, "AND ( mount_kind IS NOT NULL OR contains_unreliable_mount = 1 OR folder_state = 'vanished' )" ) ) {
 			$rows = array();
 			foreach ( $this->folders as $row ) {
-				if ( (int) $row['source_id'] !== (int) $args[0] || ( null === $row['mount_kind'] && 1 !== (int) $row['contains_unreliable_mount'] ) ) {
+				if ( (int) $row['source_id'] !== (int) $args[0] || (int) $row['source_configuration_generation'] !== (int) $args[1] ) {
 					continue;
 				}
-				$rows[] = array( 'id' => $row['id'], 'parent_folder_id' => $row['parent_folder_id'], 'mount_kind' => $row['mount_kind'], 'contains_unreliable_mount' => $row['contains_unreliable_mount'] );
+				if ( null === $row['mount_kind'] && 1 !== (int) $row['contains_unreliable_mount'] && 'vanished' !== $row['folder_state'] ) {
+					continue;
+				}
+				$rows[] = array( 'id' => $row['id'], 'parent_folder_id' => $row['parent_folder_id'], 'mount_kind' => $row['mount_kind'], 'contains_unreliable_mount' => $row['contains_unreliable_mount'], 'folder_state' => $row['folder_state'], 'last_listed_scan_id' => $row['last_listed_scan_id'] );
 			}
+			usort( $rows, static function ( array $left, array $right ): int { return (int) $left['id'] <=> (int) $right['id']; } );
 			return $rows;
 		}
 		$this->last_error = 'unrecognised results query: ' . $sql;
@@ -360,6 +373,7 @@ final class Source_Folder_Store_Fake_WPDB {
 			'lifecycle_state'                 => $lifecycle,
 			'created_at'                      => $created_at,
 			'completed_at'                    => $completed_at,
+			'active_source_id'                => 'active' === $lifecycle ? $source_id : null,
 		);
 	}
 
@@ -400,6 +414,9 @@ final class Source_Folder_Store_Fake_WPDB {
 		}
 		if ( 0 === strpos( $sql, 'UPDATE ' ) && false !== strpos( $sql, "folder_state = 'vanished'" ) ) {
 			return 'folder_vanish_update';
+		}
+		if ( 0 === strpos( $sql, 'UPDATE ' ) && false !== strpos( $sql, 'change_tag_fingerprint = NULL, staged_change_tag_fingerprint = NULLIF' ) ) {
+			return 'folder_stage_reset_update';
 		}
 		if ( 0 === strpos( $sql, 'UPDATE ' ) && false !== strpos( $sql, 'staged_change_tag_fingerprint = NULLIF' ) ) {
 			return 'folder_stage_update';
@@ -487,11 +504,13 @@ $active_promote = $store->promote( array( 'scan_ref' => $scan_ref ) );
 source_folder_store_same( 'scan_not_completed', $active_promote['reason_code'], 'an active scan never promotes' );
 source_folder_store_same( 'conflict', $active_promote['state'], 'promotion before completion is a conflict' );
 $db->sessions[1]['lifecycle_state'] = 'failed';
+$db->sessions[1]['active_source_id'] = null;
 $db->sessions[1]['completed_at']    = $timestamp;
 $failed_promote = $store->promote( array( 'scan_ref' => $scan_ref ) );
 source_folder_store_same( 'scan_not_completed', $failed_promote['reason_code'], 'a failed scan never promotes' );
 source_folder_store_assert( null === $db->folder_by_locator( 5, 'books' )['change_tag_fingerprint'], 'a failed scan leaves the promoted tags in place' );
 $db->sessions[1]['lifecycle_state'] = 'completed';
+$db->sessions[1]['active_source_id'] = null;
 $promoted = $store->promote( array( 'scan_ref' => $scan_ref ) );
 source_folder_store_same( 'ok', $promoted['state'], 'a completed scan promotes' );
 source_folder_store_same( 3, $promoted['promoted_count'], 'every staged folder is promoted' );
@@ -517,6 +536,7 @@ $mount_stage = $store->stage(
 );
 source_folder_store_same( 'ok', $mount_stage['state'], 'a mount page stages' );
 $db->sessions[2]['lifecycle_state'] = 'completed';
+$db->sessions[2]['active_source_id'] = null;
 $db->sessions[2]['completed_at']    = $timestamp;
 $mount_promote = $store->promote( array( 'scan_ref' => 'scan_v1_folder_two' ) );
 source_folder_store_same( 'ok', $mount_promote['state'], 'the mount page promotes' );
@@ -527,13 +547,45 @@ source_folder_store_same( 1, $shared_row['contains_unreliable_mount'], 'the moun
 source_folder_store_same( true, $store->should_list( array( 'source_id' => 5, 'locator' => 'books', 'observed_change_tag' => $root_tag, 'context' => $reliable_context ) ), 'an ancestor of a mount is never pruned' );
 source_folder_store_same( true, $store->should_list( array( 'source_id' => 5, 'locator' => 'books/shared/deep', 'observed_change_tag' => 'etag-deep-1', 'context' => $reliable_context ) ), 'a folder below a mount is never pruned' );
 
+// A failed scan that stages no mount leaves the mount and its ancestors fenced; a retry of the older
+// completed scan's promotion does not clear them either.
 $db->seed_session( 3, 'scan_v1_folder_three', 5, 2, 'active', $timestamp );
-$store->stage( array( 'scan_ref' => 'scan_v1_folder_three', 'folders' => array( array( 'locator' => 'books/shared', 'parent_locator' => 'books', 'change_tag' => 'etag-shared-2', 'mount_kind' => null ) ) ) );
-$db->sessions[3]['lifecycle_state'] = 'completed';
+$failed_mount_stage = $store->stage(
+	array(
+		'scan_ref' => 'scan_v1_folder_three',
+		'folders'  => array(
+			array( 'locator' => 'books', 'parent_locator' => null, 'change_tag' => $root_tag, 'mount_kind' => null ),
+			array( 'locator' => 'books/shared', 'parent_locator' => 'books', 'change_tag' => 'etag-shared-2', 'mount_kind' => null ),
+		),
+	)
+);
+source_folder_store_same( 'ok', $failed_mount_stage['state'], 'a scan staging no mount still stages' );
+source_folder_store_same( 'shared', $db->folder_by_locator( 5, 'books/shared' )['mount_kind'], 'same-generation staging never clears an observed mount kind' );
+$db->sessions[3]['lifecycle_state'] = 'failed';
+$db->sessions[3]['active_source_id'] = null;
 $db->sessions[3]['completed_at']    = $timestamp;
-$store->promote( array( 'scan_ref' => 'scan_v1_folder_three' ) );
-source_folder_store_same( 0, $db->folder_by_locator( 5, 'books' )['contains_unreliable_mount'], 'removing the mount clears the ancestor fence' );
-source_folder_store_same( 0, $db->folder_by_locator( 5, 'books/shared' )['contains_unreliable_mount'], 'removing the mount clears the mount folder fence' );
+source_folder_store_same( 1, $db->folder_by_locator( 5, 'books')['contains_unreliable_mount'], 'a failed scan staging no mount leaves the ancestor fenced' );
+source_folder_store_same( 1, $db->folder_by_locator( 5, 'books/shared')['contains_unreliable_mount'], 'a failed scan staging no mount leaves the mount fenced' );
+$retry_promote = $store->promote( array( 'scan_ref' => 'scan_v1_folder_two' ) );
+source_folder_store_same( 'ok', $retry_promote['state'], 'retrying the older completed promotion succeeds' );
+source_folder_store_same( 1, $db->folder_by_locator( 5, 'books' )['contains_unreliable_mount'], 'retrying an older completed promotion does not clear the ancestor fence' );
+source_folder_store_same( 1, $db->folder_by_locator( 5, 'books/shared' )['contains_unreliable_mount'], 'retrying an older completed promotion does not clear the mount fence' );
+source_folder_store_same( true, $store->should_list( array( 'source_id' => 5, 'locator' => 'books', 'observed_change_tag' => $root_tag, 'context' => $reliable_context ) ), 'a failed scan cannot make the mount ancestor prunable' );
+
+// A vanished mount folder clears its ancestors' fences at the next promotion.
+$db->seed_session( 5, 'scan_v1_folder_five', 5, 2, 'active', $timestamp );
+$vanished_mount_stage = $store->stage( array( 'scan_ref' => 'scan_v1_folder_five', 'folders' => array( array( 'locator' => 'books', 'parent_locator' => null, 'change_tag' => $root_tag, 'mount_kind' => null ) ) ) );
+source_folder_store_same( 'ok', $vanished_mount_stage['state'], 'the completed listing after the mount vanished stages' );
+$db->sessions[5]['lifecycle_state'] = 'completed';
+$db->sessions[5]['active_source_id'] = null;
+$db->sessions[5]['completed_at']    = $timestamp;
+$vanished_mount = $store->mark_vanished( array( 'source_id' => 5, 'locator' => 'books/shared' ) );
+source_folder_store_same( 'vanished', $vanished_mount['folder']['folder_state'], 'the mount folder is marked vanished' );
+$vanished_mount_promote = $store->promote( array( 'scan_ref' => 'scan_v1_folder_five' ) );
+source_folder_store_same( 'ok', $vanished_mount_promote['state'], 'the completed listing after the mount vanished promotes' );
+source_folder_store_same( 0, $db->folder_by_locator( 5, 'books' )['contains_unreliable_mount'], 'a vanished mount folder clears its ancestors fences at the next promotion' );
+source_folder_store_same( 0, $db->folder_by_locator( 5, 'books/shared' )['contains_unreliable_mount'], 'a vanished mount folder clears its own fence at the next promotion' );
+source_folder_store_same( false, $store->should_list( array( 'source_id' => 5, 'locator' => 'books', 'observed_change_tag' => $root_tag, 'context' => $reliable_context ) ), 'the ancestor prunes again once the vanished mount is promoted away' );
 
 // A vanished folder is marked and a later listing brings it back.
 $vanished = $store->mark_vanished( array( 'source_id' => 5, 'locator' => 'books/alpha' ) );
@@ -624,6 +676,7 @@ $fence_stage_one = $fence_store->stage(
 );
 source_folder_store_same( 'ok', $fence_stage_one['state'], 'the fencing baseline stages' );
 $fence_db->sessions[1]['lifecycle_state'] = 'completed';
+$fence_db->sessions[1]['active_source_id'] = null;
 $fence_db->sessions[1]['completed_at']    = $timestamp;
 $fence_promote = $fence_store->promote( array( 'scan_ref' => 'scan_v1_fence_one' ) );
 source_folder_store_same( 'ok', $fence_promote['state'], 'the fencing baseline promotes' );
@@ -640,6 +693,7 @@ $fence_stage_two = $fence_store->stage(
 );
 source_folder_store_same( 'ok', $fence_stage_two['state'], 'a mount page stages' );
 $fence_db->sessions[2]['lifecycle_state'] = 'failed';
+$fence_db->sessions[2]['active_source_id'] = null;
 $fence_db->sessions[2]['completed_at']    = $timestamp;
 source_folder_store_same( 1, $fence_db->folder_by_locator( 5, 'books/fence' )['contains_unreliable_mount'] ?? null, 'the fake sees the fenced ancestor' );
 source_folder_store_same( true, $fence_store->should_list( array( 'source_id' => 5, 'locator' => 'books/fence', 'observed_change_tag' => 'tag-fence-1', 'context' => $reliable_context ) ), 'a mount staged by a failed scan still fences its ancestor' );
@@ -656,5 +710,50 @@ $fence_fault = $fence_store->stage( array( 'scan_ref' => 'scan_v1_fence_three', 
 source_folder_store_same( 'rollback_unconfirmed', $fence_fault['reason_code'], 'the fault stage leaves its rollback unconfirmed' );
 $fence_db->in_transaction = false;
 source_folder_store_same( true, $fence_store->should_list( array( 'source_id' => 5, 'locator' => 'books/clean', 'observed_change_tag' => 'tag-clean', 'context' => $reliable_context ) ), 'an unconfirmed rollback always lists' );
+
+// A prepared scan cannot overwrite the active scan's staged tags.
+$owner_db = new Source_Folder_Store_Fake_WPDB();
+$owner_db->seed_source( 5, 2 );
+$owner_db->seed_session( 1, 'scan_v1_owner_scan', 5, 2, 'active', $timestamp );
+$owner_store = $make_store( $owner_db );
+$owner_stage = $owner_store->stage( array( 'scan_ref' => 'scan_v1_owner_scan', 'folders' => array( array( 'locator' => 'books/owned', 'parent_locator' => null, 'change_tag' => 'owner-tag', 'mount_kind' => null ) ) ) );
+source_folder_store_same( 'ok', $owner_stage['state'], 'the active scan stages its folder' );
+$owner_db->seed_session( 2, 'scan_v1_prepared', 5, 2, 'prepared', $timestamp );
+$intruder_stage = $owner_store->stage( array( 'scan_ref' => 'scan_v1_prepared', 'folders' => array( array( 'locator' => 'books/owned', 'parent_locator' => null, 'change_tag' => 'intruder-tag', 'mount_kind' => null ) ) ) );
+source_folder_store_same( 'conflict', $intruder_stage['state'], 'a prepared scan cannot stage while another scan owns the source' );
+source_folder_store_same( 'scan_not_active', $intruder_stage['reason_code'], 'the prepared scan is refused as not active' );
+$owned_row = $owner_db->folder_by_locator( 5, 'books/owned' );
+source_folder_store_same( hash( 'sha256', "free-library/source-folder-change-tag/v1\0owner-tag" ), $owned_row['staged_change_tag_fingerprint'], 'the active scan staged tag survives the refused stage' );
+source_folder_store_same( 1, (int) $owned_row['staged_scan_id'], 'the active scan staged ownership survives the refused stage' );
+$owner_db->sessions[1]['lifecycle_state'] = 'completed';
+$owner_db->sessions[1]['active_source_id'] = null;
+$owner_db->sessions[1]['completed_at'] = $timestamp;
+$owner_promote = $owner_store->promote( array( 'scan_ref' => 'scan_v1_owner_scan' ) );
+source_folder_store_same( 'ok', $owner_promote['state'], 'the owning scan promotes its staged tag' );
+source_folder_store_same( hash( 'sha256', "free-library/source-folder-change-tag/v1\0owner-tag" ), $owner_db->folder_by_locator( 5, 'books/owned' )['change_tag_fingerprint'], 'the owning scan tag promotes' );
+
+// A new configuration generation resets the promoted tag and mount baseline.
+$gen_db = new Source_Folder_Store_Fake_WPDB();
+$gen_db->seed_source( 5, 2 );
+$gen_db->seed_session( 1, 'scan_v1_gen_two_scan', 5, 2, 'active', $timestamp );
+$gen_store = $make_store( $gen_db );
+$gen_stage_two = $gen_store->stage( array( 'scan_ref' => 'scan_v1_gen_two_scan', 'folders' => array( array( 'locator' => 'books/gen', 'parent_locator' => null, 'change_tag' => 'gen-tag', 'mount_kind' => null ) ) ) );
+source_folder_store_same( 'ok', $gen_stage_two['state'], 'generation two stages' );
+$gen_db->sessions[1]['lifecycle_state'] = 'completed';
+$gen_db->sessions[1]['active_source_id'] = null;
+$gen_db->sessions[1]['completed_at'] = $timestamp;
+source_folder_store_same( 'ok', $gen_store->promote( array( 'scan_ref' => 'scan_v1_gen_two_scan' ) )['state'], 'generation two promotes' );
+source_folder_store_same( false, $gen_store->should_list( array( 'source_id' => 5, 'locator' => 'books/gen', 'observed_change_tag' => 'gen-tag', 'context' => $reliable_context ) ), 'generation two prunes on its promoted tag' );
+$gen_db->sources[5]['configuration_generation'] = 3;
+$gen_db->seed_session( 2, 'scan_v1_gen_three', 5, 3, 'active', $timestamp );
+$gen_stage_three = $gen_store->stage( array( 'scan_ref' => 'scan_v1_gen_three', 'folders' => array( array( 'locator' => 'books/gen', 'parent_locator' => null, 'change_tag' => 'gen-tag', 'mount_kind' => null ) ) ) );
+source_folder_store_same( 'ok', $gen_stage_three['state'], 'generation three stages the same locator and tag' );
+$gen_row = $gen_db->folder_by_locator( 5, 'books/gen' );
+source_folder_store_same( 3, (int) $gen_row['source_configuration_generation'], 'the staged row belongs to generation three' );
+source_folder_store_same( null, $gen_row['change_tag_fingerprint'], 'a new generation resets the promoted tag in the same write' );
+$gen_db->sessions[2]['lifecycle_state'] = 'failed';
+$gen_db->sessions[2]['active_source_id'] = null;
+$gen_db->sessions[2]['completed_at'] = $timestamp;
+source_folder_store_same( true, $gen_store->should_list( array( 'source_id' => 5, 'locator' => 'books/gen', 'observed_change_tag' => 'gen-tag', 'context' => $reliable_context ) ), 'a failed generation three scan lists the same observed tag' );
 
 fwrite( STDOUT, "Stateful source folder store contract tests passed.\n" );

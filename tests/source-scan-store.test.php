@@ -1173,6 +1173,20 @@ $dup_replay = $dup_store->apply_discovery_page( $dup_page_args );
 source_scan_store_same( 'ok', $dup_replay['state'], 'the duplicate-sighting page is recognised as a replay' );
 source_scan_store_same( $dup_writes, $dup_db->write_count, 'the duplicate-sighting replay does not write again' );
 
+// A retry with new evidence for an object whose entry holds the original evidence is refused, not accepted.
+$evidence_db  = new Source_Scan_Store_Fake_WPDB();
+$evidence_db->seed_source( $source_uuid );
+$evidence_store = $make_store( $evidence_db );
+$evidence_ref   = 'scan_v1_replay_evidence';
+$evidence       = $evidence_store->create_session( $create_request( $evidence_ref ) );
+$evidence_first = $evidence_store->apply_discovery_page( $discovery_page( $evidence_ref, 1, $evidence['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/replay-evidence.pdf' ) ), array() ) );
+source_scan_store_same( 'ok', $evidence_first['state'], 'the original evidence page is accepted' );
+$evidence_writes = $evidence_db->write_count;
+$evidence_retry = $evidence_store->apply_discovery_page( $discovery_page( $evidence_ref, 1, $evidence['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/replay-evidence.pdf', str_repeat( 'e', 64 ) ) ), array() ) );
+source_scan_store_same( 'conflict', $evidence_retry['state'], 'a retry with different evidence for a stored entry is refused' );
+source_scan_store_same( 'conflict', $evidence_retry['reason_code'], 'the different-evidence retry is a conflict' );
+source_scan_store_same( $evidence_writes, $evidence_db->write_count, 'the refused different-evidence retry writes nothing' );
+
 // A scan prepared before another session of the source finished has an unreliable unseen baseline.
 $stale_db    = new Source_Scan_Store_Fake_WPDB();
 $stale_db->seed_source( $source_uuid );

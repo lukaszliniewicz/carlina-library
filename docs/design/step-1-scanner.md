@@ -169,8 +169,10 @@ Pruning saves the most work on Nextcloud and can also hide changes, so it is fen
   subtrees are listed next time.
 - Folders at or below a mount whose `nc:mount-type` is `shared`, `group` or `external` are always listed: Nextcloud
   propagates changes unreliably there (its admin manual calls detection on external storage unreliable for deep
-  hierarchies). Each completed full listing also records which folders contain such a mount at any depth, and those
-  ancestors are never skipped either, since their own tags may not move when something inside the mount changes.
+  hierarchies). A mount fences itself and every ancestor as soon as a scan sees it, and those ancestors are never
+  skipped either, since their own tags may not move when something inside the mount changes. A fence is cleared only
+  when the mount folder vanishes or the source is reconfigured: a mount that is merely not reported again keeps it,
+  since a failed or partial scan cannot be told apart from a removed mount.
 - Every seventh scan of a source, or a scan the person starts with "Scan everything", lists every folder.
 - A generic WebDAV server, or one that did not report folder change tags at connection, is always listed in full.
 

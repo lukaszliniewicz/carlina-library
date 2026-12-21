@@ -240,3 +240,13 @@ adding filesystem traversal or import authority. Its deliberately narrow
 valid-observation contract keeps schema v3 honest. P3-04c is now explicitly
 blocked on a small schema extension for durable findings rather than being
 allowed to hide unsafe names in logs, counters, or fake source objects.
+
+## Amendment (21 December 2026, ADR-0175 step 1)
+
+Discovery pages (`apply_discovery_page`) write membership only for new, changed
+and returning objects, and for findings. An unchanged sighting is recorded by
+the object's `last_observed_at` and writes no membership row, so `review_status`
+becomes stale only through recorded members. Later changes to objects seen
+unchanged are found by reconciliation, which compares current observations with
+links and proposals (ADR-0175). `apply_page` (observation pages) keeps one entry
+per observation.

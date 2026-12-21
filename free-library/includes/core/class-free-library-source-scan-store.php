@@ -1770,6 +1770,18 @@ final class Free_Library_Source_Scan_Store {
 			if ( array( 'scan_id', 'entry_fingerprint', 'source_object_id', 'source_object_observation_revision', 'entry_state', 'evidence_fingerprint', 'reason_code', 'created_at' ) !== array_keys( $entry ) || self::positive_int( $entry['scan_id'] ) !== $session['id'] || ! self::valid_fingerprint( $entry['entry_fingerprint'] ) || ! hash_equals( $entry['entry_fingerprint'], self::entry_fingerprint( $object['object_uuid'] ) ) || self::positive_int( $entry['source_object_id'] ) !== $object['id'] || null === self::positive_int( $entry['source_object_observation_revision'] ) || self::positive_int( $entry['source_object_observation_revision'] ) > $object['observation_revision'] || 'observed' !== $entry['entry_state'] || ! self::valid_fingerprint( $entry['evidence_fingerprint'] ) || null !== $entry['reason_code'] || ! self::valid_timestamp( $entry['created_at'] ) ) {
 				return false;
 			}
+			// The stored entry holds the sighting that wrote it, so its evidence
+			// must equal at least one submitted bound. An earlier unchanged
+			// sighting carries prior evidence that was not recorded.
+			$written = false;
+			foreach ( $group['bounds'] as $bound ) {
+				if ( hash_equals( $entry['evidence_fingerprint'], $bound['evidence_fingerprint'] ) ) {
+					$written = true;
+				}
+			}
+			if ( ! $written ) {
+				return false;
+			}
 		}
 		foreach ( $command['findings'] as $finding ) {
 			$row = $this->row( "SELECT {$entry_columns} FROM {$tables['entries']} WHERE scan_id = %d AND entry_fingerprint = %s LIMIT 1", array( $session['id'], $finding['entry_fingerprint'] ) );

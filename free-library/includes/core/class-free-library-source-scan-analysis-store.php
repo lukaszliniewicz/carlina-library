@@ -437,11 +437,13 @@ final class Free_Library_Source_Scan_Analysis_Store {
 				return $this->review_abort_failure( 'transient_failure', 'unavailable' );
 			}
 			$observed = array();
+			$findings = 0;
 			foreach ( $entries as $entry ) {
 				if ( 'finding' === $entry['entry_state'] ) {
 					if ( null !== $entry['source_object_id'] || null !== $entry['source_object_observation_revision'] || ! $this->valid_finding_reason( $entry['reason_code'] ) || ! Free_Library_Source_Analysis_Evidence_Contract::valid_fingerprint( $entry['evidence_fingerprint'] ) || ! hash_equals( self::finding_evidence_fingerprint( $entry['entry_fingerprint'], $entry['reason_code'] ), $entry['evidence_fingerprint'] ) ) {
 						return $this->review_abort( 'invalid' );
 					}
+					++$findings;
 					continue;
 				}
 				if ( ! $this->valid_observed_entry( $entry ) ) {
@@ -460,7 +462,10 @@ final class Free_Library_Source_Scan_Analysis_Store {
 				);
 			}
 			$counts['observed_count'] = count( $observed );
-			if ( $session['observed_count'] !== $counts['observed_count'] || $session['examined_count'] !== $session['observed_count'] + $session['finding_count'] || count( $entries ) !== $session['examined_count'] ) {
+			// Discovery pages write membership only for new, changed, returning and
+			// finding observations, so observed and total entry rows may be sparse
+			// against the session counts; findings remain exact.
+			if ( $session['examined_count'] !== $session['observed_count'] + $session['finding_count'] || $counts['observed_count'] > $session['observed_count'] || $findings !== $session['finding_count'] || count( $entries ) > $session['examined_count'] ) {
 				return $this->review_abort( 'invalid' );
 			}
 			$analyses = $this->analysis_rows_for_scan( $tables, $session['id'], $input['analysis_contract_version'], $input['analysis_policy_fingerprint'], true );
@@ -1635,7 +1640,7 @@ final class Free_Library_Source_Scan_Analysis_Store {
 	 * @return bool
 	 */
 	private function valid_finding_reason( $value ): bool {
-		return is_string( $value ) && in_array( $value, array( 'invalid_utf8', 'locator_too_long', 'component_too_long', 'unsafe_locator', 'symlink', 'not_regular_file', 'unreadable', 'vanished' ), true );
+		return is_string( $value ) && in_array( $value, array( 'invalid_utf8', 'locator_too_long', 'component_too_long', 'unsafe_locator', 'symlink', 'not_regular_file', 'unreadable', 'vanished', 'double_sighting' ), true );
 	}
 	/**
 	 * Derive domain-separated finding evidence from the entry and reason.

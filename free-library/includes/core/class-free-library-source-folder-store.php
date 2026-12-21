@@ -122,9 +122,6 @@ final class Free_Library_Source_Folder_Store {
 		if ( $this->rollback_unconfirmed ) {
 			return self::failure( 'rollback_unconfirmed', 'unavailable' );
 		}
-		if ( array() === $validated['folders'] ) {
-			return self::staged( 0 );
-		}
 		if ( ! $this->begin_transaction() ) {
 			return self::failure( 'transient_failure', 'unavailable' );
 		}
@@ -133,8 +130,14 @@ final class Free_Library_Source_Folder_Store {
 			if ( 'accepted' !== $session['state'] ) {
 				return $this->abort( 'not_found' === $session['state'] ? 'not_found' : 'transient_failure', 'not_found' === $session['state'] ? 'failed' : 'unavailable' );
 			}
-			if ( ! in_array( $session['row']['lifecycle_state'], array( 'prepared', 'active' ), true ) ) {
+			if ( 'active' !== $session['row']['lifecycle_state'] || $session['row']['active_source_id'] !== $session['row']['source_id'] ) {
 				return $this->abort( 'scan_not_active', 'conflict' );
+			}
+			if ( array() === $validated['folders'] ) {
+				if ( ! $this->rollback() ) {
+					return self::failure( 'rollback_unconfirmed', 'unavailable' );
+				}
+				return self::staged( 0 );
 			}
 			$expected = array();
 			foreach ( $validated['folders'] as $folder ) {
@@ -239,7 +242,7 @@ final class Free_Library_Source_Folder_Store {
 			$promoted = 0;
 			$after    = 0;
 			while ( true ) {
-				$rows = $this->rows( "SELECT id, revision, staged_change_tag_fingerprint FROM {$tables['folders']} WHERE staged_scan_id = %d AND id > %d ORDER BY id ASC LIMIT %d", array( $session['row']['id'], $after, self::MAX_FOLDERS ) );
+				$rows = $this->rows( "SELECT id, revision, staged_change_tag_fingerprint FROM {$tables['folders']} WHERE staged_scan_id = %d AND source_configuration_generation = %d AND id > %d ORDER BY id ASC LIMIT %d", array( $session['row']['id'], $session['row']['source_configuration_generation'], $after, self::MAX_FOLDERS ) );
 				if ( null === $rows ) {
 					return $this->abort( 'transient_failure', 'unavailable' );
 				}
@@ -247,7 +250,7 @@ final class Free_Library_Source_Folder_Store {
 					if ( array( 'id', 'revision', 'staged_change_tag_fingerprint' ) !== array_keys( $row ) || null === self::positive_int( $row['id'] ) || null === self::positive_int( $row['revision'] ) || ( null !== $row['staged_change_tag_fingerprint'] && ! self::valid_fingerprint( $row['staged_change_tag_fingerprint'] ) ) ) {
 						return $this->abort( 'transient_failure', 'unavailable' );
 					}
-					if ( ! $this->write( "UPDATE {$tables['folders']} SET change_tag_fingerprint = staged_change_tag_fingerprint, staged_change_tag_fingerprint = NULL, staged_scan_id = NULL, revision = revision + 1, updated_at = %s WHERE id = %d AND revision = %d AND staged_scan_id = %d", array( $timestamp, self::positive_int( $row['id'] ), self::positive_int( $row['revision'] ), $session['row']['id'] ) ) ) {
+					if ( ! $this->write( "UPDATE {$tables['folders']} SET change_tag_fingerprint = staged_change_tag_fingerprint, staged_change_tag_fingerprint = NULL, staged_scan_id = NULL, revision = revision + 1, updated_at = %s WHERE id = %d AND revision = %d AND staged_scan_id = %d AND source_configuration_generation = %d", array( $timestamp, self::positive_int( $row['id'] ), self::positive_int( $row['revision'] ), $session['row']['id'], $session['row']['source_configuration_generation'] ) ) ) {
 						return $this->abort( 'transient_failure', 'unavailable' );
 					}
 					++$promoted;
@@ -257,14 +260,14 @@ final class Free_Library_Source_Folder_Store {
 					break;
 				}
 			}
-			if ( ! $this->recompute_unreliable_mounts( $tables, $session['row']['source_id'], $timestamp ) ) {
+			if ( ! $this->recompute_unreliable_mounts( $tables, $session['row']['source_id'], $session['row']['source_configuration_generation'], $session['row']['id'], $timestamp ) ) {
 				return $this->abort( 'transient_failure', 'unavailable' );
 			}
 			$this->commit();
 			if ( $this->rollback_unconfirmed ) {
 				return self::failure( 'rollback_unconfirmed', 'unavailable' );
 			}
-			$remaining = $this->row( "SELECT COUNT(*) AS remaining FROM {$tables['folders']} WHERE staged_scan_id = %d", array( $session['row']['id'] ) );
+			$remaining = $this->row( "SELECT COUNT(*) AS remaining FROM {$tables['folders']} WHERE staged_scan_id = %d AND source_configuration_generation = %d", array( $session['row']['id'], $session['row']['source_configuration_generation'] ) );
 			return is_array( $remaining ) && isset( $remaining['remaining'] ) && 0 === (int) $remaining['remaining'] ? self::promoted( $promoted ) : self::failure( 'transient_failure', 'unavailable' );
 		} catch ( Throwable $exception ) {
 			return $this->abort( 'transient_failure', 'unavailable' );
@@ -447,16 +450,33 @@ final class Free_Library_Source_Folder_Store {
 		if ( null === $current || $current['revision'] >= self::MAX_COUNT ) {
 			return null;
 		}
-		$next_revision = $current['revision'] + 1;
-		if ( ! $this->write( "UPDATE {$tables['folders']} SET source_configuration_generation = %d, locator_ref = %s, folder_state = 'present', staged_change_tag_fingerprint = NULLIF(%s, ''), staged_scan_id = %d, mount_kind = NULLIF(%s, ''), last_listed_scan_id = %d, revision = %d, updated_at = %s WHERE id = %d AND revision = %d", array( $session['source_configuration_generation'], $folder['locator'], null === $staged_tag ? '' : $staged_tag, $session['id'], null === $folder['mount_kind'] ? '' : $folder['mount_kind'], $session['id'], $next_revision, $timestamp, $current['id'], $current['revision'] ) ) ) {
+		$next_revision   = $current['revision'] + 1;
+		$same_generation = $current['source_configuration_generation'] === $session['source_configuration_generation'];
+		$mount_argument  = null === $folder['mount_kind'] ? '' : $folder['mount_kind'];
+		if ( $same_generation ) {
+			// Within one generation a mount observation may set mount_kind but
+			// never clear it; only a generation change or a vanished folder resets it.
+			$sql  = "UPDATE {$tables['folders']} SET source_configuration_generation = %d, locator_ref = %s, folder_state = 'present', staged_change_tag_fingerprint = NULLIF(%s, ''), staged_scan_id = %d, mount_kind = COALESCE(NULLIF(%s, ''), mount_kind), last_listed_scan_id = %d, revision = %d, updated_at = %s WHERE id = %d AND revision = %d";
+			$args = array( $session['source_configuration_generation'], $folder['locator'], null === $staged_tag ? '' : $staged_tag, $session['id'], $mount_argument, $session['id'], $next_revision, $timestamp, $current['id'], $current['revision'] );
+		} else {
+			// A new source generation resets the promoted tag and mount baseline.
+			$sql  = "UPDATE {$tables['folders']} SET source_configuration_generation = %d, locator_ref = %s, folder_state = 'present', change_tag_fingerprint = NULL, staged_change_tag_fingerprint = NULLIF(%s, ''), staged_scan_id = %d, mount_kind = NULLIF(%s, ''), last_listed_scan_id = %d, revision = %d, updated_at = %s WHERE id = %d AND revision = %d";
+			$args = array( $session['source_configuration_generation'], $folder['locator'], null === $staged_tag ? '' : $staged_tag, $session['id'], $mount_argument, $session['id'], $next_revision, $timestamp, $current['id'], $current['revision'] );
+		}
+		if ( ! $this->write( $sql, $args ) ) {
 			return null;
+		}
+		if ( ! $same_generation ) {
+			$current['change_tag_fingerprint'] = null;
+			$current['mount_kind']             = $folder['mount_kind'];
+		} elseif ( null !== $folder['mount_kind'] ) {
+			$current['mount_kind'] = $folder['mount_kind'];
 		}
 		$current['source_configuration_generation'] = $session['source_configuration_generation'];
 		$current['locator_ref']                     = $folder['locator'];
 		$current['folder_state']                    = 'present';
 		$current['staged_change_tag_fingerprint']    = $staged_tag;
 		$current['staged_scan_id']                   = $session['id'];
-		$current['mount_kind']                      = $folder['mount_kind'];
 		$current['last_listed_scan_id']              = $session['id'];
 		$current['revision']                        = $next_revision;
 		$current['updated_at']                      = $timestamp;
@@ -518,29 +538,33 @@ final class Free_Library_Source_Folder_Store {
 	}
 
 	/**
-	 * Recompute the unreliable-mount fence on every affected ancestor.
+	 * Recompute the unreliable-mount fence for the promoted generation.
 	 *
-	 * A folder is fenced when it or any descendant carries a shared, group or
-	 * external mount. Ancestors of every mount, and of every currently fenced
-	 * folder (so a removed mount clears), are recomputed from the current tree.
+	 * A folder is fenced when it or any present descendant carries a shared,
+	 * group or external mount. Setting a fence is always safe; clearing one
+	 * requires the promoted completed scan's own listing or a vanished folder,
+	 * so an unfinished scan's observation or a retry of an older scan cannot
+	 * remove a fence. Rows of other generations are left untouched.
 	 *
 	 * @param array<string,string> $tables Constructed canonical table mappings.
 	 * @param int                  $source_id Source identity.
+	 * @param int                  $generation Promoted scan's configuration generation.
+	 * @param int                  $scan_id Promoted scan identity.
 	 * @param string               $timestamp Timestamp.
 	 */
-	private function recompute_unreliable_mounts( array $tables, int $source_id, string $timestamp ): bool {
-		$rows = $this->rows( "SELECT id, parent_folder_id, mount_kind, contains_unreliable_mount FROM {$tables['folders']} WHERE source_id = %d AND ( mount_kind IS NOT NULL OR contains_unreliable_mount = 1 ) ORDER BY id ASC", array( $source_id ) );
+	private function recompute_unreliable_mounts( array $tables, int $source_id, int $generation, int $scan_id, string $timestamp ): bool {
+		$rows = $this->rows( "SELECT id, parent_folder_id, mount_kind, contains_unreliable_mount, folder_state, last_listed_scan_id FROM {$tables['folders']} WHERE source_id = %d AND source_configuration_generation = %d AND ( mount_kind IS NOT NULL OR contains_unreliable_mount = 1 OR folder_state = 'vanished' ) ORDER BY id ASC", array( $source_id, $generation ) );
 		if ( null === $rows ) {
 			return false;
 		}
 		$affected   = array();
 		$unreliable = array();
 		foreach ( $rows as $row ) {
-			if ( ! self::exact_keys( $row, array( 'id', 'parent_folder_id', 'mount_kind', 'contains_unreliable_mount' ) ) || null === self::positive_int( $row['id'] ) || ( null !== $row['mount_kind'] && ! self::valid_mount_kind( $row['mount_kind'] ) ) || null === self::binary_int( $row['contains_unreliable_mount'] ) ) {
+			if ( ! self::exact_keys( $row, array( 'id', 'parent_folder_id', 'mount_kind', 'contains_unreliable_mount', 'folder_state', 'last_listed_scan_id' ) ) || null === self::positive_int( $row['id'] ) || ( null !== $row['parent_folder_id'] && null === self::positive_int( $row['parent_folder_id'] ) ) || ( null !== $row['mount_kind'] && ! self::valid_mount_kind( $row['mount_kind'] ) ) || null === self::binary_int( $row['contains_unreliable_mount'] ) || ! in_array( $row['folder_state'], array( 'present', 'vanished' ), true ) || ( null !== $row['last_listed_scan_id'] && null === self::positive_int( $row['last_listed_scan_id'] ) ) ) {
 				return false;
 			}
 			$id            = self::positive_int( $row['id'] );
-			$is_unreliable = null !== $row['mount_kind'] && self::unreliable_mount( $row['mount_kind'] );
+			$is_unreliable = null !== $row['mount_kind'] && 'vanished' !== $row['folder_state'] && self::unreliable_mount( $row['mount_kind'] );
 			$seen          = array();
 			while ( null !== $id && ! isset( $seen[ $id ] ) ) {
 				$seen[ $id ]     = true;
@@ -559,15 +583,33 @@ final class Free_Library_Source_Folder_Store {
 			}
 		}
 		foreach ( array_keys( $affected ) as $id ) {
-			$current = $this->row( "SELECT contains_unreliable_mount FROM {$tables['folders']} WHERE id = %d LIMIT 1", array( $id ) );
+			$current = $this->row( "SELECT contains_unreliable_mount, folder_state, last_listed_scan_id, source_configuration_generation FROM {$tables['folders']} WHERE id = %d LIMIT 1", array( $id ) );
 			if ( false === $current ) {
 				return false;
 			}
-			$target = isset( $unreliable[ $id ] ) ? 1 : 0;
-			if ( is_array( $current ) && array( 'contains_unreliable_mount' ) === array_keys( $current ) && (int) $current['contains_unreliable_mount'] === $target ) {
+			if ( ! is_array( $current ) || array( 'contains_unreliable_mount', 'folder_state', 'last_listed_scan_id', 'source_configuration_generation' ) !== array_keys( $current ) || ! in_array( $current['folder_state'], array( 'present', 'vanished' ), true ) || ( null !== $current['last_listed_scan_id'] && null === self::positive_int( $current['last_listed_scan_id'] ) ) ) {
+				return false;
+			}
+			if ( self::positive_int( $current['source_configuration_generation'] ) !== $generation ) {
 				continue;
 			}
-			if ( ! is_array( $current ) || ! $this->write( "UPDATE {$tables['folders']} SET contains_unreliable_mount = %d, revision = revision + 1, updated_at = %s WHERE id = %d", array( $target, $timestamp, $id ) ) ) {
+			$flag = self::binary_int( $current['contains_unreliable_mount'] );
+			if ( null === $flag ) {
+				return false;
+			}
+			$target = isset( $unreliable[ $id ] ) ? 1 : 0;
+			if ( $flag === $target ) {
+				continue;
+			}
+			if ( 0 === $target ) {
+				// Clearing needs the promoted scan's own listing or a vanished folder.
+				$listed    = null === $current['last_listed_scan_id'] ? null : self::positive_int( $current['last_listed_scan_id'] );
+				$justified = 'vanished' === $current['folder_state'] || $listed === $scan_id;
+				if ( ! $justified ) {
+					continue;
+				}
+			}
+			if ( ! $this->write( "UPDATE {$tables['folders']} SET contains_unreliable_mount = %d, revision = revision + 1, updated_at = %s WHERE id = %d", array( $target, $timestamp, $id ) ) ) {
 				return false;
 			}
 		}
@@ -654,7 +696,7 @@ final class Free_Library_Source_Folder_Store {
 	 * @return array{state:'accepted',row:array<string,mixed>}|array{state:'not_found'|'database_error'|'malformed'}
 	 */
 	private function read_session( array $tables, string $scan_ref, bool $for_update ): array {
-		$row = $this->row( "SELECT id, scan_ref, source_id, source_configuration_generation, lifecycle_state, created_at, completed_at FROM {$tables['sessions']} WHERE scan_fingerprint = %s LIMIT 1" . ( $for_update ? ' FOR UPDATE' : '' ), array( hash( 'sha256', $scan_ref ) ) );
+		$row = $this->row( "SELECT id, scan_ref, source_id, source_configuration_generation, lifecycle_state, created_at, completed_at, active_source_id FROM {$tables['sessions']} WHERE scan_fingerprint = %s LIMIT 1" . ( $for_update ? ' FOR UPDATE' : '' ), array( hash( 'sha256', $scan_ref ) ) );
 		if ( false === $row ) {
 			return array( 'state' => 'database_error' );
 		}
@@ -664,7 +706,8 @@ final class Free_Library_Source_Folder_Store {
 		$id         = self::positive_int( $row['id'] ?? null );
 		$source     = self::positive_int( $row['source_id'] ?? null );
 		$generation = self::positive_int( $row['source_configuration_generation'] ?? null );
-		if ( ! self::exact_keys( $row, array( 'id', 'scan_ref', 'source_id', 'source_configuration_generation', 'lifecycle_state', 'created_at', 'completed_at' ) ) || null === $id || $row['scan_ref'] !== $scan_ref || null === $source || null === $generation || ! in_array( $row['lifecycle_state'], array( 'prepared', 'active', 'completed', 'failed' ), true ) || ! self::valid_timestamp( $row['created_at'] ) || ( null !== $row['completed_at'] && ! self::valid_timestamp( $row['completed_at'] ) ) || ( in_array( $row['lifecycle_state'], array( 'completed', 'failed' ), true ) ) !== ( null !== $row['completed_at'] ) ) {
+		$active     = null === ( $row['active_source_id'] ?? null ) ? null : self::positive_int( $row['active_source_id'] );
+		if ( ! self::exact_keys( $row, array( 'id', 'scan_ref', 'source_id', 'source_configuration_generation', 'lifecycle_state', 'created_at', 'completed_at', 'active_source_id' ) ) || null === $id || $row['scan_ref'] !== $scan_ref || null === $source || null === $generation || ! in_array( $row['lifecycle_state'], array( 'prepared', 'active', 'completed', 'failed' ), true ) || ! self::valid_timestamp( $row['created_at'] ) || ( null !== $row['completed_at'] && ! self::valid_timestamp( $row['completed_at'] ) ) || ( in_array( $row['lifecycle_state'], array( 'completed', 'failed' ), true ) ) !== ( null !== $row['completed_at'] ) || ( null !== $row['active_source_id'] && null === $active ) || ( null !== $active && $active !== $source ) || ( 'active' !== $row['lifecycle_state'] && null !== $active ) ) {
 			return array( 'state' => 'malformed' );
 		}
 		return array(
@@ -677,6 +720,7 @@ final class Free_Library_Source_Folder_Store {
 				'lifecycle_state'                 => $row['lifecycle_state'],
 				'created_at'                      => $row['created_at'],
 				'completed_at'                    => $row['completed_at'],
+				'active_source_id'                => $active,
 			),
 		);
 	}

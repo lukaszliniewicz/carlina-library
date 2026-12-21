@@ -506,8 +506,9 @@ The project's names and logos need a trade mark policy separate from the softwar
 
 The public repository is a new one that started from a clean tree. At first it received an
 export of each release train, built from that classification; since 20 December 2026
-development happens in it, operator records live outside the tree, and the audit stays as the
-guard on everything pushed.
+development happens in it and operator records live outside the tree. The audit guards every
+pull request and every push to `main` in CI, and every local push once `npm run hooks:install`
+has installed the pre-push hook.
 
 ## Portability and interoperability
 
