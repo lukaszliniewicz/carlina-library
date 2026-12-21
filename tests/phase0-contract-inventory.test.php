@@ -3867,7 +3867,7 @@ $source_runtime_hook_dynamic_expressions = array();
 $source_runtime_hook_records             = phase0_contract_inventory_runtime_hook_records_from_source( $source_runtime_hook_dynamic_expressions );
 $source_runtime_hook_descriptors         = phase0_contract_inventory_runtime_hook_descriptors( $source_runtime_hook_records, 'Source runtime-hook ownership' );
 phase0_contract_inventory_assert( $source_runtime_hook_descriptors === $inventory_runtime_hook_descriptors, 'Exact runtime-hook inventory records must match every scoped source registration.' );
-phase0_contract_inventory_assert( 111 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 111.' );
+phase0_contract_inventory_assert( 112 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 112.' );
 $runtime_hook_counts = array_count_values(
 	array_map(
 		static function ( $record ) {
@@ -3879,12 +3879,12 @@ $runtime_hook_counts = array_count_values(
 ksort( $runtime_hook_counts );
 phase0_contract_inventory_assert(
 	array(
-		'action'       => 63,
+		'action'       => 64,
 		'activation'   => 1,
 		'deactivation' => 1,
 		'filter'       => 46,
 	) === $runtime_hook_counts,
-	'First-party runtime-hook registrations must retain exactly 63 actions, 46 filters, one activation hook, and one deactivation hook.'
+	'First-party runtime-hook registrations must retain exactly 64 actions, 46 filters, one activation hook, and one deactivation hook.'
 );
 $processing_memory_hooks = array_values(
 	array_filter(
@@ -7190,7 +7190,7 @@ phase0_contract_inventory_assert(
 			'durable_job_handler_registry'             => array(
 				'path'               => 'free-library/includes/core/class-free-library-durable-job-handler-registry.php',
 				'anchor'             => 'Free_Library_Durable_Job_Handler_Registry',
-				'operations'         => array( 'add', 'get', 'get_registration_results', 'validate_payload' ),
+				'operations'         => array( 'add', 'get', 'claimable_kinds', 'get_registration_results', 'validate_payload' ),
 				'registration'       => 'explicit_preconstructed_handlers_only',
 				'payload_validation' => 'exact_contract_schema_and_bounded_canonical_json',
 				'handler_execution'  => false,
@@ -7198,7 +7198,7 @@ phase0_contract_inventory_assert(
 			'durable_job_database_store'               => array(
 				'path'                          => 'free-library/includes/core/class-free-library-durable-job-database-store.php',
 				'anchor'                        => 'Free_Library_Durable_Job_Database_Store',
-				'implemented_operations'        => array( 'enqueue', 'inspect', 'claim', 'checkpoint', 'complete', 'retry', 'fail', 'quarantine', 'quarantine_leased', 'recover_expired_leases', 'request_cancel', 'acknowledge_cancel' ),
+				'implemented_operations'        => array( 'enqueue', 'inspect', 'claim', 'checkpoint', 'complete', 'retry', 'fail', 'quarantine', 'quarantine_leased', 'recover_expired_leases', 'request_cancel', 'acknowledge_cancel', 'earliest_pending', 'counts_by_kind_and_state' ),
 				'inert_operations'              => array(),
 				'schema_prerequisite'           => 'verified_v12',
 				'idempotency'                   => 'canonical_complete_command_read_probe_insert_duplicate_reread',
@@ -7210,6 +7210,9 @@ phase0_contract_inventory_assert(
 				'inspection_generation_posture' => 'present_source_preserves_stored_command_generation_despite_current_drift',
 				'source_projection'             => 'numeric_relation_internally_uuid_externally',
 				'handler_execution'             => false,
+				'runtime_instantiation'         => 'lazy_inside_runner_trigger_callback_and_cli_jobs_worker_only_when_source_schema_verified_v12',
+				'cron_registration'             => 'none_on_the_store_itself_composed_lazily_by_the_runner_trigger',
+				'cli_registration'              => 'none_on_the_store_itself_composed_lazily_by_the_cli_jobs_worker',
 			),
 			'durable_job_execution_contract'           => array(
 				'path'                  => 'free-library/includes/core/class-free-library-durable-job-execution-contract.php',
@@ -7229,11 +7232,45 @@ phase0_contract_inventory_assert(
 				'handler_execution'               => 'at_most_one_explicitly_invoked_step',
 				'transition_mapping'              => 'exact_handler_result_to_existing_lease_guarded_store_operation',
 				'cancellation_race'               => 'exact_revision_plus_one_inspection_then_same_lease_acknowledgement_only',
-				'runtime_instantiation'           => 'none',
-				'cron_registration'               => false,
-				'cli_registration'                => false,
+				'runtime_instantiation'           => 'lazy_inside_runner_trigger_callback_and_cli_jobs_worker_only_when_source_schema_verified_v12',
+				'cron_registration'               => 'none_on_the_executor_itself_composed_lazily_by_the_runner_trigger',
+				'cli_registration'                => 'none_on_the_executor_itself_composed_lazily_by_the_cli_jobs_worker',
 				'process_supervision'             => false,
 				'production_handler_registration' => false,
+			),
+			'durable_job_runner'                       => array(
+				'path'                    => 'free-library/includes/core/class-free-library-durable-job-runner.php',
+				'anchor'                  => 'Free_Library_Durable_Job_Runner',
+				'operations'              => array( 'run', 'wake', 'schedule_action', 'source_schema_ready', 'schema_report_ready' ),
+				'limits'                  => array(
+					'recovery_limit'         => 25,
+					'claim_limit'            => 5,
+					'claim_lease_seconds'    => 300,
+					'tick_budget_seconds'    => 20,
+					'worker_default_seconds' => 300,
+					'worker_max_seconds'     => 86400,
+					'default_memory_bytes'   => 134217728,
+				),
+				'lease_renewal'           => false,
+				'worker_fingerprint'      => 'sha256_of_site_url_process_id_and_16_random_bytes_fixed_for_the_run',
+				'pending_read'            => 'bounded_ordered_earliest_time_of_available_at_queued_retry_wait_and_lease_expires_at_leased_of_claimable_kinds',
+				'failed_pending_read'     => 'state_unavailable_with_counts_and_trigger_retry_300_seconds_later',
+				'checkpoint_continuation' => 'same_job_same_lease_token_step_by_step_yielded_through_retry_delay_1_when_budget_spent',
+				'cron_registration'       => 'listener_registered_by_trigger_register_hooks_on_free_library_run_durable_jobs',
+				'cli_registration'        => 'free-library_jobs_work_and_status_through_the_jobs_cli_class',
+				'runtime_instantiation'   => 'lazy_inside_trigger_callback_and_cli_jobs_worker_only_when_source_schema_verified_v12',
+				'handler_registration'    => 'explicit_handler_factory_list_ships_empty',
+			),
+			'durable_job_runner_trigger'               => array(
+				'path'                  => 'free-library/includes/core/class-free-library-durable-job-runner-trigger.php',
+				'anchor'                => 'Free_Library_Durable_Job_Runner_Trigger',
+				'operations'            => array( 'register_hooks', 'cron_tick', 'tick', 'source_schema_ready', 'compose_runner', 'compose_store', 'handler_factories', 'memory_budget_bytes' ),
+				'cron_hook'             => 'free_library_run_durable_jobs',
+				'advisory_lock'         => 'non_blocking_mysql_named_lock_scoped_to_site_table_prefix_blog_and_database',
+				'composition'           => 'lazy_store_registry_executor_and_runner_only_when_source_schema_verified_v12',
+				'handler_factories'     => 'empty',
+				'wake_schedule'         => 'one_single_event_at_earliest_or_now_or_failed_read_retry_300_moved_earlier_from_later_pending_only',
+				'runtime_instantiation' => 'static_registration_and_lazy_callback_composition_only',
 			),
 			'supervised_php_child_protocol'            => array(
 				'path'                  => 'free-library/includes/core/class-free-library-supervised-php-child-protocol.php',
@@ -7418,6 +7455,8 @@ $source_registry_bootstrap_files = array(
 	'class-free-library-local-private-delivery-service.php',
 	'class-free-library-durable-job-handler-registry.php',
 	'class-free-library-durable-job-database-store.php',
+	'class-free-library-durable-job-runner.php',
+	'class-free-library-durable-job-runner-trigger.php',
 	'class-free-library-source-scan-store.php',
 	'class-free-library-source-link-store.php',
 	'class-free-library-source-folder-store.php',
@@ -7483,6 +7522,8 @@ phase0_contract_inventory_assert_order(
 		'class-free-library-source-boundary-contract.php',
 		'class-free-library-durable-job-handler-registry.php',
 		'class-free-library-durable-job-database-store.php',
+		'class-free-library-durable-job-runner.php',
+		'class-free-library-durable-job-runner-trigger.php',
 		'class-free-library-source-scan-store.php',
 		'class-free-library-source-link-store.php',
 		'class-free-library-source-folder-store.php',
@@ -7636,6 +7677,16 @@ $durable_job_executor_source = phase0_contract_inventory_source( 'free-library/i
 phase0_contract_inventory_assert( false !== strpos( $durable_job_executor_source, 'class Free_Library_Durable_Job_Executor' ) && false !== strpos( $durable_job_executor_source, 'function execute' ) && false !== strpos( $durable_job_executor_source, '->inspect(' ) && false !== strpos( $durable_job_executor_source, '->handle(' ) && false !== strpos( $durable_job_executor_source, 'acknowledge_cancel' ), 'Durable-job executor must retain exact claim inspection, one explicit handler step, transition, and cancellation-race anchors.' );
 phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM|wp_insert_post|wp_update_post|wp_delete_post)\b/is', $durable_job_executor_source ), 'Durable-job executor must remain detached from transports, process supervision, direct persistence, providers, files, and runtime registration.' );
 phase0_contract_inventory_assert( false !== strpos( $plugin_bootstrap_source, 'class-free-library-durable-job-executor.php' ) && false === strpos( $plugin_bootstrap_source, 'new Free_Library_Durable_Job_Executor' ), 'Bootstrap may require the durable-job executor declaration but must not construct it.' );
+$durable_job_runner_source         = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-durable-job-runner.php' );
+$durable_job_runner_trigger_source = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-durable-job-runner-trigger.php' );
+$jobs_cli_source                = phase0_contract_inventory_source( 'free-library/includes/class-free-library-jobs-cli.php' );
+$durable_job_runner_wake_body      = phase0_contract_inventory_method_body_text( $durable_job_runner_source, 'wake', 'Durable-job runner wake' );
+phase0_contract_inventory_assert( false !== strpos( $durable_job_runner_source, 'class Free_Library_Durable_Job_Runner' ) && false !== strpos( $durable_job_runner_source, 'function run' ) && false !== strpos( $durable_job_runner_source, 'function wake' ) && false !== strpos( $durable_job_runner_source, 'function schema_report_ready' ), 'The durable-job runner must retain its bounded run loop, wake and schema readiness check.' );
+phase0_contract_inventory_assert( false !== strpos( $durable_job_runner_wake_body, 'wp_schedule_single_event(' ) && false !== strpos( $durable_job_runner_wake_body, 'wp_unschedule_event(' ) && false !== strpos( $durable_job_runner_wake_body, 'wp_next_scheduled(' ) && false !== strpos( $durable_job_runner_wake_body, 'spawn_cron(' ) && 2 === substr_count( $durable_job_runner_wake_body, 'wp_schedule_single_event(' ) && 1 === substr_count( $durable_job_runner_wake_body, 'wp_unschedule_event(' ) && 1 === substr_count( $durable_job_runner_wake_body, 'spawn_cron(' ) && 2 === substr_count( $durable_job_runner_source, 'wp_schedule_single_event(' ) && 1 === substr_count( $durable_job_runner_source, 'wp_unschedule_event(' ) && false === strpos( $durable_job_runner_source, 'add_action' ) && false === strpos( $durable_job_runner_source, 'GET_LOCK' ), 'Scheduling and rescheduling on the runner must stay inside wake() and the runner must not register hooks or take the tick lock.' );
+phase0_contract_inventory_assert( false !== strpos( $durable_job_runner_trigger_source, 'class Free_Library_Durable_Job_Runner_Trigger' ) && false !== strpos( $durable_job_runner_trigger_source, 'function register_hooks' ) && false !== strpos( $durable_job_runner_trigger_source, 'function cron_tick' ) && false !== strpos( $durable_job_runner_trigger_source, 'function tick' ) && false !== strpos( $durable_job_runner_trigger_source, 'function compose_runner' ) && false !== strpos( $durable_job_runner_trigger_source, 'function handler_factories' ) && false !== strpos( $durable_job_runner_trigger_source, 'SELECT GET_LOCK(%s, %d)' ) && false !== strpos( $durable_job_runner_trigger_source, 'SELECT RELEASE_LOCK(%s)' ), 'The durable-job trigger must retain lazy composition, the cron callback, the handler factory list and the site-scoped advisory lock.' );
+phase0_contract_inventory_assert( 1 === substr_count( $durable_job_runner_trigger_source, 'add_action(' ) && 1 === substr_count( $durable_job_runner_trigger_source, 'wp_schedule_single_event(' ) && 1 === substr_count( $durable_job_runner_trigger_source, 'wp_unschedule_event(' ) && 1 === substr_count( $durable_job_runner_trigger_source, 'wp_next_scheduled(' ) && false === strpos( $durable_job_runner_trigger_source, 'add_filter' ), 'The durable-job trigger may register only its single cron listener and its own continuation scheduling.' );
+phase0_contract_inventory_assert( false !== strpos( $jobs_cli_source, 'class Free_Library_Jobs_CLI' ) && false !== strpos( $jobs_cli_source, 'function work' ) && false !== strpos( $jobs_cli_source, 'function status' ) && false === strpos( $jobs_cli_source, 'add_command(' ), 'The jobs CLI class must expose bounded work and status commands without registering commands itself.' );
+phase0_contract_inventory_assert( 1 === substr_count( $plugin_bootstrap_source, 'Free_Library_Durable_Job_Runner_Trigger::register_hooks();' ) && 0 === preg_match( '/new\s+Free_Library_Durable_Job_(?:Handler_Registry|Database_Store|Executor|Runner|Runner_Trigger)\b/', $plugin_bootstrap_source ) && false === strpos( $plugin_bootstrap_source, 'class-free-library-jobs-cli.php' ), 'Bootstrap may register only the durable-job cron listener and must not construct the durable-job runner, trigger, store, registry or executor.' );
 phase0_contract_inventory_assert( false !== strpos( $plugin_bootstrap_source, 'class-free-library-durable-job-execution-contract.php' ) && false !== strpos( $plugin_bootstrap_source, 'class-free-library-supervised-php-child-protocol.php' ) && false !== strpos( $plugin_bootstrap_source, 'class-free-library-supervised-php-child-runner.php' ) && false === strpos( $plugin_bootstrap_source, 'new Free_Library_Supervised_Php_Child_Runner' ) && false === strpos( $plugin_bootstrap_source, 'Free_Library_Supervised_Php_Child_Protocol::' ), 'Bootstrap may require supervised-child declarations but must neither construct nor invoke them.' );
 phase0_contract_inventory_assert( false !== strpos( $plugin_bootstrap_source, 'class-free-library-managed-copy-job-contract.php' ) && false !== strpos( $plugin_bootstrap_source, 'class-free-library-managed-copy-supervised-job-handler.php' ) && false !== strpos( $plugin_bootstrap_source, 'class-free-library-managed-copy-job-child.php' ) && false === strpos( $plugin_bootstrap_source, 'new Free_Library_Managed_Copy_' ) && false === strpos( $plugin_bootstrap_source, 'Free_Library_Managed_Copy_Job_Contract::' ), 'Bootstrap may require managed-copy job declarations but must neither construct nor invoke them.' );
 $analysis_evidence_contract_source                          = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-analysis-evidence-contract.php' );
@@ -7722,7 +7773,9 @@ foreach ( array( 'class-free-library-rest-items-controller.php', 'class-free-lib
 	$legacy_source_caller_source = phase0_contract_inventory_source( $legacy_source_caller_path );
 	phase0_contract_inventory_assert( false === strpos( $legacy_source_caller_source, 'Free_Library_Source_Registry' ) && false === strpos( $legacy_source_caller_source, 'Free_Library_Source_Configuration_Store' ) && false === strpos( $legacy_source_caller_source, 'Free_Library_Source_Secret_Store' ) && false === strpos( $legacy_source_caller_source, 'Free_Library_Catalogue_Asset_Resolver' ), "{$legacy_source_caller_path} must not call protected source services before its migration slice." );
 }
-phase0_contract_inventory_assert( 0 === preg_match( '/new\s+(?:Free_Library_Source_(?:Registry|Configuration_Store|Secret_Store|Secret_Crypto|Configuration_Handler_Registry|Scan_Analysis_Store|Scan_Spool_Store|Import_Review_Journal)|Free_Library_Managed_Blob_Cleanup_Request_Journal|Free_Library_Catalogue_Asset_Resolver|Free_Library_Durable_Job_(?:Handler_Registry|Database_Store)|Free_Library_Local_Mount_(?:Configuration_Handler|Allowlist|Spool_Binding|Source|Source_Analyzer|Scan_Enumerator|Ready_Spool_Scan_Enumerator|Direct_Delivery_Service)|Free_Library_Local_Private_(?:Blob_Store|Delivery_Service)|Free_Library_Linux_Sqlite_Find_Producer)\b/', $runtime_construction_source ), 'Protected source-registry, asset-resolution, durable-job, local-mount direct-delivery, local-private, analysis, review-journal, cleanup-request journal, and ordered-spool services must remain uninstantiated by runtime code before their composition slices.' );
+phase0_contract_inventory_assert( 0 === preg_match( '/new\s+(?:Free_Library_Source_(?:Registry|Configuration_Store|Secret_Store|Secret_Crypto|Configuration_Handler_Registry|Scan_Analysis_Store|Scan_Spool_Store|Import_Review_Journal)|Free_Library_Managed_Blob_Cleanup_Request_Journal|Free_Library_Catalogue_Asset_Resolver|Free_Library_Local_Mount_(?:Configuration_Handler|Allowlist|Spool_Binding|Source|Source_Analyzer|Scan_Enumerator|Ready_Spool_Scan_Enumerator|Direct_Delivery_Service)|Free_Library_Local_Private_(?:Blob_Store|Delivery_Service)|Free_Library_Linux_Sqlite_Find_Producer)\b/', $runtime_construction_source ), 'Protected source-registry, asset-resolution, local-mount direct-delivery, local-private, analysis, review-journal, cleanup-request journal, and ordered-spool services must remain uninstantiated by runtime code before their composition slices.' );
+$runtime_construction_without_runner_trigger = str_replace( $durable_job_runner_trigger_source, '', $runtime_construction_source );
+phase0_contract_inventory_assert( 1 === substr_count( $durable_job_runner_trigger_source, 'new Free_Library_Durable_Job_Handler_Registry' ) && 1 === substr_count( $durable_job_runner_trigger_source, 'new Free_Library_Durable_Job_Database_Store' ) && 1 === substr_count( $durable_job_runner_trigger_source, 'new Free_Library_Durable_Job_Executor' ) && 1 === substr_count( $durable_job_runner_trigger_source, 'new Free_Library_Durable_Job_Runner' ) && 0 === preg_match( '/new\s+Free_Library_Durable_Job_(?:Handler_Registry|Database_Store|Executor|Runner)\b/', $runtime_construction_without_runner_trigger ), 'Only the runner trigger composition may construct the durable-job store, registry, executor and runner.' );
 
 $display_profile = $inventory['public_localized_configuration_exposure']['display_profile'] ?? null;
 phase0_contract_inventory_assert(
@@ -7924,8 +7977,8 @@ phase0_contract_inventory_assert( array( 'free_library_installation_lifecycle', 
 phase0_contract_inventory_assert( in_array( 'free_library_installation_lifecycle', $migration_records_by_id['activation']['writes']['options'], true ), 'Activation inventory must include its private lifecycle marker writer.' );
 phase0_contract_inventory_assert( false !== strpos( $activation, 'elseif(version_compare(get_option(\'free_library_version\',\'0.0.0\'),\'1.7.0\',\'<\')){update_option(\'free_library_localization_migration_pending\',\'yes\');' ), 'Plugin activation must retain its legacy pre-1.7 pending gate.' );
 $deactivation = phase0_contract_inventory_method_body_text( $bootstrap_source, 'deactivate', 'Plugin deactivation' );
-phase0_contract_inventory_assert_order( $deactivation, array( 'Free_Library_Cover_Derivatives::clear_scheduled_jobs();', 'Free_Library_Periodical_Cover_Collage::clear_scheduled_jobs();', 'wp_clear_scheduled_hook(\'free_library_daily_gc\');', 'wp_clear_scheduled_hook(\'free_library_refresh_google_tokens\');', 'flush_rewrite_rules();' ), 'Plugin deactivation order' );
-phase0_contract_inventory_assert( array( 'Cover_Derivatives::clear_scheduled_jobs', 'Periodical_Cover_Collage::clear_scheduled_jobs', 'clear daily GC', 'clear Google token refresh', 'flush rewrite rules' ) === $migration_records_by_id['deactivation']['exact_order'], 'Deactivation inventory order must match the independently probed lifecycle source.' );
+phase0_contract_inventory_assert_order( $deactivation, array( 'Free_Library_Cover_Derivatives::clear_scheduled_jobs();', 'Free_Library_Periodical_Cover_Collage::clear_scheduled_jobs();', 'wp_clear_scheduled_hook(\'free_library_daily_gc\');', 'wp_clear_scheduled_hook(\'free_library_refresh_google_tokens\');', 'wp_clear_scheduled_hook(\'free_library_run_durable_jobs\');', 'flush_rewrite_rules();' ), 'Plugin deactivation order' );
+phase0_contract_inventory_assert( array( 'Cover_Derivatives::clear_scheduled_jobs', 'Periodical_Cover_Collage::clear_scheduled_jobs', 'clear daily GC', 'clear Google token refresh', 'clear durable job runner', 'flush rewrite rules' ) === $migration_records_by_id['deactivation']['exact_order'], 'Deactivation inventory order must match the independently probed lifecycle source.' );
 
 $upgrade = phase0_contract_inventory_method_body_text( $bootstrap_source, 'upgrade_check', 'Upgrade check' );
 phase0_contract_inventory_assert( false !== strpos( $upgrade, 'if(version_compare($stored_version,\'1.7.0\',\'<\')){update_option(\'free_library_localization_migration_pending\',\'yes\');add_option(\'free_library_localization_enabled\',false);add_option(\'free_library_variant_player_enabled\',false);return;}' ), 'Upgrade check must retain the pre-1.7 early return and disabled feature flags.' );
@@ -8063,7 +8116,7 @@ foreach ( $cli_methods as $cli_method ) {
 	phase0_contract_inventory_assert( 1 === $cli_definitions[ $cli_method ], "WP-CLI {$cli_method} must retain one method definition." );
 }
 phase0_contract_inventory_assert(
-	array( 'localization-migration', 'youtube-conversion-plan', 'reading-workspace-migration', 'migrate_storage', 'generate_thumbnails', 'process_cover_queue', 'periodical-cover-collages', 'reconcile_media_storage', 'audit_video_storage', 'catalogue-export', 'youtube-conversion', 'translation-retirement' ) === array_map(
+	array( 'localization-migration', 'youtube-conversion-plan', 'reading-workspace-migration', 'migrate_storage', 'generate_thumbnails', 'process_cover_queue', 'periodical-cover-collages', 'reconcile_media_storage', 'audit_video_storage', 'catalogue-export', 'youtube-conversion', 'translation-retirement', 'jobs' ) === array_map(
 		static function ( $command ) {
 			return $command['command'];
 		},
@@ -8100,6 +8153,8 @@ phase0_contract_inventory_assert( false === $youtube_transport['automatic'] && '
 $youtube_transport_source = phase0_contract_inventory_source( $youtube_transport['source']['path'] );
 phase0_contract_inventory_assert( false === strpos( $youtube_transport_source, 'add_command(' ) && false !== strpos( $cli_source, 'class-free-library-youtube-conversion-cli.php' ) && false === strpos( phase0_contract_inventory_source( 'free-library/free-library.php' ), 'class-free-library-youtube-conversion-cli.php' ), 'Only the existing CLI bootstrap may load and register the selected transport.' );
 phase0_contract_inventory_assert_order( phase0_contract_inventory_compact_source( $cli_source ), array( "if(defined('WP_CLI')&&WP_CLI)", "WP_CLI::add_command('free-library','Free_Library_CLI')", "require_once__DIR__.'/class-free-library-youtube-conversion-cli.php'", "WP_CLI::add_command('free-libraryyoutube-conversion','Free_Library_YouTube_Conversion_CLI')" ), 'Selected conversion CLI registration order' );
+phase0_contract_inventory_assert( false !== strpos( phase0_contract_inventory_compact_source( $cli_source ), "require_once__DIR__.'/class-free-library-jobs-cli.php'" ) && false !== strpos( phase0_contract_inventory_compact_source( $cli_source ), "WP_CLI::add_command('free-libraryjobs','Free_Library_Jobs_CLI')" ), 'The existing CLI bootstrap must load and register the durable-job jobs commands.' );
+phase0_contract_inventory_assert_order( phase0_contract_inventory_compact_source( $cli_source ), array( "WP_CLI::add_command('free-library','Free_Library_CLI')", "require_once__DIR__.'/class-free-library-jobs-cli.php'", "WP_CLI::add_command('free-libraryjobs','Free_Library_Jobs_CLI')" ), 'Durable-job jobs CLI registration order' );
 phase0_contract_inventory_assert( array( 'operation: apply|restore' ) === $cli_inventory_by_command['youtube-conversion']['arguments']['positional'] && array( '--manifest=<absolute private file path> (required)', '--manifest-sha256=<exact lowercase file SHA256> (required)', '--yes (required)' ) === $cli_inventory_by_command['youtube-conversion']['arguments']['flags'], 'Registered conversion inventory must retain exact reviewed operation arguments.' );
 phase0_contract_inventory_assert( false === strpos( $apply, 'backfill_youtube_versions(' ) && false === strpos( $apply, 'project_youtube_versions(' ) && false === strpos( $reconciliation_source, 'function backfill_youtube_versions(' ) && false === strpos( $reconciliation_source, 'function project_youtube_versions(' ), 'Global YouTube write passes must be retired while normalization remains.' );
 phase0_contract_inventory_assert( false !== strpos( $cli_source, 'class-free-library-private-maintenance-manifest-file.php' ) && false === strpos( $cli_source, 'private static function youtube_conversion_persist_manifest' ), 'Planner artifact I/O must have one shared manifest-file owner.' );

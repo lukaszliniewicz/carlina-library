@@ -233,14 +233,7 @@ final class Free_Library_Durable_Job_Execution_Contract {
 	 */
 	private static function valid_command( $command ): ?array {
 		$keys = array( 'schema_version', 'kind', 'payload_schema_version', 'max_attempts', 'idempotency_fingerprint', 'source_id', 'source_configuration_generation', 'payload' );
-		if ( ! is_array( $command ) || array_keys( $command ) !== $keys || self::SCHEMA_VERSION !== $command['schema_version'] || ! is_string( $command['kind'] ) || ! in_array( $command['kind'], array( 'source_discovery', 'source_observation', 'blob_import', 'blob_cleanup' ), true ) || ! is_int( $command['payload_schema_version'] ) || $command['payload_schema_version'] < 1 || ! is_int( $command['max_attempts'] ) || $command['max_attempts'] < 1 || $command['max_attempts'] > self::MAX_ATTEMPTS || ! self::valid_fingerprint( $command['idempotency_fingerprint'] ) || ! is_array( $command['payload'] ) ) {
-			return null;
-		}
-		$required_source = in_array( $command['kind'], array( 'source_discovery', 'source_observation', 'blob_import' ), true );
-		if (
-			( $required_source && ( ! self::valid_uuid( $command['source_id'] ) || ! is_int( $command['source_configuration_generation'] ) || $command['source_configuration_generation'] < 1 ) )
-			|| ( ! $required_source && ( null !== $command['source_id'] || null !== $command['source_configuration_generation'] ) )
-		) {
+		if ( ! is_array( $command ) || array_keys( $command ) !== $keys || self::SCHEMA_VERSION !== $command['schema_version'] || ! is_string( $command['kind'] ) || ! is_int( $command['payload_schema_version'] ) || $command['payload_schema_version'] < 1 || ! is_int( $command['max_attempts'] ) || $command['max_attempts'] < 1 || $command['max_attempts'] > self::MAX_ATTEMPTS || ! self::valid_fingerprint( $command['idempotency_fingerprint'] ) || ! is_array( $command['payload'] ) ) {
 			return null;
 		}
 		try {
@@ -248,9 +241,25 @@ final class Free_Library_Durable_Job_Execution_Contract {
 		} catch ( Throwable $exception ) {
 			return null;
 		}
-		$payload_schemas = $schema['job_contract']['payload_schemas'] ?? null;
-		$declared_types  = $schema['job_contract']['payload_field_types'] ?? null;
-		$types           = is_array( $payload_schemas ) && isset( $payload_schemas[ $command['kind'] ] ) && is_array( $payload_schemas[ $command['kind'] ] ) ? ( $payload_schemas[ $command['kind'] ][ $command['payload_schema_version'] ] ?? null ) : null;
+		$finite_values    = $schema['finite_values'] ?? null;
+		$declared_kinds   = is_array( $finite_values ) ? ( $finite_values['job_kinds'] ?? null ) : null;
+		$payload_schemas  = $schema['job_contract']['payload_schemas'] ?? null;
+		$source_ownership = $schema['job_contract']['source_ownership'] ?? null;
+		$required_for     = is_array( $source_ownership ) ? ( $source_ownership['required_for'] ?? null ) : null;
+		$forbidden_for    = is_array( $source_ownership ) ? ( $source_ownership['forbidden_for'] ?? null ) : null;
+		if ( ! self::valid_string_list( $declared_kinds ) || ! is_array( $payload_schemas ) || array_keys( $payload_schemas ) !== $declared_kinds || ! in_array( $command['kind'], $declared_kinds, true ) || ! self::valid_string_list( $required_for ) || ! self::valid_string_list( $forbidden_for ) || array() !== array_intersect( $required_for, $forbidden_for ) || array() !== array_diff( $declared_kinds, array_merge( $required_for, $forbidden_for ) ) || array() !== array_diff( array_merge( $required_for, $forbidden_for ), $declared_kinds ) ) {
+			return null;
+		}
+		$required_source  = in_array( $command['kind'], $required_for, true );
+		$forbidden_source = in_array( $command['kind'], $forbidden_for, true );
+		if (
+			( $required_source && ( ! self::valid_uuid( $command['source_id'] ) || ! is_int( $command['source_configuration_generation'] ) || $command['source_configuration_generation'] < 1 ) )
+			|| ( $forbidden_source && ( null !== $command['source_id'] || null !== $command['source_configuration_generation'] ) )
+		) {
+			return null;
+		}
+		$declared_types = $schema['job_contract']['payload_field_types'] ?? null;
+		$types           = isset( $payload_schemas[ $command['kind'] ] ) && is_array( $payload_schemas[ $command['kind'] ] ) ? ( $payload_schemas[ $command['kind'] ][ $command['payload_schema_version'] ] ?? null ) : null;
 		$forbidden       = $schema['redaction']['forbidden_durable_job_fields'] ?? null;
 		if ( ! self::valid_field_type_list( $declared_types ) || ! self::valid_payload_schema( $types, $command['payload_schema_version'], $declared_types ) || ! is_array( $forbidden ) || ! self::valid_string_list( $forbidden ) || self::payload_schema_uses_forbidden_field( $types, $forbidden ) || array_keys( $types ) !== array_keys( $command['payload'] ) || self::contains_forbidden( $command['payload'], $forbidden, 0 ) ) {
 			return null;

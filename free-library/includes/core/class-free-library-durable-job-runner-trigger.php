@@ -1,0 +1,495 @@
+<?php
+/**
+ * Lazy runtime trigger for the durable-job runner.
+ *
+ * Bootstrap registers only the WP-Cron listener; the store, registry, executor
+ * and runner are composed inside the callback and only when the source schema
+ * is installed and verified at version 12.  The WP-CLI jobs commands compose
+ * the same objects through this class.
+ *
+ * @package Free_Library
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+if ( ! class_exists( 'Free_Library_Durable_Job_Runner' ) ) {
+	require_once __DIR__ . '/class-free-library-durable-job-runner.php';
+}
+if ( ! interface_exists( 'Free_Library_Durable_Job_Handler' ) ) {
+	require_once __DIR__ . '/interface-free-library-durable-job-handler.php';
+}
+if ( ! class_exists( 'Free_Library_Durable_Job_Handler_Registry' ) ) {
+	require_once __DIR__ . '/class-free-library-durable-job-handler-registry.php';
+}
+if ( ! class_exists( 'Free_Library_Durable_Job_Database_Store' ) ) {
+	require_once __DIR__ . '/class-free-library-durable-job-database-store.php';
+}
+if ( ! class_exists( 'Free_Library_Durable_Job_Executor' ) ) {
+	require_once __DIR__ . '/class-free-library-durable-job-executor.php';
+}
+
+/**
+ * Compose and run the bounded durable-job worker on demand.
+ */
+final class Free_Library_Durable_Job_Runner_Trigger {
+	/**
+	 * Read-only schema proof.
+	 *
+	 * @var callable
+	 */
+	private $schema_ready;
+
+	/**
+	 * Runner factory receiving the budget in seconds.
+	 *
+	 * @var callable
+	 */
+	private $compose_runner;
+
+	/**
+	 * Non-blocking advisory lock acquisition.
+	 *
+	 * @var callable
+	 */
+	private $acquire_lock;
+
+	/**
+	 * Advisory lock release.
+	 *
+	 * @var callable
+	 */
+	private $release_lock;
+
+	/**
+	 * Pending runner event timestamp, or false when none is pending.
+	 *
+	 * @var callable
+	 */
+	private $next_scheduled;
+
+	/**
+	 * Single-event scheduler receiving a UTC Unix timestamp.
+	 *
+	 * @var callable
+	 */
+	private $schedule;
+
+	/**
+	 * Single-event unscheduler receiving the pending UTC Unix timestamp.
+	 *
+	 * @var callable
+	 */
+	private $unschedule;
+
+	/**
+	 * Current UTC Unix timestamp.
+	 *
+	 * @var callable
+	 */
+	private $now;
+
+	/**
+	 * Tick budget in seconds.
+	 *
+	 * @var int
+	 */
+	private $budget_seconds;
+
+	/**
+	 * Capture the explicit trigger ports and budget.
+	 *
+	 * @param callable $schema_ready   Callable returning whether the source schema is ready.
+	 * @param callable $compose_runner Callable receiving the budget and returning a runner or null.
+	 * @param callable $acquire_lock   Callable returning whether the tick lock was acquired.
+	 * @param callable $release_lock   Callable releasing the tick lock.
+	 * @param callable $next_scheduled Pending cron event timestamp, or false when none.
+	 * @param callable $schedule       Callable scheduling one event at a timestamp.
+	 * @param callable $unschedule     Callable unscheduling the pending event at its timestamp.
+	 * @param callable $now            Callable returning the current UTC Unix timestamp.
+	 * @param int      $budget_seconds Tick time budget in seconds.
+	 * @throws InvalidArgumentException Invalid budget.
+	 */
+	public function __construct( callable $schema_ready, callable $compose_runner, callable $acquire_lock, callable $release_lock, callable $next_scheduled, callable $schedule, callable $unschedule, callable $now, int $budget_seconds ) {
+		if ( $budget_seconds < Free_Library_Durable_Job_Runner::MIN_BUDGET_SECONDS || $budget_seconds > Free_Library_Durable_Job_Runner::MAX_BUDGET_SECONDS ) {
+			throw new InvalidArgumentException( 'Invalid durable job trigger budget.' );
+		}
+		$this->schema_ready   = $schema_ready;
+		$this->compose_runner = $compose_runner;
+		$this->acquire_lock   = $acquire_lock;
+		$this->release_lock   = $release_lock;
+		$this->next_scheduled = $next_scheduled;
+		$this->schedule       = $schedule;
+		$this->unschedule     = $unschedule;
+		$this->now            = $now;
+		$this->budget_seconds = $budget_seconds;
+	}
+
+	/**
+	 * Register only the WP-Cron listener.  The listener composes nothing until
+	 * it runs and the source schema is verified.
+	 *
+	 * @return void
+	 */
+	public static function register_hooks(): void {
+		add_action( 'free_library_run_durable_jobs', array( __CLASS__, 'cron_tick' ) );
+	}
+
+	/**
+	 * WP-Cron callback for the durable job runner.
+	 *
+	 * @return void
+	 */
+	public static function cron_tick(): void {
+		try {
+			self::production_trigger()->tick();
+		} catch ( Throwable $exception ) {
+			// A cron tick must not abort the rest of WP-Cron or emit details.
+			return;
+		}
+	}
+
+	/**
+	 * Run one bounded tick when the schema is ready and the tick lock is free.
+	 *
+	 * @return void
+	 */
+	public function tick(): void {
+		if ( ! call_user_func( $this->schema_ready ) ) {
+			return;
+		}
+		if ( ! call_user_func( $this->acquire_lock ) ) {
+			return;
+		}
+		$result = null;
+		try {
+			$runner = call_user_func( $this->compose_runner, $this->budget_seconds );
+			if ( $runner instanceof Free_Library_Durable_Job_Runner ) {
+				$result = $runner->run( array( 'schema_version' => Free_Library_Durable_Job_Runner::SCHEMA_VERSION ) );
+			}
+		} finally {
+			call_user_func( $this->release_lock );
+		}
+		if ( ! is_array( $result ) || Free_Library_Durable_Job_Runner::SCHEMA_VERSION !== ( $result['schema_version'] ?? null ) ) {
+			return;
+		}
+		if ( 'unavailable' === ( $result['state'] ?? null ) ) {
+			$now = call_user_func( $this->now );
+			$this->schedule_wake( ( is_int( $now ) ? $now : time() ) + Free_Library_Durable_Job_Runner::PENDING_READ_RETRY_SECONDS );
+			return;
+		}
+		if ( 'ok' !== ( $result['state'] ?? null ) || true !== ( $result['work_remaining'] ?? null ) || ! is_string( $result['earliest_available_at'] ?? null ) ) {
+			return;
+		}
+		$now       = call_user_func( $this->now );
+		$timestamp = self::wake_timestamp( $result['earliest_available_at'], is_int( $now ) ? $now : time() );
+		if ( null === $timestamp ) {
+			return;
+		}
+		$this->schedule_wake( $timestamp );
+	}
+
+	/**
+	 * Schedule the runner event at the wanted time, moving a later pending
+	 * event forward and leaving any pending event at or before it.
+	 *
+	 * @param int $wanted Wanted UTC Unix timestamp.
+	 * @return void
+	 */
+	private function schedule_wake( int $wanted ): void {
+		$pending = call_user_func( $this->next_scheduled );
+		$action  = Free_Library_Durable_Job_Runner::schedule_action( $pending, $wanted );
+		if ( 'schedule' === $action ) {
+			call_user_func( $this->schedule, $wanted );
+		} elseif ( 'reschedule' === $action && is_int( $pending ) ) {
+			call_user_func( $this->unschedule, $pending );
+			call_user_func( $this->schedule, $wanted );
+		}
+	}
+
+	/**
+	 * Check the production source-schema readiness report.
+	 *
+	 * @return bool Whether the source schema is verified at version 12.
+	 */
+	public static function source_schema_ready(): bool {
+		try {
+			$report = Free_Library_Source_Boundary_Migration::verify();
+		} catch ( Throwable $exception ) {
+			return false;
+		}
+		return Free_Library_Durable_Job_Runner::schema_report_ready( $report );
+	}
+
+	/**
+	 * Compose the production runner for one worker invocation.
+	 *
+	 * @param int $seconds Budget in seconds.
+	 * @return Free_Library_Durable_Job_Runner|null Runner, or null when the database port is unavailable.
+	 */
+	public static function compose_runner( int $seconds ): ?Free_Library_Durable_Job_Runner {
+		$composed = self::compose_store_and_registry();
+		if ( null === $composed ) {
+			return null;
+		}
+		$executor = new Free_Library_Durable_Job_Executor( $composed['store'], $composed['registry'] );
+		return new Free_Library_Durable_Job_Runner(
+			$composed['store'],
+			$executor,
+			$composed['registry']->claimable_kinds(),
+			static function (): float {
+				return microtime( true );
+			},
+			array(
+				'seconds'      => $seconds,
+				'memory_bytes' => self::memory_budget_bytes(),
+			)
+		);
+	}
+
+	/**
+	 * Compose the production store for a bounded status read.
+	 *
+	 * @return Free_Library_Durable_Job_Database_Store|null Store, or null when the database port is unavailable.
+	 */
+	public static function compose_store(): ?Free_Library_Durable_Job_Database_Store {
+		$composed = self::compose_store_and_registry();
+		return null === $composed ? null : $composed['store'];
+	}
+
+	/**
+	 * The explicit list of handler factories for the runner's registry.
+	 *
+	 * Each entry is a callable returning one Free_Library_Durable_Job_Handler.
+	 * This part ships the list empty; discovery, analysis, enrichment and apply
+	 * handlers arrive with their own payload schemas.
+	 *
+	 * @return array<int,callable>
+	 */
+	public static function handler_factories(): array {
+		return array();
+	}
+
+	/**
+	 * Build the registry from the explicit handler factory list.
+	 *
+	 * @return Free_Library_Durable_Job_Handler_Registry Registry with all valid handlers.
+	 */
+	private static function compose_registry(): Free_Library_Durable_Job_Handler_Registry {
+		$handlers = array();
+		foreach ( self::handler_factories() as $factory ) {
+			$handlers[] = $factory();
+		}
+		return new Free_Library_Durable_Job_Handler_Registry( $handlers );
+	}
+
+	/**
+	 * Compose the database store and its explicit registry when the database
+	 * port is present.
+	 *
+	 * @return array{store:Free_Library_Durable_Job_Database_Store,registry:Free_Library_Durable_Job_Handler_Registry}|null
+	 */
+	private static function compose_store_and_registry(): ?array {
+		global $wpdb;
+		if ( ! is_object( $wpdb ) || ! isset( $wpdb->prefix ) || ! is_string( $wpdb->prefix ) || '' === $wpdb->prefix ) {
+			return null;
+		}
+		$registry = self::compose_registry();
+		$store    = new Free_Library_Durable_Job_Database_Store(
+			$wpdb,
+			$wpdb->prefix,
+			$registry,
+			static function (): array {
+				return Free_Library_Source_Boundary_Migration::verify();
+			}
+		);
+		return array(
+			'store'    => $store,
+			'registry' => $registry,
+		);
+	}
+
+	/**
+	 * Compute the run memory budget from the current PHP memory limit.
+	 *
+	 * Half of memory_limit is allowed when it is a positive byte limit; an
+	 * unlimited or unreadable limit uses 128 MiB.
+	 *
+	 * @return int Memory budget in bytes.
+	 */
+	public static function memory_budget_bytes(): int {
+		$raw = (string) ini_get( 'memory_limit' );
+		$raw = trim( $raw );
+		if ( '' === $raw || '-1' === $raw || 1 !== preg_match( '/^([0-9]+)\s*([kKmMgG])?$/', $raw, $matches ) ) {
+			return Free_Library_Durable_Job_Runner::DEFAULT_MEMORY_BYTES;
+		}
+		$bytes = (int) $matches[1];
+		$unit  = strtolower( $matches[2] ?? '' );
+		if ( 'g' === $unit ) {
+			$bytes *= 1073741824;
+		} elseif ( 'm' === $unit ) {
+			$bytes *= 1048576;
+		} elseif ( 'k' === $unit ) {
+			$bytes *= 1024;
+		}
+		if ( $bytes < 2 ) {
+			return Free_Library_Durable_Job_Runner::DEFAULT_MEMORY_BYTES;
+		}
+		return intdiv( $bytes, 2 );
+	}
+
+	/**
+	 * Build the production trigger wiring.
+	 *
+	 * @return self Production trigger.
+	 */
+	private static function production_trigger(): self {
+		return new self(
+			static function (): bool {
+				return self::source_schema_ready();
+			},
+			static function ( int $seconds ): ?Free_Library_Durable_Job_Runner {
+				return self::compose_runner( $seconds );
+			},
+			static function (): bool {
+				return self::acquire_run_lock();
+			},
+			static function (): void {
+				self::release_run_lock();
+			},
+			static function () {
+				return self::cron_event_timestamp();
+			},
+			static function ( int $timestamp ): void {
+				self::schedule_cron_event( $timestamp );
+			},
+			static function ( int $timestamp ): void {
+				self::unschedule_cron_event( $timestamp );
+			},
+			static function (): int {
+				return time();
+			},
+			Free_Library_Durable_Job_Runner::TICK_BUDGET_SECONDS
+		);
+	}
+
+	/**
+	 * Convert the earliest pending UTC timestamp into the cron schedule time,
+	 * clamped to now when it is already past.
+	 *
+	 * @param string $available_at Earliest pending `Y-m-d H:i:s` UTC timestamp.
+	 * @param int    $now          Current UTC Unix timestamp.
+	 * @return int|null Schedule timestamp, or null when the timestamp is malformed.
+	 */
+	private static function wake_timestamp( string $available_at, int $now ): ?int {
+		try {
+			$date   = DateTimeImmutable::createFromFormat( '!Y-m-d H:i:s', $available_at, new DateTimeZone( 'UTC' ) );
+			$errors = DateTimeImmutable::getLastErrors();
+		} catch ( Throwable $exception ) {
+			return null;
+		}
+		if ( false === $date || ( false !== $errors && ( 0 !== $errors['warning_count'] || 0 !== $errors['error_count'] ) ) || $date->format( 'Y-m-d H:i:s' ) !== $available_at ) {
+			return null;
+		}
+		$timestamp = $date->getTimestamp();
+		return $timestamp > $now ? $timestamp : $now;
+	}
+
+	/**
+	 * Return the pending runner cron event timestamp, or false when none.
+	 *
+	 * @return int|false
+	 */
+	private static function cron_event_timestamp() {
+		return function_exists( 'wp_next_scheduled' ) ? wp_next_scheduled( Free_Library_Durable_Job_Runner::CRON_HOOK ) : false;
+	}
+
+	/**
+	 * Schedule one runner cron event at the supplied UTC Unix timestamp.
+	 *
+	 * @param int $timestamp UTC Unix timestamp.
+	 * @return void
+	 */
+	private static function schedule_cron_event( int $timestamp ): void {
+		if ( function_exists( 'wp_schedule_single_event' ) ) {
+			wp_schedule_single_event( $timestamp, Free_Library_Durable_Job_Runner::CRON_HOOK );
+		}
+	}
+
+	/**
+	 * Unschedule the pending runner cron event at its exact timestamp.
+	 *
+	 * @param int $timestamp Pending event UTC Unix timestamp.
+	 * @return void
+	 */
+	private static function unschedule_cron_event( int $timestamp ): void {
+		if ( function_exists( 'wp_unschedule_event' ) ) {
+			wp_unschedule_event( $timestamp, Free_Library_Durable_Job_Runner::CRON_HOOK );
+		}
+	}
+
+	/**
+	 * Return the site-scoped advisory lock name for the tick lock.
+	 *
+	 * GET_LOCK names are server-wide, so the site table prefix, database name
+	 * and current blog scope the name, following the existing plugin helpers.
+	 *
+	 * @param object $database Database port.
+	 * @return string|null Bounded lock name, or null when the prefix is invalid.
+	 */
+	private static function lock_name( object $database ): ?string {
+		$properties = get_object_vars( $database );
+		$prefix     = $properties['prefix'] ?? null;
+		if ( ! is_string( $prefix ) || '' === $prefix || 1 !== preg_match( '/^[A-Za-z0-9_]+$/D', $prefix ) ) {
+			return null;
+		}
+		$database_name = defined( 'DB_NAME' ) ? (string) DB_NAME : '';
+		$blog          = function_exists( 'get_current_blog_id' ) ? (string) get_current_blog_id() : '0';
+		return 'free_library_durable_jobs_' . substr( hash( 'sha256', $database_name . '|' . $prefix . '|' . $blog ), 0, 24 );
+	}
+
+	/**
+	 * Acquire the non-blocking tick advisory lock.
+	 *
+	 * @return bool Whether this connection holds the lock.
+	 */
+	private static function acquire_run_lock(): bool {
+		global $wpdb;
+		if ( ! is_object( $wpdb ) || ! method_exists( $wpdb, 'get_var' ) || ! method_exists( $wpdb, 'prepare' ) ) {
+			return false;
+		}
+		$name = self::lock_name( $wpdb );
+		if ( null === $name ) {
+			return false;
+		}
+		try {
+			$locked = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $name, 0 ) );
+		} catch ( Throwable $exception ) {
+			return false;
+		}
+		return '1' === (string) $locked;
+	}
+
+	/**
+	 * Release the tick advisory lock on the current connection.
+	 *
+	 * @return void
+	 */
+	private static function release_run_lock(): void {
+		global $wpdb;
+		if ( ! is_object( $wpdb ) || ! method_exists( $wpdb, 'get_var' ) || ! method_exists( $wpdb, 'prepare' ) ) {
+			return;
+		}
+		$name = self::lock_name( $wpdb );
+		if ( null === $name ) {
+			return;
+		}
+		try {
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $name ) );
+		} catch ( Throwable $exception ) {
+			// MySQL releases named locks with the connection.
+			return;
+		}
+	}
+}

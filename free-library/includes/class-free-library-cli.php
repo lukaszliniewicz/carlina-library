@@ -1108,4 +1108,6 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	WP_CLI::add_command( 'free-library translation-retirement', 'Free_Library_Translation_Retirement_CLI' );
 	require_once __DIR__ . '/class-free-library-translation-review-cli.php';
 	WP_CLI::add_command( 'free-library review', 'Free_Library_Translation_Review_CLI' );
+	require_once __DIR__ . '/class-free-library-jobs-cli.php';
+	WP_CLI::add_command( 'free-library jobs', 'Free_Library_Jobs_CLI' );
 }

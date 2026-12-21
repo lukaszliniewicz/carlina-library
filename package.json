@@ -95,6 +95,8 @@
         "test:source-folder-store": "php tests/source-folder-store.test.php",
         "test:durable-job-execution-contract": "php tests/durable-job-execution-contract.test.php",
         "test:durable-job-executor": "php tests/durable-job-executor.test.php",
+        "test:durable-job-runner": "php tests/durable-job-runner.test.php",
+        "test:durable-job-runner-trigger": "php tests/durable-job-runner-trigger.test.php",
         "test:supervised-php-child-protocol": "php tests/supervised-php-child-protocol.test.php",
         "test:supervised-php-child-runner": "php tests/supervised-php-child-runner.test.php",
         "test:managed-copy-job": "php tests/managed-copy-job-contract.test.php && php tests/managed-copy-supervised-job-handler.test.php && php tests/managed-copy-job-child.test.php",

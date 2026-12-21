@@ -310,6 +310,12 @@ source_boundary_contract_assert_method_shape('Free_Library_Durable_Job_Store', a
         array('name' => 'job_ref', 'type' => 'array'),
         array('name' => 'job_cancellation', 'type' => 'array'),
     ), 'return' => 'array'),
+    array('name' => 'earliest_pending', 'parameters' => array(
+        array('name' => 'job_pending_request', 'type' => 'array'),
+    ), 'return' => 'array'),
+    array('name' => 'counts_by_kind_and_state', 'parameters' => array(
+        array('name' => 'job_status_request', 'type' => 'array'),
+    ), 'return' => 'array'),
 ));
 source_boundary_contract_assert_method_shape('Free_Library_Durable_Job_Handler', array(
     array('name' => 'job_kind', 'parameters' => array(), 'return' => 'string'),

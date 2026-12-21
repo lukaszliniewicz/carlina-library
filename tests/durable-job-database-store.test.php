@@ -27,6 +27,8 @@ final class Durable_Job_Store_Test_DB {
 	public $last_insert_args = array();
 	public $last_update_sql = '';
 	public $last_update_args = array();
+	public $last_select_sql = '';
+	public $last_select_args = array();
 	private $prepared = array();
 	private $sequence = 0;
 
@@ -140,12 +142,66 @@ final class Durable_Job_Store_Test_DB {
 	public function get_results( $prepared, $format = 'ARRAY_A' ) {
 		++$this->queries;
 		$entry = $this->prepared[ $prepared ] ?? null;
-		if ( ! is_array( $entry ) || false === strpos( $entry[0], 'ORDER BY j.id ASC LIMIT' ) ) {
+		if ( ! is_array( $entry ) ) {
+			$this->last_error = 'unexpected result read';
+			return null;
+		}
+		if ( false === strpos( $entry[0], 'ORDER BY j.id ASC LIMIT' ) && false === strpos( $entry[0], 'ORDER BY available_at ASC, j.id ASC LIMIT' ) && false === strpos( $entry[0], 'GROUP BY j.job_kind, j.state' ) ) {
 			$this->last_error = 'unexpected result read';
 			return null;
 		}
 		$args = $entry[1];
-		$now = $args[0];
+		$this->last_select_sql  = $entry[0];
+		$this->last_select_args = $args;
+		if ( false !== strpos( $entry[0], 'GROUP BY j.job_kind, j.state' ) ) {
+			$limit = (int) $args[0];
+			$grouped = array();
+			foreach ( $this->jobs as $job ) {
+				$key = $job['job_kind'] . "\x1f" . $job['state'];
+				if ( ! isset( $grouped[ $key ] ) ) {
+					$grouped[ $key ] = array( 'job_kind' => $job['job_kind'], 'state' => $job['state'], 'job_count' => 0 );
+				}
+				++$grouped[ $key ]['job_count'];
+			}
+			usort(
+				$grouped,
+				static function ( array $left, array $right ): int {
+					$cmp = strcmp( $left['job_kind'], $right['job_kind'] );
+					return 0 !== $cmp ? $cmp : strcmp( $left['state'], $right['state'] );
+				}
+			);
+			return array_slice( array_values( $grouped ), 0, $limit );
+		}
+		if ( false !== strpos( $entry[0], 'ORDER BY available_at ASC, j.id ASC LIMIT' ) ) {
+			$limit = (int) $args[ count( $args ) - 1 ];
+			$kinds = array_slice( $args, 0, count( $args ) - 1 );
+			$rows  = array();
+			foreach ( $this->jobs as $job ) {
+				if ( ! in_array( $job['state'], array( 'queued', 'retry_wait', 'leased' ), true ) || null !== $job['terminal_at'] || ! in_array( $job['job_kind'], $kinds, true ) ) {
+					continue;
+				}
+				$pending = 'leased' === $job['state'] ? $job['lease_expires_at'] : $job['available_at'];
+				if ( ! is_string( $pending ) ) {
+					continue;
+				}
+				$rows[] = array( 'available_at' => $pending, 'id' => $job['id'] );
+			}
+			usort(
+				$rows,
+				static function ( array $left, array $right ): int {
+					$cmp = strcmp( $left['available_at'], $right['available_at'] );
+					return 0 !== $cmp ? $cmp : ( $left['id'] <=> $right['id'] );
+				}
+			);
+			$rows = array_map(
+				static function ( array $row ): array {
+					return array( 'available_at' => $row['available_at'] );
+				},
+				array_slice( $rows, 0, $limit )
+			);
+			return $rows;
+		}
+		$now   = $args[0];
 		$limit = (int) $args[ count( $args ) - 1 ];
 		if ( false !== strpos( $entry[0], "j.state = 'leased'" ) && false !== strpos( $entry[0], 'j.lease_expires_at <= %s' ) ) {
 			$rows = array();
@@ -842,5 +898,77 @@ $v2_bad_literal_result = $v2_store->enqueue( $v2_bad_literal );
 durable_job_store_assert( 'failed' === $v2_bad_literal_result['state'] && 'invalid_request' === $v2_bad_literal_result['reason_code'] && $v2_bad_literal_before === array( $v2_db->queries, $v2_db->writes ), 'Payload schema literal drift must fail before store I/O.' );
 $v2_old_identity = Free_Library_Source_Canonical_JSON::encode( array( 'kind' => 'blob_import', 'payload_schema_version' => 1, 'max_attempts' => 3, 'source_id' => $v2_command['source_id'], 'source_configuration_generation' => $v2_command['source_configuration_generation'], 'payload' => array( 'schema_version' => 1, 'source_object_id' => 'object-1', 'expected_observation_revision' => 1, 'target_store_id' => 'store-1' ) ) );
 durable_job_store_assert( $v2_old_identity['fingerprint'] !== $v2_identity['fingerprint'], 'V2 command identity must remain domain-separated from the preserved v1 identity.' );
+
+// The bounded pending-work and status reads are ordered, read-only and use
+// the declared job-kind vocabulary.
+$read_db = new Durable_Job_Store_Test_DB();
+$read_db->sources[] = array( 'id' => 21, 'source_uuid' => '12121212-1212-4121-8121-121212121212', 'configuration_generation' => 3 );
+$read_uuids = array( '10101010-1010-4010-8010-101010101010', '20202020-2020-4020-8020-202020202020', '30303030-3030-4030-8030-303030303030', '40404040-4040-4040-8040-404040404040', '50505050-5050-4050-8050-505050505050' );
+$read_uuid_index = 0;
+$read_factory = static function () use ( &$read_uuids, &$read_uuid_index ): string { return $read_uuids[ $read_uuid_index++ ]; };
+$read_blob = static function ( string $at, string $blob_id ) use ( $read_db, $registry, $schema_proof, $read_factory ): array {
+	$store_x  = new Free_Library_Durable_Job_Database_Store( $read_db, 'wp_', $registry, $schema_proof, $read_factory, static function () use ( $at ): string { return $at; }, static function (): string { return hash( 'sha256', $blob_id ); } );
+	$payload  = durable_job_store_payload( Free_Library_Source_Boundary_Contract::get_schema()['job_contract']['payload_schemas']['blob_cleanup'][1] );
+	$payload['blob_id'] = $blob_id;
+	$identity = Free_Library_Source_Canonical_JSON::encode( array( 'kind' => 'blob_cleanup', 'payload_schema_version' => 1, 'max_attempts' => 2, 'source_id' => null, 'source_configuration_generation' => null, 'payload' => $payload ) );
+	return $store_x->enqueue( array( 'schema_version' => 1, 'kind' => 'blob_cleanup', 'payload_schema_version' => 1, 'max_attempts' => 2, 'idempotency_fingerprint' => $identity['fingerprint'], 'source_id' => null, 'source_configuration_generation' => null, 'payload' => $payload ) );
+};
+$read_observation_payload = durable_job_store_payload( $schema['job_contract']['payload_schemas']['source_observation'][1] );
+$read_observation_identity  = Free_Library_Source_Canonical_JSON::encode( array( 'kind' => 'source_observation', 'payload_schema_version' => 1, 'max_attempts' => 2, 'source_id' => '12121212-1212-4121-8121-121212121212', 'source_configuration_generation' => 3, 'payload' => $read_observation_payload ) );
+$read_observation_store = new Free_Library_Durable_Job_Database_Store( $read_db, 'wp_', $registry, $schema_proof, $read_factory, static function (): string { return '2026-08-25 12:04:00'; } );
+$read_observation_store->enqueue( array( 'schema_version' => 1, 'kind' => 'source_observation', 'payload_schema_version' => 1, 'max_attempts' => 2, 'idempotency_fingerprint' => $read_observation_identity['fingerprint'], 'source_id' => '12121212-1212-4121-8121-121212121212', 'source_configuration_generation' => 3, 'payload' => $read_observation_payload ) );
+$read_blob( '2026-08-25 12:10:00', 'read-a' );
+$read_blob( '2026-08-25 12:02:00', 'read-b' );
+$read_blob( '2026-08-25 12:05:00', 'read-c' );
+$read_claim_store = new Free_Library_Durable_Job_Database_Store( $read_db, 'wp_', $registry, $schema_proof, $read_factory, static function (): string { return '2026-08-25 12:20:00'; }, static function (): string { return str_repeat( '7', 64 ); } );
+$read_claim = $read_claim_store->claim( array( 'schema_version' => 1, 'worker_fingerprint' => str_repeat( '8', 64 ), 'kinds' => array( 'blob_cleanup' ), 'limit' => 1, 'lease_seconds' => 30 ) );
+durable_job_store_assert( 'ok' === $read_claim['state'] && 'accepted' === $read_claim['reason_code'] && 1 === count( $read_claim['jobs'] ), 'Read fixture claim must lease one blob_cleanup job.' );
+$read_declared_kinds = $schema['finite_values']['job_kinds'];
+$read_before          = array( $read_db->queries, $read_db->writes );
+$read_earliest        = $read_claim_store->earliest_pending( array( 'schema_version' => 1, 'kinds' => $read_declared_kinds ) );
+durable_job_store_assert( 'ok' === $read_earliest['state'] && 'accepted' === $read_earliest['reason_code'] && '2026-08-25 12:02:00' === $read_earliest['available_at'], 'The pending read must return the earliest available_at among queued and retry_wait jobs of the requested kinds.' );
+durable_job_store_assert( $read_before[1] === $read_db->writes && $read_db->queries > $read_before[0] && false !== strpos( $read_db->last_select_sql, 'ORDER BY available_at ASC, j.id ASC LIMIT %d' ) && false !== strpos( $read_db->last_select_sql, "j.state IN ('queued', 'retry_wait', 'leased')" ) && 1 === $read_db->last_select_args[ count( $read_db->last_select_args ) - 1 ], 'The pending read must be bounded by one row, ordered by pending time and write nothing.' );
+$read_source_only = $read_claim_store->earliest_pending( array( 'schema_version' => 1, 'kinds' => array( 'source_observation' ) ) );
+durable_job_store_assert( 'ok' === $read_source_only['state'] && '2026-08-25 12:04:00' === $read_source_only['available_at'], 'The pending read must filter by the requested kinds.' );
+$leased_db  = new Durable_Job_Store_Test_DB();
+$leased_store = new Free_Library_Durable_Job_Database_Store( $leased_db, 'wp_', $registry, $schema_proof, static function (): string { return '60606060-6060-4060-8060-606060606060'; }, static function (): string { return '2026-08-25 12:00:00'; }, static function (): string { return str_repeat( 'e', 64 ); } );
+$leased_payload = durable_job_store_payload( $schema['job_contract']['payload_schemas']['blob_cleanup'][1] );
+$leased_identity = Free_Library_Source_Canonical_JSON::encode( array( 'kind' => 'blob_cleanup', 'payload_schema_version' => 1, 'max_attempts' => 2, 'source_id' => null, 'source_configuration_generation' => null, 'payload' => $leased_payload ) );
+$leased_store->enqueue( array( 'schema_version' => 1, 'kind' => 'blob_cleanup', 'payload_schema_version' => 1, 'max_attempts' => 2, 'idempotency_fingerprint' => $leased_identity['fingerprint'], 'source_id' => null, 'source_configuration_generation' => null, 'payload' => $leased_payload ) );
+$leased_claim_store = new Free_Library_Durable_Job_Database_Store( $leased_db, 'wp_', $registry, $schema_proof, null, static function (): string { return '2026-08-25 12:05:00'; }, static function (): string { return str_repeat( 'f', 64 ); } );
+$leased_claim = $leased_claim_store->claim( array( 'schema_version' => 1, 'worker_fingerprint' => str_repeat( '0', 64 ), 'kinds' => array( 'blob_cleanup' ), 'limit' => 1, 'lease_seconds' => 300 ) );
+durable_job_store_assert( 'ok' === $leased_claim['state'] && '2026-08-25 12:10:00' === $leased_claim['jobs'][0]['job_envelope']['lease_expires_at'], 'The leased fixture must expose its exact lease expiry.' );
+$leased_pending = $leased_claim_store->earliest_pending( array( 'schema_version' => 1, 'kinds' => array( 'blob_cleanup' ) ) );
+durable_job_store_assert( 'ok' === $leased_pending['state'] && 'accepted' === $leased_pending['reason_code'] && '2026-08-25 12:10:00' === $leased_pending['available_at'], 'A leased job of a claimable kind must contribute its lease_expires_at to the pending read.' );
+$read_none = $read_claim_store->earliest_pending( array( 'schema_version' => 1, 'kinds' => array( 'source_discovery' ) ) );
+durable_job_store_assert( 'ok' === $read_none['state'] && 'not_found' === $read_none['reason_code'] && null === $read_none['available_at'], 'The pending read must report not_found and null when no requested kind has queued work.' );
+$read_invalid_before = array( $read_db->queries, $read_db->writes );
+$read_invalid_kind   = $read_claim_store->earliest_pending( array( 'schema_version' => 1, 'kinds' => array( 'unknown_kind' ) ) );
+$read_invalid_dupes  = $read_claim_store->earliest_pending( array( 'schema_version' => 1, 'kinds' => array( 'blob_cleanup', 'blob_cleanup' ) ) );
+$read_invalid_extra  = $read_claim_store->earliest_pending( array( 'schema_version' => 1, 'kinds' => array( 'blob_cleanup' ), 'limit' => 1 ) );
+durable_job_store_assert( 'failed' === $read_invalid_kind['state'] && 'invalid_request' === $read_invalid_kind['reason_code'] && 'failed' === $read_invalid_dupes['state'] && 'failed' === $read_invalid_extra['state'] && $read_invalid_before === array( $read_db->queries, $read_db->writes ), 'Invalid pending-read requests must fail before database I/O.' );
+$read_counts_before = array( $read_db->queries, $read_db->writes );
+$read_counts        = $read_claim_store->counts_by_kind_and_state( array( 'schema_version' => 1 ) );
+$expected_counts    = array(
+	'source_observation' => array( 'queued' => 1 ),
+	'blob_cleanup'       => array( 'queued' => 2, 'leased' => 1 ),
+);
+durable_job_store_assert( 'ok' === $read_counts['state'] && 'accepted' === $read_counts['reason_code'] && $expected_counts === $read_counts['counts'], 'Status counts must be grouped by kind and state in declared order.' );
+durable_job_store_assert( $read_counts_before[1] === $read_db->writes && false !== strpos( $read_db->last_select_sql, 'GROUP BY j.job_kind, j.state' ) && false !== strpos( $read_db->last_select_sql, 'LIMIT %d' ) && count( $read_declared_kinds ) * count( $schema['finite_values']['job_states'] ) === $read_db->last_select_args[0], 'The status read must be one bounded aggregate query with no writes.' );
+$read_counts_invalid = $read_claim_store->counts_by_kind_and_state( array( 'schema_version' => 1, 'limit' => 1 ) );
+durable_job_store_assert( 'failed' === $read_counts_invalid['state'] && 'invalid_request' === $read_counts_invalid['reason_code'] && $read_counts_before[1] === $read_db->writes, 'The status read must validate its exact request shape.' );
+$bad_schema_read = $bad_schema_store->earliest_pending( array( 'schema_version' => 1, 'kinds' => array( 'blob_cleanup' ) ) );
+$bad_schema_status = $bad_schema_store->counts_by_kind_and_state( array( 'schema_version' => 1 ) );
+durable_job_store_assert( 'unavailable' === $bad_schema_read['state'] && 'not_ready' === $bad_schema_read['reason_code'] && 'unavailable' === $bad_schema_status['state'] && 'not_ready' === $bad_schema_status['reason_code'], 'New store reads must retain the verified-v12 schema guard.' );
+
+// The claim allowlist reads the declared job kinds, so all of them fit in one
+// claim request and an undeclared kind fails closed.
+$kind_db  = new Durable_Job_Store_Test_DB();
+$kind_store = new Free_Library_Durable_Job_Database_Store( $kind_db, 'wp_', $registry, $schema_proof, null, static function (): string { return '2026-08-25 12:00:00'; }, static function (): string { return str_repeat( 'a', 64 ); } );
+$kind_all  = $kind_store->claim( array( 'schema_version' => 1, 'worker_fingerprint' => str_repeat( 'a', 64 ), 'kinds' => $read_declared_kinds, 'limit' => 1, 'lease_seconds' => 300 ) );
+$kind_bad  = $kind_store->claim( array( 'schema_version' => 1, 'worker_fingerprint' => str_repeat( 'a', 64 ), 'kinds' => array_merge( $read_declared_kinds, array( 'unknown_kind' ) ), 'limit' => 1, 'lease_seconds' => 300 ) );
+$kind_dupe = $kind_store->claim( array( 'schema_version' => 1, 'worker_fingerprint' => str_repeat( 'a', 64 ), 'kinds' => array_merge( $read_declared_kinds, array( 'blob_cleanup' ) ), 'limit' => 1, 'lease_seconds' => 300 ) );
+durable_job_store_assert( 'ok' === $kind_all['state'] && 'not_found' === $kind_all['reason_code'], 'A claim listing every declared kind must be accepted.' );
+durable_job_store_assert( 'failed' === $kind_bad['state'] && 'invalid_request' === $kind_bad['reason_code'] && 'failed' === $kind_dupe['state'] && 'invalid_request' === $kind_dupe['reason_code'], 'Claims with an undeclared or repeated kind must fail closed.' );
 
 fwrite( STDOUT, "durable job database store tests passed\n" );

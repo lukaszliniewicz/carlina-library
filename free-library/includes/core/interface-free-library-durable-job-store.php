@@ -121,4 +121,22 @@ interface Free_Library_Durable_Job_Store {
 	 * @return array<string,mixed>
 	 */
 	public function acknowledge_cancel( array $job_ref, array $job_cancellation ): array;
+
+	/**
+	 * Read the earliest pending time of queued or retry-wait jobs
+	 * (available_at) and leased jobs (lease_expires_at) of the supplied kinds
+	 * without taking a lease or writing state.
+	 *
+	 * @param array<string,mixed> $job_pending_request Declared kinds to inspect.
+	 * @return array<string,mixed>
+	 */
+	public function earliest_pending( array $job_pending_request ): array;
+
+	/**
+	 * Count jobs by kind and state without taking a lease or writing state.
+	 *
+	 * @param array<string,mixed> $job_status_request Bounded status read request.
+	 * @return array<string,mixed>
+	 */
+	public function counts_by_kind_and_state( array $job_status_request ): array;
 }

@@ -168,6 +168,7 @@ parameters:
 		- ../../free-library/includes/class-free-library-youtube-conversion-cli.php
 		- ../../free-library/includes/class-free-library-translation-retirement-cli.php
 		- ../../free-library/includes/class-free-library-translation-review-cli.php
+		- ../../free-library/includes/class-free-library-jobs-cli.php
 		- ../../free-library/includes/services/class-free-library-translation-retirement.php
 		- ../../free-library/includes/services/class-free-library-translation-review-access.php
 		- ../../free-library/includes/services/class-free-library-translation-review-queue.php
@@ -217,6 +218,8 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-durable-job-database-store.php
 		- ../../free-library/includes/core/class-free-library-durable-job-execution-contract.php
 		- ../../free-library/includes/core/class-free-library-durable-job-executor.php
+		- ../../free-library/includes/core/class-free-library-durable-job-runner.php
+		- ../../free-library/includes/core/class-free-library-durable-job-runner-trigger.php
 		- ../../free-library/includes/core/class-free-library-durable-job-handler-registry.php
 		- ../../free-library/includes/core/class-free-library-supervised-php-child-protocol.php
 		- ../../free-library/includes/core/class-free-library-supervised-php-child-runner.php

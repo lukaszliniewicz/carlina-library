@@ -186,4 +186,54 @@ foreach ( array( '2026-02-29 00:00:00', '2026-08-31T10:00:00', '0999-12-31 23:59
 	durable_job_execution_contract_assert( ! Free_Library_Durable_Job_Execution_Contract::valid_timestamp( $timestamp ), 'Malformed or out-of-range timestamps must fail closed.' );
 }
 
+$contract_schema = Free_Library_Source_Boundary_Contract::get_schema();
+$declared_kinds  = $contract_schema['finite_values']['job_kinds'];
+$ownership       = $contract_schema['job_contract']['source_ownership'];
+durable_job_execution_contract_assert( $declared_kinds === array_keys( $contract_schema['job_contract']['payload_schemas'] ), 'The execution contract kind vocabulary must match the declared payload schemas.' );
+foreach ( $declared_kinds as $declared_kind ) {
+	$required_source = in_array( $declared_kind, $ownership['required_for'], true );
+	foreach ( $contract_schema['job_contract']['payload_schemas'][ $declared_kind ] as $declared_version => $field_types ) {
+		$declared_payload = array();
+		foreach ( $field_types as $declared_field => $declared_type ) {
+			$declared_payload[ $declared_field ] = array(
+				'literal:1'                => 1,
+				'literal:2'                => 2,
+				'opaque_id'                => 'opaque-id',
+				'nullable_opaque_id'       => null,
+				'sha256_lower_hex'         => str_repeat( 'a', 64 ),
+				'nullable_sha256_lower_hex' => null,
+				'positive_int'             => 1,
+				'bounded_positive_int:100' => 100,
+			)[ $declared_type ];
+		}
+		$declared_source = $required_source ? '11111111-1111-4111-8111-111111111111' : null;
+		$declared_gen    = $required_source ? 1 : null;
+		$declared_id     = Free_Library_Source_Canonical_JSON::encode( array( 'kind' => $declared_kind, 'payload_schema_version' => $declared_version, 'max_attempts' => 2, 'source_id' => $declared_source, 'source_configuration_generation' => $declared_gen, 'payload' => $declared_payload ) );
+		$declared_command = array( 'schema_version' => 1, 'kind' => $declared_kind, 'payload_schema_version' => $declared_version, 'max_attempts' => 2, 'idempotency_fingerprint' => $declared_id['fingerprint'], 'source_id' => $declared_source, 'source_configuration_generation' => $declared_gen, 'payload' => $declared_payload );
+		$declared_envelope = $envelope;
+		$declared_envelope['command'] = $declared_command;
+		durable_job_execution_contract_assert( null !== Free_Library_Durable_Job_Execution_Contract::normalize_job_envelope( $declared_envelope, true ), "Declared job kind {$declared_kind} v{$declared_version} must validate." );
+		if ( $required_source ) {
+			$missing_source_id  = Free_Library_Source_Canonical_JSON::encode( array( 'kind' => $declared_kind, 'payload_schema_version' => $declared_version, 'max_attempts' => 2, 'source_id' => null, 'source_configuration_generation' => null, 'payload' => $declared_payload ) );
+			$missing_source_env = $declared_envelope;
+			$missing_source_env['command']['idempotency_fingerprint'] = $missing_source_id['fingerprint'];
+			$missing_source_env['command']['source_id'] = null;
+			$missing_source_env['command']['source_configuration_generation'] = null;
+			durable_job_execution_contract_assert( null === Free_Library_Durable_Job_Execution_Contract::normalize_job_envelope( $missing_source_env, true ), "Source-owned kind {$declared_kind} must refuse a missing source." );
+		} else {
+			$forbidden_source_id  = Free_Library_Source_Canonical_JSON::encode( array( 'kind' => $declared_kind, 'payload_schema_version' => $declared_version, 'max_attempts' => 2, 'source_id' => '11111111-1111-4111-8111-111111111111', 'source_configuration_generation' => 1, 'payload' => $declared_payload ) );
+			$forbidden_source_env = $declared_envelope;
+			$forbidden_source_env['command']['idempotency_fingerprint'] = $forbidden_source_id['fingerprint'];
+			$forbidden_source_env['command']['source_id'] = '11111111-1111-4111-8111-111111111111';
+			$forbidden_source_env['command']['source_configuration_generation'] = 1;
+			durable_job_execution_contract_assert( null === Free_Library_Durable_Job_Execution_Contract::normalize_job_envelope( $forbidden_source_env, true ), "Source-free kind {$declared_kind} must refuse a source relation." );
+		}
+	}
+}
+$undeclared_id = Free_Library_Source_Canonical_JSON::encode( array( 'kind' => 'undeclared_kind', 'payload_schema_version' => 1, 'max_attempts' => 2, 'source_id' => null, 'source_configuration_generation' => null, 'payload' => array( 'schema_version' => 1 ) ) );
+$undeclared_command = array( 'schema_version' => 1, 'kind' => 'undeclared_kind', 'payload_schema_version' => 1, 'max_attempts' => 2, 'idempotency_fingerprint' => $undeclared_id['fingerprint'], 'source_id' => null, 'source_configuration_generation' => null, 'payload' => array( 'schema_version' => 1 ) );
+$undeclared_envelope = $envelope;
+$undeclared_envelope['command'] = $undeclared_command;
+durable_job_execution_contract_assert( null === Free_Library_Durable_Job_Execution_Contract::normalize_job_envelope( $undeclared_envelope, true ), 'An undeclared job kind must fail closed in the execution contract.' );
+
 fwrite( STDOUT, "durable job execution contract tests passed\n" );
