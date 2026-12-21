@@ -34,27 +34,42 @@ several hard-coded lists.
    with `wp_unschedule_event` and schedules the earlier one; an event at or
    before the wanted time is left. WordPress treats a same-hook event within
    ten minutes as a duplicate, so moving the event is the way to bring new work
-   forward. After scheduling, `wake()` calls `spawn_cron()`, WordPress's own
-   loopback to `wp-cron.php`, only when `DISABLE_WP_CRON` is not true:
-   `spawn_cron()` itself does not honour that constant, while scheduling still
-   happens so a host's real cron or the CLI worker can run the event. There is
-   no custom loopback route and no new authentication. A site without the
-   verified source schema schedules nothing.
-4. **No lease renewal, with checkpoint continuation and yield.** A tick or CLI
-   step claims with a 300-second lease and stops starting new claims once its
-   time budget (20 seconds for a tick, the CLI's `--seconds`, default 300) or
-   memory budget (half of `memory_limit`, or 128 MiB when unlimited) is spent.
-   A batch already claimed is executed because its lease covers it. A
-   checkpoint result leaves the job leased with a new revision, so the runner
-   continues that job with the returned envelope and the same raw lease token,
-   step after step while the time budget and the lease still allow; each step
-   is one executor call. When the budget runs out while the job is still at a
-   checkpoint, the runner releases it through the store's `retry` with a
-   one-second delay, counted as `yielded`, so a later claim resumes it from its
-   checkpoint. Each release costs one attempt on the next claim, so handlers
-   keep a job's steps within one run or chain slices as new jobs. A step that
-   overruns its lease is refused by the executor and the store, both of which
-   check `lease_expires_at > now` before writing, and its job is recovered and
+   forward. Failed schedule calls are checked: when replacing a later event
+   fails, the old timestamp is scheduled again, `wake()` returns false, and the
+   trigger reports a failure that leaves no event pending. After scheduling,
+   `wake()` calls `spawn_cron()`, WordPress's own loopback to `wp-cron.php`,
+   only when `DISABLE_WP_CRON` is not true: `spawn_cron()` itself does not
+   honour that constant, while scheduling still happens so a host's real cron
+   or the CLI worker can run the event. There is no custom loopback route and
+   no new authentication. A site without the verified source schema schedules
+   nothing.
+4. **No lease renewal, one claim at a time, with checkpoint continuation and
+   yield.** A tick or CLI step claims one job at a time with a 300-second lease
+   and checks its time budget (20 seconds for a tick, the CLI's `--seconds`,
+   default 300) and memory budget (half of `memory_limit`, or 128 MiB when
+   unlimited) before every claim, so no claimed job waits behind other jobs in a
+   batch. Before running, both triggers arm a fallback single event at
+   `now + lease + 30` seconds with the same keep-or-pull-forward rule. After a
+   returned run, work remaining moves the event to the earliest pending time; a
+   clean empty run unschedules the pending event only when it is the fallback
+   that tick set (an earlier event set by a `wake()` meanwhile stays); if
+   `run()` throws, the exception propagates and the fallback stays. Expired
+   lease recovery names the claimable kinds, so a lease of a kind without a
+   handler stays leased and cannot block registered work. A checkpoint result
+   leaves the job leased with a new revision, so the runner continues that job
+   with the returned envelope and the same raw lease token, step after step
+   while the lease still allows; each step is one executor call. When the run
+   budget is spent while the job is still at a checkpoint and its attempt is
+   below `max_attempts`, the runner releases it through the store's `retry`
+   with a one-second delay, counted as `yielded`, so a later claim resumes it
+   from its checkpoint. Each release costs one attempt on the next claim, so
+   handlers keep a job's steps within one run or chain slices as new jobs. On
+   the final permitted attempt `attempt = max_attempts`, where `retry` would
+   refuse the release, the runner continues the job past the budget while the
+   lease is still active: the budget governs new claims and non-final
+   checkpoints, and the lease is the hard limit. A step that overruns its lease
+   is refused by the executor and the store, both of which check
+   `lease_expires_at > now` before writing, and its job is recovered and
    retried within its attempts. Long work is cut into chained slices instead
    of one long step. Lease renewal is reconsidered only if a job kind needs a
    single step longer than the lease.
@@ -73,7 +88,8 @@ several hard-coded lists.
    the store, registry and executor inside the callback and only when the source
    schema is installed and verified at version 12; otherwise it returns without
    scheduling. Nothing is scheduled at activation, upgrade or start-up. Only
-   `wake()` or the end of a tick that left pending work schedules an event.
+   `wake()`, the fallback a trigger arms before running, or the end of a tick
+   that left pending work schedules an event.
 8. **Handlers are composed explicitly.** The runner's registry is built from an
    explicit list of handler factories in one method. This part ships the list
    empty, so no job kind is claimed yet; discovery arrives in part four and
@@ -103,6 +119,14 @@ several hard-coded lists.
   retried, failed, quarantined and cancelled outcomes, plus unhandled
   executor-step errors, and whether work remains with the earliest pending
   time.
+- Claims take one job at a time. Every run first arms a fallback event at
+  `now + 330` seconds that survives a throw and an abrupt process exit; a clean
+  empty run removes it only if it is still that tick's fallback. A failed
+  replacement schedules the old timestamp again, and the trigger reports a
+  failure with no event pending at the end.
+- `job_recovery_request` names a required `kinds` list validated against the
+  declared vocabulary with the claim cap; recovery selects only those kinds and
+  the runner skips recovery when it has no claimable kinds.
 - Deactivation clears `free_library_run_durable_jobs` with the other plugin
   hooks; uninstall already clears every `free_library_*` hook.
 - Normal start-up constructs no store, registry, executor or runner, and

@@ -401,10 +401,11 @@ final class Free_Library_Durable_Job_Database_Store implements Free_Library_Dura
 		if ( null === $now ) {
 			return self::recovery_failure( 'transient_failure', 'unavailable' );
 		}
-		// Table names and the fixed state predicates are internal; the clock and limit remain bound.
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names are constructor-validated and the request limit is a bounded placeholder.
-		$sql        = "SELECT j.id, j.job_uuid, j.job_kind, j.payload_schema_version, j.idempotency_fingerprint, j.source_id, j.source_configuration_generation, j.state, j.revision, j.attempt, j.max_attempts, j.checkpoint_revision, j.checkpoint_fingerprint, j.completed_units, j.total_units, j.available_at, j.lease_owner_fingerprint, j.lease_token_fingerprint, j.lease_expires_at, j.cancel_requested_at, j.payload, j.checkpoint, j.result, j.reason_code, j.error_fingerprint, j.created_at, j.updated_at, j.terminal_at, s.source_uuid AS projected_source_uuid, s.configuration_generation AS projected_source_configuration_generation FROM {$tables['jobs']} j LEFT JOIN {$tables['sources']} s ON s.id = j.source_id WHERE j.state = 'leased' AND j.lease_expires_at <= %s AND j.terminal_at IS NULL ORDER BY j.id ASC LIMIT %d";
-		$candidates = $this->select_rows( $sql, array( $now, $validated['limit'] ) );
+		$placeholders = implode( ', ', array_fill( 0, count( $validated['kinds'] ), '%s' ) );
+		// Table names and the fixed state predicates are internal; the clock, kinds and limit remain bound.
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names are constructor-validated and the kinds placeholders and limit are bounded placeholders.
+		$sql        = "SELECT j.id, j.job_uuid, j.job_kind, j.payload_schema_version, j.idempotency_fingerprint, j.source_id, j.source_configuration_generation, j.state, j.revision, j.attempt, j.max_attempts, j.checkpoint_revision, j.checkpoint_fingerprint, j.completed_units, j.total_units, j.available_at, j.lease_owner_fingerprint, j.lease_token_fingerprint, j.lease_expires_at, j.cancel_requested_at, j.payload, j.checkpoint, j.result, j.reason_code, j.error_fingerprint, j.created_at, j.updated_at, j.terminal_at, s.source_uuid AS projected_source_uuid, s.configuration_generation AS projected_source_configuration_generation FROM {$tables['jobs']} j LEFT JOIN {$tables['sources']} s ON s.id = j.source_id WHERE j.state = 'leased' AND j.lease_expires_at <= %s AND j.terminal_at IS NULL AND j.job_kind IN ({$placeholders}) ORDER BY j.id ASC LIMIT %d";
+		$candidates = $this->select_rows( $sql, array_merge( array( $now ), $validated['kinds'], array( $validated['limit'] ) ) );
 		if ( null === $candidates ) {
 			return self::recovery_failure( 'transient_failure', 'unavailable' );
 		}
@@ -932,22 +933,41 @@ final class Free_Library_Durable_Job_Database_Store implements Free_Library_Dura
 	 */
 	private function validate_claim_request( array $request ): ?array {
 		$keys = array( 'schema_version', 'worker_fingerprint', 'kinds', 'limit', 'lease_seconds' );
-		$declared_kinds = $this->declared_job_kinds();
-		if ( null === $declared_kinds || array_keys( $request ) !== $keys || self::JOB_SCHEMA_VERSION !== $request['schema_version'] || ! self::valid_fingerprint( $request['worker_fingerprint'] ) || ! is_array( $request['kinds'] ) || array() === $request['kinds'] || array_keys( $request['kinds'] ) !== range( 0, count( $request['kinds'] ) - 1 ) || count( $request['kinds'] ) > count( $declared_kinds ) || ! is_int( $request['limit'] ) || $request['limit'] < 1 || $request['limit'] > 25 || ! is_int( $request['lease_seconds'] ) || $request['lease_seconds'] < 30 || $request['lease_seconds'] > 86400 ) {
+		if ( array_keys( $request ) !== $keys || self::JOB_SCHEMA_VERSION !== $request['schema_version'] || ! self::valid_fingerprint( $request['worker_fingerprint'] ) || ! is_int( $request['limit'] ) || $request['limit'] < 1 || $request['limit'] > 25 || ! is_int( $request['lease_seconds'] ) || $request['lease_seconds'] < 30 || $request['lease_seconds'] > 86400 ) {
 			return null;
 		}
-		$seen    = array();
-		foreach ( $request['kinds'] as $kind ) {
-			if ( ! is_string( $kind ) || ! in_array( $kind, $declared_kinds, true ) || isset( $seen[ $kind ] ) ) {
-				return null; }
-			$seen[ $kind ] = true;
+		$kinds = $this->valid_request_kinds( $request['kinds'] ?? null );
+		if ( null === $kinds ) {
+			return null;
 		}
 		return array(
 			'worker_fingerprint' => $request['worker_fingerprint'],
-			'kinds'              => array_values( $request['kinds'] ),
+			'kinds'              => $kinds,
 			'limit'              => $request['limit'],
 			'lease_seconds'      => $request['lease_seconds'],
 		);
+	}
+
+	/**
+	 * Validate the declared kinds list shared by claim, recovery and pending
+	 * requests.
+	 *
+	 * @param mixed $kinds Candidate kinds list.
+	 * @return array<int,string>|null
+	 */
+	private function valid_request_kinds( $kinds ): ?array {
+		$declared_kinds = $this->declared_job_kinds();
+		if ( null === $declared_kinds || ! is_array( $kinds ) || array() === $kinds || array_values( $kinds ) !== $kinds || count( $kinds ) > count( $declared_kinds ) ) {
+			return null;
+		}
+		$seen = array();
+		foreach ( $kinds as $kind ) {
+			if ( ! is_string( $kind ) || ! in_array( $kind, $declared_kinds, true ) || isset( $seen[ $kind ] ) ) {
+				return null;
+			}
+			$seen[ $kind ] = true;
+		}
+		return $kinds;
 	}
 
 	/**
@@ -957,30 +977,29 @@ final class Free_Library_Durable_Job_Database_Store implements Free_Library_Dura
 	 * @return array<int,string>|null
 	 */
 	private function validate_pending_request( array $request ): ?array {
-		$keys           = array( 'schema_version', 'kinds' );
-		$declared_kinds = $this->declared_job_kinds();
-		if ( null === $declared_kinds || array_keys( $request ) !== $keys || self::JOB_SCHEMA_VERSION !== $request['schema_version'] || ! is_array( $request['kinds'] ) || array() === $request['kinds'] || array_keys( $request['kinds'] ) !== range( 0, count( $request['kinds'] ) - 1 ) || count( $request['kinds'] ) > count( $declared_kinds ) ) {
-			return null;
-		}
-		$seen = array();
-		foreach ( $request['kinds'] as $kind ) {
-			if ( ! is_string( $kind ) || ! in_array( $kind, $declared_kinds, true ) || isset( $seen[ $kind ] ) ) {
-				return null;
-			}
-			$seen[ $kind ] = true;
-		}
-		return array_values( $request['kinds'] );
+		$keys = array( 'schema_version', 'kinds' );
+		return array_keys( $request ) === $keys && self::JOB_SCHEMA_VERSION === $request['schema_version'] ? $this->valid_request_kinds( $request['kinds'] ?? null ) : null;
 	}
 
 	/**
-	 * Validate the recovery schema and bounded batch size.
+	 * Validate the recovery schema, declared kinds and bounded batch size.
 	 *
-	 * @param array<string,mixed> $request Recovery schema and bounded batch size to validate.
-	 * @return array<string,int>|null
+	 * @param array<string,mixed> $request Recovery schema, kinds and bounded batch size to validate.
+	 * @return array<string,mixed>|null
 	 */
 	private function validate_recovery_request( array $request ): ?array {
-		$keys = array( 'schema_version', 'limit' );
-		return array_keys( $request ) === $keys && self::JOB_SCHEMA_VERSION === $request['schema_version'] && is_int( $request['limit'] ) && $request['limit'] >= 1 && $request['limit'] <= 25 ? array( 'limit' => $request['limit'] ) : null;
+		$keys = array( 'schema_version', 'kinds', 'limit' );
+		if ( array_keys( $request ) !== $keys || self::JOB_SCHEMA_VERSION !== $request['schema_version'] || ! is_int( $request['limit'] ) || $request['limit'] < 1 || $request['limit'] > 25 ) {
+			return null;
+		}
+		$kinds = $this->valid_request_kinds( $request['kinds'] ?? null );
+		if ( null === $kinds ) {
+			return null;
+		}
+		return array(
+			'kinds' => $kinds,
+			'limit' => $request['limit'],
+		);
 	}
 
 	/**

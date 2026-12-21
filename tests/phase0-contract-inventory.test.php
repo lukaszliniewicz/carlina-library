@@ -7205,7 +7205,7 @@ phase0_contract_inventory_assert(
 				'claim'                         => 'bounded_internal_id_order_atomic_cas_transient_raw_token_persisted_sha256',
 				'progress_transitions'          => 'exact_active_lease_revision_checkpoint_token_and_cancel_guards_with_postcondition_reread',
 				'cancellation'                  => 'unleased_terminal_or_leased_revision_stale_then_exact_active_lease_acknowledgement',
-				'expired_lease_recovery'        => 'bounded_internal_id_order_exact_expiry_cas_retry_cancel_fail_with_verified_short_batch',
+				'expired_lease_recovery'        => 'bounded_internal_id_order_exact_expiry_cas_retry_cancel_fail_for_requested_kinds_with_verified_short_batch',
 				'source_generation_guard'       => 'atomic_enqueue_insert_select_and_atomic_claim_current_generation_or_quarantine',
 				'inspection_generation_posture' => 'present_source_preserves_stored_command_generation_despite_current_drift',
 				'source_projection'             => 'numeric_relation_internally_uuid_externally',
@@ -7244,32 +7244,35 @@ phase0_contract_inventory_assert(
 				'operations'              => array( 'run', 'wake', 'schedule_action', 'source_schema_ready', 'schema_report_ready' ),
 				'limits'                  => array(
 					'recovery_limit'         => 25,
-					'claim_limit'            => 5,
+					'claim_limit'            => 1,
 					'claim_lease_seconds'    => 300,
 					'tick_budget_seconds'    => 20,
 					'worker_default_seconds' => 300,
 					'worker_max_seconds'     => 86400,
 					'default_memory_bytes'   => 134217728,
+					'fallback_wake_seconds'  => 330,
 				),
 				'lease_renewal'           => false,
 				'worker_fingerprint'      => 'sha256_of_site_url_process_id_and_16_random_bytes_fixed_for_the_run',
 				'pending_read'            => 'bounded_ordered_earliest_time_of_available_at_queued_retry_wait_and_lease_expires_at_leased_of_claimable_kinds',
 				'failed_pending_read'     => 'state_unavailable_with_counts_and_trigger_retry_300_seconds_later',
-				'checkpoint_continuation' => 'same_job_same_lease_token_step_by_step_yielded_through_retry_delay_1_when_budget_spent',
+				'checkpoint_continuation' => 'same_job_same_lease_token_step_by_step_yielded_through_retry_delay_1_only_before_final_attempt',
 				'cron_registration'       => 'listener_registered_by_trigger_register_hooks_on_free_library_run_durable_jobs',
 				'cli_registration'        => 'free-library_jobs_work_and_status_through_the_jobs_cli_class',
 				'runtime_instantiation'   => 'lazy_inside_trigger_callback_and_cli_jobs_worker_only_when_source_schema_verified_v12',
 				'handler_registration'    => 'explicit_handler_factory_list_ships_empty',
+				'fallback_wake'           => 'armed_before_run_at_now_plus_lease_plus_30_removed_only_when_owned_on_clean_empty_run',
+				'scheduling_failure'      => 'failed_replacement_restores_old_timestamp_and_reports_when_no_event_pending',
 			),
 			'durable_job_runner_trigger'               => array(
 				'path'                  => 'free-library/includes/core/class-free-library-durable-job-runner-trigger.php',
 				'anchor'                => 'Free_Library_Durable_Job_Runner_Trigger',
-				'operations'            => array( 'register_hooks', 'cron_tick', 'tick', 'source_schema_ready', 'compose_runner', 'compose_store', 'handler_factories', 'memory_budget_bytes' ),
+				'operations'            => array( 'register_hooks', 'cron_tick', 'tick', 'production', 'arm_fallback', 'settle_after_run', 'finish_scheduling', 'source_schema_ready', 'compose_runner', 'compose_store', 'handler_factories', 'memory_budget_bytes' ),
 				'cron_hook'             => 'free_library_run_durable_jobs',
 				'advisory_lock'         => 'non_blocking_mysql_named_lock_scoped_to_site_table_prefix_blog_and_database',
 				'composition'           => 'lazy_store_registry_executor_and_runner_only_when_source_schema_verified_v12',
 				'handler_factories'     => 'empty',
-				'wake_schedule'         => 'one_single_event_at_earliest_or_now_or_failed_read_retry_300_moved_earlier_from_later_pending_only',
+				'wake_schedule'         => 'one_event_at_earliest_or_now_or_failed_read_retry_300_moved_earlier_restoring_on_failure_and_fallback_removed_only_when_owned',
 				'runtime_instantiation' => 'static_registration_and_lazy_callback_composition_only',
 			),
 			'supervised_php_child_protocol'            => array(
@@ -7682,7 +7685,7 @@ $durable_job_runner_trigger_source = phase0_contract_inventory_source( 'free-lib
 $jobs_cli_source                = phase0_contract_inventory_source( 'free-library/includes/class-free-library-jobs-cli.php' );
 $durable_job_runner_wake_body      = phase0_contract_inventory_method_body_text( $durable_job_runner_source, 'wake', 'Durable-job runner wake' );
 phase0_contract_inventory_assert( false !== strpos( $durable_job_runner_source, 'class Free_Library_Durable_Job_Runner' ) && false !== strpos( $durable_job_runner_source, 'function run' ) && false !== strpos( $durable_job_runner_source, 'function wake' ) && false !== strpos( $durable_job_runner_source, 'function schema_report_ready' ), 'The durable-job runner must retain its bounded run loop, wake and schema readiness check.' );
-phase0_contract_inventory_assert( false !== strpos( $durable_job_runner_wake_body, 'wp_schedule_single_event(' ) && false !== strpos( $durable_job_runner_wake_body, 'wp_unschedule_event(' ) && false !== strpos( $durable_job_runner_wake_body, 'wp_next_scheduled(' ) && false !== strpos( $durable_job_runner_wake_body, 'spawn_cron(' ) && 2 === substr_count( $durable_job_runner_wake_body, 'wp_schedule_single_event(' ) && 1 === substr_count( $durable_job_runner_wake_body, 'wp_unschedule_event(' ) && 1 === substr_count( $durable_job_runner_wake_body, 'spawn_cron(' ) && 2 === substr_count( $durable_job_runner_source, 'wp_schedule_single_event(' ) && 1 === substr_count( $durable_job_runner_source, 'wp_unschedule_event(' ) && false === strpos( $durable_job_runner_source, 'add_action' ) && false === strpos( $durable_job_runner_source, 'GET_LOCK' ), 'Scheduling and rescheduling on the runner must stay inside wake() and the runner must not register hooks or take the tick lock.' );
+phase0_contract_inventory_assert( false !== strpos( $durable_job_runner_wake_body, 'wp_schedule_single_event(' ) && false !== strpos( $durable_job_runner_wake_body, 'wp_unschedule_event(' ) && false !== strpos( $durable_job_runner_wake_body, 'wp_next_scheduled(' ) && false !== strpos( $durable_job_runner_wake_body, 'spawn_cron(' ) && 3 === substr_count( $durable_job_runner_wake_body, 'wp_schedule_single_event(' ) && 1 === substr_count( $durable_job_runner_wake_body, 'wp_unschedule_event(' ) && 1 === substr_count( $durable_job_runner_wake_body, 'spawn_cron(' ) && 3 === substr_count( $durable_job_runner_source, 'wp_schedule_single_event(' ) && 1 === substr_count( $durable_job_runner_source, 'wp_unschedule_event(' ) && false === strpos( $durable_job_runner_source, 'add_action' ) && false === strpos( $durable_job_runner_source, 'GET_LOCK' ), 'Scheduling and rescheduling on the runner must stay inside wake() and the runner must not register hooks or take the tick lock.' );
 phase0_contract_inventory_assert( false !== strpos( $durable_job_runner_trigger_source, 'class Free_Library_Durable_Job_Runner_Trigger' ) && false !== strpos( $durable_job_runner_trigger_source, 'function register_hooks' ) && false !== strpos( $durable_job_runner_trigger_source, 'function cron_tick' ) && false !== strpos( $durable_job_runner_trigger_source, 'function tick' ) && false !== strpos( $durable_job_runner_trigger_source, 'function compose_runner' ) && false !== strpos( $durable_job_runner_trigger_source, 'function handler_factories' ) && false !== strpos( $durable_job_runner_trigger_source, 'SELECT GET_LOCK(%s, %d)' ) && false !== strpos( $durable_job_runner_trigger_source, 'SELECT RELEASE_LOCK(%s)' ), 'The durable-job trigger must retain lazy composition, the cron callback, the handler factory list and the site-scoped advisory lock.' );
 phase0_contract_inventory_assert( 1 === substr_count( $durable_job_runner_trigger_source, 'add_action(' ) && 1 === substr_count( $durable_job_runner_trigger_source, 'wp_schedule_single_event(' ) && 1 === substr_count( $durable_job_runner_trigger_source, 'wp_unschedule_event(' ) && 1 === substr_count( $durable_job_runner_trigger_source, 'wp_next_scheduled(' ) && false === strpos( $durable_job_runner_trigger_source, 'add_filter' ), 'The durable-job trigger may register only its single cron listener and its own continuation scheduling.' );
 phase0_contract_inventory_assert( false !== strpos( $jobs_cli_source, 'class Free_Library_Jobs_CLI' ) && false !== strpos( $jobs_cli_source, 'function work' ) && false !== strpos( $jobs_cli_source, 'function status' ) && false === strpos( $jobs_cli_source, 'add_command(' ), 'The jobs CLI class must expose bounded work and status commands without registering commands itself.' );

@@ -581,6 +581,7 @@ final class Free_Library_Source_Boundary_Contract {
 				),
 				'job_recovery_request'             => array(
 					'schema_version',
+					'kinds',
 					'limit',
 				),
 				'job_recovery_result'              => array(

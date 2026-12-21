@@ -34,9 +34,10 @@ interface Free_Library_Durable_Job_Store {
 	public function claim( array $job_claim_request ): array;
 
 	/**
-	 * Recover one bounded batch of expired leases through exact state guards.
+	 * Recover one bounded batch of expired leases for the requested declared
+	 * kinds through exact state guards.
 	 *
-	 * @param array<string,mixed> $job_recovery_request Recovery schema and bounded batch size.
+	 * @param array<string,mixed> $job_recovery_request Recovery schema, declared kinds and bounded batch size.
 	 * @return array<string,mixed>
 	 */
 	public function recover_expired_leases( array $job_recovery_request ): array;

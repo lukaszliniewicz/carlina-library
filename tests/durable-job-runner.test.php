@@ -36,6 +36,10 @@ final class Free_Library_Source_Boundary_Migration {
  */
 function wp_schedule_single_event( $timestamp, $hook ) {
 	$GLOBALS['durable_job_runner_wake_schedules'][] = array( $timestamp, $hook );
+	if ( ( $GLOBALS['durable_job_runner_wake_fail_schedules'] ?? 0 ) > 0 ) {
+		--$GLOBALS['durable_job_runner_wake_fail_schedules'];
+		return false;
+	}
 	$GLOBALS['durable_job_runner_wake_events'][ $hook ] = $timestamp;
 	return true;
 }
@@ -104,6 +108,9 @@ final class Durable_Job_Runner_Test_Store implements Free_Library_Durable_Job_St
 	/** @var array<int,array<string,mixed>> */
 	public $claim_batches = array();
 
+	/** @var array<int,array<string,mixed>>|null */
+	public $queue = null;
+
 	/** @var array<string,mixed> */
 	public $pending = array( 'schema_version' => 1, 'state' => 'ok', 'available_at' => null, 'reason_code' => 'not_found' );
 
@@ -123,6 +130,11 @@ final class Durable_Job_Runner_Test_Store implements Free_Library_Durable_Job_St
 
 	public function claim( array $job_claim_request ): array {
 		$this->calls[] = array( 'claim', $job_claim_request );
+		if ( null !== $this->queue ) {
+			$limit = is_int( $job_claim_request['limit'] ?? null ) && $job_claim_request['limit'] > 0 ? $job_claim_request['limit'] : 1;
+			$batch = array_splice( $this->queue, 0, $limit );
+			return array( 'schema_version' => 1, 'state' => 'ok', 'jobs' => $batch, 'reason_code' => array() === $batch ? 'not_found' : 'accepted' );
+		}
 		if ( array() === $this->claim_batches ) {
 			return array( 'schema_version' => 1, 'state' => 'ok', 'jobs' => array(), 'reason_code' => 'not_found' );
 		}
@@ -292,9 +304,11 @@ function durable_job_runner_ready_report(): array {
 // claim order, counts every executor outcome and reads pending work last.
 $store = new Durable_Job_Runner_Test_Store();
 $store->recovery = array( 'schema_version' => 1, 'state' => 'ok', 'retried' => 2, 'cancelled' => 1, 'failed' => 1, 'reason_code' => 'accepted' );
-$batch_one = array( durable_job_runner_claimed_job( 1 ), durable_job_runner_claimed_job( 2 ), durable_job_runner_claimed_job( 3 ), durable_job_runner_claimed_job( 4 ), durable_job_runner_claimed_job( 5 ) );
-$batch_two = array( durable_job_runner_claimed_job( 6 ), durable_job_runner_claimed_job( 7 ) );
-$store->claim_batches = array( $batch_one, $batch_two );
+$single_batches = array();
+for ( $batch_index = 1; $batch_index <= 7; $batch_index++ ) {
+	$single_batches[] = array( durable_job_runner_claimed_job( $batch_index ) );
+}
+$store->claim_batches = $single_batches;
 $store->pending       = array( 'schema_version' => 1, 'state' => 'ok', 'available_at' => '2026-08-25 13:00:00', 'reason_code' => 'accepted' );
 $executed = array();
 $outcomes = array( 1 => 'succeeded', 2 => 'leased', 3 => 'retry_wait', 4 => 'failed', 5 => 'quarantined', 6 => 'cancelled', 7 => 'unavailable' );
@@ -305,14 +319,14 @@ $executor = static function ( array $job ) use ( &$executed, $outcomes ): array 
 $registry = new Free_Library_Durable_Job_Handler_Registry( array( durable_job_runner_handler( 'source_observation' ), durable_job_runner_handler( 'blob_cleanup' ) ) );
 $runner   = new Free_Library_Durable_Job_Runner( $store, $executor, $registry->claimable_kinds(), static function (): float { return 1000.0; }, array( 'seconds' => 20, 'memory_bytes' => 1000000 ), static function (): int { return 10; } );
 $result   = $runner->run( array( 'schema_version' => 1 ) );
-durable_job_runner_assert( 'recover_expired_leases' === $store->calls[0][0] && array( 'schema_version' => 1, 'limit' => 25 ) === $store->calls[0][1], 'A run must recover expired leases first with the fixed 25-row limit.' );
+durable_job_runner_assert( 'recover_expired_leases' === $store->calls[0][0] && array( 'schema_version' => 1, 'kinds' => array( 'source_observation', 'blob_cleanup' ), 'limit' => 25 ) === $store->calls[0][1], 'A run must recover only claimable kinds first with the fixed 25-row limit.' );
 durable_job_runner_assert( 1 === count( array_filter( $store->calls, static function ( array $call ): bool { return 'recover_expired_leases' === $call[0]; } ) ), 'Expired leases must be recovered once per run.' );
-durable_job_runner_assert( $store->calls[1][0] === 'claim' && $store->calls[2][0] === 'claim' && $store->calls[3][0] === 'claim' && 'earliest_pending' === $store->calls[4][0], 'Claims must precede the final pending read.' );
+durable_job_runner_assert( 'claim' === $store->calls[1][0] && 'claim' === $store->calls[7][0] && 'claim' === $store->calls[8][0] && 'earliest_pending' === $store->calls[9][0], 'Single-job claims must precede the final pending read.' );
 durable_job_runner_assert( array( 'source_observation', 'blob_cleanup' ) === $store->calls[1][1]['kinds'], 'A claim must list only the registry claimable kinds.' );
-durable_job_runner_assert( 5 === $store->calls[1][1]['limit'] && 300 === $store->calls[1][1]['lease_seconds'] && 1 === $store->calls[1][1]['schema_version'] && 1 === preg_match( '/^[a-f0-9]{64}$/D', $store->calls[1][1]['worker_fingerprint'] ), 'Claims must use the fixed limit, 300-second lease and a SHA-256 worker fingerprint.' );
+durable_job_runner_assert( 1 === $store->calls[1][1]['limit'] && 300 === $store->calls[1][1]['lease_seconds'] && 1 === $store->calls[1][1]['schema_version'] && 1 === preg_match( '/^[a-f0-9]{64}$/D', $store->calls[1][1]['worker_fingerprint'] ), 'Claims must use the one-job limit, 300-second lease and a SHA-256 worker fingerprint.' );
 durable_job_runner_assert( $store->calls[1][1]['worker_fingerprint'] === $store->calls[2][1]['worker_fingerprint'], 'The worker fingerprint must be fixed for the run.' );
 durable_job_runner_assert( array( 'job-1', 'job-2', 'job-3', 'job-4', 'job-5', 'job-6', 'job-7' ) === $executed, 'Jobs must be executed in claim order.' );
-durable_job_runner_assert( array( 'schema_version' => 1, 'kinds' => array( 'source_observation', 'blob_cleanup' ) ) === $store->calls[4][1], 'The pending read must inspect exactly the claimable kinds.' );
+durable_job_runner_assert( array( 'schema_version' => 1, 'kinds' => array( 'source_observation', 'blob_cleanup' ) ) === $store->calls[9][1], 'The pending read must inspect exactly the claimable kinds.' );
 durable_job_runner_assert( 'ok' === $result['state'] && 4 === $result['recovered'] && 7 === $result['claimed'] && 1 === $result['completed'] && 1 === $result['checkpointed'] && 1 === $result['retried'] && 1 === $result['failed'] && 1 === $result['quarantined'] && 1 === $result['cancelled'] && 1 === $result['errors'], 'Run counts must match every recovery and executor outcome.' );
 durable_job_runner_assert( true === $result['work_remaining'] && '2026-08-25 13:00:00' === $result['earliest_available_at'], 'Pending work and its earliest available_at must come from the bounded read.' );
 
@@ -321,12 +335,13 @@ durable_job_runner_assert( true === $result['work_remaining'] && '2026-08-25 13:
 $empty_store = new Durable_Job_Runner_Test_Store();
 $empty_runner = new Free_Library_Durable_Job_Runner( $empty_store, $executor, array(), static function (): float { return 1000.0; }, array( 'seconds' => 20, 'memory_bytes' => 1000000 ), static function (): int { return 10; } );
 $empty_result = $empty_runner->run( array( 'schema_version' => 1 ) );
-durable_job_runner_assert( 1 === count( $empty_store->calls ) && 'recover_expired_leases' === $empty_store->calls[0][0] && 0 === $empty_result['claimed'] && false === $empty_result['work_remaining'] && null === $empty_result['earliest_available_at'], 'An empty registry must claim nothing and inspect no pending work.' );
+durable_job_runner_assert( array() === $empty_store->calls && 0 === $empty_result['claimed'] && false === $empty_result['work_remaining'] && null === $empty_result['earliest_available_at'], 'An empty registry must skip recovery, claim nothing and inspect no pending work.' );
 durable_job_runner_assert( 'failed' === $empty_runner->run( array() )['state'] && 'invalid_request' === $empty_runner->run( array() )['reason_code'], 'Malformed run requests must fail closed.' );
 
-// The time budget stops new claims but a batch already claimed is finished.
+// The time budget is checked before every claim, so a spent budget after the
+// first job prevents claiming the second.
 $time_store = new Durable_Job_Runner_Test_Store();
-$time_store->claim_batches = array( $batch_two );
+$time_store->queue = array( durable_job_runner_claimed_job( 6 ), durable_job_runner_claimed_job( 7 ) );
 $now = 1000.0;
 $timed_executed = array();
 $timed_executor = static function ( array $job ) use ( &$timed_executed, &$now ): array {
@@ -337,22 +352,22 @@ $timed_executor = static function ( array $job ) use ( &$timed_executed, &$now )
 $time_runner = new Free_Library_Durable_Job_Runner( $time_store, $timed_executor, array( 'blob_cleanup' ), static function () use ( &$now ): float { return $now; }, array( 'seconds' => 20, 'memory_bytes' => 1000000 ), static function (): int { return 10; } );
 $time_result = $time_runner->run( array( 'schema_version' => 1 ) );
 $time_claims = array_values( array_filter( $time_store->calls, static function ( array $call ): bool { return 'claim' === $call[0]; } ) );
-durable_job_runner_assert( 1 === count( $time_claims ) && array( 'job-6', 'job-7' ) === $timed_executed && 2 === $time_result['claimed'] && 2 === $time_result['completed'], 'An over-budget claimed batch must finish before the next claim is refused.' );
+durable_job_runner_assert( 1 === count( $time_claims ) && array( 'job-6' ) === $timed_executed && 1 === $time_result['claimed'] && 1 === $time_result['completed'], 'With the budget spent after the first job, the second job must not be claimed.' );
 
-// The memory budget likewise stops new claims after an already-claimed batch.
+// The memory budget likewise stops the next claim between single-job claims.
 $memory_store = new Durable_Job_Runner_Test_Store();
-$memory_store->claim_batches = array( $batch_two );
+$memory_store->queue = array( durable_job_runner_claimed_job( 6 ), durable_job_runner_claimed_job( 7 ) );
 $memory_usage = 10;
 $memory_executed = array();
 $memory_executor = static function ( array $job ) use ( &$memory_executed, &$memory_usage ): array {
 	$memory_executed[] = $job['job_envelope']['job_id'];
 	$memory_usage = 2000;
-	return durable_job_runner_outcome( 'leased' );
+	return durable_job_runner_outcome( 'succeeded' );
 };
 $memory_runner = new Free_Library_Durable_Job_Runner( $memory_store, $memory_executor, array( 'blob_cleanup' ), static function (): float { return 1000.0; }, array( 'seconds' => 20, 'memory_bytes' => 1000 ), static function () use ( &$memory_usage ): int { return $memory_usage; } );
 $memory_result = $memory_runner->run( array( 'schema_version' => 1 ) );
 $memory_claims = array_values( array_filter( $memory_store->calls, static function ( array $call ): bool { return 'claim' === $call[0]; } ) );
-durable_job_runner_assert( 1 === count( $memory_claims ) && array( 'job-6', 'job-7' ) === $memory_executed && 2 === $memory_result['claimed'] && 2 === $memory_result['checkpointed'], 'An over-memory claimed batch must finish before the next claim is refused.' );
+durable_job_runner_assert( 1 === count( $memory_claims ) && array( 'job-6' ) === $memory_executed && 1 === $memory_result['claimed'] && 1 === $memory_result['completed'], 'With the memory budget spent after the first job, the second job must not be claimed.' );
 $memory_spent_store = new Durable_Job_Runner_Test_Store();
 $memory_spent_runner = new Free_Library_Durable_Job_Runner( $memory_spent_store, $memory_executor, array( 'blob_cleanup' ), static function (): float { return 1000.0; }, array( 'seconds' => 20, 'memory_bytes' => 1000 ), static function (): int { return 5000; } );
 $memory_spent_result = $memory_spent_runner->run( array( 'schema_version' => 1 ) );
@@ -458,6 +473,34 @@ durable_job_runner_assert( array(
 ) === $yield_retries[0][2], 'The checkpoint yield must use the exact job reference and one-second retry instruction.' );
 durable_job_runner_assert( 'ok' === $yield_result['state'] && 1 === $yield_result['claimed'] && 1 === $yield_result['checkpointed'] && 1 === $yield_result['yielded'] && 0 === $yield_result['errors'] && true === $yield_result['work_remaining'] && '2026-08-25 12:00:02' === $yield_result['earliest_available_at'], 'A yielded checkpoint must be counted and reported as remaining work.' );
 
+// A checkpoint on the final permitted attempt continues past the budget while
+// the lease is active rather than yielding into an unreclaimable failure.
+$final_store = new Durable_Job_Runner_Test_Store();
+$final_store->claim_batches = array( array( durable_job_runner_claimed_job( 14 ) ) );
+$final_envelope = array(
+	'job_id'              => 'job-14',
+	'state'               => 'leased',
+	'revision'            => 2,
+	'attempt'             => 1,
+	'max_attempts'        => 1,
+	'checkpoint_revision' => 1,
+	'lease_expires_at'    => '9999-12-31 23:59:59',
+	'available_at'        => '2026-08-25 12:00:00',
+);
+$final_now = 1000.0;
+$final_calls = array();
+$final_executor = static function ( array $job ) use ( &$final_now, &$final_calls, $final_envelope ): array {
+	$final_calls[] = $job;
+	if ( 1 === count( $final_calls ) ) {
+		$final_now = 1025.0;
+		return array( 'schema_version' => 1, 'state' => 'ok', 'job_envelope' => $final_envelope, 'reason_code' => 'accepted' );
+	}
+	return array( 'schema_version' => 1, 'state' => 'ok', 'job_envelope' => array( 'job_id' => 'job-14', 'state' => 'succeeded' ), 'reason_code' => 'accepted' );
+};
+$final_runner = new Free_Library_Durable_Job_Runner( $final_store, $final_executor, array( 'blob_cleanup' ), static function () use ( &$final_now ): float { return $final_now; }, array( 'seconds' => 20, 'memory_bytes' => 1000000 ), static function (): int { return 10; } );
+$final_result = $final_runner->run( array( 'schema_version' => 1 ) );
+durable_job_runner_assert( 2 === count( $final_calls ) && $final_envelope === $final_calls[1]['job_envelope'] && 'ok' === $final_result['state'] && 1 === $final_result['claimed'] && 1 === $final_result['checkpointed'] && 1 === $final_result['completed'] && 0 === $final_result['yielded'] && 0 === $final_result['errors'] && array() === array_filter( $final_store->calls, static function ( array $call ): bool { return 'retry' === $call[0]; } ), 'A budget-exhausted checkpoint on the final attempt must continue and complete without calling retry.' );
+
 // A full recovery batch and a still-leased job both count as remaining work.
 $recovery_full_store = new Durable_Job_Runner_Test_Store();
 $recovery_full_store->recovery = array( 'schema_version' => 1, 'state' => 'ok', 'retried' => 20, 'cancelled' => 3, 'failed' => 2, 'reason_code' => 'accepted' );
@@ -511,6 +554,22 @@ $GLOBALS['durable_job_runner_wake_events']    = array();
 $future_pending = time() + 3600;
 $GLOBALS['durable_job_runner_wake_events'][ Free_Library_Durable_Job_Runner::CRON_HOOK ] = $future_pending;
 durable_job_runner_assert( true === Free_Library_Durable_Job_Runner::wake() && 1 === count( $GLOBALS['durable_job_runner_wake_schedules'] ) && 1 === count( $GLOBALS['durable_job_runner_wake_unschedules'] ) && array( $future_pending, Free_Library_Durable_Job_Runner::CRON_HOOK ) === $GLOBALS['durable_job_runner_wake_unschedules'][0] && $GLOBALS['durable_job_runner_wake_schedules'][0][0] <= time() && 1 === count( $GLOBALS['durable_job_runner_wake_events'] ) && $GLOBALS['durable_job_runner_wake_events'][ Free_Library_Durable_Job_Runner::CRON_HOOK ] <= time(), 'A wake must move a later pending event forward to now and leave one immediate event.' );
+$GLOBALS['durable_job_runner_wake_schedules'] = array();
+$GLOBALS['durable_job_runner_wake_unschedules'] = array();
+$GLOBALS['durable_job_runner_wake_spawns']    = 0;
+$GLOBALS['durable_job_runner_wake_events']    = array();
+$GLOBALS['durable_job_runner_wake_fail_schedules'] = 1;
+$failed_pending = time() + 3600;
+$GLOBALS['durable_job_runner_wake_events'][ Free_Library_Durable_Job_Runner::CRON_HOOK ] = $failed_pending;
+durable_job_runner_assert( false === Free_Library_Durable_Job_Runner::wake() && 2 === count( $GLOBALS['durable_job_runner_wake_schedules'] ) && $failed_pending === $GLOBALS['durable_job_runner_wake_schedules'][1][0] && $failed_pending === $GLOBALS['durable_job_runner_wake_events'][ Free_Library_Durable_Job_Runner::CRON_HOOK ] && 1 === count( $GLOBALS['durable_job_runner_wake_unschedules'] ) && 0 === $GLOBALS['durable_job_runner_wake_spawns'], 'A failed wake replacement must restore the old event timestamp and return false.' );
+$GLOBALS['durable_job_runner_wake_schedules'] = array();
+$GLOBALS['durable_job_runner_wake_unschedules'] = array();
+$GLOBALS['durable_job_runner_wake_spawns']    = 0;
+$GLOBALS['durable_job_runner_wake_events']    = array();
+$GLOBALS['durable_job_runner_wake_fail_schedules'] = 2;
+$GLOBALS['durable_job_runner_wake_events'][ Free_Library_Durable_Job_Runner::CRON_HOOK ] = $failed_pending;
+durable_job_runner_assert( false === Free_Library_Durable_Job_Runner::wake() && 2 === count( $GLOBALS['durable_job_runner_wake_schedules'] ) && array() === $GLOBALS['durable_job_runner_wake_events'] && 0 === $GLOBALS['durable_job_runner_wake_spawns'], 'A failed wake replacement and failed restore must return false with no event pending.' );
+$GLOBALS['durable_job_runner_wake_fail_schedules'] = 0;
 $GLOBALS['durable_job_runner_wake_schedules'] = array();
 $GLOBALS['durable_job_runner_wake_unschedules'] = array();
 $GLOBALS['durable_job_runner_wake_spawns']    = 0;

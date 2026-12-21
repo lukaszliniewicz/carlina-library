@@ -673,7 +673,7 @@ source_boundary_contract_assert(
 );
 source_boundary_contract_assert(
     array('schema_version', 'worker_fingerprint', 'kinds', 'limit', 'lease_seconds') === $schema['envelopes']['job_claim_request']
-        && array('schema_version', 'limit') === $schema['envelopes']['job_recovery_request']
+        && array('schema_version', 'kinds', 'limit') === $schema['envelopes']['job_recovery_request']
         && false === in_array('requested_at', $schema['envelopes']['job_claim_request'], true)
         && false === in_array('requested_at', $schema['envelopes']['job_recovery_request'], true)
         && 'injected_server_utc_clock' === $schema['job_contract']['clock']['authority']

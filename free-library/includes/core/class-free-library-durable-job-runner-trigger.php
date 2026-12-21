@@ -143,7 +143,7 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 	 */
 	public static function cron_tick(): void {
 		try {
-			self::production_trigger()->tick();
+			self::production()->tick();
 		} catch ( Throwable $exception ) {
 			// A cron tick must not abort the rest of WP-Cron or emit details.
 			return;
@@ -153,59 +153,139 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 	/**
 	 * Run one bounded tick when the schema is ready and the tick lock is free.
 	 *
-	 * @return void
+	 * @return bool Whether scheduling completed without a failed operation.
 	 */
-	public function tick(): void {
+	public function tick(): bool {
 		if ( ! call_user_func( $this->schema_ready ) ) {
-			return;
+			return true;
 		}
 		if ( ! call_user_func( $this->acquire_lock ) ) {
-			return;
+			return true;
 		}
-		$result = null;
+		$result        = null;
+		$fallback_at   = null;
+		$schedule_ok   = true;
 		try {
 			$runner = call_user_func( $this->compose_runner, $this->budget_seconds );
 			if ( $runner instanceof Free_Library_Durable_Job_Runner ) {
-				$result = $runner->run( array( 'schema_version' => Free_Library_Durable_Job_Runner::SCHEMA_VERSION ) );
+				$armed       = $this->arm_fallback();
+				$schedule_ok = $armed['ok'];
+				$fallback_at = $armed['owned_at'];
+				$result      = $runner->run( array( 'schema_version' => Free_Library_Durable_Job_Runner::SCHEMA_VERSION ) );
 			}
 		} finally {
 			call_user_func( $this->release_lock );
 		}
 		if ( ! is_array( $result ) || Free_Library_Durable_Job_Runner::SCHEMA_VERSION !== ( $result['schema_version'] ?? null ) ) {
-			return;
+			return $this->finish_scheduling( $schedule_ok );
 		}
-		if ( 'unavailable' === ( $result['state'] ?? null ) ) {
-			$now = call_user_func( $this->now );
-			$this->schedule_wake( ( is_int( $now ) ? $now : time() ) + Free_Library_Durable_Job_Runner::PENDING_READ_RETRY_SECONDS );
-			return;
+		$settle_ok = $this->settle_after_run( $result, $fallback_at );
+		return $this->finish_scheduling( $schedule_ok && $settle_ok );
+	}
+
+	/**
+	 * Ensure a fallback runner event is pending at or before now + lease + 30
+	 * seconds before a worker run starts.
+	 *
+	 * @return array{ok:bool,owned_at:?int} Scheduling outcome and timestamp
+	 *                                      this call set, when it owns it.
+	 */
+	public function arm_fallback(): array {
+		$now = call_user_func( $this->now );
+		return $this->schedule_at( ( is_int( $now ) ? $now : time() ) + Free_Library_Durable_Job_Runner::FALLBACK_WAKE_SECONDS );
+	}
+
+	/**
+	 * Settle the runner event after a returned run result.
+	 *
+	 * A failed pending read schedules one 300-second retry; work remaining
+	 * moves toward its earliest time; a clean empty run removes only a
+	 * fallback event this tick set.
+	 *
+	 * @param array<string,mixed> $result      Returned run result.
+	 * @param int|null            $fallback_at Fallback timestamp this tick set, or null.
+	 * @return bool Whether every scheduling operation succeeded.
+	 */
+	public function settle_after_run( array $result, ?int $fallback_at ): bool {
+		$now     = call_user_func( $this->now );
+		$now_ts  = is_int( $now ) ? $now : time();
+		$state   = $result['state'] ?? null;
+		if ( 'unavailable' === $state ) {
+			$plan = $this->schedule_at( $now_ts + Free_Library_Durable_Job_Runner::PENDING_READ_RETRY_SECONDS );
+			return $plan['ok'];
 		}
-		if ( 'ok' !== ( $result['state'] ?? null ) || true !== ( $result['work_remaining'] ?? null ) || ! is_string( $result['earliest_available_at'] ?? null ) ) {
-			return;
+		if ( 'ok' === $state && true === ( $result['work_remaining'] ?? null ) && is_string( $result['earliest_available_at'] ?? null ) ) {
+			$timestamp = self::wake_timestamp( $result['earliest_available_at'], $now_ts );
+			if ( null === $timestamp ) {
+				return true;
+			}
+			$plan = $this->schedule_at( $timestamp );
+			return $plan['ok'];
 		}
-		$now       = call_user_func( $this->now );
-		$timestamp = self::wake_timestamp( $result['earliest_available_at'], is_int( $now ) ? $now : time() );
-		if ( null === $timestamp ) {
-			return;
+		if ( 'ok' === $state && false === ( $result['work_remaining'] ?? null ) && null !== $fallback_at ) {
+			$pending = call_user_func( $this->next_scheduled );
+			if ( $pending !== $fallback_at ) {
+				return true;
+			}
+			return true === call_user_func( $this->unschedule, $fallback_at );
 		}
-		$this->schedule_wake( $timestamp );
+		return true;
+	}
+
+	/**
+	 * Report a scheduling failure when no runner event is pending at the end.
+	 *
+	 * @param bool $ok Whether all scheduling operations succeeded.
+	 * @return bool The supplied success flag.
+	 */
+	public function finish_scheduling( bool $ok ): bool {
+		if ( ! $ok && false === call_user_func( $this->next_scheduled ) ) {
+			error_log( 'Free Library durable job runner could not schedule a continuation event.' );
+		}
+		return $ok;
 	}
 
 	/**
 	 * Schedule the runner event at the wanted time, moving a later pending
-	 * event forward and leaving any pending event at or before it.
+	 * event forward, restoring a later event when the replacement fails, and
+	 * leaving any pending event at or before the wanted time.
 	 *
 	 * @param int $wanted Wanted UTC Unix timestamp.
-	 * @return void
+	 * @return array{ok:bool,owned_at:?int} Scheduling outcome and owned timestamp.
 	 */
-	private function schedule_wake( int $wanted ): void {
+	private function schedule_at( int $wanted ): array {
 		$pending = call_user_func( $this->next_scheduled );
 		$action  = Free_Library_Durable_Job_Runner::schedule_action( $pending, $wanted );
 		if ( 'schedule' === $action ) {
-			call_user_func( $this->schedule, $wanted );
-		} elseif ( 'reschedule' === $action && is_int( $pending ) ) {
-			call_user_func( $this->unschedule, $pending );
-			call_user_func( $this->schedule, $wanted );
+			$scheduled = true === call_user_func( $this->schedule, $wanted );
+			return array(
+				'ok'       => $scheduled,
+				'owned_at' => $scheduled ? $wanted : null,
+			);
 		}
+		if ( 'reschedule' === $action && is_int( $pending ) ) {
+			if ( true !== call_user_func( $this->unschedule, $pending ) ) {
+				return array(
+					'ok'       => false,
+					'owned_at' => null,
+				);
+			}
+			if ( true === call_user_func( $this->schedule, $wanted ) ) {
+				return array(
+					'ok'       => true,
+					'owned_at' => $wanted,
+				);
+			}
+			call_user_func( $this->schedule, $pending );
+			return array(
+				'ok'       => false,
+				'owned_at' => null,
+			);
+		}
+		return array(
+			'ok'       => true,
+			'owned_at' => null,
+		);
 	}
 
 	/**
@@ -344,7 +424,7 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 	 *
 	 * @return self Production trigger.
 	 */
-	private static function production_trigger(): self {
+	public static function production(): self {
 		return new self(
 			static function (): bool {
 				return self::source_schema_ready();
@@ -361,11 +441,11 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 			static function () {
 				return self::cron_event_timestamp();
 			},
-			static function ( int $timestamp ): void {
-				self::schedule_cron_event( $timestamp );
+			static function ( int $timestamp ): bool {
+				return self::schedule_cron_event( $timestamp );
 			},
-			static function ( int $timestamp ): void {
-				self::unschedule_cron_event( $timestamp );
+			static function ( int $timestamp ): bool {
+				return self::unschedule_cron_event( $timestamp );
 			},
 			static function (): int {
 				return time();
@@ -409,24 +489,26 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 	 * Schedule one runner cron event at the supplied UTC Unix timestamp.
 	 *
 	 * @param int $timestamp UTC Unix timestamp.
-	 * @return void
+	 * @return bool Whether WordPress accepted the schedule call.
 	 */
-	private static function schedule_cron_event( int $timestamp ): void {
-		if ( function_exists( 'wp_schedule_single_event' ) ) {
-			wp_schedule_single_event( $timestamp, Free_Library_Durable_Job_Runner::CRON_HOOK );
+	private static function schedule_cron_event( int $timestamp ): bool {
+		if ( ! function_exists( 'wp_schedule_single_event' ) ) {
+			return false;
 		}
+		return true === wp_schedule_single_event( $timestamp, Free_Library_Durable_Job_Runner::CRON_HOOK );
 	}
 
 	/**
 	 * Unschedule the pending runner cron event at its exact timestamp.
 	 *
 	 * @param int $timestamp Pending event UTC Unix timestamp.
-	 * @return void
+	 * @return bool Whether WordPress accepted the unschedule call.
 	 */
-	private static function unschedule_cron_event( int $timestamp ): void {
-		if ( function_exists( 'wp_unschedule_event' ) ) {
-			wp_unschedule_event( $timestamp, Free_Library_Durable_Job_Runner::CRON_HOOK );
+	private static function unschedule_cron_event( int $timestamp ): bool {
+		if ( ! function_exists( 'wp_unschedule_event' ) ) {
+			return false;
 		}
+		return true === wp_unschedule_event( $timestamp, Free_Library_Durable_Job_Runner::CRON_HOOK );
 	}
 
 	/**

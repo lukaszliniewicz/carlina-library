@@ -1255,7 +1255,7 @@ $recovery_store = new Free_Library_Durable_Job_Database_Store(
 	static function (): string { return '2026-08-25 15:10:30'; },
 	static function () use ( &$cancellation_lease_tokens ): string { return (string) array_shift( $cancellation_lease_tokens ); }
 );
-$recovered = $recovery_store->recover_expired_leases( array( 'schema_version' => 1, 'limit' => 4 ) );
+$recovered = $recovery_store->recover_expired_leases( array( 'schema_version' => 1, 'kinds' => array( 'blob_cleanup', 'source_observation' ), 'limit' => 4 ) );
 free_library_source_registry_rehearsal_require( 'ok' === $recovered['state'] && 'accepted' === $recovered['reason_code'] && 2 === $recovered['retried'] && 1 === $recovered['cancelled'] && 1 === $recovered['failed'], 'Concrete expired-lease recovery did not apply its exact retry/cancel/fail outcomes at the expiry boundary.' );
 $recovery_retry_inspected = $recovery_store->inspect( array( 'schema_version' => 1, 'job_id' => $recovery_retry_enqueued['job_envelope']['job_id'], 'expected_revision' => 3 ) );
 $recovery_cancel_inspected = $recovery_store->inspect( array( 'schema_version' => 1, 'job_id' => $recovery_cancel_enqueued['job_envelope']['job_id'], 'expected_revision' => 4 ) );
@@ -1268,7 +1268,7 @@ $recovered_source_quarantined = $recovery_store->inspect( array( 'schema_version
 free_library_source_registry_rehearsal_require( 'ok' === $recovered_source_quarantined['state'] && 'quarantined' === $recovered_source_quarantined['job_envelope']['state'] && 'stale_generation' === $recovered_source_quarantined['job_envelope']['reason_code'], 'Post-recovery claim did not own the source-drift quarantine.' );
 $recovery_source_restored = $wpdb->query( $wpdb->prepare( "UPDATE {$tables['catalogue_sources']} SET configuration_generation = %d WHERE source_uuid = %s", $source_generation, $source_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Disposable test-only table comes from the validated descriptor.
 free_library_source_registry_rehearsal_require( 1 === $recovery_source_restored, 'Could not restore source generation after recovery rehearsal.' );
-$recovery_empty = $recovery_store->recover_expired_leases( array( 'schema_version' => 1, 'limit' => 4 ) );
+$recovery_empty = $recovery_store->recover_expired_leases( array( 'schema_version' => 1, 'kinds' => array( 'blob_cleanup', 'source_observation' ), 'limit' => 4 ) );
 free_library_source_registry_rehearsal_require( 'ok' === $recovery_empty['state'] && 'not_found' === $recovery_empty['reason_code'] && 0 === $recovery_empty['retried'] && 0 === $recovery_empty['cancelled'] && 0 === $recovery_empty['failed'], 'Concrete recovery did not return its exact empty-batch result.' );
 
 $stale_command = free_library_durable_job_rehearsal_command( 'source_discovery', 3, $source_id, $source_generation + 1, $discovery_command['payload'] );

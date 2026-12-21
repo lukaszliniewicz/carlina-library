@@ -32,8 +32,9 @@ final class Free_Library_Durable_Job_Runner {
 	const SCHEMA_VERSION         = 1;
 	const CRON_HOOK              = 'free_library_run_durable_jobs';
 	const RECOVERY_LIMIT         = 25;
-	const CLAIM_LIMIT            = 5;
+	const CLAIM_LIMIT            = 1;
 	const CLAIM_LEASE_SECONDS    = 300;
+	const FALLBACK_WAKE_SECONDS  = self::CLAIM_LEASE_SECONDS + 30;
 	const TICK_BUDGET_SECONDS    = 20;
 	const WORKER_DEFAULT_SECONDS = 300;
 	const DEFAULT_MEMORY_BYTES   = 134217728;
@@ -140,19 +141,24 @@ final class Free_Library_Durable_Job_Runner {
 			return self::failure_result( $counts, 'unavailable', 'transient_failure' );
 		}
 
-		$recovery = $this->store->recover_expired_leases(
-			array(
-				'schema_version' => self::SCHEMA_VERSION,
-				'limit'          => self::RECOVERY_LIMIT,
-			)
-		);
-		$recovered = self::recovered_count( $recovery );
-		if ( null === $recovered ) {
-			return self::failure_result( $counts, 'unavailable', 'transient_failure' );
+		$recovered     = 0;
+		$recovery_full = false;
+		if ( array() !== $this->claimable_kinds ) {
+			$recovery = $this->store->recover_expired_leases(
+				array(
+					'schema_version' => self::SCHEMA_VERSION,
+					'kinds'          => $this->claimable_kinds,
+					'limit'          => self::RECOVERY_LIMIT,
+				)
+			);
+			$recovered = self::recovered_count( $recovery );
+			if ( null === $recovered ) {
+				return self::failure_result( $counts, 'unavailable', 'transient_failure' );
+			}
+			$counts['recovered'] = $recovered;
+			$recovery_full       = $recovered >= self::RECOVERY_LIMIT;
 		}
-		$counts['recovered'] = $recovered;
-		$recovery_full       = $recovered >= self::RECOVERY_LIMIT;
-		$yielded_earliest    = null;
+		$yielded_earliest = null;
 
 		if ( array() !== $this->claimable_kinds ) {
 			while ( ! $this->budget_spent( $started_at ) ) {
@@ -246,13 +252,20 @@ final class Free_Library_Durable_Job_Runner {
 			$pending = wp_next_scheduled( self::CRON_HOOK );
 			$action  = self::schedule_action( $pending, $wanted );
 			if ( 'schedule' === $action ) {
-				wp_schedule_single_event( $wanted, self::CRON_HOOK );
+				if ( true !== wp_schedule_single_event( $wanted, self::CRON_HOOK ) ) {
+					return false;
+				}
 			} elseif ( 'reschedule' === $action && is_int( $pending ) ) {
 				if ( ! function_exists( 'wp_unschedule_event' ) ) {
 					return false;
 				}
-				wp_unschedule_event( $pending, self::CRON_HOOK );
-				wp_schedule_single_event( $wanted, self::CRON_HOOK );
+				if ( true !== wp_unschedule_event( $pending, self::CRON_HOOK ) ) {
+					return false;
+				}
+				if ( true !== wp_schedule_single_event( $wanted, self::CRON_HOOK ) ) {
+					wp_schedule_single_event( $pending, self::CRON_HOOK );
+					return false;
+				}
 			}
 			if ( ! defined( 'DISABLE_WP_CRON' ) || ! constant( 'DISABLE_WP_CRON' ) ) {
 				spawn_cron();
@@ -454,7 +467,7 @@ final class Free_Library_Durable_Job_Runner {
 			if ( ! $this->lease_still_active( $envelope ) ) {
 				return;
 			}
-			if ( $this->budget_spent( $started_at ) ) {
+			if ( $this->budget_spent( $started_at ) && self::checkpoint_may_yield( $envelope ) ) {
 				$released = $this->yield_checkpoint( $envelope, $lease_token );
 				if ( null === $released ) {
 					++$counts['errors'];
@@ -476,6 +489,22 @@ final class Free_Library_Durable_Job_Runner {
 				'lease_token'    => $lease_token,
 			);
 		}
+	}
+
+	/**
+	 * Whether another claim would remain after releasing this checkpoint.
+	 *
+	 * The store's retry guard requires attempt < max_attempts. A checkpoint on
+	 * the final permitted attempt must therefore continue past the run budget
+	 * while the lease is active rather than being released into a failed job.
+	 *
+	 * @param array<string,mixed> $envelope Updated leased checkpoint envelope.
+	 * @return bool Whether the checkpoint may be yielded through retry.
+	 */
+	private static function checkpoint_may_yield( array $envelope ): bool {
+		$attempt      = $envelope['attempt'] ?? null;
+		$max_attempts = $envelope['max_attempts'] ?? null;
+		return is_int( $attempt ) && is_int( $max_attempts ) && $attempt > 0 && $attempt < $max_attempts;
 	}
 
 	/**

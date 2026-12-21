@@ -204,9 +204,10 @@ final class Durable_Job_Store_Test_DB {
 		$now   = $args[0];
 		$limit = (int) $args[ count( $args ) - 1 ];
 		if ( false !== strpos( $entry[0], "j.state = 'leased'" ) && false !== strpos( $entry[0], 'j.lease_expires_at <= %s' ) ) {
-			$rows = array();
+			$rows  = array();
+			$kinds = array_slice( $args, 1, count( $args ) - 2 );
 			foreach ( $this->jobs as $job ) {
-				if ( 'leased' !== $job['state'] || null !== $job['terminal_at'] || $job['lease_expires_at'] > $now ) { continue; }
+				if ( 'leased' !== $job['state'] || null !== $job['terminal_at'] || $job['lease_expires_at'] > $now || ! in_array( $job['job_kind'], $kinds, true ) ) { continue; }
 				$rows[] = $this->with_source_projection( $job );
 			}
 			usort( $rows, static function ( $left, $right ): int { return $left['id'] <=> $right['id']; } );
@@ -809,20 +810,23 @@ $recovery_cancel_job = $recovery_claim['jobs'][1];
 $recovery_cancel_request = $recovery_store->request_cancel( array( 'schema_version' => 1, 'job_id' => $recovery_cancel_job['job_envelope']['job_id'], 'expected_revision' => $recovery_cancel_job['job_envelope']['revision'] ), array( 'schema_version' => 1, 'reason_code' => 'cancelled' ) );
 durable_job_store_assert( 'ok' === $recovery_cancel_request['state'] && 3 === $recovery_cancel_request['job_envelope']['revision'], 'Recovery cancellation fixture must retain a requested lease.' );
 $recovery_late_store = new Free_Library_Durable_Job_Database_Store( $recovery_db, 'wp_', $registry, $schema_proof, null, static function (): string { return '2026-08-25 12:01:00'; } );
-$recovery_result = $recovery_late_store->recover_expired_leases( array( 'schema_version' => 1, 'limit' => 3 ) );
+$recovery_result = $recovery_late_store->recover_expired_leases( array( 'schema_version' => 1, 'kinds' => array( 'blob_cleanup' ), 'limit' => 3 ) );
 durable_job_store_assert( array( 'schema_version', 'state', 'retried', 'cancelled', 'failed', 'reason_code' ) === array_keys( $recovery_result ) && 'ok' === $recovery_result['state'] && 'accepted' === $recovery_result['reason_code'] && 1 === $recovery_result['retried'] && 1 === $recovery_result['cancelled'] && 1 === $recovery_result['failed'], 'Recovery must count exact retry, cancellation, and exhausted-failure outcomes.' );
 $recovery_invalid_request_before = array( $recovery_db->queries, $recovery_db->writes );
-$recovery_invalid_request = $recovery_late_store->recover_expired_leases( array( 'schema_version' => 1, 'limit' => 1, 'kinds' => array( 'blob_cleanup' ) ) );
-durable_job_store_assert( 'failed' === $recovery_invalid_request['state'] && 'invalid_request' === $recovery_invalid_request['reason_code'] && $recovery_invalid_request_before === array( $recovery_db->queries, $recovery_db->writes ), 'Recovery must reject the obsolete kinds field without I/O.' );
+$recovery_invalid_request = $recovery_late_store->recover_expired_leases( array( 'schema_version' => 1, 'limit' => 1 ) );
+durable_job_store_assert( 'failed' === $recovery_invalid_request['state'] && 'invalid_request' === $recovery_invalid_request['reason_code'] && $recovery_invalid_request_before === array( $recovery_db->queries, $recovery_db->writes ), 'Recovery must reject a missing kinds list without I/O.' );
+$recovery_empty_kinds = $recovery_late_store->recover_expired_leases( array( 'schema_version' => 1, 'kinds' => array(), 'limit' => 1 ) );
+$recovery_unknown_kind = $recovery_late_store->recover_expired_leases( array( 'schema_version' => 1, 'kinds' => array( 'unknown_kind' ), 'limit' => 1 ) );
+durable_job_store_assert( 'failed' === $recovery_empty_kinds['state'] && 'invalid_request' === $recovery_empty_kinds['reason_code'] && 'failed' === $recovery_unknown_kind['state'] && 'invalid_request' === $recovery_unknown_kind['reason_code'] && $recovery_invalid_request_before === array( $recovery_db->queries, $recovery_db->writes ), 'Recovery must reject empty or undeclared kinds without I/O.' );
 
 $active_db = new Durable_Job_Store_Test_DB();
 $active_store = new Free_Library_Durable_Job_Database_Store( $active_db, 'wp_', $registry, $schema_proof, static function (): string { return '44444444-4444-4444-8444-444444444444'; }, static function (): string { return '2026-08-25 12:01:00'; }, static function (): string { return str_repeat( 'e', 64 ); } );
 $active_fixture = $make_blob( $active_store, 'active-recovery', 2 );
 $active_claim = $active_store->claim( array( 'schema_version' => 1, 'worker_fingerprint' => str_repeat( 'f', 64 ), 'kinds' => array( 'blob_cleanup' ), 'limit' => 1, 'lease_seconds' => 30 ) );
-$active_recovery = $active_store->recover_expired_leases( array( 'schema_version' => 1, 'limit' => 1 ) );
+$active_recovery = $active_store->recover_expired_leases( array( 'schema_version' => 1, 'kinds' => array( 'blob_cleanup' ), 'limit' => 1 ) );
 durable_job_store_assert( 'ok' === $active_recovery['state'] && 'not_found' === $active_recovery['reason_code'] && 0 === $active_recovery['retried'] && 'leased' === $active_db->jobs[0]['state'], 'An active lease must not be recovered.' );
 $boundary_recovery_store = new Free_Library_Durable_Job_Database_Store( $active_db, 'wp_', $registry, $schema_proof, null, static function (): string { return '2026-08-25 12:01:30'; } );
-$boundary_recovery = $boundary_recovery_store->recover_expired_leases( array( 'schema_version' => 1, 'limit' => 1 ) );
+$boundary_recovery = $boundary_recovery_store->recover_expired_leases( array( 'schema_version' => 1, 'kinds' => array( 'blob_cleanup' ), 'limit' => 1 ) );
 durable_job_store_assert( 1 === $boundary_recovery['retried'] && 'retry_wait' === $active_db->jobs[0]['state'], 'A lease expiring exactly at the server clock must be recoverable.' );
 
 $bounded_db = new Durable_Job_Store_Test_DB();
@@ -834,10 +838,10 @@ $bounded_claim = $bounded_store->claim( array( 'schema_version' => 1, 'worker_fi
 $bounded_late_store = new Free_Library_Durable_Job_Database_Store( $bounded_db, 'wp_', $registry, $schema_proof, null, static function (): string { return '2026-08-25 12:01:00'; } );
 $bounded_db->ignore_result_limit = true;
 $oversize_recovery_writes = $bounded_db->writes;
-$oversize_recovery = $bounded_late_store->recover_expired_leases( array( 'schema_version' => 1, 'limit' => 2 ) );
+$oversize_recovery = $bounded_late_store->recover_expired_leases( array( 'schema_version' => 1, 'kinds' => array( 'blob_cleanup' ), 'limit' => 2 ) );
 durable_job_store_assert( 'unavailable' === $oversize_recovery['state'] && 'transient_failure' === $oversize_recovery['reason_code'] && $oversize_recovery_writes === $bounded_db->writes, 'A database port returning more than the requested recovery limit must fail before mutation.' );
 $bounded_db->ignore_result_limit = false;
-$bounded_recovery = $bounded_late_store->recover_expired_leases( array( 'schema_version' => 1, 'limit' => 2 ) );
+$bounded_recovery = $bounded_late_store->recover_expired_leases( array( 'schema_version' => 1, 'kinds' => array( 'blob_cleanup' ), 'limit' => 2 ) );
 durable_job_store_assert( 2 === $bounded_recovery['retried'] && 'leased' === $bounded_db->jobs[2]['state'], 'Recovery must inspect only the requested internal-ID prefix and never scan the tail.' );
 
 $partial_db = new Durable_Job_Store_Test_DB();
@@ -848,7 +852,7 @@ $partial_first = $make_blob( $partial_store, 'partial-first', 2 ); $partial_seco
 $partial_store->claim( array( 'schema_version' => 1, 'worker_fingerprint' => str_repeat( '3', 64 ), 'kinds' => array( 'blob_cleanup' ), 'limit' => 2, 'lease_seconds' => 30 ) );
 $partial_db->force_malformed_read_job_uuid = $partial_second['job_envelope']['job_id'];
 $partial_recovery_store = new Free_Library_Durable_Job_Database_Store( $partial_db, 'wp_', $registry, $schema_proof, null, static function (): string { return '2026-08-25 12:01:00'; } );
-$partial_recovery = $partial_recovery_store->recover_expired_leases( array( 'schema_version' => 1, 'limit' => 2 ) );
+$partial_recovery = $partial_recovery_store->recover_expired_leases( array( 'schema_version' => 1, 'kinds' => array( 'blob_cleanup' ), 'limit' => 2 ) );
 durable_job_store_assert( 'ok' === $partial_recovery['state'] && 'accepted' === $partial_recovery['reason_code'] && 1 === $partial_recovery['retried'] && 'retry_wait' === $partial_db->jobs[1]['state'], 'A later recovery readback anomaly must preserve earlier verified counts and leave the ambiguous row transitioned.' );
 
 $drift_recovery_db = new Durable_Job_Store_Test_DB();
@@ -860,9 +864,31 @@ $drift_recovery_job = $drift_recovery_store->enqueue( array( 'schema_version' =>
 $drift_recovery_claim = $drift_recovery_store->claim( array( 'schema_version' => 1, 'worker_fingerprint' => str_repeat( '5', 64 ), 'kinds' => array( 'source_observation' ), 'limit' => 1, 'lease_seconds' => 30 ) );
 $drift_recovery_db->sources[0]['configuration_generation'] = 5;
 $drift_recovery_late = new Free_Library_Durable_Job_Database_Store( $drift_recovery_db, 'wp_', $registry, $schema_proof, null, static function (): string { return '2026-08-25 12:01:00'; } );
-$drift_recovery = $drift_recovery_late->recover_expired_leases( array( 'schema_version' => 1, 'limit' => 1 ) );
+$drift_recovery = $drift_recovery_late->recover_expired_leases( array( 'schema_version' => 1, 'kinds' => array( 'source_observation' ), 'limit' => 1 ) );
 $drift_recovery_claim_again = $drift_recovery_late->claim( array( 'schema_version' => 1, 'worker_fingerprint' => str_repeat( '6', 64 ), 'kinds' => array( 'source_observation' ), 'limit' => 1, 'lease_seconds' => 30 ) );
 durable_job_store_assert( 1 === $drift_recovery['retried'] && 'ok' === $drift_recovery_claim_again['state'] && 'not_found' === $drift_recovery_claim_again['reason_code'], 'Recovery must not quarantine source drift; the subsequent claim must own that stale-generation quarantine.' );
+
+// Recovery selects only the requested claimable kinds, so an expired lease of
+// an unregistered kind stays leased and does not block registered work.
+$scoped_db = new Durable_Job_Store_Test_DB();
+$scoped_db->sources[] = array( 'id' => 31, 'source_uuid' => '31313131-3131-4131-8131-313131313131', 'configuration_generation' => 2 );
+$scoped_uuids = array( '32323232-3232-4232-8232-323232323232', '33333333-3333-4333-8333-333333333333' );
+$scoped_uuid_index = 0;
+$scoped_seed_store = new Free_Library_Durable_Job_Database_Store( $scoped_db, 'wp_', $registry, $schema_proof, static function () use ( &$scoped_uuids, &$scoped_uuid_index ): string { return $scoped_uuids[ $scoped_uuid_index++ ]; }, static function (): string { return '2026-08-25 12:00:00'; }, static function (): string { return str_repeat( '1', 64 ); } );
+$make_blob( $scoped_seed_store, 'unregistered-kind', 2 );
+$scoped_discovery_payload = durable_job_store_payload( $schema['job_contract']['payload_schemas']['source_discovery'][1] );
+$scoped_discovery_identity = Free_Library_Source_Canonical_JSON::encode( array( 'kind' => 'source_discovery', 'payload_schema_version' => 1, 'max_attempts' => 2, 'source_id' => '31313131-3131-4131-8131-313131313131', 'source_configuration_generation' => 2, 'payload' => $scoped_discovery_payload ) );
+$scoped_seed_store->enqueue( array( 'schema_version' => 1, 'kind' => 'source_discovery', 'payload_schema_version' => 1, 'max_attempts' => 2, 'idempotency_fingerprint' => $scoped_discovery_identity['fingerprint'], 'source_id' => '31313131-3131-4131-8131-313131313131', 'source_configuration_generation' => 2, 'payload' => $scoped_discovery_payload ) );
+$scoped_claim_store = new Free_Library_Durable_Job_Database_Store( $scoped_db, 'wp_', $registry, $schema_proof, null, static function (): string { return '2026-08-25 12:00:10'; }, static function (): string { return str_repeat( '2', 64 ); } );
+$scoped_claim = $scoped_claim_store->claim( array( 'schema_version' => 1, 'worker_fingerprint' => str_repeat( '3', 64 ), 'kinds' => array( 'blob_cleanup', 'source_discovery' ), 'limit' => 2, 'lease_seconds' => 30 ) );
+durable_job_store_assert( 'ok' === $scoped_claim['state'] && 2 === count( $scoped_claim['jobs'] ), 'The mixed-kind recovery fixture must hold both expired leases.' );
+$scoped_registry = new Free_Library_Durable_Job_Handler_Registry( array( new Durable_Job_Store_Test_Handler( 'source_discovery' ) ) );
+$scoped_recovery_store = new Free_Library_Durable_Job_Database_Store( $scoped_db, 'wp_', $scoped_registry, $schema_proof, null, static function (): string { return '2026-08-25 12:01:00'; } );
+$scoped_recovery = $scoped_recovery_store->recover_expired_leases( array( 'schema_version' => 1, 'kinds' => array( 'source_discovery' ), 'limit' => 25 ) );
+$scoped_states = array_column( $scoped_db->jobs, 'state', 'job_kind' );
+durable_job_store_assert( 'ok' === $scoped_recovery['state'] && 'accepted' === $scoped_recovery['reason_code'] && 1 === $scoped_recovery['retried'] && 'retry_wait' === $scoped_states['source_discovery'] && 'leased' === $scoped_states['blob_cleanup'] && false !== strpos( $scoped_db->last_select_sql, 'AND j.job_kind IN (%s)' ) && in_array( 'source_discovery', $scoped_db->last_select_args, true ), 'Recovery must skip unregistered kinds and not block registered expired leases.' );
+$scoped_claim_after = $scoped_recovery_store->claim( array( 'schema_version' => 1, 'worker_fingerprint' => str_repeat( '4', 64 ), 'kinds' => array( 'source_discovery' ), 'limit' => 1, 'lease_seconds' => 30 ) );
+durable_job_store_assert( 'ok' === $scoped_claim_after['state'] && 'accepted' === $scoped_claim_after['reason_code'] && 1 === count( $scoped_claim_after['jobs'] ), 'Claims of registered kinds must proceed after an unregistered kind stays leased.' );
 
 $cancel_ack_invalid_before = array( $cancel_db->queries, $cancel_db->writes );
 $cancel_ack_invalid = $cancel_store->acknowledge_cancel( array(), array() );

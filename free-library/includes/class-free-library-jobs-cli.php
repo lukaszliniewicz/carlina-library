@@ -56,7 +56,11 @@ final class Free_Library_Jobs_CLI {
 			WP_CLI::error( 'The durable job worker could not compose the database store.' );
 			return;
 		}
-		$result = $runner->run( array( 'schema_version' => Free_Library_Durable_Job_Runner::SCHEMA_VERSION ) );
+		$scheduler = Free_Library_Durable_Job_Runner_Trigger::production();
+		$armed     = $scheduler->arm_fallback();
+		$result    = $runner->run( array( 'schema_version' => Free_Library_Durable_Job_Runner::SCHEMA_VERSION ) );
+		$settled   = $scheduler->settle_after_run( $result, $armed['owned_at'] );
+		$scheduler->finish_scheduling( $armed['ok'] && $settled );
 		if ( Free_Library_Durable_Job_Runner::SCHEMA_VERSION !== ( $result['schema_version'] ?? null ) || 'ok' !== ( $result['state'] ?? null ) ) {
 			WP_CLI::error( 'The durable job worker did not complete a run.' );
 			return;
