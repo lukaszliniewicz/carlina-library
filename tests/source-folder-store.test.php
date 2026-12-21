@@ -37,6 +37,8 @@ final class Source_Folder_Store_Fake_WPDB {
 	public $fail_commit = false;
 	public $fail_rollback = '';
 	public $rollback_count = 0;
+	public $source_locked = false;
+	public $before_flag_write = null;
 
 	private $snapshot = null;
 	private $prepared = array();
@@ -79,6 +81,7 @@ final class Source_Folder_Store_Fake_WPDB {
 			}
 			$this->snapshot = array( $this->folders, $this->next_folder_id );
 			$this->in_transaction = true;
+			$this->source_locked = false;
 			++$this->transaction_start_count;
 			return 0;
 		}
@@ -102,6 +105,7 @@ final class Source_Folder_Store_Fake_WPDB {
 			}
 			$this->snapshot = null;
 			$this->in_transaction = false;
+			$this->source_locked = false;
 			return 0;
 		}
 		if ( 'COMMIT AND NO CHAIN NO RELEASE' === $query ) {
@@ -114,11 +118,13 @@ final class Source_Folder_Store_Fake_WPDB {
 				$this->fail_commit = false;
 				$this->snapshot = null;
 				$this->in_transaction = false;
+				$this->source_locked = false;
 				$this->last_error = 'ambiguous commit';
 				return false;
 			}
 			$this->snapshot = null;
 			$this->in_transaction = false;
+			$this->source_locked = false;
 			return 0;
 		}
 
@@ -237,6 +243,9 @@ final class Source_Folder_Store_Fake_WPDB {
 			if ( ! is_array( $row ) ) {
 				return 0;
 			}
+			if ( is_callable( $this->before_flag_write ) ) {
+				call_user_func( $this->before_flag_write, $id, (int) $args[0] );
+			}
 			$row['contains_unreliable_mount'] = (int) $args[0];
 			$row['revision']                 = (int) $row['revision'] + 1;
 			$row['updated_at']               = $args[1];
@@ -285,7 +294,16 @@ final class Source_Folder_Store_Fake_WPDB {
 		}
 		if ( false !== strpos( $sql, 'FROM wp_free_library_catalogue_sources WHERE id = %d' ) ) {
 			$source = $this->sources[ (int) $args[0] ] ?? null;
-			return is_array( $source ) ? array( 'configuration_generation' => $source['configuration_generation'] ) : null;
+			if ( ! is_array( $source ) ) {
+				return null;
+			}
+			if ( 0 === strpos( $sql, 'SELECT id FROM' ) ) {
+				if ( $this->in_transaction && false !== strpos( $sql, 'FOR UPDATE' ) ) {
+					$this->source_locked = true;
+				}
+				return array( 'id' => $source['id'] );
+			}
+			return array( 'configuration_generation' => $source['configuration_generation'] );
 		}
 		if ( false !== strpos( $sql, 'FROM wp_free_library_source_folders WHERE source_id = %d AND locator_fingerprint = %s' ) ) {
 			foreach ( $this->folders as $row ) {
@@ -618,6 +636,7 @@ $db->in_transaction = false;
 
 // Rollback faults block the instance, as in the link store.
 $fault_db = new Source_Folder_Store_Fake_WPDB();
+$fault_db->seed_source( 5, 2 );
 $fault_db->seed_session( 1, $scan_ref, 5, 2, 'active', $timestamp );
 $fault_store = $make_store( $fault_db );
 $fault_db->fail_commit   = 'open';
@@ -634,6 +653,7 @@ source_folder_store_same( 'rollback_unconfirmed', $refused_after_commit['reason_
 source_folder_store_same( $fault_starts + 1, $fault_db->transaction_start_count, 'after an unconfirmed rollback no further START TRANSACTION is issued' );
 
 $thrown_db = new Source_Folder_Store_Fake_WPDB();
+$thrown_db->seed_source( 5, 2 );
 $thrown_db->seed_session( 1, $scan_ref, 5, 2, 'active', $timestamp );
 $thrown_store = $make_store( $thrown_db );
 $thrown_db->fail_next_write = 'folder_insert';
@@ -645,6 +665,7 @@ $refused_after_throw = $thrown_store->stage( array( 'scan_ref' => $scan_ref, 'fo
 source_folder_store_same( 'rollback_unconfirmed', $refused_after_throw['reason_code'], 'the instance stays blocked after a throwing rollback' );
 
 $clean_db = new Source_Folder_Store_Fake_WPDB();
+$clean_db->seed_source( 5, 2 );
 $clean_db->seed_session( 1, $scan_ref, 5, 2, 'active', $timestamp );
 $clean_store = $make_store( $clean_db );
 $clean_db->fail_next_write = 'folder_insert';
@@ -653,6 +674,7 @@ source_folder_store_same( 'transient_failure', $clean_failure['reason_code'], 'a
 source_folder_store_same( 0, count( $clean_db->folders ), 'a confirmed rollback removes the uncommitted folder' );
 
 $ambiguous_db = new Source_Folder_Store_Fake_WPDB();
+$ambiguous_db->seed_source( 5, 2 );
 $ambiguous_db->seed_session( 1, $scan_ref, 5, 2, 'active', $timestamp );
 $ambiguous_store = $make_store( $ambiguous_db );
 $ambiguous_db->fail_commit = true;
@@ -755,5 +777,155 @@ $gen_db->sessions[2]['lifecycle_state'] = 'failed';
 $gen_db->sessions[2]['active_source_id'] = null;
 $gen_db->sessions[2]['completed_at'] = $timestamp;
 source_folder_store_same( true, $gen_store->should_list( array( 'source_id' => 5, 'locator' => 'books/gen', 'observed_change_tag' => 'gen-tag', 'context' => $reliable_context ) ), 'a failed generation three scan lists the same observed tag' );
+
+// A vanished shared mount replaced by an ordinary folder at the same locator is not fenced after promotion.
+$return_db = new Source_Folder_Store_Fake_WPDB();
+$return_db->seed_source( 5, 2 );
+$return_db->seed_session( 1, 'scan_v1_return_one', 5, 2, 'active', $timestamp );
+$return_store = $make_store( $return_db );
+$return_stage = $return_store->stage(
+	array(
+		'scan_ref' => 'scan_v1_return_one',
+		'folders'  => array(
+			array( 'locator' => 'books', 'parent_locator' => null, 'change_tag' => 'return-root', 'mount_kind' => null ),
+			array( 'locator' => 'books/return', 'parent_locator' => 'books', 'change_tag' => 'return-mount', 'mount_kind' => 'shared' ),
+		),
+	)
+);
+source_folder_store_same( 'ok', $return_stage['state'], 'the vanished-mount baseline stages' );
+$return_db->sessions[1]['lifecycle_state'] = 'completed';
+$return_db->sessions[1]['active_source_id'] = null;
+$return_db->sessions[1]['completed_at'] = $timestamp;
+source_folder_store_same( 'ok', $return_store->promote( array( 'scan_ref' => 'scan_v1_return_one' ) )['state'], 'the vanished-mount baseline promotes' );
+source_folder_store_same( 1, $return_db->folder_by_locator( 5, 'books' )['contains_unreliable_mount'], 'the mount fences its ancestor before vanishing' );
+source_folder_store_same( 'vanished', $return_store->mark_vanished( array( 'source_id' => 5, 'locator' => 'books/return' ) )['folder']['folder_state'], 'the shared mount folder vanishes' );
+$return_db->seed_session( 2, 'scan_v1_return_two', 5, 2, 'active', $timestamp );
+$return_stage_two = $return_store->stage(
+	array(
+		'scan_ref' => 'scan_v1_return_two',
+		'folders'  => array(
+			array( 'locator' => 'books', 'parent_locator' => null, 'change_tag' => 'return-root', 'mount_kind' => null ),
+			array( 'locator' => 'books/return', 'parent_locator' => 'books', 'change_tag' => 'return-ordinary', 'mount_kind' => null ),
+		),
+	)
+);
+source_folder_store_same( 'ok', $return_stage_two['state'], 'the returning ordinary folder stages' );
+source_folder_store_same( null, $return_db->folder_by_locator( 5, 'books/return' )['mount_kind'], 'a returning vanished folder takes its mount kind from the returning observation' );
+$return_db->sessions[2]['lifecycle_state'] = 'completed';
+$return_db->sessions[2]['active_source_id'] = null;
+$return_db->sessions[2]['completed_at'] = $timestamp;
+source_folder_store_same( 'ok', $return_store->promote( array( 'scan_ref' => 'scan_v1_return_two' ) )['state'], 'the returning folder promotes' );
+source_folder_store_same( 0, $return_db->folder_by_locator( 5, 'books/return' )['contains_unreliable_mount'], 'the returning ordinary folder is not fenced' );
+source_folder_store_same( 0, $return_db->folder_by_locator( 5, 'books' )['contains_unreliable_mount'], 'the returning ordinary folder leaves its ancestor unfenced' );
+source_folder_store_same( false, $return_store->should_list( array( 'source_id' => 5, 'locator' => 'books', 'observed_change_tag' => 'return-root', 'context' => $reliable_context ) ), 'the ancestor prunes after the vanished mount returns as an ordinary folder' );
+
+// Staging and promotion serialise on the source row: a stage committed after a promotion's fence calculation
+// cannot be overwritten by that promotion's stale zero.
+$lock_db = new Source_Folder_Store_Fake_WPDB();
+$lock_db->seed_source( 5, 2 );
+$lock_db->seed_session( 1, 'scan_v1_lock_owner', 5, 2, 'active', $timestamp );
+$lock_store = $make_store( $lock_db );
+$lock_stage_one = $lock_store->stage(
+	array(
+		'scan_ref' => 'scan_v1_lock_owner',
+		'folders'  => array(
+			array( 'locator' => 'books', 'parent_locator' => null, 'change_tag' => 'lock-root', 'mount_kind' => null ),
+			array( 'locator' => 'books/mount', 'parent_locator' => 'books', 'change_tag' => 'lock-mount', 'mount_kind' => 'shared' ),
+		),
+	)
+);
+source_folder_store_same( 'ok', $lock_stage_one['state'], 'the serialisation baseline stages' );
+$lock_db->sessions[1]['lifecycle_state'] = 'completed';
+$lock_db->sessions[1]['active_source_id'] = null;
+$lock_db->sessions[1]['completed_at'] = $timestamp;
+source_folder_store_same( 'ok', $lock_store->promote( array( 'scan_ref' => 'scan_v1_lock_owner' ) )['state'], 'the serialisation baseline promotes' );
+source_folder_store_same( 'vanished', $lock_store->mark_vanished( array( 'source_id' => 5, 'locator' => 'books/mount' ) )['folder']['folder_state'], 'the serialisation mount vanishes' );
+$lock_stage_in_callback = false;
+$lock_db->before_flag_write = static function ( int $id, int $target ) use ( &$lock_stage_in_callback, $lock_db ): void {
+	if ( 0 !== $target || $lock_stage_in_callback ) {
+		return;
+	}
+	if ( ! $lock_db->source_locked ) {
+		// Model scan B's stage committing between A's fence calculation and its write.
+		$lock_stage_in_callback = true;
+		foreach ( $lock_db->folders as $folder_id => $folder_row ) {
+			if ( 'books/mount' === $folder_row['locator_ref'] ) {
+				$folder_row['folder_state'] = 'present';
+				$folder_row['mount_kind'] = 'shared';
+				$folder_row['last_listed_scan_id'] = 99;
+				$folder_row['staged_scan_id'] = 99;
+				$lock_db->folders[ $folder_id ] = $folder_row;
+			}
+		}
+		$lock_db->folders[ $id ]['contains_unreliable_mount'] = 1;
+	}
+};
+$lock_retry = $lock_store->promote( array( 'scan_ref' => 'scan_v1_lock_owner' ) );
+source_folder_store_same( 'ok', $lock_retry['state'], 'the completed scan promotion retry succeeds' );
+$lock_db->before_flag_write = null;
+if ( ! $lock_stage_in_callback ) {
+	$lock_db->seed_session( 2, 'scan_v1_lock_scan_b', 5, 2, 'active', $timestamp );
+	$lock_b = $lock_store->stage(
+		array(
+			'scan_ref' => 'scan_v1_lock_scan_b',
+			'folders'  => array(
+				array( 'locator' => 'books', 'parent_locator' => null, 'change_tag' => 'lock-root', 'mount_kind' => null ),
+				array( 'locator' => 'books/mount', 'parent_locator' => 'books', 'change_tag' => 'lock-mount', 'mount_kind' => 'shared' ),
+			),
+		)
+	);
+	source_folder_store_same( 'ok', $lock_b['state'], 'scan B stages its new mount after the promotion commits' );
+	$lock_recalc = $lock_store->promote( array( 'scan_ref' => 'scan_v1_lock_owner' ) );
+	source_folder_store_same( 'ok', $lock_recalc['state'], 'recalculation after scan B stages succeeds' );
+}
+source_folder_store_same( 1, $lock_db->folder_by_locator( 5, 'books' )['contains_unreliable_mount'], 'a stage after the fence calculation cannot be overwritten by a stale zero' );
+source_folder_store_same( true, $lock_store->should_list( array( 'source_id' => 5, 'locator' => 'books', 'observed_change_tag' => 'lock-root', 'context' => $reliable_context ) ), 'the ancestor stays fenced after a staged mount commits' );
+
+// A vanished folder that returns drops its old promoted tag: the same observed tag cannot prune it until
+// a completed scan promotes the new tag.
+$tag_db = new Source_Folder_Store_Fake_WPDB();
+$tag_db->seed_source( 5, 2 );
+$tag_db->seed_session( 1, 'scan_v1_tag_owner', 5, 2, 'active', $timestamp );
+$tag_store = $make_store( $tag_db );
+$tag_stage_one = $tag_store->stage(
+	array(
+		'scan_ref' => 'scan_v1_tag_owner',
+		'folders'  => array(
+			array( 'locator' => 'books', 'parent_locator' => null, 'change_tag' => 'tag-root', 'mount_kind' => null ),
+			array( 'locator' => 'books/returned', 'parent_locator' => 'books', 'change_tag' => 'tag-returned', 'mount_kind' => 'shared' ),
+		),
+	)
+);
+source_folder_store_same( 'ok', $tag_stage_one['state'], 'the returning-tag baseline stages' );
+$tag_db->sessions[1]['lifecycle_state'] = 'completed';
+$tag_db->sessions[1]['active_source_id'] = null;
+$tag_db->sessions[1]['completed_at'] = $timestamp;
+source_folder_store_same( 'ok', $tag_store->promote( array( 'scan_ref' => 'scan_v1_tag_owner' ) )['state'], 'the returning-tag baseline promotes' );
+source_folder_store_same( 'vanished', $tag_store->mark_vanished( array( 'source_id' => 5, 'locator' => 'books/returned' ) )['folder']['folder_state'], 'the tagged mount folder vanishes' );
+$tag_db->seed_session( 2, 'scan_v1_tag_clear', 5, 2, 'active', $timestamp );
+source_folder_store_same( 'ok', $tag_store->stage( array( 'scan_ref' => 'scan_v1_tag_clear', 'folders' => array( array( 'locator' => 'books', 'parent_locator' => null, 'change_tag' => 'tag-root', 'mount_kind' => null ) ) ) )['state'], 'the post-vanish listing stages' );
+$tag_db->sessions[2]['lifecycle_state'] = 'completed';
+$tag_db->sessions[2]['active_source_id'] = null;
+$tag_db->sessions[2]['completed_at'] = $timestamp;
+source_folder_store_same( 'ok', $tag_store->promote( array( 'scan_ref' => 'scan_v1_tag_clear' ) )['state'], 'the post-vanish listing promotes' );
+source_folder_store_same( 0, $tag_db->folder_by_locator( 5, 'books/returned' )['contains_unreliable_mount'], 'the vanished mount fence clears before the folder returns' );
+$tag_db->seed_session( 3, 'scan_v1_tag_return', 5, 2, 'active', $timestamp );
+$tag_return_stage = $tag_store->stage(
+	array(
+		'scan_ref' => 'scan_v1_tag_return',
+		'folders'  => array(
+			array( 'locator' => 'books', 'parent_locator' => null, 'change_tag' => 'tag-root', 'mount_kind' => null ),
+			array( 'locator' => 'books/returned', 'parent_locator' => 'books', 'change_tag' => 'tag-returned', 'mount_kind' => null ),
+		),
+	)
+);
+source_folder_store_same( 'ok', $tag_return_stage['state'], 'the vanished folder returns with no mount and the same tag' );
+source_folder_store_same( null, $tag_db->folder_by_locator( 5, 'books/returned' )['change_tag_fingerprint'], 'a returning vanished folder drops its old promoted tag' );
+source_folder_store_same( true, $tag_store->should_list( array( 'source_id' => 5, 'locator' => 'books/returned', 'observed_change_tag' => 'tag-returned', 'context' => $reliable_context ) ), 'a returning vanished folder is not pruned on its old tag' );
+$tag_db->sessions[3]['lifecycle_state'] = 'completed';
+$tag_db->sessions[3]['active_source_id'] = null;
+$tag_db->sessions[3]['completed_at'] = $timestamp;
+source_folder_store_same( 'ok', $tag_store->promote( array( 'scan_ref' => 'scan_v1_tag_return' ) )['state'], 'the returning folder promotes its new tag' );
+source_folder_store_same( false, $tag_store->should_list( array( 'source_id' => 5, 'locator' => 'books/returned', 'observed_change_tag' => 'tag-returned', 'context' => $reliable_context ) ), 'the returning folder prunes again after a completed scan promotes' );
 
 fwrite( STDOUT, "Stateful source folder store contract tests passed.\n" );

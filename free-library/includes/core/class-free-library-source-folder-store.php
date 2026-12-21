@@ -133,6 +133,9 @@ final class Free_Library_Source_Folder_Store {
 			if ( 'active' !== $session['row']['lifecycle_state'] || $session['row']['active_source_id'] !== $session['row']['source_id'] ) {
 				return $this->abort( 'scan_not_active', 'conflict' );
 			}
+			if ( ! $this->lock_source( $tables, $session['row']['source_id'] ) ) {
+				return $this->abort( 'transient_failure', 'unavailable' );
+			}
 			if ( array() === $validated['folders'] ) {
 				if ( ! $this->rollback() ) {
 					return self::failure( 'rollback_unconfirmed', 'unavailable' );
@@ -238,6 +241,9 @@ final class Free_Library_Source_Folder_Store {
 			}
 			if ( 'completed' !== $session['row']['lifecycle_state'] ) {
 				return $this->abort( 'scan_not_completed', 'conflict' );
+			}
+			if ( ! $this->lock_source( $tables, $session['row']['source_id'] ) ) {
+				return $this->abort( 'transient_failure', 'unavailable' );
 			}
 			$promoted = 0;
 			$after    = 0;
@@ -356,6 +362,9 @@ final class Free_Library_Source_Folder_Store {
 			return self::failure( 'transient_failure', 'unavailable' );
 		}
 		try {
+			if ( ! $this->lock_source( $tables, (int) $command['source_id'] ) ) {
+				return $this->abort( 'transient_failure', 'unavailable' );
+			}
 			$folder = $this->folder_by_locator( $tables, (int) $command['source_id'], $command['locator'], true );
 			if ( false === $folder ) {
 				return $this->abort( 'transient_failure', 'unavailable' );
@@ -452,11 +461,17 @@ final class Free_Library_Source_Folder_Store {
 		}
 		$next_revision   = $current['revision'] + 1;
 		$same_generation = $current['source_configuration_generation'] === $session['source_configuration_generation'];
+		$was_vanished    = 'vanished' === $current['folder_state'];
 		$mount_argument  = null === $folder['mount_kind'] ? '' : $folder['mount_kind'];
-		if ( $same_generation ) {
-			// Within one generation a mount observation may set mount_kind but
-			// never clear it; only a generation change or a vanished folder resets it.
+		if ( $same_generation && ! $was_vanished ) {
+			// Within one generation a present folder's mount observation may set
+			// mount_kind but never clear it.
 			$sql  = "UPDATE {$tables['folders']} SET source_configuration_generation = %d, locator_ref = %s, folder_state = 'present', staged_change_tag_fingerprint = NULLIF(%s, ''), staged_scan_id = %d, mount_kind = COALESCE(NULLIF(%s, ''), mount_kind), last_listed_scan_id = %d, revision = %d, updated_at = %s WHERE id = %d AND revision = %d";
+			$args = array( $session['source_configuration_generation'], $folder['locator'], null === $staged_tag ? '' : $staged_tag, $session['id'], $mount_argument, $session['id'], $next_revision, $timestamp, $current['id'], $current['revision'] );
+		} elseif ( $same_generation ) {
+			// A vanished folder that returns is a new resource for pruning: it takes
+			// its mount kind from the returning observation and drops its old promoted tag.
+			$sql  = "UPDATE {$tables['folders']} SET source_configuration_generation = %d, locator_ref = %s, folder_state = 'present', change_tag_fingerprint = NULL, staged_change_tag_fingerprint = NULLIF(%s, ''), staged_scan_id = %d, mount_kind = NULLIF(%s, ''), last_listed_scan_id = %d, revision = %d, updated_at = %s WHERE id = %d AND revision = %d";
 			$args = array( $session['source_configuration_generation'], $folder['locator'], null === $staged_tag ? '' : $staged_tag, $session['id'], $mount_argument, $session['id'], $next_revision, $timestamp, $current['id'], $current['revision'] );
 		} else {
 			// A new source generation resets the promoted tag and mount baseline.
@@ -466,7 +481,7 @@ final class Free_Library_Source_Folder_Store {
 		if ( ! $this->write( $sql, $args ) ) {
 			return null;
 		}
-		if ( ! $same_generation ) {
+		if ( ! $same_generation || $was_vanished ) {
 			$current['change_tag_fingerprint'] = null;
 			$current['mount_kind']             = $folder['mount_kind'];
 		} elseif ( null !== $folder['mount_kind'] ) {
@@ -535,6 +550,21 @@ final class Free_Library_Source_Folder_Store {
 			}
 		}
 		return true;
+	}
+
+	/**
+	 * Serialise stage, promote and mark_vanished on the source's own row.
+	 *
+	 * Every mutating folder transaction takes this lock before reading any
+	 * folder row, so staging and promotion cannot interleave their reads and
+	 * commits across different session-row locks.
+	 *
+	 * @param array<string,string> $tables Constructed canonical table mappings.
+	 * @param int                  $source_id Source identity.
+	 */
+	private function lock_source( array $tables, int $source_id ): bool {
+		$row = $this->row( "SELECT id FROM {$tables['sources']} WHERE id = %d LIMIT 1 FOR UPDATE", array( $source_id ) );
+		return is_array( $row ) && array( 'id' ) === array_keys( $row ) && self::positive_int( $row['id'] ) === $source_id;
 	}
 
 	/**

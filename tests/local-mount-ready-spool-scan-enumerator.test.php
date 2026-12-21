@@ -96,7 +96,7 @@ final class Ready_Spool_Fake_Scan_Store
         $this->session['counts'] = $nextCounts;
         if ($this->apply_commits_then_unavailable_once) {
             $this->apply_commits_then_unavailable_once = false;
-            return array('schema_version' => 1, 'state' => 'unavailable', 'session' => null, 'reason_code' => 'transient_failure');
+            return array('schema_version' => 1, 'state' => 'unavailable', 'session' => null, 'active_scan_ref' => null, 'reason_code' => 'transient_failure');
         }
         return null !== $this->apply_override ? $this->apply_override : $this->result();
     }
@@ -617,6 +617,15 @@ try {
     ready_spool_assert(false, 'Directory listing seams must not be accepted by the cursor-v3 constructor.');
 } catch (InvalidArgumentException $expected) {
 }
+
+$busyFixture = ready_spool_fixture($allowlist, $sourceUuid, $scanRef, 'library', null, array('normal.txt'), 'spool_v1_cdcdcdcd-cdcd-4dcd-8dcd-cdcdcdcdcdcd');
+$busyFixture['scan']->apply_override = array('schema_version' => 1, 'state' => 'conflict', 'session' => null, 'active_scan_ref' => 'scan_v1_activeholder', 'reason_code' => 'scan_in_progress');
+$busyResult = $busyFixture['enumerator']->enumerate_page($busyFixture['request']);
+ready_spool_assert('conflict' === $busyResult['state'] && 'scan_in_progress' === $busyResult['reason_code'] && 'scan_v1_activeholder' === ($busyResult['active_scan_ref'] ?? null) && null === $busyResult['session'], 'A store scan_in_progress failure reaches the caller with its state, reason and active_scan_ref.');
+$staleFixture = ready_spool_fixture($allowlist, $sourceUuid, $scanRef, 'library', null, array('normal.txt'), 'spool_v1_cececece-cece-4ece-8ece-cececececece');
+$staleFixture['scan']->apply_override = array('schema_version' => 1, 'state' => 'conflict', 'session' => null, 'active_scan_ref' => null, 'reason_code' => 'stale_session');
+$staleResult = $staleFixture['enumerator']->enumerate_page($staleFixture['request']);
+ready_spool_assert('conflict' === $staleResult['state'] && 'stale_session' === $staleResult['reason_code'] && array_key_exists('active_scan_ref', $staleResult) && null === $staleResult['active_scan_ref'], 'A store stale_session failure reaches the caller with its state and reason.');
 
 unlink($root . '/link');
 unlink($root . '/normal.txt');

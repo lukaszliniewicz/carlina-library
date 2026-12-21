@@ -250,7 +250,8 @@ storage; scans never publish, never delete and never rewrite an item they create
 
 One gate comes before any source writer or worker is registered: the source registry, the
 analysis store and the journals are shown to behave correctly when a commit or a rollback fails
-or throws. The present tests do not show that for a failed rollback.
+or throws. Done in December 2026: their tests cover a rollback that returns false or throws, and
+an unconfirmed rollback blocks further writes on that instance.
 
 The step ends with a short disposition of the import machinery built earlier: what the journey
 uses, what stays experimental and why, and what could be removed. Removing any of it needs the

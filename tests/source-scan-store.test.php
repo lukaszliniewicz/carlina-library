@@ -227,6 +227,13 @@ final class Source_Scan_Store_Fake_WPDB {
 			$row['source_configuration_generation'] = (int) $args[0]; $row['locator_ref'] = $args[1]; $row['locator_fingerprint'] = $args[2]; $row['observation_revision'] = (int) $args[3]; $row['observation_state'] = 'available'; $row['display_name'] = $args[4]; $row['media_type'] = '' === $args[5] ? null : $args[5]; $row['size_bytes'] = null === $args[6] ? null : (int) $args[6]; $row['modified_at'] = '' === $args[7] ? null : $args[7]; $row['etag_fingerprint'] = '' === $args[8] ? null : $args[8]; $row['checksum_algorithm'] = '' === $args[9] ? null : $args[9]; $row['checksum_fingerprint'] = '' === $args[10] ? null : $args[10]; $row['last_observed_at'] = $args[11]; $row['updated_at'] = $args[12];
 			$this->objects[ $id ] = $row; ++$this->write_count; return 1;
 		}
+		if ( 'membership_update' === $which ) {
+			$entry_id = (int) $args[2];
+			$row = $this->entries[ $entry_id ] ?? null;
+			if ( ! is_array( $row ) || (int) $row['scan_id'] !== (int) $args[3] || (int) $row['source_object_id'] !== (int) $args[4] || 'observed' !== $row['entry_state'] ) { return 0; }
+			$row['source_object_observation_revision'] = (int) $args[0]; $row['evidence_fingerprint'] = $args[1]; $this->entries[ $entry_id ] = $row;
+			++$this->write_count; return 1;
+		}
 		if ( 'membership_insert' === $which ) {
 			$scan_id = (int) $args[0]; $object_id = (int) $args[2];
 			foreach ( $this->entries as $row ) { if ( (int) $row['scan_id'] === $scan_id && (int) $row['source_object_id'] === $object_id ) { return 0; } }
@@ -277,6 +284,15 @@ final class Source_Scan_Store_Fake_WPDB {
 		$prepared = $this->prepared[ $query ] ?? null;
 		if ( ! is_array( $prepared ) ) { $this->last_error = 'unexpected row query'; return null; }
 		$sql = $prepared['query']; $args = $prepared['args'];
+		if ( false !== strpos( $sql, "( lifecycle_state = 'active' OR ( lifecycle_state IN ('completed', 'failed') AND completed_at >= %s ) )" ) ) {
+			foreach ( $this->sessions as $session ) {
+				if ( (int) $session['source_id'] !== (int) $args[0] || (int) $session['id'] === (int) $args[1] ) { continue; }
+				if ( 'active' === $session['lifecycle_state'] || ( in_array( $session['lifecycle_state'], array( 'completed', 'failed' ), true ) && null !== $session['completed_at'] && strcmp( $session['completed_at'], (string) $args[2] ) >= 0 ) ) {
+					return array( 'scan_ref' => $session['scan_ref'] );
+				}
+			}
+			return null;
+		}
 		if ( false !== strpos( $sql, "AND lifecycle_state IN ('completed', 'failed') AND completed_at >= %s" ) ) {
 			foreach ( $this->sessions as $session ) {
 				if ( (int) $session['source_id'] === (int) $args[0] && (int) $session['id'] !== (int) $args[1] && in_array( $session['lifecycle_state'], array( 'completed', 'failed' ), true ) && null !== $session['completed_at'] && strcmp( $session['completed_at'], (string) $args[2] ) >= 0 ) {
@@ -332,6 +348,14 @@ final class Source_Scan_Store_Fake_WPDB {
 		}
 		if ( false !== strpos( $sql, 'SELECT e.scan_id, e.entry_fingerprint, e.source_object_id, e.source_object_observation_revision, e.entry_state, e.evidence_fingerprint, e.reason_code, e.created_at, o.object_uuid FROM' ) ) {
 			foreach ( $this->entries as $entry ) { $object = $this->objects[ (int) $entry['source_object_id'] ] ?? null; if ( is_array( $object ) && (int) $entry['scan_id'] === (int) $args[0] && (int) $object['source_id'] === (int) $args[1] && $object['identity_kind'] === $args[2] && $object['identity_fingerprint'] === $args[3] ) { return array( 'scan_id' => $entry['scan_id'], 'entry_fingerprint' => $entry['entry_fingerprint'], 'source_object_id' => $entry['source_object_id'], 'source_object_observation_revision' => $entry['source_object_observation_revision'], 'entry_state' => $entry['entry_state'], 'evidence_fingerprint' => $entry['evidence_fingerprint'], 'reason_code' => $entry['reason_code'], 'created_at' => $entry['created_at'], 'object_uuid' => $object['object_uuid'] ); } }
+			return null;
+		}
+		if ( false !== strpos( $sql, 'SELECT id, scan_id, entry_fingerprint, source_object_id, source_object_observation_revision, entry_state, evidence_fingerprint, reason_code, created_at FROM wp_free_library_source_scan_entries WHERE scan_id = %d AND source_object_id = %d' ) ) {
+			foreach ( $this->entries as $entry ) {
+				if ( (int) $entry['scan_id'] === (int) $args[0] && (int) $entry['source_object_id'] === (int) $args[1] ) {
+					return array( 'id' => $entry['id'], 'scan_id' => $entry['scan_id'], 'entry_fingerprint' => $entry['entry_fingerprint'], 'source_object_id' => $entry['source_object_id'], 'source_object_observation_revision' => $entry['source_object_observation_revision'], 'entry_state' => $entry['entry_state'], 'evidence_fingerprint' => $entry['evidence_fingerprint'], 'reason_code' => $entry['reason_code'], 'created_at' => $entry['created_at'] );
+				}
+			}
 			return null;
 		}
 		if ( false !== strpos( $sql, 'SELECT scan_id, entry_fingerprint, source_object_id, source_object_observation_revision, entry_state, evidence_fingerprint, reason_code, created_at FROM' ) ) {
@@ -403,6 +427,7 @@ final class Source_Scan_Store_Fake_WPDB {
 		if ( 0 === strpos( $sql, 'UPDATE ' ) && false !== strpos( $sql, 'SET last_observed_at' ) ) { return 'object_touch'; }
 		if ( 0 === strpos( $sql, 'UPDATE ' ) && false !== strpos( $sql, 'source_configuration_generation = %d' ) ) { return 'object_update'; }
 		if ( 0 === strpos( $sql, 'UPDATE ' ) && false !== strpos( $sql, 'active_source_id = NULL' ) ) { return 'session_terminal_cas'; }
+		if ( 0 === strpos( $sql, 'UPDATE ' ) && false !== strpos( $sql, 'SET source_object_observation_revision = %d, evidence_fingerprint = %s' ) ) { return 'membership_update'; }
 		if ( 0 === strpos( $sql, 'UPDATE ' ) && false !== strpos( $sql, 'cursor_state = %s' ) ) { return 'session_page_cas'; }
 		return null;
 	}
@@ -1078,6 +1103,43 @@ $unseen_three = $bulk_store->unseen_objects( array( 'schema_version' => 1, 'scan
 source_scan_store_same( 49, count( $unseen_three['objects'] ), 'the final unseen page returns the remainder' );
 source_scan_store_same( null, $unseen_three['next_after_id'], 'a short unseen page has no cursor' );
 
+// unseen_objects refuses a scan whose handoff was superseded by a later session of the source.
+$superseded_db   = new Source_Scan_Store_Fake_WPDB();
+$superseded_db->seed_source( $source_uuid );
+$superseded_now  = '2026-12-21 11:00:00';
+$superseded_uuid = 0;
+$superseded_store = new Free_Library_Source_Scan_Store(
+	$superseded_db,
+	'wp_',
+	$schema_ready,
+	static function () use ( &$superseded_uuid ) {
+		++$superseded_uuid;
+		return sprintf( '66666666-6666-4666-8666-%012x', $superseded_uuid );
+	},
+	static function () use ( &$superseded_now ) {
+		return $superseded_now;
+	}
+);
+$superseded_s_ref  = 'scan_v1_superseded_base';
+$superseded_s      = $superseded_store->create_session( $create_request( $superseded_s_ref ) );
+$superseded_s_page = $superseded_store->apply_discovery_page( $discovery_page( $superseded_s_ref, 1, $superseded_s['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/superseded-base.pdf' ) ), array() ) );
+$superseded_s_done = $superseded_store->complete_session( array( 'schema_version' => 1, 'scan_ref' => $superseded_s_ref, 'expected_revision' => 2, 'expected_cursor_fingerprint' => $superseded_s_page['session']['cursor_fingerprint'], 'actor' => 7 ) );
+source_scan_store_same( 'ok', $superseded_s_done['state'], 'the base scan completes' );
+$superseded_now = '2026-12-21 11:00:01';
+$superseded_t_ref  = 'scan_v1_superseded_later';
+$superseded_t      = $superseded_store->create_session( $create_request( $superseded_t_ref ) );
+$superseded_t_page = $superseded_store->apply_discovery_page( $discovery_page( $superseded_t_ref, 1, $superseded_t['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/superseded-missed.pdf' ) ), array() ) );
+source_scan_store_same( 'ok', $superseded_t_page['state'], 'the later scan sights an object the base scan missed' );
+$superseded_while_active = $superseded_store->unseen_objects( array( 'schema_version' => 1, 'scan_ref' => $superseded_s_ref, 'after_id' => 0, 'limit' => 100 ) );
+source_scan_store_same( 'superseded', $superseded_while_active['reason_code'], 'unseen_objects refuses while a later session is active' );
+source_scan_store_same( 'conflict', $superseded_while_active['state'], 'the superseded refusal is a conflict' );
+$superseded_now = '2026-12-21 11:00:02';
+$superseded_t_failed = $superseded_store->fail_session( array( 'schema_version' => 1, 'scan_ref' => $superseded_t_ref, 'expected_revision' => 2, 'expected_cursor_fingerprint' => $superseded_t_page['session']['cursor_fingerprint'], 'actor' => 7 ) );
+source_scan_store_same( 'ok', $superseded_t_failed['state'], 'the later scan fails after its sighting' );
+$superseded_after_fail = $superseded_store->unseen_objects( array( 'schema_version' => 1, 'scan_ref' => $superseded_s_ref, 'after_id' => 0, 'limit' => 100 ) );
+source_scan_store_same( 'superseded', $superseded_after_fail['reason_code'], 'unseen_objects refuses after a later failed scan sighted an object' );
+source_scan_store_same( 'conflict', $superseded_after_fail['state'], 'the post-failure superseded refusal is a conflict' );
+
 // A second sighting of one object in a scan is a finding, never a page or scan failure.
 $double_db = new Source_Scan_Store_Fake_WPDB();
 $double_db->seed_source( $source_uuid );
@@ -1186,6 +1248,43 @@ $evidence_retry = $evidence_store->apply_discovery_page( $discovery_page( $evide
 source_scan_store_same( 'conflict', $evidence_retry['state'], 'a retry with different evidence for a stored entry is refused' );
 source_scan_store_same( 'conflict', $evidence_retry['reason_code'], 'the different-evidence retry is a conflict' );
 source_scan_store_same( $evidence_writes, $evidence_db->write_count, 'the refused different-evidence retry writes nothing' );
+
+// A later page that sights an already-entered object with different evidence records the change,
+// the entry follows the latest sighting, and the exact retry of that later page is a no-write replay.
+$later_db = new Source_Scan_Store_Fake_WPDB();
+$later_db->seed_source( $source_uuid );
+$later_store = $make_store( $later_db );
+$later_ref   = 'scan_v1_later_sighting';
+$later       = $later_store->create_session( $create_request( $later_ref ) );
+$later_page_one = $later_store->apply_discovery_page( $discovery_page( $later_ref, 1, $later['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/later.pdf' ) ), array() ) );
+source_scan_store_same( 'ok', $later_page_one['state'], 'the first sighting page is accepted' );
+$later_page_two_request = array(
+	'schema_version'              => 1,
+	'scan_ref'                    => $later_ref,
+	'expected_revision'           => 2,
+	'expected_cursor_fingerprint' => $later_page_one['session']['cursor_fingerprint'],
+	'expected_counts'             => array( 'examined_count' => 1, 'observed_count' => 1, 'finding_count' => 0 ),
+	'next_cursor'                 => $done_cursor,
+	'observations'                => array( $observation( 'books/later.pdf', str_repeat( 'c', 64 ) ) ),
+	'findings'                    => array(),
+	'actor'                       => 7,
+);
+$later_page_two = $later_store->apply_discovery_page( $later_page_two_request );
+source_scan_store_same( 'ok', $later_page_two['state'], 'a later page with different evidence for an entered object is accepted' );
+source_scan_store_same( 2, $later_db->objects[1]['observation_revision'], 'the later sighting advances the object observation revision' );
+$later_entry = null;
+foreach ( $later_db->entries as $entry ) {
+	if ( (int) $entry['scan_id'] === $later_db->session_id( $later_ref ) && 1 === (int) $entry['source_object_id'] ) {
+		$later_entry = $entry;
+	}
+}
+source_scan_store_assert( null !== $later_entry && 2 === $later_entry['source_object_observation_revision'] && hash( 'sha256', 'free-library/source-scan-entry/v1' . "\0" . $later_db->objects[1]['object_uuid'] ) === $later_entry['entry_fingerprint'], 'the scan entry follows the later sighting revision' );
+$later_entry_evidence = Free_Library_Source_Canonical_JSON::encode( array( 'source_uuid' => $source_uuid, 'source_configuration_generation' => 1, 'identity_kind' => 'source_locator', 'identity_fingerprint' => $later_db->objects[1]['identity_fingerprint'], 'source_locator' => 'books/later.pdf', 'locator_fingerprint' => $later_db->objects[1]['locator_fingerprint'], 'availability' => 'available', 'display_name' => 'later.pdf', 'media_type' => 'application/pdf', 'size_bytes' => 42, 'modified_at' => '2026-08-25 11:00:00', 'etag_fingerprint' => str_repeat( 'c', 64 ), 'checksum_algorithm' => null, 'checksum_fingerprint' => null ) );
+source_scan_store_same( $later_entry_evidence['fingerprint'], $later_entry['evidence_fingerprint'], 'the scan entry records the latest sighting evidence' );
+$later_writes = $later_db->write_count;
+$later_replay = $later_store->apply_discovery_page( $later_page_two_request );
+source_scan_store_same( 'ok', $later_replay['state'], 'the exact retry of the later changed page is accepted as a replay' );
+source_scan_store_same( $later_writes, $later_db->write_count, 'the later changed page replay writes nothing' );
 
 // A scan prepared before another session of the source finished has an unreliable unseen baseline.
 $stale_db    = new Source_Scan_Store_Fake_WPDB();

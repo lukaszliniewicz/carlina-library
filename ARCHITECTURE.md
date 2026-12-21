@@ -323,7 +323,8 @@ their value as constraints for whatever is switched on:
   supervised process with a kill deadline.
 - Before any source writer or worker is registered, the source registry, the analysis store and
   the journals must be shown to behave correctly when a commit or a rollback fails or throws.
-  The present tests do not show that for a failed rollback.
+  Their tests cover both since December 2026: a rollback that returns false or throws blocks the
+  instance instead of passing for a clean one.
 
 **Direction.** Folder import: point at an allowed folder, review what was found, get draft
 items. Then Nextcloud, read-only over WebDAV, with the originals left in place: sign-in by
@@ -506,9 +507,10 @@ The project's names and logos need a trade mark policy separate from the softwar
 
 The public repository is a new one that started from a clean tree. At first it received an
 export of each release train, built from that classification; since 20 December 2026
-development happens in it and operator records live outside the tree. The audit guards every
-pull request and every push to `main` in CI, and every local push once `npm run hooks:install`
-has installed the pre-push hook.
+development happens in it and operator records live outside the tree. CI runs the public
+documentation audit and the public tree guard on every pull request and every push to `main`.
+Locally, the pre-push hook that `npm run hooks:install` installs runs the guard only (private
+patterns, identities and generic checks on the tree and the pushed commits), not the audit.
 
 ## Portability and interoperability
 

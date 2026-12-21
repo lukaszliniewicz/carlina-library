@@ -86,7 +86,7 @@ final class Local_Enumerator_Fake_Scan_Store
     public function load_cursor(array $request): array
     {
         if ($request['revision'] !== $this->session['revision'] || $request['cursor_fingerprint'] !== $this->session['cursor_fingerprint']) {
-            return array('schema_version' => 1, 'state' => 'conflict', 'session' => null, 'reason_code' => 'conflict');
+            return array('schema_version' => 1, 'state' => 'conflict', 'session' => null, 'active_scan_ref' => null, 'reason_code' => 'conflict');
         }
         return array('schema_version' => 1, 'state' => 'ok', 'cursor' => $this->cursor, 'cursor_fingerprint' => $this->session['cursor_fingerprint'], 'reason_code' => 'accepted');
     }
@@ -181,7 +181,7 @@ $hostileStore->inspect_override = array('schema_version' => 1, 'state' => 'ok', 
 $hostileEnumerator = new Free_Library_Local_Mount_Scan_Enumerator($sourceUuid, 1, 'library', $allowlist, $hostileStore);
 $hostileResult = $hostileEnumerator->enumerate_page(array('schema_version' => 1, 'scan_ref' => $scanRef, 'expected_revision' => 1, 'expected_cursor_fingerprint' => $hostileStore->session['cursor_fingerprint'], 'actor' => 7, 'limit' => 1));
 local_enumerator_assert('unavailable' === $hostileResult['state'] && null === $hostileResult['session'] && 'transient_failure' === $hostileResult['reason_code'] && 0 === $hostileStore->apply_calls && false === strpos(json_encode($hostileResult, JSON_THROW_ON_ERROR), $root), 'A malformed successful store descriptor must become one redacted finite failure before traversal.');
-$hostileStore->inspect_override = array('schema_version' => 1, 'state' => 'conflict', 'session' => array('configured_path' => $root), 'reason_code' => 'conflict');
+$hostileStore->inspect_override = array('schema_version' => 1, 'state' => 'conflict', 'session' => array('configured_path' => $root), 'active_scan_ref' => null, 'reason_code' => 'conflict');
 $hostileNonOk = $hostileEnumerator->enumerate_page(array('schema_version' => 1, 'scan_ref' => $scanRef, 'expected_revision' => 1, 'expected_cursor_fingerprint' => $hostileStore->session['cursor_fingerprint'], 'actor' => 7, 'limit' => 1));
 local_enumerator_assert('unavailable' === $hostileNonOk['state'] && null === $hostileNonOk['session'] && false === strpos(json_encode($hostileNonOk, JSON_THROW_ON_ERROR), $root), 'A non-ok store result carrying a session must be rejected rather than reflected.');
 
@@ -459,5 +459,16 @@ local_enumerator_remove_tree($depthRoot);
 local_enumerator_remove_tree($visitRoot);
 local_enumerator_remove_tree($unreadableRoot);
 local_enumerator_remove_tree($driftRoot);
+$busyStore = new Local_Enumerator_Fake_Scan_Store($scanRef, $sourceUuid, 1, Free_Library_Local_Mount_Scan_Enumerator::initial_cursor());
+$busyStore->apply_override = array('schema_version' => 1, 'state' => 'conflict', 'session' => null, 'active_scan_ref' => 'scan_v1_activeholder', 'reason_code' => 'scan_in_progress');
+$busyEnumerator = new Free_Library_Local_Mount_Scan_Enumerator($sourceUuid, 1, 'library', $allowlist, $busyStore);
+$busyResult = $busyEnumerator->enumerate_page(array('schema_version' => 1, 'scan_ref' => $scanRef, 'expected_revision' => 1, 'expected_cursor_fingerprint' => $busyStore->session['cursor_fingerprint'], 'actor' => 7, 'limit' => 1));
+local_enumerator_assert('conflict' === $busyResult['state'] && 'scan_in_progress' === $busyResult['reason_code'] && 'scan_v1_activeholder' === ($busyResult['active_scan_ref'] ?? null) && null === $busyResult['session'], 'A store scan_in_progress failure reaches the caller with its state, reason and active_scan_ref.');
+$staleStore = new Local_Enumerator_Fake_Scan_Store($scanRef, $sourceUuid, 1, Free_Library_Local_Mount_Scan_Enumerator::initial_cursor());
+$staleStore->apply_override = array('schema_version' => 1, 'state' => 'conflict', 'session' => null, 'active_scan_ref' => null, 'reason_code' => 'stale_session');
+$staleEnumerator = new Free_Library_Local_Mount_Scan_Enumerator($sourceUuid, 1, 'library', $allowlist, $staleStore);
+$staleResult = $staleEnumerator->enumerate_page(array('schema_version' => 1, 'scan_ref' => $scanRef, 'expected_revision' => 1, 'expected_cursor_fingerprint' => $staleStore->session['cursor_fingerprint'], 'actor' => 7, 'limit' => 1));
+local_enumerator_assert('conflict' === $staleResult['state'] && 'stale_session' === $staleResult['reason_code'] && array_key_exists('active_scan_ref', $staleResult) && null === $staleResult['active_scan_ref'], 'A store stale_session failure reaches the caller with its state and reason.');
+
 local_enumerator_remove_tree($root);
 fwrite(STDOUT, "PASS: local mount scan enumerator contract\n");

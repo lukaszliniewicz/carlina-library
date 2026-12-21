@@ -196,8 +196,13 @@ final class Free_Library_Source_Scan_Store {
 	 * List the source's present objects not seen since the scan started.
 	 *
 	 * An object is seen in a scan when its last observation is at or after
-	 * the scan's creation. This read does not decide that an object is
-	 * missing: folder pruning and the missing brake belong to reconciliation.
+	 * the scan's creation. The read is a handoff for reconciliation run right
+	 * after completion: it refuses with a `superseded` conflict when another
+	 * session of the source is active, or completed or failed at or after this
+	 * scan's completion (the same second included), since that session's
+	 * sightings may have removed objects from this scan's list. This read does
+	 * not decide that an object is missing: folder pruning and the missing
+	 * brake belong to reconciliation.
 	 *
 	 * @param array<array-key,mixed> $request Exactly schema_version, scan_ref, after_id and limit.
 	 * @return array<string,mixed>
@@ -217,6 +222,13 @@ final class Free_Library_Source_Scan_Store {
 		}
 		if ( 'completed' !== $session['row']['lifecycle_state'] ) {
 			return self::failure( 'conflict', 'conflict' );
+		}
+		$superseding = $this->row( "SELECT scan_ref FROM {$tables['sessions']} WHERE source_id = %d AND id <> %d AND ( lifecycle_state = 'active' OR ( lifecycle_state IN ('completed', 'failed') AND completed_at >= %s ) ) ORDER BY id ASC LIMIT 1", array( $session['row']['source_id'], $session['row']['id'], $session['row']['completed_at'] ) );
+		if ( false === $superseding ) {
+			return self::failure( 'transient_failure', 'unavailable' );
+		}
+		if ( null !== $superseding ) {
+			return self::failure( 'superseded', 'conflict' );
 		}
 		$rows = $this->rows( "SELECT id, object_uuid, locator_ref, observation_state, observation_revision, last_observed_at FROM {$tables['objects']} WHERE source_id = %d AND observation_state = 'available' AND last_observed_at < %s AND id > %d ORDER BY id ASC LIMIT %d", array( $session['row']['source_id'], $session['row']['created_at'], (int) $request['after_id'], (int) $request['limit'] ) );
 		if ( null === $rows ) {
@@ -487,14 +499,34 @@ final class Free_Library_Source_Scan_Store {
 					return $this->abort( 'transient_failure', 'unavailable' );
 				}
 				if ( $existing_membership ) {
-					// A second sighting of one object in this scan records only the
-					// sighting: one object has at most one entry per scan, and the
-					// caller's finding carries the double sighting.
+					// One object has at most one entry per scan. A later sighting
+					// with the same evidence stays a touch; different evidence is a
+					// change, so the object advances and the entry follows the
+					// latest sighting in this scan.
 					$object = $this->read_object_for_identity( $tables, $session, $observation, true );
 					if ( null === $object ) {
 						return $this->abort( 'transient_failure', 'unavailable' );
 					}
-					$touch[ $object['id'] ] = $object['observation_revision'];
+					if ( hash_equals( $object['evidence_fingerprint'], $observation['evidence_fingerprint'] ) ) {
+						$touch[ $object['id'] ] = $object['observation_revision'];
+						continue;
+					}
+					$entry = $this->membership_for_object( $tables, $session, $object );
+					if ( null === $entry ) {
+						return $this->abort( 'transient_failure', 'unavailable' );
+					}
+					$changed = $this->upsert_observation( $tables, $session, $observation, $timestamp, true );
+					if ( null === $changed || true === ( $changed['unchanged'] ?? false ) || ! $this->update_membership( $tables, $entry, $changed, $observation['evidence_fingerprint'] ) ) {
+						return $this->abort( 'transient_failure', 'unavailable' );
+					}
+					unset( $touch[ $changed['id'] ] );
+					$memberships[ $changed['id'] ] = array(
+						'source_object_id'                   => $changed['id'],
+						'object_uuid'                        => $changed['object_uuid'],
+						'source_object_observation_revision' => $changed['observation_revision'],
+						'evidence_fingerprint'               => $observation['evidence_fingerprint'],
+						'created_at'                         => $entry['created_at'],
+					);
 					continue;
 				}
 				$object = $this->upsert_observation( $tables, $session, $observation, $timestamp, true );
@@ -508,7 +540,7 @@ final class Free_Library_Source_Scan_Store {
 					if ( ! $this->insert_membership( $tables, $session, $object, $observation['evidence_fingerprint'], $timestamp ) ) {
 						return $this->abort( 'transient_failure', 'unavailable' );
 					}
-					$memberships[] = array(
+					$memberships[ $object['id'] ] = array(
 						'source_object_id'                   => $object['id'],
 						'object_uuid'                        => $object['object_uuid'],
 						'source_object_observation_revision' => $object['observation_revision'],
@@ -639,6 +671,11 @@ final class Free_Library_Source_Scan_Store {
 	}
 	/**
 	 * Compare completed scan membership with current source evidence.
+	 *
+	 * For discovery pages this covers recorded members only (ADR-0034's
+	 * amendment): unchanged sightings write no membership row, so a `current`
+	 * result is not a whole-scan currency proof. Later changes to objects seen
+	 * unchanged are found by reconciliation.
 	 *
 	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
 	 * @return array<string,mixed>
@@ -1521,6 +1558,44 @@ final class Free_Library_Source_Scan_Store {
 		$entry_fingerprint = self::entry_fingerprint( $source_object['object_uuid'] );
 		$sql               = "INSERT INTO {$tables['entries']} (scan_id, entry_fingerprint, source_object_id, source_object_observation_revision, entry_state, evidence_fingerprint, reason_code, created_at) VALUES (%d, %s, %d, %d, 'observed', %s, NULL, %s)";
 		return $this->write( $sql, array( $session['id'], $entry_fingerprint, $source_object['id'], $source_object['observation_revision'], $evidence_fingerprint, $timestamp ) );
+	}
+
+	/**
+	 * Read and admit this scan's observed entry for one object under its lock.
+	 *
+	 * @param array<string,string>   $tables Constructed canonical table mappings.
+	 * @param array<array-key,mixed> $session Session record supplied by the owning operation.
+	 * @param array<array-key,mixed> $source_object Current normalized source object.
+	 * @return array<string,mixed>|null
+	 */
+	private function membership_for_object( array $tables, array $session, array $source_object ): ?array {
+		$row = $this->row( "SELECT id, scan_id, entry_fingerprint, source_object_id, source_object_observation_revision, entry_state, evidence_fingerprint, reason_code, created_at FROM {$tables['entries']} WHERE scan_id = %d AND source_object_id = %d LIMIT 1 FOR UPDATE", array( $session['id'], $source_object['id'] ) );
+		$keys = array( 'id', 'scan_id', 'entry_fingerprint', 'source_object_id', 'source_object_observation_revision', 'entry_state', 'evidence_fingerprint', 'reason_code', 'created_at' );
+		if ( ! is_array( $row ) || array_keys( $row ) !== $keys || null === self::positive_int( $row['id'] ) || self::positive_int( $row['scan_id'] ) !== $session['id'] || ! self::valid_fingerprint( $row['entry_fingerprint'] ) || ! hash_equals( $row['entry_fingerprint'], self::entry_fingerprint( $source_object['object_uuid'] ) ) || self::positive_int( $row['source_object_id'] ) !== $source_object['id'] || null === self::positive_int( $row['source_object_observation_revision'] ) || 'observed' !== $row['entry_state'] || ! self::valid_fingerprint( $row['evidence_fingerprint'] ) || null !== $row['reason_code'] || ! self::valid_timestamp( $row['created_at'] ) ) {
+			return null;
+		}
+		return array(
+			'id'                                 => self::positive_int( $row['id'] ),
+			'scan_id'                            => $session['id'],
+			'source_object_observation_revision' => self::positive_int( $row['source_object_observation_revision'] ),
+			'evidence_fingerprint'               => $row['evidence_fingerprint'],
+			'created_at'                         => $row['created_at'],
+		);
+	}
+
+	/**
+	 * Advance this scan's observed entry to the latest sighting of its object.
+	 *
+	 * @param array<string,string>   $tables Constructed canonical table mappings.
+	 * @param array<array-key,mixed> $entry Locked observed entry.
+	 * @param array<array-key,mixed> $source_object Updated normalized source object.
+	 * @param string                 $evidence_fingerprint Latest sighting's evidence fingerprint.
+	 */
+	private function update_membership( array $tables, array $entry, array $source_object, string $evidence_fingerprint ): bool {
+		if ( $source_object['observation_revision'] <= $entry['source_object_observation_revision'] ) {
+			return false;
+		}
+		return $this->write( "UPDATE {$tables['entries']} SET source_object_observation_revision = %d, evidence_fingerprint = %s WHERE id = %d AND scan_id = %d AND source_object_id = %d AND entry_state = 'observed'", array( $source_object['observation_revision'], $evidence_fingerprint, $entry['id'], $entry['scan_id'], $source_object['id'] ) );
 	}
 
 	/**
@@ -2542,7 +2617,7 @@ final class Free_Library_Source_Scan_Store {
 			'state'           => in_array( $state, array( 'failed', 'unavailable', 'conflict' ), true ) ? $state : 'failed',
 			'session'         => null,
 			'active_scan_ref' => null,
-			'reason_code'     => in_array( $reason, array( 'invalid_request', 'not_ready', 'not_found', 'conflict', 'transient_failure', 'rollback_unconfirmed', 'scan_in_progress', 'stale_session' ), true ) ? $reason : 'transient_failure',
+			'reason_code'     => in_array( $reason, array( 'invalid_request', 'not_ready', 'not_found', 'conflict', 'transient_failure', 'rollback_unconfirmed', 'scan_in_progress', 'stale_session', 'superseded' ), true ) ? $reason : 'transient_failure',
 		);
 	}
 }

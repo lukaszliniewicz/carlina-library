@@ -527,10 +527,19 @@ final class Free_Library_Local_Mount_Ready_Spool_Scan_Enumerator {
 	 * @param mixed $result Store result envelope.
 	 */
 	private static function valid_scan_result( $result ): bool {
-		if ( ! is_array( $result ) || array_keys( $result ) !== array( 'schema_version', 'state', 'session', 'reason_code' ) || self::SCHEMA_VERSION !== ( $result['schema_version'] ?? null ) || ! in_array( $result['state'], array( 'ok', 'failed', 'unavailable', 'conflict' ), true ) || ! in_array( $result['reason_code'], array( 'accepted', 'invalid_request', 'not_ready', 'not_found', 'conflict', 'transient_failure' ), true ) ) {
+		if ( ! is_array( $result ) || self::SCHEMA_VERSION !== ( $result['schema_version'] ?? null ) ) {
 			return false;
 		}
-		return 'ok' === $result['state'] ? 'accepted' === $result['reason_code'] && self::valid_session_descriptor( $result['session'] ) : 'accepted' !== $result['reason_code'] && null === $result['session'];
+		if ( 'ok' === ( $result['state'] ?? null ) ) {
+			return array_keys( $result ) === array( 'schema_version', 'state', 'session', 'reason_code' ) && 'accepted' === $result['reason_code'] && self::valid_session_descriptor( $result['session'] );
+		}
+		if ( array_keys( $result ) !== array( 'schema_version', 'state', 'session', 'active_scan_ref', 'reason_code' ) || ! in_array( $result['state'], array( 'failed', 'unavailable', 'conflict' ), true ) || ! in_array( $result['reason_code'], array( 'invalid_request', 'not_ready', 'not_found', 'conflict', 'transient_failure', 'scan_in_progress', 'stale_session' ), true ) || null !== $result['session'] ) {
+			return false;
+		}
+		if ( 'scan_in_progress' === $result['reason_code'] ) {
+			return self::valid_scan_ref( $result['active_scan_ref'] );
+		}
+		return null === $result['active_scan_ref'];
 	}
 
 	/**
@@ -771,12 +780,24 @@ final class Free_Library_Local_Mount_Ready_Spool_Scan_Enumerator {
 	 * @return array<string,mixed>
 	 */
 	private static function sanitize_scan_result( $result ): array {
-		return self::valid_scan_result( $result ) ? array(
-			'schema_version' => self::SCHEMA_VERSION,
-			'state'          => $result['state'],
-			'session'        => $result['session'],
-			'reason_code'    => $result['reason_code'],
-		) : self::failure( 'transient_failure', 'unavailable' );
+		if ( ! self::valid_scan_result( $result ) ) {
+			return self::failure( 'transient_failure', 'unavailable' );
+		}
+		if ( 'ok' === $result['state'] ) {
+			return array(
+				'schema_version' => self::SCHEMA_VERSION,
+				'state'          => $result['state'],
+				'session'        => $result['session'],
+				'reason_code'    => $result['reason_code'],
+			);
+		}
+		return array(
+			'schema_version'  => self::SCHEMA_VERSION,
+			'state'           => $result['state'],
+			'session'         => null,
+			'active_scan_ref' => $result['active_scan_ref'],
+			'reason_code'     => $result['reason_code'],
+		);
 	}
 
 	/**
@@ -788,10 +809,11 @@ final class Free_Library_Local_Mount_Ready_Spool_Scan_Enumerator {
 	 */
 	private static function failure( string $reason, string $state = 'failed' ): array {
 		return array(
-			'schema_version' => self::SCHEMA_VERSION,
-			'state'          => in_array( $state, array( 'failed', 'unavailable', 'conflict' ), true ) ? $state : 'failed',
-			'session'        => null,
-			'reason_code'    => in_array( $reason, array( 'invalid_request', 'not_ready', 'conflict', 'transient_failure' ), true ) ? $reason : 'transient_failure',
+			'schema_version'  => self::SCHEMA_VERSION,
+			'state'           => in_array( $state, array( 'failed', 'unavailable', 'conflict' ), true ) ? $state : 'failed',
+			'session'         => null,
+			'active_scan_ref' => null,
+			'reason_code'     => in_array( $reason, array( 'invalid_request', 'not_ready', 'conflict', 'transient_failure' ), true ) ? $reason : 'transient_failure',
 		);
 	}
 

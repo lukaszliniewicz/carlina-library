@@ -94,7 +94,9 @@ scan completes. Object identity is the locator, so within the scan store a repea
 two objects sharing a provider file id or local identity, which the matching stage records as a finding. An object
 counts as seen in a scan when it was observed at or after the scan's creation, so a scan cannot start if another scan
 of the same source ended at or after that moment, the same second included; the runner then prepares a new scan once
-the clock has moved on.
+the clock has moved on. An unchanged object that is still waiting for analysis is not left without a target: when
+discovery (part four) sights it, it asks the scan store to record an entry for it anyway, so the analyser can load it
+under the current scan.
 
 ### One source interface, three back ends
 
