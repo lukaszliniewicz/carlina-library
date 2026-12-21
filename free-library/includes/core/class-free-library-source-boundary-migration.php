@@ -43,13 +43,13 @@ final class Free_Library_Source_Boundary_Migration {
 	 */
 	public static function preflight() {
 		$schema          = Free_Library_Source_Boundary_Storage::inspect();
-		$legacy_schema   = Free_Library_Source_Boundary_Storage::inspect( self::LEGACY_SCHEMA_VERSION );
-		$previous_schema = Free_Library_Source_Boundary_Storage::inspect( 2 );
-		$v3_schema       = Free_Library_Source_Boundary_Storage::inspect( self::V3_SCHEMA_VERSION );
-		$v5_schema       = Free_Library_Source_Boundary_Storage::inspect( self::V5_SCHEMA_VERSION );
-		$v6_schema       = Free_Library_Source_Boundary_Storage::inspect( self::V6_SCHEMA_VERSION );
-		$v7_schema       = Free_Library_Source_Boundary_Storage::inspect( self::V7_SCHEMA_VERSION );
-		$v8_schema       = Free_Library_Source_Boundary_Storage::inspect( self::V8_SCHEMA_VERSION );
+		$legacy_schema   = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::LEGACY_SCHEMA_VERSION ) );
+		$previous_schema = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( 2 ) );
+		$v3_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V3_SCHEMA_VERSION ) );
+		$v5_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V5_SCHEMA_VERSION ) );
+		$v6_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V6_SCHEMA_VERSION ) );
+		$v7_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V7_SCHEMA_VERSION ) );
+		$v8_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V8_SCHEMA_VERSION ) );
 		$marker          = self::read_marker();
 		$report          = self::base_report( 'preflight', $schema, $marker );
 
@@ -131,13 +131,13 @@ final class Free_Library_Source_Boundary_Migration {
 			// The lock is advisory only. DDL can implicitly commit, so every
 			// decision below is made from a fresh post-lock read.
 			$schema          = Free_Library_Source_Boundary_Storage::inspect();
-			$legacy_schema   = Free_Library_Source_Boundary_Storage::inspect( self::LEGACY_SCHEMA_VERSION );
-			$previous_schema = Free_Library_Source_Boundary_Storage::inspect( 2 );
-			$v3_schema       = Free_Library_Source_Boundary_Storage::inspect( self::V3_SCHEMA_VERSION );
-			$v5_schema       = Free_Library_Source_Boundary_Storage::inspect( self::V5_SCHEMA_VERSION );
-			$v6_schema       = Free_Library_Source_Boundary_Storage::inspect( self::V6_SCHEMA_VERSION );
-			$v7_schema       = Free_Library_Source_Boundary_Storage::inspect( self::V7_SCHEMA_VERSION );
-			$v8_schema       = Free_Library_Source_Boundary_Storage::inspect( self::V8_SCHEMA_VERSION );
+			$legacy_schema   = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::LEGACY_SCHEMA_VERSION ) );
+			$previous_schema = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( 2 ) );
+			$v3_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V3_SCHEMA_VERSION ) );
+			$v5_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V5_SCHEMA_VERSION ) );
+			$v6_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V6_SCHEMA_VERSION ) );
+			$v7_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V7_SCHEMA_VERSION ) );
+			$v8_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V8_SCHEMA_VERSION ) );
 			$marker          = self::read_marker();
 			$report          = self::base_report( 'apply', $schema, $marker );
 			if ( 'unavailable' === $schema['schema_state'] || 'unavailable' === $legacy_schema['schema_state'] || 'unavailable' === $previous_schema['schema_state'] || 'unavailable' === $v3_schema['schema_state'] || 'unavailable' === $v5_schema['schema_state'] || 'unavailable' === $v6_schema['schema_state'] || 'unavailable' === $v7_schema['schema_state'] || 'unavailable' === $v8_schema['schema_state'] || 'unavailable' === $marker['state'] ) {
@@ -189,7 +189,7 @@ final class Free_Library_Source_Boundary_Migration {
 						return $report;
 					}
 					$schema                 = Free_Library_Source_Boundary_Storage::inspect();
-					$v8_schema              = Free_Library_Source_Boundary_Storage::inspect( self::V8_SCHEMA_VERSION );
+					$v8_schema              = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V8_SCHEMA_VERSION ) );
 					$report['schema_state'] = $schema['schema_state'];
 					$report['table_report'] = $schema['tables'];
 				}
@@ -270,8 +270,8 @@ final class Free_Library_Source_Boundary_Migration {
 				if ( 'incomplete_retryable' === $report['status'] ) {
 					return $report;
 				}
-				$v3_schema              = Free_Library_Source_Boundary_Storage::inspect( self::V3_SCHEMA_VERSION );
-				$v5_schema              = Free_Library_Source_Boundary_Storage::inspect( self::V5_SCHEMA_VERSION );
+				$v3_schema              = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V3_SCHEMA_VERSION ) );
+				$v5_schema              = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V5_SCHEMA_VERSION ) );
 				$schema                 = Free_Library_Source_Boundary_Storage::inspect();
 				$report['schema_state'] = $schema['schema_state'];
 				$report['table_report'] = $schema['tables'];
@@ -287,7 +287,7 @@ final class Free_Library_Source_Boundary_Migration {
 					return $report;
 				}
 				$schema                 = Free_Library_Source_Boundary_Storage::inspect();
-				$v5_schema              = Free_Library_Source_Boundary_Storage::inspect( self::V5_SCHEMA_VERSION );
+				$v5_schema              = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V5_SCHEMA_VERSION ) );
 				$report['schema_state'] = $schema['schema_state'];
 				$report['table_report'] = $schema['tables'];
 			}
@@ -313,7 +313,7 @@ final class Free_Library_Source_Boundary_Migration {
 					return $report;
 				}
 				$schema                 = Free_Library_Source_Boundary_Storage::inspect();
-				$v8_schema              = Free_Library_Source_Boundary_Storage::inspect( self::V8_SCHEMA_VERSION );
+				$v8_schema              = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V8_SCHEMA_VERSION ) );
 				$report['schema_state'] = $schema['schema_state'];
 				$report['table_report'] = $schema['tables'];
 			}
@@ -784,8 +784,8 @@ final class Free_Library_Source_Boundary_Migration {
 		// The v4 preimage has a distinct scan-entry shape; always re-read that
 		// addressable descriptor instead of comparing it with the current v7
 		// projection supplied by the caller.
-		$schema     = Free_Library_Source_Boundary_Storage::inspect( self::V4_SCHEMA_VERSION );
-		$v5_schema  = Free_Library_Source_Boundary_Storage::inspect( self::V5_SCHEMA_VERSION );
+		$schema     = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V4_SCHEMA_VERSION ) );
+		$v5_schema  = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V5_SCHEMA_VERSION ) );
 		$descriptor = Free_Library_Source_Boundary_Storage::schema_descriptor( self::V4_SCHEMA_VERSION );
 		if ( ! isset( $descriptor['tables'], $schema['tables'], $v5_schema['tables'] ) || ! is_array( $descriptor['tables'] ) || ! is_array( $schema['tables'] ) || ! is_array( $v5_schema['tables'] ) || array_keys( $descriptor['tables'] ) !== array_keys( $schema['tables'] ) || ! empty( $schema['extra_tables'] ) || ! empty( $schema['errors'] ) || ! empty( $v5_schema['extra_tables'] ) || ! empty( $v5_schema['errors'] ) ) {
 			return false;
@@ -969,7 +969,7 @@ final class Free_Library_Source_Boundary_Migration {
 	 */
 	private static function is_v7_application_upgrade_stage( array $schema ): bool {
 		$descriptor  = Free_Library_Source_Boundary_Storage::schema_descriptor();
-		$v7_schema   = Free_Library_Source_Boundary_Storage::inspect( self::V7_SCHEMA_VERSION );
+		$v7_schema   = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V7_SCHEMA_VERSION ) );
 		$table_names = Free_Library_Source_Boundary_Storage::table_names();
 		if ( ! isset( $descriptor['tables'], $schema['tables'], $v7_schema['tables'] ) || ! is_array( $descriptor['tables'] ) || ! is_array( $schema['tables'] ) || ! is_array( $v7_schema['tables'] ) || ! is_array( $table_names ) || array_keys( $descriptor['tables'] ) !== array_keys( $schema['tables'] ) || array_keys( $table_names ) !== array_keys( $descriptor['tables'] ) || ! empty( $schema['extra_tables'] ) || ! empty( $schema['errors'] ) || ! empty( $v7_schema['extra_tables'] ) || ! empty( $v7_schema['errors'] ) ) {
 			return false;
@@ -1145,6 +1145,18 @@ final class Free_Library_Source_Boundary_Migration {
 				'mismatched_indexes' => array(),
 				'engine'             => 'innodb',
 			);
+		}
+		if ( array() === ( $schema['errors'] ?? array() ) && array() === ( $schema['extra_tables'] ?? array() ) ) {
+			$all_ready = true;
+			foreach ( $schema['tables'] as $table ) {
+				if ( ! is_array( $table ) || 'ready' !== ( $table['state'] ?? null ) ) {
+					$all_ready = false;
+					break;
+				}
+			}
+			if ( $all_ready ) {
+				$schema['schema_state'] = 'ready';
+			}
 		}
 		return $schema;
 	}
@@ -1358,7 +1370,7 @@ final class Free_Library_Source_Boundary_Migration {
 		} catch ( Throwable $exception ) {
 			return self::v4_failure( $report, 'ddl_failed' );
 		}
-		$post_schema = Free_Library_Source_Boundary_Storage::inspect( self::V3_SCHEMA_VERSION );
+		$post_schema = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V3_SCHEMA_VERSION ) );
 		if ( 'ready' !== $post_schema['schema_state'] ) {
 			return self::v4_failure( $report, 'schema_verify_failed' );
 		}
@@ -1418,7 +1430,7 @@ final class Free_Library_Source_Boundary_Migration {
 				}
 			}
 		}
-		$post_schema = Free_Library_Source_Boundary_Storage::inspect( self::V4_SCHEMA_VERSION );
+		$post_schema = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V4_SCHEMA_VERSION ) );
 		if ( 'ready' !== $post_schema['schema_state'] ) {
 			return self::v4_failure( $report, 'schema_verify_failed' );
 		}
@@ -1441,7 +1453,7 @@ final class Free_Library_Source_Boundary_Migration {
 			$report['errors'][]    = 'spool_upgrade_shape_mismatch';
 			return $report;
 		}
-		$schema = Free_Library_Source_Boundary_Storage::inspect( self::V5_SCHEMA_VERSION );
+		$schema = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V5_SCHEMA_VERSION ) );
 		$sql    = Free_Library_Source_Boundary_Storage::schema_sql( self::V5_SCHEMA_VERSION );
 		if ( null === $sql ) {
 			return self::v4_failure( $report, 'schema_sql_unavailable' );
@@ -1475,7 +1487,7 @@ final class Free_Library_Source_Boundary_Migration {
 		} catch ( Throwable $exception ) {
 			return self::v4_failure( $report, 'ddl_failed' );
 		}
-		$post_schema = Free_Library_Source_Boundary_Storage::inspect( self::V5_SCHEMA_VERSION );
+		$post_schema = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V5_SCHEMA_VERSION ) );
 		if ( 'ready' !== $post_schema['schema_state'] ) {
 			return self::v4_failure( $report, 'schema_verify_failed' );
 		}
@@ -1534,7 +1546,7 @@ final class Free_Library_Source_Boundary_Migration {
 		} catch ( Throwable $exception ) {
 			return self::v4_failure( $report, 'ddl_failed' );
 		}
-		$post_schema            = Free_Library_Source_Boundary_Storage::inspect( self::V6_SCHEMA_VERSION );
+		$post_schema            = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V6_SCHEMA_VERSION ) );
 		$current_schema         = Free_Library_Source_Boundary_Storage::inspect();
 		$report['schema_state'] = $current_schema['schema_state'];
 		$report['table_report'] = $current_schema['tables'];
@@ -1594,7 +1606,7 @@ final class Free_Library_Source_Boundary_Migration {
 		} catch ( Throwable $exception ) {
 			return self::v4_failure( $report, 'ddl_failed' );
 		}
-		$post_v7_schema         = Free_Library_Source_Boundary_Storage::inspect( self::V7_SCHEMA_VERSION );
+		$post_v7_schema         = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V7_SCHEMA_VERSION ) );
 		$post_schema            = Free_Library_Source_Boundary_Storage::inspect();
 		$report['schema_state'] = $post_schema['schema_state'];
 		$report['table_report'] = $post_schema['tables'];
@@ -1636,7 +1648,7 @@ final class Free_Library_Source_Boundary_Migration {
 			return self::v4_failure( $report, 'ddl_failed' );
 		}
 		$post_schema            = Free_Library_Source_Boundary_Storage::inspect();
-		$post_v8_schema         = Free_Library_Source_Boundary_Storage::inspect( self::V8_SCHEMA_VERSION );
+		$post_v8_schema         = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V8_SCHEMA_VERSION ) );
 		$report['schema_state'] = $post_schema['schema_state'];
 		$report['table_report'] = $post_schema['tables'];
 		if ( 'ready' !== $post_v8_schema['schema_state'] || ! self::current_application_table_empty( $post_v8_schema ) || 'missing' !== ( $post_schema['tables']['direct_source_delivery_proofs']['state'] ?? null ) || self::retention_suffix_present( $post_schema ) ) {
@@ -1660,7 +1672,7 @@ final class Free_Library_Source_Boundary_Migration {
 	 */
 	private static function apply_v8_to_v9( array $report ): array {
 		$schema    = Free_Library_Source_Boundary_Storage::inspect();
-		$v8_schema = Free_Library_Source_Boundary_Storage::inspect( self::V8_SCHEMA_VERSION );
+		$v8_schema = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V8_SCHEMA_VERSION ) );
 		if ( ! self::is_v8_direct_source_proof_upgrade_stage( $schema, $v8_schema ) ) {
 			return self::v4_failure( $report, 'direct_source_proof_upgrade_shape_mismatch' );
 		}
@@ -1681,7 +1693,7 @@ final class Free_Library_Source_Boundary_Migration {
 			return self::v4_failure( $report, 'ddl_failed' );
 		}
 		$post_schema            = Free_Library_Source_Boundary_Storage::inspect();
-		$post_v9_schema         = Free_Library_Source_Boundary_Storage::inspect( self::V9_SCHEMA_VERSION );
+		$post_v9_schema         = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V9_SCHEMA_VERSION ) );
 		$report['schema_state'] = $post_schema['schema_state'];
 		$report['table_report'] = $post_schema['tables'];
 		if ( 'ready' !== $post_v9_schema['schema_state'] || ! self::current_direct_source_proof_table_empty( $post_schema ) || ! self::is_v9_retention_upgrade_stage( $post_schema, false ) ) {
@@ -1734,7 +1746,7 @@ final class Free_Library_Source_Boundary_Migration {
 			return self::v4_failure( $report, 'ddl_failed' );
 		}
 		$post_schema            = Free_Library_Source_Boundary_Storage::inspect();
-		$post_v10_schema        = Free_Library_Source_Boundary_Storage::inspect( self::V10_SCHEMA_VERSION );
+		$post_v10_schema        = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V10_SCHEMA_VERSION ) );
 		$report['schema_state'] = $post_schema['schema_state'];
 		$report['table_report'] = $post_schema['tables'];
 		if ( 'ready' !== $post_v10_schema['schema_state'] || ! self::current_retention_tables_empty( $post_v10_schema ) || ! self::is_v10_cleanup_request_upgrade_stage( $post_schema, false ) ) {
@@ -1775,7 +1787,7 @@ final class Free_Library_Source_Boundary_Migration {
 			}
 		}
 		$post_schema            = Free_Library_Source_Boundary_Storage::inspect();
-		$post_v11_schema        = Free_Library_Source_Boundary_Storage::inspect( self::V11_SCHEMA_VERSION );
+		$post_v11_schema        = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V11_SCHEMA_VERSION ) );
 		$report['schema_state'] = $post_schema['schema_state'];
 		$report['table_report'] = $post_schema['tables'];
 		if ( 'ready' !== $post_v11_schema['schema_state'] || ! self::current_cleanup_request_table_empty( $post_v11_schema ) ) {

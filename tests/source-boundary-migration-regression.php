@@ -1238,6 +1238,23 @@ $v12_ready_drift_marker = $v12_ready_drift->options_rows['free_library_source_bo
 $v12_ready_drift_result = Free_Library_Source_Boundary_Migration::apply( true );
 source_boundary_migration_assert( 'repair_required' === $v12_ready_drift_result['status'] && 0 === $v12_ready_drift->dbdelta_calls && $v12_ready_drift_marker === $v12_ready_drift->options_rows['free_library_source_boundary_schema']['option_value'], 'A current v12 ready marker beside a missing link-model table must remain write-free repair work.' );
 
+// A populated historical predecessor restored from the current surface keeps
+// the v12 evidence columns and indexes on the two changed relations. Preflight
+// must still recognise each supported checkpoint, and apply must finish it.
+foreach ( array( 4, 5, 8 ) as $restored_version ) {
+    $restored      = source_boundary_migration_fake( true, 12 );
+    $restored_keys = Free_Library_Source_Boundary_Storage::table_names();
+    $restored_v    = Free_Library_Source_Boundary_Storage::schema_descriptor( $restored_version );
+    foreach ( array_diff( array_keys( $restored_keys ), array_keys( $restored_v['tables'] ) ) as $later_logical ) {
+        $restored->remove_table( $later_logical );
+    }
+    $restored->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'ready', 'no', $restored_version );
+    $restored->table_row_counts[ $restored_keys['source_objects'] ]       = 1;
+    $restored->table_row_counts[ $restored_keys['source_scan_sessions'] ] = 1;
+    source_boundary_migration_assert( 'upgrade_available' === Free_Library_Source_Boundary_Migration::preflight()['status'], "A populated exact v{$restored_version} ready predecessor must preflight as upgrade_available." );
+    $restored_result = Free_Library_Source_Boundary_Migration::apply( true );
+    source_boundary_migration_assert( 'applied' === $restored_result['status'] && 'ready' === unserialize( $restored->options_rows['free_library_source_boundary_schema']['option_value'] )['status'] && 12 === unserialize( $restored->options_rows['free_library_source_boundary_schema']['option_value'] )['schema_version'] && 'ready' === Free_Library_Source_Boundary_Storage::inspect()['schema_state'], "A populated exact v{$restored_version} ready predecessor must upgrade to the complete v12 boundary." );
+}
 
 foreach ( array(
     'malformed' => array( 'option_value' => serialize( array( 'schema_version' => 1 ) ), 'autoload' => 'no' ),
