@@ -50,9 +50,14 @@ several hard-coded lists.
    unlimited) before every claim, so no claimed job waits behind other jobs in a
    batch. Before running, both triggers arm a fallback single event at
    `now + lease + 30` seconds with the same keep-or-pull-forward rule. After a
-   returned run, work remaining moves the event to the earliest pending time; a
-   clean empty run unschedules the pending event only when it is the fallback
-   that tick set (an earlier event set by a `wake()` meanwhile stays); if
+   returned run, work remaining moves the event to the earliest pending time.
+   With no work remaining, the runner re-reads pending work from the store
+   under the lock; pending work moves the event to its earliest time, and a
+   proved empty store reads the pending event's timestamp and unschedules that
+   exact timestamp, so a `wake()` that moved the event meanwhile changed its
+   timestamp and survives. A tick that finds the lock held re-arms the fallback
+   before returning, so a fallback removed by WordPress when its callback
+   starts during a long final-attempt step leaves another event behind. If
    `run()` throws, the exception propagates and the fallback stays. Expired
    lease recovery names the claimable kinds, so a lease of a kind without a
    handler stays leased and cannot block registered work. A checkpoint result
@@ -78,11 +83,13 @@ several hard-coded lists.
    as a new job whose payload carries its identifying facts, such as the scan
    and cursor. The store's idempotency fingerprint makes a re-enqueue of the
    same slice return the existing job.
-6. **One cron tick at a time.** A tick takes a non-blocking MySQL named lock
-   through `GET_LOCK` with a zero timeout, scoped to the site's table prefix,
-   and returns at once when the lock is held. The CLI worker may run beside it:
-   claims are atomic leases, so concurrent runners are correct and the lock only
-   bounds load.
+6. **One runner at a time, cron and CLI.** A tick and a CLI worker take the
+   same non-blocking MySQL named lock through `GET_LOCK`, scoped to the site's
+   table prefix. A tick uses a zero timeout, returns at once when the lock is
+   held, and re-arms the fallback before returning. `jobs work` waits up to 60
+   seconds for the lock and refuses with a clear message if it cannot get it.
+   The lock is held from before arming until after settlement, so claims,
+   fallbacks and settlement are serialised across both triggers.
 7. **Composition is lazy.** Bootstrap requires the runner and its trigger and
    registers only the cron listener and the CLI command. The listener composes
    the store, registry and executor inside the callback and only when the source
@@ -120,10 +127,14 @@ several hard-coded lists.
   executor-step errors, and whether work remains with the earliest pending
   time.
 - Claims take one job at a time. Every run first arms a fallback event at
-  `now + 330` seconds that survives a throw and an abrupt process exit; a clean
-  empty run removes it only if it is still that tick's fallback. A failed
-  replacement schedules the old timestamp again, and the trigger reports a
-  failure with no event pending at the end.
+  `now + 330` seconds that survives a throw and an abrupt process exit; a proved
+  empty settlement removes the pending event by its exact timestamp under the
+  lock, while a `wake()` that moved it meanwhile survives. A failed replacement
+  schedules the old timestamp again, and the trigger reports a failure with no
+  event pending at the end.
+- A tick and `jobs work` share one named runner lock held through settlement;
+  `jobs work` waits up to 60 seconds, while a tick that finds the lock held
+  re-arms the fallback and returns at once.
 - `job_recovery_request` names a required `kinds` list validated against the
   declared vocabulary with the claim cap; recovery selects only those kinds and
   the runner skips recovery when it has no claimable kinds.
@@ -139,9 +150,10 @@ several hard-coded lists.
   when a kind needs a longer step.
 - **Use a custom loopback HTTP endpoint for the wake:** it would add a route,
   authentication and surface for no gain over WordPress's `spawn_cron()`.
-- **Let the cron tick run concurrently without a lock:** concurrent claims are
-  safe, but an unbounded pile of overlapping ticks on one site is avoidable
-  load; the named lock bounds it without serialising the CLI worker.
+- **Let a tick and CLI worker run concurrently under a load-only lock:**
+  concurrent claims are safe, but fallback settlement and event removal need
+  one active runner and one lock, so the CLI worker waits for the same lock as
+  a tick.
 - **Keep hard-coded kind lists beside the contract:** duplicates drift. The
   contract's declared vocabulary is the one authority.
 - **Let a filter add handlers:** runtime composition stays explicit; a filter

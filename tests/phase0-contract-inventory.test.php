@@ -7241,7 +7241,7 @@ phase0_contract_inventory_assert(
 			'durable_job_runner'                       => array(
 				'path'                    => 'free-library/includes/core/class-free-library-durable-job-runner.php',
 				'anchor'                  => 'Free_Library_Durable_Job_Runner',
-				'operations'              => array( 'run', 'wake', 'schedule_action', 'source_schema_ready', 'schema_report_ready' ),
+				'operations'              => array( 'run', 'pending_work', 'wake', 'schedule_action', 'source_schema_ready', 'schema_report_ready' ),
 				'limits'                  => array(
 					'recovery_limit'         => 25,
 					'claim_limit'            => 1,
@@ -7267,12 +7267,12 @@ phase0_contract_inventory_assert(
 			'durable_job_runner_trigger'               => array(
 				'path'                  => 'free-library/includes/core/class-free-library-durable-job-runner-trigger.php',
 				'anchor'                => 'Free_Library_Durable_Job_Runner_Trigger',
-				'operations'            => array( 'register_hooks', 'cron_tick', 'tick', 'production', 'arm_fallback', 'settle_after_run', 'finish_scheduling', 'source_schema_ready', 'compose_runner', 'compose_store', 'handler_factories', 'memory_budget_bytes' ),
+				'operations'            => array( 'register_hooks', 'cron_tick', 'tick', 'production', 'arm_fallback', 'settle_after_run', 'finish_scheduling', 'acquire_worker_lock', 'release_worker_lock', 'source_schema_ready', 'compose_runner', 'compose_store', 'handler_factories', 'memory_budget_bytes' ),
 				'cron_hook'             => 'free_library_run_durable_jobs',
-				'advisory_lock'         => 'non_blocking_mysql_named_lock_scoped_to_site_table_prefix_blog_and_database',
+				'advisory_lock'         => 'shared_non_blocking_mysql_named_lock_for_tick_and_cli_waiting_60_seconds_held_through_settlement_scoped_to_site_table_prefix_blog_and_database',
 				'composition'           => 'lazy_store_registry_executor_and_runner_only_when_source_schema_verified_v12',
 				'handler_factories'     => 'empty',
-				'wake_schedule'         => 'one_event_at_earliest_or_now_or_failed_read_retry_300_moved_earlier_restoring_on_failure_and_fallback_removed_only_when_owned',
+				'wake_schedule'         => 'one_event_at_earliest_or_now_or_failed_read_retry_300_moved_earlier_restoring_on_failure_and_removed_when_store_recheck_empty_under_lock',
 				'runtime_instantiation' => 'static_registration_and_lazy_callback_composition_only',
 			),
 			'supervised_php_child_protocol'            => array(

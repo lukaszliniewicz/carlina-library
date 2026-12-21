@@ -152,6 +152,8 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 
 	/**
 	 * Run one bounded tick when the schema is ready and the tick lock is free.
+	 * The lock stays held through arming, execution and settlement. A tick
+	 * that cannot take the lock still re-arms the fallback before returning.
 	 *
 	 * @return bool Whether scheduling completed without a failed operation.
 	 */
@@ -160,76 +162,79 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 			return true;
 		}
 		if ( ! call_user_func( $this->acquire_lock ) ) {
-			return true;
+			return $this->finish_scheduling( $this->arm_fallback() );
 		}
-		$result        = null;
-		$fallback_at   = null;
-		$schedule_ok   = true;
 		try {
-			$runner = call_user_func( $this->compose_runner, $this->budget_seconds );
+			$schedule_ok = true;
+			$runner      = call_user_func( $this->compose_runner, $this->budget_seconds );
 			if ( $runner instanceof Free_Library_Durable_Job_Runner ) {
-				$armed       = $this->arm_fallback();
-				$schedule_ok = $armed['ok'];
-				$fallback_at = $armed['owned_at'];
+				$schedule_ok = $this->arm_fallback();
 				$result      = $runner->run( array( 'schema_version' => Free_Library_Durable_Job_Runner::SCHEMA_VERSION ) );
+				if ( Free_Library_Durable_Job_Runner::SCHEMA_VERSION === ( $result['schema_version'] ?? null ) ) {
+					$schedule_ok = $this->settle_after_run( $result, $runner ) && $schedule_ok;
+				}
 			}
+			return $this->finish_scheduling( $schedule_ok );
 		} finally {
 			call_user_func( $this->release_lock );
 		}
-		if ( ! is_array( $result ) || Free_Library_Durable_Job_Runner::SCHEMA_VERSION !== ( $result['schema_version'] ?? null ) ) {
-			return $this->finish_scheduling( $schedule_ok );
-		}
-		$settle_ok = $this->settle_after_run( $result, $fallback_at );
-		return $this->finish_scheduling( $schedule_ok && $settle_ok );
 	}
 
 	/**
 	 * Ensure a fallback runner event is pending at or before now + lease + 30
 	 * seconds before a worker run starts.
 	 *
-	 * @return array{ok:bool,owned_at:?int} Scheduling outcome and timestamp
-	 *                                      this call set, when it owns it.
+	 * @return bool Whether the fallback scheduling operation succeeded.
 	 */
-	public function arm_fallback(): array {
+	public function arm_fallback(): bool {
 		$now = call_user_func( $this->now );
 		return $this->schedule_at( ( is_int( $now ) ? $now : time() ) + Free_Library_Durable_Job_Runner::FALLBACK_WAKE_SECONDS );
 	}
 
 	/**
-	 * Settle the runner event after a returned run result.
+	 * Settle the runner event after a returned run result while the lock is
+	 * still held.
 	 *
 	 * A failed pending read schedules one 300-second retry; work remaining
-	 * moves toward its earliest time; a clean empty run removes only a
-	 * fallback event this tick set.
+	 * moves toward its earliest time. With no work remaining the pending work
+	 * is re-read from the store: pending work moves the event to its earliest
+	 * time, and a proved empty store unschedules the exact pending timestamp.
 	 *
-	 * @param array<string,mixed> $result      Returned run result.
-	 * @param int|null            $fallback_at Fallback timestamp this tick set, or null.
+	 * @param array<string,mixed>             $result Returned run result.
+	 * @param Free_Library_Durable_Job_Runner $runner Runner used for the store re-read.
 	 * @return bool Whether every scheduling operation succeeded.
 	 */
-	public function settle_after_run( array $result, ?int $fallback_at ): bool {
-		$now     = call_user_func( $this->now );
-		$now_ts  = is_int( $now ) ? $now : time();
-		$state   = $result['state'] ?? null;
+	public function settle_after_run( array $result, Free_Library_Durable_Job_Runner $runner ): bool {
+		$now    = call_user_func( $this->now );
+		$now_ts = is_int( $now ) ? $now : time();
+		$state  = $result['state'] ?? null;
 		if ( 'unavailable' === $state ) {
-			$plan = $this->schedule_at( $now_ts + Free_Library_Durable_Job_Runner::PENDING_READ_RETRY_SECONDS );
-			return $plan['ok'];
+			return $this->schedule_at( $now_ts + Free_Library_Durable_Job_Runner::PENDING_READ_RETRY_SECONDS );
 		}
 		if ( 'ok' === $state && true === ( $result['work_remaining'] ?? null ) && is_string( $result['earliest_available_at'] ?? null ) ) {
 			$timestamp = self::wake_timestamp( $result['earliest_available_at'], $now_ts );
-			if ( null === $timestamp ) {
-				return true;
-			}
-			$plan = $this->schedule_at( $timestamp );
-			return $plan['ok'];
+			return null === $timestamp ? true : $this->schedule_at( $timestamp );
 		}
-		if ( 'ok' === $state && false === ( $result['work_remaining'] ?? null ) && null !== $fallback_at ) {
-			$pending = call_user_func( $this->next_scheduled );
-			if ( $pending !== $fallback_at ) {
-				return true;
-			}
-			return true === call_user_func( $this->unschedule, $fallback_at );
+		if ( 'ok' !== $state || false !== ( $result['work_remaining'] ?? null ) ) {
+			return true;
 		}
-		return true;
+		$recovered = $result['recovered'] ?? null;
+		if ( ! is_int( $recovered ) || $recovered >= Free_Library_Durable_Job_Runner::RECOVERY_LIMIT ) {
+			return true;
+		}
+		$recheck = $runner->pending_work();
+		if ( 'unavailable' === $recheck['state'] ) {
+			return true;
+		}
+		if ( null !== $recheck['available_at'] ) {
+			$timestamp = self::wake_timestamp( $recheck['available_at'], $now_ts );
+			return null === $timestamp ? true : $this->schedule_at( $timestamp );
+		}
+		$pending = call_user_func( $this->next_scheduled );
+		if ( ! is_int( $pending ) ) {
+			return true;
+		}
+		return true === call_user_func( $this->unschedule, $pending );
 	}
 
 	/**
@@ -251,41 +256,25 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 	 * leaving any pending event at or before the wanted time.
 	 *
 	 * @param int $wanted Wanted UTC Unix timestamp.
-	 * @return array{ok:bool,owned_at:?int} Scheduling outcome and owned timestamp.
+	 * @return bool Whether scheduling succeeded.
 	 */
-	private function schedule_at( int $wanted ): array {
+	private function schedule_at( int $wanted ): bool {
 		$pending = call_user_func( $this->next_scheduled );
 		$action  = Free_Library_Durable_Job_Runner::schedule_action( $pending, $wanted );
 		if ( 'schedule' === $action ) {
-			$scheduled = true === call_user_func( $this->schedule, $wanted );
-			return array(
-				'ok'       => $scheduled,
-				'owned_at' => $scheduled ? $wanted : null,
-			);
+			return true === call_user_func( $this->schedule, $wanted );
 		}
 		if ( 'reschedule' === $action && is_int( $pending ) ) {
 			if ( true !== call_user_func( $this->unschedule, $pending ) ) {
-				return array(
-					'ok'       => false,
-					'owned_at' => null,
-				);
+				return false;
 			}
 			if ( true === call_user_func( $this->schedule, $wanted ) ) {
-				return array(
-					'ok'       => true,
-					'owned_at' => $wanted,
-				);
+				return true;
 			}
 			call_user_func( $this->schedule, $pending );
-			return array(
-				'ok'       => false,
-				'owned_at' => null,
-			);
+			return false;
 		}
-		return array(
-			'ok'       => true,
-			'owned_at' => null,
-		);
+		return true;
 	}
 
 	/**
@@ -534,9 +523,10 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 	/**
 	 * Acquire the non-blocking tick advisory lock.
 	 *
+	 * @param int $timeout Wait timeout in seconds.
 	 * @return bool Whether this connection holds the lock.
 	 */
-	private static function acquire_run_lock(): bool {
+	private static function acquire_run_lock( int $timeout = 0 ): bool {
 		global $wpdb;
 		if ( ! is_object( $wpdb ) || ! method_exists( $wpdb, 'get_var' ) || ! method_exists( $wpdb, 'prepare' ) ) {
 			return false;
@@ -546,11 +536,29 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 			return false;
 		}
 		try {
-			$locked = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $name, 0 ) );
+			$locked = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $name, max( 0, $timeout ) ) );
 		} catch ( Throwable $exception ) {
 			return false;
 		}
 		return '1' === (string) $locked;
+	}
+
+	/**
+	 * Acquire the shared runner lock for a CLI worker, waiting up to 60 seconds.
+	 *
+	 * @return bool Whether this connection holds the lock.
+	 */
+	public static function acquire_worker_lock(): bool {
+		return self::acquire_run_lock( 60 );
+	}
+
+	/**
+	 * Release the shared runner lock for a CLI worker.
+	 *
+	 * @return void
+	 */
+	public static function release_worker_lock(): void {
+		self::release_run_lock();
 	}
 
 	/**

@@ -214,6 +214,16 @@ final class Free_Library_Durable_Job_Runner {
 	}
 
 	/**
+	 * Re-read pending work for the claimable kinds under the active runner
+	 * lock, distinguishing an empty queue from a failed or malformed read.
+	 *
+	 * @return array{state:string,reason_code:string,available_at:?string} Pending observation.
+	 */
+	public function pending_work(): array {
+		return $this->pending_observation();
+	}
+
+	/**
 	 * Decide what to do with one pending runner event when a wanted time is
 	 * known.
 	 *

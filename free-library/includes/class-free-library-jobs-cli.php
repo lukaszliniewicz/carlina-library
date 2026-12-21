@@ -51,21 +51,29 @@ final class Free_Library_Jobs_CLI {
 			WP_CLI::error( 'The source schema is not ready at version 12. Apply it with wp free-library source-schema apply --yes before running durable jobs.' );
 			return;
 		}
-		$runner = Free_Library_Durable_Job_Runner_Trigger::compose_runner( $seconds );
-		if ( null === $runner ) {
-			WP_CLI::error( 'The durable job worker could not compose the database store.' );
+		if ( ! Free_Library_Durable_Job_Runner_Trigger::acquire_worker_lock() ) {
+			WP_CLI::error( 'Another durable job worker holds the runner lock. Try again later.' );
 			return;
 		}
-		$scheduler = Free_Library_Durable_Job_Runner_Trigger::production();
-		$armed     = $scheduler->arm_fallback();
-		$result    = $runner->run( array( 'schema_version' => Free_Library_Durable_Job_Runner::SCHEMA_VERSION ) );
-		$settled   = $scheduler->settle_after_run( $result, $armed['owned_at'] );
-		$scheduler->finish_scheduling( $armed['ok'] && $settled );
-		if ( Free_Library_Durable_Job_Runner::SCHEMA_VERSION !== ( $result['schema_version'] ?? null ) || 'ok' !== ( $result['state'] ?? null ) ) {
-			WP_CLI::error( 'The durable job worker did not complete a run.' );
-			return;
+		try {
+			$runner = Free_Library_Durable_Job_Runner_Trigger::compose_runner( $seconds );
+			if ( null === $runner ) {
+				WP_CLI::error( 'The durable job worker could not compose the database store.' );
+				return;
+			}
+			$scheduler = Free_Library_Durable_Job_Runner_Trigger::production();
+			$armed     = $scheduler->arm_fallback();
+			$result    = $runner->run( array( 'schema_version' => Free_Library_Durable_Job_Runner::SCHEMA_VERSION ) );
+			$settled   = $scheduler->settle_after_run( $result, $runner );
+			$scheduler->finish_scheduling( $armed && $settled );
+			if ( Free_Library_Durable_Job_Runner::SCHEMA_VERSION !== ( $result['schema_version'] ?? null ) || 'ok' !== ( $result['state'] ?? null ) ) {
+				WP_CLI::error( 'The durable job worker did not complete a run.' );
+				return;
+			}
+			WP_CLI::line( (string) wp_json_encode( $result, JSON_UNESCAPED_SLASHES ) );
+		} finally {
+			Free_Library_Durable_Job_Runner_Trigger::release_worker_lock();
 		}
-		WP_CLI::line( (string) wp_json_encode( $result, JSON_UNESCAPED_SLASHES ) );
 	}
 
 	/**
