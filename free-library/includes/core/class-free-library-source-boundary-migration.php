@@ -43,13 +43,13 @@ final class Free_Library_Source_Boundary_Migration {
 	 */
 	public static function preflight() {
 		$schema          = Free_Library_Source_Boundary_Storage::inspect();
-		$legacy_schema   = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::LEGACY_SCHEMA_VERSION ) );
-		$previous_schema = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( 2 ) );
-		$v3_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V3_SCHEMA_VERSION ) );
-		$v5_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V5_SCHEMA_VERSION ) );
-		$v6_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V6_SCHEMA_VERSION ) );
-		$v7_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V7_SCHEMA_VERSION ) );
-		$v8_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V8_SCHEMA_VERSION ) );
+		$legacy_schema   = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::LEGACY_SCHEMA_VERSION ), $schema );
+		$previous_schema = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( 2 ), $schema );
+		$v3_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V3_SCHEMA_VERSION ), $schema );
+		$v5_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V5_SCHEMA_VERSION ), $schema );
+		$v6_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V6_SCHEMA_VERSION ), $schema );
+		$v7_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V7_SCHEMA_VERSION ), $schema );
+		$v8_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V8_SCHEMA_VERSION ), $schema );
 		$marker          = self::read_marker();
 		$report          = self::base_report( 'preflight', $schema, $marker );
 
@@ -131,13 +131,13 @@ final class Free_Library_Source_Boundary_Migration {
 			// The lock is advisory only. DDL can implicitly commit, so every
 			// decision below is made from a fresh post-lock read.
 			$schema          = Free_Library_Source_Boundary_Storage::inspect();
-			$legacy_schema   = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::LEGACY_SCHEMA_VERSION ) );
-			$previous_schema = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( 2 ) );
-			$v3_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V3_SCHEMA_VERSION ) );
-			$v5_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V5_SCHEMA_VERSION ) );
-			$v6_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V6_SCHEMA_VERSION ) );
-			$v7_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V7_SCHEMA_VERSION ) );
-			$v8_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V8_SCHEMA_VERSION ) );
+			$legacy_schema   = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::LEGACY_SCHEMA_VERSION ), $schema );
+			$previous_schema = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( 2 ), $schema );
+			$v3_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V3_SCHEMA_VERSION ), $schema );
+			$v5_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V5_SCHEMA_VERSION ), $schema );
+			$v6_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V6_SCHEMA_VERSION ), $schema );
+			$v7_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V7_SCHEMA_VERSION ), $schema );
+			$v8_schema       = self::historical_schema( Free_Library_Source_Boundary_Storage::inspect( self::V8_SCHEMA_VERSION ), $schema );
 			$marker          = self::read_marker();
 			$report          = self::base_report( 'apply', $schema, $marker );
 			if ( 'unavailable' === $schema['schema_state'] || 'unavailable' === $legacy_schema['schema_state'] || 'unavailable' === $previous_schema['schema_state'] || 'unavailable' === $v3_schema['schema_state'] || 'unavailable' === $v5_schema['schema_state'] || 'unavailable' === $v6_schema['schema_state'] || 'unavailable' === $v7_schema['schema_state'] || 'unavailable' === $v8_schema['schema_state'] || 'unavailable' === $marker['state'] ) {
@@ -1118,10 +1118,15 @@ final class Free_Library_Source_Boundary_Migration {
 	 * The two observation tables gain nullable evidence columns and indexes at
 	 * v12; a historical stage proves only their earlier shape.
 	 *
-	 * @param array<string,mixed> $schema Current storage-descriptor inspection.
+	 * Against a historical descriptor the additions appear as extra columns and
+	 * keys, known only by name; their definitions are then proven against the
+	 * current descriptor before the table may count as its earlier shape.
+	 *
+	 * @param array<string,mixed>      $schema  Inspection against the current or a historical descriptor.
+	 * @param array<string,mixed>|null $current Current-descriptor inspection, read on demand when omitted.
 	 * @return array<string,mixed>
 	 */
-	private static function historical_schema( array $schema ): array {
+	private static function historical_schema( array $schema, ?array $current = null ): array {
 		$added = array(
 			'source_objects'       => array( array( 'provider_file_id', 'local_identity', 'sample_fingerprint' ), array( 'source_provider_file', 'source_local_identity', 'source_size_sample' ) ),
 			'source_scan_sessions' => array( array( 'active_source_id' ), array( 'active_source' ) ),
@@ -1134,6 +1139,15 @@ final class Free_Library_Source_Boundary_Migration {
 			}
 			if ( array() !== $table['mismatched_indexes'] || ( array() !== $table['mismatched_columns'] && array( 'column_order' ) !== $table['mismatched_columns'] ) || array() !== array_diff( $table['extra_columns'], $suffix[0] ) || array() !== array_diff( $table['extra_indexes'], $suffix[1] ) || array() !== array_diff( $table['missing_columns'], $suffix[0] ) || array() !== array_diff( $table['missing_indexes'], $suffix[1] ) ) {
 				continue;
+			}
+			if ( array() !== $table['extra_columns'] || array() !== $table['extra_indexes'] ) {
+				if ( null === $current ) {
+					$current = Free_Library_Source_Boundary_Storage::inspect();
+				}
+				$now = $current['tables'][ $logical_name ] ?? null;
+				if ( ! is_array( $now ) || ! in_array( $now['state'] ?? null, array( 'ready', 'mismatch' ), true ) || 'innodb' !== ( $now['engine'] ?? null ) || array() !== ( $now['mismatched_indexes'] ?? null ) || ( array() !== ( $now['mismatched_columns'] ?? null ) && array( 'column_order' ) !== ( $now['mismatched_columns'] ?? null ) ) || array() !== ( $now['extra_columns'] ?? null ) || array() !== ( $now['extra_indexes'] ?? null ) || ! is_array( $now['missing_columns'] ?? null ) || ! is_array( $now['missing_indexes'] ?? null ) || array() !== array_diff( $now['missing_columns'], $suffix[0] ) || array() !== array_diff( $now['missing_indexes'], $suffix[1] ) ) {
+					continue;
+				}
 			}
 			$schema['tables'][ $logical_name ] = array(
 				'state'              => 'ready',
@@ -1834,6 +1848,13 @@ final class Free_Library_Source_Boundary_Migration {
 			foreach ( $pending as $logical_name => $statement ) {
 				dbDelta( $statement );
 				$report['writes']['tables'][] = $logical_name;
+				// dbDelta reports a failed statement without throwing. Read each
+				// table back before the next one, so an interrupted pass always
+				// leaves the ordered prefix that a retry can resume.
+				$readback = Free_Library_Source_Boundary_Storage::inspect();
+				if ( 'ready' !== ( $readback['tables'][ $logical_name ]['state'] ?? null ) ) {
+					return self::v4_failure( $report, 'schema_verify_failed' );
+				}
 			}
 		} catch ( Throwable $exception ) {
 			return self::v4_failure( $report, 'ddl_failed' );

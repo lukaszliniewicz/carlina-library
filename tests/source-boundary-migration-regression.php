@@ -32,6 +32,7 @@ final class Source_Boundary_Migration_Fake_WPDB {
     public $query_failure = false;
     public $query_failure_after_write = false;
     public $dbdelta_failure = false;
+    public $dbdelta_skip_tables = array();
     public $dbdelta_partial = false;
     public $cas_noop = false;
     public $scan_rows = array();
@@ -331,7 +332,7 @@ final class Source_Boundary_Migration_Fake_WPDB {
             $table = $matches[1];
             $table_names = Free_Library_Source_Boundary_Storage::table_names();
             $logical = is_array( $table_names ) ? array_search( $table, $table_names, true ) : false;
-            if ( ! is_string( $logical ) ) {
+            if ( ! is_string( $logical ) || in_array( $table, $this->dbdelta_skip_tables, true ) ) {
                 return array();
             }
             $descriptor_version = in_array( $logical, array( 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ), true ) || false !== strpos( $statement, 'provider_file_id' ) || false !== strpos( $statement, 'active_source_id' ) ? 12 : ( 'managed_blob_cleanup_requests' === $logical ? 11 : ( in_array( $logical, array( 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews' ), true ) ? 10 : ( 'direct_source_delivery_proofs' === $logical ? 9 : ( 'source_import_applications' === $logical ? 8 : ( 'source_scan_entries' === $logical && false === strpos( $statement, 'entry_fingerprint' ) ? 3 : ( in_array( $logical, array( 'source_import_reviews', 'source_import_review_entries' ), true ) ? 7 : ( in_array( $logical, array( 'source_scan_entry_analyses', 'source_scan_duplicate_candidates' ), true ) ? 6 : 5 ) ) ) ) ) ) );
@@ -1255,6 +1256,35 @@ foreach ( array( 4, 5, 8 ) as $restored_version ) {
     $restored_result = Free_Library_Source_Boundary_Migration::apply( true );
     source_boundary_migration_assert( 'applied' === $restored_result['status'] && 'ready' === unserialize( $restored->options_rows['free_library_source_boundary_schema']['option_value'] )['status'] && 12 === unserialize( $restored->options_rows['free_library_source_boundary_schema']['option_value'] )['schema_version'] && 'ready' === Free_Library_Source_Boundary_Storage::inspect()['schema_state'], "A populated exact v{$restored_version} ready predecessor must upgrade to the complete v12 boundary." );
 }
+
+// A retained v12 addition is known to a historical descriptor only by name, so
+// its definition must match the current descriptor: a malformed one is repair
+// work, reported before any marker change or DDL.
+$malformed      = source_boundary_migration_fake( true, 12 );
+$malformed_keys = Free_Library_Source_Boundary_Storage::table_names();
+foreach ( array_diff( array_keys( $malformed_keys ), array_keys( Free_Library_Source_Boundary_Storage::schema_descriptor( 8 )['tables'] ) ) as $later_logical ) {
+    $malformed->remove_table( $later_logical );
+}
+$malformed->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'ready', 'no', 8 );
+$malformed->table_row_counts[ $malformed_keys['source_objects'] ] = 1;
+$malformed->columns[ $malformed_keys['source_objects'] ]['provider_file_id']['Type'] = 'varchar(190)';
+$malformed_marker = $malformed->options_rows['free_library_source_boundary_schema']['option_value'];
+source_boundary_migration_assert( 'upgrade_available' !== Free_Library_Source_Boundary_Migration::preflight()['status'], 'A v8 predecessor with a malformed retained v12 column must not preflight as upgrade_available.' );
+$malformed_result = Free_Library_Source_Boundary_Migration::apply( true );
+source_boundary_migration_assert( 'applied' !== $malformed_result['status'] && 0 === $malformed->dbdelta_calls && $malformed_marker === $malformed->options_rows['free_library_source_boundary_schema']['option_value'], 'A v8 predecessor with a malformed retained v12 column must stay write-free.' );
+
+// dbDelta reports a failed CREATE without throwing. The v12 pass must stop at
+// the first table that does not read back, leaving an ordered prefix that the
+// next attempt resumes.
+$silent = source_boundary_migration_fake( true, 11 );
+$silent->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'ready', 'no', 11 );
+$silent_keys                 = Free_Library_Source_Boundary_Storage::table_names();
+$silent->dbdelta_skip_tables = array( $silent_keys['source_version_links'] );
+$silent_first                = Free_Library_Source_Boundary_Migration::apply( true );
+source_boundary_migration_assert( 'incomplete_retryable' === $silent_first['status'] && ! isset( $silent->tables[ $silent_keys['source_link_events'] ] ) && ! isset( $silent->tables[ $silent_keys['source_ignores'] ] ), 'A silently failed link-table CREATE must stop the v12 pass before any later table.' );
+$silent->dbdelta_skip_tables = array();
+$silent_retry                = Free_Library_Source_Boundary_Migration::apply( true );
+source_boundary_migration_assert( 'applied' === $silent_retry['status'] && 12 === unserialize( $silent->options_rows['free_library_source_boundary_schema']['option_value'] )['schema_version'] && 'ready' === unserialize( $silent->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'The interrupted v12 pass must resume to a ready v12 boundary.' );
 
 foreach ( array(
     'malformed' => array( 'option_value' => serialize( array( 'schema_version' => 1 ) ), 'autoload' => 'no' ),
