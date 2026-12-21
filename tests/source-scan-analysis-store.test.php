@@ -296,6 +296,29 @@ $finding_review = $store->review_status( array( 'schema_version' => 1, 'scan_ref
 $db->entries[23]['evidence_fingerprint'] = hash( 'sha256', 'tampered-finding-evidence' );
 $finding_invalid = $store->review_status( array( 'schema_version' => 1, 'scan_ref' => $scan_ref, 'analysis_contract_version' => 1, 'analysis_policy_fingerprint' => 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' ) ); source_scan_analysis_same( 'invalid', $finding_invalid['review_status'], 'finding evidence is recomputed rather than length-validated' );
 $db->entries[23]['evidence_fingerprint'] = $finding_evidence;
+$review_for = static function ( string $ref ) use ( $store ): array {
+	return $store->review_status( array( 'schema_version' => 1, 'scan_ref' => $ref, 'analysis_contract_version' => 1, 'analysis_policy_fingerprint' => 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' ) );
+};
+$sparse_session = static function ( int $id, string $ref, int $examined, int $observed, int $findings ) use ( $db, $source_uuid, $timestamp, $completed_cursor ): void {
+	$db->seed_session( array( 'id' => $id, 'scan_ref' => $ref, 'scan_fingerprint' => hash( 'sha256', $ref ), 'source_id' => 1, 'source_configuration_generation' => 1, 'traversal_contract_version' => 1, 'traversal_policy_fingerprint' => hash( 'sha256', 'analysis-store-test-traversal-policy' ), 'lifecycle_state' => 'completed', 'revision' => 3, 'cursor_state' => $completed_cursor['payload'], 'cursor_fingerprint' => $completed_cursor['fingerprint'], 'examined_count' => $examined, 'observed_count' => $observed, 'finding_count' => $findings, 'created_by' => 9, 'updated_by' => 9, 'created_at' => $timestamp, 'updated_at' => $timestamp, 'completed_at' => $timestamp ) );
+};
+$sparse_session( 8, 'scan_v1_analysis_sparse_one', 1, 1, 0 );
+$sparse_one = $review_for( 'scan_v1_analysis_sparse_one' );
+source_scan_analysis_same( 'current', $sparse_one['review_status'], 'an unchanged one-object discovery scan with no entry rows is not invalid' );
+source_scan_analysis_same( 0, $sparse_one['counts']['observed_count'], 'a sparse unchanged scan reports no observed entry rows' );
+$sparse_session( 9, 'scan_v1_analysis_sparse_repeat', 2, 2, 0 );
+$db->seed_entry( array( 'id' => 24, 'scan_id' => 9, 'entry_fingerprint' => $entry_one_fp, 'source_object_id' => 11, 'source_object_observation_revision' => 1, 'entry_state' => 'observed', 'evidence_fingerprint' => $object_one['evidence_fingerprint'], 'reason_code' => null, 'created_at' => $timestamp ) );
+$sparse_repeat = $review_for( 'scan_v1_analysis_sparse_repeat' );
+source_scan_analysis_same( 'incomplete', $sparse_repeat['review_status'], 'a repeated-sighting discovery scan with one entry row is not invalid' );
+source_scan_analysis_same( 1, $sparse_repeat['counts']['observed_count'], 'a repeated-sighting scan reports its one recorded observation' );
+$sparse_session( 10, 'scan_v1_analysis_sparse_excess', 1, 1, 0 );
+$db->seed_entry( array( 'id' => 25, 'scan_id' => 10, 'entry_fingerprint' => $entry_one_fp, 'source_object_id' => 11, 'source_object_observation_revision' => 1, 'entry_state' => 'observed', 'evidence_fingerprint' => $object_one['evidence_fingerprint'], 'reason_code' => null, 'created_at' => $timestamp ) );
+$db->seed_entry( array( 'id' => 26, 'scan_id' => 10, 'entry_fingerprint' => $entry_two_fp, 'source_object_id' => 12, 'source_object_observation_revision' => 1, 'entry_state' => 'observed', 'evidence_fingerprint' => $object_two['evidence_fingerprint'], 'reason_code' => null, 'created_at' => $timestamp ) );
+source_scan_analysis_same( 'invalid', $review_for( 'scan_v1_analysis_sparse_excess' )['review_status'], 'a scan with more entry rows than its counts is still invalid' );
+$sparse_session( 11, 'scan_v1_analysis_double_sighting', 1, 0, 1 );
+$double_entry_fingerprint = hash( 'sha256', 'disposable-double-sighting-entry' );
+$db->seed_entry( array( 'id' => 27, 'scan_id' => 11, 'entry_fingerprint' => $double_entry_fingerprint, 'source_object_id' => null, 'source_object_observation_revision' => null, 'entry_state' => 'finding', 'evidence_fingerprint' => hash( 'sha256', "free-library/source-scan-finding-evidence/v1\0{$double_entry_fingerprint}\0double_sighting" ), 'reason_code' => 'double_sighting', 'created_at' => $timestamp ) );
+source_scan_analysis_same( 'current', $review_for( 'scan_v1_analysis_double_sighting' )['review_status'], 'a completed finding-only double_sighting page passes the analysis review' );
 $db->fail_next_read = 'source_scan_sessions';
 $uncertain_review = $store->review_status( array( 'schema_version' => 1, 'scan_ref' => $scan_ref, 'analysis_contract_version' => 1, 'analysis_policy_fingerprint' => 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' ) ); source_scan_analysis_same( 'unavailable', $uncertain_review['state'], 'uncertain review reads fail closed as unavailable' ); source_scan_analysis_same( 'transient_failure', $uncertain_review['reason_code'], 'uncertain review uses the finite transient reason' );
 $not_ready = new Free_Library_Source_Scan_Analysis_Store( $db, 'wp_', static function (): array { return array(); } ); source_scan_analysis_same( 'not_ready', $not_ready->inspect( array( 'schema_version' => 1, 'scan_ref' => $scan_ref, 'entry_fingerprint' => $entry_one_fp, 'analysis_contract_version' => 1, 'analysis_policy_fingerprint' => 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' ) )['reason_code'], 'schema v12 verification is a hard read gate' );

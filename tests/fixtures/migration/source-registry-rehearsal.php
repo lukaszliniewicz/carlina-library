@@ -460,8 +460,22 @@ $scan_uuid_factory = static function () use ( &$scan_object_counter ): string {
 	++$scan_object_counter;
 	return sprintf( 'aaaaaaaa-aaaa-4aaa-8aaa-%012x', $scan_object_counter );
 };
-$scan_clock = static function (): string {
-	return '2026-08-25 14:20:00';
+$scan_time = '2026-08-25 14:20:00';
+$scan_clock = static function () use ( &$scan_time ): string {
+	return $scan_time;
+};
+// The stale-baseline rule refuses a session created in the same second as another session's terminal
+// transition of the same source, so the fixture clock moves one second past each finished scan.
+$advance_scan_clock = static function () use ( &$scan_time ): void {
+	$base = strtotime( $scan_time . ' UTC' );
+	for ( $attempt = 0; $attempt < 3; ++$attempt ) {
+		$base += 1;
+		$candidate = gmdate( 'Y-m-d H:i:s', $base );
+		if ( $candidate > $scan_time ) {
+			$scan_time = $candidate;
+			return;
+		}
+	}
 };
 $scan_store = new Free_Library_Source_Scan_Store(
 	$wpdb,
@@ -538,6 +552,53 @@ $primary_scan_replayed = $scan_store->apply_page(
 );
 free_library_source_registry_rehearsal_require( 'ok' === $primary_scan_replayed['state'] && 2 === $primary_scan_replayed['session']['revision'] && 100 === $primary_scan_replayed['session']['counts']['observed_count'], 'Concrete source-scan replay double-counted or lost its exact postcondition.' );
 
+$refused_scan_ref = 'scan_v1_disposable_refused_while_active';
+$refused_scan_created = $scan_store->create_session(
+	array(
+		'schema_version' => 1,
+		'scan_ref' => $refused_scan_ref,
+		'source_uuid' => $source_id,
+		'source_configuration_generation' => $source_generation,
+		'traversal_contract_version' => 1,
+		'traversal_policy_fingerprint' => $scan_policy_fingerprint,
+		'initial_cursor' => $initial_scan_cursor,
+		'actor' => 1,
+	)
+);
+free_library_source_registry_rehearsal_require( 'ok' === $refused_scan_created['state'] && 'prepared' === $refused_scan_created['session']['lifecycle_state'], 'A second concrete scan could not be prepared while the primary scan was active.' );
+$refused_scan_page = $scan_store->apply_page(
+	array(
+		'schema_version' => 1,
+		'scan_ref' => $refused_scan_ref,
+		'expected_revision' => 1,
+		'expected_cursor_fingerprint' => $refused_scan_created['session']['cursor_fingerprint'],
+		'expected_counts' => array( 'examined_count' => 0, 'observed_count' => 0, 'finding_count' => 0 ),
+		'next_cursor' => $completed_scan_cursor,
+		'observations' => array( free_library_source_scan_rehearsal_observation( 'refused/overlap.pdf', 50 ) ),
+		'actor' => 1,
+	)
+);
+free_library_source_registry_rehearsal_require( 'conflict' === $refused_scan_page['state'] && 'scan_in_progress' === $refused_scan_page['reason_code'] && $primary_scan_ref === $refused_scan_page['active_scan_ref'], 'A second concrete scan was not refused with the active scan reference while the primary scan held the source.' );
+$refused_scan_after = $scan_store->inspect_session( array( 'schema_version' => 1, 'scan_ref' => $refused_scan_ref ) );
+free_library_source_registry_rehearsal_require( 'prepared' === $refused_scan_after['session']['lifecycle_state'] && 1 === $refused_scan_after['session']['revision'] && array( 'examined_count' => 0, 'observed_count' => 0, 'finding_count' => 0 ) === $refused_scan_after['session']['counts'], 'A refused concrete scan changed its session state.' );
+
+$primary_scan_completed = $scan_store->complete_session(
+	array(
+		'schema_version' => 1,
+		'scan_ref' => $primary_scan_ref,
+		'expected_revision' => 2,
+		'expected_cursor_fingerprint' => $primary_scan_page['session']['cursor_fingerprint'],
+		'actor' => 1,
+	)
+);
+free_library_source_registry_rehearsal_require( 'ok' === $primary_scan_completed['state'] && 'completed' === $primary_scan_completed['session']['lifecycle_state'] && 3 === $primary_scan_completed['session']['revision'], 'Concrete source-scan completion failed.' );
+$primary_scan_row = $wpdb->get_row( $wpdb->prepare( "SELECT id, lifecycle_state, active_source_id FROM {$tables['source_scan_sessions']} WHERE scan_fingerprint = %s", hash( 'sha256', $primary_scan_ref ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Disposable test-only table comes from the validated descriptor.
+free_library_source_registry_rehearsal_require( is_array( $primary_scan_row ) && 'completed' === $primary_scan_row['lifecycle_state'] && null === $primary_scan_row['active_source_id'], 'Concrete completion did not release the source claim.' );
+$primary_scan_review = $scan_store->review_status( array( 'schema_version' => 1, 'scan_ref' => $primary_scan_ref ) );
+free_library_source_registry_rehearsal_require( 'current' === $primary_scan_review['review_status'], 'Concrete completed source scan was not review-current.' );
+
+// Past the last finished scan's second: the stale-baseline rule refuses a session created in the same second as a terminal transition.
+$advance_scan_clock();
 $mixed_scan_ref = 'scan_v1_disposable_mixed_finding';
 $mixed_initial_scan_cursor = free_library_source_scan_rehearsal_cursor(
 	array(
@@ -576,7 +637,7 @@ $mixed_page_request = array(
 	'actor' => 1,
 );
 $mixed_scan_page = $scan_store->apply_discovery_page( $mixed_page_request );
-free_library_source_registry_rehearsal_require( 'ok' === $mixed_scan_page['state'] && 2 === $mixed_scan_page['session']['revision'] && array( 'examined_count' => 2, 'observed_count' => 1, 'finding_count' => 1 ) === $mixed_scan_page['session']['counts'], 'Concrete mixed discovery page did not persist exact observation/finding counts.' );
+free_library_source_registry_rehearsal_require( 'ok' === $mixed_scan_page['state'] && 'active' === $mixed_scan_page['session']['lifecycle_state'] && 2 === $mixed_scan_page['session']['revision'] && array( 'examined_count' => 2, 'observed_count' => 1, 'finding_count' => 1 ) === $mixed_scan_page['session']['counts'], 'Concrete mixed discovery page did not activate after completion released the source claim or persist exact observation/finding counts.' );
 $mixed_scan_replayed = $scan_store->apply_discovery_page( $mixed_page_request );
 free_library_source_registry_rehearsal_require( 'ok' === $mixed_scan_replayed['state'] && 2 === $mixed_scan_replayed['session']['revision'] && array( 'examined_count' => 2, 'observed_count' => 1, 'finding_count' => 1 ) === $mixed_scan_replayed['session']['counts'], 'Concrete mixed discovery replay was not an exact no-write postcondition.' );
 $mixed_session_id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$tables['source_scan_sessions']} WHERE scan_fingerprint = %s", hash( 'sha256', $mixed_scan_ref ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Disposable test-only table comes from the validated descriptor.
@@ -593,6 +654,8 @@ $mixed_scan_completed = $scan_store->complete_session(
 );
 free_library_source_registry_rehearsal_require( 'ok' === $mixed_scan_completed['state'] && 'current' === $scan_store->review_status( array( 'schema_version' => 1, 'scan_ref' => $mixed_scan_ref ) )['review_status'], 'Concrete mixed discovery scan did not complete with a current review.' );
 
+// Past the last finished scan's second: the stale-baseline rule refuses a session created in the same second as a terminal transition.
+$advance_scan_clock();
 $mixed_rollback_scan_ref = 'scan_v1_disposable_mixed_rollback';
 $mixed_rollback_created = $scan_store->create_session(
 	array(
@@ -632,19 +695,8 @@ $mixed_rollback_entry_count = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUN
 $mixed_rollback_object_count = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$tables['source_objects']} WHERE source_id = %d AND locator_fingerprint = %s", (int) $source_row['id'], hash( 'sha256', 'mixed/rollback-book.pdf' ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Disposable test-only table comes from the validated descriptor.
 free_library_source_registry_rehearsal_require( 'unavailable' === $mixed_rollback_result['state'] && 'prepared' === $mixed_rollback_after['session']['lifecycle_state'] && 1 === $mixed_rollback_after['session']['revision'] && array( 'examined_count' => 0, 'observed_count' => 0, 'finding_count' => 0 ) === $mixed_rollback_after['session']['counts'] && 0 === $mixed_rollback_entry_count && 0 === $mixed_rollback_object_count, 'Concrete mixed discovery rollback retained partial observation, finding, or count state.' );
 
-$primary_scan_completed = $scan_store->complete_session(
-	array(
-		'schema_version' => 1,
-		'scan_ref' => $primary_scan_ref,
-		'expected_revision' => 2,
-		'expected_cursor_fingerprint' => $primary_scan_page['session']['cursor_fingerprint'],
-		'actor' => 1,
-	)
-);
-free_library_source_registry_rehearsal_require( 'ok' === $primary_scan_completed['state'] && 'completed' === $primary_scan_completed['session']['lifecycle_state'] && 3 === $primary_scan_completed['session']['revision'], 'Concrete source-scan completion failed.' );
-$primary_scan_review = $scan_store->review_status( array( 'schema_version' => 1, 'scan_ref' => $primary_scan_ref ) );
-free_library_source_registry_rehearsal_require( 'current' === $primary_scan_review['review_status'], 'Concrete completed source scan was not review-current.' );
-
+// Past the last finished scan's second: the stale-baseline rule refuses a session created in the same second as a terminal transition.
+$advance_scan_clock();
 $rollback_scan_ref = 'scan_v1_disposable_rollback';
 $rollback_scan_created = $scan_store->create_session(
 	array(
@@ -685,6 +737,8 @@ $rollback_scan_after = $scan_store->inspect_session( array( 'schema_version' => 
 $rollback_object_count = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$tables['source_objects']} WHERE locator_fingerprint IN (%s, %s)", hash( 'sha256', 'rollback/first.pdf' ), hash( 'sha256', 'rollback/second.pdf' ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Disposable test-only tables come from the validated descriptor.
 free_library_source_registry_rehearsal_require( 'prepared' === $rollback_scan_after['session']['lifecycle_state'] && 1 === $rollback_scan_after['session']['revision'] && 0 === $rollback_scan_after['session']['counts']['observed_count'] && 0 === $rollback_object_count, 'Concrete page rollback retained partial object, membership, cursor, or count state.' );
 
+// Past the last finished scan's second: the stale-baseline rule refuses a session created in the same second as a terminal transition.
+$advance_scan_clock();
 $race_scan_ref = 'scan_v1_disposable_race';
 $race_scan_created = $scan_store->create_session(
 	array(
@@ -739,7 +793,11 @@ $race_session_row = $wpdb->get_row( $wpdb->prepare( "SELECT id, revision, observ
 $race_membership_count = is_array( $race_session_row ) ? (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$tables['source_scan_entries']} WHERE scan_id = %d", (int) $race_session_row['id'] ) ) : -1; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Disposable test-only table comes from the validated descriptor.
 $race_object_count = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$tables['source_objects']} WHERE source_id = %d AND locator_fingerprint = %s", (int) $source_row['id'], hash( 'sha256', 'race/one-winner.pdf' ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Disposable test-only table comes from the validated descriptor.
 free_library_source_registry_rehearsal_require( 'ok' === $race_retry_result['state'] && is_array( $race_session_row ) && 2 === (int) $race_session_row['revision'] && 1 === (int) $race_session_row['observed_count'] && 1 === $race_membership_count && 1 === $race_object_count, 'Coordinated source-scan loser retry did not prove one exact committed page without duplicates.' );
+$race_scan_completed = $scan_store->complete_session( array( 'schema_version' => 1, 'scan_ref' => $race_scan_ref, 'expected_revision' => 2, 'expected_cursor_fingerprint' => $race_primary_result['session']['cursor_fingerprint'], 'actor' => 1 ) );
+free_library_source_registry_rehearsal_require( 'ok' === $race_scan_completed['state'] && 'completed' === $race_scan_completed['session']['lifecycle_state'], 'The raced concrete scan did not complete and release its source claim.' );
 
+// Past the last finished scan's second: the stale-baseline rule refuses a session created in the same second as a terminal transition.
+$advance_scan_clock();
 $unchanged_scan_ref = 'scan_v1_disposable_unchanged';
 $unchanged_scan_created = $scan_store->create_session(
 	array(
@@ -770,6 +828,8 @@ $unchanged_scan_completed = $scan_store->complete_session( array( 'schema_versio
 $unchanged_object_revision = (int) $wpdb->get_var( $wpdb->prepare( "SELECT observation_revision FROM {$tables['source_objects']} WHERE source_id = %d AND locator_fingerprint = %s", (int) $source_row['id'], hash( 'sha256', 'research/book-000.pdf' ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Disposable test-only tables come from the validated descriptor.
 free_library_source_registry_rehearsal_require( 'ok' === $unchanged_scan_completed['state'] && 1 === $unchanged_object_revision && 'current' === $scan_store->review_status( array( 'schema_version' => 1, 'scan_ref' => $unchanged_scan_ref ) )['review_status'], 'Unchanged concrete observation changed revision or failed review.' );
 
+// Past the last finished scan's second: the stale-baseline rule refuses a session created in the same second as a terminal transition.
+$advance_scan_clock();
 $changed_scan_ref = 'scan_v1_disposable_changed';
 $changed_scan_created = $scan_store->create_session( array( 'schema_version' => 1, 'scan_ref' => $changed_scan_ref, 'source_uuid' => $source_id, 'source_configuration_generation' => $source_generation, 'traversal_contract_version' => 1, 'traversal_policy_fingerprint' => $scan_policy_fingerprint, 'initial_cursor' => $initial_scan_cursor, 'actor' => 1 ) );
 $changed_scan_page = $scan_store->apply_page( array( 'schema_version' => 1, 'scan_ref' => $changed_scan_ref, 'expected_revision' => 1, 'expected_cursor_fingerprint' => $changed_scan_created['session']['cursor_fingerprint'], 'expected_counts' => array( 'examined_count' => 0, 'observed_count' => 0, 'finding_count' => 0 ), 'next_cursor' => $completed_scan_cursor, 'observations' => array( free_library_source_scan_rehearsal_observation( 'research/book-000.pdf', 1000 ) ), 'actor' => 1 ) );

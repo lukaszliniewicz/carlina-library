@@ -85,11 +85,18 @@ Out of this step: writing to Nextcloud or S3, extracting archives, deleting orig
 | Link table, folder table, proposals, reservations | absent | new |
 | WebDAV and S3 sources | absent | new |
 
-Scan-store changes: one active session per source (today sessions are only prepared, active or completed, with no
-such rule); a folder table with a parent index and staged change tags (below); and entry rows only for objects that
-are new, changed or missing in that scan, so an unchanged rescan does not add a row per file (100,000 files scanned
-daily would otherwise be about 36 million rows a year). A second sighting of one object in a scan (one file visible
-at two paths, or a move while the scan runs) is recorded as a finding, not a page failure, so the scan completes.
+Scan-store changes: one active session per source (today sessions are only prepared, active or completed, with no such
+rule); a folder table with a parent index and staged change tags (below); and entry rows only for objects that are new,
+changed or missing in that scan, so an unchanged rescan does not add a row per file (100,000 files scanned daily would
+otherwise be about 36 million rows a year). A second sighting of one object in a scan is never a page failure, so the
+scan completes. Object identity is the locator, so within the scan store a repeat is the same path listed twice
+(overlapping or replayed pages) and counts as a touch; one file visible at two paths, or a move while the scan runs, is
+two objects sharing a provider file id or local identity, which the matching stage records as a finding. An object
+counts as seen in a scan when it was observed at or after the scan's creation, so a scan cannot start if another scan
+of the same source ended at or after that moment, the same second included; the runner then prepares a new scan once
+the clock has moved on. An unchanged object that is still waiting for analysis is not left without a target: when
+discovery (part four) sights it, it asks the scan store to record an entry for it anyway, so the analyser can load it
+under the current scan.
 
 ### One source interface, three back ends
 
@@ -164,8 +171,10 @@ Pruning saves the most work on Nextcloud and can also hide changes, so it is fen
   subtrees are listed next time.
 - Folders at or below a mount whose `nc:mount-type` is `shared`, `group` or `external` are always listed: Nextcloud
   propagates changes unreliably there (its admin manual calls detection on external storage unreliable for deep
-  hierarchies). Each completed full listing also records which folders contain such a mount at any depth, and those
-  ancestors are never skipped either, since their own tags may not move when something inside the mount changes.
+  hierarchies). A mount fences itself and every ancestor as soon as a scan sees it, and those ancestors are never
+  skipped either, since their own tags may not move when something inside the mount changes. A fence is cleared only
+  when the mount folder vanishes or the source is reconfigured: a mount that is merely not reported again keeps it,
+  since a failed or partial scan cannot be told apart from a removed mount.
 - Every seventh scan of a source, or a scan the person starts with "Scan everything", lists every folder.
 - A generic WebDAV server, or one that did not report folder change tags at connection, is always listed in full.
 
@@ -332,8 +341,8 @@ network access or entities.
    and stop writing on unknown; tests add rollback faults (returns false, throws) after a forced commit failure and
    mid-operation.
 2. **The link model, its ADR and the scan-store changes**, before anything writes a link: the link, folder,
-   proposal and reservation tables; one active session per source; entries only for changes; double sightings as
-   findings.
+   proposal and reservation tables; one active session per source; entries only for changes; a repeated sighting
+   never fails a scan.
 3. **The runner (E6):** compose store, registry and executor at runtime; the claim-and-execute loop on WP-Cron and
    WP-CLI with lease renewal and expired-lease recovery; chained slices; the loopback wake; three new job kinds
    (`source_analysis`, `source_enrichment`, `source_apply`).

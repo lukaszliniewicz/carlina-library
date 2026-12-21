@@ -111,8 +111,8 @@ test that proves it. Findings are cited by their register code, LIB-R-nnn.
 
 | | |
 | --- | --- |
-| Now | Step O (public release): the repository is public and its first release, 1.7.186, shipped on 20 December 2026; the setup wizard remains. Step R (remediation) is complete: trains (batches of merged work released together) A, B and C shipped in 1.7.181 to 1.7.183 (18 December 2026), and every confirmed finding has a status in the register |
-| Next | Step 1, getting material in: the design is accepted ([ADR-0175](docs/adr/0175-scanned-sources-links-and-reconciliation.md)) and its first change, the failed-rollback gate, has started |
+| Now | Step 1, getting material in: the design is accepted ([ADR-0175](docs/adr/0175-scanned-sources-links-and-reconciliation.md)); the failed-rollback gate, the link model's schema and store, and the scan-store changes with the folder store are merged. Step O (public release) is done apart from the setup wizard: the repository is public and its first release, 1.7.186, shipped on 20 December 2026. Step R (remediation) is complete: trains (batches of merged work released together) A, B and C shipped in 1.7.181 to 1.7.183 (18 December 2026), and every confirmed finding has a status in the register |
+| Next | Step 1's runner (experiment E6), then server folders end to end, checked against a benchmark collection |
 | Supported | PHP 8.2 or later and WordPress 6.9 or later. The plugin header states the WordPress minimum since 1.7.182 (LIB-R-219). The [support matrix](docs/SUPPORT_MATRIX.md) owns the evidence. |
 | Publication | All readiness decisions are closed in the [readiness inventory](docs/inventory/open-source-readiness.v1.json), RELEASE-006 included: the public release process is established and no blocker remains open. |
 | Import machinery | Declared and never run: normal start-up builds no source, store or worker and registers no trigger. Step 1 puts it to use or sets parts of it aside. |
@@ -123,8 +123,8 @@ test that proves it. Findings are cited by their register code, LIB-R-nnn.
 | Step | Outcome | Status |
 | --- | --- | --- |
 | R. Remediation | The review's hot fix, its high and medium findings and its open-source blockers are fixed, with the tests that stop them coming back | Done: 1.7.183, 18 December 2026 |
-| O. Public release | Carlina Library is public on GitHub, with CI, automated review and an installable release | Now |
-| 1. Getting material in | Folder import with draft items, then Nextcloud and S3-compatible storage read-only; the maintainer's own private research library works end to end | Next |
+| O. Public release | Carlina Library is public on GitHub, with CI, automated review and an installable release | Done apart from the setup wizard: 1.7.186, 20 December 2026 |
+| 1. Getting material in | Folder import with draft items, then Nextcloud and S3-compatible storage read-only; the maintainer's own private research library works end to end | Now |
 | 2. Reading apps | OPDS 1.2, KOReader progress sync and catalogue import | Later |
 | 3. Storage and files | One storage interface; S3 and writable WebDAV; file management | Later |
 | 4. Catalogue depth | Author authority, contribution kinds and search, provenance, periodical workflow, Library Doctor | Later |
@@ -206,11 +206,10 @@ on GitHub Releases; WordPress.org comes in step 6.
 - **Shared contracts.** One public repository holds the contracts the Library now copies from
   the host (appearance, translation, review, equivalents), so that a public Library
   does not depend on a private source.
-- **A new repository.** The public repository is new and starts with one clean commit at the
-  release; the present repository stays private as the history. An export script builds the
-  public tree from a commit, following the document classification. At first the private
-  repository remains the working one, and each release train is exported to the public one as a
-  pull request, so that CI and automated review run on it.
+- **A new repository.** The public repository is new and started with one clean commit at the
+  release; the earlier repository stays private as the history. At first each release train was
+  exported to it as a pull request; since 20 December 2026 development happens here and the
+  export is retired.
 - **Its contents.** A README for outsiders, contribution, security and conduct files, the
   external services and what is sent to each, the documents an outsider needs (LIB-R-027, 417,
   503, 518, 519, 808 to 810, 812, 861), CI and CodeRabbit.
@@ -251,15 +250,16 @@ storage; scans never publish, never delete and never rewrite an item they create
 
 One gate comes before any source writer or worker is registered: the source registry, the
 analysis store and the journals are shown to behave correctly when a commit or a rollback fails
-or throws. The present tests do not show that for a failed rollback.
+or throws. Done in December 2026: their tests cover a rollback that returns false or throws, and
+an unconfirmed rollback blocks further writes on that instance.
 
 The step ends with a short disposition of the import machinery built earlier: what the journey
 uses, what stays experimental and why, and what could be removed. Removing any of it needs the
 maintainer's word.
 
-When this step is accepted, day-to-day development moves to the public repository, and no later
-than the start of step 2. Before the move: push protection and the audits run there, operator
-records live outside the tree, and security fixes have a private route.
+Day-to-day development moved to the public repository on 20 December 2026, ahead of this step's
+acceptance, once push protection and the audits ran here, operator records lived outside the
+tree and security fixes had a private route.
 
 ## Steps 2 to 8
 
@@ -344,7 +344,7 @@ Settled, with the date where it is not 17 December 2026:
 | Workspaces | Native workspaces are deferred; BuddyPress groups and named sharing cover collaboration |
 | Import | Folder import with draft items. The machinery built earlier stays in the repository and the ZIP, labelled experimental |
 | Distribution | GitHub Releases first; WordPress.org after Nextcloud support |
-| Public repository | A new repository started from one clean commit; the present one stays private as the history. Each train is exported to it as a pull request at first. Development moves to the public repository when step 1 is accepted, and no later than the start of step 2 |
+| Public repository | A new repository started from one clean commit; the earlier one stays private as the history. Trains were exported to it as pull requests at first; development moved here on 20 December 2026 |
 | Shared contracts | One public repository; the source of the shared contracts stays private for now |
 | Processors | Through agents and MCP first; direct connections later. A connection shared with the host must leave each product able to work alone |
 | Derived editions | Not published until the basis for making them is recorded on the item |

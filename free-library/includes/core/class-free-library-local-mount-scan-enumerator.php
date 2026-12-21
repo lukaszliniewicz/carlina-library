@@ -444,13 +444,25 @@ final class Free_Library_Local_Mount_Scan_Enumerator {
 	/**
 	 * Admit the exact store envelope and its session descriptor.
 	 *
+	 * A success envelope has four keys; a failure envelope also carries
+	 * active_scan_ref (the holding scan for scan_in_progress, otherwise null).
+	 *
 	 * @param mixed $result Raw store result to admit.
 	 */
 	private static function valid_store_result( $result ): bool {
-		if ( ! is_array( $result ) || array_keys( $result ) !== array( 'schema_version', 'state', 'session', 'reason_code' ) || self::SCHEMA_VERSION !== $result['schema_version'] || ! in_array( $result['state'], array( 'ok', 'failed', 'unavailable', 'conflict' ), true ) || ! in_array( $result['reason_code'], array( 'accepted', 'invalid_request', 'not_ready', 'not_found', 'conflict', 'transient_failure' ), true ) ) {
+		if ( ! is_array( $result ) || self::SCHEMA_VERSION !== ( $result['schema_version'] ?? null ) ) {
 			return false;
 		}
-		return 'ok' === $result['state'] ? 'accepted' === $result['reason_code'] && self::valid_session_descriptor( $result['session'] ) : 'accepted' !== $result['reason_code'] && null === $result['session'];
+		if ( 'ok' === ( $result['state'] ?? null ) ) {
+			return array_keys( $result ) === array( 'schema_version', 'state', 'session', 'reason_code' ) && 'accepted' === $result['reason_code'] && self::valid_session_descriptor( $result['session'] );
+		}
+		if ( array_keys( $result ) !== array( 'schema_version', 'state', 'session', 'active_scan_ref', 'reason_code' ) || ! in_array( $result['state'], array( 'failed', 'unavailable', 'conflict' ), true ) || ! in_array( $result['reason_code'], array( 'invalid_request', 'not_ready', 'not_found', 'conflict', 'transient_failure', 'scan_in_progress', 'stale_session' ), true ) || null !== $result['session'] ) {
+			return false;
+		}
+		if ( 'scan_in_progress' === $result['reason_code'] ) {
+			return self::valid_scan_ref( $result['active_scan_ref'] );
+		}
+		return null === $result['active_scan_ref'];
 	}
 
 	/**
@@ -460,7 +472,7 @@ final class Free_Library_Local_Mount_Scan_Enumerator {
 	 */
 	private static function valid_session_descriptor( $session ): bool {
 		$keys = array( 'scan_ref', 'source_uuid', 'source_configuration_generation', 'traversal_contract_version', 'traversal_policy_fingerprint', 'lifecycle_state', 'revision', 'cursor_fingerprint', 'counts', 'created_by', 'updated_by', 'created_at', 'updated_at', 'completed_at' );
-		if ( ! is_array( $session ) || array_keys( $session ) !== $keys || ! self::valid_scan_ref( $session['scan_ref'] ) || ! self::valid_uuid( $session['source_uuid'] ) || ! self::positive( $session['source_configuration_generation'] ) || ! in_array( $session['traversal_contract_version'], array( 1, 2 ), true ) || ! self::valid_fingerprint( $session['traversal_policy_fingerprint'] ) || ! in_array( $session['lifecycle_state'], array( 'prepared', 'active', 'completed' ), true ) || ! self::positive( $session['revision'] ) || ! self::valid_fingerprint( $session['cursor_fingerprint'] ) || ! self::valid_counts( $session['counts'] ) || ! self::positive( $session['created_by'] ) || ! self::positive( $session['updated_by'] ) || ! self::valid_timestamp( $session['created_at'] ) || ! self::valid_timestamp( $session['updated_at'] ) || $session['created_at'] > $session['updated_at'] ) {
+		if ( ! is_array( $session ) || array_keys( $session ) !== $keys || ! self::valid_scan_ref( $session['scan_ref'] ) || ! self::valid_uuid( $session['source_uuid'] ) || ! self::positive( $session['source_configuration_generation'] ) || ! in_array( $session['traversal_contract_version'], array( 1, 2 ), true ) || ! self::valid_fingerprint( $session['traversal_policy_fingerprint'] ) || ! in_array( $session['lifecycle_state'], array( 'prepared', 'active', 'completed', 'failed' ), true ) || ! self::positive( $session['revision'] ) || ! self::valid_fingerprint( $session['cursor_fingerprint'] ) || ! self::valid_counts( $session['counts'] ) || ! self::positive( $session['created_by'] ) || ! self::positive( $session['updated_by'] ) || ! self::valid_timestamp( $session['created_at'] ) || ! self::valid_timestamp( $session['updated_at'] ) || $session['created_at'] > $session['updated_at'] ) {
 			return false;
 		}
 		if ( 'prepared' === $session['lifecycle_state'] ) {
@@ -492,12 +504,24 @@ final class Free_Library_Local_Mount_Scan_Enumerator {
 	 * @return array<string,mixed>
 	 */
 	private static function sanitize_store_result( $result ): array {
-		return self::valid_store_result( $result ) ? array(
-			'schema_version' => $result['schema_version'],
-			'state'          => $result['state'],
-			'session'        => $result['session'],
-			'reason_code'    => $result['reason_code'],
-		) : self::failure( 'transient_failure', 'unavailable' );
+		if ( ! self::valid_store_result( $result ) ) {
+			return self::failure( 'transient_failure', 'unavailable' );
+		}
+		if ( 'ok' === $result['state'] ) {
+			return array(
+				'schema_version' => $result['schema_version'],
+				'state'          => $result['state'],
+				'session'        => $result['session'],
+				'reason_code'    => $result['reason_code'],
+			);
+		}
+		return array(
+			'schema_version'  => $result['schema_version'],
+			'state'           => $result['state'],
+			'session'         => null,
+			'active_scan_ref' => $result['active_scan_ref'],
+			'reason_code'     => $result['reason_code'],
+		);
 	}
 
 	/**
@@ -928,14 +952,15 @@ final class Free_Library_Local_Mount_Scan_Enumerator {
 	 *
 	 * @param string $reason Selected finite finding reason.
 	 * @param string $state State.
-	 * @return array{schema_version:int,state:'failed'|'unavailable'|'conflict',session:null,reason_code:string}
+	 * @return array{schema_version:int,state:'failed'|'unavailable'|'conflict',session:null,active_scan_ref:null,reason_code:string}
 	 */
 	private static function failure( string $reason, string $state = 'failed' ): array {
 		return array(
-			'schema_version' => self::SCHEMA_VERSION,
-			'state'          => in_array( $state, array( 'failed', 'unavailable', 'conflict' ), true ) ? $state : 'failed',
-			'session'        => null,
-			'reason_code'    => in_array( $reason, array( 'invalid_request', 'not_ready', 'conflict', 'transient_failure', 'directory_limit', 'traversal_depth_limit', 'entry_name_limit' ), true ) ? $reason : 'transient_failure',
+			'schema_version'  => self::SCHEMA_VERSION,
+			'state'           => in_array( $state, array( 'failed', 'unavailable', 'conflict' ), true ) ? $state : 'failed',
+			'session'         => null,
+			'active_scan_ref' => null,
+			'reason_code'     => in_array( $reason, array( 'invalid_request', 'not_ready', 'conflict', 'transient_failure', 'directory_limit', 'traversal_depth_limit', 'entry_name_limit' ), true ) ? $reason : 'transient_failure',
 		);
 	}
 }
