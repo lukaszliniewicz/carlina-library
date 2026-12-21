@@ -504,10 +504,10 @@ private operator records, and an audit rejects real hosts, paths and credentials
 state of publication is in [`docs/OPEN_SOURCE_READINESS.md`](docs/OPEN_SOURCE_READINESS.md).
 The project's names and logos need a trade mark policy separate from the software licence.
 
-The public repository is a new one that starts from a clean tree. At first it receives an
-export of each release train, built from that classification, while the working
-repository stays private. Development moves to the public repository later; operator records
-then live outside the tree, and the audit stays as the guard on everything pushed.
+The public repository is a new one that started from a clean tree. At first it received an
+export of each release train, built from that classification; since 20 December 2026
+development happens in it, operator records live outside the tree, and the audit stays as the
+guard on everything pushed.
 
 ## Portability and interoperability
 

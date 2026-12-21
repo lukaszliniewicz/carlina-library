@@ -88,8 +88,10 @@ Out of this step: writing to Nextcloud or S3, extracting archives, deleting orig
 Scan-store changes: one active session per source (today sessions are only prepared, active or completed, with no
 such rule); a folder table with a parent index and staged change tags (below); and entry rows only for objects that
 are new, changed or missing in that scan, so an unchanged rescan does not add a row per file (100,000 files scanned
-daily would otherwise be about 36 million rows a year). A second sighting of one object in a scan (one file visible
-at two paths, or a move while the scan runs) is recorded as a finding, not a page failure, so the scan completes.
+daily would otherwise be about 36 million rows a year). A second sighting of one object in a scan is never a page
+failure, so the scan completes. Object identity is the locator, so within the scan store a repeat is the same path
+listed twice (overlapping or replayed pages) and counts as a touch; one file visible at two paths, or a move while the
+scan runs, is two objects sharing a provider file id or local identity, which the matching stage records as a finding.
 
 ### One source interface, three back ends
 
@@ -332,8 +334,8 @@ network access or entities.
    and stop writing on unknown; tests add rollback faults (returns false, throws) after a forced commit failure and
    mid-operation.
 2. **The link model, its ADR and the scan-store changes**, before anything writes a link: the link, folder,
-   proposal and reservation tables; one active session per source; entries only for changes; double sightings as
-   findings.
+   proposal and reservation tables; one active session per source; entries only for changes; a repeated sighting
+   never fails a scan.
 3. **The runner (E6):** compose store, registry and executor at runtime; the claim-and-execute loop on WP-Cron and
    WP-CLI with lease renewal and expired-lease recovery; chained slices; the loopback wake; three new job kinds
    (`source_analysis`, `source_enrichment`, `source_apply`).

@@ -53,6 +53,7 @@ final class Source_Scan_Store_Fake_WPDB {
 	public $fail_commit = false;
 	public $fail_rollback = '';
 	public $rollback_count = 0;
+	public $touch_batch_count = 0;
 
 	/**
 	 * Selected raw review rows; null retains the ordinary joined result.
@@ -188,7 +189,7 @@ final class Source_Scan_Store_Fake_WPDB {
 				'traversal_contract_version' => (int) $args[2], 'traversal_policy_fingerprint' => $args[3], 'lifecycle_state' => 'prepared',
 				'revision' => 1, 'cursor_state' => $args[4], 'cursor_fingerprint' => $args[5],
 				'examined_count' => 0, 'observed_count' => 0, 'finding_count' => 0,
-				'created_by' => (int) $args[6], 'updated_by' => (int) $args[7], 'created_at' => $args[8], 'updated_at' => $args[9], 'completed_at' => null,
+				'created_by' => (int) $args[6], 'updated_by' => (int) $args[7], 'created_at' => $args[8], 'updated_at' => $args[9], 'completed_at' => null, 'active_source_id' => null,
 			);
 			++$this->write_count;
 			return 1;
@@ -241,16 +242,29 @@ final class Source_Scan_Store_Fake_WPDB {
 			++$this->write_count; return 1;
 		}
 		if ( 'session_page_cas' === $which ) {
-			$id = (int) $args[9]; $row = $this->sessions[ $id ] ?? null;
-			if ( ! is_array( $row ) || $row['lifecycle_state'] !== $args[10] || (int) $row['revision'] !== (int) $args[11] || $row['cursor_fingerprint'] !== $args[12] || (int) $row['examined_count'] !== (int) $args[13] || (int) $row['observed_count'] !== (int) $args[14] || (int) $row['finding_count'] !== (int) $args[15] || null !== $row['completed_at'] ) { return 0; }
-			$row['lifecycle_state'] = $args[0]; $row['revision'] = (int) $args[1]; $row['cursor_state'] = $args[2]; $row['cursor_fingerprint'] = $args[3]; $row['examined_count'] = (int) $args[4]; $row['observed_count'] = (int) $args[5]; $row['finding_count'] = (int) $args[6]; $row['updated_by'] = (int) $args[7]; $row['updated_at'] = $args[8]; $this->sessions[ $id ] = $row;
+			$id = (int) $args[10]; $row = $this->sessions[ $id ] ?? null;
+			if ( ! is_array( $row ) || $row['lifecycle_state'] !== $args[11] || (int) $row['revision'] !== (int) $args[12] || $row['cursor_fingerprint'] !== $args[13] || (int) $row['examined_count'] !== (int) $args[14] || (int) $row['observed_count'] !== (int) $args[15] || (int) $row['finding_count'] !== (int) $args[16] || null !== $row['completed_at'] ) { return 0; }
+			if ( 0 !== (int) $args[1] ) { foreach ( $this->sessions as $other_id => $other ) { if ( $other_id !== $id && null !== $other['active_source_id'] && (int) $other['active_source_id'] === (int) $args[1] ) { return 0; } } }
+			$row['lifecycle_state'] = $args[0]; $row['active_source_id'] = (int) $args[1]; $row['revision'] = (int) $args[2]; $row['cursor_state'] = $args[3]; $row['cursor_fingerprint'] = $args[4]; $row['examined_count'] = (int) $args[5]; $row['observed_count'] = (int) $args[6]; $row['finding_count'] = (int) $args[7]; $row['updated_by'] = (int) $args[8]; $row['updated_at'] = $args[9]; $this->sessions[ $id ] = $row;
 			++$this->write_count; return 1;
 		}
-		if ( 'session_complete_cas' === $which ) {
-			$id = (int) $args[4]; $row = $this->sessions[ $id ] ?? null;
-			if ( ! is_array( $row ) || 'active' !== $row['lifecycle_state'] || (int) $row['revision'] !== (int) $args[5] || $row['cursor_fingerprint'] !== $args[6] || null !== $row['completed_at'] ) { return 0; }
-			$row['lifecycle_state'] = 'completed'; $row['revision'] = (int) $args[0]; $row['updated_by'] = (int) $args[1]; $row['updated_at'] = $args[2]; $row['completed_at'] = $args[3]; $this->sessions[ $id ] = $row;
+		if ( 'session_terminal_cas' === $which ) {
+			$id = (int) $args[5]; $row = $this->sessions[ $id ] ?? null;
+			if ( ! is_array( $row ) || 'active' !== $row['lifecycle_state'] || (int) $row['revision'] !== (int) $args[6] || $row['cursor_fingerprint'] !== $args[7] || null !== $row['completed_at'] ) { return 0; }
+			$row['lifecycle_state'] = $args[0]; $row['revision'] = (int) $args[1]; $row['updated_by'] = (int) $args[2]; $row['updated_at'] = $args[3]; $row['completed_at'] = $args[4]; $row['active_source_id'] = null; $this->sessions[ $id ] = $row;
 			++$this->write_count; return 1;
+		}
+		if ( 'object_touch_batch' === $which ) {
+			$count = 0;
+			foreach ( array_slice( $args, 2 ) as $id ) {
+				$row = $this->objects[ (int) $id ] ?? null;
+				if ( ! is_array( $row ) ) { continue; }
+				$row['last_observed_at'] = $args[0]; $row['updated_at'] = $args[1]; $this->objects[ (int) $id ] = $row;
+				++$count;
+			}
+			++$this->touch_batch_count;
+			++$this->write_count;
+			return $count;
 		}
 		$this->last_error = 'unexpected write: ' . $sql;
 		return false;
@@ -263,10 +277,33 @@ final class Source_Scan_Store_Fake_WPDB {
 		$prepared = $this->prepared[ $query ] ?? null;
 		if ( ! is_array( $prepared ) ) { $this->last_error = 'unexpected row query'; return null; }
 		$sql = $prepared['query']; $args = $prepared['args'];
+		if ( false !== strpos( $sql, "AND lifecycle_state IN ('completed', 'failed') AND completed_at >= %s" ) ) {
+			foreach ( $this->sessions as $session ) {
+				if ( (int) $session['source_id'] === (int) $args[0] && (int) $session['id'] !== (int) $args[1] && in_array( $session['lifecycle_state'], array( 'completed', 'failed' ), true ) && null !== $session['completed_at'] && strcmp( $session['completed_at'], (string) $args[2] ) >= 0 ) {
+					return array( 'scan_ref' => $session['scan_ref'] );
+				}
+			}
+			return null;
+		}
+		if ( false !== strpos( $sql, 'WHERE active_source_id = %d' ) ) {
+			foreach ( $this->sessions as $session ) {
+				if ( null !== $session['active_source_id'] && (int) $session['active_source_id'] === (int) $args[0] ) {
+					return array( 'scan_ref' => $session['scan_ref'] );
+				}
+			}
+			return null;
+		}
 		if ( false !== strpos( $sql, 'FROM wp_free_library_source_scan_sessions ss' ) ) {
+			if ( false !== strpos( $sql, 'WHERE ss.source_id = %d' ) ) {
+				foreach ( $this->sessions as $session ) {
+					if ( (int) $session['source_id'] === (int) $args[0] && 'active' === $session['lifecycle_state'] ) {
+						return $this->session_row( $session );
+					}
+				}
+				return null;
+			}
 			$session = $this->find_session_by_fingerprint( $args[0] ); if ( null === $session ) { return null; }
-			$source = $this->sources[ (int) $session['source_id'] ] ?? null;
-			return array( 'id' => $session['id'], 'scan_ref' => $session['scan_ref'], 'scan_fingerprint' => $session['scan_fingerprint'], 'source_id' => $session['source_id'], 'source_configuration_generation' => $session['source_configuration_generation'], 'traversal_contract_version' => $session['traversal_contract_version'], 'traversal_policy_fingerprint' => $session['traversal_policy_fingerprint'], 'lifecycle_state' => $session['lifecycle_state'], 'revision' => $session['revision'], 'cursor_state' => $session['cursor_state'], 'cursor_fingerprint' => $session['cursor_fingerprint'], 'examined_count' => $session['examined_count'], 'observed_count' => $session['observed_count'], 'finding_count' => $session['finding_count'], 'created_by' => $session['created_by'], 'updated_by' => $session['updated_by'], 'created_at' => $session['created_at'], 'updated_at' => $session['updated_at'], 'completed_at' => $session['completed_at'], 'projected_source_uuid' => is_array( $source ) ? $source['source_uuid'] : null, 'projected_source_configuration_generation' => is_array( $source ) ? $source['configuration_generation'] : null, 'projected_source_enabled' => is_array( $source ) ? $source['enabled'] : null );
+			return $this->session_row( $session );
 		}
 		if ( false !== strpos( $sql, 'FROM wp_free_library_source_scan_spools' ) ) {
 			foreach ( $this->spools as $spool ) {
@@ -312,7 +349,26 @@ final class Source_Scan_Store_Fake_WPDB {
 	public function get_results( $query, $format = 'ARRAY_A' ) {
 		$prepared = $this->prepared[ $query ] ?? null;
 		if ( ! is_array( $prepared ) ) { $this->last_error = 'unexpected results query'; return array(); }
-		$sql = $prepared['query']; if ( false === strpos( $sql, 'FROM wp_free_library_source_scan_entries e LEFT JOIN' ) ) { $this->last_error = 'unrecognised results query: ' . $sql; return array(); }
+		$sql = $prepared['query']; $args = $prepared['args'];
+		if ( false !== strpos( $sql, 'FROM wp_free_library_source_scan_sessions WHERE source_id = %d AND lifecycle_state' ) ) {
+			$rows = array();
+			foreach ( $this->sessions as $session ) {
+				if ( (int) $session['source_id'] === (int) $args[0] && 'active' === $session['lifecycle_state'] ) {
+					$rows[] = array( 'id' => $session['id'], 'scan_ref' => $session['scan_ref'] );
+				}
+			}
+			return $rows;
+		}
+		if ( false !== strpos( $sql, 'FROM wp_free_library_source_objects WHERE source_id = %d AND observation_state' ) ) {
+			$rows = array();
+			foreach ( $this->objects as $object ) {
+				if ( (int) $object['source_id'] !== (int) $args[0] || 'available' !== $object['observation_state'] || strcmp( $object['last_observed_at'], (string) $args[1] ) >= 0 || (int) $object['id'] <= (int) $args[2] ) { continue; }
+				$rows[] = array( 'id' => $object['id'], 'object_uuid' => $object['object_uuid'], 'locator_ref' => $object['locator_ref'], 'observation_state' => $object['observation_state'], 'observation_revision' => $object['observation_revision'], 'last_observed_at' => $object['last_observed_at'] );
+			}
+			usort( $rows, static function ( array $left, array $right ): int { return (int) $left['id'] <=> (int) $right['id']; } );
+			return array_slice( $rows, 0, (int) $args[3] );
+		}
+		if ( false === strpos( $sql, 'FROM wp_free_library_source_scan_entries e LEFT JOIN' ) ) { $this->last_error = 'unrecognised results query: ' . $sql; return array(); }
 		$rows = array();
 		if ( false !== strpos( $sql, 'ORDER BY e.id DESC LIMIT' ) ) {
 			$entries = array_values( array_filter( $this->entries, static function ( array $entry ) use ( $prepared ): bool { return (int) $entry['scan_id'] === (int) $prepared['args'][0]; } ) );
@@ -343,14 +399,17 @@ final class Source_Scan_Store_Fake_WPDB {
 		if ( 0 === strpos( $sql, 'INSERT INTO ' ) && false !== strpos( $sql, 'source_scan_sessions' ) ) { return 'session_insert'; }
 		if ( 0 === strpos( $sql, 'INSERT INTO ' ) && false !== strpos( $sql, 'source_objects' ) ) { return 'object_insert'; }
 		if ( 0 === strpos( $sql, 'INSERT INTO ' ) && false !== strpos( $sql, 'source_scan_entries' ) ) { return false !== strpos( $sql, "'finding'" ) ? 'finding_insert' : 'membership_insert'; }
+		if ( 0 === strpos( $sql, 'UPDATE ' ) && false !== strpos( $sql, 'WHERE id IN (' ) ) { return 'object_touch_batch'; }
 		if ( 0 === strpos( $sql, 'UPDATE ' ) && false !== strpos( $sql, 'SET last_observed_at' ) ) { return 'object_touch'; }
 		if ( 0 === strpos( $sql, 'UPDATE ' ) && false !== strpos( $sql, 'source_configuration_generation = %d' ) ) { return 'object_update'; }
-		if ( 0 === strpos( $sql, 'UPDATE ' ) && false !== strpos( $sql, "lifecycle_state = 'completed'" ) ) { return 'session_complete_cas'; }
+		if ( 0 === strpos( $sql, 'UPDATE ' ) && false !== strpos( $sql, 'active_source_id = NULL' ) ) { return 'session_terminal_cas'; }
 		if ( 0 === strpos( $sql, 'UPDATE ' ) && false !== strpos( $sql, 'cursor_state = %s' ) ) { return 'session_page_cas'; }
 		return null;
 	}
 
 	private function find_source( string $uuid, int $generation ) { foreach ( $this->sources as $source ) { if ( $source['source_uuid'] === $uuid && (int) $source['configuration_generation'] === $generation ) { return $source; } } return null; }
+	private function session_row( array $session ): array { $source = $this->sources[ (int) $session['source_id'] ] ?? null; return array( 'id' => $session['id'], 'scan_ref' => $session['scan_ref'], 'scan_fingerprint' => $session['scan_fingerprint'], 'source_id' => $session['source_id'], 'source_configuration_generation' => $session['source_configuration_generation'], 'traversal_contract_version' => $session['traversal_contract_version'], 'traversal_policy_fingerprint' => $session['traversal_policy_fingerprint'], 'lifecycle_state' => $session['lifecycle_state'], 'revision' => $session['revision'], 'cursor_state' => $session['cursor_state'], 'cursor_fingerprint' => $session['cursor_fingerprint'], 'examined_count' => $session['examined_count'], 'observed_count' => $session['observed_count'], 'finding_count' => $session['finding_count'], 'created_by' => $session['created_by'], 'updated_by' => $session['updated_by'], 'created_at' => $session['created_at'], 'updated_at' => $session['updated_at'], 'completed_at' => $session['completed_at'], 'active_source_id' => $session['active_source_id'], 'projected_source_uuid' => is_array( $source ) ? $source['source_uuid'] : null, 'projected_source_configuration_generation' => is_array( $source ) ? $source['configuration_generation'] : null, 'projected_source_enabled' => is_array( $source ) ? $source['enabled'] : null ); }
+	public function session_id( string $scan_ref ): ?int { foreach ( $this->sessions as $session_id => $session ) { if ( $session['scan_ref'] === $scan_ref ) { return (int) $session_id; } } return null; }
 	private function find_session_by_fingerprint( string $fingerprint ) { foreach ( $this->sessions as $session ) { if ( $session['scan_fingerprint'] === $fingerprint ) { return $session; } } return null; }
 	public function seed_source( string $uuid, int $generation = 1, int $enabled = 1 ): void { $id = $this->next_source_id++; $this->sources[ $id ] = array( 'id' => $id, 'source_uuid' => $uuid, 'configuration_generation' => $generation, 'enabled' => $enabled ); }
 }
@@ -360,8 +419,10 @@ require_once __DIR__ . '/../free-library/includes/core/class-free-library-source
 $schema_ready = static function (): array { return array( 'verified' => true, 'phase' => 'verify', 'schema_version' => 12, 'target_schema_version' => 12, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 12, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() ); };
 $source_uuid = '11111111-1111-4111-8111-111111111111';
 $timestamp = '2026-08-25 12:00:00';
+$clock_base = strtotime( '2026-08-25 12:00:00 UTC' );
+$clock_tick = 0;
 $object_uuid_counter = 0;
-$make_store = static function ( Source_Scan_Store_Fake_WPDB $db, $schema = null ) use ( &$object_uuid_counter, $schema_ready, $timestamp ): Free_Library_Source_Scan_Store { $schema = null === $schema ? $schema_ready : $schema; return new Free_Library_Source_Scan_Store( $db, 'wp_', $schema, static function () use ( &$object_uuid_counter ) { ++$object_uuid_counter; return sprintf( '22222222-2222-4222-8222-%012x', $object_uuid_counter ); }, static function () use ( $timestamp ) { return $timestamp; } ); };
+$make_store = static function ( Source_Scan_Store_Fake_WPDB $db, $schema = null ) use ( &$object_uuid_counter, &$clock_tick, $clock_base, $schema_ready ): Free_Library_Source_Scan_Store { $schema = null === $schema ? $schema_ready : $schema; return new Free_Library_Source_Scan_Store( $db, 'wp_', $schema, static function () use ( &$object_uuid_counter ) { ++$object_uuid_counter; return sprintf( '22222222-2222-4222-8222-%012x', $object_uuid_counter ); }, static function () use ( &$clock_tick, $clock_base ) { return gmdate( 'Y-m-d H:i:s', $clock_base + $clock_tick++ ); } ); };
 $initial_cursor = array( 'schema_version' => 1, 'ordering' => 'bytewise-v1', 'frames' => array( array( 'directory' => null, 'after_name_b64url' => null ) ) );
 $done_cursor = array( 'schema_version' => 1, 'ordering' => 'bytewise-v1', 'frames' => array() );
 $v2_initial_cursor = array( 'schema_version' => 2, 'ordering' => 'bytewise-v1', 'frames' => array( array( 'directory' => null, 'after_name_b64url' => null ) ) );
@@ -586,6 +647,8 @@ $v3_zero_writes = $v3_db->write_count;
 $v3_zero_replay = $v3_store->apply_discovery_page( $v3_zero_page );
 source_scan_store_same( 'ok', $v3_zero_replay['state'], 'the exact zero-entry binding page retains store replay proof' );
 source_scan_store_same( $v3_zero_writes, $v3_db->write_count, 'zero-entry binding replay does not write twice' );
+$v3_zero_completed = $v3_store->complete_session( array( 'schema_version' => 1, 'scan_ref' => $v3_zero_ref, 'expected_revision' => 2, 'expected_cursor_fingerprint' => $v3_zero['session']['cursor_fingerprint'], 'actor' => 7 ) );
+source_scan_store_same( 'ok', $v3_zero_completed['state'], 'the zero-entry binding session completes and releases its source' );
 $v3_unbound_next_ref = 'scan_v1_cursor_v3_unbound_next';
 $v3_unbound_next_request = $v3_request;
 $v3_unbound_next_request['scan_ref'] = $v3_unbound_next_ref;
@@ -743,12 +806,16 @@ $second = $store->create_session( $create_request( $second_ref ) );
 $second_page = $store->apply_page( $page( $second_ref, 1, $second['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation_one ) ) );
 source_scan_store_same( 'ok', $second_page['state'], 'unchanged observation page is accepted' );
 source_scan_store_same( 1, $db->objects[1]['observation_revision'], 'unchanged evidence retains observation revision' );
+$second_completed = $store->complete_session( array( 'schema_version' => 1, 'scan_ref' => $second_ref, 'expected_revision' => 2, 'expected_cursor_fingerprint' => $second_page['session']['cursor_fingerprint'], 'actor' => 7 ) );
+source_scan_store_same( 'ok', $second_completed['state'], 'unchanged scan completes and releases its source' );
 $third_ref = 'scan_v1_changed_one';
 $third = $store->create_session( $create_request( $third_ref ) );
 $changed_observation = $observation( 'books/alpha.pdf', str_repeat( 'd', 64 ) );
 $third_page = $store->apply_page( $page( $third_ref, 1, $third['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $changed_observation ) ) );
 source_scan_store_same( 'ok', $third_page['state'], 'changed observation page is accepted' );
 source_scan_store_same( 2, $db->objects[1]['observation_revision'], 'changed evidence advances observation revision once' );
+$third_completed = $store->complete_session( array( 'schema_version' => 1, 'scan_ref' => $third_ref, 'expected_revision' => 2, 'expected_cursor_fingerprint' => $third_page['session']['cursor_fingerprint'], 'actor' => 7 ) );
+source_scan_store_same( 'ok', $third_completed['state'], 'changed scan completes and releases its source' );
 $older_observation_review = $store->review_status( array( 'schema_version' => 1, 'scan_ref' => $scan_ref ) );
 source_scan_store_same( 'stale', $older_observation_review['review_status'], 'a later valid object revision makes an older completed observation stale rather than structurally invalid' );
 
@@ -772,6 +839,8 @@ $db->fail_commit = true;
 $ambiguous_page = $store->apply_page( $page( $ambiguous_ref, 1, $ambiguous['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/ambiguous-commit.pdf' ) ) ) );
 source_scan_store_same( 'ok', $ambiguous_page['state'], 'ambiguous committed page is accepted only through its exact postcondition' );
 source_scan_store_same( 2, $ambiguous_page['session']['revision'], 'ambiguous committed page advances exactly once' );
+$ambiguous_completed = $store->complete_session( array( 'schema_version' => 1, 'scan_ref' => $ambiguous_ref, 'expected_revision' => 2, 'expected_cursor_fingerprint' => $ambiguous_page['session']['cursor_fingerprint'], 'actor' => 7 ) );
+source_scan_store_same( 'ok', $ambiguous_completed['state'], 'ambiguous page session completes and releases its source' );
 
 $duplicate_ref = 'scan_v1_duplicate';
 $duplicate = $store->create_session( $create_request( $duplicate_ref ) );
@@ -789,15 +858,17 @@ $cross_page_repeat = $store->apply_page( $page( $cross_page_ref, 2, $cross_page_
 source_scan_store_same( 'conflict', $cross_page_repeat['reason_code'], 'cross-page repeated identity is an explicit conflict' );
 source_scan_store_same( $cross_page_writes, $db->write_count, 'cross-page repeated identity writes nothing' );
 
+$stale_db = new Source_Scan_Store_Fake_WPDB();
+$stale_db->seed_source( $source_uuid );
+$stale_store = $make_store( $stale_db );
 $stale_ref = 'scan_v1_stale_source';
-$stale = $store->create_session( $create_request( $stale_ref ) );
-$db->sources[1]['configuration_generation'] = 2;
-$entries_before_stale = count( $db->entries );
-$stale_page = $store->apply_page( $page( $stale_ref, 1, $stale['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/stale.pdf' ) ) ) );
+$stale = $stale_store->create_session( $create_request( $stale_ref ) );
+$stale_db->sources[1]['configuration_generation'] = 2;
+$entries_before_stale = count( $stale_db->entries );
+$stale_page = $stale_store->apply_page( $page( $stale_ref, 1, $stale['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/stale.pdf' ) ) ) );
 source_scan_store_same( 'conflict', $stale_page['reason_code'], 'source generation drift blocks page' );
-source_scan_store_same( $entries_before_stale, count( $db->entries ), 'stale page creates no membership' );
+source_scan_store_same( $entries_before_stale, count( $stale_db->entries ), 'stale page creates no membership' );
 
-$db->sources[1]['configuration_generation'] = 1;
 $db->in_transaction = true;
 $guarded = $store->apply_page( $page( 'scan_v1_guarded_one', 1, str_repeat( 'a', 64 ), $counts_zero, $done_cursor, array( $observation( 'books/guarded.pdf' ) ) ) );
 source_scan_store_same( 'transient_failure', $guarded['reason_code'], 'active transaction is rejected by idle guard' );
@@ -848,5 +919,296 @@ $refused_create_after_throw = $thrown_rollback_store->create_session( $create_re
 source_scan_store_same( 'rollback_unconfirmed', $refused_create_after_throw['reason_code'], 'create_session refuses after a throwing rollback' );
 source_scan_store_same( $thrown_rollback_starts + 1, $thrown_rollback_db->transaction_start_count, 'the refused create_session issues no START TRANSACTION' );
 source_scan_store_same( $thrown_rollback_writes, $thrown_rollback_db->write_count, 'the refused create_session issues no write' );
+
+// One active scan per source: the activating UPDATE claims the source, a second claim is refused with the
+// active scan reference, a legacy NULL-key active session blocks too, and every terminal transition releases it.
+$claim_db = new Source_Scan_Store_Fake_WPDB();
+$claim_db->seed_source( $source_uuid );
+$claim_store = $make_store( $claim_db );
+$claim_a_ref = 'scan_v1_claim_one';
+$claim_a     = $claim_store->create_session( $create_request( $claim_a_ref ) );
+$claim_a_page = $claim_store->apply_discovery_page( $discovery_page( $claim_a_ref, 1, $claim_a['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/claim-a.pdf' ) ), array() ) );
+source_scan_store_same( 'ok', $claim_a_page['state'], 'the first scan claims its source' );
+$claim_a_id = $claim_db->session_id( $claim_a_ref );
+source_scan_store_assert( null !== $claim_a_id && 1 === (int) $claim_db->sessions[ $claim_a_id ]['active_source_id'], 'the activating UPDATE records the source claim' );
+
+$claim_read = $claim_store->active_session( array( 'schema_version' => 1, 'source_id' => 1 ) );
+source_scan_store_same( $claim_a_ref, $claim_read['session']['scan_ref'] ?? null, 'active_session returns the claimed session' );
+$claim_none = $claim_store->active_session( array( 'schema_version' => 1, 'source_id' => 2 ) );
+source_scan_store_same( null, $claim_none['session'], 'active_session reports none for a free source' );
+
+$claim_b_ref  = 'scan_v1_claim_two';
+$claim_b      = $claim_store->create_session( $create_request( $claim_b_ref ) );
+$claim_b_writes = $claim_db->write_count;
+$claim_b_page = $claim_store->apply_discovery_page( $discovery_page( $claim_b_ref, 1, $claim_b['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/claim-b.pdf' ) ), array() ) );
+source_scan_store_same( 'scan_in_progress', $claim_b_page['reason_code'], 'a second activation is refused as scan_in_progress' );
+source_scan_store_same( 'conflict', $claim_b_page['state'], 'the refusal is a conflict outcome' );
+source_scan_store_same( $claim_a_ref, $claim_b_page['active_scan_ref'], 'the refusal carries the active scan reference' );
+source_scan_store_same( $claim_b_writes, $claim_db->write_count, 'the refused activation writes nothing' );
+$claim_b_id = $claim_db->session_id( $claim_b_ref );
+source_scan_store_same( 'prepared', $claim_db->sessions[ $claim_b_id ]['lifecycle_state'], 'the refused session stays prepared' );
+
+$claim_db->sessions[ $claim_a_id ]['active_source_id'] = null;
+$claim_c_ref  = 'scan_v1_claim_three';
+$claim_c      = $claim_store->create_session( $create_request( $claim_c_ref ) );
+$legacy_refused = $claim_store->apply_discovery_page( $discovery_page( $claim_c_ref, 1, $claim_c['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/claim-c.pdf' ) ), array() ) );
+source_scan_store_same( 'scan_in_progress', $legacy_refused['reason_code'], 'a legacy active session with a NULL key still blocks a claim' );
+source_scan_store_same( $claim_a_ref, $legacy_refused['active_scan_ref'], 'the legacy refusal names the active session' );
+$claim_a_next = $claim_store->apply_discovery_page( $discovery_page( $claim_a_ref, 2, $claim_a_page['session']['cursor_fingerprint'], array( 'examined_count' => 1, 'observed_count' => 1, 'finding_count' => 0 ), $done_cursor, array( $observation( 'books/claim-a2.pdf' ) ), array() ) );
+source_scan_store_same( 'ok', $claim_a_next['state'], 'a legacy active session applies its next page' );
+source_scan_store_same( 1, (int) $claim_db->sessions[ $claim_a_id ]['active_source_id'], 'a legacy active session claims the key on its next page' );
+
+$claim_a_completed = $claim_store->complete_session( array( 'schema_version' => 1, 'scan_ref' => $claim_a_ref, 'expected_revision' => 3, 'expected_cursor_fingerprint' => $claim_a_next['session']['cursor_fingerprint'], 'actor' => 7 ) );
+source_scan_store_same( 'ok', $claim_a_completed['state'], 'the active session completes' );
+source_scan_store_same( null, $claim_db->sessions[ $claim_a_id ]['active_source_id'], 'completion clears the source claim in the same transition' );
+$claim_c_page = $claim_store->apply_discovery_page( $discovery_page( $claim_c_ref, 1, $claim_c['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/claim-c.pdf' ) ), array() ) );
+source_scan_store_same( 'stale_session', $claim_c_page['reason_code'], 'a session prepared before another terminal transition refuses activation' );
+source_scan_store_same( 'conflict', $claim_c_page['state'], 'the stale refusal is a conflict outcome' );
+$claim_e_ref  = 'scan_v1_claim_five';
+$claim_e      = $claim_store->create_session( $create_request( $claim_e_ref ) );
+$claim_e_page = $claim_store->apply_discovery_page( $discovery_page( $claim_e_ref, 1, $claim_e['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/claim-e.pdf' ) ), array() ) );
+source_scan_store_same( 'ok', $claim_e_page['state'], 'a fresh session claims once the source is free' );
+
+$claim_failed = $claim_store->fail_session( array( 'schema_version' => 1, 'scan_ref' => $claim_e_ref, 'expected_revision' => 2, 'expected_cursor_fingerprint' => $claim_e_page['session']['cursor_fingerprint'], 'actor' => 7 ) );
+source_scan_store_same( 'ok', $claim_failed['state'], 'a failed session is recorded' );
+source_scan_store_same( 'failed', $claim_failed['session']['lifecycle_state'], 'failure is terminal' );
+$claim_c_id = $claim_db->session_id( $claim_e_ref );
+source_scan_store_same( null, $claim_db->sessions[ $claim_c_id ]['active_source_id'], 'failure clears the source claim' );
+$claim_d_ref  = 'scan_v1_claim_four';
+$claim_d      = $claim_store->create_session( $create_request( $claim_d_ref ) );
+$claim_d_page = $claim_store->apply_discovery_page( $discovery_page( $claim_d_ref, 1, $claim_d['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/claim-d.pdf' ) ), array() ) );
+source_scan_store_same( 'ok', $claim_d_page['state'], 'a failed session leaves the source free' );
+
+// The unique key is the backstop: a leftover claim on a non-active row is reported with its scan ref.
+$backstop_db = new Source_Scan_Store_Fake_WPDB();
+$backstop_db->seed_source( $source_uuid );
+$backstop_store      = $make_store( $backstop_db );
+$backstop_holder_ref = 'scan_v1_backstop_holder';
+$backstop_holder     = $backstop_store->create_session( $create_request( $backstop_holder_ref ) );
+$backstop_store->apply_discovery_page( $discovery_page( $backstop_holder_ref, 1, $backstop_holder['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/backstop-holder.pdf' ) ), array() ) );
+$backstop_holder_id   = $backstop_db->session_id( $backstop_holder_ref );
+$backstop_db->sessions[ $backstop_holder_id ]['lifecycle_state'] = 'completed';
+$backstop_db->sessions[ $backstop_holder_id ]['completed_at']    = $timestamp;
+$backstop_next_ref = 'scan_v1_backstop_next';
+$backstop_next     = $backstop_store->create_session( $create_request( $backstop_next_ref ) );
+$backstop_result   = $backstop_store->apply_discovery_page( $discovery_page( $backstop_next_ref, 1, $backstop_next['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/backstop-next.pdf' ) ), array() ) );
+source_scan_store_same( 'scan_in_progress', $backstop_result['reason_code'], 'a leftover unique claim is reported as scan_in_progress' );
+source_scan_store_same( $backstop_holder_ref, $backstop_result['active_scan_ref'], 'the unique-key refusal names the holding scan' );
+
+// Entry rows only for changes: an unchanged rescan writes no entry row and records its sightings in one
+// batched object update per page.
+$bulk_db   = new Source_Scan_Store_Fake_WPDB();
+$bulk_db->seed_source( $source_uuid );
+$bulk_now  = '2026-12-20 08:00:00';
+$bulk_uuid = 0;
+$bulk_store = new Free_Library_Source_Scan_Store(
+	$bulk_db,
+	'wp_',
+	$schema_ready,
+	static function () use ( &$bulk_uuid ) {
+		++$bulk_uuid;
+		return sprintf( '44444444-4444-4444-8444-%012x', $bulk_uuid );
+	},
+	static function () use ( &$bulk_now ) {
+		return $bulk_now;
+	}
+);
+$bulk_observations = static function ( int $from, int $to ) use ( $observation ): array {
+	$items = array();
+	for ( $index = $from; $index < $to; $index++ ) {
+		$items[] = $observation( sprintf( 'books/bulk-%03d.pdf', $index ) );
+	}
+	return $items;
+};
+$bulk_first_ref = 'scan_v1_bulk_first';
+$bulk_first     = $bulk_store->create_session( $create_request( $bulk_first_ref ) );
+$bulk_first_page = $bulk_store->apply_discovery_page( $discovery_page( $bulk_first_ref, 1, $bulk_first['session']['cursor_fingerprint'], $counts_zero, $done_cursor, $bulk_observations( 0, 100 ), array() ) );
+source_scan_store_same( 'ok', $bulk_first_page['state'], 'the first 100-object page is accepted' );
+$bulk_second_page = $bulk_store->apply_discovery_page( $discovery_page( $bulk_first_ref, 2, $bulk_first_page['session']['cursor_fingerprint'], array( 'examined_count' => 100, 'observed_count' => 100, 'finding_count' => 0 ), $done_cursor, $bulk_observations( 100, 200 ), array() ) );
+source_scan_store_same( 'ok', $bulk_second_page['state'], 'the second 100-object page is accepted' );
+$bulk_third_page = $bulk_store->apply_discovery_page( $discovery_page( $bulk_first_ref, 3, $bulk_second_page['session']['cursor_fingerprint'], array( 'examined_count' => 200, 'observed_count' => 200, 'finding_count' => 0 ), $done_cursor, $bulk_observations( 200, 250 ), array() ) );
+source_scan_store_same( 'ok', $bulk_third_page['state'], 'the final 50-object page is accepted' );
+$bulk_first_completed = $bulk_store->complete_session( array( 'schema_version' => 1, 'scan_ref' => $bulk_first_ref, 'expected_revision' => 4, 'expected_cursor_fingerprint' => $bulk_third_page['session']['cursor_fingerprint'], 'actor' => 7 ) );
+source_scan_store_same( 'ok', $bulk_first_completed['state'], 'the first 250-object scan completes' );
+source_scan_store_same( 250, count( $bulk_db->entries ), 'the first scan writes one entry per new object' );
+
+$bulk_now = '2026-12-20 09:00:00';
+$bulk_second_ref = 'scan_v1_bulk_second';
+$bulk_second     = $bulk_store->create_session( $create_request( $bulk_second_ref ) );
+$bulk_batches_before = $bulk_db->touch_batch_count;
+$bulk_second_one = $bulk_store->apply_discovery_page( $discovery_page( $bulk_second_ref, 1, $bulk_second['session']['cursor_fingerprint'], $counts_zero, $done_cursor, $bulk_observations( 0, 100 ), array() ) );
+source_scan_store_same( 'ok', $bulk_second_one['state'], 'an unchanged 100-object page is accepted' );
+$bulk_second_two = $bulk_store->apply_discovery_page( $discovery_page( $bulk_second_ref, 2, $bulk_second_one['session']['cursor_fingerprint'], array( 'examined_count' => 100, 'observed_count' => 100, 'finding_count' => 0 ), $done_cursor, $bulk_observations( 100, 200 ), array() ) );
+source_scan_store_same( 'ok', $bulk_second_two['state'], 'an unchanged second page is accepted' );
+$bulk_second_three = $bulk_store->apply_discovery_page( $discovery_page( $bulk_second_ref, 3, $bulk_second_two['session']['cursor_fingerprint'], array( 'examined_count' => 200, 'observed_count' => 200, 'finding_count' => 0 ), $done_cursor, $bulk_observations( 200, 250 ), array() ) );
+source_scan_store_same( 'ok', $bulk_second_three['state'], 'an unchanged final page is accepted' );
+source_scan_store_same( 250, count( $bulk_db->entries ), 'an unchanged rescan of 250 objects adds no entry rows' );
+source_scan_store_same( $bulk_batches_before + 3, $bulk_db->touch_batch_count, 'unchanged sightings update last_observed_at in one batched statement per page' );
+source_scan_store_same( 250, $bulk_second_three['session']['counts']['examined_count'], 'the unchanged rescan still examines every object' );
+$bulk_touched = true;
+foreach ( $bulk_db->objects as $bulk_object ) {
+	if ( '2026-12-20 09:00:00' !== $bulk_object['last_observed_at'] ) {
+		$bulk_touched = false;
+	}
+}
+source_scan_store_assert( $bulk_touched, 'every unchanged object records the rescan sighting' );
+$bulk_second_completed = $bulk_store->complete_session( array( 'schema_version' => 1, 'scan_ref' => $bulk_second_ref, 'expected_revision' => 4, 'expected_cursor_fingerprint' => $bulk_second_three['session']['cursor_fingerprint'], 'actor' => 7 ) );
+source_scan_store_same( 'ok', $bulk_second_completed['state'], 'the unchanged rescan completes' );
+
+// unseen_objects lists present objects not seen since the scan started, paged by id, and only for a
+// completed scan whose baseline is not stale.
+$bulk_now = '2026-12-20 10:00:00';
+$bulk_unseen_ref = 'scan_v1_bulk_unseen';
+$bulk_unseen     = $bulk_store->create_session( $create_request( $bulk_unseen_ref ) );
+$bulk_active = $bulk_store->apply_discovery_page( $discovery_page( $bulk_unseen_ref, 1, $bulk_unseen['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/bulk-000.pdf' ) ), array() ) );
+source_scan_store_same( 'ok', $bulk_active['state'], 'a sighting in the new scan is accepted' );
+$unseen_active = $bulk_store->unseen_objects( array( 'schema_version' => 1, 'scan_ref' => $bulk_unseen_ref, 'after_id' => 0, 'limit' => 100 ) );
+source_scan_store_same( 'conflict', $unseen_active['reason_code'], 'unseen_objects refuses a scan that has not completed' );
+$bulk_unseen_completed = $bulk_store->complete_session( array( 'schema_version' => 1, 'scan_ref' => $bulk_unseen_ref, 'expected_revision' => 2, 'expected_cursor_fingerprint' => $bulk_active['session']['cursor_fingerprint'], 'actor' => 7 ) );
+source_scan_store_same( 'ok', $bulk_unseen_completed['state'], 'the unseen-baseline scan completes' );
+$unseen_one = $bulk_store->unseen_objects( array( 'schema_version' => 1, 'scan_ref' => $bulk_unseen_ref, 'after_id' => 0, 'limit' => 100 ) );
+source_scan_store_same( 'ok', $unseen_one['state'], 'unseen_objects reads a page' );
+source_scan_store_same( 100, count( $unseen_one['objects'] ), 'unseen_objects honours its limit' );
+source_scan_store_same( 101, $unseen_one['next_after_id'], 'a full unseen page carries its cursor' );
+source_scan_store_same( 2, $unseen_one['objects'][0]['id'], 'an object seen in the scan is not unseen' );
+$unseen_two = $bulk_store->unseen_objects( array( 'schema_version' => 1, 'scan_ref' => $bulk_unseen_ref, 'after_id' => $unseen_one['next_after_id'], 'limit' => 100 ) );
+source_scan_store_same( 100, count( $unseen_two['objects'] ), 'unseen_objects continues after its cursor' );
+source_scan_store_same( 201, $unseen_two['next_after_id'], 'the second unseen page carries its cursor' );
+$unseen_three = $bulk_store->unseen_objects( array( 'schema_version' => 1, 'scan_ref' => $bulk_unseen_ref, 'after_id' => $unseen_two['next_after_id'], 'limit' => 100 ) );
+source_scan_store_same( 49, count( $unseen_three['objects'] ), 'the final unseen page returns the remainder' );
+source_scan_store_same( null, $unseen_three['next_after_id'], 'a short unseen page has no cursor' );
+
+// A second sighting of one object in a scan is a finding, never a page or scan failure.
+$double_db = new Source_Scan_Store_Fake_WPDB();
+$double_db->seed_source( $source_uuid );
+$double_store = $make_store( $double_db );
+$double_ref   = 'scan_v1_double_sighting';
+$double       = $double_store->create_session( $create_request( $double_ref ) );
+$double_first = $double_store->apply_discovery_page( $discovery_page( $double_ref, 1, $double['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/double.pdf' ) ), array() ) );
+source_scan_store_same( 'ok', $double_first['state'], 'the first sighting writes its entry' );
+$double_finding = $finding( str_repeat( 'd', 64 ), 'double_sighting' );
+$double_second  = $double_store->apply_discovery_page( $discovery_page( $double_ref, 2, $double_first['session']['cursor_fingerprint'], array( 'examined_count' => 1, 'observed_count' => 1, 'finding_count' => 0 ), $done_cursor, array( $observation( 'books/double.pdf' ) ), array( $double_finding ) ) );
+source_scan_store_same( 'ok', $double_second['state'], 'a second sighting of one object is accepted' );
+source_scan_store_same( 1, $double_second['session']['counts']['finding_count'], 'the double sighting records one finding' );
+source_scan_store_same( 2, count( $double_db->entries ), 'the second sighting writes no second observed entry' );
+$double_completed = $double_store->complete_session( array( 'schema_version' => 1, 'scan_ref' => $double_ref, 'expected_revision' => 3, 'expected_cursor_fingerprint' => $double_second['session']['cursor_fingerprint'], 'actor' => 7 ) );
+source_scan_store_same( 'ok', $double_completed['state'], 'a double sighting completes the scan' );
+
+// A missing object sighted again is changed: entry row, present state, advanced observation revision.
+$return_db = new Source_Scan_Store_Fake_WPDB();
+$return_db->seed_source( $source_uuid );
+$return_store = $make_store( $return_db );
+$return_first_ref = 'scan_v1_return_first';
+$return_first     = $return_store->create_session( $create_request( $return_first_ref ) );
+$return_first_page = $return_store->apply_discovery_page( $discovery_page( $return_first_ref, 1, $return_first['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/return.pdf' ) ), array() ) );
+$return_first_completed = $return_store->complete_session( array( 'schema_version' => 1, 'scan_ref' => $return_first_ref, 'expected_revision' => 2, 'expected_cursor_fingerprint' => $return_first_page['session']['cursor_fingerprint'], 'actor' => 7 ) );
+source_scan_store_same( 'ok', $return_first_completed['state'], 'the first sighting scan completes' );
+$return_db->objects[1]['observation_state'] = 'missing';
+$return_second_ref = 'scan_v1_return_second';
+$return_second     = $return_store->create_session( $create_request( $return_second_ref ) );
+$entries_before_return = count( $return_db->entries );
+$return_second_page = $return_store->apply_discovery_page( $discovery_page( $return_second_ref, 1, $return_second['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/return.pdf' ) ), array() ) );
+source_scan_store_same( 'ok', $return_second_page['state'], 'a missing object sighted again is accepted' );
+source_scan_store_same( 'available', $return_db->objects[1]['observation_state'], 'the returning object is present again' );
+source_scan_store_same( 2, $return_db->objects[1]['observation_revision'], 'the returning object advances its observation revision' );
+source_scan_store_same( $entries_before_return + 1, count( $return_db->entries ), 'the returning object writes a changed entry row' );
+
+// fail_session releases the claim even when the source is disabled or reconfigured, so an active session can
+// never strand its source.
+$release_db = new Source_Scan_Store_Fake_WPDB();
+$release_db->seed_source( $source_uuid );
+$release_store = $make_store( $release_db );
+$release_ref   = 'scan_v1_release_disabled';
+$release       = $release_store->create_session( $create_request( $release_ref ) );
+$release_page  = $release_store->apply_discovery_page( $discovery_page( $release_ref, 1, $release['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/release.pdf' ) ), array() ) );
+source_scan_store_same( 'ok', $release_page['state'], 'the release scan activates' );
+$release_db->sources[1]['enabled'] = 0;
+$release_failed = $release_store->fail_session( array( 'schema_version' => 1, 'scan_ref' => $release_ref, 'expected_revision' => 2, 'expected_cursor_fingerprint' => $release_page['session']['cursor_fingerprint'], 'actor' => 7 ) );
+source_scan_store_same( 'ok', $release_failed['state'], 'a disabled source does not block failing its active session' );
+$release_id = $release_db->session_id( $release_ref );
+source_scan_store_same( null, $release_db->sessions[ $release_id ]['active_source_id'], 'failing a disabled source releases the claim' );
+$release_db->sources[1]['enabled'] = 1;
+$release_next_ref = 'scan_v1_release_next';
+$release_next     = $release_store->create_session( $create_request( $release_next_ref ) );
+$release_next_page = $release_store->apply_discovery_page( $discovery_page( $release_next_ref, 1, $release_next['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/release-next.pdf' ) ), array() ) );
+source_scan_store_same( 'ok', $release_next_page['state'], 'a new session claims after the disabled source is re-enabled' );
+
+$generation_db = new Source_Scan_Store_Fake_WPDB();
+$generation_db->seed_source( $source_uuid );
+$generation_store = $make_store( $generation_db );
+$generation_ref   = 'scan_v1_release_generation';
+$generation       = $generation_store->create_session( $create_request( $generation_ref ) );
+$generation_page  = $generation_store->apply_discovery_page( $discovery_page( $generation_ref, 1, $generation['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/generation.pdf' ) ), array() ) );
+$generation_db->sources[1]['configuration_generation'] = 2;
+$generation_failed = $generation_store->fail_session( array( 'schema_version' => 1, 'scan_ref' => $generation_ref, 'expected_revision' => 2, 'expected_cursor_fingerprint' => $generation_page['session']['cursor_fingerprint'], 'actor' => 7 ) );
+source_scan_store_same( 'ok', $generation_failed['state'], 'a changed configuration generation does not block failing the active session' );
+$generation_id = $generation_db->session_id( $generation_ref );
+source_scan_store_same( null, $generation_db->sessions[ $generation_id ]['active_source_id'], 'failing after a generation change releases the claim' );
+$generation_next_ref = 'scan_v1_release_generation_next';
+$generation_next_request = $create_request( $generation_next_ref );
+$generation_next_request['source_configuration_generation'] = 2;
+$generation_next     = $generation_store->create_session( $generation_next_request );
+$generation_next_page = $generation_store->apply_discovery_page( $discovery_page( $generation_next_ref, 1, $generation_next['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/generation-next.pdf' ) ), array() ) );
+source_scan_store_same( 'ok', $generation_next_page['state'], 'a new generation claims after the old session fails' );
+
+// A page may sight one locator twice: first unchanged, then changed. The changed sighting supersedes the
+// deferred touch, and the page commits and replays exactly.
+$dup_db = new Source_Scan_Store_Fake_WPDB();
+$dup_db->seed_source( $source_uuid );
+$dup_store = $make_store( $dup_db );
+$dup_first_ref = 'scan_v1_duplicate_evidence_first';
+$dup_first     = $dup_store->create_session( $create_request( $dup_first_ref ) );
+$dup_first_page = $dup_store->apply_discovery_page( $discovery_page( $dup_first_ref, 1, $dup_first['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/dup-evidence.pdf' ) ), array() ) );
+$dup_first_completed = $dup_store->complete_session( array( 'schema_version' => 1, 'scan_ref' => $dup_first_ref, 'expected_revision' => 2, 'expected_cursor_fingerprint' => $dup_first_page['session']['cursor_fingerprint'], 'actor' => 7 ) );
+source_scan_store_same( 'ok', $dup_first_completed['state'], 'the first duplicate-evidence scan completes' );
+$dup_second_ref = 'scan_v1_duplicate_evidence_second';
+$dup_second     = $dup_store->create_session( $create_request( $dup_second_ref ) );
+$dup_page_args  = array( 'schema_version' => 1, 'scan_ref' => $dup_second_ref, 'expected_revision' => 1, 'expected_cursor_fingerprint' => $dup_second['session']['cursor_fingerprint'], 'expected_counts' => $counts_zero, 'next_cursor' => $done_cursor, 'observations' => array( $observation( 'books/dup-evidence.pdf' ), $observation( 'books/dup-evidence.pdf', str_repeat( 'e', 64 ) ) ), 'findings' => array(), 'actor' => 7 );
+$dup_page = $dup_store->apply_discovery_page( $dup_page_args );
+source_scan_store_same( 'ok', $dup_page['state'], 'a page sighting one locator unchanged then changed reports success' );
+source_scan_store_same( 2, $dup_page['session']['counts']['examined_count'], 'both duplicate sightings are examined' );
+source_scan_store_same( 2, $dup_page['session']['counts']['observed_count'], 'both duplicate sightings are observed' );
+$dup_writes = $dup_db->write_count;
+$dup_replay = $dup_store->apply_discovery_page( $dup_page_args );
+source_scan_store_same( 'ok', $dup_replay['state'], 'the duplicate-sighting page is recognised as a replay' );
+source_scan_store_same( $dup_writes, $dup_db->write_count, 'the duplicate-sighting replay does not write again' );
+
+// A scan prepared before another session of the source finished has an unreliable unseen baseline.
+$stale_db    = new Source_Scan_Store_Fake_WPDB();
+$stale_db->seed_source( $source_uuid );
+$stale_now   = '2026-12-21 09:00:00';
+$stale_uuid  = 0;
+$stale_store = new Free_Library_Source_Scan_Store(
+	$stale_db,
+	'wp_',
+	$schema_ready,
+	static function () use ( &$stale_uuid ) {
+		++$stale_uuid;
+		return sprintf( '55555555-5555-4555-8555-%012x', $stale_uuid );
+	},
+	static function () use ( &$stale_now ) {
+		return $stale_now;
+	}
+);
+$stale_a_ref  = 'scan_v1_stale_baseline_a';
+$stale_a      = $stale_store->create_session( $create_request( $stale_a_ref ) );
+$stale_a_page = $stale_store->apply_discovery_page( $discovery_page( $stale_a_ref, 1, $stale_a['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/stale-a.pdf' ) ), array() ) );
+$stale_a_completed = $stale_store->complete_session( array( 'schema_version' => 1, 'scan_ref' => $stale_a_ref, 'expected_revision' => 2, 'expected_cursor_fingerprint' => $stale_a_page['session']['cursor_fingerprint'], 'actor' => 7 ) );
+source_scan_store_same( 'ok', $stale_a_completed['state'], 'the earlier baseline scan completes' );
+$stale_s_ref  = 'scan_v1_stale_baseline_s';
+$stale_s      = $stale_store->create_session( $create_request( $stale_s_ref ) );
+$stale_s_page = $stale_store->apply_discovery_page( $discovery_page( $stale_s_ref, 1, $stale_s['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/stale-s.pdf' ) ), array() ) );
+source_scan_store_same( 'conflict', $stale_s_page['state'], 'the stale baseline is a conflict outcome' );
+$stale_now    = '2026-12-21 09:00:01';
+$stale_s2_ref = 'scan_v1_stale_baseline_s2';
+$stale_s2     = $stale_store->create_session( $create_request( $stale_s2_ref ) );
+$stale_s2_page = $stale_store->apply_discovery_page( $discovery_page( $stale_s2_ref, 1, $stale_s2['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/stale-s2.pdf' ) ), array() ) );
+source_scan_store_same( 'ok', $stale_s2_page['state'], 'a later second activates normally' );
+$stale_now    = '2026-12-21 09:00:02';
+$stale_s2_failed = $stale_store->fail_session( array( 'schema_version' => 1, 'scan_ref' => $stale_s2_ref, 'expected_revision' => 2, 'expected_cursor_fingerprint' => $stale_s2_page['session']['cursor_fingerprint'], 'actor' => 7 ) );
+source_scan_store_same( 'ok', $stale_s2_failed['state'], 'the later baseline scan fails' );
+$stale_s3_ref  = 'scan_v1_stale_baseline_s3';
+$stale_s3      = $stale_store->create_session( $create_request( $stale_s3_ref ) );
+$stale_s3_page = $stale_store->apply_discovery_page( $discovery_page( $stale_s3_ref, 1, $stale_s3['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/stale-s3.pdf' ) ), array() ) );
 
 fwrite( STDOUT, "Stateful source scan store contract tests passed.\n" );

@@ -70,7 +70,8 @@ The source foundation built earlier was checked against that journey:
 ## Consequences
 
 - New tables: links, folders, proposals and reservations. The scan store gains one active session per source,
-  entry rows only for changes, and double sightings recorded as findings.
+  entry rows only for changes, and a repeated sighting that never fails a scan (one file at two paths is a finding
+  of the matching stage).
 - The durable job store becomes the runner (experiment E6) with chained slices, since each claim counts as an
   attempt.
 - The ADR-0048 stack, the private blob store and the review, application and retention journals have no caller in
