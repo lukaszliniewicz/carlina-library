@@ -48,17 +48,21 @@ several hard-coded lists.
    and checks its time budget (20 seconds for a tick, the CLI's `--seconds`,
    default 300) and memory budget (half of `memory_limit`, or 128 MiB when
    unlimited) before every claim, so no claimed job waits behind other jobs in a
-   batch. Before running, both triggers arm a fallback single event at
-   `now + lease + 30` seconds with the same keep-or-pull-forward rule. After a
-   returned run, work remaining moves the event to the earliest pending time.
-   With no work remaining, the runner re-reads pending work from the store
-   under the lock; pending work moves the event to its earliest time, and a
-   proved empty store reads the pending event's timestamp and unschedules that
-   exact timestamp, so a `wake()` that moved the event meanwhile changed its
-   timestamp and survives. A tick that finds the lock held re-arms the fallback
-   before returning, so a fallback removed by WordPress when its callback
-   starts during a long final-attempt step leaves another event behind. If
-   `run()` throws, the exception propagates and the fallback stays. Expired
+   batch. Before every claim the runner reads pending work; if nothing is due
+   now it stops claiming. When work is due, before its first claim it ensures
+   one fallback single event at `now + lease + 30` seconds through a callable
+   the trigger passes in, using the same keep-or-pull-forward rule. A failed
+   arming claims nothing and returns `state: unavailable` with reason
+   `scheduling_failed` and the counts so far. An unusable or unavailable claim
+   result likewise returns `state: unavailable` with the accumulated counts,
+   while a valid empty claim list ends the loop. After a returned run,
+   settlement schedules the earliest remaining time, clamped to now and pulled
+   forward from any later event, and does nothing when no work remains. It
+   never unschedules. A leftover fallback costs at most one idle tick, which
+   finds nothing due, arms nothing and schedules nothing, so the chain ends; a
+   concurrent `wake()` can never be removed. A tick that finds the lock held
+   re-arms the fallback before returning. If `run()` throws, the exception
+   propagates and any fallback armed before the throw stays. Expired
    lease recovery names the claimable kinds, so a lease of a kind without a
    handler stays leased and cannot block registered work. A checkpoint result
    leaves the job leased with a new revision, so the runner continues that job
@@ -84,19 +88,22 @@ several hard-coded lists.
    and cursor. The store's idempotency fingerprint makes a re-enqueue of the
    same slice return the existing job.
 6. **One runner at a time, cron and CLI.** A tick and a CLI worker take the
-   same non-blocking MySQL named lock through `GET_LOCK`, scoped to the site's
-   table prefix. A tick uses a zero timeout, returns at once when the lock is
-   held, and re-arms the fallback before returning. `jobs work` waits up to 60
-   seconds for the lock and refuses with a clear message if it cannot get it.
-   The lock is held from before arming until after settlement, so claims,
-   fallbacks and settlement are serialised across both triggers.
+   same MySQL named lock through `GET_LOCK`, scoped to the site's table prefix.
+   A tick uses a zero timeout, returns at once when the lock is held, and
+   re-arms the fallback before returning. `jobs work` waits up to 60 seconds
+   for the lock and refuses with a clear message if it cannot get it. The lock
+   is held from before runner composition until after settlement, so claims,
+   fallbacks and settlement are serialised across both triggers. `jobs work`
+   exits with an error when the run reports `scheduling_failed` or when the
+   continuation cannot be scheduled.
 7. **Composition is lazy.** Bootstrap requires the runner and its trigger and
    registers only the cron listener and the CLI command. The listener composes
    the store, registry and executor inside the callback and only when the source
    schema is installed and verified at version 12; otherwise it returns without
    scheduling. Nothing is scheduled at activation, upgrade or start-up. Only
-   `wake()`, the fallback a trigger arms before running, or the end of a tick
-   that left pending work schedules an event.
+   `wake()`, the fallback the runner ensures before its first due claim (or a
+   lock-held tick re-arms), or settlement of remaining work schedules an
+   event.
 8. **Handlers are composed explicitly.** The runner's registry is built from an
    explicit list of handler factories in one method. This part ships the list
    empty, so no job kind is claimed yet; discovery arrives in part four and
@@ -108,6 +115,15 @@ several hard-coded lists.
    contract's declared vocabulary. Adding a kind is one edit there plus its
    payload schema. The claim request accepts up to the number of declared kinds
    instead of a fixed cap of four. No new job kinds are added here.
+10. **Payload versions stay claimable until retired.** A kind's registered
+    handlers must cover every payload version of that kind that may still be
+    queued or leased. A payload version is retired only after all its jobs are
+    finished, cancelled or migrated. Until then the runner reports the claim
+    failure as an unavailable run (decision 4) and the trigger retries after
+    300 seconds. The cron tick logs each unavailable pass with its reason,
+    `jobs work` prints it, and `jobs status` shows the job still queued. A run
+    that throws schedules the same retry before the exception propagates. The
+    store is not changed to skip versions lacking a handler.
 
 ## Consequences
 
@@ -118,23 +134,26 @@ several hard-coded lists.
   requested kinds, and a bounded status aggregate; both are read-only. A full
   25-row recovery batch or any still-leased claimable job also counts as
   remaining work.
-- A failed or malformed pending read returns `state: unavailable` with the
-  run's counts; the trigger then schedules one bounded retry event 300 seconds
-  later, moved earlier from any later pending event and left alone when a
-  pending event is already at or before that time.
+- A failed or malformed pending read, a failed claim result or a failed
+  fallback arm returns `state: unavailable` with the run's counts (reason
+  `scheduling_failed` for arming); the trigger then schedules one bounded
+  retry event 300 seconds later, moved earlier from any later pending event and
+  left alone when a pending event is already at or before that time.
 - The runner reports recovered, claimed, completed, checkpointed, yielded,
   retried, failed, quarantined and cancelled outcomes, plus unhandled
   executor-step errors, and whether work remains with the earliest pending
   time.
-- Claims take one job at a time. Every run first arms a fallback event at
-  `now + 330` seconds that survives a throw and an abrupt process exit; a proved
-  empty settlement removes the pending event by its exact timestamp under the
-  lock, while a `wake()` that moved it meanwhile survives. A failed replacement
-  schedules the old timestamp again, and the trigger reports a failure with no
-  event pending at the end.
-- A tick and `jobs work` share one named runner lock held through settlement;
-  `jobs work` waits up to 60 seconds, while a tick that finds the lock held
-  re-arms the fallback and returns at once.
+- Claims take one job at a time. Before each claim the runner reads pending
+  work and stops when nothing is due; due work ensures one fallback event at
+  `now + 330` seconds before the first claim, which survives a throw and an
+  abrupt process exit. Settlement pulls the event forward to the earliest
+  remaining time and does nothing when no work remains; it never unschedules,
+  so a concurrent `wake()` survives and a leftover fallback costs at most one
+  idle tick. A failed replacement schedules the old timestamp again, and the
+  trigger reports a failure with no event pending at the end.
+- A tick and `jobs work` share one named runner lock held from before
+  composition through settlement; `jobs work` waits up to 60 seconds, while a
+  tick that finds the lock held re-arms the fallback and returns at once.
 - `job_recovery_request` names a required `kinds` list validated against the
   declared vocabulary with the claim cap; recovery selects only those kinds and
   the runner skips recovery when it has no claimable kinds.
@@ -151,9 +170,9 @@ several hard-coded lists.
 - **Use a custom loopback HTTP endpoint for the wake:** it would add a route,
   authentication and surface for no gain over WordPress's `spawn_cron()`.
 - **Let a tick and CLI worker run concurrently under a load-only lock:**
-  concurrent claims are safe, but fallback settlement and event removal need
-  one active runner and one lock, so the CLI worker waits for the same lock as
-  a tick.
+  concurrent claims are safe, but fallback scheduling and settlement need one
+  active runner and one lock, so the CLI worker waits for the same lock as a
+  tick.
 - **Keep hard-coded kind lists beside the contract:** duplicates drift. The
   contract's declared vocabulary is the one authority.
 - **Let a filter add handlers:** runtime composition stays explicit; a filter

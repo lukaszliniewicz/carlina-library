@@ -86,6 +86,13 @@ final class Free_Library_Durable_Job_Runner {
 	private $memory_usage;
 
 	/**
+	 * Callable ensuring the fallback runner event before the first due claim.
+	 *
+	 * @var callable
+	 */
+	private $ensure_fallback;
+
+	/**
 	 * Capture the store, executor, claimable kinds, clock and run budget.
 	 *
 	 * @param Free_Library_Durable_Job_Store           $store           Durable job store.
@@ -93,10 +100,11 @@ final class Free_Library_Durable_Job_Runner {
 	 * @param array<int,string>                        $claimable_kinds Kinds with a registered handler.
 	 * @param callable                                 $clock           Clock returning Unix seconds.
 	 * @param array<string,mixed>                      $budget          Budget with seconds and memory_bytes.
+	 * @param callable                                 $ensure_fallback Callable ensuring the fallback event, returning whether it succeeded.
 	 * @param callable|null                            $memory_usage    Optional memory-usage port.
 	 * @throws InvalidArgumentException Invalid kinds, budget or memory port.
 	 */
-	public function __construct( Free_Library_Durable_Job_Store $store, Free_Library_Durable_Job_Executor|callable $executor, array $claimable_kinds, callable $clock, array $budget, ?callable $memory_usage = null ) {
+	public function __construct( Free_Library_Durable_Job_Store $store, Free_Library_Durable_Job_Executor|callable $executor, array $claimable_kinds, callable $clock, array $budget, callable $ensure_fallback, ?callable $memory_usage = null ) {
 		if ( array_values( $claimable_kinds ) !== $claimable_kinds ) {
 			throw new InvalidArgumentException( 'Invalid claimable job kinds.' );
 		}
@@ -118,6 +126,7 @@ final class Free_Library_Durable_Job_Runner {
 			'seconds'      => $budget['seconds'],
 			'memory_bytes' => $budget['memory_bytes'],
 		);
+		$this->ensure_fallback = $ensure_fallback;
 		$this->memory_usage    = null === $memory_usage ? static function (): int {
 			return memory_get_usage( true );
 		} : $memory_usage;
@@ -159,9 +168,37 @@ final class Free_Library_Durable_Job_Runner {
 			$recovery_full       = $recovered >= self::RECOVERY_LIMIT;
 		}
 		$yielded_earliest = null;
+		$fallback_ensured = false;
 
 		if ( array() !== $this->claimable_kinds ) {
 			while ( ! $this->budget_spent( $started_at ) ) {
+				$due = $this->pending_observation();
+				if ( 'unavailable' === $due['state'] ) {
+					return self::failure_result( $counts, 'unavailable', $due['reason_code'] );
+				}
+				$available_at = $due['available_at'];
+				if ( null === $available_at ) {
+					break;
+				}
+				$available_ts = self::timestamp_seconds( $available_at );
+				$now          = $this->now();
+				if ( null === $available_ts || null === $now ) {
+					return self::failure_result( $counts, 'unavailable', 'transient_failure' );
+				}
+				if ( $available_ts > $now ) {
+					break;
+				}
+				if ( ! $fallback_ensured ) {
+					try {
+						$armed = call_user_func( $this->ensure_fallback );
+					} catch ( Throwable $exception ) {
+						$armed = false;
+					}
+					if ( true !== $armed ) {
+						return self::failure_result( $counts, 'unavailable', 'scheduling_failed' );
+					}
+					$fallback_ensured = true;
+				}
 				$claim = $this->store->claim(
 					array(
 						'schema_version'     => self::SCHEMA_VERSION,
@@ -172,7 +209,10 @@ final class Free_Library_Durable_Job_Runner {
 					)
 				);
 				$jobs  = self::claim_jobs( $claim );
-				if ( null === $jobs || array() === $jobs ) {
+				if ( null === $jobs ) {
+					return self::failure_result( $counts, 'unavailable', 'transient_failure' );
+				}
+				if ( array() === $jobs ) {
 					break;
 				}
 				$counts['claimed'] += count( $jobs );
@@ -211,16 +251,6 @@ final class Free_Library_Durable_Job_Runner {
 			'work_remaining'         => $work_remaining,
 			'earliest_available_at'  => $earliest,
 		);
-	}
-
-	/**
-	 * Re-read pending work for the claimable kinds under the active runner
-	 * lock, distinguishing an empty queue from a failed or malformed read.
-	 *
-	 * @return array{state:string,reason_code:string,available_at:?string} Pending observation.
-	 */
-	public function pending_work(): array {
-		return $this->pending_observation();
 	}
 
 	/**

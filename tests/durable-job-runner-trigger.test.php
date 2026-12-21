@@ -93,6 +93,7 @@ $GLOBALS['durable_job_trigger_wp_schedules']   = array();
 $GLOBALS['durable_job_trigger_wp_unschedules'] = array();
 $GLOBALS['durable_job_trigger_wp_spawns']      = 0;
 $GLOBALS['durable_job_trigger_cli_events']     = array();
+$GLOBALS['durable_job_trigger_ops']            = array();
 
 /**
  * Report one pending WordPress cron event.
@@ -242,6 +243,9 @@ final class Durable_Job_Runner_Trigger_Test_Store implements Free_Library_Durabl
 	/** @var array<int,array<string,mixed>> */
 	public $pending_sequence = array();
 
+	/** @var callable|null */
+	public $after_pending = null;
+
 	/** @var bool */
 	public $throw_on_recovery = false;
 
@@ -250,6 +254,7 @@ final class Durable_Job_Runner_Trigger_Test_Store implements Free_Library_Durabl
 	}
 
 	public function claim( array $job_claim_request ): array {
+		$GLOBALS['durable_job_trigger_ops'][] = 'claim';
 		return array( 'schema_version' => 1, 'state' => 'ok', 'jobs' => array(), 'reason_code' => 'not_found' );
 	}
 
@@ -297,10 +302,17 @@ final class Durable_Job_Runner_Trigger_Test_Store implements Free_Library_Durabl
 	}
 
 	public function earliest_pending( array $job_pending_request ): array {
+		$GLOBALS['durable_job_trigger_ops'][] = 'pending';
 		if ( array() !== $this->pending_sequence ) {
-			return array_shift( $this->pending_sequence );
+			$result = array_shift( $this->pending_sequence );
+		} else {
+			$result = $this->pending;
 		}
-		return $this->pending;
+		if ( is_callable( $this->after_pending ) ) {
+			$hook = $this->after_pending;
+			$hook();
+		}
+		return $result;
 	}
 
 	public function counts_by_kind_and_state( array $job_status_request ): array {
@@ -326,9 +338,9 @@ function durable_job_trigger_fixture( bool $schema_ready, bool $acquire_lock, $p
 		static function () use ( $schema_ready ): bool {
 			return $schema_ready;
 		},
-		static function ( int $seconds ) use ( $compose_runner, &$events ): ?Free_Library_Durable_Job_Runner {
+		static function ( int $seconds, callable $ensure_fallback ) use ( $compose_runner, &$events ): ?Free_Library_Durable_Job_Runner {
 			$events[] = 'compose:' . $seconds;
-			return null === $compose_runner ? null : $compose_runner( $seconds );
+			return null === $compose_runner ? null : $compose_runner( $seconds, $ensure_fallback );
 		},
 		static function () use ( $acquire_lock, &$events ): bool {
 			if ( $acquire_lock ) {
@@ -344,6 +356,7 @@ function durable_job_trigger_fixture( bool $schema_ready, bool $acquire_lock, $p
 		},
 		static function ( int $timestamp ) use ( &$events, &$scheduled_pending ): bool {
 			$events[] = 'schedule:' . $timestamp;
+			$GLOBALS['durable_job_trigger_ops'][] = 'schedule:' . $timestamp;
 			if ( ( $GLOBALS['durable_job_trigger_schedule_fail'] ?? 0 ) > 0 ) {
 				--$GLOBALS['durable_job_trigger_schedule_fail'];
 				$events[] = 'schedule_failed:' . $timestamp;
@@ -383,7 +396,7 @@ function durable_job_trigger_fixture( bool $schema_ready, bool $acquire_lock, $p
  * @param Durable_Job_Runner_Trigger_Test_Store $store Store.
  * @return Free_Library_Durable_Job_Runner
  */
-function durable_job_trigger_runner( Durable_Job_Runner_Trigger_Test_Store $store ): Free_Library_Durable_Job_Runner {
+function durable_job_trigger_runner( Durable_Job_Runner_Trigger_Test_Store $store, ?callable $ensure_fallback = null ): Free_Library_Durable_Job_Runner {
 	return new Free_Library_Durable_Job_Runner(
 		$store,
 		static function ( array $job ): array {
@@ -391,9 +404,12 @@ function durable_job_trigger_runner( Durable_Job_Runner_Trigger_Test_Store $stor
 		},
 		array( 'blob_cleanup' ),
 		static function (): float {
-			return 1000.0;
+			return (float) strtotime( '2026-08-25 12:00:00 UTC' );
 		},
 		array( 'seconds' => 20, 'memory_bytes' => 1000000 ),
+		$ensure_fallback ?? static function (): bool {
+			return true;
+		},
 		static function (): int {
 			return 10;
 		}
@@ -412,9 +428,9 @@ $events = array();
 $scheduled_pending = false;
 $store = new Durable_Job_Runner_Trigger_Test_Store();
 $composed = 0;
-$trigger = durable_job_trigger_fixture( true, false, false, static function ( int $seconds ) use ( &$composed, $store ): Free_Library_Durable_Job_Runner {
+$trigger = durable_job_trigger_fixture( true, false, false, static function ( int $seconds, callable $ensure_fallback ) use ( &$composed, $store ): Free_Library_Durable_Job_Runner {
 	++$composed;
-	return durable_job_trigger_runner( $store );
+	return durable_job_trigger_runner( $store, $ensure_fallback );
 }, $now_ts, $events, $scheduled_pending );
 $trigger->tick();
 durable_job_trigger_assert( 0 === $composed && array( 'schedule:' . $fallback_ts ) === $events && $fallback_ts === $scheduled_pending, 'A tick with the lock held must re-arm the fallback at or before now plus 330 seconds without composing.' );
@@ -423,35 +439,65 @@ durable_job_trigger_assert( 0 === $composed && array( 'schedule:' . $fallback_ts
 $events = array();
 $scheduled_pending = false;
 $composed = 0;
-$trigger = durable_job_trigger_fixture( false, true, false, static function ( int $seconds ) use ( &$composed, $store ): Free_Library_Durable_Job_Runner {
+$trigger = durable_job_trigger_fixture( false, true, false, static function ( int $seconds, callable $ensure_fallback ) use ( &$composed, $store ): Free_Library_Durable_Job_Runner {
 	++$composed;
-	return durable_job_trigger_runner( $store );
+	return durable_job_trigger_runner( $store, $ensure_fallback );
 }, 1000, $events, $scheduled_pending );
 $trigger->tick();
 durable_job_trigger_assert( 0 === $composed && array() === $events && ! $scheduled_pending, 'A missing source schema must return without composing, locking or scheduling.' );
 
-// Work left behind leaves one event at the earliest available_at, after a
-// fallback armed before the run is pulled forward.
+// Future work schedules one event at its earliest available_at without
+// arming a fallback because nothing is due yet.
 $events = array();
 $scheduled_pending = false;
 $store = new Durable_Job_Runner_Trigger_Test_Store();
 $store->pending = array( 'schema_version' => 1, 'state' => 'ok', 'available_at' => '2026-08-25 12:02:00', 'reason_code' => 'accepted' );
-$trigger = durable_job_trigger_fixture( true, true, false, static function ( int $seconds ) use ( $store ): Free_Library_Durable_Job_Runner {
-	return durable_job_trigger_runner( $store );
+$trigger = durable_job_trigger_fixture( true, true, false, static function ( int $seconds, callable $ensure_fallback ) use ( $store ): Free_Library_Durable_Job_Runner {
+	return durable_job_trigger_runner( $store, $ensure_fallback );
 }, $now_ts, $events, $scheduled_pending );
 $trigger->tick();
 $earliest_ts = (int) strtotime( '2026-08-25 12:02:00 UTC' );
-durable_job_trigger_assert( array( 'acquire', 'compose:20', 'schedule:' . $fallback_ts, 'unschedule:' . $fallback_ts, 'schedule:' . $earliest_ts, 'release' ) === $events && $earliest_ts === $scheduled_pending, 'A clean run with work remaining must leave one event at the earliest time.' );
+durable_job_trigger_assert( array( 'acquire', 'compose:20', 'schedule:' . $earliest_ts, 'release' ) === $events && $earliest_ts === $scheduled_pending, 'Future work must schedule one event at its earliest available_at without arming a fallback.' );
 $schedule_count = count( array_filter( $events, static function ( string $event ): bool { return 0 === strpos( $event, 'schedule:' ); } ) );
-durable_job_trigger_assert( 2 === $schedule_count, 'The tick must arm one fallback and move it to the earliest continuation.' );
+durable_job_trigger_assert( 1 === $schedule_count, 'A run with only future work must schedule only the continuation event.' );
+
+// Due work arms the fallback once before the first claim, and a run that
+// finds no more work leaves it pending.
+$events = array();
+$scheduled_pending = false;
+$GLOBALS['durable_job_trigger_ops'] = array();
+$due_store = new Durable_Job_Runner_Trigger_Test_Store();
+$due_store->pending_sequence = array(
+	array( 'schema_version' => 1, 'state' => 'ok', 'available_at' => '2026-08-25 12:00:00', 'reason_code' => 'accepted' ),
+);
+$trigger = durable_job_trigger_fixture( true, true, false, static function ( int $seconds, callable $ensure_fallback ) use ( $due_store ): Free_Library_Durable_Job_Runner {
+	return durable_job_trigger_runner( $due_store, $ensure_fallback );
+}, $now_ts, $events, $scheduled_pending );
+$trigger->tick();
+durable_job_trigger_assert( array( 'pending', 'schedule:' . $fallback_ts, 'claim', 'pending' ) === $GLOBALS['durable_job_trigger_ops'], 'A tick with due work must arm the fallback once before its first claim.' );
+durable_job_trigger_assert( array( 'acquire', 'compose:20', 'schedule:' . $fallback_ts, 'release' ) === $events && $fallback_ts === $scheduled_pending, 'A tick with due work must arm the fallback and leave it pending when no more work is due.' );
+
+// A failed fallback arm claims nothing, reports scheduling_failed and
+// schedules the 300-second retry from settlement.
+$events = array();
+$scheduled_pending = false;
+$GLOBALS['durable_job_trigger_ops'] = array();
+$arm_fail_store = new Durable_Job_Runner_Trigger_Test_Store();
+$arm_fail_store->pending = array( 'schema_version' => 1, 'state' => 'ok', 'available_at' => '2026-08-25 12:00:00', 'reason_code' => 'accepted' );
+$GLOBALS['durable_job_trigger_schedule_fail'] = 1;
+$trigger = durable_job_trigger_fixture( true, true, false, static function ( int $seconds, callable $ensure_fallback ) use ( $arm_fail_store ): Free_Library_Durable_Job_Runner {
+	return durable_job_trigger_runner( $arm_fail_store, $ensure_fallback );
+}, $now_ts, $events, $scheduled_pending );
+$tick_result = $trigger->tick();
+durable_job_trigger_assert( false === $tick_result && array( 'acquire', 'compose:20', 'schedule:' . $fallback_ts, 'schedule_failed:' . $fallback_ts, 'schedule:' . ( $now_ts + 300 ), 'release' ) === $events && $now_ts + 300 === $scheduled_pending && ! in_array( 'claim', $GLOBALS['durable_job_trigger_ops'], true ), 'A failed fallback arm must claim nothing, report scheduling_failed and schedule the 300-second retry.' );
 
 // A past available_at clamps the continuation to now.
 $events = array();
 $scheduled_pending = false;
 $store = new Durable_Job_Runner_Trigger_Test_Store();
 $store->pending = array( 'schema_version' => 1, 'state' => 'ok', 'available_at' => '2026-08-25 11:00:00', 'reason_code' => 'accepted' );
-$trigger = durable_job_trigger_fixture( true, true, false, static function ( int $seconds ) use ( $store ): Free_Library_Durable_Job_Runner {
-	return durable_job_trigger_runner( $store );
+$trigger = durable_job_trigger_fixture( true, true, false, static function ( int $seconds, callable $ensure_fallback ) use ( $store ): Free_Library_Durable_Job_Runner {
+	return durable_job_trigger_runner( $store, $ensure_fallback );
 }, $now_ts, $events, $scheduled_pending );
 $trigger->tick();
 durable_job_trigger_assert( array( 'acquire', 'compose:20', 'schedule:' . $fallback_ts, 'unschedule:' . $fallback_ts, 'schedule:' . $now_ts, 'release' ) === $events && $now_ts === $scheduled_pending, 'A past available_at must schedule at the current time.' );
@@ -462,8 +508,8 @@ $scheduled_pending = false;
 $pending_store = new Durable_Job_Runner_Trigger_Test_Store();
 $pending_store->pending = array( 'schema_version' => 1, 'state' => 'ok', 'available_at' => '2026-08-25 13:00:00', 'reason_code' => 'accepted' );
 $pending_at_noon = (int) strtotime( '2026-08-25 12:00:00 UTC' );
-$trigger = durable_job_trigger_fixture( true, true, $pending_at_noon, static function ( int $seconds ) use ( $pending_store ): Free_Library_Durable_Job_Runner {
-	return durable_job_trigger_runner( $pending_store );
+$trigger = durable_job_trigger_fixture( true, true, $pending_at_noon, static function ( int $seconds, callable $ensure_fallback ) use ( $pending_store ): Free_Library_Durable_Job_Runner {
+	return durable_job_trigger_runner( $pending_store, $ensure_fallback );
 }, $now_ts, $events, $scheduled_pending );
 $trigger->tick();
 durable_job_trigger_assert( array( 'acquire', 'compose:20', 'release' ) === $events && $pending_at_noon === $scheduled_pending, 'A pending event at or before the wanted continuation time must be left in place.' );
@@ -475,56 +521,57 @@ $scheduled_pending = false;
 $earlier_store = new Durable_Job_Runner_Trigger_Test_Store();
 $earlier_store->pending = array( 'schema_version' => 1, 'state' => 'ok', 'available_at' => '2026-08-25 12:00:00', 'reason_code' => 'accepted' );
 $pending_at_one = (int) strtotime( '2026-08-25 13:00:00 UTC' );
-$trigger = durable_job_trigger_fixture( true, true, $pending_at_one, static function ( int $seconds ) use ( $earlier_store ): Free_Library_Durable_Job_Runner {
-	return durable_job_trigger_runner( $earlier_store );
+$trigger = durable_job_trigger_fixture( true, true, $pending_at_one, static function ( int $seconds, callable $ensure_fallback ) use ( $earlier_store ): Free_Library_Durable_Job_Runner {
+	return durable_job_trigger_runner( $earlier_store, $ensure_fallback );
 }, $now_ts, $events, $scheduled_pending );
 $trigger->tick();
 durable_job_trigger_assert( array( 'acquire', 'compose:20', 'unschedule:' . $pending_at_one, 'schedule:' . $fallback_ts, 'unschedule:' . $fallback_ts, 'schedule:' . $now_ts, 'release' ) === $events && $now_ts === $scheduled_pending, 'A later pending event must be unscheduled and replaced by the earlier continuation.' );
 
-// A failed pending read schedules one bounded retry 300 seconds later.
+// A failed pending read schedules one bounded retry 300 seconds later without
+// arming a fallback.
 $events = array();
 $scheduled_pending = false;
 $failed_read_store = new Durable_Job_Runner_Trigger_Test_Store();
 $failed_read_store->pending = array( 'schema_version' => 1, 'state' => 'unavailable', 'available_at' => null, 'reason_code' => 'transient_failure' );
-$trigger = durable_job_trigger_fixture( true, true, false, static function ( int $seconds ) use ( $failed_read_store ): Free_Library_Durable_Job_Runner {
-	return durable_job_trigger_runner( $failed_read_store );
+$trigger = durable_job_trigger_fixture( true, true, false, static function ( int $seconds, callable $ensure_fallback ) use ( $failed_read_store ): Free_Library_Durable_Job_Runner {
+	return durable_job_trigger_runner( $failed_read_store, $ensure_fallback );
 }, $now_ts, $events, $scheduled_pending );
 $trigger->tick();
 $retry_at = $now_ts + 300;
-durable_job_trigger_assert( array( 'acquire', 'compose:20', 'schedule:' . $fallback_ts, 'unschedule:' . $fallback_ts, 'schedule:' . $retry_at, 'release' ) === $events && $retry_at === $scheduled_pending, 'A failed pending read must schedule one retry event 300 seconds later.' );
+durable_job_trigger_assert( array( 'acquire', 'compose:20', 'schedule:' . $retry_at, 'release' ) === $events && $retry_at === $scheduled_pending, 'A failed pending read must schedule one retry event 300 seconds later without arming a fallback.' );
 
 // A pending event at or before the retry time is left; a later one is pulled
 // forward to the retry time.
 $events = array();
 $scheduled_pending = false;
-$trigger = durable_job_trigger_fixture( true, true, $now_ts + 60, static function ( int $seconds ) use ( $failed_read_store ): Free_Library_Durable_Job_Runner {
-	return durable_job_trigger_runner( $failed_read_store );
+$trigger = durable_job_trigger_fixture( true, true, $now_ts + 60, static function ( int $seconds, callable $ensure_fallback ) use ( $failed_read_store ): Free_Library_Durable_Job_Runner {
+	return durable_job_trigger_runner( $failed_read_store, $ensure_fallback );
 }, $now_ts, $events, $scheduled_pending );
 $trigger->tick();
 durable_job_trigger_assert( array( 'acquire', 'compose:20', 'release' ) === $events && $now_ts + 60 === $scheduled_pending, 'A pending event before the failed-read retry time must be left in place.' );
 $events = array();
 $scheduled_pending = false;
 $late_pending = $now_ts + 600;
-$trigger = durable_job_trigger_fixture( true, true, $late_pending, static function ( int $seconds ) use ( $failed_read_store ): Free_Library_Durable_Job_Runner {
-	return durable_job_trigger_runner( $failed_read_store );
+$trigger = durable_job_trigger_fixture( true, true, $late_pending, static function ( int $seconds, callable $ensure_fallback ) use ( $failed_read_store ): Free_Library_Durable_Job_Runner {
+	return durable_job_trigger_runner( $failed_read_store, $ensure_fallback );
 }, $now_ts, $events, $scheduled_pending );
 $trigger->tick();
-durable_job_trigger_assert( array( 'acquire', 'compose:20', 'unschedule:' . $late_pending, 'schedule:' . $fallback_ts, 'unschedule:' . $fallback_ts, 'schedule:' . $retry_at, 'release' ) === $events && $retry_at === $scheduled_pending, 'A pending event after the failed-read retry time must be pulled forward.' );
+durable_job_trigger_assert( array( 'acquire', 'compose:20', 'unschedule:' . $late_pending, 'schedule:' . $retry_at, 'release' ) === $events && $retry_at === $scheduled_pending, 'A pending event after the failed-read retry time must be pulled forward.' );
 
 // A failed replacement restores the old later event; when restoration also
 // fails the trigger reports the unattended scheduling failure.
 $events = array();
 $scheduled_pending = false;
-$failed_idle_store = new Durable_Job_Runner_Trigger_Test_Store();
 $failed_work_store = new Durable_Job_Runner_Trigger_Test_Store();
-$failed_work_store->pending = array( 'schema_version' => 1, 'state' => 'ok', 'available_at' => '2026-08-25 13:00:00', 'reason_code' => 'accepted' );
+$failed_work_store->pending = array( 'schema_version' => 1, 'state' => 'ok', 'available_at' => '2026-08-25 12:01:00', 'reason_code' => 'accepted' );
+$wanted_continuation = (int) strtotime( '2026-08-25 12:01:00 UTC' );
 $GLOBALS['durable_job_trigger_schedule_fail'] = 1;
 $failed_late = $now_ts + 600;
-$trigger = durable_job_trigger_fixture( true, true, $failed_late, static function ( int $seconds ) use ( $failed_work_store ): Free_Library_Durable_Job_Runner {
-	return durable_job_trigger_runner( $failed_work_store );
+$trigger = durable_job_trigger_fixture( true, true, $failed_late, static function ( int $seconds, callable $ensure_fallback ) use ( $failed_work_store ): Free_Library_Durable_Job_Runner {
+	return durable_job_trigger_runner( $failed_work_store, $ensure_fallback );
 }, $now_ts, $events, $scheduled_pending );
 $tick_result = $trigger->tick();
-durable_job_trigger_assert( false === $tick_result && array( 'acquire', 'compose:20', 'unschedule:' . $failed_late, 'schedule:' . $fallback_ts, 'schedule_failed:' . $fallback_ts, 'schedule:' . $failed_late, 'release' ) === $events && $failed_late === $scheduled_pending, 'A failed replacement must restore the old later event and report the failure.' );
+durable_job_trigger_assert( false === $tick_result && array( 'acquire', 'compose:20', 'unschedule:' . $failed_late, 'schedule:' . $wanted_continuation, 'schedule_failed:' . $wanted_continuation, 'schedule:' . $failed_late, 'release' ) === $events && $failed_late === $scheduled_pending, 'A failed replacement must restore the old later event and report the failure.' );
 $events = array();
 $scheduled_pending = false;
 $GLOBALS['durable_job_trigger_schedule_fail'] = 2;
@@ -532,8 +579,8 @@ $failed_late_two = $now_ts + 900;
 $log_path = tempnam( sys_get_temp_dir(), 'fl-durable-runner-' );
 $previous_log = ini_get( 'error_log' );
 ini_set( 'error_log', $log_path );
-$trigger = durable_job_trigger_fixture( true, true, $failed_late_two, static function ( int $seconds ) use ( $failed_idle_store ): Free_Library_Durable_Job_Runner {
-	return durable_job_trigger_runner( $failed_idle_store );
+$trigger = durable_job_trigger_fixture( true, true, $failed_late_two, static function ( int $seconds, callable $ensure_fallback ) use ( $failed_work_store ): Free_Library_Durable_Job_Runner {
+	return durable_job_trigger_runner( $failed_work_store, $ensure_fallback );
 }, $now_ts, $events, $scheduled_pending );
 $tick_result = $trigger->tick();
 ini_set( 'error_log', (string) $previous_log );
@@ -544,62 +591,53 @@ if ( is_string( $log_path ) ) {
 durable_job_trigger_assert( false === $tick_result && false === $scheduled_pending && false !== strpos( $log_text, 'Free Library durable job runner could not schedule a continuation event.' ), 'A failed replacement and failed restore with no event pending must report the scheduling failure.' );
 $GLOBALS['durable_job_trigger_schedule_fail'] = 0;
 
-// A clean empty run removes the fallback this tick set.
+// An idle tick arms nothing and schedules nothing.
 $events = array();
 $scheduled_pending = false;
+$GLOBALS['durable_job_trigger_ops'] = array();
 $idle_store = new Durable_Job_Runner_Trigger_Test_Store();
-$trigger = durable_job_trigger_fixture( true, true, false, static function ( int $seconds ) use ( $idle_store ): Free_Library_Durable_Job_Runner {
-	return durable_job_trigger_runner( $idle_store );
+$trigger = durable_job_trigger_fixture( true, true, false, static function ( int $seconds, callable $ensure_fallback ) use ( $idle_store ): Free_Library_Durable_Job_Runner {
+	return durable_job_trigger_runner( $idle_store, $ensure_fallback );
 }, $now_ts, $events, $scheduled_pending );
 $trigger->tick();
-durable_job_trigger_assert( array( 'acquire', 'compose:20', 'schedule:' . $fallback_ts, 'unschedule:' . $fallback_ts, 'release' ) === $events && false === $scheduled_pending, 'A clean empty run must remove only the fallback event this tick set.' );
-// An empty settlement removes a fallback armed by an earlier tick.
-$events = array();
-$scheduled_pending = false;
-$earlier_idle_store = new Durable_Job_Runner_Trigger_Test_Store();
-$trigger = durable_job_trigger_fixture( true, true, $fallback_ts, static function ( int $seconds ) use ( $earlier_idle_store ): Free_Library_Durable_Job_Runner {
-	return durable_job_trigger_runner( $earlier_idle_store );
-}, $now_ts, $events, $scheduled_pending );
-$trigger->tick();
-durable_job_trigger_assert( array( 'acquire', 'compose:20', 'unschedule:' . $fallback_ts, 'release' ) === $events && false === $scheduled_pending, 'An empty settlement must remove a fallback armed by an earlier tick.' );
+durable_job_trigger_assert( array( 'acquire', 'compose:20', 'release' ) === $events && false === $scheduled_pending && array( 'pending', 'pending' ) === $GLOBALS['durable_job_trigger_ops'], 'An idle tick must arm nothing and schedule nothing.' );
 
-// A settlement whose store re-read finds a leased job moves the event to its lease expiry.
+// A clean run with no work left leaves a pending event untouched.
 $events = array();
-$scheduled_pending = false;
-$lease_expiry_ts = $now_ts + 300;
-$lease_store = new Durable_Job_Runner_Trigger_Test_Store();
-$lease_store->pending_sequence = array(
-	array( 'schema_version' => 1, 'state' => 'ok', 'available_at' => null, 'reason_code' => 'not_found' ),
-	array( 'schema_version' => 1, 'state' => 'ok', 'available_at' => '2026-08-25 12:05:00', 'reason_code' => 'accepted' ),
-);
-$trigger = durable_job_trigger_fixture( true, true, false, static function ( int $seconds ) use ( $lease_store ): Free_Library_Durable_Job_Runner {
-	return durable_job_trigger_runner( $lease_store );
+$untouched_pending = $now_ts + 120;
+$scheduled_pending = $untouched_pending;
+$trigger = durable_job_trigger_fixture( true, true, $untouched_pending, static function ( int $seconds, callable $ensure_fallback ) use ( $idle_store ): Free_Library_Durable_Job_Runner {
+	return durable_job_trigger_runner( $idle_store, $ensure_fallback );
 }, $now_ts, $events, $scheduled_pending );
 $trigger->tick();
-durable_job_trigger_assert( array( 'acquire', 'compose:20', 'schedule:' . $fallback_ts, 'unschedule:' . $fallback_ts, 'schedule:' . $lease_expiry_ts, 'release' ) === $events && $lease_expiry_ts === $scheduled_pending, 'A settlement whose store re-read finds a leased job must keep the event at its lease expiry.' );
+durable_job_trigger_assert( array( 'acquire', 'compose:20', 'release' ) === $events && $untouched_pending === $scheduled_pending, 'A clean run with no work left must leave the pending event untouched.' );
 
-// A wake between the store re-read and the unschedule changes the timestamp and survives.
+// A wake during the final pending read before settlement survives because
+// settlement never unschedules.
 $events = array();
 $scheduled_pending = false;
-$wake_ts = $now_ts + 120;
-$race_store = new Durable_Job_Runner_Trigger_Test_Store();
-$trigger = durable_job_trigger_fixture( true, true, $fallback_ts, static function ( int $seconds ) use ( $race_store ): Free_Library_Durable_Job_Runner {
-	return durable_job_trigger_runner( $race_store );
-}, $now_ts, $events, $scheduled_pending );
-$GLOBALS['durable_job_trigger_before_unschedule'] = static function ( int $timestamp ) use ( &$scheduled_pending, $wake_ts ): void {
-	unset( $timestamp );
-	$scheduled_pending = $wake_ts;
+$wake_ts = $now_ts + 180;
+$pending_reads = 0;
+$wake_store = new Durable_Job_Runner_Trigger_Test_Store();
+$wake_store->after_pending = static function () use ( &$scheduled_pending, &$pending_reads, $wake_ts ): void {
+	++$pending_reads;
+	if ( 2 === $pending_reads ) {
+		$scheduled_pending = $wake_ts;
+	}
 };
+$trigger = durable_job_trigger_fixture( true, true, false, static function ( int $seconds, callable $ensure_fallback ) use ( $wake_store ): Free_Library_Durable_Job_Runner {
+	return durable_job_trigger_runner( $wake_store, $ensure_fallback );
+}, $now_ts, $events, $scheduled_pending );
 $trigger->tick();
-durable_job_trigger_assert( $wake_ts === $scheduled_pending && in_array( 'unschedule:' . $fallback_ts, $events, true ), 'A wake between the store re-read and the removal must survive with its moved timestamp.' );
+durable_job_trigger_assert( 2 === $pending_reads && array( 'acquire', 'compose:20', 'release' ) === $events && $wake_ts === $scheduled_pending, 'A wake during the final pending read before settlement must survive because settlement never unschedules.' );
 
 // The advisory lock is released when run throws.
 $events = array();
 $scheduled_pending = false;
 $throwing_store = new Durable_Job_Runner_Trigger_Test_Store();
 $throwing_store->throw_on_recovery = true;
-$trigger = durable_job_trigger_fixture( true, true, false, static function ( int $seconds ) use ( $throwing_store ): Free_Library_Durable_Job_Runner {
-	return durable_job_trigger_runner( $throwing_store );
+$trigger = durable_job_trigger_fixture( true, true, false, static function ( int $seconds, callable $ensure_fallback ) use ( $throwing_store ): Free_Library_Durable_Job_Runner {
+	return durable_job_trigger_runner( $throwing_store, $ensure_fallback );
 }, $now_ts, $events, $scheduled_pending );
 $threw = false;
 try {
@@ -607,7 +645,7 @@ try {
 } catch ( RuntimeException $exception ) {
 	$threw = true;
 }
-durable_job_trigger_assert( $threw && array( 'acquire', 'compose:20', 'schedule:' . $fallback_ts, 'release' ) === $events && $fallback_ts === $scheduled_pending, 'A throwing run must release the advisory lock and leave the fallback event pending.' );
+durable_job_trigger_assert( $threw && array( 'acquire', 'compose:20', 'schedule:' . ( $now_ts + Free_Library_Durable_Job_Runner::PENDING_READ_RETRY_SECONDS ), 'release' ) === $events && $now_ts + Free_Library_Durable_Job_Runner::PENDING_READ_RETRY_SECONDS === $scheduled_pending, 'A throwing run before due work must schedule the 300-second retry, release the advisory lock and propagate.' );
 
 // A null composition releases the lock and schedules nothing.
 $events = array();
@@ -663,8 +701,8 @@ durable_job_trigger_assert( $threw && 1 === count( WP_CLI::$errors ) && false !=
 durable_job_trigger_assert( array() === $GLOBALS['durable_job_trigger_hooks'] && array() === WP_CLI::$lines, 'Refusal paths must not schedule hooks or print counts.' );
 $GLOBALS['durable_job_trigger_hooks'] = array();
 
-// jobs work arms the fallback before the run and removes it after a clean
-// empty run through the shared production scheduler.
+// jobs work holds the shared runner lock for a clean empty run and schedules
+// nothing when no work is due.
 $GLOBALS['wpdb'] = new Durable_Job_Runner_Trigger_Test_WPDB();
 Free_Library_Source_Boundary_Migration::$report = array(
 	'phase'                 => 'verify',
@@ -689,8 +727,8 @@ WP_CLI::$lines  = array();
 WP_CLI::$errors = array();
 $cli->work( array(), array() );
 $cli_events = $GLOBALS['durable_job_trigger_cli_events'];
-$cli_order_ok = 4 === count( $cli_events ) && 0 === strpos( $cli_events[0], 'get_lock:' ) && ',60' === substr( $cli_events[0], -3 ) && 0 === strpos( $cli_events[1], 'schedule:' ) && 0 === strpos( $cli_events[2], 'unschedule:' ) && 'release_lock' === $cli_events[3];
-durable_job_trigger_assert( $cli_order_ok && 1 === count( $GLOBALS['durable_job_trigger_wp_schedules'] ) && 1 === count( $GLOBALS['durable_job_trigger_wp_unschedules'] ) && $GLOBALS['durable_job_trigger_wp_schedules'][0][0] === $GLOBALS['durable_job_trigger_wp_unschedules'][0][0] && Free_Library_Durable_Job_Runner::CRON_HOOK === $GLOBALS['durable_job_trigger_wp_schedules'][0][1] && array() === $GLOBALS['durable_job_trigger_wp_events'] && 1 === count( WP_CLI::$lines ) && false !== strpos( WP_CLI::$lines[0], '"work_remaining":false' ), 'jobs work must hold the 60-second runner lock from before arming until after settlement.' );
+$cli_order_ok = 2 === count( $cli_events ) && 0 === strpos( $cli_events[0], 'get_lock:' ) && ',60' === substr( $cli_events[0], -3 ) && 'release_lock' === $cli_events[1];
+durable_job_trigger_assert( $cli_order_ok && array() === $GLOBALS['durable_job_trigger_wp_schedules'] && array() === $GLOBALS['durable_job_trigger_wp_unschedules'] && array() === $GLOBALS['durable_job_trigger_wp_events'] && 1 === count( WP_CLI::$lines ) && false !== strpos( WP_CLI::$lines[0], '"work_remaining":false' ), 'jobs work must hold the 60-second runner lock and schedule nothing when no work is due.' );
 $GLOBALS['wpdb']->lock_result = '0';
 $GLOBALS['durable_job_trigger_wp_events']      = array();
 $GLOBALS['durable_job_trigger_wp_schedules']   = array();
@@ -705,5 +743,87 @@ try {
 }
 durable_job_trigger_assert( $threw && 1 === count( WP_CLI::$errors ) && false !== strpos( WP_CLI::$errors[0], 'Another durable job worker holds the runner lock' ) && 1 === count( $GLOBALS['durable_job_trigger_cli_events'] ) && 0 === strpos( $GLOBALS['durable_job_trigger_cli_events'][0], 'get_lock:' ) && array() === $GLOBALS['durable_job_trigger_wp_schedules'] && array() === $GLOBALS['durable_job_trigger_wp_unschedules'], 'jobs work must refuse clearly when the shared runner lock is held.' );
 $GLOBALS['wpdb']->lock_result = '1';
+
+// jobs work exits with an error when the run reports scheduling_failed.
+$events = array();
+$cli_pending = false;
+$cli_scheduler = durable_job_trigger_fixture( true, true, false, null, $now_ts, $events, $cli_pending );
+$cli_arm_store = new Durable_Job_Runner_Trigger_Test_Store();
+$cli_arm_store->pending = array( 'schema_version' => 1, 'state' => 'ok', 'available_at' => '2026-08-25 12:00:00', 'reason_code' => 'accepted' );
+$cli_arm_runner = new Free_Library_Durable_Job_Runner(
+	$cli_arm_store,
+	static function ( array $job ): array {
+		return array( 'schema_version' => 1, 'state' => 'failed', 'job_envelope' => null, 'reason_code' => 'invalid_request' );
+	},
+	array( 'blob_cleanup' ),
+	static function () use ( $now_ts ): float {
+		return (float) $now_ts;
+	},
+	array( 'seconds' => 20, 'memory_bytes' => 1000000 ),
+	array( $cli_scheduler, 'arm_fallback' ),
+	static function (): int {
+		return 10;
+	}
+);
+$GLOBALS['durable_job_trigger_schedule_fail'] = 1;
+$GLOBALS['durable_job_trigger_cli_events']     = array();
+$GLOBALS['durable_job_trigger_ops']            = array();
+$cli = new Free_Library_Jobs_CLI( $cli_arm_runner, $cli_scheduler );
+WP_CLI::$lines  = array();
+WP_CLI::$errors = array();
+$threw = false;
+try {
+	$cli->work( array(), array() );
+} catch ( Durable_Job_Runner_Trigger_WP_CLI_Error $error ) {
+	$threw = true;
+}
+$cli_lock_events = $GLOBALS['durable_job_trigger_cli_events'];
+durable_job_trigger_assert( $threw && 1 === count( WP_CLI::$errors ) && false !== strpos( WP_CLI::$errors[0], 'could not schedule the fallback runner event' ) && array() === WP_CLI::$lines && array( 'schedule:' . $fallback_ts, 'schedule_failed:' . $fallback_ts, 'schedule:' . ( $now_ts + 300 ) ) === $events && $now_ts + 300 === $cli_pending && 2 === count( $cli_lock_events ) && 'release_lock' === $cli_lock_events[1] && ! in_array( 'claim', $GLOBALS['durable_job_trigger_ops'], true ), 'jobs work must exit with an error when the run reports scheduling_failed and release its lock.' );
+$GLOBALS['durable_job_trigger_schedule_fail'] = 0;
+
+// jobs work exits with an error when its continuation cannot be scheduled.
+$events = array();
+$cli_pending = false;
+$cli_scheduler = durable_job_trigger_fixture( true, true, false, null, $now_ts, $events, $cli_pending );
+$cli_future_store = new Durable_Job_Runner_Trigger_Test_Store();
+$cli_future_store->pending = array( 'schema_version' => 1, 'state' => 'ok', 'available_at' => '2026-08-25 12:01:00', 'reason_code' => 'accepted' );
+$cli_future_runner = new Free_Library_Durable_Job_Runner(
+	$cli_future_store,
+	static function ( array $job ): array {
+		return array( 'schema_version' => 1, 'state' => 'failed', 'job_envelope' => null, 'reason_code' => 'invalid_request' );
+	},
+	array( 'blob_cleanup' ),
+	static function () use ( $now_ts ): float {
+		return (float) $now_ts;
+	},
+	array( 'seconds' => 20, 'memory_bytes' => 1000000 ),
+	array( $cli_scheduler, 'arm_fallback' ),
+	static function (): int {
+		return 10;
+	}
+);
+$GLOBALS['durable_job_trigger_schedule_fail'] = 1;
+$GLOBALS['durable_job_trigger_cli_events']     = array();
+$cli = new Free_Library_Jobs_CLI( $cli_future_runner, $cli_scheduler );
+WP_CLI::$lines  = array();
+WP_CLI::$errors = array();
+$log_path = tempnam( sys_get_temp_dir(), 'fl-durable-runner-' );
+$previous_log = ini_get( 'error_log' );
+ini_set( 'error_log', $log_path );
+$threw = false;
+try {
+	$cli->work( array(), array() );
+} catch ( Durable_Job_Runner_Trigger_WP_CLI_Error $error ) {
+	$threw = true;
+}
+ini_set( 'error_log', (string) $previous_log );
+$log_text = is_string( $log_path ) ? (string) file_get_contents( $log_path ) : '';
+if ( is_string( $log_path ) ) {
+	unlink( $log_path );
+}
+$cli_lock_events = $GLOBALS['durable_job_trigger_cli_events'];
+$wanted_ts = (int) strtotime( '2026-08-25 12:01:00 UTC' );
+durable_job_trigger_assert( $threw && 1 === count( WP_CLI::$errors ) && false !== strpos( WP_CLI::$errors[0], 'could not schedule a continuation event' ) && false !== strpos( $log_text, 'could not schedule a continuation event' ) && array() === WP_CLI::$lines && array( 'schedule:' . $wanted_ts, 'schedule_failed:' . $wanted_ts ) === $events && false === $cli_pending && 2 === count( $cli_lock_events ) && 'release_lock' === $cli_lock_events[1], 'jobs work must exit with an error when its continuation cannot be scheduled and release its lock.' );
+$GLOBALS['durable_job_trigger_schedule_fail'] = 0;
 
 fwrite( STDOUT, "durable job runner trigger and CLI tests passed\n" );

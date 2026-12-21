@@ -17,6 +17,31 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Free_Library_Jobs_CLI {
 	/**
+	 * Optional precomposed runner; production composes it lazily inside work().
+	 *
+	 * @var Free_Library_Durable_Job_Runner|null
+	 */
+	private $runner;
+
+	/**
+	 * Optional precomposed scheduler trigger; production builds it inside work().
+	 *
+	 * @var Free_Library_Durable_Job_Runner_Trigger|null
+	 */
+	private $scheduler;
+
+	/**
+	 * Capture optional precomposed worker ports.
+	 *
+	 * @param Free_Library_Durable_Job_Runner|null         $runner    Runner override.
+	 * @param Free_Library_Durable_Job_Runner_Trigger|null $scheduler Trigger override.
+	 */
+	public function __construct( ?Free_Library_Durable_Job_Runner $runner = null, ?Free_Library_Durable_Job_Runner_Trigger $scheduler = null ) {
+		$this->runner    = $runner;
+		$this->scheduler = $scheduler;
+	}
+
+	/**
 	 * Run the durable-job worker for a bounded number of seconds.
 	 *
 	 * ## OPTIONS
@@ -56,18 +81,28 @@ final class Free_Library_Jobs_CLI {
 			return;
 		}
 		try {
-			$runner = Free_Library_Durable_Job_Runner_Trigger::compose_runner( $seconds );
+			$scheduler = null === $this->scheduler ? Free_Library_Durable_Job_Runner_Trigger::production() : $this->scheduler;
+			$runner    = null === $this->runner ? Free_Library_Durable_Job_Runner_Trigger::compose_runner( $seconds, array( $scheduler, 'arm_fallback' ) ) : $this->runner;
 			if ( null === $runner ) {
 				WP_CLI::error( 'The durable job worker could not compose the database store.' );
 				return;
 			}
-			$scheduler = Free_Library_Durable_Job_Runner_Trigger::production();
-			$armed     = $scheduler->arm_fallback();
-			$result    = $runner->run( array( 'schema_version' => Free_Library_Durable_Job_Runner::SCHEMA_VERSION ) );
-			$settled   = $scheduler->settle_after_run( $result, $runner );
-			$scheduler->finish_scheduling( $armed && $settled );
+			try {
+				$result = $runner->run( array( 'schema_version' => Free_Library_Durable_Job_Runner::SCHEMA_VERSION ) );
+			} catch ( Throwable $exception ) {
+				$scheduler->schedule_retry( 'exception' );
+				throw $exception;
+			}
+			$settled       = $scheduler->settle_after_run( $result );
+			$scheduler->finish_scheduling( $settled );
+			$reason        = $result['reason_code'] ?? null;
 			if ( Free_Library_Durable_Job_Runner::SCHEMA_VERSION !== ( $result['schema_version'] ?? null ) || 'ok' !== ( $result['state'] ?? null ) ) {
-				WP_CLI::error( 'The durable job worker did not complete a run.' );
+				$message = 'scheduling_failed' === $reason ? 'The durable job worker could not schedule the fallback runner event.' : 'The durable job worker did not complete a run.';
+				WP_CLI::error( $message );
+				return;
+			}
+			if ( ! $settled ) {
+				WP_CLI::error( 'The durable job worker could not schedule a continuation event.' );
 				return;
 			}
 			WP_CLI::line( (string) wp_json_encode( $result, JSON_UNESCAPED_SLASHES ) );

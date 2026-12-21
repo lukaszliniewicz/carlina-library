@@ -67,13 +67,13 @@ foreach ( $kinds as $index => $kind ) {
 durable_job_handler_registry_assert( $kinds === $schema['finite_values']['job_kinds'] && $kinds === $registry->claimable_kinds(), 'The registry must read its declared job kinds from the boundary contract and report them as claimable in order.' );
 durable_job_handler_registry_assert( null === $registry->get( 'unknown_kind', 1 ), 'get() must return null for an absent kind.' );
 durable_job_handler_registry_assert( null === $registry->get( 'source_discovery', 2 ), 'get() must return null for an absent schema.' );
-durable_job_handler_registry_assert( $kinds === $registry->claimable_kinds(), 'A rejected registration must not change the claimable kinds.' );
 
 durable_job_handler_registry_failure( $registry->add( new stdClass() ), 'invalid_handler' );
 durable_job_handler_registry_failure( $registry->add( new Durable_Job_Handler_Registry_Test_Throwing_Handler() ), 'handler_descriptor_failed' );
 durable_job_handler_registry_failure( $registry->add( new Durable_Job_Handler_Registry_Test_Handler( 'not_a_job' ) ), 'unknown_job_kind' );
 durable_job_handler_registry_failure( $registry->add( new Durable_Job_Handler_Registry_Test_Handler( 'source_discovery', 2 ) ), 'unsupported_schema_version' );
 durable_job_handler_registry_failure( $registry->add( new Durable_Job_Handler_Registry_Test_Handler( 'source_discovery' ) ), 'duplicate_job_handler' );
+durable_job_handler_registry_assert( $kinds === $registry->claimable_kinds(), 'Rejected registrations must not change the claimable kinds.' );
 
 function durable_job_handler_registry_payload( array $field_types ): array {
 	$payload = array();

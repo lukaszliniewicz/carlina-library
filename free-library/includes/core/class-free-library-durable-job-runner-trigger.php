@@ -42,7 +42,7 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 	private $schema_ready;
 
 	/**
-	 * Runner factory receiving the budget in seconds.
+	 * Runner factory receiving the budget in seconds and the fallback armer.
 	 *
 	 * @var callable
 	 */
@@ -101,7 +101,7 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 	 * Capture the explicit trigger ports and budget.
 	 *
 	 * @param callable $schema_ready   Callable returning whether the source schema is ready.
-	 * @param callable $compose_runner Callable receiving the budget and returning a runner or null.
+	 * @param callable $compose_runner Callable receiving the budget and fallback armer, returning a runner or null.
 	 * @param callable $acquire_lock   Callable returning whether the tick lock was acquired.
 	 * @param callable $release_lock   Callable releasing the tick lock.
 	 * @param callable $next_scheduled Pending cron event timestamp, or false when none.
@@ -152,8 +152,10 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 
 	/**
 	 * Run one bounded tick when the schema is ready and the tick lock is free.
-	 * The lock stays held through arming, execution and settlement. A tick
-	 * that cannot take the lock still re-arms the fallback before returning.
+	 * The lock stays held through execution and settlement. The runner arms
+	 * the fallback through the supplied callable only when work is due before
+	 * its first claim. A tick that cannot take the lock still re-arms the
+	 * fallback before returning.
 	 *
 	 * @return bool Whether scheduling completed without a failed operation.
 	 */
@@ -166,12 +168,23 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 		}
 		try {
 			$schedule_ok = true;
-			$runner      = call_user_func( $this->compose_runner, $this->budget_seconds );
+			$runner      = call_user_func( $this->compose_runner, $this->budget_seconds, array( $this, 'arm_fallback' ) );
 			if ( $runner instanceof Free_Library_Durable_Job_Runner ) {
-				$schedule_ok = $this->arm_fallback();
-				$result      = $runner->run( array( 'schema_version' => Free_Library_Durable_Job_Runner::SCHEMA_VERSION ) );
+				try {
+					$result = $runner->run( array( 'schema_version' => Free_Library_Durable_Job_Runner::SCHEMA_VERSION ) );
+				} catch ( Throwable $exception ) {
+					// WordPress removed this event before calling the tick, so a
+					// run that throws before arming its fallback would leave no
+					// later run: schedule the bounded retry first.
+					$this->schedule_retry( 'exception' );
+					throw $exception;
+				}
 				if ( Free_Library_Durable_Job_Runner::SCHEMA_VERSION === ( $result['schema_version'] ?? null ) ) {
-					$schedule_ok = $this->settle_after_run( $result, $runner ) && $schedule_ok;
+					if ( 'unavailable' === ( $result['state'] ?? null ) ) {
+						self::log_unavailable( $result['reason_code'] ?? null );
+					}
+					$schedule_ok = 'scheduling_failed' !== ( $result['reason_code'] ?? null );
+					$schedule_ok = $this->settle_after_run( $result ) && $schedule_ok;
 				}
 			}
 			return $this->finish_scheduling( $schedule_ok );
@@ -181,8 +194,32 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 	}
 
 	/**
+	 * Schedule the bounded retry after a run that threw, and log it.
+	 *
+	 * @param string $reason Fixed reason token for the log line.
+	 * @return bool Whether the retry scheduling operation succeeded.
+	 */
+	public function schedule_retry( string $reason ): bool {
+		self::log_unavailable( $reason );
+		$now = call_user_func( $this->now );
+		return $this->schedule_at( ( is_int( $now ) ? $now : time() ) + Free_Library_Durable_Job_Runner::PENDING_READ_RETRY_SECONDS );
+	}
+
+	/**
+	 * Log one unavailable runner pass with its reason token, which is all an
+	 * operator needs to find a pass that keeps failing (ADR-0176, decision 10).
+	 *
+	 * @param mixed $reason Reason code from the run result.
+	 * @return void
+	 */
+	private static function log_unavailable( $reason ): void {
+		$token = is_string( $reason ) && 1 === preg_match( '/^[a-z_]{1,64}$/D', $reason ) ? $reason : 'unknown';
+		error_log( sprintf( 'Free Library durable job runner pass was unavailable (%s); it retries in %d seconds.', $token, Free_Library_Durable_Job_Runner::PENDING_READ_RETRY_SECONDS ) );
+	}
+
+	/**
 	 * Ensure a fallback runner event is pending at or before now + lease + 30
-	 * seconds before a worker run starts.
+	 * seconds when work is due before the first claim.
 	 *
 	 * @return bool Whether the fallback scheduling operation succeeded.
 	 */
@@ -195,16 +232,15 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 	 * Settle the runner event after a returned run result while the lock is
 	 * still held.
 	 *
-	 * A failed pending read schedules one 300-second retry; work remaining
-	 * moves toward its earliest time. With no work remaining the pending work
-	 * is re-read from the store: pending work moves the event to its earliest
-	 * time, and a proved empty store unschedules the exact pending timestamp.
+	 * An unavailable run schedules one 300-second retry; work remaining moves
+	 * the event to its earliest time, clamped to now and pulled forward from
+	 * any later pending event. When no work remains settlement does nothing
+	 * and never unschedules, so a concurrent wake always survives.
 	 *
-	 * @param array<string,mixed>             $result Returned run result.
-	 * @param Free_Library_Durable_Job_Runner $runner Runner used for the store re-read.
+	 * @param array<string,mixed> $result Returned run result.
 	 * @return bool Whether every scheduling operation succeeded.
 	 */
-	public function settle_after_run( array $result, Free_Library_Durable_Job_Runner $runner ): bool {
+	public function settle_after_run( array $result ): bool {
 		$now    = call_user_func( $this->now );
 		$now_ts = is_int( $now ) ? $now : time();
 		$state  = $result['state'] ?? null;
@@ -215,26 +251,7 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 			$timestamp = self::wake_timestamp( $result['earliest_available_at'], $now_ts );
 			return null === $timestamp ? true : $this->schedule_at( $timestamp );
 		}
-		if ( 'ok' !== $state || false !== ( $result['work_remaining'] ?? null ) ) {
-			return true;
-		}
-		$recovered = $result['recovered'] ?? null;
-		if ( ! is_int( $recovered ) || $recovered >= Free_Library_Durable_Job_Runner::RECOVERY_LIMIT ) {
-			return true;
-		}
-		$recheck = $runner->pending_work();
-		if ( 'unavailable' === $recheck['state'] ) {
-			return true;
-		}
-		if ( null !== $recheck['available_at'] ) {
-			$timestamp = self::wake_timestamp( $recheck['available_at'], $now_ts );
-			return null === $timestamp ? true : $this->schedule_at( $timestamp );
-		}
-		$pending = call_user_func( $this->next_scheduled );
-		if ( ! is_int( $pending ) ) {
-			return true;
-		}
-		return true === call_user_func( $this->unschedule, $pending );
+		return true;
 	}
 
 	/**
@@ -294,10 +311,11 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 	/**
 	 * Compose the production runner for one worker invocation.
 	 *
-	 * @param int $seconds Budget in seconds.
+	 * @param int      $seconds         Budget in seconds.
+	 * @param callable $ensure_fallback Callable ensuring the fallback event.
 	 * @return Free_Library_Durable_Job_Runner|null Runner, or null when the database port is unavailable.
 	 */
-	public static function compose_runner( int $seconds ): ?Free_Library_Durable_Job_Runner {
+	public static function compose_runner( int $seconds, callable $ensure_fallback ): ?Free_Library_Durable_Job_Runner {
 		$composed = self::compose_store_and_registry();
 		if ( null === $composed ) {
 			return null;
@@ -313,7 +331,8 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 			array(
 				'seconds'      => $seconds,
 				'memory_bytes' => self::memory_budget_bytes(),
-			)
+			),
+			$ensure_fallback
 		);
 	}
 
@@ -418,8 +437,8 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 			static function (): bool {
 				return self::source_schema_ready();
 			},
-			static function ( int $seconds ): ?Free_Library_Durable_Job_Runner {
-				return self::compose_runner( $seconds );
+			static function ( int $seconds, callable $ensure_fallback ): ?Free_Library_Durable_Job_Runner {
+				return self::compose_runner( $seconds, $ensure_fallback );
 			},
 			static function (): bool {
 				return self::acquire_run_lock();

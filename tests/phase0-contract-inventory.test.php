@@ -7241,7 +7241,7 @@ phase0_contract_inventory_assert(
 			'durable_job_runner'                       => array(
 				'path'                    => 'free-library/includes/core/class-free-library-durable-job-runner.php',
 				'anchor'                  => 'Free_Library_Durable_Job_Runner',
-				'operations'              => array( 'run', 'pending_work', 'wake', 'schedule_action', 'source_schema_ready', 'schema_report_ready' ),
+				'operations'              => array( 'run', 'wake', 'schedule_action', 'source_schema_ready', 'schema_report_ready' ),
 				'limits'                  => array(
 					'recovery_limit'         => 25,
 					'claim_limit'            => 1,
@@ -7254,15 +7254,15 @@ phase0_contract_inventory_assert(
 				),
 				'lease_renewal'           => false,
 				'worker_fingerprint'      => 'sha256_of_site_url_process_id_and_16_random_bytes_fixed_for_the_run',
-				'pending_read'            => 'bounded_ordered_earliest_time_of_available_at_queued_retry_wait_and_lease_expires_at_leased_of_claimable_kinds',
-				'failed_pending_read'     => 'state_unavailable_with_counts_and_trigger_retry_300_seconds_later',
+				'pending_read'            => 'bounded_ordered_earliest_time_of_available_at_queued_retry_wait_and_lease_expires_at_leased_of_claimable_kinds_read_before_each_claim_and_for_the_run_result',
+				'failed_pending_read'     => 'state_unavailable_with_counts_including_failed_claim_or_arming_scheduling_failed_and_trigger_retry_300_seconds_later',
 				'checkpoint_continuation' => 'same_job_same_lease_token_step_by_step_yielded_through_retry_delay_1_only_before_final_attempt',
 				'cron_registration'       => 'listener_registered_by_trigger_register_hooks_on_free_library_run_durable_jobs',
 				'cli_registration'        => 'free-library_jobs_work_and_status_through_the_jobs_cli_class',
 				'runtime_instantiation'   => 'lazy_inside_trigger_callback_and_cli_jobs_worker_only_when_source_schema_verified_v12',
 				'handler_registration'    => 'explicit_handler_factory_list_ships_empty',
-				'fallback_wake'           => 'armed_before_run_at_now_plus_lease_plus_30_removed_only_when_owned_on_clean_empty_run',
-				'scheduling_failure'      => 'failed_replacement_restores_old_timestamp_and_reports_when_no_event_pending',
+				'fallback_wake'           => 'ensured_once_before_first_due_claim_at_now_plus_lease_plus_30_never_removed_by_settlement',
+				'scheduling_failure'      => 'failed_arming_claims_nothing_state_unavailable_reason_scheduling_failed_and_failed_replacement_restores_old_timestamp_reporting_when_no_event_pending',
 			),
 			'durable_job_runner_trigger'               => array(
 				'path'                  => 'free-library/includes/core/class-free-library-durable-job-runner-trigger.php',
@@ -7272,7 +7272,7 @@ phase0_contract_inventory_assert(
 				'advisory_lock'         => 'shared_non_blocking_mysql_named_lock_for_tick_and_cli_waiting_60_seconds_held_through_settlement_scoped_to_site_table_prefix_blog_and_database',
 				'composition'           => 'lazy_store_registry_executor_and_runner_only_when_source_schema_verified_v12',
 				'handler_factories'     => 'empty',
-				'wake_schedule'         => 'one_event_at_earliest_or_now_or_failed_read_retry_300_moved_earlier_restoring_on_failure_and_removed_when_store_recheck_empty_under_lock',
+				'wake_schedule'         => 'one_event_at_earliest_or_now_or_unavailable_retry_300_moved_earlier_or_restoring_on_failure_never_removed_by_settlement',
 				'runtime_instantiation' => 'static_registration_and_lazy_callback_composition_only',
 			),
 			'supervised_php_child_protocol'            => array(
