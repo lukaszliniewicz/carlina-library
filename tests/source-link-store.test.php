@@ -498,6 +498,19 @@ source_link_store_same( 'failed', $copied_hold['state'], 'the copied-link refusa
 $copied_missing = $store->mark_missing( array( 'link_uuid' => $copied['link']['link_uuid'], 'expected_revision' => 1, 'scan_id' => 30, 'actor' => 7 ) );
 source_link_store_same( 'ok', $copied_missing['state'], 'a copied link still records a missing observation' );
 
+// A copied link's bytes are the library's: a source that returns with other content clears the missing mark
+// without putting the copy under review, and the accepted evidence keeps describing the copy.
+$copy_db = new Source_Link_Store_Fake_WPDB();
+$copy_db->seed_object( 100, 5, 3 );
+$copy_store   = $make_store( $copy_db );
+$copy_link    = $copy_store->create( array( 'item_id' => 10, 'item_version_id' => 41, 'source_id' => 5, 'source_object_id' => 100, 'link_mode' => 'copied', 'evidence' => $evidence( 3, 42, null, str_repeat( 'c', 32 ), str_repeat( '2', 32 ) ), 'actor' => 7 ) );
+$copy_store->mark_missing( array( 'link_uuid' => $copy_link['link']['link_uuid'], 'expected_revision' => 1, 'scan_id' => 37, 'actor' => 7 ) );
+$copy_back = $copy_store->clear_missing( array( 'link_uuid' => $copy_link['link']['link_uuid'], 'expected_revision' => 2, 'evidence' => $evidence( 3, 42, null, str_repeat( 'c', 32 ), str_repeat( '9', 32 ) ), 'scan_id' => 38, 'actor' => 7 ) );
+source_link_store_same( 'current', $copy_back['link']['link_state'] ?? null, 'a copied link returns to current when its source comes back with other content' );
+source_link_store_same( str_repeat( '2', 32 ), $copy_back['link']['accepted_evidence']['full_hash'] ?? null, 'the copied link keeps the evidence of the copy it holds' );
+$copy_history = $copy_store->history( array( 'link_uuid' => $copy_link['link']['link_uuid'], 'limit' => 10, 'after_id' => 0 ) );
+source_link_store_same( 'cleared_missing', end( $copy_history['events'] )['event_kind'] ?? null, 'the copied link records a cleared missing mark, not a hold' );
+
 $third_create = array( 'item_id' => 10, 'item_version_id' => 22, 'source_id' => 5, 'source_object_id' => 100, 'link_mode' => 'in_place', 'evidence' => $evidence( 3 ), 'actor' => 7 );
 $third        = $store->create( $third_create );
 source_link_store_same( 'ok', $third['state'], 'a third link is created for paging' );

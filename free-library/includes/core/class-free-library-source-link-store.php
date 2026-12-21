@@ -466,9 +466,13 @@ final class Free_Library_Source_Link_Store {
 			if ( null !== $fence ) {
 				return $fence;
 			}
-			$matches            = self::same_content( $evidence, $current['accepted_evidence'] );
-			$next['link_state'] = $matches ? 'current' : 'held';
-			$kind               = $matches ? 'cleared_missing' : 'held';
+			$matches = self::same_content( $evidence, $current['accepted_evidence'] );
+			// The library holds a copied version's bytes, so a changed source never puts it under review, as hold()
+			// refuses it too: the mark clears, and the accepted evidence keeps describing the copy unless the source
+			// still matches it. The event's evidence fingerprint records what the source came back with.
+			$clears             = $matches || 'copied' === $current['link_mode'];
+			$next['link_state'] = $clears ? 'current' : 'held';
+			$kind               = $clears ? 'cleared_missing' : 'held';
 			if ( $matches ) {
 				// The restored file is the accepted content: adopt its current observation. The digests describe the
 				// accepted content as measured when it was accepted, not a fresh measurement of this observation, so a
