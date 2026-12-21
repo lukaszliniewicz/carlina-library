@@ -627,6 +627,14 @@ $staleFixture['scan']->apply_override = array('schema_version' => 1, 'state' => 
 $staleResult = $staleFixture['enumerator']->enumerate_page($staleFixture['request']);
 ready_spool_assert('conflict' === $staleResult['state'] && 'stale_session' === $staleResult['reason_code'] && array_key_exists('active_scan_ref', $staleResult) && null === $staleResult['active_scan_ref'], 'A store stale_session failure reaches the caller with its state and reason.');
 
+$failedFixture = ready_spool_fixture($allowlist, $sourceUuid, $scanRef, 'library', null, array('normal.txt'), 'spool_v1_cfcfcfcf-cfcf-4fcf-8fcf-cfcfcfcfcfcf');
+$failedFixture['scan']->session['lifecycle_state'] = 'failed';
+$failedFixture['scan']->session['revision'] = 3;
+$failedFixture['scan']->session['updated_at'] = '2026-08-26 00:00:01';
+$failedFixture['scan']->session['completed_at'] = '2026-08-26 00:00:01';
+$failedResult = $failedFixture['enumerator']->enumerate_page($failedFixture['request']);
+ready_spool_assert('conflict' === $failedResult['state'] && 'conflict' === $failedResult['reason_code'] && null === $failedResult['session'] && 0 === $failedFixture['scan']->apply_calls, 'A failed session descriptor is rejected as a conflict rather than a transient failure.');
+
 unlink($root . '/link');
 unlink($root . '/normal.txt');
 unlink($root . '/space name.txt');

@@ -470,5 +470,14 @@ $staleEnumerator = new Free_Library_Local_Mount_Scan_Enumerator($sourceUuid, 1, 
 $staleResult = $staleEnumerator->enumerate_page(array('schema_version' => 1, 'scan_ref' => $scanRef, 'expected_revision' => 1, 'expected_cursor_fingerprint' => $staleStore->session['cursor_fingerprint'], 'actor' => 7, 'limit' => 1));
 local_enumerator_assert('conflict' === $staleResult['state'] && 'stale_session' === $staleResult['reason_code'] && array_key_exists('active_scan_ref', $staleResult) && null === $staleResult['active_scan_ref'], 'A store stale_session failure reaches the caller with its state and reason.');
 
+$failedStore = new Local_Enumerator_Fake_Scan_Store($scanRef, $sourceUuid, 1, Free_Library_Local_Mount_Scan_Enumerator::initial_cursor());
+$failedStore->session['lifecycle_state'] = 'failed';
+$failedStore->session['revision'] = 3;
+$failedStore->session['updated_at'] = '2026-08-25 00:00:01';
+$failedStore->session['completed_at'] = '2026-08-25 00:00:01';
+$failedEnumerator = new Free_Library_Local_Mount_Scan_Enumerator($sourceUuid, 1, 'library', $allowlist, $failedStore);
+$failedResult = $failedEnumerator->enumerate_page(array('schema_version' => 1, 'scan_ref' => $scanRef, 'expected_revision' => 3, 'expected_cursor_fingerprint' => $failedStore->session['cursor_fingerprint'], 'actor' => 7, 'limit' => 1));
+local_enumerator_assert('conflict' === $failedResult['state'] && 'conflict' === $failedResult['reason_code'] && null === $failedResult['session'] && 0 === $failedStore->apply_calls, 'A failed session descriptor is rejected as a conflict rather than a transient failure.');
+
 local_enumerator_remove_tree($root);
 fwrite(STDOUT, "PASS: local mount scan enumerator contract\n");

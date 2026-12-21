@@ -54,6 +54,8 @@ final class Source_Scan_Store_Fake_WPDB {
 	public $fail_rollback = '';
 	public $rollback_count = 0;
 	public $touch_batch_count = 0;
+	public $source_locked = false;
+	public $on_objects_read = null;
 
 	/**
 	 * Selected raw review rows; null retains the ordinary joined result.
@@ -115,6 +117,7 @@ final class Source_Scan_Store_Fake_WPDB {
 			}
 			$this->snapshot = array( $this->sessions, $this->objects, $this->entries, $this->spools );
 			$this->in_transaction = true;
+			$this->source_locked = false;
 			++$this->transaction_start_count;
 			return 0;
 		}
@@ -138,6 +141,7 @@ final class Source_Scan_Store_Fake_WPDB {
 			}
 			$this->snapshot = null;
 			$this->in_transaction = false;
+			$this->source_locked = false;
 			return 0;
 		}
 		if ( 'COMMIT AND NO CHAIN NO RELEASE' === $query ) {
@@ -155,6 +159,7 @@ final class Source_Scan_Store_Fake_WPDB {
 			}
 			$this->snapshot = null;
 			$this->in_transaction = false;
+			$this->source_locked = false;
 			return 0;
 		}
 
@@ -329,6 +334,12 @@ final class Source_Scan_Store_Fake_WPDB {
 			}
 			return null;
 		}
+		if ( false !== strpos( $sql, 'SELECT id FROM wp_free_library_catalogue_sources WHERE id = %d' ) ) {
+			$source = $this->sources[ (int) $args[0] ] ?? null;
+			if ( ! is_array( $source ) ) { return null; }
+			if ( $this->in_transaction && false !== strpos( $sql, 'FOR UPDATE' ) ) { $this->source_locked = true; }
+			return array( 'id' => $source['id'] );
+		}
 		if ( false !== strpos( $sql, 'SELECT id, source_uuid, configuration_generation, enabled FROM wp_free_library_catalogue_sources' ) ) {
 			$source = $this->sources[ (int) $args[0] ] ?? null; if ( ! is_array( $source ) || $source['source_uuid'] !== $args[1] || (int) $source['configuration_generation'] !== (int) $args[2] || 1 !== (int) $source['enabled'] ) { return null; }
 			return array( 'id' => $source['id'], 'source_uuid' => $source['source_uuid'], 'configuration_generation' => $source['configuration_generation'], 'enabled' => $source['enabled'] );
@@ -384,6 +395,7 @@ final class Source_Scan_Store_Fake_WPDB {
 			return $rows;
 		}
 		if ( false !== strpos( $sql, 'FROM wp_free_library_source_objects WHERE source_id = %d AND observation_state' ) ) {
+			if ( is_callable( $this->on_objects_read ) ) { call_user_func( $this->on_objects_read ); }
 			$rows = array();
 			foreach ( $this->objects as $object ) {
 				if ( (int) $object['source_id'] !== (int) $args[0] || 'available' !== $object['observation_state'] || strcmp( $object['last_observed_at'], (string) $args[1] ) >= 0 || (int) $object['id'] <= (int) $args[2] ) { continue; }
@@ -1140,6 +1152,36 @@ $superseded_after_fail = $superseded_store->unseen_objects( array( 'schema_versi
 source_scan_store_same( 'superseded', $superseded_after_fail['reason_code'], 'unseen_objects refuses after a later failed scan sighted an object' );
 source_scan_store_same( 'conflict', $superseded_after_fail['state'], 'the post-failure superseded refusal is a conflict' );
 
+// unseen_objects locks the source row across the supersession check and the object read, so a session
+// activating between those reads waits instead of producing a stale ok.
+$unseen_lock_db = new Source_Scan_Store_Fake_WPDB();
+$unseen_lock_db->seed_source( $source_uuid );
+$unseen_lock_store = $make_store( $unseen_lock_db );
+$unseen_s_ref  = 'scan_v1_unseen_locked';
+$unseen_s      = $unseen_lock_store->create_session( $create_request( $unseen_s_ref ) );
+$unseen_s_page = $unseen_lock_store->apply_discovery_page( $discovery_page( $unseen_s_ref, 1, $unseen_s['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/unseen-locked.pdf' ) ), array() ) );
+$unseen_s_done = $unseen_lock_store->complete_session( array( 'schema_version' => 1, 'scan_ref' => $unseen_s_ref, 'expected_revision' => 2, 'expected_cursor_fingerprint' => $unseen_s_page['session']['cursor_fingerprint'], 'actor' => 7 ) );
+source_scan_store_same( 'ok', $unseen_s_done['state'], 'the unseen-lock baseline completes' );
+$unseen_t_ref = 'scan_v1_unseen_waiting';
+$unseen_lock_store->create_session( $create_request( $unseen_t_ref ) );
+$unseen_t_id = $unseen_lock_db->session_id( $unseen_t_ref );
+$activation_refused   = false;
+$activation_committed = false;
+$unseen_lock_db->on_objects_read = static function () use ( &$activation_refused, &$activation_committed, $unseen_lock_db, $unseen_t_id ): void {
+	if ( $unseen_lock_db->source_locked ) {
+		$activation_refused = true;
+		return;
+	}
+	$activation_committed = true;
+	$unseen_lock_db->sessions[ $unseen_t_id ]['lifecycle_state'] = 'active';
+	$unseen_lock_db->sessions[ $unseen_t_id ]['active_source_id'] = 1;
+	$unseen_lock_db->sessions[ $unseen_t_id ]['revision'] = 2;
+};
+$unseen_locked_result = $unseen_lock_store->unseen_objects( array( 'schema_version' => 1, 'scan_ref' => $unseen_s_ref, 'after_id' => 0, 'limit' => 100 ) );
+$unseen_lock_db->on_objects_read = null;
+source_scan_store_same( 'ok', $unseen_locked_result['state'], 'the locked unseen read completes for the state it locked' );
+source_scan_store_assert( $activation_refused && ! $activation_committed, 'a session activating between the unseen reads waits on the source lock' );
+
 // A second sighting of one object in a scan is a finding, never a page or scan failure.
 $double_db = new Source_Scan_Store_Fake_WPDB();
 $double_db->seed_source( $source_uuid );
@@ -1285,6 +1327,68 @@ $later_writes = $later_db->write_count;
 $later_replay = $later_store->apply_discovery_page( $later_page_two_request );
 source_scan_store_same( 'ok', $later_replay['state'], 'the exact retry of the later changed page is accepted as a replay' );
 source_scan_store_same( $later_writes, $later_db->write_count, 'the later changed page replay writes nothing' );
+
+// Replay checks each object's final submitted sighting: A then B committed, retried as B then A, is refused.
+$final_db = new Source_Scan_Store_Fake_WPDB();
+$final_db->seed_source( $source_uuid );
+$final_store = $make_store( $final_db );
+$final_ref   = 'scan_v1_final_sighting';
+$final       = $final_store->create_session( $create_request( $final_ref ) );
+$final_a     = $observation( 'books/final.pdf' );
+$final_b     = $observation( 'books/final.pdf', str_repeat( 'c', 64 ) );
+$final_page_request = array(
+	'schema_version'              => 1,
+	'scan_ref'                    => $final_ref,
+	'expected_revision'           => 1,
+	'expected_cursor_fingerprint' => $final['session']['cursor_fingerprint'],
+	'expected_counts'             => array( 'examined_count' => 0, 'observed_count' => 0, 'finding_count' => 0 ),
+	'next_cursor'                 => $done_cursor,
+	'observations'                => array( $final_a, $final_b ),
+	'findings'                    => array(),
+	'actor'                       => 7,
+);
+$final_page = $final_store->apply_discovery_page( $final_page_request );
+source_scan_store_same( 'ok', $final_page['state'], 'a page sighting A then B is accepted' );
+$final_reordered = $final_page_request;
+$final_reordered['observations'] = array( $final_b, $final_a );
+$final_writes = $final_db->write_count;
+$final_retry = $final_store->apply_discovery_page( $final_reordered );
+source_scan_store_same( 'conflict', $final_retry['state'], 'a replay with the final sighting out of order is refused' );
+source_scan_store_same( 'conflict', $final_retry['reason_code'], 'the reordered final-sighting retry is a conflict' );
+source_scan_store_same( $final_writes, $final_db->write_count, 'the reordered final-sighting retry writes nothing' );
+
+// Replay proves an unchanged sighting belongs to this scan: an object the scan never saw is refused.
+$old_now   = '2026-12-21 12:00:00';
+$old_uuid  = 0;
+$old_db = new Source_Scan_Store_Fake_WPDB();
+$old_db->seed_source( $source_uuid );
+$old_store = new Free_Library_Source_Scan_Store(
+	$old_db,
+	'wp_',
+	$schema_ready,
+	static function () use ( &$old_uuid ) {
+		++$old_uuid;
+		return sprintf( '77777777-7777-4777-8777-%012x', $old_uuid );
+	},
+	static function () use ( &$old_now ) {
+		return $old_now;
+	}
+);
+$old_p_ref  = 'scan_v1_old_sighting';
+$old_p      = $old_store->create_session( $create_request( $old_p_ref ) );
+$old_p_page = $old_store->apply_discovery_page( $discovery_page( $old_p_ref, 1, $old_p['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/old.pdf' ) ), array() ) );
+$old_p_done = $old_store->complete_session( array( 'schema_version' => 1, 'scan_ref' => $old_p_ref, 'expected_revision' => 2, 'expected_cursor_fingerprint' => $old_p_page['session']['cursor_fingerprint'], 'actor' => 7 ) );
+source_scan_store_same( 'ok', $old_p_done['state'], 'the earlier sighting scan completes' );
+$old_now   = '2026-12-21 12:00:01';
+$old_s_ref = 'scan_v1_new_sighting';
+$old_s     = $old_store->create_session( $create_request( $old_s_ref ) );
+$old_s_page = $old_store->apply_discovery_page( $discovery_page( $old_s_ref, 1, $old_s['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/new.pdf' ) ), array() ) );
+source_scan_store_same( 'ok', $old_s_page['state'], 'the new scan sights a different object' );
+$old_s_writes = $old_db->write_count;
+$old_s_retry = $old_store->apply_discovery_page( $discovery_page( $old_s_ref, 1, $old_s['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/old.pdf' ) ), array() ) );
+source_scan_store_same( 'conflict', $old_s_retry['state'], 'a retry naming an unchanged object this scan never sighted is refused' );
+source_scan_store_same( 'conflict', $old_s_retry['reason_code'], 'the unseen unchanged-object retry is a conflict' );
+source_scan_store_same( $old_s_writes, $old_db->write_count, 'the unseen unchanged-object retry writes nothing' );
 
 // A scan prepared before another session of the source finished has an unreliable unseen baseline.
 $stale_db    = new Source_Scan_Store_Fake_WPDB();

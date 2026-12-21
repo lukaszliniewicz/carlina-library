@@ -26,6 +26,12 @@ if ( ! class_exists( 'Free_Library_Local_Mount_Allowlist' ) ) {
 /**
  * Persist source folders, their staged change tags and their mount fences.
  *
+ * Lock order for every mutating operation is the source's catalogue_sources
+ * row (FOR UPDATE), then session rows (FOR UPDATE), then folder rows
+ * (FOR UPDATE). A session is read without a lock, before the transaction
+ * starts, only to find its source, so no snapshot is taken before the source
+ * lock is held.
+ *
  * @phpstan-type RawRecord array<array-key,mixed>
  */
 final class Free_Library_Source_Folder_Store {
@@ -122,19 +128,28 @@ final class Free_Library_Source_Folder_Store {
 		if ( $this->rollback_unconfirmed ) {
 			return self::failure( 'rollback_unconfirmed', 'unavailable' );
 		}
+		// Read the session outside the transaction, only to find its source: a
+		// consistent read inside the transaction would fix its snapshot before
+		// the source lock is held, and later plain reads would miss work that
+		// committed while this call waited for that lock.
+		$session = $this->read_session( $tables, $validated['scan_ref'], false );
+		if ( 'accepted' !== $session['state'] ) {
+			return self::failure( 'not_found' === $session['state'] ? 'not_found' : 'transient_failure', 'not_found' === $session['state'] ? 'failed' : 'unavailable' );
+		}
+		$source_id = $session['row']['source_id'];
 		if ( ! $this->begin_transaction() ) {
 			return self::failure( 'transient_failure', 'unavailable' );
 		}
 		try {
+			if ( ! $this->lock_source( $tables, $source_id ) ) {
+				return $this->abort( 'transient_failure', 'unavailable' );
+			}
 			$session = $this->read_session( $tables, $validated['scan_ref'], true );
 			if ( 'accepted' !== $session['state'] ) {
-				return $this->abort( 'not_found' === $session['state'] ? 'not_found' : 'transient_failure', 'not_found' === $session['state'] ? 'failed' : 'unavailable' );
+				return $this->abort( 'conflict', 'conflict' );
 			}
 			if ( 'active' !== $session['row']['lifecycle_state'] || $session['row']['active_source_id'] !== $session['row']['source_id'] ) {
 				return $this->abort( 'scan_not_active', 'conflict' );
-			}
-			if ( ! $this->lock_source( $tables, $session['row']['source_id'] ) ) {
-				return $this->abort( 'transient_failure', 'unavailable' );
 			}
 			if ( array() === $validated['folders'] ) {
 				if ( ! $this->rollback() ) {
@@ -231,19 +246,28 @@ final class Free_Library_Source_Folder_Store {
 		if ( $this->rollback_unconfirmed ) {
 			return self::failure( 'rollback_unconfirmed', 'unavailable' );
 		}
+		// Read the session outside the transaction, only to find its source: a
+		// consistent read inside the transaction would fix its snapshot before
+		// the source lock is held, and later plain reads would miss work that
+		// committed while this call waited for that lock.
+		$session = $this->read_session( $tables, $command['scan_ref'], false );
+		if ( 'accepted' !== $session['state'] ) {
+			return self::failure( 'not_found' === $session['state'] ? 'not_found' : 'transient_failure', 'not_found' === $session['state'] ? 'failed' : 'unavailable' );
+		}
+		$source_id = $session['row']['source_id'];
 		if ( ! $this->begin_transaction() ) {
 			return self::failure( 'transient_failure', 'unavailable' );
 		}
 		try {
+			if ( ! $this->lock_source( $tables, $source_id ) ) {
+				return $this->abort( 'transient_failure', 'unavailable' );
+			}
 			$session = $this->read_session( $tables, $command['scan_ref'], true );
 			if ( 'accepted' !== $session['state'] ) {
-				return $this->abort( 'not_found' === $session['state'] ? 'not_found' : 'transient_failure', 'not_found' === $session['state'] ? 'failed' : 'unavailable' );
+				return $this->abort( 'conflict', 'conflict' );
 			}
 			if ( 'completed' !== $session['row']['lifecycle_state'] ) {
 				return $this->abort( 'scan_not_completed', 'conflict' );
-			}
-			if ( ! $this->lock_source( $tables, $session['row']['source_id'] ) ) {
-				return $this->abort( 'transient_failure', 'unavailable' );
 			}
 			$promoted = 0;
 			$after    = 0;
@@ -336,14 +360,17 @@ final class Free_Library_Source_Folder_Store {
 	/**
 	 * Mark a folder a completed full listing no longer shows as vanished.
 	 *
-	 * The command has exactly source_id and locator. What vanished and when is
+	 * The command has exactly scan_ref and locator. The scan must be completed
+	 * and of the source's current generation. The refusal is a `stale_absence`
+	 * conflict when the folder row names a later scan in staged_scan_id or
+	 * last_listed_scan_id, or its generation differs. What vanished and when is
 	 * the reconciliation step's history; this only records the folder state.
 	 *
 	 * @param array<array-key,mixed> $command Raw command fields, validated by this operation.
 	 * @return array<string,mixed>
 	 */
 	public function mark_vanished( array $command ): array {
-		if ( ! self::exact_keys( $command, array( 'source_id', 'locator' ) ) || ! self::valid_positive_input( $command['source_id'] ) || ! Free_Library_Local_Mount_Allowlist::valid_locator( $command['locator'] ) ) {
+		if ( ! self::exact_keys( $command, array( 'scan_ref', 'locator' ) ) || ! self::valid_scan_ref( $command['scan_ref'] ) || ! Free_Library_Local_Mount_Allowlist::valid_locator( $command['locator'] ) ) {
 			return self::failure( 'invalid_request' );
 		}
 		$timestamp = $this->now();
@@ -358,19 +385,42 @@ final class Free_Library_Source_Folder_Store {
 		if ( $this->rollback_unconfirmed ) {
 			return self::failure( 'rollback_unconfirmed', 'unavailable' );
 		}
+		// Read the session outside the transaction, only to find its source: a
+		// consistent read inside the transaction would fix its snapshot before
+		// the source lock is held, and later plain reads would miss work that
+		// committed while this call waited for that lock.
+		$session = $this->read_session( $tables, $command['scan_ref'], false );
+		if ( 'accepted' !== $session['state'] ) {
+			return self::failure( 'not_found' === $session['state'] ? 'not_found' : 'transient_failure', 'not_found' === $session['state'] ? 'failed' : 'unavailable' );
+		}
+		$source_id = $session['row']['source_id'];
 		if ( ! $this->begin_transaction() ) {
 			return self::failure( 'transient_failure', 'unavailable' );
 		}
 		try {
-			if ( ! $this->lock_source( $tables, (int) $command['source_id'] ) ) {
+			if ( ! $this->lock_source( $tables, $source_id ) ) {
 				return $this->abort( 'transient_failure', 'unavailable' );
 			}
-			$folder = $this->folder_by_locator( $tables, (int) $command['source_id'], $command['locator'], true );
+			$session = $this->read_session( $tables, $command['scan_ref'], true );
+			if ( 'accepted' !== $session['state'] ) {
+				return $this->abort( 'conflict', 'conflict' );
+			}
+			if ( 'completed' !== $session['row']['lifecycle_state'] ) {
+				return $this->abort( 'scan_not_completed', 'conflict' );
+			}
+			$source = $this->row( "SELECT configuration_generation FROM {$tables['sources']} WHERE id = %d LIMIT 1", array( $session['row']['source_id'] ) );
+			if ( ! is_array( $source ) || array( 'configuration_generation' ) !== array_keys( $source ) || self::positive_int( $source['configuration_generation'] ) !== $session['row']['source_configuration_generation'] ) {
+				return $this->abort( 'stale_absence', 'conflict' );
+			}
+			$folder = $this->folder_by_locator( $tables, $session['row']['source_id'], $command['locator'], true );
 			if ( false === $folder ) {
 				return $this->abort( 'transient_failure', 'unavailable' );
 			}
 			if ( null === $folder ) {
 				return $this->abort( 'not_found', 'failed' );
+			}
+			if ( $folder['source_configuration_generation'] !== $session['row']['source_configuration_generation'] || ( null !== $folder['staged_scan_id'] && $folder['staged_scan_id'] > $session['row']['id'] ) || ( null !== $folder['last_listed_scan_id'] && $folder['last_listed_scan_id'] > $session['row']['id'] ) ) {
+				return $this->abort( 'stale_absence', 'conflict' );
 			}
 			if ( 'vanished' === $folder['folder_state'] ) {
 				if ( ! $this->rollback() ) {
@@ -1150,7 +1200,7 @@ final class Free_Library_Source_Folder_Store {
 			'schema_version' => self::SCHEMA_VERSION,
 			'state'          => in_array( $state, array( 'failed', 'unavailable', 'conflict' ), true ) ? $state : 'failed',
 			'folder'         => null,
-			'reason_code'    => in_array( $reason, array( 'invalid_request', 'not_ready', 'not_found', 'scan_not_active', 'scan_not_completed', 'parent_not_found', 'invalid_parent', 'conflict', 'transient_failure', 'rollback_unconfirmed', 'malformed_state' ), true ) ? $reason : 'transient_failure',
+			'reason_code'    => in_array( $reason, array( 'invalid_request', 'not_ready', 'not_found', 'scan_not_active', 'scan_not_completed', 'stale_absence', 'parent_not_found', 'invalid_parent', 'conflict', 'transient_failure', 'rollback_unconfirmed', 'malformed_state' ), true ) ? $reason : 'transient_failure',
 		);
 	}
 }

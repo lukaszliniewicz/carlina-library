@@ -220,42 +220,61 @@ final class Free_Library_Source_Scan_Store {
 		if ( 'accepted' !== $session['state'] ) {
 			return self::failure( 'not_found' === $session['state'] ? 'not_found' : 'transient_failure', 'not_found' === $session['state'] ? 'failed' : 'unavailable' );
 		}
-		if ( 'completed' !== $session['row']['lifecycle_state'] ) {
-			return self::failure( 'conflict', 'conflict' );
-		}
-		$superseding = $this->row( "SELECT scan_ref FROM {$tables['sessions']} WHERE source_id = %d AND id <> %d AND ( lifecycle_state = 'active' OR ( lifecycle_state IN ('completed', 'failed') AND completed_at >= %s ) ) ORDER BY id ASC LIMIT 1", array( $session['row']['source_id'], $session['row']['id'], $session['row']['completed_at'] ) );
-		if ( false === $superseding ) {
+		if ( ! $this->begin_transaction() ) {
 			return self::failure( 'transient_failure', 'unavailable' );
 		}
-		if ( null !== $superseding ) {
-			return self::failure( 'superseded', 'conflict' );
-		}
-		$rows = $this->rows( "SELECT id, object_uuid, locator_ref, observation_state, observation_revision, last_observed_at FROM {$tables['objects']} WHERE source_id = %d AND observation_state = 'available' AND last_observed_at < %s AND id > %d ORDER BY id ASC LIMIT %d", array( $session['row']['source_id'], $session['row']['created_at'], (int) $request['after_id'], (int) $request['limit'] ) );
-		if ( null === $rows ) {
-			return self::failure( 'transient_failure', 'unavailable' );
-		}
-		$objects = array();
-		foreach ( $rows as $row ) {
-			$object = array( 'id', 'object_uuid', 'locator_ref', 'observation_state', 'observation_revision', 'last_observed_at' ) === array_keys( $row ) && null !== self::positive_int( $row['id'] ) && self::valid_uuid( $row['object_uuid'] ) && Free_Library_Local_Mount_Allowlist::valid_locator( $row['locator_ref'] ) && 'available' === $row['observation_state'] && null !== self::positive_int( $row['observation_revision'] ) && self::valid_timestamp( $row['last_observed_at'] ) ? array(
-				'id'                   => self::positive_int( $row['id'] ),
-				'object_uuid'          => $row['object_uuid'],
-				'source_locator'       => $row['locator_ref'],
-				'observation_revision' => self::positive_int( $row['observation_revision'] ),
-				'last_observed_at'     => $row['last_observed_at'],
-			) : null;
-			if ( null === $object ) {
-				return self::failure( 'transient_failure', 'unavailable' );
+		try {
+			$source_id = $session['row']['source_id'];
+			$locked    = $this->row( "SELECT id FROM {$tables['sources']} WHERE id = %d LIMIT 1 FOR UPDATE", array( $source_id ) );
+			if ( ! is_array( $locked ) || array( 'id' ) !== array_keys( $locked ) || self::positive_int( $locked['id'] ) !== $source_id ) {
+				return $this->abort( 'conflict', 'conflict' );
 			}
-			$objects[] = $object;
+			$session = $this->read_session( $tables, hash( 'sha256', $request['scan_ref'] ), true );
+			if ( 'accepted' !== $session['state'] ) {
+				return $this->abort( 'conflict', 'conflict' );
+			}
+			if ( 'completed' !== $session['row']['lifecycle_state'] ) {
+				return $this->abort( 'conflict', 'conflict' );
+			}
+			$superseding = $this->row( "SELECT scan_ref FROM {$tables['sessions']} WHERE source_id = %d AND id <> %d AND ( lifecycle_state = 'active' OR ( lifecycle_state IN ('completed', 'failed') AND completed_at >= %s ) ) ORDER BY id ASC LIMIT 1", array( $session['row']['source_id'], $session['row']['id'], $session['row']['completed_at'] ) );
+			if ( false === $superseding ) {
+				return $this->abort( 'transient_failure', 'unavailable' );
+			}
+			if ( null !== $superseding ) {
+				return $this->abort( 'superseded', 'conflict' );
+			}
+			$rows = $this->rows( "SELECT id, object_uuid, locator_ref, observation_state, observation_revision, last_observed_at FROM {$tables['objects']} WHERE source_id = %d AND observation_state = 'available' AND last_observed_at < %s AND id > %d ORDER BY id ASC LIMIT %d", array( $session['row']['source_id'], $session['row']['created_at'], (int) $request['after_id'], (int) $request['limit'] ) );
+			if ( null === $rows ) {
+				return $this->abort( 'transient_failure', 'unavailable' );
+			}
+			$objects = array();
+			foreach ( $rows as $row ) {
+				$object = array( 'id', 'object_uuid', 'locator_ref', 'observation_state', 'observation_revision', 'last_observed_at' ) === array_keys( $row ) && null !== self::positive_int( $row['id'] ) && self::valid_uuid( $row['object_uuid'] ) && Free_Library_Local_Mount_Allowlist::valid_locator( $row['locator_ref'] ) && 'available' === $row['observation_state'] && null !== self::positive_int( $row['observation_revision'] ) && self::valid_timestamp( $row['last_observed_at'] ) ? array(
+					'id'                   => self::positive_int( $row['id'] ),
+					'object_uuid'          => $row['object_uuid'],
+					'source_locator'       => $row['locator_ref'],
+					'observation_revision' => self::positive_int( $row['observation_revision'] ),
+					'last_observed_at'     => $row['last_observed_at'],
+				) : null;
+				if ( null === $object ) {
+					return $this->abort( 'transient_failure', 'unavailable' );
+				}
+				$objects[] = $object;
+			}
+			if ( ! $this->rollback() ) {
+				return self::failure( 'rollback_unconfirmed', 'unavailable' );
+			}
+			$last = end( $objects );
+			return array(
+				'schema_version' => self::SCHEMA_VERSION,
+				'state'          => 'ok',
+				'objects'        => $objects,
+				'next_after_id'  => count( $objects ) === (int) $request['limit'] && is_array( $last ) ? $last['id'] : null,
+				'reason_code'    => 'accepted',
+			);
+		} catch ( Throwable $exception ) {
+			return $this->abort( 'transient_failure', 'unavailable' );
 		}
-		$last = end( $objects );
-		return array(
-			'schema_version' => self::SCHEMA_VERSION,
-			'state'          => 'ok',
-			'objects'        => $objects,
-			'next_after_id'  => count( $objects ) === (int) $request['limit'] && is_array( $last ) ? $last['id'] : null,
-			'reason_code'    => 'accepted',
-		);
 	}
 	/**
 	 * Load the verified cursor for the requested session revision.
@@ -1791,10 +1810,13 @@ final class Free_Library_Source_Scan_Store {
 	/**
 	 * Independently verify a committed mixed page for idempotent replay.
 	 *
-	 * Entry rows exist only for observations that wrote one (new, changed, or
-	 * missing and sighted again) and for findings, so each observation is
-	 * proved by identity: an existing entry must be its exact observed entry,
-	 * and an absent one must be justified by matching current object evidence.
+	 * Replay proves the exact page fences, counts and cursor match; every
+	 * submitted object with a change has this scan's entry at its final
+	 * sighting, with the object's evidence matching that final sighting; and
+	 * every submitted object without an entry was seen in this scan (its
+	 * last_observed_at is at or after the scan's creation). Entry rows exist
+	 * only for observations that wrote one (new, changed, or missing and
+	 * sighted again) and for findings.
 	 *
 	 * @param array<string,string>   $tables Constructed canonical table mappings.
 	 * @param array<array-key,mixed> $session Session record supplied by the owning operation.
@@ -1828,33 +1850,30 @@ final class Free_Library_Source_Scan_Store {
 		}
 		foreach ( $observed as $group ) {
 			$object = $group['object'];
-			$entry  = $this->row( "SELECT {$entry_columns} FROM {$tables['entries']} WHERE scan_id = %d AND source_object_id = %d LIMIT 1", array( $session['id'], $object['id'] ) );
+			$final  = end( $group['bounds'] );
+			$entry = $this->row( "SELECT {$entry_columns} FROM {$tables['entries']} WHERE scan_id = %d AND source_object_id = %d LIMIT 1", array( $session['id'], $object['id'] ) );
 			if ( false === $entry ) {
 				return false;
 			}
 			if ( null === $entry ) {
 				// No entry means every sighting of this object was unchanged, so
-				// each one must describe the object's current evidence.
+				// each one must describe the object's current evidence and the
+				// object must have been seen in this scan.
 				foreach ( $group['bounds'] as $bound ) {
 					if ( ! hash_equals( $object['evidence_fingerprint'], $bound['evidence_fingerprint'] ) ) {
 						return false;
 					}
+				}
+				if ( strcmp( $object['last_observed_at'], $session['created_at'] ) < 0 ) {
+					return false;
 				}
 				continue;
 			}
 			if ( array( 'scan_id', 'entry_fingerprint', 'source_object_id', 'source_object_observation_revision', 'entry_state', 'evidence_fingerprint', 'reason_code', 'created_at' ) !== array_keys( $entry ) || self::positive_int( $entry['scan_id'] ) !== $session['id'] || ! self::valid_fingerprint( $entry['entry_fingerprint'] ) || ! hash_equals( $entry['entry_fingerprint'], self::entry_fingerprint( $object['object_uuid'] ) ) || self::positive_int( $entry['source_object_id'] ) !== $object['id'] || null === self::positive_int( $entry['source_object_observation_revision'] ) || self::positive_int( $entry['source_object_observation_revision'] ) > $object['observation_revision'] || 'observed' !== $entry['entry_state'] || ! self::valid_fingerprint( $entry['evidence_fingerprint'] ) || null !== $entry['reason_code'] || ! self::valid_timestamp( $entry['created_at'] ) ) {
 				return false;
 			}
-			// The stored entry holds the sighting that wrote it, so its evidence
-			// must equal at least one submitted bound. An earlier unchanged
-			// sighting carries prior evidence that was not recorded.
-			$written = false;
-			foreach ( $group['bounds'] as $bound ) {
-				if ( hash_equals( $entry['evidence_fingerprint'], $bound['evidence_fingerprint'] ) ) {
-					$written = true;
-				}
-			}
-			if ( ! $written ) {
+			// The entry and object must both reflect this object's final submitted sighting.
+			if ( ! hash_equals( $entry['evidence_fingerprint'], $final['evidence_fingerprint'] ) || ! hash_equals( $object['evidence_fingerprint'], $final['evidence_fingerprint'] ) ) {
 				return false;
 			}
 		}

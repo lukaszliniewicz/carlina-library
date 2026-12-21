@@ -39,6 +39,8 @@ final class Source_Folder_Store_Fake_WPDB {
 	public $rollback_count = 0;
 	public $source_locked = false;
 	public $before_flag_write = null;
+	public $lock_order = array();
+	public $reads_before_source_lock = 0;
 
 	private $snapshot = null;
 	private $prepared = array();
@@ -82,6 +84,8 @@ final class Source_Folder_Store_Fake_WPDB {
 			$this->snapshot = array( $this->folders, $this->next_folder_id );
 			$this->in_transaction = true;
 			$this->source_locked = false;
+			$this->lock_order = array();
+			$this->reads_before_source_lock = 0;
 			++$this->transaction_start_count;
 			return 0;
 		}
@@ -270,6 +274,16 @@ final class Source_Folder_Store_Fake_WPDB {
 		return false;
 	}
 
+	/**
+	 * Count any read made inside a transaction before the source row is
+	 * locked: under REPEATABLE READ it would fix the snapshot too early.
+	 */
+	private function note_read( string $sql ): void {
+		if ( $this->in_transaction && ! $this->source_locked && ! ( 0 === strpos( $sql, 'SELECT id FROM wp_free_library_catalogue_sources' ) && false !== strpos( $sql, 'FOR UPDATE' ) ) ) {
+			++$this->reads_before_source_lock;
+		}
+	}
+
 	public function get_row( $query, $format = 'ARRAY_A' ) {
 		if ( 'SHOW ERRORS LIMIT 1' === $query ) {
 			$diagnostic            = $this->last_diagnostic;
@@ -284,7 +298,11 @@ final class Source_Folder_Store_Fake_WPDB {
 		}
 		$sql  = $prepared['query'];
 		$args = $prepared['args'];
+		$this->note_read( $sql );
 		if ( false !== strpos( $sql, 'FROM wp_free_library_source_scan_sessions WHERE scan_fingerprint = %s' ) ) {
+			if ( $this->in_transaction && false !== strpos( $sql, 'FOR UPDATE' ) ) {
+				$this->lock_order[] = 'session';
+			}
 			foreach ( $this->sessions as $session ) {
 				if ( hash( 'sha256', $session['scan_ref'] ) === $args[0] ) {
 					return $session;
@@ -300,12 +318,16 @@ final class Source_Folder_Store_Fake_WPDB {
 			if ( 0 === strpos( $sql, 'SELECT id FROM' ) ) {
 				if ( $this->in_transaction && false !== strpos( $sql, 'FOR UPDATE' ) ) {
 					$this->source_locked = true;
+					$this->lock_order[] = 'source';
 				}
 				return array( 'id' => $source['id'] );
 			}
 			return array( 'configuration_generation' => $source['configuration_generation'] );
 		}
 		if ( false !== strpos( $sql, 'FROM wp_free_library_source_folders WHERE source_id = %d AND locator_fingerprint = %s' ) ) {
+			if ( $this->in_transaction && false !== strpos( $sql, 'FOR UPDATE' ) ) {
+				$this->lock_order[] = 'folder';
+			}
 			foreach ( $this->folders as $row ) {
 				if ( (int) $row['source_id'] === (int) $args[0] && $row['locator_fingerprint'] === $args[1] ) {
 					return $row;
@@ -314,6 +336,9 @@ final class Source_Folder_Store_Fake_WPDB {
 			return null;
 		}
 		if ( false !== strpos( $sql, 'FROM wp_free_library_source_folders WHERE id = %d' ) ) {
+			if ( $this->in_transaction && false !== strpos( $sql, 'FOR UPDATE' ) ) {
+				$this->lock_order[] = 'folder';
+			}
 			$row = $this->folders[ (int) $args[0] ] ?? null;
 			if ( ! is_array( $row ) ) {
 				return null;
@@ -350,6 +375,7 @@ final class Source_Folder_Store_Fake_WPDB {
 		}
 		$sql  = $prepared['query'];
 		$args = $prepared['args'];
+		$this->note_read( $sql );
 		if ( false !== strpos( $sql, 'WHERE staged_scan_id = %d AND source_configuration_generation = %d AND id > %d' ) ) {
 			$rows = array();
 			foreach ( $this->folders as $row ) {
@@ -597,7 +623,7 @@ source_folder_store_same( 'ok', $vanished_mount_stage['state'], 'the completed l
 $db->sessions[5]['lifecycle_state'] = 'completed';
 $db->sessions[5]['active_source_id'] = null;
 $db->sessions[5]['completed_at']    = $timestamp;
-$vanished_mount = $store->mark_vanished( array( 'source_id' => 5, 'locator' => 'books/shared' ) );
+$vanished_mount = $store->mark_vanished( array( 'scan_ref' => 'scan_v1_folder_five', 'locator' => 'books/shared' ) );
 source_folder_store_same( 'vanished', $vanished_mount['folder']['folder_state'], 'the mount folder is marked vanished' );
 $vanished_mount_promote = $store->promote( array( 'scan_ref' => 'scan_v1_folder_five' ) );
 source_folder_store_same( 'ok', $vanished_mount_promote['state'], 'the completed listing after the mount vanished promotes' );
@@ -606,11 +632,11 @@ source_folder_store_same( 0, $db->folder_by_locator( 5, 'books/shared' )['contai
 source_folder_store_same( false, $store->should_list( array( 'source_id' => 5, 'locator' => 'books', 'observed_change_tag' => $root_tag, 'context' => $reliable_context ) ), 'the ancestor prunes again once the vanished mount is promoted away' );
 
 // A vanished folder is marked and a later listing brings it back.
-$vanished = $store->mark_vanished( array( 'source_id' => 5, 'locator' => 'books/alpha' ) );
+$vanished = $store->mark_vanished( array( 'scan_ref' => 'scan_v1_folder_five', 'locator' => 'books/alpha' ) );
 source_folder_store_same( 'vanished', $vanished['folder']['folder_state'], 'mark_vanished records the folder state' );
-$vanished_again = $store->mark_vanished( array( 'source_id' => 5, 'locator' => 'books/alpha' ) );
+$vanished_again = $store->mark_vanished( array( 'scan_ref' => 'scan_v1_folder_five', 'locator' => 'books/alpha' ) );
 source_folder_store_same( 'ok', $vanished_again['state'], 'mark_vanished is idempotent');
-$vanished_absent = $store->mark_vanished( array( 'source_id' => 5, 'locator' => 'books/none' ) );
+$vanished_absent = $store->mark_vanished( array( 'scan_ref' => 'scan_v1_folder_five', 'locator' => 'books/none' ) );
 source_folder_store_same( 'not_found', $vanished_absent['reason_code'], 'mark_vanished distinguishes absence');
 $db->seed_session( 4, 'scan_v1_folder_four', 5, 2, 'active', $timestamp );
 $store->stage( array( 'scan_ref' => 'scan_v1_folder_four', 'folders' => array( array( 'locator' => 'books/alpha', 'parent_locator' => 'books', 'change_tag' => 'etag-alpha-2', 'mount_kind' => null ) ) ) );
@@ -798,7 +824,7 @@ $return_db->sessions[1]['active_source_id'] = null;
 $return_db->sessions[1]['completed_at'] = $timestamp;
 source_folder_store_same( 'ok', $return_store->promote( array( 'scan_ref' => 'scan_v1_return_one' ) )['state'], 'the vanished-mount baseline promotes' );
 source_folder_store_same( 1, $return_db->folder_by_locator( 5, 'books' )['contains_unreliable_mount'], 'the mount fences its ancestor before vanishing' );
-source_folder_store_same( 'vanished', $return_store->mark_vanished( array( 'source_id' => 5, 'locator' => 'books/return' ) )['folder']['folder_state'], 'the shared mount folder vanishes' );
+source_folder_store_same( 'vanished', $return_store->mark_vanished( array( 'scan_ref' => 'scan_v1_return_one', 'locator' => 'books/return' ) )['folder']['folder_state'], 'the shared mount folder vanishes' );
 $return_db->seed_session( 2, 'scan_v1_return_two', 5, 2, 'active', $timestamp );
 $return_stage_two = $return_store->stage(
 	array(
@@ -839,7 +865,7 @@ $lock_db->sessions[1]['lifecycle_state'] = 'completed';
 $lock_db->sessions[1]['active_source_id'] = null;
 $lock_db->sessions[1]['completed_at'] = $timestamp;
 source_folder_store_same( 'ok', $lock_store->promote( array( 'scan_ref' => 'scan_v1_lock_owner' ) )['state'], 'the serialisation baseline promotes' );
-source_folder_store_same( 'vanished', $lock_store->mark_vanished( array( 'source_id' => 5, 'locator' => 'books/mount' ) )['folder']['folder_state'], 'the serialisation mount vanishes' );
+source_folder_store_same( 'vanished', $lock_store->mark_vanished( array( 'scan_ref' => 'scan_v1_lock_owner', 'locator' => 'books/mount' ) )['folder']['folder_state'], 'the serialisation mount vanishes' );
 $lock_stage_in_callback = false;
 $lock_db->before_flag_write = static function ( int $id, int $target ) use ( &$lock_stage_in_callback, $lock_db ): void {
 	if ( 0 !== $target || $lock_stage_in_callback ) {
@@ -901,7 +927,7 @@ $tag_db->sessions[1]['lifecycle_state'] = 'completed';
 $tag_db->sessions[1]['active_source_id'] = null;
 $tag_db->sessions[1]['completed_at'] = $timestamp;
 source_folder_store_same( 'ok', $tag_store->promote( array( 'scan_ref' => 'scan_v1_tag_owner' ) )['state'], 'the returning-tag baseline promotes' );
-source_folder_store_same( 'vanished', $tag_store->mark_vanished( array( 'source_id' => 5, 'locator' => 'books/returned' ) )['folder']['folder_state'], 'the tagged mount folder vanishes' );
+source_folder_store_same( 'vanished', $tag_store->mark_vanished( array( 'scan_ref' => 'scan_v1_tag_owner', 'locator' => 'books/returned' ) )['folder']['folder_state'], 'the tagged mount folder vanishes' );
 $tag_db->seed_session( 2, 'scan_v1_tag_clear', 5, 2, 'active', $timestamp );
 source_folder_store_same( 'ok', $tag_store->stage( array( 'scan_ref' => 'scan_v1_tag_clear', 'folders' => array( array( 'locator' => 'books', 'parent_locator' => null, 'change_tag' => 'tag-root', 'mount_kind' => null ) ) ) )['state'], 'the post-vanish listing stages' );
 $tag_db->sessions[2]['lifecycle_state'] = 'completed';
@@ -927,5 +953,44 @@ $tag_db->sessions[3]['active_source_id'] = null;
 $tag_db->sessions[3]['completed_at'] = $timestamp;
 source_folder_store_same( 'ok', $tag_store->promote( array( 'scan_ref' => 'scan_v1_tag_return' ) )['state'], 'the returning folder promotes its new tag' );
 source_folder_store_same( false, $tag_store->should_list( array( 'source_id' => 5, 'locator' => 'books/returned', 'observed_change_tag' => 'tag-returned', 'context' => $reliable_context ) ), 'the returning folder prunes again after a completed scan promotes' );
+
+// Lock order for every mutating operation is source row, then session, then folder rows.
+$order_db = new Source_Folder_Store_Fake_WPDB();
+$order_db->seed_source( 5, 2 );
+$order_db->seed_session( 1, 'scan_v1_order_one', 5, 2, 'active', $timestamp );
+$order_store = $make_store( $order_db );
+$order_stage = $order_store->stage( array( 'scan_ref' => 'scan_v1_order_one', 'folders' => array( array( 'locator' => 'books/order', 'parent_locator' => null, 'change_tag' => 'order-tag', 'mount_kind' => null ) ) ) );
+source_folder_store_same( 'ok', $order_stage['state'], 'the lock-order baseline stages' );
+source_folder_store_same( 'source', $order_db->lock_order[0] ?? null, 'stage takes the source lock first' );
+source_folder_store_same( 0, $order_db->reads_before_source_lock, 'stage reads nothing inside its transaction before the source lock' );
+source_folder_store_assert( false !== array_search( 'session', $order_db->lock_order, true ) && array_search( 'source', $order_db->lock_order, true ) < array_search( 'session', $order_db->lock_order, true ), 'stage locks the source row before the session row' );
+$order_db->sessions[1]['lifecycle_state'] = 'completed';
+$order_db->sessions[1]['active_source_id'] = null;
+$order_db->sessions[1]['completed_at'] = $timestamp;
+source_folder_store_same( 'ok', $order_store->promote( array( 'scan_ref' => 'scan_v1_order_one' ) )['state'], 'the lock-order baseline promotes' );
+source_folder_store_same( 'source', $order_db->lock_order[0] ?? null, 'promote takes the source lock first' );
+source_folder_store_same( 0, $order_db->reads_before_source_lock, 'promote reads nothing inside its transaction before the source lock' );
+source_folder_store_assert( false !== array_search( 'session', $order_db->lock_order, true ) && array_search( 'source', $order_db->lock_order, true ) < array_search( 'session', $order_db->lock_order, true ), 'promote locks the source row before the session row' );
+source_folder_store_same( 'ok', $order_store->mark_vanished( array( 'scan_ref' => 'scan_v1_order_one', 'locator' => 'books/order' ) )['state'], 'the lock-order folder vanishes' );
+source_folder_store_same( 'source', $order_db->lock_order[0] ?? null, 'mark_vanished takes the source lock first' );
+source_folder_store_same( 0, $order_db->reads_before_source_lock, 'mark_vanished reads nothing inside its transaction before the source lock' );
+source_folder_store_assert( false !== array_search( 'session', $order_db->lock_order, true ) && array_search( 'source', $order_db->lock_order, true ) < array_search( 'session', $order_db->lock_order, true ) && array_search( 'session', $order_db->lock_order, true ) < array_search( 'folder', $order_db->lock_order, true ), 'mark_vanished locks source, then session, then folder' );
+
+// mark_vanished is bound to the completed listing that found the folder absent.
+$absence_db = new Source_Folder_Store_Fake_WPDB();
+$absence_db->seed_source( 5, 2 );
+$absence_db->seed_session( 1, 'scan_v1_absence_s', 5, 2, 'active', $timestamp );
+$absence_store = $make_store( $absence_db );
+source_folder_store_same( 'ok', $absence_store->stage( array( 'scan_ref' => 'scan_v1_absence_s', 'folders' => array( array( 'locator' => 'books/absence', 'parent_locator' => null, 'change_tag' => 'absence-tag', 'mount_kind' => null ) ) ) )['state'], 'the absent-listing scan stages' );
+$absence_db->sessions[1]['lifecycle_state'] = 'completed';
+$absence_db->sessions[1]['active_source_id'] = null;
+$absence_db->sessions[1]['completed_at'] = $timestamp;
+source_folder_store_same( 'ok', $absence_store->promote( array( 'scan_ref' => 'scan_v1_absence_s' ) )['state'], 'the absent-listing scan promotes' );
+$absence_db->seed_session( 2, 'scan_v1_absence_t', 5, 2, 'active', $timestamp );
+source_folder_store_same( 'ok', $absence_store->stage( array( 'scan_ref' => 'scan_v1_absence_t', 'folders' => array( array( 'locator' => 'books/absence', 'parent_locator' => null, 'change_tag' => 'absence-tag-2', 'mount_kind' => null ) ) ) )['state'], 'a later scan stages the folder present' );
+$stale_absence = $absence_store->mark_vanished( array( 'scan_ref' => 'scan_v1_absence_s', 'locator' => 'books/absence' ) );
+source_folder_store_same( 'conflict', $stale_absence['state'], 'mark_vanished refuses an absence superseded by a later scan' );
+source_folder_store_same( 'stale_absence', $stale_absence['reason_code'], 'the superseded absence is stale_absence' );
+source_folder_store_same( 'present', $absence_db->folder_by_locator( 5, 'books/absence' )['folder_state'], 'the later present folder row stays present' );
 
 fwrite( STDOUT, "Stateful source folder store contract tests passed.\n" );
