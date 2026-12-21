@@ -107,9 +107,9 @@ function free_library_source_analysis_rehearsal_count( wpdb $wpdb, string $table
 global $wpdb;
 
 $tables = Free_Library_Source_Boundary_Storage::table_names();
-free_library_source_analysis_rehearsal_require( is_array( $tables ) && 21 === count( $tables ), 'Disposable analysis rehearsal requires all twenty-one schema-v11 tables.' );
+free_library_source_analysis_rehearsal_require( is_array( $tables ) && 28 === count( $tables ), 'Disposable analysis rehearsal requires all twenty-eight schema-v12 tables.' );
 $schema = Free_Library_Source_Boundary_Migration::verify();
-free_library_source_analysis_rehearsal_require( is_array( $schema ) && true === ( $schema['verified'] ?? false ) && 11 === (int) ( $schema['schema_version'] ?? 0 ) && 'ready' === ( $schema['schema_state'] ?? null ), 'Disposable analysis rehearsal requires exact ready schema-v11 evidence.' );
+free_library_source_analysis_rehearsal_require( is_array( $schema ) && true === ( $schema['verified'] ?? false ) && 12 === (int) ( $schema['schema_version'] ?? 0 ) && 'ready' === ( $schema['schema_state'] ?? null ), 'Disposable analysis rehearsal requires exact ready schema-v12 evidence.' );
 free_library_source_analysis_rehearsal_require( str_ends_with( $tables['source_import_applications'], '_free_library_source_import_application' ) && 0 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$tables['source_import_applications']}" ), 'Disposable analysis rehearsal requires the singular, empty application table.' ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Disposable table name comes from the validated descriptor.
 free_library_source_analysis_rehearsal_require( class_exists( 'Free_Library_Source_Scan_Analysis_Store' ), 'The source-analysis store is not loaded by the packaged plugin.' );
 

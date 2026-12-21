@@ -357,7 +357,7 @@ final class Source_Scan_Store_Fake_WPDB {
 
 require_once __DIR__ . '/../free-library/includes/core/class-free-library-source-scan-store.php';
 
-$schema_ready = static function (): array { return array( 'verified' => true, 'phase' => 'verify', 'schema_version' => 11, 'target_schema_version' => 11, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 11, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() ); };
+$schema_ready = static function (): array { return array( 'verified' => true, 'phase' => 'verify', 'schema_version' => 12, 'target_schema_version' => 12, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 12, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() ); };
 $source_uuid = '11111111-1111-4111-8111-111111111111';
 $timestamp = '2026-08-25 12:00:00';
 $object_uuid_counter = 0;

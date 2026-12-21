@@ -384,7 +384,7 @@ $clock = static function () use ( &$clock_tick ): string {
 	return sprintf( '2026-08-25 12:00:%02d', $clock_tick );
 };
 $ready = static function (): array {
-	return array( 'status' => 'verified', 'schema_version' => 11, 'verified' => true );
+	return array( 'status' => 'verified', 'schema_version' => 12, 'verified' => true );
 };
 $registry = new Free_Library_Source_Registry( $configurations, $secrets, $uuid_factory, $clock, $ready );
 
@@ -392,7 +392,7 @@ $invalid = $registry->create( array( 'schema_version' => 1 ) );
 source_registry_assert( 'failed' === $invalid['state'] && 0 === $db->write_count && array() === $db->configurations, 'Malformed create commands must fail before a write.' );
 
 $unready_registry = new Free_Library_Source_Registry( $configurations, $secrets, $uuid_factory, $clock, static function (): array {
-	return array( 'status' => 'not_ready', 'schema_version' => 11, 'verified' => false );
+	return array( 'status' => 'not_ready', 'schema_version' => 12, 'verified' => false );
 } );
 $unready = $unready_registry->create(
 	array(

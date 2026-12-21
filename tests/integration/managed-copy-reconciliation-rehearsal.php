@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Packaged schema-v11 known-managed-blob reconciliation rehearsal.
+ * Packaged schema-v12 known-managed-blob reconciliation rehearsal.
  *
  * This fixture intentionally has no source mount, reader, enumerator, or
  * SQLite state. It seeds the protected evidence chain, publishes one real
@@ -231,9 +231,9 @@ function free_library_managed_copy_reconciliation_blob_path( string $application
 function rehearse_managed_copy_reconciliation_real_database(): void {
 	global $wpdb;
 	$tables = Free_Library_Source_Boundary_Storage::table_names();
-	free_library_managed_copy_reconciliation_require( is_array( $tables ) && 21 === count( $tables ), 'Reconciliation rehearsal requires all twenty-one source-schema tables.' );
+	free_library_managed_copy_reconciliation_require( is_array( $tables ) && 28 === count( $tables ), 'Reconciliation rehearsal requires all twenty-eight source-schema tables.' );
 	$schema = Free_Library_Source_Boundary_Migration::verify();
-	free_library_managed_copy_reconciliation_require( is_array( $schema ) && true === ( $schema['verified'] ?? false ) && 11 === (int) ( $schema['schema_version'] ?? 0 ) && 'ready' === ( $schema['schema_state'] ?? null ), 'Reconciliation rehearsal requires exact ready schema-v11 evidence.' );
+	free_library_managed_copy_reconciliation_require( is_array( $schema ) && true === ( $schema['verified'] ?? false ) && 12 === (int) ( $schema['schema_version'] ?? 0 ) && 'ready' === ( $schema['schema_state'] ?? null ), 'Reconciliation rehearsal requires exact ready schema-v12 evidence.' );
 	free_library_managed_copy_reconciliation_require( 33 === (int) posix_geteuid() && 33 === (int) posix_getegid(), 'Reconciliation fixture is not running as www-data.' );
 	$private = @lstat( '/var/lib/free-library-reconciliation' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Finite fixture assertion.
 	free_library_managed_copy_reconciliation_require( is_array( $private ) && 33 === (int) ( $private['uid'] ?? -1 ) && 0700 === ( (int) ( $private['mode'] ?? 0 ) & 0777 ), 'Reconciliation private root owner or mode is unsafe.' );

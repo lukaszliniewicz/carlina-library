@@ -119,6 +119,13 @@ final class Source_Configuration_Test_WPDB {
 			'source_retention_evidence' => 'wp_free_library_source_retention_evidence',
 			'source_retention_reviews' => 'wp_free_library_source_retention_reviews',
 			'managed_blob_cleanup_requests' => 'wp_free_library_blob_cleanup_requests',
+			'source_version_links' => 'wp_free_library_source_links',
+			'source_link_events' => 'wp_free_library_source_link_events',
+			'source_folders' => 'wp_free_library_source_folders',
+			'source_proposals' => 'wp_free_library_source_proposals',
+			'source_proposal_objects' => 'wp_free_library_source_proposal_objects',
+			'source_apply_reservations' => 'wp_free_library_source_apply_reservations',
+			'source_ignores' => 'wp_free_library_source_ignores',
 		);
 		$descriptor = Free_Library_Source_Boundary_Storage::schema_descriptor();
 		foreach ( $descriptor['tables'] as $logical => $definition ) {
@@ -191,7 +198,7 @@ final class Source_Configuration_Test_WPDB {
 		$sql = $prepared['query'];
 		if ( false !== stripos( $sql, 'FROM wp_options' ) ) {
 			return array(
-				'option_value' => serialize( array( 'schema_version' => 11, 'target_schema_version' => 11, 'status' => 'ready' ) ),
+				'option_value' => serialize( array( 'schema_version' => 12, 'target_schema_version' => 12, 'status' => 'ready' ) ),
 				'autoload' => 'no',
 			);
 		}

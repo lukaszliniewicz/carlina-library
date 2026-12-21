@@ -22,11 +22,12 @@ final class Free_Library_Source_Boundary_Storage {
 	const V8_SCHEMA_VERSION     = 8;
 	const V9_SCHEMA_VERSION     = 9;
 	const V10_SCHEMA_VERSION    = 10;
-	const SCHEMA_VERSION        = 11;
+	const V11_SCHEMA_VERSION    = 11;
+	const SCHEMA_VERSION        = 12;
 	const TABLE_PREFIX_SUFFIX   = 'free_library_';
 
 	/**
-	 * Return the twenty-one current logical table names using the per-site prefix.
+	 * Return the twenty-eight current logical table names using the per-site prefix.
 	 *
 	 * @return array<string,string>|null Null means the database boundary is unavailable or the configured prefix is not a safe identifier.
 	 */
@@ -70,6 +71,15 @@ final class Free_Library_Source_Boundary_Storage {
 			// Keep the physical suffix bounded under MySQL/MariaDB's
 			// identifier limit with the supported WordPress prefix.
 			'managed_blob_cleanup_requests'    => $prefix . 'blob_cleanup_requests',
+			'source_version_links'            => $prefix . 'source_links',
+			'source_link_events'              => $prefix . 'source_link_events',
+			'source_folders'                  => $prefix . 'source_folders',
+			'source_proposals'                => $prefix . 'source_proposals',
+			'source_proposal_objects'         => $prefix . 'source_proposal_objects',
+			// This reaches the 64-byte identifier limit with the supported
+			// twenty-six-byte WordPress prefix.
+			'source_apply_reservations'       => $prefix . 'source_apply_reservations',
+			'source_ignores'                  => $prefix . 'source_ignores',
 		);
 		foreach ( $tables as $table ) {
 			if ( 64 < strlen( $table ) ) {
@@ -87,7 +97,7 @@ final class Free_Library_Source_Boundary_Storage {
 	 */
 	public static function schema_descriptor( ?int $version = null ) {
 		$version = null === $version ? self::SCHEMA_VERSION : (int) $version;
-		if ( ! in_array( $version, array( self::LEGACY_SCHEMA_VERSION, 2, 3, 4, 5, 6, 7, self::V8_SCHEMA_VERSION, self::V9_SCHEMA_VERSION, self::V10_SCHEMA_VERSION, self::SCHEMA_VERSION ), true ) ) {
+		if ( ! in_array( $version, array( self::LEGACY_SCHEMA_VERSION, 2, 3, 4, 5, 6, 7, self::V8_SCHEMA_VERSION, self::V9_SCHEMA_VERSION, self::V10_SCHEMA_VERSION, self::V11_SCHEMA_VERSION, self::SCHEMA_VERSION ), true ) ) {
 			return array(
 				'schema_version' => $version,
 				'engine'         => 'InnoDB',
@@ -2992,7 +3002,7 @@ final class Free_Library_Source_Boundary_Storage {
 			);
 		}
 
-		if ( self::SCHEMA_VERSION <= $version ) {
+		if ( self::V11_SCHEMA_VERSION <= $version ) {
 			$descriptor['tables']['managed_blob_cleanup_requests'] = array(
 				'columns' => array(
 					'id'                          => array(
@@ -3201,6 +3211,755 @@ final class Free_Library_Source_Boundary_Storage {
 			);
 		}
 
+		if ( self::SCHEMA_VERSION <= $version ) {
+			$descriptor['tables']['source_objects']['columns']['provider_file_id'] = array(
+				'type'    => 'varchar(191)',
+				'null'    => 'YES',
+				'key'     => 'MUL',
+				'default' => null,
+				'extra'   => '',
+			);
+			$descriptor['tables']['source_objects']['columns']['local_identity'] = array(
+				'type'    => 'varchar(64)',
+				'null'    => 'YES',
+				'key'     => 'MUL',
+				'default' => null,
+				'extra'   => '',
+			);
+			$descriptor['tables']['source_objects']['columns']['sample_fingerprint'] = array(
+				'type'    => 'char(32)',
+				'null'    => 'YES',
+				'key'     => '',
+				'default' => null,
+				'extra'   => '',
+			);
+			$descriptor['tables']['source_objects']['indexes']['source_provider_file'] = array(
+				'unique'  => false,
+				'columns' => array( 'source_id', 'provider_file_id' ),
+			);
+			$descriptor['tables']['source_objects']['indexes']['source_local_identity'] = array(
+				'unique'  => false,
+				'columns' => array( 'source_id', 'local_identity' ),
+			);
+			$descriptor['tables']['source_objects']['indexes']['source_size_sample'] = array(
+				'unique'  => false,
+				'columns' => array( 'source_id', 'size_bytes', 'sample_fingerprint' ),
+			);
+			$descriptor['tables']['source_scan_sessions']['columns']['active_source_id'] = array(
+				'type'    => 'bigint unsigned',
+				'null'    => 'YES',
+				'key'     => 'UNI',
+				'default' => null,
+				'extra'   => '',
+			);
+			$descriptor['tables']['source_scan_sessions']['indexes']['active_source'] = array(
+				'unique'  => true,
+				'columns' => array( 'active_source_id' ),
+			);
+			$descriptor['tables']['source_version_links'] = array(
+				'columns' => array(
+					'id'                          => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => 'PRI',
+						'default' => null,
+						'extra'   => 'auto_increment',
+					),
+					'link_uuid'                   => array(
+						'type'    => 'char(36)',
+						'null'    => 'NO',
+						'key'     => 'UNI',
+						'default' => null,
+						'extra'   => '',
+					),
+					'item_id'                     => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => 'MUL',
+						'default' => null,
+						'extra'   => '',
+					),
+					'item_version_id'             => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => 'UNI',
+						'default' => null,
+						'extra'   => '',
+					),
+					'source_id'                   => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => 'MUL',
+						'default' => null,
+						'extra'   => '',
+					),
+					'source_object_id'            => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => 'MUL',
+						'default' => null,
+						'extra'   => '',
+					),
+					'link_mode'                   => array(
+						'type'    => 'varchar(16)',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'link_state'                  => array(
+						'type'    => 'varchar(24)',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => 'current',
+						'extra'   => '',
+					),
+					'accepted_observation_revision' => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'accepted_size_bytes'         => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'YES',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'accepted_etag_fingerprint'   => array(
+						'type'    => 'char(64)',
+						'null'    => 'YES',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'accepted_sample_fingerprint' => array(
+						'type'    => 'char(32)',
+						'null'    => 'YES',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'accepted_full_hash'          => array(
+						'type'    => 'char(32)',
+						'null'    => 'YES',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'revision'                    => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => '1',
+						'extra'   => '',
+					),
+					'created_by'                  => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'YES',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'updated_by'                  => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'YES',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'created_at'                  => array(
+						'type'    => 'datetime',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'updated_at'                  => array(
+						'type'    => 'datetime',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+				),
+				'indexes' => array(
+					'PRIMARY'     => array(
+						'unique'  => true,
+						'columns' => array( 'id' ),
+					),
+					'link_uuid'   => array(
+						'unique'  => true,
+						'columns' => array( 'link_uuid' ),
+					),
+					'item_version' => array(
+						'unique'  => true,
+						'columns' => array( 'item_version_id' ),
+					),
+					'object_state' => array(
+						'unique'  => false,
+						'columns' => array( 'source_object_id', 'link_state', 'id' ),
+					),
+					'source_state' => array(
+						'unique'  => false,
+						'columns' => array( 'source_id', 'link_state', 'id' ),
+					),
+					'item_links'  => array(
+						'unique'  => false,
+						'columns' => array( 'item_id', 'id' ),
+					),
+				),
+			);
+			$descriptor['tables']['source_link_events'] = array(
+				'columns' => array(
+					'id'                   => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => 'PRI',
+						'default' => null,
+						'extra'   => 'auto_increment',
+					),
+					'link_id'              => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => 'MUL',
+						'default' => null,
+						'extra'   => '',
+					),
+					'link_revision'        => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'event_kind'           => array(
+						'type'    => 'varchar(24)',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'from_object_id'       => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'YES',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'to_object_id'         => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'YES',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'evidence_fingerprint' => array(
+						'type'    => 'char(64)',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'reason_code'          => array(
+						'type'    => 'varchar(64)',
+						'null'    => 'YES',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'scan_id'              => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'YES',
+						'key'     => 'MUL',
+						'default' => null,
+						'extra'   => '',
+					),
+					'actor_id'             => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'YES',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'created_at'           => array(
+						'type'    => 'datetime',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+				),
+				'indexes' => array(
+					'PRIMARY'       => array(
+						'unique'  => true,
+						'columns' => array( 'id' ),
+					),
+					'link_revision' => array(
+						'unique'  => true,
+						'columns' => array( 'link_id', 'link_revision' ),
+					),
+					'scan_events'   => array(
+						'unique'  => false,
+						'columns' => array( 'scan_id', 'id' ),
+					),
+				),
+			);
+			$descriptor['tables']['source_folders'] = array(
+				'columns' => array(
+					'id'                              => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => 'PRI',
+						'default' => null,
+						'extra'   => 'auto_increment',
+					),
+					'source_id'                       => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => 'MUL',
+						'default' => null,
+						'extra'   => '',
+					),
+					'source_configuration_generation' => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'locator_ref'                     => array(
+						'type'    => 'varbinary(4096)',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'locator_fingerprint'             => array(
+						'type'    => 'char(64)',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'parent_folder_id'                => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'YES',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'folder_state'                    => array(
+						'type'    => 'varchar(24)',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => 'present',
+						'extra'   => '',
+					),
+					'change_tag_fingerprint'           => array(
+						'type'    => 'char(64)',
+						'null'    => 'YES',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'staged_change_tag_fingerprint'    => array(
+						'type'    => 'char(64)',
+						'null'    => 'YES',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'staged_scan_id'                  => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'YES',
+						'key'     => 'MUL',
+						'default' => null,
+						'extra'   => '',
+					),
+					'mount_kind'                      => array(
+						'type'    => 'varchar(24)',
+						'null'    => 'YES',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'contains_unreliable_mount'       => array(
+						'type'    => 'tinyint',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => '0',
+						'extra'   => '',
+					),
+					'last_listed_scan_id'              => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'YES',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'revision'                        => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => '1',
+						'extra'   => '',
+					),
+					'created_at'                      => array(
+						'type'    => 'datetime',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'updated_at'                      => array(
+						'type'    => 'datetime',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+				),
+				'indexes' => array(
+					'PRIMARY'     => array(
+						'unique'  => true,
+						'columns' => array( 'id' ),
+					),
+					'source_locator' => array(
+						'unique'  => true,
+						'columns' => array( 'source_id', 'locator_fingerprint' ),
+					),
+					'source_parent'  => array(
+						'unique'  => false,
+						'columns' => array( 'source_id', 'parent_folder_id', 'id' ),
+					),
+					'staged_scan'    => array(
+						'unique'  => false,
+						'columns' => array( 'staged_scan_id', 'id' ),
+					),
+				),
+			);
+			$descriptor['tables']['source_proposals'] = array(
+				'columns' => array(
+					'id'                  => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => 'PRI',
+						'default' => null,
+						'extra'   => 'auto_increment',
+					),
+					'proposal_uuid'       => array(
+						'type'    => 'char(36)',
+						'null'    => 'NO',
+						'key'     => 'UNI',
+						'default' => null,
+						'extra'   => '',
+					),
+					'source_id'           => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => 'MUL',
+						'default' => null,
+						'extra'   => '',
+					),
+					'proposal_kind'       => array(
+						'type'    => 'varchar(32)',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'proposal_state'      => array(
+						'type'    => 'varchar(24)',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => 'open',
+						'extra'   => '',
+					),
+					'revision'            => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => '1',
+						'extra'   => '',
+					),
+					'payload'             => array(
+						'type'    => 'longtext',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'payload_fingerprint' => array(
+						'type'    => 'char(64)',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'first_scan_id'       => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'last_scan_id'        => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => 'MUL',
+						'default' => null,
+						'extra'   => '',
+					),
+					'decided_by'          => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'YES',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'decided_at'          => array(
+						'type'    => 'datetime',
+						'null'    => 'YES',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'created_at'          => array(
+						'type'    => 'datetime',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'updated_at'          => array(
+						'type'    => 'datetime',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+				),
+				'indexes' => array(
+					'PRIMARY'           => array(
+						'unique'  => true,
+						'columns' => array( 'id' ),
+					),
+					'proposal_uuid'     => array(
+						'unique'  => true,
+						'columns' => array( 'proposal_uuid' ),
+					),
+					'source_state_kind' => array(
+						'unique'  => false,
+						'columns' => array( 'source_id', 'proposal_state', 'proposal_kind', 'id' ),
+					),
+					'last_scan'         => array(
+						'unique'  => false,
+						'columns' => array( 'last_scan_id', 'id' ),
+					),
+				),
+			);
+			$descriptor['tables']['source_proposal_objects'] = array(
+				'columns' => array(
+					'id'               => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => 'PRI',
+						'default' => null,
+						'extra'   => 'auto_increment',
+					),
+					'proposal_id'      => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => 'MUL',
+						'default' => null,
+						'extra'   => '',
+					),
+					'source_object_id' => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => 'MUL',
+						'default' => null,
+						'extra'   => '',
+					),
+					'object_role'      => array(
+						'type'    => 'varchar(24)',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'created_at'       => array(
+						'type'    => 'datetime',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+				),
+				'indexes' => array(
+					'PRIMARY'           => array(
+						'unique'  => true,
+						'columns' => array( 'id' ),
+					),
+					'proposal_object'   => array(
+						'unique'  => true,
+						'columns' => array( 'proposal_id', 'source_object_id' ),
+					),
+					'object_proposals'  => array(
+						'unique'  => false,
+						'columns' => array( 'source_object_id', 'proposal_id' ),
+					),
+				),
+			);
+			$descriptor['tables']['source_apply_reservations'] = array(
+				'columns' => array(
+					'id'                  => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => 'PRI',
+						'default' => null,
+						'extra'   => 'auto_increment',
+					),
+					'proposal_id'         => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => 'UNI',
+						'default' => null,
+						'extra'   => '',
+					),
+					'proposal_revision'   => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'creation_key'        => array(
+						'type'    => 'char(64)',
+						'null'    => 'NO',
+						'key'     => 'UNI',
+						'default' => null,
+						'extra'   => '',
+					),
+					'reservation_state'   => array(
+						'type'    => 'varchar(24)',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => 'reserved',
+						'extra'   => '',
+					),
+					'item_id'             => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'YES',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'progress'            => array(
+						'type'    => 'longtext',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'actor_id'            => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'revision'            => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => '1',
+						'extra'   => '',
+					),
+					'created_at'          => array(
+						'type'    => 'datetime',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'updated_at'          => array(
+						'type'    => 'datetime',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+				),
+				'indexes' => array(
+					'PRIMARY'      => array(
+						'unique'  => true,
+						'columns' => array( 'id' ),
+					),
+					'proposal_id'  => array(
+						'unique'  => true,
+						'columns' => array( 'proposal_id' ),
+					),
+					'creation_key' => array(
+						'unique'  => true,
+						'columns' => array( 'creation_key' ),
+					),
+				),
+			);
+			$descriptor['tables']['source_ignores'] = array(
+				'columns' => array(
+					'id'                  => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => 'PRI',
+						'default' => null,
+						'extra'   => 'auto_increment',
+					),
+					'source_id'           => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => 'MUL',
+						'default' => null,
+						'extra'   => '',
+					),
+					'locator_fingerprint' => array(
+						'type'    => 'char(64)',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'actor_id'            => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'created_at'          => array(
+						'type'    => 'datetime',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+				),
+				'indexes' => array(
+					'PRIMARY'        => array(
+						'unique'  => true,
+						'columns' => array( 'id' ),
+					),
+					'source_locator' => array(
+						'unique'  => true,
+						'columns' => array( 'source_id', 'locator_fingerprint' ),
+					),
+				),
+			);
+		}
+
 		return $descriptor;
 	}
 
@@ -3403,7 +4162,7 @@ final class Free_Library_Source_Boundary_Storage {
 			return null;
 		}
 		$version = null === $version ? self::SCHEMA_VERSION : (int) $version;
-		if ( ! in_array( $version, array( self::LEGACY_SCHEMA_VERSION, 2, 3, 4, 5, 6, 7, self::V8_SCHEMA_VERSION, self::V9_SCHEMA_VERSION, self::V10_SCHEMA_VERSION, self::SCHEMA_VERSION ), true ) ) {
+		if ( ! in_array( $version, array( self::LEGACY_SCHEMA_VERSION, 2, 3, 4, 5, 6, 7, self::V8_SCHEMA_VERSION, self::V9_SCHEMA_VERSION, self::V10_SCHEMA_VERSION, self::V11_SCHEMA_VERSION, self::SCHEMA_VERSION ), true ) ) {
 			return null;
 		}
 		$charset                  = (string) $wpdb->get_charset_collate();
@@ -3462,8 +4221,38 @@ final class Free_Library_Source_Boundary_Storage {
 			$sql['source_retention_reviews']  = "CREATE TABLE {$tables['source_retention_reviews']} (\n            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,\n            case_id BIGINT UNSIGNED NOT NULL,\n            evidence_id BIGINT UNSIGNED NOT NULL,\n            binding_uuid CHAR(36) NOT NULL,\n            binding_revision BIGINT UNSIGNED NOT NULL,\n            binding_fingerprint CHAR(64) NOT NULL,\n            evidence_fingerprint CHAR(64) NOT NULL,\n            disposition VARCHAR(32) NOT NULL,\n            actor_id BIGINT UNSIGNED NOT NULL,\n            review_intent_fingerprint CHAR(64) NOT NULL,\n            created_at DATETIME NOT NULL,\n            PRIMARY KEY (id),\n            UNIQUE KEY review_intent_fingerprint (review_intent_fingerprint),\n            KEY case_review (case_id, id),\n            KEY evidence_review (evidence_id, id),\n            KEY actor_created (actor_id, created_at, id)\n        ) ENGINE=InnoDB {$charset};";
 		}
 
-		if ( self::SCHEMA_VERSION <= $version ) {
+		if ( self::V11_SCHEMA_VERSION <= $version ) {
 			$sql['managed_blob_cleanup_requests'] = "CREATE TABLE {$tables['managed_blob_cleanup_requests']} (\n            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,\n            request_uuid CHAR(36) NOT NULL,\n            request_intent_fingerprint CHAR(64) NOT NULL,\n            request_fingerprint CHAR(64) NOT NULL,\n            blob_uuid CHAR(36) NOT NULL,\n            blob_revision BIGINT UNSIGNED NOT NULL,\n            blob_snapshot_fingerprint CHAR(64) NOT NULL,\n            store_kind VARCHAR(32) NOT NULL,\n            store_ref_fingerprint CHAR(64) NOT NULL,\n            object_ref_fingerprint CHAR(64) NOT NULL,\n            integrity_algorithm VARCHAR(32) NOT NULL,\n            integrity_fingerprint CHAR(64) NOT NULL,\n            size_bytes BIGINT UNSIGNED NOT NULL,\n            media_type VARCHAR(191) DEFAULT NULL,\n            blob_lifecycle_state VARCHAR(24) NOT NULL,\n            binding_reference_count BIGINT UNSIGNED NOT NULL,\n            application_reference_count BIGINT UNSIGNED NOT NULL,\n            cleanup_job_reference_count BIGINT UNSIGNED NOT NULL,\n            reference_audit_fingerprint CHAR(64) NOT NULL,\n            actor_id BIGINT UNSIGNED NOT NULL,\n            lifecycle_state VARCHAR(24) NOT NULL DEFAULT 'requested',\n            revision BIGINT UNSIGNED NOT NULL DEFAULT 1,\n            created_at DATETIME NOT NULL,\n            updated_at DATETIME NOT NULL,\n            PRIMARY KEY (id),\n            UNIQUE KEY request_uuid (request_uuid),\n            UNIQUE KEY request_intent_fingerprint (request_intent_fingerprint),\n            UNIQUE KEY request_fingerprint (request_fingerprint),\n            UNIQUE KEY blob_revision (blob_uuid, blob_revision),\n            UNIQUE KEY reference_audit_fingerprint (reference_audit_fingerprint),\n            KEY actor_created (actor_id, created_at, id),\n            KEY lifecycle_created (lifecycle_state, created_at, id)\n        ) ENGINE=InnoDB {$charset};";
+		}
+
+		if ( self::SCHEMA_VERSION <= $version ) {
+			$sql['source_objects'] = str_replace(
+				"            updated_at DATETIME NOT NULL,\n            PRIMARY KEY (id),",
+				"            updated_at DATETIME NOT NULL,\n            provider_file_id VARCHAR(191) DEFAULT NULL,\n            local_identity VARCHAR(64) DEFAULT NULL,\n            sample_fingerprint CHAR(32) DEFAULT NULL,\n            PRIMARY KEY (id),",
+				$sql['source_objects']
+			);
+			$sql['source_objects'] = str_replace(
+				"            KEY source_locator (source_id, locator_fingerprint)\n",
+				"            KEY source_locator (source_id, locator_fingerprint),\n            KEY source_provider_file (source_id, provider_file_id),\n            KEY source_local_identity (source_id, local_identity),\n            KEY source_size_sample (source_id, size_bytes, sample_fingerprint)\n",
+				$sql['source_objects']
+			);
+			$sql['source_scan_sessions'] = str_replace(
+				"            completed_at DATETIME DEFAULT NULL,\n            PRIMARY KEY (id),",
+				"            completed_at DATETIME DEFAULT NULL,\n            active_source_id BIGINT UNSIGNED DEFAULT NULL,\n            PRIMARY KEY (id),",
+				$sql['source_scan_sessions']
+			);
+			$sql['source_scan_sessions'] = str_replace(
+				"            KEY source_state (source_id, lifecycle_state, id)\n",
+				"            KEY source_state (source_id, lifecycle_state, id),\n            UNIQUE KEY active_source (active_source_id)\n",
+				$sql['source_scan_sessions']
+			);
+			$sql['source_version_links'] = "CREATE TABLE {$tables['source_version_links']} (\n            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,\n            link_uuid CHAR(36) NOT NULL,\n            item_id BIGINT UNSIGNED NOT NULL,\n            item_version_id BIGINT UNSIGNED NOT NULL,\n            source_id BIGINT UNSIGNED NOT NULL,\n            source_object_id BIGINT UNSIGNED NOT NULL,\n            link_mode VARCHAR(16) NOT NULL,\n            link_state VARCHAR(24) NOT NULL DEFAULT 'current',\n            accepted_observation_revision BIGINT UNSIGNED NOT NULL,\n            accepted_size_bytes BIGINT UNSIGNED DEFAULT NULL,\n            accepted_etag_fingerprint CHAR(64) DEFAULT NULL,\n            accepted_sample_fingerprint CHAR(32) DEFAULT NULL,\n            accepted_full_hash CHAR(32) DEFAULT NULL,\n            revision BIGINT UNSIGNED NOT NULL DEFAULT 1,\n            created_by BIGINT UNSIGNED DEFAULT NULL,\n            updated_by BIGINT UNSIGNED DEFAULT NULL,\n            created_at DATETIME NOT NULL,\n            updated_at DATETIME NOT NULL,\n            PRIMARY KEY (id),\n            UNIQUE KEY link_uuid (link_uuid),\n            UNIQUE KEY item_version (item_version_id),\n            KEY object_state (source_object_id, link_state, id),\n            KEY source_state (source_id, link_state, id),\n            KEY item_links (item_id, id)\n        ) ENGINE=InnoDB {$charset};";
+			$sql['source_link_events'] = "CREATE TABLE {$tables['source_link_events']} (\n            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,\n            link_id BIGINT UNSIGNED NOT NULL,\n            link_revision BIGINT UNSIGNED NOT NULL,\n            event_kind VARCHAR(24) NOT NULL,\n            from_object_id BIGINT UNSIGNED DEFAULT NULL,\n            to_object_id BIGINT UNSIGNED DEFAULT NULL,\n            evidence_fingerprint CHAR(64) NOT NULL,\n            reason_code VARCHAR(64) DEFAULT NULL,\n            scan_id BIGINT UNSIGNED DEFAULT NULL,\n            actor_id BIGINT UNSIGNED DEFAULT NULL,\n            created_at DATETIME NOT NULL,\n            PRIMARY KEY (id),\n            UNIQUE KEY link_revision (link_id, link_revision),\n            KEY scan_events (scan_id, id)\n        ) ENGINE=InnoDB {$charset};";
+			$sql['source_folders'] = "CREATE TABLE {$tables['source_folders']} (\n            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,\n            source_id BIGINT UNSIGNED NOT NULL,\n            source_configuration_generation BIGINT UNSIGNED NOT NULL,\n            locator_ref VARBINARY(4096) NOT NULL,\n            locator_fingerprint CHAR(64) NOT NULL,\n            parent_folder_id BIGINT UNSIGNED DEFAULT NULL,\n            folder_state VARCHAR(24) NOT NULL DEFAULT 'present',\n            change_tag_fingerprint CHAR(64) DEFAULT NULL,\n            staged_change_tag_fingerprint CHAR(64) DEFAULT NULL,\n            staged_scan_id BIGINT UNSIGNED DEFAULT NULL,\n            mount_kind VARCHAR(24) DEFAULT NULL,\n            contains_unreliable_mount TINYINT(1) NOT NULL DEFAULT 0,\n            last_listed_scan_id BIGINT UNSIGNED DEFAULT NULL,\n            revision BIGINT UNSIGNED NOT NULL DEFAULT 1,\n            created_at DATETIME NOT NULL,\n            updated_at DATETIME NOT NULL,\n            PRIMARY KEY (id),\n            UNIQUE KEY source_locator (source_id, locator_fingerprint),\n            KEY source_parent (source_id, parent_folder_id, id),\n            KEY staged_scan (staged_scan_id, id)\n        ) ENGINE=InnoDB {$charset};";
+			$sql['source_proposals'] = "CREATE TABLE {$tables['source_proposals']} (\n            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,\n            proposal_uuid CHAR(36) NOT NULL,\n            source_id BIGINT UNSIGNED NOT NULL,\n            proposal_kind VARCHAR(32) NOT NULL,\n            proposal_state VARCHAR(24) NOT NULL DEFAULT 'open',\n            revision BIGINT UNSIGNED NOT NULL DEFAULT 1,\n            payload LONGTEXT NOT NULL,\n            payload_fingerprint CHAR(64) NOT NULL,\n            first_scan_id BIGINT UNSIGNED NOT NULL,\n            last_scan_id BIGINT UNSIGNED NOT NULL,\n            decided_by BIGINT UNSIGNED DEFAULT NULL,\n            decided_at DATETIME DEFAULT NULL,\n            created_at DATETIME NOT NULL,\n            updated_at DATETIME NOT NULL,\n            PRIMARY KEY (id),\n            UNIQUE KEY proposal_uuid (proposal_uuid),\n            KEY source_state_kind (source_id, proposal_state, proposal_kind, id),\n            KEY last_scan (last_scan_id, id)\n        ) ENGINE=InnoDB {$charset};";
+			$sql['source_proposal_objects'] = "CREATE TABLE {$tables['source_proposal_objects']} (\n            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,\n            proposal_id BIGINT UNSIGNED NOT NULL,\n            source_object_id BIGINT UNSIGNED NOT NULL,\n            object_role VARCHAR(24) NOT NULL,\n            created_at DATETIME NOT NULL,\n            PRIMARY KEY (id),\n            UNIQUE KEY proposal_object (proposal_id, source_object_id),\n            KEY object_proposals (source_object_id, proposal_id)\n        ) ENGINE=InnoDB {$charset};";
+			$sql['source_apply_reservations'] = "CREATE TABLE {$tables['source_apply_reservations']} (\n            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,\n            proposal_id BIGINT UNSIGNED NOT NULL,\n            proposal_revision BIGINT UNSIGNED NOT NULL,\n            creation_key CHAR(64) NOT NULL,\n            reservation_state VARCHAR(24) NOT NULL DEFAULT 'reserved',\n            item_id BIGINT UNSIGNED DEFAULT NULL,\n            progress LONGTEXT NOT NULL,\n            actor_id BIGINT UNSIGNED NOT NULL,\n            revision BIGINT UNSIGNED NOT NULL DEFAULT 1,\n            created_at DATETIME NOT NULL,\n            updated_at DATETIME NOT NULL,\n            PRIMARY KEY (id),\n            UNIQUE KEY proposal_id (proposal_id),\n            UNIQUE KEY creation_key (creation_key)\n        ) ENGINE=InnoDB {$charset};";
+			$sql['source_ignores'] = "CREATE TABLE {$tables['source_ignores']} (\n            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,\n            source_id BIGINT UNSIGNED NOT NULL,\n            locator_fingerprint CHAR(64) NOT NULL,\n            actor_id BIGINT UNSIGNED NOT NULL,\n            created_at DATETIME NOT NULL,\n            PRIMARY KEY (id),\n            UNIQUE KEY source_locator (source_id, locator_fingerprint)\n        ) ENGINE=InnoDB {$charset};";
 		}
 
 		return $sql;

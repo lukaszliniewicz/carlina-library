@@ -175,9 +175,9 @@ final class FL_Producer_Trace_Spool_Store {
 
 global $wpdb;
 $tables = Free_Library_Source_Boundary_Storage::table_names();
-fl_producer_require( is_array( $tables ) && 21 === count( $tables ), 'Producer fixture requires all twenty-one schema-v11 tables.' );
+fl_producer_require( is_array( $tables ) && 28 === count( $tables ), 'Producer fixture requires all twenty-eight schema-v12 tables.' );
 $schema = Free_Library_Source_Boundary_Migration::verify();
-fl_producer_require( true === ( $schema['verified'] ?? false ) && 11 === ( $schema['schema_version'] ?? 0 ), 'Producer fixture requires verified schema-v11.' );
+fl_producer_require( true === ( $schema['verified'] ?? false ) && 12 === ( $schema['schema_version'] ?? 0 ), 'Producer fixture requires verified schema-v12.' );
 fl_producer_require( str_ends_with( $tables['source_import_applications'], '_free_library_source_import_application' ) && 0 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$tables['source_import_applications']}" ), 'Producer fixture requires the singular, empty application table.' ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Disposable table name comes from the validated descriptor.
 fl_producer_require( 33 === posix_geteuid() && 33 === posix_getegid(), 'Producer fixture must execute as www-data.' );
 fl_producer_require( false === is_writable( '/fixtures/producer-source' ), 'Producer source must be a read-only bind mount.' );

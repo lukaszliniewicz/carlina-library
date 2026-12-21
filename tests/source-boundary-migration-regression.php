@@ -32,6 +32,8 @@ final class Source_Boundary_Migration_Fake_WPDB {
     public $query_failure = false;
     public $query_failure_after_write = false;
     public $dbdelta_failure = false;
+    public $dbdelta_skip_tables = array();
+    public $dbdelta_throw_on_call = 0;
     public $dbdelta_partial = false;
     public $cas_noop = false;
     public $scan_rows = array();
@@ -321,7 +323,7 @@ final class Source_Boundary_Migration_Fake_WPDB {
         $this->events[] = 'dbdelta';
         $this->dbdelta_calls++;
         $this->dbdelta_sql[] = $statement;
-        if ( $this->dbdelta_failure ) {
+        if ( $this->dbdelta_failure || $this->dbdelta_throw_on_call === $this->dbdelta_calls ) {
             throw new RuntimeException( 'dbDelta failure' );
         }
         if ( $this->dbdelta_partial && 1 < $this->dbdelta_calls ) {
@@ -331,10 +333,10 @@ final class Source_Boundary_Migration_Fake_WPDB {
             $table = $matches[1];
             $table_names = Free_Library_Source_Boundary_Storage::table_names();
             $logical = is_array( $table_names ) ? array_search( $table, $table_names, true ) : false;
-            if ( ! is_string( $logical ) ) {
+            if ( ! is_string( $logical ) || in_array( $table, $this->dbdelta_skip_tables, true ) ) {
                 return array();
             }
-            $descriptor_version = 'managed_blob_cleanup_requests' === $logical ? 11 : ( in_array( $logical, array( 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews' ), true ) ? 10 : ( 'direct_source_delivery_proofs' === $logical ? 9 : ( 'source_import_applications' === $logical ? 8 : ( 'source_scan_entries' === $logical && false === strpos( $statement, 'entry_fingerprint' ) ? 3 : ( in_array( $logical, array( 'source_import_reviews', 'source_import_review_entries' ), true ) ? 7 : ( in_array( $logical, array( 'source_scan_entry_analyses', 'source_scan_duplicate_candidates' ), true ) ? 6 : 5 ) ) ) ) ) );
+            $descriptor_version = in_array( $logical, array( 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ), true ) || false !== strpos( $statement, 'provider_file_id' ) || false !== strpos( $statement, 'active_source_id' ) ? 12 : ( 'managed_blob_cleanup_requests' === $logical ? 11 : ( in_array( $logical, array( 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews' ), true ) ? 10 : ( 'direct_source_delivery_proofs' === $logical ? 9 : ( 'source_import_applications' === $logical ? 8 : ( 'source_scan_entries' === $logical && false === strpos( $statement, 'entry_fingerprint' ) ? 3 : ( in_array( $logical, array( 'source_import_reviews', 'source_import_review_entries' ), true ) ? 7 : ( in_array( $logical, array( 'source_scan_entry_analyses', 'source_scan_duplicate_candidates' ), true ) ? 6 : 5 ) ) ) ) ) ) );
             $descriptor = Free_Library_Source_Boundary_Storage::schema_descriptor( $descriptor_version )['tables'][ $logical ] ?? null;
             if ( null !== $descriptor ) {
                 $this->tables[ $table ] = true;
@@ -410,7 +412,7 @@ function source_boundary_migration_fake( $install = false, $version = 7 ) {
     return $fake;
 }
 
-function source_boundary_migration_ready_marker( $status = 'ready', $autoload = 'no', $version = 11 ) {
+function source_boundary_migration_ready_marker( $status = 'ready', $autoload = 'no', $version = 12 ) {
     return array(
         'option_value' => serialize( array( 'schema_version' => $version, 'target_schema_version' => $version, 'status' => $status ) ),
         'autoload' => $autoload,
@@ -428,19 +430,19 @@ $queries_before_unconfirmed_apply = count( $fake->queries );
 $dry_apply = Free_Library_Source_Boundary_Migration::apply( false );
 source_boundary_migration_assert( 'confirmation_required' === $dry_apply['status'] && 0 === $fake->writes && 0 === $fake->cache_deletes && $queries_before_unconfirmed_apply === count( $fake->queries ), 'Unconfirmed apply must return before database or lock access.' );
 
-// A successful fresh apply establishes the marker before all twenty-one DDL calls.
+// A successful fresh apply establishes the marker before all twenty-eight DDL calls.
 $fresh = source_boundary_migration_fake();
 $fresh_apply = Free_Library_Source_Boundary_Migration::apply( true );
 source_boundary_migration_assert( 'applied' === $fresh_apply['status'] && true === $fresh_apply['verified'], 'Fresh source-boundary apply must verify the complete schema.' );
 source_boundary_migration_assert( 'valid' === $fresh_apply['marker_state'] && 'ready' === $fresh_apply['marker_status'], 'A successful apply report must describe the final ready marker.' );
-source_boundary_migration_assert( 21 === $fresh->dbdelta_calls, 'Fresh apply must invoke dbDelta once for each canonical table.' );
-source_boundary_migration_assert( array( 'catalogue_sources', 'source_objects', 'managed_blobs', 'durable_jobs', 'source_configurations', 'source_secrets', 'catalogue_asset_bindings', 'source_scan_sessions', 'source_scan_entries', 'source_scan_spools', 'source_scan_spool_entries', 'source_scan_entry_analyses', 'source_scan_duplicate_candidates', 'source_import_reviews', 'source_import_review_entries', 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests' ) === $fresh_apply['writes']['tables'], 'Apply reports must name all twenty-one logical tables.' );
+source_boundary_migration_assert( 28 === $fresh->dbdelta_calls, 'Fresh apply must invoke dbDelta once for each canonical table.' );
+source_boundary_migration_assert( array( 'catalogue_sources', 'source_objects', 'managed_blobs', 'durable_jobs', 'source_configurations', 'source_secrets', 'catalogue_asset_bindings', 'source_scan_sessions', 'source_scan_entries', 'source_scan_spools', 'source_scan_spool_entries', 'source_scan_entry_analyses', 'source_scan_duplicate_candidates', 'source_import_reviews', 'source_import_review_entries', 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests', 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ) === $fresh_apply['writes']['tables'], 'Apply reports must name all twenty-eight logical tables.' );
 source_boundary_migration_assert( array( 'get_lock', 'query', 'dbdelta', 'dbdelta', 'dbdelta', 'dbdelta' ) === array_slice( $fresh->events, 0, 6 ), 'The initializing marker must be persisted before DDL.' );
 source_boundary_migration_assert( source_boundary_migration_ready_marker()['option_value'] === $fresh->options_rows['free_library_source_boundary_schema']['option_value'], 'Successful apply must use the exact ordered ready marker payload.' );
 source_boundary_migration_assert( 'no' === $fresh->options_rows['free_library_source_boundary_schema']['autoload'], 'The schema marker must be explicitly non-autoloaded.' );
 source_boundary_migration_assert( 'release_lock' === end( $fresh->events ), 'Apply must release its advisory lock.' );
 $again = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'already_ready' === $again['status'] && 21 === $fresh->dbdelta_calls, 'A ready schema must be idempotent and skip DDL.' );
+source_boundary_migration_assert( 'already_ready' === $again['status'] && 28 === $fresh->dbdelta_calls, 'A ready schema must be idempotent and skip DDL.' );
 source_boundary_migration_assert( 'verified' === Free_Library_Source_Boundary_Migration::verify()['status'], 'A fresh applied schema must verify.' );
 
 // The four-table schema remains addressable byte-for-byte for an explicit
@@ -531,6 +533,20 @@ source_boundary_migration_assert( array( 'id', 'binding_uuid', 'proof_contract_v
 source_boundary_migration_assert( 10 === $v10_descriptor['schema_version'] && 20 === count( $v10_descriptor['tables'] ) && $v9_descriptor['tables'] === array_intersect_key( $v10_descriptor['tables'], $v9_descriptor['tables'] ) && $v9_sql === array_intersect_key( $v10_sql, $v9_sql ), 'Schema v10 must append retention tables without changing any v1-v9 descriptor or DDL.' );
 source_boundary_migration_assert( array( 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews' ) === array_slice( array_keys( $v10_descriptor['tables'] ), -3 ) && array( 'id', 'case_uuid', 'case_fingerprint', 'binding_uuid', 'source_object_uuid', 'source_configuration_generation', 'opening_binding_revision', 'opening_binding_fingerprint', 'lifecycle_state', 'revision', 'quarantine_review_fingerprint', 'quarantine_policy_fingerprint', 'quarantine_confirmation_fingerprint', 'quarantined_binding_revision', 'quarantined_binding_fingerprint', 'created_at', 'updated_at', 'quarantined_at' ) === array_keys( $v10_descriptor['tables']['source_retention_cases']['columns'] ) && array( 'PRIMARY', 'case_uuid', 'case_fingerprint', 'binding_uuid', 'quarantine_review_fingerprint', 'source_lifecycle', 'lifecycle_updated' ) === array_keys( $v10_descriptor['tables']['source_retention_cases']['indexes'] ) && array( 'PRIMARY', 'evidence_fingerprint', 'case_evidence', 'binding_revision', 'source_observation' ) === array_keys( $v10_descriptor['tables']['source_retention_evidence']['indexes'] ) && array( 'PRIMARY', 'review_intent_fingerprint', 'case_review', 'evidence_review', 'actor_created' ) === array_keys( $v10_descriptor['tables']['source_retention_reviews']['indexes'] ) && false === strpos( strtoupper( $v10_sql['source_retention_cases'] . $v10_sql['source_retention_evidence'] . $v10_sql['source_retention_reviews'] ), 'FOREIGN KEY' ), 'Schema v10 retention relations must retain ADR-0051 exact ordered non-foreign-key shapes.' );
 source_boundary_migration_assert( 11 === $v11_descriptor['schema_version'] && 21 === count( $v11_descriptor['tables'] ) && $v10_descriptor['tables'] === array_intersect_key( $v11_descriptor['tables'], $v10_descriptor['tables'] ) && $v10_sql === array_intersect_key( $v11_sql, $v10_sql ), 'Schema v11 must append the cleanup-request relation without changing any v1-v10 descriptor or DDL.' );
+$v12_descriptor = Free_Library_Source_Boundary_Storage::schema_descriptor( 12 );
+$v12_sql        = Free_Library_Source_Boundary_Storage::schema_sql( 12 );
+source_boundary_migration_assert( 12 === $v12_descriptor['schema_version'] && 28 === count( $v12_descriptor['tables'] ) && array_keys( $v11_descriptor['tables'] ) === array_slice( array_keys( $v12_descriptor['tables'] ), 0, 21 ), 'Schema v12 must append exactly seven link-model tables after the complete v11 topology.' );
+$v12_unchanged = true;
+foreach ( array_diff( array_keys( $v11_descriptor['tables'] ), array( 'source_objects', 'source_scan_sessions' ) ) as $v11_logical ) {
+    $v12_unchanged = $v12_unchanged && $v11_descriptor['tables'][ $v11_logical ] === $v12_descriptor['tables'][ $v11_logical ] && $v11_sql[ $v11_logical ] === $v12_sql[ $v11_logical ];
+}
+source_boundary_migration_assert( $v12_unchanged, 'Schema v12 must preserve every v11 relation except the two observation tables byte-for-byte.' );
+source_boundary_migration_assert( array( 'provider_file_id', 'local_identity', 'sample_fingerprint' ) === array_slice( array_keys( $v12_descriptor['tables']['source_objects']['columns'] ), -3 ) && array( 'source_provider_file', 'source_local_identity', 'source_size_sample' ) === array_slice( array_keys( $v12_descriptor['tables']['source_objects']['indexes'] ), -3 ) && 'varchar(191)' === $v12_descriptor['tables']['source_objects']['columns']['provider_file_id']['type'] && 'varchar(64)' === $v12_descriptor['tables']['source_objects']['columns']['local_identity']['type'] && 'char(32)' === $v12_descriptor['tables']['source_objects']['columns']['sample_fingerprint']['type'], 'Schema v12 must add only provider file id, local identity and sample fingerprint evidence to source objects.' );
+source_boundary_migration_assert( 'active_source_id' === array_key_last( $v12_descriptor['tables']['source_scan_sessions']['columns'] ) && array( 'active_source_id' ) === $v12_descriptor['tables']['source_scan_sessions']['indexes']['active_source']['columns'] && true === $v12_descriptor['tables']['source_scan_sessions']['indexes']['active_source']['unique'], 'Schema v12 must add one nullable unique active source to scan sessions.' );
+source_boundary_migration_assert( array( 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ) === array_slice( array_keys( $v12_descriptor['tables'] ), -7 ), 'Schema v12 must append the seven link-model relations in canonical order.' );
+source_boundary_migration_assert( array( 'PRIMARY', 'link_uuid', 'item_version', 'object_state', 'source_state', 'item_links' ) === array_keys( $v12_descriptor['tables']['source_version_links']['indexes'] ) && array( 'PRIMARY', 'link_revision', 'scan_events' ) === array_keys( $v12_descriptor['tables']['source_link_events']['indexes'] ), 'Schema v12 link relations must retain exact identity and lookup indexes.' );
+source_boundary_migration_assert( 28 === count( $v12_sql ) && false !== strpos( $v12_sql['source_objects'], 'provider_file_id VARCHAR(191) DEFAULT NULL' ) && false !== strpos( $v12_sql['source_objects'], 'KEY source_size_sample (source_id, size_bytes, sample_fingerprint)' ) && false !== strpos( $v12_sql['source_scan_sessions'], 'active_source_id BIGINT UNSIGNED DEFAULT NULL' ) && false !== strpos( $v12_sql['source_scan_sessions'], 'UNIQUE KEY active_source (active_source_id)' ), 'Schema v12 SQL must add the observation columns and keys to the two existing relations.' );
+source_boundary_migration_assert( false === strpos( strtoupper( implode( "\n", array_slice( $v12_sql, -7 ) ) ), 'FOREIGN KEY' ), 'Schema v12 link-model relations must remain non-foreign-key tables.' );
 source_boundary_migration_assert( array( 'id', 'request_uuid', 'request_intent_fingerprint', 'request_fingerprint', 'blob_uuid', 'blob_revision', 'blob_snapshot_fingerprint', 'store_kind', 'store_ref_fingerprint', 'object_ref_fingerprint', 'integrity_algorithm', 'integrity_fingerprint', 'size_bytes', 'media_type', 'blob_lifecycle_state', 'binding_reference_count', 'application_reference_count', 'cleanup_job_reference_count', 'reference_audit_fingerprint', 'actor_id', 'lifecycle_state', 'revision', 'created_at', 'updated_at' ) === array_keys( $v11_descriptor['tables']['managed_blob_cleanup_requests']['columns'] ) && array( 'PRIMARY', 'request_uuid', 'request_intent_fingerprint', 'request_fingerprint', 'blob_revision', 'reference_audit_fingerprint', 'actor_created', 'lifecycle_created' ) === array_keys( $v11_descriptor['tables']['managed_blob_cleanup_requests']['indexes'] ) && false === strpos( strtoupper( $v11_sql['managed_blob_cleanup_requests'] ), 'FOREIGN KEY' ), 'Schema v11 cleanup requests must retain ADR-0054 exact ordered non-foreign-key shapes.' );
 source_boundary_migration_assert( array( 'id', 'analysis_uuid', 'scan_id', 'scan_entry_id', 'source_object_id', 'source_object_observation_revision', 'source_configuration_generation', 'entry_fingerprint', 'entry_evidence_fingerprint', 'analysis_contract_version', 'analysis_policy_fingerprint', 'analysis_state', 'reason_code', 'detected_media_type', 'classifier_kind', 'classifier_version', 'sniffed_bytes', 'hashed_bytes', 'metadata_status', 'content_fingerprint_kind', 'content_fingerprint_key_version', 'content_fingerprint', 'evidence_fingerprint', 'created_by', 'created_at' ) === array_keys( $v6_descriptor['tables']['source_scan_entry_analyses']['columns'] ), 'Schema v6 analysis rows must retain the exact protected column order.' );
 source_boundary_migration_assert( array(
@@ -605,7 +621,7 @@ source_boundary_migration_assert( array( 'PRIMARY', 'review_ordinal', 'review_en
 $original_table_prefix = $GLOBALS['wpdb']->prefix;
 $GLOBALS['wpdb']->prefix = str_repeat( 'a', 25 ) . '_';
 $long_prefix_tables = Free_Library_Source_Boundary_Storage::table_names();
-source_boundary_migration_assert( is_array( $long_prefix_tables ) && str_repeat( 'a', 25 ) . '_free_library_source_scan_analyses' === $long_prefix_tables['source_scan_entry_analyses'] && str_repeat( 'a', 25 ) . '_free_library_source_scan_duplicates' === $long_prefix_tables['source_scan_duplicate_candidates'] && str_repeat( 'a', 25 ) . '_free_library_source_import_reviews' === $long_prefix_tables['source_import_reviews'] && str_repeat( 'a', 25 ) . '_free_library_source_import_entries' === $long_prefix_tables['source_import_review_entries'] && str_repeat( 'a', 25 ) . '_free_library_source_import_application' === $long_prefix_tables['source_import_applications'] && str_repeat( 'a', 25 ) . '_free_library_direct_source_proof' === $long_prefix_tables['direct_source_delivery_proofs'] && str_repeat( 'a', 25 ) . '_free_library_blob_cleanup_requests' === $long_prefix_tables['managed_blob_cleanup_requests'] && 61 === strlen( $long_prefix_tables['source_retention_cases'] ) && 64 === strlen( $long_prefix_tables['source_retention_evidence'] ) && 63 === strlen( $long_prefix_tables['source_retention_reviews'] ) && 60 === strlen( $long_prefix_tables['managed_blob_cleanup_requests'] ) && 64 === max( array_map( 'strlen', $long_prefix_tables ) ), 'A valid twenty-six-byte WordPress prefix must keep every v11 physical table identifier within the MySQL/MariaDB 64-byte limit.' );
+source_boundary_migration_assert( is_array( $long_prefix_tables ) && str_repeat( 'a', 25 ) . '_free_library_source_scan_analyses' === $long_prefix_tables['source_scan_entry_analyses'] && str_repeat( 'a', 25 ) . '_free_library_source_scan_duplicates' === $long_prefix_tables['source_scan_duplicate_candidates'] && str_repeat( 'a', 25 ) . '_free_library_source_import_reviews' === $long_prefix_tables['source_import_reviews'] && str_repeat( 'a', 25 ) . '_free_library_source_import_entries' === $long_prefix_tables['source_import_review_entries'] && str_repeat( 'a', 25 ) . '_free_library_source_import_application' === $long_prefix_tables['source_import_applications'] && str_repeat( 'a', 25 ) . '_free_library_direct_source_proof' === $long_prefix_tables['direct_source_delivery_proofs'] && str_repeat( 'a', 25 ) . '_free_library_blob_cleanup_requests' === $long_prefix_tables['managed_blob_cleanup_requests'] && 61 === strlen( $long_prefix_tables['source_retention_cases'] ) && 64 === strlen( $long_prefix_tables['source_apply_reservations'] ) && 51 === strlen( $long_prefix_tables['source_version_links'] ) && 64 === strlen( $long_prefix_tables['source_retention_evidence'] ) && 63 === strlen( $long_prefix_tables['source_retention_reviews'] ) && 60 === strlen( $long_prefix_tables['managed_blob_cleanup_requests'] ) && 64 === max( array_map( 'strlen', $long_prefix_tables ) ), 'A valid twenty-six-byte WordPress prefix must keep every v12 physical table identifier within the MySQL/MariaDB 64-byte limit.' );
 $GLOBALS['wpdb']->prefix = str_repeat( 'a', 26 ) . '_';
 source_boundary_migration_assert( null === Free_Library_Source_Boundary_Storage::table_names(), 'A prefix that would exceed the database identifier limit must fail closed before SQL is built.' );
 $GLOBALS['wpdb']->prefix = $original_table_prefix;
@@ -618,11 +634,11 @@ $v4_ready_upgrade = source_boundary_migration_fake( true, 4 );
 $v4_ready_upgrade->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'ready', 'no', 4 );
 source_boundary_migration_assert( 'upgrade_available' === Free_Library_Source_Boundary_Migration::preflight()['status'], 'An exact v4 ready marker and predecessor schema must preflight as an upgrade.' );
 $v4_ready_upgrade_result = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $v4_ready_upgrade_result['status'] && 12 === $v4_ready_upgrade->dbdelta_calls && array( 'source_scan_spools', 'source_scan_spool_entries', 'source_scan_entry_analyses', 'source_scan_duplicate_candidates', 'source_import_reviews', 'source_import_review_entries', 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests' ) === $v4_ready_upgrade_result['writes']['tables'] && 11 === unserialize( $v4_ready_upgrade->options_rows['free_library_source_boundary_schema']['option_value'] )['schema_version'], 'An exact v4 ready checkpoint must append the canonical v5 through v11 tables.' );
+source_boundary_migration_assert( 'applied' === $v4_ready_upgrade_result['status'] && 21 === $v4_ready_upgrade->dbdelta_calls && array( 'source_scan_spools', 'source_scan_spool_entries', 'source_scan_entry_analyses', 'source_scan_duplicate_candidates', 'source_import_reviews', 'source_import_review_entries', 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests', 'source_objects', 'source_scan_sessions', 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ) === $v4_ready_upgrade_result['writes']['tables'] && 12 === unserialize( $v4_ready_upgrade->options_rows['free_library_source_boundary_schema']['option_value'] )['schema_version'], 'An exact v4 ready checkpoint must append the canonical v5 through v12 tables.' );
 $v4_initializing_upgrade = source_boundary_migration_fake( true, 4 );
 $v4_initializing_upgrade->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'initializing', 'no', 4 );
 $v4_initializing_upgrade_result = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $v4_initializing_upgrade_result['status'] && 12 === $v4_initializing_upgrade->dbdelta_calls, 'An exact v4 initializing checkpoint must resume the appended v5 through v11 DDL.' );
+source_boundary_migration_assert( 'applied' === $v4_initializing_upgrade_result['status'] && 21 === $v4_initializing_upgrade->dbdelta_calls, 'An exact v4 initializing checkpoint must resume the appended v5 through v11 DDL.' );
 $v5_ready_populated = source_boundary_migration_fake( true, 5 );
 $v5_ready_populated->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'ready', 'no', 5 );
 $v5_ready_populated_tables = Free_Library_Source_Boundary_Storage::table_names();
@@ -630,12 +646,12 @@ $v5_ready_populated->table_row_counts[ $v5_ready_populated_tables['source_object
 $v5_ready_populated->table_row_counts[ $v5_ready_populated_tables['source_scan_spools'] ] = 1;
 $v5_ready_populated->table_row_counts[ $v5_ready_populated_tables['source_scan_spool_entries'] ] = 1;
 $v5_ready_populated_result = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $v5_ready_populated_result['status'] && 10 === $v5_ready_populated->dbdelta_calls && array( 'source_scan_entry_analyses', 'source_scan_duplicate_candidates', 'source_import_reviews', 'source_import_review_entries', 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests' ) === $v5_ready_populated_result['writes']['tables'] && 'ready' === unserialize( $v5_ready_populated->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'An exact populated v5 ready checkpoint must append only the empty v6 through v11 suffixes.' );
+source_boundary_migration_assert( 'applied' === $v5_ready_populated_result['status'] && 19 === $v5_ready_populated->dbdelta_calls && array( 'source_scan_entry_analyses', 'source_scan_duplicate_candidates', 'source_import_reviews', 'source_import_review_entries', 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests', 'source_objects', 'source_scan_sessions', 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ) === $v5_ready_populated_result['writes']['tables'] && 'ready' === unserialize( $v5_ready_populated->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'An exact populated v5 ready checkpoint must append only the empty v6 through v11 suffixes.' );
 $v6_initializing_v5 = source_boundary_migration_fake( true, 5 );
 $v6_initializing_v5->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'initializing', 'no', 6 );
 source_boundary_migration_assert( 'upgrade_available' === Free_Library_Source_Boundary_Migration::preflight()['status'], 'An exact v5 surface beneath the already-advanced v6 initializing marker must preflight as resumable.' );
 $v6_initializing_v5_result = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $v6_initializing_v5_result['status'] && 10 === $v6_initializing_v5->dbdelta_calls, 'An exact v5 surface beneath an advanced initializing marker must append the v6 through v11 suffixes.' );
+source_boundary_migration_assert( 'applied' === $v6_initializing_v5_result['status'] && 19 === $v6_initializing_v5->dbdelta_calls, 'An exact v5 surface beneath an advanced initializing marker must append the v6 through v11 suffixes.' );
 $v5_ready_old_stage = source_boundary_migration_fake( true, 4 );
 $v5_ready_old_stage->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'ready', 'no', 5 );
 $v5_ready_old_stage_marker = $v5_ready_old_stage->options_rows['free_library_source_boundary_schema']['option_value'];
@@ -648,13 +664,13 @@ $v5_spool_prefix->remove_table( 'source_scan_spool_entries' );
 $v5_spool_prefix_tables = Free_Library_Source_Boundary_Storage::table_names();
 $v5_spool_prefix->table_row_counts[ $v5_spool_prefix_tables['source_objects'] ] = 1;
 $v5_spool_prefix_result = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $v5_spool_prefix_result['status'] && 11 === $v5_spool_prefix->dbdelta_calls && array( 'source_scan_spool_entries', 'source_scan_entry_analyses', 'source_scan_duplicate_candidates', 'source_import_reviews', 'source_import_review_entries', 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests' ) === $v5_spool_prefix_result['writes']['tables'], 'An exact populated-v4 plus one empty-spool prefix must resume every missing suffix table.' );
+source_boundary_migration_assert( 'applied' === $v5_spool_prefix_result['status'] && 20 === $v5_spool_prefix->dbdelta_calls && array( 'source_scan_spool_entries', 'source_scan_entry_analyses', 'source_scan_duplicate_candidates', 'source_import_reviews', 'source_import_review_entries', 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests', 'source_objects', 'source_scan_sessions', 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ) === $v5_spool_prefix_result['writes']['tables'], 'An exact populated-v4 plus one empty-spool prefix must resume every missing suffix table.' );
 $v5_complete_spool_prefix = source_boundary_migration_fake( true, 5 );
 $v5_complete_spool_prefix->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'initializing', 'no', 5 );
 $v5_complete_spool_prefix_tables = Free_Library_Source_Boundary_Storage::table_names();
 $v5_complete_spool_prefix->table_row_counts[ $v5_complete_spool_prefix_tables['source_objects'] ] = 1;
 $v5_complete_spool_prefix_result = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $v5_complete_spool_prefix_result['status'] && 10 === $v5_complete_spool_prefix->dbdelta_calls && 'ready' === unserialize( $v5_complete_spool_prefix->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'A complete exact v5 spool prefix must append the empty v6 through v11 suffixes and finish its marker transition.' );
+source_boundary_migration_assert( 'applied' === $v5_complete_spool_prefix_result['status'] && 19 === $v5_complete_spool_prefix->dbdelta_calls && 'ready' === unserialize( $v5_complete_spool_prefix->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'A complete exact v5 spool prefix must append the empty v6 through v11 suffixes and finish its marker transition.' );
 $v5_populated_spool = source_boundary_migration_fake( true, 5 );
 $v5_populated_spool->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'initializing', 'no', 5 );
 $v5_populated_spool->remove_table( 'source_scan_spool_entries' );
@@ -683,13 +699,13 @@ $valid_v3->options_rows['free_library_source_boundary_schema'] = source_boundary
 $valid_v3->seed_v3_scan_row( array( 'id' => 1, 'scan_id' => 20, 'source_object_id' => 8, 'source_object_observation_revision' => 1, 'entry_state' => 'observed', 'evidence_fingerprint' => str_repeat( 'e', 64 ), 'reason_code' => null, 'created_at' => '2026-08-25 12:00:00' ), array( 'id' => 8, 'object_uuid' => 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' ) );
 $valid_upgrade = Free_Library_Source_Boundary_Migration::apply( true );
 $expected_entry_fingerprint = hash( 'sha256', "free-library/source-scan-entry/v1\0aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" );
-source_boundary_migration_assert( 'applied' === $valid_upgrade['status'] && 11 === unserialize( $valid_v3->options_rows['free_library_source_boundary_schema']['option_value'] )['schema_version'] && hash_equals( $expected_entry_fingerprint, $valid_v3->scan_rows[0]['entry_fingerprint'] ?? '' ), 'A populated valid v3 row must backfill the exact domain-separated fingerprint and promote to v11.' );
+source_boundary_migration_assert( 'applied' === $valid_upgrade['status'] && 12 === unserialize( $valid_v3->options_rows['free_library_source_boundary_schema']['option_value'] )['schema_version'] && hash_equals( $expected_entry_fingerprint, $valid_v3->scan_rows[0]['entry_fingerprint'] ?? '' ), 'A populated valid v3 row must backfill the exact domain-separated fingerprint and promote to v11.' );
 $retry_v3 = source_boundary_migration_fake( true, 3 );
 $retry_v3->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'ready', 'no', 3 );
 $retry_v3->seed_v3_scan_row( array( 'id' => 1, 'scan_id' => 20, 'source_object_id' => 8, 'source_object_observation_revision' => 1, 'entry_state' => 'observed', 'evidence_fingerprint' => str_repeat( 'e', 64 ), 'reason_code' => null, 'created_at' => '2026-08-25 12:00:00' ), array( 'id' => 8, 'object_uuid' => 'abababab-abab-4bab-8bab-abababababab' ) );
 $retry_v3->alter_failure = true;
 $retry_v3_first = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'incomplete_retryable' === $retry_v3_first['status'] && 11 === unserialize( $retry_v3->options_rows['free_library_source_boundary_schema']['option_value'] )['schema_version'] && 'initializing' === unserialize( $retry_v3->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'A failed v3 transform must retain the exact v11 initializing checkpoint.' );
+source_boundary_migration_assert( 'incomplete_retryable' === $retry_v3_first['status'] && 12 === unserialize( $retry_v3->options_rows['free_library_source_boundary_schema']['option_value'] )['schema_version'] && 'initializing' === unserialize( $retry_v3->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'A failed v3 transform must retain the exact v11 initializing checkpoint.' );
 $retry_v3->alter_failure = false;
 $retry_v3_second = Free_Library_Source_Boundary_Migration::apply( true );
 source_boundary_migration_assert( 'applied' === $retry_v3_second['status'] && 'ready' === unserialize( $retry_v3->options_rows['free_library_source_boundary_schema']['option_value'] )['status'] && 64 === strlen( $retry_v3->scan_rows[0]['entry_fingerprint'] ?? '' ), 'A later process must re-prove and resume a v3 transform after the marker already advanced to v9 initializing.' );
@@ -722,7 +738,7 @@ $retry_v4->set_column_nullability( 'source_scan_entries', 'entry_fingerprint', t
 $retry_v4->seed_v3_scan_row( array( 'id' => 1, 'scan_id' => 20, 'entry_fingerprint' => null, 'source_object_id' => 8, 'source_object_observation_revision' => 1, 'entry_state' => 'observed', 'evidence_fingerprint' => str_repeat( 'e', 64 ), 'reason_code' => null, 'created_at' => '2026-08-25 12:00:00' ), array( 'id' => 8, 'object_uuid' => 'bcbcbcbc-bcbc-4cbc-8cbc-bcbcbcbcbcbc' ) );
 $retry_v4->alter_failure = true;
 $retry_v4_first = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'incomplete_retryable' === $retry_v4_first['status'] && 11 === unserialize( $retry_v4->options_rows['free_library_source_boundary_schema']['option_value'] )['schema_version'] && 'initializing' === unserialize( $retry_v4->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'A failed retained v4 stage must keep the v11 initializing checkpoint.' );
+source_boundary_migration_assert( 'incomplete_retryable' === $retry_v4_first['status'] && 12 === unserialize( $retry_v4->options_rows['free_library_source_boundary_schema']['option_value'] )['schema_version'] && 'initializing' === unserialize( $retry_v4->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'A failed retained v4 stage must keep the v11 initializing checkpoint.' );
 $retry_v4->alter_failure = false;
 $retry_v4_second = Free_Library_Source_Boundary_Migration::apply( true );
 source_boundary_migration_assert( 'applied' === $retry_v4_second['status'] && 'ready' === unserialize( $retry_v4->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'A later process must resume a finite v4 backfill/index stage from a v5 initializing marker.' );
@@ -800,26 +816,26 @@ $legacy_ready = source_boundary_migration_fake( true, 1 );
 $legacy_ready->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'ready', 'no', 1 );
 source_boundary_migration_assert( 'upgrade_available' === Free_Library_Source_Boundary_Migration::preflight()['status'], 'An exact v1 schema and v1 ready marker must preflight as upgrade_available.' );
 $legacy_upgrade = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $legacy_upgrade['status'] && 21 === $legacy_ready->dbdelta_calls, 'An exact v1 ready installation must upgrade all twenty-one tables.' );
+source_boundary_migration_assert( 'applied' === $legacy_upgrade['status'] && 28 === $legacy_ready->dbdelta_calls, 'An exact v1 ready installation must upgrade all twenty-eight tables.' );
 source_boundary_migration_assert( source_boundary_migration_ready_marker()['option_value'] === $legacy_ready->options_rows['free_library_source_boundary_schema']['option_value'], 'A v1 upgrade must finish with the exact v10 ready marker.' );
 $legacy_initializing = source_boundary_migration_fake( true, 1 );
 $legacy_initializing->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'initializing', 'no', 1 );
 source_boundary_migration_assert( 'upgrade_available' === Free_Library_Source_Boundary_Migration::preflight()['status'], 'An exact v1 initializing marker must remain an upgrade candidate.' );
 $legacy_resume = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $legacy_resume['status'] && 21 === $legacy_initializing->dbdelta_calls, 'A v1 initializing marker must resume into v11.' );
+source_boundary_migration_assert( 'applied' === $legacy_resume['status'] && 28 === $legacy_initializing->dbdelta_calls, 'A v1 initializing marker must resume into v11.' );
 
 $v2_ready_upgrade = source_boundary_migration_fake( true, 2 );
 $v2_ready_upgrade->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'ready', 'no', 2 );
 source_boundary_migration_assert( 'upgrade_available' === Free_Library_Source_Boundary_Migration::preflight()['status'], 'An exact v2 schema and v2 ready marker must preflight as upgrade_available.' );
 $v2_upgrade = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $v2_upgrade['status'] && 21 === $v2_ready_upgrade->dbdelta_calls, 'An exact v2 ready installation must upgrade all twenty-one tables.' );
+source_boundary_migration_assert( 'applied' === $v2_upgrade['status'] && 28 === $v2_ready_upgrade->dbdelta_calls, 'An exact v2 ready installation must upgrade all twenty-eight tables.' );
 source_boundary_migration_assert( source_boundary_migration_ready_marker()['option_value'] === $v2_ready_upgrade->options_rows['free_library_source_boundary_schema']['option_value'], 'A v2 upgrade must finish with the exact v10 ready marker.' );
 
 $v2_initializing_upgrade = source_boundary_migration_fake( true, 2 );
 $v2_initializing_upgrade->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'initializing', 'no', 2 );
 source_boundary_migration_assert( 'upgrade_available' === Free_Library_Source_Boundary_Migration::preflight()['status'], 'An exact v2 initializing marker must remain an upgrade candidate.' );
 $v2_initializing_resume = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $v2_initializing_resume['status'] && 21 === $v2_initializing_upgrade->dbdelta_calls, 'A v2 initializing marker must resume into v11.' );
+source_boundary_migration_assert( 'applied' === $v2_initializing_resume['status'] && 28 === $v2_initializing_upgrade->dbdelta_calls, 'A v2 initializing marker must resume into v11.' );
 
 // A legacy marker beside the complete current schema is a marker-only upgrade,
 // but a partially present v2 surface is repair work rather than a clean upgrade.
@@ -880,12 +896,12 @@ $current_prefix->options_rows['free_library_source_boundary_schema'] = source_bo
 $current_prefix->remove_table( 'source_scan_duplicate_candidates' );
 source_boundary_migration_assert( 'upgrade_available' === Free_Library_Source_Boundary_Migration::preflight()['status'], 'An exact v6 analysis prefix beneath a v6 initializing marker must preflight as resumable.' );
 $current_prefix_result = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $current_prefix_result['status'] && 9 === $current_prefix->dbdelta_calls && array( 'source_scan_duplicate_candidates', 'source_import_reviews', 'source_import_review_entries', 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests' ) === $current_prefix_result['writes']['tables'], 'An exact initializing v6 prefix must resume through its pending analysis, v7 review, v8 application, v9 proof, v10 retention, and v11 cleanup-request declarations.' );
+source_boundary_migration_assert( 'applied' === $current_prefix_result['status'] && 18 === $current_prefix->dbdelta_calls && array( 'source_scan_duplicate_candidates', 'source_import_reviews', 'source_import_review_entries', 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests', 'source_objects', 'source_scan_sessions', 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ) === $current_prefix_result['writes']['tables'], 'An exact initializing v6 prefix must resume through its pending analysis, v7 review, v8 application, v9 proof, v10 retention, and v11 cleanup-request declarations.' );
 $current_first_analysis_prefix = source_boundary_migration_fake( true, 6 );
 $current_first_analysis_prefix->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'initializing', 'no', 6 );
 $current_first_analysis_prefix->remove_table( 'source_scan_duplicate_candidates' );
 $current_first_analysis_result = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $current_first_analysis_result['status'] && 9 === $current_first_analysis_prefix->dbdelta_calls && array( 'source_scan_duplicate_candidates', 'source_import_reviews', 'source_import_review_entries', 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests' ) === $current_first_analysis_result['writes']['tables'], 'An exact initializing v6 prefix with only the first analysis table present must append the remaining v6 through v11 suffixes.' );
+source_boundary_migration_assert( 'applied' === $current_first_analysis_result['status'] && 18 === $current_first_analysis_prefix->dbdelta_calls && array( 'source_scan_duplicate_candidates', 'source_import_reviews', 'source_import_review_entries', 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests', 'source_objects', 'source_scan_sessions', 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ) === $current_first_analysis_result['writes']['tables'], 'An exact initializing v6 prefix with only the first analysis table present must append the remaining v6 through v11 suffixes.' );
 $current_nonprefix_analysis = source_boundary_migration_fake( true, 6 );
 $current_nonprefix_analysis->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'initializing', 'no', 6 );
 $current_nonprefix_analysis->remove_table( 'source_scan_entry_analyses' );
@@ -911,7 +927,7 @@ $v6_ready_populated_analysis->options_rows['free_library_source_boundary_schema'
 $v6_ready_populated_tables = Free_Library_Source_Boundary_Storage::table_names();
 $v6_ready_populated_analysis->table_row_counts[ $v6_ready_populated_tables['source_scan_entry_analyses'] ] = 1;
 $v6_ready_populated_result = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $v6_ready_populated_result['status'] && array( 'source_import_reviews', 'source_import_review_entries', 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests' ) === $v6_ready_populated_result['writes']['tables'] && 8 === $v6_ready_populated_analysis->dbdelta_calls && 'ready' === unserialize( $v6_ready_populated_analysis->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'A populated exact v6 ready predecessor must advance its marker before appending the empty v7 through v11 suffixes.' );
+source_boundary_migration_assert( 'applied' === $v6_ready_populated_result['status'] && array( 'source_import_reviews', 'source_import_review_entries', 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests', 'source_objects', 'source_scan_sessions', 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ) === $v6_ready_populated_result['writes']['tables'] && 17 === $v6_ready_populated_analysis->dbdelta_calls && 'ready' === unserialize( $v6_ready_populated_analysis->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'A populated exact v6 ready predecessor must advance its marker before appending the empty v7 through v11 suffixes.' );
 $legacy_marker_populated_analysis = source_boundary_migration_fake( true, 6 );
 $legacy_marker_populated_analysis->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'ready', 'no', 1 );
 $legacy_marker_populated_tables = Free_Library_Source_Boundary_Storage::table_names();
@@ -948,14 +964,14 @@ $current_populated_prefix->remove_table( 'source_scan_duplicate_candidates' );
 $current_populated_tables = Free_Library_Source_Boundary_Storage::table_names();
 $current_populated_prefix->table_row_counts[ $current_populated_tables['source_objects'] ] = 1;
 $current_populated_result = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $current_populated_result['status'] && 9 === $current_populated_prefix->dbdelta_calls && 'ready' === unserialize( $current_populated_prefix->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'An exact v6 predecessor with an empty analysis prefix may resume while preserving predecessor rows.' );
+source_boundary_migration_assert( 'applied' === $current_populated_result['status'] && 18 === $current_populated_prefix->dbdelta_calls && 'ready' === unserialize( $current_populated_prefix->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'An exact v6 predecessor with an empty analysis prefix may resume while preserving predecessor rows.' );
 $v3_partial = source_boundary_migration_fake( true, 3 );
 $v3_partial->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'initializing', 'no', 3 );
 $v3_partial->remove_table( 'source_scan_entries' );
 $v3_partial_tables = Free_Library_Source_Boundary_Storage::table_names();
 $v3_partial->table_row_counts[ $v3_partial_tables['source_objects'] ] = 1;
 $v3_partial_resume = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $v3_partial_resume['status'] && 13 === $v3_partial->dbdelta_calls && array( 'source_scan_entries', 'source_scan_spools', 'source_scan_spool_entries', 'source_scan_entry_analyses', 'source_scan_duplicate_candidates', 'source_import_reviews', 'source_import_review_entries', 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests' ) === $v3_partial_resume['writes']['tables'], 'A populated v3 missing-final-table checkpoint must create the retained v3 table, transform it, and append the v5 through v11 tables.' );
+source_boundary_migration_assert( 'applied' === $v3_partial_resume['status'] && 22 === $v3_partial->dbdelta_calls && array( 'source_scan_entries', 'source_scan_spools', 'source_scan_spool_entries', 'source_scan_entry_analyses', 'source_scan_duplicate_candidates', 'source_import_reviews', 'source_import_review_entries', 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests', 'source_objects', 'source_scan_sessions', 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ) === $v3_partial_resume['writes']['tables'], 'A populated v3 missing-final-table checkpoint must create the retained v3 table, transform it, and append the v5 through v11 tables.' );
 
 // A v7 transition may append only the ordered v8 application table over an
 // exact v7 predecessor. The marker is advanced before DDL, while a complete
@@ -978,11 +994,11 @@ $v7_header_only->remove_table( 'source_import_review_entries' );
 $v7_header_only->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'initializing', 'no', 7 );
 source_boundary_migration_assert( 'upgrade_available' === Free_Library_Source_Boundary_Migration::preflight()['status'], 'A v7 initializing header-only review suffix must preflight as resumable.' );
 $v7_header_only_result = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $v7_header_only_result['status'] && 7 === $v7_header_only->dbdelta_calls && array( 'source_import_review_entries', 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests' ) === $v7_header_only_result['writes']['tables'] && 'ready' === unserialize( $v7_header_only->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'A v7 initializing header-only suffix must append the review-entry, application, proof, retention, and cleanup-request tables before finalizing.' );
+source_boundary_migration_assert( 'applied' === $v7_header_only_result['status'] && 16 === $v7_header_only->dbdelta_calls && array( 'source_import_review_entries', 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests', 'source_objects', 'source_scan_sessions', 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ) === $v7_header_only_result['writes']['tables'] && 'ready' === unserialize( $v7_header_only->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'A v7 initializing header-only suffix must append the review-entry, application, proof, retention, and cleanup-request tables before finalizing.' );
 $v7_both_empty = source_boundary_migration_fake( true, 7 );
 $v7_both_empty->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'initializing', 'no', 7 );
 $v7_both_empty_result = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $v7_both_empty_result['status'] && 6 === $v7_both_empty->dbdelta_calls && array( 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests' ) === $v7_both_empty_result['writes']['tables'] && 'ready' === unserialize( $v7_both_empty->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'A complete v7 predecessor must append the empty application, proof, retention, and cleanup-request tables before finalizing its initializing marker.' );
+source_boundary_migration_assert( 'applied' === $v7_both_empty_result['status'] && 15 === $v7_both_empty->dbdelta_calls && array( 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests', 'source_objects', 'source_scan_sessions', 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ) === $v7_both_empty_result['writes']['tables'] && 'ready' === unserialize( $v7_both_empty->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'A complete v7 predecessor must append the empty application, proof, retention, and cleanup-request tables before finalizing its initializing marker.' );
 $v7_entry_only = source_boundary_migration_fake( true, 7 );
 $v7_entry_only->remove_table( 'source_import_reviews' );
 $v7_entry_only->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'initializing', 'no', 7 );
@@ -1026,7 +1042,7 @@ $v7_ready_populated_tables = Free_Library_Source_Boundary_Storage::table_names()
 $v7_ready_populated->table_row_counts[ $v7_ready_populated_tables['source_import_reviews'] ] = 1;
 $v7_ready_populated->table_row_counts[ $v7_ready_populated_tables['source_import_review_entries'] ] = 1;
 $v7_ready_populated_result = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $v7_ready_populated_result['status'] && 6 === $v7_ready_populated->dbdelta_calls && array( 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests' ) === $v7_ready_populated_result['writes']['tables'] && 'ready' === unserialize( $v7_ready_populated->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'A populated exact v7 ready predecessor must append the empty v8 application, v9 proof, v10 retention, and v11 cleanup-request tables.' );
+source_boundary_migration_assert( 'applied' === $v7_ready_populated_result['status'] && 15 === $v7_ready_populated->dbdelta_calls && array( 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests', 'source_objects', 'source_scan_sessions', 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ) === $v7_ready_populated_result['writes']['tables'] && 'ready' === unserialize( $v7_ready_populated->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'A populated exact v7 ready predecessor must append the empty v8 application, v9 proof, v10 retention, and v11 cleanup-request tables.' );
 
 $v7_ready_premarker_drift = source_boundary_migration_fake( true, 8 );
 $v7_ready_premarker_drift->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'ready', 'no', 7 );
@@ -1037,7 +1053,7 @@ source_boundary_migration_assert( 'repair_required' === $v7_ready_premarker_resu
 $v8_complete_empty = source_boundary_migration_fake( true, 8 );
 $v8_complete_empty->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'initializing', 'no', 8 );
 $v8_complete_empty_result = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $v8_complete_empty_result['status'] && 5 === $v8_complete_empty->dbdelta_calls && array( 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests' ) === $v8_complete_empty_result['writes']['tables'] && 11 === unserialize( $v8_complete_empty->options_rows['free_library_source_boundary_schema']['option_value'] )['schema_version'] && 'ready' === unserialize( $v8_complete_empty->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'A complete empty v8 application table must first complete its historical marker and then append the v9 proof, v10 retention, and v11 cleanup-request suffixes.' );
+source_boundary_migration_assert( 'applied' === $v8_complete_empty_result['status'] && 14 === $v8_complete_empty->dbdelta_calls && array( 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests', 'source_objects', 'source_scan_sessions', 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ) === $v8_complete_empty_result['writes']['tables'] && 12 === unserialize( $v8_complete_empty->options_rows['free_library_source_boundary_schema']['option_value'] )['schema_version'] && 'ready' === unserialize( $v8_complete_empty->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'A complete empty v8 application table must first complete its historical marker and then append the v9 proof, v10 retention, and v11 cleanup-request suffixes.' );
 
 $v8_nonempty = source_boundary_migration_fake( true, 8 );
 $v8_nonempty->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'initializing', 'no', 8 );
@@ -1063,7 +1079,7 @@ $v8_ready_populated->options_rows['free_library_source_boundary_schema'] = sourc
 $v8_ready_populated_tables = Free_Library_Source_Boundary_Storage::table_names();
 $v8_ready_populated->table_row_counts[ $v8_ready_populated_tables['source_import_applications'] ] = 1;
 $v8_ready_populated_result = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $v8_ready_populated_result['status'] && 5 === $v8_ready_populated->dbdelta_calls && array( 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests' ) === $v8_ready_populated_result['writes']['tables'] && 11 === unserialize( $v8_ready_populated->options_rows['free_library_source_boundary_schema']['option_value'] )['schema_version'], 'A populated exact v8 ready predecessor must append only the empty v9 proof, v10 retention, and v11 cleanup-request suffixes.' );
+source_boundary_migration_assert( 'applied' === $v8_ready_populated_result['status'] && 14 === $v8_ready_populated->dbdelta_calls && array( 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests', 'source_objects', 'source_scan_sessions', 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ) === $v8_ready_populated_result['writes']['tables'] && 12 === unserialize( $v8_ready_populated->options_rows['free_library_source_boundary_schema']['option_value'] )['schema_version'], 'A populated exact v8 ready predecessor must append only the empty v9 proof, v10 retention, and v11 cleanup-request suffixes.' );
 
 $v9_initializing_populated_proof = source_boundary_migration_fake( true, 9 );
 $v9_initializing_populated_proof->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'initializing', 'no', 9 );
@@ -1095,7 +1111,7 @@ $v9_ready_populated_tables = Free_Library_Source_Boundary_Storage::table_names()
 $v9_ready_populated->table_row_counts[ $v9_ready_populated_tables['source_import_applications'] ] = 1;
 $v9_ready_populated->table_row_counts[ $v9_ready_populated_tables['direct_source_delivery_proofs'] ] = 1;
 $v9_ready_populated_result = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $v9_ready_populated_result['status'] && array( 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests' ) === $v9_ready_populated_result['writes']['tables'] && 1 === $v9_ready_populated->table_row_counts[ $v9_ready_populated_tables['source_import_applications'] ] && 1 === $v9_ready_populated->table_row_counts[ $v9_ready_populated_tables['direct_source_delivery_proofs'] ] && 11 === unserialize( $v9_ready_populated->options_rows['free_library_source_boundary_schema']['option_value'] )['schema_version'], 'A populated exact v9 predecessor must preserve application/proof rows and append only ADR-0051 retention plus ADR-0054 cleanup-request tables.' );
+source_boundary_migration_assert( 'applied' === $v9_ready_populated_result['status'] && array( 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests', 'source_objects', 'source_scan_sessions', 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ) === $v9_ready_populated_result['writes']['tables'] && 1 === $v9_ready_populated->table_row_counts[ $v9_ready_populated_tables['source_import_applications'] ] && 1 === $v9_ready_populated->table_row_counts[ $v9_ready_populated_tables['direct_source_delivery_proofs'] ] && 12 === unserialize( $v9_ready_populated->options_rows['free_library_source_boundary_schema']['option_value'] )['schema_version'], 'A populated exact v9 predecessor must preserve application/proof rows and append only ADR-0051 retention plus ADR-0054 cleanup-request tables.' );
 
 $v10_cases_prefix = source_boundary_migration_fake( true, 9 );
 $v10_cases_prefix->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'initializing', 'no', 10 );
@@ -1104,7 +1120,7 @@ $v10_cases_prefix_first = Free_Library_Source_Boundary_Migration::apply( true );
 source_boundary_migration_assert( 'incomplete_retryable' === $v10_cases_prefix_first['status'] && array( 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews' ) === $v10_cases_prefix_first['writes']['tables'] && 'initializing' === unserialize( $v10_cases_prefix->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'A v10 initializing marker must retain an exact empty cases-only prefix after interrupted DDL.' );
 $v10_cases_prefix->dbdelta_partial = false;
 $v10_cases_prefix_second = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $v10_cases_prefix_second['status'] && array( 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests' ) === $v10_cases_prefix_second['writes']['tables'], 'A retained v10 cases-only prefix must append evidence, reviews, then the cleanup request in order.' );
+source_boundary_migration_assert( 'applied' === $v10_cases_prefix_second['status'] && array( 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests', 'source_objects', 'source_scan_sessions', 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ) === $v10_cases_prefix_second['writes']['tables'], 'A retained v10 cases-only prefix must append evidence, reviews, then the cleanup request in order.' );
 
 $v10_nonprefix = source_boundary_migration_fake( true, 9 );
 $v10_nonprefix->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'initializing', 'no', 10 );
@@ -1130,12 +1146,12 @@ $v10_ready_populated->options_rows['free_library_source_boundary_schema'] = sour
 $v10_ready_populated_tables = Free_Library_Source_Boundary_Storage::table_names();
 $v10_ready_populated->table_row_counts[ $v10_ready_populated_tables['source_retention_cases'] ] = 1;
 $v10_ready_populated_result = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $v10_ready_populated_result['status'] && array( 'managed_blob_cleanup_requests' ) === $v10_ready_populated_result['writes']['tables'] && 1 === $v10_ready_populated->table_row_counts[ $v10_ready_populated_tables['source_retention_cases'] ] && 11 === unserialize( $v10_ready_populated->options_rows['free_library_source_boundary_schema']['option_value'] )['schema_version'], 'A populated exact v10 predecessor must preserve retention rows while appending only the v11 cleanup-request table.' );
+source_boundary_migration_assert( 'applied' === $v10_ready_populated_result['status'] && array( 'managed_blob_cleanup_requests', 'source_objects', 'source_scan_sessions', 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ) === $v10_ready_populated_result['writes']['tables'] && 1 === $v10_ready_populated->table_row_counts[ $v10_ready_populated_tables['source_retention_cases'] ] && 12 === unserialize( $v10_ready_populated->options_rows['free_library_source_boundary_schema']['option_value'] )['schema_version'], 'A populated exact v10 predecessor must preserve retention rows while appending only the v11 cleanup-request table.' );
 
 $v11_empty_resume = source_boundary_migration_fake( true, 11 );
 $v11_empty_resume->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'initializing', 'no', 11 );
 $v11_empty_resume_result = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $v11_empty_resume_result['status'] && array() === $v11_empty_resume_result['writes']['tables'], 'An exact empty v11 cleanup-request table beneath an initializing marker must resume without reissuing DDL.' );
+source_boundary_migration_assert( 'applied' === $v11_empty_resume_result['status'] && array( 'source_objects', 'source_scan_sessions', 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ) === $v11_empty_resume_result['writes']['tables'] && 12 === unserialize( $v11_empty_resume->options_rows['free_library_source_boundary_schema']['option_value'] )['schema_version'], 'An exact empty v11 cleanup-request table beneath an initializing marker must resume the link-model DDL and finish the v12 marker.' );
 
 $v10_premature_v11 = source_boundary_migration_fake( true, 11 );
 $v10_premature_v11->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'ready', 'no', 10 );
@@ -1171,7 +1187,126 @@ $v11_ready_drift_marker = $v11_ready_drift->options_rows['free_library_source_bo
 $v11_ready_drift_result = Free_Library_Source_Boundary_Migration::apply( true );
 source_boundary_migration_assert( 'repair_required' === $v11_ready_drift_result['status'] && 0 === $v11_ready_drift->dbdelta_calls && $v11_ready_drift_marker === $v11_ready_drift->options_rows['free_library_source_boundary_schema']['option_value'], 'A current v11 ready marker beside a missing cleanup-request table must remain write-free repair work.' );
 
-// Invalid/autoloaded markers and lock/database uncertainty fail closed.
+// A v11 surface whose observation table drifted to another engine is repair
+// work: the v12 predicate must not treat the missing evidence columns as a
+// resumable upgrade and must leave the marker and every table untouched.
+$v11_wrong_engine = source_boundary_migration_fake( true, 11 );
+$v11_wrong_engine->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'ready', 'no', 11 );
+$v11_wrong_engine_tables = Free_Library_Source_Boundary_Storage::table_names();
+$v11_wrong_engine->engines[ $v11_wrong_engine_tables['source_objects'] ] = 'MyISAM';
+$v11_wrong_engine_marker = $v11_wrong_engine->options_rows['free_library_source_boundary_schema']['option_value'];
+$v11_wrong_engine_result = Free_Library_Source_Boundary_Migration::apply( true );
+source_boundary_migration_assert( 'repair_required' === $v11_wrong_engine_result['status'] && 0 === $v11_wrong_engine->dbdelta_calls && $v11_wrong_engine_marker === $v11_wrong_engine->options_rows['free_library_source_boundary_schema']['option_value'], 'A v11 surface with a non-InnoDB observation table must stop write-free as repair work.' );
+
+// ADR-0175 appends seven relations and two observation columns over a
+// populated exact v11 surface. Its resumable v12 crash shape is the exact
+// empty link-model suffix, never a populated one.
+$v11_ready_populated = source_boundary_migration_fake( true, 11 );
+$v11_ready_populated->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'ready', 'no', 11 );
+$v11_ready_populated_tables = Free_Library_Source_Boundary_Storage::table_names();
+$v11_ready_populated->table_row_counts[ $v11_ready_populated_tables['source_objects'] ] = 1;
+$v11_ready_populated->table_row_counts[ $v11_ready_populated_tables['source_scan_sessions'] ] = 1;
+$v11_ready_populated->table_row_counts[ $v11_ready_populated_tables['managed_blob_cleanup_requests'] ] = 1;
+$v11_ready_populated_result = Free_Library_Source_Boundary_Migration::apply( true );
+source_boundary_migration_assert( 'applied' === $v11_ready_populated_result['status'] && array( 'source_objects', 'source_scan_sessions', 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ) === $v11_ready_populated_result['writes']['tables'] && 1 === $v11_ready_populated->table_row_counts[ $v11_ready_populated_tables['source_objects'] ] && 1 === $v11_ready_populated->table_row_counts[ $v11_ready_populated_tables['source_scan_sessions'] ] && 1 === $v11_ready_populated->table_row_counts[ $v11_ready_populated_tables['managed_blob_cleanup_requests'] ] && 12 === unserialize( $v11_ready_populated->options_rows['free_library_source_boundary_schema']['option_value'] )['schema_version'], 'A populated exact v11 predecessor must preserve observation and cleanup rows while adding the link-model columns and tables.' );
+source_boundary_migration_assert( isset( $v11_ready_populated->columns[ $v11_ready_populated_tables['source_objects'] ]['provider_file_id'], $v11_ready_populated->columns[ $v11_ready_populated_tables['source_objects'] ]['local_identity'], $v11_ready_populated->columns[ $v11_ready_populated_tables['source_objects'] ]['sample_fingerprint'], $v11_ready_populated->columns[ $v11_ready_populated_tables['source_scan_sessions'] ]['active_source_id'] ), 'The v12 upgrade must add the three object evidence columns and the session active-source column.' );
+$v11_ready_populated_session_indexes = array_map( static function ( $row ) { return (string) ( $row['Key_name'] ?? '' ); }, $v11_ready_populated->indexes[ $v11_ready_populated_tables['source_scan_sessions'] ] ?? array() );
+$v11_ready_populated_object_indexes  = array_map( static function ( $row ) { return (string) ( $row['Key_name'] ?? '' ); }, $v11_ready_populated->indexes[ $v11_ready_populated_tables['source_objects'] ] ?? array() );
+source_boundary_migration_assert( in_array( 'active_source', $v11_ready_populated_session_indexes, true ) && in_array( 'source_provider_file', $v11_ready_populated_object_indexes, true ) && in_array( 'source_local_identity', $v11_ready_populated_object_indexes, true ) && in_array( 'source_size_sample', $v11_ready_populated_object_indexes, true ), 'The v12 upgrade must add the observation indexes to both existing relations.' );
+
+$v12_empty_resume = source_boundary_migration_fake( true, 12 );
+$v12_empty_resume->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'initializing', 'no', 12 );
+$v12_empty_resume_result = Free_Library_Source_Boundary_Migration::apply( true );
+source_boundary_migration_assert( 'applied' === $v12_empty_resume_result['status'] && array() === $v12_empty_resume_result['writes']['tables'] && 'ready' === unserialize( $v12_empty_resume->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'A complete empty v12 surface beneath an initializing marker must resume without reissuing DDL.' );
+
+$v11_premature_v12 = source_boundary_migration_fake( true, 12 );
+$v11_premature_v12->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'ready', 'no', 11 );
+$v11_premature_v12_marker = $v11_premature_v12->options_rows['free_library_source_boundary_schema']['option_value'];
+$v11_premature_v12_result = Free_Library_Source_Boundary_Migration::apply( true );
+source_boundary_migration_assert( 'repair_required' === $v11_premature_v12_result['status'] && 0 === $v11_premature_v12->dbdelta_calls && $v11_premature_v12_marker === $v11_premature_v12->options_rows['free_library_source_boundary_schema']['option_value'], 'A v11 ready marker beside premature v12 tables must remain write-free repair work.' );
+
+$v12_nonempty_link = source_boundary_migration_fake( true, 11 );
+$v12_nonempty_link->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'initializing', 'no', 12 );
+$v12_nonempty_link->install_schema( 12 );
+$v12_nonempty_link_tables = Free_Library_Source_Boundary_Storage::table_names();
+$v12_nonempty_link->table_row_counts[ $v12_nonempty_link_tables['source_version_links'] ] = 1;
+$v12_nonempty_link_marker = $v12_nonempty_link->options_rows['free_library_source_boundary_schema']['option_value'];
+$v12_nonempty_link_result = Free_Library_Source_Boundary_Migration::apply( true );
+source_boundary_migration_assert( 'repair_required' === $v12_nonempty_link_result['status'] && 0 === $v12_nonempty_link->dbdelta_calls && $v12_nonempty_link_marker === $v12_nonempty_link->options_rows['free_library_source_boundary_schema']['option_value'], 'A nonempty v12 link table must remain write-free repair work.' );
+
+$v12_ready_drift = source_boundary_migration_fake( true, 11 );
+$v12_ready_drift->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'ready', 'no', 12 );
+$v12_ready_drift_marker = $v12_ready_drift->options_rows['free_library_source_boundary_schema']['option_value'];
+$v12_ready_drift_result = Free_Library_Source_Boundary_Migration::apply( true );
+source_boundary_migration_assert( 'repair_required' === $v12_ready_drift_result['status'] && 0 === $v12_ready_drift->dbdelta_calls && $v12_ready_drift_marker === $v12_ready_drift->options_rows['free_library_source_boundary_schema']['option_value'], 'A current v12 ready marker beside a missing link-model table must remain write-free repair work.' );
+
+// A populated historical predecessor restored from the current surface keeps
+// the v12 evidence columns and indexes on the two changed relations. Preflight
+// must still recognise each supported checkpoint, and apply must finish it.
+foreach ( array( 4, 5, 8 ) as $restored_version ) {
+    $restored      = source_boundary_migration_fake( true, 12 );
+    $restored_keys = Free_Library_Source_Boundary_Storage::table_names();
+    $restored_v    = Free_Library_Source_Boundary_Storage::schema_descriptor( $restored_version );
+    foreach ( array_diff( array_keys( $restored_keys ), array_keys( $restored_v['tables'] ) ) as $later_logical ) {
+        $restored->remove_table( $later_logical );
+    }
+    $restored->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'ready', 'no', $restored_version );
+    $restored->table_row_counts[ $restored_keys['source_objects'] ]       = 1;
+    $restored->table_row_counts[ $restored_keys['source_scan_sessions'] ] = 1;
+    source_boundary_migration_assert( 'upgrade_available' === Free_Library_Source_Boundary_Migration::preflight()['status'], "A populated exact v{$restored_version} ready predecessor must preflight as upgrade_available." );
+    $restored_result = Free_Library_Source_Boundary_Migration::apply( true );
+    source_boundary_migration_assert( 'applied' === $restored_result['status'] && 'ready' === unserialize( $restored->options_rows['free_library_source_boundary_schema']['option_value'] )['status'] && 12 === unserialize( $restored->options_rows['free_library_source_boundary_schema']['option_value'] )['schema_version'] && 'ready' === Free_Library_Source_Boundary_Storage::inspect()['schema_state'], "A populated exact v{$restored_version} ready predecessor must upgrade to the complete v12 boundary." );
+}
+
+// A retained v12 addition is known to a historical descriptor only by name, so
+// its definition must match the current descriptor: a malformed one is repair
+// work, reported before any marker change or DDL.
+$malformed      = source_boundary_migration_fake( true, 12 );
+$malformed_keys = Free_Library_Source_Boundary_Storage::table_names();
+foreach ( array_diff( array_keys( $malformed_keys ), array_keys( Free_Library_Source_Boundary_Storage::schema_descriptor( 8 )['tables'] ) ) as $later_logical ) {
+    $malformed->remove_table( $later_logical );
+}
+$malformed->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'ready', 'no', 8 );
+$malformed->table_row_counts[ $malformed_keys['source_objects'] ] = 1;
+$malformed->columns[ $malformed_keys['source_objects'] ]['provider_file_id']['Type'] = 'varchar(190)';
+$malformed_marker = $malformed->options_rows['free_library_source_boundary_schema']['option_value'];
+source_boundary_migration_assert( 'upgrade_available' !== Free_Library_Source_Boundary_Migration::preflight()['status'], 'A v8 predecessor with a malformed retained v12 column must not preflight as upgrade_available.' );
+$malformed_result = Free_Library_Source_Boundary_Migration::apply( true );
+source_boundary_migration_assert( 'applied' !== $malformed_result['status'] && 0 === $malformed->dbdelta_calls && $malformed_marker === $malformed->options_rows['free_library_source_boundary_schema']['option_value'], 'A v8 predecessor with a malformed retained v12 column must stay write-free.' );
+
+// dbDelta reports a failed CREATE without throwing. The v12 pass must stop at
+// the first table that does not read back, leaving an ordered prefix that the
+// next attempt resumes.
+$silent = source_boundary_migration_fake( true, 11 );
+$silent->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'ready', 'no', 11 );
+$silent_keys                 = Free_Library_Source_Boundary_Storage::table_names();
+$silent->dbdelta_skip_tables = array( $silent_keys['source_version_links'] );
+$silent_first                = Free_Library_Source_Boundary_Migration::apply( true );
+source_boundary_migration_assert( 'incomplete_retryable' === $silent_first['status'] && ! isset( $silent->tables[ $silent_keys['source_link_events'] ] ) && ! isset( $silent->tables[ $silent_keys['source_ignores'] ] ), 'A silently failed link-table CREATE must stop the v12 pass before any later table.' );
+source_boundary_migration_assert( 'ready' === ( $silent_first['table_report']['source_objects']['state'] ?? null ) && 'missing' === ( $silent_first['table_report']['source_version_links']['state'] ?? null ), 'A v12 pass that stops early must report the schema it left, not the one it started from.' );
+$silent->dbdelta_skip_tables = array();
+$silent_retry                = Free_Library_Source_Boundary_Migration::apply( true );
+source_boundary_migration_assert( 'applied' === $silent_retry['status'] && 12 === unserialize( $silent->options_rows['free_library_source_boundary_schema']['option_value'] )['schema_version'] && 'ready' === unserialize( $silent->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'The interrupted v12 pass must resume to a ready v12 boundary.' );
+
+// An exception from a later statement must not hide what the pass already
+// built: the report shows the schema as it stands.
+$thrown = source_boundary_migration_fake( true, 11 );
+$thrown->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'ready', 'no', 11 );
+$thrown->dbdelta_throw_on_call = 2;
+$thrown_result                 = Free_Library_Source_Boundary_Migration::apply( true );
+source_boundary_migration_assert( 'incomplete_retryable' === $thrown_result['status'] && 'ready' === ( $thrown_result['table_report']['source_objects']['state'] ?? null ), 'A v12 pass interrupted by an exception must report the tables it already changed as ready.' );
+
+// The same holds for a fresh install: a silently failed CREATE stops it at an
+// ordered prefix, the report shows that prefix, and a retry completes it.
+$fresh      = source_boundary_migration_fake();
+$fresh_keys = Free_Library_Source_Boundary_Storage::table_names();
+$fresh->dbdelta_skip_tables = array( $fresh_keys['source_link_events'] );
+$fresh_first                = Free_Library_Source_Boundary_Migration::apply( true );
+source_boundary_migration_assert( 'incomplete_retryable' === $fresh_first['status'] && ! isset( $fresh->tables[ $fresh_keys['source_folders'] ], $fresh->tables[ $fresh_keys['source_ignores'] ] ) && 'ready' === ( $fresh_first['table_report']['source_version_links']['state'] ?? null ) && 'missing' === ( $fresh_first['table_report']['source_link_events']['state'] ?? null ), 'A fresh install must stop at the first table that does not read back and report the prefix it left.' );
+$fresh->dbdelta_skip_tables = array();
+$fresh_retry                = Free_Library_Source_Boundary_Migration::apply( true );
+source_boundary_migration_assert( 'applied' === $fresh_retry['status'] && 'ready' === unserialize( $fresh->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'An interrupted fresh install must resume to a ready v12 boundary.' );
+
 foreach ( array(
     'malformed' => array( 'option_value' => serialize( array( 'schema_version' => 1 ) ), 'autoload' => 'no' ),
     'autoloaded' => array( 'option_value' => source_boundary_migration_ready_marker()['option_value'], 'autoload' => 'yes' ),
