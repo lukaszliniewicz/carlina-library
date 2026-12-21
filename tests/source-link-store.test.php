@@ -474,7 +474,7 @@ $restored = $restore_store->clear_missing( array( 'link_uuid' => $restore_uuid, 
 source_link_store_same( 'current', $restored['link']['link_state'], 'a restored file with the accepted content clears the missing mark despite a new change tag' );
 source_link_store_same( 4, $restored['link']['accepted_evidence']['observation_revision'], 'the cleared link adopts the object\'s current observation revision' );
 source_link_store_same( str_repeat( 'b', 64 ), $restored['link']['accepted_evidence']['etag_fingerprint'], 'the cleared link adopts the new change tag' );
-source_link_store_same( str_repeat( '2', 32 ), $restored['link']['accepted_evidence']['full_hash'], 'the cleared link keeps the full hash it had accepted' );
+source_link_store_same( str_repeat( '2', 32 ), $restored['link']['accepted_evidence']['full_hash'], 'the cleared link keeps the full hash of the accepted content, so a later full hash can still catch a sample false positive' );
 $restore_store->mark_missing( array( 'link_uuid' => $restore_uuid, 'expected_revision' => 3, 'scan_id' => 33, 'actor' => 7 ) );
 $restore_db->seed_object( 100, 5, 5 );
 $replaced = $restore_store->clear_missing( array( 'link_uuid' => $restore_uuid, 'expected_revision' => 4, 'evidence' => $evidence( 5, 42, str_repeat( 'b', 64 ), str_repeat( '1', 32 ), str_repeat( '3', 32 ) ), 'scan_id' => 34, 'actor' => 7 ) );

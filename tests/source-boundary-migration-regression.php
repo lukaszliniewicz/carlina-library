@@ -33,6 +33,7 @@ final class Source_Boundary_Migration_Fake_WPDB {
     public $query_failure_after_write = false;
     public $dbdelta_failure = false;
     public $dbdelta_skip_tables = array();
+    public $dbdelta_throw_on_call = 0;
     public $dbdelta_partial = false;
     public $cas_noop = false;
     public $scan_rows = array();
@@ -322,7 +323,7 @@ final class Source_Boundary_Migration_Fake_WPDB {
         $this->events[] = 'dbdelta';
         $this->dbdelta_calls++;
         $this->dbdelta_sql[] = $statement;
-        if ( $this->dbdelta_failure ) {
+        if ( $this->dbdelta_failure || $this->dbdelta_throw_on_call === $this->dbdelta_calls ) {
             throw new RuntimeException( 'dbDelta failure' );
         }
         if ( $this->dbdelta_partial && 1 < $this->dbdelta_calls ) {
@@ -1286,6 +1287,25 @@ source_boundary_migration_assert( 'ready' === ( $silent_first['table_report']['s
 $silent->dbdelta_skip_tables = array();
 $silent_retry                = Free_Library_Source_Boundary_Migration::apply( true );
 source_boundary_migration_assert( 'applied' === $silent_retry['status'] && 12 === unserialize( $silent->options_rows['free_library_source_boundary_schema']['option_value'] )['schema_version'] && 'ready' === unserialize( $silent->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'The interrupted v12 pass must resume to a ready v12 boundary.' );
+
+// An exception from a later statement must not hide what the pass already
+// built: the report shows the schema as it stands.
+$thrown = source_boundary_migration_fake( true, 11 );
+$thrown->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'ready', 'no', 11 );
+$thrown->dbdelta_throw_on_call = 2;
+$thrown_result                 = Free_Library_Source_Boundary_Migration::apply( true );
+source_boundary_migration_assert( 'incomplete_retryable' === $thrown_result['status'] && 'ready' === ( $thrown_result['table_report']['source_objects']['state'] ?? null ), 'A v12 pass interrupted by an exception must report the tables it already changed as ready.' );
+
+// The same holds for a fresh install: a silently failed CREATE stops it at an
+// ordered prefix, the report shows that prefix, and a retry completes it.
+$fresh      = source_boundary_migration_fake();
+$fresh_keys = Free_Library_Source_Boundary_Storage::table_names();
+$fresh->dbdelta_skip_tables = array( $fresh_keys['source_link_events'] );
+$fresh_first                = Free_Library_Source_Boundary_Migration::apply( true );
+source_boundary_migration_assert( 'incomplete_retryable' === $fresh_first['status'] && ! isset( $fresh->tables[ $fresh_keys['source_folders'] ], $fresh->tables[ $fresh_keys['source_ignores'] ] ) && 'ready' === ( $fresh_first['table_report']['source_version_links']['state'] ?? null ) && 'missing' === ( $fresh_first['table_report']['source_link_events']['state'] ?? null ), 'A fresh install must stop at the first table that does not read back and report the prefix it left.' );
+$fresh->dbdelta_skip_tables = array();
+$fresh_retry                = Free_Library_Source_Boundary_Migration::apply( true );
+source_boundary_migration_assert( 'applied' === $fresh_retry['status'] && 'ready' === unserialize( $fresh->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'An interrupted fresh install must resume to a ready v12 boundary.' );
 
 foreach ( array(
     'malformed' => array( 'option_value' => serialize( array( 'schema_version' => 1 ) ), 'autoload' => 'no' ),

@@ -359,14 +359,29 @@ final class Free_Library_Source_Boundary_Migration {
 					$report['errors'][]    = 'dbdelta_unavailable';
 					return $report;
 				}
-				foreach ( $sql as $statement ) {
+				foreach ( $sql as $logical_name => $statement ) {
 					dbDelta( $statement );
+					$report['writes']['tables'][] = $logical_name;
+					// dbDelta reports a failed statement without throwing. Stop at
+					// the first table that does not read back, so an interrupted
+					// install leaves the ordered prefix that a retry resumes.
+					$readback = Free_Library_Source_Boundary_Storage::inspect();
+					if ( 'ready' !== ( $readback['tables'][ $logical_name ]['state'] ?? null ) ) {
+						$report['schema_state'] = $readback['schema_state'];
+						$report['table_report'] = $readback['tables'];
+						$report['status']       = 'incomplete_retryable';
+						$report['phase_state']  = 'repair_required';
+						$report['errors'][]     = 'schema_verify_failed';
+						return $report;
+					}
 				}
-				$report['writes']['tables'] = array_keys( $sql );
 			} catch ( Throwable $exception ) {
-				$report['status']      = 'incomplete_retryable';
-				$report['phase_state'] = 'repair_required';
-				$report['errors'][]    = 'ddl_failed';
+				$readback               = Free_Library_Source_Boundary_Storage::inspect();
+				$report['schema_state'] = $readback['schema_state'];
+				$report['table_report'] = $readback['tables'];
+				$report['status']       = 'incomplete_retryable';
+				$report['phase_state']  = 'repair_required';
+				$report['errors'][]     = 'ddl_failed';
 				return $report;
 			}
 
@@ -1859,6 +1874,9 @@ final class Free_Library_Source_Boundary_Migration {
 				}
 			}
 		} catch ( Throwable $exception ) {
+			$readback               = Free_Library_Source_Boundary_Storage::inspect();
+			$report['schema_state'] = $readback['schema_state'];
+			$report['table_report'] = $readback['tables'];
 			return self::v4_failure( $report, 'ddl_failed' );
 		}
 		$post_schema            = Free_Library_Source_Boundary_Storage::inspect();

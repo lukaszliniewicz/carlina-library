@@ -470,7 +470,10 @@ final class Free_Library_Source_Link_Store {
 			$next['link_state'] = $matches ? 'current' : 'held';
 			$kind               = $matches ? 'cleared_missing' : 'held';
 			if ( $matches ) {
-				// The restored file is the accepted content: adopt its current observation, keep the stronger digests.
+				// The restored file is the accepted content: adopt its current observation. The digests describe the
+				// accepted content as measured when it was accepted, not a fresh measurement of this observation, so a
+				// digest the returning file was not measured for is kept. That is what lets a later full hash catch a
+				// file whose size and sample matched but whose content did not.
 				$next['accepted_evidence'] = array(
 					'observation_revision' => $evidence['observation_revision'],
 					'size_bytes'           => $evidence['size_bytes'],
