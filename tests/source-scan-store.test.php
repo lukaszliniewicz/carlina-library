@@ -56,6 +56,7 @@ final class Source_Scan_Store_Fake_WPDB {
 	public $touch_batch_count = 0;
 	public $source_locked = false;
 	public $on_objects_read = null;
+	public $write_log = array();
 
 	/**
 	 * Selected raw review rows; null retains the ordinary joined result.
@@ -171,6 +172,7 @@ final class Source_Scan_Store_Fake_WPDB {
 		$sql   = $prepared['query'];
 		$args  = $prepared['args'];
 		$which = $this->write_kind( $sql );
+		$this->write_log[] = $which;
 		if ( null !== $this->fail_next_write && $this->fail_next_write === $which ) {
 			$this->fail_next_write = null;
 			return 0;
@@ -260,6 +262,12 @@ final class Source_Scan_Store_Fake_WPDB {
 			$row['lifecycle_state'] = $args[0]; $row['active_source_id'] = (int) $args[1]; $row['revision'] = (int) $args[2]; $row['cursor_state'] = $args[3]; $row['cursor_fingerprint'] = $args[4]; $row['examined_count'] = (int) $args[5]; $row['observed_count'] = (int) $args[6]; $row['finding_count'] = (int) $args[7]; $row['updated_by'] = (int) $args[8]; $row['updated_at'] = $args[9]; $this->sessions[ $id ] = $row;
 			++$this->write_count; return 1;
 		}
+		if ( 'session_claim_release' === $which ) {
+			$id = (int) $args[0]; $source_id = (int) $args[1]; $row = $this->sessions[ $id ] ?? null;
+			if ( ! is_array( $row ) || null === $row['active_source_id'] || (int) $row['active_source_id'] !== $source_id ) { return 0; }
+			$row['active_source_id'] = null; $this->sessions[ $id ] = $row;
+			++$this->write_count; return 1;
+		}
 		if ( 'session_terminal_cas' === $which ) {
 			$id = (int) $args[5]; $row = $this->sessions[ $id ] ?? null;
 			if ( ! is_array( $row ) || 'active' !== $row['lifecycle_state'] || (int) $row['revision'] !== (int) $args[6] || $row['cursor_fingerprint'] !== $args[7] || null !== $row['completed_at'] ) { return 0; }
@@ -309,7 +317,7 @@ final class Source_Scan_Store_Fake_WPDB {
 		if ( false !== strpos( $sql, 'WHERE active_source_id = %d' ) ) {
 			foreach ( $this->sessions as $session ) {
 				if ( null !== $session['active_source_id'] && (int) $session['active_source_id'] === (int) $args[0] ) {
-					return array( 'scan_ref' => $session['scan_ref'] );
+					return false !== strpos( $sql, 'SELECT id, lifecycle_state FROM' ) ? array( 'id' => $session['id'], 'lifecycle_state' => $session['lifecycle_state'] ) : array( 'scan_ref' => $session['scan_ref'] );
 				}
 			}
 			return null;
@@ -438,6 +446,7 @@ final class Source_Scan_Store_Fake_WPDB {
 		if ( 0 === strpos( $sql, 'UPDATE ' ) && false !== strpos( $sql, 'WHERE id IN (' ) ) { return 'object_touch_batch'; }
 		if ( 0 === strpos( $sql, 'UPDATE ' ) && false !== strpos( $sql, 'SET last_observed_at' ) ) { return 'object_touch'; }
 		if ( 0 === strpos( $sql, 'UPDATE ' ) && false !== strpos( $sql, 'source_configuration_generation = %d' ) ) { return 'object_update'; }
+		if ( 0 === strpos( $sql, 'UPDATE ' ) && false !== strpos( $sql, 'SET active_source_id = NULL' ) ) { return 'session_claim_release'; }
 		if ( 0 === strpos( $sql, 'UPDATE ' ) && false !== strpos( $sql, 'active_source_id = NULL' ) ) { return 'session_terminal_cas'; }
 		if ( 0 === strpos( $sql, 'UPDATE ' ) && false !== strpos( $sql, 'SET source_object_observation_revision = %d, evidence_fingerprint = %s' ) ) { return 'membership_update'; }
 		if ( 0 === strpos( $sql, 'UPDATE ' ) && false !== strpos( $sql, 'cursor_state = %s' ) ) { return 'session_page_cas'; }
@@ -1016,7 +1025,7 @@ $claim_d      = $claim_store->create_session( $create_request( $claim_d_ref ) );
 $claim_d_page = $claim_store->apply_discovery_page( $discovery_page( $claim_d_ref, 1, $claim_d['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/claim-d.pdf' ) ), array() ) );
 source_scan_store_same( 'ok', $claim_d_page['state'], 'a failed session leaves the source free' );
 
-// The unique key is the backstop: a leftover claim on a non-active row is reported with its scan ref.
+// A leftover unique claim on a completed row from an older store is repaired in the claim transaction.
 $backstop_db = new Source_Scan_Store_Fake_WPDB();
 $backstop_db->seed_source( $source_uuid );
 $backstop_store      = $make_store( $backstop_db );
@@ -1029,8 +1038,8 @@ $backstop_db->sessions[ $backstop_holder_id ]['completed_at']    = $timestamp;
 $backstop_next_ref = 'scan_v1_backstop_next';
 $backstop_next     = $backstop_store->create_session( $create_request( $backstop_next_ref ) );
 $backstop_result   = $backstop_store->apply_discovery_page( $discovery_page( $backstop_next_ref, 1, $backstop_next['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/backstop-next.pdf' ) ), array() ) );
-source_scan_store_same( 'scan_in_progress', $backstop_result['reason_code'], 'a leftover unique claim is reported as scan_in_progress' );
-source_scan_store_same( $backstop_holder_ref, $backstop_result['active_scan_ref'], 'the unique-key refusal names the holding scan' );
+source_scan_store_same( 'ok', $backstop_result['state'], 'a leftover unique claim on a completed row does not block the next scan' );
+source_scan_store_same( null, $backstop_db->sessions[ $backstop_holder_id ]['active_source_id'], 'the leftover unique claim is cleared' );
 
 // Entry rows only for changes: an unchanged rescan writes no entry row and records its sightings in one
 // batched object update per page.
@@ -1427,5 +1436,95 @@ source_scan_store_same( 'ok', $stale_s2_failed['state'], 'the later baseline sca
 $stale_s3_ref  = 'scan_v1_stale_baseline_s3';
 $stale_s3      = $stale_store->create_session( $create_request( $stale_s3_ref ) );
 $stale_s3_page = $stale_store->apply_discovery_page( $discovery_page( $stale_s3_ref, 1, $stale_s3['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/stale-s3.pdf' ) ), array() ) );
+source_scan_store_same( 'conflict', $stale_s3_page['state'], 'the same-second failure makes the final baseline a conflict' );
+source_scan_store_same( 'stale_session', $stale_s3_page['reason_code'], 'the same-second failure makes the final baseline stale_session' );
+
+// Replay of unchanged sightings is page-specific: the object must carry the last page's touch time.
+$touch_now = '2026-12-21 13:00:00';
+$touch_uuid = 0;
+$touch_db = new Source_Scan_Store_Fake_WPDB();
+$touch_db->seed_source( $source_uuid );
+$touch_store = new Free_Library_Source_Scan_Store(
+	$touch_db,
+	'wp_',
+	$schema_ready,
+	static function () use ( &$touch_uuid ) {
+		++$touch_uuid;
+		return sprintf( '88888888-8888-4888-8888-%012x', $touch_uuid );
+	},
+	static function () use ( &$touch_now ) {
+		return $touch_now;
+	}
+);
+$touch_p_ref  = 'scan_v1_touch_prior';
+$touch_p      = $touch_store->create_session( $create_request( $touch_p_ref ) );
+$touch_p_page = $touch_store->apply_discovery_page( $discovery_page( $touch_p_ref, 1, $touch_p['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/touch-a.pdf' ), $observation( 'books/touch-b.pdf' ) ), array() ) );
+$touch_p_done = $touch_store->complete_session( array( 'schema_version' => 1, 'scan_ref' => $touch_p_ref, 'expected_revision' => 2, 'expected_cursor_fingerprint' => $touch_p_page['session']['cursor_fingerprint'], 'actor' => 7 ) );
+source_scan_store_same( 'ok', $touch_p_done['state'], 'the touch baseline scan completes' );
+$touch_now  = '2026-12-21 13:00:01';
+$touch_mid_cursor = array( 'schema_version' => 1, 'ordering' => 'bytewise-v1', 'frames' => array( array( 'directory' => null, 'after_name_b64url' => rtrim( strtr( base64_encode( 'touch-a.pdf' ), '+/', '-_' ), '=' ) ) ) );
+$touch_s_ref = 'scan_v1_touch_pages';
+$touch_s     = $touch_store->create_session( $create_request( $touch_s_ref ) );
+$touch_page_one = $touch_store->apply_discovery_page( $discovery_page( $touch_s_ref, 1, $touch_s['session']['cursor_fingerprint'], $counts_zero, $touch_mid_cursor, array( $observation( 'books/touch-a.pdf' ) ), array() ) );
+source_scan_store_same( 'ok', $touch_page_one['state'], 'the first touch page is accepted' );
+$touch_now = '2026-12-21 13:00:02';
+$touch_page_two_request = array(
+	'schema_version'              => 1,
+	'scan_ref'                    => $touch_s_ref,
+	'expected_revision'           => 2,
+	'expected_cursor_fingerprint' => $touch_page_one['session']['cursor_fingerprint'],
+	'expected_counts'             => array( 'examined_count' => 1, 'observed_count' => 1, 'finding_count' => 0 ),
+	'next_cursor'                 => $done_cursor,
+	'observations'                => array( $observation( 'books/touch-b.pdf' ) ),
+	'findings'                    => array(),
+	'actor'                       => 7,
+);
+$touch_page_two = $touch_store->apply_discovery_page( $touch_page_two_request );
+source_scan_store_same( 'ok', $touch_page_two['state'], 'the second touch page is accepted' );
+$touch_retry_request = $touch_page_two_request;
+$touch_retry_request['observations'] = array( $observation( 'books/touch-a.pdf' ) );
+$touch_retry = $touch_store->apply_discovery_page( $touch_retry_request );
+source_scan_store_same( 'conflict', $touch_retry['state'], 'a retry naming an earlier page\'s unchanged object is refused' );
+source_scan_store_same( 'conflict', $touch_retry['reason_code'], 'the earlier-page unchanged retry is a conflict' );
+
+// A terminal session holding a stale source key from an older store does not block the next scan and is repaired.
+$stale_key_now = '2026-12-21 14:00:00';
+$stale_key_uuid = 0;
+$stale_key_db = new Source_Scan_Store_Fake_WPDB();
+$stale_key_db->seed_source( $source_uuid );
+$stale_key_store = new Free_Library_Source_Scan_Store(
+	$stale_key_db,
+	'wp_',
+	$schema_ready,
+	static function () use ( &$stale_key_uuid ) {
+		++$stale_key_uuid;
+		return sprintf( '99999999-9999-4999-8999-%012x', $stale_key_uuid );
+	},
+	static function () use ( &$stale_key_now ) {
+		return $stale_key_now;
+	}
+);
+$stale_key_old_ref  = 'scan_v1_stale_key_old';
+$stale_key_old      = $stale_key_store->create_session( $create_request( $stale_key_old_ref ) );
+$stale_key_old_page = $stale_key_store->apply_discovery_page( $discovery_page( $stale_key_old_ref, 1, $stale_key_old['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/stale-key-old.pdf' ) ), array() ) );
+source_scan_store_same( 'ok', $stale_key_old_page['state'], 'the old store scan activates' );
+$stale_key_old_id = $stale_key_db->session_id( $stale_key_old_ref );
+$stale_key_db->sessions[ $stale_key_old_id ]['lifecycle_state'] = 'completed';
+$stale_key_db->sessions[ $stale_key_old_id ]['completed_at']    = '2026-12-21 14:00:01';
+$stale_key_db->sessions[ $stale_key_old_id ]['updated_at']      = '2026-12-21 14:00:01';
+$stale_key_db->sessions[ $stale_key_old_id ]['revision']        = 3;
+source_scan_store_same( 1, (int) $stale_key_db->sessions[ $stale_key_old_id ]['active_source_id'], 'the simulated older store completion left the key set' );
+$stale_key_now = '2026-12-21 14:00:02';
+$stale_key_new_ref  = 'scan_v1_stale_key_new';
+$stale_key_new      = $stale_key_store->create_session( $create_request( $stale_key_new_ref ) );
+$stale_key_db->write_log = array();
+$stale_key_new_page = $stale_key_store->apply_discovery_page( $discovery_page( $stale_key_new_ref, 1, $stale_key_new['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/stale-key-new.pdf' ) ), array() ) );
+source_scan_store_same( 'ok', $stale_key_new_page['state'], 'a completed session with a stale key does not block the next scan' );
+source_scan_store_same( null, $stale_key_db->sessions[ $stale_key_old_id ]['active_source_id'], 'the stale key on the completed session is cleared' );
+source_scan_store_same( 1, (int) $stale_key_db->sessions[ $stale_key_db->session_id( $stale_key_new_ref ) ]['active_source_id'], 'the next scan holds the source claim' );
+// The repair precedes the one CAS: a failed CAS may have ended the transaction, so nothing may follow it.
+$stale_key_release = array_search( 'session_claim_release', $stale_key_db->write_log, true );
+$stale_key_cas     = array_keys( $stale_key_db->write_log, 'session_page_cas', true );
+source_scan_store_assert( false !== $stale_key_release && 1 === count( $stale_key_cas ) && $stale_key_release < $stale_key_cas[0], 'the stale key is released before the one page CAS, never as a retry after it' );
 
 fwrite( STDOUT, "Stateful source scan store contract tests passed.\n" );

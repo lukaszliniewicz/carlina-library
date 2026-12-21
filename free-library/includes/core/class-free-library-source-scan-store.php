@@ -375,6 +375,8 @@ final class Free_Library_Source_Scan_Store {
 				);
 			}
 			$next = $this->next_session( $session, $command, $timestamp );
+			if ( ! $this->release_terminal_claim( $tables, $session, $next ) ) {
+				return $this->abort( 'transient_failure', 'unavailable' ); }
 			if ( ! $this->cas_session_page( $tables, $session, $next ) ) {
 				$claim_holder = $this->claim_failure_ref( $tables, $session, $next );
 				return null === $claim_holder ? $this->abort( 'conflict', 'conflict' ) : $this->abort_in_progress( $claim_holder ); }
@@ -597,6 +599,9 @@ final class Free_Library_Source_Scan_Store {
 				);
 			}
 			$next = $this->next_discovery_session( $session, $command, $timestamp );
+			if ( ! $this->release_terminal_claim( $tables, $session, $next ) ) {
+				return $this->abort( 'transient_failure', 'unavailable' );
+			}
 			if ( ! $this->cas_session_page( $tables, $session, $next ) ) {
 				$claim_holder = $this->claim_failure_ref( $tables, $session, $next );
 				return null === $claim_holder ? $this->abort( 'conflict', 'conflict' ) : $this->abort_in_progress( $claim_holder );
@@ -1289,7 +1294,7 @@ final class Free_Library_Source_Scan_Store {
 				'observed_count' => $row['observed_count'],
 				'finding_count'  => $row['finding_count'],
 			)
-		) || self::count_int( $row['examined_count'] ) !== self::count_int( $row['observed_count'] ) + self::count_int( $row['finding_count'] ) || null === $created_by || null === $updated_by || ! self::valid_timestamp( $row['created_at'] ) || ! self::valid_timestamp( $row['updated_at'] ) || ( null !== $row['completed_at'] && ! self::valid_timestamp( $row['completed_at'] ) ) || ( null !== $row['active_source_id'] && null === $active_source_id ) || ( null !== $active_source_id && $active_source_id !== $source_id ) || ( in_array( $row['lifecycle_state'], array( 'prepared', 'completed', 'failed' ), true ) && null !== $active_source_id ) || ! self::valid_uuid( $row['projected_source_uuid'] ) || null === self::positive_int( $row['projected_source_configuration_generation'] ) || null === self::binary_int( $row['projected_source_enabled'] ) || null === self::cursor_from_payload( $row['cursor_state'], $row['cursor_fingerprint'], $traversal_version ) || ( in_array( $row['lifecycle_state'], array( 'completed', 'failed' ), true ) ) !== ( null !== $row['completed_at'] ) || ( 'prepared' === $row['lifecycle_state'] && ( 1 !== $revision || 0 !== self::count_int( $row['examined_count'] ) ) ) || ( 'active' === $row['lifecycle_state'] && 2 > $revision ) || ( 'completed' === $row['lifecycle_state'] && ( 3 > $revision || ! self::cursor_completed( $row['cursor_state'], $row['cursor_fingerprint'], $traversal_version ) ) ) || ( 'failed' === $row['lifecycle_state'] && 2 > $revision ) ) {
+		) || self::count_int( $row['examined_count'] ) !== self::count_int( $row['observed_count'] ) + self::count_int( $row['finding_count'] ) || null === $created_by || null === $updated_by || ! self::valid_timestamp( $row['created_at'] ) || ! self::valid_timestamp( $row['updated_at'] ) || ( null !== $row['completed_at'] && ! self::valid_timestamp( $row['completed_at'] ) ) || ( null !== $row['active_source_id'] && null === $active_source_id ) || ( null !== $active_source_id && $active_source_id !== $source_id ) || ( 'prepared' === $row['lifecycle_state'] && null !== $active_source_id ) || ! self::valid_uuid( $row['projected_source_uuid'] ) || null === self::positive_int( $row['projected_source_configuration_generation'] ) || null === self::binary_int( $row['projected_source_enabled'] ) || null === self::cursor_from_payload( $row['cursor_state'], $row['cursor_fingerprint'], $traversal_version ) || ( in_array( $row['lifecycle_state'], array( 'completed', 'failed' ), true ) ) !== ( null !== $row['completed_at'] ) || ( 'prepared' === $row['lifecycle_state'] && ( 1 !== $revision || 0 !== self::count_int( $row['examined_count'] ) ) ) || ( 'active' === $row['lifecycle_state'] && 2 > $revision ) || ( 'completed' === $row['lifecycle_state'] && ( 3 > $revision || ! self::cursor_completed( $row['cursor_state'], $row['cursor_fingerprint'], $traversal_version ) ) ) || ( 'failed' === $row['lifecycle_state'] && 2 > $revision ) ) {
 			return null; }
 		return array(
 			'id'                              => $id,
@@ -1365,6 +1370,38 @@ final class Free_Library_Source_Scan_Store {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Before a page takes the source key, clear a stale key left on a
+	 * completed or failed session by an older store, so the claim's unique
+	 * key can be taken by the one CAS that follows. The repair runs before
+	 * that CAS, never as a retry after it: a failed CAS may have ended the
+	 * whole transaction (a deadlock), and statements after it would persist
+	 * without the page's writes. Returns false only on a failed or malformed
+	 * read or write; an active holder is left for the CAS to refuse.
+	 *
+	 * @param array<string,string>   $tables Constructed canonical table mappings.
+	 * @param array<array-key,mixed> $session Retained current session fields.
+	 * @param array<array-key,mixed> $next Expected next session fields.
+	 *
+	 * @phpstan-impure
+	 */
+	private function release_terminal_claim( array $tables, array $session, array $next ): bool {
+		if ( null === $next['active_source_id'] || null !== $session['active_source_id'] ) {
+			return true;
+		}
+		$row = $this->row( "SELECT id, lifecycle_state FROM {$tables['sessions']} WHERE active_source_id = %d LIMIT 1 FOR UPDATE", array( $next['active_source_id'] ) );
+		if ( null === $row ) {
+			return true;
+		}
+		if ( ! is_array( $row ) || array( 'id', 'lifecycle_state' ) !== array_keys( $row ) || null === self::positive_int( $row['id'] ) ) {
+			return false;
+		}
+		if ( ! in_array( $row['lifecycle_state'], array( 'completed', 'failed' ), true ) ) {
+			return true;
+		}
+		return $this->write( "UPDATE {$tables['sessions']} SET active_source_id = NULL WHERE id = %d AND active_source_id = %d", array( self::positive_int( $row['id'] ), $next['active_source_id'] ) );
 	}
 
 	/**
@@ -1813,10 +1850,11 @@ final class Free_Library_Source_Scan_Store {
 	 * Replay proves the exact page fences, counts and cursor match; every
 	 * submitted object with a change has this scan's entry at its final
 	 * sighting, with the object's evidence matching that final sighting; and
-	 * every submitted object without an entry was seen in this scan (its
-	 * last_observed_at is at or after the scan's creation). Entry rows exist
-	 * only for observations that wrote one (new, changed, or missing and
-	 * sighted again) and for findings.
+	 * every submitted object without an entry was touched by this page (its
+	 * last_observed_at equals the session's last page time, and is at or after
+	 * the scan's creation). Pages committed in the same second cannot be told
+	 * apart by timestamp. Entry rows exist only for observations that wrote
+	 * one (new, changed, or missing and sighted again) and for findings.
 	 *
 	 * @param array<string,string>   $tables Constructed canonical table mappings.
 	 * @param array<array-key,mixed> $session Session record supplied by the owning operation.
@@ -1864,7 +1902,7 @@ final class Free_Library_Source_Scan_Store {
 						return false;
 					}
 				}
-				if ( strcmp( $object['last_observed_at'], $session['created_at'] ) < 0 ) {
+				if ( $object['last_observed_at'] !== $session['updated_at'] || strcmp( $object['last_observed_at'], $session['created_at'] ) < 0 ) {
 					return false;
 				}
 				continue;
@@ -1976,6 +2014,8 @@ final class Free_Library_Source_Scan_Store {
 	 * @param array<string,string>   $tables Constructed canonical table mappings.
 	 * @param array<array-key,mixed> $current Retained current session fields.
 	 * @param array<array-key,mixed> $next Expected next session fields.
+	 *
+	 * @phpstan-impure
 	 */
 	private function cas_session_page( array $tables, array $current, array $next ): bool {
 		$sql = "UPDATE {$tables['sessions']} SET lifecycle_state = %s, active_source_id = %d, revision = %d, cursor_state = %s, cursor_fingerprint = %s, examined_count = %d, observed_count = %d, finding_count = %d, updated_by = %d, updated_at = %s WHERE id = %d AND lifecycle_state = %s AND revision = %d AND cursor_fingerprint = %s AND examined_count = %d AND observed_count = %d AND finding_count = %d AND completed_at IS NULL";

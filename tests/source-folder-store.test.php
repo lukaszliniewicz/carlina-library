@@ -993,4 +993,22 @@ source_folder_store_same( 'conflict', $stale_absence['state'], 'mark_vanished re
 source_folder_store_same( 'stale_absence', $stale_absence['reason_code'], 'the superseded absence is stale_absence' );
 source_folder_store_same( 'present', $absence_db->folder_by_locator( 5, 'books/absence' )['folder_state'], 'the later present folder row stays present' );
 
+// A failed promotion commit is not a successful promotion, even when no staged rows remained.
+$commit_db = new Source_Folder_Store_Fake_WPDB();
+$commit_db->seed_source( 5, 2 );
+$commit_db->seed_session( 1, 'scan_v1_commit_one', 5, 2, 'active', $timestamp );
+$commit_store = $make_store( $commit_db );
+$commit_stage = $commit_store->stage( array( 'scan_ref' => 'scan_v1_commit_one', 'folders' => array( array( 'locator' => 'books/commit', 'parent_locator' => null, 'change_tag' => 'commit-tag', 'mount_kind' => 'shared' ) ) ) );
+source_folder_store_same( 'ok', $commit_stage['state'], 'the commit-outcome baseline stages' );
+$commit_db->sessions[1]['lifecycle_state'] = 'completed';
+$commit_db->sessions[1]['active_source_id'] = null;
+$commit_db->sessions[1]['completed_at'] = $timestamp;
+source_folder_store_same( 'ok', $commit_store->promote( array( 'scan_ref' => 'scan_v1_commit_one' ) )['state'], 'the commit-outcome baseline promotes' );
+source_folder_store_same( 'vanished', $commit_store->mark_vanished( array( 'scan_ref' => 'scan_v1_commit_one', 'locator' => 'books/commit' ) )['folder']['folder_state'], 'the commit-outcome mount vanishes' );
+$commit_db->fail_commit = 'open';
+$commit_failed = $commit_store->promote( array( 'scan_ref' => 'scan_v1_commit_one' ) );
+source_folder_store_same( 'unavailable', $commit_failed['state'], 'a failed promotion commit is not reported as ok' );
+source_folder_store_same( 'transient_failure', $commit_failed['reason_code'], 'a failed promotion commit with a confirmed rollback reports transient_failure' );
+source_folder_store_same( 1, $commit_db->folder_by_locator( 5, 'books/commit' )['contains_unreliable_mount'], 'the rolled-back promotion keeps the fence' );
+
 fwrite( STDOUT, "Stateful source folder store contract tests passed.\n" );

@@ -293,7 +293,9 @@ final class Free_Library_Source_Folder_Store {
 			if ( ! $this->recompute_unreliable_mounts( $tables, $session['row']['source_id'], $session['row']['source_configuration_generation'], $session['row']['id'], $timestamp ) ) {
 				return $this->abort( 'transient_failure', 'unavailable' );
 			}
-			$this->commit();
+			if ( ! $this->commit() ) {
+				return $this->rollback_unconfirmed ? self::failure( 'rollback_unconfirmed', 'unavailable' ) : self::failure( 'transient_failure', 'unavailable' );
+			}
 			if ( $this->rollback_unconfirmed ) {
 				return self::failure( 'rollback_unconfirmed', 'unavailable' );
 			}
