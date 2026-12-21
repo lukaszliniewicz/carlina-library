@@ -407,11 +407,41 @@ final class Free_Library_Source_Link_Store {
 			if ( $this->rollback_unconfirmed ) {
 				return self::failure( 'rollback_unconfirmed', 'unavailable' );
 			}
+			// Another command with the same expected revision can leave an identical row, so the event at the new
+			// revision must be this command's own before success is reported.
 			$readback = $this->read_link( $tables, $current['link_uuid'], false );
-			return 'accepted' === $readback['state'] && $readback['row'] === $next ? self::success( $readback['row'] ) : self::failure( 'transient_failure', 'unavailable' );
+			return 'accepted' === $readback['state'] && $readback['row'] === $next && $this->event_landed( $tables, $current['id'], $event ) ? self::success( $readback['row'] ) : self::failure( 'transient_failure', 'unavailable' );
 		} catch ( Throwable $exception ) {
 			return $this->abort( 'transient_failure', 'unavailable' );
 		}
+	}
+
+	/**
+	 * Whether the event stored at a link revision is exactly the one this command wrote.
+	 *
+	 * @param array<string,string> $tables Constructed canonical table mappings.
+	 * @param int                  $link_id Link row id.
+	 * @param array<string,mixed>  $event Event record this command inserted.
+	 * @return bool
+	 */
+	private function event_landed( array $tables, int $link_id, array $event ): bool {
+		$rows = $this->rows(
+			"SELECT id, link_revision, event_kind, from_object_id, to_object_id, evidence_fingerprint, reason_code, scan_id, actor_id, created_at FROM {$tables['events']} WHERE link_id = %d AND link_revision = %d",
+			array( $link_id, $event['link_revision'] )
+		);
+		if ( null === $rows || 1 !== count( $rows ) ) {
+			return false;
+		}
+		$stored = self::normalize_event( $rows[0] );
+		if ( null === $stored ) {
+			return false;
+		}
+		foreach ( array( 'link_revision', 'event_kind', 'from_object_id', 'to_object_id', 'evidence_fingerprint', 'reason_code', 'scan_id', 'actor_id' ) as $key ) {
+			if ( $stored[ $key ] !== $event[ $key ] ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**
@@ -447,10 +477,11 @@ final class Free_Library_Source_Link_Store {
 			if ( $target['row']['observation_revision'] !== $evidence['observation_revision'] ) {
 				return array( 'state' => 'conflict', 'reason' => 'observation_conflict' );
 			}
+			// A move decides where the file is, not whether its bytes are approved: a provider file id survives an
+			// edit, so the destination's content is confirmed against the accepted content like a returning file.
 			$to                       = $target['row']['id'];
 			$next['source_object_id'] = $to;
-			$next['link_state']       = 'current';
-			$next['accepted_evidence'] = $evidence;
+			$next                     = self::confirm_content( $current, $evidence, $next );
 			$kind                     = 'repointed';
 		} elseif ( 'mark_missing' === $operation ) {
 			if ( ! in_array( $current['link_state'], array( 'current', 'held' ), true ) ) {
@@ -466,25 +497,8 @@ final class Free_Library_Source_Link_Store {
 			if ( null !== $fence ) {
 				return $fence;
 			}
-			$matches = self::same_content( $evidence, $current['accepted_evidence'] );
-			// The library holds a copied version's bytes, so a changed source never puts it under review, as hold()
-			// refuses it too: the mark clears, and the accepted evidence keeps describing the copy unless the source
-			// still matches it. The event's evidence fingerprint records what the source came back with.
-			$clears             = $matches || 'copied' === $current['link_mode'];
-			$next['link_state'] = $clears ? 'current' : 'held';
-			$kind               = $clears ? 'cleared_missing' : 'held';
-			if ( $matches ) {
-				// The restored file is the accepted content: adopt its current observation. A full hash on record was
-				// matched, so nothing unmeasured is carried forward; the sample is kept only when the full hashes
-				// matched, since identical content has an identical sample.
-				$next['accepted_evidence'] = array(
-					'observation_revision' => $evidence['observation_revision'],
-					'size_bytes'           => $evidence['size_bytes'],
-					'etag_fingerprint'     => $evidence['etag_fingerprint'],
-					'sample_fingerprint'   => $evidence['sample_fingerprint'] ?? $current['accepted_evidence']['sample_fingerprint'],
-					'full_hash'            => $evidence['full_hash'] ?? $current['accepted_evidence']['full_hash'],
-				);
-			}
+			$next = self::confirm_content( $current, $evidence, $next );
+			$kind = 'current' === $next['link_state'] ? 'cleared_missing' : 'held';
 		} elseif ( 'hold' === $operation ) {
 			if ( 'copied' === $current['link_mode'] ) {
 				return array( 'state' => 'invalid', 'reason' => 'invalid_request' );
@@ -1030,6 +1044,36 @@ final class Free_Library_Source_Link_Store {
 			'sample_fingerprint'   => $value['sample_fingerprint'],
 			'full_hash'            => $value['full_hash'],
 		);
+	}
+
+	/**
+	 * Settle a link's state from the content its object now shows.
+	 *
+	 * Matching content makes the link current and adopts the observation. A copied link also becomes current
+	 * without adopting it, since the library holds the copy's bytes and a change at the source does not touch them,
+	 * which is why hold() refuses copied links. Any other mismatch holds the link for review and keeps the
+	 * accepted evidence. The event's evidence fingerprint records what was observed in every case.
+	 *
+	 * @param array<string,mixed> $current Locked normalized link row.
+	 * @param array<string,mixed> $evidence Normalized evidence for the current observation.
+	 * @param array<string,mixed> $next Next link row under construction.
+	 * @return array<string,mixed>
+	 */
+	private static function confirm_content( array $current, array $evidence, array $next ): array {
+		$matches            = self::same_content( $evidence, $current['accepted_evidence'] );
+		$next['link_state'] = $matches || 'copied' === $current['link_mode'] ? 'current' : 'held';
+		if ( $matches ) {
+			// A full hash on record was matched, so nothing unmeasured is carried forward; the sample is kept only
+			// when the full hashes matched, since identical content has an identical sample.
+			$next['accepted_evidence'] = array(
+				'observation_revision' => $evidence['observation_revision'],
+				'size_bytes'           => $evidence['size_bytes'],
+				'etag_fingerprint'     => $evidence['etag_fingerprint'],
+				'sample_fingerprint'   => $evidence['sample_fingerprint'] ?? $current['accepted_evidence']['sample_fingerprint'],
+				'full_hash'            => $evidence['full_hash'] ?? $current['accepted_evidence']['full_hash'],
+			);
+		}
+		return $next;
 	}
 
 	/**

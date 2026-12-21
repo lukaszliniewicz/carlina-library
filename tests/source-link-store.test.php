@@ -35,6 +35,7 @@ final class Source_Link_Store_Fake_WPDB {
 	public $in_transaction = false;
 	public $fail_next_write = null;
 	public $fail_commit = false;
+	public $replace_event_on_commit = null;
 	public $fail_rollback = '';
 	public $rollback_count = 0;
 
@@ -120,6 +121,12 @@ final class Source_Link_Store_Fake_WPDB {
 			}
 			$this->snapshot = null;
 			$this->in_transaction = false;
+			if ( is_array( $this->replace_event_on_commit ) && array() !== $this->events ) {
+				// Another command's event at the same revision, beside an identical link row.
+				$last                          = max( array_keys( $this->events ) );
+				$this->events[ $last ]         = array_merge( $this->events[ $last ], $this->replace_event_on_commit );
+				$this->replace_event_on_commit = null;
+			}
 			return 0;
 		}
 
@@ -277,6 +284,15 @@ final class Source_Link_Store_Fake_WPDB {
 			usort( $rows, static function ( array $left, array $right ): int { return $left['id'] <=> $right['id']; } );
 			return array_slice( $rows, 0, $limit );
 		}
+		if ( false !== strpos( $sql, 'FROM wp_free_library_source_link_events WHERE link_id = %d AND link_revision = %d' ) ) {
+			foreach ( $this->events as $row ) {
+				if ( $row['link_id'] === (int) $args[0] && $row['link_revision'] === (int) $args[1] ) {
+					unset( $row['link_id'] );
+					$rows[] = $row;
+				}
+			}
+			return $rows;
+		}
 		if ( false !== strpos( $sql, 'FROM wp_free_library_source_link_events WHERE link_id = %d' ) ) {
 			foreach ( $this->events as $row ) {
 				if ( $row['link_id'] === (int) $args[0] && $row['id'] > (int) $args[1] ) {
@@ -370,7 +386,7 @@ source_link_store_same( 'source_mismatch', $wrong_source['reason_code'], 'create
 $wrong_observation = $store->create( array( 'item_id' => 1, 'item_version_id' => 1, 'source_id' => 5, 'source_object_id' => 100, 'link_mode' => 'in_place', 'evidence' => $evidence( 4 ), 'actor' => 7 ) );
 source_link_store_same( 'observation_conflict', $wrong_observation['reason_code'], 'create refuses a stale observation revision' );
 
-$create_command = array( 'item_id' => 10, 'item_version_id' => 20, 'source_id' => 5, 'source_object_id' => 100, 'link_mode' => 'in_place', 'evidence' => $evidence( 3, 42, str_repeat( 'a', 64 ), str_repeat( 'b', 32 ), str_repeat( 'c', 32 ) ), 'actor' => 7 );
+$create_command = array( 'item_id' => 10, 'item_version_id' => 20, 'source_id' => 5, 'source_object_id' => 100, 'link_mode' => 'in_place', 'evidence' => $evidence( 3, 84, str_repeat( 'a', 64 ), str_repeat( 'c', 32 ) ), 'actor' => 7 );
 $created = $store->create( $create_command );
 source_link_store_same( 'ok', $created['state'], 'valid create is accepted' );
 	source_link_store_assert( 1 === preg_match( '/^33333333-3333-4333-8333-[0-9a-f]{12}\\z/', $created["link"]["link_uuid"] ), "create binds an admitted version-four UUID" );
@@ -414,13 +430,41 @@ $repointed = $store->repoint( $repoint( $link_uuid, 1, 101, $evidence( 4, 84, st
 source_link_store_same( 'ok', $repointed['state'], 'same-source repoint is accepted' );
 source_link_store_same( 2, $repointed['link']['revision'], 'repoint advances the link revision once' );
 source_link_store_same( 101, $repointed['link']['source_object_id'], 'repoint follows the target object' );
-source_link_store_same( 'current', $repointed['link']['link_state'], 'repoint returns the link to current' );
+source_link_store_same( 'current', $repointed['link']['link_state'], 'a move whose destination shows the accepted content keeps the link current' );
 $repoint_event = $db->events[2];
 source_link_store_same( 'repointed', $repoint_event['event_kind'], 'repoint appends the repointed event' );
 source_link_store_same( 2, $repoint_event['link_revision'], 'repoint event records the new revision' );
 source_link_store_same( 100, $repoint_event['from_object_id'], 'repoint event records the previous object' );
 source_link_store_same( 101, $repoint_event['to_object_id'], 'repoint event records the target object' );
 source_link_store_same( 'local_identity', $repoint_event['reason_code'], 'repoint event records the command reason' );
+
+// A move decides where the file is, not whether its bytes are approved: a provider file id survives an edit, so a
+// destination with other content holds the link and keeps the accepted evidence. A copied link follows its source
+// without review, since the library holds its bytes.
+$move_db = new Source_Link_Store_Fake_WPDB();
+$move_db->seed_object( 100, 5, 3 );
+$move_db->seed_object( 101, 5, 7 );
+$move_store = $make_store( $move_db );
+$moved_link = $move_store->create( array( 'item_id' => 10, 'item_version_id' => 50, 'source_id' => 5, 'source_object_id' => 100, 'link_mode' => 'in_place', 'evidence' => $evidence( 3, 42, null, str_repeat( '1', 32 ), str_repeat( '2', 32 ) ), 'actor' => 7 ) );
+$moved_edit = $move_store->repoint( $repoint( $moved_link['link']['link_uuid'], 1, 101, $evidence( 7, 42, null, str_repeat( '1', 32 ), str_repeat( '9', 32 ) ), 'same_provider_file_id' ) );
+source_link_store_same( 'held', $moved_edit['link']['link_state'] ?? null, 'a move onto other content holds the link for review' );
+source_link_store_same( 101, $moved_edit['link']['source_object_id'] ?? null, 'the held link still follows the moved file' );
+source_link_store_same( str_repeat( '2', 32 ), $moved_edit['link']['accepted_evidence']['full_hash'] ?? null, 'a held move keeps the accepted evidence' );
+$move_db->seed_object( 102, 5, 2 );
+$moved_copy = $move_store->create( array( 'item_id' => 10, 'item_version_id' => 51, 'source_id' => 5, 'source_object_id' => 100, 'link_mode' => 'copied', 'evidence' => $evidence( 3, 42, null, str_repeat( '1', 32 ), str_repeat( '2', 32 ) ), 'actor' => 7 ) );
+$moved_copy_result = $move_store->repoint( $repoint( $moved_copy['link']['link_uuid'], 1, 102, $evidence( 2, 50, null, str_repeat( '5', 32 ), null ), 'same_provider_file_id' ) );
+source_link_store_same( 'current', $moved_copy_result['link']['link_state'] ?? null, 'a copied link follows its moved source without review' );
+source_link_store_same( 42, $moved_copy_result['link']['accepted_evidence']['size_bytes'] ?? null, 'a copied link keeps the evidence of the copy it holds' );
+
+// Another command with the same expected revision can leave an identical link row; success needs this command's
+// own event at the new revision.
+$race_db = new Source_Link_Store_Fake_WPDB();
+$race_db->seed_object( 100, 5, 3 );
+$race_store = $make_store( $race_db );
+$race_link  = $race_store->create( array( 'item_id' => 10, 'item_version_id' => 52, 'source_id' => 5, 'source_object_id' => 100, 'link_mode' => 'in_place', 'evidence' => $evidence( 3, 42, null, str_repeat( '1', 32 ) ), 'actor' => 7 ) );
+$race_db->replace_event_on_commit = array( 'scan_id' => 999 );
+$race_result = $race_store->mark_missing( array( 'link_uuid' => $race_link['link']['link_uuid'], 'expected_revision' => 1, 'scan_id' => 41, 'actor' => 7 ) );
+source_link_store_same( 'transient_failure', $race_result['reason_code'] ?? null, 'success is not reported when the event at the new revision belongs to another command' );
 
 $missing = $store->mark_missing( array( 'link_uuid' => $link_uuid, 'expected_revision' => 2, 'scan_id' => 30, 'actor' => 7 ) );
 source_link_store_same( 'ok', $missing['state'], 'mark_missing is accepted from current' );
