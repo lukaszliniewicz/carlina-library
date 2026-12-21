@@ -474,10 +474,9 @@ final class Free_Library_Source_Link_Store {
 			$next['link_state'] = $clears ? 'current' : 'held';
 			$kind               = $clears ? 'cleared_missing' : 'held';
 			if ( $matches ) {
-				// The restored file is the accepted content: adopt its current observation. The digests describe the
-				// accepted content as measured when it was accepted, not a fresh measurement of this observation, so a
-				// digest the returning file was not measured for is kept. That is what lets a later full hash catch a
-				// file whose size and sample matched but whose content did not.
+				// The restored file is the accepted content: adopt its current observation. A full hash on record was
+				// matched, so nothing unmeasured is carried forward; the sample is kept only when the full hashes
+				// matched, since identical content has an identical sample.
 				$next['accepted_evidence'] = array(
 					'observation_revision' => $evidence['observation_revision'],
 					'size_bytes'           => $evidence['size_bytes'],
@@ -1034,26 +1033,28 @@ final class Free_Library_Source_Link_Store {
 	}
 
 	/**
-	 * Whether two evidence sets describe the same content.
+	 * Whether an observation shows the content that was accepted.
 	 *
 	 * Observation revisions and change tags move when a file is restored, copied back or touched, so content is
-	 * compared through its size and the strongest digest both sides carry: the full hash, else the sample
-	 * fingerprint. A change tag alone never proves content (the store cannot tell an MD5-form S3 ETag from any other
-	 * tag), so without a digest on both sides the answer is no and the link waits for review.
+	 * compared through its size and a digest, at the strength the content was accepted with: when a full hash is on
+	 * record, only a matching full hash confirms it, since a matching sample does not prove the bytes between the
+	 * samples, and changed bytes under a published item must wait for review. With only a sample on record (a remote
+	 * file above the download cap), the sample decides. A change tag alone never proves content (the store cannot
+	 * tell an MD5-form S3 ETag from any other tag), so with no digest on record the answer is no.
 	 *
-	 * @param array<string,mixed> $left Normalized evidence.
-	 * @param array<string,mixed> $right Normalized evidence.
+	 * @param array<string,mixed> $observed Normalized evidence for the current observation.
+	 * @param array<string,mixed> $accepted Normalized accepted evidence.
 	 * @return bool
 	 */
-	private static function same_content( array $left, array $right ): bool {
-		if ( $left['size_bytes'] !== $right['size_bytes'] ) {
+	private static function same_content( array $observed, array $accepted ): bool {
+		if ( $observed['size_bytes'] !== $accepted['size_bytes'] ) {
 			return false;
 		}
-		if ( null !== $left['full_hash'] && null !== $right['full_hash'] ) {
-			return $left['full_hash'] === $right['full_hash'];
+		if ( null !== $accepted['full_hash'] ) {
+			return $observed['full_hash'] === $accepted['full_hash'];
 		}
-		if ( null !== $left['sample_fingerprint'] && null !== $right['sample_fingerprint'] ) {
-			return $left['sample_fingerprint'] === $right['sample_fingerprint'];
+		if ( null !== $accepted['sample_fingerprint'] ) {
+			return $observed['sample_fingerprint'] === $accepted['sample_fingerprint'];
 		}
 		return false;
 	}

@@ -460,25 +460,42 @@ $accepted_late = $store->accept_change( array( 'link_uuid' => $link_uuid, 'expec
 source_link_store_same( 'ok', $accepted_late['state'], 'accept_change is accepted from held after a mismatch' );
 
 // A file restored from a backup keeps its content but gets a new inode, so its change tag and observation revision
-// move: the sample fingerprint and size still prove it is the accepted file.
+// move. Its content is confirmed at the strength it was accepted with: a full hash on record needs a matching full
+// hash, and a matching sample alone holds the link for review.
 $restore_db = new Source_Link_Store_Fake_WPDB();
 $restore_db->seed_object( 100, 5, 3 );
 $restore_store   = $make_store( $restore_db );
 $restore_created = $restore_store->create( array( 'item_id' => 10, 'item_version_id' => 30, 'source_id' => 5, 'source_object_id' => 100, 'link_mode' => 'in_place', 'evidence' => $evidence( 3, 42, str_repeat( 'a', 64 ), str_repeat( '1', 32 ), str_repeat( '2', 32 ) ), 'actor' => 7 ) );
 $restore_uuid    = $restore_created['link']['link_uuid'];
 $restore_store->mark_missing( array( 'link_uuid' => $restore_uuid, 'expected_revision' => 1, 'scan_id' => 31, 'actor' => 7 ) );
-$stale_restore = $restore_store->clear_missing( array( 'link_uuid' => $restore_uuid, 'expected_revision' => 2, 'evidence' => $evidence( 4, 42, str_repeat( 'b', 64 ), str_repeat( '1', 32 ), null ), 'scan_id' => 32, 'actor' => 7 ) );
+$stale_restore = $restore_store->clear_missing( array( 'link_uuid' => $restore_uuid, 'expected_revision' => 2, 'evidence' => $evidence( 4, 42, str_repeat( 'b', 64 ), null, str_repeat( '2', 32 ) ), 'scan_id' => 32, 'actor' => 7 ) );
 source_link_store_same( 'observation_conflict', $stale_restore['reason_code'], 'clear_missing refuses evidence for an observation the object does not have' );
 $restore_db->seed_object( 100, 5, 4 );
-$restored = $restore_store->clear_missing( array( 'link_uuid' => $restore_uuid, 'expected_revision' => 2, 'evidence' => $evidence( 4, 42, str_repeat( 'b', 64 ), str_repeat( '1', 32 ), null ), 'scan_id' => 32, 'actor' => 7 ) );
-source_link_store_same( 'current', $restored['link']['link_state'], 'a restored file with the accepted content clears the missing mark despite a new change tag' );
+$restored = $restore_store->clear_missing( array( 'link_uuid' => $restore_uuid, 'expected_revision' => 2, 'evidence' => $evidence( 4, 42, str_repeat( 'b', 64 ), null, str_repeat( '2', 32 ) ), 'scan_id' => 32, 'actor' => 7 ) );
+source_link_store_same( 'current', $restored['link']['link_state'], 'a restored file whose full hash matches clears the missing mark despite a new change tag' );
 source_link_store_same( 4, $restored['link']['accepted_evidence']['observation_revision'], 'the cleared link adopts the object\'s current observation revision' );
 source_link_store_same( str_repeat( 'b', 64 ), $restored['link']['accepted_evidence']['etag_fingerprint'], 'the cleared link adopts the new change tag' );
-source_link_store_same( str_repeat( '2', 32 ), $restored['link']['accepted_evidence']['full_hash'], 'the cleared link keeps the full hash of the accepted content, so a later full hash can still catch a sample false positive' );
+source_link_store_same( str_repeat( '1', 32 ), $restored['link']['accepted_evidence']['sample_fingerprint'], 'a full-hash match keeps the sample, since identical content has an identical sample' );
+source_link_store_same( str_repeat( '2', 32 ), $restored['link']['accepted_evidence']['full_hash'], 'the cleared link records the full hash it was confirmed with' );
 $restore_store->mark_missing( array( 'link_uuid' => $restore_uuid, 'expected_revision' => 3, 'scan_id' => 33, 'actor' => 7 ) );
 $restore_db->seed_object( 100, 5, 5 );
-$replaced = $restore_store->clear_missing( array( 'link_uuid' => $restore_uuid, 'expected_revision' => 4, 'evidence' => $evidence( 5, 42, str_repeat( 'b', 64 ), str_repeat( '1', 32 ), str_repeat( '3', 32 ) ), 'scan_id' => 34, 'actor' => 7 ) );
+$sample_only = $restore_store->clear_missing( array( 'link_uuid' => $restore_uuid, 'expected_revision' => 4, 'evidence' => $evidence( 5, 42, str_repeat( 'c', 64 ), str_repeat( '1', 32 ), null ), 'scan_id' => 34, 'actor' => 7 ) );
+source_link_store_same( 'held', $sample_only['link']['link_state'], 'a matching sample alone does not confirm content accepted with a full hash' );
+source_link_store_same( str_repeat( 'b', 64 ), $sample_only['link']['accepted_evidence']['etag_fingerprint'], 'a held link keeps the change tag it was accepted with' );
+$restore_store->mark_missing( array( 'link_uuid' => $restore_uuid, 'expected_revision' => 5, 'scan_id' => 35, 'actor' => 7 ) );
+$restore_db->seed_object( 100, 5, 6 );
+$replaced = $restore_store->clear_missing( array( 'link_uuid' => $restore_uuid, 'expected_revision' => 6, 'evidence' => $evidence( 6, 42, str_repeat( 'b', 64 ), str_repeat( '1', 32 ), str_repeat( '3', 32 ) ), 'scan_id' => 36, 'actor' => 7 ) );
 source_link_store_same( 'held', $replaced['link']['link_state'], 'a different full hash holds the link even when size, sample and change tag agree' );
+
+// With only a sample on record (a remote file above the download cap), the sample decides.
+$cap_db = new Source_Link_Store_Fake_WPDB();
+$cap_db->seed_object( 100, 5, 3 );
+$cap_store = $make_store( $cap_db );
+$cap_link  = $cap_store->create( array( 'item_id' => 10, 'item_version_id' => 32, 'source_id' => 5, 'source_object_id' => 100, 'link_mode' => 'in_place', 'evidence' => $evidence( 3, 42, str_repeat( 'a', 64 ), str_repeat( '1', 32 ), null ), 'actor' => 7 ) );
+$cap_store->mark_missing( array( 'link_uuid' => $cap_link['link']['link_uuid'], 'expected_revision' => 1, 'scan_id' => 39, 'actor' => 7 ) );
+$cap_db->seed_object( 100, 5, 4 );
+$cap_back = $cap_store->clear_missing( array( 'link_uuid' => $cap_link['link']['link_uuid'], 'expected_revision' => 2, 'evidence' => $evidence( 4, 42, str_repeat( 'b', 64 ), str_repeat( '1', 32 ), null ), 'scan_id' => 40, 'actor' => 7 ) );
+source_link_store_same( 'current', $cap_back['link']['link_state'], 'with only a sample on record, a matching sample clears the missing mark' );
 
 // A change tag alone never proves content: equal tags without a digest on both sides hold the link for review.
 $tag_db = new Source_Link_Store_Fake_WPDB();

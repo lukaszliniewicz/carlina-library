@@ -201,6 +201,11 @@ Pruning saves the most work on Nextcloud and can also hide changes, so it is fen
 2. Something differs: take the fingerprint (the size plus XXH128 over three 64 KiB samples at the start, middle and
    end, read with Range requests on remote back ends). The same fingerprint: a touch, recorded quietly. A different
    one: the file changed, and it is analysed again.
+3. A file under a version whose accepted evidence carries a full hash is confirmed by its full hash, at the strength
+   it was accepted with, before a touch or a returning file is accepted quietly: a matching sample does not prove
+   the bytes between the samples, and changed bytes under a published item wait for review. Local files are hashed
+   whole; remote files under the download cap are read whole. A remote file above the cap never had a full hash on
+   record, so its fingerprint stays the standard.
 
 Kavita's guard is kept: a file whose modification time is not older than the start of the previous scan is checked
 again on the next one.
