@@ -85,13 +85,16 @@ Out of this step: writing to Nextcloud or S3, extracting archives, deleting orig
 | Link table, folder table, proposals, reservations | absent | new |
 | WebDAV and S3 sources | absent | new |
 
-Scan-store changes: one active session per source (today sessions are only prepared, active or completed, with no
-such rule); a folder table with a parent index and staged change tags (below); and entry rows only for objects that
-are new, changed or missing in that scan, so an unchanged rescan does not add a row per file (100,000 files scanned
-daily would otherwise be about 36 million rows a year). A second sighting of one object in a scan is never a page
-failure, so the scan completes. Object identity is the locator, so within the scan store a repeat is the same path
-listed twice (overlapping or replayed pages) and counts as a touch; one file visible at two paths, or a move while the
-scan runs, is two objects sharing a provider file id or local identity, which the matching stage records as a finding.
+Scan-store changes: one active session per source (today sessions are only prepared, active or completed, with no such
+rule); a folder table with a parent index and staged change tags (below); and entry rows only for objects that are new,
+changed or missing in that scan, so an unchanged rescan does not add a row per file (100,000 files scanned daily would
+otherwise be about 36 million rows a year). A second sighting of one object in a scan is never a page failure, so the
+scan completes. Object identity is the locator, so within the scan store a repeat is the same path listed twice
+(overlapping or replayed pages) and counts as a touch; one file visible at two paths, or a move while the scan runs, is
+two objects sharing a provider file id or local identity, which the matching stage records as a finding. An object
+counts as seen in a scan when it was observed at or after the scan's creation, so a scan cannot start if another scan
+of the same source ended at or after that moment, the same second included; the runner then prepares a new scan once
+the clock has moved on.
 
 ### One source interface, three back ends
 
