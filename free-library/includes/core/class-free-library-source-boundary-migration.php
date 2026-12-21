@@ -1853,6 +1853,8 @@ final class Free_Library_Source_Boundary_Migration {
 				// leaves the ordered prefix that a retry can resume.
 				$readback = Free_Library_Source_Boundary_Storage::inspect();
 				if ( 'ready' !== ( $readback['tables'][ $logical_name ]['state'] ?? null ) ) {
+					$report['schema_state'] = $readback['schema_state'];
+					$report['table_report'] = $readback['tables'];
 					return self::v4_failure( $report, 'schema_verify_failed' );
 				}
 			}

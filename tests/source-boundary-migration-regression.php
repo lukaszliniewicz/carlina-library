@@ -1282,6 +1282,7 @@ $silent_keys                 = Free_Library_Source_Boundary_Storage::table_names
 $silent->dbdelta_skip_tables = array( $silent_keys['source_version_links'] );
 $silent_first                = Free_Library_Source_Boundary_Migration::apply( true );
 source_boundary_migration_assert( 'incomplete_retryable' === $silent_first['status'] && ! isset( $silent->tables[ $silent_keys['source_link_events'] ] ) && ! isset( $silent->tables[ $silent_keys['source_ignores'] ] ), 'A silently failed link-table CREATE must stop the v12 pass before any later table.' );
+source_boundary_migration_assert( 'ready' === ( $silent_first['table_report']['source_objects']['state'] ?? null ) && 'missing' === ( $silent_first['table_report']['source_version_links']['state'] ?? null ), 'A v12 pass that stops early must report the schema it left, not the one it started from.' );
 $silent->dbdelta_skip_tables = array();
 $silent_retry                = Free_Library_Source_Boundary_Migration::apply( true );
 source_boundary_migration_assert( 'applied' === $silent_retry['status'] && 12 === unserialize( $silent->options_rows['free_library_source_boundary_schema']['option_value'] )['schema_version'] && 'ready' === unserialize( $silent->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'The interrupted v12 pass must resume to a ready v12 boundary.' );
