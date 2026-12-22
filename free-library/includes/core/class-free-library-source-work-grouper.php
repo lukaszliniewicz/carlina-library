@@ -506,9 +506,9 @@ final class Free_Library_Source_Work_Grouper {
 	 */
 	private static function from_name( string $name, array $known ): array {
 		$found = array();
-		// "-Publisher (Year)" or "(Year)". A hyphen in the first word of a part is that of a name or a compound.
+		// "-Publisher (Year)" or "(Year)". A hyphen in the first word of a part is that of a name or a compound, as is one after "Self".
 		if ( preg_match( '/^(.*?\S)\s*\(((?:1[4-9]|20)[0-9]{2})\)$/u', $name, $parts ) ) {
-			$name               = (string) preg_replace( '/^(.*?\s[-\x{2013}\x{2014}]\s+[^-()]*\S\s[^-()]*[^\s-])-(?=\p{Lu})[^-()]{2,60}(?:-\p{Lu}{2,}[^-()]{0,30})*$/u', '$1', $parts[1] );
+			$name               = (string) preg_replace( '/^(.*?\s[-\x{2013}\x{2014}]\s+[^-()]*\S\s[^-()]*[^\s-])(?<!\b(?i:self|anti|post)|\b(?i:non|neo|pre))-(?=\p{Lu})[^-()]{2,60}(?:-\p{Lu}{2,}[^-()]{0,30})*$/u', '$1', $parts[1] );
 			$found['published'] = $parts[2];
 		}
 		$found['title'] = Free_Library_Title_Text::tidy( $name );

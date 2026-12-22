@@ -39,7 +39,7 @@ final class Free_Library_Person_Name {
 			'',
 			$name
 		);
-		if ( $bare !== $name && false !== strpos( $name, ',' ) ) {
+		if ( '' !== trim( $bare, ' ,' ) ) {
 			$name = rtrim( $bare, ' ,' );
 		}
 		$parts = explode( ',', $name );

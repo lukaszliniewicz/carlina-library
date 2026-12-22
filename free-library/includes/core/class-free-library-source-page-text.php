@@ -81,7 +81,7 @@ final class Free_Library_Source_Page_Text {
 	 * @return string Two-letter code, or empty when the text does not settle it.
 	 */
 	public static function language( string $text ): string {
-		$text    = substr( $text, 0, 200000 );
+		$text    = mb_strcut( $text, 0, 200000, 'UTF-8' );
 		$letters = preg_match_all( '/\p{L}/u', $text );
 		if ( $letters < self::MIN_SCRIPT_LETTERS ) {
 			return '';
@@ -141,7 +141,7 @@ final class Free_Library_Source_Page_Text {
 	public static function year( string $text, int $latest ): string {
 		$found   = 0;
 		$edition = 0;
-		foreach ( preg_split( '/\R|\f/u', substr( $text, 0, 200000 ) ) as $line ) {
+		foreach ( preg_split( '/\R|\f/u', mb_strcut( $text, 0, 200000, 'UTF-8' ) ) as $line ) {
 			$line = (string) preg_replace( '/(?:re-?print|re-?issued|nachdruck|neudruck|réimpr|reimpr|ristampa|herdruk|dodruk|przedruk|переиздан|перепечат).*$/iu', '', $line );
 			// A long line is prose, and so is "(c)" that no year follows: the third point of a list.
 			if ( mb_strlen( $line ) > 200 || preg_match( '~https?://|www\.~i', $line ) ) {

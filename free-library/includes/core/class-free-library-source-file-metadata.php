@@ -362,7 +362,7 @@ final class Free_Library_Source_File_Metadata {
 	private static function parse_info( string $output ): array {
 		$fields = array();
 		foreach ( explode( "\n", $output ) as $line ) {
-			if ( preg_match( '/^(Title|Subject|Author|CreationDate|ModDate|Pages):[ \t]+(.*)$/s', $line, $matches ) && ( 'Pages' === $matches[1] || ! isset( $fields[ $matches[1] ] ) ) ) {
+			if ( preg_match( '/^(Title|Subject|Author|CreationDate|ModDate|Pages):[ \t]+(.*)$/s', $line, $matches ) && ( ! in_array( $matches[1], array( 'Title', 'Subject', 'Author' ), true ) || ! isset( $fields[ $matches[1] ] ) ) ) {
 				$fields[ $matches[1] ] = trim( $matches[2] );
 			}
 		}

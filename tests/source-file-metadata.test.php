@@ -210,6 +210,8 @@ $result = $extract( 'pdf', '%PDF', $runner( $ok( $info ), '10.1234/x', 3 ) );
 metadata_assert_same( array( 'analysed', false ), array( $result['state'], isset( $result['metadata']['doi'] ) ), 'A file that yields no text keeps its information.' );
 $result = $extract( 'pdf', '%PDF', $runner( $ok( "CreationDate:    Thu Jan  2 03:04:05 2020 CET\nModDate:         Fri Aug 14 03:04:05 2020 CEST\nPages:           1\n" ) ) );
 metadata_assert_same( array( array( '2020-01-02', '2020-08-14' ), false ), array( $result['metadata']['file_dates'], isset( $result['metadata']['published'] ) ), 'The dates of the file are kept as such, and not as the date of the book.' );
+$result = $extract( 'pdf', '%PDF', $runner( $ok( "Title:           Fake\nCreationDate:    Thu Jan  2 03:04:05 1890 CET\nCreationDate:    Fri Aug 14 03:04:05 2020 CEST\nPages:           1\n" ) ) );
+metadata_assert_same( array( '2020-08-14' ), $result['metadata']['file_dates'], 'A line break in a title cannot set the date either.' );
 $error = static function ( string $stderr ) use ( $extract, $runner ): array {
 	return $extract(
 		'pdf',
@@ -361,12 +363,16 @@ metadata_assert_same( array( false, false ), array( isset( $dropped['title'] ), 
 $short = $pdf_of( 'Quarterly Budget Template', 'Some Typist', 'A cover.' );
 metadata_assert_same( array( 'Quarterly Budget Template', 'Some Typist' ), array( $short['title'], $short['authors'][0]['name'] ), 'With little text nothing is concluded.' );
 
+metadata_assert_same( 'ru', Free_Library_Source_Page_Text::language( 'a' . str_repeat( 'и в не на что с как это но его по из за от все так же ', 3000 ) ), 'A cut inside a character does not lose the text.' );
+
 // Names are written as people write them, in every source.
 foreach (
 	array(
 		'Author, Ann, 1863-1948'                 => 'Ann Author',
 		'Author, Ann, 1965- author, translator'  => 'Ann Author',
 		'Author, Ann (1863-1948)'                => 'Ann Author',
+		'Ann Author (1863-1948)'                 => 'Ann Author',
+		'1984'                                   => '1984',
 		'Author, A. B.'                          => 'A. B. Author',
 		'Le Guin, Ursula K.'                     => 'Ursula K. Le Guin',
 		'Gogh, Vincent van'                      => 'Vincent van Gogh',

@@ -357,6 +357,7 @@ foreach (
 		'Ann Author & Bo Writer - The Long Road.pdf'          => array( 'The Long Road', 'Ann Author; Bo Writer', null ),
 		'Ann Author - The Long Road-Penguin Books (1999).pdf' => array( 'The Long Road', 'Ann Author', '1999' ),
 		'Ann Author - The Long Road-ACME-PRESS (1999).pdf'    => array( 'The Long Road', 'Ann Author', '1999' ),
+		'Ann Author - Essays on Self-Reliance (1999).pdf'      => array( 'Essays on Self-Reliance', 'Ann Author', '1999' ),
 		'The Long Road - Jean-Paul Writer (1950).pdf'         => array( 'The Long Road', 'Jean-Paul Writer', '1950' ),
 		'On Self-Reliance (1841).pdf'                         => array( 'On Self-Reliance', null, '1841' ),
 		'Ann Author - The Long Road (trans. Bo Writer).pdf'   => array( 'The Long Road', 'Ann Author', null ),
