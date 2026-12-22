@@ -22,7 +22,7 @@ msgstr ""
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:335
-#: src/components/manage/LibrarySettings.tsx:439
+#: src/components/manage/LibrarySettings.tsx:444
 #: src/components/my-library/WorkspaceSidebar.tsx:80
 #: src/components/Navigation.tsx:22
 #: src/setup/SetupAssistant.tsx:844
@@ -171,34 +171,38 @@ msgstr ""
 msgid "The bulk text item workflow has been retired. Use revisioned item relation commands for categories and the complete item edit form for tags."
 msgstr ""
 
-#: free-library/includes/class-free-library-settings.php:109
-#: src/components/Manage.tsx:61
-#: src/components/manage/LibrarySettings.tsx:382
+#: free-library/includes/class-free-library-settings.php:110
+msgid "Set up"
+msgstr ""
+
+#: free-library/includes/class-free-library-settings.php:112
+#: src/components/Manage.tsx:64
+#: src/components/manage/LibrarySettings.tsx:387
 #: src/components/MyLibrary.tsx:1106
 msgid "Settings"
 msgstr ""
 
-#: free-library/includes/class-free-library-settings.php:129
-#: free-library/includes/class-free-library-settings.php:155
+#: free-library/includes/class-free-library-settings.php:132
+#: free-library/includes/class-free-library-settings.php:163
 msgid "You do not have permission to manage Free Library settings."
 msgstr ""
 
-#: free-library/includes/class-free-library-settings.php:168
-#: src/components/Manage.tsx:143
+#: free-library/includes/class-free-library-settings.php:176
+#: src/components/Manage.tsx:147
 #: src/components/ScrollToTop.tsx:76
 msgid "Library Management"
 msgstr ""
 
-#: free-library/includes/class-free-library-settings.php:172
-#: src/index.tsx:642
+#: free-library/includes/class-free-library-settings.php:180
+#: src/index.tsx:643
 msgid "Loading Library Management…"
 msgstr ""
 
-#: free-library/includes/class-free-library-settings.php:173
+#: free-library/includes/class-free-library-settings.php:181
 msgid "Enable JavaScript to manage the Library."
 msgstr ""
 
-#: free-library/includes/class-free-library-settings.php:196
+#: free-library/includes/class-free-library-settings.php:204
 msgid "You do not have permission to migrate Google OAuth credentials."
 msgstr ""
 
@@ -1515,7 +1519,7 @@ msgstr ""
 
 #: free-library/includes/free-library-public-fallback.php:113
 #: src/components/AuthorsList.tsx:59
-#: src/components/Manage.tsx:69
+#: src/components/Manage.tsx:72
 #: src/components/Navigation.tsx:50
 #: src/components/ScrollToTop.tsx:62
 msgid "Authors"
@@ -1525,7 +1529,7 @@ msgstr ""
 #: src/components/CollectionView.tsx:197
 #: src/components/CollectionView.tsx:250
 #: src/components/CollectionView.tsx:252
-#: src/components/Manage.tsx:70
+#: src/components/Manage.tsx:73
 #: src/components/manage/CollectionManager.tsx:444
 #: src/components/Navigation.tsx:44
 #: src/components/PublicCollectionsList.tsx:59
@@ -6864,6 +6868,8 @@ msgstr ""
 #: src/components/toc/ItemTableOfContents.tsx:174
 #: src/components/translation/SourceVersionSelect.tsx:147
 #: src/components/translation/TranslationBibliographyPanel.tsx:619
+#: src/setup/wizard/GuidedSetup.tsx:255
+#: src/setup/wizard/GuidedSetup.tsx:436
 msgid "Try again"
 msgstr ""
 
@@ -6898,12 +6904,17 @@ msgstr ""
 
 #: src/components/AuthorProfile.tsx:299
 #: src/components/highlights/HighlightManager.tsx:546
-#: src/components/Manage.tsx:215
-#: src/components/Manage.tsx:221
+#: src/components/Manage.tsx:248
+#: src/components/Manage.tsx:254
 #: src/components/manage/CataloguePresentation.tsx:117
-#: src/components/manage/LibrarySettings.tsx:905
-#: src/index.tsx:698
+#: src/components/manage/LibrarySettings.tsx:910
+#: src/index.tsx:699
 #: src/setup/SetupAssistant.tsx:335
+#: src/setup/wizard/GuidedSetup.tsx:259
+#: src/setup/wizard/GuidedSetup.tsx:297
+#: src/setup/wizard/GuidedSetup.tsx:303
+#: src/setup/wizard/Questions.tsx:279
+#: src/setup/wizard/Questions.tsx:347
 msgid "Loading…"
 msgstr ""
 
@@ -7124,7 +7135,7 @@ msgstr[1] ""
 #: src/components/highlights/HighlightsSection.tsx:322
 #: src/components/manage/CataloguePresentation.tsx:114
 #: src/components/manage/CollectionManager.tsx:548
-#: src/components/manage/LibrarySettings.tsx:130
+#: src/components/manage/LibrarySettings.tsx:135
 #: src/components/reader/ReaderView.tsx:1517
 #: src/components/translation/TranslationsAndEditionsPanel.tsx:28
 #: src/setup/AdoptionPanel.tsx:783
@@ -7543,7 +7554,7 @@ msgstr ""
 
 #: src/components/filters/CategoryFilter.tsx:159
 #: src/components/filters/CategoryFilter.tsx:167
-#: src/components/Manage.tsx:68
+#: src/components/Manage.tsx:71
 #: src/components/wizard/TaxonomyStep.tsx:37
 msgid "Categories"
 msgstr ""
@@ -8341,7 +8352,7 @@ msgstr ""
 #: src/components/highlights/HighlightManager.tsx:471
 #: src/components/manage/CataloguePresentation.tsx:172
 #: src/components/manage/CategoryEditor.tsx:118
-#: src/components/manage/LibrarySettings.tsx:897
+#: src/components/manage/LibrarySettings.tsx:902
 #: src/components/manage/sources/ProposalEdit.tsx:224
 #: src/components/reader/ReaderNote.tsx:521
 #: src/components/reader/ReaderNotesPanel.tsx:679
@@ -8522,6 +8533,7 @@ msgid "Insert link"
 msgstr ""
 
 #: src/components/form/RichTextEditor.tsx:55
+#: src/setup/wizard/Apply.tsx:268
 msgid "Apply"
 msgstr ""
 
@@ -8672,7 +8684,7 @@ msgid "You have unsaved changes. Leave this item and discard your draft?"
 msgstr ""
 
 #: src/components/form/useEditorLeaveGuard.ts:40
-#: src/components/Manage.tsx:95
+#: src/components/Manage.tsx:98
 #: src/components/manage/translations/reviewWords.tsx:93
 #: src/components/toc/VersionTocEditor.tsx:1054
 msgid "Discard changes"
@@ -8825,10 +8837,12 @@ msgstr ""
 #. translators: 1: file format (PDF or EPUB), 2: what the format means for reading.
 #. translators: 1: an action such as Edit, 2: title of a work.
 #. translators: 1: an action such as Scan now, 2: name of the source.
+#. translators: 1: what somebody does, such as "Who runs the library", 2: a role of the site.
 #: src/components/highlights/HighlightButton.tsx:69
 #: src/components/item-view/ItemReadPanel.tsx:231
 #: src/components/manage/sources/ProposalRow.tsx:32
 #: src/components/manage/SourcesManager.tsx:89
+#: src/setup/wizard/Apply.tsx:85
 #, js-format
 msgid "%1$s: %2$s"
 msgstr ""
@@ -8876,7 +8890,7 @@ msgstr ""
 #: src/components/highlights/HighlightManager.tsx:303
 #: src/components/highlights/HighlightManager.tsx:312
 #: src/components/highlights/HighlightsSection.tsx:221
-#: src/components/Manage.tsx:160
+#: src/components/Manage.tsx:164
 msgid "Manage highlights"
 msgstr ""
 
@@ -8894,7 +8908,7 @@ msgstr ""
 
 #: src/components/highlights/HighlightManager.tsx:375
 #: src/components/highlights/HighlightsSection.tsx:327
-#: src/components/Manage.tsx:239
+#: src/components/Manage.tsx:276
 msgid "Loading highlights…"
 msgstr ""
 
@@ -8992,6 +9006,7 @@ msgstr ""
 #: src/components/my-library/WorkspaceToolbar.tsx:183
 #: src/components/reader/ReaderOverlayPanel.tsx:95
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:254
+#: src/setup/wizard/Apply.tsx:253
 msgid "Done"
 msgstr ""
 
@@ -9102,6 +9117,7 @@ msgstr ""
 #: src/components/ItemCardActions.tsx:424
 #: src/components/ItemCardActions.tsx:713
 #: src/components/ItemCardActions.tsx:723
+#: src/setup/wizard/Questions.tsx:86
 msgid "Read"
 msgstr ""
 
@@ -9678,6 +9694,7 @@ msgstr ""
 #: src/components/ItemForm.tsx:993
 #: src/components/manage/sources/PrepareSite.tsx:41
 #: src/components/modals/AIModeModal.tsx:294
+#: src/setup/wizard/GuidedSetup.tsx:491
 msgid "Back"
 msgstr ""
 
@@ -9767,42 +9784,54 @@ msgstr ""
 msgid "Skip to content"
 msgstr ""
 
-#: src/components/Manage.tsx:50
+#: src/components/Manage.tsx:53
 #: src/components/manage/SourcesManager.tsx:476
 #: src/components/manage/SourcesManager.tsx:507
 msgid "Sources"
 msgstr ""
 
-#: src/components/Manage.tsx:66
+#: src/components/Manage.tsx:69
 msgid "Moderation"
 msgstr ""
 
-#: src/components/Manage.tsx:67
+#: src/components/Manage.tsx:70
 msgid "Item Types"
 msgstr ""
 
-#: src/components/Manage.tsx:71
+#: src/components/Manage.tsx:74
 msgid "Quick Filters"
 msgstr ""
 
-#: src/components/Manage.tsx:94
+#: src/components/Manage.tsx:97
 msgid "Discard your unsaved settings before changing tabs?"
 msgstr ""
 
-#: src/components/Manage.tsx:122
+#: src/components/Manage.tsx:125
 msgid "You do not have permission to manage this Library."
 msgstr ""
 
-#: src/components/Manage.tsx:147
+#: src/components/Manage.tsx:151
 msgid "Manage your content, structure, and settings from one place."
 msgstr ""
 
-#: src/components/Manage.tsx:170
+#: src/components/Manage.tsx:179
+msgid "Set up your library"
+msgstr ""
+
+#: src/components/Manage.tsx:182
+msgid "Seven short questions, from what kind of library this is to who looks after it. Your site stays as it is until you apply the answers at the end."
+msgstr ""
+
+#: src/components/Manage.tsx:193
+msgid "Start the setup"
+msgstr ""
+
+#: src/components/Manage.tsx:203
 msgid "Tabs"
 msgstr ""
 
-#: src/components/Manage.tsx:231
-#: src/components/manage/LibrarySettings.tsx:124
+#: src/components/Manage.tsx:264
+#: src/components/manage/LibrarySettings.tsx:129
 msgid "Loading settings…"
 msgstr ""
 
@@ -9835,6 +9864,8 @@ msgstr ""
 #: src/components/my-library/CreateCollectionDialog.tsx:76
 #: src/components/toc/VersionTocEditor.tsx:473
 #: src/setup/SetupAssistant.tsx:434
+#: src/setup/wizard/Questions.tsx:174
+#: src/setup/wizard/stepNames.ts:9
 msgid "Name"
 msgstr ""
 
@@ -9899,6 +9930,7 @@ msgstr ""
 
 #: src/components/manage/CataloguePresentation.tsx:91
 #: src/setup/SetupAssistant.tsx:312
+#: src/setup/wizard/GuidedSetup.tsx:238
 msgid "The session changed. Reload before managing setup."
 msgstr ""
 
@@ -10352,12 +10384,16 @@ msgstr ""
 msgid "Show in Catalogue"
 msgstr ""
 
-#: src/components/manage/InstallationSetup.tsx:52
+#: src/components/manage/InstallationSetup.tsx:62
+msgid "Guided setup"
+msgstr ""
+
+#: src/components/manage/InstallationSetup.tsx:75
 msgid "Setup styles could not load. Reload this page to try again."
 msgstr ""
 
-#: src/components/manage/InstallationSetup.tsx:58
-#: src/components/manage/LibrarySettings.tsx:924
+#: src/components/manage/InstallationSetup.tsx:81
+#: src/components/manage/LibrarySettings.tsx:929
 msgid "Loading installation setup…"
 msgstr ""
 
@@ -10377,69 +10413,69 @@ msgstr ""
 msgid "YouTube client secret"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:112
+#: src/components/manage/LibrarySettings.tsx:117
 msgid "Only administrators can manage installation settings."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:118
+#: src/components/manage/LibrarySettings.tsx:123
 msgid "The session changed or settings could not be initialized. Reload before managing settings."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:176
+#: src/components/manage/LibrarySettings.tsx:181
 msgid "Enter a number for this setting."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:232
+#: src/components/manage/LibrarySettings.tsx:237
 msgid "Unrecognized stored value"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:250
+#: src/components/manage/LibrarySettings.tsx:255
 msgid "· Configured"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:251
+#: src/components/manage/LibrarySettings.tsx:256
 msgid "· Not configured"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:262
+#: src/components/manage/LibrarySettings.tsx:267
 msgid "Leave blank to keep the saved value"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:277
+#: src/components/manage/LibrarySettings.tsx:282
 msgid "Remove saved value on save"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:303
+#: src/components/manage/LibrarySettings.tsx:308
 msgid "Connected"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:304
+#: src/components/manage/LibrarySettings.tsx:309
 msgid "Not connected"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:308
+#: src/components/manage/LibrarySettings.tsx:313
 msgid "Status reflects the saved authorization; it does not contact Google."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:315
+#: src/components/manage/LibrarySettings.tsx:320
 msgid "Authorization expiry:"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:332
+#: src/components/manage/LibrarySettings.tsx:337
 msgid "Reconnect"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:333
+#: src/components/manage/LibrarySettings.tsx:338
 #: src/components/manage/sources/ConnectServer.tsx:314
 msgid "Connect"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:342
+#: src/components/manage/LibrarySettings.tsx:347
 #: src/components/manage/useLibrarySettings.ts:228
 msgid "Disconnect"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:350
+#: src/components/manage/LibrarySettings.tsx:355
 #: src/components/modals/EditCollectionModal.tsx:175
 #: src/components/my-library/CollectionCard.tsx:72
 #: src/components/my-library/SettingsTab.tsx:46
@@ -10450,323 +10486,323 @@ msgstr ""
 msgid "Public"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:351
+#: src/components/manage/LibrarySettings.tsx:356
 #: src/setup/labels.ts:6
 #: src/setup/SetupAssistant.tsx:776
 #: src/setup/SetupAssistant.tsx:800
 msgid "Members only"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:354
+#: src/components/manage/LibrarySettings.tsx:359
 msgid "General"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:355
+#: src/components/manage/LibrarySettings.tsx:360
 msgid "Catalogue presentation"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:356
+#: src/components/manage/LibrarySettings.tsx:361
 msgid "Storage & Google"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:357
+#: src/components/manage/LibrarySettings.tsx:362
 msgid "Encryption"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:358
+#: src/components/manage/LibrarySettings.tsx:363
 msgid "Installation setup"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:369
+#: src/components/manage/LibrarySettings.tsx:374
 msgid "Google authorization did not complete. Review the connection status and try connecting again."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:373
+#: src/components/manage/LibrarySettings.tsx:378
 msgid "Google connection settings updated. Review each service’s status below."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:385
+#: src/components/manage/LibrarySettings.tsx:390
 msgid "Configure this Library. Changes apply to everyone using it."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:392
+#: src/components/manage/LibrarySettings.tsx:397
 #: src/components/manage/QuickFiltersManager.tsx:158
 msgid "Reload settings"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:396
+#: src/components/manage/LibrarySettings.tsx:401
 msgid "Settings sections"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:428
+#: src/components/manage/LibrarySettings.tsx:433
 msgid "Reload settings to review the saved values before retrying."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:440
+#: src/components/manage/LibrarySettings.tsx:445
 msgid "Choose the catalogue page and default access. Existing item permissions remain unchanged."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:446
+#: src/components/manage/LibrarySettings.tsx:451
 msgid "Library page"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:447
+#: src/components/manage/LibrarySettings.tsx:452
 msgid "No catalogue page"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:455
+#: src/components/manage/LibrarySettings.tsx:460
 msgid "Default catalogue visibility"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:460
+#: src/components/manage/LibrarySettings.tsx:465
 msgid "Default file and video access"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:465
+#: src/components/manage/LibrarySettings.tsx:470
 msgid "To create or adopt a catalogue page, open Installation setup."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:473
+#: src/components/manage/LibrarySettings.tsx:478
 msgid "Editorial recommendations"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:474
+#: src/components/manage/LibrarySettings.tsx:479
 msgid "Configure public attribution for selections made by administrators and authorized curators."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:494
+#: src/components/manage/LibrarySettings.tsx:499
 msgid "Allow editorial selections"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:505
+#: src/components/manage/LibrarySettings.tsx:510
 msgid "Public selection label"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:506
+#: src/components/manage/LibrarySettings.tsx:511
 msgid "Public curator name"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:538
+#: src/components/manage/LibrarySettings.tsx:543
 msgid "Display editorial notes"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:543
+#: src/components/manage/LibrarySettings.tsx:548
 msgid "Translation & profiles"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:544
+#: src/components/manage/LibrarySettings.tsx:549
 msgid "Enable translation features once the installation is ready."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:551
+#: src/components/manage/LibrarySettings.tsx:556
 msgid "Translation features need the localization migration to be applied and verified before they can be enabled."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:559
+#: src/components/manage/LibrarySettings.tsx:564
 msgid "Translation workspace"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:566
+#: src/components/manage/LibrarySettings.tsx:571
 msgid "Localized media variants"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:573
+#: src/components/manage/LibrarySettings.tsx:578
 msgid "BuddyPress biography field"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:574
+#: src/components/manage/LibrarySettings.tsx:579
 msgid "Exact profile field name, such as Bio. Used when BuddyPress is available."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:584
+#: src/components/manage/LibrarySettings.tsx:589
 msgid "Upload & video defaults"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:585
+#: src/components/manage/LibrarySettings.tsx:590
 msgid "Choose where new uploads are stored and how videos play."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:593
+#: src/components/manage/LibrarySettings.tsx:598
 msgid "Video streaming"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:596
+#: src/components/manage/LibrarySettings.tsx:601
 msgid "Original file"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:601
+#: src/components/manage/LibrarySettings.tsx:606
 msgid "Video archive"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:604
+#: src/components/manage/LibrarySettings.tsx:609
 msgid "Local storage"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:609
+#: src/components/manage/LibrarySettings.tsx:614
 msgid "Google Drive upload folder ID"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:613
+#: src/components/manage/LibrarySettings.tsx:618
 msgid "Direct upload threshold (MB)"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:614
+#: src/components/manage/LibrarySettings.tsx:619
 msgid "Larger files upload directly from the browser to Google Drive."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:622
+#: src/components/manage/LibrarySettings.tsx:627
 msgid "Unlisted YouTube videos and shareable Google Drive links are not strictly private."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:629
+#: src/components/manage/LibrarySettings.tsx:634
 msgid "Use Google Drive for all new uploads"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:634
+#: src/components/manage/LibrarySettings.tsx:639
 msgid "Google connections"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:635
+#: src/components/manage/LibrarySettings.tsx:640
 msgid "Save your credentials, then connect each service. Use one shared OAuth web client with the Drive and YouTube APIs enabled."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:642
+#: src/components/manage/LibrarySettings.tsx:647
 msgid "The Google client library is unavailable. Install the complete Library plugin package to connect."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:650
+#: src/components/manage/LibrarySettings.tsx:655
 msgid "Shared OAuth client ID"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:658
+#: src/components/manage/LibrarySettings.tsx:663
 msgid "Authorized redirect URI"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:668
+#: src/components/manage/LibrarySettings.tsx:673
 msgid "Register this exact address in Google Cloud. Existing callback registrations continue to work."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:676
+#: src/components/manage/LibrarySettings.tsx:681
 msgid "Save or discard your changes before managing connections."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:688
+#: src/components/manage/LibrarySettings.tsx:693
 msgid "Legacy service credentials"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:692
+#: src/components/manage/LibrarySettings.tsx:697
 msgid "These remain available as fallbacks when shared credentials are not configured."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:699
+#: src/components/manage/LibrarySettings.tsx:704
 msgid "Drive client ID"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:713
+#: src/components/manage/LibrarySettings.tsx:718
 msgid "Use Drive credentials for both services"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:720
+#: src/components/manage/LibrarySettings.tsx:725
 msgid "YouTube client ID"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:734
+#: src/components/manage/LibrarySettings.tsx:739
 msgid "Use YouTube credentials for both services"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:744
+#: src/components/manage/LibrarySettings.tsx:749
 msgid "Book metadata"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:745
+#: src/components/manage/LibrarySettings.tsx:750
 msgid "An optional Google Books API key enables ISBN lookups."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:754
+#: src/components/manage/LibrarySettings.tsx:759
 msgid "File encryption"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:755
+#: src/components/manage/LibrarySettings.tsx:760
 msgid "Encrypt supported uploads before storing them, both locally and on Google Drive. Videos and subtitles stay unencrypted for streaming."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:762
+#: src/components/manage/LibrarySettings.tsx:767
 msgid "Encrypt supported uploads (local and Google Drive)"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:772
+#: src/components/manage/LibrarySettings.tsx:777
 msgid "Encryption key configured"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:773
+#: src/components/manage/LibrarySettings.tsx:778
 msgid "No encryption key configured"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:776
+#: src/components/manage/LibrarySettings.tsx:781
 msgid "Keep a secure backup of this key. Losing or replacing it makes existing encrypted files unreadable."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:794
+#: src/components/manage/LibrarySettings.tsx:799
 msgid "Show key for backup"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:795
+#: src/components/manage/LibrarySettings.tsx:800
 msgid "Generate encryption key"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:804
+#: src/components/manage/LibrarySettings.tsx:809
 msgid "Encryption key · hides after one minute"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:825
+#: src/components/manage/LibrarySettings.tsx:830
 msgid "Hide key"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:835
+#: src/components/manage/LibrarySettings.tsx:840
 msgid "Encrypted file MIME types"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:848
+#: src/components/manage/LibrarySettings.tsx:853
 msgid "One MIME type per line. Videos and recognized video formats are always excluded."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:855
+#: src/components/manage/LibrarySettings.tsx:860
 msgid "Only new uploads are encrypted. Existing files keep their current storage."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:863
+#: src/components/manage/LibrarySettings.tsx:868
 msgid "PDF covers"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:865
+#: src/components/manage/LibrarySettings.tsx:870
 msgid "Imagick is available for PDF cover generation."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:869
+#: src/components/manage/LibrarySettings.tsx:874
 msgid "Imagick is unavailable. Automatic PDF cover generation is disabled."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:881
+#: src/components/manage/LibrarySettings.tsx:886
 msgid "Working…"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:883
+#: src/components/manage/LibrarySettings.tsx:888
 msgid "You have unsaved changes."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:885
+#: src/components/manage/LibrarySettings.tsx:890
 msgid "You have unsaved catalogue presentation changes."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:889
+#: src/components/manage/LibrarySettings.tsx:894
 msgid "Settings are up to date."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:898
+#: src/components/manage/LibrarySettings.tsx:903
 msgid "Save settings"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:914
+#: src/components/manage/LibrarySettings.tsx:919
 msgid "Save your settings in another section (or reload to discard them), and save the catalogue presentation, before opening installation setup."
 msgstr ""
 
@@ -14255,6 +14291,7 @@ msgstr ""
 #: src/components/my-library/readingLocator.ts:64
 #: src/components/reader/PdfDisplaySections.tsx:75
 #: src/components/reader/PdfDisplaySections.tsx:122
+#: src/setup/wizard/Questions.tsx:314
 msgid "Page"
 msgstr ""
 
@@ -14418,6 +14455,7 @@ msgstr ""
 
 #: src/components/modals/EditAuthorModal.tsx:540
 #: src/components/translation/TranslationBibliographyPanel.tsx:843
+#: src/setup/wizard/Apply.tsx:209
 msgid "Change"
 msgstr ""
 
@@ -15210,6 +15248,7 @@ msgstr ""
 #: src/components/my-library/ContinueReadingStrip.tsx:165
 #: src/components/my-library/SavedBookRow.tsx:124
 #: src/components/my-library/SavedReadingResourceContext.tsx:117
+#: src/setup/wizard/GuidedSetup.tsx:495
 msgid "Continue"
 msgstr ""
 
@@ -15222,6 +15261,8 @@ msgid "(optional)"
 msgstr ""
 
 #: src/components/my-library/CreateCollectionDialog.tsx:103
+#: src/setup/wizard/Questions.tsx:145
+#: src/setup/wizard/stepNames.ts:8
 msgid "Who can see it"
 msgstr ""
 
@@ -17017,7 +17058,7 @@ msgid "Citation copied"
 msgstr ""
 
 #: src/components/reader/ReaderView.tsx:850
-#: src/index.tsx:188
+#: src/index.tsx:189
 msgid "Loading reader..."
 msgstr ""
 
@@ -17223,7 +17264,7 @@ msgid "Item"
 msgstr ""
 
 #: src/components/ScrollToTop.tsx:82
-#: src/index.tsx:309
+#: src/index.tsx:310
 msgid "Page not found"
 msgstr ""
 
@@ -18326,38 +18367,38 @@ msgstr ""
 msgid "The upload could not be confirmed. Check your files before trying again."
 msgstr ""
 
-#: src/index.tsx:108
+#: src/index.tsx:109
 msgid "Something went wrong."
 msgstr ""
 
-#: src/index.tsx:109
+#: src/index.tsx:110
 msgid "Please refresh the page or try a different view."
 msgstr ""
 
-#: src/index.tsx:111
+#: src/index.tsx:112
 msgid "Reload Library"
 msgstr ""
 
 #. translators: %s: Library name.
-#: src/index.tsx:142
+#: src/index.tsx:143
 #, js-format
 msgid "The catalogue page is not configured yet. Configure it in %s Settings to enable canonical sharing links."
 msgstr ""
 
-#: src/index.tsx:153
+#: src/index.tsx:154
 msgid "Open Settings"
 msgstr ""
 
-#: src/index.tsx:312
+#: src/index.tsx:313
 msgid "This Library address does not match an available view."
 msgstr ""
 
-#: src/index.tsx:318
-#: src/index.tsx:633
+#: src/index.tsx:319
+#: src/index.tsx:634
 msgid "Return to the Library"
 msgstr ""
 
-#: src/index.tsx:363
+#: src/index.tsx:364
 msgid "The Library could not be loaded. Reload this page to try again."
 msgstr ""
 
@@ -18549,6 +18590,8 @@ msgstr ""
 
 #: src/setup/AdoptionPanel.tsx:595
 #: src/setup/labels.ts:105
+#: src/setup/wizard/Questions.tsx:283
+#: src/setup/wizard/stepNames.ts:11
 msgid "Catalogue page"
 msgstr ""
 
@@ -18610,6 +18653,7 @@ msgstr ""
 
 #: src/setup/AdoptionPanel.tsx:866
 #: src/setup/AdoptionPanel.tsx:985
+#: src/setup/wizard/Apply.tsx:254
 msgid "Applying…"
 msgstr ""
 
@@ -19426,6 +19470,459 @@ msgstr ""
 
 #: src/setup/validators.ts:1892
 msgid "Choose a compatibility profile."
+msgstr ""
+
+#: src/setup/wizard/answers.ts:123
+msgid "Just for me"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:124
+msgid "Private shelves for your own reading."
+msgstr ""
+
+#: src/setup/wizard/answers.ts:128
+msgid "For me and people I let in"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:129
+msgid "For family, friends or a small group. Each of them needs an account on this site."
+msgstr ""
+
+#: src/setup/wizard/answers.ts:136
+msgid "I publish for anyone"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:137
+msgid "Your own books and papers, open to the public."
+msgstr ""
+
+#: src/setup/wizard/answers.ts:141
+msgid "For an organisation"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:142
+msgid "Staff look after it. Members or the public read it."
+msgstr ""
+
+#: src/setup/wizard/answers.ts:151
+msgid "Anyone can find and read the books"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:152
+msgid "The catalogue and the books are open to everyone."
+msgstr ""
+
+#: src/setup/wizard/answers.ts:156
+msgid "Anyone can find the books, and people who sign in read them"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:160
+msgid "Visitors see titles and covers. Reading needs an account on this site."
+msgstr ""
+
+#: src/setup/wizard/answers.ts:167
+msgid "Only people who sign in can find and read the books"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:168
+msgid "Visitors are asked to sign in and see no titles."
+msgstr ""
+
+#: src/setup/wizard/answers.ts:178
+msgid "Who owns the library"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:179
+#: src/setup/wizard/answers.ts:184
+msgid "Does everything, the settings of the library included."
+msgstr ""
+
+#: src/setup/wizard/answers.ts:183
+msgid "Who runs the library"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:188
+msgid "Who looks after the catalogue"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:189
+msgid "Adds, edits, publishes and removes any book, private ones too, and moderates. Not the settings."
+msgstr ""
+
+#: src/setup/wizard/answers.ts:196
+msgid "Who adds their own books"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:197
+msgid "Adds books and edits their own. Somebody else publishes them."
+msgstr ""
+
+#: src/setup/wizard/answers.ts:204
+msgid "Who takes part"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:205
+msgid "Writes notes and comments on what they read."
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:95
+#: src/setup/wizard/Questions.tsx:242
+msgid "Folders on this server"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:97
+#: src/setup/wizard/Questions.tsx:254
+msgid "A Nextcloud"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:121
+msgid "None yet"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:124
+msgid "A new page"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:130
+msgid "Save the name and the library type"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:134
+msgid "Set who can see it"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:138
+msgid "Give the roles their permissions in the library"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:144
+msgid "Publish the page “Catalogue”"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:145
+msgid "Use this page for the catalogue"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:156
+msgid "A change was interrupted, or a setup was begun elsewhere. The advanced setup shows where it stands and can finish it or take it back."
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:162
+msgid "Open the advanced setup"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:170
+msgid "The changes were taken back only in part. Undo the rest, then you can change your answers and apply them again."
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:182
+#: src/setup/wizard/Apply.tsx:305
+msgid "Undoing…"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:183
+msgid "Undo the rest"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:194
+msgid "Not answered"
+msgstr ""
+
+#. translators: %s: a question of the setup, such as "Name".
+#: src/setup/wizard/Apply.tsx:203
+#, js-format
+msgid "Change: %s"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:217
+msgid "Changes to your site"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:220
+msgid "Apply them one after the other. You can take them back until you finish."
+msgstr ""
+
+#. translators: %s: a change, such as "Set who can see it".
+#: src/setup/wizard/Apply.tsx:262
+#, js-format
+msgid "Apply: %s"
+msgstr ""
+
+#. translators: %s: a question of the setup, such as "Name".
+#: src/setup/wizard/Apply.tsx:279
+#, js-format
+msgid "First answer the question that is open: %s."
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:293
+msgid "Finishing…"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:294
+msgid "Finish"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:306
+#: src/setup/wizard/GuidedSetup.tsx:351
+msgid "Undo the changes"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:311
+msgid "Once you finish, you change these things in Settings."
+msgstr ""
+
+#: src/setup/wizard/Done.tsx:37
+msgid "Choose folders on this server"
+msgstr ""
+
+#: src/setup/wizard/Done.tsx:38
+msgid "Connect your Nextcloud"
+msgstr ""
+
+#. translators: %s: name of the library.
+#: src/setup/wizard/Done.tsx:50
+#, js-format
+msgid "%s is ready"
+msgstr ""
+
+#: src/setup/wizard/Done.tsx:56
+msgid "Now show the library where your books are."
+msgstr ""
+
+#: src/setup/wizard/Done.tsx:57
+msgid "Open the catalogue to add the first book."
+msgstr ""
+
+#: src/setup/wizard/Done.tsx:84
+msgid "Open the catalogue"
+msgstr ""
+
+#: src/setup/wizard/failures.ts:9
+msgid "You were signed out. Sign in and load this page again."
+msgstr ""
+
+#: src/setup/wizard/failures.ts:11
+msgid "Only the administrator who began this setup can go on with it, and they have to be allowed to publish pages."
+msgstr ""
+
+#: src/setup/wizard/failures.ts:17
+msgid "The guided setup does not work in a network of sites. Use Settings instead."
+msgstr ""
+
+#: src/setup/wizard/failures.ts:22
+msgid "Another setup is under way, perhaps in another window. Load this page again."
+msgstr ""
+
+#: src/setup/wizard/failures.ts:34
+msgid "Somebody changed these settings in the meantime. The advanced setup shows what is different."
+msgstr ""
+
+#: src/setup/wizard/failures.ts:40
+msgid "The setup changed in another window. What you see now is how it stands. Try again."
+msgstr ""
+
+#: src/setup/wizard/failures.ts:44
+msgid "That did not work. Try again in a moment."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:65
+msgid "What kind of library is this?"
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:66
+msgid "Choose the one that comes closest. It decides what is asked next."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:72
+msgid "Who can see it?"
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:73
+msgid "You can change this later in Settings."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:76
+msgid "What is it called?"
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:77
+msgid "The name stands at the top of the catalogue."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:80
+msgid "Do you have books already?"
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:81
+msgid "Tick what applies, or nothing if you start with an empty library."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:87
+msgid "Where does the catalogue live?"
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:88
+msgid "People browse and search the books on a page of your site."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:91
+msgid "Who looks after it?"
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:92
+msgid "People keep their accounts. The role they have on this site gains what it may do in the library."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:98
+#: src/setup/wizard/stepNames.ts:13
+msgid "Check and apply"
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:272
+msgid "Give the library a name."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:274
+msgid "This name is too long."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:275
+#: src/setup/wizard/GuidedSetup.tsx:282
+msgid "Use plain text without links."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:279
+msgid "Describe the library in a sentence."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:281
+msgid "This description is too long."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:289
+msgid "Choose a library type."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:293
+msgid "Choose who can see it."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:298
+msgid "Choose a role for each."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:301
+msgid "Choose a different role for each."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:347
+msgid "This takes back who can see the library, the permissions of the roles and the catalogue page. A page that was created becomes a draft. The name and the description stay. You can then change your answers and apply them again."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:373
+msgid "Setup steps"
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:412
+msgid "Advanced setup"
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:40
+#: src/setup/wizard/stepNames.ts:7
+msgid "Library type"
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:77
+#: src/setup/wizard/Questions.tsx:81
+msgid "A Letter Concerning Toleration"
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:91
+msgid "Sign in to read"
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:103
+msgid "How a book looks"
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:106
+msgid "To a visitor"
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:110
+msgid "Sign in to see the books."
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:116
+msgid "To somebody who is signed in"
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:121
+msgid "You can keep any single book private."
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:135
+msgid "What you publish is open: anyone can find and read the books. For anything else, choose another library type."
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:139
+msgid "A library just for you is private: visitors are asked to sign in and see no titles. For anything else, choose another library type."
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:194
+msgid "Short description"
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:214
+msgid "One or two sentences for visitors: what is in it?"
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:231
+msgid "Books that you add one by one are kept on this site, in a folder that the library looks after."
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:236
+msgid "Where you have books already"
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:243
+msgid "The library reads the files where they are and suggests what to add."
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:255
+msgid "You sign in to it and choose folders. The books stay there."
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:266
+msgid "You choose the folders right after the setup."
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:287
+msgid "Create a new page"
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:288
+msgid "It is called “Catalogue”. You can rename it like any other page."
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:298
+msgid "Use a page that shows the catalogue already"
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:302
+msgid "Choose one of your pages."
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:379
+msgid "Choose a role"
+msgstr ""
+
+#: src/setup/wizard/stepNames.ts:10
+msgid "Where the books are"
+msgstr ""
+
+#: src/setup/wizard/stepNames.ts:12
+msgid "Who looks after it"
 msgstr ""
 
 #. translators: APA citation abbreviation for a work with no date.
