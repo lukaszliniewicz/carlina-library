@@ -190,11 +190,7 @@ test('the client reads every changed file and leaves out those that need a look'
     mockAnswer = (path) =>
         path.includes('page=1&')
             ? page(full, 203)
-            : page([
-                  file('x', { doubt: 'format' }),
-                  file('y', { may_accept: false }),
-                  file('z'),
-              ]);
+            : page([file('x', { doubt: 'format' }), file('y', { may_accept: false }), file('z')]);
     const real = createLinksClient({ rest_url: 'https://library.test/', rest_nonce: 'n' });
     const found = await real.acceptable('one');
     expect(found).toHaveLength(201);
