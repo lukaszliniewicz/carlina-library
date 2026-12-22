@@ -172,6 +172,7 @@ php_tests=(
   tests/source-link-store.test.php
   tests/source-file-reader.test.php
   tests/source-file-metadata.test.php
+  tests/source-work-grouper.test.php
   tests/source-object-analysis-store.test.php
   tests/source-folder-store.test.php
   tests/source-scan-analysis-store.test.php

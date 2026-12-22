@@ -271,6 +271,8 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-pdf
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-file-format.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-file-reader.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-file-metadata.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-title-text.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-work-grouper.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-version-navigation-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-lms-reader-preview-service.php';
 

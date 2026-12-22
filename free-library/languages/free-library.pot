@@ -18,7 +18,7 @@ msgstr ""
 msgid "%1$s requires WordPress %3$s or later. This site runs WordPress %2$s, so %1$s is inactive until WordPress is updated."
 msgstr ""
 
-#: free-library/free-library.php:576
+#: free-library/free-library.php:578
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:335
@@ -29,23 +29,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:667
+#: free-library/free-library.php:669
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:668
+#: free-library/free-library.php:670
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:680
+#: free-library/free-library.php:682
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:700
+#: free-library/free-library.php:702
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:716
+#: free-library/free-library.php:718
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 

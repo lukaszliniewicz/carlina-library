@@ -307,6 +307,8 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-source-file-format.php
 		- ../../free-library/includes/core/class-free-library-source-file-reader.php
 		- ../../free-library/includes/core/class-free-library-source-file-metadata.php
+		- ../../free-library/includes/core/class-free-library-title-text.php
+		- ../../free-library/includes/core/class-free-library-source-work-grouper.php
 		- ../../free-library/includes/core/class-free-library-source-object-analysis-store.php
 		- ../../free-library/includes/core/class-free-library-source-folder-store.php
 		- ../../free-library/includes/core/class-free-library-source-scan-analysis-store.php

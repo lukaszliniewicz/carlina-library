@@ -1,0 +1,518 @@
+<?php
+/**
+ * Grouping of one folder's source files into works.
+ *
+ * @package FreeLibrary
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+foreach (
+	array(
+		'Free_Library_Bibliographic_Identifiers' => __DIR__ . '/class-free-library-bibliographic-identifiers.php',
+		'Free_Library_Title_Text'                => __DIR__ . '/class-free-library-title-text.php',
+	) as $free_library_class => $free_library_file
+) {
+	if ( ! class_exists( $free_library_class, false ) ) {
+		require_once $free_library_file;
+	}
+}
+unset( $free_library_class, $free_library_file );
+
+/**
+ * Says which files of a folder make one book or article, and what is known of it.
+ *
+ * Pure: the same files give the same works, in any order.
+ */
+final class Free_Library_Source_Work_Grouper {
+	/** Formats a work is made of. */
+	const BOOK_FORMATS = array( 'epub', 'pdf', 'djvu', 'mobi', 'azw3', 'cbz', 'cbr', 'fb2' );
+	/** Most ISBNs kept for one work. */
+	const MAX_ISBNS = 10;
+	/** Fields taken from the files' metadata. */
+	const FIELDS = array( 'title', 'authors', 'language', 'publisher', 'published', 'description', 'isbn', 'doi', 'series', 'series_index' );
+
+	/**
+	 * Group the files of one folder.
+	 *
+	 * @param list<array<string,mixed>> $files        Each with object_uuid, name, state, reason_code, format, size_bytes and metadata.
+	 * @param array<int,string[]>       $fixed_groups Object uuids that a person arranged together.
+	 * @param array<string,int>         $linked_items Item id of each file that already belongs to an item.
+	 * @return list<array<string,mixed>> Works, ordered by the name of their first file.
+	 */
+	public static function group( array $files, array $fixed_groups, array $linked_items ): array {
+		usort( $files, array( self::class, 'by_name' ) );
+		$works = self::fixed_works( $files, $fixed_groups );
+		$taken = array();
+		foreach ( $works as $work ) {
+			foreach ( array_merge( $work['books'], $work['opfs'], $work['images'] ) as $file ) {
+				$taken[ $file['object_uuid'] ] = true;
+			}
+		}
+		$books  = array();
+		$opfs   = array();
+		$images = array();
+		foreach ( $files as $file ) {
+			if ( isset( $taken[ $file['object_uuid'] ] ) ) {
+				continue;
+			}
+			if ( in_array( $file['format'], self::BOOK_FORMATS, true ) ) {
+				$books[] = $file;
+			} elseif ( 'opf' === $file['format'] ) {
+				$opfs[] = $file;
+			} elseif ( 'image' === $file['format'] ) {
+				$images[] = $file;
+			}
+		}
+		$works = array_merge( $works, self::works_by_stem( $books ) );
+		$works = self::attach_opfs( $works, $opfs );
+		$works = self::attach_covers( $works, $images );
+
+		$results = array();
+		foreach ( $works as $work ) {
+			foreach ( self::describe( $work, $linked_items ) as $result ) {
+				$results[] = $result;
+			}
+		}
+		usort(
+			$results,
+			static function ( array $first, array $second ): int {
+				return self::by_name( $first['first'], $second['first'] );
+			}
+		);
+		return array_map(
+			static function ( array $result ): array {
+				unset( $result['first'] );
+				return $result;
+			},
+			$results
+		);
+	}
+
+	/**
+	 * Make the works that a person arranged. One without a book is no work.
+	 *
+	 * @param list<array<string,mixed>> $files  Files in name order.
+	 * @param array<int,string[]>       $groups Object uuids.
+	 * @return list<array<string,mixed>>
+	 */
+	private static function fixed_works( array $files, array $groups ): array {
+		// The order the groups arrive in must not decide who gets a uuid listed twice.
+		foreach ( $groups as &$group ) {
+			sort( $group, SORT_STRING );
+		}
+		unset( $group );
+		sort( $groups );
+
+		$works = array();
+		$taken = array();
+		foreach ( $groups as $group ) {
+			$wanted = array_diff_key( array_flip( $group ), $taken );
+			$work   = self::work( array(), true );
+			foreach ( $files as $file ) {
+				if ( ! isset( $wanted[ $file['object_uuid'] ] ) ) {
+					continue;
+				}
+				if ( in_array( $file['format'], self::BOOK_FORMATS, true ) ) {
+					$work['books'][] = $file;
+				} elseif ( 'opf' === $file['format'] && null !== $file['metadata'] ) {
+					$work['opfs'][] = $file;
+				} elseif ( 'image' === $file['format'] ) {
+					$work['images'][] = $file;
+				}
+			}
+			if ( $work['books'] ) {
+				$works[] = $work;
+				$taken  += $wanted;
+			}
+		}
+		return $works;
+	}
+
+	/**
+	 * Make one work of the books that share a stem, with one file per format.
+	 *
+	 * @param list<array<string,mixed>> $books Books in name order.
+	 * @return list<array<string,mixed>>
+	 */
+	private static function works_by_stem( array $books ): array {
+		$stems = array();
+		foreach ( $books as $book ) {
+			$stems[ self::stem_key( $book ) ][] = $book;
+		}
+		$works = array();
+		foreach ( $stems as $namesakes ) {
+			$clusters = array();
+			foreach ( $namesakes as $book ) {
+				foreach ( $clusters as $index => $cluster ) {
+					if ( self::may_join( $book, $cluster ) ) {
+						$clusters[ $index ][] = $book;
+						continue 2;
+					}
+				}
+				$clusters[] = array( $book );
+			}
+			foreach ( $clusters as $cluster ) {
+				$works[] = self::work( $cluster, false );
+			}
+		}
+		return $works;
+	}
+
+	/**
+	 * Check that a book brings a new format and contradicts none of the others.
+	 *
+	 * @param array<string,mixed>       $book    File.
+	 * @param list<array<string,mixed>> $cluster Files with the same stem.
+	 * @return bool
+	 */
+	private static function may_join( array $book, array $cluster ): bool {
+		foreach ( $cluster as $other ) {
+			if ( $book['format'] === $other['format'] || self::are_different_books( $book, $other ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Tell apart two files of one name: no identifier and no word of their titles in common.
+	 *
+	 * Identifiers alone prove nothing, as an EPUB and a PDF of one book have their own ISBNs,
+	 * and one title is often spelt in two ways.
+	 *
+	 * @param array<string,mixed> $first  File.
+	 * @param array<string,mixed> $second File.
+	 * @return bool
+	 */
+	private static function are_different_books( array $first, array $second ): bool {
+		$ids       = self::identifiers( $first );
+		$other_ids = self::identifiers( $second );
+		if ( ! $ids || ! $other_ids || array_intersect( $ids, $other_ids ) ) {
+			return false;
+		}
+		$title = Free_Library_Title_Text::comparable( $first['metadata']['title'] ?? '' );
+		$other = Free_Library_Title_Text::comparable( $second['metadata']['title'] ?? '' );
+		if ( '' === $title || '' === $other || array_intersect( explode( ' ', $title ), explode( ' ', $other ) ) ) {
+			return false;
+		}
+		// Scripts written without spaces have no words to compare.
+		return false === strpos( $title, $other ) && false === strpos( $other, $title );
+	}
+
+	/**
+	 * Give each OPF to the work it describes. An OPF makes no work of its own.
+	 *
+	 * @param list<array<string,mixed>> $works Works.
+	 * @param list<array<string,mixed>> $opfs  Unclaimed OPF files in name order.
+	 * @return list<array<string,mixed>>
+	 */
+	private static function attach_opfs( array $works, array $opfs ): array {
+		$stems = self::stem_index( $works );
+		foreach ( $opfs as $opf ) {
+			if ( null === $opf['metadata'] ) {
+				continue;
+			}
+			$stem      = self::stem_key( $opf );
+			$namesakes = $stems[ $stem ] ?? array();
+			$index     = null;
+			if ( $namesakes ) {
+				$index = self::matching_work( $opf, $works, $namesakes ) ?? $namesakes[0];
+			} elseif ( 'metadata' === $stem || 1 === count( $opfs ) ) {
+				$index = 1 === count( $works ) ? 0 : self::matching_work( $opf, $works, array_keys( $works ) );
+			}
+			if ( null !== $index ) {
+				$works[ $index ]['opfs'][] = $opf;
+			}
+		}
+		return $works;
+	}
+
+	/**
+	 * Find the single work that shares an identifier or the title of an OPF.
+	 *
+	 * @param array<string,mixed>       $opf        OPF file.
+	 * @param list<array<string,mixed>> $works      Works.
+	 * @param int[]                     $candidates Indexes of the works to consider.
+	 * @return int|null Null when none or several do.
+	 */
+	private static function matching_work( array $opf, array $works, array $candidates ): ?int {
+		$ids     = self::identifiers( $opf );
+		$title   = Free_Library_Title_Text::comparable( $opf['metadata']['title'] ?? '' );
+		$matches = array();
+		foreach ( $candidates as $index ) {
+			foreach ( $works[ $index ]['books'] as $book ) {
+				$titles = array(
+					Free_Library_Title_Text::comparable( $book['metadata']['title'] ?? '' ),
+					Free_Library_Title_Text::comparable( Free_Library_Title_Text::from_file_name( $book['name'] ) ),
+				);
+				if ( array_intersect( $ids, self::identifiers( $book ) ) || ( '' !== $title && in_array( $title, $titles, true ) ) ) {
+					$matches[] = $index;
+					break;
+				}
+			}
+		}
+		return 1 === count( $matches ) ? $matches[0] : null;
+	}
+
+	/**
+	 * Choose each work's cover image. A work without one may still have a cover inside an EPUB.
+	 *
+	 * @param list<array<string,mixed>> $works  Works.
+	 * @param list<array<string,mixed>> $images Unclaimed images in name order.
+	 * @return list<array<string,mixed>>
+	 */
+	private static function attach_covers( array $works, array $images ): array {
+		$named = array();
+		foreach ( $images as $image ) {
+			$named[ self::stem_key( $image ) ] ??= $image;
+		}
+		$alone = null;
+		if ( 1 === count( $works ) ) {
+			$alone = $named['cover'] ?? $named['folder'] ?? ( 1 === count( $images ) ? $images[0] : null );
+		}
+		foreach ( self::stem_index( $works ) as $stem => $indexes ) {
+			if ( isset( $named[ $stem ] ) ) {
+				foreach ( $indexes as $index ) {
+					$works[ $index ]['images'] = $works[ $index ]['images'] ? $works[ $index ]['images'] : array( $named[ $stem ] );
+				}
+			}
+		}
+		if ( null !== $alone && ! $works[0]['images'] ) {
+			$works[0]['images'] = array( $alone );
+		}
+		return $works;
+	}
+
+	/**
+	 * Turn a work into its result, minding the files that already belong to an item.
+	 *
+	 * @param array<string,mixed> $work         Work.
+	 * @param array<string,int>   $linked_items Item id by object uuid.
+	 * @return list<array<string,mixed>> None when nothing is new; several when the links disagree.
+	 */
+	private static function describe( array $work, array $linked_items ): array {
+		$new   = array();
+		$items = array();
+		foreach ( $work['books'] as $book ) {
+			if ( isset( $linked_items[ $book['object_uuid'] ] ) ) {
+				$items[ $linked_items[ $book['object_uuid'] ] ] = true;
+			} else {
+				$new[] = $book;
+			}
+		}
+		if ( ! $new ) {
+			return array();
+		}
+		if ( count( $items ) > 1 ) {
+			// What the files shared as one group cannot be trusted any more.
+			$results = array();
+			foreach ( $new as $book ) {
+				$results[] = self::result( self::work( array( $book ), $work['manual'] ), null );
+			}
+			return $results;
+		}
+		$work['books'] = $new;
+		return array( self::result( $work, array_key_first( $items ) ) );
+	}
+
+	/**
+	 * Build one result.
+	 *
+	 * @param array<string,mixed> $work    Work holding only new books.
+	 * @param int|null            $item_id Item that the work adds a version to.
+	 * @return array<string,mixed> With "first", the file that orders the results.
+	 */
+	private static function result( array $work, ?int $item_id ): array {
+		$books = $work['books'];
+		usort(
+			$books,
+			static function ( array $first, array $second ): int {
+				$rank = array(
+					'epub' => 0,
+					'pdf'  => 1,
+				);
+				$by   = ( $rank[ $first['format'] ] ?? 2 ) <=> ( $rank[ $second['format'] ] ?? 2 );
+				return 0 !== $by ? $by : self::by_name( $first, $second );
+			}
+		);
+
+		$file_title = Free_Library_Title_Text::from_file_name( $books[0]['name'] );
+
+		list( $fields, $origins ) = self::fields( array_merge( $work['opfs'], $books ) );
+		if ( ! isset( $fields['title'] ) ) {
+			$fields  = array( 'title' => $file_title ) + $fields;
+			$origins = array( 'title' => 'file_name' ) + $origins;
+		}
+
+		$cover = $work['images'] ? array( 'object_uuid' => $work['images'][0]['object_uuid'] ) : null;
+		foreach ( $books as $book ) {
+			if ( null === $cover && ! empty( $book['metadata']['has_cover'] ) ) {
+				$cover = array( 'embedded_in' => $book['object_uuid'] );
+			}
+		}
+
+		$item_type = isset( $fields['doi'] ) ? 'article' : null;
+		if ( isset( $fields['isbn'] ) ) {
+			$item_type = 'book';
+		}
+
+		return array(
+			'kind'           => null === $item_id ? 'new_work' : 'new_version',
+			'item_id'        => $item_id,
+			'arrangement'    => $work['manual'] ? 'manual' : 'automatic',
+			'files'          => array_map(
+				static function ( array $book ): array {
+					return array(
+						'object_uuid' => $book['object_uuid'],
+						'format'      => $book['format'],
+						'size_bytes'  => $book['size_bytes'],
+						'reason_code' => $book['reason_code'],
+					);
+				},
+				$books
+			),
+			'metadata_files' => array_column( $work['opfs'], 'object_uuid' ),
+			'cover'          => $cover,
+			'item_type'      => $item_type,
+			'fields'         => $fields,
+			'origins'        => $origins,
+			'file_title'     => $file_title,
+			'first'          => $books[0],
+		);
+	}
+
+	/**
+	 * Take each field from the first source that has it: OPF, EPUB, PDF, the rest, the file name.
+	 *
+	 * ISBNs are collected from all of them.
+	 *
+	 * @param list<array<string,mixed>> $sources OPF files, then books in their listed order.
+	 * @return array{0:array<string,mixed>,1:array<string,string>} Fields and their origins.
+	 */
+	private static function fields( array $sources ): array {
+		$values = array();
+		foreach ( $sources as $source ) {
+			$metadata = $source['metadata'] ?? array();
+			$isbns    = self::isbns( $metadata );
+			if ( $isbns ) {
+				$values[] = array( 'isbn', $isbns, $metadata['origins']['isbn'] ?? $metadata['origins']['doi'] );
+			}
+			foreach ( self::FIELDS as $field ) {
+				if ( 'isbn' !== $field && isset( $metadata[ $field ] ) ) {
+					$values[] = array( $field, $metadata[ $field ], $metadata['origins'][ $field ] );
+				}
+			}
+		}
+		foreach ( $sources as $source ) {
+			$found = Free_Library_Bibliographic_Identifiers::find( $source['name'] );
+			if ( $found['isbn'] ) {
+				$values[] = array( 'isbn', $found['isbn'], 'file_name' );
+			}
+			if ( $found['doi'] ) {
+				$values[] = array( 'doi', $found['doi'][0], 'file_name' );
+			}
+		}
+
+		$first   = array();
+		$origins = array();
+		$isbns   = array();
+		foreach ( $values as list( $field, $value, $origin ) ) {
+			if ( 'isbn' === $field ) {
+				$isbns = array_merge( $isbns, $value );
+			}
+			$first[ $field ]   ??= $value;
+			$origins[ $field ] ??= $origin;
+		}
+		if ( $isbns ) {
+			$first['isbn'] = array_slice( array_values( array_unique( $isbns ) ), 0, self::MAX_ISBNS );
+		}
+
+		$fields = array();
+		foreach ( self::FIELDS as $field ) {
+			if ( isset( $first[ $field ] ) ) {
+				$fields[ $field ] = $first[ $field ];
+			}
+		}
+		return array( $fields, array_replace( array_intersect_key( array_flip( self::FIELDS ), $fields ), $origins ) );
+	}
+
+	/**
+	 * The ISBNs of a file, including one written inside its DOI.
+	 *
+	 * @param array<string,mixed> $metadata Metadata of one file.
+	 * @return list<string>
+	 */
+	private static function isbns( array $metadata ): array {
+		$in_doi = Free_Library_Bibliographic_Identifiers::find( $metadata['doi'] ?? '' )['isbn'];
+		return array_values( array_unique( array_merge( $metadata['isbn'] ?? array(), $in_doi ) ) );
+	}
+
+	/**
+	 * Every identifier that a file's own metadata states.
+	 *
+	 * @param array<string,mixed> $file File.
+	 * @return list<string>
+	 */
+	private static function identifiers( array $file ): array {
+		$metadata = $file['metadata'] ?? array();
+		return array_merge( self::isbns( $metadata ), isset( $metadata['doi'] ) ? array( $metadata['doi'] ) : array() );
+	}
+
+	/**
+	 * Start a work.
+	 *
+	 * @param list<array<string,mixed>> $books  Books.
+	 * @param bool                      $manual Whether a person arranged it.
+	 * @return array{books:list<array<string,mixed>>,opfs:list<array<string,mixed>>,images:list<array<string,mixed>>,manual:bool}
+	 */
+	private static function work( array $books, bool $manual ): array {
+		return array(
+			'books'  => $books,
+			'opfs'   => array(),
+			'images' => array(),
+			'manual' => $manual,
+		);
+	}
+
+	/**
+	 * List the works that have a book of each stem.
+	 *
+	 * @param list<array<string,mixed>> $works Works.
+	 * @return array<string,list<int>> Indexes of works by stem key.
+	 */
+	private static function stem_index( array $works ): array {
+		$index = array();
+		foreach ( $works as $position => $work ) {
+			foreach ( array_unique( array_map( array( self::class, 'stem_key' ), $work['books'] ) ) as $stem ) {
+				$index[ $stem ][] = $position;
+			}
+		}
+		return $index;
+	}
+
+	/**
+	 * The stem that files are matched by. A name with nothing comparable matches only itself.
+	 *
+	 * @param array<string,mixed> $file File.
+	 * @return string
+	 */
+	private static function stem_key( array $file ): string {
+		$stem = Free_Library_Title_Text::stem( $file['name'] );
+		return '' === $stem ? '/' . $file['name'] : $stem;
+	}
+
+	/**
+	 * Order files by the bytes of their names.
+	 *
+	 * @param array<string,mixed> $first  File.
+	 * @param array<string,mixed> $second File.
+	 * @return int
+	 */
+	private static function by_name( array $first, array $second ): int {
+		$by = strcmp( $first['name'], $second['name'] );
+		return 0 !== $by ? $by : strcmp( $first['object_uuid'], $second['object_uuid'] );
+	}
+}

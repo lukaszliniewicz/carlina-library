@@ -7537,6 +7537,8 @@ $source_registry_bootstrap_files = array(
 	'class-free-library-source-file-format.php',
 	'class-free-library-source-file-reader.php',
 	'class-free-library-source-file-metadata.php',
+	'class-free-library-title-text.php',
+	'class-free-library-source-work-grouper.php',
 	'class-free-library-source-object-analysis-store.php',
 	'class-free-library-source-folder-store.php',
 	'class-free-library-source-scan-analysis-store.php',
