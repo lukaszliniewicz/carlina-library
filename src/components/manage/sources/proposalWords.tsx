@@ -1,6 +1,6 @@
 /** What the review list says about a work that a scan proposes. */
 import type { ReactNode } from 'react';
-import { __, _n, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf, _x } from '@wordpress/i18n';
 import { getItemLanguageLabel } from '../../item-view/languagePresentation';
 import type {
     Draft,
@@ -62,6 +62,24 @@ export function ItemLink({ item }: { item: ItemRef }) {
             <span className="sr-only"> {__('(opens in a new tab)', 'free-library')}</span>
         </a>
     );
+}
+
+/** What a detail is called in the middle of a sentence. */
+function detailName(field: string): string {
+    switch (field) {
+        case 'title':
+            return _x('title', 'detail of a book, inside a sentence', 'free-library');
+        case 'authors':
+            return _x('authors', 'detail of a book, inside a sentence', 'free-library');
+        case 'published':
+            return _x('year', 'detail of a book, inside a sentence', 'free-library');
+        case 'language':
+            return _x('language', 'detail of a book, inside a sentence', 'free-library');
+        case 'publisher':
+            return _x('publisher', 'detail of a book, inside a sentence', 'free-library');
+        default:
+            return field;
+    }
 }
 
 const matchLead = (match: Match): string =>
@@ -187,6 +205,15 @@ export function remarks(
         lines.push({
             key: 'title',
             line: __('Title taken from the file name', 'free-library'),
+        });
+    if (row.looked_up.length)
+        lines.push({
+            key: 'looked up',
+            line: sprintf(
+                /* translators: %s: list of details, such as "authors, year". */
+                __('Looked up online: %s', 'free-library'),
+                row.looked_up.map(detailName).join(', '),
+            ),
         });
     if (!row.authors.length && !row.edited.includes('authors'))
         lines.push({ key: 'authors', line: __('No author found', 'free-library') });

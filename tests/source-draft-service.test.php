@@ -210,7 +210,7 @@ final class Draft_World {
 			CREATE TABLE wp_free_library_source_links (id INTEGER PRIMARY KEY AUTOINCREMENT, link_uuid TEXT UNIQUE, item_id INTEGER, item_version_id INTEGER UNIQUE, source_id INTEGER, source_object_id INTEGER, link_mode TEXT, link_state TEXT, accepted_observation_revision INTEGER, accepted_size_bytes INTEGER, accepted_etag_fingerprint TEXT, accepted_sample_fingerprint TEXT, accepted_full_hash TEXT, revision INTEGER, created_by INTEGER, updated_by INTEGER, created_at TEXT, updated_at TEXT);
 			CREATE TABLE wp_free_library_source_link_events (id INTEGER PRIMARY KEY AUTOINCREMENT, link_id INTEGER, link_revision INTEGER, event_kind TEXT, from_object_id INTEGER, to_object_id INTEGER, evidence_fingerprint TEXT, reason_code TEXT, scan_id INTEGER, actor_id INTEGER, created_at TEXT)"
 		);
-		$report       = array( 'verified' => true, 'phase' => 'verify', 'schema_version' => 13, 'target_schema_version' => 13, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 13, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() );
+		$report       = array( 'verified' => true, 'phase' => 'verify', 'schema_version' => 14, 'target_schema_version' => 14, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 14, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() );
 		$verify       = static fn(): array => $report;
 		$tick         = 0;
 		$this->store  = new Free_Library_Source_Apply_Store(

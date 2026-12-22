@@ -32,6 +32,7 @@ import { NotificationsProvider } from './contexts/NotificationsContext';
 import PrefixedRouteGuard from './components/PrefixedRouteGuard';
 import { normalizeBasename, prefixedInitialEntry, relativeToBasename } from './utils/prefixedRoute';
 import { productName } from './utils/productName';
+import { managementEntry } from './utils/managementEntry';
 import Icon from './components/Icon';
 import { LoadingStatus } from './components/ui/LoadingStatus';
 import { ReaderLoading } from './components/reader/ReaderLoading';
@@ -621,7 +622,7 @@ const App = ({
 
     if (settings?.management_entry) {
         return (
-            <MemoryRouter initialEntries={['/manage?tab=settings']}>
+            <MemoryRouter initialEntries={[managementEntry(window.location.search)]}>
                 <InitialViewReady />
                 <div className="free-library-react-app free-library-app font-sans fl-text-text fl-bg-surface free-library-app-scope">
                     {settings.library_page_url && (

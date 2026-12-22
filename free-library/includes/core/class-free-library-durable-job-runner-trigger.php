@@ -4,7 +4,7 @@
  *
  * Bootstrap registers only the WP-Cron listener; the store, registry, executor
  * and runner are composed inside the callback and only when the source schema
- * is installed and verified at version 13.  The WP-CLI jobs commands compose
+ * is installed and verified at version 14.  The WP-CLI jobs commands compose
  * the same objects through this class.
  *
  * @package Free_Library
@@ -313,7 +313,7 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 	/**
 	 * Check the production source-schema readiness report.
 	 *
-	 * @return bool Whether the source schema is verified at version 13.
+	 * @return bool Whether the source schema is verified at version 14.
 	 */
 	public static function source_schema_ready(): bool {
 		try {
@@ -404,6 +404,12 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 					require_once __DIR__ . '/class-free-library-source-composition.php';
 				}
 				return Free_Library_Source_Composition::reconciliation_handler( $enqueue, self::memory_budget_bytes() );
+			},
+			static function () use ( $enqueue ): Free_Library_Durable_Job_Handler {
+				if ( ! class_exists( 'Free_Library_Source_Composition', false ) ) {
+					require_once __DIR__ . '/class-free-library-source-composition.php';
+				}
+				return Free_Library_Source_Composition::enrichment_handler( $enqueue, self::memory_budget_bytes() );
 			},
 		);
 	}

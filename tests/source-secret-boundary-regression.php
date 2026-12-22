@@ -197,7 +197,7 @@ $store = new Free_Library_Source_Secret_Store(
 	$crypto,
 	static function () use ( &$refs ): string { return array_shift( $refs ); },
 	static function (): string { return '2026-08-25 12:00:00'; },
-	static function (): array { return array( 'status' => 'verified', 'verified' => true, 'schema_version' => 13 ); }
+	static function (): array { return array( 'status' => 'verified', 'verified' => true, 'schema_version' => 14 ); }
 );
 
 $wpdb->mode = 'false_after_write';
@@ -237,7 +237,7 @@ source_secret_assert( 'error' === $resolved_revoked['status'] && 'secret_revoked
 $rotated_revoked = $store->rotate( $secret_ref, $source_uuid, $secret_kind, 'nope', 3, 9 );
 source_secret_assert( 'error' === $rotated_revoked['status'] && 'secret_revoked' === $rotated_revoked['reason_code'], 'Revoked secrets must never rotate.' );
 
-$unavailable = new Free_Library_Source_Secret_Store( $crypto, null, null, static function (): array { return array( 'status' => 'not_ready', 'verified' => false, 'schema_version' => 13 ); } );
+$unavailable = new Free_Library_Source_Secret_Store( $crypto, null, null, static function (): array { return array( 'status' => 'not_ready', 'verified' => false, 'schema_version' => 14 ); } );
 $unavailable_result = $unavailable->resolve( $secret_ref, $source_uuid, $secret_kind );
 source_secret_assert( 'error' === $unavailable_result['status'] && 'schema_unavailable' === $unavailable_result['reason_code'], 'Schema-unready stores must fail closed without a write.' );
 

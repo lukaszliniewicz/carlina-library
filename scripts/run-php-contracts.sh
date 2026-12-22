@@ -165,6 +165,7 @@ php_tests=(
   tests/source-reconciliation-job-handler.test.php
   tests/source-reconciliation-model.test.php
   tests/source-matching-job-handler.test.php
+  tests/source-lookups.test.php
   tests/catalogue-work-matcher.test.php
   tests/sources-cli.test.php
   tests/source-service.test.php

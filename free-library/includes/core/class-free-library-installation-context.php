@@ -115,6 +115,40 @@ final class Free_Library_Installation_Context {
 	}
 
 	/**
+	 * Whether this is a new library that nobody has set up yet.
+	 *
+	 * Before its setup a new site reads like one from before there was a setup, so what tells them apart is the marker
+	 * that activation leaves on a new site (ADR-0018). In a network of sites the setup does not work.
+	 *
+	 * @return bool
+	 */
+	public static function is_setup_offered(): bool {
+		if ( function_exists( 'is_multisite' ) && is_multisite() ) {
+			return false;
+		}
+		$context = self::get_current();
+		$status  = $context['setup_status'];
+
+		return ( self::SETUP_STATUS_UNCONFIGURED === $status && 'iarf' !== $context['compatibility_profile'] )
+			|| ( self::SETUP_STATUS_LEGACY === $status && Free_Library_Installation_Lifecycle::has_valid_marker() );
+	}
+
+	/**
+	 * Whether the guided setup can be used here: on a new library, or again on one that runs with its own settings.
+	 *
+	 * @return bool
+	 */
+	public static function is_guided_setup_available(): bool {
+		if ( self::is_setup_offered() ) {
+			return true;
+		}
+		$context = self::get_current();
+
+		return self::SETUP_STATUS_CONFIGURED === $context['setup_status'] && 'neutral' === $context['compatibility_profile']
+			&& ! ( function_exists( 'is_multisite' ) && is_multisite() );
+	}
+
+	/**
 	 * Return the supported setup states.
 	 *
 	 * @return array<int,string>

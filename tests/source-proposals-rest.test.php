@@ -194,7 +194,7 @@ foreach ( array( 'books', 'other' ) as $folder ) {
 	proposal_store_same( 'ok', $world->save_works( $loaded, $payload, $folder )['state'], "{$folder} is saved" );
 }
 
-$report   = array( 'verified' => true, 'phase' => 'verify', 'schema_version' => 13, 'target_schema_version' => 13, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 13, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() );
+$report   = array( 'verified' => true, 'phase' => 'verify', 'schema_version' => 14, 'target_schema_version' => 14, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 14, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() );
 $verify   = static fn(): array => $report;
 $registry = new Source_Fake_Registry();
 foreach ( array( '11111111-1111-4111-8111-111111111111' => 'Books', '22222222-2222-4222-8222-222222222222' => 'Music' ) as $source_id => $label ) {
@@ -218,8 +218,23 @@ $service = new Free_Library_Source_Service(
 		'schema_preflight' => static fn(): array => array( 'status' => 'not_applied' ),
 	)
 );
+// Stands in for the lookups when rows are put together: it gives every work a publisher.
+$enricher = new class() {
+	public array $asked = array();
+	public function enrich( int $source_id, array $works ): array {
+		$this->asked[] = array( $source_id, count( $works ) );
+		foreach ( $works as $index => $work ) {
+			$works[ $index ]['fields']['publisher']  = 'Looked Up Press';
+			$works[ $index ]['origins']['publisher'] = 'lookup';
+			$works[ $index ]['fields']['language']   = 'fr';
+			$works[ $index ]['origins']['language']  = 'lookup';
+		}
+		return $works;
+	}
+};
 ( new Free_Library_REST_Source_Proposals_Controller(
 	array(
+		'lookup_store'   => $enricher,
 		'service'        => $service,
 		'review_store'   => new Free_Library_Source_Review_Store( $db, 'wp_', $verify ),
 		'proposal_store' => new Free_Library_Source_Proposal_Store( $db, 'wp_', $verify ),
@@ -269,7 +284,7 @@ $direct = static function ( int $actor ) use ( $db, $verify, $unknown, $matcher 
 		( new Free_Library_Source_Proposal_Store( $db, 'wp_', $verify ) )->arrange( array( 'schema_version' => 1, 'action' => 'split', 'actor' => $actor, 'rows' => $rows ), $matcher )['reason_code'],
 	);
 };
-$report  = array( 'verified' => true, 'phase' => 'verify', 'schema_version' => 13, 'target_schema_version' => 13, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 13, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() );
+$report  = array( 'verified' => true, 'phase' => 'verify', 'schema_version' => 14, 'target_schema_version' => 14, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 14, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() );
 proposal_store_same( array( 'forbidden', 'forbidden', 'forbidden' ), $direct( 5 ), 'a reader is refused below the controller' );
 proposal_store_same( array( 'accepted', 'not_found', 'not_found' ), $direct( 6 ), 'a source manager is not' );
 
@@ -285,7 +300,7 @@ $page     = $call( 'source_manager', 'GET', '/source-proposals', array( 'filter'
 proposal_store_same( 200, $page->status, 'the list is read' );
 proposal_store_same( array( 'total', 'rows', 'counts', 'up_to_id' ), array_keys( $page->data ), 'its shape' );
 $rows = $by_title( $page->data['rows'] );
-proposal_store_same( array( 'id', 'revision', 'state', 'kind', 'source', 'folder', 'title', 'title_from_file_name', 'file_title', 'authors', 'published', 'language', 'isbn', 'doi', 'item_type', 'publisher', 'series', 'edited', 'files', 'cover', 'matches', 'version_of', 'copy_of', 'needs_check', 'ignored', 'draft', 'returned' ), array_keys( $rows['Scanned Notes'] ), 'the shape of a row' );
+proposal_store_same( array( 'id', 'revision', 'state', 'kind', 'source', 'folder', 'title', 'title_from_file_name', 'file_title', 'authors', 'published', 'language', 'isbn', 'doi', 'item_type', 'publisher', 'series', 'edited', 'looked_up', 'files', 'cover', 'matches', 'version_of', 'copy_of', 'needs_check', 'ignored', 'draft', 'returned' ), array_keys( $rows['Scanned Notes'] ), 'the shape of a row' );
 proposal_store_same( array( array( 'hidden' => true, 'reason' => 'isbn' ) ), $rows['Scanned Notes']['matches'], 'an item the person may not see is only hidden' );
 proposal_store_same( array( array( 'item_id' => 8802, 'title' => 'Open Book', 'url' => 'https://example.test/item/open-book', 'reason' => 'title' ) ), $rows['Open Book']['matches'], 'an item the person may see is named' );
 proposal_store_same( array( 'id' => '11111111-1111-4111-8111-111111111111', 'label' => 'Books' ), $rows['Open Book']['source'], 'the source' );
@@ -354,6 +369,10 @@ $merged = $call( 'source_manager', 'POST', '/source-proposals/merge', array( 'ro
 proposal_store_same( array( 200, 1 ), array( $merged->status, count( $merged->data['rows'] ) ), 'merge answers with the row that remains' );
 $whole = $merged->data['rows'][0];
 proposal_store_same( 2, count( $whole['files'] ), 'with both files' );
+proposal_store_same( array( array( array( 1, 1 ) ), 'Looked Up Press', array( 'language', 'publisher' ) ), array( $enricher->asked, $whole['publisher'], array_values( array_intersect( array( 'language', 'publisher' ), $whole['looked_up'] ) ) ), 'what is put together takes the lookups, and the row says which values came from them' );
+$own = $call( 'source_manager', 'POST', "/source-proposals/{$whole['id']}", array( 'revision' => $whole['revision'], 'edits' => array( 'language' => 'de' ) ) )->data['rows'][0];
+proposal_store_same( array( 'de', array( 'publisher' ) ), array( $own['language'], $own['looked_up'] ), 'an edited value is no longer a looked-up one' );
+$whole = $own;
 $split = $call( 'source_manager', 'POST', "/source-proposals/{$whole['id']}/split", array( 'revision' => $whole['revision'] ) );
 proposal_store_same( array( 200, 2 ), array( $split->status, count( $split->data['rows'] ) ), 'split answers with the rows' );
 proposal_store_same( 409, $call( 'source_manager', 'POST', "/source-proposals/{$whole['id']}/split", array( 'revision' => $whole['revision'] ) )->status, 'an old split' );

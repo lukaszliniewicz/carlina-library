@@ -52,6 +52,9 @@ export interface Source {
      * scan did not find, of which so many are missing that somebody has to say they are gone.
      */
     links: { gone: number; changed: number; unseen: number };
+    /** Whether missing details are looked up by DOI and ISBN. */
+    /** Null when that cannot be read just now. */
+    lookups: boolean | null;
 }
 
 export interface SourcesAnswer {
@@ -158,6 +161,8 @@ export function createSourcesClient(settings: SessionSettings) {
             send('POST', `sources/${sourceId}/reconnect`, isSource, { connection }),
         act: (sourceId: string, action: SourceAction) =>
             send('POST', `sources/${sourceId}/${action}`, isSource),
+        lookUp: (sourceId: string, enabled: boolean) =>
+            send('POST', `sources/${sourceId}/lookups`, isSource, { enabled }),
         /** Say that the files the named scan did not find are gone. */
         confirmAbsent: (sourceId: string, scanRef: string) =>
             send('POST', `sources/${sourceId}/confirm-absent`, isSource, { scan_ref: scanRef }),

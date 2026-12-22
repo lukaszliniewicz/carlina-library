@@ -5,6 +5,7 @@ import { useManagementOwner } from '../hooks/useManagementOwner';
 import {
     commandFromDraft,
     draftFromState,
+    publicPresentationDraftFromState,
     isSetupConflict,
     setupErrorMessage,
     validateDraft,
@@ -37,7 +38,12 @@ type AssistantStatus =
 
 interface SetupAssistantProps {
     client: SetupApiClient;
+    /** Whether a field holds something that was not saved. */
+    onUnsaved?: (unsaved: boolean) => void;
 }
+
+const differs = <T extends object>(draft: T, saved: T): boolean =>
+    (Object.keys(saved) as (keyof T)[]).some((field) => draft[field] !== saved[field]);
 
 const emptyDraft: SetupDraft = {
     identityKind: null,
@@ -87,7 +93,7 @@ const publicPresentationFieldIds: Record<keyof PublicPresentationDraft, string> 
     catalogueSummary: 'free-library-setup-public-catalogue-summary',
 };
 
-export const SetupAssistant = ({ client }: SetupAssistantProps) => {
+export const SetupAssistant = ({ client, onUnsaved }: SetupAssistantProps) => {
     const { notify, confirm: requestConfirmation } = useNotifications();
     const [status, setStatus] = useState<AssistantStatus>('loading');
 
@@ -105,6 +111,17 @@ export const SetupAssistant = ({ client }: SetupAssistantProps) => {
         update: updatePublicPresentationDraft,
         save: savePublicPresentation,
     } = usePublicPresentation(client, isCurrent, notify);
+    const unsaved =
+        (state !== null && differs(draft, draftFromState(state))) ||
+        (publicPresentationState !== null &&
+            differs(
+                publicPresentationDraft,
+                publicPresentationDraftFromState(publicPresentationState),
+            ));
+    useEffect(() => {
+        onUnsaved?.(unsaved);
+        return () => onUnsaved?.(false);
+    }, [onUnsaved, unsaved]);
     const [presets, setPresets] = useState<PresetSchema | null>(null);
 
     const [validationErrors, setValidationErrors] = useState<

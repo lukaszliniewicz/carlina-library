@@ -106,6 +106,9 @@ class Free_Library_Settings {
 	 */
 	public function plugin_settings_link( mixed $links, mixed $plugin_file ): mixed {
 		if ( plugin_basename( FREE_LIBRARY_PLUGIN_DIR . 'free-library.php' ) === $plugin_file && current_user_can( 'manage_options' ) ) {
+			if ( Free_Library_Installation_Context::is_setup_offered() ) {
+				$links[] = '<a href="' . esc_url( add_query_arg( 'section', 'setup', self::frontend_url() ) ) . '">' . esc_html__( 'Set up', 'free-library' ) . '</a>';
+			}
 			$links[] = '<a href="' . esc_url( self::frontend_url() ) . '">' . esc_html__( 'Settings', 'free-library' ) . '</a>';
 		}
 		return $links;
@@ -146,11 +149,16 @@ class Free_Library_Settings {
 			}
 			return;
 		}
-        // phpcs:enable WordPress.Security.NonceVerification.Recommended
 		if ( ! is_user_logged_in() ) {
-			wp_safe_redirect( wp_login_url( self::frontend_url() ) );
+			$asked = self::frontend_url();
+			foreach ( array( 'tab', 'section' ) as $part ) {
+				$value = isset( $_GET[ $part ] ) && is_string( $_GET[ $part ] ) ? sanitize_key( $_GET[ $part ] ) : '';
+				$asked = '' === $value ? $asked : add_query_arg( $part, $value, $asked );
+			}
+			wp_safe_redirect( wp_login_url( $asked ) );
 			exit;
 		}
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You do not have permission to manage Free Library settings.', 'free-library' ), '', array( 'response' => 403 ) );
 		}

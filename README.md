@@ -27,8 +27,8 @@ serve either:
   articles and scans, read in the browser with notes and citations, and shared
   with nobody or with a few colleagues.
 
-The setup assistant offers presets for both, from **Personal vault** to
-**Organization library**. A preset only fills in ordinary settings, so
+The setup starts from a library type, from **Just for me** to
+**For an organisation**. The choice only fills in ordinary settings, so
 every installation runs the same code and receives the same updates.
 
 ## What it does
@@ -87,8 +87,8 @@ The next steps, roughly in order:
 5. **Derived editions.** Audiobooks, EPUBs made from scans and translated
    editions, produced by external tools and attached with a record of where
    they came from.
-6. **Easier installation.** A smoother setup assistant, a Docker Compose
-   bundle and a listing on WordPress.org.
+6. **Easier installation.** A Docker Compose bundle and a listing on
+   WordPress.org.
 7. **Sharing.** Expiring links, invitations and moderation settings.
 8. **Assistants on WordPress's own foundations.** Moving the MCP server onto
    the WordPress Abilities API, if a trial shows it works as well.
@@ -132,20 +132,23 @@ The plugin works with your existing theme and leaves it as it is.
 
 ### Setting it up
 
-After activation, follow the plugin's **Settings** link to the Library's
-management area (or go to `/?free_library_manage=1&tab=settings` on your site)
-and open **Installation setup**.
+After activation, follow the plugin's **Set up** link in the list of plugins (or
+go to `/?free_library_manage=1&tab=settings&section=setup` on your site).
 
-![The setup assistant previewing what the Personal vault preset would change](docs/images/setup.png)
+![The guided setup asking for the library type](docs/images/setup.png)
 
-Choose the preset closest to what you want. The assistant shows what each
-choice will change and applies it one confirmed step at a time: who can see the
-library, the catalogue page and which roles may do what. You can stop and come
-back later, and running it again on a library that is already set up adjusts it
-without replacing anything.
+Seven short questions cover the library type, who can see it, its name, where
+you have books already, the catalogue page and the roles that look after it.
+Nothing on your site changes before the last one, where each change has its own
+button. You can stop and come back later, and until you finish you can take back
+everything but the library type, the name and the description.
+
+**Advanced setup** shows the same changes in full, with what each preset does and
+where a change stands. Running the setup again on a library that is already set
+up adjusts it without replacing anything.
 
 The catalogue lives on an ordinary page with the `[free_library]` shortcode; the
-assistant can create that page or use one you already have. Then add your first
+setup can create that page or use one you already have. Then add your first
 items, or look books up by ISBN, and arrange them in collections. A new library
 publishes nothing until you open something up.
 
@@ -300,6 +303,11 @@ a published one; a file that looks like another book is held for either. If a
 scan fails to find many files at once (a disk that is not mounted looks like
 that), nothing is marked until someone confirms it, on the Sources tab or with
 `wp --user=<account> free-library sources confirm-absent <source-id>`.
+
+A source can also look up missing details online, which is off until
+`wp --user=<account> free-library sources lookups <source-id> on`: the DOI or
+ISBN of a waiting work goes to `doi.org` or Open Library, and the answer fills
+what the file does not say. See [external services](docs/EXTERNAL_SERVICES.md).
 
 ### Nextcloud and WebDAV folders (experimental)
 

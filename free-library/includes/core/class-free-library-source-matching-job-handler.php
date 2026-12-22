@@ -6,7 +6,9 @@
  * groups each folder's files into works, matches them with the catalogue and
  * saves each folder's proposals. The store decides which folders wait, so the
  * cursor only says where the next slice goes on. The first slice has the store
- * flag the folders whose proposals went stale. No file is opened.
+ * flag the folders whose proposals went stale. No file is opened. Where the
+ * source looks up missing details, works take what the answers say, and the
+ * run that finds identifiers without an answer starts the lookups.
  *
  * @package FreeLibrary
  */
@@ -33,6 +35,10 @@ foreach (
 	}
 }
 unset( $free_library_class, $free_library_file );
+// The two jobs start each other, so each names the other only here and in methods.
+if ( ! class_exists( 'Free_Library_Source_Enrichment_Job_Handler', false ) ) {
+	require_once __DIR__ . '/class-free-library-source-enrichment-job-handler.php';
+}
 
 /**
  * Execute one bounded source_matching durable-job slice.
@@ -64,6 +70,20 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 	private $matcher;
 
 	/**
+	 * Lookup store, or null where nothing is looked up.
+	 *
+	 * @var object|null
+	 */
+	private $lookups;
+
+	/**
+	 * The source's row id while its switch is on, else 0; set for each slice.
+	 *
+	 * @var int
+	 */
+	private $lookup_source = 0;
+
+	/**
 	 * Capture the explicit matching ports and slice budget.
 	 *
 	 * @param object        $source_registry     Source registry exposing read_configuration().
@@ -73,9 +93,10 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 	 * @param callable|null $clock               Clock returning Unix seconds.
 	 * @param callable|null $memory_usage        Memory-usage port returning bytes.
 	 * @param int|null      $memory_budget_bytes Memory budget in bytes.
+	 * @param object|null   $lookups             Lookup store.
 	 * @throws InvalidArgumentException When a dependency or budget is invalid.
 	 */
-	public function __construct( object $source_registry, object $proposal_store, object $matcher, callable $enqueue, ?callable $clock = null, ?callable $memory_usage = null, ?int $memory_budget_bytes = null ) {
+	public function __construct( object $source_registry, object $proposal_store, object $matcher, callable $enqueue, ?callable $clock = null, ?callable $memory_usage = null, ?int $memory_budget_bytes = null, ?object $lookups = null ) {
 		if ( ! method_exists( $proposal_store, 'flag_stale_folders' ) || ! method_exists( $proposal_store, 'folders_to_group' ) || ! method_exists( $proposal_store, 'load_folder' ) || ! method_exists( $proposal_store, 'save_folder' ) || ! method_exists( $matcher, 'match' ) ) {
 			throw new InvalidArgumentException( 'Invalid source matching handler dependency.' );
 		}
@@ -83,6 +104,7 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 		$this->set_job_ports( null, $source_registry, $enqueue, $clock, $memory_usage, $memory_budget_bytes );
 		$this->proposal_store = $proposal_store;
 		$this->matcher        = $matcher;
+		$this->lookups        = $lookups;
 	}
 
 	/** Return the durable job kind handled by this implementation. */
@@ -166,6 +188,18 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 			return $this->retry_result( 'clock_unavailable' );
 		}
 
+		$this->lookup_source = 0;
+		if ( null !== $this->lookups ) {
+			$looks = $this->lookups->source( $source_uuid );
+			if ( null === $looks ) {
+				return $this->retry_result( 'lookup_read_failed' );
+			}
+			$this->lookup_source = $looks['lookups'] ? $looks['id'] : 0;
+		}
+
+		if ( null === $cursor && $this->lookup_source && ! $this->lookups->flag_answered( $this->lookup_source ) ) {
+			return $this->retry_result( 'lookup_write_failed' );
+		}
 		if ( null === $cursor ) {
 			$flagged = $this->call_store(
 				'flag_stale_folders',
@@ -199,7 +233,7 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 				return $this->fail_result( $page['reason_code'] );
 			}
 			if ( array() === $page['folders'] ) {
-				return $this->complete_result();
+				return $this->lookup_source ? $this->start_lookups( $source_uuid, $generation, $scan_ref, $run_id ) : $this->complete_result();
 			}
 			$stopped = $this->process_folders( $scan_ref, array_column( $page['folders'], 'folder_fingerprint' ), true );
 			if ( null !== $stopped ) {
@@ -260,6 +294,20 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 			}
 		}
 
+		// Before matching, so that a looked-up title can find its item.
+		if ( $this->lookup_source && $works ) {
+			$enriched = $this->lookups->enrich( $this->lookup_source, $works );
+			if ( null === $enriched ) {
+				return $this->retry_result( 'lookup_read_failed' );
+			}
+			$works = $enriched;
+			$next  = 0;
+			foreach ( $folders as $index => $folder ) {
+				$folders[ $index ]['works'] = array_slice( $works, $next, count( $folder['works'] ) );
+				$next                      += count( $folder['works'] );
+			}
+		}
+
 		$matches = array();
 		// A page of large folders may hold more works than one call takes.
 		foreach ( array_chunk( $works, Free_Library_Catalogue_Work_Matcher::MAX_WORKS ) as $chunk ) {
@@ -296,18 +344,35 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 	}
 
 	/**
-	 * Enqueue the slice that goes on after the last folder passed.
+	 * End the run, and start the lookups when an identifier is left without an answer.
 	 *
 	 * @param string      $source_uuid Source UUID.
 	 * @param int         $generation  Source generation.
 	 * @param string      $scan_ref    Scan reference.
-	 * @param int         $after_id    First object of the last folder passed.
-	 * @param int         $batch_limit Folders taken at a time.
 	 * @param string|null $run_id      Name of this run.
 	 * @return array<string,mixed> Handler result.
 	 */
-	private function enqueue_next_slice( string $source_uuid, int $generation, string $scan_ref, int $after_id, int $batch_limit, ?string $run_id ): array {
-		$command = self::build_command( $source_uuid, $generation, $scan_ref, $after_id, $batch_limit, $run_id );
+	private function start_lookups( string $source_uuid, int $generation, string $scan_ref, ?string $run_id ): array {
+		$pending = $this->lookups->pending( $this->lookup_source, (int) $this->now_seconds() );
+		if ( null === $pending ) {
+			return $this->retry_result( 'lookup_read_failed' );
+		}
+		if ( ! $pending ) {
+			return $this->complete_result();
+		}
+		// The same name for the same run, so that a repeated slice finds the job already there.
+		$lookup_run = 'run_' . substr( hash( 'sha256', 'lookups|' . $scan_ref . '|' . $run_id ), 0, 32 );
+		$command    = Free_Library_Source_Enrichment_Job_Handler::build_command( $source_uuid, $generation, $scan_ref, $lookup_run );
+		return $this->enqueue_command( $command );
+	}
+
+	/**
+	 * Enqueue a command and end the slice.
+	 *
+	 * @param array<string,mixed>|null $command Command.
+	 * @return array<string,mixed> Handler result.
+	 */
+	private function enqueue_command( ?array $command ): array {
 		if ( null === $command ) {
 			return $this->fail_result( 'invalid_command' );
 		}
@@ -320,6 +385,21 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 			return $this->complete_result();
 		}
 		return $this->retry_result( 'enqueue_failed' );
+	}
+
+	/**
+	 * Enqueue the slice that goes on after the last folder passed.
+	 *
+	 * @param string      $source_uuid Source UUID.
+	 * @param int         $generation  Source generation.
+	 * @param string      $scan_ref    Scan reference.
+	 * @param int         $after_id    First object of the last folder passed.
+	 * @param int         $batch_limit Folders taken at a time.
+	 * @param string|null $run_id      Name of this run.
+	 * @return array<string,mixed> Handler result.
+	 */
+	private function enqueue_next_slice( string $source_uuid, int $generation, string $scan_ref, int $after_id, int $batch_limit, ?string $run_id ): array {
+		return $this->enqueue_command( self::build_command( $source_uuid, $generation, $scan_ref, $after_id, $batch_limit, $run_id ) );
 	}
 
 	/**

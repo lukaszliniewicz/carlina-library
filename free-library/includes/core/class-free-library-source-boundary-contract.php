@@ -326,6 +326,7 @@ final class Free_Library_Source_Boundary_Contract {
 				'job_payload.source_discovery.batch_limit' => 100,
 				'job_payload.source_analysis.batch_limit'  => 100,
 				'job_payload.source_matching.batch_limit'  => 100,
+				'job_payload.source_enrichment.batch_limit' => 100,
 				'job_payload.source_apply.batch_limit'     => 100,
 				'job_payload.source_reconciliation.batch_limit' => 100,
 				'enforcement'                              => 'reject_out_of_range_never_clamp',
@@ -708,6 +709,15 @@ final class Free_Library_Source_Boundary_Contract {
 							'batch_limit'    => 'bounded_positive_int:100',
 						),
 					),
+					'source_enrichment'     => array(
+						1 => array(
+							'schema_version' => 'literal:1',
+							'scan_id'        => 'opaque_id',
+							'cursor_id'      => 'nullable_opaque_id',
+							'run_id'         => 'opaque_id',
+							'batch_limit'    => 'bounded_positive_int:100',
+						),
+					),
 					'source_apply'          => array(
 						1 => array(
 							'schema_version' => 'literal:1',
@@ -790,6 +800,7 @@ final class Free_Library_Source_Boundary_Contract {
 						'source_discovery',
 						'source_analysis',
 						'source_matching',
+						'source_enrichment',
 						'source_apply',
 						'source_reconciliation',
 						'source_observation',
@@ -1152,6 +1163,7 @@ final class Free_Library_Source_Boundary_Contract {
 					'source_discovery',
 					'source_analysis',
 					'source_matching',
+					'source_enrichment',
 					'source_apply',
 					'source_reconciliation',
 					'source_observation',

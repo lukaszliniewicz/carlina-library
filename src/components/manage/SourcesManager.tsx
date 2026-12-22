@@ -60,6 +60,7 @@ function SourceRow({
     onAct,
     onGone,
     onReconnect,
+    onLookUp,
 }: {
     source: Source;
     reviewAddress: string;
@@ -69,6 +70,7 @@ function SourceRow({
     onGone: (source: Source) => void;
     /** Set for those who may connect servers. */
     onReconnect: ((source: Source) => void) | undefined;
+    onLookUp: (source: Source, enabled: boolean) => void;
 }) {
     const found = foundSentence(source);
     const lost = linksSentence(source);
@@ -88,6 +90,7 @@ function SourceRow({
             label,
             source.label,
         );
+    const lookUpLabel = __('Look up missing details online', 'free-library');
     const button = (action: SourceAction, label: string, className: string, disabled = false) => (
         <button
             type="button"
@@ -139,6 +142,35 @@ function SourceRow({
                         {__('See these files', 'free-library')}
                     </Link>
                 </Notice>
+                <div className="mt-4 flex max-w-xl items-start gap-3 text-sm">
+                    <input
+                        id={`fl-lookups-${source.source_id}`}
+                        type="checkbox"
+                        className="mt-1"
+                        aria-label={named(lookUpLabel)}
+                        aria-describedby={`fl-lookups-${source.source_id}-sends`}
+                        checked={source.lookups === true}
+                        disabled={working || source.lookups === null}
+                        onChange={(event) => onLookUp(source, event.target.checked)}
+                    />
+                    <div className="min-w-0">
+                        <label
+                            htmlFor={`fl-lookups-${source.source_id}`}
+                            className="block cursor-pointer fl-text-text"
+                        >
+                            {lookUpLabel}
+                        </label>
+                        <p
+                            id={`fl-lookups-${source.source_id}-sends`}
+                            className="m-0 mt-1 fl-text-muted"
+                        >
+                            {__(
+                                'Only the DOI or ISBN of a work is sent: to doi.org, Open Library and, if this site uses it, Google Books.',
+                                'free-library',
+                            )}
+                        </p>
+                    </div>
+                </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
                 {reconnect && (
@@ -313,6 +345,9 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
     };
     const act = (sourceId: string, action: SourceAction) =>
         change(sourceId, () => client.act(sourceId, action));
+
+    const lookUp = (source: Source, enabled: boolean) =>
+        change(source.source_id, () => client.lookUp(source.source_id, enabled));
 
     const confirmGone = async (source: Source) => {
         const scan = source.last_scan?.scan_ref;
@@ -518,6 +553,7 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                             onAct={(each, action) => void act(each.source_id, action)}
                             onGone={(each) => void confirmGone(each)}
                             onReconnect={answer.can_add ? setAdding : undefined}
+                            onLookUp={(each, enabled) => void lookUp(each, enabled)}
                         />
                     ))}
                 </ul>

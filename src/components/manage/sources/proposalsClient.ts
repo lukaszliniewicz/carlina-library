@@ -47,6 +47,8 @@ export interface Proposal extends ProposalFields {
     /** Within the source; null while the settings of the source cannot be read. */
     folder: string | null;
     title_from_file_name: boolean;
+    /** Fields whose value an online lookup gave and nobody corrected. */
+    looked_up: string[];
     file_title: string;
     edited: (keyof ProposalFields)[];
     files: ProposalFile[];

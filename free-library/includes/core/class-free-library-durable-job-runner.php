@@ -335,7 +335,7 @@ final class Free_Library_Durable_Job_Runner {
 	}
 
 	/**
-	 * Validate one read-only source-schema maintenance report at version 13.
+	 * Validate one read-only source-schema maintenance report at version 14.
 	 *
 	 * @param mixed $report Verification report candidate.
 	 * @return bool Whether the report proves the exact verified schema.

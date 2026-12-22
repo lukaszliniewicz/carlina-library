@@ -8,6 +8,7 @@
 declare( strict_types=1 );
 
 define( 'ABSPATH', __DIR__ . '/' );
+define( 'FREE_LIBRARY_PLUGIN_DIR', '/plugins/free-library/' );
 
 $GLOBALS['settings_admin_assertions']     = 0;
 $GLOBALS['settings_admin_manage_options'] = true;
@@ -16,6 +17,7 @@ $GLOBALS['settings_admin_hooks']          = array();
 $GLOBALS['settings_admin_transients']     = array();
 $GLOBALS['settings_admin_expiry']         = array();
 $GLOBALS['settings_admin_option_updates'] = array();
+$GLOBALS['settings_admin_setup_offered']  = true;
 
 /**
  * Assert a bounded entry contract without WordPress or provider I/O.
@@ -140,6 +142,103 @@ function update_option( string $name, mixed $value ): bool {
 	return true;
 }
 
+/**
+ * Keep the last two parts of a plugin file.
+ *
+ * @param string $file Plugin file.
+ * @return string
+ */
+function plugin_basename( string $file ): string {
+	return basename( dirname( $file ) ) . '/' . basename( $file );
+}
+
+/**
+ * Give the address of the site.
+ *
+ * @param string $path Path on the site.
+ * @return string
+ */
+function home_url( string $path = '' ): string {
+	return 'https://library.example' . $path;
+}
+
+/**
+ * Set parameters of an address.
+ *
+ * @param array<string,string>|string $key Parameters, or the name of one.
+ * @param string                      $value Address, or the value of the one.
+ * @param string                      $url Address for the one.
+ * @return string
+ */
+function add_query_arg( array|string $key, string $value, string $url = '' ): string {
+	list( $base, $query ) = explode( '?', is_array( $key ) ? $value : $url, 2 ) + array( 1 => '' );
+	parse_str( $query, $given );
+	return $base . '?' . http_build_query( array_replace( $given, is_array( $key ) ? $key : array( $key => $value ) ) );
+}
+
+/**
+ * Nobody is signed in.
+ *
+ * @return bool
+ */
+function is_user_logged_in(): bool {
+	return false;
+}
+
+/**
+ * Mark the address that a sign-in leads on to.
+ *
+ * @param string $redirect Address.
+ * @return string
+ */
+function wp_login_url( string $redirect ): string {
+	return 'login:' . $redirect;
+}
+
+/**
+ * End the request with its redirect.
+ *
+ * @param string $location Address.
+ * @throws RuntimeException Always, with the address.
+ */
+function wp_safe_redirect( string $location ): void {
+	throw new RuntimeException( $location ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Test only.
+}
+
+/**
+ * Pass an address on.
+ *
+ * @param string $url Address.
+ * @return string
+ */
+function esc_url( string $url ): string {
+	return $url;
+}
+
+/**
+ * Pass a text on.
+ *
+ * @param string $text Text.
+ * @return string
+ */
+function esc_html__( string $text ): string {
+	return $text;
+}
+
+/**
+ * Whether the setup is on offer.
+ */
+final class Free_Library_Installation_Context { // phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound -- Test stand-in.
+	/**
+	 * Report the chosen state.
+	 *
+	 * @return bool
+	 */
+	public static function is_setup_offered(): bool {
+		return $GLOBALS['settings_admin_setup_offered'];
+	}
+}
+
 require_once dirname( __DIR__ ) . '/free-library/includes/class-free-library-settings.php';
 
 $settings   = Free_Library_Settings::instance();
@@ -158,6 +257,38 @@ foreach ( array( 'render_frontend_management', 'redirect_legacy_settings', 'hand
 }
 settings_admin_assert( in_array( 'update_option_free_library_page_id', $hook_names, true ), 'page-change intent remains registered on frontend requests' );
 settings_admin_assert( in_array( 'Free_Library_Recommendations::invalidate_cache', $hook_methods, true ), 'recommendation cache invalidation remains registered' );
+
+// A new library is led to its setup from the list of plugins, and one that is set up or older is not.
+$own           = 'free-library/free-library.php';
+$settings_link = '<a href="https://library.example/?free_library_manage=1&tab=settings">Settings</a>';
+$setup_link    = '<a href="https://library.example/?free_library_manage=1&tab=settings&section=setup">Set up</a>';
+settings_admin_assert( array( 'Deactivate', $setup_link, $settings_link ) === $settings->plugin_settings_link( array( 'Deactivate' ), $own ), 'a library that is not set up offers its setup' );
+$GLOBALS['settings_admin_setup_offered'] = false;
+settings_admin_assert( array( $settings_link ) === $settings->plugin_settings_link( array(), $own ), 'only the settings are offered' );
+$GLOBALS['settings_admin_setup_offered'] = true;
+settings_admin_assert( array() === $settings->plugin_settings_link( array(), 'other/other.php' ), 'another plugin gets no link' );
+$GLOBALS['settings_admin_manage_options'] = false;
+settings_admin_assert( array() === $settings->plugin_settings_link( array(), $own ), 'only an administrator gets a link' );
+$GLOBALS['settings_admin_manage_options'] = true;
+
+// Whoever has to sign in first arrives at the screen that was asked for.
+foreach ( array(
+	array( array(), 'tab=settings' ),
+	array( array( 'section' => 'setup' ), 'tab=settings&section=setup' ),
+	array( array( 'tab' => 'sources' ), 'tab=sources' ),
+	array( array( 'section' => array( 'setup' ) ), 'tab=settings' ),
+	array( array( 'section' => 'set"up&x=1' ), 'tab=settings&section=setupx1' ),
+) as list( $asked, $query ) ) {
+	$_GET = array( 'free_library_manage' => '1' ) + $asked;
+	try {
+		$settings->render_frontend_management();
+		$target = '';
+	} catch ( RuntimeException $redirect ) {
+		$target = $redirect->getMessage();
+	}
+	settings_admin_assert( 'login:https://library.example/?free_library_manage=1&' . $query === $target, 'the sign-in leads on to ' . $query );
+}
+$_GET = array();
 
 // The class is an entry/transport owner; it no longer contains a second form/writer.
 $expected_methods = array( '__construct', 'consume_frontend_notice', 'consume_settings_notice', 'frontend_url', 'handle_google_oauth_migration', 'instance', 'normalize_admin_notice', 'plugin_settings_link', 'queue_admin_notice', 'redirect_legacy_settings', 'render_frontend_management', 'schedule_rewrite_flush' );

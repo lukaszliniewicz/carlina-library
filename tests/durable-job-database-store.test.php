@@ -406,7 +406,7 @@ $registry = new Free_Library_Durable_Job_Handler_Registry( $handlers );
 $db = new Durable_Job_Store_Test_DB();
 $db->sources[] = array( 'id' => 9, 'source_uuid' => '11111111-1111-4111-8111-111111111111', 'configuration_generation' => 7 );
 $schema_proof = static function (): array {
-	return array( 'phase' => 'verify', 'schema_version' => 13, 'target_schema_version' => 13, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 13, 'verified' => true, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() );
+	return array( 'phase' => 'verify', 'schema_version' => 14, 'target_schema_version' => 14, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 14, 'verified' => true, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() );
 };
 $uuid_values = array( '22222222-2222-4222-8222-222222222222', '33333333-3333-4333-8333-333333333333', '44444444-4444-4444-8444-444444444444', '55555555-5555-4555-8555-555555555555', '66666666-6666-4666-8666-666666666666', '77777777-7777-4777-8777-777777777777', '88888888-8888-4888-8888-888888888888' );
 $uuid_index = 0;
@@ -576,7 +576,7 @@ durable_job_store_assert( 'failed' === $stale_result['state'] && 'stale_generati
 
 $handler_calls = array();
 foreach ( $handlers as $handler ) { $handler_calls[] = $handler->handle_calls; }
-durable_job_store_assert( array( 0, 0, 0, 0, 0, 0, 0, 0 ) === $handler_calls, 'The store must never execute a handler.' );
+durable_job_store_assert( array( 0, 0, 0, 0, 0, 0, 0, 0, 0 ) === $handler_calls, 'The store must never execute a handler.' );
 
 $exact_reuse = $store->enqueue( $blob_command );
 durable_job_store_assert( 'ok' === $exact_reuse['state'] && $exact_reuse['job_envelope']['job_id'] === $result['job_envelope']['job_id'], 'Exact duplicate command must reuse without a second write.' );

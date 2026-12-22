@@ -73,6 +73,7 @@ const source = (changes: Partial<Source> = {}): Source => ({
         folders_waiting: 0,
     },
     links: { gone: 0, changed: 0, unseen: 0 },
+    lookups: false,
     ...changes,
 });
 const list = (changes: Partial<SourcesAnswer> = {}): SourcesAnswer => ({
@@ -225,6 +226,35 @@ test('reading files can be paused but not stopped', async () => {
     expect([...host.querySelectorAll('li button')].map((each) => each.textContent)).toEqual([
         'Pause',
     ]);
+});
+
+test('details are looked up online only once somebody turns it on', async () => {
+    mockAnswer = (call) =>
+        call.method === 'GET'
+            ? { data: list() }
+            : { data: source({ lookups: (call.data as { enabled: boolean }).enabled }) };
+    await show();
+    const box = () => host.querySelector<HTMLInputElement>('li input[type="checkbox"]')!;
+    expect(box().checked).toBe(false);
+    expect(box().getAttribute('aria-label')).toBe('Look up missing details online: Books');
+    expect(host.querySelector(`#${box().getAttribute('aria-describedby')}`)?.textContent).toMatch(
+        /^Only the DOI or ISBN of a work is sent/,
+    );
+    for (const enabled of [true, false]) {
+        await act(async () => box().click());
+        expect(mockCalls.at(-1)).toEqual({
+            method: 'POST',
+            path: 'sources/one/lookups',
+            data: { enabled },
+        });
+        expect(box().checked).toBe(enabled);
+    }
+});
+
+test('a switch that cannot be read is not shown as one that can be turned', async () => {
+    mockAnswer = () => ({ data: list({ sources: [source({ lookups: null })] }) });
+    await show();
+    expect(host.querySelector<HTMLInputElement>('li input[type="checkbox"]')?.disabled).toBe(true);
 });
 
 test('each reason against a folder has its own sentence', () => {

@@ -28,7 +28,7 @@ final class Free_Library_Local_Private_Blob_Store implements Free_Library_Blob_S
 	/**
 	 * Source schema version required by this blob store.
 	 */
-	const SOURCE_SCHEMA_VERSION = 13;
+	const SOURCE_SCHEMA_VERSION = 14;
 	/**
 	 * Stable store-kind value returned in managed references.
 	 */
