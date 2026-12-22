@@ -33,10 +33,10 @@ $includes = dirname( __DIR__ ) . '/free-library/includes/';
 require_once $includes . 'services/class-free-library-linked-file-service.php';
 require_once $includes . 'core/class-free-library-webdav-client.php';
 // The class of the scanning part, or until it is there a stand-in with the same fingerprint.
-if ( is_readable( $includes . 'core/class-free-library-webdav-source-files.php' ) ) {
-	require_once $includes . 'core/class-free-library-webdav-source-files.php';
+if ( is_readable( $includes . 'core/class-free-library-remote-source-files.php' ) ) {
+	require_once $includes . 'core/class-free-library-remote-source-files.php';
 } else {
-	final class Free_Library_WebDAV_Source_Files {
+	final class Free_Library_Remote_Source_Files {
 		public static function fingerprint( array $entry ): string {
 			return hash( 'sha256', "carlina-library/webdav-file/v1\n" . ( $entry['etag'] ?? $entry['size'] . "\n" . $entry['modified_at'] ) );
 		}
@@ -97,7 +97,7 @@ final class Dav_Fixture {
 			'revision'          => 1,
 			'accepted_evidence' => array(
 				'size_bytes'         => $size,
-				'etag_fingerprint'   => Free_Library_WebDAV_Source_Files::fingerprint( array( 'etag' => '"v1"' ) ),
+				'etag_fingerprint'   => Free_Library_Remote_Source_Files::fingerprint( array( 'etag' => '"v1"' ) ),
 				'sample_fingerprint' => hash( 'xxh128', $size . "\0" . $body ),
 				'full_hash'          => hash( 'xxh128', $body ),
 			),
@@ -139,7 +139,7 @@ final class Dav_Fixture {
 				'item'            => function () {
 					return $this->item;
 				},
-				'webdav_client'   => function (): array {
+				'remote_client'   => function (): array {
 					return $this->credential
 						? array( 'client' => new Free_Library_WebDAV_Client( 'http://127.0.0.1:' . $GLOBALS['dav_port'] . '/dav/linked/', 'u', 'app password', Free_Library_Source_Composition::http() ) )
 						: array( 'refusal' => 'credential_missing' );
@@ -390,11 +390,11 @@ $fixture->put( 27, 'A', '"v2"' );
 connector_same( 409, dav_send( $fixture )[0], 'Another size is a change.' );
 connector_same( 0, $fixture->whole_reads, 'Without fetching anything.' );
 $fixture = new Dav_Fixture();
-$fixture->link['accepted_evidence']['size_bytes'] = Free_Library_WebDAV_Source_Files::MAX_FETCH_BYTES + 1;
-$fixture->put( Free_Library_WebDAV_Source_Files::MAX_FETCH_BYTES + 1, 'A', '"v2"' );
+$fixture->link['accepted_evidence']['size_bytes'] = Free_Library_Remote_Source_Files::MAX_FETCH_BYTES + 1;
+$fixture->put( Free_Library_Remote_Source_Files::MAX_FETCH_BYTES + 1, 'A', '"v2"' );
 $fixture->whole = array(
 	'state'              => 'ok',
-	'size'               => Free_Library_WebDAV_Source_Files::MAX_FETCH_BYTES + 1,
+	'size'               => Free_Library_Remote_Source_Files::MAX_FETCH_BYTES + 1,
 	'full_hash'          => null,
 	'sample_fingerprint' => $fixture->link['accepted_evidence']['sample_fingerprint'],
 );

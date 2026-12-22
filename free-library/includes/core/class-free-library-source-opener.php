@@ -14,7 +14,7 @@ foreach (
 		'Free_Library_Source_Roots_Reader'   => 'class-free-library-source-roots-reader.php',
 		'Free_Library_Local_Mount_Allowlist' => 'class-free-library-local-mount-allowlist.php',
 		'Free_Library_Local_Source_Files'    => 'class-free-library-local-source-files.php',
-		'Free_Library_WebDAV_Source_Files'   => 'class-free-library-webdav-source-files.php',
+		'Free_Library_Remote_Source_Files'   => 'class-free-library-remote-source-files.php',
 	) as $free_library_class => $free_library_file
 ) {
 	if ( ! class_exists( $free_library_class, false ) ) {
@@ -36,11 +36,11 @@ final class Free_Library_Source_Opener {
 	private $roots_reader;
 
 	/**
-	 * Gives the WebDAV client of a source, as Free_Library_Source_Composition::webdav_client() does.
+	 * Gives the WebDAV client of a source, as Free_Library_Source_Composition::remote_client() does.
 	 *
 	 * @var callable
 	 */
-	private $webdav_client;
+	private $remote_client;
 
 	/**
 	 * Takes a source UUID and how its server answered.
@@ -53,12 +53,12 @@ final class Free_Library_Source_Opener {
 	 * Store the ports; neither is called until a source is opened.
 	 *
 	 * @param callable      $roots_reader  Returns the roots reader.
-	 * @param callable      $webdav_client Takes a source UUID and configuration; returns `{client}`, `{refusal}` or `{retry}`.
+	 * @param callable      $remote_client Takes a source UUID and configuration; returns `{client}`, `{refusal}` or `{retry}`.
 	 * @param callable|null $note_answer   Takes a source UUID and an answer of a WebDAV source.
 	 */
-	public function __construct( callable $roots_reader, callable $webdav_client, ?callable $note_answer = null ) {
+	public function __construct( callable $roots_reader, callable $remote_client, ?callable $note_answer = null ) {
 		$this->roots_reader  = $roots_reader;
-		$this->webdav_client = $webdav_client;
+		$this->remote_client = $remote_client;
 		$this->note_answer   = $note_answer;
 	}
 
@@ -77,7 +77,7 @@ final class Free_Library_Source_Opener {
 			case 'local_mount':
 				return $this->server_folder( $uuid, $generation, $configuration );
 			case 'webdav':
-				return $this->webdav_folder( $uuid, $generation, $configuration );
+				return $this->remote_folder( $uuid, $generation, $configuration );
 			default:
 				return array( 'refusal' => 'unsupported_source_type' );
 		}
@@ -136,8 +136,8 @@ final class Free_Library_Source_Opener {
 	 * @param array<array-key,mixed> $configuration Configuration.
 	 * @return array{files:Free_Library_Source_Files}|array{refusal:string}|array{retry:string}
 	 */
-	private function webdav_folder( string $uuid, int $generation, array $configuration ): array {
-		$made = call_user_func( $this->webdav_client, $uuid, $configuration );
+	private function remote_folder( string $uuid, int $generation, array $configuration ): array {
+		$made = call_user_func( $this->remote_client, $uuid, $configuration );
 		$note = $this->note_answer;
 		if ( ! isset( $made['client'] ) ) {
 			// The password is gone or its key has changed: only connecting again helps, so the screen has to know.
@@ -149,6 +149,6 @@ final class Free_Library_Source_Opener {
 		$report = null === $note ? null : static function ( string $answer ) use ( $note, $uuid ): void {
 			$note( $uuid, $answer );
 		};
-		return array( 'files' => new Free_Library_WebDAV_Source_Files( $made['client'], $uuid, $generation, $configuration['folder'] ?? null, $report ) );
+		return array( 'files' => new Free_Library_Remote_Source_Files( $made['client'], $uuid, $generation, $configuration['folder'] ?? null, $report ) );
 	}
 }

@@ -14,6 +14,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! interface_exists( 'Free_Library_Source_HTTP_Port' ) ) {
 	require_once __DIR__ . '/interface-free-library-source-http-port.php';
 }
+if ( ! interface_exists( 'Free_Library_Remote_Source_Client' ) ) {
+	require_once __DIR__ . '/interface-free-library-remote-source-client.php';
+}
 if ( ! trait_exists( 'Free_Library_Remote_Source_Answers' ) ) {
 	require_once __DIR__ . '/trait-free-library-remote-source-answers.php';
 }
@@ -33,7 +36,7 @@ if ( ! class_exists( 'Free_Library_Local_Mount_Allowlist' ) ) {
  * names it) and clock_wrong. Only a listing that came whole says `not_found`
  * of a key that HEAD did not find.
  */
-final class Free_Library_S3_Client {
+final class Free_Library_S3_Client implements Free_Library_Remote_Source_Client {
 	use Free_Library_Remote_Source_Answers;
 
 	/** Most entries asked for in one page, which is also S3's own limit. */
@@ -178,8 +181,7 @@ final class Free_Library_S3_Client {
 			return $this->result( 'malformed', 'invalid_path' );
 		}
 		if ( '' === $path ) {
-			$page = $this->page( '', false, array(), 1 );
-			return 'ok' === $page['state'] ? $this->found( $this->entry( '', true ) ) : $page;
+			return $this->stat_folder( '' );
 		}
 		$answer = $this->send( 'HEAD', $this->base . '/' . $path, array(), array(), array( 'timeout' => 30 ) );
 		if ( 'answered' !== $answer['state'] ) {
@@ -196,19 +198,43 @@ final class Free_Library_S3_Client {
 			return $this->error_result( $answer, '' );
 		}
 		// HEAD has no body to say why, so a listing is asked: of the folder of that name, or of the key itself.
-		$page = $this->page( 404 === $status ? $path . '/' : $path, false, array(), 1 );
+		if ( 404 === $status ) {
+			return $this->stat_folder( $path );
+		}
+		$page = $this->page( $path, false, array(), 1 );
 		if ( 'ok' !== $page['state'] ) {
 			return $page;
 		}
-		if ( 404 === $status ) {
-			if ( array() !== $page['files'] ) {
-				return $this->found( $this->entry( $path, true ) );
-			}
-			// Cut short before any key, it says neither that the folder is there nor that it is not.
-			return $page['truncated'] ? $this->result( 'malformed', 'truncated' ) : $this->result( 'not_found' );
-		}
 		// An account that may list is refused this one object only.
 		return 403 === $status ? $this->result( 'unreadable', 'access_denied' ) : $this->error_result( $answer, '' );
+	}
+
+	/**
+	 * A file: a key. A folder of the same name is not it, and is not found.
+	 *
+	 * @param string $path Key.
+	 * @return array<string,mixed> `{state: ok, entry}`.
+	 */
+	public function stat_file( string $path ): array {
+		$stat = $this->stat( $path );
+		return 'ok' === $stat['state'] && $stat['entry']['is_folder'] ? $this->result( 'not_found' ) : $stat;
+	}
+
+	/**
+	 * A folder: a prefix that some key lies below, whether or not a key has its name.
+	 *
+	 * @param string $path Folder, empty for the bucket.
+	 * @return array<string,mixed> `{state: ok, entry}`.
+	 */
+	public function stat_folder( string $path ): array {
+		if ( ! $this->valid_path( $path ) ) {
+			return $this->result( 'malformed', 'invalid_path' );
+		}
+		$page = $this->page( '' === $path ? '' : $path . '/', false, array(), 1 );
+		if ( 'ok' !== $page['state'] ) {
+			return $page;
+		}
+		return '' !== $path && array() === $page['files'] && ! $page['truncated'] ? $this->result( 'not_found' ) : $this->found( $this->entry( $path, true ) );
 	}
 
 	/**
@@ -217,11 +243,12 @@ final class Free_Library_S3_Client {
 	 * An answer other than ok can follow entries already passed: they are true
 	 * but the listing is incomplete. A folder without any key is not there.
 	 *
-	 * @param string   $path Folder.
-	 * @param callable $each Receives `{path, name, is_folder, size, modified_at, etag, file_id, mount_type}`.
-	 * @return array<string,mixed> `{state: ok, entries, odd}`.
+	 * @param string   $path       Folder.
+	 * @param callable $each       Receives `{path, name, is_folder, size, modified_at, etag, file_id, mount_type}`.
+	 * @param int|null $most_pages Stop after this many pages and say `more`; null reads them all.
+	 * @return array<string,mixed> `{state: ok, entries, odd, more?}`.
 	 */
-	public function list_folder( string $path, callable $each ): array {
+	public function list_folder( string $path, callable $each, ?int $most_pages = null ): array {
 		if ( ! $this->valid_path( $path ) ) {
 			return $this->result( 'malformed', 'invalid_path' );
 		}
@@ -291,6 +318,14 @@ final class Free_Library_S3_Client {
 				break;
 			}
 			$token = $page['token'];
+			if ( null !== $most_pages && $pages + 1 >= $most_pages ) {
+				return array(
+					'state'   => 'ok',
+					'entries' => $entries,
+					'odd'     => $odd,
+					'more'    => true,
+				);
+			}
 		}
 		return $this->result( 'malformed', 'endless' );
 	}

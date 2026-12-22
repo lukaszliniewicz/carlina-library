@@ -314,7 +314,7 @@ parameters:
 		- ../../free-library/includes/services/class-free-library-source-draft-service.php
 		- ../../free-library/includes/services/interface-free-library-open-file.php
 		- ../../free-library/includes/services/class-free-library-open-handle.php
-		- ../../free-library/includes/services/class-free-library-open-webdav-file.php
+		- ../../free-library/includes/services/class-free-library-open-remote-file.php
 		- ../../free-library/includes/services/class-free-library-linked-file-service.php
 		- ../../free-library/includes/core/class-free-library-source-discovery-job-handler.php
 		- ../../free-library/includes/core/class-free-library-source-analysis-job-handler.php
@@ -335,6 +335,7 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-source-secret-key.php
 		- ../../free-library/includes/core/class-free-library-source-egress.php
 		- ../../free-library/includes/core/interface-free-library-source-http-port.php
+		- ../../free-library/includes/core/interface-free-library-remote-source-client.php
 		- ../../free-library/includes/core/class-free-library-source-http.php
 		- ../../free-library/includes/core/class-free-library-webdav-client.php
 		- ../../free-library/includes/core/trait-free-library-remote-source-answers.php
@@ -345,7 +346,7 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-source-scan-session-enumerator.php
 		- ../../free-library/includes/core/class-free-library-local-source-files.php
 		- ../../free-library/includes/core/class-free-library-webdav-scan-enumerator.php
-		- ../../free-library/includes/core/class-free-library-webdav-source-files.php
+		- ../../free-library/includes/core/class-free-library-remote-source-files.php
 		- ../../free-library/includes/core/class-free-library-source-opener.php
 		- ../../free-library/includes/services/class-free-library-nextcloud-login.php
 		- ../../free-library/includes/core/class-free-library-bibliographic-identifiers.php

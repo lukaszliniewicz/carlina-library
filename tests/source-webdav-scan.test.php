@@ -91,8 +91,8 @@ $leftover = static fn(): array => array_merge( (array) glob( $temp . '/tmp/cl-fi
 $http     = new Free_Library_Source_HTTP( new Free_Library_Source_Egress() );
 $client   = static fn( string $password = 'secret' ): Free_Library_WebDAV_Client => new Free_Library_WebDAV_Client( 'http://127.0.0.1:' . $port . '/tree/', 'reader', $password, $http );
 $reported = array();
-$files_of = static function ( ?string $folder = 'books', ?callable $clock = null, string $password = 'secret' ) use ( $client, &$reported ): Free_Library_WebDAV_Source_Files {
-	return new Free_Library_WebDAV_Source_Files(
+$files_of = static function ( ?string $folder = 'books', ?callable $clock = null, string $password = 'secret' ) use ( $client, &$reported ): Free_Library_Remote_Source_Files {
+	return new Free_Library_Remote_Source_Files(
 		$client( $password ),
 		MODEL_SOURCE,
 		1,
@@ -106,7 +106,7 @@ $files_of = static function ( ?string $folder = 'books', ?callable $clock = null
 /** The fingerprint a scan would record for a file. */
 $seen = static function ( string $locator ) use ( $client ): array {
 	$entry = $client()->stat( $locator )['entry'];
-	return array( $entry['size'], Free_Library_WebDAV_Source_Files::fingerprint( $entry ) );
+	return array( $entry['size'], Free_Library_Remote_Source_Files::fingerprint( $entry ) );
 };
 
 // ---- Fingerprints. ----
@@ -115,10 +115,10 @@ $entry = array(
 	'size'        => 3,
 	'modified_at' => '2026-01-01 00:00:00',
 );
-connector_same( hash( 'sha256', "carlina-library/webdav-file/v1\n\"a\"" ), Free_Library_WebDAV_Source_Files::fingerprint( $entry ), 'The fingerprint is of the ETag.' );
+connector_same( hash( 'sha256', "carlina-library/webdav-file/v1\n\"a\"" ), Free_Library_Remote_Source_Files::fingerprint( $entry ), 'The fingerprint is of the ETag.' );
 $bare = array( 'etag' => null ) + $entry;
-connector_assert( Free_Library_WebDAV_Source_Files::fingerprint( $bare ) !== Free_Library_WebDAV_Source_Files::fingerprint( array( 'size' => 4 ) + $bare ), 'Without an ETag the size counts.' );
-connector_assert( Free_Library_WebDAV_Source_Files::fingerprint( $bare ) !== Free_Library_WebDAV_Source_Files::fingerprint( array( 'modified_at' => null ) + $bare ), 'And the time.' );
+connector_assert( Free_Library_Remote_Source_Files::fingerprint( $bare ) !== Free_Library_Remote_Source_Files::fingerprint( array( 'size' => 4 ) + $bare ), 'Without an ETag the size counts.' );
+connector_assert( Free_Library_Remote_Source_Files::fingerprint( $bare ) !== Free_Library_Remote_Source_Files::fingerprint( array( 'modified_at' => null ) + $bare ), 'And the time.' );
 
 // ---- Whether the folder answers. ----
 $put( 'books/a.pdf', 'a' );
@@ -187,7 +187,7 @@ $put( 'books/one.txt', 'x' );
 $put( 'books/small.txt', str_repeat( 'small ', 100 ) );
 $big( 'sampled.bin', 200000 );
 $big( 'ranged.bin', 17000000 );
-$big( 'large.bin', Free_Library_WebDAV_Source_Files::MAX_FETCH_BYTES + 1000 );
+$big( 'large.bin', Free_Library_Remote_Source_Files::MAX_FETCH_BYTES + 1000 );
 $roots = new Free_Library_Source_Roots_Reader( array( 'tree' => $tree ), array( 'abspath' => ABSPATH ) );
 $local = new Free_Library_Source_File_Reader( new Free_Library_Local_Mount_Allowlist( $roots->accepted_roots() ) );
 foreach ( array(
@@ -659,7 +659,7 @@ connector_same( array(), $leftover(), 'No temporary file stays.' );
 // ---- A file too large to fetch keeps what its format and name tell. ----
 $handle = fopen( "{$tree}/books/huge.pdf", 'wb' );
 fwrite( $handle, '%PDF-1.7' );
-ftruncate( $handle, Free_Library_WebDAV_Source_Files::MAX_FETCH_BYTES + 1 );
+ftruncate( $handle, Free_Library_Remote_Source_Files::MAX_FETCH_BYTES + 1 );
 fclose( $handle );
 connector_same( 'done', $chain->scan(), 'A large file: ' . json_encode( $chain->ran ) );
 connector_same( array( 'analysed', 'too_large_to_fetch', 'pdf', null ), array( $rows()['books/huge.pdf']['state'], $rows()['books/huge.pdf']['reason_code'], $rows()['books/huge.pdf']['format'], $rows()['books/huge.pdf']['full_hash'] ), 'Analysed without its content.' );

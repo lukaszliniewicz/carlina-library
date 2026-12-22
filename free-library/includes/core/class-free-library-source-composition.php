@@ -177,7 +177,7 @@ final class Free_Library_Source_Composition {
 			},
 			static function ( string $source_uuid, array $configuration ) use ( &$registry ): array {
 				$registry = $registry ?? self::source_registry();
-				return self::webdav_client( $source_uuid, $configuration, $registry );
+				return self::remote_client( $source_uuid, $configuration, $registry );
 			},
 			array( self::class, 'note_answer' )
 		);
@@ -192,7 +192,7 @@ final class Free_Library_Source_Composition {
 	 * @return array{client:Free_Library_WebDAV_Client}|array{refusal:string}|array{retry:string} The client, a lasting
 	 *         reason why there is none (`invalid_configuration`, `credential_missing`, `key_unavailable`), or a passing one.
 	 */
-	public static function webdav_client( string $source_uuid, array $configuration, Free_Library_Source_Registry $registry ): array {
+	public static function remote_client( string $source_uuid, array $configuration, Free_Library_Source_Registry $registry ): array {
 		if ( ! class_exists( 'Free_Library_WebDAV_Configuration_Handler', false ) ) {
 			require_once __DIR__ . '/class-free-library-webdav-configuration-handler.php';
 		}

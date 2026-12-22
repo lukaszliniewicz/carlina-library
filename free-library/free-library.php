@@ -199,6 +199,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-secret-key.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-egress.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/interface-free-library-source-http-port.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/interface-free-library-remote-source-client.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-http.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/trait-free-library-remote-source-answers.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-webdav-client.php';
@@ -208,7 +209,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/interface-free-library-sou
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/interface-free-library-source-files.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-local-source-files.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-webdav-scan-enumerator.php';
-require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-webdav-source-files.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-remote-source-files.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-opener.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-nextcloud-login.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-composition.php';
@@ -216,7 +217,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-sou
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-source-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/interface-free-library-open-file.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-open-handle.php';
-require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-open-webdav-file.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-open-remote-file.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-linked-file-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/trait-free-library-source-job.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-discovery-job-handler.php';

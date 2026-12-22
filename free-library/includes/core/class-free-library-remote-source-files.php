@@ -1,6 +1,6 @@
 <?php
 /**
- * The files of a folder on a Nextcloud or another WebDAV server (ADR-0185).
+ * The files of a folder on another server (ADR-0185).
  *
  * @package FreeLibrary
  */
@@ -27,13 +27,13 @@ if ( ! interface_exists( 'Free_Library_Source_Files', false ) ) {
 }
 
 /**
- * The port over the WebDAV client. A file is read into a temporary copy that
+ * The port over a client of another server. A file is read into a temporary copy that
  * only the next read, release() or the end of the object removes.
  *
  * Whatever the server says that is not a clear answer about one file is
  * `unreachable`: nothing may be taken for gone or changed because of it.
  */
-final class Free_Library_WebDAV_Source_Files implements Free_Library_Source_Files {
+final class Free_Library_Remote_Source_Files implements Free_Library_Source_Files {
 	/** Largest file fetched whole; of a larger one only the samples are read. */
 	const MAX_FETCH_BYTES = 104857600;
 	/** Bytes asked for in one request while fetching. */
@@ -46,7 +46,7 @@ final class Free_Library_WebDAV_Source_Files implements Free_Library_Source_File
 	/**
 	 * Client of the source's server.
 	 *
-	 * @var Free_Library_WebDAV_Client
+	 * @var Free_Library_Remote_Source_Client
 	 */
 	private $client;
 
@@ -65,7 +65,7 @@ final class Free_Library_WebDAV_Source_Files implements Free_Library_Source_File
 	private $generation;
 
 	/**
-	 * The source's folder below the WebDAV root, or null for the root.
+	 * The source's folder below the server's root, or null for the root.
 	 *
 	 * @var string|null
 	 */
@@ -109,14 +109,14 @@ final class Free_Library_WebDAV_Source_Files implements Free_Library_Source_File
 	/**
 	 * Capture one source's place without contacting the server.
 	 *
-	 * @param Free_Library_WebDAV_Client $client      Client of the source's server.
-	 * @param string                     $source_uuid Source UUID, for the enumerator.
-	 * @param int                        $generation  Source generation, for the enumerator.
-	 * @param string|null                $folder      The source's folder below the WebDAV root.
-	 * @param callable|null              $report      Takes each answer of answers().
-	 * @param callable|null              $clock       Monotonic clock in seconds; null uses the system's.
+	 * @param Free_Library_Remote_Source_Client $client      Client of the source's server.
+	 * @param string                            $source_uuid Source UUID, for the enumerator.
+	 * @param int                               $generation  Source generation, for the enumerator.
+	 * @param string|null                       $folder      The source's folder below the server's root.
+	 * @param callable|null                     $report      Takes each answer of answers().
+	 * @param callable|null                     $clock       Monotonic clock in seconds; null uses the system's.
 	 */
-	public function __construct( Free_Library_WebDAV_Client $client, string $source_uuid, int $generation, ?string $folder, ?callable $report = null, ?callable $clock = null ) {
+	public function __construct( Free_Library_Remote_Source_Client $client, string $source_uuid, int $generation, ?string $folder, ?callable $report = null, ?callable $clock = null ) {
 		$this->client      = $client;
 		$this->source_uuid = $source_uuid;
 		$this->generation  = $generation;
@@ -171,14 +171,14 @@ final class Free_Library_WebDAV_Source_Files implements Free_Library_Source_File
 				return 'absent';
 			}
 		}
-		$state = $this->client->stat( $locator )['state'];
+		$state = $this->client->stat_file( $locator )['state'];
 		if ( 'not_found' !== $state ) {
 			// Also what the server cannot open at the moment is there.
 			return in_array( $state, array( 'ok', 'unreadable', 'changed' ), true ) ? 'present' : 'unreachable';
 		}
 		// Is the folder gone too? Then its other files need no request of their own.
 		if ( '' !== $parent && $parent !== $this->folder && ! isset( $this->folders[ $parent ] ) ) {
-			$state = $this->client->stat( $parent )['state'];
+			$state = $this->client->stat_folder( $parent )['state'];
 			if ( 'ok' !== $state && 'not_found' !== $state ) {
 				return 'unreachable';
 			}
@@ -208,7 +208,7 @@ final class Free_Library_WebDAV_Source_Files implements Free_Library_Source_File
 				return $read;
 			}
 		}
-		$stat = $this->client->stat( $locator );
+		$stat = $this->client->stat_file( $locator );
 		if ( 'ok' !== $stat['state'] ) {
 			return $this->failed_read( $stat['state'] );
 		}
@@ -259,19 +259,22 @@ final class Free_Library_WebDAV_Source_Files implements Free_Library_Source_File
 	 * @param object $scan_store Scan store.
 	 */
 	public function enumerator( object $scan_store ): Free_Library_Source_Scan_Enumerator {
+		if ( ! $this->client instanceof Free_Library_WebDAV_Client ) {
+			throw new LogicException( 'No scan for this client.' );
+		}
 		return new Free_Library_WebDAV_Scan_Enumerator( $this->source_uuid, $this->generation, $this->client, $scan_store, $this->folder );
 	}
 
 	/** Ask the server about the source's folder, and about the root when the folder is not there. */
 	private function folder_answer(): string {
-		$stat = $this->client->stat( (string) $this->folder );
+		$stat = $this->client->stat_folder( (string) $this->folder );
 		if ( 'ok' === $stat['state'] ) {
 			return $stat['entry']['is_folder'] ? 'ready' : 'missing';
 		}
 		if ( 'refused' === $stat['state'] ) {
 			return 'refused';
 		}
-		return 'not_found' === $stat['state'] && null !== $this->folder && 'ok' === $this->client->stat( '' )['state'] ? 'missing' : 'unreachable';
+		return 'not_found' === $stat['state'] && null !== $this->folder && 'ok' === $this->client->stat_folder( '' )['state'] ? 'missing' : 'unreachable';
 	}
 
 	/**
