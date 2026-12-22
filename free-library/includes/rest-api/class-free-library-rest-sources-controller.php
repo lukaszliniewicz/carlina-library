@@ -108,6 +108,24 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 
 		register_rest_route(
 			$this->namespace,
+			'/' . $this->rest_base . '/(?P<uuid>[0-9a-f-]+)/lookups',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'set_lookups' ),
+					'permission_callback' => array( $this, 'manage_permissions_check' ),
+					'args'                => array(
+						'enabled' => array(
+							'type'     => 'boolean',
+							'required' => true,
+						),
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
 			'/' . $this->rest_base . '/(?P<uuid>[0-9a-f-]+)/scan',
 			array(
 				array(
@@ -426,6 +444,26 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 	 */
 	public function pause_source( $request ) {
 		return $this->act( $request, 'pause' );
+	}
+
+	/**
+	 * Turn the online lookups of a source on or off, and answer with its entry.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function set_lookups( $request ) {
+		$enabled = $request->get_param( 'enabled' );
+		if ( ! is_bool( $enabled ) ) {
+			return $this->refusal( array( 'code' => 'invalid_request' ) );
+		}
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		$source_id = (string) $request['uuid'];
+		$result    = $this->service->set_lookups( (int) get_current_user_id(), $source_id, $enabled );
+		return 'ok' === $result['state'] ? $this->entry( $source_id ) : $this->refusal( $result );
 	}
 
 	/**

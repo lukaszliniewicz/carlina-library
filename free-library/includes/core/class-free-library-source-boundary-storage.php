@@ -24,11 +24,12 @@ final class Free_Library_Source_Boundary_Storage {
 	const V10_SCHEMA_VERSION    = 10;
 	const V11_SCHEMA_VERSION    = 11;
 	const V12_SCHEMA_VERSION    = 12;
-	const SCHEMA_VERSION        = 13;
+	const V13_SCHEMA_VERSION    = 13;
+	const SCHEMA_VERSION        = 14;
 	const TABLE_PREFIX_SUFFIX   = 'free_library_';
 
 	/**
-	 * Return the twenty-nine current logical table names using the per-site prefix.
+	 * Return the thirty current logical table names using the per-site prefix.
 	 *
 	 * @return array<string,string>|null Null means the database boundary is unavailable or the configured prefix is not a safe identifier.
 	 */
@@ -82,6 +83,7 @@ final class Free_Library_Source_Boundary_Storage {
 			'source_apply_reservations'       => $prefix . 'source_apply_reservations',
 			'source_ignores'                  => $prefix . 'source_ignores',
 			'source_object_analyses'          => $prefix . 'source_object_analyses',
+			'source_lookups'                  => $prefix . 'source_lookups',
 		);
 		foreach ( $tables as $table ) {
 			if ( 64 < strlen( $table ) ) {
@@ -99,7 +101,7 @@ final class Free_Library_Source_Boundary_Storage {
 	 */
 	public static function schema_descriptor( ?int $version = null ) {
 		$version = null === $version ? self::SCHEMA_VERSION : (int) $version;
-		if ( ! in_array( $version, array( self::LEGACY_SCHEMA_VERSION, 2, 3, 4, 5, 6, 7, self::V8_SCHEMA_VERSION, self::V9_SCHEMA_VERSION, self::V10_SCHEMA_VERSION, self::V11_SCHEMA_VERSION, self::V12_SCHEMA_VERSION, self::SCHEMA_VERSION ), true ) ) {
+		if ( ! in_array( $version, array( self::LEGACY_SCHEMA_VERSION, 2, 3, 4, 5, 6, 7, self::V8_SCHEMA_VERSION, self::V9_SCHEMA_VERSION, self::V10_SCHEMA_VERSION, self::V11_SCHEMA_VERSION, self::V12_SCHEMA_VERSION, self::V13_SCHEMA_VERSION, self::SCHEMA_VERSION ), true ) ) {
 			return array(
 				'schema_version' => $version,
 				'engine'         => 'InnoDB',
@@ -3962,7 +3964,7 @@ final class Free_Library_Source_Boundary_Storage {
 			);
 		}
 
-		if ( self::SCHEMA_VERSION <= $version ) {
+		if ( self::V13_SCHEMA_VERSION <= $version ) {
 			$descriptor['tables']['source_object_analyses'] = array(
 				'columns' => array(
 					'id'                   => array(
@@ -4123,6 +4125,93 @@ final class Free_Library_Source_Boundary_Storage {
 					'source_grouping' => array(
 						'unique'  => false,
 						'columns' => array( 'source_id', 'needs_grouping', 'folder_fingerprint' ),
+					),
+				),
+			);
+		}
+
+		if ( self::SCHEMA_VERSION <= $version ) {
+			$descriptor['tables']['catalogue_sources']['columns']['lookups'] = array(
+				'type'    => 'tinyint unsigned',
+				'null'    => 'NO',
+				'key'     => '',
+				'default' => '0',
+				'extra'   => '',
+			);
+			$descriptor['tables']['source_lookups']                        = array(
+				'columns' => array(
+					'id'              => array(
+						'type'    => 'bigint unsigned',
+						'null'    => 'NO',
+						'key'     => 'PRI',
+						'default' => null,
+						'extra'   => 'auto_increment',
+					),
+					'identifier_kind' => array(
+						'type'    => 'varchar(8)',
+						'null'    => 'NO',
+						'key'     => 'MUL',
+						'default' => null,
+						'extra'   => '',
+					),
+					'identifier'      => array(
+						'type'    => 'varchar(191)',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'state'           => array(
+						'type'    => 'varchar(24)',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'record'          => array(
+						'type'    => 'longtext',
+						'null'    => 'YES',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'provider'        => array(
+						'type'    => 'varchar(32)',
+						'null'    => 'YES',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'attempts'        => array(
+						'type'    => 'int unsigned',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'looked_up_at'    => array(
+						'type'    => 'datetime',
+						'null'    => 'NO',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+					'try_again_at'    => array(
+						'type'    => 'datetime',
+						'null'    => 'YES',
+						'key'     => '',
+						'default' => null,
+						'extra'   => '',
+					),
+				),
+				'indexes' => array(
+					'PRIMARY'    => array(
+						'unique'  => true,
+						'columns' => array( 'id' ),
+					),
+					'identifier' => array(
+						'unique'  => true,
+						'columns' => array( 'identifier_kind', 'identifier' ),
 					),
 				),
 			);
@@ -4330,7 +4419,7 @@ final class Free_Library_Source_Boundary_Storage {
 			return null;
 		}
 		$version = null === $version ? self::SCHEMA_VERSION : (int) $version;
-		if ( ! in_array( $version, array( self::LEGACY_SCHEMA_VERSION, 2, 3, 4, 5, 6, 7, self::V8_SCHEMA_VERSION, self::V9_SCHEMA_VERSION, self::V10_SCHEMA_VERSION, self::V11_SCHEMA_VERSION, self::V12_SCHEMA_VERSION, self::SCHEMA_VERSION ), true ) ) {
+		if ( ! in_array( $version, array( self::LEGACY_SCHEMA_VERSION, 2, 3, 4, 5, 6, 7, self::V8_SCHEMA_VERSION, self::V9_SCHEMA_VERSION, self::V10_SCHEMA_VERSION, self::V11_SCHEMA_VERSION, self::V12_SCHEMA_VERSION, self::V13_SCHEMA_VERSION, self::SCHEMA_VERSION ), true ) ) {
 			return null;
 		}
 		$charset                  = (string) $wpdb->get_charset_collate();
@@ -4423,8 +4512,17 @@ final class Free_Library_Source_Boundary_Storage {
 			$sql['source_ignores'] = "CREATE TABLE {$tables['source_ignores']} (\n            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,\n            source_id BIGINT UNSIGNED NOT NULL,\n            locator_fingerprint CHAR(64) NOT NULL,\n            actor_id BIGINT UNSIGNED NOT NULL,\n            created_at DATETIME NOT NULL,\n            PRIMARY KEY (id),\n            UNIQUE KEY source_locator (source_id, locator_fingerprint)\n        ) ENGINE=InnoDB {$charset};";
 		}
 
-		if ( self::SCHEMA_VERSION <= $version ) {
+		if ( self::V13_SCHEMA_VERSION <= $version ) {
 			$sql['source_object_analyses'] = "CREATE TABLE {$tables['source_object_analyses']} (\n            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,\n            source_object_id BIGINT UNSIGNED NOT NULL,\n            source_id BIGINT UNSIGNED NOT NULL,\n            observation_revision BIGINT UNSIGNED NOT NULL,\n            analyser_version INT UNSIGNED NOT NULL,\n            state VARCHAR(24) NOT NULL,\n            reason_code VARCHAR(64) DEFAULT NULL,\n            attempts INT UNSIGNED NOT NULL,\n            scan_id BIGINT UNSIGNED NOT NULL,\n            format VARCHAR(32) DEFAULT NULL,\n            size_bytes BIGINT UNSIGNED DEFAULT NULL,\n            sample_fingerprint CHAR(32) DEFAULT NULL,\n            full_hash CHAR(32) DEFAULT NULL,\n            metadata LONGTEXT DEFAULT NULL,\n            metadata_fingerprint CHAR(64) DEFAULT NULL,\n            folder_fingerprint CHAR(64) NOT NULL,\n            needs_grouping TINYINT(1) NOT NULL DEFAULT 1,\n            created_at DATETIME NOT NULL,\n            updated_at DATETIME NOT NULL,\n            PRIMARY KEY (id),\n            UNIQUE KEY source_object (source_object_id),\n            KEY source_state (source_id, state, id),\n            KEY full_hash (full_hash),\n            KEY source_folder (source_id, folder_fingerprint),\n            KEY source_grouping (source_id, needs_grouping, folder_fingerprint)\n        ) ENGINE=InnoDB {$charset};";
+		}
+
+		if ( self::SCHEMA_VERSION <= $version ) {
+			$sql['catalogue_sources'] = str_replace(
+				"            updated_at DATETIME NOT NULL,\n            PRIMARY KEY (id),",
+				"            updated_at DATETIME NOT NULL,\n            lookups TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,\n            PRIMARY KEY (id),",
+				$sql['catalogue_sources']
+			);
+			$sql['source_lookups']    = "CREATE TABLE {$tables['source_lookups']} (\n            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,\n            identifier_kind VARCHAR(8) NOT NULL,\n            identifier VARCHAR(191) NOT NULL,\n            state VARCHAR(24) NOT NULL,\n            record LONGTEXT DEFAULT NULL,\n            provider VARCHAR(32) DEFAULT NULL,\n            attempts INT UNSIGNED NOT NULL,\n            looked_up_at DATETIME NOT NULL,\n            try_again_at DATETIME DEFAULT NULL,\n            PRIMARY KEY (id),\n            UNIQUE KEY identifier (identifier_kind, identifier)\n        ) ENGINE=InnoDB {$charset};";
 		}
 
 		return $sql;

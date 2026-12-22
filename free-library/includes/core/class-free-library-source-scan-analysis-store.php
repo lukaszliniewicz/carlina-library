@@ -33,7 +33,7 @@ if ( ! class_exists( 'Free_Library_Local_Mount_Allowlist' ) ) {
  */
 final class Free_Library_Source_Scan_Analysis_Store {
 	const SCHEMA_VERSION          = 1;
-	const SOURCE_SCHEMA_VERSION   = 13;
+	const SOURCE_SCHEMA_VERSION   = 14;
 	const MAX_COUNT               = 9007199254740991;
 	const MAX_DUPLICATE_PEERS     = 100;
 	const ANALYSIS_PREFIX         = 'analysis_v1_';

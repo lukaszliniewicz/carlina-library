@@ -49,6 +49,7 @@ const work = (number: number, changes: Partial<Proposal> = {}): Proposal => ({
     folder: 'Science fiction',
     title: `Work ${number}`,
     title_from_file_name: false,
+    looked_up: [],
     file_title: `Work ${number}`,
     authors: [],
     published: null,
@@ -297,7 +298,7 @@ test('a row tells what is known and what to be careful about', async () => {
                 { hidden: true, reason: 'title' },
             ],
         }),
-        work(2, { title_from_file_name: true }),
+        work(2, { title_from_file_name: true, looked_up: ['published', 'language'] }),
         work(3, { copy_of: { name: 'b.epub', folder: 'Old', source: 'Disk' } }),
         work(4, { copy_of: { item: { hidden: true } }, version_of: { hidden: true } }),
         work(5, { folder: null, copy_of: { name: 'b.epub', folder: null } }),
@@ -315,6 +316,8 @@ test('a row tells what is known and what to be careful about', async () => {
     expect(first).not.toContain('No author found');
     expect(second).toContain('No author found');
     expect(second).toContain('Title taken from the file name');
+    expect(second).toContain('Looked up online: year, language');
+    expect(first).not.toContain('Looked up online');
     expect(third).toContain('The same file as b.epub in Disk/Old');
     expect(fourth).toContain('The same file belongs to an item you may not open');
     expect(fifth).toContain('EPUB 1.2 MB in Books');

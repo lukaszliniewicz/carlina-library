@@ -33,7 +33,7 @@ if ( ! class_exists( 'Free_Library_Source_Canonical_JSON' ) ) {
  */
 final class Free_Library_Source_Link_Store {
 	const SCHEMA_VERSION        = 1;
-	const SOURCE_SCHEMA_VERSION = 13;
+	const SOURCE_SCHEMA_VERSION = 14;
 	const MAX_COUNT             = 9007199254740991;
 	const MAX_PAGE_SIZE         = 100;
 

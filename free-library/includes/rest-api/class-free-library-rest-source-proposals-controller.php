@@ -54,7 +54,7 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 	/**
 	 * Initialize the configured namespace.
 	 *
-	 * @param array<string,object> $ports Keys: service, review_store, proposal_store, matcher and covers.
+	 * @param array<string,object> $ports Keys: service, review_store, proposal_store, matcher, covers and lookup_store.
 	 */
 	public function __construct( array $ports = array() ) {
 		$this->namespace = Free_Library_REST_API::instance()->get_namespace();
@@ -413,7 +413,8 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 				'actor'          => (int) get_current_user_id(),
 				'rows'           => $rows,
 			),
-			$this->matcher()
+			$this->matcher(),
+			$this->enricher()
 		);
 		return 'ok' === $result['state'] ? $this->saved_rows( $result['proposal_ids'] ) : $this->refusal( $result );
 	}
@@ -525,6 +526,8 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 				'publisher'            => $text( 'publisher' ),
 				'series'               => $text( 'series' ),
 				'edited'               => array_keys( $edits ),
+				// Which values an online lookup gave, so that the screen can say so.
+				'looked_up'            => array_values( array_diff( array_keys( $payload['origins'] ?? array(), 'lookup', true ), array_keys( $edits ) ) ),
 				'files'                => array_map(
 					static function ( array $file ): array {
 						return array(
@@ -775,6 +778,13 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 	private function proposal_store(): object {
 		$this->ports['proposal_store'] ??= Free_Library_Source_Composition::proposal_store();
 		return $this->ports['proposal_store'];
+	}
+
+	/** Fills the works of an arrangement from the lookups, as matching does. */
+	private function enricher(): ?callable {
+		$this->ports['lookup_store'] ??= Free_Library_Source_Composition::lookup_store();
+		$store                         = $this->ports['lookup_store'];
+		return null === $store ? null : array( $store, 'enrich' );
 	}
 
 	/** The reader of proposed covers. */

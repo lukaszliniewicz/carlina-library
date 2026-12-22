@@ -718,7 +718,7 @@ durable_job_trigger_assert( array( 'acquire', 'compose:20', 'release' ) === $eve
 // The production cron callback checks the source schema and composes nothing
 // when it is not ready.
 $GLOBALS['durable_job_trigger_hooks'] = array();
-Free_Library_Source_Boundary_Migration::$report = array( 'verified' => false, 'phase' => 'verify', 'schema_version' => 13, 'target_schema_version' => 13, 'status' => 'not_ready' );
+Free_Library_Source_Boundary_Migration::$report = array( 'verified' => false, 'phase' => 'verify', 'schema_version' => 14, 'target_schema_version' => 14, 'status' => 'not_ready' );
 Free_Library_Durable_Job_Runner_Trigger::cron_tick();
 durable_job_trigger_assert( array() === $GLOBALS['durable_job_trigger_hooks'], 'The production cron callback must not compose or schedule when the schema is not ready.' );
 
@@ -767,14 +767,14 @@ $GLOBALS['durable_job_trigger_hooks'] = array();
 $GLOBALS['wpdb'] = new Durable_Job_Runner_Trigger_Test_WPDB();
 Free_Library_Source_Boundary_Migration::$report = array(
 	'phase'                 => 'verify',
-	'schema_version'        => 13,
-	'target_schema_version' => 13,
+	'schema_version'        => 14,
+	'target_schema_version' => 14,
 	'status'                => 'verified',
 	'phase_state'           => 'verified',
 	'schema_state'          => 'ready',
 	'marker_state'          => 'valid',
 	'marker_status'         => 'ready',
-	'marker_schema_version' => 13,
+	'marker_schema_version' => 14,
 	'verified'              => true,
 	'writes'                => array( 'tables' => array(), 'options' => array() ),
 	'errors'                => array(),
@@ -786,7 +786,7 @@ $GLOBALS['durable_job_trigger_wp_spawns']      = 0;
 $GLOBALS['durable_job_trigger_cli_events']     = array();
 // Production handler factories register discovery, analysis, matching, apply and reconciliation even with no roots configured.
 $handler_factories = Free_Library_Durable_Job_Runner_Trigger::handler_factories( static fn( array $command ): array => array( 'command' => $command ) );
-durable_job_trigger_assert( 5 === count( $handler_factories ) && array_filter( $handler_factories, 'is_callable' ) === $handler_factories, 'Production handler factories must include the discovery, analysis, matching, apply and reconciliation handlers.' );
+durable_job_trigger_assert( 6 === count( $handler_factories ) && array_filter( $handler_factories, 'is_callable' ) === $handler_factories, 'Production handler factories must include the discovery, analysis, matching, apply, reconciliation and enrichment handlers.' );
 $discovery_handler = $handler_factories[0]();
 durable_job_trigger_assert( $discovery_handler instanceof Free_Library_Durable_Job_Handler && 'source_discovery' === $discovery_handler->job_kind() && 1 === $discovery_handler->schema_version(), 'The discovery factory must produce the source_discovery v1 handler with no roots defined.' );
 $discovery_registry = new Free_Library_Durable_Job_Handler_Registry( array( $discovery_handler ) );
@@ -811,6 +811,12 @@ $reconciliation_handler  = $handler_factories[4]();
 $reconciliation_registry = new Free_Library_Durable_Job_Handler_Registry( array( $reconciliation_handler ) );
 $reconciliation_payload  = Free_Library_Source_Reconciliation_Job_Handler::build_command( '11111111-1111-4111-8111-111111111111', 1, 'scan_v1_abcdefgh', 7 )['payload'];
 durable_job_trigger_assert( array( 'source_reconciliation' ) === $reconciliation_registry->claimable_kinds() && 'accepted' === $reconciliation_registry->validate_payload( 'source_reconciliation', 1, $reconciliation_payload )['state'], 'The registry must claim source_reconciliation and accept its payload.' );
+$enrichment_handler  = $handler_factories[5]();
+$enrichment_registry = new Free_Library_Durable_Job_Handler_Registry( array( $enrichment_handler ) );
+foreach ( array( null, 7 ) as $after ) {
+	$enrichment_payload = Free_Library_Source_Enrichment_Job_Handler::build_command( '11111111-1111-4111-8111-111111111111', 1, 'scan_v1_abcdefgh', 'run_' . str_repeat( 'a', 32 ), $after )['payload'];
+	durable_job_trigger_assert( array( 'source_enrichment' ) === $enrichment_registry->claimable_kinds() && 'accepted' === $enrichment_registry->validate_payload( 'source_enrichment', 1, $enrichment_payload )['state'], 'The registry must claim source_enrichment and accept its payload.' );
+}
 WP_CLI::$lines  = array();
 WP_CLI::$errors = array();
 $cli->work( array(), array() );

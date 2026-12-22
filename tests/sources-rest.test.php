@@ -115,6 +115,7 @@ $service = new Free_Library_Source_Service(array(
     'analysis_store' => new Source_Fake_Analysis_Store(),
     'proposal_store' => new Source_Fake_Proposal_Store(),
     'reconciliation_store' => new Source_Fake_Reconciliation_Store(),
+    'lookup_store' => new Source_Fake_Lookup_Store(),
     'lock' => $lock,
     'wake' => static function (): void {},
     'sleeper' => static function (): void {},
@@ -175,6 +176,7 @@ $cases = array(
     array('POST', "/sources/{$unknown}/cancel", false),
     array('POST', "/sources/{$unknown}/pause", false),
     array('POST', "/sources/{$unknown}/resume", false),
+    array('POST', "/sources/{$unknown}/lookups", false),
     array('POST', "/sources/{$unknown}/confirm-absent", false),
     array('POST', "/sources/{$unknown}/reconnect", true),
     array('POST', '/sources/connections', true),
@@ -182,7 +184,7 @@ $cases = array(
     array('DELETE', '/sources/connections/' . str_repeat('0', 32), true),
     array('GET', '/sources/connections/' . str_repeat('0', 32) . '/folders', true),
 );
-sources_rest_assert(12 === count($GLOBALS['routes']), 'Twelve route templates are registered.');
+sources_rest_assert(13 === count($GLOBALS['routes']), 'Thirteen route templates are registered.');
 foreach ($cases as [$method, $path, $admin_only]) {
     sources_rest_assert(401 === $call('signed_out', $method, $path)->status, "Signed out must be refused: {$method} {$path}");
     sources_rest_assert(403 === $call('reader', $method, $path)->status, "A reader must be refused: {$method} {$path}");
@@ -221,6 +223,12 @@ sources_rest_assert(200 === $paused->status && false === $paused->data['enabled'
 $refused = $call('source_manager', 'POST', "/sources/{$id}/scan");
 sources_rest_assert(409 === $refused->status && 'source_disabled' === $refused->data['code'], 'A paused source is not scanned.');
 sources_rest_assert(true === $call('source_manager', 'POST', "/sources/{$id}/resume")->data['enabled'], 'Resume answers with the entry.');
+$off = $call('source_manager', 'GET', '/sources')->data['sources'][0]['lookups'];
+$on = $call('source_manager', 'POST', "/sources/{$id}/lookups", array('enabled' => true));
+sources_rest_assert(false === $off && 200 === $on->status && true === $on->data['lookups'], 'Lookups are off until turned on, and the answer is the entry.');
+sources_rest_assert(false === $call('source_manager', 'POST', "/sources/{$id}/lookups", array('enabled' => false))->data['lookups'], 'And can be turned off.');
+$refused_switch = $call('source_manager', 'POST', "/sources/{$id}/lookups", array('enabled' => 'yes'));
+sources_rest_assert(400 === $refused_switch->status && false === $call('source_manager', 'GET', '/sources')->data['sources'][0]['lookups'], 'Only true or false turns the switch.');
 foreach (array('scan', 'cancel', 'pause', 'resume') as $action) {
     sources_rest_assert(404 === $call('source_manager', 'POST', "/sources/{$unknown}/{$action}")->status && 400 === $call('source_manager', 'POST', "/sources/abc/{$action}")->status, "Unknown and malformed sources: {$action}");
 }

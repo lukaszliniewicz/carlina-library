@@ -97,7 +97,8 @@ final class Source_Store_Fake_WPDB {
 		// LIKE as the site's collation reads it: neither case nor accents count.
 		$this->db->createFunction( 'like', array( self::class, 'like' ), 3 );
 		$this->db->exec(
-			'CREATE TABLE wp_free_library_catalogue_sources (id INTEGER PRIMARY KEY, source_uuid TEXT, configuration_generation INTEGER);
+			'CREATE TABLE wp_free_library_catalogue_sources (id INTEGER PRIMARY KEY, source_uuid TEXT, configuration_generation INTEGER, lookups INTEGER NOT NULL DEFAULT 0);
+			CREATE TABLE wp_free_library_source_lookups (id INTEGER PRIMARY KEY AUTOINCREMENT, identifier_kind TEXT, identifier TEXT, state TEXT, record TEXT, provider TEXT, attempts INTEGER, looked_up_at TEXT, try_again_at TEXT, UNIQUE (identifier_kind, identifier));
 			CREATE TABLE wp_free_library_source_scan_sessions (id INTEGER PRIMARY KEY, scan_fingerprint TEXT, source_id INTEGER, source_configuration_generation INTEGER, lifecycle_state TEXT);
 			CREATE TABLE wp_free_library_source_objects (id INTEGER PRIMARY KEY, object_uuid TEXT, source_id INTEGER, locator_ref TEXT, locator_fingerprint TEXT, observation_revision INTEGER, observation_state TEXT, size_bytes INTEGER, etag_fingerprint TEXT, sample_fingerprint TEXT);
 			CREATE TABLE wp_free_library_source_object_analyses (id INTEGER PRIMARY KEY AUTOINCREMENT, source_object_id INTEGER UNIQUE, source_id INTEGER, observation_revision INTEGER, analyser_version INTEGER, state TEXT, reason_code TEXT, attempts INTEGER, scan_id INTEGER, format TEXT, size_bytes INTEGER, sample_fingerprint TEXT, full_hash TEXT, metadata TEXT, metadata_fingerprint TEXT, folder_fingerprint TEXT NOT NULL, needs_grouping INTEGER NOT NULL DEFAULT 1, created_at TEXT, updated_at TEXT);
@@ -305,7 +306,7 @@ final class Source_Store_Fake_WPDB {
 	 * @param int    $generation Configuration generation.
 	 */
 	public function add_source( int $id = 1, string $uuid = '11111111-1111-4111-8111-111111111111', int $generation = 1 ): void {
-		$this->db->exec( "INSERT INTO wp_free_library_catalogue_sources VALUES ({$id}, '{$uuid}', {$generation})" );
+		$this->db->exec( "INSERT INTO wp_free_library_catalogue_sources (id, source_uuid, configuration_generation) VALUES ({$id}, '{$uuid}', {$generation})" );
 	}
 
 	/**

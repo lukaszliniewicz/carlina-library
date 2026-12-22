@@ -2,8 +2,8 @@
 /**
  * WP-CLI commands for sources and their scans.
  *
- * `wp free-library sources add-folder|add-webdav|list|scan|status|cancel|confirm-absent` composes protected
- * source services lazily and refuses every operation until schema 13 is
+ * `wp free-library sources add-folder|add-webdav|list|scan|status|cancel|confirm-absent|lookups` composes protected
+ * source services lazily and refuses every operation until schema 14 is
  * installed and verified.
  *
  * @package Free_Library
@@ -52,11 +52,12 @@ final class Free_Library_Sources_CLI {
 	 * @param object|null                           $proposal_store  Proposal store override.
 	 * @param object|null                           $reconciliation_store Reconciliation store override.
 	 * @param Free_Library_Source_Connections|null  $connections     Connections override.
+	 * @param object|null                           $lookup_store    Lookup store override.
 	 */
-	public function __construct( ?Free_Library_Source_Roots_Reader $roots_reader = null, ?object $source_registry = null, ?object $scan_store = null, ?object $job_store = null, ?callable $clock = null, ?callable $sleeper = null, ?callable $wake = null, ?object $analysis_store = null, ?callable $lock = null, ?object $proposal_store = null, ?object $reconciliation_store = null, ?Free_Library_Source_Connections $connections = null ) {
+	public function __construct( ?Free_Library_Source_Roots_Reader $roots_reader = null, ?object $source_registry = null, ?object $scan_store = null, ?object $job_store = null, ?callable $clock = null, ?callable $sleeper = null, ?callable $wake = null, ?object $analysis_store = null, ?callable $lock = null, ?object $proposal_store = null, ?object $reconciliation_store = null, ?Free_Library_Source_Connections $connections = null, ?object $lookup_store = null ) {
 		$this->connections = $connections ?? new Free_Library_Source_Connections();
 		$connections       = $this->connections;
-		$this->service     = new Free_Library_Source_Service( compact( 'roots_reader', 'source_registry', 'scan_store', 'job_store', 'clock', 'sleeper', 'wake', 'analysis_store', 'lock', 'proposal_store', 'reconciliation_store', 'connections' ) );
+		$this->service     = new Free_Library_Source_Service( compact( 'roots_reader', 'source_registry', 'scan_store', 'job_store', 'clock', 'sleeper', 'wake', 'analysis_store', 'lock', 'proposal_store', 'reconciliation_store', 'connections', 'lookup_store' ) );
 	}
 
 	/**
@@ -402,6 +403,52 @@ final class Free_Library_Sources_CLI {
 	}
 
 	/**
+	 * Turn the online lookups of one source on or off. With them on, the DOI or
+	 * ISBN of a work that waits for review is sent to doi.org or Open Library to
+	 * fill in missing details. Nothing else is sent.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <source-id>
+	 * : Source UUID.
+	 *
+	 * <state>
+	 * : on or off.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp --user=admin free-library sources lookups 123e4567-e89b-42d3-a456-426614174000 on
+	 *
+	 * @param array<int,string>   $args       Positional arguments.
+	 * @param array<string,mixed> $assoc_args Named arguments, which must be empty.
+	 * @return void
+	 */
+	public function lookups( $args, $assoc_args ): void {
+		if ( 2 !== count( $args ) || array() !== $assoc_args || ! in_array( $args[1], array( 'on', 'off' ), true ) ) {
+			WP_CLI::error( 'Usage: wp free-library sources lookups <source-id> <on|off>.' );
+			return;
+		}
+		list( $source_uuid, $state ) = $args;
+		if ( 1 !== preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', $source_uuid ) ) {
+			WP_CLI::error( 'The source id must be a lowercase source UUID.' );
+			return;
+		}
+		if ( ! $this->require_schema() ) {
+			return;
+		}
+		$actor = $this->require_user( false );
+		if ( null === $actor ) {
+			return;
+		}
+		$result = $this->service->set_lookups( $actor, $source_uuid, 'on' === $state );
+		if ( 'ok' !== $result['state'] ) {
+			$this->report( $result );
+			return;
+		}
+		WP_CLI::line( 'on' === $state ? 'Lookups are on.' : 'Lookups are off.' );
+	}
+
+	/**
 	 * Print the sentence for a service error and stop the command.
 	 *
 	 * @param array<string,mixed> $result Service error.
@@ -444,6 +491,7 @@ final class Free_Library_Sources_CLI {
 			'proposals_unreadable'       => 'The proposal counts could not be read (' . $reason . ').',
 			'link_store_unavailable'     => 'The link store could not be composed.',
 			'links_unreadable'           => 'The counts of lost and changed files could not be read (' . $reason . ').',
+			'update_failed'              => 'The source could not be changed (' . $reason . ').',
 			'scanning'                   => 'This source is being scanned. Wait for the scan to finish.',
 			'scan_changed'               => 'The source has been scanned since. Run the command again.',
 		);
@@ -457,7 +505,7 @@ final class Free_Library_Sources_CLI {
 	 */
 	private function require_schema(): bool {
 		if ( ! Free_Library_Durable_Job_Runner_Trigger::source_schema_ready() ) {
-			WP_CLI::error( 'The source schema is not ready at version 13. Apply it with wp free-library source-schema apply --yes before using source commands.' );
+			WP_CLI::error( 'The source schema is not ready at version 14. Apply it with wp free-library source-schema apply --yes before using source commands.' );
 			return false;
 		}
 		return true;

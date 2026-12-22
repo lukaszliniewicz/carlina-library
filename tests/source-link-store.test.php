@@ -354,7 +354,7 @@ final class Source_Link_Store_Fake_WPDB {
 
 require_once __DIR__ . '/../free-library/includes/core/class-free-library-source-link-store.php';
 
-$schema_ready = static function (): array { return array( 'verified' => true, 'phase' => 'verify', 'schema_version' => 13, 'target_schema_version' => 13, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 13, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() ); };
+$schema_ready = static function (): array { return array( 'verified' => true, 'phase' => 'verify', 'schema_version' => 14, 'target_schema_version' => 14, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 14, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() ); };
 $timestamp     = '2026-12-20 12:00:00';
 $uuid_counter  = 0;
 $make_store    = static function ( Source_Link_Store_Fake_WPDB $db, $schema = null ) use ( &$uuid_counter, $schema_ready, $timestamp ): Free_Library_Source_Link_Store {

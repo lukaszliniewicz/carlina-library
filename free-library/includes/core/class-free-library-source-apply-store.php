@@ -28,7 +28,7 @@ final class Free_Library_Source_Apply_Store {
 	use Free_Library_Source_Store;
 
 	const SCHEMA_VERSION        = 1;
-	const SOURCE_SCHEMA_VERSION = 13;
+	const SOURCE_SCHEMA_VERSION = 14;
 	const MAX_COUNT             = 9007199254740991;
 	/** A savepoint that is gone if anything ended the transaction on the way. */
 	const GUARD = 'free_library_source_draft';

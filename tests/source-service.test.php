@@ -171,7 +171,7 @@ source_service_assert($is('never_scanned') === $activity(), 'No session is never
 $scans->add($inner, 'completed', array('examined_count' => 2649, 'observed_count' => 2593, 'finding_count' => 56));
 $entry = $service->source($inner)['source'];
 source_service_assert(
-    array('source_id', 'label', 'kind', 'place', 'enabled', 'reachable', 'answer', 'service', 'activity', 'last_scan', 'files', 'proposals', 'links') === array_keys($entry)
+    array('source_id', 'label', 'kind', 'place', 'enabled', 'reachable', 'answer', 'service', 'lookups', 'activity', 'last_scan', 'files', 'proposals', 'links') === array_keys($entry)
     && 'local_mount' === $entry['kind'] && 'ready' === $entry['answer'] && null === $entry['service'] && array('alias' => 'library', 'folder' => 'Holder/inner') === $entry['place'] && true === $entry['reachable']
     && array('scan_ref' => $scans->sessions[0]['scan_ref'], 'finished_at' => '2026-12-22T06:15:00Z', 'files' => 2593, 'problems' => 56) === $entry['last_scan'] && $is('idle') === $entry['activity'],
     'The entry must hold what the screen needs: ' . json_encode($entry)
@@ -336,6 +336,21 @@ $GLOBALS['wpdb'] = new class() {
         return $this->answer;
     }
 };
+// The switch for online lookups, and the job that turning it on starts.
+$switches = new Source_Fake_Lookup_Store();
+$looking = new Free_Library_Source_Service($ports + array('lookup_store' => $switches));
+$scans->sessions = array();
+$jobs->enqueued = array();
+source_service_assert(false === $looking->source($inner)['source']['lookups'], 'Off until somebody turns it on.');
+source_service_assert('forbidden' === $code($looking->set_lookups(5, $inner, true)) && 'invalid_request' === $code($looking->set_lookups(6, 'x', true)) && array() === $switches->on, 'Only a source manager turns the switch.');
+source_service_assert('ok' === $looking->set_lookups(6, $inner, true)['state'] && true === $looking->source($inner)['source']['lookups'] && array() === $jobs->enqueued, 'Without a finished scan nothing is started.');
+$done = $scans->add($inner, 'completed')['scan_ref'];
+source_service_assert('ok' === $looking->set_lookups(6, $inner, true)['state'] && 1 === count($jobs->enqueued) && 'source_enrichment' === $jobs->enqueued[0]['kind'] && $done === $jobs->enqueued[0]['payload']['scan_id'], 'With one, the waiting works are looked up.');
+$jobs->enqueued = array();
+source_service_assert('ok' === $looking->set_lookups(6, $inner, false)['state'] && false === $looking->source($inner)['source']['lookups'] && array() === $jobs->enqueued, 'Off starts nothing.');
+$scans->add($inner, 'active');
+source_service_assert('ok' === $looking->set_lookups(6, $inner, true)['state'] && array() === $jobs->enqueued, 'A scan in progress starts the lookups when it ends.');
+
 $unlocked = $ports;
 unset($unlocked['lock']);
 (new Free_Library_Source_Service($unlocked))->add(7, 'library', 'Music', 'Music');

@@ -301,6 +301,11 @@ scan fails to find many files at once (a disk that is not mounted looks like
 that), nothing is marked until someone confirms it, on the Sources tab or with
 `wp --user=<account> free-library sources confirm-absent <source-id>`.
 
+A source can also look up missing details online, which is off until
+`wp --user=<account> free-library sources lookups <source-id> on`: the DOI or
+ISBN of a waiting work goes to `doi.org` or Open Library, and the answer fills
+what the file does not say. See [external services](docs/EXTERNAL_SERVICES.md).
+
 ### Nextcloud and WebDAV folders (experimental)
 
 A folder on a Nextcloud, or on another WebDAV server, can be a source too. The

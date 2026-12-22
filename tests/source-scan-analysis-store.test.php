@@ -178,7 +178,7 @@ final class Source_Scan_Analysis_Fake_WPDB {
 require_once __DIR__ . '/../free-library/includes/core/class-free-library-source-analysis-evidence-contract.php';
 require_once __DIR__ . '/../free-library/includes/core/class-free-library-source-scan-analysis-store.php';
 
-$schema = static function (): array { return array( 'verified' => true, 'phase' => 'verify', 'schema_version' => 13, 'target_schema_version' => 13, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 13, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() ); };
+$schema = static function (): array { return array( 'verified' => true, 'phase' => 'verify', 'schema_version' => 14, 'target_schema_version' => 14, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 14, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() ); };
 $source_uuid = '11111111-1111-4111-8111-111111111111';
 $object_one_uuid = '22222222-2222-4222-8222-222222222222';
 $object_two_uuid = '33333333-3333-4333-8333-333333333333';

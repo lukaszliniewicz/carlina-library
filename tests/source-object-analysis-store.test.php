@@ -24,7 +24,7 @@ function analysis_store_same( $expected, $actual, string $message ): void {
 	analysis_store_assert( $expected === $actual, $message . ' (expected ' . var_export( $expected, true ) . ', got ' . var_export( $actual, true ) . ')' );
 }
 
-$report = array( 'verified' => true, 'phase' => 'verify', 'schema_version' => 13, 'target_schema_version' => 13, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 13, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() );
+$report = array( 'verified' => true, 'phase' => 'verify', 'schema_version' => 14, 'target_schema_version' => 14, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 14, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() );
 $ready  = static function () use ( $report ): array { return $report; };
 $make   = static function ( Source_Store_Fake_WPDB $db, $schema = null ) use ( $ready ): Free_Library_Source_Object_Analysis_Store {
 	return new Free_Library_Source_Object_Analysis_Store( $db, 'wp_', $schema ?? $ready, static function (): string { return '2026-01-02 03:04:05'; } );

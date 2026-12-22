@@ -554,7 +554,7 @@ $realUuid = 0;
 $realStore = new Free_Library_Source_Scan_Store(
     $realDb,
     'wp_',
-    static fn(): array => array('verified' => true, 'phase' => 'verify', 'schema_version' => 13, 'target_schema_version' => 13, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 13, 'writes' => array('tables' => array(), 'options' => array()), 'errors' => array()),
+    static fn(): array => array('verified' => true, 'phase' => 'verify', 'schema_version' => 14, 'target_schema_version' => 14, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 14, 'writes' => array('tables' => array(), 'options' => array()), 'errors' => array()),
     static function () use (&$realUuid): string {
         return sprintf('88888888-8888-4888-8888-%012x', ++$realUuid);
     },
@@ -651,6 +651,33 @@ try {
     $threw = true;
 }
 sources_cli_assert($threw && false !== strpos(WP_CLI::$errors[0], 'still open'), 'cancel must say when a scan stays open.');
+
+// lookups turns the switch of one source, and says which way it stands.
+$switches = new class() {
+    public array $on = array();
+    public function source(string $uuid): ?array {
+        return array('id' => 1, 'lookups' => $this->on[$uuid] ?? false);
+    }
+    public function set_lookups(string $uuid, bool $on): bool {
+        $this->on[$uuid] = $on;
+        return true;
+    }
+};
+$lookupCli = new Free_Library_Sources_CLI($roots, $registry, $scanStore, $jobStore, $clock, $sleeper, $wake, $analysisStore, $lock, $proposalStore, $lostStore, null, $switches);
+$switch = static function (array $args) use ($lookupCli): string {
+    WP_CLI::$lines = array();
+    WP_CLI::$errors = array();
+    try {
+        $lookupCli->lookups($args, array());
+    } catch (Sources_CLI_Test_Error $error) {
+        return 'error: ' . WP_CLI::$errors[0];
+    }
+    return implode("\n", WP_CLI::$lines);
+};
+sources_cli_assert(0 === strpos($switch(array($sourceId, 'maybe')), 'error: Usage') && array() === $switches->on, 'lookups takes on or off.');
+$turned = $switch(array($sourceId, 'on'));
+sources_cli_assert('Lookups are on.' === $turned && true === $switches->on[$sourceId], 'lookups on turns the switch: ' . $turned);
+sources_cli_assert('Lookups are off.' === $switch(array($sourceId, 'off')) && false === $switches->on[$sourceId], 'lookups off turns it back.');
 
 sources_cli_remove_tree($temp);
 fwrite(STDOUT, "PASS: sources WP-CLI contract\n");

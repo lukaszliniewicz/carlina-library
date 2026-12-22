@@ -31,7 +31,7 @@ if ( ! class_exists( 'Free_Library_Source_Boundary_Contract' ) ) {
  */
 final class Free_Library_Durable_Job_Database_Store implements Free_Library_Durable_Job_Store {
 	const RESULT_SCHEMA_VERSION   = 1;
-	const SOURCE_SCHEMA_VERSION   = 13;
+	const SOURCE_SCHEMA_VERSION   = 14;
 	const CONTRACT_SCHEMA_VERSION = 1;
 	const JOB_SCHEMA_VERSION      = 1;
 	const MAX_ATTEMPTS            = 10;

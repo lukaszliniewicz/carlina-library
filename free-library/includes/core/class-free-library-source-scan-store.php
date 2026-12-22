@@ -39,7 +39,7 @@ final class Free_Library_Source_Scan_Store {
 	private const ENDED_SCAN_SQL = "( lifecycle_state = 'completed' OR ( lifecycle_state = 'failed' AND revision > 2 ) )";
 
 	const SCHEMA_VERSION           = 1;
-	const SOURCE_SCHEMA_VERSION    = 13;
+	const SOURCE_SCHEMA_VERSION    = 14;
 	const ENTRY_FINGERPRINT_DOMAIN = 'free-library/source-scan-entry/v1';
 	const FINDING_EVIDENCE_DOMAIN  = 'free-library/source-scan-finding-evidence/v1';
 	const MAX_COUNT                = 9007199254740991;
