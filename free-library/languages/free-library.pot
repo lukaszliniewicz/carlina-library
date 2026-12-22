@@ -13386,81 +13386,81 @@ msgid "All files on %1$s, as %2$s"
 msgstr ""
 
 #. translators: %s: address of a server.
-#: src/components/manage/sources/sourceWords.ts:97
+#: src/components/manage/sources/sourceWords.ts:109
 #, js-format
 msgid "%s no longer lets the Library in. Connect it again."
 msgstr ""
 
 #. translators: %s: address of S3 storage.
-#: src/components/manage/sources/sourceWords.ts:103
+#: src/components/manage/sources/sourceWords.ts:115
 #, js-format
 msgid "The Library can no longer read its key for %s. Connect it again."
 msgstr ""
 
 #. translators: %s: address of a server.
-#: src/components/manage/sources/sourceWords.ts:109
+#: src/components/manage/sources/sourceWords.ts:121
 #, js-format
 msgid "The Library can no longer read its password for %s. Connect it again."
 msgstr ""
 
 #. translators: %s: address of a server.
-#: src/components/manage/sources/sourceWords.ts:118
+#: src/components/manage/sources/sourceWords.ts:130
 #, js-format
 msgid "The folder is no longer on %s. If it was moved back or shared again, scan again."
 msgstr ""
 
 #. translators: %s: address of a server.
-#: src/components/manage/sources/sourceWords.ts:127
+#: src/components/manage/sources/sourceWords.ts:139
 #, js-format
 msgid "%s did not answer. Scan again when it can be reached."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:130
+#: src/components/manage/sources/sourceWords.ts:142
 msgid "The folder cannot be opened. Check that the disk is connected and that the web server may read it."
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:143
+#: src/components/manage/sources/sourceWords.ts:155
 #, js-format
 msgid "Adding works: %s left."
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:149
+#: src/components/manage/sources/sourceWords.ts:161
 #, js-format
 msgid "Taking works back: %s left."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:154
+#: src/components/manage/sources/sourceWords.ts:166
 msgid "Paused, with works still on their way. Resume to carry on with them."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:158
+#: src/components/manage/sources/sourceWords.ts:170
 msgid "Paused. New files are not looked for."
 msgstr ""
 
 #. translators: %s: number of files found so far.
-#: src/components/manage/sources/sourceWords.ts:163
+#: src/components/manage/sources/sourceWords.ts:175
 #, js-format
 msgid "Looking for files: %s so far."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:166
+#: src/components/manage/sources/sourceWords.ts:178
 msgid "Looking for files…"
 msgstr ""
 
 #. translators: 1: number of files read, 2: number of all files.
-#: src/components/manage/sources/sourceWords.ts:171
+#: src/components/manage/sources/sourceWords.ts:183
 #, js-format
 msgid "Reading files: %1$s of %2$s."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:177
+#: src/components/manage/sources/sourceWords.ts:189
 msgid "All files are read. Sorting them into works…"
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:181
+#: src/components/manage/sources/sourceWords.ts:193
 #, js-format
 msgid "Stopped with %s work still to add. Scan again to carry on."
 msgid_plural "Stopped with %s works still to add. Scan again to carry on."
@@ -13468,7 +13468,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:192
+#: src/components/manage/sources/sourceWords.ts:204
 #, js-format
 msgid "Stopped with %s work still to take back. Scan again to carry on."
 msgid_plural "Stopped with %s works still to take back. Scan again to carry on."
@@ -13476,23 +13476,23 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files still to be read.
-#: src/components/manage/sources/sourceWords.ts:204
+#: src/components/manage/sources/sourceWords.ts:216
 #, js-format
 msgid "Stopped with %s file still to read. Scan again to carry on."
 msgid_plural "Stopped with %s files still to read. Scan again to carry on."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/sourceWords.ts:212
+#: src/components/manage/sources/sourceWords.ts:224
 msgid "The last scan ended before it had finished. If nobody stopped it, look in the error log of the site."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:216
+#: src/components/manage/sources/sourceWords.ts:228
 msgid "Not scanned yet."
 msgstr ""
 
 #. translators: 1: date and time, 2: number of files.
-#: src/components/manage/sources/sourceWords.ts:219
+#: src/components/manage/sources/sourceWords.ts:231
 #, js-format
 msgid "Last scanned on %1$s: %2$s file."
 msgid_plural "Last scanned on %1$s: %2$s files."
@@ -13500,7 +13500,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:232
+#: src/components/manage/sources/sourceWords.ts:244
 #, js-format
 msgid "%s could not be read."
 msgid_plural "%s could not be read."
@@ -13508,7 +13508,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:247
+#: src/components/manage/sources/sourceWords.ts:259
 #, js-format
 msgid "%s work to add"
 msgid_plural "%s works to add"
@@ -13516,7 +13516,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:255
+#: src/components/manage/sources/sourceWords.ts:267
 #, js-format
 msgid "%s that the Library may already have"
 msgid_plural "%s that the Library may already have"
@@ -13524,7 +13524,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:268
+#: src/components/manage/sources/sourceWords.ts:280
 #, js-format
 msgid "%s copy of another file"
 msgid_plural "%s copies of other files"
@@ -13532,13 +13532,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a list such as "1,288 works to add and 9 copies of other files".
-#: src/components/manage/sources/sourceWords.ts:277
+#: src/components/manage/sources/sourceWords.ts:289
 #, js-format
 msgid "Found: %s."
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:287
+#: src/components/manage/sources/sourceWords.ts:299
 #, js-format
 msgid "%s file that the Library uses is gone."
 msgid_plural "%s files that the Library uses are gone."
@@ -13546,7 +13546,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:300
+#: src/components/manage/sources/sourceWords.ts:312
 #, js-format
 msgid "%s file that the Library uses has changed and waits to be accepted."
 msgid_plural "%s files that the Library uses have changed and wait to be accepted."
@@ -13554,94 +13554,94 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:316
+#: src/components/manage/sources/sourceWords.ts:328
 #, js-format
 msgid "The last scan did not find %s file that was there before. If it was moved or a disk is not connected, put it back and scan again."
 msgid_plural "The last scan did not find %s files that were there before. If they were moved or a disk is not connected, put them back and scan again."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/sourceWords.ts:328
+#: src/components/manage/sources/sourceWords.ts:340
 msgid "The file is gone. Put it back and scan again, or remove the file from the item."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:333
+#: src/components/manage/sources/sourceWords.ts:345
 msgid "The file has changed and cannot be opened. If it was still being copied, scan again once the copy is complete."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:338
+#: src/components/manage/sources/sourceWords.ts:350
 msgid "The file has changed and is of another kind now. Check that it is still the same book before you accept it."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:343
+#: src/components/manage/sources/sourceWords.ts:355
 msgid "The file has changed and names another ISBN or DOI than the item. Check that it is still the same book before you accept it."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:347
+#: src/components/manage/sources/sourceWords.ts:359
 msgid "The file has changed since it was added. Nobody can read it here until the new one is accepted."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:356
+#: src/components/manage/sources/sourceWords.ts:368
 msgid "Belongs to Nextcloud, which has to be asked for its files."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:357
+#: src/components/manage/sources/sourceWords.ts:369
 msgid "Already part of another source."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/sourceWords.ts:361
+#: src/components/manage/sources/sourceWords.ts:373
 #, js-format
 msgid "Already added as %s."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/sourceWords.ts:367
+#: src/components/manage/sources/sourceWords.ts:379
 #, js-format
 msgid "Contains %s, which is a source already."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/sourceWords.ts:372
+#: src/components/manage/sources/sourceWords.ts:384
 #, js-format
 msgid "Already read as part of %s."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:380
+#: src/components/manage/sources/sourceWords.ts:392
 msgid "CARLINA_LIBRARY_SOURCE_ROOTS has to be a list of folders."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:382
+#: src/components/manage/sources/sourceWords.ts:394
 msgid "its name may hold only small letters, digits, hyphens and underscores"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:386
+#: src/components/manage/sources/sourceWords.ts:398
 msgid "its path is not a full path"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:387
+#: src/components/manage/sources/sourceWords.ts:399
 msgid "it does not exist or cannot be opened"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:388
+#: src/components/manage/sources/sourceWords.ts:400
 msgid "it belongs to Nextcloud"
 msgstr ""
 
 #. translators: 1: name of a folder in wp-config.php, 2: the reason.
-#: src/components/manage/sources/sourceWords.ts:392
+#: src/components/manage/sources/sourceWords.ts:404
 #, js-format
 msgid "%1$s is left out: %2$s."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:394
+#: src/components/manage/sources/sourceWords.ts:406
 msgid "it overlaps another folder or a folder of the site"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:401
+#: src/components/manage/sources/sourceWords.ts:413
 msgid "The site did not answer. Check the connection and try again."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:402
+#: src/components/manage/sources/sourceWords.ts:414
 msgid "Something went wrong. Try again."
 msgstr ""
 
