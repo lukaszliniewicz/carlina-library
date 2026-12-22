@@ -132,6 +132,10 @@ export function LinkedFiles({ client, place, label, addressOf }: Props) {
         };
     }, [load]);
 
+    /** The person may have gone to another page while files were accepted. */
+    const reload = useRef(load);
+    reload.current = load;
+
     const accept = async (choose: () => Promise<LinkedFile[] | null>) => {
         setWorking(true);
         let done = 0;
@@ -151,7 +155,7 @@ export function LinkedFiles({ client, place, label, addressOf }: Props) {
             setWorking(false);
         }
         setSaid([acceptedSentence(done, failed), sentence].filter(Boolean).join(' '));
-        await load();
+        await reload.current();
         status.current?.focus();
     };
     const acceptAll = () =>

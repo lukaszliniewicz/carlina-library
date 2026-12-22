@@ -129,9 +129,12 @@ final class Free_Library_Source_Reconciliation_Store {
 			return self::failure( 'transient_failure', 'unavailable' );
 		}
 		try {
-			$locked = $this->row( "SELECT id FROM {$this->table_prefix}catalogue_sources WHERE id = %d LIMIT 1 FOR UPDATE", array( $scan['source_id'] ) );
+			$locked = $this->row( "SELECT configuration_generation FROM {$this->table_prefix}catalogue_sources WHERE id = %d LIMIT 1 FOR UPDATE", array( $scan['source_id'] ) );
 			if ( ! is_array( $locked ) ) {
 				return $this->abort( 'transient_failure', 'unavailable' );
+			}
+			if ( (int) $locked['configuration_generation'] !== $scan['generation'] ) {
+				return $this->abort( 'superseded', 'conflict' );
 			}
 			$newer = $this->row( Free_Library_Source_Scan_Store::superseding_scan_sql( $this->table_prefix . 'source_scan_sessions' ), array( $scan['source_id'], $scan['id'], $scan['completed_at'] ) );
 			if ( false === $newer ) {
@@ -207,9 +210,9 @@ final class Free_Library_Source_Reconciliation_Store {
 	 * One page of links whose file is marked missing: those not yet marked, and
 	 * marked ones whose content is now in another file.
 	 *
-	 * Each comes with the file to point it at, or null: one with the accepted
-	 * size and full hash, seen by the newest completed scan and linked to
-	 * nothing. One with the same name comes first, then the oldest, and no file
+	 * Each comes with the file to point it at, or null: one with the size and
+	 * full hash last seen in the missing file, else with the accepted ones, seen
+	 * by the newest completed scan and linked to nothing. One with the same name comes first, then the oldest, and no file
 	 * is given to two links of a page.
 	 *
 	 * @param string $source_uuid Source uuid.
@@ -231,11 +234,11 @@ final class Free_Library_Source_Reconciliation_Store {
 		}
 		// Without a completed scan no file is known to be there.
 		$since  = (string) ( $newest['created_at'] ?? '9999-12-31 00:00:00' );
-		$target = "FROM {$this->table_prefix}source_object_analyses b INNER JOIN {$this->table_prefix}source_objects t ON t.id = b.source_object_id AND t.observation_revision = b.observation_revision WHERE b.full_hash = l.accepted_full_hash AND b.size_bytes = l.accepted_size_bytes AND b.analyser_version = %d AND b.state <> 'started' AND t.source_id = l.source_id AND t.id <> l.source_object_id AND t.observation_state = 'available' AND t.last_observed_at >= %s AND NOT EXISTS (SELECT 1 FROM {$this->table_prefix}source_links k WHERE k.source_object_id = t.id)";
-		$values = array( Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION, $since );
+		$match  = "FROM {$this->table_prefix}source_object_analyses b INNER JOIN {$this->table_prefix}source_objects t ON t.id = b.source_object_id AND t.observation_revision = b.observation_revision WHERE b.analyser_version = %d AND b.state <> 'started' AND t.source_id = %d AND t.observation_state = 'available' AND t.last_observed_at >= %s AND NOT EXISTS (SELECT 1 FROM {$this->table_prefix}source_links k WHERE k.source_object_id = t.id)";
+		$values = array( Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION, $source_id, $since );
 		$rows   = $this->rows(
-			"SELECT l.id, l.link_uuid, l.revision, l.link_state, o.display_name FROM {$this->table_prefix}source_links l INNER JOIN {$this->table_prefix}source_objects o ON o.id = l.source_object_id WHERE l.source_id = %d AND l.id > %d AND o.observation_state = 'missing' AND ( l.link_state <> 'missing' OR EXISTS (SELECT 1 {$target}) ) ORDER BY l.id ASC LIMIT %d",
-			array_merge( array( $source_id, $after_id ), $values, array( $limit ) )
+			"SELECT l.id, l.link_uuid, l.revision, l.link_state, l.accepted_full_hash, l.accepted_size_bytes, a.full_hash, a.size_bytes, o.display_name FROM {$this->table_prefix}source_links l INNER JOIN {$this->table_prefix}source_objects o ON o.id = l.source_object_id LEFT JOIN {$this->table_prefix}source_object_analyses a ON a.source_object_id = o.id AND a.observation_revision = o.observation_revision WHERE l.source_id = %d AND l.id > %d AND o.observation_state = 'missing' AND ( l.link_state <> 'missing' OR EXISTS (SELECT 1 {$match} AND b.full_hash = a.full_hash AND b.size_bytes = a.size_bytes) OR EXISTS (SELECT 1 {$match} AND b.full_hash = l.accepted_full_hash AND b.size_bytes = l.accepted_size_bytes) ) ORDER BY l.id ASC LIMIT %d",
+			array_merge( array( $source_id, $after_id ), $values, $values, array( $limit ) )
 		);
 		if ( null === $rows ) {
 			return self::failure( 'transient_failure', 'unavailable' );
@@ -244,12 +247,19 @@ final class Free_Library_Source_Reconciliation_Store {
 		$taken = array();
 		foreach ( $rows as $row ) {
 			$without = $taken ? ' AND t.id NOT IN ( ' . self::placeholders( '%d', $taken ) . ' )' : '';
-			$found   = $this->row(
-				"SELECT t.id, t.observation_revision, t.etag_fingerprint, b.size_bytes, b.sample_fingerprint, b.full_hash FROM {$this->table_prefix}source_links l INNER JOIN {$this->table_prefix}source_object_analyses b ON b.full_hash = l.accepted_full_hash INNER JOIN {$this->table_prefix}source_objects t ON t.id = b.source_object_id AND t.observation_revision = b.observation_revision WHERE l.id = %d AND b.size_bytes = l.accepted_size_bytes AND b.analyser_version = %d AND b.state <> 'started' AND t.source_id = l.source_id AND t.id <> l.source_object_id AND t.observation_state = 'available' AND t.last_observed_at >= %s AND NOT EXISTS (SELECT 1 FROM {$this->table_prefix}source_links k WHERE k.source_object_id = t.id){$without} ORDER BY CASE WHEN t.display_name = %s THEN 0 ELSE 1 END, t.id ASC LIMIT 1",
-				array_merge( array( (int) $row['id'] ), $values, $taken, array( (string) $row['display_name'] ) )
-			);
-			if ( false === $found ) {
-				return self::failure( 'transient_failure', 'unavailable' );
+			$found   = null;
+			// A held file may have moved with its new content, so what was last seen in it comes before what was accepted.
+			foreach ( array( array( $row['full_hash'], $row['size_bytes'] ), array( $row['accepted_full_hash'], $row['accepted_size_bytes'] ) ) as list( $hash, $size ) ) {
+				if ( null === $hash || null === $size || null !== $found ) {
+					continue;
+				}
+				$found = $this->row(
+					"SELECT t.id, t.observation_revision, t.etag_fingerprint, b.size_bytes, b.sample_fingerprint, b.full_hash {$match} AND b.full_hash = %s AND b.size_bytes = %d{$without} ORDER BY CASE WHEN t.display_name = %s THEN 0 ELSE 1 END, t.id ASC LIMIT 1",
+					array_merge( $values, array( (string) $hash, (int) $size ), $taken, array( (string) $row['display_name'] ) )
+				);
+				if ( false === $found ) {
+					return self::failure( 'transient_failure', 'unavailable' );
+				}
 			}
 			if ( null !== $found ) {
 				$taken[] = (int) $found['id'];
@@ -506,7 +516,7 @@ final class Free_Library_Source_Reconciliation_Store {
 	 * Read a completed scan of its source's current configuration.
 	 *
 	 * @param string $scan_ref Scan reference.
-	 * @return array{id:int,source_id:int,source_uuid:string,created_by:int,created_at:string,completed_at:string}|array{failure:array<string,mixed>}
+	 * @return array{id:int,source_id:int,source_uuid:string,generation:int,created_by:int,created_at:string,completed_at:string}|array{failure:array<string,mixed>}
 	 */
 	private function completed_scan( string $scan_ref ): array {
 		if ( ! self::valid_scan_ref( $scan_ref ) ) {
@@ -526,12 +536,13 @@ final class Free_Library_Source_Reconciliation_Store {
 		if ( isset( $scan['failure'] ) ) {
 			return $scan;
 		}
-		$row = $this->row( "SELECT s.source_uuid, ss.created_by, ss.created_at, ss.completed_at FROM {$this->table_prefix}source_scan_sessions ss INNER JOIN {$this->table_prefix}catalogue_sources s ON s.id = ss.source_id WHERE ss.id = %d LIMIT 1", array( $scan['id'] ) );
-		if ( ! is_array( $row ) || ! self::valid_uuid( $row['source_uuid'] ?? null ) || null === self::positive_int( $row['created_by'] ?? null ) || ! is_string( $row['created_at'] ?? null ) || ! is_string( $row['completed_at'] ?? null ) ) {
+		$row = $this->row( "SELECT s.source_uuid, ss.source_configuration_generation, ss.created_by, ss.created_at, ss.completed_at FROM {$this->table_prefix}source_scan_sessions ss INNER JOIN {$this->table_prefix}catalogue_sources s ON s.id = ss.source_id WHERE ss.id = %d LIMIT 1", array( $scan['id'] ) );
+		if ( ! is_array( $row ) || ! self::valid_uuid( $row['source_uuid'] ?? null ) || null === self::positive_int( $row['source_configuration_generation'] ?? null ) || null === self::positive_int( $row['created_by'] ?? null ) || ! is_string( $row['created_at'] ?? null ) || ! is_string( $row['completed_at'] ?? null ) ) {
 			return array( 'failure' => self::failure( 'transient_failure', 'unavailable' ) );
 		}
 		return $scan + array(
 			'source_uuid'  => $row['source_uuid'],
+			'generation'   => (int) $row['source_configuration_generation'],
 			'created_by'   => (int) $row['created_by'],
 			'created_at'   => $row['created_at'],
 			'completed_at' => $row['completed_at'],

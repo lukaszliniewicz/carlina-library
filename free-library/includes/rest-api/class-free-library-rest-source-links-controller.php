@@ -168,7 +168,8 @@ class Free_Library_REST_Source_Links_Controller extends WP_REST_Controller {
 		$failed = array();
 		foreach ( $rows as $uuid => $revision ) {
 			$reason = $this->accept_one( $actor, $links[ $uuid ] ?? null, $revision );
-			if ( 'unavailable' === $reason ) {
+			// What was accepted before stays accepted, so the answer has to say so.
+			if ( 'unavailable' === $reason && 0 === $done ) {
 				return $this->refusal( array( 'reason_code' => 'transient_failure' ) );
 			}
 			if ( null === $reason ) {

@@ -61,6 +61,8 @@ final class Model_World {
 	public Free_Library_Source_Link_Store $links;
 	private Free_Library_Source_Scan_Store $scans;
 	private Free_Library_Source_Object_Analysis_Store $analyses;
+	/** Answers for the schema, for stores a test makes itself. */
+	public Closure $verify;
 	private int $time    = 0;
 	private int $number  = 0;
 	private int $created = 0;
@@ -91,6 +93,7 @@ final class Model_World {
 			'errors'                => array(),
 		);
 		$verify         = static fn(): array => $report;
+		$this->verify   = $verify;
 		$clock          = fn(): string => gmdate( 'Y-m-d H:i:s', 1800000000 + ++$this->time );
 		$this->scans    = new Free_Library_Source_Scan_Store( $this->db, 'wp_', $verify, null, $clock );
 		$this->analyses = new Free_Library_Source_Object_Analysis_Store( $this->db, 'wp_', $verify, $clock );

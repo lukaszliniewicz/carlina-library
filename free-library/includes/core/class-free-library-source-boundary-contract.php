@@ -704,6 +704,7 @@ final class Free_Library_Source_Boundary_Contract {
 							'schema_version' => 'literal:1',
 							'scan_id'        => 'opaque_id',
 							'cursor_id'      => 'nullable_opaque_id',
+							'run_id'         => 'nullable_opaque_id',
 							'batch_limit'    => 'bounded_positive_int:100',
 						),
 					),

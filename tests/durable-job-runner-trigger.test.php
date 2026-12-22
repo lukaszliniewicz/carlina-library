@@ -801,7 +801,8 @@ durable_job_trigger_assert( array( 'source_analysis' ) === $analysis_registry->c
 $matching_handler = $handler_factories[2]();
 durable_job_trigger_assert( 'source_matching' === $matching_handler->job_kind() && 1 === $matching_handler->schema_version(), 'The matching factory must produce the source_matching v1 handler with no roots defined.' );
 $matching_registry = new Free_Library_Durable_Job_Handler_Registry( array( $matching_handler ) );
-durable_job_trigger_assert( array( 'source_matching' ) === $matching_registry->claimable_kinds() && 'accepted' === $matching_registry->validate_payload( 'source_matching', 1, $analysis_payload )['state'], 'The registry must claim source_matching and accept its payload.' );
+$matching_payload  = array( 'schema_version' => 1, 'scan_id' => 'scan_v1_abcdefgh', 'cursor_id' => 'object_7', 'run_id' => null, 'batch_limit' => 100 );
+durable_job_trigger_assert( array( 'source_matching' ) === $matching_registry->claimable_kinds() && 'accepted' === $matching_registry->validate_payload( 'source_matching', 1, $matching_payload )['state'], 'The registry must claim source_matching and accept its payload.' );
 $apply_handler  = $handler_factories[3]();
 $apply_registry = new Free_Library_Durable_Job_Handler_Registry( array( $apply_handler ) );
 $apply_payload  = array( 'schema_version' => 1, 'run_id' => 'run_abcdefgh', 'batch_limit' => 20 );

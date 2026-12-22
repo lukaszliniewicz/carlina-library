@@ -478,8 +478,17 @@ $lost   = new class() {
 $linker = new class() {
 	public array $accepted = array();
 	public string $state   = 'ok';
+	/** How many are accepted before the store is away. */
+	public int $before     = 0;
 	public function accept_change( array $command ): array {
 		$this->accepted[] = $command;
+		if ( $this->before > 0 ) {
+			--$this->before;
+			return array(
+				'state'       => 'ok',
+				'reason_code' => 'accepted',
+			);
+		}
 		return array(
 			'state'       => $this->state,
 			'reason_code' => 'ok' === $this->state ? 'accepted' : 'observation_revision_conflict',
@@ -587,6 +596,21 @@ $linker->state = 'conflict';
 proposal_store_same( 'changed_since', $accept( 'source_manager', array( $want( 1 ) ) )->data['failed'][0]['reason'], 'a conflict in the store' );
 $linker->state = 'unavailable';
 proposal_store_same( 503, $accept( 'source_manager', array( $want( 1 ) ) )->status, 'a store that is away' );
+$linker->before = 1;
+$lost->rows     = array( $link( 1 ), $link( 3 ) );
+proposal_store_same(
+	array(
+		'done'   => 1,
+		'failed' => array(
+			array(
+				'id'     => $id( 3 ),
+				'reason' => 'unavailable',
+			),
+		),
+	),
+	$accept( 'source_manager', array( $want( 1 ), $want( 3 ) ) )->data,
+	'one that goes away after the first'
+);
 $ready = false;
 proposal_store_same( 'source_not_ready', $call( 'source_manager', 'GET', '/source-links' )->data['code'], 'no links without tables' );
 

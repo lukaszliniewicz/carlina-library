@@ -260,6 +260,20 @@ final class Free_Library_Source_Link_Store {
 	}
 
 	/**
+	 * Accept changed evidence unless the item is published for others by now.
+	 *
+	 * This is for a job, which acts without a person who has looked. The
+	 * command is that of accept_change().
+	 *
+	 * @param array<array-key,mixed> $command Raw command fields, validated by this operation.
+	 * @return array<string,mixed> An `item_published` conflict for a published item that is not private.
+	 */
+	public function accept_unpublished( array $command ): array {
+		$validated = self::validate_accept_change( $command );
+		return null === $validated ? self::failure( 'invalid_request' ) : $this->apply_transition( $validated, 'accept_unpublished' );
+	}
+
+	/**
 	 * Read the link owned by one item version.
 	 *
 	 * @param array<array-key,mixed> $command Exactly item_version_id.
@@ -532,7 +546,7 @@ final class Free_Library_Source_Link_Store {
 	 * @param array<string,mixed>   $command Validated transition command.
 	 * @param string                $operation Operation name selecting the rules.
 	 * @param string                $timestamp Timestamp for the next row.
-	 * @return array{state:'accepted',link:array<string,mixed>,event_kind:string,evidence:array<string,mixed>,from_object_id:int|null,to_object_id:int|null}|array{state:'conflict'|'invalid',reason:string}
+	 * @return array{state:'accepted',link:array<string,mixed>,event_kind:string,evidence:array<string,mixed>,from_object_id:int|null,to_object_id:int|null}|array{state:'conflict'|'invalid'|'unavailable',reason:string}
 	 */
 	private function transition( array $tables, array $current, array $command, string $operation, string $timestamp ): array {
 		$next               = $current;
@@ -592,9 +606,22 @@ final class Free_Library_Source_Link_Store {
 			}
 			$next['link_state'] = 'held';
 			$kind               = 'held';
-		} elseif ( 'accept_change' === $operation ) {
+		} elseif ( 'accept_change' === $operation || 'accept_unpublished' === $operation ) {
 			if ( ! in_array( $current['link_state'], array( 'held', 'current' ), true ) ) {
 				return array( 'state' => 'conflict', 'reason' => 'state_conflict' );
+			}
+			if ( 'accept_unpublished' === $operation ) {
+				// Locked, so that publishing waits for this or this sees it.
+				$item = $this->row( "SELECT status, visibility FROM {$tables['items']} WHERE id = %d LIMIT 1 FOR UPDATE", array( $current['item_id'] ) );
+				if ( false === $item ) {
+					return array( 'state' => 'unavailable', 'reason' => 'transient_failure' );
+				}
+				if ( null === $item ) {
+					return array( 'state' => 'conflict', 'reason' => 'item_not_found' );
+				}
+				if ( 'publish' === $item['status'] && 'private' !== $item['visibility'] ) {
+					return array( 'state' => 'conflict', 'reason' => 'item_published' );
+				}
 			}
 			$fence = $this->fence_observation( $tables, $current['source_object_id'], $evidence );
 			if ( null !== $fence ) {
@@ -672,6 +699,7 @@ final class Free_Library_Source_Link_Store {
 			'sources' => $this->table_prefix . 'catalogue_sources',
 			'links'   => $this->table_prefix . 'source_links',
 			'events'  => $this->table_prefix . 'source_link_events',
+			'items'   => $this->table_prefix . 'items',
 		) : null;
 	}
 

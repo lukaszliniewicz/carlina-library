@@ -159,6 +159,8 @@ final class Free_Library_Source_Reconciliation_Job_Handler implements Free_Libra
 			'scan_ref'     => $envelope['payload']['scan_id'],
 			'confirmed_by' => null === $confirmed ? null : (int) substr( $confirmed, strlen( 'user_' ) ),
 			'limit'        => $envelope['payload']['batch_limit'],
+			// Matching has been there after the first run; after a confirmation it has to look again.
+			'matching_id'  => null === $confirmed ? null : $envelope['payload']['run_id'],
 		);
 
 		$context = $this->resolve_source( $run['source_uuid'], $run['generation'] );
@@ -204,9 +206,10 @@ final class Free_Library_Source_Reconciliation_Job_Handler implements Free_Libra
 	 * @return array<string,mixed>|null A result that ends the slice, or null to go on.
 	 */
 	private function absent_files( array $run, Free_Library_Source_File_Presence $presence ): ?array {
-		$gone  = array();
-		$after = 0;
-		$size  = $this->size( $run );
+		$gone    = array();
+		$settled = 0;
+		$after   = 0;
+		$size    = $this->size( $run );
 		if ( null === $size ) {
 			return $this->retry_result( 'source_size_unreadable' );
 		}
@@ -270,8 +273,10 @@ final class Free_Library_Source_Reconciliation_Job_Handler implements Free_Libra
 			if ( null === $page['next_after_id'] ) {
 				break;
 			}
-			$after = $page['next_after_id'];
-			if ( $this->budget_spent( $run['started_at'] ) ) {
+			$after    = $page['next_after_id'];
+			$settled += count( $seen ) + count( $marked );
+			// The next slice starts over with what is left, so this one must have settled more than it has to look at again.
+			if ( $settled > count( $gone ) && $this->budget_spent( $run['started_at'] ) ) {
 				return $this->enqueue_again( $run );
 			}
 		}
@@ -333,7 +338,8 @@ final class Free_Library_Source_Reconciliation_Job_Handler implements Free_Libra
 	 * @return array<string,mixed>|null A result that ends the slice, or null to go on.
 	 */
 	private function links( array $run, string $query ): ?array {
-		$after = 0;
+		$settled = false;
+		$after   = 0;
 		while ( true ) {
 			$page = $this->ask( $this->store, $query, $run['source_uuid'], $after, $run['limit'] );
 			if ( 'ok' !== $page['state'] ) {
@@ -344,12 +350,14 @@ final class Free_Library_Source_Reconciliation_Job_Handler implements Free_Libra
 				if ( 'unavailable' === $done['state'] ) {
 					return $this->retry_result( $done['reason_code'] );
 				}
+				$settled = $settled || isset( $done['link'] );
 			}
 			if ( null === $page['next_after_id'] ) {
 				return null;
 			}
 			$after = $page['next_after_id'];
-			if ( $this->budget_spent( $run['started_at'] ) ) {
+			// Held links stay in the list, so a slice that changed none would only be repeated by the next.
+			if ( $settled && $this->budget_spent( $run['started_at'] ) ) {
 				return $this->enqueue_again( $run );
 			}
 		}
@@ -422,7 +430,8 @@ final class Free_Library_Source_Reconciliation_Job_Handler implements Free_Libra
 		} elseif ( ! $accept ) {
 			return $this->ask( $this->link_store, 'hold', $command + array( 'scan_id' => $run['scan_id'] ) );
 		}
-		return $this->ask( $this->link_store, 'accept_change', $command );
+		// Somebody may publish the item at this moment, and then its content is for a person to accept.
+		return $this->ask( $this->link_store, $link['as_accepted'] ? 'accept_change' : 'accept_unpublished', $command );
 	}
 
 	/**
@@ -436,14 +445,14 @@ final class Free_Library_Source_Reconciliation_Job_Handler implements Free_Libra
 	}
 
 	/**
-	 * Start matching. The command is the same every time, so a repeat finds the
-	 * job already there.
+	 * Start matching. After a scan the command is the same every time, so a
+	 * repeat finds the job already there.
 	 *
 	 * @param array<string,mixed> $run This run.
 	 * @return array<string,mixed> Handler result.
 	 */
 	private function enqueue_matching( array $run ): array {
-		return $this->enqueue_command( Free_Library_Source_Matching_Job_Handler::build_command( $run['source_uuid'], $run['generation'], $run['scan_ref'], null, Free_Library_Source_Matching_Job_Handler::FOLDERS_PER_PAGE ) );
+		return $this->enqueue_command( Free_Library_Source_Matching_Job_Handler::build_command( $run['source_uuid'], $run['generation'], $run['scan_ref'], null, Free_Library_Source_Matching_Job_Handler::FOLDERS_PER_PAGE, $run['matching_id'] ) );
 	}
 
 	/**

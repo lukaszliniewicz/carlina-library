@@ -405,6 +405,99 @@ $jobs = array();
 $w->handler( $enqueue, static fn(): int => 2 )->handle( array( 'command' => $asked = Free_Library_Source_Reconciliation_Job_Handler::build_command( MODEL_SOURCE, 1, $w->scan, 8 ) ) );
 model_assert( 100 === $gone( $w ) && 'source_reconciliation' === $jobs[0]['kind'] && 'user_8' === $jobs[0]['payload']['confirmed_by'] && $jobs[0]['idempotency_fingerprint'] !== $asked['idempotency_fingerprint'], 'one page, then the same work again' );
 
+// A slice that could settle nothing goes on, since the next would only meet the same files again.
+$chain = static function ( Model_World $w ) use ( &$jobs, $enqueue ): array {
+	$jobs = array( Free_Library_Source_Reconciliation_Job_Handler::build_command( MODEL_SOURCE, 1, $w->scan ) );
+	for ( $slice = 0; 'source_reconciliation' === $jobs[ $slice ]['kind']; ++$slice ) {
+		model_assert( $slice < 20, 'a chain of slices ends' );
+		$w->handler( $enqueue, static fn(): int => 2 )->handle( array( 'command' => $jobs[ $slice ] ) );
+	}
+	return $jobs[ $slice ];
+};
+$w     = $world( 250 );
+$item  = $w->link( 'books/250.pdf' );
+$delete( $w, 1, 120 );
+mkdir( "{$w->root}/later" );
+rename( "{$w->root}/books/250.pdf", "{$w->root}/later/250.pdf" );
+$w->scan();
+$chain( $w );
+model_assert( 1 === $gone( $w ) && 'later/250.pdf' === $links( $w )[ $item ]['locator_ref'], 'a moved file is followed past a page of files that wait for a person' );
+$w = $world( 103 );
+for ( $n = 1; $n <= 102; ++$n ) {
+	$w->link( "books/{$n}.pdf", array( 'status' => 'publish' ) );
+}
+$item = $w->link( 'books/103.pdf' );
+for ( $n = 1; $n <= 103; ++$n ) {
+	file_put_contents( "{$w->root}/books/{$n}.pdf", '%PDF-1.4 other content ' . $n );
+}
+$w->scan();
+$chain( $w );
+$chain( $w );
+$found = array_count_values( array_column( $links( $w ), 'link_state' ) );
+model_assert( 102 === $found['held'] && 'current' === $state( $w, $item ), 'and a changed draft past a page of held files' );
+
+// Matching runs once after a scan, and once more after each confirmation.
+$w = $world( 20 );
+$delete( $w, 1, 10 );
+$w->scan();
+$first = $chain( $w );
+model_assert( null === $first['payload']['run_id'] && $first['idempotency_fingerprint'] === $chain( $w )['idempotency_fingerprint'], 'a repeat finds the matching that is there' );
+$jobs    = array();
+$command = Free_Library_Source_Reconciliation_Job_Handler::build_command( MODEL_SOURCE, 1, $w->scan, 8 );
+$w->handler( $enqueue )->handle( array( 'command' => $command ) );
+model_assert( 10 === $gone( $w ) && 'source_matching' === $jobs[0]['kind'] && $command['payload']['run_id'] === $jobs[0]['payload']['run_id'] && $first['idempotency_fingerprint'] !== $jobs[0]['idempotency_fingerprint'], 'a confirmation has the works looked at again' );
+
+// An item that is published while the job decides keeps its accepted content, and the next run holds the file.
+$w    = $world( 3 );
+$item = $w->link( 'books/1.pdf' );
+$was  = $links( $w );
+file_put_contents( "{$w->root}/books/1.pdf", file_get_contents( "{$w->root}/books/2.pdf" ) . ' ' );
+$w->scan();
+$busy = new class( $w ) {
+	public function __construct( private Model_World $world ) {}
+	public function repoint( array $command ): array {
+		return $this->world->links->repoint( $command );
+	}
+	public function accept_unpublished( array $command ): array {
+		$this->world->db->exec( "UPDATE wp_free_library_items SET status = 'publish'" );
+		return $this->world->links->accept_unpublished( $command );
+	}
+};
+$w->handler( $enqueue, null, $busy )->handle( array( 'command' => Free_Library_Source_Reconciliation_Job_Handler::build_command( MODEL_SOURCE, 1, $w->scan ) ) );
+model_assert( $was === $links( $w ), 'nothing is accepted for an item that was just published' );
+$w->reconcile( null );
+model_assert( 'held' === $state( $w, $item ), 'its file is held after that' );
+
+// A held file that moves is followed by the content it had last, and stays held.
+$w    = $world( 3 );
+$item = $w->link( 'books/1.pdf', array( 'status' => 'publish' ) );
+$was  = $links( $w )[ $item ];
+file_put_contents( "{$w->root}/books/1.pdf", file_get_contents( "{$w->root}/books/2.pdf" ) . ' ' );
+$w->scan();
+$w->reconcile( null );
+model_assert( 'held' === $state( $w, $item ), 'the new content waits' );
+rename( "{$w->root}/books/1.pdf", "{$w->root}/books/one.pdf" );
+$w->scan();
+$w->reconcile( null );
+$now = $links( $w )[ $item ];
+model_assert( 'held' === $now['link_state'] && 'books/one.pdf' === $now['locator_ref'] && $was['accepted_full_hash'] === $now['accepted_full_hash'], 'the link follows it and still waits' );
+
+// Another configuration while files are looked for ends the marking.
+$w = $world( 3 );
+$delete( $w, 1, 1 );
+$w->scan();
+$late   = new Free_Library_Source_Reconciliation_Store(
+	$w->db,
+	'wp_',
+	$w->verify,
+	static function () use ( $w ): string {
+		$w->db->exec( 'UPDATE wp_free_library_catalogue_sources SET configuration_generation = configuration_generation + 1' );
+		return '2030-01-01 00:00:00';
+	}
+);
+$object = (int) $w->all( "SELECT id FROM wp_free_library_source_objects WHERE locator_ref = 'books/1.pdf'" )[0]['id'];
+model_assert( 'superseded' === $late->mark_absent( $w->scan, array( $object ) )['reason_code'] && 0 === $gone( $w ), 'a source set up anew has nothing marked by an old run' );
+
 // What counts as there.
 $w = $world( array( 'in/a/x.pdf', 'in/f.pdf' ) );
 symlink( "{$w->root}/in/a", "{$w->root}/in/link" );

@@ -1016,6 +1016,16 @@ final class Free_Library_Source_Service {
 					return self::doing( 'grouping' );
 				}
 			}
+		} elseif ( array() !== $sessions ) {
+			// Files are marked before their links, so nothing may be left to count while reconciliation still works.
+			$job_store   = $this->job_store();
+			$reconciling = null === $job_store ? null : self::has_job( $job_store, 'source_reconciliation', $source_id );
+			if ( null === $reconciling ) {
+				return null;
+			}
+			if ( $reconciling ) {
+				return self::doing( 'grouping' );
+			}
 		}
 		if ( $accepted + $leaving > 0 ) {
 			$job_store = $this->job_store();

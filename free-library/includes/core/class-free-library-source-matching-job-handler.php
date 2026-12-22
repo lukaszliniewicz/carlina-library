@@ -98,25 +98,36 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 	/**
 	 * Build one canonical source_matching durable command with its fingerprint.
 	 *
-	 * @param string   $source_id      Source UUID.
-	 * @param int      $generation     Current source generation.
-	 * @param string   $scan_id        Completed scan reference.
-	 * @param int|null $last_object_id First object of the last folder passed, or null for the first slice.
-	 * @param int      $batch_limit    Folders taken at a time.
-	 * @param int      $max_attempts   Durable attempt ceiling.
+	 * @param string      $source_id      Source UUID.
+	 * @param int         $generation     Current source generation.
+	 * @param string      $scan_id        Completed scan reference.
+	 * @param int|null    $last_object_id First object of the last folder passed, or null for the first slice.
+	 * @param int         $batch_limit    Folders taken at a time.
+	 * @param string|null $run_id         Name of a run other than the one after the scan, whose repeat finds the job already there.
+	 * @param int         $max_attempts   Durable attempt ceiling.
 	 * @return array<string,mixed>|null Command envelope or null when invalid.
 	 */
-	public static function build_command( string $source_id, int $generation, string $scan_id, ?int $last_object_id, int $batch_limit, int $max_attempts = self::MAX_ATTEMPTS ): ?array {
-		if ( ! self::valid_scan_ref( $scan_id ) || ( null !== $last_object_id && $last_object_id < 1 ) || $batch_limit < 1 || $batch_limit > 100 ) {
+	public static function build_command( string $source_id, int $generation, string $scan_id, ?int $last_object_id, int $batch_limit, ?string $run_id = null, int $max_attempts = self::MAX_ATTEMPTS ): ?array {
+		if ( ! self::valid_scan_ref( $scan_id ) || ( null !== $run_id && ! self::valid_run_id( $run_id ) ) || ( null !== $last_object_id && $last_object_id < 1 ) || $batch_limit < 1 || $batch_limit > 100 ) {
 			return null;
 		}
 		$payload = array(
 			'schema_version' => self::SCHEMA_VERSION,
 			'scan_id'        => $scan_id,
 			'cursor_id'      => null === $last_object_id ? null : 'object_' . $last_object_id,
+			'run_id'         => $run_id,
 			'batch_limit'    => $batch_limit,
 		);
 		return self::command_envelope( self::JOB_KIND, $source_id, $generation, $payload, $max_attempts );
+	}
+
+	/**
+	 * Whether a name of a run has the form reconciliation gives it.
+	 *
+	 * @param string $run_id Name.
+	 */
+	private static function valid_run_id( string $run_id ): bool {
+		return 1 === preg_match( '/^run_[0-9a-f]{32}$/D', $run_id );
 	}
 
 	/**
@@ -126,12 +137,16 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 	 * @return array<string,mixed>
 	 */
 	public function handle( array $job_envelope ): array {
-		$envelope = self::open_envelope( $job_envelope, self::JOB_KIND, array( 'schema_version', 'scan_id', 'cursor_id', 'batch_limit' ) );
+		$envelope = self::open_envelope( $job_envelope, self::JOB_KIND, array( 'schema_version', 'scan_id', 'cursor_id', 'run_id', 'batch_limit' ) );
 		if ( null === $envelope ) {
 			return $this->fail_result( 'invalid_envelope' );
 		}
 		$cursor = $envelope['payload']['cursor_id'];
 		if ( null !== $cursor && ( ! is_string( $cursor ) || 1 !== preg_match( '/^object_[1-9][0-9]{0,15}$/D', $cursor ) ) ) {
+			return $this->fail_result( 'invalid_envelope' );
+		}
+		$run_id = $envelope['payload']['run_id'];
+		if ( null !== $run_id && ( ! is_string( $run_id ) || ! self::valid_run_id( $run_id ) ) ) {
 			return $this->fail_result( 'invalid_envelope' );
 		}
 		$source_uuid = $envelope['source_id'];
@@ -193,7 +208,7 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 			$last     = end( $page['folders'] );
 			$after_id = $last['first_object_id'];
 			if ( $this->budget_spent( $started_at ) ) {
-				return $this->enqueue_next_slice( $source_uuid, $generation, $scan_ref, $after_id, $batch_limit );
+				return $this->enqueue_next_slice( $source_uuid, $generation, $scan_ref, $after_id, $batch_limit, $run_id );
 			}
 		}
 	}
@@ -283,15 +298,16 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 	/**
 	 * Enqueue the slice that goes on after the last folder passed.
 	 *
-	 * @param string $source_uuid Source UUID.
-	 * @param int    $generation  Source generation.
-	 * @param string $scan_ref    Scan reference.
-	 * @param int    $after_id    First object of the last folder passed.
-	 * @param int    $batch_limit Folders taken at a time.
+	 * @param string      $source_uuid Source UUID.
+	 * @param int         $generation  Source generation.
+	 * @param string      $scan_ref    Scan reference.
+	 * @param int         $after_id    First object of the last folder passed.
+	 * @param int         $batch_limit Folders taken at a time.
+	 * @param string|null $run_id      Name of this run.
 	 * @return array<string,mixed> Handler result.
 	 */
-	private function enqueue_next_slice( string $source_uuid, int $generation, string $scan_ref, int $after_id, int $batch_limit ): array {
-		$command = self::build_command( $source_uuid, $generation, $scan_ref, $after_id, $batch_limit );
+	private function enqueue_next_slice( string $source_uuid, int $generation, string $scan_ref, int $after_id, int $batch_limit, ?string $run_id ): array {
+		$command = self::build_command( $source_uuid, $generation, $scan_ref, $after_id, $batch_limit, $run_id );
 		if ( null === $command ) {
 			return $this->fail_result( 'invalid_command' );
 		}

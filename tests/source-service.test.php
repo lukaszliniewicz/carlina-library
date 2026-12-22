@@ -201,6 +201,8 @@ source_service_assert($is('grouping') === $activity(), 'Folders that wait with a
 source_service_assert(2 === $service->source($inner)['source']['proposals']['new_work'], 'The entry counts what waits for review.');
 $proposals->counts[$inner]['folders_waiting'] = 0;
 source_service_assert($is('idle') === $activity(), 'Nothing left to group is idle.');
+$jobs->pending = array('source_reconciliation|' . $inner => true);
+source_service_assert($is('grouping') === $activity(), 'Unless reconciliation is still at the links of files it has marked.');
 $jobs->pending = array();
 $scans->add($inner, 'failed');
 source_service_assert($is('failed', null, 'scan_stopped') === $activity() && null !== $service->source($inner)['source']['last_scan'], 'A scan that did not finish is said so, and the last finished one stays.');

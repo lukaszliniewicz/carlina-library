@@ -135,6 +135,22 @@ test('one file is accepted and the list is read again', async () => {
     expect(host.textContent).toContain('No file is gone or changed.');
 });
 
+test('another page opened meanwhile is the one that is read again', async () => {
+    client.page.mockImplementation(async (_source, number) => page([file(`on-${number}`)], 60));
+    let answer = () => {};
+    client.accept.mockImplementation(
+        () => new Promise((resolve) => (answer = () => resolve({ done: 1, failed: [] }))),
+    );
+    await show();
+    await press('Accept the new file of Title on-1');
+    await show(2);
+    await act(async () => answer());
+    await settle();
+    expect(client.page.mock.calls.map(([, number]) => number)).toEqual([1, 2, 2]);
+    expect(host.textContent).toContain('on-2.pdf');
+    expect(host.textContent).not.toContain('on-1.pdf');
+});
+
 test('all of them are accepted after a question that names their number, in parts', async () => {
     client.page.mockResolvedValue(page([file('a'), file('b')]));
     const many = Array.from({ length: 250 }, (_each, index) => file(String(index)));

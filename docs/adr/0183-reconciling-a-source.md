@@ -17,7 +17,9 @@ a moved file belongs to, never what a reader is served.
 
 1. A job of its own, `source_reconciliation`, runs between analysis and matching. Analysis has to come first, because a
    move is recognised by content; matching has to come after, so that a moved file is not proposed as a new work. It
-   works from the state of the tables and not from a list of its own, so that every part can be repeated.
+   works from the state of the tables and not from a list of its own, so that every part can be repeated. A slice that
+   has settled nothing goes on past its time, since the next one would start with the same files. A confirmation gets a
+   matching run of its own, because the one after the scan is already done.
 2. **Absent** is a file that a completed scan did not see and that is then looked for and not found. Not found means
    that the source's folder answers and that the nearest folder that still exists can be listed and does not list the
    next name. A file that is still there but was not seen (it cannot be read any more, say) counts as seen. Anything
@@ -25,7 +27,7 @@ a moved file belongs to, never what a reader is served.
 3. **Moved** is an absent file whose whole content (size and full hash) is found in another file of the same source.
    Its link is re-pointed to that file. Several such files are the same bytes, so the choice between them costs nothing:
    one with the same name comes first, then the oldest. A file that already belongs to an item is not used. Where there
-   is no full hash, nothing is recognised as moved.
+   is no full hash, nothing is recognised as moved. A held file is followed by the content it had last, and stays held.
 4. **The brake.** Moves left out, up to five files are marked without a question, and up to a fifth of the source where
    that is more, but never more than 50. Beyond that, or when nothing is left of a source, only moves are followed and
    nothing else is marked. The Library then says how many files it did not find, and a person who may manage sources
@@ -36,7 +38,8 @@ a moved file belongs to, never what a reader is served.
    item, its version, notes and collections stay. A file that comes back is seen by the next scan and clears the mark,
    and its link is compared with the accepted content.
 7. **Changed.** Other content at the place of a linked file is accepted for a draft and for a private item, and held for
-   a published one until somebody accepts it. It is held for every item when the file may be another book (the format
+   a published one until somebody accepts it. Whether an item is published is read in the transaction that accepts the
+   content, so that publishing at that moment is not missed. It is held for every item when the file may be another book (the format
    differs from the version's, or the item and the file both carry an ISBN, or both a DOI, and none agrees) and when it
    cannot be opened, as while it is still being copied. A held file is decided again after each scan: with its accepted
    content back, or once nothing speaks against it for a draft, it is held no longer. A copied-in version is never held,
