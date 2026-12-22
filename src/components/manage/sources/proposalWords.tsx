@@ -1,6 +1,6 @@
 /** What the review list says about a work that a scan proposes. */
 import type { ReactNode } from 'react';
-import { __, _n, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf, _x } from '@wordpress/i18n';
 import { getItemLanguageLabel } from '../../item-view/languagePresentation';
 import type {
     Draft,
@@ -68,15 +68,15 @@ export function ItemLink({ item }: { item: ItemRef }) {
 function detailName(field: string): string {
     switch (field) {
         case 'title':
-            return __('title', 'free-library');
+            return _x('title', 'detail of a book, inside a sentence', 'free-library');
         case 'authors':
-            return __('authors', 'free-library');
+            return _x('authors', 'detail of a book, inside a sentence', 'free-library');
         case 'published':
-            return __('year', 'free-library');
+            return _x('year', 'detail of a book, inside a sentence', 'free-library');
         case 'language':
-            return __('language', 'free-library');
+            return _x('language', 'detail of a book, inside a sentence', 'free-library');
         case 'publisher':
-            return __('publisher', 'free-library');
+            return _x('publisher', 'detail of a book, inside a sentence', 'free-library');
         default:
             return field;
     }
