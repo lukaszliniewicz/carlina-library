@@ -71,7 +71,7 @@ final class Free_Library_Cover_Fetcher {
 				}
 				$addresses = array();
 				foreach ( $answers as $address ) {
-					if ( ! is_string( $address ) || ! $this->is_public_address( $address ) ) {
+					if ( ! is_string( $address ) || ! self::is_public_address( $address ) ) {
 						return $this->error( 'safe_http_unsafe_url', 400 );
 					}
 					$addresses[ $address ] = $address;
@@ -277,10 +277,12 @@ final class Free_Library_Cover_Fetcher {
 	/**
 	 * Check global scope plus the integrated owner's conservative deny family.
 	 *
+	 * Also the address rule of the source connectors (Free_Library_Source_Egress).
+	 *
 	 * @param string $address Untrusted DNS answer.
 	 * @return bool Whether every bit belongs to admitted public unicast space.
 	 */
-	private function is_public_address( string $address ): bool {
+	public static function is_public_address( string $address ): bool {
 		if ( false === filter_var( $address, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE ) ) {
 			return false;
 		}

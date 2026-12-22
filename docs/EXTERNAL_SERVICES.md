@@ -75,6 +75,23 @@ Removing the credentials or disconnecting the account in Settings stops these
 calls. Stored Drive or YouTube media references remain on their items until an
 editor removes them.
 
+## A Nextcloud or WebDAV server you connect
+
+The plugin contains the client that reads a Nextcloud or other WebDAV server as
+a source. **Nothing is sent until an administrator connects a server**, and this
+release has no screen or command that does so.
+
+| Sent to | What starts it | What is sent |
+| --- | --- | --- |
+| The server the administrator types, and no other | Connecting it (Nextcloud Login Flow v2) | The poll token; the account's password is entered in the browser on that server and never passes through the Library |
+| The same server | Reading it | The login name and app password, folder and file paths, byte ranges and change tags, the server's IP address, and `Carlina-Library/<version>` as the user agent. The site's address is not sent |
+| The same server | Disconnecting it | A request to delete the app password |
+
+Requests require HTTPS and follow no redirects (one, within the same origin,
+when a login starts). A server on a private network must be listed in
+`CARLINA_LIBRARY_ALLOWED_HOSTS`, and storing a credential needs
+`CARLINA_LIBRARY_SECRETS_KEY`, both in `wp-config.php`.
+
 ## Host services, not third parties
 
 - **Mail** goes through `wp_mail`, so it uses whatever mail transport the

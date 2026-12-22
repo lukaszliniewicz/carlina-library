@@ -323,6 +323,12 @@ parameters:
 		- ../../free-library/includes/core/trait-free-library-source-job.php
 		- ../../free-library/includes/class-free-library-sources-cli.php
 		- ../../free-library/includes/core/class-free-library-source-link-store.php
+		- ../../free-library/includes/core/class-free-library-source-secret-key.php
+		- ../../free-library/includes/core/class-free-library-source-egress.php
+		- ../../free-library/includes/core/interface-free-library-source-http-port.php
+		- ../../free-library/includes/core/class-free-library-source-http.php
+		- ../../free-library/includes/core/class-free-library-webdav-client.php
+		- ../../free-library/includes/services/class-free-library-nextcloud-login.php
 		- ../../free-library/includes/core/class-free-library-bibliographic-identifiers.php
 		- ../../free-library/includes/core/class-free-library-source-file-format.php
 		- ../../free-library/includes/core/class-free-library-source-file-reader.php

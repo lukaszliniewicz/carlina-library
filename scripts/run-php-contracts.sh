@@ -176,6 +176,11 @@ php_tests=(
   tests/managed-copy-job-child-composer.test.php
   tests/source-scan-store.test.php
   tests/source-link-store.test.php
+  tests/source-secret-key.test.php
+  tests/source-egress.test.php
+  tests/source-http.test.php
+  tests/webdav-client.test.php
+  tests/nextcloud-login.test.php
   tests/source-file-reader.test.php
   tests/linked-file-service.test.php
   tests/source-file-metadata.test.php
