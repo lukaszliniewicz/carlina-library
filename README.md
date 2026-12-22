@@ -27,7 +27,7 @@ serve either:
   articles and scans, read in the browser with notes and citations, and shared
   with nobody or with a few colleagues.
 
-The setup starts from the kind of library you want, from **Just for me** to
+The setup starts from a library type, from **Just for me** to
 **For an organisation**. The choice only fills in ordinary settings, so
 every installation runs the same code and receives the same updates.
 
@@ -137,11 +137,11 @@ go to `/?free_library_manage=1&tab=settings&section=setup` on your site).
 
 ![The guided setup asking what kind of library this is](docs/images/setup.png)
 
-Seven short questions cover the kind of library, who can see it, its name, where
+Seven short questions cover the library type, who can see it, its name, where
 you have books already, the catalogue page and the roles that look after it.
 Nothing on your site changes before the last one, where each change has its own
-button. You can stop and come back later, and take everything back until you
-finish.
+button. You can stop and come back later, and until you finish you can take back
+everything but the name and description.
 
 **Advanced setup** shows the same changes in full, with what each preset does and
 where a change stands. Running the setup again on a library that is already set

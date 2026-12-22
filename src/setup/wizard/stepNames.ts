@@ -4,7 +4,7 @@ import type { Step } from './answers';
 /** What a question is called in the list of steps and among the answers. */
 export const stepName = (step: Step): string =>
     ({
-        kind: __('Kind of library', 'free-library'),
+        kind: __('Library type', 'free-library'),
         audience: __('Who can see it', 'free-library'),
         name: __('Name', 'free-library'),
         books: __('Where the books are', 'free-library'),

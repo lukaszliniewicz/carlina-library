@@ -12,7 +12,7 @@ library. It also says nothing about books they already have.
 
 ## Decision
 
-1. **Seven questions come first:** kind of library, who can see it, name, where books are already, the catalogue page,
+1. **Seven questions come first:** library type, who can see it, name, where books are already, the catalogue page,
    the roles, and a last page to check and apply. The answers stay in the browser tab until they are applied.
 2. **The server is unchanged.** The last page works through the existing stages, each with its own button and its own
    confirmation token: installation and presentation, visibility, roles, page. Nothing new can be changed on a site,
@@ -33,7 +33,7 @@ library. It also says nothing about books they already have.
 
 ## Consequences
 
-- A kind of library with a fixed visibility says what it is and does not ask.
+- A library type with a fixed visibility says what it is and does not ask.
 - The name and description are saved with the first change and stay after an undo.
 - The catalogue page is always created with the title "Catalogue", as the server does it.
 - In a network of sites the guided setup says that it does not work there, as the stages behind it do not.

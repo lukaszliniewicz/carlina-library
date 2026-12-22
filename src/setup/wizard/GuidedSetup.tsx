@@ -32,6 +32,7 @@ import {
     noAnswers,
     readAnswers,
     STEPS,
+    settled,
     SUMMARY_BYTES,
     type Answers,
     type Step,
@@ -126,6 +127,11 @@ export function GuidedSetup({
     const [error, setError] = useState('');
     const [working, setWorking] = useState<Change | 'undo' | 'finish' | null>(null);
     const [checked, setChecked] = useState(false);
+    const [refused, setRefused] = useState(0);
+    const section = useRef<HTMLElement>(null);
+    /** The pages or roles of the site did not load. */
+    const [missed, setMissed] = useState(false);
+    const [attempt, setAttempt] = useState(0);
     /** The catalogue's page once everything is applied and closed. */
     const [done, setDone] = useState<{ pageId: number | null } | null>(null);
     const heading = useRef<HTMLHeadingElement>(null);
@@ -187,39 +193,29 @@ export function GuidedSetup({
                 }
                 if (needsRoles && answers.kind) {
                     const found = await client.getRoleCapabilityCandidates(answers.kind);
-                    if (!wanted || !isCurrent()) return;
-                    setCandidates(found);
-                    // What the server suggests, unless somebody chose already.
-                    setAnswers((before) => ({
-                        ...before,
-                        roles: Object.fromEntries(
-                            found.assignments.map((each) => {
-                                const chosen = before.roles[each.assignment_key];
-                                const offered = each.roles.some(
-                                    (role) => role.role_slug === chosen,
-                                );
-                                return [
-                                    each.assignment_key,
-                                    (offered ? chosen : each.suggested_role_slug) ?? '',
-                                ];
-                            }),
-                        ),
-                    }));
+                    if (wanted && isCurrent()) setCandidates(found);
                 }
             } catch (reason) {
-                if (wanted && isCurrent()) setError(failureSentence(reason));
+                if (!wanted || !isCurrent()) return;
+                setError(failureSentence(reason));
+                setMissed(true);
             }
         })();
         return () => {
             wanted = false;
         };
-    }, [server, needsPages, needsRoles, answers.kind, client, isCurrent]);
+    }, [server, needsPages, needsRoles, answers.kind, client, isCurrent, attempt]);
 
     useEffect(() => {
         if (!moved.current) return;
         moved.current = false;
         heading.current?.focus();
     }, [step, done]);
+
+    // The first field that has to be put right.
+    useEffect(() => {
+        if (refused) section.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    }, [refused]);
 
     const go = (next: Step) => {
         moved.current = true;
@@ -234,6 +230,7 @@ export function GuidedSetup({
                 {__('The session changed. Reload before managing setup.', 'free-library')}
             </p>
         );
+    if (done) return <Done answers={answers} pageId={done.pageId} heading={heading} />;
     const failure = error && (
         <p
             role="alert"
@@ -253,9 +250,8 @@ export function GuidedSetup({
         ) : (
             <LoadingStatus label={__('Loading…', 'free-library')} />
         );
-    if (done) return <Done answers={answers} pageId={done.pageId} heading={heading} />;
-
     const { snapshot, presets } = server;
+    const given = settled(answers, candidates, pages);
     const progress = progressOf(snapshot, answers, presets);
     const nameErrors = validatePublicPresentationDraft({
         catalogueName: answers.name,
@@ -277,12 +273,12 @@ export function GuidedSetup({
                 ? __('This description is too long.', 'free-library')
                 : __('Use plain text without links.', 'free-library'),
     };
-    const chosenRoles = Object.values(answers.roles);
+    const chosenRoles = Object.values(given.roles);
     /** What keeps a question from being answered, or nothing. */
     const missing = (of: Step): string => {
         switch (of) {
             case 'kind':
-                return answers.kind ? '' : __('Choose a kind of library.', 'free-library');
+                return answers.kind ? '' : __('Choose a library type.', 'free-library');
             case 'audience':
                 return audienceOf(answers, presets)
                     ? ''
@@ -309,6 +305,7 @@ export function GuidedSetup({
         if (problem) {
             setChecked(true);
             if (step !== 'name') setError(problem);
+            setRefused((times) => times + 1);
             return;
         }
         go(STEPS[position + 1] as Step);
@@ -361,7 +358,7 @@ export function GuidedSetup({
             onFinished?.();
         });
 
-    const asked = { answers, presets, change };
+    const asked = { answers: given, presets, change };
     const { title, line } = question(step);
     return (
         <div className="flex flex-col gap-8 lg:flex-row lg:gap-12">
@@ -407,7 +404,7 @@ export function GuidedSetup({
                     {__('Advanced setup', 'free-library')}
                 </button>
             </nav>
-            <section aria-labelledby="fl-setup-question" className="min-w-0 flex-1">
+            <section ref={section} aria-labelledby="fl-setup-question" className="min-w-0 flex-1">
                 <h2
                     id="fl-setup-question"
                     ref={heading}
@@ -418,6 +415,19 @@ export function GuidedSetup({
                 </h2>
                 {line && <p className="m-0 mt-2 mb-6 max-w-2xl fl-text-muted">{line}</p>}
                 {failure}
+                {missed && (
+                    <button
+                        type="button"
+                        className={`${secondaryButtonClass} mb-5`}
+                        onClick={() => {
+                            setMissed(false);
+                            setError('');
+                            setAttempt(attempt + 1);
+                        }}
+                    >
+                        {__('Try again', 'free-library')}
+                    </button>
+                )}
                 {step === 'kind' && <KindQuestion {...asked} />}
                 {step === 'audience' && <AudienceQuestion {...asked} />}
                 {step === 'name' && (
@@ -436,7 +446,7 @@ export function GuidedSetup({
                 )}
                 {step === 'apply' && (
                     <Apply
-                        answers={answers}
+                        answers={given}
                         presets={presets}
                         pages={pages}
                         candidates={candidates}
@@ -451,7 +461,7 @@ export function GuidedSetup({
                                     client,
                                     what,
                                     snapshot,
-                                    answers,
+                                    given,
                                     presets,
                                 );
                                 if (isCurrent()) change(written);

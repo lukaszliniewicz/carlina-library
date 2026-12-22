@@ -1,7 +1,13 @@
 /** What the guided setup asks, what the answers mean to the server, and where they wait until they are applied. */
 import { __ } from '@wordpress/i18n';
 import { isRecord } from '../guards';
-import type { ExposureChoice, PresetDescriptor, PresetSchema } from '../types';
+import type {
+    CataloguePageCandidates,
+    ExposureChoice,
+    PresetDescriptor,
+    PresetSchema,
+    RoleCapabilityCandidates,
+} from '../types';
 
 export type Kind =
     'personal_vault' | 'private_circle' | 'personal_publisher' | 'organization_library';
@@ -16,7 +22,7 @@ export interface Answers {
     summary: string;
     sources: SourceKind[];
     page: PageAnswer;
-    /** Role by assignment, as the server names them. */
+    /** Role by assignment, as the server names them. What nobody chose is not here. */
     roles: Record<string, string>;
 }
 
@@ -73,6 +79,31 @@ export const audienceFrom = (catalogue: unknown, access: unknown): Audience | nu
 
 export const audienceOf = (answers: Answers, presets: PresetSchema): Audience | null =>
     fixedAudience(presetOf(presets, answers.kind)) ?? answers.audience;
+
+/** The answers as this site can carry them out: a role it offers for each assignment, and a page that is there. */
+export function settled(
+    answers: Answers,
+    candidates: RoleCapabilityCandidates | null,
+    pages: CataloguePageCandidates | null,
+): Answers {
+    const { page } = answers;
+    return {
+        ...answers,
+        roles: Object.fromEntries(
+            (candidates?.preset_id === answers.kind ? candidates.assignments : []).map((each) => {
+                const chosen = answers.roles[each.assignment_key];
+                const offered = each.roles.some((role) => role.role_slug === chosen);
+                return [each.assignment_key, (offered ? chosen : each.suggested_role_slug) ?? ''];
+            }),
+        ),
+        page:
+            page.kind === 'use_existing' &&
+            pages &&
+            !pages.candidates.some((each) => each.page_id === page.page_id)
+                ? { kind: 'create_new' }
+                : page,
+    };
+}
 
 export function kindWords(kind: Kind): { title: string; line: string } {
     switch (kind) {

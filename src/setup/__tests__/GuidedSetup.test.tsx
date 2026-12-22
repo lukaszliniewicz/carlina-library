@@ -110,6 +110,8 @@ class Site {
     /** Thrown by the call of this name, once. */
     fail: { call: string; error: Error } | null = null;
     private token = '';
+    /** What was confirmed last and not carried out: the server takes nothing else then. */
+    private issued: string | null = null;
     private made = 0;
 
     private called(name: string) {
@@ -152,7 +154,9 @@ class Site {
         const operation = this.bound(command);
         if (command.confirmation_token !== this.token) throw refuse('token');
         this.token = '';
-        return { ...operation, status: 'awaiting_next_step' as const };
+        this.issued = null;
+        const spent = { ...operation, status: 'awaiting_next_step' as const };
+        return spent.command_version === 3 ? { ...spent, issued_action: null } : spent;
     }
 
     client(): SetupApiClient {
@@ -258,15 +262,23 @@ class Site {
             abandonAdoption: async (command) => {
                 this.called('abandon');
                 this.bound(command);
+                this.issued = null;
                 this.operation = null;
                 return {} as never;
             },
             confirmAdoption: async (command: AdoptionConfirmationCommand) => {
                 this.called(`confirm ${command.action}`);
                 const operation = this.bound(command);
+                if (this.issued && this.issued !== command.action) throw refuse('order');
                 this.token = `token ${this.calls.length}`;
+                this.issued = command.action;
+                const issued = { ...operation, status: 'confirmation_issued' as const };
                 return {
-                    ...this.next({ ...operation, status: 'confirmation_issued' as const }),
+                    ...this.next(
+                        issued.command_version === 3
+                            ? { ...issued, issued_action: command.action }
+                            : issued,
+                    ),
                     confirmation_token: this.token,
                 } as never;
             },
@@ -299,7 +311,7 @@ class Site {
             prepareAdoptionRoleCapabilities: async (command) => {
                 this.called('prepare roles');
                 const operation = this.bound(command);
-                if (operation.command_version !== 1) throw refuse('order');
+                if (operation.command_version !== 1 || this.issued) throw refuse('order');
                 return this.next({
                     ...operation,
                     command_version: 3,
@@ -344,7 +356,11 @@ class Site {
             prepareAdoptionCataloguePage: async (command) => {
                 this.called('prepare page');
                 const operation = this.bound(command) as AdoptionOperationV3;
-                if (operation.role_capability?.status !== 'verified' || operation.catalogue_page)
+                if (
+                    operation.role_capability?.status !== 'verified' ||
+                    operation.catalogue_page ||
+                    this.issued
+                )
                     throw refuse('order');
                 this.pending = command.page_choice;
                 return this.next({
@@ -495,7 +511,7 @@ const answerAll = async () => {
     await press('Continue');
 };
 const APPLY = [
-    'Apply: Save the name and the kind of library',
+    'Apply: Save the name and the library type',
     'Apply: Set who can see it',
     'Apply: Give the roles their permissions in the library',
     'Apply: Publish the page “Catalogue”',
@@ -523,7 +539,7 @@ afterEach(async () => {
 test('every answer is asked for before anything changes, and each change is applied by itself', async () => {
     await open();
     await press('Continue');
-    expect(alerts()).toBe('Choose a kind of library.');
+    expect(alerts()).toBe('Choose a library type.');
     await answerAll();
     expect(title()).toBe('Check and apply');
     expect(site.calls).toEqual([]);
@@ -591,6 +607,7 @@ test('a name is needed, in plain text', async () => {
     await press('Continue');
     expect(title()).toBe('What is it called?');
     expect(host.textContent).toContain('Give the library a name.');
+    expect(host.querySelector('input')?.matches(':focus')).toBe(true);
     await type('Name', 'See https://example.org');
     expect(host.textContent).toContain('Use plain text without links.');
     await type('Name', 'é'.repeat(96));
@@ -661,6 +678,101 @@ test('an undo that fails half way only goes on', async () => {
         null,
     ]);
     expect(offered()).toEqual([APPLY[1]]);
+});
+
+test.each([
+    ['apply roles', 2],
+    ['apply page', 3],
+])('a confirmed change that never arrived does not block the undo: %s', async (call, before) => {
+    await open();
+    await answerAll();
+    for (const label of APPLY.slice(0, before)) await press(label);
+    site.fail = { call, error: refuse('offline', 0) };
+    await press(APPLY[before]!);
+    expect(alerts()).not.toBe('');
+    await press('Undo the changes');
+    expect(alerts()).toBe('');
+    expect([site.exposure, site.roles, site.page, site.operation]).toEqual([
+        'as it was',
+        'as they were',
+        'none',
+        null,
+    ]);
+});
+
+test.each([
+    ['undo visibility', 2],
+    ['undo roles', 3],
+])('an undo that never arrived is not taken for a setup that goes on: %s', async (call, before) => {
+    await open();
+    await answerAll();
+    for (const label of APPLY.slice(0, before)) await press(label);
+    site.fail = { call, error: refuse('offline', 0) };
+    await press('Undo the changes');
+    expect(offered()).toEqual([]);
+    await press('Undo the rest');
+    expect(alerts()).toBe('');
+    expect([site.exposure, site.roles, site.operation]).toEqual([
+        'as it was',
+        'as they were',
+        null,
+    ]);
+});
+
+test('going back to the first library type keeps its roles filled', async () => {
+    await open();
+    await answerAll();
+    await press('Library type');
+    await pick('Just for me');
+    await pick('For an organisation');
+    for (let left = 6; left > 0; left -= 1) await press('Continue');
+    expect(title()).toBe('Check and apply');
+    expect(host.textContent).toContain('Who looks after the catalogue: Editor');
+});
+
+test('a page that is gone is not chosen any more', async () => {
+    await open();
+    await answerAll();
+    await press('Change: Catalogue page');
+    await pick('Use a page that shows the catalogue already');
+    await type('Page', '15');
+    const kept = window.sessionStorage.getItem('free-library-guided-setup')!;
+    window.sessionStorage.setItem('free-library-guided-setup', kept.replace('15', '99'));
+    await reopen();
+    expect(host.querySelector<HTMLInputElement>('input[type="radio"]')?.checked).toBe(true);
+    expect(host.querySelector('select')).toBeNull();
+});
+
+test('roles that did not load can be asked for again, without losing an answer', async () => {
+    const client = site.client();
+    const { getRoleCapabilityCandidates: read } = client;
+    let broken = true;
+    client.getRoleCapabilityCandidates = async (id) => {
+        if (broken) throw refuse('broken', 500);
+        return read(id);
+    };
+    await act(async () => root.render(<GuidedSetup client={client} onAdvanced={advanced} />));
+    await answerAll();
+    expect(title()).toBe('Who looks after it?');
+    broken = false;
+    await press('Try again');
+    await press('Continue');
+    expect(title()).toBe('Check and apply');
+    expect(host.textContent).toContain('Who looks after the catalogue: Editor');
+});
+
+test('a finished setup stays finished when the site cannot be read right after', async () => {
+    const client = site.client();
+    const { getState } = client;
+    await act(async () => root.render(<GuidedSetup client={client} onAdvanced={advanced} />));
+    await answerAll();
+    for (const label of APPLY) await press(label);
+    client.getState = async () => {
+        if (!site.operation) throw refuse('broken', 500);
+        return getState();
+    };
+    await press('Finish');
+    expect(title()).toBe('The Reading Room is ready');
 });
 
 test('a change that fails can be tried again, from where the server stands', async () => {

@@ -66,7 +66,10 @@ export function Apply({
           });
     const chosenPage =
         operation && operation.command_version !== 1 ? operation.catalogue_page?.page : null;
-    const { page } = answers;
+    // Once it is prepared, the server keeps to the choice from then.
+    const prepared =
+        operation && operation.command_version !== 1 ? operation.catalogue_page?.choice.kind : null;
+    const page = prepared === 'create_new' ? { kind: prepared } : answers.page;
     const pageTitle =
         page.kind === 'use_existing'
             ? (chosenPage?.title ??
@@ -96,15 +99,35 @@ export function Apply({
     const given: [Exclude<Step, 'apply'>, ReactNode][] = [
         ['kind', answers.kind && kindWords(answers.kind).title],
         ['audience', audience && audienceWords(audience).title],
-        ['name', answers.name],
-        ['books', sources.join(', ') || __('None yet', 'free-library')],
+        [
+            'name',
+            answers.name && (
+                <>
+                    {answers.name}
+                    <br />
+                    <span className="text-sm fl-text-muted">{answers.summary}</span>
+                </>
+            ),
+        ],
+        [
+            'books',
+            sources.length ? (
+                <ul className="m-0 list-none p-0">
+                    {sources.map((source) => (
+                        <li key={source}>{source}</li>
+                    ))}
+                </ul>
+            ) : (
+                __('None yet', 'free-library')
+            ),
+        ],
         ['page', page.kind === 'create_new' ? __('A new page', 'free-library') : pageTitle],
         ['roles', roleList],
     ];
 
     const changes: Record<Change, { title: string; line: ReactNode }> = {
         details: {
-            title: __('Save the name and the kind of library', 'free-library'),
+            title: __('Save the name and the library type', 'free-library'),
             line: answers.name,
         },
         audience: {

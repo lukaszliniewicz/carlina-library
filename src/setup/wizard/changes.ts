@@ -70,6 +70,9 @@ const detailsSaved = (
     );
 };
 
+type Action = AdoptionConfirmationCommand['action'];
+const isApply = (action: Action | null): action is Action => action?.startsWith('apply_') === true;
+
 export function progressOf(snapshot: Snapshot, answers: Answers, presets: PresetSchema): Progress {
     const { operation } = snapshot;
     const page = operation ? pageStage(operation) : undefined;
@@ -79,7 +82,12 @@ export function progressOf(snapshot: Snapshot, answers: Answers, presets: Preset
         exposureStep(operation)?.status === 'verified' &&
         operation.rollback.status !== 'rolled_back';
     const undone = [page?.rollback.status, page?.status, roles?.status, operation?.rollback.status];
-    const undoing = undone.includes('rolled_back');
+    const undoing =
+        undone.includes('rolled_back') ||
+        // Confirmed and not carried out, which the server holds on to. Without roles there is nothing else to confirm.
+        (visible &&
+            operation.status === 'confirmation_issued' &&
+            !(operation.command_version === 3 && isApply(operation.issued_action)));
     return {
         done: {
             details: visible || detailsSaved(snapshot, answers, presets),
@@ -91,8 +99,10 @@ export function progressOf(snapshot: Snapshot, answers: Answers, presets: Preset
         undoing,
         stuck:
             operation !== null &&
-            // An operation of another kind of library was begun on the advanced screen.
-            ((!abandonEligible(operation) && operation.preset_id !== answers.kind) ||
+            // Only the advanced screen sets up a page without roles.
+            (operation.command_version === 2 ||
+                // An operation of another kind of library was begun on the advanced screen.
+                (!abandonEligible(operation) && operation.preset_id !== answers.kind) ||
                 !['previewed', 'confirmation_issued', 'awaiting_next_step'].includes(
                     operation.status,
                 ) ||
@@ -113,7 +123,7 @@ const bindings = (operation: AdoptionOperationAny) => ({
 async function confirmed(
     client: SetupApiClient,
     operation: AdoptionOperationAny,
-    action: AdoptionConfirmationCommand['action'],
+    action: Action,
 ): Promise<AdoptionOperationAny> {
     const confirmation = await client.confirmAdoption({
         ...bindings(operation),
@@ -268,6 +278,14 @@ export async function undoChanges(
 ): Promise<void> {
     let operation = started;
     if (abandonEligible(operation)) return abandon(client, operation);
+    // Something was confirmed and then not applied, as when the connection broke. Until it is, the server takes no
+    // other step.
+    if (
+        operation.status === 'confirmation_issued' &&
+        operation.command_version === 3 &&
+        isApply(operation.issued_action)
+    )
+        operation = await confirmed(client, operation, operation.issued_action);
     const page = pageStage(operation);
     if (page?.status === 'verified' && page.rollback.status === 'available')
         operation = await confirmed(client, operation, 'rollback_catalogue_page');

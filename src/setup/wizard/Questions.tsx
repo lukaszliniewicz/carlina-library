@@ -3,6 +3,7 @@ import { useId } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import Icon from '../../components/Icon';
 import { LoadingStatus } from '../../components/ui/LoadingStatus';
+import SelectField from '../../components/ui/SelectField';
 import type { CataloguePageCandidates, PresetSchema, RoleCapabilityCandidates } from '../types';
 import {
     AUDIENCES,
@@ -30,12 +31,12 @@ const KIND_ICONS: Record<Kind, string> = {
     personal_vault: 'lock',
     private_circle: 'groups',
     personal_publisher: 'book',
-    organization_library: 'businessman',
+    organization_library: 'portfolio',
 };
 
 export function KindQuestion({ answers, presets, change }: QuestionProps) {
     return (
-        <Options legend={__('Kind of library', 'free-library')}>
+        <Options legend={__('Library type', 'free-library')}>
             <div className="grid auto-rows-fr gap-3 sm:grid-cols-2">
                 {KINDS.filter((kind) => presetOf(presets, kind)).map((kind) => (
                     <Option
@@ -44,7 +45,7 @@ export function KindQuestion({ answers, presets, change }: QuestionProps) {
                         icon={KIND_ICONS[kind]}
                         {...kindWords(kind)}
                         checked={answers.kind === kind}
-                        // Another kind has other roles to fill.
+                        // Another type has other roles to fill.
                         onChange={() => change({ kind, roles: {} })}
                     />
                 ))}
@@ -131,11 +132,11 @@ export function AudienceQuestion({ answers, presets, change }: QuestionProps) {
                 <p className="m-0 fl-text-text">
                     {fixed === 'everyone'
                         ? __(
-                              'What you publish is open: anyone can find and read the books. For anything else, choose another kind of library.',
+                              'What you publish is open: anyone can find and read the books. For anything else, choose another library type.',
                               'free-library',
                           )
                         : __(
-                              'A library just for you is private: visitors are asked to sign in and see no titles. For anything else, choose another kind of library.',
+                              'A library just for you is private: visitors are asked to sign in and see no titles. For anything else, choose another library type.',
                               'free-library',
                           )}
                 </p>
@@ -311,7 +312,7 @@ export function PageQuestion({
                     <label htmlFor={id} className="mb-1.5 block font-bold fl-text-text">
                         {__('Page', 'free-library')}
                     </label>
-                    <select
+                    <SelectField
                         id={id}
                         className={inputClass}
                         value={existing}
@@ -329,7 +330,7 @@ export function PageQuestion({
                                 {each.title}
                             </option>
                         ))}
-                    </select>
+                    </SelectField>
                 </div>
             )}
         </Options>
@@ -363,9 +364,10 @@ export function RolesQuestion({
                                 {line}
                             </p>
                         </div>
-                        <select
+                        <SelectField
                             id={`${id}-${key}`}
-                            className={`${inputClass} max-w-xs`}
+                            shellClassName="max-w-xs"
+                            className={inputClass}
                             aria-describedby={`${id}-${key}-line`}
                             value={answers.roles[key] ?? ''}
                             onChange={(event) =>
@@ -380,7 +382,7 @@ export function RolesQuestion({
                                     {role.role_name}
                                 </option>
                             ))}
-                        </select>
+                        </SelectField>
                     </div>
                 );
             })}
