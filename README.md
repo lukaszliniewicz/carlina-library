@@ -275,9 +275,11 @@ it, and wakes the background job runner. On a host without a working WP-Cron,
 run `wp free-library jobs work` after it. A completed scan is followed by
 analysis, in the same background jobs: each new or changed file is read for its
 format, fingerprints and metadata, and `status` counts the files waiting,
-analysed, unsupported and failed. PDF metadata needs Poppler. `cancel` ends an
-open scan. A scan and its analysis only read: they add nothing to the catalogue
-yet.
+analysed, unsupported and failed. PDF metadata needs Poppler. Then the files of
+each folder are grouped into works and compared with the catalogue; `status`
+counts the resulting proposals: new works, works the catalogue seems to have,
+new files for an item, and copies. `cancel` ends an open scan. None of this
+changes the files or adds anything to the catalogue yet.
 
 ## Licence
 
