@@ -41,6 +41,7 @@ import { Apply } from './Apply';
 import {
     applyChange,
     closeSetup,
+    interrupted,
     progressOf,
     readSnapshot,
     undoChanges,
@@ -165,7 +166,11 @@ export function GuidedSetup({
             setAnswers((before) => ({
                 ...before,
                 kind: began,
-                audience: before.audience ?? audienceFrom(catalogueNow, accessNow),
+                // This tab may have an answer that is not the one another tab applied.
+                audience:
+                    before.setIn === operation.operation_id
+                        ? before.audience
+                        : (audienceFrom(catalogueNow, accessNow) ?? before.audience),
                 name: presentation.presentation?.catalogue_name ?? before.name,
                 summary: presentation.presentation?.catalogue_summary ?? before.summary,
             }));
@@ -343,18 +348,31 @@ export function GuidedSetup({
     };
     const { operation } = snapshot;
     const undo = async () => {
+        const what = __(
+            'This takes back who can see the library, the permissions of the roles and the catalogue page. A page that was created becomes a draft. The library type, the name and the description stay. You can then change your answers and apply them again.',
+            'free-library',
+        );
         const agreed = await confirm({
-            message: __(
-                'This takes back who can see the library, the permissions of the roles and the catalogue page. A page that was created becomes a draft. The name and the description stay. You can then change your answers and apply them again.',
-                'free-library',
-            ),
+            message: interrupted(operation)
+                ? `${what} ${__(
+                      'One change was interrupted. It is completed first, and then taken back with the others.',
+                      'free-library',
+                  )}`
+                : what,
             confirmLabel: __('Undo the changes', 'free-library'),
         });
         if (agreed && operation) await work('undo', () => undoChanges(client, operation));
     };
-    const finish = () =>
-        work('finish', async () => {
-            if (!operation) return;
+    const finish = async () => {
+        const agreed = await confirm({
+            message: __(
+                'After this the setup can no longer take its changes back. You change them in Settings instead.',
+                'free-library',
+            ),
+            confirmLabel: __('Finish', 'free-library'),
+        });
+        if (!agreed || !operation) return;
+        await work('finish', async () => {
             const pageId =
                 (operation.command_version !== 1 && operation.catalogue_page?.page?.page_id) ||
                 null;
@@ -365,6 +383,7 @@ export function GuidedSetup({
             setDone({ pageId });
             onFinished?.();
         });
+    };
 
     const asked = { answers: given, presets, change };
     const { title, line } = question(step);

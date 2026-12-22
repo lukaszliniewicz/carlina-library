@@ -15,7 +15,7 @@ import type {
 } from '../types';
 import { GuidedSetup } from '../wizard/GuidedSetup';
 
-const mockConfirm = jest.fn<() => Promise<boolean>>();
+const mockConfirm = jest.fn<(asked: { message: string }) => Promise<boolean>>();
 const mockSettings = {
     can_manage_settings: true,
     can_manage_sources: false,
@@ -26,7 +26,10 @@ const mockSettings = {
 };
 jest.mock('../../contexts/SettingsContext', () => ({ useSettings: () => mockSettings }));
 jest.mock('../../contexts/NotificationsContext', () => {
-    const value = { notify: () => undefined, confirm: () => mockConfirm() };
+    const value = {
+        notify: () => undefined,
+        confirm: (asked: { message: string }) => mockConfirm(asked),
+    };
     return { useNotifications: () => value };
 });
 
@@ -113,6 +116,8 @@ class Site {
     calls: string[] = [];
     /** Pages that show the catalogue already. */
     pages: { page_id: number; title: string }[] = [];
+    /** The one that is set as the catalogue. */
+    catalogue: number | null = null;
     /** Thrown by the call of this name, once. */
     fail: { call: string; error: Error } | null = null;
     private token = '';
@@ -370,7 +375,12 @@ class Site {
                     ...operation,
                     catalogue_page: {
                         choice: { kind: command.page_choice.kind },
-                        page: null,
+                        page:
+                            this.pages.find(
+                                (each) =>
+                                    command.page_choice.kind === 'use_existing' &&
+                                    each.page_id === command.page_choice.page_id,
+                            ) ?? null,
                         rollback: { status: 'not_available', reason_codes: [] },
                         status: 'planned',
                         verification: clean,
@@ -381,14 +391,17 @@ class Site {
                 this.called('apply page');
                 const operation = this.spend(command) as AdoptionOperationV3;
                 this.page = this.pending;
+                const stage = operation.catalogue_page!;
+                // The page that is the catalogue already is checked, and there is nothing to take back.
+                const same = stage.page !== null && stage.page.page_id === this.catalogue;
                 return this.next({
                     ...operation,
                     steps: this.step(operation, 'catalogue_page_configuration'),
-                    rollback: { status: 'not_available', reason_codes: [] },
+                    rollback: { status: same ? 'available' : 'not_available', reason_codes: [] },
                     catalogue_page: {
-                        choice: { kind: 'create_new' },
-                        page: { page_id: 40, title: 'Catalogue' },
-                        rollback: { status: 'available', reason_codes: [] },
+                        choice: stage.choice,
+                        page: stage.page ?? { page_id: 40, title: 'Catalogue' },
+                        rollback: { status: same ? 'rolled_back' : 'available', reason_codes: [] },
                         status: 'verified',
                         verification: verified,
                     },
@@ -397,6 +410,8 @@ class Site {
             rollbackAdoptionCataloguePage: async (command) => {
                 this.called('undo page');
                 const operation = this.spend(command) as AdoptionOperationV3;
+                if (operation.catalogue_page?.rollback.status !== 'available')
+                    throw refuse('order');
                 this.page = 'none';
                 return this.next({
                     ...operation,
@@ -424,7 +439,8 @@ class Site {
         const operation = this.spend(command) as AdoptionOperationV3;
         const stage = operation.role_capability;
         const back = status === 'rolled_back';
-        if (back && operation.catalogue_page?.status === 'verified') throw refuse('order');
+        if (back && operation.catalogue_page?.rollback.status === 'available')
+            throw refuse('order');
         this.roles = back
             ? 'as they were'
             : Object.fromEntries(
@@ -576,6 +592,9 @@ test('every answer is asked for before anything changes, and each change is appl
     expect(site.page).toEqual({ kind: 'create_new' });
     expect(offered()).toEqual([]);
     expect(finished).not.toHaveBeenCalled();
+    mockConfirm.mockResolvedValueOnce(false);
+    await press('Finish');
+    expect(site.operation).not.toBeNull();
     await press('Finish');
     expect(finished).toHaveBeenCalled();
     expect(title()).toBe('The Reading Room is ready');
@@ -701,6 +720,7 @@ test.each([
     await press(APPLY[before]!);
     expect(alerts()).not.toBe('');
     await press('Undo the changes');
+    expect(mockConfirm.mock.lastCall?.[0].message).toContain('One change was interrupted.');
     expect(alerts()).toBe('');
     expect([site.exposure, site.roles, site.page, site.operation]).toEqual([
         'as it was',
@@ -764,6 +784,63 @@ test('a library that was set up before starts from what it is', async () => {
     expect(host.textContent).toContain('Reading room');
     expect(offered()).toEqual([APPLY[1]]);
     expect(site.calls).toEqual([]);
+});
+
+test.each(['finish', 'undo'])(
+    'a page that is the catalogue already is checked, not undone: %s',
+    async (end) => {
+        site.pages = PAGES;
+        site.catalogue = 12;
+        await open();
+        await answerAll();
+        for (const label of APPLY.slice(0, 3)) await press(label);
+        await press('Apply: Use this page for the catalogue');
+        expect(offered()).toEqual([]);
+        expect(host.textContent).not.toContain('taken back only in part');
+        await press(end === 'finish' ? 'Finish' : 'Undo the changes');
+        expect(alerts()).toBe('');
+        expect(site.operation).toBeNull();
+        expect(site.roles === 'as they were').toBe(end === 'undo');
+        expect(mockConfirm.mock.lastCall?.[0].message).not.toContain('interrupted');
+    },
+);
+
+test('the page that was recorded is shown and used, whatever this tab answered', async () => {
+    site.pages = PAGES;
+    await open();
+    await answerAll();
+    for (const label of APPLY.slice(0, 3)) await press(label);
+    site.fail = { call: 'apply page', error: refuse('offline', 0) };
+    await press('Apply: Use this page for the catalogue');
+    const kept = JSON.parse(window.sessionStorage.getItem('free-library-guided-setup')!);
+    kept.answers.page = { kind: 'create_new' };
+    window.sessionStorage.setItem('free-library-guided-setup', JSON.stringify(kept));
+    await reopen();
+    expect(host.textContent).not.toContain('A new page');
+    expect(host.textContent).toContain('Reading room');
+    await press('Apply: Use this page for the catalogue');
+    expect(site.page).toEqual({ kind: 'use_existing', page_id: 12 });
+});
+
+test('who can see it is what was applied, also by another tab', async () => {
+    const signIn = 'Anyone can find the books, and people who sign in read them';
+    const members = 'Only people who sign in can find and read the books';
+    await open();
+    await answerAll();
+    await press('Change: Who can see it');
+    await pick(members);
+    for (let left = 5; left > 0; left -= 1) await press('Continue');
+    await press(APPLY[0]!);
+    await press(APPLY[1]!);
+    // Applied here, so the answer holds, although this page was loaded before.
+    await reopen();
+    expect(host.textContent).toContain(members);
+    const kept = JSON.parse(window.sessionStorage.getItem('free-library-guided-setup')!);
+    kept.answers.setIn = null;
+    window.sessionStorage.setItem('free-library-guided-setup', JSON.stringify(kept));
+    await reopen();
+    expect(host.textContent).toContain(signIn);
+    expect(host.textContent).not.toContain(members);
 });
 
 test('a page that is gone is not chosen any more', async () => {

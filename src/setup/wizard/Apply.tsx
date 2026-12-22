@@ -64,18 +64,16 @@ export function Apply({
                   name: each.roles.find((role) => role.role_slug === chosen)?.role_name ?? '',
               };
           });
-    const chosenPage =
-        operation && operation.command_version !== 1 ? operation.catalogue_page?.page : null;
-    // Once it is prepared, the server keeps to the choice from then.
+    // Once it is prepared, the server keeps to the choice from then, whatever the answer is now.
     const prepared =
-        operation && operation.command_version !== 1 ? operation.catalogue_page?.choice.kind : null;
-    const page = prepared === 'create_new' ? { kind: prepared } : answers.page;
-    const pageTitle =
-        page.kind === 'use_existing'
-            ? (chosenPage?.title ??
-              pages?.candidates.find((each) => each.page_id === page.page_id)?.title ??
-              '')
-            : '';
+        operation && operation.command_version !== 1 ? operation.catalogue_page : undefined;
+    const newPage = (prepared?.choice.kind ?? answers.page.kind) === 'create_new';
+    const answered = answers.page.kind === 'use_existing' ? answers.page.page_id : null;
+    const pageTitle = newPage
+        ? ''
+        : ((prepared
+              ? prepared.page?.title
+              : pages?.candidates.find((each) => each.page_id === answered)?.title) ?? '');
     const roleList = (
         <ul className="m-0 list-none p-0">
             {roles.map(({ key, name }) => (
@@ -121,7 +119,7 @@ export function Apply({
                 __('None yet', 'free-library')
             ),
         ],
-        ['page', page.kind === 'create_new' ? __('A new page', 'free-library') : pageTitle],
+        ['page', newPage ? __('A new page', 'free-library') : pageTitle],
         ['roles', roleList],
     ];
 
@@ -139,10 +137,9 @@ export function Apply({
             line: roleList,
         },
         page: {
-            title:
-                page.kind === 'create_new'
-                    ? __('Publish the page “Catalogue”', 'free-library')
-                    : __('Use this page for the catalogue', 'free-library'),
+            title: newPage
+                ? __('Publish the page “Catalogue”', 'free-library')
+                : __('Use this page for the catalogue', 'free-library'),
             line: pageTitle,
         },
     };

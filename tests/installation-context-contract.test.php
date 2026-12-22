@@ -253,16 +253,24 @@ foreach (
         'an old site is not'                         => array( false, false, false ),
         'a new site that is set up is not'           => array( $configured, true, false ),
         'a site stored as unconfigured is'           => array( array( 'schema_version' => 1, 'setup_status' => 'unconfigured' ), false, true ),
+        'one that keeps the settings of a host is not' => array( array( 'schema_version' => 1, 'setup_status' => 'unconfigured', 'compatibility_profile' => 'iarf' ), false, false ),
     ) as $case => list( $option, $marker, $offered )
 ) {
     $GLOBALS['free_library_installation_context_test_option'] = $option;
     $GLOBALS['free_library_installation_context_marker'] = $marker;
     installation_context_assert( $offered === Free_Library_Installation_Context::is_setup_offered(), 'Setup offer: ' . $case . '.' );
+    installation_context_assert( ( $offered || $configured === $option ) === Free_Library_Installation_Context::is_guided_setup_available(), 'Guided setup: ' . $case . '.' );
 }
-installation_context_assert( 2 === $GLOBALS['free_library_installation_context_marker_reads'], 'The marker is read only where the status leaves it open.' );
+$GLOBALS['free_library_installation_context_test_option'] = array( 'compatibility_profile' => 'iarf' ) + $configured;
+installation_context_assert( false === Free_Library_Installation_Context::is_guided_setup_available(), 'Guided setup: not with the settings of a host.' );
+installation_context_assert( 4 === $GLOBALS['free_library_installation_context_marker_reads'], 'The marker is read only where the status leaves it open.' );
 $GLOBALS['free_library_installation_context_test_option'] = false;
 $GLOBALS['free_library_installation_context_marker'] = true;
 eval( 'function is_multisite() { return true; }' );
 installation_context_assert( false === Free_Library_Installation_Context::is_setup_offered(), 'Setup offer: a site of a network is not offered it.' );
+foreach ( array( false, $configured ) as $option ) {
+    $GLOBALS['free_library_installation_context_test_option'] = $option;
+    installation_context_assert( false === Free_Library_Installation_Context::is_guided_setup_available(), 'Guided setup: not on a site of a network.' );
+}
 
 fwrite( STDOUT, "Installation context contract tests passed.\n" );

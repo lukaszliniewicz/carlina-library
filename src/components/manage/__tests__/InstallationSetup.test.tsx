@@ -7,8 +7,14 @@ import InstallationSetup from '../InstallationSetup';
 
 let mockSettings: Record<string, unknown>;
 jest.mock('../../../contexts/SettingsContext', () => ({ useSettings: () => mockSettings }));
+const mockConfirm = jest.fn<() => Promise<boolean>>();
+jest.mock('../../../contexts/NotificationsContext', () => ({
+    useNotifications: () => ({ confirm: () => mockConfirm() }),
+}));
 jest.mock('../../../setup/SetupAssistant', () => ({
-    SetupAssistant: () => null,
+    SetupAssistant: ({ onUnsaved }: { onUnsaved: (unsaved: boolean) => void }) => (
+        <button onClick={() => onUnsaved(true)}>Write</button>
+    ),
     SetupBootstrapError: () => <p>No connection</p>,
 }));
 jest.mock('../../../setup/wizard/GuidedSetup', () => ({
@@ -20,7 +26,7 @@ jest.mock('../../../setup/wizard/GuidedSetup', () => ({
 const controls = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 let host: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;
-const open = async (status: string, profile = 'neutral', offered = false) => {
+const open = async ({ guided = true, offered = false } = {}) => {
     mockSettings = {
         rest_url: `${window.location.origin}/wp-json/free-library/v1/`,
         rest_nonce: 'synthetic-nonce',
@@ -28,7 +34,8 @@ const open = async (status: string, profile = 'neutral', offered = false) => {
         user_id: 9,
         can_manage_settings: true,
         setup_offered: offered,
-        installation: { setup_status: status, compatibility_profile: profile },
+        guided_setup: guided,
+        setup_css_url: 'http://localhost/setup.css',
     };
     root = createRoot(host);
     await act(async () => root.render(<InstallationSetup />));
@@ -40,6 +47,7 @@ const close = () => act(async () => root.unmount());
 beforeEach(() => {
     controls.IS_REACT_ACT_ENVIRONMENT = true;
     window.sessionStorage.clear();
+    mockConfirm.mockReset().mockResolvedValue(true);
     host = document.body.appendChild(document.createElement('div'));
 });
 afterEach(async () => {
@@ -48,7 +56,7 @@ afterEach(async () => {
 });
 
 test('a new library is guided, and the full screen is one press away and back', async () => {
-    expect(await open('legacy', 'legacy', true)).toEqual(['Advanced setup']);
+    expect(await open({ offered: true })).toEqual(['Advanced setup']);
     await act(async () => host.querySelector('button')!.click());
     expect(host.querySelector('button')?.textContent).toBe('Guided setup');
     await act(async () => host.querySelector('button')!.click());
@@ -56,15 +64,31 @@ test('a new library is guided, and the full screen is one press away and back', 
 });
 
 test('a library that is set up opens the full screen, unless a guided setup is under way', async () => {
-    expect(await open('configured')).toEqual(['Guided setup']);
+    expect(await open()).toEqual(['Guided setup']);
     await close();
     keepAnswers({ ...noAnswers(), kind: 'personal_vault' }, 'apply');
-    expect(await open('configured')).toEqual(['Advanced setup']);
+    expect(await open()).toEqual(['Advanced setup']);
 });
 
-test('a library that runs with the settings of its host is never guided', async () => {
+test('where the server does not allow it, nobody is guided', async () => {
     keepAnswers({ ...noAnswers(), kind: 'personal_vault' }, 'apply');
-    expect(await open('configured', 'iarf')).toEqual([]);
-    await close();
-    expect(await open('legacy', 'legacy')).toEqual([]);
+    expect(await open({ guided: false })).toEqual([]);
+});
+
+test('text that was not saved is not lost without a question', async () => {
+    const press = (name: string) =>
+        act(async () =>
+            [...host.querySelectorAll('button')].find((each) => each.textContent === name)!.click(),
+        );
+    await open();
+    await act(async () => {
+        host.querySelector('link')!.dispatchEvent(new Event('load'));
+    });
+    await press('Write');
+    mockConfirm.mockResolvedValueOnce(false);
+    await press('Guided setup');
+    expect(host.textContent).toContain('Write');
+    await press('Guided setup');
+    expect(host.textContent).toBe('Advanced setup');
+    expect(mockConfirm).toHaveBeenCalledTimes(2);
 });

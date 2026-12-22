@@ -126,10 +126,26 @@ final class Free_Library_Installation_Context {
 		if ( function_exists( 'is_multisite' ) && is_multisite() ) {
 			return false;
 		}
-		$status = self::get_current()['setup_status'];
+		$context = self::get_current();
+		$status  = $context['setup_status'];
 
-		return self::SETUP_STATUS_UNCONFIGURED === $status
+		return ( self::SETUP_STATUS_UNCONFIGURED === $status && 'iarf' !== $context['compatibility_profile'] )
 			|| ( self::SETUP_STATUS_LEGACY === $status && Free_Library_Installation_Lifecycle::has_valid_marker() );
+	}
+
+	/**
+	 * Whether the guided setup can be used here: on a new library, or again on one that runs with its own settings.
+	 *
+	 * @return bool
+	 */
+	public static function is_guided_setup_available(): bool {
+		if ( self::is_setup_offered() ) {
+			return true;
+		}
+		$context = self::get_current();
+
+		return self::SETUP_STATUS_CONFIGURED === $context['setup_status'] && 'neutral' === $context['compatibility_profile']
+			&& ! ( function_exists( 'is_multisite' ) && is_multisite() );
 	}
 
 	/**

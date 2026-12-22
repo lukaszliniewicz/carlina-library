@@ -25,6 +25,8 @@ export interface Answers {
     page: PageAnswer | null;
     /** Role by assignment, as the server names them. What nobody chose is not here. */
     roles: Record<string, string>;
+    /** The operation in which this tab set who can see the library. */
+    setIn: string | null;
 }
 
 export const STEPS = ['kind', 'audience', 'name', 'books', 'page', 'roles', 'apply'] as const;
@@ -38,6 +40,7 @@ export const noAnswers = (): Answers => ({
     sources: [],
     page: null,
     roles: {},
+    setIn: null,
 });
 
 export const KINDS: readonly Kind[] = [
@@ -172,16 +175,20 @@ export function audienceWords(audience: Audience): { title: string; line: string
 
 /** What somebody does in the library, by the name the server gives the assignment. */
 export function roleWords(assignment: string): { title: string; line: string } {
+    const runs = __(
+        'Does everything in the library. Its settings are for administrators of the site.',
+        'free-library',
+    );
     switch (assignment) {
         case 'owner':
             return {
                 title: __('Who owns the library', 'free-library'),
-                line: __('Does everything, the settings of the library included.', 'free-library'),
+                line: runs,
             };
         case 'administrators':
             return {
                 title: __('Who runs the library', 'free-library'),
-                line: __('Does everything, the settings of the library included.', 'free-library'),
+                line: runs,
             };
         case 'managers':
             return {
@@ -219,7 +226,7 @@ export function readAnswers(): { answers: Answers; step: Step } | null {
     try {
         const kept: unknown = JSON.parse(window.sessionStorage.getItem(STORAGE_KEY) ?? 'null');
         if (!isRecord(kept) || !isRecord(kept.answers)) return null;
-        const { kind, audience, name, summary, sources, page, roles } = kept.answers;
+        const { kind, audience, name, summary, sources, page, roles, setIn } = kept.answers;
         const pageId = isRecord(page) && page.kind === 'use_existing' ? page.page_id : null;
         return {
             step: known(STEPS, kept.step) ?? 'kind',
@@ -244,6 +251,7 @@ export function readAnswers(): { answers: Answers; step: Step } | null {
                           ),
                       )
                     : {},
+                setIn: typeof setIn === 'string' ? setIn : null,
             },
         };
     } catch {

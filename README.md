@@ -141,7 +141,7 @@ Seven short questions cover the library type, who can see it, its name, where
 you have books already, the catalogue page and the roles that look after it.
 Nothing on your site changes before the last one, where each change has its own
 button. You can stop and come back later, and until you finish you can take back
-everything but the name and description.
+everything but the library type, the name and the description.
 
 **Advanced setup** shows the same changes in full, with what each preset does and
 where a change stands. Running the setup again on a library that is already set

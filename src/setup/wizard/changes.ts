@@ -84,23 +84,25 @@ export function progressOf(snapshot: Snapshot, answers: Answers, presets: Preset
     const { operation } = snapshot;
     const page = operation ? pageStage(operation) : undefined;
     const roles = operation ? roleStage(operation) : undefined;
+    // A page that was the catalogue already is verified, with nothing to take back.
+    const pageUndone = page?.status !== 'verified' && page?.rollback.status === 'rolled_back';
     const visible =
         operation !== null &&
         exposureStep(operation)?.status === 'verified' &&
         operation.rollback.status !== 'rolled_back';
-    const undone = [page?.rollback.status, page?.status, roles?.status, operation?.rollback.status];
     const undoing =
-        undone.includes('rolled_back') ||
+        pageUndone ||
+        [page?.status, roles?.status, operation?.rollback.status].includes('rolled_back') ||
         // Confirmed and not carried out, which the server holds on to. Without roles there is nothing else to confirm.
-        (visible &&
-            operation.status === 'confirmation_issued' &&
-            !(operation.command_version === 3 && isApply(operation.issued_action)));
+        (visible && operation.status === 'confirmation_issued' && interrupted(operation) === null);
     return {
         done: {
             details: visible || detailsSaved(snapshot, answers, presets),
             audience: visible,
             roles: roles?.status === 'verified',
-            page: page?.status === 'verified' && page.rollback.status === 'available',
+            page:
+                page?.status === 'verified' &&
+                ['available', 'rolled_back'].includes(page.rollback.status),
         },
         applied: visible,
         undoing,
@@ -245,7 +247,7 @@ export async function applyChange(
             exposure_choices: fixedAudience(preset) ? {} : EXPOSURE[audience],
         });
         await confirmed(client, planned, 'apply_visibility');
-        return {};
+        return { setIn: planned.operation_id };
     }
     if (!operation) throw unexpected();
     if (change === 'roles') {
@@ -276,6 +278,17 @@ export async function applyChange(
 }
 
 /**
+ * A change that was confirmed and then not applied, as when the connection broke. Until it is, the server takes no
+ * other step, so an undo has to carry it out first.
+ */
+export const interrupted = (operation: AdoptionOperationAny | null): Action | null =>
+    operation?.command_version === 3 &&
+    operation.status === 'confirmation_issued' &&
+    isApply(operation.issued_action)
+        ? operation.issued_action
+        : null;
+
+/**
  * Take back everything, last change first, and close the record of it. The server applies a stage once in an
  * operation, so taking back only the last change would leave nothing to go on with.
  */
@@ -285,14 +298,8 @@ export async function undoChanges(
 ): Promise<void> {
     let operation = started;
     if (abandonEligible(operation)) return abandon(client, operation);
-    // Something was confirmed and then not applied, as when the connection broke. Until it is, the server takes no
-    // other step.
-    if (
-        operation.status === 'confirmation_issued' &&
-        operation.command_version === 3 &&
-        isApply(operation.issued_action)
-    )
-        operation = await confirmed(client, operation, operation.issued_action);
+    const pending = interrupted(operation);
+    if (pending) operation = await confirmed(client, operation, pending);
     const page = pageStage(operation);
     if (page?.status === 'verified' && page.rollback.status === 'available')
         operation = await confirmed(client, operation, 'rollback_catalogue_page');

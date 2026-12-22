@@ -2,6 +2,7 @@ import { captureManagementOwner, validateManagementBootstrap } from '../../utils
 import { useMemo, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { LoadingStatus } from '../ui/LoadingStatus';
+import { useNotifications } from '../../contexts/NotificationsContext';
 import { useSettings } from '../../contexts/SettingsContext';
 import { SetupAssistant, SetupBootstrapError } from '../../setup/SetupAssistant';
 import { createSetupApiClient } from '../../setup/types';
@@ -18,13 +19,13 @@ export default function InstallationSetup({ onSetUp }: { onSetUp?: (() => void) 
         is_logged_in: isLoggedIn,
         can_manage_settings: canManageSettings,
     } = settings;
+    const { confirm } = useNotifications();
     // A site that runs with a host's settings, or did before there was a setup, keeps to the full screen.
-    const offered = settings.setup_offered === true;
-    const guidable =
-        offered ||
-        (settings.installation?.setup_status === 'configured' &&
-            settings.installation.compatibility_profile === 'neutral');
-    const [guided, setGuided] = useState(() => offered || (guidable && readAnswers() !== null));
+    const guidable = settings.guided_setup === true;
+    const [guided, setGuided] = useState(
+        () => guidable && (settings.setup_offered === true || readAnswers() !== null),
+    );
+    const [unsaved, setUnsaved] = useState(false);
     const [stylesReady, setStylesReady] = useState(false);
     const [styleError, setStyleError] = useState(false);
     const client = useMemo(() => {
@@ -47,6 +48,18 @@ export default function InstallationSetup({ onSetUp }: { onSetUp?: (() => void) 
             : null;
     }, [restUrl, restNonce, userId, isLoggedIn, canManageSettings]);
     if (!settings.can_manage_settings) return null;
+    const guide = async () => {
+        const agreed =
+            !unsaved ||
+            (await confirm({
+                message: __(
+                    'What you wrote here and did not save is lost when you leave this screen.',
+                    'free-library',
+                ),
+                confirmLabel: __('Leave without saving', 'free-library'),
+            }));
+        if (agreed) setGuided(true);
+    };
     if (guided && client)
         return (
             <GuidedSetup client={client} onAdvanced={() => setGuided(false)} onFinished={onSetUp} />
@@ -57,7 +70,7 @@ export default function InstallationSetup({ onSetUp }: { onSetUp?: (() => void) 
                 <button
                     type="button"
                     className={`${quietButtonClass} mb-3`}
-                    onClick={() => setGuided(true)}
+                    onClick={() => void guide()}
                 >
                     {__('Guided setup', 'free-library')}
                 </button>
@@ -80,7 +93,7 @@ export default function InstallationSetup({ onSetUp }: { onSetUp?: (() => void) 
             ) : !stylesReady ? (
                 <LoadingStatus label={__('Loading installation setup…', 'free-library')} />
             ) : client ? (
-                <SetupAssistant client={client} />
+                <SetupAssistant client={client} onUnsaved={setUnsaved} />
             ) : (
                 <SetupBootstrapError />
             )}

@@ -73,6 +73,8 @@ export interface FreeLibrarySettings {
     can_manage_settings?: boolean;
     /** A new library that nobody has set up yet. */
     setup_offered?: boolean;
+    /** The guided setup works on this site. */
+    guided_setup?: boolean;
     can_manage_sources?: boolean;
     settings_url?: string;
     setup_css_url?: string;
