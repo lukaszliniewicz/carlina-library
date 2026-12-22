@@ -17735,3 +17735,28 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:283
 msgid "This work has no cover to show."
 msgstr ""
+
+#: free-library/includes/services/class-free-library-item-file-service.php:4819
+msgid "This file is read from a folder on the server. Remove it and add another file instead."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-linked-file-service.php:118
+msgid "This file has changed since it was added and is waiting for review."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-linked-file-service.php:121
+msgid "This file is no longer in its folder on the server."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-linked-file-service.php:123
+msgid "This file is not available right now."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-media-service.php:615
+msgid "A file read from a folder on the server cannot be copied to another item."
+msgstr ""
+
+#: src/components/form/FileFormats.tsx:547
+#: src/components/form/RelatedMaterials.tsx:426
+msgid "Read from a folder on the server"
+msgstr ""
