@@ -73,7 +73,7 @@ final class Free_Library_Jobs_CLI {
 			$seconds = (int) $raw;
 		}
 		if ( ! Free_Library_Durable_Job_Runner_Trigger::source_schema_ready() ) {
-			WP_CLI::error( 'The source schema is not ready at version 12. Apply it with wp free-library source-schema apply --yes before running durable jobs.' );
+			WP_CLI::error( 'The source schema is not ready at version 13. Apply it with wp free-library source-schema apply --yes before running durable jobs.' );
 			return;
 		}
 		if ( ! Free_Library_Durable_Job_Runner_Trigger::acquire_worker_lock() ) {
@@ -129,7 +129,7 @@ final class Free_Library_Jobs_CLI {
 			return;
 		}
 		if ( ! Free_Library_Durable_Job_Runner_Trigger::source_schema_ready() ) {
-			WP_CLI::error( 'The source schema is not ready at version 12. Apply it with wp free-library source-schema apply --yes before reading durable job status.' );
+			WP_CLI::error( 'The source schema is not ready at version 13. Apply it with wp free-library source-schema apply --yes before reading durable job status.' );
 			return;
 		}
 		$store = Free_Library_Durable_Job_Runner_Trigger::compose_store();

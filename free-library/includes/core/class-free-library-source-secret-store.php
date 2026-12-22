@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Persist active and revoked envelopes with their exact source context.
  */
 final class Free_Library_Source_Secret_Store {
-	const SCHEMA_VERSION        = 12;
+	const SCHEMA_VERSION        = 13;
 	const ACTIVE_STATE          = 'active';
 	const REVOKED_STATE         = 'revoked';
 	const SECRET_REF_PREFIX     = 'sec_v1_';

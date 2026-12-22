@@ -36,7 +36,7 @@ if ( ! class_exists( 'Free_Library_Source_Canonical_JSON', false ) ) {
  */
 final class Free_Library_Direct_Source_Delivery_Proof_Store {
 	const SCHEMA_VERSION        = 1;
-	const SOURCE_SCHEMA_VERSION = 12;
+	const SOURCE_SCHEMA_VERSION = 13;
 	const MAX_IDENTIFIER        = 9007199254740991;
 
 	/**

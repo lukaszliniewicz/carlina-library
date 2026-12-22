@@ -41,7 +41,7 @@ require_once __DIR__ . '/fixtures/source-scan-store-fake-wpdb.php';
 
 require_once __DIR__ . '/../free-library/includes/core/class-free-library-source-scan-store.php';
 
-$schema_ready = static function (): array { return array( 'verified' => true, 'phase' => 'verify', 'schema_version' => 12, 'target_schema_version' => 12, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 12, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() ); };
+$schema_ready = static function (): array { return array( 'verified' => true, 'phase' => 'verify', 'schema_version' => 13, 'target_schema_version' => 13, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 13, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() ); };
 $source_uuid = '11111111-1111-4111-8111-111111111111';
 $timestamp = '2026-08-25 12:00:00';
 $clock_base = strtotime( '2026-08-25 12:00:00 UTC' );
@@ -426,11 +426,13 @@ $stale_review = $store->review_status( array( 'schema_version' => 1, 'scan_ref' 
 source_scan_store_same( 'stale', $stale_review['review_status'], 'source generation drift makes review stale' );
 $db->sources[1]['configuration_generation'] = 1;
 
+$db->objects[1]['sample_fingerprint'] = str_repeat( '5', 32 );
 $second_ref = 'scan_v1_unchanged';
 $second = $store->create_session( $create_request( $second_ref ) );
 $second_page = $store->apply_page( $page( $second_ref, 1, $second['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation_one ) ) );
 source_scan_store_same( 'ok', $second_page['state'], 'unchanged observation page is accepted' );
 source_scan_store_same( 1, $db->objects[1]['observation_revision'], 'unchanged evidence retains observation revision' );
+source_scan_store_same( str_repeat( '5', 32 ), $db->objects[1]['sample_fingerprint'], 'unchanged evidence keeps the sample fingerprint' );
 $second_completed = $store->complete_session( array( 'schema_version' => 1, 'scan_ref' => $second_ref, 'expected_revision' => 2, 'expected_cursor_fingerprint' => $second_page['session']['cursor_fingerprint'], 'actor' => 7 ) );
 source_scan_store_same( 'ok', $second_completed['state'], 'unchanged scan completes and releases its source' );
 $third_ref = 'scan_v1_changed_one';
@@ -439,6 +441,7 @@ $changed_observation = $observation( 'books/alpha.pdf', str_repeat( 'd', 64 ) );
 $third_page = $store->apply_page( $page( $third_ref, 1, $third['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $changed_observation ) ) );
 source_scan_store_same( 'ok', $third_page['state'], 'changed observation page is accepted' );
 source_scan_store_same( 2, $db->objects[1]['observation_revision'], 'changed evidence advances observation revision once' );
+source_scan_store_same( null, $db->objects[1]['sample_fingerprint'], 'a changed object loses the sample fingerprint of its earlier bytes' );
 $third_completed = $store->complete_session( array( 'schema_version' => 1, 'scan_ref' => $third_ref, 'expected_revision' => 2, 'expected_cursor_fingerprint' => $third_page['session']['cursor_fingerprint'], 'actor' => 7 ) );
 source_scan_store_same( 'ok', $third_completed['state'], 'changed scan completes and releases its source' );
 $older_observation_review = $store->review_status( array( 'schema_version' => 1, 'scan_ref' => $scan_ref ) );

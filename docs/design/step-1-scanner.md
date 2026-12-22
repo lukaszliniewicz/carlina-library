@@ -94,9 +94,8 @@ scan completes. Object identity is the locator, so within the scan store a repea
 two objects sharing a provider file id or local identity, which the matching stage records as a finding. An object
 counts as seen in a scan when it was observed at or after the scan's creation, so a scan cannot start if another scan
 of the same source ended at or after that moment, the same second included; the runner then prepares a new scan once
-the clock has moved on. An unchanged object that is still waiting for analysis is not left without a target: when
-discovery (part four) sights it, it asks the scan store to record an entry for it anyway, so the analyser can load it
-under the current scan.
+the clock has moved on. An unchanged object that is still waiting for analysis needs no entry: analysis keeps its own
+row per object and finds what is waiting from those rows ([ADR-0177](../adr/0177-source-file-analysis.md)).
 
 ### One source interface, three back ends
 
@@ -153,9 +152,9 @@ joins the one in progress.
    since the last completed scan is skipped without being listed, except where pruning is unsafe (below).
 2. **Analyse** objects that are new, changed or still waiting for analysis (state per object, so an object in a
    folder skipped later is not forgotten). Identify the format by signature, take a fingerprint, extract metadata.
-   Parsing runs in the supervised child with limits on size, time and memory; Poppler commands get their own
-   timeout, since the supervisor kills only its direct child. Where the host forbids `proc_open`, analysis falls back
-   to EPUB metadata and the file name, and the source says so.
+   Parsing runs inside the job with limits on size and time, and a file that ends the process twice is recorded and
+   passed over (ADR-0177); Poppler commands get their own timeout. Where the host forbids `proc_open`, analysis falls
+   back to EPUB metadata and the file name, and the source says so.
 3. **Group** analysed objects into works.
 4. **Match**: compare with the catalogue and with missing linked objects (moves), and write proposals.
 5. **Enrich** proposals with DOI and ISBN lookups, only when the source allows it: its own job kind, rate-limited per
@@ -313,9 +312,9 @@ browser and never into a log. Disconnecting a Nextcloud source revokes its app p
 ### Who may do what
 
 Adding and editing sources needs `free_library_manage_sources`; server folders and the secrets key also need
-`manage_options`. The roots themselves come only from `wp-config.php`. Files from a source are untrusted: parsing
-runs in the supervised child with limits; ZIP entries are bounded (count, sizes, ratio); XML is parsed without
-network access or entities.
+`manage_options`. The roots themselves come only from `wp-config.php`. Files from a source are untrusted: parsing has
+limits on size and time; ZIP entries are bounded (count, sizes, ratio); XML is parsed without network access or
+entities.
 
 ### Performance
 

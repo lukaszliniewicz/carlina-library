@@ -6713,6 +6713,7 @@
         "free-library/includes/core/class-free-library-source-registry.php",
         "free-library/includes/core/class-free-library-source-scan-store.php",
         "free-library/includes/core/class-free-library-source-link-store.php",
+        "free-library/includes/core/class-free-library-source-object-analysis-store.php",
         "free-library/includes/core/class-free-library-source-folder-store.php",
         "free-library/includes/core/class-free-library-source-scan-analysis-store.php",
         "free-library/includes/core/class-free-library-source-scan-spool-store.php",
@@ -11235,7 +11236,7 @@
         }
       ],
       "persistence": {
-        "schema_version": 12,
+        "schema_version": 13,
         "recognized_legacy_schema_versions": [
           1,
           2,
@@ -11247,7 +11248,8 @@
           8,
           9,
           10,
-          11
+          11,
+          12
         ],
         "posture": "explicit_maintenance_only",
         "storage": {
@@ -11398,6 +11400,11 @@
             "logical_name": "source_ignores",
             "name": "free_library_source_ignores",
             "write_phase": "apply"
+          },
+          {
+            "logical_name": "source_object_analyses",
+            "name": "free_library_source_object_analyses",
+            "write_phase": "apply"
           }
         ],
         "marker": {
@@ -11408,7 +11415,7 @@
             "target_schema_version",
             "status"
           ],
-          "current_schema_version": 12,
+          "current_schema_version": 13,
           "recognized_legacy_schema_versions": [
             1,
             2,
@@ -11420,7 +11427,8 @@
             8,
             9,
             10,
-            11
+            11,
+            12
           ],
           "statuses": [
             "initializing",
@@ -11467,6 +11475,7 @@
                 "source_proposal_objects",
                 "source_apply_reservations",
                 "source_ignores",
+                "source_object_analyses",
                 "managed_blob_cleanup_requests"
               ],
               "options": [
@@ -11537,7 +11546,7 @@
             "rotate",
             "revoke"
           ],
-          "schema_prerequisite": "verified_v12",
+          "schema_prerequisite": "verified_v13",
           "metadata_inspection_requires_plaintext": false
         },
         "source_registry": {
@@ -11581,7 +11590,7 @@
             }
           },
           "database_posture": "one_prepared_read_only_snapshot",
-          "schema_prerequisite": "verified_v12",
+          "schema_prerequisite": "verified_v13",
           "legacy_delivery_fallback": false
         },
         "local_mount_connector": {
@@ -11689,7 +11698,7 @@
           "transport_writers": []
         },
         "protected_scan_state": {
-          "schema_version": 12,
+          "schema_version": 13,
           "tables": [
             "source_scan_sessions",
             "source_scan_entries"
@@ -11739,7 +11748,7 @@
               "unseen_objects",
               "review_status"
             ],
-            "schema_prerequisite": "verified_v12",
+            "schema_prerequisite": "verified_v13",
             "cursor_projection": "private_in_process_only",
             "runtime_instantiation": "none",
             "transport_writers": []
@@ -11750,7 +11759,7 @@
           "finding_writer": "transport_free_source_scan_store_only"
         },
         "protected_version_links": {
-          "schema_version": 12,
+          "schema_version": 13,
           "tables": [
             "source_version_links",
             "source_link_events"
@@ -11776,7 +11785,7 @@
               "list_by_source_state",
               "history"
             ],
-            "schema_prerequisite": "verified_v12",
+            "schema_prerequisite": "verified_v13",
             "transaction": "one_owned_transaction_per_mutation_with_exact_revision_cas",
             "completion": "no_chain_no_release_with_post_commit_readback",
             "event_history": "append_only_one_event_per_mutation_with_consecutive_link_revision",
@@ -11787,7 +11796,7 @@
           "writer": "transport_free_source_link_store_only"
         },
         "protected_source_folders": {
-          "schema_version": 12,
+          "schema_version": 13,
           "tables": [
             "source_folders"
           ],
@@ -11802,7 +11811,7 @@
               "should_list",
               "mark_vanished"
             ],
-            "schema_prerequisite": "verified_v12",
+            "schema_prerequisite": "verified_v13",
             "transaction": "one_owned_transaction_per_mutation_with_exact_revision_cas",
             "completion": "no_chain_no_release_with_post_commit_readback",
             "tag_lifecycle": "staged_during_scan_promoted_only_from_a_completed_session",
@@ -11813,8 +11822,35 @@
           },
           "writer": "transport_free_source_folder_store_only"
         },
+        "protected_object_analyses": {
+          "schema_version": 13,
+          "tables": [
+            "source_object_analyses"
+          ],
+          "observation_tables": [
+            "source_objects"
+          ],
+          "posture": "require_only_transport_free_one_row_per_object_analysis_boundary",
+          "service": {
+            "path": "free-library/includes/core/class-free-library-source-object-analysis-store.php",
+            "anchor": "Free_Library_Source_Object_Analysis_Store",
+            "implemented_operations": [
+              "pending",
+              "start",
+              "finish",
+              "counts"
+            ],
+            "schema_prerequisite": "verified_v13",
+            "transaction": "one_owned_transaction_per_mutation_with_exact_revision_cas",
+            "completion": "no_chain_no_release_with_post_commit_readback",
+            "uncertain_rollback": "refuse_further_transactions_and_report_rollback_unconfirmed",
+            "runtime_instantiation": "none",
+            "transport_writers": []
+          },
+          "writer": "transport_free_source_object_analysis_store_only"
+        },
         "protected_analysis_evidence": {
-          "schema_version": 12,
+          "schema_version": 13,
           "tables": [
             "source_scan_entry_analyses",
             "source_scan_duplicate_candidates"
@@ -11908,7 +11944,7 @@
         "protected_import_review_journal": {
           "schema_version": 1,
           "source_schema_version": 7,
-          "runtime_schema_prerequisite": "verified_v12",
+          "runtime_schema_prerequisite": "verified_v13",
           "contract": {
             "path": "free-library/includes/core/class-free-library-source-import-review-journal-contract.php",
             "anchor": "Free_Library_Source_Import_Review_Journal_Contract",
@@ -12092,7 +12128,7 @@
         "source_retention_journal": {
           "schema_version": 1,
           "source_schema_version": 10,
-          "operational_source_schema_version": 12,
+          "operational_source_schema_version": 13,
           "contract": {
             "path": "free-library/includes/core/class-free-library-source-retention-journal-contract.php",
             "anchor": "Free_Library_Source_Retention_Journal_Contract",
@@ -12176,7 +12212,7 @@
         },
         "managed_blob_cleanup_request": {
           "schema_version": 1,
-          "source_schema_version": 12,
+          "source_schema_version": 13,
           "contract": {
             "path": "free-library/includes/core/class-free-library-managed-blob-cleanup-request-contract.php",
             "anchor": "Free_Library_Managed_Blob_Cleanup_Request_Contract",
@@ -12332,7 +12368,7 @@
           "transport_writers": []
         },
         "protected_ordered_spool_foundation": {
-          "schema_version": 12,
+          "schema_version": 13,
           "tables": [
             "source_scan_spools",
             "source_scan_spool_entries"
@@ -12430,7 +12466,7 @@
             "terminalize",
             "cleanup"
           ],
-          "schema_prerequisite": "verified_v12",
+          "schema_prerequisite": "verified_v13",
           "envelope": "schema_version_state_spool_page_optional_manifest_seed_reason_code",
           "manifest_seed": "zero_write_authority_bound_quota_bound_initial_sequence_and_echoed_totals_with_exact_spool_envelope",
           "states": [
@@ -12467,7 +12503,7 @@
             "stat",
             "read"
           ],
-          "schema_prerequisite": "verified_v12",
+          "schema_prerequisite": "verified_v13",
           "root": "exclusive_server_only_private_posix_no_group_or_other_outside_public_roots",
           "path_validation": "fresh_generated_component_rewalk_before_and_after_use",
           "publication": "same_filesystem_non_replacing_hard_link",
@@ -12546,7 +12582,7 @@
             "counts_by_kind_and_state"
           ],
           "inert_operations": [],
-          "schema_prerequisite": "verified_v12",
+          "schema_prerequisite": "verified_v13",
           "idempotency": "canonical_complete_command_read_probe_insert_duplicate_reread",
           "claim": "bounded_internal_id_order_atomic_cas_transient_raw_token_persisted_sha256",
           "progress_transitions": "exact_active_lease_revision_checkpoint_token_and_cancel_guards_with_postcondition_reread",
@@ -12556,7 +12592,7 @@
           "inspection_generation_posture": "present_source_preserves_stored_command_generation_despite_current_drift",
           "source_projection": "numeric_relation_internally_uuid_externally",
           "handler_execution": false,
-          "runtime_instantiation": "lazy_inside_runner_trigger_callback_and_cli_jobs_worker_only_when_source_schema_verified_v12",
+          "runtime_instantiation": "lazy_inside_runner_trigger_callback_and_cli_jobs_worker_only_when_source_schema_verified_v13",
           "cron_registration": "none_on_the_store_itself_composed_lazily_by_the_runner_trigger",
           "cli_registration": "none_on_the_store_itself_composed_lazily_by_the_cli_jobs_worker"
         },
@@ -12586,7 +12622,7 @@
           "handler_execution": "at_most_one_explicitly_invoked_step",
           "transition_mapping": "exact_handler_result_to_existing_lease_guarded_store_operation",
           "cancellation_race": "exact_revision_plus_one_inspection_then_same_lease_acknowledgement_only",
-          "runtime_instantiation": "lazy_inside_runner_trigger_callback_and_cli_jobs_worker_only_when_source_schema_verified_v12",
+          "runtime_instantiation": "lazy_inside_runner_trigger_callback_and_cli_jobs_worker_only_when_source_schema_verified_v13",
           "cron_registration": "none_on_the_executor_itself_composed_lazily_by_the_runner_trigger",
           "cli_registration": "none_on_the_executor_itself_composed_lazily_by_the_cli_jobs_worker",
           "process_supervision": false,
@@ -12619,7 +12655,7 @@
           "checkpoint_continuation": "same_job_same_lease_token_step_by_step_yielded_through_retry_delay_1_only_before_final_attempt",
           "cron_registration": "listener_registered_by_trigger_register_hooks_on_free_library_run_durable_jobs",
           "cli_registration": "free-library_jobs_work_and_status_through_the_jobs_cli_class",
-          "runtime_instantiation": "lazy_inside_trigger_callback_and_cli_jobs_worker_only_when_source_schema_verified_v12",
+          "runtime_instantiation": "lazy_inside_trigger_callback_and_cli_jobs_worker_only_when_source_schema_verified_v13",
           "handler_registration": "explicit_handler_factory_list_registers_source_discovery",
           "fallback_wake": "ensured_once_before_first_due_claim_at_now_plus_lease_plus_30_never_removed_by_settlement",
           "scheduling_failure": "failed_arming_claims_nothing_state_unavailable_reason_scheduling_failed_and_failed_replacement_restores_old_timestamp_reporting_when_no_event_pending"
@@ -12645,7 +12681,7 @@
           ],
           "cron_hook": "free_library_run_durable_jobs",
           "advisory_lock": "shared_non_blocking_mysql_named_lock_for_tick_and_cli_waiting_60_seconds_held_through_settlement_scoped_to_site_table_prefix_blog_and_database",
-          "composition": "lazy_store_registry_executor_and_runner_only_when_source_schema_verified_v12",
+          "composition": "lazy_store_registry_executor_and_runner_only_when_source_schema_verified_v13",
           "handler_factories": "source_discovery_v1_lazy_factory_with_lazy_enqueue_port",
           "wake_schedule": "one_event_at_earliest_or_now_or_unavailable_retry_300_moved_earlier_or_restoring_on_failure_never_removed_by_settlement",
           "runtime_instantiation": "static_registration_and_lazy_callback_composition_only"
@@ -12718,7 +12754,7 @@
           "path": "free-library/includes/core/class-free-library-managed-copy-job-child-composer.php",
           "anchor": "Free_Library_Managed_Copy_Job_Child_Composer",
           "configuration": "strict_server_only_schema_v1_constant_with_mount_roots_and_local_private_blob_stores",
-          "source_resolution": "exact_verified_v12_current_enabled_ready_local_mount_configuration_for_enclosing_job_source_generation",
+          "source_resolution": "exact_verified_v13_current_enabled_ready_local_mount_configuration_for_enclosing_job_source_generation",
           "policy": "canonical_explicit_principal_catalogue_import_apply_decision",
           "composition": "one_current_local_reader_configured_private_store_registry_and_existing_review_application_managed_copy_child_boundaries",
           "path_projection": false,
@@ -15890,7 +15926,7 @@
             "--seconds=<n> (work only, default 300, maximum 86400)"
           ]
         },
-        "default_posture": "work runs the bounded durable-job worker loop only when the source schema is verified at version 12 and prints its finite counts; status prints bounded job counts by kind and state; neither runs without the verified schema.",
+        "default_posture": "work runs the bounded durable-job worker loop only when the source schema is verified at version 13 and prints its finite counts; status prints bounded job counts by kind and state; neither runs without the verified schema.",
         "status": "verified"
       },
       {
@@ -15910,7 +15946,7 @@
             "--user (required for add-folder and scan; manage_options for add-folder)"
           ]
         },
-        "default_posture": "add-folder creates a local_mount source under a configured root; list prints accepted and refused root aliases with reasons and redacted sources; scan joins an active session or creates one, enqueues the first slice and wakes the runner; status prints latest sessions; all refuse until schema 12 is verified.",
+        "default_posture": "add-folder creates a local_mount source under a configured root; list prints accepted and refused root aliases with reasons and redacted sources; scan joins an active session or creates one, enqueues the first slice and wakes the runner; status prints latest sessions; all refuse until schema 13 is verified.",
         "status": "verified"
       }
     ]

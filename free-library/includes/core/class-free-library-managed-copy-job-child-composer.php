@@ -367,7 +367,7 @@ final class Free_Library_Managed_Copy_Job_Child_Composer {
 				'reason' => 'not_ready',
 			);
 		}
-		if ( 'verified' !== ( $report['status'] ?? null ) || 12 !== ( $report['schema_version'] ?? null ) || 12 !== ( $report['target_schema_version'] ?? null ) || true !== ( $report['verified'] ?? null ) ) {
+		if ( 'verified' !== ( $report['status'] ?? null ) || 13 !== ( $report['schema_version'] ?? null ) || 13 !== ( $report['target_schema_version'] ?? null ) || true !== ( $report['verified'] ?? null ) ) {
 			return array(
 				'state'  => 'rejected',
 				'reason' => 'not_ready',

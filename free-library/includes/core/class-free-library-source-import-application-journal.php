@@ -62,7 +62,7 @@ if ( ! class_exists( 'Free_Library_Source_Import_Direct_Probe_Authority_Contract
  */
 final class Free_Library_Source_Import_Application_Journal {
 
-	public const SOURCE_SCHEMA_VERSION = 12;
+	public const SOURCE_SCHEMA_VERSION = 13;
 	public const MAX_COUNT             = 9007199254740991;
 	/**
 	 * Shared database port.

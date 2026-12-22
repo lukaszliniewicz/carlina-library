@@ -3,7 +3,7 @@
  * WP-CLI commands for server-folder sources and their scans.
  *
  * `wp free-library sources add-folder|list|scan|status` composes protected
- * source services lazily and refuses every operation until schema 12 is
+ * source services lazily and refuses every operation until schema 13 is
  * installed and verified.
  *
  * @package Free_Library
@@ -801,7 +801,7 @@ final class Free_Library_Sources_CLI {
 	 */
 	private function require_schema(): bool {
 		if ( ! Free_Library_Durable_Job_Runner_Trigger::source_schema_ready() ) {
-			WP_CLI::error( 'The source schema is not ready at version 12. Apply it with wp free-library source-schema apply --yes before using source commands.' );
+			WP_CLI::error( 'The source schema is not ready at version 13. Apply it with wp free-library source-schema apply --yes before using source commands.' );
 			return false;
 		}
 		return true;

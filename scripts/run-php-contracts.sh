@@ -169,6 +169,9 @@ php_tests=(
   tests/managed-copy-job-child-composer.test.php
   tests/source-scan-store.test.php
   tests/source-link-store.test.php
+  tests/source-file-reader.test.php
+  tests/source-file-metadata.test.php
+  tests/source-object-analysis-store.test.php
   tests/source-folder-store.test.php
   tests/source-scan-analysis-store.test.php
   tests/local-mount-source-analyzer.test.php

@@ -259,7 +259,7 @@ foreach (array(
     } catch (Sources_CLI_Test_Error $error) {
         $threw = true;
     }
-    sources_cli_assert($threw && 1 === count(WP_CLI::$errors) && false !== strpos(WP_CLI::$errors[0], 'source-schema apply --yes'), 'Every sources command must refuse without schema 12 and point to source-schema apply --yes.');
+    sources_cli_assert($threw && 1 === count(WP_CLI::$errors) && false !== strpos(WP_CLI::$errors[0], 'source-schema apply --yes'), 'Every sources command must refuse without schema 13 and point to source-schema apply --yes.');
 }
 Sources_CLI_Test_Trigger::$schema_ready = true;
 
@@ -441,7 +441,7 @@ $realUuid = 0;
 $realStore = new Free_Library_Source_Scan_Store(
     $realDb,
     'wp_',
-    static fn(): array => array('verified' => true, 'phase' => 'verify', 'schema_version' => 12, 'target_schema_version' => 12, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 12, 'writes' => array('tables' => array(), 'options' => array()), 'errors' => array()),
+    static fn(): array => array('verified' => true, 'phase' => 'verify', 'schema_version' => 13, 'target_schema_version' => 13, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 13, 'writes' => array('tables' => array(), 'options' => array()), 'errors' => array()),
     static function () use (&$realUuid): string {
         return sprintf('88888888-8888-4888-8888-%012x', ++$realUuid);
     },

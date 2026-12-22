@@ -22,8 +22,9 @@ final class Free_Library_Source_Boundary_Migration {
 	const V9_SCHEMA_VERSION        = 9;
 	const V10_SCHEMA_VERSION       = 10;
 	const V11_SCHEMA_VERSION       = 11;
-	const SCHEMA_VERSION           = 12;
-	const TARGET_SCHEMA_VERSION    = 12;
+	const V12_SCHEMA_VERSION       = 12;
+	const SCHEMA_VERSION           = 13;
+	const TARGET_SCHEMA_VERSION    = 13;
 	const V3_SCHEMA_VERSION        = 3;
 	const V4_SCHEMA_VERSION        = 4;
 	const V5_SCHEMA_VERSION        = 5;
@@ -168,7 +169,7 @@ final class Free_Library_Source_Boundary_Migration {
 				$report['errors'][]    = 'ready_marker_schema_mismatch';
 				return $report;
 			}
-			if ( in_array( $marker['schema_version'], array( self::LEGACY_SCHEMA_VERSION, 2, self::V3_SCHEMA_VERSION, self::V4_SCHEMA_VERSION, self::V5_SCHEMA_VERSION, self::V6_SCHEMA_VERSION, self::V7_SCHEMA_VERSION, self::V8_SCHEMA_VERSION, self::V9_SCHEMA_VERSION, self::V10_SCHEMA_VERSION, self::V11_SCHEMA_VERSION, self::SCHEMA_VERSION ), true ) && ! self::is_clean_legacy_upgrade_candidate( $schema, $legacy_schema, $previous_schema, $v3_schema, $v5_schema, $v6_schema, $v7_schema, $v8_schema, $marker ) ) {
+			if ( in_array( $marker['schema_version'], array( self::LEGACY_SCHEMA_VERSION, 2, self::V3_SCHEMA_VERSION, self::V4_SCHEMA_VERSION, self::V5_SCHEMA_VERSION, self::V6_SCHEMA_VERSION, self::V7_SCHEMA_VERSION, self::V8_SCHEMA_VERSION, self::V9_SCHEMA_VERSION, self::V10_SCHEMA_VERSION, self::V11_SCHEMA_VERSION, self::V12_SCHEMA_VERSION, self::SCHEMA_VERSION ), true ) && ! self::is_clean_legacy_upgrade_candidate( $schema, $legacy_schema, $previous_schema, $v3_schema, $v5_schema, $v6_schema, $v7_schema, $v8_schema, $marker ) ) {
 				$report['status']      = 'repair_required';
 				$report['phase_state'] = 'repair_required';
 				if ( self::SCHEMA_VERSION === $marker['schema_version'] ) {
@@ -237,7 +238,7 @@ final class Free_Library_Source_Boundary_Migration {
 			}
 
 			if ( 'ready' === $schema['schema_state'] ) {
-				if ( ! self::current_link_model_tables_empty( $schema ) ) {
+				if ( ! self::current_object_analysis_table_empty( $schema ) ) {
 					$report['status']      = 'repair_required';
 					$report['phase_state'] = 'repair_required';
 					$report['errors'][]    = 'retention_upgrade_shape_mismatch';
@@ -324,6 +325,10 @@ final class Free_Library_Source_Boundary_Migration {
 
 			if ( self::is_v9_retention_upgrade_stage( $schema, false ) ) {
 				return self::apply_v9_to_v10( $report );
+			}
+
+			if ( self::is_v12_object_analysis_upgrade_stage( $schema, false ) ) {
+				return self::apply_v12_to_v13( $report );
 			}
 
 			if ( self::is_v11_link_model_upgrade_stage( $schema, false ) ) {
@@ -432,7 +437,7 @@ final class Free_Library_Source_Boundary_Migration {
 	}
 
 	/**
-	 * Verify all current tables and the exact version-12 ready marker without
+	 * Verify all current tables and the exact version-13 ready marker without
 	 * writes.
 	 *
 	 * @return array<string,mixed>
@@ -535,7 +540,7 @@ final class Free_Library_Source_Boundary_Migration {
 	 * @return bool
 	 */
 	private static function is_clean_legacy_upgrade_candidate( array $schema, array $legacy_schema, array $previous_schema, array $v3_schema, array $v5_schema, array $v6_schema, array $v7_schema, array $v8_schema, array $marker ): bool {
-		if ( 'valid' !== $marker['state'] || ! in_array( $marker['schema_version'], array( self::LEGACY_SCHEMA_VERSION, 2, self::V3_SCHEMA_VERSION, self::V4_SCHEMA_VERSION, self::V5_SCHEMA_VERSION, self::V6_SCHEMA_VERSION, self::V7_SCHEMA_VERSION, self::V8_SCHEMA_VERSION, self::V9_SCHEMA_VERSION, self::V10_SCHEMA_VERSION, self::V11_SCHEMA_VERSION, self::SCHEMA_VERSION ), true ) || ! in_array( $marker['status'], array( self::STATUS_INITIALIZING, self::STATUS_READY ), true ) ) {
+		if ( 'valid' !== $marker['state'] || ! in_array( $marker['schema_version'], array( self::LEGACY_SCHEMA_VERSION, 2, self::V3_SCHEMA_VERSION, self::V4_SCHEMA_VERSION, self::V5_SCHEMA_VERSION, self::V6_SCHEMA_VERSION, self::V7_SCHEMA_VERSION, self::V8_SCHEMA_VERSION, self::V9_SCHEMA_VERSION, self::V10_SCHEMA_VERSION, self::V11_SCHEMA_VERSION, self::V12_SCHEMA_VERSION, self::SCHEMA_VERSION ), true ) || ! in_array( $marker['status'], array( self::STATUS_INITIALIZING, self::STATUS_READY ), true ) ) {
 			return false;
 		}
 		if ( self::V9_SCHEMA_VERSION === $marker['schema_version'] ) {
@@ -574,20 +579,29 @@ final class Free_Library_Source_Boundary_Migration {
 			return self::is_v10_cleanup_request_upgrade_stage( $schema, false )
 				|| ( self::current_cleanup_request_table_empty( $schema ) && self::is_v11_link_model_upgrade_stage( $schema, false ) );
 		}
-		if ( self::SCHEMA_VERSION === $marker['schema_version'] ) {
+		if ( self::V12_SCHEMA_VERSION === $marker['schema_version'] && self::STATUS_READY === $marker['status'] ) {
+			return self::is_v12_object_analysis_upgrade_stage( $schema, true );
+		}
+		// Schema 13 only adds one relation, so an initializing v12 marker
+		// resumes through the same proofs as the current one.
+		$current_initializing = in_array( $marker['schema_version'], array( self::V12_SCHEMA_VERSION, self::SCHEMA_VERSION ), true );
+		if ( $current_initializing ) {
 			if ( self::STATUS_INITIALIZING !== $marker['status'] ) {
 				return false;
 			}
+			// No link rows can exist before v12 was ever ready; under the current
+			// marker they are the preserved rows of a v12 installation.
+			$links_admissible = self::SCHEMA_VERSION === $marker['schema_version'] || self::current_link_model_tables_empty( $schema );
 			if ( 'ready' === $schema['schema_state'] ) {
-				return self::current_link_model_tables_empty( $schema );
+				return $links_admissible && self::current_object_analysis_table_empty( $schema );
 			}
-			if ( self::is_v9_retention_upgrade_stage( $schema, false ) || self::is_v10_cleanup_request_upgrade_stage( $schema, false ) || self::is_v11_link_model_upgrade_stage( $schema, false ) ) {
+			if ( self::is_v9_retention_upgrade_stage( $schema, false ) || self::is_v10_cleanup_request_upgrade_stage( $schema, false ) || self::is_v11_link_model_upgrade_stage( $schema, false ) || ( $links_admissible && self::is_v12_object_analysis_upgrade_stage( $schema, false ) ) ) {
 				return true;
 			}
 		}
 		if ( self::V11_SCHEMA_VERSION > $marker['schema_version'] && self::link_model_suffix_present( $schema ) ) {
 			// No historical predecessor marker may authorize an out-of-order
-			// v12 relation.
+			// v12 or v13 relation.
 			return false;
 		}
 		if ( self::V10_SCHEMA_VERSION > $marker['schema_version'] && self::retention_suffix_present( $schema ) ) {
@@ -595,7 +609,7 @@ final class Free_Library_Source_Boundary_Migration {
 			// v10 relation.
 			return false;
 		}
-		if ( self::SCHEMA_VERSION === $marker['schema_version'] ) {
+		if ( $current_initializing ) {
 			return 'ready' === $legacy_schema['schema_state']
 				|| 'ready' === $previous_schema['schema_state']
 				|| 'ready' === $v3_schema['schema_state']
@@ -779,7 +793,7 @@ final class Free_Library_Source_Boundary_Migration {
 			}
 		}
 		foreach ( $schema['tables'] as $logical_name => $table ) {
-			$expected = in_array( $logical_name, array( 'source_scan_entries', 'source_scan_spools', 'source_scan_spool_entries', 'source_scan_entry_analyses', 'source_scan_duplicate_candidates', 'source_import_reviews', 'source_import_review_entries', 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests', 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ), true ) ? 'missing' : 'ready';
+			$expected = in_array( $logical_name, array( 'source_scan_entries', 'source_scan_spools', 'source_scan_spool_entries', 'source_scan_entry_analyses', 'source_scan_duplicate_candidates', 'source_import_reviews', 'source_import_review_entries', 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests', 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores', 'source_object_analyses' ), true ) ? 'missing' : 'ready';
 			if ( ( $table['state'] ?? null ) !== $expected ) {
 				return false;
 			}
@@ -1095,13 +1109,13 @@ final class Free_Library_Source_Boundary_Migration {
 	}
 
 	/**
-	 * Detect any observed link-model suffix relation.
+	 * Detect any observed link-model or object-analysis suffix relation.
 	 *
 	 * @param array<string,mixed> $schema Current storage-descriptor inspection.
 	 * @return bool
 	 */
 	private static function link_model_suffix_present( array $schema ): bool {
-		foreach ( array( 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ) as $logical_name ) {
+		foreach ( array( 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores', 'source_object_analyses' ) as $logical_name ) {
 			if ( 'missing' !== ( $schema['tables'][ $logical_name ]['state'] ?? 'missing' ) ) {
 				return true;
 			}
@@ -1299,6 +1313,9 @@ final class Free_Library_Source_Boundary_Migration {
 				return false;
 			}
 		}
+		if ( 'missing' !== ( $schema['tables']['source_object_analyses']['state'] ?? null ) ) {
+			return false;
+		}
 		$seen_missing = false;
 		foreach ( array( 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ) as $logical_name ) {
 			$state = $schema['tables'][ $logical_name ]['state'] ?? null;
@@ -1313,6 +1330,46 @@ final class Free_Library_Source_Boundary_Migration {
 		// Reaching this line means every present suffix table was empty and
 		// ordered; a required-absent proof has just verified all are missing.
 		return true;
+	}
+
+	/**
+	 * Re-prove a complete populated-or-empty v12 predecessor before appending
+	 * the object-analysis relation. A v12 ready marker requires it to be
+	 * absent; only an initializing marker may resume its exact empty DDL.
+	 *
+	 * @param array<string,mixed> $schema Current storage-descriptor inspection.
+	 * @param bool                $require_absent_suffix Whether this proof requires the new suffix to remain absent.
+	 * @return bool
+	 */
+	private static function is_v12_object_analysis_upgrade_stage( array $schema, bool $require_absent_suffix ): bool {
+		$descriptor     = Free_Library_Source_Boundary_Storage::schema_descriptor();
+		$v12_descriptor = Free_Library_Source_Boundary_Storage::schema_descriptor( self::V12_SCHEMA_VERSION );
+		$table_names    = Free_Library_Source_Boundary_Storage::table_names();
+		if ( ! isset( $descriptor['tables'], $v12_descriptor['tables'], $schema['tables'] ) || ! is_array( $descriptor['tables'] ) || ! is_array( $v12_descriptor['tables'] ) || ! is_array( $schema['tables'] ) || ! is_array( $table_names ) || array_keys( $descriptor['tables'] ) !== array_keys( $schema['tables'] ) || array_keys( $descriptor['tables'] ) !== array_keys( $table_names ) || ! empty( $schema['extra_tables'] ) || ! empty( $schema['errors'] ) ) {
+			return false;
+		}
+		foreach ( array_keys( $v12_descriptor['tables'] ) as $logical_name ) {
+			if ( 'ready' !== ( $schema['tables'][ $logical_name ]['state'] ?? null ) ) {
+				return false;
+			}
+		}
+		if ( 'missing' === ( $schema['tables']['source_object_analyses']['state'] ?? null ) ) {
+			return true;
+		}
+		return ! $require_absent_suffix && self::current_object_analysis_table_empty( $schema );
+	}
+
+	/**
+	 * Reprove the ready object-analysis relation is empty before recovery promotion.
+	 *
+	 * @param array<string,mixed> $schema Current storage-descriptor inspection.
+	 * @return bool
+	 */
+	private static function current_object_analysis_table_empty( array $schema ): bool {
+		$table_names = Free_Library_Source_Boundary_Storage::table_names();
+		return is_array( $table_names )
+			&& 'ready' === ( $schema['tables']['source_object_analyses']['state'] ?? null )
+			&& true === self::current_initialization_table_empty( $table_names['source_object_analyses'] );
 	}
 
 	/**
@@ -1827,7 +1884,8 @@ final class Free_Library_Source_Boundary_Migration {
 
 	/**
 	 * Upgrade the observation columns and append the link-model tables after a
-	 * complete v11 predecessor, then promote only the exact verified v12 marker.
+	 * complete v11 predecessor, then continue with the v13 append that owns the
+	 * final marker transition.
 	 *
 	 * @param array<string,mixed> $report Phase reproof and write-accounting report.
 	 * @return array<string,mixed>
@@ -1882,7 +1940,50 @@ final class Free_Library_Source_Boundary_Migration {
 		$post_schema            = Free_Library_Source_Boundary_Storage::inspect();
 		$report['schema_state'] = $post_schema['schema_state'];
 		$report['table_report'] = $post_schema['tables'];
-		if ( 'ready' !== $post_schema['schema_state'] || ! self::current_link_model_tables_empty( $post_schema ) ) {
+		if ( ! self::is_v12_object_analysis_upgrade_stage( $post_schema, true ) || ! self::current_link_model_tables_empty( $post_schema ) ) {
+			return self::v4_failure( $report, 'schema_verify_failed' );
+		}
+		return self::apply_v12_to_v13( $report );
+	}
+
+	/**
+	 * Append the empty object-analysis relation after a complete v12
+	 * predecessor, then promote only the exact verified v13 marker. Link-model
+	 * rows already present are preserved.
+	 *
+	 * @param array<string,mixed> $report Phase reproof and write-accounting report.
+	 * @return array<string,mixed>
+	 */
+	private static function apply_v12_to_v13( array $report ): array {
+		$schema = Free_Library_Source_Boundary_Storage::inspect();
+		if ( ! self::is_v12_object_analysis_upgrade_stage( $schema, false ) ) {
+			return self::v4_failure( $report, 'object_analysis_upgrade_shape_mismatch' );
+		}
+		if ( 'missing' === ( $schema['tables']['source_object_analyses']['state'] ?? null ) ) {
+			$sql = Free_Library_Source_Boundary_Storage::schema_sql();
+			if ( null === $sql || ! isset( $sql['source_object_analyses'] ) ) {
+				return self::v4_failure( $report, 'schema_sql_unavailable' );
+			}
+			try {
+				if ( ! function_exists( 'dbDelta' ) ) {
+					require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+				}
+				if ( ! function_exists( 'dbDelta' ) ) {
+					return self::v4_failure( $report, 'dbdelta_unavailable' );
+				}
+				dbDelta( $sql['source_object_analyses'] );
+				$report['writes']['tables'][] = 'source_object_analyses';
+			} catch ( Throwable $exception ) {
+				$readback               = Free_Library_Source_Boundary_Storage::inspect();
+				$report['schema_state'] = $readback['schema_state'];
+				$report['table_report'] = $readback['tables'];
+				return self::v4_failure( $report, 'ddl_failed' );
+			}
+		}
+		$post_schema            = Free_Library_Source_Boundary_Storage::inspect();
+		$report['schema_state'] = $post_schema['schema_state'];
+		$report['table_report'] = $post_schema['tables'];
+		if ( 'ready' !== $post_schema['schema_state'] || ! self::current_object_analysis_table_empty( $post_schema ) ) {
 			return self::v4_failure( $report, 'schema_verify_failed' );
 		}
 		if ( ! self::compare_and_swap_marker( self::STATUS_INITIALIZING, self::STATUS_READY, self::SCHEMA_VERSION, self::SCHEMA_VERSION ) ) {
@@ -2391,7 +2492,7 @@ final class Free_Library_Source_Boundary_Migration {
 			if ( self::SCHEMA_VERSION === $marker['schema_version'] ) {
 				return true;
 			}
-			if ( ! in_array( $marker['schema_version'], array( self::LEGACY_SCHEMA_VERSION, 2, self::V3_SCHEMA_VERSION, self::V4_SCHEMA_VERSION, self::V5_SCHEMA_VERSION, self::V6_SCHEMA_VERSION, self::V7_SCHEMA_VERSION, self::V8_SCHEMA_VERSION, self::V9_SCHEMA_VERSION, self::V10_SCHEMA_VERSION, self::V11_SCHEMA_VERSION ), true ) || ! self::compare_and_swap_marker( self::STATUS_INITIALIZING, self::STATUS_INITIALIZING, $marker['schema_version'], self::SCHEMA_VERSION ) ) {
+			if ( ! in_array( $marker['schema_version'], array( self::LEGACY_SCHEMA_VERSION, 2, self::V3_SCHEMA_VERSION, self::V4_SCHEMA_VERSION, self::V5_SCHEMA_VERSION, self::V6_SCHEMA_VERSION, self::V7_SCHEMA_VERSION, self::V8_SCHEMA_VERSION, self::V9_SCHEMA_VERSION, self::V10_SCHEMA_VERSION, self::V11_SCHEMA_VERSION, self::V12_SCHEMA_VERSION ), true ) || ! self::compare_and_swap_marker( self::STATUS_INITIALIZING, self::STATUS_INITIALIZING, $marker['schema_version'], self::SCHEMA_VERSION ) ) {
 				$report['errors'][] = 'marker_initializing_cas_failed';
 				return false;
 			}
@@ -2568,7 +2669,7 @@ final class Free_Library_Source_Boundary_Migration {
 			);
 		}
 		$payload = is_string( $row['option_value'] ) ? @unserialize( $row['option_value'], array( 'allowed_classes' => false ) ) : null;
-		if ( ! is_array( $payload ) || array( 'schema_version', 'target_schema_version', 'status' ) !== array_keys( $payload ) || ! in_array( $payload['schema_version'], array( self::LEGACY_SCHEMA_VERSION, 2, self::V3_SCHEMA_VERSION, self::V4_SCHEMA_VERSION, self::V5_SCHEMA_VERSION, self::V6_SCHEMA_VERSION, self::V7_SCHEMA_VERSION, self::V8_SCHEMA_VERSION, self::V9_SCHEMA_VERSION, self::V10_SCHEMA_VERSION, self::V11_SCHEMA_VERSION, self::SCHEMA_VERSION ), true ) || $payload['schema_version'] !== $payload['target_schema_version'] || ! in_array( $payload['status'], array( self::STATUS_INITIALIZING, self::STATUS_READY ), true ) ) {
+		if ( ! is_array( $payload ) || array( 'schema_version', 'target_schema_version', 'status' ) !== array_keys( $payload ) || ! in_array( $payload['schema_version'], array( self::LEGACY_SCHEMA_VERSION, 2, self::V3_SCHEMA_VERSION, self::V4_SCHEMA_VERSION, self::V5_SCHEMA_VERSION, self::V6_SCHEMA_VERSION, self::V7_SCHEMA_VERSION, self::V8_SCHEMA_VERSION, self::V9_SCHEMA_VERSION, self::V10_SCHEMA_VERSION, self::V11_SCHEMA_VERSION, self::V12_SCHEMA_VERSION, self::SCHEMA_VERSION ), true ) || $payload['schema_version'] !== $payload['target_schema_version'] || ! in_array( $payload['status'], array( self::STATUS_INITIALIZING, self::STATUS_READY ), true ) ) {
 			return array(
 				'state'          => 'invalid',
 				'status'         => null,

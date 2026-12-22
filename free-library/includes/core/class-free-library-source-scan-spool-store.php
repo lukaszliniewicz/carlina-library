@@ -31,7 +31,7 @@ if ( ! class_exists( 'Free_Library_Local_Mount_Allowlist' ) ) {
  */
 final class Free_Library_Source_Scan_Spool_Store {
 	const SCHEMA_VERSION          = 1;
-	const SOURCE_SCHEMA_VERSION   = 12;
+	const SOURCE_SCHEMA_VERSION   = 13;
 	const MAX_COUNT               = 9007199254740991;
 	const MAX_BATCH               = 100;
 	const ENTRY_DOMAIN            = 'free-library/source-scan-spool-entry/v1';

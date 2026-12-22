@@ -202,6 +202,7 @@ final class Source_Scan_Store_Fake_WPDB {
 			$row = $this->objects[ $id ] ?? null;
 			if ( ! is_array( $row ) || (int) $row['observation_revision'] !== (int) $args[14] || (int) $row['source_configuration_generation'] !== (int) $args[15] ) { return 0; }
 			$row['source_configuration_generation'] = (int) $args[0]; $row['locator_ref'] = $args[1]; $row['locator_fingerprint'] = $args[2]; $row['observation_revision'] = (int) $args[3]; $row['observation_state'] = 'available'; $row['display_name'] = $args[4]; $row['media_type'] = '' === $args[5] ? null : $args[5]; $row['size_bytes'] = null === $args[6] ? null : (int) $args[6]; $row['modified_at'] = '' === $args[7] ? null : $args[7]; $row['etag_fingerprint'] = '' === $args[8] ? null : $args[8]; $row['checksum_algorithm'] = '' === $args[9] ? null : $args[9]; $row['checksum_fingerprint'] = '' === $args[10] ? null : $args[10]; $row['last_observed_at'] = $args[11]; $row['updated_at'] = $args[12];
+			if ( false !== strpos( $sql, 'sample_fingerprint = NULL' ) ) { $row['sample_fingerprint'] = null; }
 			$this->objects[ $id ] = $row; ++$this->write_count; return 1;
 		}
 		if ( 'membership_update' === $which ) {
@@ -260,6 +261,9 @@ final class Source_Scan_Store_Fake_WPDB {
 		$this->last_error = 'unexpected write: ' . $sql;
 		return false;
 	}
+
+	/** The object selects never name the analysis-owned sample column. */
+	private static function selected( array $object ): array { unset( $object['sample_fingerprint'] ); return $object; }
 
 	public function get_row( $query, $format = 'ARRAY_A' ) {
 		if ( 'SHOW ERRORS LIMIT 1' === $query ) {
@@ -350,9 +354,9 @@ final class Source_Scan_Store_Fake_WPDB {
 			return null;
 		}
 		if ( false !== strpos( $sql, 'FROM wp_free_library_source_objects' ) ) {
-			if ( false !== strpos( $sql, 'WHERE source_id = %d AND identity_kind' ) ) { foreach ( $this->objects as $object ) { if ( (int) $object['source_id'] === (int) $args[0] && $object['identity_kind'] === $args[1] && $object['identity_fingerprint'] === $args[2] ) { return $object; } } return null; }
-			if ( false !== strpos( $sql, 'WHERE object_uuid = %s' ) ) { foreach ( $this->objects as $object ) { if ( $object['object_uuid'] === $args[0] ) { return $object; } } return null; }
-			$id = (int) $args[0]; return isset( $this->objects[ $id ] ) ? $this->objects[ $id ] : null;
+			if ( false !== strpos( $sql, 'WHERE source_id = %d AND identity_kind' ) ) { foreach ( $this->objects as $object ) { if ( (int) $object['source_id'] === (int) $args[0] && $object['identity_kind'] === $args[1] && $object['identity_fingerprint'] === $args[2] ) { return self::selected( $object ); } } return null; }
+			if ( false !== strpos( $sql, 'WHERE object_uuid = %s' ) ) { foreach ( $this->objects as $object ) { if ( $object['object_uuid'] === $args[0] ) { return self::selected( $object ); } } return null; }
+			$id = (int) $args[0]; return isset( $this->objects[ $id ] ) ? self::selected( $this->objects[ $id ] ) : null;
 		}
 		if ( false !== strpos( $sql, 'SELECT e.scan_id, e.entry_fingerprint, e.source_object_id, e.source_object_observation_revision, e.entry_state, e.evidence_fingerprint, e.reason_code, e.created_at, o.object_uuid FROM' ) ) {
 			foreach ( $this->entries as $entry ) { $object = $this->objects[ (int) $entry['source_object_id'] ] ?? null; if ( is_array( $object ) && (int) $entry['scan_id'] === (int) $args[0] && (int) $object['source_id'] === (int) $args[1] && $object['identity_kind'] === $args[2] && $object['identity_fingerprint'] === $args[3] ) { return array( 'scan_id' => $entry['scan_id'], 'entry_fingerprint' => $entry['entry_fingerprint'], 'source_object_id' => $entry['source_object_id'], 'source_object_observation_revision' => $entry['source_object_observation_revision'], 'entry_state' => $entry['entry_state'], 'evidence_fingerprint' => $entry['evidence_fingerprint'], 'reason_code' => $entry['reason_code'], 'created_at' => $entry['created_at'], 'object_uuid' => $object['object_uuid'] ); } }

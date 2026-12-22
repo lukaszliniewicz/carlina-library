@@ -37,7 +37,7 @@ final class Free_Library_Catalogue_Asset_Resolver {
 	/** Result envelope schema version. */
 	const RESULT_SCHEMA_VERSION = 1;
 	/** Required source-boundary schema version. */
-	const SOURCE_SCHEMA_VERSION = 12;
+	const SOURCE_SCHEMA_VERSION = 13;
 
 	/** Optional timestamp provider used for resolver results.
 	 *

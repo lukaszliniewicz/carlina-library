@@ -18,7 +18,7 @@ msgstr ""
 msgid "%1$s requires WordPress %3$s or later. This site runs WordPress %2$s, so %1$s is inactive until WordPress is updated."
 msgstr ""
 
-#: free-library/free-library.php:568
+#: free-library/free-library.php:574
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:335
@@ -29,23 +29,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:659
+#: free-library/free-library.php:665
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:660
+#: free-library/free-library.php:666
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:672
+#: free-library/free-library.php:678
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:692
+#: free-library/free-library.php:698
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:708
+#: free-library/free-library.php:714
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -2992,7 +2992,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:734
 #: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:748
-#: free-library/includes/services/class-free-library-book-metadata-service.php:48
+#: free-library/includes/services/class-free-library-book-metadata-service.php:52
 msgid "Please provide a search term."
 msgstr ""
 
@@ -3713,20 +3713,20 @@ msgstr ""
 msgid "The provenance could not be saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-book-metadata-service.php:217
+#: free-library/includes/services/class-free-library-book-metadata-service.php:221
 msgid "Book services are temporarily unavailable. Please try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-book-metadata-service.php:306
-#: free-library/includes/services/class-free-library-book-metadata-service.php:313
+#: free-library/includes/services/class-free-library-book-metadata-service.php:310
+#: free-library/includes/services/class-free-library-book-metadata-service.php:317
 msgid "Please provide a valid ISBN-10 or ISBN-13."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-book-metadata-service.php:639
+#: free-library/includes/services/class-free-library-book-metadata-service.php:598
 msgid "No book found for this ISBN with Google Books."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-book-metadata-service.php:640
+#: free-library/includes/services/class-free-library-book-metadata-service.php:599
 msgid "No book found for this ISBN with Open Library."
 msgstr ""
 

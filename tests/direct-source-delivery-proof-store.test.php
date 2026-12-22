@@ -151,14 +151,14 @@ function direct_source_proof_store_schema_report(): array {
 	return array(
 		'verified' => true,
 		'phase' => 'verify',
-		'schema_version' => 12,
-		'target_schema_version' => 12,
+		'schema_version' => 13,
+		'target_schema_version' => 13,
 		'status' => 'verified',
 		'phase_state' => 'verified',
 		'schema_state' => 'ready',
 		'marker_state' => 'valid',
 		'marker_status' => 'ready',
-		'marker_schema_version' => 12,
+		'marker_schema_version' => 13,
 		'writes' => array( 'tables' => array(), 'options' => array() ),
 		'errors' => array(),
 	);

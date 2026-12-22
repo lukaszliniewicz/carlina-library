@@ -106,7 +106,7 @@ several hard-coded lists.
 7. **Composition is lazy.** Bootstrap requires the runner and its trigger and
    registers only the cron listener and the CLI command. The listener composes
    the store, registry and executor inside the callback and only when the source
-   schema is installed and verified at version 12; otherwise it returns without
+   schema is installed and verified at its current version; otherwise it returns without
    scheduling. Nothing is scheduled at activation, upgrade or start-up. Only
    `wake()`, the fallback the runner ensures before its first due claim (or a
    lock-held tick re-arms), or settlement of remaining work schedules an

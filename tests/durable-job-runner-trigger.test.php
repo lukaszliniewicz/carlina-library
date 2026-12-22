@@ -709,7 +709,7 @@ durable_job_trigger_assert( array( 'acquire', 'compose:20', 'release' ) === $eve
 // The production cron callback checks the source schema and composes nothing
 // when it is not ready.
 $GLOBALS['durable_job_trigger_hooks'] = array();
-Free_Library_Source_Boundary_Migration::$report = array( 'verified' => false, 'phase' => 'verify', 'schema_version' => 12, 'target_schema_version' => 12, 'status' => 'not_ready' );
+Free_Library_Source_Boundary_Migration::$report = array( 'verified' => false, 'phase' => 'verify', 'schema_version' => 13, 'target_schema_version' => 13, 'status' => 'not_ready' );
 Free_Library_Durable_Job_Runner_Trigger::cron_tick();
 durable_job_trigger_assert( array() === $GLOBALS['durable_job_trigger_hooks'], 'The production cron callback must not compose or schedule when the schema is not ready.' );
 
@@ -758,14 +758,14 @@ $GLOBALS['durable_job_trigger_hooks'] = array();
 $GLOBALS['wpdb'] = new Durable_Job_Runner_Trigger_Test_WPDB();
 Free_Library_Source_Boundary_Migration::$report = array(
 	'phase'                 => 'verify',
-	'schema_version'        => 12,
-	'target_schema_version' => 12,
+	'schema_version'        => 13,
+	'target_schema_version' => 13,
 	'status'                => 'verified',
 	'phase_state'           => 'verified',
 	'schema_state'          => 'ready',
 	'marker_state'          => 'valid',
 	'marker_status'         => 'ready',
-	'marker_schema_version' => 12,
+	'marker_schema_version' => 13,
 	'verified'              => true,
 	'writes'                => array( 'tables' => array(), 'options' => array() ),
 	'errors'                => array(),

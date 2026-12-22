@@ -306,6 +306,11 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-source-discovery-job-handler.php
 		- ../../free-library/includes/class-free-library-sources-cli.php
 		- ../../free-library/includes/core/class-free-library-source-link-store.php
+		- ../../free-library/includes/core/class-free-library-bibliographic-identifiers.php
+		- ../../free-library/includes/core/class-free-library-source-file-format.php
+		- ../../free-library/includes/core/class-free-library-source-file-reader.php
+		- ../../free-library/includes/core/class-free-library-source-file-metadata.php
+		- ../../free-library/includes/core/class-free-library-source-object-analysis-store.php
 		- ../../free-library/includes/core/class-free-library-source-folder-store.php
 		- ../../free-library/includes/core/class-free-library-source-scan-spool-store.php
 		- ../../free-library/includes/core/class-free-library-source-scan-analysis-store.php
