@@ -125,6 +125,14 @@ jobs:
                       browser: false
                       plugin_source: true
                       timeout_minutes: 30
+                    # Real WebDAV and S3 servers and a Nextcloud; runs PHP in a
+                    # container on the checkout, so nothing is set up for it.
+                    - name: remote-sources-rehearsal
+                      command: bash tests/integration/run-remote-sources-rehearsal.sh
+                      package: false
+                      browser: false
+                      plugin_source: false
+                      timeout_minutes: 20
 
         steps:
             - name: Check out source

@@ -57,17 +57,17 @@ file that was published.
 ## Rehearsals in CI
 
 The slowest steps of the local release gate are the packaged migration
-rehearsals and the two structural rehearsals. They run in the public
-repository's "Release rehearsals" workflow as separate jobs, one per gate
-step. I start it by adding the `release-rehearsals` label to a pull request.
-It runs again on every push while the label stays, and I can also run it by
-hand from the Actions tab on any branch.
+rehearsals, the two structural rehearsals and the remote-sources rehearsal.
+They run in the public repository's "Release rehearsals" workflow as separate
+jobs, one per gate step. I start it by adding the `release-rehearsals` label
+to a pull request. It runs again on every push while the label stays, and I
+can also run it by hand from the Actions tab on any branch.
 
 Every job checks out the pull request head itself, not GitHub's merge commit,
 so a run tests exactly the commit it names. One job builds the release archive
-exactly as the gate does and uploads it
-with its SHA-256. Each rehearsal job downloads it, runs the same command the
-gate runs, and keeps its log as an artefact whether it passes or fails.
+exactly as the gate does and uploads it with its SHA-256. Each migration job
+downloads it. Every job runs the same command the gate runs, and keeps its log
+as an artefact whether it passes or fails.
 
 When a run is green, the gate can take it as evidence:
 
