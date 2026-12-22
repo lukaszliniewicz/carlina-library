@@ -454,7 +454,7 @@ final class Free_Library_Linked_File_Service {
 	 */
 	private function remote_client( string $type, string $source_uuid, array $configuration ): ?Free_Library_Remote_Source_Client {
 		$made = isset( $this->ports['remote_client'] )
-			? call_user_func( $this->ports['remote_client'], $source_uuid, $configuration )
+			? call_user_func( $this->ports['remote_client'], $type, $source_uuid, $configuration )
 			: Free_Library_Source_Composition::remote_client( $type, $source_uuid, $configuration, $this->source_registry() );
 		return $made['client'] ?? null;
 	}

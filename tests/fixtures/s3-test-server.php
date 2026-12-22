@@ -64,8 +64,8 @@ if ( ! $at || abs( $at->getTimestamp() - time() ) > 900 ) {
 }
 
 $parts = explode( '/', substr( $raw_path, 1 ), 2 );
-// Virtual-hosted style: the bucket is in front of the host.
-$virtual = str_starts_with( (string) $_SERVER['HTTP_HOST'], 'tree.' );
+// Virtual-hosted style: the bucket is in front of the host. A storage may also be called like that itself.
+$virtual = str_starts_with( (string) $_SERVER['HTTP_HOST'], 'tree.' ) && 'tree' !== $parts[0];
 if ( $virtual || 'tree' === $parts[0] || 'linked' === $parts[0] ) {
 	require __DIR__ . '/s3-tree-server.php';
 	return true;

@@ -102,6 +102,8 @@ foreach ( array( $at() . '/tree', $at() . '/tree/', "127.0.0.1:{$port}" ) as $ur
 }
 $result = $connect( array( 'url' => $at( 'tree.s3.storage.test' ) ) );
 connector_same( array( $at( 's3.storage.test' ), 'path' ), array( $held( $result )['endpoint'], $held( $result )['addressing'] ), 'The bucket in front of the host is taken off.' );
+$result = $connect( array( 'url' => $at( 'tree.s3.storage.test' ) . '/tree' ) );
+connector_same( array( $at( 'tree.s3.storage.test' ), 'path' ), array( $held( $result )['endpoint'], $held( $result )['addressing'] ), 'A storage whose name begins like the bucket, with the bucket in the path.' );
 
 // Each failure has its sentence.
 foreach ( array(

@@ -950,7 +950,7 @@ test('a bucket is connected with its key, and then its folder is chosen', async 
     await type('fl-connect-access-key', 'AKEY');
     await type('fl-connect-secret', 'the secret ');
     await press('Connect');
-    expect(host.querySelector('[role="alert"]')?.textContent).not.toBe('');
+    expect(host.querySelector('[role="alert"]')?.textContent).toBeTruthy();
     expect(mockCalls.at(-1)?.data).toEqual({
         url: 's3.test',
         bucket: 'my-books',

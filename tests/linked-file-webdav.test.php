@@ -134,7 +134,8 @@ final class Dav_Fixture {
 				'item'            => function () {
 					return $this->item;
 				},
-				'remote_client'   => function (): array {
+				'remote_client'   => function ( string $type ): array {
+					connector_same( $GLOBALS['dav_type'], $type, 'The client of its type.' );
 					if ( ! $this->credential ) {
 						return array( 'refusal' => 'credential_missing' );
 					}

@@ -662,8 +662,9 @@ final class Free_Library_Source_Connections {
 			return null;
 		}
 		$host = strtolower( $parts['host'] );
-		// Two dots must remain, so that s3.example.org stays whole for a bucket named s3.
-		if ( str_starts_with( $host, $bucket . '.' ) && substr_count( substr( $host, strlen( $bucket ) + 1 ), '.' ) >= 2 ) {
+		// Two dots must remain, so that s3.example.org stays whole for a bucket named s3. An address that has the bucket
+		// as its path does not have it in front too.
+		if ( '' === trim( $parts['path'] ?? '', '/' ) && str_starts_with( $host, $bucket . '.' ) && substr_count( substr( $host, strlen( $bucket ) + 1 ), '.' ) >= 2 ) {
 			$host = substr( $host, strlen( $bucket ) + 1 );
 		}
 		try {

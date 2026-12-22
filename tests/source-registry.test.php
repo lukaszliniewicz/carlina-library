@@ -78,7 +78,7 @@ final class Source_Registry_Fake_WPDB {
 				return false;
 			}
 			$this->transaction_start_count++;
-			$this->snapshot = array( $this->sources, $this->configurations, $this->secrets );
+			$this->snapshot = array( $this->sources, $this->configurations, $this->secrets, $this->rows );
 			$this->in_transaction = true;
 			return 0;
 		}
@@ -98,7 +98,7 @@ final class Source_Registry_Fake_WPDB {
 				return false;
 			}
 			if ( $this->in_transaction && is_array( $this->snapshot ) ) {
-				list( $this->sources, $this->configurations, $this->secrets ) = $this->snapshot;
+				list( $this->sources, $this->configurations, $this->secrets, $this->rows ) = $this->snapshot;
 			}
 			$this->snapshot = null;
 			$this->in_transaction = false;
@@ -111,7 +111,7 @@ final class Source_Registry_Fake_WPDB {
 				return false;
 			}
 			if ( 'rolled_back' === $this->fail_commit ) {
-				list( $this->sources, $this->configurations, $this->secrets ) = $this->snapshot;
+				list( $this->sources, $this->configurations, $this->secrets, $this->rows ) = $this->snapshot;
 				$this->snapshot = null;
 				$this->in_transaction = false;
 				$this->fail_commit = '';
