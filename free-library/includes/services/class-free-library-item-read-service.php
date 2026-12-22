@@ -4169,7 +4169,8 @@ class Free_Library_Item_Read_Service {
 		if ( $is_network && $network_user_id > 0 ) {
 			// Resolve Bio from BP/WP if not overridden.
 			if ( ! $override_bio ) {
-				$bp_bio = '';
+				$bp_bio        = '';
+				$bp_bio_hidden = false;
 				// Try the optional BuddyPress xProfile provider. Preserve the
 				// legacy host-check-before-option order; the adapter owns
 				// host presence while the caller owns configuration and the
@@ -4177,18 +4178,24 @@ class Free_Library_Item_Read_Service {
 				if ( Free_Library_Creator_Presentation_Adapter::profile_field_provider_available() ) {
 					$bio_field_name = get_option( 'free_library_bp_bio_field_name', 'Bio' );
 					if ( ! empty( $bio_field_name ) ) {
-						$bp_bio = Free_Library_Creator_Presentation_Adapter::profile_field_value(
-							$network_user_id,
-							$bio_field_name
-						);
+						if ( ! Free_Library_Creator_Presentation_Adapter::profile_field_is_visible( $network_user_id, $bio_field_name ) ) {
+							$bp_bio_hidden = true;
+						} else {
+							$bp_bio = Free_Library_Creator_Presentation_Adapter::profile_field_value(
+								$network_user_id,
+								$bio_field_name
+							);
+						}
 					}
 				}
 				// Fallback to WP User description.
-				if ( empty( $bp_bio ) ) {
+				if ( ! $bp_bio_hidden && empty( $bp_bio ) ) {
 					$bp_bio = get_the_author_meta( 'description', $network_user_id );
 				}
 
-				if ( ! empty( $bp_bio ) ) {
+				if ( $bp_bio_hidden ) {
+					$a['bio'] = '';
+				} elseif ( ! empty( $bp_bio ) ) {
 					if ( ! Free_Library_Author_Response_Projection::biography_value_is_supported( $bp_bio ) ) {
 						return $this->catalogue_unavailable();
 					}

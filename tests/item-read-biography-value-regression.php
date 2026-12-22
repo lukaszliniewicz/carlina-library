@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 $GLOBALS['item_read_policy_fixture_only'] = true;
 require_once __DIR__ . '/item-read-policy-boundary-regression.php';
+require_once __DIR__ . '/fixtures/buddypress-profile-visibility.php';
 unset( $GLOBALS['item_read_policy_fixture_only'] );
 
 /**
@@ -153,6 +154,7 @@ function biography_read_reset( $value ): Free_Library_Item_Read_Service {
 		42 => $value,
 	);
 	$GLOBALS['biography_read_events'] = array();
+	bp_visibility_fixture_reset( 'Biography' );
 	unset( $GLOBALS['biography_read_stop'] );
 	return new Free_Library_Item_Read_Service();
 }
@@ -246,6 +248,50 @@ try {
 			),
 			$entrypoint . ': provider uses the selected native field and explicit user'
 		);
+	}
+
+	foreach ( array( 'format', 'get_item', 'get_items' ) as $entrypoint ) {
+		$service = biography_read_reset( 7 );
+		bp_visibility_fixture_choose( 42, 'adminsonly' );
+		$result  = match ( $entrypoint ) {
+			'format' => item_read_policy_invoke( $service, 'format_item_response', array( $GLOBALS['wpdb']->item, array(), array(), $GLOBALS['wpdb']->authors, array() ) ),
+			'get_item' => $service->get_item( 2 ),
+			'get_items' => $service->get_items(
+				array(
+					'per_page'    => 2,
+					'count_total' => false,
+				)
+			),
+		};
+		$item   = 'get_items' === $entrypoint ? $result['data'][1] : $result;
+		$author = $item['authors_full'][ 'format' === $entrypoint ? 1 : 0 ];
+		item_read_policy_assert( is_array( $result ) && '' === $author['bio'], $entrypoint . ': hidden profile field prints no stored or fallback biography' );
+		item_read_policy_assert( ! in_array( array( 'description', 'description', 42 ), $GLOBALS['biography_read_events'], true ), $entrypoint . ': hidden profile field never asks WordPress for a fallback description' );
+		item_read_policy_assert(
+			! array_filter(
+				$GLOBALS['biography_read_events'],
+				static fn( array $event ): bool => 'profile' === $event[0] && 42 === (int) $event[1]['user_id']
+			),
+			$entrypoint . ': hidden profile field skips the configured value provider'
+		);
+	}
+
+	foreach ( array( 'format', 'get_item', 'get_items' ) as $entrypoint ) {
+		$service = biography_read_reset( '' );
+		$result  = match ( $entrypoint ) {
+			'format' => item_read_policy_invoke( $service, 'format_item_response', array( $GLOBALS['wpdb']->item, array(), array(), $GLOBALS['wpdb']->authors, array() ) ),
+			'get_item' => $service->get_item( 2 ),
+			'get_items' => $service->get_items(
+				array(
+					'per_page'    => 2,
+					'count_total' => false,
+				)
+			),
+		};
+		$item   = 'get_items' === $entrypoint ? $result['data'][1] : $result;
+		$author = $item['authors_full'][ 'format' === $entrypoint ? 1 : 0 ];
+		item_read_policy_assert( is_array( $result ) && 'Fallback biography' === $author['bio'], $entrypoint . ': visible empty profile field keeps the WordPress description fallback' );
+		item_read_policy_assert( in_array( array( 'description', 'description', 42 ), $GLOBALS['biography_read_events'], true ), $entrypoint . ': visible empty profile field requests the WordPress description fallback' );
 	}
 } finally {
 	item_read_policy_reset();

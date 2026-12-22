@@ -409,8 +409,32 @@ function free_library_get_local_file_url( $path ): string {
 	return 'https://example.test/' . $path;
 }
 function get_option($name, $default = false) { return $default; }
-function get_the_author_meta($field, $user_id): string { return ''; }
+function get_the_author_meta($field, $user_id): string {
+	$GLOBALS['searches_rest_description_calls'][] = array( $field, (int) $user_id );
+	return (string) ( $GLOBALS['searches_rest_description'] ?? '' );
+}
+require_once __DIR__ . '/fixtures/buddypress-profile-visibility.php';
+bp_visibility_fixture_reset( 'Bio' );
 
+/**
+ * Report the optional xProfile component for biography visibility formatting.
+ *
+ * @param string $component Requested BuddyPress component.
+ * @return bool Whether the synthetic xProfile component is active.
+ */
+function bp_is_active( $component ): bool {
+	return 'xprofile' === $component;
+}
+/**
+ * Return the bounded selected profile-field value.
+ *
+ * @param array $args Provider arguments.
+ * @return string Synthetic profile value.
+ */
+function bp_get_profile_field_data( $args ): string {
+	$GLOBALS['searches_rest_profile_calls'][] = $args;
+	return (string) ( $GLOBALS['searches_rest_profile_value'] ?? '' );
+}
 if ( ! function_exists('mb_substr') ) {
     function mb_substr($value, $start, $length = null) {
         return null === $length ? substr((string) $value, (int) $start) : substr((string) $value, (int) $start, (int) $length);
@@ -739,6 +763,42 @@ foreach ( array( 'custom', 'network' ) as $bio_type ) {
 		searches_rest_assert( $result instanceof WP_REST_Response && '' === $result->get_data()[0]['bio'], 'Autocomplete nullable/empty canonical biographies retain empty output without PHP deprecations.' );
 	}
 }
+
+$wpdb->reset();
+$bounded_bio_author                 = searches_rest_author( 10, 'Bounded Biography' );
+$bounded_bio_author->author_type    = 'network';
+$bounded_bio_author->network_user_id = 23;
+$bounded_bio_author->bio            = 'Stored search biography';
+$wpdb->authors                      = array( $bounded_bio_author );
+$GLOBALS['searches_rest_editor']    = true;
+try {
+	bp_visibility_fixture_choose( 23, 'adminsonly' );
+	$GLOBALS['searches_rest_profile_value']      = 'Hidden search biography';
+	$GLOBALS['searches_rest_description']        = 'Fallback search biography';
+	$GLOBALS['searches_rest_profile_calls']      = array();
+	$GLOBALS['searches_rest_description_calls']  = array();
+	$hidden_bio_search = $searches->search_authors( new Searches_REST_Boundary_Request( array( 'term' => 'Bounded' ) ) );
+	searches_rest_assert( $hidden_bio_search instanceof WP_REST_Response && '' === $hidden_bio_search->get_data()[0]['bio'], 'Author search prints no biography for a profile field hidden from the signed-in reader.' );
+	searches_rest_assert( array() === $GLOBALS['searches_rest_description_calls'] && array() === $GLOBALS['searches_rest_profile_calls'], 'Author search skips both the value provider and WordPress fallback for a hidden profile field.' );
+
+	bp_visibility_fixture_reset( 'Bio' );
+	$GLOBALS['searches_rest_profile_value']     = '';
+	$GLOBALS['searches_rest_description']       = 'Fallback search biography';
+	$GLOBALS['searches_rest_profile_calls']     = array();
+	$GLOBALS['searches_rest_description_calls'] = array();
+	$fallback_bio_search = $searches->search_authors( new Searches_REST_Boundary_Request( array( 'term' => 'Bounded' ) ) );
+	searches_rest_assert( $fallback_bio_search instanceof WP_REST_Response && 'Fallback search biography' === $fallback_bio_search->get_data()[0]['bio'], 'Author search keeps the WordPress description fallback for a visible empty profile field.' );
+	searches_rest_assert( array( array( 'field' => 'Bio', 'user_id' => 23 ) ) === $GLOBALS['searches_rest_profile_calls'] && array( array( 'description', 23 ) ) === $GLOBALS['searches_rest_description_calls'], 'Author search reads the configured field and requests the fallback once for a visible empty value.' );
+} finally {
+	unset(
+		$GLOBALS['searches_rest_profile_value'],
+		$GLOBALS['searches_rest_description'],
+		$GLOBALS['searches_rest_profile_calls'],
+		$GLOBALS['searches_rest_description_calls']
+	);
+	$GLOBALS['searches_rest_editor'] = true;
+}
+
 foreach ( array( false, true, array(), array( '0' ), new stdClass(), STDIN, INF, NAN ) as $invalid_term ) {
 	$wpdb->reset();
 	searches_rest_reset_policy_trace();

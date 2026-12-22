@@ -1,0 +1,121 @@
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Standalone contract fixture.
+
+declare(strict_types=1);
+
+/**
+ * Who may read a creator's BuddyPress biography in the Library.
+ */
+
+define( 'ABSPATH', dirname( __DIR__ ) . '/' );
+
+const VISIBILITY_OWNER  = 42;
+const VISIBILITY_READER = 7;
+
+$GLOBALS['visibility_filters'] = array();
+
+function add_filter( string $name, callable $callback ): void {
+	$GLOBALS['visibility_filters'][ $name ] = $callback;
+}
+
+function apply_filters( $name, $value, ...$args ) {
+	return isset( $GLOBALS['visibility_filters'][ $name ] ) ? $GLOBALS['visibility_filters'][ $name ]( $value, ...$args ) : $value;
+}
+
+function get_current_user_id(): int {
+	return $GLOBALS['bp_visibility_fixture']['signed_in'];
+}
+
+require_once __DIR__ . '/fixtures/buddypress-profile-visibility.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-creator-presentation-adapter.php';
+
+$checks = 0;
+
+function visibility_assert( bool $expected, string $message, string $field = 'Biography' ): void {
+	global $checks;
+	++$checks;
+	if ( Free_Library_Creator_Presentation_Adapter::profile_field_is_visible( VISIBILITY_OWNER, $field ) !== $expected ) {
+		fwrite( STDERR, "FAIL: {$message}\n" );
+		exit( 1 );
+	}
+}
+
+// Level => who sees the field: the public, a member, a friend, a moderator, the owner.
+$readers = array(
+	'the public'  => array( 'signed_in' => 0 ),
+	'a member'    => array( 'signed_in' => VISIBILITY_READER ),
+	'a friend'    => array(
+		'signed_in' => VISIBILITY_READER,
+		'friends'   => true,
+	),
+	'a moderator' => array(
+		'signed_in' => VISIBILITY_READER,
+		'moderator' => true,
+	),
+	'the owner'   => array( 'signed_in' => VISIBILITY_OWNER ),
+);
+$table   = array(
+	'public'     => array( true, true, true, true, true ),
+	'loggedin'   => array( false, true, true, true, true ),
+	'friends'    => array( false, false, true, true, true ),
+	'adminsonly' => array( false, false, false, true, true ),
+);
+
+foreach ( $table as $level => $expected ) {
+	foreach ( array_keys( $readers ) as $index => $reader ) {
+		// The owner chose this level, against an open default.
+		bp_visibility_fixture_reset( 'Biography', $readers[ $reader ] );
+		bp_visibility_fixture_choose( VISIBILITY_OWNER, $level );
+		visibility_assert( $expected[ $index ], "chosen {$level}, read by {$reader}" );
+
+		// The owner never chose, so the field's default counts.
+		bp_visibility_fixture_reset( 'Biography', $readers[ $reader ] );
+		$GLOBALS['bp_visibility_fixture']['fields'][55]['default'] = $level;
+		visibility_assert( $expected[ $index ], "default {$level}, read by {$reader}" );
+
+		// The default is locked, so an older choice does not count.
+		$GLOBALS['bp_visibility_fixture']['fields'][55]['allow_custom'] = 'disabled';
+		bp_visibility_fixture_choose( VISIBILITY_OWNER, 'public' === $level ? 'adminsonly' : 'public' );
+		visibility_assert( $expected[ $index ], "locked {$level}, read by {$reader}" );
+	}
+}
+
+// Another plugin hides the field through BuddyPress's own filter.
+bp_visibility_fixture_reset( 'Biography', $readers['a member'] );
+add_filter( 'bp_xprofile_get_hidden_fields_for_user', static fn( $hidden ) => array_merge( $hidden, array( '55' ) ) );
+visibility_assert( false, 'hidden by a BuddyPress filter' );
+$GLOBALS['visibility_filters'] = array();
+
+// What BuddyPress cannot answer stays hidden.
+visibility_assert( false, 'a field that does not exist', 'Missing' );
+bp_visibility_fixture_reset( 'Biography' );
+$GLOBALS['bp_visibility_fixture']['fields'][55]['default'] = '';
+visibility_assert( false, 'no level at all, public' );
+$GLOBALS['bp_visibility_fixture']['signed_in'] = VISIBILITY_READER;
+visibility_assert( false, 'no level at all, member' );
+set_error_handler(
+	static function ( int $severity, string $message ): bool {
+		throw new ErrorException( $message, 0, $severity );
+	}
+);
+unset( $GLOBALS['bp_visibility_fixture']['fields'][55]['name'] );
+visibility_assert( false, 'BuddyPress fails' );
+restore_error_handler();
+
+// The Library's own filter has the last word and receives the whole question.
+bp_visibility_fixture_reset( 'Biography' );
+bp_visibility_fixture_choose( VISIBILITY_OWNER, 'adminsonly' );
+$asked = array();
+add_filter(
+	'free_library_creator_profile_field_visible',
+	static function ( ...$arguments ) use ( &$asked ) {
+		$asked = $arguments;
+		return true;
+	}
+);
+visibility_assert( true, 'the filter may show a hidden field' );
+if ( array( false, VISIBILITY_OWNER, 'Biography', 0 ) !== $asked ) {
+	fwrite( STDERR, "FAIL: the filter receives the decision, owner, field and reader\n" );
+	exit( 1 );
+}
+
+echo "Creator profile field visibility contract passed ({$checks} checks).\n";

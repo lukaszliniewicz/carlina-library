@@ -2229,6 +2229,7 @@ class Free_Library_REST_Authors_Controller {
 			$bio = wpautop( wp_kses_post( stripslashes( $fields['bio'] ) ) );
 		} elseif ( 'network' === $fields['author_type'] && ! empty( $fields['network_user_id'] ) ) {
 			$bp_bio                = '';
+			$bp_bio_hidden         = false;
 			$has_profile_component = function_exists( 'bp_is_active' ) && bp_is_active( 'xprofile' );
 			if ( ! $this->author_read_context_is_current( $wpdb, $read_context ) ) {
 				return $this->author_profile_read_error();
@@ -2240,13 +2241,17 @@ class Free_Library_REST_Authors_Controller {
 				}
 
 				if ( function_exists( 'bp_get_profile_field_data' ) && ! empty( $bio_field_name ) ) {
-					$bp_bio = Free_Library_Creator_Presentation_Adapter::profile_field_value( $fields['network_user_id'], $bio_field_name );
+					if ( ! Free_Library_Creator_Presentation_Adapter::profile_field_is_visible( $fields['network_user_id'], $bio_field_name ) ) {
+						$bp_bio_hidden = true;
+					} else {
+						$bp_bio = Free_Library_Creator_Presentation_Adapter::profile_field_value( $fields['network_user_id'], $bio_field_name );
+					}
 				}
 			}
 			if ( ! $this->author_read_context_is_current( $wpdb, $read_context ) ) {
 				return $this->author_profile_read_error();
 			}
-			if ( empty( $bp_bio ) ) {
+			if ( ! $bp_bio_hidden && empty( $bp_bio ) ) {
 				$bp_bio = get_the_author_meta( 'description', $fields['network_user_id'] );
 			}
 			if ( ! $this->author_read_context_is_current( $wpdb, $read_context ) ) {

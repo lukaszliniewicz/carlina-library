@@ -360,6 +360,8 @@ if ( '--child' === ( $argv[1] ?? '' ) ) {
         if ( 'adapter_getter_absent' !== $scenario ) {
             eval( 'function bp_get_profile_field_data( $args ) { creator_presentation_event( "profile" ); $GLOBALS["creator_presentation_test"]["profile_args"][] = $args; if ( "adapter_exception" === "' . $scenario . '" || "formatter_profile_exception" === "' . $scenario . '" ) { throw new RuntimeException( "profile provider failure" ); } if ( "adapter_empty" === "' . $scenario . '" || "formatter_network_empty" === "' . $scenario . '" ) { return ""; } if ( "adapter_false" === "' . $scenario . '" || "formatter_network_false" === "' . $scenario . '" ) { return false; } if ( "adapter_zero" === "' . $scenario . '" || "formatter_network_zero" === "' . $scenario . '" ) { return 0; } if ( "adapter_null" === "' . $scenario . '" || "formatter_network_null" === "' . $scenario . '" ) { return null; } if ( "adapter_malformed" === "' . $scenario . '" || "formatter_network_malformed" === "' . $scenario . '" ) { return array( "unexpected" => true ); } return $GLOBALS["creator_presentation_test"]["profile_value"]; }' );
         }
+        require_once __DIR__ . '/fixtures/buddypress-profile-visibility.php';
+        bp_visibility_fixture_reset( 'Bio' );
     }
 
     $avatar_scenarios = array(

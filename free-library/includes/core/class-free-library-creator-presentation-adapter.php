@@ -3,10 +3,11 @@
  * Narrow compatibility adapter for optional bibliographic creator
  * presentation supplied by BuddyPress.
  *
- * Loading this class is intentionally passive. It does not read options,
- * sanitize profile data, apply authorization, or write WordPress state. The
- * item-read service owns the configured field name and the legacy fallback
- * and formatting rules; this adapter only forwards the optional host calls.
+ * Loading this class is intentionally passive. It reads no options, sanitizes
+ * no profile data, and writes no WordPress state. It forwards the optional
+ * host calls and decides whether the configured profile field may be shown to
+ * the current reader. The item-read service owns the configured field name
+ * and the legacy fallback and formatting rules.
  *
  * @package FreeLibrary
  */
@@ -35,6 +36,64 @@ final class Free_Library_Creator_Presentation_Adapter {
 		}
 
 		return function_exists( 'bp_get_profile_field_data' );
+	}
+
+	/**
+	 * Return whether a creator's configured profile field may be shown to the current reader.
+	 *
+	 * @param mixed $user_id WordPress user ID of the profile owner.
+	 * @param mixed $field_name Configured xProfile field name.
+	 * @return bool Whether the field may be shown.
+	 */
+	public static function profile_field_is_visible( $user_id, $field_name ) {
+		$owner_id   = (int) $user_id;
+		$field_name = is_string( $field_name ) ? $field_name : '';
+		$viewer_id  = (int) get_current_user_id();
+		try {
+			$visible = self::host_shows_profile_field( $owner_id, $field_name, $viewer_id );
+		} catch ( Throwable $error ) {
+			$visible = false;
+		}
+
+		/**
+		 * Filters whether a creator's BuddyPress profile field may be shown to the current reader.
+		 *
+		 * @param bool   $visible    BuddyPress's decision; false when it cannot be read.
+		 * @param int    $owner_id   WordPress user ID of the profile owner.
+		 * @param string $field_name Configured xProfile field name.
+		 * @param int    $viewer_id  Current reader's user ID, or 0 for the public.
+		 */
+		return (bool) apply_filters( 'free_library_creator_profile_field_visible', $visible, $owner_id, $field_name, $viewer_id );
+	}
+
+	/**
+	 * Ask BuddyPress whether one profile field is visible to a reader.
+	 *
+	 * BuddyPress's list of hidden fields leaves out a field whose owner never
+	 * chose a level, so the field's effective level is checked as well. For the
+	 * public only the level counts: BuddyPress reads viewer 0 as "whoever is
+	 * signed in".
+	 *
+	 * @param int    $owner_id   WordPress user ID of the profile owner.
+	 * @param string $field_name Configured xProfile field name.
+	 * @param int    $viewer_id  Current reader's user ID, or 0 for the public.
+	 * @return bool Whether the field may be shown.
+	 */
+	private static function host_shows_profile_field( $owner_id, $field_name, $viewer_id ) {
+		$field_id = (int) xprofile_get_field_id_from_name( $field_name );
+		if ( $owner_id < 1 || $field_id < 1 ) {
+			return false;
+		}
+
+		$level = (string) xprofile_get_field_visibility_level( $field_id, $owner_id );
+		if ( $viewer_id < 1 || '' === $level ) {
+			return 'public' === $level;
+		}
+
+		$hidden_levels = bp_xprofile_get_hidden_field_types_for_user( $owner_id, $viewer_id );
+		$hidden_fields = array_map( 'intval', bp_xprofile_get_hidden_fields_for_user( $owner_id, $viewer_id ) );
+
+		return ! in_array( $level, $hidden_levels, true ) && ! in_array( $field_id, $hidden_fields, true );
 	}
 
 	/**
