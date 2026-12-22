@@ -27,6 +27,8 @@ final class Free_Library_Source_Registry {
 	const SOURCE_SCHEMA_VERSION = 12;
 	/** Schema version of immutable configuration records. */
 	const CONFIGURATION_SCHEMA_VERSION = 1;
+	/** Maximum number of sources returned by one bounded list read. */
+	const MAX_LIST_SOURCES = 1000;
 
 	/** Protected configuration-store port.
 	 *
@@ -208,6 +210,102 @@ final class Free_Library_Source_Registry {
 			return self::failure( 'read', $this->last_error() ? 'unavailable' : 'failed', $this->last_error() ? 'database_unavailable' : 'source_not_found' );
 		}
 		return self::success( 'read', 'ok', $row );
+	}
+
+	/**
+	 * Read one current source together with its decoded immutable configuration payload.
+	 *
+	 * Trusted in-process use only; the result is never transport projected.
+	 *
+	 * @param array<string,mixed> $command Exact schema/source locator.
+	 * @return array<string,mixed> Source-operation result with decoded configuration.
+	 */
+	public function read_configuration( array $command ): array {
+		if ( ! self::exact_keys( $command, array( 'schema_version', 'source_id' ) ) || self::RESULT_SCHEMA_VERSION !== $command['schema_version'] || ! self::valid_uuid( $command['source_id'] ) ) {
+			return self::failure( 'read_configuration', 'failed', 'invalid_command' );
+		}
+		$ready = $this->schema_ready( 'read_configuration' );
+		if ( null !== $ready ) {
+			return $ready;
+		}
+		$row = $this->read_source_row( $command['source_id'], false );
+		if ( null === $row ) {
+			return self::failure( 'read_configuration', $this->last_error() ? 'unavailable' : 'failed', $this->last_error() ? 'database_unavailable' : 'source_not_found' );
+		}
+		$configuration = $this->configuration_read( $row );
+		if ( null === $configuration ) {
+			return self::failure( 'read_configuration', 'unavailable', 'dependency_unavailable' );
+		}
+		$payload = $this->decode_configuration_payload( $configuration['payload'] );
+		if ( null === $payload ) {
+			return self::failure( 'read_configuration', 'failed', 'malformed_state' );
+		}
+		return array(
+			'schema_version' => self::RESULT_SCHEMA_VERSION,
+			'operation'      => 'read_configuration',
+			'state'          => 'ok',
+			'reason_code'    => 'accepted',
+			'revision'       => $row['revision'],
+			'source'         => self::source_projection( $row ),
+			'configuration'  => $payload,
+		);
+	}
+
+	/**
+	 * List registered sources, oldest first, through redacted descriptors.
+	 *
+	 * @param array<string,mixed> $command Exact schema_version-only read request.
+	 * @return array<string,mixed> Source-operation result with ordered sources.
+	 */
+	public function list_sources( array $command ): array {
+		if ( array( 'schema_version' ) !== array_keys( $command ) || self::RESULT_SCHEMA_VERSION !== ( $command['schema_version'] ?? null ) ) {
+			return self::failure( 'list', 'failed', 'invalid_command' );
+		}
+		$ready = $this->schema_ready( 'list' );
+		if ( null !== $ready ) {
+			return $ready;
+		}
+		global $wpdb;
+		$table = self::source_table();
+		if ( null === $table || ! $this->database_available() || ! is_object( $wpdb ) || ! method_exists( $wpdb, 'get_results' ) ) {
+			return self::failure( 'list', 'unavailable', 'database_unavailable' );
+		}
+		$this->clear_last_error();
+		try {
+			$query = $wpdb->prepare(
+				'SELECT source_uuid, source_type, label, enabled, configuration_ref, credential_ref, configuration_generation, readiness_state, readiness_code, cursor_ref, cursor_fingerprint, revision, created_by, updated_by, created_at, updated_at FROM %i ORDER BY id ASC LIMIT %d',
+				$table,
+				self::MAX_LIST_SOURCES
+			);
+			if ( ! is_string( $query ) || '' === $query ) {
+				return self::failure( 'list', 'unavailable', 'database_unavailable' );
+			}
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Query prepared immediately above with a validated table identifier and bounded limit.
+			$rows = $wpdb->get_results( $query, defined( 'ARRAY_A' ) ? ARRAY_A : 'ARRAY_A' );
+		} catch ( Throwable $exception ) {
+			return self::failure( 'list', 'unavailable', 'database_unavailable' );
+		}
+		if ( $this->last_error() || ! is_array( $rows ) ) {
+			return self::failure( 'list', 'unavailable', 'database_unavailable' );
+		}
+		$sources = array();
+		foreach ( $rows as $row ) {
+			if ( is_object( $row ) ) {
+				$row = get_object_vars( $row );
+			}
+			$normalized = is_array( $row ) ? self::normalize_source_row( $row ) : null;
+			if ( null === $normalized ) {
+				return self::failure( 'list', 'failed', 'malformed_state' );
+			}
+			$sources[] = self::source_projection( $normalized );
+		}
+		return array(
+			'schema_version' => self::RESULT_SCHEMA_VERSION,
+			'operation'      => 'list',
+			'state'          => 'ok',
+			'reason_code'    => 'accepted',
+			'sources'        => $sources,
+		);
 	}
 
 	/**
@@ -880,21 +978,31 @@ final class Free_Library_Source_Registry {
 			'state'          => $state,
 			'reason_code'    => 'accepted',
 			'revision'       => $row['revision'],
-			'source'         => array(
+			'source'         => self::source_projection( $row ),
+		);
+	}
+
+	/**
+	 * Project one normalized source row into the redacted source descriptor.
+	 *
+	 * @param array<string,mixed> $row Normalized source row.
+	 * @return array<string,mixed> Redacted source descriptor.
+	 */
+	private static function source_projection( array $row ): array {
+		return array(
+			'schema_version'           => self::RESULT_SCHEMA_VERSION,
+			'source_id'                => $row['source_uuid'],
+			'source_type'              => $row['source_type'],
+			'label'                    => $row['label'],
+			'enabled'                  => 1 === $row['enabled'],
+			'configuration_generation' => $row['configuration_generation'],
+			'capabilities'             => array(),
+			'readiness'                => array(
 				'schema_version'           => self::RESULT_SCHEMA_VERSION,
-				'source_id'                => $row['source_uuid'],
-				'source_type'              => $row['source_type'],
-				'label'                    => $row['label'],
-				'enabled'                  => 1 === $row['enabled'],
+				'state'                    => $row['readiness_state'],
+				'reason_code'              => $row['readiness_code'],
 				'configuration_generation' => $row['configuration_generation'],
-				'capabilities'             => array(),
-				'readiness'                => array(
-					'schema_version'           => self::RESULT_SCHEMA_VERSION,
-					'state'                    => $row['readiness_state'],
-					'reason_code'              => $row['readiness_code'],
-					'configuration_generation' => $row['configuration_generation'],
-					'checked_at'               => null,
-				),
+				'checked_at'               => null,
 			),
 		);
 	}
@@ -907,7 +1015,7 @@ final class Free_Library_Source_Registry {
 	 * @return array<string,mixed> Normalized failure result.
 	 */
 	private static function failure( string $operation, string $state, string $reason ): array {
-		$operations = array( 'create', 'read', 'update' );
+		$operations = array( 'create', 'read', 'read_configuration', 'list', 'update' );
 		$states     = array( 'failed', 'conflict', 'unavailable' );
 		$reasons    = array( 'invalid_command', 'schema_not_ready', 'database_unavailable', 'source_not_found', 'conflict', 'dependency_unavailable', 'malformed_state', 'rollback_unconfirmed' );
 		return array(

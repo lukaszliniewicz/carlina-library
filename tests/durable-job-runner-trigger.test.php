@@ -165,6 +165,9 @@ final class Durable_Job_Runner_Trigger_Test_WPDB {
 		if ( is_string( $query ) && ( false !== strpos( $query, 'GET_LOCK' ) || false !== strpos( $query, 'RELEASE_LOCK' ) ) ) {
 			return $query . '|' . (string) wp_json_encode( $args );
 		}
+		if ( is_string( $query ) && 0 === strpos( $query, 'SELECT ' ) ) {
+			return $query . '|' . (string) wp_json_encode( $args );
+		}
 		return '';
 	}
 
@@ -772,6 +775,15 @@ $GLOBALS['durable_job_trigger_wp_schedules']   = array();
 $GLOBALS['durable_job_trigger_wp_unschedules'] = array();
 $GLOBALS['durable_job_trigger_wp_spawns']      = 0;
 $GLOBALS['durable_job_trigger_cli_events']     = array();
+// Production handler factories register source_discovery even with no roots configured.
+$handler_factories = Free_Library_Durable_Job_Runner_Trigger::handler_factories( static fn( array $command ): array => array( 'command' => $command ) );
+durable_job_trigger_assert( 1 === count( $handler_factories ) && is_callable( $handler_factories[0] ), 'Production handler factories must include the discovery handler.' );
+$discovery_handler = $handler_factories[0]();
+durable_job_trigger_assert( $discovery_handler instanceof Free_Library_Durable_Job_Handler && 'source_discovery' === $discovery_handler->job_kind() && 1 === $discovery_handler->schema_version(), 'The discovery factory must produce the source_discovery v1 handler with no roots defined.' );
+$discovery_registry = new Free_Library_Durable_Job_Handler_Registry( array( $discovery_handler ) );
+durable_job_trigger_assert( array( 'source_discovery' ) === $discovery_registry->claimable_kinds(), 'The registry must claim source_discovery when the discovery handler is registered.' );
+$discovery_payload = array( 'schema_version' => 1, 'scan_id' => 'scan_v1_abcdefgh', 'cursor_id' => null, 'cursor_fingerprint' => null, 'batch_limit' => 100 );
+durable_job_trigger_assert( 'accepted' === $discovery_registry->validate_payload( 'source_discovery', 1, $discovery_payload )['state'], 'The registry must validate the source_discovery payload schema.' );
 WP_CLI::$lines  = array();
 WP_CLI::$errors = array();
 $cli->work( array(), array() );

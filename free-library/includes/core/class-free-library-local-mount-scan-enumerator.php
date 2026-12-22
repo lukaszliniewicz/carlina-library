@@ -56,6 +56,12 @@ final class Free_Library_Local_Mount_Scan_Enumerator {
 	 */
 	private $mount_alias;
 	/**
+	 * Optional folder locator beneath the mount root, or null for the whole root.
+	 *
+	 * @var string|null
+	 */
+	private $folder;
+	/**
 	 * Canonical local-mount resolver.
 	 *
 	 * @var Free_Library_Local_Mount_Allowlist
@@ -83,10 +89,11 @@ final class Free_Library_Local_Mount_Scan_Enumerator {
 	 * @param Free_Library_Local_Mount_Allowlist $allowlist Canonical local-mount resolver.
 	 * @param object                             $scan_store Generic store object; returned values remain raw until admitted.
 	 * @param array<array-key,mixed>             $filesystem Raw optional native-call overrides; each key and callable is checked.
+	 * @param string|null                        $folder Optional folder locator beneath the mount root.
 	 * @throws InvalidArgumentException When a source, store or filesystem dependency is invalid.
 	 */
-	public function __construct( string $source_uuid, int $configuration_generation, string $mount_alias, Free_Library_Local_Mount_Allowlist $allowlist, object $scan_store, array $filesystem = array() ) {
-		if ( ! self::valid_uuid( $source_uuid ) || ! self::positive( $configuration_generation ) || ! self::valid_alias( $mount_alias ) || ! method_exists( $scan_store, 'inspect_session' ) || ! method_exists( $scan_store, 'load_cursor' ) || ! method_exists( $scan_store, 'apply_discovery_page' ) ) {
+	public function __construct( string $source_uuid, int $configuration_generation, string $mount_alias, Free_Library_Local_Mount_Allowlist $allowlist, object $scan_store, array $filesystem = array(), ?string $folder = null ) {
+		if ( ! self::valid_uuid( $source_uuid ) || ! self::positive( $configuration_generation ) || ! self::valid_alias( $mount_alias ) || ( null !== $folder && ! Free_Library_Local_Mount_Allowlist::valid_locator( $folder ) ) || ! method_exists( $scan_store, 'inspect_session' ) || ! method_exists( $scan_store, 'load_cursor' ) || ! method_exists( $scan_store, 'apply_discovery_page' ) ) {
 			throw new InvalidArgumentException( 'Invalid local mount scan enumerator dependency.' );
 		}
 		$defaults = array(
@@ -105,6 +112,7 @@ final class Free_Library_Local_Mount_Scan_Enumerator {
 		$this->source_uuid              = $source_uuid;
 		$this->configuration_generation = $configuration_generation;
 		$this->mount_alias              = $mount_alias;
+		$this->folder                   = $folder;
 		$this->allowlist                = $allowlist;
 		$this->scan_store               = $scan_store;
 		$this->filesystem               = $defaults;
@@ -113,11 +121,18 @@ final class Free_Library_Local_Mount_Scan_Enumerator {
 	/**
 	 * Encode and fingerprint the fixed bounded traversal policy.
 	 *
+	 * A folder traversal names its base folder, so a session made for one folder
+	 * cannot be continued for another.
+	 *
+	 * @param string|null $folder Optional base folder locator.
 	 * @return string
 	 * @throws LogicException When the fixed traversal policy cannot be canonically encoded.
 	 */
-	public static function traversal_policy_fingerprint(): string {
-		$encoded = Free_Library_Source_Canonical_JSON::encode( self::traversal_policy() );
+	public static function traversal_policy_fingerprint( ?string $folder = null ): string {
+		if ( null !== $folder && ! Free_Library_Local_Mount_Allowlist::valid_locator( $folder ) ) {
+			throw new InvalidArgumentException( 'Invalid local mount traversal folder.' );
+		}
+		$encoded = Free_Library_Source_Canonical_JSON::encode( self::traversal_policy( $folder ) );
 		if ( 'accepted' !== ( $encoded['state'] ?? null ) || ! is_string( $encoded['fingerprint'] ?? null ) ) {
 			throw new LogicException( 'Local mount traversal policy is not canonical.' );
 		}
@@ -125,17 +140,21 @@ final class Free_Library_Local_Mount_Scan_Enumerator {
 	}
 
 	/**
-	 * Construct the initial root traversal cursor.
+	 * Construct the initial traversal cursor.
 	 *
-	 * @return array{schema_version:int,ordering:string,frames:list<array{directory:null,after_name_b64url:null}>}
+	 * @param string|null $folder Optional base folder locator.
+	 * @return array{schema_version:int,ordering:string,frames:list<array{directory:string|null,after_name_b64url:null}>}
 	 */
-	public static function initial_cursor(): array {
+	public static function initial_cursor( ?string $folder = null ): array {
+		if ( null !== $folder && ! Free_Library_Local_Mount_Allowlist::valid_locator( $folder ) ) {
+			throw new InvalidArgumentException( 'Invalid local mount traversal folder.' );
+		}
 		return array(
 			'schema_version' => self::CURSOR_SCHEMA_VERSION,
 			'ordering'       => 'bytewise-v1',
 			'frames'         => array(
 				array(
-					'directory'         => null,
+					'directory'         => $folder,
 					'after_name_b64url' => null,
 				),
 			),
@@ -175,7 +194,7 @@ final class Free_Library_Local_Mount_Scan_Enumerator {
 				'cursor_fingerprint' => $request['expected_cursor_fingerprint'],
 			)
 		);
-		if ( ! is_array( $loaded ) || 'ok' !== ( $loaded['state'] ?? null ) || ! is_array( $loaded['cursor'] ?? null ) || ! is_string( $loaded['cursor_fingerprint'] ?? null ) || ! hash_equals( $request['expected_cursor_fingerprint'], $loaded['cursor_fingerprint'] ) || ! self::valid_cursor( $loaded['cursor'] ) ) {
+		if ( ! is_array( $loaded ) || 'ok' !== ( $loaded['state'] ?? null ) || ! is_array( $loaded['cursor'] ?? null ) || ! is_string( $loaded['cursor_fingerprint'] ?? null ) || ! hash_equals( $request['expected_cursor_fingerprint'], $loaded['cursor_fingerprint'] ) || ! $this->valid_cursor( $loaded['cursor'] ) ) {
 			return self::store_failure_or_conflict( $loaded );
 		}
 
@@ -183,6 +202,7 @@ final class Free_Library_Local_Mount_Scan_Enumerator {
 		$observations     = array();
 		$findings         = array();
 		$directory_visits = 0;
+		$listings         = array();
 		$root_identity    = null;
 		$directory_proofs = array();
 		$node_proofs      = array();
@@ -192,39 +212,54 @@ final class Free_Library_Local_Mount_Scan_Enumerator {
 			if ( array() === $frames ) {
 				break;
 			}
-			if ( self::MAX_DIRECTORY_VISITS === $directory_visits ) {
-				break;
-			}
-			++$directory_visits;
 			$active_index = count( $frames ) - 1;
 			$active       = $frames[ $active_index ];
-			$directory    = $this->allowlist->resolve_directory( $this->mount_alias, $active['directory'] );
-			if ( ! self::directory_accepted( $directory ) || ! $this->same_root( $root_identity, $directory['root_stat'] ) ) {
-				return self::failure( 'conflict', 'conflict' );
+			$listing_key  = (string) $active['directory'];
+			if ( ! isset( $listings[ $listing_key ] ) ) {
+				if ( self::MAX_DIRECTORY_VISITS === $directory_visits ) {
+					break;
+				}
+				++$directory_visits;
+				$before_listing = $this->allowlist->resolve_directory( $this->mount_alias, $active['directory'] );
+				if ( ! self::directory_accepted( $before_listing ) || ! $this->same_root( $root_identity, $before_listing['root_stat'] ) ) {
+					return self::failure( 'conflict', 'conflict' );
+				}
+				if ( null === $root_identity ) {
+					$root_identity = $before_listing['root_stat'];
+				}
+				$names = $this->read_directory_names( $before_listing['path'] );
+				if ( null === $names ) {
+					return self::failure( 'transient_failure', 'unavailable' );
+				}
+				$directory = $this->allowlist->resolve_directory( $this->mount_alias, $active['directory'] );
+				if ( ! self::directory_accepted( $directory ) || ! self::same_root( $root_identity, $directory['root_stat'] ) || ! self::same_directory( $before_listing['directory_stat'], $directory['directory_stat'] ) || $before_listing['path'] !== $directory['path'] ) {
+					return self::failure( 'conflict', 'conflict' );
+				}
+				$directory_proofs[] = array(
+					'locator'   => $active['directory'],
+					'directory' => $directory,
+				);
+				if ( array() !== array_intersect( Free_Library_Local_Mount_Allowlist::NEXTCLOUD_MARKERS, $names ) ) {
+					array_pop( $frames );
+					$findings[] = $this->finding( $listing_key, 'nextcloud_data_directory' );
+					$changed    = true;
+					continue;
+				}
+				if ( self::MAX_DIRECTORY_ENTRIES < count( $names ) ) {
+					return self::failure( 'directory_limit' );
+				}
+				sort( $names, SORT_STRING );
+				// One listing serves the whole page; the next page lists again.
+				$listings[ $listing_key ] = array(
+					'names'     => $names,
+					'directory' => $directory,
+				);
 			}
-			if ( null === $root_identity ) {
-				$root_identity = $directory['root_stat'];
-			}
-			$names = $this->read_directory_names( $directory['path'] );
-			if ( null === $names ) {
-				return self::failure( 'transient_failure', 'unavailable' );
-			}
-			if ( self::MAX_DIRECTORY_ENTRIES < count( $names ) ) {
-				return self::failure( 'directory_limit' );
-			}
-			sort( $names, SORT_STRING );
-			$after_listing = $this->allowlist->resolve_directory( $this->mount_alias, $active['directory'] );
-			if ( ! self::directory_accepted( $after_listing ) || ! self::same_root( $root_identity, $after_listing['root_stat'] ) || ! self::same_directory( $directory['directory_stat'], $after_listing['directory_stat'] ) || $directory['path'] !== $after_listing['path'] ) {
-				return self::failure( 'conflict', 'conflict' );
-			}
-			$directory_proofs[] = array(
-				'locator'   => $active['directory'],
-				'directory' => $after_listing,
-			);
-
-			$name = self::next_name( $names, $active['after_name_b64url'] );
+			$directory = $listings[ $listing_key ]['directory'];
+			$name      = self::next_name( $listings[ $listing_key ]['names'], $active['after_name_b64url'] );
 			if ( null === $name ) {
 				array_pop( $frames );
+				unset( $listings[ $listing_key ] );
 				$changed = true;
 				continue;
 			}
@@ -366,10 +401,11 @@ final class Free_Library_Local_Mount_Scan_Enumerator {
 	/**
 	 * Describe the fixed traversal limits and discovery policy.
 	 *
+	 * @param string|null $folder Optional base folder locator.
 	 * @return array<string,mixed>
 	 */
-	private static function traversal_policy(): array {
-		return array(
+	private static function traversal_policy( ?string $folder = null ): array {
+		$policy = array(
 			'schema_version'             => self::SCHEMA_VERSION,
 			'traversal_contract_version' => self::TRAVERSAL_CONTRACT_VERSION,
 			'cursor_schema_version'      => self::CURSOR_SCHEMA_VERSION,
@@ -381,8 +417,12 @@ final class Free_Library_Local_Mount_Scan_Enumerator {
 			'max_after_name_bytes'       => self::MAX_AFTER_NAME_BYTES,
 			'symlink_policy'             => 'reject',
 			'observation_kind'           => 'regular-file-stat-v1',
-			'finding_reasons'            => array( 'invalid_utf8', 'component_too_long', 'locator_too_long', 'unsafe_locator', 'vanished', 'symlink', 'not_regular_file', 'unreadable' ),
+			'finding_reasons'            => array( 'invalid_utf8', 'component_too_long', 'locator_too_long', 'unsafe_locator', 'vanished', 'symlink', 'not_regular_file', 'unreadable', 'nextcloud_data_directory' ),
 		);
+		if ( null !== $folder ) {
+			$policy['base_folder'] = $folder;
+		}
+		return $policy;
 	}
 
 	/**
@@ -401,7 +441,7 @@ final class Free_Library_Local_Mount_Scan_Enumerator {
 	 * @param array<string,mixed> $request Raw request fields admitted by the owning operation.
 	 */
 	private function session_matches( $session, array $request ): bool {
-		return self::valid_session_descriptor( $session ) && self::TRAVERSAL_CONTRACT_VERSION === $session['traversal_contract_version'] && hash_equals( self::traversal_policy_fingerprint(), $session['traversal_policy_fingerprint'] ) && $session['scan_ref'] === $request['scan_ref'] && $this->source_uuid === $session['source_uuid'] && $this->configuration_generation === $session['source_configuration_generation'] && in_array( $session['lifecycle_state'], array( 'prepared', 'active' ), true ) && $request['expected_revision'] === $session['revision'] && hash_equals( $request['expected_cursor_fingerprint'], $session['cursor_fingerprint'] );
+		return self::valid_session_descriptor( $session ) && self::TRAVERSAL_CONTRACT_VERSION === $session['traversal_contract_version'] && hash_equals( self::traversal_policy_fingerprint( $this->folder ), $session['traversal_policy_fingerprint'] ) && $session['scan_ref'] === $request['scan_ref'] && $this->source_uuid === $session['source_uuid'] && $this->configuration_generation === $session['source_configuration_generation'] && in_array( $session['lifecycle_state'], array( 'prepared', 'active' ), true ) && $request['expected_revision'] === $session['revision'] && hash_equals( $request['expected_cursor_fingerprint'], $session['cursor_fingerprint'] );
 	}
 
 	/**
@@ -529,16 +569,50 @@ final class Free_Library_Local_Mount_Scan_Enumerator {
 	 *
 	 * @param array<array-key,mixed> $cursor Cursor fields supplied for admission.
 	 */
-	private static function valid_cursor( array $cursor ): bool {
-		if ( array_keys( $cursor ) !== array( 'schema_version', 'ordering', 'frames' ) || self::CURSOR_SCHEMA_VERSION !== $cursor['schema_version'] || 'bytewise-v1' !== $cursor['ordering'] || ! is_array( $cursor['frames'] ) || count( $cursor['frames'] ) > self::MAX_CURSOR_FRAMES ) {
+	private function valid_cursor( array $cursor ): bool {
+		if ( ! self::exact_keys( $cursor, array( 'schema_version', 'ordering', 'frames' ) ) || self::CURSOR_SCHEMA_VERSION !== $cursor['schema_version'] || 'bytewise-v1' !== $cursor['ordering'] || ! is_array( $cursor['frames'] ) || count( $cursor['frames'] ) > self::MAX_CURSOR_FRAMES ) {
 			return false;
 		}
 		foreach ( $cursor['frames'] as $index => $frame ) {
-			if ( ! is_array( $frame ) || array_keys( $frame ) !== array( 'directory', 'after_name_b64url' ) || ( 0 === $index ? null !== $frame['directory'] : ! Free_Library_Local_Mount_Allowlist::valid_locator( $frame['directory'] ) ) || ! self::valid_after_name( $frame['after_name_b64url'] ) ) {
+			if ( ! is_array( $frame ) || ! self::exact_keys( $frame, array( 'directory', 'after_name_b64url' ) ) || ! self::valid_after_name( $frame['after_name_b64url'] ) ) {
+				return false;
+			}
+			if ( 0 === $index ) {
+				if ( $frame['directory'] !== $this->folder ) {
+					return false;
+				}
+				continue;
+			}
+			if ( ! Free_Library_Local_Mount_Allowlist::valid_locator( $frame['directory'] ) || ( null !== $this->folder && ! self::under_folder( $frame['directory'], $this->folder ) ) ) {
 				return false;
 			}
 		}
 		return true;
+	}
+
+	/**
+	 * Compare exact key sets independently of canonical JSON key order.
+	 *
+	 * @param array<array-key,mixed> $value Candidate envelope.
+	 * @param array<int,string>      $expected Expected keys.
+	 * @return bool
+	 */
+	private static function exact_keys( array $value, array $expected ): bool {
+		$keys = array_keys( $value );
+		sort( $keys, SORT_STRING );
+		sort( $expected, SORT_STRING );
+		return $keys === $expected;
+	}
+
+	/**
+	 * Check whether a locator lies strictly beneath a base folder.
+	 *
+	 * @param string $locator Candidate root-relative locator.
+	 * @param string $folder  Base folder locator.
+	 * @return bool
+	 */
+	private static function under_folder( string $locator, string $folder ): bool {
+		return 0 === strpos( $locator, $folder . '/' ) && strlen( $locator ) > strlen( $folder ) + 1;
 	}
 
 	/**
@@ -568,12 +642,17 @@ final class Free_Library_Local_Mount_Scan_Enumerator {
 		if ( null !== $after && ! is_string( $after ) ) {
 			return null;
 		}
-		foreach ( $names as $name ) {
-			if ( null === $after || 0 < strcmp( $name, $after ) ) {
-				return $name;
+		$low  = 0;
+		$high = null === $after ? 0 : count( $names );
+		while ( $low < $high ) {
+			$middle = intdiv( $low + $high, 2 );
+			if ( 0 < strcmp( $names[ $middle ], $after ) ) {
+				$high = $middle;
+			} else {
+				$low = $middle + 1;
 			}
 		}
-		return null;
+		return $names[ $low ] ?? null;
 	}
 
 	/**

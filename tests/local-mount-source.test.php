@@ -229,6 +229,55 @@ local_mount_source_assert('conflict' === $replacementRace['state'] && null === $
 local_mount_source_assert(unlink($filePath), 'The replacement source file must be removed after the race test.');
 local_mount_source_assert(rename($originalPath, $filePath), 'The original source file must be restored after the race test.');
 
+$folderRoot = $temporaryRoot . '/books';
+local_mount_source_assert(mkdir($folderRoot, 0700), 'The folder source directory must be created.');
+local_mount_source_assert(false !== file_put_contents($folderRoot . '/inside.txt', 'inside bytes'), 'The inside folder file must be created.');
+$folderSource = new Free_Library_Local_Mount_Source($sourceId, 'Library', true, 7, 'library', $allowlist, static fn(): string => '2026-08-25 12:00:00', array(), 'books');
+local_mount_source_assert('ready' === $folderSource->readiness()['state'], 'A present folder under a ready root must be ready.');
+$insideReference = local_mount_source_reference($sourceId, 7, 'books/inside.txt');
+$insideStat = $folderSource->stat($insideReference);
+local_mount_source_assert('ok' === $insideStat['state'] && 'inside.txt' === $insideStat['observation']['display_name'], 'A folder source must stat a file under its folder.');
+$outsideReference = local_mount_source_reference($sourceId, 7, 'nested/reader.txt');
+$outsideStat = $folderSource->stat($outsideReference);
+local_mount_source_assert('denied' === $outsideStat['state'] && 'forbidden' === $outsideStat['reason_code'] && null === $outsideStat['observation'], 'A folder source must refuse stat outside its folder.');
+$prefixOutsideReference = local_mount_source_reference($sourceId, 7, 'books-other/inside.txt');
+local_mount_source_assert('denied' === $folderSource->stat($prefixOutsideReference)['state'], 'A folder prefix must end at a component boundary.');
+$outsideRead = $folderSource->open_read($outsideReference, $context);
+local_mount_source_assert('denied' === $outsideRead['state'] && 'forbidden' === $outsideRead['reason_code'] && null === $outsideRead['read_handle'], 'A folder source must refuse open_read outside its folder.');
+$insideRead = $folderSource->open_read($insideReference, $context);
+local_mount_source_assert('ok' === $insideRead['state'] && 'inside bytes' === stream_get_contents($insideRead['read_handle']), 'A folder source must read inside its folder.');
+fclose($insideRead['read_handle']);
+
+$linkDirectory = $temporaryRoot . '/linked-books';
+local_mount_source_assert(symlink($folderRoot, $linkDirectory), 'The disposable folder symlink must be created.');
+$linkedFolderSource = new Free_Library_Local_Mount_Source($sourceId, 'Library', true, 7, 'library', $allowlist, static fn(): string => '2026-08-25 12:00:00', array(), 'linked-books');
+local_mount_source_assert('ready' !== $linkedFolderSource->readiness()['state'], 'A folder reached through a symlink component must not be ready.');
+
+// A Nextcloud marker at, above or below the folder: files under it are read through WebDAV only.
+local_mount_source_assert(mkdir($folderRoot . '/shelf', 0700) && false !== file_put_contents($folderRoot . '/shelf/deep.txt', 'deep bytes'), 'The nested folder fixture must be created.');
+$shelfSource = new Free_Library_Local_Mount_Source($sourceId, 'Library', true, 7, 'library', $allowlist, static fn(): string => '2026-08-25 12:00:00', array(), 'books/shelf');
+$deepReference = local_mount_source_reference($sourceId, 7, 'books/shelf/deep.txt');
+local_mount_source_assert('ready' === $shelfSource->readiness()['state'] && 'ok' === $shelfSource->stat($deepReference)['state'], 'A nested folder without a marker must be ready.');
+foreach (array('.ncdata', '.ocdata') as $marker) {
+    local_mount_source_assert(false !== file_put_contents($folderRoot . '/' . $marker, ''), 'The marker must be created.');
+    foreach (array($folderSource, $shelfSource) as $markedSource) {
+        $markedReadiness = $markedSource->readiness();
+        local_mount_source_assert('incompatible' === $markedReadiness['state'] && 'forbidden' === $markedReadiness['reason_code'], 'A folder in or below a marked directory must not be ready.');
+    }
+    $markedStat = $shelfSource->stat($deepReference);
+    $markedRead = $shelfSource->open_read($deepReference, $context);
+    local_mount_source_assert('denied' === $markedStat['state'] && 'denied' === $markedRead['state'] && null === $markedRead['read_handle'], 'A file below a marked directory must not be read.');
+    local_mount_source_assert(unlink($folderRoot . '/' . $marker), 'The marker must be removed.');
+}
+local_mount_source_assert(false !== file_put_contents($folderRoot . '/shelf/.ncdata', ''), 'The lower marker must be created.');
+local_mount_source_assert('ready' === $folderSource->readiness()['state'] && 'ok' === $folderSource->stat($insideReference)['state'] && 'denied' === $folderSource->stat($deepReference)['state'], 'A marker below the folder must refuse only the files under it.');
+local_mount_source_assert(unlink($folderRoot . '/shelf/.ncdata') && unlink($folderRoot . '/shelf/deep.txt') && rmdir($folderRoot . '/shelf'), 'The nested folder fixture must be removed.');
+
+local_mount_source_assert(unlink($folderRoot . '/inside.txt'), 'The inside folder file must be removed.');
+local_mount_source_assert(rmdir($folderRoot), 'The folder source directory must be removed.');
+local_mount_source_assert('ready' !== $folderSource->readiness()['state'], 'Readiness must fail when the configured folder vanished.');
+local_mount_source_assert(unlink($linkDirectory), 'The disposable folder symlink must be removed.');
+
 $sourceCode = file_get_contents(dirname(__DIR__) . '/free-library/includes/core/class-free-library-local-mount-source.php');
 local_mount_source_assert(false !== $sourceCode, 'The local-mount source must be readable for source checks.');
 foreach (array('add_action(', 'add_filter(', 'register_rest_route(', '$wpdb', 'get_option(', 'update_option(', 'wp_remote_', 'RecursiveDirectoryIterator', 'Free_Library_Policy_Service', 'Free_Library_Local_Storage') as $forbidden) {

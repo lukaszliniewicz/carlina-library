@@ -11546,6 +11546,8 @@
           "operations": [
             "create",
             "read",
+            "read_configuration",
+            "list",
             "update"
           ],
           "actor_required": true,
@@ -11587,9 +11589,12 @@
             "path": "free-library/includes/core/class-free-library-local-mount-configuration-handler.php",
             "anchor": "Free_Library_Local_Mount_Configuration_Handler",
             "payload_fields": [
-              "mount_alias"
+              "mount_alias",
+              "folder"
             ],
-            "filesystem_access": false
+            "filesystem_access": false,
+            "whole_root_form": "mount_alias_only",
+            "folder_form": "mount_alias_and_relative_locator"
           },
           "allowlist": {
             "path": "free-library/includes/core/class-free-library-local-mount-allowlist.php",
@@ -11599,6 +11604,24 @@
             "cache_invalidation": "exact_path_before_each_security_probe",
             "directory_resolution": "fresh_component_walk_containment_and_identity_recheck",
             "writes": false
+          },
+          "roots_reader": {
+            "path": "free-library/includes/core/class-free-library-source-roots-reader.php",
+            "anchor": "Free_Library_Source_Roots_Reader",
+            "constant": "CARLINA_LIBRARY_SOURCE_ROOTS",
+            "refusals": [
+              "invalid_alias",
+              "invalid_path",
+              "root_unavailable",
+              "overlaps_abspath",
+              "overlaps_wp_content",
+              "overlaps_protected_storage",
+              "nextcloud_data_directory"
+            ],
+            "markers": [
+              ".ncdata",
+              ".ocdata"
+            ]
           },
           "source": {
             "path": "free-library/includes/core/class-free-library-local-mount-source.php",
@@ -11610,7 +11633,8 @@
             ],
             "discovery": "non_complete_sentinel_without_enumeration",
             "readiness": "in_memory_probe_only",
-            "policy_evaluation": false
+            "policy_evaluation": false,
+            "folder_confined": "stat_open_read_and_readiness_resolve_configured_folder"
           },
           "enumerator": {
             "path": "free-library/includes/core/class-free-library-local-mount-scan-enumerator.php",
@@ -11622,7 +11646,9 @@
             "cursor_frame_limit": 64,
             "output": "transport_free_observations_and_non_reversible_findings",
             "large_flat_directory_support": "separate_require_only_ready_spool_cursor_v3_consumer",
-            "policy_evaluation": false
+            "policy_evaluation": false,
+            "base_folder": "optional_initial_cursor_frame_and_policy_fingerprint",
+            "nextcloud_marker_policy": "listing_checked_before_emission_one_nextcloud_data_directory_finding"
           },
           "spool_binding": {
             "path": "free-library/includes/core/class-free-library-local-mount-spool-binding.php",
@@ -11644,8 +11670,22 @@
             "runtime_instantiation": "none",
             "transport_writers": []
           },
-          "runtime_instantiation": "none",
-          "handler_registration": "none",
+          "discovery_handler": {
+            "path": "free-library/includes/core/class-free-library-source-discovery-job-handler.php",
+            "anchor": "Free_Library_Source_Discovery_Job_Handler",
+            "job_pair": "source_discovery_v1",
+            "budget": "15_seconds_or_memory_budget",
+            "cursor_authority": "session_current_cursor",
+            "next_slice": "max_attempts_5_idempotent_payload",
+            "runtime_instantiation": "lazy_handler_factory_only"
+          },
+          "composition": {
+            "path": "free-library/includes/core/class-free-library-source-composition.php",
+            "anchor": "Free_Library_Source_Composition",
+            "runtime_instantiation": "lazy_cli_and_runner_trigger_factories_only"
+          },
+          "runtime_instantiation": "lazy_cli_and_runner_trigger_composition_only",
+          "handler_registration": "source_discovery_v1_through_runner_trigger_handler_factories",
           "transport_writers": []
         },
         "protected_scan_state": {
@@ -11665,9 +11705,22 @@
           "session_claim": "one_active_source_per_source_keyed_in_the_activating_update_with_legacy_null_key_and_stale_baseline_refusal",
           "unchanged_sighting": "batched_last_observed_update_without_an_entry_row",
           "double_sighting": "accepted_finding_entry_without_a_second_observed_entry",
+          "prepared_session_failure": "allowed_for_readiness_and_generation_refusal",
           "row_forms": [
             "observed_with_object",
             "finding_without_object"
+          ],
+          "finding_reasons": [
+            "invalid_utf8",
+            "locator_too_long",
+            "component_too_long",
+            "unsafe_locator",
+            "symlink",
+            "not_regular_file",
+            "unreadable",
+            "vanished",
+            "double_sighting",
+            "nextcloud_data_directory"
           ],
           "service": {
             "path": "free-library/includes/core/class-free-library-source-scan-store.php",
@@ -11682,6 +11735,7 @@
               "complete_session",
               "fail_session",
               "active_session",
+              "source_sessions",
               "unseen_objects",
               "review_status"
             ],
@@ -12566,7 +12620,7 @@
           "cron_registration": "listener_registered_by_trigger_register_hooks_on_free_library_run_durable_jobs",
           "cli_registration": "free-library_jobs_work_and_status_through_the_jobs_cli_class",
           "runtime_instantiation": "lazy_inside_trigger_callback_and_cli_jobs_worker_only_when_source_schema_verified_v12",
-          "handler_registration": "explicit_handler_factory_list_ships_empty",
+          "handler_registration": "explicit_handler_factory_list_registers_source_discovery",
           "fallback_wake": "ensured_once_before_first_due_claim_at_now_plus_lease_plus_30_never_removed_by_settlement",
           "scheduling_failure": "failed_arming_claims_nothing_state_unavailable_reason_scheduling_failed_and_failed_replacement_restores_old_timestamp_reporting_when_no_event_pending"
         },
@@ -12592,7 +12646,7 @@
           "cron_hook": "free_library_run_durable_jobs",
           "advisory_lock": "shared_non_blocking_mysql_named_lock_for_tick_and_cli_waiting_60_seconds_held_through_settlement_scoped_to_site_table_prefix_blog_and_database",
           "composition": "lazy_store_registry_executor_and_runner_only_when_source_schema_verified_v12",
-          "handler_factories": "empty",
+          "handler_factories": "source_discovery_v1_lazy_factory_with_lazy_enqueue_port",
           "wake_schedule": "one_event_at_earliest_or_now_or_unavailable_retry_300_moved_earlier_or_restoring_on_failure_never_removed_by_settlement",
           "runtime_instantiation": "static_registration_and_lazy_callback_composition_only"
         },
@@ -15837,6 +15891,26 @@
           ]
         },
         "default_posture": "work runs the bounded durable-job worker loop only when the source schema is verified at version 12 and prints its finite counts; status prints bounded job counts by kind and state; neither runs without the verified schema.",
+        "status": "verified"
+      },
+      {
+        "command": "sources",
+        "method": "Free_Library_Sources_CLI",
+        "source": {
+          "path": "free-library/includes/class-free-library-sources-cli.php",
+          "anchor": "Free_Library_Sources_CLI"
+        },
+        "arguments": {
+          "positional": [
+            "operation: add-folder|list|scan|status",
+            "add-folder --alias=<alias> --label=<label> [--folder=<path>]",
+            "scan|status <source-id>"
+          ],
+          "flags": [
+            "--user (required for add-folder and scan; manage_options for add-folder)"
+          ]
+        },
+        "default_posture": "add-folder creates a local_mount source under a configured root; list prints accepted and refused root aliases with reasons and redacted sources; scan joins an active session or creates one, enqueues the first slice and wakes the runner; status prints latest sessions; all refuse until schema 12 is verified.",
         "status": "verified"
       }
     ]

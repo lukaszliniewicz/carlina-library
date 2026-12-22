@@ -144,6 +144,7 @@ php_tests=(
   tests/local-mount-ready-spool-scan-enumerator.test.php
   tests/local-mount-scan-enumerator.test.php
   tests/local-mount-source.test.php
+  tests/source-roots-reader.test.php
   tests/direct-source-admission-contract.test.php
   tests/direct-source-registry.test.php
   tests/direct-source-delivery-proof-contract.test.php
@@ -158,6 +159,8 @@ php_tests=(
   tests/durable-job-executor.test.php
   tests/durable-job-runner.test.php
   tests/durable-job-runner-trigger.test.php
+  tests/source-discovery-handler.test.php
+  tests/sources-cli.test.php
   tests/supervised-php-child-protocol.test.php
   tests/supervised-php-child-runner.test.php
   tests/managed-copy-job-contract.test.php

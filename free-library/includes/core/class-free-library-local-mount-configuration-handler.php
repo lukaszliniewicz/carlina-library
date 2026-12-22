@@ -19,8 +19,11 @@ if ( ! interface_exists( 'Free_Library_Source_Configuration_Handler' ) ) {
 if ( ! class_exists( 'Free_Library_Source_Canonical_JSON' ) ) {
 	require_once __DIR__ . '/class-free-library-source-canonical-json.php';
 }
+if ( ! class_exists( 'Free_Library_Local_Mount_Allowlist' ) ) {
+	require_once __DIR__ . '/class-free-library-local-mount-allowlist.php';
+}
 
-/** Validate the alias-only configuration for the local-mount source type. */
+/** Validate the alias and optional folder configuration for the local-mount source type. */
 final class Free_Library_Local_Mount_Configuration_Handler implements Free_Library_Source_Configuration_Handler {
 	/** Source-type identifier handled by this configuration contract. */
 	const SOURCE_TYPE = 'local_mount';
@@ -38,13 +41,23 @@ final class Free_Library_Local_Mount_Configuration_Handler implements Free_Libra
 	}
 
 	/**
-	 * Normalize the exact alias-only configuration envelope.
+	 * Normalize the exact alias or alias-plus-folder configuration envelope.
 	 *
-	 * @param array<string,mixed> $candidate Candidate exact alias-only configuration.
+	 * @param array<string,mixed> $candidate Candidate exact configuration.
 	 * @return array<string,mixed> Accepted canonical payload or a finite rejection result.
 	 */
 	public function normalize( array $candidate ): array {
-		if ( array( 'mount_alias' ) !== array_keys( $candidate ) || ! self::valid_alias( $candidate['mount_alias'] ) ) {
+		$keys = array_keys( $candidate );
+		sort( $keys, SORT_STRING );
+		$whole_root = array( 'mount_alias' );
+		$folder     = array( 'folder', 'mount_alias' );
+		if ( ( $whole_root !== $keys && $folder !== $keys ) || ! self::valid_alias( $candidate['mount_alias'] ?? null ) ) {
+			return array(
+				'state'  => 'rejected',
+				'reason' => 'invalid_configuration',
+			);
+		}
+		if ( $folder === $keys && ! Free_Library_Local_Mount_Allowlist::valid_locator( $candidate['folder'] ) ) {
 			return array(
 				'state'  => 'rejected',
 				'reason' => 'invalid_configuration',

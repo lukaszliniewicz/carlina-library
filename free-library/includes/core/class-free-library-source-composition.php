@@ -1,0 +1,170 @@
+<?php
+/**
+ * Lazy production composition for server-folder source discovery.
+ *
+ * Every constructor runs only inside an explicit CLI command or durable-job
+ * handler factory; normal bootstrap requires this declaration without calling
+ * it. The composition owns no global state and builds one dependency graph per
+ * worker invocation.
+ *
+ * @package FreeLibrary
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Compose the protected source services used by server-folder discovery.
+ */
+final class Free_Library_Source_Composition {
+	/**
+	 * Compose the deployment roots reader from the wp-config constant.
+	 *
+	 * @return Free_Library_Source_Roots_Reader
+	 */
+	public static function roots_reader(): Free_Library_Source_Roots_Reader {
+		if ( ! class_exists( 'Free_Library_Source_Roots_Reader', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-roots-reader.php';
+		}
+		return Free_Library_Source_Roots_Reader::production();
+	}
+
+	/**
+	 * Compose the allowlist from accepted deployment roots.
+	 *
+	 * @param Free_Library_Source_Roots_Reader $reader Roots reader.
+	 * @return Free_Library_Local_Mount_Allowlist
+	 */
+	public static function allowlist( Free_Library_Source_Roots_Reader $reader ): Free_Library_Local_Mount_Allowlist {
+		if ( ! class_exists( 'Free_Library_Local_Mount_Allowlist', false ) ) {
+			require_once __DIR__ . '/class-free-library-local-mount-allowlist.php';
+		}
+		return new Free_Library_Local_Mount_Allowlist( $reader->accepted_roots() );
+	}
+
+	/**
+	 * Compose the immutable source configuration store for local mounts.
+	 *
+	 * @return Free_Library_Source_Configuration_Store
+	 */
+	public static function configuration_store(): Free_Library_Source_Configuration_Store {
+		if ( ! class_exists( 'Free_Library_Source_Canonical_JSON', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-canonical-json.php';
+		}
+		if ( ! interface_exists( 'Free_Library_Source_Configuration_Handler', false ) ) {
+			require_once __DIR__ . '/interface-free-library-source-configuration-handler.php';
+		}
+		if ( ! class_exists( 'Free_Library_Local_Mount_Allowlist', false ) ) {
+			require_once __DIR__ . '/class-free-library-local-mount-allowlist.php';
+		}
+		if ( ! class_exists( 'Free_Library_Local_Mount_Configuration_Handler', false ) ) {
+			require_once __DIR__ . '/class-free-library-local-mount-configuration-handler.php';
+		}
+		if ( ! class_exists( 'Free_Library_Source_Configuration_Handler_Registry', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-configuration-handler-registry.php';
+		}
+		if ( ! class_exists( 'Free_Library_Source_Boundary_Storage', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-boundary-storage.php';
+		}
+		if ( ! class_exists( 'Free_Library_Source_Boundary_Migration', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-boundary-migration.php';
+		}
+		if ( ! class_exists( 'Free_Library_Source_Configuration_Store', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-configuration-store.php';
+		}
+		$handlers = new Free_Library_Source_Configuration_Handler_Registry( array( new Free_Library_Local_Mount_Configuration_Handler() ) );
+		return new Free_Library_Source_Configuration_Store( $handlers );
+	}
+
+	/**
+	 * Compose the protected source registry.
+	 *
+	 * @return Free_Library_Source_Registry
+	 */
+	public static function source_registry(): Free_Library_Source_Registry {
+		if ( ! interface_exists( 'Free_Library_Source_Secret_Key_Provider', false ) ) {
+			require_once __DIR__ . '/interface-free-library-source-secret-key-provider.php';
+		}
+		if ( ! class_exists( 'Free_Library_Unconfigured_Source_Secret_Key_Provider', false ) ) {
+			require_once __DIR__ . '/class-free-library-unconfigured-source-secret-key-provider.php';
+		}
+		if ( ! class_exists( 'Free_Library_Source_Secret_Crypto', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-secret-crypto.php';
+		}
+		if ( ! class_exists( 'Free_Library_Source_Secret_Store', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-secret-store.php';
+		}
+		if ( ! class_exists( 'Free_Library_Source_Registry', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-registry.php';
+		}
+		$configuration = self::configuration_store();
+		$crypto        = new Free_Library_Source_Secret_Crypto( new Free_Library_Unconfigured_Source_Secret_Key_Provider() );
+		$secrets       = new Free_Library_Source_Secret_Store( $crypto );
+		return new Free_Library_Source_Registry(
+			$configuration,
+			$secrets,
+			null,
+			null,
+			static function (): array {
+				return Free_Library_Source_Boundary_Migration::verify();
+			}
+		);
+	}
+
+	/**
+	 * Compose the protected scan store when the database port is present.
+	 *
+	 * @return Free_Library_Source_Scan_Store|null
+	 */
+	public static function scan_store(): ?Free_Library_Source_Scan_Store {
+		global $wpdb;
+		if ( ! is_object( $wpdb ) || ! isset( $wpdb->prefix ) || ! is_string( $wpdb->prefix ) || '' === $wpdb->prefix ) {
+			return null;
+		}
+		if ( ! class_exists( 'Free_Library_Source_Scan_Store', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-scan-store.php';
+		}
+		if ( ! class_exists( 'Free_Library_Source_Boundary_Migration', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-boundary-migration.php';
+		}
+		return new Free_Library_Source_Scan_Store(
+			$wpdb,
+			$wpdb->prefix,
+			static function (): array {
+				return Free_Library_Source_Boundary_Migration::verify();
+			}
+		);
+	}
+
+	/**
+	 * Compose the discovery job handler with the supplied enqueue port.
+	 *
+	 * @param callable $enqueue             Callable enqueueing the next durable job command.
+	 * @param int|null $memory_budget_bytes Slice memory budget in bytes.
+	 * @return Free_Library_Durable_Job_Handler
+	 * @throws RuntimeException When the database or roots composition is unavailable.
+	 */
+	public static function discovery_handler( callable $enqueue, ?int $memory_budget_bytes = null ): Free_Library_Durable_Job_Handler {
+		if ( ! class_exists( 'Free_Library_Source_Discovery_Job_Handler', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-discovery-job-handler.php';
+		}
+		$roots      = self::roots_reader();
+		$allowlist  = self::allowlist( $roots );
+		$registry   = self::source_registry();
+		$scan_store = self::scan_store();
+		if ( null === $scan_store ) {
+			throw new RuntimeException( 'Source discovery composition requires the database port.' );
+		}
+		return new Free_Library_Source_Discovery_Job_Handler(
+			$roots,
+			$allowlist,
+			$registry,
+			$scan_store,
+			$enqueue,
+			null,
+			null,
+			$memory_budget_bytes
+		);
+	}
+}

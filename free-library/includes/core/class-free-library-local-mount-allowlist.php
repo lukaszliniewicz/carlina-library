@@ -16,6 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Validate configured roots and resolve contained local-mount paths. */
 final class Free_Library_Local_Mount_Allowlist {
+	/** Files that mark a Nextcloud data directory, current and older name. */
+	const NEXTCLOUD_MARKERS = array( '.ncdata', '.ocdata' );
+
 	/** Maximum byte length of a configured absolute root path. */
 	const MAX_PATH_BYTES = 4096;
 	/** Maximum byte length of a root-relative locator. */
@@ -274,6 +277,35 @@ final class Free_Library_Local_Mount_Allowlist {
 			'path'           => $canonical,
 			'directory_stat' => $canonical_stat,
 		);
+	}
+
+	/**
+	 * Report whether the root, or any directory from it down to the given one,
+	 * is a Nextcloud data directory. Such files are read through WebDAV only.
+	 *
+	 * Callers ask once per folder or file. The resolvers do not, since a scan
+	 * calls them several times per entry and checks each listing itself.
+	 *
+	 * @param string      $alias     Deployment alias.
+	 * @param string|null $directory Root-relative directory locator, or null for the root.
+	 * @return bool True when a marker is found, or when the request is invalid.
+	 */
+	public function in_nextcloud_data_directory( string $alias, ?string $directory ): bool {
+		if ( ! isset( $this->roots[ $alias ] ) || ( null !== $directory && ! self::valid_locator( $directory ) ) ) {
+			return true;
+		}
+		$current = rtrim( $this->roots[ $alias ], '/' );
+		$parts   = null === $directory ? array() : explode( '/', $directory );
+		do {
+			foreach ( self::NEXTCLOUD_MARKERS as $marker ) {
+				if ( is_array( $this->fresh_call( 'lstat', $current . '/' . $marker ) ) ) {
+					return true;
+				}
+			}
+			$part     = array_shift( $parts );
+			$current .= '/' . $part;
+		} while ( null !== $part );
+		return false;
 	}
 
 	/**

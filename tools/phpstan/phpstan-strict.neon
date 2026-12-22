@@ -300,6 +300,11 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-source-canonical-json.php
 		- ../../free-library/includes/core/class-free-library-source-scalar-contract.php
 		- ../../free-library/includes/core/class-free-library-source-scan-store.php
+		- ../../free-library/includes/core/class-free-library-source-roots-reader.php
+		- ../../free-library/includes/core/class-free-library-unconfigured-source-secret-key-provider.php
+		- ../../free-library/includes/core/class-free-library-source-composition.php
+		- ../../free-library/includes/core/class-free-library-source-discovery-job-handler.php
+		- ../../free-library/includes/class-free-library-sources-cli.php
 		- ../../free-library/includes/core/class-free-library-source-link-store.php
 		- ../../free-library/includes/core/class-free-library-source-folder-store.php
 		- ../../free-library/includes/core/class-free-library-source-scan-spool-store.php
