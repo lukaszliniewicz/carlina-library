@@ -191,17 +191,18 @@ final class Free_Library_Source_HTTP implements Free_Library_Source_HTTP_Port {
 			$pinned[] = str_contains( $address, ':' ) ? '[' . $address . ']' : $address;
 		}
 		$options = array(
-			CURLOPT_FOLLOWLOCATION   => false,
-			CURLOPT_SSL_VERIFYPEER   => true,
-			CURLOPT_SSL_VERIFYHOST   => 2,
-			// Nothing is decoded: after a decoding error WordPress would send the request again.
-			CURLOPT_ENCODING         => null,
-			CURLOPT_NOPROGRESS       => false,
-			CURLOPT_XFERINFOFUNCTION => static function ( $handle ) use ( $inspect, $state ): int {
+			CURLOPT_FOLLOWLOCATION        => false,
+			CURLOPT_SSL_VERIFYPEER        => true,
+			CURLOPT_SSL_VERIFYHOST        => 2,
+			CURLOPT_ENCODING              => 'identity',
+			// After a decoding error WordPress would send the request again.
+			CURLOPT_HTTP_CONTENT_DECODING => false,
+			CURLOPT_NOPROGRESS            => false,
+			CURLOPT_XFERINFOFUNCTION      => static function ( $handle ) use ( $inspect, $state ): int {
 				$inspect( $handle );
 				return null === $state->stop ? 0 : 1;
 			},
-			CURLOPT_WRITEFUNCTION    => static function ( $handle, string $chunk ) use ( $inspect, $max_bytes, $state ): int {
+			CURLOPT_WRITEFUNCTION         => static function ( $handle, string $chunk ) use ( $inspect, $max_bytes, $state ): int {
 				$length = strlen( $chunk );
 				$inspect( $handle );
 				if ( null !== $state->stop ) {
