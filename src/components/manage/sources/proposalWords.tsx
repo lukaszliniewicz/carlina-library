@@ -64,6 +64,24 @@ export function ItemLink({ item }: { item: ItemRef }) {
     );
 }
 
+/** What a detail is called in the middle of a sentence. */
+function detailName(field: string): string {
+    switch (field) {
+        case 'title':
+            return __('title', 'free-library');
+        case 'authors':
+            return __('authors', 'free-library');
+        case 'published':
+            return __('year', 'free-library');
+        case 'language':
+            return __('language', 'free-library');
+        case 'publisher':
+            return __('publisher', 'free-library');
+        default:
+            return field;
+    }
+}
+
 const matchLead = (match: Match): string =>
     ({
         isbn: __('Perhaps in the Library, same ISBN:', 'free-library'),
@@ -187,6 +205,15 @@ export function remarks(
         lines.push({
             key: 'title',
             line: __('Title taken from the file name', 'free-library'),
+        });
+    if (row.looked_up.length)
+        lines.push({
+            key: 'looked up',
+            line: sprintf(
+                /* translators: %s: list of details, such as "authors, year". */
+                __('Looked up online: %s', 'free-library'),
+                row.looked_up.map(detailName).join(', '),
+            ),
         });
     if (!row.authors.length && !row.edited.includes('authors'))
         lines.push({ key: 'authors', line: __('No author found', 'free-library') });
