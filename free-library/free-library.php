@@ -197,6 +197,8 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/trait-free-library-source-job.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-discovery-job-handler.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-analysis-job-handler.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-catalogue-work-matcher.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-matching-job-handler.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-catalogue-asset-binding-contract.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-managed-blob-cleanup-request-contract.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-locked-journal-database.php';

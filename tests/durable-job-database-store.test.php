@@ -576,7 +576,7 @@ durable_job_store_assert( 'failed' === $stale_result['state'] && 'stale_generati
 
 $handler_calls = array();
 foreach ( $handlers as $handler ) { $handler_calls[] = $handler->handle_calls; }
-durable_job_store_assert( array( 0, 0, 0, 0, 0 ) === $handler_calls, 'The store must never execute a handler.' );
+durable_job_store_assert( array( 0, 0, 0, 0, 0, 0 ) === $handler_calls, 'The store must never execute a handler.' );
 
 $exact_reuse = $store->enqueue( $blob_command );
 durable_job_store_assert( 'ok' === $exact_reuse['state'] && $exact_reuse['job_envelope']['job_id'] === $result['job_envelope']['job_id'], 'Exact duplicate command must reuse without a second write.' );

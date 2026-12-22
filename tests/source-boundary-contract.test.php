@@ -341,6 +341,7 @@ source_boundary_contract_assert(
         'job_recovery_request.limit' => 25,
         'job_payload.source_discovery.batch_limit' => 100,
         'job_payload.source_analysis.batch_limit' => 100,
+        'job_payload.source_matching.batch_limit' => 100,
         'enforcement' => 'reject_out_of_range_never_clamp',
     ) === $schema['batch_limits'],
     'Every batch-bearing schema-v1 field must have an exact maximum and reject rather than clamp.'
@@ -753,12 +754,12 @@ foreach ($payloadSchemas as $jobKind => $versions) {
             );
         }
     }
-    if ('source_discovery' === $jobKind || 'source_analysis' === $jobKind) {
+    if ('source_discovery' === $jobKind || 'source_analysis' === $jobKind || 'source_matching' === $jobKind) {
         $oversizedPayload = $validPayload;
         $oversizedPayload['batch_limit'] = 101;
         source_boundary_contract_assert(
             !source_boundary_contract_payload_conforms($fieldTypes, $oversizedPayload, $forbiddenDurableFields),
-            'Source discovery and analysis payloads must reject the schema-v1 maximum plus one rather than silently clamp it.'
+            'Source discovery, analysis and matching payloads must reject the schema-v1 maximum plus one rather than silently clamp it.'
         );
     }
     $missingFieldPayload = $validPayload;
@@ -809,7 +810,7 @@ source_boundary_contract_assert(
     array(
         'source_id_type' => 'lowercase_rfc4122_uuid',
         'source_configuration_generation_type' => 'positive_int',
-        'required_for' => array('source_discovery', 'source_analysis', 'source_observation', 'blob_import'),
+        'required_for' => array('source_discovery', 'source_analysis', 'source_matching', 'source_observation', 'blob_import'),
         'forbidden_for' => array('blob_cleanup'),
         'persistence' => 'resolve_uuid_to_numeric_relation_and_reproject_uuid',
         'enqueue_guard' => 'exact_current_source_configuration_generation',

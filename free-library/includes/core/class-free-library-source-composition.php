@@ -1,6 +1,6 @@
 <?php
 /**
- * Lazy production composition for server-folder source discovery and analysis.
+ * Lazy production composition for server-folder source discovery, analysis and matching.
  *
  * Every constructor runs only inside an explicit CLI command or durable-job
  * handler factory; normal bootstrap requires this declaration without calling
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Compose the protected source services used by server-folder discovery and analysis.
+ * Compose the protected source services used by server-folder discovery, analysis and matching.
  */
 final class Free_Library_Source_Composition {
 	/**
@@ -240,6 +240,35 @@ final class Free_Library_Source_Composition {
 			},
 			$registry,
 			$analysis_store,
+			$enqueue,
+			null,
+			null,
+			$memory_budget_bytes
+		);
+	}
+
+	/**
+	 * Compose the matching job handler with the supplied enqueue port.
+	 *
+	 * @param callable $enqueue             Callable enqueueing the next durable job command.
+	 * @param int|null $memory_budget_bytes Slice memory budget in bytes.
+	 * @return Free_Library_Durable_Job_Handler
+	 * @throws RuntimeException When the database composition is unavailable.
+	 */
+	public static function matching_handler( callable $enqueue, ?int $memory_budget_bytes = null ): Free_Library_Durable_Job_Handler {
+		global $wpdb;
+		if ( ! class_exists( 'Free_Library_Source_Matching_Job_Handler', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-matching-job-handler.php';
+		}
+		$registry       = self::source_registry();
+		$proposal_store = self::proposal_store();
+		if ( null === $proposal_store ) {
+			throw new RuntimeException( 'Source matching composition requires the database port.' );
+		}
+		return new Free_Library_Source_Matching_Job_Handler(
+			$registry,
+			$proposal_store,
+			new Free_Library_Catalogue_Work_Matcher( $wpdb, $wpdb->prefix ),
 			$enqueue,
 			null,
 			null,
