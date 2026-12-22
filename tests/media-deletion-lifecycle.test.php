@@ -2924,4 +2924,57 @@ ini_set( 'error_log', $media_previous_log ); // phpcs:ignore WordPress.PHP.IniSe
 unlink( $media_log ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Remove the private synthetic diagnostic file.
 $GLOBALS['wpdb'] = $media_previous_db; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restore the isolated fixture double only.
 
+// phpcs:disable Generic.Files.OneObjectStructurePerFile.MultipleFound -- One further double for the source-link tables.
+/** A site with the source link tables installed. */
+class Deletion_Link_DB extends FL_Deletion_DB {
+	/** @var bool Whether the link delete fails. */
+	public $link_delete_fails = false;
+
+	public function get_results( $query, $output = null ) {
+		return str_starts_with( $query, 'SHOW TABLES LIKE' ) ? array( array( 'table' => 'links' ) ) : parent::get_results( $query, $output );
+	}
+
+	public function query( $query ) {
+		if ( str_starts_with( $query, 'DELETE FROM wp_free_library_source_link' ) ) {
+			$this->operations[] = array( 'link_delete', $query, $this->transaction_active );
+			$this->last_error   = $this->link_delete_fails ? 'failed' : '';
+			return $this->link_delete_fails ? false : 1;
+		}
+		return parent::query( $query );
+	}
+}
+// phpcs:enable Generic.Files.OneObjectStructurePerFile.MultipleFound
+$linked_previous_db                                                 = $GLOBALS['wpdb'];
+$GLOBALS['deletion_options']['free_library_source_boundary_schema'] = array( 'ready' );
+foreach ( array( false, true ) as $link_delete_fails ) {
+	$link_db                    = new Deletion_Link_DB();
+	$link_db->link_delete_fails = $link_delete_fails;
+	$link_db->versions          = array(
+		1 => array(
+			'id'                => 1,
+			'item_id'           => 10,
+			'author_id'         => 7,
+			'file_type'         => 'application/pdf',
+			'source_type'       => 'source_object',
+			'source_value'      => '00000000-0000-4000-8000-000000000001',
+			'provider_managed'  => 0,
+			'source_version_id' => null,
+			'source_metadata'   => null,
+			'readiness_status'  => 'ready',
+			'is_primary'        => 1,
+		),
+	);
+	$GLOBALS['wpdb']            = $link_db; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Isolated fixture double.
+	$link_result                = $media->delete_versions( array( 1 ), 10 );
+	$link_deletes               = array_values( array_filter( $link_db->operations, static fn( $row ) => 'link_delete' === $row[0] ) );
+	if ( $link_delete_fails ) {
+		deletion_assert( is_wp_error( $link_result ) && 'library_version_link_delete_failed' === $link_result->get_error_code() && isset( $link_db->versions[1] ) && 'ready' === $link_db->versions[1]['readiness_status'], 'A link that cannot be removed keeps its version.' );
+		continue;
+	}
+	deletion_assert( true === $link_result && ! isset( $link_db->versions[1] ), 'A linked version is deleted like any other.' );
+	deletion_assert( 2 === count( $link_deletes ) && str_contains( $link_deletes[0][1], 'source_link_events' ) && str_starts_with( $link_deletes[1][1], 'DELETE FROM wp_free_library_source_links ' ) && true === $link_deletes[0][2] && true === $link_deletes[1][2], 'Its link and history go inside the deletion transaction.' );
+}
+$GLOBALS['wpdb'] = $linked_previous_db; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restore the fixture double.
+unset( $GLOBALS['deletion_options']['free_library_source_boundary_schema'] );
+
 fwrite( STDOUT, "Media deletion lifecycle tests passed.\n" );

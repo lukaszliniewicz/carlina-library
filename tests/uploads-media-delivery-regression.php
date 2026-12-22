@@ -981,6 +981,43 @@ function uploads_media_delivery_remove_tree( $path ) {
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-policy-service.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/rest-api/class-free-library-rest-uploads-controller.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/rest-api/class-free-library-rest-media-controller.php';
+require_once __DIR__ . '/fixtures/linked-file-fixture.php';
+
+function get_transient( $key ) {
+	return $GLOBALS['uploads_media_delivery_transients'][ $key ] ?? false;
+}
+function set_transient( $key, $value, $seconds ) {
+	$GLOBALS['uploads_media_delivery_transients'][ $key ] = $value;
+	return true;
+}
+
+/**
+ * A linked version on real files, with the controller reading through the fixture.
+ *
+ * @param string $state File state to set up.
+ * @return array{0:Free_Library_REST_Uploads_Controller,1:Linked_Fixture}
+ */
+function uploads_media_delivery_linked( $state = 'ok' ) {
+	$fixture                          = new Linked_Fixture();
+	$fixture->link['item_version_id'] = 91;
+	if ( 'changed' === $state ) {
+		$fixture->write( 'other bytes', 1700000900 );
+	} elseif ( 'empty' === $state ) {
+		$fixture->write( '' );
+		$fixture->accept();
+		$fixture->link['item_version_id'] = 91;
+	} elseif ( 'missing' === $state ) {
+		unlink( $fixture->path() );
+	} elseif ( 'unavailable' === $state ) {
+		$fixture->configuration['folder'] = 'elsewhere';
+	}
+	$version               = $GLOBALS['uploads_media_delivery_version'];
+	$version->source_type  = 'source_object';
+	$version->source_value = LINKED_UUID;
+	$controller            = new Free_Library_REST_Uploads_Controller();
+	( new ReflectionProperty( Free_Library_REST_Downloads_Controller::class, 'linked_files' ) )->setValue( $controller, $fixture->service() );
+	return array( $controller, $fixture );
+}
 
 if ( '--delivery' === ( $argv[1] ?? '' ) ) {
 	$root         = (string) ( $argv[2] ?? '' );
@@ -1087,6 +1124,7 @@ if ( '--delivery' === ( $argv[1] ?? '' ) ) {
 	if ( '' !== $range ) {
 		$_SERVER['HTTP_RANGE'] = $range;
 	}
+	$delivery_controller = str_starts_with( $source, 'linked' ) ? uploads_media_delivery_linked( 'linked-empty' === $source ? 'empty' : 'ok' )[0] : new Free_Library_REST_Uploads_Controller();
 	register_shutdown_function(
 		static function () {
 			if ( '' !== $GLOBALS['uploads_media_delivery_redirect'] ) {
@@ -1100,7 +1138,7 @@ if ( '--delivery' === ( $argv[1] ?? '' ) ) {
 			echo '|status:' . (int) $GLOBALS['uploads_media_delivery_status'];
 		}
 	);
-	$response = ( new Free_Library_REST_Uploads_Controller() )->download_encrypted_file(
+	$response = $delivery_controller->download_encrypted_file(
 		new Uploads_Media_Delivery_Request(
 			array(
 				'type' => 'version',
@@ -2355,5 +2393,31 @@ foreach (
 	uploads_media_delivery_assert( ( $case[1] ? 1 : 0 ) === count( $GLOBALS['uploads_media_delivery_cookie_reads'] ), 'session-download-fetch-metadata-' . $label . '-cookie-read-only-when-honoured' );
 }
 uploads_media_delivery_reset( $root );
+
+// A file that stays in its source.
+$linked_bytes = "%PDF-1.7 accepted content\n";
+foreach (
+	array(
+		'whole'         => array( 'GET', '', $linked_bytes . '|status:200' ),
+		'range'         => array( 'GET', 'bytes=5-7', '1.7|status:206' ),
+		'unsatisfiable' => array( 'GET', 'bytes=500-', '|status:416' ),
+		'head'          => array( 'HEAD', '', '|status:200' ),
+	) as $label => list( $method, $range, $expected )
+) {
+	uploads_media_delivery_assert( $expected === uploads_media_delivery_run_child( array( '--delivery', $root, 'linked', '0', $method, $range ) ), 'download-linked-' . $label );
+}
+uploads_media_delivery_assert( '|status:200' === uploads_media_delivery_run_child( array( '--delivery', $root, 'linked-empty', '0', 'GET', '' ) ), 'download-linked-empty-file' );
+uploads_media_delivery_assert( '|status:416' === uploads_media_delivery_run_child( array( '--delivery', $root, 'linked-empty', '0', 'GET', 'bytes=0-0' ) ), 'download-linked-empty-file-has-no-range' );
+$linked_request = new Uploads_Media_Delivery_Request( array( 'type' => 'version', 'id' => 91 ) );
+foreach ( array( 'changed' => array( 'library_file_changed', 409 ), 'missing' => array( 'library_file_missing', 404 ), 'unavailable' => array( 'library_file_unavailable', 503 ) ) as $state => list( $code, $status ) ) {
+	uploads_media_delivery_reset( $root );
+	list( $linked_controller ) = uploads_media_delivery_linked( $state );
+	$refused                   = $linked_controller->download_encrypted_file( $linked_request );
+	uploads_media_delivery_assert( is_wp_error( $refused ) && $code === $refused->get_error_code() && $status === $refused->get_error_data()['status'], 'download-linked-refuses-' . $state );
+}
+uploads_media_delivery_reset( $root );
+list( $linked_controller, $linked_fixture ) = uploads_media_delivery_linked();
+$GLOBALS['uploads_media_delivery_item']->visibility = 'private';
+uploads_media_delivery_assert( true !== $linked_controller->check_download_permissions( $linked_request ) && 0 === $linked_fixture->link_reads, 'download-linked-access-is-checked-before-the-file' );
 
 echo 'Uploads/Media delivery regression tests passed (' . (int) $GLOBALS['uploads_media_delivery_assertions'] . " assertions).\n";

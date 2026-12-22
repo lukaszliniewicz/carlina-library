@@ -659,9 +659,9 @@ function reader_delivery_run_stream_child( $fixture_path, $range = '', $mode = '
         1 => array( 'pipe', 'w' ),
         2 => array( 'pipe', 'w' ),
     );
-    $switch = 'drive-encrypted' === $mode
+    $switch = 'linked' === $mode ? '--stream-linked' : ( 'drive-encrypted' === $mode
         ? '--stream-drive-encrypted'
-        : ( 'drive' === $mode ? '--stream-drive' : ( 'inline' === $mode ? '--stream-inline-local' : '--stream-local' ) );
+        : ( 'drive' === $mode ? '--stream-drive' : ( 'inline' === $mode ? '--stream-inline-local' : '--stream-local' ) ) );
     $process = proc_open(
         array( PHP_BINARY, __FILE__, $switch, (string) $fixture_path, (string) $range, (string) $fault ),
         $descriptors,
@@ -799,6 +799,42 @@ require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-li
 require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-pdf-outline-extractor.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-version-navigation-service.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/rest-api/class-free-library-rest-reader-controller.php';
+require_once __DIR__ . '/fixtures/linked-file-fixture.php';
+
+/**
+ * A linked version on real files, with the controller reading through the fixture.
+ *
+ * @param string $state File state to set up.
+ * @return array{0:Free_Library_REST_Reader_Controller,1:Linked_Fixture}
+ */
+function reader_delivery_linked( $state = 'ok' ) {
+	$fixture = new Linked_Fixture();
+	if ( 'changed' === $state ) {
+		$fixture->write( 'other bytes', 1700000900 );
+	} elseif ( 'missing' === $state ) {
+		unlink( $fixture->path() );
+	} elseif ( 'unavailable' === $state ) {
+		$fixture->configuration['folder'] = 'elsewhere';
+	}
+	reader_delivery_reset( null, reader_delivery_version( array( 'source_type' => 'source_object', 'source_value' => LINKED_UUID ) ) );
+	$controller = new Free_Library_REST_Reader_Controller();
+	( new ReflectionProperty( $controller, 'linked_files' ) )->setValue( $controller, $fixture->service() );
+	return array( $controller, $fixture );
+}
+
+if ( '--stream-linked' === ( $argv[1] ?? '' ) ) {
+	list( $controller ) = reader_delivery_linked();
+	if ( '' !== ( $argv[3] ?? '' ) ) {
+		$_SERVER['HTTP_RANGE'] = $argv[3];
+	}
+	register_shutdown_function(
+		static function () {
+			echo '|status:' . (int) $GLOBALS['reader_delivery_last_status'];
+		}
+	);
+	$controller->stream_reader_asset( new Reader_Delivery_Request( array( 'id' => 111 ), array( 'media_cap' => Free_Library_Media_Capability::issue( reader_delivery_item(), 'reader', 'version', 111 ) ) ) );
+	exit( 1 );
+}
 
 if ( in_array( ( $argv[1] ?? '' ), array( '--stream-local', '--stream-inline-local', '--stream-drive', '--stream-drive-encrypted' ), true ) ) {
     $inline = '--stream-inline-local' === $argv[1];
@@ -1654,5 +1690,40 @@ $GLOBALS['reader_delivery_item_read_result']['can_edit'] = true;
 $GLOBALS['reader_delivery_item_read_result']['sharing_token'] = 'must-not-leak';
 $sharing_response = $controller->get_reader_version( new Reader_Delivery_Request( array( 'id' => 111 ) ) );
 reader_delivery_assert( true === $sharing_response->data['item']['can_share'] && true === $sharing_response->data['item']['can_edit'] && ! array_key_exists( 'sharing_token', $sharing_response->data['item'] ), 'reader-reflects-canonical-owner-flags-without-copying-secrets' );
+
+// A file that stays in its source.
+$linked_bytes = "%PDF-1.7 accepted content\n";
+foreach (
+	array(
+		array( '', $linked_bytes, 200 ),
+		array( 'bytes=5-7', '1.7', 206 ),
+		array( 'bytes=500-', '', 416 ),
+	) as list( $range, $body, $status )
+) {
+	reader_delivery_assert_stream_result( reader_delivery_run_stream_child( 'unused', $range, 'linked' ), $body, $status, 'reader-linked-stream-' . $status );
+}
+
+list( $controller, $fixture ) = reader_delivery_linked();
+$linked_metadata              = $controller->get_reader_version( new Reader_Delivery_Request( array( 'id' => 111 ) ) );
+reader_delivery_assert( strlen( $linked_bytes ) === $linked_metadata->data['version']['file_size'], 'reader-linked-metadata-size' );
+reader_delivery_assert( array( 111 ) === array_column( $linked_metadata->data['available_versions'], 'id' ), 'reader-linked-version-is-offered' );
+reader_delivery_assert( false === strpos( wp_json_encode( $linked_metadata->data ), LINKED_UUID ) && false === strpos( wp_json_encode( $linked_metadata->data ), $fixture->root ), 'reader-linked-metadata-names-no-link-or-path' );
+$linked_key = $linked_metadata->data['version']['content_key'];
+$fixture->write( $linked_bytes, 1700000900 );
+list( $second ) = array( new Free_Library_REST_Reader_Controller() );
+( new ReflectionProperty( $second, 'linked_files' ) )->setValue( $second, $fixture->service() );
+reader_delivery_assert( $linked_key !== $second->get_reader_version( new Reader_Delivery_Request( array( 'id' => 111 ) ) )->data['version']['content_key'], 'reader-linked-content-key-moves-with-the-file' );
+
+foreach ( array( 'changed' => array( 'library_file_changed', 409 ), 'missing' => array( 'library_file_missing', 404 ), 'unavailable' => array( 'library_file_unavailable', 503 ) ) as $state => list( $code, $status ) ) {
+	list( $controller ) = reader_delivery_linked( $state );
+	$refused            = $controller->stream_reader_asset( new Reader_Delivery_Request( array( 'id' => 111 ), array( 'media_cap' => Free_Library_Media_Capability::issue( reader_delivery_item(), 'reader', 'version', 111 ) ) ) );
+	reader_delivery_assert( reader_delivery_error_is( $refused, $code, $status ), 'reader-linked-refuses-' . $state );
+	reader_delivery_assert( reader_delivery_error_is( $controller->get_reader_version( new Reader_Delivery_Request( array( 'id' => 111 ) ) ), $code, $status ), 'reader-linked-metadata-says-' . $state );
+}
+
+list( $controller, $fixture ) = reader_delivery_linked();
+$GLOBALS['reader_delivery_items'][41] = reader_delivery_item( array( 'visibility' => 'private' ) );
+$denied                              = $controller->stream_reader_asset( new Reader_Delivery_Request( array( 'id' => 111 ) ) );
+reader_delivery_assert( is_wp_error( $denied ) && 403 === $denied->get_error_data()['status'] && 0 === $fixture->link_reads, 'reader-linked-access-is-checked-before-the-file' );
 
 echo 'Reader delivery regression tests passed (' . (int) $GLOBALS['reader_delivery_assertions'] . " assertions).\n";

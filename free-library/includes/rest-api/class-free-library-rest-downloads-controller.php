@@ -65,6 +65,13 @@ class Free_Library_REST_Downloads_Controller {
 	protected $download_inline = false;
 
 	/**
+	 * Built on first use.
+	 *
+	 * @var Free_Library_Linked_File_Service|null
+	 */
+	private $linked_files = null;
+
+	/**
 	 * Whether the current download uses HEAD.
 	 *
 	 * @var bool
@@ -159,6 +166,10 @@ class Free_Library_REST_Downloads_Controller {
 				return $size_error;
 			}
 			return $this->stream_encrypted_download_drive( $api, $version, $size, $content_type, $filename );
+		}
+
+		if ( 'source_object' === $version->source_type ) {
+			return $this->stream_download_linked( $version, $content_type, $filename );
 		}
 
 		if ( 'url' === $version->source_type ) {
@@ -621,7 +632,44 @@ class Free_Library_REST_Downloads_Controller {
 	 * @return WP_Error Pre-delivery refusal; successful delivery terminates.
 	 */
 	private function stream_download_path( $path, $content_type, $filename ) {
-		$size         = (int) filesize( $path );
+		return $this->stream_download_file(
+			static fn() => fopen( $path, 'rb' ),
+			(int) filesize( $path ),
+			$content_type,
+			$filename
+		);
+	}
+
+	/**
+	 * Deliver a file that stays in its source, from the handle that was checked.
+	 *
+	 * @param object $version Current version record.
+	 * @param mixed  $content_type Proposed media type.
+	 * @param mixed  $filename Proposed download filename.
+	 * @return WP_Error Pre-delivery refusal; successful delivery terminates.
+	 */
+	private function stream_download_linked( $version, $content_type, $filename ) {
+		if ( null === $this->linked_files ) {
+			$this->linked_files = new Free_Library_Linked_File_Service();
+		}
+		$opened = $this->linked_files->open( $version );
+		if ( 'ok' !== $opened['state'] ) {
+			return Free_Library_Linked_File_Service::refusal( $opened['state'] );
+		}
+		$handle = $opened['handle'];
+		return $this->stream_download_file( static fn() => $handle, $opened['size'], $content_type, $filename );
+	}
+
+	/**
+	 * Stream one file with its range and HEAD rules.
+	 *
+	 * @param callable $open Returns the read handle, or false; not called for HEAD.
+	 * @param int      $size Size of the file.
+	 * @param mixed    $content_type Proposed media type.
+	 * @param mixed    $filename Proposed download filename.
+	 * @return WP_Error Pre-delivery refusal; successful delivery terminates.
+	 */
+	private function stream_download_file( $open, $size, $content_type, $filename ) {
 		$range_header = isset( $_SERVER['HTTP_RANGE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_RANGE'] ) ) : '';
 		$range        = $this->parse_single_range( $range_header, $size );
 		if ( is_wp_error( $range ) ) {
@@ -631,7 +679,8 @@ class Free_Library_REST_Downloads_Controller {
 		$end    = $range['end'];
 		$status = $range['status'];
 
-		$length  = $end - $start + 1;
+		// An empty file has no last byte to count to.
+		$length  = $size > 0 ? $end - $start + 1 : 0;
 		$headers = $this->send_download_headers( $content_type, $filename, $length, $status, $start, $end, $size );
 		if ( is_wp_error( $headers ) ) {
 			return $headers;
@@ -639,7 +688,7 @@ class Free_Library_REST_Downloads_Controller {
 		if ( $this->download_head ) {
 			exit;
 		}
-		$handle = fopen( $path, 'rb' );
+		$handle = $open();
 		if ( ! $handle ) {
 			return new WP_Error( 'file_not_readable', __( 'File is not readable.', 'free-library' ), array( 'status' => 500 ) );
 		}

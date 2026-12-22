@@ -302,6 +302,7 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-source-composition.php
 		- ../../free-library/includes/services/class-free-library-source-service.php
 		- ../../free-library/includes/services/class-free-library-source-cover-service.php
+		- ../../free-library/includes/services/class-free-library-linked-file-service.php
 		- ../../free-library/includes/core/class-free-library-source-discovery-job-handler.php
 		- ../../free-library/includes/core/class-free-library-source-analysis-job-handler.php
 		- ../../free-library/includes/core/class-free-library-catalogue-work-matcher.php

@@ -234,6 +234,17 @@ $native_again                                     = $service->get_payload( 1, 9 
 // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- Parses the same fixed synthetic ASCII fixture origin as the native baseline.
 parse_str( (string) parse_url( $native_again['asset_url'], PHP_URL_QUERY ), $native_query_again );
 check( 'nonce-for-user-4' === $native_query_again['_wpnonce'] && ! isset( $native_query_again['media_cap'] ), 'Native working descriptors retain their original browser nonce URL after OAuth cases.' );
+// A file that stays in a server folder: the same refusals as in the reader.
+require_once __DIR__ . '/fixtures/linked-file-fixture.php';
+$linked                           = new Linked_Fixture();
+$linked->link['item_version_id']  = 1;
+$linked_service                   = new Free_Library_LMS_Reader_Preview_Service( $linked->service() );
+$wpdb->versions[1]->source_type   = 'source_object';
+$wpdb->versions[1]->source_value  = LINKED_UUID;
+$linked_payload                   = $linked_service->get_payload( 1, 9 );
+check( is_array( $linked_payload ) && ! str_contains( (string) json_encode( $linked_payload ), LINKED_UUID ), 'A linked file is offered without its link.' );
+unlink( $linked->path() );
+check( code( $linked_service->get_payload( 1, 9 ), 'library_file_missing' ), 'A linked file that is gone is refused with the reason.' );
 if (in_array('--emit-payload',$argv ?? array(),true)) {
     echo json_encode($payload,JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 } else {

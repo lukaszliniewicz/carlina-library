@@ -80,9 +80,10 @@ final class Free_Library_Source_Composition {
 	/**
 	 * Compose the protected source registry.
 	 *
+	 * @param callable|null $schema_verifier Verifier to use instead of the worker's.
 	 * @return Free_Library_Source_Registry
 	 */
-	public static function source_registry(): Free_Library_Source_Registry {
+	public static function source_registry( ?callable $schema_verifier = null ): Free_Library_Source_Registry {
 		if ( ! interface_exists( 'Free_Library_Source_Secret_Key_Provider', false ) ) {
 			require_once __DIR__ . '/interface-free-library-source-secret-key-provider.php';
 		}
@@ -106,7 +107,7 @@ final class Free_Library_Source_Composition {
 			$secrets,
 			null,
 			null,
-			static function (): array {
+			$schema_verifier ?? static function (): array {
 				return Free_Library_Source_Boundary_Migration::verify_for_worker();
 			}
 		);

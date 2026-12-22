@@ -2143,6 +2143,11 @@ check( is_err( $stage_guard->invoke( new Free_Library_Item_File_Service(), $bad_
 $derived_stage = (object) array( 'item_id' => 0, 'source_metadata' => '{}', 'source_version_id' => 101 );
 check( is_err( $stage_guard->invoke( new Free_Library_Item_File_Service(), $derived_stage, 91 ), 'item_file_staged_lineage_conflict' ), 'replacement refuses to overwrite existing staged lineage' );
 
+$replace_guard = new ReflectionMethod( Free_Library_Item_File_Service::class, 'validate_replaceable_old_row' );
+$linked_row    = (object) array( 'item_id' => 1, 'source_metadata' => '{}', 'readiness_status' => 'ready', 'file_type' => 'pdf', 'source_type' => 'source_object', 'version_role' => 'main' );
+$linked_error  = $replace_guard->invoke( new Free_Library_Item_File_Service(), $linked_row );
+check( is_err( $linked_error, 'item_file_read_from_folder' ) && 'This file is read from a folder on the server. Remove it and add another file instead.' === $linked_error->message, 'a file read from a folder cannot be replaced' );
+
 $materializer_probe  = ( new ReflectionProperty( Free_Library_Item_File_Service::class, 'materializer' ) )->getValue( new Free_Library_Item_File_Service() );
 $private_temp_method = new ReflectionMethod( Free_Library_Item_File_Materializer::class, 'create_temp_file' );
 $private_temp        = $private_temp_method->invoke( $materializer_probe, 'private-permissions-test' );

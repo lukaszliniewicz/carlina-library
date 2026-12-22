@@ -12,6 +12,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** No Library item is created or passed to the ordinary item read service. */
 final class Free_Library_LMS_Reader_Preview_Service {
 	/**
+	 * Reads files that stay in a server folder.
+	 *
+	 * @var Free_Library_Linked_File_Service|null
+	 */
+	private $linked_files;
+
+	/**
+	 * Capture an optional reader of linked files.
+	 *
+	 * @param Free_Library_Linked_File_Service|null $linked_files Reader, or null to make one when it is needed.
+	 */
+	public function __construct( $linked_files = null ) {
+		$this->linked_files = $linked_files;
+	}
+
+	/**
 	 * Build the existing reader DTO with an explicit private working context.
 	 *
 	 * @param int $version_id Exact canonical version identity.
@@ -28,7 +44,7 @@ final class Free_Library_LMS_Reader_Preview_Service {
 		if ( is_wp_error( $toc ) ) {
 			return $toc;
 		}
-		if ( ! in_array( $toc['format'], array( 'pdf', 'epub' ), true ) || ! in_array( (string) $version->source_type, array( 'local_file', 'media_library_id', 'google_drive' ), true ) ) {
+		if ( ! in_array( $toc['format'], array( 'pdf', 'epub' ), true ) || ! in_array( (string) $version->source_type, array( 'local_file', 'media_library_id', 'google_drive', 'source_object' ), true ) ) {
 			return new WP_Error( 'reader_preview_format_unsupported', __( 'The working reader format is unavailable.', 'free-library' ), array( 'status' => 415 ) );
 		}
 		$fresh = $navigation->authorize_working_version( $version_id, $course_id );
@@ -38,6 +54,13 @@ final class Free_Library_LMS_Reader_Preview_Service {
 		$identity = new Free_Library_Version_TOC_Service();
 		if ( ! hash_equals( $identity->source_fingerprint( $version ), $identity->source_fingerprint( $fresh ) ) || (int) $version->item_id !== (int) $fresh->item_id ) {
 			return new WP_Error( 'navigation_source_changed', __( 'The working reader source changed.', 'free-library' ), array( 'status' => 409 ) );
+		}
+		// As in the reader: a file that cannot be loaded would only fail with a general sentence.
+		if ( 'source_object' === $fresh->source_type ) {
+			$state = ( $this->linked_files ?? new Free_Library_Linked_File_Service() )->inspect( $fresh )['state'];
+			if ( 'ok' !== $state ) {
+				return Free_Library_Linked_File_Service::refusal( $state );
+			}
 		}
 		$query = array(
 			'lms_course_id' => $course_id,

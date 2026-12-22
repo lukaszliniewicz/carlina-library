@@ -4031,6 +4031,9 @@ class Free_Library_Item_File_Service {
 		if ( 'ready' !== strtolower( trim( (string) ( $old->readiness_status ?? 'ready' ) ) ) ) {
 			return self::invalid( 'library_version_not_ready', 409 );
 		}
+		if ( 'source_object' === ( $old->source_type ?? '' ) ) {
+			return self::invalid( 'item_file_read_from_folder', 409 );
+		}
 		$file_type     = strtolower( trim( (string) ( $old->file_type ?? '' ) ) );
 		$allowed_types = 'epub' === $format
 			? array( 'epub', 'application/epub+zip', 'application/x-epub+zip' )
@@ -4813,6 +4816,7 @@ class Free_Library_Item_File_Service {
 			'rest_item_not_found'                 => __( 'The item was not found.', 'free-library' ),
 			'library_version_not_found'           => __( 'The media version was not found.', 'free-library' ),
 			'library_staged_version_not_found'    => __( 'The staged file was not found.', 'free-library' ),
+			'item_file_read_from_folder'          => __( 'This file is read from a folder on the server. Remove it and add another file instead.', 'free-library' ),
 			'item_file_withdraw_primary'          => __( 'The primary file cannot be withdrawn from readers. Make another file primary first.', 'free-library' ),
 			'item_file_withdraw_role_unsupported' => __( 'Subtitle files cannot be withdrawn from readers on their own.', 'free-library' ),
 			'item_file_already_withdrawn'         => __( 'This file is already withdrawn from readers.', 'free-library' ),

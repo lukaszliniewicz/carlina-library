@@ -1725,7 +1725,8 @@ final class Free_Library_Catalogue_Export_Service {
 					'modified'      => 'NULL',
 					'provider'      => 'source_type',
 					'source_prefix' => 'version',
-					'where'         => array( 'v.source_value IS NOT NULL', "v.source_value <> ''" ),
+					// A linked version's value is the UUID of its source link, which stays on this site.
+					'where'         => array( 'v.source_value IS NOT NULL', "v.source_value <> ''", "( v.source_type IS NULL OR v.source_type <> 'source_object' )" ),
 					'public_where'  => $public_item,
 				);
 			default:
@@ -1992,7 +1993,7 @@ final class Free_Library_Catalogue_Export_Service {
 		$source_type  = $this->text_or_null( $row, 'source_type' );
 		$source_value = $this->text_or_null( $row, 'source_value' );
 		$source_media = null;
-		if ( null !== $source_value && '' !== $source_value ) {
+		if ( null !== $source_value && '' !== $source_value && 'source_object' !== $source_type ) {
 			$source_media = $this->media_id( 'version_source', $portable, $this->media_provider( 'source_type', (string) $source_type, $source_value ), $source_value );
 		}
 		return array(

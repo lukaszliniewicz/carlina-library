@@ -1039,7 +1039,7 @@ class Free_Library_Document_Resource_Service {
 	 * @return bool
 	 */
 	private static function is_reader_source( $source_type ) {
-		return in_array( $source_type, array( 'local_file', 'media_library_id', 'google_drive' ), true );
+		return in_array( $source_type, array( 'local_file', 'media_library_id', 'google_drive', 'source_object' ), true );
 	}
 
 	/**

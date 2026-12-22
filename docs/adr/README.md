@@ -271,3 +271,5 @@ decision changes.
 
 - [ADR-0179: Setting up sources from the library](0179-source-setup-from-the-library.md): amends ADR-0026 so that an administrator may apply the source schema through a confirmed REST request.
 - [ADR-0180: Reviewing proposals](0180-reviewing-proposals.md): decisions guarded by revisions, ignored files, matches judged when shown, and arrangements a scan keeps.
+
+- [ADR-0181: Reading a file that stays in its source](0181-reading-linked-files.md): a `source_object` version is read and downloaded through its link from the checked handle, changed bytes under a published item are refused, and the stat fingerprint leaves the device number out.

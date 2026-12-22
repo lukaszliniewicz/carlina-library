@@ -21,6 +21,9 @@ if ( ! class_exists( 'Free_Library_Version_Withdrawal' ) ) {
 if ( ! class_exists( 'Free_Library_Transaction_State' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-transaction-state.php';
 }
+if ( ! class_exists( 'Free_Library_Source_Link_Store' ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-source-link-store.php';
+}
 if ( ! class_exists( 'Free_Library_Item_Input' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-item-input.php';
 }
@@ -605,6 +608,11 @@ class Free_Library_Media_Service {
 				}
 				if ( self::DELETE_PENDING_STATUS === (string) $source->readiness_status || self::DELETE_PENDING_STATUS === (string) $canonical->readiness_status ) {
 					$result = new WP_Error( 'media_version_deletion_pending', __( 'This media version is already pending physical deletion and cannot be attached again.', 'free-library' ), array( 'status' => 409 ) );
+					break;
+				}
+				// A source link belongs to one version, so a copy of this row would have nothing to read.
+				if ( 'source_object' === $source->source_type || 'source_object' === $canonical->source_type ) {
+					$result = new WP_Error( 'media_version_linked_file', __( 'A file read from a folder on the server cannot be copied to another item.', 'free-library' ), array( 'status' => 409 ) );
 					break;
 				}
 				$actor             = get_current_user_id();
@@ -1976,7 +1984,12 @@ class Free_Library_Media_Service {
 			}
 			$staged_ids[] = (int) $id;
 		}
-		return array_values( array_unique( $staged_ids ) );
+		$staged_ids = array_values( array_unique( $staged_ids ) );
+		// The links of versions read from a source go in the same transaction. The files are never touched.
+		if ( $staged_ids && ! ( new Free_Library_Source_Link_Store( $wpdb, $wpdb->prefix ) )->remove_for_versions( $staged_ids ) ) {
+			return new WP_Error( 'library_version_link_delete_failed', __( 'The media version could not be staged for deletion.', 'free-library' ), array( 'status' => 500 ) );
+		}
+		return $staged_ids;
 	}
 
 	/**

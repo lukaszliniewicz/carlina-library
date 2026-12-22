@@ -348,38 +348,45 @@ const FileFormats = ({
                         </select>
                     </div>
 
-                    <div className="mb-4">
-                        <label
-                            htmlFor={`${idPrefix}-source-type-${index}`}
-                            className="block text-sm font-medium mb-1"
-                        >
-                            {__('Source Type', 'free-library')}
-                        </label>
-                        <select
-                            id={`${idPrefix}-source-type-${index}`}
-                            value={
-                                format.source_type === 'file' ? 'local_file' : format.source_type
-                            }
-                            onChange={(e) => updateSource(format, e.target.value)}
-                            className="w-full p-2 border fl-border-control-border rounded"
-                        >
-                            {!gdriveOnly && (
-                                <option value="media_library_id">
-                                    {__('Media Library', 'free-library')}
+                    {/* A linked file's source is fixed: it is removed, never switched. */}
+                    {format.source_type !== 'source_object' && (
+                        <div className="mb-4">
+                            <label
+                                htmlFor={`${idPrefix}-source-type-${index}`}
+                                className="block text-sm font-medium mb-1"
+                            >
+                                {__('Source Type', 'free-library')}
+                            </label>
+                            <select
+                                id={`${idPrefix}-source-type-${index}`}
+                                value={
+                                    format.source_type === 'file'
+                                        ? 'local_file'
+                                        : format.source_type
+                                }
+                                onChange={(e) => updateSource(format, e.target.value)}
+                                className="w-full p-2 border fl-border-control-border rounded"
+                            >
+                                {!gdriveOnly && (
+                                    <option value="media_library_id">
+                                        {__('Media Library', 'free-library')}
+                                    </option>
+                                )}
+                                <option value="local_file">
+                                    {__('File upload', 'free-library')}
                                 </option>
-                            )}
-                            <option value="local_file">{__('File upload', 'free-library')}</option>
-                            {settings?.gdrive_enabled && (
-                                <option value="google_drive">
-                                    {__('Google Drive', 'free-library')}
-                                </option>
-                            )}
-                            {videoVariantsOnly && (
-                                <option value="youtube">{__('YouTube', 'free-library')}</option>
-                            )}
-                            <option value="url">{__('URL', 'free-library')}</option>
-                        </select>
-                    </div>
+                                {settings?.gdrive_enabled && (
+                                    <option value="google_drive">
+                                        {__('Google Drive', 'free-library')}
+                                    </option>
+                                )}
+                                {videoVariantsOnly && (
+                                    <option value="youtube">{__('YouTube', 'free-library')}</option>
+                                )}
+                                <option value="url">{__('URL', 'free-library')}</option>
+                            </select>
+                        </div>
+                    )}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                         <div>
                             <LanguagePicker
@@ -535,7 +542,18 @@ const FileFormats = ({
                             )}
                         </div>
 
-                        {['url', 'youtube'].includes(format.source_type) ? (
+                        {format.source_type === 'source_object' ? (
+                            <>
+                                {format.original_filename && (
+                                    <p className="m-0 text-sm break-words">
+                                        {format.original_filename}
+                                    </p>
+                                )}
+                                <p className="m-0 text-sm fl-text-muted">
+                                    {__('Read from a folder on the server', 'free-library')}
+                                </p>
+                            </>
+                        ) : ['url', 'youtube'].includes(format.source_type) ? (
                             <input
                                 id={`${idPrefix}-source-value-${index}`}
                                 type="text"

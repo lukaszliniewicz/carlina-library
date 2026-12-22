@@ -27,7 +27,14 @@ const identity = (value: unknown): number => {
 };
 const optionalText = (value: unknown): string =>
     value === null || value === undefined ? '' : typeof value === 'string' ? value : invalid();
-const sources = new Set(['media_library_id', 'local_file', 'google_drive', 'url', 'youtube']);
+const sources = new Set([
+    'media_library_id',
+    'local_file',
+    'google_drive',
+    'source_object',
+    'url',
+    'youtube',
+]);
 
 /** Active buckets only: unknown delivery never manufactures a provider or historical URL. */
 export function readItemFileLinks(

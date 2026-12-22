@@ -215,7 +215,7 @@ function free_library_first_paint_reading_formats( array $item ): int {
 			if ( isset( $row['readiness_status'] ) && 'ready' !== $row['readiness_status'] ) {
 				continue;
 			}
-			if ( ! in_array( $row['source_type'], array( 'media_library_id', 'local_file', 'google_drive' ), true ) ) {
+			if ( ! in_array( $row['source_type'], array( 'media_library_id', 'local_file', 'google_drive', 'source_object' ), true ) ) {
 				continue;
 			}
 			if ( ! is_string( $row['url'] ?? null ) || '' === trim( $row['url'] ) ) {

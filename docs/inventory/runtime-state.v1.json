@@ -12036,6 +12036,8 @@
               "accept_change",
               "read_by_version",
               "read",
+              "read_location",
+              "remove_for_versions",
               "list_by_object",
               "list_by_source_state",
               "history"
@@ -12045,8 +12047,16 @@
             "completion": "no_chain_no_release_with_post_commit_readback",
             "event_history": "append_only_one_event_per_mutation_with_consecutive_link_revision",
             "uncertain_rollback": "refuse_further_transactions_and_report_rollback_unconfirmed",
-            "runtime_instantiation": "none",
+            "link_removal": "with_the_deleted_versions_in_their_transaction",
+            "runtime_instantiation": "lazy_linked_file_reads_and_version_deletion_only",
             "transport_writers": []
+          },
+          "reader": {
+            "path": "free-library/includes/services/class-free-library-linked-file-service.php",
+            "anchor": "Free_Library_Linked_File_Service",
+            "callers": "reader_and_download_routes",
+            "access": "read_only_handle_after_the_route_access_check",
+            "runtime_instantiation": "first_request_for_a_source_object_version_only"
           },
           "writer": "transport_free_source_link_store_only"
         },

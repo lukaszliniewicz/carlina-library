@@ -3878,13 +3878,15 @@ class Free_Library_Item_Read_Service {
 	private function get_source_url( $type, $value, $is_encrypted = 0, $id = 0, $entity_type = 'item', $share_token = '', $visibility = 'public', $force_delivery = false, $item = null ) {
 		$delegated         = class_exists( 'Free_Library_OAuth_Context' ) && null !== Free_Library_OAuth_Context::current();
 		$requires_delivery = $delegated || $force_delivery || 'private' === $visibility || $is_encrypted || ( 'local_file' === $type && Free_Library_Local_Storage::is_protected_reference( $value ) )
+			// A linked file has no address of its own.
+			|| 'source_object' === $type
 			|| $this->routes_members_only_file( $item );
 		$delivery_url      = '';
 		if ( $id > 0 ) {
 			$query = array( 'inline' => 1 );
 			// A capability is only issued for the branches that can return the
 			// delivery URL; url and YouTube sources discard it.
-			$uses_delivery = $requires_delivery && in_array( $type, array( 'media_library_id', 'local_file', 'google_drive' ), true );
+			$uses_delivery = $requires_delivery && in_array( $type, array( 'media_library_id', 'local_file', 'google_drive', 'source_object' ), true );
 			if ( $uses_delivery && $item && class_exists( 'Free_Library_Media_Capability' ) ) {
 				$memo_key = (int) ( $item->id ?? 0 ) . ':' . ( is_string( $share_token ) ? $share_token : '' );
 				if ( ! array_key_exists( $memo_key, $this->content_reads ) ) {
@@ -3899,7 +3901,7 @@ class Free_Library_Item_Read_Service {
 				}
 			}
 			$delivery_url = add_query_arg( $query, rest_url( "free-library/v1/downloads/{$entity_type}/{$id}" ) );
-			if ( $delegated && ! isset( $query['media_cap'] ) && in_array( $type, array( 'media_library_id', 'local_file', 'google_drive' ), true ) ) {
+			if ( $delegated && ! isset( $query['media_cap'] ) && in_array( $type, array( 'media_library_id', 'local_file', 'google_drive', 'source_object' ), true ) ) {
 				return null;
 			}
 		}
@@ -3908,6 +3910,8 @@ class Free_Library_Item_Read_Service {
 			return $requires_delivery && $delivery_url ? $delivery_url : wp_get_attachment_url( (int) $value );
 		} elseif ( 'local_file' === $type ) {
 			return $requires_delivery ? $delivery_url : free_library_get_local_file_url( $value );
+		} elseif ( 'source_object' === $type ) {
+			return $delivery_url ? $delivery_url : null;
 		} elseif ( 'google_drive' === $type ) {
 			if ( $requires_delivery && $delivery_url ) {
 				return $delivery_url;
