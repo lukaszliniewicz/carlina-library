@@ -357,6 +357,7 @@ foreach (
 		'Ann Author & Bo Writer - The Long Road.pdf'          => array( 'The Long Road', 'Ann Author; Bo Writer', null ),
 		'Ann Author - The Long Road-Penguin Books (1999).pdf' => array( 'The Long Road', 'Ann Author', '1999' ),
 		'Ann Author - The Long Road-ACME-PRESS (1999).pdf'    => array( 'The Long Road', 'Ann Author', '1999' ),
+		'Ann Author - A Life in Austria-Hungary (1999).pdf'   => array( 'A Life in Austria-Hungary', 'Ann Author', '1999' ),
 		'Ann Author - Essays on Self-Reliance (1999).pdf'      => array( 'Essays on Self-Reliance', 'Ann Author', '1999' ),
 		'The Long Road - Jean-Paul Writer (1950).pdf'         => array( 'The Long Road', 'Jean-Paul Writer', '1950' ),
 		'On Self-Reliance (1841).pdf'                         => array( 'On Self-Reliance', null, '1841' ),
@@ -393,6 +394,8 @@ foreach ( array( 'metadata.opf' => array( '1975', 'pdf_text' ), 'a.epub' => arra
 	$work = grouper_group( array( $printed, grouper_file( $other, array( 'published' => '2019-05-04' ) ) ) )[0];
 	grouper_assert_same( $expected, array( $work['fields']['published'], $work['origins']['published'] ), "Against {$other}." );
 }
+$works = grouper_group( array( $printed, grouper_file( 'a.epub', array( 'published' => '2019-05-04' ) ), grouper_file( 'metadata.opf', array( 'published' => '2019-05-04' ) ) ) );
+grouper_assert_same( '2019-05-04', $works[0]['fields']['published'], 'An OPF that repeats the date of an EPUB does not lose it.' );
 
 // Scale.
 $files = array();

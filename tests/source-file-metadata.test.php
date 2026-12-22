@@ -341,6 +341,11 @@ foreach (
 		"(c) In 1848 the law was changed."                           => '',
 		"He was born in 1920 and published nothing before 1950."     => '',
 		"© Press, ISBN 978-3-16-148410-0"                            => '',
+		"© Press, ISBN 978-1-2345-1980-3"                            => '',
+		"© Press, 978-1-2345-1980-3"                                 => '',
+		"© 1970 Press, ISBN 978-1-2345-1980-3"                       => '1970',
+		"ISBN-13: 978-1-2345-1980-3 (pbk) © 1970 Press"              => '1970',
+		"© 1970 Press. e-ISSN 1234-1980"                             => '1970',
 	) as $text => $year
 ) {
 	metadata_assert_same( (string) $year, Free_Library_Source_Page_Text::year( $text, 2027 ), "The year of: {$text}" );

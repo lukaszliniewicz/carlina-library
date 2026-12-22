@@ -194,12 +194,12 @@ final class Free_Library_Source_Proposal_Store {
 			// A copy that no longer has an original.
 			array(
 				"SELECT DISTINCT a.folder_fingerprint {$proposed} WHERE {$current} AND p.proposal_kind = 'duplicate_file' AND m.object_role = 'file' AND NOT EXISTS (SELECT 1 FROM {$tables['analyses']} b {$joins} WHERE b.full_hash = a.full_hash AND {$is_twin} AND ( v.item_id > 0 OR b.source_object_id < a.source_object_id ))",
-				array( $source_id, $source_id, $version ),
+				array( $source_id, $source_id ),
 			),
 			// A copy whose named original is gone or has changed, though another one is left.
 			array(
 				"SELECT DISTINCT f.folder_fingerprint FROM {$tables['proposals']} p INNER JOIN {$tables['members']} n ON n.proposal_id = p.id INNER JOIN {$tables['analyses']} f ON f.source_object_id = n.source_object_id WHERE p.source_id = %d AND p.proposal_state IN ( 'open', 'deferred' ) AND {$kept} AND f.source_id = %d AND p.proposal_kind = 'duplicate_file' AND NOT EXISTS (SELECT 1 FROM {$tables['members']} m INNER JOIN {$tables['analyses']} a ON a.source_object_id = m.source_object_id INNER JOIN {$tables['analyses']} b ON b.full_hash = a.full_hash {$joins} WHERE m.proposal_id = p.id AND m.object_role = 'file' AND {$is_twin} AND ( v.item_id > 0 OR b.source_object_id < a.source_object_id ) AND t.object_uuid = {$named})",
-				array( $source_id, $source_id, $version ),
+				array( $source_id, $source_id ),
 			),
 		);
 	}
@@ -209,14 +209,15 @@ final class Free_Library_Source_Proposal_Store {
 	 *
 	 * The caller joins b to a on the full hash, and takes b if it belongs to an
 	 * item (v.item_id) or is older than a. An ignored file is nobody's original.
+	 * Which version of the analyser took the hash makes no difference to it.
 	 *
 	 * @param array<string,string> $tables Constructed canonical table mappings.
-	 * @return array{0:string,1:string} Joins that follow b, and conditions with one analyser version to bind.
+	 * @return array{0:string,1:string} Joins that follow b, and conditions.
 	 */
 	private static function twin_rule( array $tables ): array {
 		return array(
 			"INNER JOIN {$tables['objects']} t ON t.id = b.source_object_id AND t.observation_revision = b.observation_revision LEFT JOIN {$tables['ignores']} ti ON ti.source_id = t.source_id AND ti.locator_fingerprint = t.locator_fingerprint LEFT JOIN {$tables['links']} l ON l.source_object_id = t.id LEFT JOIN {$tables['versions']} v ON v.id = l.item_version_id",
-			"b.source_object_id <> a.source_object_id AND b.size_bytes = a.size_bytes AND a.size_bytes > 0 AND b.analyser_version = %d AND b.state <> 'started' AND t.observation_state = 'available' AND ti.id IS NULL",
+			"b.source_object_id <> a.source_object_id AND b.size_bytes = a.size_bytes AND a.size_bytes > 0 AND b.state <> 'started' AND t.observation_state = 'available' AND ti.id IS NULL",
 		);
 	}
 
@@ -581,7 +582,7 @@ final class Free_Library_Source_Proposal_Store {
 		list( $joins, $is_twin ) = self::twin_rule( $tables );
 		$duplicates              = $this->rows(
 			"SELECT d.object_id, o.object_uuid, (SELECT MIN(v.item_id) FROM {$tables['links']} l INNER JOIN {$tables['versions']} v ON v.id = l.item_version_id WHERE l.source_object_id = o.id AND v.item_id > 0) AS item_id FROM (SELECT a.source_object_id AS object_id, COALESCE(MIN(CASE WHEN v.item_id > 0 THEN b.source_object_id END), MIN(CASE WHEN b.source_object_id < a.source_object_id THEN b.source_object_id END)) AS twin_id FROM {$tables['analyses']} a INNER JOIN {$tables['analyses']} b ON b.full_hash = a.full_hash {$joins} WHERE a.source_id = %d AND a.folder_fingerprint = %s AND {$is_twin} GROUP BY a.source_object_id) d INNER JOIN {$tables['objects']} o ON o.id = d.twin_id ORDER BY d.object_id ASC",
-			array( $source_id, $fingerprint, Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION )
+			array( $source_id, $fingerprint )
 		);
 		if ( null === $proposals || null === $files || null === $links || null === $duplicates ) {
 			return array( 'failure' => self::failure( 'transient_failure', 'unavailable' ) );

@@ -354,6 +354,10 @@ $first_scan  = $world->scan;
 $world->scan = $world->db->add_scan( 2, 'completed', 2 );
 proposal_store_same( array( 1 => null ), $twins( 'far' ), 'the oldest is nobody\'s duplicate' );
 $world->scan = $first_scan;
+$before = $twins();
+$world->db->exec( 'UPDATE wp_free_library_source_object_analyses SET analyser_version = analyser_version - 1 WHERE source_object_id = 1' );
+proposal_store_same( $before, $twins(), 'an original not yet read again by a new analyser still is one' );
+$world->db->exec( 'UPDATE wp_free_library_source_object_analyses SET analyser_version = analyser_version + 1 WHERE source_object_id = 1' );
 $world->db->exec( "UPDATE wp_free_library_source_objects SET observation_state = 'missing' WHERE id = 1" );
 proposal_store_same(
 	array(
@@ -605,9 +609,11 @@ $without = array(
 	'of another bytes' => "UPDATE wp_free_library_source_object_analyses SET full_hash = 'other' WHERE source_object_id = 1",
 	'of another size'  => 'UPDATE wp_free_library_source_object_analyses SET size_bytes = 7 WHERE source_object_id = 1',
 	'being read'       => "UPDATE wp_free_library_source_object_analyses SET state = 'started' WHERE source_object_id = 1",
-	'of an old reader' => 'UPDATE wp_free_library_source_object_analyses SET analyser_version = 9 WHERE source_object_id = 1',
 	'ignored'          => "INSERT INTO wp_free_library_source_ignores (source_id, locator_fingerprint, actor_id) VALUES (1, '" . hash( 'sha256', 'far/original.pdf' ) . "', 1)",
 );
+$world = $copied();
+$world->db->exec( "UPDATE wp_free_library_source_proposals SET proposal_state = 'accepted' WHERE id = 1; UPDATE wp_free_library_source_object_analyses SET analyser_version = 1 WHERE source_object_id = 1" );
+proposal_store_same( 0, $flag( $world ), 'a copy whose original a new analyser has not read yet is not stale' );
 foreach ( $without as $label => $change ) {
 	$world = $copied();
 	// The original's own proposal is decided, so that rule A stays out of it.

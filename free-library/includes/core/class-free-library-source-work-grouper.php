@@ -32,6 +32,8 @@ final class Free_Library_Source_Work_Grouper {
 	const BOOK_FORMATS = array( 'epub', 'pdf', 'djvu', 'mobi', 'azw3', 'cbz', 'cbr', 'fb2' );
 	/** Most ISBNs kept for one work. */
 	const MAX_ISBNS = 10;
+	/** What the name of a publisher holds, as a pattern: without it, what follows a hyphen may be part of the title, as in "Austria-Hungary". */
+	const PUBLISHERS = '(?i:press)|Pub(?:s|lish\w*|lications?)?|Books|Verlag|Universit\p{L}+|Univ|[ÉE]ditions?|Edizioni|Ediciones|Editora|Editorial|Wydawnictwo|House|Group|Company|Inc|Ltd|LLC|GmbH|Media|Productions|Digital|Academic|Banarsidass|Bloomsbury|Brill|Cengage|Continuum|Dover|Elsevier|Fischer|Gruyter|Harper\p{L}*|Harrassowitz|Macmillan|McGraw|Morrow|Norton|Palgrave|Pearson|Peeters|Penguin|Putnam|Random|Reclam|Routledge|Rowman|S(?:age|AGE)|Shambhala|Simon|Springer|Suhrkamp|Tarcher\p{L}*|Tauris|Vintage|Wiley|WILEY';
 	/** Fields taken from the files' metadata. */
 	const FIELDS = array( 'title', 'authors', 'language', 'publisher', 'published', 'description', 'isbn', 'doi', 'series', 'series_index' );
 
@@ -454,7 +456,8 @@ final class Free_Library_Source_Work_Grouper {
 			$first[ $field ]   ??= $value;
 			$origins[ $field ] ??= $origin;
 		}
-		if ( null !== $printed && in_array( $origins['published'], array( 'opf', 'pdf_info' ), true ) ) {
+		// The date of an EPUB is that of its edition, and stays when an OPF repeats it.
+		if ( null !== $printed && ! in_array( array( 'published', $first['published'], 'epub' ), $values, true ) && in_array( $origins['published'], array( 'opf', 'pdf_info' ), true ) ) {
 			$first['published']   = $printed;
 			$origins['published'] = 'pdf_text';
 		}
@@ -506,9 +509,9 @@ final class Free_Library_Source_Work_Grouper {
 	 */
 	private static function from_name( string $name, array $known ): array {
 		$found = array();
-		// "-Publisher (Year)" or "(Year)". A hyphen in the first word of a part is that of a name or a compound, as is one after "Self".
+		// "-Publisher (Year)" or "(Year)".
 		if ( preg_match( '/^(.*?\S)\s*\(((?:1[4-9]|20)[0-9]{2})\)$/u', $name, $parts ) ) {
-			$name               = (string) preg_replace( '/^(.*?\s[-\x{2013}\x{2014}]\s+[^-()]*\S\s[^-()]*[^\s-])(?<!\b(?i:self|anti|post)|\b(?i:non|neo|pre))-(?=\p{Lu})[^-()]{2,60}(?:-\p{Lu}{2,}[^-()]{0,30})*$/u', '$1', $parts[1] );
+			$name               = (string) preg_replace( '/^(.*?\s[-\x{2013}\x{2014}]\s+[^-()]*\S\s[^-()]*[^\s-])(?<!\b(?i:self|anti|post)|\b(?i:non|neo|pre))-(?=\p{Lu})(?=[^()]*\b(?:' . self::PUBLISHERS . ')\b)[^-()]{2,60}(?:-\p{Lu}{2,}[^-()]{0,30})*$/u', '$1', $parts[1] );
 			$found['published'] = $parts[2];
 		}
 		$found['title'] = Free_Library_Title_Text::tidy( $name );

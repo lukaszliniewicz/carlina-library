@@ -142,6 +142,8 @@ final class Free_Library_Source_Page_Text {
 		$found   = 0;
 		$edition = 0;
 		foreach ( preg_split( '/\R|\f/u', mb_strcut( $text, 0, 200000, 'UTF-8' ) ) as $line ) {
+			// The groups of an ISBN or ISSN can look like years.
+			$line = (string) preg_replace( '/\b[ep]?-?IS[BS]N\b[^\p{L}]*|(?<![0-9])97[89](?:[-\x{2010}-\x{2013} ]?[0-9]){10}(?![0-9])/iu', ' ', $line );
 			$line = (string) preg_replace( '/(?:re-?print|re-?issued|nachdruck|neudruck|réimpr|reimpr|ristampa|herdruk|dodruk|przedruk|переиздан|перепечат).*$/iu', '', $line );
 			// A long line is prose, and so is "(c)" that no year follows: the third point of a list.
 			if ( mb_strlen( $line ) > 200 || preg_match( '~https?://|www\.~i', $line ) ) {
@@ -182,6 +184,8 @@ final class Free_Library_Source_Page_Text {
 		if ( class_exists( 'Normalizer' ) ) {
 			// Compatibility decomposition also takes ligatures apart.
 			$text = (string) Normalizer::normalize( $text, Normalizer::FORM_KD );
+		} elseif ( function_exists( 'remove_accents' ) ) {
+			$text = remove_accents( $text );
 		}
 		// Marks, and the raised commas of romanisation, which one spelling has and another lacks.
 		$text = (string) preg_replace( '/[\p{Mn}\x{00AD}\x{02B9}-\x{02BF}]+/u', '', $text );
