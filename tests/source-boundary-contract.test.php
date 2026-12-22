@@ -310,6 +310,12 @@ source_boundary_contract_assert_method_shape('Free_Library_Durable_Job_Store', a
         array('name' => 'job_ref', 'type' => 'array'),
         array('name' => 'job_cancellation', 'type' => 'array'),
     ), 'return' => 'array'),
+    array('name' => 'earliest_pending', 'parameters' => array(
+        array('name' => 'job_pending_request', 'type' => 'array'),
+    ), 'return' => 'array'),
+    array('name' => 'counts_by_kind_and_state', 'parameters' => array(
+        array('name' => 'job_status_request', 'type' => 'array'),
+    ), 'return' => 'array'),
 ));
 source_boundary_contract_assert_method_shape('Free_Library_Durable_Job_Handler', array(
     array('name' => 'job_kind', 'parameters' => array(), 'return' => 'string'),
@@ -667,7 +673,7 @@ source_boundary_contract_assert(
 );
 source_boundary_contract_assert(
     array('schema_version', 'worker_fingerprint', 'kinds', 'limit', 'lease_seconds') === $schema['envelopes']['job_claim_request']
-        && array('schema_version', 'limit') === $schema['envelopes']['job_recovery_request']
+        && array('schema_version', 'kinds', 'limit') === $schema['envelopes']['job_recovery_request']
         && false === in_array('requested_at', $schema['envelopes']['job_claim_request'], true)
         && false === in_array('requested_at', $schema['envelopes']['job_recovery_request'], true)
         && 'injected_server_utc_clock' === $schema['job_contract']['clock']['authority']

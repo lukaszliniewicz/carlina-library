@@ -78,6 +78,10 @@ final class Durable_Job_Executor_Test_Store implements Free_Library_Durable_Job_
 
 	public function acknowledge_cancel( array $job_ref, array $job_cancellation ): array { return $this->transition( 'acknowledge_cancel', $job_ref, $job_cancellation ); }
 
+	public function earliest_pending( array $job_pending_request ): array { return $this->unused( 'earliest_pending' ); }
+
+	public function counts_by_kind_and_state( array $job_status_request ): array { return $this->unused( 'counts_by_kind_and_state' ); }
+
 	public static function accepted( array $envelope ): array {
 		return array( 'schema_version' => 1, 'state' => 'ok', 'job_envelope' => $envelope, 'reason_code' => 'accepted' );
 	}

@@ -1758,6 +1758,19 @@
           "path": "free-library/includes/core/class-free-library-catalogue-site-text.php",
           "anchor": "Free_Library_Catalogue_Site_Text::register_hooks"
         }
+      },
+      {
+        "type": "action",
+        "hook": "free_library_run_durable_jobs",
+        "target": null,
+        "callback": "Free_Library_Durable_Job_Runner_Trigger::cron_tick",
+        "priority": 10,
+        "accepted_args": 1,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-durable-job-runner-trigger.php",
+          "anchor": "Free_Library_Durable_Job_Runner_Trigger::register_hooks"
+        }
       }
     ],
     "exceptions": [
@@ -12451,6 +12464,7 @@
           "operations": [
             "add",
             "get",
+            "claimable_kinds",
             "get_registration_results",
             "validate_payload"
           ],
@@ -12473,7 +12487,9 @@
             "quarantine_leased",
             "recover_expired_leases",
             "request_cancel",
-            "acknowledge_cancel"
+            "acknowledge_cancel",
+            "earliest_pending",
+            "counts_by_kind_and_state"
           ],
           "inert_operations": [],
           "schema_prerequisite": "verified_v12",
@@ -12481,11 +12497,14 @@
           "claim": "bounded_internal_id_order_atomic_cas_transient_raw_token_persisted_sha256",
           "progress_transitions": "exact_active_lease_revision_checkpoint_token_and_cancel_guards_with_postcondition_reread",
           "cancellation": "unleased_terminal_or_leased_revision_stale_then_exact_active_lease_acknowledgement",
-          "expired_lease_recovery": "bounded_internal_id_order_exact_expiry_cas_retry_cancel_fail_with_verified_short_batch",
+          "expired_lease_recovery": "bounded_internal_id_order_exact_expiry_cas_retry_cancel_fail_for_requested_kinds_with_verified_short_batch",
           "source_generation_guard": "atomic_enqueue_insert_select_and_atomic_claim_current_generation_or_quarantine",
           "inspection_generation_posture": "present_source_preserves_stored_command_generation_despite_current_drift",
           "source_projection": "numeric_relation_internally_uuid_externally",
-          "handler_execution": false
+          "handler_execution": false,
+          "runtime_instantiation": "lazy_inside_runner_trigger_callback_and_cli_jobs_worker_only_when_source_schema_verified_v12",
+          "cron_registration": "none_on_the_store_itself_composed_lazily_by_the_runner_trigger",
+          "cli_registration": "none_on_the_store_itself_composed_lazily_by_the_cli_jobs_worker"
         },
         "durable_job_execution_contract": {
           "path": "free-library/includes/core/class-free-library-durable-job-execution-contract.php",
@@ -12513,11 +12532,69 @@
           "handler_execution": "at_most_one_explicitly_invoked_step",
           "transition_mapping": "exact_handler_result_to_existing_lease_guarded_store_operation",
           "cancellation_race": "exact_revision_plus_one_inspection_then_same_lease_acknowledgement_only",
-          "runtime_instantiation": "none",
-          "cron_registration": false,
-          "cli_registration": false,
+          "runtime_instantiation": "lazy_inside_runner_trigger_callback_and_cli_jobs_worker_only_when_source_schema_verified_v12",
+          "cron_registration": "none_on_the_executor_itself_composed_lazily_by_the_runner_trigger",
+          "cli_registration": "none_on_the_executor_itself_composed_lazily_by_the_cli_jobs_worker",
           "process_supervision": false,
           "production_handler_registration": false
+        },
+        "durable_job_runner": {
+          "path": "free-library/includes/core/class-free-library-durable-job-runner.php",
+          "anchor": "Free_Library_Durable_Job_Runner",
+          "operations": [
+            "run",
+            "wake",
+            "schedule_action",
+            "source_schema_ready",
+            "schema_report_ready"
+          ],
+          "limits": {
+            "recovery_limit": 25,
+            "claim_limit": 1,
+            "claim_lease_seconds": 300,
+            "tick_budget_seconds": 20,
+            "worker_default_seconds": 300,
+            "worker_max_seconds": 86400,
+            "default_memory_bytes": 134217728,
+            "fallback_wake_seconds": 330
+          },
+          "lease_renewal": false,
+          "worker_fingerprint": "sha256_of_site_url_process_id_and_16_random_bytes_fixed_for_the_run",
+          "pending_read": "bounded_ordered_earliest_time_of_available_at_queued_retry_wait_and_lease_expires_at_leased_of_claimable_kinds_read_before_each_claim_and_for_the_run_result",
+          "failed_pending_read": "state_unavailable_with_counts_including_failed_claim_or_arming_scheduling_failed_and_trigger_retry_300_seconds_later",
+          "checkpoint_continuation": "same_job_same_lease_token_step_by_step_yielded_through_retry_delay_1_only_before_final_attempt",
+          "cron_registration": "listener_registered_by_trigger_register_hooks_on_free_library_run_durable_jobs",
+          "cli_registration": "free-library_jobs_work_and_status_through_the_jobs_cli_class",
+          "runtime_instantiation": "lazy_inside_trigger_callback_and_cli_jobs_worker_only_when_source_schema_verified_v12",
+          "handler_registration": "explicit_handler_factory_list_ships_empty",
+          "fallback_wake": "ensured_once_before_first_due_claim_at_now_plus_lease_plus_30_never_removed_by_settlement",
+          "scheduling_failure": "failed_arming_claims_nothing_state_unavailable_reason_scheduling_failed_and_failed_replacement_restores_old_timestamp_reporting_when_no_event_pending"
+        },
+        "durable_job_runner_trigger": {
+          "path": "free-library/includes/core/class-free-library-durable-job-runner-trigger.php",
+          "anchor": "Free_Library_Durable_Job_Runner_Trigger",
+          "operations": [
+            "register_hooks",
+            "cron_tick",
+            "tick",
+            "production",
+            "arm_fallback",
+            "settle_after_run",
+            "finish_scheduling",
+            "acquire_worker_lock",
+            "release_worker_lock",
+            "source_schema_ready",
+            "compose_runner",
+            "compose_store",
+            "handler_factories",
+            "memory_budget_bytes"
+          ],
+          "cron_hook": "free_library_run_durable_jobs",
+          "advisory_lock": "shared_non_blocking_mysql_named_lock_for_tick_and_cli_waiting_60_seconds_held_through_settlement_scoped_to_site_table_prefix_blog_and_database",
+          "composition": "lazy_store_registry_executor_and_runner_only_when_source_schema_verified_v12",
+          "handler_factories": "empty",
+          "wake_schedule": "one_event_at_earliest_or_now_or_unavailable_retry_300_moved_earlier_or_restoring_on_failure_never_removed_by_settlement",
+          "runtime_instantiation": "static_registration_and_lazy_callback_composition_only"
         },
         "supervised_php_child_protocol": {
           "path": "free-library/includes/core/class-free-library-supervised-php-child-protocol.php",
@@ -13519,6 +13596,7 @@
           "Periodical_Cover_Collage::clear_scheduled_jobs",
           "clear daily GC",
           "clear Google token refresh",
+          "clear durable job runner",
           "flush rewrite rules"
         ],
         "reads": {
@@ -15741,6 +15819,24 @@
           ]
         },
         "default_posture": "Read-only private planning/verification; explicit exact-manifest database-only apply and inverse. No physical table contraction, provider mutation or new canonical assets.",
+        "status": "verified"
+      },
+      {
+        "command": "jobs",
+        "method": "Free_Library_Jobs_CLI",
+        "source": {
+          "path": "free-library/includes/class-free-library-jobs-cli.php",
+          "anchor": "Free_Library_Jobs_CLI"
+        },
+        "arguments": {
+          "positional": [
+            "operation: work|status"
+          ],
+          "flags": [
+            "--seconds=<n> (work only, default 300, maximum 86400)"
+          ]
+        },
+        "default_posture": "work runs the bounded durable-job worker loop only when the source schema is verified at version 12 and prints its finite counts; status prints bounded job counts by kind and state; neither runs without the verified schema.",
         "status": "verified"
       }
     ]

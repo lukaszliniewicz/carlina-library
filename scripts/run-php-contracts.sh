@@ -156,6 +156,8 @@ php_tests=(
   tests/durable-job-database-store.test.php
   tests/durable-job-execution-contract.test.php
   tests/durable-job-executor.test.php
+  tests/durable-job-runner.test.php
+  tests/durable-job-runner-trigger.test.php
   tests/supervised-php-child-protocol.test.php
   tests/supervised-php-child-runner.test.php
   tests/managed-copy-job-contract.test.php

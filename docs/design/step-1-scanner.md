@@ -323,7 +323,7 @@ network access or entities.
   entry rows only for what changed, no whole tree in memory, streamed XML, safe folder pruning, three-sample
   fingerprints for change checks, analysis only of what changed, remote downloads in chunks across slices.
 - The runner: a WP-Cron tick claims and runs slices for up to 20 seconds; a loopback wake when a person starts a
-  scan, so it begins at once; `wp carlina-library jobs work` for hosts with a real cron and for large first imports.
+  scan, so it begins at once; `wp free-library jobs work` for hosts with a real cron and for large first imports.
 - Reading in place: every Range request is a WordPress request plus a request to the source, so the reader asks for
   larger chunks (PDF.js's range chunk size raised for linked files) and `If-Match` keeps each to one source request.
 - Screens: the review list is paged on the server (50 rows) and windowed; covers are small derivatives loaded

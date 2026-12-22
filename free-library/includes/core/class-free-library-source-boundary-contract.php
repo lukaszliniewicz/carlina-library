@@ -140,6 +140,14 @@ final class Free_Library_Source_Boundary_Contract {
 						'input'  => array( 'job_ref', 'job_cancellation' ),
 						'output' => 'job_store_result',
 					),
+					'earliest_pending'       => array(
+						'input'  => array( 'job_pending_request' ),
+						'output' => 'job_pending_result',
+					),
+					'counts_by_kind_and_state' => array(
+						'input'  => array( 'job_status_request' ),
+						'output' => 'job_status_result',
+					),
 				),
 				'durable_job_handler' => array(
 					'job_kind'       => array(
@@ -573,6 +581,7 @@ final class Free_Library_Source_Boundary_Contract {
 				),
 				'job_recovery_request'             => array(
 					'schema_version',
+					'kinds',
 					'limit',
 				),
 				'job_recovery_result'              => array(
@@ -646,6 +655,25 @@ final class Free_Library_Source_Boundary_Contract {
 					'cursor_fingerprint',
 					'retry_delay_seconds',
 					'error_fingerprint',
+				),
+				'job_pending_request'              => array(
+					'schema_version',
+					'kinds',
+				),
+				'job_pending_result'               => array(
+					'schema_version',
+					'state',
+					'available_at',
+					'reason_code',
+				),
+				'job_status_request'               => array(
+					'schema_version',
+				),
+				'job_status_result'                => array(
+					'schema_version',
+					'state',
+					'counts',
+					'reason_code',
 				),
 			),
 			'job_contract'           => array(

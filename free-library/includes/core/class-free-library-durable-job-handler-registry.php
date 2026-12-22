@@ -107,6 +107,22 @@ final class Free_Library_Durable_Job_Handler_Registry {
 	}
 
 	/**
+	 * Return the job kinds that currently have at least one registered handler,
+	 * in first-registration order.
+	 *
+	 * @return array<int,string> Claimable job kinds.
+	 */
+	public function claimable_kinds(): array {
+		$kinds = array();
+		foreach ( $this->handlers as $kind => $versions ) {
+			if ( '' !== $kind && array() !== $versions ) {
+				$kinds[] = $kind;
+			}
+		}
+		return $kinds;
+	}
+
+	/**
 	 * Return the constructor/add result history in insertion order.
 	 *
 	 * @return array<int,array<string,mixed>> Registration results in insertion order.
@@ -219,9 +235,15 @@ final class Free_Library_Durable_Job_Handler_Registry {
 		}
 
 		$payload_schemas = $schema['job_contract']['payload_schemas'];
-		$allowed_kinds   = array( 'source_discovery', 'source_observation', 'blob_import', 'blob_cleanup' );
+		$declared_kinds  = $schema['finite_values']['job_kinds'] ?? null;
+		if ( ! is_array( $schema['finite_values'] ?? null ) || ! self::valid_string_list( $declared_kinds, true ) || array_keys( $payload_schemas ) !== $declared_kinds ) {
+			return array(
+				'state'  => 'rejected',
+				'reason' => 'malformed_contract',
+			);
+		}
 		foreach ( $payload_schemas as $candidate_kind => $versions ) {
-			if ( ! is_string( $candidate_kind ) || ! in_array( $candidate_kind, $allowed_kinds, true ) || ! is_array( $versions ) || array() === $versions ) {
+			if ( ! is_string( $candidate_kind ) || ! in_array( $candidate_kind, $declared_kinds, true ) || ! is_array( $versions ) || array() === $versions ) {
 				return array(
 					'state'  => 'rejected',
 					'reason' => 'malformed_contract',

@@ -162,6 +162,8 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-durable
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-durable-job-database-store.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-durable-job-execution-contract.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-durable-job-executor.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-durable-job-runner.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-durable-job-runner-trigger.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-supervised-php-child-protocol.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-supervised-php-child-runner.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-managed-copy-job-contract.php';
@@ -387,6 +389,7 @@ class Free_Library {
 		Free_Library_Privacy_Service::register_hooks();
 		Free_Library_Share_Notification_Queue::register_hooks();
 		Free_Library_Share_Notification_BP_Adapter::register_hooks();
+		Free_Library_Durable_Job_Runner_Trigger::register_hooks();
 		add_action( 'init', array( $this, 'ensure_share_notification_schedule' ) );
 		Free_Library_Settings::instance();
 
@@ -586,6 +589,7 @@ class Free_Library {
 		wp_clear_scheduled_hook( 'free_library_daily_gc' );
 		wp_clear_scheduled_hook( 'free_library_refresh_google_tokens' );
 		wp_clear_scheduled_hook( 'free_library_process_share_notifications' );
+		wp_clear_scheduled_hook( 'free_library_run_durable_jobs' );
 		flush_rewrite_rules();
 	}
 
