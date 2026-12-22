@@ -12,6 +12,7 @@ require_once dirname( __DIR__, 2 ) . '/free-library/includes/core/class-free-lib
 require_once dirname( __DIR__, 2 ) . '/free-library/includes/core/class-free-library-local-mount-scan-enumerator.php';
 require_once dirname( __DIR__, 2 ) . '/free-library/includes/core/class-free-library-source-roots-reader.php';
 require_once dirname( __DIR__, 2 ) . '/free-library/includes/services/class-free-library-linked-file-service.php';
+require_once dirname( __DIR__, 2 ) . '/free-library/includes/services/interface-free-library-open-file.php';
 
 const LINKED_UUID = '00000000-0000-4000-8000-0000000000aa';
 
@@ -134,5 +135,39 @@ final class Linked_Fixture {
 			),
 			'configuration' => $this->configuration,
 		);
+	}
+}
+
+/** A linked-file service whose file cannot make its first piece ready, as when a source goes away. */
+final class Linked_Refusing_File implements Free_Library_Open_File {
+	/** @var array{0:int,1:int}|null The range asked for. */
+	public $asked;
+	/** @var bool */
+	public $closed = false;
+
+	public function open( object $version ): array {
+		return array(
+			'state'       => 'ok',
+			'file'        => $this,
+			'size'        => 26,
+			'retry_after' => 0,
+		);
+	}
+
+	public function size(): int {
+		return 26;
+	}
+
+	public function ready( int $start, int $length ): ?WP_Error {
+		$this->asked = array( $start, $length );
+		return Free_Library_Linked_File_Service::refusal( 'unavailable' );
+	}
+
+	public function piece(): string {
+		return 'never';
+	}
+
+	public function close(): void {
+		$this->closed = true;
 	}
 }

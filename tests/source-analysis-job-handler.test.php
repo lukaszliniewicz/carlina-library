@@ -34,6 +34,7 @@ final class Free_Library_EPUB_Extractor
 
 require_once dirname(__DIR__) . '/free-library/includes/free-library-language-normalization.php';
 require_once dirname(__DIR__) . '/free-library/includes/core/class-free-library-source-analysis-job-handler.php';
+require_once __DIR__ . '/fixtures/source-local-opener.php';
 
 /**
  * Assert one analysis-handler expectation.
@@ -179,6 +180,13 @@ final class Analysis_Test_Store
         return array('state' => 'ok', 'reason_code' => 'accepted');
     }
 
+    public function defer(array $request): array
+    {
+        $this->log[] = 'defer:' . $request['object_id'];
+        $this->rows[$request['object_id']]['reason_code'] = 'deferred';
+        return array('state' => 'ok', 'reason_code' => 'accepted');
+    }
+
     private function refusal(string $operation, int $id): ?array
     {
         if (isset($this->unavailable[$operation])) {
@@ -242,7 +250,7 @@ $clock = static function (float $step = 0.0): callable {
 };
 $registry = new Analysis_Test_Registry();
 $make = static function (object $store, ?callable $time = null, ?callable $queue = null, ?object $sources = null, ?Free_Library_Source_Roots_Reader $reader = null) use ($roots, $registry, $enqueue, $clock): Free_Library_Source_Analysis_Job_Handler {
-    return new Free_Library_Source_Analysis_Job_Handler(static fn(): Free_Library_Source_Roots_Reader => $reader ?? $roots, $sources ?? $registry, $store, $queue ?? $enqueue, $time ?? $clock());
+    return new Free_Library_Source_Analysis_Job_Handler(source_local_opener(static fn(): Free_Library_Source_Roots_Reader => $reader ?? $roots), $sources ?? $registry, $store, $queue ?? $enqueue, $time ?? $clock());
 };
 $command = static fn(?int $after = null, int $limit = 100): ?array => Free_Library_Source_Analysis_Job_Handler::build_command($source_uuid, 1, $scan_ref, $after, $limit);
 $run = static function (Free_Library_Source_Analysis_Job_Handler $handler, array $slice) use (&$jobs): array {
@@ -394,7 +402,7 @@ analysis_handler_assert(3 === count($store->rows) && 'object_3' === array_values
 // So does the memory budget.
 $store = $make_store($files);
 $jobs = array();
-(new Free_Library_Source_Analysis_Job_Handler(static fn(): Free_Library_Source_Roots_Reader => $roots, $registry, $store, $enqueue, $clock(), static fn(): int => 2, 1))->handle(array('command' => $command()));
+(new Free_Library_Source_Analysis_Job_Handler(source_local_opener(static fn(): Free_Library_Source_Roots_Reader => $roots), $registry, $store, $enqueue, $clock(), static fn(): int => 2, 1))->handle(array('command' => $command()));
 analysis_handler_assert(1 === count($store->rows) && 1 === count($jobs), 'A slice over its memory budget must pass one file and enqueue the next.');
 
 // A retry after a failed enqueue goes on from the cursor without repeating work.

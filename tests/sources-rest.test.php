@@ -10,6 +10,7 @@ final class WP_Error {
 final class WP_REST_Server {
     const READABLE = 'GET';
     const CREATABLE = 'POST';
+    const DELETABLE = 'DELETE';
 }
 class WP_REST_Controller {}
 final class WP_REST_Response {
@@ -63,6 +64,9 @@ function register_rest_route(string $namespace, string $route, array $definition
 }
 function add_filter(string $hook, callable $callback, int $priority = 10, int $args = 1): void {
     $GLOBALS['filters'][$hook] = $callback;
+}
+function get_transient(string $key): mixed {
+    return false;
 }
 function get_current_user_id(): int {
     return SOURCES_REST_ACTORS[$GLOBALS['actor']][0];
@@ -172,8 +176,13 @@ $cases = array(
     array('POST', "/sources/{$unknown}/pause", false),
     array('POST', "/sources/{$unknown}/resume", false),
     array('POST', "/sources/{$unknown}/confirm-absent", false),
+    array('POST', "/sources/{$unknown}/reconnect", true),
+    array('POST', '/sources/connections', true),
+    array('GET', '/sources/connections/' . str_repeat('0', 32), true),
+    array('DELETE', '/sources/connections/' . str_repeat('0', 32), true),
+    array('GET', '/sources/connections/' . str_repeat('0', 32) . '/folders', true),
 );
-sources_rest_assert(8 === count($GLOBALS['routes']), 'Eight route templates are registered.');
+sources_rest_assert(12 === count($GLOBALS['routes']), 'Twelve route templates are registered.');
 foreach ($cases as [$method, $path, $admin_only]) {
     sources_rest_assert(401 === $call('signed_out', $method, $path)->status, "Signed out must be refused: {$method} {$path}");
     sources_rest_assert(403 === $call('reader', $method, $path)->status, "A reader must be refused: {$method} {$path}");
@@ -185,7 +194,7 @@ foreach ($cases as [$method, $path, $admin_only]) {
 // Setup.
 $ready = false;
 $empty = $call('source_manager', 'GET', '/sources');
-sources_rest_assert(200 === $empty->status && array('setup' => 'needs_setup', 'can_add' => false, 'roots' => array(), 'refused' => array(), 'sources' => array()) === $empty->data, 'Without tables the lists are empty.');
+sources_rest_assert(200 === $empty->status && array('setup' => 'needs_setup', 'can_add' => false, 'roots' => array(), 'refused' => array(), 'sources' => array(), 'connect' => array('ready' => false, 'reason' => 'no_key')) === $empty->data, 'Without tables the lists are empty.');
 $blocked = $call('administrator', 'POST', '/sources', array('alias' => 'library', 'folder' => 'Books', 'label' => 'Books'));
 sources_rest_assert(503 === $blocked->status && 'source_not_ready' === $blocked->data['code'] && array() === $registry->sources, 'Nothing is added without tables.');
 sources_rest_assert(400 === $call('administrator', 'POST', '/sources/setup')->status && 400 === $call('administrator', 'POST', '/sources/setup', array('confirm' => 'yes'))->status && 0 === $applied, 'Setup must be confirmed with true.');

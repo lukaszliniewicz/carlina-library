@@ -43,8 +43,8 @@ $failed_outcome = static function ( string $reason ): array {
 $finish = static function ( Free_Library_Source_Object_Analysis_Store $store, string $scan, int $object, array $result, int $revision = 1 ): array {
 	return $store->finish( array( 'schema_version' => 1, 'scan_ref' => $scan, 'object_id' => $object, 'observation_revision' => $revision, 'outcome' => $result ) );
 };
-$pending = static function ( Free_Library_Source_Object_Analysis_Store $store, string $scan, int $after = 0, int $limit = 100 ): array {
-	return $store->pending( array( 'schema_version' => 1, 'scan_ref' => $scan, 'after_id' => $after, 'limit' => $limit ) );
+$pending = static function ( Free_Library_Source_Object_Analysis_Store $store, string $scan, int $after = 0, int $limit = 100, bool $tools = false ): array {
+	return $store->pending( array( 'schema_version' => 1, 'scan_ref' => $scan, 'after_id' => $after, 'limit' => $limit, 'pdf_tools' => $tools ) );
 };
 $ids = static function ( array $result ): array {
 	return array_column( $result['objects'] ?? array(), 'object_id' );
@@ -87,6 +87,11 @@ $queries = $db->list_queries;
 analysis_store_same( array( 1, 2, 3, 5 ), $ids( $pending( $store, $first ) ), 'the scan that saw a retryable failure does not try it again' );
 analysis_store_same( $queries + 1, $db->list_queries, 'waiting objects are read with one query' );
 analysis_store_same( array( 1, 2, 3, 5, 6, 7, 10 ), $ids( $pending( $store, $second ) ), 'a later scan retries read, time and crash failures below three attempts' );
+$db->exec( "UPDATE wp_free_library_source_object_analyses SET reason_code = 'pdf_tools_unavailable' WHERE source_object_id = 9" );
+analysis_store_same( array( 1, 2, 3, 5, 6, 7, 10 ), $ids( $pending( $store, $second ) ), 'a PDF read without tools does not wait while there are none' );
+analysis_store_same( array( 1, 2, 3, 5, 6, 7, 9, 10 ), $ids( $pending( $store, $second, 0, 100, true ) ), 'it waits once they are there' );
+analysis_store_same( array( 1, 2, 3, 5 ), $ids( $pending( $store, $first, 0, 100, true ) ), 'though not in the scan that read it' );
+$db->exec( 'UPDATE wp_free_library_source_object_analyses SET reason_code = NULL WHERE source_object_id = 9' );
 $page = $pending( $store, $second, 2, 2 );
 analysis_store_same( array( 3, 5 ), $ids( $page ), 'a page starts after the cursor' );
 analysis_store_same( 5, $page['next_after_id'], 'a full page names its cursor' );

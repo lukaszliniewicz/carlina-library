@@ -827,6 +827,9 @@ if ( '--stream-linked' === ( $argv[1] ?? '' ) ) {
 	if ( '' !== ( $argv[3] ?? '' ) ) {
 		$_SERVER['HTTP_RANGE'] = $argv[3];
 	}
+	if ( 'HEAD' === ( $argv[4] ?? '' ) ) {
+		$_SERVER['REQUEST_METHOD'] = 'HEAD';
+	}
 	register_shutdown_function(
 		static function () {
 			echo '|status:' . (int) $GLOBALS['reader_delivery_last_status'];
@@ -1703,6 +1706,8 @@ foreach (
 	reader_delivery_assert_stream_result( reader_delivery_run_stream_child( 'unused', $range, 'linked' ), $body, $status, 'reader-linked-stream-' . $status );
 }
 
+reader_delivery_assert_stream_result( reader_delivery_run_stream_child( 'unused', '', 'linked', 'HEAD' ), '', 200, 'reader-linked-head-reads-nothing' );
+
 list( $controller, $fixture ) = reader_delivery_linked();
 $linked_metadata              = $controller->get_reader_version( new Reader_Delivery_Request( array( 'id' => 111 ) ) );
 reader_delivery_assert( strlen( $linked_bytes ) === $linked_metadata->data['version']['file_size'], 'reader-linked-metadata-size' );
@@ -1720,6 +1725,16 @@ foreach ( array( 'changed' => array( 'library_file_changed', 409 ), 'missing' =>
 	reader_delivery_assert( reader_delivery_error_is( $refused, $code, $status ), 'reader-linked-refuses-' . $state );
 	reader_delivery_assert( reader_delivery_error_is( $controller->get_reader_version( new Reader_Delivery_Request( array( 'id' => 111 ) ) ), $code, $status ), 'reader-linked-metadata-says-' . $state );
 }
+
+list( $controller ) = reader_delivery_linked();
+$refusing           = new Linked_Refusing_File();
+( new ReflectionProperty( $controller, 'linked_files' ) )->setValue( $controller, $refusing );
+$_SERVER['HTTP_RANGE']                     = 'bytes=2-5';
+$GLOBALS['reader_delivery_last_status']    = 0;
+$refused                                   = $controller->stream_reader_asset( new Reader_Delivery_Request( array( 'id' => 111 ), array( 'media_cap' => Free_Library_Media_Capability::issue( reader_delivery_item(), 'reader', 'version', 111 ) ) ) );
+unset( $_SERVER['HTTP_RANGE'] );
+reader_delivery_assert( reader_delivery_error_is( $refused, 'library_file_unavailable', 503 ) && 0 === $GLOBALS['reader_delivery_last_status'], 'reader-linked-sends-nothing-before-the-first-piece' );
+reader_delivery_assert( array( 2, 4 ) === $refusing->asked && $refusing->closed, 'reader-linked-asks-for-the-range-and-lets-go' );
 
 list( $controller, $fixture ) = reader_delivery_linked();
 $GLOBALS['reader_delivery_items'][41] = reader_delivery_item( array( 'visibility' => 'private' ) );

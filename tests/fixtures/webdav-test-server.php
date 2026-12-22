@@ -27,7 +27,57 @@ function dav_start(): void {
 	echo '<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns" xmlns:nc="http://nextcloud.org/ns">';
 }
 
+// A Nextcloud and a plain WebDAV server, for connecting.
+if ( preg_match( '~\A/(nc|webdav|plain)(/|\z)~', $path ) ) {
+	require __DIR__ . '/webdav-test-connect.php';
+	return true;
+}
+
 $base = '/dav/files/u/';
+
+// Files a test describes, and changes as it goes, in a state file beside the log: reading in place.
+if ( str_starts_with( $path, '/dav/linked/' ) ) {
+	$state = json_decode( (string) file_get_contents( getenv( 'WEBDAV_TEST_LOG' ) . '.linked' ), true );
+	$asked = rawurldecode( rtrim( substr( $path, strlen( '/dav/linked/' ) ), '/' ) );
+	$file  = $state['files'][ $asked ] ?? null;
+	if ( 'GET' === $method ) {
+		file_put_contents( getenv( 'WEBDAV_TEST_LOG' ), 'RANGE ' . ( $_SERVER['HTTP_RANGE'] ?? '' ) . "\n", FILE_APPEND );
+	}
+	if ( $state['down'] ) {
+		http_response_code( $state['down'] );
+		header( 'Retry-After: 7' );
+		return true;
+	}
+	$folder = null === $file && ( '' === $asked || array() !== preg_grep( '~\A' . preg_quote( $asked, '~' ) . '/~', array_keys( $state['files'] ) ) );
+	if ( null === $file && ! $folder ) {
+		http_response_code( 404 );
+		return true;
+	}
+	if ( 'PROPFIND' === $method ) {
+		dav_start();
+		echo dav_entry( $path, $folder, $folder ? array() : array( 'etag' => $file['etag'], 'size' => $file['size'] ) ) . '</d:multistatus>';
+		return true;
+	}
+	if ( ( $_SERVER['HTTP_IF_MATCH'] ?? $file['etag'] ) !== $file['etag'] ) {
+		http_response_code( 412 );
+		return true;
+	}
+	preg_match( '/\Abytes=(\d+)-(\d+)\z/', $_SERVER['HTTP_RANGE'] ?? '', $match );
+	$start = (int) $match[1];
+	$end   = (int) $match[2] ? min( (int) $match[2], $file['size'] - 1 ) : $file['size'] - 1;
+	http_response_code( 206 );
+	header( 'ETag: ' . $file['etag'] );
+	header( 'Content-Range: bytes ' . $start . '-' . $end . '/' . $file['size'] );
+	require_once __DIR__ . '/linked-webdav-body.php';
+	echo substr( linked_webdav_body( $file['seed'], $file['size'] ), $start, $end - $start + 1 );
+	return true;
+}
+
+// A folder on disk, with faults that a test sets, for the tests of sources on other servers.
+if ( str_starts_with( $path, '/tree/' ) ) {
+	require __DIR__ . '/webdav-tree-server.php';
+	return true;
+}
 
 if ( 'redirect' === $name ) {
 	header( 'Location: /dav/files/u/elsewhere', true, 302 );

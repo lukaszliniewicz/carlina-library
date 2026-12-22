@@ -168,6 +168,7 @@ php_tests=(
   tests/sources-cli.test.php
   tests/source-service.test.php
   tests/sources-rest.test.php
+  tests/source-connections.test.php
   tests/supervised-php-child-protocol.test.php
   tests/supervised-php-child-runner.test.php
   tests/managed-copy-job-contract.test.php
@@ -180,9 +181,12 @@ php_tests=(
   tests/source-egress.test.php
   tests/source-http.test.php
   tests/webdav-client.test.php
+  tests/source-webdav-scan.test.php
+  tests/webdav-configuration.test.php
   tests/nextcloud-login.test.php
   tests/source-file-reader.test.php
   tests/linked-file-service.test.php
+  tests/linked-file-webdav.test.php
   tests/source-file-metadata.test.php
   tests/source-work-grouper.test.php
   tests/source-object-analysis-store.test.php

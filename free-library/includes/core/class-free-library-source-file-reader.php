@@ -85,7 +85,7 @@ final class Free_Library_Source_File_Reader {
 			if ( ! self::is_observed( fstat( $handle ), $size, $stat_fingerprint ) ) {
 				return array( 'state' => 'changed' );
 			}
-			$sample = $this->sample( $handle, $size );
+			$sample = self::sample( static fn( int $offset, int $length ): ?string => self::read_at( $handle, $offset, $length ), $size );
 			$full   = null === $sample || ! $hash ? null : $this->full_hash( $handle, $size );
 			if ( null === $sample || false === $full ) {
 				// A file cut short while being read has changed; anything else is a failed read.
@@ -166,28 +166,31 @@ final class Free_Library_Source_File_Reader {
 	/**
 	 * Read the head and fingerprint the size with the first, middle and last samples.
 	 *
-	 * @param resource $handle Open source file.
-	 * @param int      $size   File size.
+	 * A file on another server is sampled the same way, so that one content has
+	 * one fingerprint wherever it lies.
+	 *
+	 * @param callable $read_at Gives exactly the bytes at an offset and length, or null.
+	 * @param int      $size    File size.
 	 * @return array{head:string,fingerprint:string}|null Null on a short or failed read.
 	 */
-	private function sample( $handle, int $size ): ?array {
-		if ( $size <= 3 * self::SAMPLE_BYTES ) {
-			$content = self::read_at( $handle, 0, $size );
-			if ( null === $content ) {
+	public static function sample( callable $read_at, int $size ): ?array {
+		$ranges  = $size <= 3 * self::SAMPLE_BYTES
+			? array( array( 0, $size ) )
+			: array(
+				array( 0, self::SAMPLE_BYTES ),
+				array( intdiv( $size - self::SAMPLE_BYTES, 2 ), self::SAMPLE_BYTES ),
+				array( $size - self::SAMPLE_BYTES, self::SAMPLE_BYTES ),
+			);
+		$content = '';
+		foreach ( $ranges as list( $offset, $length ) ) {
+			$piece = $read_at( $offset, $length );
+			if ( null === $piece ) {
 				return null;
 			}
-			$head = substr( $content, 0, self::SAMPLE_BYTES );
-		} else {
-			$head    = self::read_at( $handle, 0, self::SAMPLE_BYTES );
-			$middle  = self::read_at( $handle, intdiv( $size - self::SAMPLE_BYTES, 2 ), self::SAMPLE_BYTES );
-			$last    = self::read_at( $handle, $size - self::SAMPLE_BYTES, self::SAMPLE_BYTES );
-			$content = null === $head || null === $middle || null === $last ? null : $head . $middle . $last;
-			if ( null === $content ) {
-				return null;
-			}
+			$content .= $piece;
 		}
 		return array(
-			'head'        => (string) $head,
+			'head'        => substr( $content, 0, self::SAMPLE_BYTES ),
 			'fingerprint' => hash( 'xxh128', $size . "\0" . $content ),
 		);
 	}

@@ -2416,6 +2416,15 @@ foreach ( array( 'changed' => array( 'library_file_changed', 409 ), 'missing' =>
 	uploads_media_delivery_assert( is_wp_error( $refused ) && $code === $refused->get_error_code() && $status === $refused->get_error_data()['status'], 'download-linked-refuses-' . $state );
 }
 uploads_media_delivery_reset( $root );
+list( $linked_controller ) = uploads_media_delivery_linked();
+$linked_refusing           = new Linked_Refusing_File();
+( new ReflectionProperty( Free_Library_REST_Downloads_Controller::class, 'linked_files' ) )->setValue( $linked_controller, $linked_refusing );
+$_SERVER['HTTP_RANGE']     = 'bytes=2-5';
+$linked_refused            = $linked_controller->download_encrypted_file( $linked_request );
+unset( $_SERVER['HTTP_RANGE'] );
+uploads_media_delivery_assert( is_wp_error( $linked_refused ) && 'library_file_unavailable' === $linked_refused->get_error_code(), 'download-linked-refuses-before-the-headers' );
+uploads_media_delivery_assert( array( 2, 4 ) === $linked_refusing->asked && $linked_refusing->closed, 'download-linked-asks-for-the-range-and-lets-go' );
+
 list( $linked_controller, $linked_fixture ) = uploads_media_delivery_linked();
 $GLOBALS['uploads_media_delivery_item']->visibility = 'private';
 uploads_media_delivery_assert( true !== $linked_controller->check_download_permissions( $linked_request ) && 0 === $linked_fixture->link_reads, 'download-linked-access-is-checked-before-the-file' );

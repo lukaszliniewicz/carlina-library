@@ -1,8 +1,8 @@
 <?php
 /**
- * WP-CLI commands for server-folder sources and their scans.
+ * WP-CLI commands for sources and their scans.
  *
- * `wp free-library sources add-folder|list|scan|status|cancel|confirm-absent` composes protected
+ * `wp free-library sources add-folder|add-webdav|list|scan|status|cancel|confirm-absent` composes protected
  * source services lazily and refuses every operation until schema 13 is
  * installed and verified.
  *
@@ -16,10 +16,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'Free_Library_Source_Service', false ) ) {
 	require_once __DIR__ . '/services/class-free-library-source-service.php';
 }
+require_once __DIR__ . '/services/class-free-library-source-connections.php';
 
 /**
- * Server-folder sources: register a folder, scan it and watch the scan and the
- * analysis of its files that follows.
+ * Sources: register a folder, of this server or of a Nextcloud or WebDAV server,
+ * scan it and watch the scan and the analysis of its files that follows.
  */
 final class Free_Library_Sources_CLI {
 	/**
@@ -28,6 +29,13 @@ final class Free_Library_Sources_CLI {
 	 * @var Free_Library_Source_Service
 	 */
 	private $service;
+
+	/**
+	 * Connections to other servers that are being made.
+	 *
+	 * @var Free_Library_Source_Connections
+	 */
+	private $connections;
 
 	/**
 	 * Capture optional precomposed command ports.
@@ -43,9 +51,12 @@ final class Free_Library_Sources_CLI {
 	 * @param callable|null                         $lock            Sources lock override.
 	 * @param object|null                           $proposal_store  Proposal store override.
 	 * @param object|null                           $reconciliation_store Reconciliation store override.
+	 * @param Free_Library_Source_Connections|null  $connections     Connections override.
 	 */
-	public function __construct( ?Free_Library_Source_Roots_Reader $roots_reader = null, ?object $source_registry = null, ?object $scan_store = null, ?object $job_store = null, ?callable $clock = null, ?callable $sleeper = null, ?callable $wake = null, ?object $analysis_store = null, ?callable $lock = null, ?object $proposal_store = null, ?object $reconciliation_store = null ) {
-		$this->service = new Free_Library_Source_Service( compact( 'roots_reader', 'source_registry', 'scan_store', 'job_store', 'clock', 'sleeper', 'wake', 'analysis_store', 'lock', 'proposal_store', 'reconciliation_store' ) );
+	public function __construct( ?Free_Library_Source_Roots_Reader $roots_reader = null, ?object $source_registry = null, ?object $scan_store = null, ?object $job_store = null, ?callable $clock = null, ?callable $sleeper = null, ?callable $wake = null, ?object $analysis_store = null, ?callable $lock = null, ?object $proposal_store = null, ?object $reconciliation_store = null, ?Free_Library_Source_Connections $connections = null ) {
+		$this->connections = $connections ?? new Free_Library_Source_Connections();
+		$connections       = $this->connections;
+		$this->service     = new Free_Library_Source_Service( compact( 'roots_reader', 'source_registry', 'scan_store', 'job_store', 'clock', 'sleeper', 'wake', 'analysis_store', 'lock', 'proposal_store', 'reconciliation_store', 'connections' ) );
 	}
 
 	/**
@@ -93,6 +104,71 @@ final class Free_Library_Sources_CLI {
 		$result = $this->service->add( $actor, $alias, $folder, $label );
 		if ( 'ok' !== $result['state'] ) {
 			$this->report( $result, $alias );
+			return;
+		}
+		WP_CLI::line( $result['source_id'] );
+	}
+
+	/**
+	 * Add a folder of a Nextcloud or another WebDAV server as a source, with an app password.
+	 *
+	 * ## OPTIONS
+	 *
+	 * --url=<url>
+	 * : Address of the Nextcloud, or the WebDAV address of another server.
+	 *
+	 * --login=<login>
+	 * : Login name.
+	 *
+	 * --password-file=<file>
+	 * : File that holds the app password, or - to read it from standard input. It is never taken as an argument.
+	 *
+	 * [--folder=<path>]
+	 * : Folder on the server; omit for everything the account sees.
+	 *
+	 * --label=<label>
+	 * : Display label for the source.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp --user=admin free-library sources add-webdav --url=https://cloud.example.org --login=ann --password-file=- --label="Cloud"
+	 *
+	 * @param array<int,string>   $args       Positional arguments, which must be empty.
+	 * @param array<string,mixed> $assoc_args Named arguments.
+	 * @return void
+	 * @subcommand add-webdav
+	 */
+	public function add_webdav( $args, $assoc_args ): void {
+		$required = array( 'url', 'login', 'password-file', 'label' );
+		if ( array() !== $args || array() !== array_diff( $required, array_keys( $assoc_args ) ) || array() !== array_diff( array_keys( $assoc_args ), $required, array( 'folder' ) ) || array() !== array_filter( $assoc_args, static fn( $value ): bool => ! is_string( $value ) ) ) {
+			WP_CLI::error( 'Usage: wp free-library sources add-webdav --url=<url> --login=<login> --password-file=<file|-> [--folder=<path>] --label=<label>.' );
+			return;
+		}
+		if ( ! $this->require_schema() ) {
+			return;
+		}
+		$actor = $this->require_user( true );
+		if ( null === $actor ) {
+			return;
+		}
+		$file = $assoc_args['password-file'];
+		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local file or standard input; the failure is reported below.
+		$password = @file_get_contents( '-' === $file ? 'php://stdin' : $file, false, null, 0, 4096 );
+		$password = false === $password ? '' : rtrim( $password, "\r\n" );
+		if ( '' === $password ) {
+			WP_CLI::error( 'No password could be read. Put the app password in the file, or pipe it in with --password-file=-.' );
+			return;
+		}
+		$connected = $this->connections->connect( $actor, $assoc_args['url'], $assoc_args['login'], $password );
+		if ( 'ok' !== $connected['state'] ) {
+			$this->report( $connected );
+			return;
+		}
+		$id     = $connected['connection']['id'];
+		$result = $this->service->add_connected( $actor, $id, $assoc_args['folder'] ?? null, $assoc_args['label'] );
+		if ( 'ok' !== $result['state'] ) {
+			$this->connections->discard( $actor, $id );
+			$this->report( $result );
 			return;
 		}
 		WP_CLI::line( $result['source_id'] );
@@ -348,7 +424,8 @@ final class Free_Library_Sources_CLI {
 			'list_unreadable'            => 'The source list could not be read (' . $reason . ').',
 			'not_found'                  => 'The source could not be read (' . $reason . ').',
 			'source_unreadable'          => 'The source could not be read (' . $reason . ').',
-			'unsupported_type'           => 'Only local_mount sources can be scanned by this command.',
+			'unsupported_type'           => 'Sources of this type cannot be scanned yet.',
+			'invalid_request'            => 'The folder or label is invalid.',
 			'disabled'                   => 'The source is disabled.',
 			'invalid_configuration'      => 'The source configuration is invalid.',
 			'scan_store_unavailable'     => 'The scan store could not be composed.',
@@ -370,7 +447,7 @@ final class Free_Library_Sources_CLI {
 			'scanning'                   => 'This source is being scanned. Wait for the scan to finish.',
 			'scan_changed'               => 'The source has been scanned since. Run the command again.',
 		);
-		WP_CLI::error( $sentences[ $result['code'] ] ?? 'The command failed (' . $result['code'] . ').' );
+		WP_CLI::error( $sentences[ $result['code'] ] ?? Free_Library_Source_Connections::explain( $result['code'] )['message'] ?? 'The command failed (' . $result['code'] . ').' );
 	}
 
 	/**
@@ -399,7 +476,7 @@ final class Free_Library_Sources_CLI {
 			return null;
 		}
 		if ( $manage_options && ( ! function_exists( 'current_user_can' ) || ! current_user_can( 'manage_options' ) ) ) {
-			WP_CLI::error( 'Only an administrator with manage_options may add a server-folder source.' );
+			WP_CLI::error( 'Only an administrator with manage_options may add a source.' );
 			return null;
 		}
 		return $actor;

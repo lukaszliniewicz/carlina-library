@@ -42,7 +42,7 @@ $world = static function ( $files ) use ( $job_temp ): Model_World {
 	$made->scan();
 	return $made;
 };
-$links  = static fn( Model_World $w ): array => array_column( $w->all( 'SELECT l.item_id, l.link_state, o.locator_ref, l.accepted_full_hash FROM wp_free_library_source_links l INNER JOIN wp_free_library_source_objects o ON o.id = l.source_object_id' ), null, 'item_id' );
+$links  = static fn( Model_World $w ): array => array_column( $w->all( 'SELECT l.item_id, l.link_state, o.locator_ref, l.accepted_full_hash, l.accepted_etag_fingerprint FROM wp_free_library_source_links l INNER JOIN wp_free_library_source_objects o ON o.id = l.source_object_id' ), null, 'item_id' );
 $state  = static fn( Model_World $w, int $item ): string => $links( $w )[ $item ]['link_state'];
 $gone   = static fn( Model_World $w ): int => (int) $w->all( "SELECT COUNT(*) AS n FROM wp_free_library_source_objects WHERE observation_state = 'missing'" )[0]['n'];
 $counts = static fn( Model_World $w ): array => $w->store->summary( MODEL_SOURCE )['links'];
@@ -298,10 +298,26 @@ $w->scan();
 $w->reconcile( null );
 model_assert( $was === $links( $w )[ $copy ]['accepted_full_hash'] && 'current' === $state( $w, $copy ), 'a change at the source does not touch a copy' );
 
+// A file that was only touched is accepted as it is, once, also for a published item.
+$w    = $world( 3 );
+$open = $w->link( 'books/1.pdf', array( 'status' => 'publish' ) );
+$rest = $w->link( 'books/2.pdf', array( 'status' => 'publish' ) );
+$was  = $links( $w );
+touch( "{$w->root}/books/1.pdf", 1700000000 );
+$w->scan();
+$w->reconcile( null );
+$now = $links( $w );
+model_assert( 'current' === $now[ $open ]['link_state'] && $was[ $open ]['accepted_etag_fingerprint'] !== $now[ $open ]['accepted_etag_fingerprint'] && $was[ $open ]['accepted_full_hash'] === $now[ $open ]['accepted_full_hash'], 'a touched file has its new fingerprint' );
+model_assert( $was[ $rest ] === $now[ $rest ], 'the others stay as they are' );
+$w->scan();
+$w->reconcile( null );
+model_assert( $now === $links( $w ), 'and nothing is left to do' );
+
 // Without a full hash of the file as it is now, its samples tell whether it changed.
 $w    = $world( 3 );
 $same = $w->link( 'books/1.pdf', array( 'status' => 'publish' ) );
 $new  = $w->link( 'books/2.pdf', array( 'status' => 'publish' ) );
+$was  = $links( $w );
 file_put_contents( "{$w->root}/books/2.pdf", strrev( file_get_contents( "{$w->root}/books/2.pdf" ) ) );
 touch( "{$w->root}/books/1.pdf", 1700000000 );
 touch( "{$w->root}/books/2.pdf", 1700000000 );
@@ -309,6 +325,7 @@ $w->scan();
 $w->db->exec( 'UPDATE wp_free_library_source_object_analyses SET full_hash = NULL' );
 $w->reconcile( null );
 model_assert( array( 'current', 'held' ) === array( $state( $w, $same ), $state( $w, $new ) ), 'other samples hold the file, the same ones do not' );
+model_assert( $was[ $same ] === $links( $w )[ $same ], 'but they do not take the place of the accepted full hash' );
 
 // A file that cannot be opened is held for a draft too, and decided again after the next scan.
 $w     = $world( 3 );
@@ -460,7 +477,9 @@ $busy = new class( $w ) {
 	}
 	public function accept_unpublished( array $command ): array {
 		$this->world->db->exec( "UPDATE wp_free_library_items SET status = 'publish'" );
-		return $this->world->links->accept_unpublished( $command );
+		$refused = $this->world->links->accept_unpublished( $command );
+		model_assert( 'conflict' === $refused['state'] && 'item_published' === $refused['reason_code'], 'the store says why not' );
+		return $refused;
 	}
 };
 $w->handler( $enqueue, null, $busy )->handle( array( 'command' => Free_Library_Source_Reconciliation_Job_Handler::build_command( MODEL_SOURCE, 1, $w->scan ) ) );

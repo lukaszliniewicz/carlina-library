@@ -1,6 +1,6 @@
 <?php
 /**
- * What the durable jobs over a server-folder source share.
+ * What the durable jobs over a source share.
  *
  * The jobs check their source the same way, work in slices under one budget
  * and answer the runner with the same result envelope. A class that uses this
@@ -17,11 +17,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'Free_Library_Source_Canonical_JSON', false ) ) {
 	require_once __DIR__ . '/class-free-library-source-canonical-json.php';
 }
-if ( ! class_exists( 'Free_Library_Source_Roots_Reader', false ) ) {
-	require_once __DIR__ . '/class-free-library-source-roots-reader.php';
-}
-if ( ! class_exists( 'Free_Library_Local_Mount_Allowlist', false ) ) {
-	require_once __DIR__ . '/class-free-library-local-mount-allowlist.php';
+if ( ! class_exists( 'Free_Library_Source_Opener', false ) ) {
+	require_once __DIR__ . '/class-free-library-source-opener.php';
 }
 
 /**
@@ -29,11 +26,11 @@ if ( ! class_exists( 'Free_Library_Local_Mount_Allowlist', false ) ) {
  */
 trait Free_Library_Source_Job {
 	/**
-	 * Returns the roots reader for one slice; null for a job that reads no file.
+	 * Opens a source's files for one slice; null for a job that reads no file.
 	 *
-	 * @var callable|null
+	 * @var Free_Library_Source_Opener|null
 	 */
-	private $roots_reader;
+	private $opener;
 
 	/**
 	 * Protected source registry for source and configuration reads.
@@ -73,20 +70,20 @@ trait Free_Library_Source_Job {
 	/**
 	 * Capture the ports and the slice budget.
 	 *
-	 * @param callable|null $roots_reader        Returns the roots reader. Called when a slice runs, since reading the roots touches the file system.
-	 * @param object        $source_registry     Source registry exposing read_configuration().
-	 * @param callable      $enqueue             Callable enqueueing one durable job command.
-	 * @param callable|null $clock               Clock returning Unix seconds.
-	 * @param callable|null $memory_usage        Memory-usage port returning bytes.
-	 * @param int|null      $memory_budget_bytes Memory budget in bytes.
+	 * @param Free_Library_Source_Opener|null $opener Opens a source's files.
+	 * @param object                          $source_registry     Source registry exposing read_configuration().
+	 * @param callable                        $enqueue             Callable enqueueing one durable job command.
+	 * @param callable|null                   $clock               Clock returning Unix seconds.
+	 * @param callable|null                   $memory_usage        Memory-usage port returning bytes.
+	 * @param int|null                        $memory_budget_bytes Memory budget in bytes.
 	 * @throws InvalidArgumentException When the registry or budget is invalid.
 	 */
-	private function set_job_ports( ?callable $roots_reader, object $source_registry, callable $enqueue, ?callable $clock, ?callable $memory_usage, ?int $memory_budget_bytes ): void {
+	private function set_job_ports( ?Free_Library_Source_Opener $opener, object $source_registry, callable $enqueue, ?callable $clock, ?callable $memory_usage, ?int $memory_budget_bytes ): void {
 		$memory_budget_bytes = null === $memory_budget_bytes ? self::DEFAULT_MEMORY_BYTES : $memory_budget_bytes;
 		if ( ! method_exists( $source_registry, 'read_configuration' ) || $memory_budget_bytes < 1 ) {
 			throw new InvalidArgumentException( 'Invalid source job dependency or memory budget.' );
 		}
-		$this->roots_reader        = $roots_reader;
+		$this->opener              = $opener;
 		$this->source_registry     = $source_registry;
 		$this->enqueue             = $enqueue;
 		$this->clock               = null === $clock ? static function (): float {
@@ -215,11 +212,14 @@ trait Free_Library_Source_Job {
 	}
 
 	/**
-	 * Resolve the source, its configuration and its accepted root.
+	 * Resolve the source and open its files.
+	 *
+	 * `remote` says that the files are on another server, which may be away for
+	 * a while, and whose answers cost a request each.
 	 *
 	 * @param string $source_uuid Expected source UUID.
 	 * @param int    $generation  Expected source generation.
-	 * @return array{allowlist:Free_Library_Local_Mount_Allowlist,label:string,mount_alias:string,folder:string|null}|array{refusal:string}|array{retry:string}
+	 * @return array{files:Free_Library_Source_Files,remote:bool,folder:string|null}|array{refusal:string}|array{retry:string}
 	 *         The context, a lasting reason against the source, or a passing one.
 	 */
 	private function resolve_source( string $source_uuid, int $generation ): array {
@@ -227,49 +227,22 @@ trait Free_Library_Source_Job {
 		if ( ! isset( $read['source'] ) ) {
 			return $read;
 		}
-		$source = $read['source'];
-		if ( 'local_mount' !== ( $source['source_type'] ?? null ) ) {
-			return array( 'refusal' => 'unsupported_source_type' );
-		}
-		$configuration = $read['configuration'];
-		$config_keys   = array_keys( $configuration );
-		sort( $config_keys, SORT_STRING );
-		$whole_root = array( 'mount_alias' );
-		$folder     = array( 'folder', 'mount_alias' );
-		if ( ( $whole_root !== $config_keys && $folder !== $config_keys ) || ! Free_Library_Source_Roots_Reader::valid_alias( $configuration['mount_alias'] ?? null ) ) {
-			return array( 'refusal' => 'invalid_configuration' );
-		}
-		$mount_alias = $configuration['mount_alias'];
-		$folder_path = null;
-		if ( $folder === $config_keys ) {
-			if ( ! Free_Library_Local_Mount_Allowlist::valid_locator( $configuration['folder'] ?? null ) ) {
-				return array( 'refusal' => 'invalid_configuration' );
-			}
-			$folder_path = $configuration['folder'];
-		}
+		$source = array(
+			'source_id'                => $source_uuid,
+			'configuration_generation' => $generation,
+		) + $read['source'];
 		try {
-			$roots     = call_user_func( $this->roots_reader );
-			$accepted  = $roots->accepted_roots();
-			$allowlist = new Free_Library_Local_Mount_Allowlist( $accepted );
+			$opened = $this->opener->open( $source, $read['configuration'] );
 		} catch ( Throwable $exception ) {
-			return array( 'retry' => 'source_roots_unavailable' );
+			return array( 'retry' => 'source_open_failed' );
 		}
-		if ( ! isset( $accepted[ $mount_alias ] ) ) {
-			if ( array() === $accepted ) {
-				return array( 'refusal' => 'source_roots_unavailable' );
-			}
-			foreach ( $roots->refused_roots() as $refused ) {
-				if ( $mount_alias === $refused['alias'] ) {
-					return array( 'refusal' => 'root_refused' );
-				}
-			}
-			return array( 'refusal' => 'root_not_configured' );
+		if ( ! isset( $opened['files'] ) ) {
+			return $opened;
 		}
 		return array(
-			'allowlist'   => $allowlist,
-			'label'       => (string) ( $source['label'] ?? '' ),
-			'mount_alias' => $mount_alias,
-			'folder'      => $folder_path,
+			'files'  => $opened['files'],
+			'remote' => 'local_mount' !== $source['source_type'],
+			'folder' => $read['configuration']['folder'] ?? null,
 		);
 	}
 
@@ -318,11 +291,25 @@ trait Free_Library_Source_Job {
 	/**
 	 * Build one retry handler result with a bounded delay.
 	 *
-	 * @param string $reason Finite retry reason token.
+	 * @param string   $reason Finite retry reason token.
+	 * @param int|null $delay  Seconds to wait; null for the job's usual delay.
 	 * @return array<string,mixed>
 	 */
-	private function retry_result( string $reason ): array {
-		return $this->result( 'retry', 'transient_failure', array(), null, null, self::RETRY_DELAY_SECONDS, self::failure_fingerprint( $reason ) );
+	private function retry_result( string $reason, ?int $delay = null ): array {
+		return $this->result( 'retry', 'transient_failure', array(), null, null, $delay ?? self::RETRY_DELAY_SECONDS, self::failure_fingerprint( $reason ) );
+	}
+
+	/**
+	 * Try again when another server may be back: a job has few attempts, so
+	 * they must not all be spent within seconds.
+	 *
+	 * @param string $reason Finite retry reason token.
+	 * @param int    $asked  Seconds the server asked for, if it did.
+	 * @return array<string,mixed>
+	 */
+	private function retry_later( string $reason, int $asked = 0 ): array {
+		// A minute, unless the server asked for longer.
+		return $this->retry_result( $reason, max( 60, $asked ) );
 	}
 
 	/**

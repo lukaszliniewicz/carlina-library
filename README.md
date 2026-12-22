@@ -282,8 +282,8 @@ counts the resulting proposals: new works, works the catalogue seems to have,
 new files for an item, and copies. `cancel` ends an open scan. A scan never
 changes the files and adds nothing to the catalogue.
 
-Once `CARLINA_LIBRARY_SOURCE_ROOTS` is defined, Library Management has a
-Sources tab for the same work: an administrator creates the tables there and
+Once `CARLINA_LIBRARY_SOURCE_ROOTS` or `CARLINA_LIBRARY_SECRETS_KEY` (see below)
+is defined, Library Management has a Sources tab for the same work: an administrator creates the tables there and
 adds a folder, and whoever may manage sources can scan, stop, pause and resume.
 There the works that a scan found are also reviewed: a person corrects them,
 skips them, puts files together, and adds works to the Library as drafts, one or
@@ -298,8 +298,43 @@ renamed file is followed to its new place, and a deleted one is marked missing.
 A changed file is accepted for a draft or a private item and held for review on
 a published one; a file that looks like another book is held for either. If a
 scan fails to find many files at once (a disk that is not mounted looks like
-that), nothing is marked until someone confirms it, through the REST
-API or with `wp --user=<account> free-library sources confirm-absent <source-id>`.
+that), nothing is marked until someone confirms it, on the Sources tab or with
+`wp --user=<account> free-library sources confirm-absent <source-id>`.
+
+### Nextcloud and WebDAV folders (experimental)
+
+A folder on a Nextcloud, or on another WebDAV server, can be a source too. The
+Library reads the files from there when a reader opens them, and changes nothing
+on the server. The site needs PHP's cURL extension and a key in `wp-config.php`,
+with which it encrypts the passwords for other servers. The Sources tab offers a
+ready line, and `openssl rand -base64 32` makes a key as well:
+
+```php
+define( 'CARLINA_LIBRARY_SECRETS_KEY', '<32 random bytes in base64>' );
+```
+
+Keep the line: with another key, every server has to be connected again. On the
+Sources tab an administrator chooses "Connect a Nextcloud", types its address and
+allows access on the Nextcloud's own page. The Library gets an app password of
+its own, which can be withdrawn in the Nextcloud at any time, and sees what that
+account sees. Another WebDAV server is connected with a login name and a
+password; it has to send parts of files (byte ranges) and say when a file has
+changed (ETags). The same works on the command line, with an app password:
+
+```sh
+wp --user=<administrator> free-library sources add-webdav --url=<address> --login=<name> --password-file=<file|-> [--folder=<path>] --label=<label>
+```
+
+Only HTTPS and public addresses are allowed. A server on a private network has to
+be named:
+
+```php
+define( 'CARLINA_LIBRARY_ALLOWED_HOSTS', array( 'cloud.internal' ) );
+```
+
+Everything said above about scans, reviews and later changes holds for these
+folders as well. A scan reads each new file once, so the first one of a large
+collection takes time.
 
 ## Licence
 

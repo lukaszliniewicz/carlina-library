@@ -22,8 +22,6 @@ if ( ! trait_exists( 'Free_Library_Source_Job', false ) ) {
 }
 foreach (
 	array(
-		'Free_Library_Local_Mount_Scan_Enumerator'       => 'class-free-library-local-mount-scan-enumerator.php',
-		'Free_Library_Source_File_Reader'                => 'class-free-library-source-file-reader.php',
 		'Free_Library_Source_File_Format'                => 'class-free-library-source-file-format.php',
 		'Free_Library_Source_File_Metadata'              => 'class-free-library-source-file-metadata.php',
 		'Free_Library_Source_Object_Analysis_Store'      => 'class-free-library-source-object-analysis-store.php',
@@ -60,20 +58,20 @@ final class Free_Library_Source_Analysis_Job_Handler implements Free_Library_Dur
 	/**
 	 * Capture the explicit analysis ports and slice budget.
 	 *
-	 * @param callable      $roots_reader        Returns the roots reader.
-	 * @param object        $source_registry     Source registry exposing read_configuration().
-	 * @param object        $analysis_store      Protected object analysis store.
-	 * @param callable      $enqueue             Callable enqueueing one durable job command.
-	 * @param callable|null $clock               Clock returning Unix seconds.
-	 * @param callable|null $memory_usage        Memory-usage port returning bytes.
-	 * @param int|null      $memory_budget_bytes Memory budget in bytes.
+	 * @param Free_Library_Source_Opener $opener Opens a source's files.
+	 * @param object                     $source_registry     Source registry exposing read_configuration().
+	 * @param object                     $analysis_store      Protected object analysis store.
+	 * @param callable                   $enqueue             Callable enqueueing one durable job command.
+	 * @param callable|null              $clock               Clock returning Unix seconds.
+	 * @param callable|null              $memory_usage        Memory-usage port returning bytes.
+	 * @param int|null                   $memory_budget_bytes Memory budget in bytes.
 	 * @throws InvalidArgumentException When a dependency or budget is invalid.
 	 */
-	public function __construct( callable $roots_reader, object $source_registry, object $analysis_store, callable $enqueue, ?callable $clock = null, ?callable $memory_usage = null, ?int $memory_budget_bytes = null ) {
-		if ( ! method_exists( $analysis_store, 'pending' ) || ! method_exists( $analysis_store, 'start' ) || ! method_exists( $analysis_store, 'finish' ) ) {
+	public function __construct( Free_Library_Source_Opener $opener, object $source_registry, object $analysis_store, callable $enqueue, ?callable $clock = null, ?callable $memory_usage = null, ?int $memory_budget_bytes = null ) {
+		if ( ! method_exists( $analysis_store, 'pending' ) || ! method_exists( $analysis_store, 'start' ) || ! method_exists( $analysis_store, 'finish' ) || ! method_exists( $analysis_store, 'defer' ) ) {
 			throw new InvalidArgumentException( 'Invalid source analysis handler dependency.' );
 		}
-		$this->set_job_ports( $roots_reader, $source_registry, $enqueue, $clock, $memory_usage, $memory_budget_bytes );
+		$this->set_job_ports( $opener, $source_registry, $enqueue, $clock, $memory_usage, $memory_budget_bytes );
 		$this->analysis_store = $analysis_store;
 	}
 
@@ -142,16 +140,21 @@ final class Free_Library_Source_Analysis_Job_Handler implements Free_Library_Dur
 				: $this->fail_result( $context['refusal'] );
 		}
 		// Without this, every file of an absent folder would be recorded as unreadable.
-		$folder = $context['allowlist']->resolve_directory( $context['mount_alias'], $context['folder'] );
-		if ( 'ok' !== ( $folder['state'] ?? null ) ) {
-			return $this->retry_result( 'root_not_ready' );
+		$answer = $context['files']->answers();
+		if ( 'ready' !== $answer ) {
+			if ( ! $context['remote'] ) {
+				return $this->retry_result( 'root_not_ready' );
+			}
+			return 'unreachable' === $answer ? $this->retry_later( 'source_unreachable' ) : $this->fail_result( 'source_' . $answer );
 		}
-		$started_at = $this->now_seconds();
+		$last_attempt = $envelope['attempt'] >= $envelope['max_attempts'];
+		$started_at   = $this->now_seconds();
 		if ( null === $started_at ) {
 			return $this->retry_result( 'clock_unavailable' );
 		}
 
-		$after_id = null === $cursor ? 0 : (int) substr( $cursor, strlen( 'object_' ) );
+		$after_id  = null === $cursor ? 0 : (int) substr( $cursor, strlen( 'object_' ) );
+		$pdf_tools = Free_Library_Source_File_Metadata::has_pdf_tools();
 		while ( true ) {
 			$page = $this->call_store(
 				'pending',
@@ -160,6 +163,7 @@ final class Free_Library_Source_Analysis_Job_Handler implements Free_Library_Dur
 					'scan_ref'       => $scan_ref,
 					'after_id'       => $after_id,
 					'limit'          => $batch_limit,
+					'pdf_tools'      => $pdf_tools,
 				)
 			);
 			if ( 'unavailable' === $page['state'] ) {
@@ -174,9 +178,14 @@ final class Free_Library_Source_Analysis_Job_Handler implements Free_Library_Dur
 			foreach ( $page['objects'] as $object ) {
 				$previous = $object['previous'];
 				// An earlier run started this very observation and never finished it.
-				$interrupted = null !== $previous && 'started' === $previous['state'] && $object['observation_revision'] === $previous['observation_revision'] && Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION === $previous['analyser_version'];
-				if ( ! $this->analyse_object( $scan_ref, $context, $object, $interrupted && $previous['attempts'] >= 2 ) ) {
-					return $this->retry_result( 'analysis_store_unavailable' );
+				// One put off because the source was away has no reason against it.
+				$interrupted = null !== $previous && 'started' === $previous['state'] && null === $previous['reason_code'] && $object['observation_revision'] === $previous['observation_revision'] && Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION === $previous['analyser_version'];
+				$done        = $this->analyse_object( $scan_ref, $context, $object, $interrupted && $previous['attempts'] >= 2, $last_attempt );
+				if ( 'ok' !== $done ) {
+					if ( 'store_unavailable' === $done ) {
+						return $this->retry_result( 'analysis_store_unavailable' );
+					}
+					return 'unreachable' === $done ? $this->retry_later( 'source_unreachable' ) : $this->fail_result( $done );
 				}
 				$after_id = $object['object_id'];
 				// Ending here keeps several bad files from using up one job's attempts.
@@ -193,13 +202,19 @@ final class Free_Library_Source_Analysis_Job_Handler implements Free_Library_Dur
 	 * A refusal other than an unavailable store means that the object moved on
 	 * since it was listed: it is left to the next scan.
 	 *
-	 * @param string                                                                                                 $scan_ref Scan reference.
-	 * @param array{allowlist:Free_Library_Local_Mount_Allowlist,label:string,mount_alias:string,folder:string|null} $context  Source context.
-	 * @param array<string,mixed>                                                                                    $item     Waiting object, as the store lists it.
-	 * @param bool                                                                                                   $crashed  Whether reading it ended two runs.
-	 * @return bool False when the store is unavailable.
+	 * A source that stops answering leaves the object waiting, without using up
+	 * one of its attempts. Should the last attempt of a job still get nothing
+	 * from a folder that answers, the fault is with this file: it is recorded,
+	 * so that it cannot hold up every file after it for good.
+	 *
+	 * @param string                                                                $scan_ref     Scan reference.
+	 * @param array{files:Free_Library_Source_Files,remote:bool,folder:string|null} $context      Source context.
+	 * @param array<string,mixed>                                                   $item         Waiting object, as the store lists it.
+	 * @param bool                                                                  $crashed      Whether reading it ended two runs.
+	 * @param bool                                                                  $last_attempt Whether the job has no further attempt.
+	 * @return string `ok`, `store_unavailable`, `unreachable`, or the reason against the source.
 	 */
-	private function analyse_object( string $scan_ref, array $context, array $item, bool $crashed ): bool {
+	private function analyse_object( string $scan_ref, array $context, array $item, bool $crashed, bool $last_attempt ): string {
 		$request = array(
 			'schema_version'       => 1,
 			'scan_ref'             => $scan_ref,
@@ -212,30 +227,44 @@ final class Free_Library_Source_Analysis_Job_Handler implements Free_Library_Dur
 			// Committed before the file is opened, so that a run it kills leaves a trace.
 			$started = $this->call_store( 'start', $request );
 			if ( 'ok' !== $started['state'] ) {
-				return 'unavailable' !== $started['state'];
+				return 'unavailable' === $started['state'] ? 'store_unavailable' : 'ok';
 			}
-			$outcome = $this->read_outcome( $context, $item );
+			try {
+				$outcome = $this->read_outcome( $context, $item );
+			} finally {
+				$context['files']->release();
+			}
+		}
+		if ( null === $outcome ) {
+			$answer = $context['files']->answers();
+			if ( 'ready' !== $answer || ! $last_attempt ) {
+				$this->call_store( 'defer', $request );
+				return in_array( $answer, array( 'missing', 'refused' ), true ) ? 'source_' . $answer : 'unreachable';
+			}
+			$outcome = self::failed_outcome( 'read_failed' );
 		}
 		$finished = $this->call_store( 'finish', $request + array( 'outcome' => $outcome ) );
-		return 'unavailable' !== $finished['state'];
+		return 'unavailable' === $finished['state'] ? 'store_unavailable' : 'ok';
 	}
 
 	/**
 	 * Read one observed file and say what it is.
 	 *
-	 * @param array{allowlist:Free_Library_Local_Mount_Allowlist,label:string,mount_alias:string,folder:string|null} $context Source context.
-	 * @param array<string,mixed>                                                                                    $item    Waiting object.
-	 * @return array<string,mixed> Outcome as the store's finish() takes it.
+	 * @param array{files:Free_Library_Source_Files,remote:bool,folder:string|null} $context Source context.
+	 * @param array<string,mixed>                                                   $item    Waiting object.
+	 * @return array<string,mixed>|null Outcome as the store's finish() takes it, or null when the source did not answer.
 	 */
-	private function read_outcome( array $context, array $item ): array {
+	private function read_outcome( array $context, array $item ): ?array {
 		$locator = $item['locator_ref'];
 		// An object seen under an earlier configuration may lie outside the folder.
 		$outside = null !== $context['folder'] && 0 !== strpos( $locator, $context['folder'] . '/' );
 		if ( $outside || null === $item['size_bytes'] || null === $item['stat_fingerprint'] ) {
 			return self::failed_outcome( 'read_failed' );
 		}
-		$reader = new Free_Library_Source_File_Reader( $context['allowlist'] );
-		$read   = $reader->read( $context['mount_alias'], $locator, $item['size_bytes'], $item['stat_fingerprint'] );
+		$read = $context['files']->read( $locator, $item['size_bytes'], $item['stat_fingerprint'] );
+		if ( 'unreachable' === $read['state'] ) {
+			return null;
+		}
 		if ( 'ok' !== $read['state'] ) {
 			return self::failed_outcome( 'read_failed' );
 		}
@@ -254,10 +283,19 @@ final class Free_Library_Source_Analysis_Job_Handler implements Free_Library_Dur
 				'metadata'    => 'keep',
 			) + $identity;
 		}
-		$format    = Free_Library_Source_File_Format::detect( $read['head'], pathinfo( $locator, PATHINFO_EXTENSION ) );
+		$format = Free_Library_Source_File_Format::detect( $read['head'], pathinfo( $locator, PATHINFO_EXTENSION ) );
+		// Too large to fetch from another server: its format and its name are all there is.
+		if ( null === $read['path'] ) {
+			return array(
+				'state'       => null === $format ? 'unsupported' : 'analysed',
+				'reason_code' => null === $format ? 'unsupported_format' : 'too_large_to_fetch',
+				'format'      => $format,
+				'metadata'    => null,
+			) + $identity;
+		}
 		$extracted = Free_Library_Source_File_Metadata::extract( $format, $read['path'] );
 		// The extractor opens the file by name, after the proven read.
-		if ( ! $reader->unchanged( $read['path'], $item['size_bytes'], $item['stat_fingerprint'] ) ) {
+		if ( ! $context['files']->unchanged( $item['size_bytes'], $item['stat_fingerprint'] ) ) {
 			return self::failed_outcome( 'read_failed' );
 		}
 		return array(

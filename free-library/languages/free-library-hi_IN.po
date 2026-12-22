@@ -17107,10 +17107,6 @@ msgstr ""
 msgid "You do not have permission to manage sources."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:309
-msgid "Only an administrator may add server folders."
-msgstr ""
-
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:393
 msgid "The sources could not be read or changed just now. Try again in a moment; if it goes on, check the server’s error log."
 msgstr ""
@@ -17159,10 +17155,6 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:440
 msgid "This source is paused. Resume it first."
-msgstr ""
-
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:445
-msgid "This source is not set up as a server folder and cannot be scanned."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:449
@@ -17217,10 +17209,6 @@ msgstr ""
 
 #: src/components/manage/sources/AddFolder.tsx:186
 msgid "No folders inside this one."
-msgstr ""
-
-#: src/components/manage/sources/AddFolder.tsx:221
-msgid "Only the first 500 folders are shown."
 msgstr ""
 
 #. translators: 1: folder name, 2: a sentence with the reason.
@@ -17440,10 +17428,6 @@ msgstr ""
 
 #: src/components/manage/SourcesManager.tsx:237
 msgid "Loading sources…"
-msgstr ""
-
-#: src/components/manage/SourcesManager.tsx:254
-msgid "A source is a folder of books on this server. The Library reads the files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so."
 msgstr ""
 
 #: src/components/manage/SourcesManager.tsx:267
@@ -17744,16 +17728,8 @@ msgstr ""
 msgid "This file has changed since it was added and is waiting for review."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-linked-file-service.php:121
-msgid "This file is no longer in its folder on the server."
-msgstr ""
-
 #: free-library/includes/services/class-free-library-linked-file-service.php:123
 msgid "This file is not available right now."
-msgstr ""
-
-#: free-library/includes/services/class-free-library-media-service.php:615
-msgid "A file read from a folder on the server cannot be copied to another item."
 msgstr ""
 
 #: src/components/form/FileFormats.tsx:547
@@ -18054,3 +18030,260 @@ msgid "Is %s file gone for good? The Library looks for it once more. A work that
 msgid_plural "Are %s files gone for good? The Library looks for them once more. Works that use them stay, but cannot be read until the files are back. Works that you have not added yet leave the review."
 msgstr[0] ""
 msgstr[1] ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:488
+msgid "Only an administrator may add or connect sources."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:639
+msgid "This source is not set up in a way that allows this. Reload the page; if it stays, add the folder again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-linked-file-service.php:128
+msgid "This file is no longer in the folder it was added from."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-media-service.php:615
+msgid "A file that is read from a source cannot be copied to another item."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:356
+msgid "Give the address of the server. For a server other than a Nextcloud, give the login name and an app password as well."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:357
+msgid "Connecting needs a key for the password. Define CARLINA_LIBRARY_SECRETS_KEY in wp-config.php: 32 random bytes in base64, as “openssl rand -base64 32” prints them."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:358
+msgid "CARLINA_LIBRARY_SECRETS_KEY in wp-config.php is not a usable key. Replace it with 32 random bytes in base64, as “openssl rand -base64 32” prints them."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:359
+msgid "Connecting needs the cURL extension of PHP with TLS support. Ask whoever runs the server to enable it."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:360
+msgid "This address is not understood. Give it as it appears in the browser, such as https://cloud.example.org."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:361
+msgid "The password would travel unprotected. Give an address that begins with https://."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:362
+msgid "This address is on a private network. To allow it, add its host name to CARLINA_LIBRARY_ALLOWED_HOSTS in wp-config.php."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:363
+msgid "The server did not answer. Check the address and that the server is up, then try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:364
+msgid "The server is busy or under maintenance. Try again in a few minutes."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:365
+msgid "No Nextcloud answers at this address. For another server, give its WebDAV address with a login name and an app password."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:366
+msgid "The server sends the login to another address. Type the address it uses itself, as shown in the browser after you sign in."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:367
+msgid "No WebDAV folder answers at this address. Copy the WebDAV address from the server’s settings or its documentation."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:368
+msgid "The login name or password cannot be used. A login name has no colon; copy both as the server shows them."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:369
+msgid "The server did not accept the login. Check the login name, make a new app password and connect again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:370
+msgid "This server cannot send parts of a file, or cannot say whether a file has changed, so the library cannot read from it. Ask its administrator to allow byte ranges and ETags."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:371
+msgid "The connection has expired. Connect again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:372
+msgid "Access has not been granted yet. Finish signing in on the server’s page first."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:373
+msgid "The connection could not be kept. Connect again; if it goes on, check the server’s error log."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:374
+msgid "This folder is not on the server. Choose another."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:375
+msgid "The server cannot show this folder. Check that the account may open it, or choose another."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:376
+msgid "This is another server or account. Connect with the same one as before, or add it as a new source."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:377
+msgid "The password of this source can no longer be used. Connect the source again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:378
+msgid "The key that protects the password is missing or has changed. Restore CARLINA_LIBRARY_SECRETS_KEY in wp-config.php, or connect the source again."
+msgstr ""
+
+#. translators: %s: number of folders.
+#: src/components/manage/sources/ChooseFolder.tsx:226
+#, js-format
+msgid "Only the first %s folders are shown."
+msgstr ""
+
+#. translators: %s: address of a server, such as cloud.example.org.
+#: src/components/manage/sources/ConnectServer.tsx:142
+#, js-format
+msgid "Choose a folder on %s"
+msgstr ""
+
+#. translators: %s: name of a source.
+#: src/components/manage/sources/ConnectServer.tsx:164
+#, js-format
+msgid "Connect %s again"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:168
+#: src/components/manage/sources/PrepareSite.tsx:69
+#: src/components/manage/SourcesManager.tsx:488
+msgid "Connect a Nextcloud"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:169
+msgid "Connect a WebDAV server"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:184
+msgid "Open your Nextcloud, log in and allow access. Then come back: this page goes on by itself."
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:196
+msgid "Open the Nextcloud"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:203
+msgid "Waiting for access to be allowed…"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:210
+msgid "The Library reads the books where they are and changes nothing there. It can open whatever the account can open that allows the access."
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:217
+msgid "Access was not allowed in time. Connect once more."
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:230
+msgid "Address of the Nextcloud"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:231
+msgid "WebDAV address"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:251
+msgid "For example cloud.example.org"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:252
+msgid "The full address of the folder that the server gives you for WebDAV"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:265
+msgid "User name"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:300
+msgid "If the server can make app passwords, make one for the Library."
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:311
+msgid "Connecting…"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:335
+msgid "Connect another WebDAV server instead"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:336
+msgid "Connect a Nextcloud instead"
+msgstr ""
+
+#: src/components/manage/sources/PrepareSite.tsx:72
+msgid "The PHP of this site has no cURL, which the Library needs to talk to another server. Ask whoever runs the server to switch it on."
+msgstr ""
+
+#: src/components/manage/sources/PrepareSite.tsx:80
+msgid "The key in wp-config.php cannot be used. Replace its line with this one, then load this page again."
+msgstr ""
+
+#: src/components/manage/sources/PrepareSite.tsx:84
+msgid "First give the site a key, with which it locks away the passwords for other servers. Add this line to wp-config.php, then load this page again."
+msgstr ""
+
+#: src/components/manage/sources/PrepareSite.tsx:88
+msgid "Leave it there: with another key the servers have to be connected again."
+msgstr ""
+
+#. translators: 1: folder, 2: address of a server, 3: name of an account there.
+#: src/components/manage/sources/sourceWords.ts:51
+#, js-format
+msgid "%1$s on %2$s, as %3$s"
+msgstr ""
+
+#. translators: 1: address of a server, 2: name of an account there.
+#: src/components/manage/sources/sourceWords.ts:58
+#, js-format
+msgid "All files on %1$s, as %2$s"
+msgstr ""
+
+#. translators: %s: address of a server.
+#: src/components/manage/sources/sourceWords.ts:78
+#, js-format
+msgid "%s no longer lets the Library in. Connect it again."
+msgstr ""
+
+#. translators: %s: address of a server.
+#: src/components/manage/sources/sourceWords.ts:84
+#, js-format
+msgid "The folder is no longer on %s. If it was moved back or shared again, scan again."
+msgstr ""
+
+#. translators: %s: address of a server.
+#: src/components/manage/sources/sourceWords.ts:93
+#, js-format
+msgid "%s did not answer. Scan again when it can be reached."
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:145
+#: src/components/manage/SourcesManager.tsx:149
+msgid "Connect again"
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:429
+msgid "A source is a folder of books, on this server or in a Nextcloud. The Library reads the files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so."
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:284
+msgid "Password or app password"
+msgstr ""
+
+#. translators: %s: address of a server.
+#: src/components/manage/sources/sourceWords.ts:84
+#, js-format
+msgid "The Library can no longer read its password for %s. Connect it again."
+msgstr ""

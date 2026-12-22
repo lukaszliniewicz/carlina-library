@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/services/class-free-library-open-handle.php';
+
 if ( ! class_exists( 'Free_Library_Membership_Adapter' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-membership-adapter.php';
 }
@@ -632,16 +634,20 @@ class Free_Library_REST_Downloads_Controller {
 	 * @return WP_Error Pre-delivery refusal; successful delivery terminates.
 	 */
 	private function stream_download_path( $path, $content_type, $filename ) {
+		$size = (int) filesize( $path );
 		return $this->stream_download_file(
-			static fn() => fopen( $path, 'rb' ),
-			(int) filesize( $path ),
+			static function () use ( $path, $size ): ?Free_Library_Open_File {
+				$handle = fopen( $path, 'rb' );
+				return $handle ? new Free_Library_Open_Handle( $handle, $size ) : null;
+			},
+			$size,
 			$content_type,
 			$filename
 		);
 	}
 
 	/**
-	 * Deliver a file that stays in its source, from the handle that was checked.
+	 * Deliver a file that stays in its source.
 	 *
 	 * @param object $version Current version record.
 	 * @param mixed  $content_type Proposed media type.
@@ -654,16 +660,16 @@ class Free_Library_REST_Downloads_Controller {
 		}
 		$opened = $this->linked_files->open( $version );
 		if ( 'ok' !== $opened['state'] ) {
-			return Free_Library_Linked_File_Service::refusal( $opened['state'] );
+			return Free_Library_Linked_File_Service::refusal( $opened['state'], $opened['retry_after'] );
 		}
-		$handle = $opened['handle'];
-		return $this->stream_download_file( static fn() => $handle, $opened['size'], $content_type, $filename );
+		$file = $opened['file'];
+		return $this->stream_download_file( static fn(): Free_Library_Open_File => $file, $opened['size'], $content_type, $filename );
 	}
 
 	/**
 	 * Stream one file with its range and HEAD rules.
 	 *
-	 * @param callable $open Returns the read handle, or false; not called for HEAD.
+	 * @param callable $open Returns the Free_Library_Open_File, or null; not called for HEAD.
 	 * @param int      $size Size of the file.
 	 * @param mixed    $content_type Proposed media type.
 	 * @param mixed    $filename Proposed download filename.
@@ -680,31 +686,41 @@ class Free_Library_REST_Downloads_Controller {
 		$status = $range['status'];
 
 		// An empty file has no last byte to count to.
-		$length  = $size > 0 ? $end - $start + 1 : 0;
+		$length = $size > 0 ? $end - $start + 1 : 0;
+		$file   = null;
+		if ( ! $this->download_head ) {
+			$file = $open();
+			if ( null === $file ) {
+				return new WP_Error( 'file_not_readable', __( 'File is not readable.', 'free-library' ), array( 'status' => 500 ) );
+			}
+			// Headers go out only once the first bytes are there.
+			$refused = $file->ready( $start, $length );
+			if ( null !== $refused ) {
+				$file->close();
+				return $refused;
+			}
+		}
 		$headers = $this->send_download_headers( $content_type, $filename, $length, $status, $start, $end, $size );
 		if ( is_wp_error( $headers ) ) {
+			if ( null !== $file ) {
+				$file->close();
+			}
 			return $headers;
 		}
-		if ( $this->download_head ) {
+		if ( null === $file ) {
 			exit;
 		}
-		$handle = $open();
-		if ( ! $handle ) {
-			return new WP_Error( 'file_not_readable', __( 'File is not readable.', 'free-library' ), array( 'status' => 500 ) );
-		}
-		fseek( $handle, $start );
-		$remaining = $length;
-		while ( $remaining > 0 && ! feof( $handle ) ) {
-			$buffer = fread( $handle, min( 1024 * 1024, $remaining ) );
-			if ( false === $buffer || '' === $buffer ) {
+		// Asked before each piece, so that nothing more is fetched for a reader who has hung up.
+		while ( ! connection_aborted() ) {
+			$piece = $file->piece();
+			if ( '' === $piece ) {
 				break;
 			}
-			$remaining -= strlen( $buffer );
             // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- These are byte-exact private download bytes; escaping would corrupt binary content. The response is guarded by private, no-store, nosniff headers.
-			echo $buffer;
+			echo $piece;
 			flush();
 		}
-		fclose( $handle );
+		$file->close();
 		exit;
 	}
 

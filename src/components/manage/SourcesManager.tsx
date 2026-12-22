@@ -1,6 +1,6 @@
 /**
- * The Sources tab in Library Management: the folders on the server that the Library
- * reads, what each scan found, and adding another folder.
+ * The Sources tab in Library Management: the folders that the Library reads, on this
+ * server and on others, what each scan found, and adding another one.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import type { MutableRefObject, ReactNode } from 'react';
@@ -10,9 +10,11 @@ import { useNotifications } from '../../contexts/NotificationsContext';
 import { useSettings } from '../../contexts/SettingsContext';
 import { LoadingStatus } from '../ui/LoadingStatus';
 import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
-import { AddFolder } from './sources/AddFolder';
+import { ChooseFolder } from './sources/ChooseFolder';
+import { ConnectServer } from './sources/ConnectServer';
 import { LinkedFiles } from './sources/LinkedFiles';
 import { createLinksClient } from './sources/linksClient';
+import { AllowFolders, AllowServers } from './sources/PrepareSite';
 import { createProposalsClient } from './sources/proposalsClient';
 import { ReviewList } from './sources/ReviewList';
 import { placeParams, readPlace, type ReviewPlace } from './sources/reviewPlace';
@@ -28,17 +30,15 @@ import {
     foundSentence,
     isBusy,
     linksSentence,
-    placeName,
+    placeSentence,
     refusedSentence,
+    serverOf,
     stateSentence,
     unseenSentence,
 } from './sources/sourceWords';
 
 /** How often a running scan is asked how far it is. */
 const REFRESH_MS = 5000;
-
-const CONFIG_LINE =
-    "define( 'CARLINA_LIBRARY_SOURCE_ROOTS', array( 'books' => '/path/to/your/books' ) );";
 
 /** Something to look at, with what can be done about it. The text is announced when it appears. */
 function Notice({ text, children }: { text: string; children: ReactNode }) {
@@ -59,6 +59,7 @@ function SourceRow({
     filesAddress,
     onAct,
     onGone,
+    onReconnect,
 }: {
     source: Source;
     reviewAddress: string;
@@ -66,10 +67,16 @@ function SourceRow({
     working: boolean;
     onAct: (source: Source, action: SourceAction) => void;
     onGone: (source: Source) => void;
+    /** Set for those who may connect servers. */
+    onReconnect: ((source: Source) => void) | undefined;
 }) {
     const found = foundSentence(source);
     const lost = linksSentence(source);
     const unseen = isBusy(source) || !source.reachable ? 0 : source.links.unseen;
+    const reconnect =
+        ['refused', 'locked'].includes(source.answer ?? '') && serverOf(source)
+            ? onReconnect
+            : undefined;
     const waiting = source.proposals.new_work + source.proposals.new_version;
     const anything = Object.entries(source.proposals).some(
         ([kind, number]) => kind !== 'folders_waiting' && number > 0,
@@ -93,8 +100,9 @@ function SourceRow({
         </button>
     );
     return (
-        <li className="flex flex-col gap-3 py-6 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0">
+        <li className="flex flex-wrap items-start gap-x-6 gap-y-3 py-6">
+            {/* The actions go below the text where a theme leaves little room for both. */}
+            <div className="min-w-0 flex-1 basis-80">
                 <h3
                     id={`fl-source-${source.source_id}`}
                     tabIndex={-1}
@@ -103,13 +111,7 @@ function SourceRow({
                     {source.label}
                 </h3>
                 <p className="m-0 mt-1 text-sm break-words fl-text-muted">
-                    {source.place
-                        ? sprintf(
-                              /* translators: %s: folder on the server, such as books/fiction. */
-                              __('%s on this server', 'free-library'),
-                              placeName(source.place.alias, source.place.folder),
-                          )
-                        : __('Its settings cannot be read.', 'free-library')}
+                    {placeSentence(source)}
                 </p>
                 <div role="status" className="mt-3 text-sm fl-text-text">
                     <p className="m-0">{stateSentence(source)}</p>
@@ -138,11 +140,24 @@ function SourceRow({
                     </Link>
                 </Notice>
             </div>
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+                {reconnect && (
+                    <button
+                        type="button"
+                        className={primaryButtonClass}
+                        aria-label={named(__('Connect again', 'free-library'))}
+                        disabled={working}
+                        onClick={() => reconnect(source)}
+                    >
+                        {__('Connect again', 'free-library')}
+                    </button>
+                )}
                 {anything && (
                     <Link
                         to={reviewAddress}
-                        className={waiting ? primaryButtonClass : secondaryButtonClass}
+                        className={
+                            waiting && !reconnect ? primaryButtonClass : secondaryButtonClass
+                        }
                         aria-label={named(__('Review', 'free-library'))}
                     >
                         {waiting
@@ -164,7 +179,8 @@ function SourceRow({
                                 'scan',
                                 __('Scan now', 'free-library'),
                                 secondaryButtonClass,
-                                !source.reachable,
+                                // Whether another server answers is only known by asking it again.
+                                !source.reachable && serverOf(source) === null,
                             )}
                         {button('pause', __('Pause', 'free-library'), quietButtonClass)}
                     </>
@@ -173,38 +189,6 @@ function SourceRow({
                 )}
             </div>
         </li>
-    );
-}
-
-/** What to put into wp-config.php before a folder can be chosen. */
-function AllowFolders() {
-    const { notify } = useNotifications();
-    const copy = async () => {
-        try {
-            await navigator.clipboard.writeText(CONFIG_LINE);
-            notify(__('Copied.', 'free-library'), 'success');
-        } catch {
-            notify(
-                __('Copying did not work. Select the line and copy it.', 'free-library'),
-                'error',
-            );
-        }
-    };
-    return (
-        <div className="max-w-2xl">
-            <p className="text-sm fl-text-text">
-                {__(
-                    'First tell the site which folders on the server it may read. Add this line to wp-config.php with the full path of your folder, then load this page again. You can name several folders.',
-                    'free-library',
-                )}
-            </p>
-            <pre className="mt-3 overflow-x-auto rounded-md border p-3 text-sm fl-border-border fl-bg-sunken fl-text-text">
-                <code>{CONFIG_LINE}</code>
-            </pre>
-            <button type="button" className={`${secondaryButtonClass} mt-3`} onClick={copy}>
-                {__('Copy the line', 'free-library')}
-            </button>
-        </div>
     );
 }
 
@@ -241,10 +225,12 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
     const reviewed = answer?.sources.find((each) => each.source_id === place?.source);
     const reviewing = reviewed !== undefined;
     const [error, setError] = useState('');
-    const [adding, setAdding] = useState(false);
+    /** What is being added, or the source whose server is being connected again. */
+    const [adding, setAdding] = useState<'folder' | 'server' | Source | null>(null);
     /** The source, or "setup", whose action has not been answered yet. */
     const [working, setWorking] = useState<string | null>(null);
-    const addButton = useRef<HTMLButtonElement>(null);
+    const folderButton = useRef<HTMLButtonElement>(null);
+    const serverButton = useRef<HTMLButtonElement>(null);
     const list = useRef<HTMLUListElement>(null);
     const latest = useRef(0);
     const refreshing = useRef(false);
@@ -368,9 +354,21 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
         }
     };
 
+    /** Back to the list, at what was pressed there. */
     const close = () => {
-        setAdding(false);
-        window.requestAnimationFrame(() => addButton.current?.focus());
+        setAdding(null);
+        window.requestAnimationFrame(() => {
+            if (adding === 'folder') folderButton.current?.focus();
+            else if (adding === 'server') serverButton.current?.focus();
+            else if (adding)
+                list.current?.querySelector<HTMLElement>(`#fl-source-${adding.source_id}`)?.focus();
+        });
+    };
+    /** Show a source that was just added, or connected again, and look for its files. */
+    const begin = async (source: Source) => {
+        put(source);
+        close();
+        await act(source.source_id, 'scan');
     };
 
     if (error && !answer)
@@ -404,24 +402,35 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                 onDirtyChange={onDirtyChange}
             />
         );
-    if (adding)
-        return (
-            <AddFolder
-                client={client}
-                roots={answer.roots}
+    if (adding === 'folder')
+        return answer.roots.length === 0 ? (
+            <AllowFolders onCancel={close} />
+        ) : (
+            <ChooseFolder
+                title={__('Add a folder', 'free-library')}
+                roots={answer.roots.map(({ alias, ready }) => ({ id: alias, label: alias, ready }))}
+                folders={client.folders}
+                add={client.add}
                 onCancel={close}
-                onAdded={async (source) => {
-                    put(source);
-                    close();
-                    await act(source.source_id, 'scan');
-                }}
+                onAdded={begin}
             />
+        );
+    if (adding)
+        return answer.connect.ready ? (
+            <ConnectServer
+                client={client}
+                again={adding === 'server' ? undefined : adding}
+                onCancel={close}
+                onDone={begin}
+            />
+        ) : (
+            <AllowServers reason={answer.connect.reason} onCancel={close} />
         );
 
     const intro = (
         <p className="m-0 max-w-2xl text-sm fl-text-muted">
             {__(
-                'A source is a folder of books on this server. The Library reads the files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so.',
+                'A source is a folder of books, on this server or in a Nextcloud. The Library reads the files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so.',
                 'free-library',
             )}
         </p>
@@ -461,17 +470,27 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
 
     return (
         <section aria-label={__('Sources', 'free-library')}>
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex flex-col gap-4">
                 {intro}
-                {answer.can_add && answer.roots.length > 0 && (
-                    <button
-                        ref={addButton}
-                        type="button"
-                        className={`${answer.sources.length ? secondaryButtonClass : primaryButtonClass} shrink-0`}
-                        onClick={() => setAdding(true)}
-                    >
-                        {__('Add a folder', 'free-library')}
-                    </button>
+                {answer.can_add && (
+                    <div className="flex flex-wrap gap-2">
+                        <button
+                            ref={folderButton}
+                            type="button"
+                            className={secondaryButtonClass}
+                            onClick={() => setAdding('folder')}
+                        >
+                            {__('Add a folder', 'free-library')}
+                        </button>
+                        <button
+                            ref={serverButton}
+                            type="button"
+                            className={secondaryButtonClass}
+                            onClick={() => setAdding('server')}
+                        >
+                            {__('Connect a Nextcloud', 'free-library')}
+                        </button>
+                    </div>
                 )}
             </div>
             {answer.sources.length > 0 && (
@@ -498,13 +517,13 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                             working={working !== null}
                             onAct={(each, action) => void act(each.source_id, action)}
                             onGone={(each) => void confirmGone(each)}
+                            onReconnect={answer.can_add ? setAdding : undefined}
                         />
                     ))}
                 </ul>
             )}
             {answer.can_add && (
                 <div className="mt-8 space-y-4">
-                    {answer.roots.length === 0 && <AllowFolders />}
                     {answer.refused.map(({ alias, reason }) => (
                         <p key={`${alias} ${reason}`} className="text-sm fl-text-muted">
                             {refusedSentence(alias, reason)}

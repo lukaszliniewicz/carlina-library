@@ -257,6 +257,7 @@ require_once dirname(__DIR__) . '/free-library/includes/core/class-free-library-
 require_once dirname(__DIR__) . '/free-library/includes/core/interface-free-library-durable-job-handler.php';
 require_once dirname(__DIR__) . '/free-library/includes/core/class-free-library-source-discovery-job-handler.php';
 require_once dirname(__DIR__) . '/free-library/includes/class-free-library-sources-cli.php';
+require_once __DIR__ . '/fixtures/source-local-opener.php';
 
 $temp = sys_get_temp_dir() . '/free-library-sources-cli-' . bin2hex(random_bytes(8));
 sources_cli_assert(mkdir($temp, 0700), 'The CLI fixture root must be created.');
@@ -583,7 +584,7 @@ sources_cli_assert($realRef === $run('scan') && 1 === count($realDb->sessions) &
 sources_cli_assert(array('schema_version' => 1, 'kinds' => array('source_discovery'), 'source_id' => $sourceId) === $realJobs->pending_requests[0], 'scan must look for a discovery job of this source.');
 
 // An active session is joined without another job, and the runner is woken.
-$handler = new Free_Library_Source_Discovery_Job_Handler(static fn(): Free_Library_Source_Roots_Reader => $roots, $registry, $realStore, static fn(array $command): array => $realJobs->enqueue($command), static function (): float {
+$handler = new Free_Library_Source_Discovery_Job_Handler(source_local_opener(static fn(): Free_Library_Source_Roots_Reader => $roots), $registry, $realStore, static fn(array $command): array => $realJobs->enqueue($command), static function (): float {
     static $calls = 0;
     return 20.0 * $calls++;
 });

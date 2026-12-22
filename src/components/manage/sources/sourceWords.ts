@@ -33,17 +33,85 @@ export const isBusy = (source: Source): boolean =>
     (source.enabled && ['scanning', 'analysing', 'grouping'].includes(source.activity.state));
 
 /** Where the files are, as the person who set the site up named it. */
-export const placeName = (alias: string, folder: string | null): string =>
+const placeName = (alias: string, folder: string | null): string =>
     folder ? `${alias}/${folder}` : alias;
+
+/** Where the files of a source are. */
+export function placeSentence({ place }: Source): string {
+    if (!place) return __('Its settings cannot be read.', 'free-library');
+    if ('alias' in place)
+        return sprintf(
+            /* translators: %s: folder on the server, such as books/fiction. */
+            __('%s on this server', 'free-library'),
+            placeName(place.alias, place.folder),
+        );
+    return place.folder
+        ? sprintf(
+              /* translators: 1: folder, 2: address of a server, 3: name of an account there. */
+              __('%1$s on %2$s, as %3$s', 'free-library'),
+              place.folder,
+              place.server,
+              place.account,
+          )
+        : sprintf(
+              /* translators: 1: address of a server, 2: name of an account there. */
+              __('All files on %1$s, as %2$s', 'free-library'),
+              place.server,
+              place.account,
+          );
+}
+
+/** The server of a source that is not on this one. */
+export const serverOf = ({ place }: Source): string | null =>
+    place && 'server' in place ? place.server : null;
+
+/** The account with which its server is read. */
+export const accountOf = ({ place }: Source): string | null =>
+    place && 'account' in place ? place.account : null;
+
+/** Why the files of a source cannot be reached. */
+function awaySentence(source: Source): string {
+    const server = serverOf(source);
+    if (server && source.answer === 'refused')
+        return sprintf(
+            /* translators: %s: address of a server. */
+            __('%s no longer lets the Library in. Connect it again.', 'free-library'),
+            server,
+        );
+    if (server && source.answer === 'locked')
+        return sprintf(
+            /* translators: %s: address of a server. */
+            __(
+                'The Library can no longer read its password for %s. Connect it again.',
+                'free-library',
+            ),
+            server,
+        );
+    if (server && source.answer === 'missing')
+        return sprintf(
+            /* translators: %s: address of a server. */
+            __(
+                'The folder is no longer on %s. If it was moved back or shared again, scan again.',
+                'free-library',
+            ),
+            server,
+        );
+    if (server)
+        return sprintf(
+            /* translators: %s: address of a server. */
+            __('%s did not answer. Scan again when it can be reached.', 'free-library'),
+            server,
+        );
+    return __(
+        'The folder cannot be opened. Check that the disk is connected and that the web server may read it.',
+        'free-library',
+    );
+}
 
 /** The state of a source, as one or two sentences. */
 export function stateSentence(source: Source): string {
     const { activity, files, last_scan: lastScan } = source;
-    if (!source.reachable)
-        return __(
-            'The folder cannot be opened. Check that the disk is connected and that the web server may read it.',
-            'free-library',
-        );
+    if (!source.reachable && !(serverOf(source) && isBusy(source))) return awaySentence(source);
     if (activity.state === 'creating')
         return sprintf(
             /* translators: %s: number of works. */

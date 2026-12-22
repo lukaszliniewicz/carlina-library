@@ -45,10 +45,16 @@ final class Free_Library_Source_Object_Analysis_Store {
 	 * Reason codes each finished state may carry; null stands for none.
 	 */
 	const STATE_REASONS = array(
-		'analysed'    => array( null, 'pdf_tools_unavailable' ),
+		'analysed'    => array( null, 'pdf_tools_unavailable', 'too_large_to_fetch' ),
 		'unsupported' => array( 'unsupported_format' ),
 		'failed'      => array( 'read_failed', 'timed_out', 'crashed', 'invalid_file', 'encrypted' ),
 	);
+
+	/**
+	 * Reason on a started row whose file was not read because its source did
+	 * not answer. That start does not count as an attempt.
+	 */
+	const DEFERRED = 'deferred';
 
 	/**
 	 * Columns read back from one analysis row.
@@ -58,14 +64,15 @@ final class Free_Library_Source_Object_Analysis_Store {
 	/**
 	 * List the objects of a completed scan's source that wait for analysis.
 	 *
-	 * The request has exactly these keys: schema_version, scan_ref, after_id
-	 * and limit.
+	 * The request has exactly these keys: schema_version, scan_ref, after_id,
+	 * limit and pdf_tools, which says whether PDFs read without the PDF tools
+	 * can be read with them now.
 	 *
 	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
 	 * @return array<string,mixed>
 	 */
 	public function pending( array $request ): array {
-		if ( ! self::exact_keys( $request, array( 'schema_version', 'scan_ref', 'after_id', 'limit' ) ) || self::SCHEMA_VERSION !== $request['schema_version'] || ! self::valid_scan_ref( $request['scan_ref'] ) || ( 0 !== $request['after_id'] && ! self::valid_positive_input( $request['after_id'] ) ) || ! is_int( $request['limit'] ) || 1 > $request['limit'] || self::MAX_PAGE_SIZE < $request['limit'] ) {
+		if ( ! self::exact_keys( $request, array( 'schema_version', 'scan_ref', 'after_id', 'limit', 'pdf_tools' ) ) || self::SCHEMA_VERSION !== $request['schema_version'] || ! is_bool( $request['pdf_tools'] ) || ! self::valid_scan_ref( $request['scan_ref'] ) || ( 0 !== $request['after_id'] && ! self::valid_positive_input( $request['after_id'] ) ) || ! is_int( $request['limit'] ) || 1 > $request['limit'] || self::MAX_PAGE_SIZE < $request['limit'] ) {
 			return self::failure( 'invalid_request' );
 		}
 		$failure = $this->schema_ready();
@@ -79,8 +86,8 @@ final class Free_Library_Source_Object_Analysis_Store {
 		}
 		$reasons = implode( ', ', array_fill( 0, count( self::RETRYABLE_REASONS ), '%s' ) );
 		$rows    = $this->rows(
-			"SELECT o.id, o.object_uuid, o.locator_ref, o.size_bytes, o.etag_fingerprint, o.observation_revision, a.state AS previous_state, a.reason_code AS previous_reason_code, a.attempts AS previous_attempts, a.observation_revision AS previous_revision, a.analyser_version AS previous_version, a.size_bytes AS previous_size_bytes, a.sample_fingerprint AS previous_sample_fingerprint, a.full_hash AS previous_full_hash, a.format AS previous_format FROM {$tables['objects']} o LEFT JOIN {$tables['analyses']} a ON a.source_object_id = o.id WHERE o.source_id = %d AND o.observation_state = 'available' AND o.id > %d AND ( a.id IS NULL OR a.observation_revision <> o.observation_revision OR a.analyser_version <> %d OR a.state = 'started' OR ( a.state = 'failed' AND a.reason_code IN ( {$reasons} ) AND a.attempts < %d AND a.scan_id <> %d ) ) ORDER BY o.id ASC LIMIT %d",
-			array_merge( array( $scan['source_id'], (int) $request['after_id'], self::ANALYSER_VERSION ), self::RETRYABLE_REASONS, array( self::MAX_ATTEMPTS, $scan['id'], $request['limit'] ) )
+			"SELECT o.id, o.object_uuid, o.locator_ref, o.size_bytes, o.etag_fingerprint, o.observation_revision, a.state AS previous_state, a.reason_code AS previous_reason_code, a.attempts AS previous_attempts, a.observation_revision AS previous_revision, a.analyser_version AS previous_version, a.size_bytes AS previous_size_bytes, a.sample_fingerprint AS previous_sample_fingerprint, a.full_hash AS previous_full_hash, a.format AS previous_format FROM {$tables['objects']} o LEFT JOIN {$tables['analyses']} a ON a.source_object_id = o.id WHERE o.source_id = %d AND o.observation_state = 'available' AND o.id > %d AND ( a.id IS NULL OR a.observation_revision <> o.observation_revision OR a.analyser_version <> %d OR a.state = 'started' OR ( a.state = 'failed' AND a.reason_code IN ( {$reasons} ) AND a.attempts < %d AND a.scan_id <> %d ) OR ( 1 = %d AND a.reason_code = 'pdf_tools_unavailable' AND a.scan_id <> %d ) ) ORDER BY o.id ASC LIMIT %d",
+			array_merge( array( $scan['source_id'], (int) $request['after_id'], self::ANALYSER_VERSION ), self::RETRYABLE_REASONS, array( self::MAX_ATTEMPTS, $scan['id'], (int) $request['pdf_tools'], $scan['id'], $request['limit'] ) )
 		);
 		if ( null === $rows ) {
 			return self::failure( 'transient_failure', 'unavailable' );
@@ -139,7 +146,8 @@ final class Free_Library_Source_Object_Analysis_Store {
 				} else {
 					$row          = $existing['row'];
 					$same_version = self::ANALYSER_VERSION === $row['analyser_version'];
-					$attempts     = $same_version && $row['observation_revision'] === $revision ? $row['attempts'] + 1 : 1;
+					$deferred     = 'started' === $row['state'] && self::DEFERRED === $row['reason_code'];
+					$attempts     = $same_version && $row['observation_revision'] === $revision ? $row['attempts'] + ( $deferred ? 0 : 1 ) : 1;
 					// Results of another analyser version must not survive as something to keep.
 					$discard = $same_version ? '' : 'format = NULL, size_bytes = NULL, sample_fingerprint = NULL, full_hash = NULL, metadata = NULL, metadata_fingerprint = NULL, ';
 					$written = $this->write(
@@ -149,6 +157,37 @@ final class Free_Library_Source_Object_Analysis_Store {
 				}
 				if ( 1 !== $written ) {
 					return array( 'failure' => self::failure( 'transient_failure', 'unavailable' ) );
+				}
+				return array();
+			},
+			$object_id,
+			null
+		);
+	}
+
+	/**
+	 * Leave a started object waiting: its source did not answer, which says
+	 * nothing about the file.
+	 *
+	 * The request has exactly the keys of start().
+	 *
+	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
+	 * @return array<string,mixed>
+	 */
+	public function defer( array $request ): array {
+		if ( ! self::valid_object_request( $request, array( 'schema_version', 'scan_ref', 'object_id', 'observation_revision' ) ) ) {
+			return self::failure( 'invalid_request' );
+		}
+		$object_id = (int) $request['object_id'];
+		$revision  = (int) $request['observation_revision'];
+		return $this->transact(
+			function ( array $tables, string $timestamp ) use ( $request, $object_id, $revision ): array {
+				$context = $this->lock_object( $tables, $request['scan_ref'], $object_id, $revision );
+				if ( isset( $context['failure'] ) ) {
+					return $context;
+				}
+				if ( 1 !== $this->write( "UPDATE {$tables['analyses']} SET reason_code = %s, updated_at = %s WHERE source_object_id = %d AND state = 'started' AND observation_revision = %d", array( self::DEFERRED, $timestamp, $object_id, $revision ) ) ) {
+					return array( 'failure' => self::failure( 'state_conflict', 'conflict' ) );
 				}
 				return array();
 			},

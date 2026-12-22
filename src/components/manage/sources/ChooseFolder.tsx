@@ -1,35 +1,41 @@
-/**
- * Choosing a folder on the server: one level at a time, the way a file dialog does it.
- * Only the folders that wp-config.php allows are offered.
- */
+/** Choosing the folder of a new source, one level at a time, the way a file dialog does it. */
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import Icon from '../../Icon';
 import { LoadingStatus } from '../../ui/LoadingStatus';
 import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../../ui/buttonStyles';
-import type { FolderAnswer, Source, SourcesAnswer, SourcesClient } from './sourcesClient';
-import { blockedSentence, errorSentence } from './sourceWords';
+import type { FolderAnswer, Source } from './sourcesClient';
+import { blockedSentence, count, errorSentence } from './sourceWords';
+
+/** Where browsing starts: a folder that wp-config.php allows, or a server that was connected. */
+interface Root {
+    id: string;
+    label: string;
+    ready: boolean;
+}
 
 interface Place {
-    alias: string;
+    root: Root;
     folder: string | null;
 }
 
 interface Props {
-    client: SourcesClient;
-    roots: SourcesAnswer['roots'];
+    title: string;
+    roots: Root[];
+    folders: (root: string, folder: string | null) => Promise<FolderAnswer>;
+    add: (root: string, folder: string | null, label: string) => Promise<Source>;
     onAdded: (source: Source) => void;
     onCancel: () => void;
 }
 
-const lastPart = ({ alias, folder }: Place): string => folder?.split('/').pop() || alias;
+const lastPart = ({ root, folder }: Place): string => folder?.split('/').pop() || root.label;
 
 /** The folders above a place, from the root down, ending with the place itself. */
-function trail({ alias, folder }: Place): Place[] {
-    const steps: Place[] = [{ alias, folder: null }];
+function trail({ root, folder }: Place): Place[] {
+    const steps: Place[] = [{ root, folder: null }];
     if (folder)
         folder.split('/').forEach((_part, index, parts) => {
-            steps.push({ alias, folder: parts.slice(0, index + 1).join('/') });
+            steps.push({ root, folder: parts.slice(0, index + 1).join('/') });
         });
     return steps;
 }
@@ -37,12 +43,10 @@ function trail({ alias, folder }: Place): Place[] {
 const rowClass =
     'flex min-h-[44px] w-full items-center gap-3 px-2 py-2 text-start text-sm fl-text-text';
 
-export function AddFolder({ client, roots, onAdded, onCancel }: Props) {
+export function ChooseFolder({ title, roots, folders, add, onAdded, onCancel }: Props) {
     const ready = roots.filter((root) => root.ready);
     const only = ready.length === 1 ? ready[0] : undefined;
-    const [place, setPlace] = useState<Place | null>(
-        only ? { alias: only.alias, folder: null } : null,
-    );
+    const [place, setPlace] = useState<Place | null>(only ? { root: only, folder: null } : null);
     const [answer, setAnswer] = useState<FolderAnswer | null>(null);
     const [name, setName] = useState('');
     /** The name follows the folder until the person types one. */
@@ -54,6 +58,8 @@ export function AddFolder({ client, roots, onAdded, onCancel }: Props) {
     const here = useRef<HTMLSpanElement>(null);
     /** Opening a folder replaces the button that was pressed: go on from the folder's name. */
     const moved = useRef(false);
+    const ask = useRef(folders);
+    ask.current = folders;
 
     useEffect(() => heading.current?.focus(), []);
 
@@ -63,14 +69,14 @@ export function AddFolder({ client, roots, onAdded, onCancel }: Props) {
         if (!place) return undefined;
         if (moved.current) here.current?.focus();
         let live = true;
-        client.folders(place.alias, place.folder).then(
+        ask.current(place.root.id, place.folder).then(
             (value) => live && setAnswer(value),
             (reason: unknown) => live && setError(errorSentence(reason)),
         );
         return () => {
             live = false;
         };
-    }, [client, place, attempt]);
+    }, [place, attempt]);
 
     const open = (next: Place | null) => {
         moved.current = true;
@@ -80,12 +86,12 @@ export function AddFolder({ client, roots, onAdded, onCancel }: Props) {
     const shownName = named || !place ? name : name || lastPart(place);
     const usable = place !== null && answer !== null && answer.blocked === null;
 
-    const add = async () => {
+    const submit = async () => {
         if (!place || !usable || !shownName.trim()) return;
         setSaving(true);
         setError('');
         try {
-            onAdded(await client.add(place.alias, place.folder, shownName.trim()));
+            onAdded(await add(place.root.id, place.folder, shownName.trim()));
         } catch (reason) {
             setError(errorSentence(reason));
             setSaving(false);
@@ -100,7 +106,7 @@ export function AddFolder({ client, roots, onAdded, onCancel }: Props) {
                 tabIndex={-1}
                 className="m-0 text-xl font-bold fl-text-text"
             >
-                {__('Add a folder', 'free-library')}
+                {title}
             </h2>
             <p className="m-0 mt-2 text-sm fl-text-muted">
                 {__(
@@ -155,15 +161,15 @@ export function AddFolder({ client, roots, onAdded, onCancel }: Props) {
                 {!place && (
                     <ul className="m-0 list-none divide-y divide-fl-border-border p-0">
                         {roots.map((root) => (
-                            <li key={root.alias}>
+                            <li key={root.id}>
                                 <button
                                     type="button"
                                     disabled={!root.ready}
                                     className={`${rowClass} hover:fl-bg-sunken disabled:cursor-not-allowed disabled:opacity-60`}
-                                    onClick={() => open({ alias: root.alias, folder: null })}
+                                    onClick={() => open({ root, folder: null })}
                                 >
                                     <Icon name="folder" className="h-5 w-5 fl-text-muted" />
-                                    <span className="flex-1 break-words">{root.alias}</span>
+                                    <span className="flex-1 break-words">{root.label}</span>
                                     {!root.ready && (
                                         <span className="fl-text-muted">
                                             {__('Cannot be opened now', 'free-library')}
@@ -192,9 +198,7 @@ export function AddFolder({ client, roots, onAdded, onCancel }: Props) {
                                 <button
                                     type="button"
                                     className={`${rowClass} hover:fl-bg-sunken`}
-                                    onClick={() =>
-                                        open({ alias: answer.alias, folder: child.folder })
-                                    }
+                                    onClick={() => open({ root: place.root, folder: child.folder })}
                                 >
                                     <Icon
                                         name="folder"
@@ -217,7 +221,11 @@ export function AddFolder({ client, roots, onAdded, onCancel }: Props) {
             </div>
             {answer?.more && (
                 <p className="mt-2 text-sm fl-text-muted">
-                    {__('Only the first 500 folders are shown.', 'free-library')}
+                    {sprintf(
+                        /* translators: %s: number of folders. */
+                        __('Only the first %s folders are shown.', 'free-library'),
+                        count(answer.folders.length),
+                    )}
                 </p>
             )}
 
@@ -250,7 +258,7 @@ export function AddFolder({ client, roots, onAdded, onCancel }: Props) {
                 className="mt-6"
                 onSubmit={(event) => {
                     event.preventDefault();
-                    void add();
+                    void submit();
                 }}
             >
                 <label htmlFor="fl-source-name" className="block text-sm font-bold fl-text-text">

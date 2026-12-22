@@ -301,7 +301,7 @@ final class Free_Library_Source_Reconciliation_Store {
 			return $source_id;
 		}
 		$rows = $this->rows(
-			$this->link_select() . " AND l.source_id = %d AND l.id > %d AND o.observation_state = 'available' AND a.size_bytes IS NOT NULL AND ( l.link_state IN ( 'missing', 'held' ) OR ( l.link_mode = 'in_place' AND NOT " . self::SAME_CONTENT_SQL . ' ) ) ORDER BY l.id ASC LIMIT %d',
+			$this->link_select() . " AND l.source_id = %d AND l.id > %d AND o.observation_state = 'available' AND a.size_bytes IS NOT NULL AND ( l.link_state IN ( 'missing', 'held' ) OR ( l.link_mode = 'in_place' AND ( NOT " . self::SAME_CONTENT_SQL . " OR ( COALESCE(l.accepted_etag_fingerprint, '') <> COALESCE(o.etag_fingerprint, '') AND ( a.full_hash IS NOT NULL OR l.accepted_full_hash IS NULL ) ) ) ) ) ORDER BY l.id ASC LIMIT %d",
 			array( Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION, $source_id, $after_id, $limit )
 		);
 		if ( null === $rows ) {
@@ -441,7 +441,7 @@ final class Free_Library_Source_Reconciliation_Store {
 	 * is now. Binds the analyser version first; the caller goes on with AND.
 	 */
 	private function link_select(): string {
-		return 'SELECT l.id, l.link_uuid, l.revision, l.link_state, l.link_mode, l.updated_at, s.source_uuid, v.id AS version_id, v.file_type, v.item_id, i.title, i.status, i.visibility, i.identifier_1, i.identifier_2, o.locator_ref, o.observation_state, o.observation_revision, o.etag_fingerprint, a.reason_code, a.format, a.size_bytes, a.sample_fingerprint, a.full_hash, a.metadata, ' . self::SAME_CONTENT_SQL . " AS as_accepted FROM {$this->table_prefix}source_links l INNER JOIN {$this->table_prefix}catalogue_sources s ON s.id = l.source_id INNER JOIN {$this->table_prefix}source_objects o ON o.id = l.source_object_id INNER JOIN {$this->table_prefix}item_versions v ON v.id = l.item_version_id INNER JOIN {$this->table_prefix}items i ON i.id = v.item_id LEFT JOIN {$this->table_prefix}source_object_analyses a ON a.source_object_id = o.id AND a.observation_revision = o.observation_revision AND a.analyser_version = %d AND a.state <> 'started' WHERE 1 = 1";
+		return 'SELECT l.id, l.link_uuid, l.revision, l.link_state, l.link_mode, l.updated_at, s.source_uuid, v.id AS version_id, v.file_type, v.item_id, i.title, i.status, i.visibility, i.identifier_1, i.identifier_2, o.locator_ref, o.observation_state, o.observation_revision, o.etag_fingerprint, a.reason_code, a.format, a.size_bytes, a.sample_fingerprint, a.full_hash, a.metadata, ' . self::SAME_CONTENT_SQL . " AND ( a.full_hash IS NOT NULL OR l.accepted_full_hash IS NULL ) AS as_accepted FROM {$this->table_prefix}source_links l INNER JOIN {$this->table_prefix}catalogue_sources s ON s.id = l.source_id INNER JOIN {$this->table_prefix}source_objects o ON o.id = l.source_object_id INNER JOIN {$this->table_prefix}item_versions v ON v.id = l.item_version_id INNER JOIN {$this->table_prefix}items i ON i.id = v.item_id LEFT JOIN {$this->table_prefix}source_object_analyses a ON a.source_object_id = o.id AND a.observation_revision = o.observation_revision AND a.analyser_version = %d AND a.state <> 'started' WHERE 1 = 1";
 	}
 
 	/**
@@ -449,7 +449,8 @@ final class Free_Library_Source_Reconciliation_Store {
 	 *
 	 * @param array<array-key,mixed> $row Row.
 	 * @return array<string,mixed> `analysed` when the file as it is now has been read; `evidence` is then of it, and
-	 *         `as_accepted` says whether it has the accepted content.
+	 *         `as_accepted` says whether it has the accepted content, as surely as that was known before: samples do not
+	 *         take the place of an accepted full hash.
 	 */
 	private static function link( array $row ): array {
 		$analysed = null !== $row['size_bytes'];

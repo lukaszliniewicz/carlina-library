@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/services/class-free-library-open-handle.php';
+
 /** Authorized reader metadata and file-delivery endpoints. */
 class Free_Library_REST_Reader_Controller {
 	/**
@@ -150,9 +152,9 @@ class Free_Library_REST_Reader_Controller {
 
 		// The reader shows this sentence. A file it cannot load would only fail with a general one.
 		if ( 'source_object' === $record['version']->source_type ) {
-			$state = $this->linked_state( $record['version'] )['state'];
-			if ( 'ok' !== $state ) {
-				return Free_Library_Linked_File_Service::refusal( $state );
+			$linked = $this->linked_state( $record['version'] );
+			if ( 'ok' !== $linked['state'] ) {
+				return Free_Library_Linked_File_Service::refusal( $linked['state'], $linked['retry_after'] );
 			}
 		}
 
@@ -303,9 +305,9 @@ class Free_Library_REST_Reader_Controller {
 		if ( 'source_object' === $version->source_type ) {
 			$opened = $this->linked_files()->open( $version );
 			if ( 'ok' !== $opened['state'] ) {
-				return Free_Library_Linked_File_Service::refusal( $opened['state'] );
+				return Free_Library_Linked_File_Service::refusal( $opened['state'], $opened['retry_after'] );
 			}
-			return $this->stream_open_file( $opened['handle'], $opened['size'], $content_type, $filename );
+			return $this->stream_open_file( $opened['file'], $content_type, $filename );
 		}
 
 		return new WP_Error( 'unsupported_reader_source', __( 'This file source cannot be opened in the in-app reader yet.', 'free-library' ), array( 'status' => 415 ) );
@@ -574,7 +576,7 @@ class Free_Library_REST_Reader_Controller {
 	 * Look at a linked file once for the response being built.
 	 *
 	 * @param object $version Version row.
-	 * @return array{state:string,size:int|null,key:string}
+	 * @return array{state:string,size:int|null,key:string,retry_after:int}
 	 */
 	private function linked_state( $version ) {
 		$id = (int) $version->id;
@@ -997,25 +999,25 @@ class Free_Library_REST_Reader_Controller {
 			wp_die( esc_html__( 'File is not readable.', 'free-library' ), 500 );
 		}
 
-		return $this->stream_open_file( $handle, (int) $file_size, $content_type, $filename );
+		return $this->stream_open_file( new Free_Library_Open_Handle( $handle, (int) $file_size ), $content_type, $filename );
 	}
 
 	/**
 	 * Stream an open file, honouring one byte range, and close it.
 	 *
-	 * @param resource $handle       Open read handle at the start of the file.
-	 * @param int      $file_size    Size of the file.
-	 * @param string   $content_type Response content type.
-	 * @param string   $filename     Response filename.
+	 * @param Free_Library_Open_File $file         File to send.
+	 * @param string                 $content_type Response content type.
+	 * @param string                 $filename     Response filename.
 	 * @return WP_Error Error returned when the file cannot be streamed.
 	 */
-	private function stream_open_file( $handle, $file_size, $content_type, $filename ) {
+	private function stream_open_file( Free_Library_Open_File $file, $content_type, $filename ) {
+		$file_size    = $file->size();
 		$range_header = isset( $_SERVER['HTTP_RANGE'] ) && is_string( $_SERVER['HTTP_RANGE'] )
 			? sanitize_text_field( wp_unslash( $_SERVER['HTTP_RANGE'] ) )
 			: '';
 		$range        = $this->parse_reader_range( $range_header, $file_size );
 		if ( 416 === $range['status'] ) {
-			fclose( $handle );
+			$file->close();
 			$this->send_reader_range_error( $content_type, $filename, $file_size );
 		}
 
@@ -1024,13 +1026,16 @@ class Free_Library_REST_Reader_Controller {
 			$length = 0;
 		}
 
-		if ( $range['start'] > 0 && 0 !== fseek( $handle, $range['start'] ) ) {
-			fclose( $handle );
-			return new WP_Error( 'file_not_readable', __( 'File is not readable.', 'free-library' ), array( 'status' => 500 ) );
+		// A HEAD request has no body, so nothing is read for it.
+		$head    = isset( $_SERVER['REQUEST_METHOD'] ) && 'HEAD' === sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) );
+		$refused = $head ? null : $file->ready( $range['start'], $length );
+		if ( null !== $refused ) {
+			$file->close();
+			return $refused;
 		}
 
 		if ( ! $this->prepare_binary_response_headers( $content_type, $filename ) ) {
-			fclose( $handle );
+			$file->close();
 			exit;
 		}
 		status_header( $range['status'] );
@@ -1040,24 +1045,19 @@ class Free_Library_REST_Reader_Controller {
 			header( 'Content-Range: bytes ' . $range['start'] . '-' . $range['end'] . '/' . $file_size );
 		}
 
-		$sent = 0;
 		try {
-			while ( ! feof( $handle ) && $sent < $length ) {
-				if ( connection_aborted() ) {
+			// Asked before each piece, so that nothing more is fetched for a reader who has hung up.
+			while ( ! $head && ! connection_aborted() ) {
+				$piece = $file->piece();
+				if ( '' === $piece ) {
 					break;
 				}
-				$read_length = min( 1024 * 1024, $length - $sent );
-				$buffer      = fread( $handle, $read_length );
-				if ( false === $buffer || '' === $buffer ) {
-					break;
-				}
-				$sent += strlen( $buffer );
                 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- This capability-gated binary/range response must emit the authenticated reader bytes unchanged; escaping would corrupt the payload. Its headers are private, no-store, and nosniff.
-				echo $buffer;
+				echo $piece;
 				flush();
 			}
 		} finally {
-			fclose( $handle );
+			$file->close();
 		}
 
 		exit;

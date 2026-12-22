@@ -57,9 +57,9 @@ final class Free_Library_LMS_Reader_Preview_Service {
 		}
 		// As in the reader: a file that cannot be loaded would only fail with a general sentence.
 		if ( 'source_object' === $fresh->source_type ) {
-			$state = ( $this->linked_files ?? new Free_Library_Linked_File_Service() )->inspect( $fresh )['state'];
-			if ( 'ok' !== $state ) {
-				return Free_Library_Linked_File_Service::refusal( $state );
+			$linked = ( $this->linked_files ?? new Free_Library_Linked_File_Service() )->inspect( $fresh );
+			if ( 'ok' !== $linked['state'] ) {
+				return Free_Library_Linked_File_Service::refusal( $linked['state'], $linked['retry_after'] );
 			}
 		}
 		$query = array(

@@ -1,6 +1,6 @@
 <?php
 /**
- * REST routes for sources, the server folders the library reads.
+ * REST routes for sources, the folders the library reads.
  *
  * @package FreeLibrary
  */
@@ -12,10 +12,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( 'Free_Library_Source_Service' ) ) {
 	require_once dirname( __DIR__ ) . '/services/class-free-library-source-service.php';
 }
+require_once dirname( __DIR__ ) . '/services/class-free-library-source-connections.php';
 
 /**
- * Thin transport over the source service. Answers name folders by root alias
- * and never carry a server path.
+ * Thin transport over the source service and the connections. Answers name
+ * server folders by root alias and never carry a server path, a password or a token.
  */
 class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 
@@ -40,13 +41,22 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 	private $service;
 
 	/**
-	 * Initialize the configured namespace and the service.
+	 * Connections to other servers that are being made.
 	 *
-	 * @param Free_Library_Source_Service|null $service Precomposed service.
+	 * @var Free_Library_Source_Connections
 	 */
-	public function __construct( ?Free_Library_Source_Service $service = null ) {
-		$this->namespace = Free_Library_REST_API::instance()->get_namespace();
-		$this->service   = $service ?? new Free_Library_Source_Service();
+	private $connections;
+
+	/**
+	 * Initialize the configured namespace, the service and the connections.
+	 *
+	 * @param Free_Library_Source_Service|null     $service     Precomposed service.
+	 * @param Free_Library_Source_Connections|null $connections Precomposed connections, the same the service uses.
+	 */
+	public function __construct( ?Free_Library_Source_Service $service = null, ?Free_Library_Source_Connections $connections = null ) {
+		$this->namespace   = Free_Library_REST_API::instance()->get_namespace();
+		$this->connections = $connections ?? new Free_Library_Source_Connections();
+		$this->service     = $service ?? new Free_Library_Source_Service( array( 'connections' => $this->connections ) );
 	}
 
 	/**
@@ -156,6 +166,59 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 			)
 		);
 
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<uuid>[0-9a-f-]+)/reconnect',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'reconnect_source' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/connections',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'create_connection' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/connections/(?P<id>[0-9a-f]{32})',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_connection' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+				),
+				array(
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => array( $this, 'delete_connection' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/connections/(?P<id>[0-9a-f]{32})/folders',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_connection_folders' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+				),
+			)
+		);
+
 		// Refusals too must stay out of every cache, and they pass no callback.
 		add_filter( 'rest_post_dispatch', array( $this, 'keep_private' ), 10, 3 );
 	}
@@ -228,24 +291,110 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 	}
 
 	/**
-	 * Add a server folder as a source.
+	 * Start connecting a server: its login page for a Nextcloud, or at once with a login and an app password.
 	 *
 	 * @param WP_REST_Request $request Current request.
 	 * @return WP_REST_Response|WP_Error
 	 */
-	public function create_source( $request ) {
-		$alias  = $request->get_param( 'alias' );
+	public function create_connection( $request ) {
+		$url      = $request->get_param( 'url' );
+		$login    = $request->get_param( 'login' ) ?? '';
+		$password = $request->get_param( 'password' ) ?? '';
+		if ( ! is_string( $url ) || '' === trim( $url ) || ! is_string( $login ) || ! is_string( $password ) || ( '' === $login ) !== ( '' === $password ) ) {
+			return $this->refusal( array( 'code' => 'connection_incomplete' ) );
+		}
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		$user = (int) get_current_user_id();
+		return $this->connection( '' === $login ? $this->connections->start( $user, $url ) : $this->connections->connect( $user, $url, $login, $password ) );
+	}
+
+	/**
+	 * How far a connection is.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function get_connection( $request ) {
+		return $this->connection( $this->connections->status( (int) get_current_user_id(), (string) $request['id'] ) );
+	}
+
+	/**
+	 * Forget a connection.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response
+	 */
+	public function delete_connection( $request ) {
+		$this->connections->discard( (int) get_current_user_id(), (string) $request['id'] );
+		return new WP_REST_Response( array( 'deleted' => true ), 200 );
+	}
+
+	/**
+	 * One level of folders of a connection.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function get_connection_folders( $request ) {
 		$folder = $request->get_param( 'folder' );
 		$folder = '' === $folder ? null : $folder;
-		$label  = $request->get_param( 'label' );
-		if ( ! is_string( $alias ) || ! is_string( $label ) || ( null !== $folder && ! is_string( $folder ) ) ) {
+		if ( null !== $folder && ! is_string( $folder ) ) {
 			return $this->refusal( array( 'code' => 'invalid_request' ) );
 		}
 		$not_ready = $this->not_ready();
 		if ( null !== $not_ready ) {
 			return $not_ready;
 		}
-		$result = $this->service->add( (int) get_current_user_id(), $alias, $folder, trim( $label ) );
+		$result = $this->service->connection_folders( (int) get_current_user_id(), (string) $request['id'], $folder );
+		if ( 'ok' !== $result['state'] ) {
+			return $this->refusal( $result );
+		}
+		unset( $result['state'] );
+		return new WP_REST_Response( $result, 200 );
+	}
+
+	/**
+	 * Replace a source's password with that of a connection.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function reconnect_source( $request ) {
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		$source_id  = (string) $request['uuid'];
+		$connection = $request->get_param( 'connection' );
+		$result     = $this->service->reconnect( (int) get_current_user_id(), $source_id, is_string( $connection ) ? $connection : '' );
+		return 'ok' === $result['state'] ? $this->entry( $source_id ) : $this->refusal( $result );
+	}
+
+	/**
+	 * Add a folder as a source, of this server or of a connection.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function create_source( $request ) {
+		$alias      = $request->get_param( 'alias' );
+		$connection = $request->get_param( 'connection' );
+		$folder     = $request->get_param( 'folder' );
+		$folder     = '' === $folder ? null : $folder;
+		$label      = $request->get_param( 'label' );
+		// One or the other says where the folder is.
+		if ( is_string( $alias ) === is_string( $connection ) || ! is_string( $label ) || ( null !== $folder && ! is_string( $folder ) ) ) {
+			return $this->refusal( array( 'code' => 'invalid_request' ) );
+		}
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		$user   = (int) get_current_user_id();
+		$result = is_string( $alias ) ? $this->service->add( $user, $alias, $folder, trim( $label ) ) : $this->service->add_connected( $user, $connection, $folder, trim( $label ) );
 		return 'ok' === $result['state'] ? $this->entry( $result['source_id'] ) : $this->refusal( $result );
 	}
 
@@ -336,7 +485,7 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 			return $allowed;
 		}
 		if ( ! current_user_can( 'manage_options' ) ) {
-			return new WP_Error( 'rest_forbidden', __( 'Only an administrator may add server folders.', 'free-library' ), array( 'status' => 403 ) );
+			return new WP_Error( 'rest_forbidden', __( 'Only an administrator may add or connect sources.', 'free-library' ), array( 'status' => 403 ) );
 		}
 		return true;
 	}
@@ -356,6 +505,16 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 		$source_id = (string) $request['uuid'];
 		$result    = $this->service->{$action}( (int) get_current_user_id(), $source_id );
 		return 'ok' === $result['state'] ? $this->entry( $source_id ) : $this->refusal( $result );
+	}
+
+	/**
+	 * Answer with a connection.
+	 *
+	 * @param array<string,mixed> $result Envelope of the connections.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function connection( array $result ) {
+		return 'ok' === $result['state'] ? new WP_REST_Response( $result['connection'], 200 ) : $this->refusal( $result );
 	}
 
 	/**
@@ -396,6 +555,7 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 				'roots'   => $roots,
 				'refused' => $refused,
 				'sources' => $sources,
+				'connect' => $this->connections->readiness(),
 			),
 			200
 		);
@@ -476,7 +636,7 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 			case 'unsupported_type':
 			case 'invalid_configuration':
 				$status  = 409;
-				$message = __( 'This source is not set up as a server folder and cannot be scanned.', 'free-library' );
+				$message = __( 'This source is not set up in a way that allows this. Reload the page; if it stays, add the folder again.', 'free-library' );
 				break;
 			case 'busy':
 				$status  = 409;
@@ -508,6 +668,10 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 			case 'setup_failed':
 				$message = __( 'The source tables could not be set up. Run “wp free-library source-schema preflight” on the server to see why.', 'free-library' );
 				break;
+			default:
+				$explained = Free_Library_Source_Connections::explain( $code );
+				$status    = $explained['status'] ?? $status;
+				$message   = $explained['message'] ?? $message;
 		}
 		return new WP_Error( 'source_' . $code, $message, array( 'status' => $status ) );
 	}

@@ -369,6 +369,11 @@ final class Free_Library_Source_File_Metadata {
 		return $fields;
 	}
 
+	/** Whether PDFs can be read on this server. */
+	public static function has_pdf_tools(): bool {
+		return null !== self::resolve_tools();
+	}
+
 	/**
 	 * Find pdfinfo and pdftotext where the previews find pdftoppm.
 	 *

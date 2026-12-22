@@ -171,8 +171,8 @@ source_service_assert($is('never_scanned') === $activity(), 'No session is never
 $scans->add($inner, 'completed', array('examined_count' => 2649, 'observed_count' => 2593, 'finding_count' => 56));
 $entry = $service->source($inner)['source'];
 source_service_assert(
-    array('source_id', 'label', 'kind', 'place', 'enabled', 'reachable', 'activity', 'last_scan', 'files', 'proposals', 'links') === array_keys($entry)
-    && 'local_mount' === $entry['kind'] && array('alias' => 'library', 'folder' => 'Holder/inner') === $entry['place'] && true === $entry['reachable']
+    array('source_id', 'label', 'kind', 'place', 'enabled', 'reachable', 'answer', 'service', 'activity', 'last_scan', 'files', 'proposals', 'links') === array_keys($entry)
+    && 'local_mount' === $entry['kind'] && 'ready' === $entry['answer'] && null === $entry['service'] && array('alias' => 'library', 'folder' => 'Holder/inner') === $entry['place'] && true === $entry['reachable']
     && array('scan_ref' => $scans->sessions[0]['scan_ref'], 'finished_at' => '2026-12-22T06:15:00Z', 'files' => 2593, 'problems' => 56) === $entry['last_scan'] && $is('idle') === $entry['activity'],
     'The entry must hold what the screen needs: ' . json_encode($entry)
 );
@@ -207,7 +207,7 @@ $jobs->pending = array();
 $scans->add($inner, 'failed');
 source_service_assert($is('failed', null, 'scan_stopped') === $activity() && null !== $service->source($inner)['source']['last_scan'], 'A scan that did not finish is said so, and the last finished one stays.');
 rename($root . '/Holder/inner', $root . '/Holder/away');
-source_service_assert(false === $service->source($inner)['source']['reachable'], 'A folder that has gone is not reachable.');
+source_service_assert(false === $service->source($inner)['source']['reachable'] && 'unreachable' === $service->source($inner)['source']['answer'], 'A folder that has gone is not reachable.');
 rename($root . '/Holder/away', $root . '/Holder/inner');
 
 // Accepted works without a draft yet.

@@ -16,6 +16,7 @@ foreach ( array( 'source-roots-reader', 'local-mount-allowlist', 'local-mount-sc
 	require_once $includes . "class-free-library-{$name}.php";
 }
 require_once __DIR__ . '/source-store-fake-wpdb.php';
+require_once __DIR__ . '/source-local-opener.php';
 
 const MODEL_SOURCE = '11111111-1111-4111-8111-111111111111';
 /**
@@ -59,8 +60,8 @@ final class Model_World {
 	public string $scan = '';
 	public Free_Library_Source_Reconciliation_Store $store;
 	public Free_Library_Source_Link_Store $links;
-	private Free_Library_Source_Scan_Store $scans;
-	private Free_Library_Source_Object_Analysis_Store $analyses;
+	public Free_Library_Source_Scan_Store $scans;
+	public Free_Library_Source_Object_Analysis_Store $analyses;
 	/** Answers for the schema, for stores a test makes itself. */
 	public Closure $verify;
 	private int $time    = 0;
@@ -244,6 +245,7 @@ final class Model_World {
 					'scan_ref'       => $ref,
 					'after_id'       => $after,
 					'limit'          => 100,
+					'pdf_tools'      => false,
 				)
 			);
 			model_assert( 'ok' === $page['state'], 'the files that wait are listed' );
@@ -349,7 +351,7 @@ final class Model_World {
 	 */
 	public function handler( callable $enqueue, ?callable $memory = null, ?object $links = null ): Free_Library_Source_Reconciliation_Job_Handler {
 		return new Free_Library_Source_Reconciliation_Job_Handler(
-			fn(): Free_Library_Source_Roots_Reader => new Free_Library_Source_Roots_Reader( array( 'books' => $this->root ), array( 'abspath' => ABSPATH ) ),
+			source_local_opener( fn(): Free_Library_Source_Roots_Reader => new Free_Library_Source_Roots_Reader( array( 'books' => $this->root ), array( 'abspath' => ABSPATH ) ) ),
 			new Model_Registry(),
 			$this->store,
 			$this->scans,

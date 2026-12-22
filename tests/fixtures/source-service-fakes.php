@@ -50,18 +50,31 @@ final class Source_Fake_Registry {
     /** @var array<string,array<string,mixed>> */
     public array $sources = array();
     public bool $broken = false;
+    /** Whether an update comes too late. */
+    public bool $stale = false;
     public string $unreadable = '';
     public array $updates = array();
+    /** @var array<string,string> Passwords by source. */
+    public array $credentials = array();
 
     public function create(array $command): array {
         source_fake_yield('create');
         $id = sprintf('123e4567-e89b-42d3-a456-%012d', count($this->sources) + 1);
         $this->sources[$id] = array(
-            'source' => array('source_id' => $id, 'source_type' => 'local_mount', 'label' => $command['label'], 'enabled' => $command['enabled'], 'configuration_generation' => 1, 'readiness' => array()),
+            'source' => array('source_id' => $id, 'source_type' => $command['source_type'], 'label' => $command['label'], 'enabled' => $command['enabled'], 'configuration_generation' => 1, 'readiness' => array()),
             'configuration' => $command['configuration'],
             'revision' => 1,
         );
+        if (null !== $command['credential']) {
+            $this->credentials[$id] = $command['credential']['plaintext'];
+        }
         return array('state' => 'ok', 'reason_code' => 'accepted', 'source' => $this->sources[$id]['source']);
+    }
+
+    public function read_credential(string $source_id, string $secret_kind): array {
+        return isset($this->credentials[$source_id])
+            ? array('state' => 'ok', 'plaintext' => $this->credentials[$source_id])
+            : array('state' => 'failed', 'reason_code' => 'credential_missing');
     }
 
     public function list_sources(array $command): array {
@@ -81,12 +94,16 @@ final class Source_Fake_Registry {
     public function update(array $command): array {
         $this->updates[] = $command;
         $entry = &$this->sources[$command['source_id']];
-        if ($command['expected_revision'] !== $entry['revision']) {
+        if ($this->stale || $command['expected_revision'] !== $entry['revision']) {
             return array('state' => 'conflict', 'reason_code' => 'conflict');
         }
         ++$entry['revision'];
         ++$entry['source']['configuration_generation'];
         $entry['source']['enabled'] = $command['enabled'];
+        $entry['configuration'] = $command['configuration_change']['value'] ?? $entry['configuration'];
+        if ('replace' === $command['credential_change']['action']) {
+            $this->credentials[$command['source_id']] = $command['credential_change']['plaintext'];
+        }
         return array('state' => 'ok', 'reason_code' => 'accepted', 'source' => $entry['source']);
     }
 }
@@ -94,6 +111,8 @@ final class Source_Fake_Registry {
 final class Source_Fake_Scan_Store {
     /** @var array<int,array<string,mixed>> Oldest first. */
     public array $sessions = array();
+    /** @var array<int,array<string,mixed>> What each new session was asked to start with. */
+    public array $created = array();
 
     public function open_sessions(array $request): array {
         $open = array_values(array_filter($this->of($request['source_uuid']), static fn(array $s): bool => in_array($s['lifecycle_state'], array('prepared', 'active'), true)));
@@ -107,6 +126,7 @@ final class Source_Fake_Scan_Store {
 
     public function create_session(array $request): array {
         source_fake_yield('create_session');
+        $this->created[] = $request;
         $session = $this->add($request['source_uuid'], 'prepared', array(), $request['source_configuration_generation'], $request['scan_ref']);
         return array('state' => 'ok', 'reason_code' => 'accepted', 'session' => $session);
     }
