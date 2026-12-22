@@ -337,7 +337,7 @@ export function GuidedSetup({
     const undo = async () => {
         const agreed = await confirm({
             message: __(
-                'This takes back what was applied: who can see the library, the permissions of the roles and the page. The name stays. You can then change your answers and apply them again.',
+                'This takes back who can see the library, the permissions of the roles and the catalogue page. A page that was created becomes a draft. The name and the description stay. You can then change your answers and apply them again.',
                 'free-library',
             ),
             confirmLabel: __('Undo the changes', 'free-library'),

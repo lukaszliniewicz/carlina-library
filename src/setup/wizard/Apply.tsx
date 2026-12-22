@@ -178,7 +178,9 @@ export function Apply({
                     disabled={working !== null}
                     onClick={onUndo}
                 >
-                    {__('Undo the rest', 'free-library')}
+                    {working === 'undo'
+                        ? __('Undoing…', 'free-library')
+                        : __('Undo the rest', 'free-library')}
                 </button>
             </div>
         );
@@ -287,7 +289,9 @@ export function Apply({
                         disabled={working !== null || !canFinish(operation)}
                         onClick={onFinish}
                     >
-                        {__('Finish', 'free-library')}
+                        {working === 'finish'
+                            ? __('Finishing…', 'free-library')
+                            : __('Finish', 'free-library')}
                     </button>
                 )}
                 {progress.applied && (
@@ -297,7 +301,9 @@ export function Apply({
                         disabled={working !== null}
                         onClick={onUndo}
                     >
-                        {__('Undo the changes', 'free-library')}
+                        {working === 'undo'
+                            ? __('Undoing…', 'free-library')
+                            : __('Undo the changes', 'free-library')}
                     </button>
                 )}
                 {next === null && (
