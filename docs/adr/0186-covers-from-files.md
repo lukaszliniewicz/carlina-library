@@ -34,8 +34,9 @@ whole file each time it is shown, because nothing is kept.
 
 - The next scan of every source reads all its files again, which on another server costs their download.
 - Analysing a PDF takes up to some seconds more. The time budget is still looked at between files.
-- The page renderer takes only pages whose crop box equals the media box. Other PDFs have no cover, as have files over
-  100 MB on another server.
+- The page renderer of ADR-0139 gets a way to draw a page as far as its crop box, which is the part a reader shows. Its
+  previews keep the rule that a cropped page is left to Imagick.
+- A file over 100 MB on another server has no cover.
 - A cover that could not be made is tried again only when the file or the analyser version changes.
 
 ## Alternatives considered

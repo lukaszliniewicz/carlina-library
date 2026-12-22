@@ -59,7 +59,7 @@ final class Free_Library_Source_Cover_Store {
 	public function __construct( string $table_prefix, ?callable $renderer = null ) {
 		$this->table_prefix = $table_prefix;
 		$this->renderer     = $renderer ?? static function ( string $path ): ?string {
-			$pdf = Free_Library_Poppler_PDF_Renderer::prepare( $path, 1, self::PAGE_TIMEOUT_MS );
+			$pdf = Free_Library_Poppler_PDF_Renderer::prepare( $path, 1, self::PAGE_TIMEOUT_MS, true );
 			return null === $pdf ? null : $pdf->render_page( 1 );
 		};
 	}

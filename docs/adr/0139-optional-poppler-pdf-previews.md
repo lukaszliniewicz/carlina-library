@@ -26,7 +26,8 @@ support. Readiness is an operation-local native proof, not a version claim.
 
 A bounded metadata probe admits up to three complete page geometries. Differing
 CropBox/MediaBox values, missing or ambiguous metadata, unsupported rotation and
-oversized output geometry retain Imagick fallback. Do not add a PDF layout parser
+oversized output geometry retain Imagick fallback. (ADR-0186 lets the covers of source files draw a page as far
+as its CropBox; previews do not.) Do not add a PDF layout parser
 or expose content clipped by the current renderer. Rotate before applying the
 target width; return only complete RGB JPEG output with the admitted dimensions.
 Poppler follows the document's ICC rendering intent; encoded bytes and colour

@@ -121,6 +121,16 @@ $folder  = "{$temp}/private/source-covers/wp_";
 $kept    = static fn(): array => array_values( array_map( 'basename', (array) glob( "{$folder}/*" ) ) );
 $none    = array( 'state' => 'none' );
 
+// The part of a page that a reader shows is what is drawn. Previews leave such a page to Imagick.
+file_put_contents( "{$temp}/cropped.pdf", str_replace( '/MediaBox [0 0 200 300]', '/MediaBox [0 0 200 300] /CropBox [20 100 180 220]', $pdf( 90 ) ) );
+if ( null !== Free_Library_Poppler_PDF_Renderer::prepare( "{$temp}/tree/books/a.pdf", 1 ) ) {
+	$own  = new Free_Library_Source_Cover_Store( 'wp_' );
+	$size = static fn( string $path ): array => array_slice( (array) getimagesizefromstring( (string) $own->page( $path ) ), 0, 2 );
+	covers_same( array( 600, 900 ), $size( "{$temp}/tree/books/a.pdf" ), 'a whole page' );
+	covers_same( array( 600, 450 ), $size( "{$temp}/cropped.pdf" ), 'a page as far as its crop box' );
+	covers_same( null, Free_Library_Poppler_PDF_Renderer::prepare( "{$temp}/cropped.pdf", 1 ), 'previews do not take it' );
+}
+
 // Without covers, with a timeout, with no tool and with junk drawn, analysis records the same.
 $analyse( null );
 $plain = $result();
