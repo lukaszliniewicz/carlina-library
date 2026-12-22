@@ -13,7 +13,7 @@ export type Kind =
     'personal_vault' | 'private_circle' | 'personal_publisher' | 'organization_library';
 export type Audience = 'everyone' | 'readers_sign_in' | 'members';
 export type SourceKind = 'folder' | 'server';
-export type PageAnswer = { kind: 'create_new' } | { kind: 'use_existing'; page_id: number };
+type PageAnswer = { kind: 'create_new' } | { kind: 'use_existing'; page_id: number };
 
 export interface Answers {
     kind: Kind | null;
