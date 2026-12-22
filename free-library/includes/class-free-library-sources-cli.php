@@ -114,7 +114,7 @@ final class Free_Library_Sources_CLI {
 	 *
 	 * ## OPTIONS
 	 *
-	 * --url=<url>
+	 * --address=<address>
 	 * : Address of the Nextcloud, or the WebDAV address of another server.
 	 *
 	 * --login=<login>
@@ -131,7 +131,7 @@ final class Free_Library_Sources_CLI {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp --user=admin free-library sources add-webdav --url=https://cloud.example.org --login=ann --password-file=- --label="Cloud"
+	 *     wp --user=admin free-library sources add-webdav --address=https://cloud.example.org --login=ann --password-file=- --label="Cloud"
 	 *
 	 * @param array<int,string>   $args       Positional arguments, which must be empty.
 	 * @param array<string,mixed> $assoc_args Named arguments.
@@ -139,9 +139,9 @@ final class Free_Library_Sources_CLI {
 	 * @subcommand add-webdav
 	 */
 	public function add_webdav( $args, $assoc_args ): void {
-		$required = array( 'url', 'login', 'password-file', 'label' );
+		$required = array( 'address', 'login', 'password-file', 'label' );
 		if ( array() !== $args || array() !== array_diff( $required, array_keys( $assoc_args ) ) || array() !== array_diff( array_keys( $assoc_args ), $required, array( 'folder' ) ) || array() !== array_filter( $assoc_args, static fn( $value ): bool => ! is_string( $value ) ) ) {
-			WP_CLI::error( 'Usage: wp free-library sources add-webdav --url=<url> --login=<login> --password-file=<file|-> [--folder=<path>] --label=<label>.' );
+			WP_CLI::error( 'Usage: wp free-library sources add-webdav --address=<address> --login=<login> --password-file=<file|-> [--folder=<path>] --label=<label>.' );
 			return;
 		}
 		if ( ! $this->require_schema() ) {
@@ -159,7 +159,7 @@ final class Free_Library_Sources_CLI {
 			WP_CLI::error( 'No password could be read. Put the app password in the file, or pipe it in with --password-file=-.' );
 			return;
 		}
-		$connected = $this->connections->connect( $actor, $assoc_args['url'], $assoc_args['login'], $password );
+		$connected = $this->connections->connect( $actor, $assoc_args['address'], $assoc_args['login'], $password );
 		if ( 'ok' !== $connected['state'] ) {
 			$this->report( $connected );
 			return;

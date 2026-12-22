@@ -322,7 +322,7 @@ password; it has to send parts of files (byte ranges) and say when a file has
 changed (ETags). The same works on the command line, with an app password:
 
 ```sh
-wp --user=<administrator> free-library sources add-webdav --url=<address> --login=<name> --password-file=<file|-> [--folder=<path>] --label=<label>
+wp --user=<administrator> free-library sources add-webdav --address=<address> --login=<name> --password-file=<file|-> [--folder=<path>] --label=<label>
 ```
 
 Only HTTPS and public addresses are allowed. A server on a private network has to

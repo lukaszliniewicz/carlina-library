@@ -98,4 +98,15 @@ foreach ( WP_CLI_STORAGE_SYNOPSIS_METHODS as $method ) {
 	fwrite( STDOUT, "PASS: {$method} synopsis covers --" . implode( ', --', $body_options ) . ".\n" );
 }
 
+// WP-CLI takes these itself, also after the name of a command, so a command never gets them.
+const WP_CLI_OWN_OPTIONS = array( 'path', 'url', 'ssh', 'http', 'user', 'skip-plugins', 'skip-themes', 'skip-packages', 'require', 'exec', 'context', 'debug', 'prompt', 'quiet' );
+$includes = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( dirname( __DIR__ ) . '/free-library/includes', FilesystemIterator::SKIP_DOTS ) );
+foreach ( $includes as $file ) {
+	$source = 'php' === $file->getExtension() ? (string) file_get_contents( $file->getPathname() ) : '';
+	if ( preg_match( '/^\s*\* \[?--(' . implode( '|', WP_CLI_OWN_OPTIONS ) . ')(?:=[^\n]*)?\]?\n\s*\* : /m', $source, $found ) ) {
+		fwrite( STDERR, "FAIL: {$file->getFilename()} has an option --{$found[1]}, which WP-CLI keeps for itself.\n" );
+		$failed = true;
+	}
+}
+
 exit( $failed ? 1 : 0 );
