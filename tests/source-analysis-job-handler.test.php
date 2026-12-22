@@ -129,7 +129,7 @@ final class Analysis_Test_Store
         $objects = array();
         foreach ($this->objects as $id => $object) {
             $row = $this->rows[$id] ?? null;
-            $waits = null === $row || $row['observation_revision'] !== $object['observation_revision'] || 1 !== $row['analyser_version'] || 'started' === $row['state']
+            $waits = null === $row || $row['observation_revision'] !== $object['observation_revision'] || Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION !== $row['analyser_version'] || 'started' === $row['state']
                 || ('failed' === $row['state'] && in_array($row['reason_code'], array('read_failed', 'timed_out'), true) && $row['attempts'] < 3 && $row['scan_id'] !== $this->scan_id);
             if ($id > $request['after_id'] && $waits && count($objects) < $request['limit']) {
                 $objects[] = $object + array('previous' => $row);
@@ -147,11 +147,11 @@ final class Analysis_Test_Store
             return $refusal;
         }
         $row = $this->rows[$id] ?? array();
-        $same = ($row['observation_revision'] ?? 0) === $request['observation_revision'] && 1 === ($row['analyser_version'] ?? 0);
+        $same = ($row['observation_revision'] ?? 0) === $request['observation_revision'] && Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION === ($row['analyser_version'] ?? 0);
         $this->rows[$id] = array_merge(
             array('size_bytes' => null, 'sample_fingerprint' => null, 'full_hash' => null, 'format' => null, 'metadata' => null),
             $row,
-            array('state' => 'started', 'reason_code' => null, 'attempts' => $same ? $row['attempts'] + 1 : 1, 'observation_revision' => $request['observation_revision'], 'analyser_version' => 1, 'scan_id' => $this->scan_id)
+            array('state' => 'started', 'reason_code' => null, 'attempts' => $same ? $row['attempts'] + 1 : 1, 'observation_revision' => $request['observation_revision'], 'analyser_version' => Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION, 'scan_id' => $this->scan_id)
         );
         return array('state' => 'ok', 'reason_code' => 'accepted');
     }
@@ -300,7 +300,7 @@ foreach (array(
 }
 
 // A file that was started twice for this observation is recorded as crashed, unopened.
-$started = static fn(int $attempts, int $revision = 1, int $version = 1): array => array('state' => 'started', 'reason_code' => null, 'attempts' => $attempts, 'observation_revision' => $revision, 'analyser_version' => $version, 'size_bytes' => null, 'sample_fingerprint' => null, 'full_hash' => null, 'format' => null, 'metadata' => null, 'scan_id' => 1);
+$started = static fn(int $attempts, int $revision = 1, int $version = Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION): array => array('state' => 'started', 'reason_code' => null, 'attempts' => $attempts, 'observation_revision' => $revision, 'analyser_version' => $version, 'size_bytes' => null, 'sample_fingerprint' => null, 'full_hash' => null, 'format' => null, 'metadata' => null, 'scan_id' => 1);
 $store = $make_store(array('books/a.opf' => $opf('Crash'), 'books/b.txt' => 'after'));
 $store->rows[1] = $started(2);
 $calls = Free_Library_EPUB_Extractor::$calls;

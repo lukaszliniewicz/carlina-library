@@ -47,8 +47,11 @@ set_error_handler(
 		return true;
 	}
 );
-$root = realpath( sys_get_temp_dir() ) . '/fl-metadata-' . bin2hex( random_bytes( 6 ) );
+// Other tests may write to the common temporary folder at the same time. PHP reads TMPDIR once, at the first use.
+$root = realpath( getenv( 'TMPDIR' ) ? getenv( 'TMPDIR' ) : '/tmp' ) . '/fl-metadata-' . bin2hex( random_bytes( 6 ) );
 mkdir( $root, 0700 );
+putenv( "TMPDIR={$root}" );
+metadata_assert_same( $root, sys_get_temp_dir(), 'The test has a temporary folder of its own.' );
 register_shutdown_function(
 	static function () use ( $root ): void {
 		array_map( 'unlink', (array) glob( $root . '/*' ) );
@@ -208,6 +211,10 @@ $result = $extract( 'pdf', '%PDF', $runner( $ok( "Title:          Bad \xFF\x01 b
 metadata_assert_same( 'Bad ? bytes', $result['metadata']['title'], 'Non-UTF-8 bytes are replaced.' );
 $result = $extract( 'pdf', '%PDF', $runner( $ok( $info ), '10.1234/x', 3 ) );
 metadata_assert_same( array( 'analysed', false ), array( $result['state'], isset( $result['metadata']['doi'] ) ), 'A file that yields no text keeps its information.' );
+$result = $extract( 'pdf', '%PDF', $runner( $ok( "CreationDate:    Thu Jan  2 03:04:05 2020 CET\nModDate:         Fri Aug 14 03:04:05 2020 CEST\nPages:           1\n" ) ) );
+metadata_assert_same( array( array( '2020-01-02', '2020-08-14' ), false ), array( $result['metadata']['file_dates'], isset( $result['metadata']['published'] ) ), 'The dates of the file are kept as such, and not as the date of the book.' );
+$result = $extract( 'pdf', '%PDF', $runner( $ok( "Title:           Fake\nCreationDate:    Thu Jan  2 03:04:05 1890 CET\nCreationDate:    Fri Aug 14 03:04:05 2020 CEST\nPages:           1\n" ) ) );
+metadata_assert_same( array( '2020-08-14' ), $result['metadata']['file_dates'], 'A line break in a title cannot set the date either.' );
 $error = static function ( string $stderr ) use ( $extract, $runner ): array {
 	return $extract(
 		'pdf',
@@ -258,6 +265,158 @@ $extract(
 	}
 );
 metadata_assert_same( '', (string) ob_get_clean(), 'A warning is not printed.' );
+
+// Language: by script where that settles it, else by common words with a clear lead.
+$language = static function ( string $text ): string {
+	return Free_Library_Source_Page_Text::language( $text );
+};
+$prose    = array(
+	'en' => 'It is a truth that the sea is wide and the land is not, and this was known to all of them.',
+	'de' => 'Es ist eine Wahrheit, dass die See weit ist und das Land nicht, und auch er wird es für sich wissen.',
+	'fr' => 'Il est certain que la mer est large et que la terre ne le est pas, mais nous avons des raisons pour le dire.',
+	'es' => 'Es verdad que el mar es ancho y la tierra no lo es, como se sabe en los pueblos del norte por sus hijos.',
+	'it' => 'La verità è che il mare è largo e la terra non lo è, come si dice nella città di questo paese.',
+	'pt' => 'A verdade é que o mar é largo e a terra não, como se diz na cidade dos pais e das mães com os seus filhos.',
+	'nl' => 'Het is een waarheid dat de zee wijd is en het land niet, en ook hij wordt er niet om gevraagd.',
+	'pl' => 'Jest to prawda, że morze jest szerokie, a ziemia nie, i tak o tym się mówi od czasu do czasu przez wszystkich.',
+	'cs' => 'Je to pravda, že moře je široké, ale země není, jak se o tom říká v knize, která byla pro jeho syna.',
+	'sk' => 'Je to pravda, že more je široké, ale zem nie, ako sa o tom hovorí v knihe, ktorá bola pre jeho syna.',
+	'hu' => 'Az igazság az, hogy a tenger széles, de a föld nem, és ezt már mindenki tudta, mert még nem volt más.',
+	'ro' => 'Este adevărat că marea este largă și pământul nu, dar acest lucru se știe de la început pentru că au fost acolo.',
+	'sv' => 'Det är sant att havet är vitt och att landet inte är det, och han sade så till dem som var med från början.',
+	'da' => 'Det er sandt at havet er vidt og at landet ikke er det, og han sagde noget af det til dem som var med ud over hvad mig selv angår.',
+	'nb' => 'Det er sant at havet er vidt og at landet ikke er det, og han sa noe av det til seg selv etter at han ble med ut opp til meg.',
+	'fi' => 'On totta että meri on laaja ja maa ei ole, mutta se oli niin kun hän sen sanoi, ja nyt se on vain tämä.',
+	'tr' => 'Bu bir gerçek ve deniz çok geniş, kara ise değil, ama her ne kadar böyle olsa da o daha sonra bir gün için gelir.',
+	'la' => 'Est enim verum quod mare est latum et terra non est, sed hoc etiam in libris sunt ac de ea quae cum eo.',
+	'hr' => 'Istina je da je more široko, a zemlja nije, i to se uvijek govori u svijetu gdje je čovjek bio prije.',
+	'ru' => 'Это правда, что море широко, а земля нет, и об этом все уже знали, как только он был с ними по дороге.',
+	'uk' => 'Це правда, що море широке, а земля ні, і про це всі вже знали, як тільки він був з ними по дорозі та в місті.',
+	'bg' => 'Вярно е, че морето е широко, а земята не е, и за това се говори в града, когато бил при тях към края на тази година.',
+	'sr' => 'Истина је да је море широко, а земља није, и то се у свету говори од када је човек био са њима.',
+	'be' => 'Гэта праўда, што мора шырокае, а зямля не, і пра гэта ўсё ўжо ведалі, як толькі ён быў з імі ў дарозе.',
+);
+foreach ( $prose as $code => $sentence ) {
+	metadata_assert_same( $code, $language( str_repeat( $sentence . "\n", 12 ) ), "Common words say {$code}." );
+}
+foreach ( array(
+	'el' => 'Η θάλασσα είναι πλατιά και η γη δεν είναι. ',
+	'he' => 'הים רחב והארץ אינה כזאת. ',
+	'ar' => 'البحر واسع والارض ليست كذلك. ',
+	'ka' => 'ზღვა ფართოა და მიწა არა. ',
+	'hy' => 'Ծովը լայն է, իսկ հողը ոչ. ',
+	'ko' => '바다는 넓고 땅은 그렇지 않다. ',
+	'ja' => '海は広いが陸はそうではないと聞いた。',
+	'zh' => '海洋很广阔而陆地并非如此。',
+) as $code => $sentence ) {
+	metadata_assert_same( $code, $language( str_repeat( $sentence, 30 ) ), "The script says {$code}." );
+}
+foreach ( array(
+	'too little text'                  => $prose['en'],
+	'two languages alike'              => str_repeat( $prose['en'] . ' ' . $prose['de'] . "\n", 8 ),
+	'a list of names'                  => str_repeat( "Ann Author, Bo Writer, Cy Scribe, Di Poet\n", 40 ),
+	'ancient Greek'                    => str_repeat( 'Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν. ', 20 ),
+	'Persian'                          => str_repeat( 'دریا پهناور است و زمین چنین نیست که گفته‌اند. ', 20 ),
+	'Danish and Norwegian alike'       => str_repeat( "Det er sandt at havet er vidt og at landet ikke er det, som han sagde til dem som var med fra begyndelsen.\n", 12 ),
+	'Serbian in Latin letters'         => str_repeat( "Istina je da je more široko, a zemlja nije, i to se uvek govori u svetu gde je čovek bio pre.\n", 12 ),
+) as $case => $text ) {
+	metadata_assert_same( '', $language( $text ), "No language for {$case}." );
+}
+
+// Year: the latest of the copyright and publication lines.
+foreach (
+	array(
+		"Copyright © 1987 by Ann Author\nFirst published 1975"       => '1987',
+		"© 2001, 2004 Press"                                         => '2004',
+		"(c) 1999 Press"                                             => '1999',
+		"Copyright 1968\nReprinted 1990\nSecond reprint 1994"        => '1968',
+		"First published 1950. Reprinted 1960."                      => '1950',
+		"This edition published 2003 in London"                      => '2003',
+		"Erschienen 1928 in Leipzig"                                 => '1928',
+		"Publié en 1931"                                             => '1931',
+		"Опубликовано в 1913 году"                                   => '1913',
+		"© 1980\nPaperback edition 1985"                             => '1985',
+		"© 1980\nSecond printing 1985"                               => '1980',
+		"© 2001 Press\nhttp://example.org © 2015"                    => '2001',
+		"© 1780\n© 2099"                                             => '1780',
+		"© 1449"                                                     => '',
+		"Paperback edition 1985"                                     => '',
+		"(c) In 1848 the law was changed."                           => '',
+		"He was born in 1920 and published nothing before 1950."     => '',
+		"© Press, ISBN 978-3-16-148410-0"                            => '',
+		"© Press, ISBN 978-1-2345-1980-3"                            => '',
+		"© Press, 978-1-2345-1980-3"                                 => '',
+		"© 1970 Press, ISBN 978-1-2345-1980-3"                       => '1970',
+		"ISBN-13: 978-1-2345-1980-3 (pbk) © 1970 Press"              => '1970',
+		"© 1970 Press. e-ISSN 1234-1980"                             => '1970',
+	) as $text => $year
+) {
+	metadata_assert_same( (string) $year, Free_Library_Source_Page_Text::year( $text, 2027 ), "The year of: {$text}" );
+}
+
+// The pages are asked about what the document says of itself.
+$filler = str_repeat( "The quiet harbour and the long road of the old town are described here in full.\n", 12 );
+$front  = "THE WINTER'S TALE\nWil-\nliam Con\xC2\xADgreve\nA ﬁne edition. Józef Łukasiewicz\n© 2004 Press\n" . $filler;
+$pdf_of = static function ( string $title, string $author, string $text ) use ( $extract, $runner, $ok ): array {
+	return $extract( 'pdf', '%PDF', $runner( $ok( "Title:          {$title}\nAuthor:         {$author}\n" ), $text ) )['metadata'];
+};
+$kept   = $pdf_of( 'The Winter’s Tale', 'William Congreve; Józef Łukasiewicz', $front );
+metadata_assert_same( array( 'The Winter’s Tale', 2 ), array( $kept['title'], count( $kept['authors'] ) ), 'What the pages show stays, across case, marks and broken words.' );
+metadata_assert_same( array( 'en', '2004', 'pdf_text', 'pdf_text' ), array( $kept['language'], $kept['published'], $kept['origins']['language'], $kept['origins']['published'] ), 'Language and year come from the pages.' );
+metadata_assert_same( 'A fine edition', $pdf_of( 'A fine edition', 'x', $front )['title'], 'A ligature is read as its letters.' );
+metadata_assert_same( 'Ann Author', $pdf_of( 'T', 'Ann Author', 'J O H N  A U T H O R ' . $filler )['authors'][0]['name'], 'Letters set apart still name a person.' );
+metadata_assert_same( 'Mīkhāʼīl', $pdf_of( 'T', 'Mīkhāʼīl', 'Mikhail ' . $filler )['authors'][0]['name'], 'So does another romanisation.' );
+$dropped = $pdf_of( 'Quarterly Budget Template', 'Some Typist', $front );
+metadata_assert_same( array( false, false ), array( isset( $dropped['title'] ), isset( $dropped['authors'] ) ), 'What the pages lack is dropped.' );
+$short = $pdf_of( 'Quarterly Budget Template', 'Some Typist', 'A cover.' );
+metadata_assert_same( array( 'Quarterly Budget Template', 'Some Typist' ), array( $short['title'], $short['authors'][0]['name'] ), 'With little text nothing is concluded.' );
+
+metadata_assert_same( 'ru', Free_Library_Source_Page_Text::language( 'a' . str_repeat( 'и в не на что с как это но его по из за от все так же ', 3000 ) ), 'A cut inside a character does not lose the text.' );
+
+// Names are written as people write them, in every source.
+foreach (
+	array(
+		'Author, Ann, 1863-1948'                 => 'Ann Author',
+		'Author, Ann, 1965- author, translator'  => 'Ann Author',
+		'Author, Ann (1863-1948)'                => 'Ann Author',
+		'Ann Author (1863-1948)'                 => 'Ann Author',
+		'1984'                                   => '1984',
+		'Author, A. B.'                          => 'A. B. Author',
+		'Le Guin, Ursula K.'                     => 'Ursula K. Le Guin',
+		'Gogh, Vincent van'                      => 'Vincent van Gogh',
+		'Ломоносов, Михаил Васильевич'                => 'Михаил Васильевич Ломоносов',
+		'Author, Jr.'                            => 'Author, Jr.',
+		'Ann Author, Bo Writer'                  => 'Ann Author, Bo Writer',
+		'Society of Friends, London'             => 'Society of Friends, London',
+		'Author, Ann, and Writer, Bo'            => 'Author, Ann, and Writer, Bo',
+		'Ann Author'                             => 'Ann Author',
+	) as $given => $natural
+) {
+	metadata_assert_same( $natural, $extract( 'opf', $opf( "<dc:title>T</dc:title><dc:creator>{$given}</dc:creator>" ) )['metadata']['authors'][0]['name'], "The name {$given}" );
+}
+metadata_assert_same( 'Ann Author', $extract( 'pdf', '%PDF', $runner( $ok( "Author:         Author, Ann\n" ) ) )['metadata']['authors'][0]['name'], 'In a PDF too.' );
+
+// What is added to a title, and what a program left, in every source.
+foreach (
+	array(
+		'Hamlet [Annotated]'                  => 'Hamlet',
+		'Hamlet (trans. Ann Author)'          => 'Hamlet',
+		'Hamlet (ed. Ann Author) [retail]'    => 'Hamlet',
+		'Hamlet (translated by Ann Author)'   => 'Hamlet',
+		'Hamlet (Second Quarto)'              => 'Hamlet (Second Quarto)',
+		'Hamlet [the second quarto]'          => 'Hamlet [the second quarto]',
+		'[sic]'                               => '[sic]',
+		'B00ABCD123'                          => null,
+		'B00ABCD123 EBOK'                     => null,
+		'Bombardier'                          => 'Bombardier',
+		'untitled'                            => null,
+		'Microsoft Word - draft'              => null,
+		'hamlet_final'                        => null,
+		'hamlet.docx'                         => null,
+	) as $given => $title
+) {
+	metadata_assert_same( $title, $extract( 'opf', $opf( "<dc:title>{$given}</dc:title>" ) )['metadata']['title'] ?? null, "The OPF title {$given}" );
+}
 
 // Formats without metadata, and unknown formats. The files only need to exist.
 foreach ( array( 'djvu', 'mobi', 'azw3', 'cbz', 'cbr', 'fb2', 'image', 'text' ) as $format ) {

@@ -40,9 +40,18 @@ command-line PHP that a web request often cannot find.
 8. **The job.** `source_analysis` is a durable job kind. Discovery enqueues its first slice when a scan completes; each
    slice analyses files in object order for up to 15 seconds and enqueues the next. A file that cannot be read, or that
    changed since the scan saw it, is tried again by later scans, three times at most until it changes.
-9. **The schema check.** Each store verifies the source schema before every operation, close to a hundred queries. A
-   worker reuses a verified report for a minute and reads only the schema marker in between, which a migration moves
-   before it touches a table.
+9. **What is read from a PDF.** pdfinfo gives the title, authors, subject and page count; the text of the first eight
+   pages gives the rest. A title or author that pdfinfo states is dropped when those pages hold at least 500 letters and
+   lack it (the longest word of a name, half of the longer words of a title), since it is often left over from a
+   template. ISBNs and DOIs are taken from the text. The language follows from the script where that settles it, else
+   from the share of common words, and only with a clear lead. The year is the latest one in the lines of copyright and
+   publication; a later edition may raise it, reprints and lines with a web address do not count. When the pages settle
+   nothing, the field stays empty, since a person notices a gap and overlooks a wrong value.
+10. **Names and titles from every source** are tidied the same way. "Last, First" with dates or roles becomes "First
+    Last"; what catalogues and shops add to a title is cut; titles that a program left behind are dropped.
+11. **The schema check.** Each store verifies the source schema before every operation, close to a hundred queries. A
+    worker reuses a verified report for a minute and reads only the schema marker in between, which a migration moves
+    before it touches a table.
 
 ## Consequences
 

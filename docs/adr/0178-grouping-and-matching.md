@@ -22,8 +22,13 @@ articles rather than files, to see which of them the library already has, and ne
    file per format. Different ISBNs alone never separate them, since an EPUB and a PDF of one book have their own. They
    are separated only when both state identifiers, share none, and their titles share no word.
 3. **Where details come from.** Each field comes from the first of Calibre's `metadata.opf`, the EPUB, the PDF and the
-   file name that has it. The OPF is first because it holds the corrections a person made in Calibre. ISBNs are
+   file name that has it. The OPF is first because it holds the corrections a person made in Calibre. The year is the
+   exception: one printed in a PDF goes before that of an OPF, which often only says when the file was made. An OPF date
+   that is the day a PDF of the work was made is left out, since Calibre writes that where it knows no other. ISBNs are
    collected from all of them. The origin of each field is kept, so the review can say when a title is only a file name.
+   Where the title is one, a trailing "(Year)", with or without "-Publisher" before it, gives the year, and a name of the
+   form "Author - Title" or "Title - Author" gives the author. A side is the author when the files state that person, or
+   when it alone reads as one or more full names. When both or neither do, the name stays whole.
 4. **Proposals are rows a person decides on.** A proposal is `new_work`, `known_work` (the catalogue has a match),
    `new_version` (a file beside one that already belongs to an item) or `duplicate_file` (every file has the content of
    another). A later run updates an open proposal in place and leaves a person's edits alone, opens a deferred one again

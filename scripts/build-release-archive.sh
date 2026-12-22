@@ -318,6 +318,8 @@ REQUIRED_ENTRIES=(
 	'free-library/bin/managed-copy-job-child.php'
 	'free-library/includes/core/class-free-library-source-link-store.php'
 	'free-library/includes/services/class-free-library-linked-file-service.php'
+	'free-library/includes/core/class-free-library-person-name.php'
+	'free-library/includes/core/class-free-library-source-page-text.php'
 	'free-library/includes/core/class-free-library-title-text.php'
 	'free-library/includes/core/class-free-library-source-work-grouper.php'
 	'free-library/includes/core/class-free-library-catalogue-work-matcher.php'

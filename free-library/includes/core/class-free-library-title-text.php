@@ -27,6 +27,25 @@ final class Free_Library_Title_Text {
 	}
 
 	/**
+	 * Cut what catalogues and shops add to a title.
+	 *
+	 * @param string $title One line.
+	 * @return string Empty when the whole is a shop's number for the file.
+	 */
+	public static function tidy( string $title ): string {
+		if ( preg_match( '/^B0(?=[A-Z]*[0-9])[0-9A-Z]{8}(?:[ _-]?EBOK)?$/iD', $title ) ) {
+			return '';
+		}
+		do {
+			$before = $title;
+			// Who translated or edited, and a one-word tag in square brackets.
+			$cut   = (string) preg_replace( '/\s*(?:[\(\[](?:(?:trans|tr|eds?)\.|translated by)\s*(?:\p{L}[^\(\)\[\]]*)?[\)\]]|\[[^\[\]\s]+\])\s*$/iu', '', $title );
+			$title = '' === $cut ? $title : $cut;
+		} while ( $before !== $title );
+		return $title;
+	}
+
+	/**
 	 * The comparable form of a file name without its extension.
 	 *
 	 * @param string $file_name Base name.
