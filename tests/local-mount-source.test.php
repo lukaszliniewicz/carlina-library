@@ -271,6 +271,11 @@ foreach (array('.ncdata', '.ocdata') as $marker) {
 }
 local_mount_source_assert(false !== file_put_contents($folderRoot . '/shelf/.ncdata', ''), 'The lower marker must be created.');
 local_mount_source_assert('ready' === $folderSource->readiness()['state'] && 'ok' === $folderSource->stat($insideReference)['state'] && 'denied' === $folderSource->stat($deepReference)['state'], 'A marker below the folder must refuse only the files under it.');
+$deepRoot = new Free_Library_Local_Mount_Source($sourceId, 'Library', true, 7, 'deep', new Free_Library_Local_Mount_Allowlist(array('deep' => $folderRoot)), static fn(): string => '2026-08-25 12:00:00');
+local_mount_source_assert('ready' === $deepRoot->readiness()['state'], 'A root without a marker above it must be ready.');
+local_mount_source_assert(false !== file_put_contents($temporaryRoot . '/.ncdata', ''), 'The marker above the root must be created.');
+local_mount_source_assert('incompatible' === $deepRoot->readiness()['state'], 'A root must be refused when a directory above it became a Nextcloud data directory.');
+local_mount_source_assert(unlink($temporaryRoot . '/.ncdata'), 'The marker above the root must be removed.');
 local_mount_source_assert(unlink($folderRoot . '/shelf/.ncdata') && unlink($folderRoot . '/shelf/deep.txt') && rmdir($folderRoot . '/shelf'), 'The nested folder fixture must be removed.');
 
 local_mount_source_assert(unlink($folderRoot . '/inside.txt'), 'The inside folder file must be removed.');

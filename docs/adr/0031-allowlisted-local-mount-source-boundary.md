@@ -91,8 +91,8 @@ Locators remain relative to the allowlisted root, so object identity does not
 depend on how a folder is spelled. Every locator of a folder source lies under
 `folder/`. The source's `stat()` and `open_read()` refuse a locator outside
 that folder, and `readiness()` resolves the folder through the allowlist
-directory probe. All three also refuse when the root, the folder or any
-directory between them and the file holds `.ncdata` or `.ocdata`: those files
+directory probe. All three also refuse when the directory
+of the folder or file, or any directory above it, holds `.ncdata` or `.ocdata`: those files
 belong to Nextcloud and are read through WebDAV only. The scan enumerator accepts an optional base folder whose
 locator is the first frame of its initial cursor and is part of the traversal
 policy fingerprint, so a session created for one folder cannot be continued for

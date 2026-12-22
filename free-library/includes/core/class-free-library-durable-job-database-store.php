@@ -825,7 +825,7 @@ final class Free_Library_Durable_Job_Database_Store implements Free_Library_Dura
 	 * Queued and retry-wait jobs contribute their available_at; leased jobs
 	 * contribute their lease_expires_at.
 	 *
-	 * @param array<string,mixed> $job_pending_request Declared kinds to inspect.
+	 * @param array<string,mixed> $job_pending_request Declared kinds to inspect, and optionally the source_id whose jobs count.
 	 * @return array<string,mixed> Finite pending read result.
 	 */
 	public function earliest_pending( array $job_pending_request ): array {
@@ -841,10 +841,16 @@ final class Free_Library_Durable_Job_Database_Store implements Free_Library_Dura
 		if ( null === $tables ) {
 			return self::pending_failure( 'transient_failure', 'unavailable' );
 		}
+		$source_filter = '';
+		$source_args   = array();
+		if ( isset( $job_pending_request['source_id'] ) ) {
+			$source_filter = " AND EXISTS (SELECT 1 FROM {$tables['sources']} s WHERE s.id = j.source_id AND s.source_uuid = %s)";
+			$source_args[] = $job_pending_request['source_id'];
+		}
 		$placeholders = implode( ', ', array_fill( 0, count( $kinds ), '%s' ) );
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name and placeholder count are constructor/validator controlled; kinds and the one-row limit are bound.
-		$sql        = "SELECT CASE WHEN j.state = 'leased' THEN j.lease_expires_at ELSE j.available_at END AS available_at FROM {$tables['jobs']} j WHERE j.state IN ('queued', 'retry_wait', 'leased') AND j.terminal_at IS NULL AND j.job_kind IN ({$placeholders}) ORDER BY available_at ASC, j.id ASC LIMIT %d";
-		$candidates = $this->select_rows( $sql, array_merge( $kinds, array( 1 ) ) );
+		$sql        = "SELECT CASE WHEN j.state = 'leased' THEN j.lease_expires_at ELSE j.available_at END AS available_at FROM {$tables['jobs']} j WHERE j.state IN ('queued', 'retry_wait', 'leased') AND j.terminal_at IS NULL AND j.job_kind IN ({$placeholders}){$source_filter} ORDER BY available_at ASC, j.id ASC LIMIT %d";
+		$candidates = $this->select_rows( $sql, array_merge( $kinds, $source_args, array( 1 ) ) );
 		if ( null === $candidates ) {
 			return self::pending_failure( 'transient_failure', 'unavailable' );
 		}
@@ -978,6 +984,12 @@ final class Free_Library_Durable_Job_Database_Store implements Free_Library_Dura
 	 */
 	private function validate_pending_request( array $request ): ?array {
 		$keys = array( 'schema_version', 'kinds' );
+		if ( array_key_exists( 'source_id', $request ) ) {
+			if ( ! self::valid_uuid( $request['source_id'] ) ) {
+				return null;
+			}
+			$keys[] = 'source_id';
+		}
 		return array_keys( $request ) === $keys && self::JOB_SCHEMA_VERSION === $request['schema_version'] ? $this->valid_request_kinds( $request['kinds'] ?? null ) : null;
 	}
 

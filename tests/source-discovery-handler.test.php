@@ -151,16 +151,15 @@ final class Discovery_Test_Conflict_Store
  * Create one durable-job handler fixture.
  *
  * @param Free_Library_Source_Roots_Reader $roots      Roots reader.
- * @param Free_Library_Local_Mount_Allowlist $allowlist Allowlist.
  * @param object                           $registry   Registry fake.
  * @param object                           $store      Scan store or decorator.
  * @param callable                         $enqueue    Enqueue port.
  * @param callable                         $clock      Clock.
  * @return Free_Library_Source_Discovery_Job_Handler
  */
-function discovery_handler_make(Free_Library_Source_Roots_Reader $roots, Free_Library_Local_Mount_Allowlist $allowlist, object $registry, object $store, callable $enqueue, callable $clock): Free_Library_Source_Discovery_Job_Handler
+function discovery_handler_make(Free_Library_Source_Roots_Reader $roots, object $registry, object $store, callable $enqueue, callable $clock): Free_Library_Source_Discovery_Job_Handler
 {
-    return new Free_Library_Source_Discovery_Job_Handler($roots, $allowlist, $registry, $store, $enqueue, $clock);
+    return new Free_Library_Source_Discovery_Job_Handler(static fn(): Free_Library_Source_Roots_Reader => $roots, $registry, $store, $enqueue, $clock);
 }
 
 /**
@@ -189,7 +188,6 @@ foreach (array('books/a.txt', 'books/b.txt', 'books/nested/c.txt', 'books/nested
 }
 
 $roots = new Free_Library_Source_Roots_Reader(array('library' => $temp), array('abspath' => __DIR__ . '/fake-wordpress/'));
-$allowlist = new Free_Library_Local_Mount_Allowlist($roots->accepted_roots());
 $registry = new Discovery_Test_Source_Registry();
 $registry->sources[$source_uuid] = array('generation' => 1, 'enabled' => true, 'configuration' => array('mount_alias' => 'library', 'folder' => 'books'));
 $policy = Free_Library_Local_Mount_Scan_Enumerator::traversal_policy_fingerprint('books');
@@ -247,7 +245,7 @@ $ref = 'scan_v1_handler_multi_slice';
 $created = $create_scan($store, $ref);
 discovery_handler_assert('ok' === $created['state'], 'The multi-slice scan session must be created.');
 $first_command = Free_Library_Source_Discovery_Job_Handler::build_command($source_uuid, 1, $ref, null, null, 1);
-$first_handler = discovery_handler_make($roots, $allowlist, $registry, $store, $enqueue, discovery_handler_clock(array(0.0, 20.0)));
+$first_handler = discovery_handler_make($roots, $registry, $store, $enqueue, discovery_handler_clock(array(0.0, 20.0)));
 $first_result = $first_handler->handle(array('command' => $first_command));
 discovery_handler_assert('complete' === $first_result['outcome'] && 'accepted' === $first_result['reason_code'], 'A budget-ended slice must return complete after enqueuing its continuation.');
 discovery_handler_assert(1 === count($jobs), 'A budget-ended slice must enqueue exactly one continuation job.');
@@ -258,7 +256,7 @@ $session_after_first = $store->inspect_session(array('schema_version' => 1, 'sca
 discovery_handler_assert('active' === $session_after_first['session']['lifecycle_state'] && 2 === $session_after_first['session']['revision'], 'The first slice must leave an active advanced session.');
 discovery_handler_assert($continuation['payload']['cursor_fingerprint'] === $session_after_first['session']['cursor_fingerprint'], 'The continuation cursor fingerprint must match the session end.');
 
-$second_handler = discovery_handler_make($roots, $allowlist, $registry, $store, $enqueue, discovery_handler_clock(array(0.0)));
+$second_handler = discovery_handler_make($roots, $registry, $store, $enqueue, discovery_handler_clock(array(0.0)));
 $second_result = $second_handler->handle(array('command' => $continuation));
 discovery_handler_assert('complete' === $second_result['outcome'] && 'accepted' === $second_result['reason_code'], 'The continuation slice must complete the scan.');
 $completed = $store->inspect_session(array('schema_version' => 1, 'scan_ref' => $ref));
@@ -282,10 +280,10 @@ $retry_enqueue = static function (array $command) use (&$retry_jobs): array {
     return array('schema_version' => 1, 'state' => 'ok', 'job_envelope' => array('command' => $command), 'reason_code' => 'accepted');
 };
 $retry_command = Free_Library_Source_Discovery_Job_Handler::build_command($source_uuid, 1, $ref_retry, null, null, 1);
-$retry_handler_one = discovery_handler_make($roots, $allowlist, $registry, $store_retry, $retry_enqueue, discovery_handler_clock(array(0.0, 20.0)));
+$retry_handler_one = discovery_handler_make($roots, $registry, $store_retry, $retry_enqueue, discovery_handler_clock(array(0.0, 20.0)));
 $retry_handler_one->handle(array('command' => $retry_command));
 discovery_handler_assert(1 === count($retry_jobs), 'The retried-slice setup must advance the session once.');
-$retry_handler_two = discovery_handler_make($roots, $allowlist, $registry, $store_retry, $retry_enqueue, discovery_handler_clock(array(0.0)));
+$retry_handler_two = discovery_handler_make($roots, $registry, $store_retry, $retry_enqueue, discovery_handler_clock(array(0.0)));
 $retry_result = $retry_handler_two->handle(array('command' => $retry_command));
 discovery_handler_assert('complete' === $retry_result['outcome'] && 'completed' === $store_retry->inspect_session(array('schema_version' => 1, 'scan_ref' => $ref_retry))['session']['lifecycle_state'], 'A retried slice with a stale payload cursor must continue from the session cursor and complete.');
 discovery_handler_assert(4 === count($db_retry->entries) && 4 === $store_retry->inspect_session(array('schema_version' => 1, 'scan_ref' => $ref_retry))['session']['counts']['observed_count'], 'The retried slice must not rewind or duplicate observations.');
@@ -306,8 +304,8 @@ $dedup_enqueue = static function (array $command) use (&$dedup_jobs): array {
     return array('schema_version' => 1, 'state' => 'ok', 'job_envelope' => array('command' => $command), 'reason_code' => 'accepted');
 };
 $dedup_command = Free_Library_Source_Discovery_Job_Handler::build_command($source_uuid, 1, $ref_dedup, null, null, 1);
-$handler_a = discovery_handler_make($roots, $allowlist, $registry, $store_a, $dedup_enqueue, discovery_handler_clock(array(0.0, 20.0)));
-$handler_b = discovery_handler_make($roots, $allowlist, $registry, $store_b, $dedup_enqueue, discovery_handler_clock(array(0.0, 20.0)));
+$handler_a = discovery_handler_make($roots, $registry, $store_a, $dedup_enqueue, discovery_handler_clock(array(0.0, 20.0)));
+$handler_b = discovery_handler_make($roots, $registry, $store_b, $dedup_enqueue, discovery_handler_clock(array(0.0, 20.0)));
 $handler_a->handle(array('command' => $dedup_command));
 $handler_b->handle(array('command' => $dedup_command));
 discovery_handler_assert(1 === count($dedup_jobs), 'Two slices ending at the same position must enqueue one job.');
@@ -316,7 +314,7 @@ discovery_handler_assert(1 === count($dedup_jobs), 'Two slices ending at the sam
 $before_noop = $db->sessions;
 $reads_before_noop = $registry->reads;
 $noop_enqueues = 0;
-$noop_handler = discovery_handler_make($roots, $allowlist, $registry, $store, static function (array $command) use (&$noop_enqueues): array {
+$noop_handler = discovery_handler_make($roots, $registry, $store, static function (array $command) use (&$noop_enqueues): array {
     unset($command);
     ++$noop_enqueues;
     return array('schema_version' => 1, 'state' => 'ok', 'job_envelope' => null, 'reason_code' => 'accepted');
@@ -334,7 +332,7 @@ $create_scan($store_conflict, $ref_conflict);
 $conflict_store = new Discovery_Test_Conflict_Store($store_conflict);
 $conflict_store->mode = 'advance_once';
 $conflict_jobs = array();
-$conflict_handler = discovery_handler_make($roots, $allowlist, $registry, $conflict_store, static function (array $command) use (&$conflict_jobs): array {
+$conflict_handler = discovery_handler_make($roots, $registry, $conflict_store, static function (array $command) use (&$conflict_jobs): array {
     $conflict_jobs[$command['idempotency_fingerprint']] = $command;
     return array('schema_version' => 1, 'state' => 'ok', 'job_envelope' => array('command' => $command), 'reason_code' => 'accepted');
 }, discovery_handler_clock(array(0.0)));
@@ -348,7 +346,7 @@ $ref_conflict_two = 'scan_v1_handler_conflict_two';
 $create_scan($store_conflict_two, $ref_conflict_two);
 $conflict_store_two = new Discovery_Test_Conflict_Store($store_conflict_two);
 $conflict_store_two->mode = 'always_conflict';
-$conflict_two_handler = discovery_handler_make($roots, $allowlist, $registry, $conflict_store_two, static function (array $command): array {
+$conflict_two_handler = discovery_handler_make($roots, $registry, $conflict_store_two, static function (array $command): array {
     unset($command);
     return array('schema_version' => 1, 'state' => 'ok', 'job_envelope' => null, 'reason_code' => 'accepted');
 }, discovery_handler_clock(array(0.0)));
@@ -362,7 +360,7 @@ $ref_stale = 'scan_v1_handler_stale';
 $create_scan($store_stale, $ref_stale);
 $stale_store = new Discovery_Test_Conflict_Store($store_stale);
 $stale_store->mode = 'stale';
-$stale_handler = discovery_handler_make($roots, $allowlist, $registry, $stale_store, static function (array $command): array {
+$stale_handler = discovery_handler_make($roots, $registry, $stale_store, static function (array $command): array {
     unset($command);
     return array('schema_version' => 1, 'state' => 'ok', 'job_envelope' => null, 'reason_code' => 'accepted');
 }, discovery_handler_clock(array(0.0)));
@@ -384,9 +382,9 @@ $last_enqueue = static function (array $command) use (&$last_jobs): array {
     $last_jobs[] = $command;
     return array('schema_version' => 1, 'state' => 'ok', 'job_envelope' => null, 'reason_code' => 'accepted');
 };
-discovery_handler_make($roots, $allowlist, $registry, $last_store, $last_enqueue, discovery_handler_clock(array(0.0, 20.0)))->handle(array('command' => $last_command, 'attempt' => 1, 'max_attempts' => 5));
+discovery_handler_make($roots, $registry, $last_store, $last_enqueue, discovery_handler_clock(array(0.0, 20.0)))->handle(array('command' => $last_command, 'attempt' => 1, 'max_attempts' => 5));
 $last_store->mode = 'unavailable';
-$last_handler = discovery_handler_make($roots, $allowlist, $registry, $last_store, $last_enqueue, discovery_handler_clock(array(0.0)));
+$last_handler = discovery_handler_make($roots, $registry, $last_store, $last_enqueue, discovery_handler_clock(array(0.0)));
 $fourth = $last_handler->handle(array('command' => $last_jobs[0], 'attempt' => 4, 'max_attempts' => 5));
 discovery_handler_assert('retry' === $fourth['outcome'] && 'active' === $store_last->inspect_session(array('schema_version' => 1, 'scan_ref' => $ref_last))['session']['lifecycle_state'], 'A retry before the last attempt must keep the scan open.');
 $fifth = $last_handler->handle(array('command' => $last_jobs[0], 'attempt' => 5, 'max_attempts' => 5));
@@ -399,7 +397,7 @@ $store_memory = $make_store($db_memory);
 $ref_memory = 'scan_v1_handler_memory';
 $create_scan($store_memory, $ref_memory);
 $memory_jobs = array();
-$memory_handler = new Free_Library_Source_Discovery_Job_Handler($roots, $allowlist, $registry, $store_memory, static function (array $command) use (&$memory_jobs): array {
+$memory_handler = new Free_Library_Source_Discovery_Job_Handler(static fn(): Free_Library_Source_Roots_Reader => $roots, $registry, $store_memory, static function (array $command) use (&$memory_jobs): array {
     $memory_jobs[$command['idempotency_fingerprint']] = $command;
     return array('schema_version' => 1, 'state' => 'ok', 'job_envelope' => null, 'reason_code' => 'accepted');
 }, discovery_handler_clock(array(0.0)), static fn(): int => 2, 1);
@@ -411,11 +409,26 @@ for ($slice = 0; $slice < 20 && null !== $memory_command; ++$slice) {
 }
 discovery_handler_assert('completed' === $store_memory->inspect_session(array('schema_version' => 1, 'scan_ref' => $ref_memory))['session']['lifecycle_state'] && $slice > 1, 'A scan must complete one page per slice when memory is always over budget.');
 
+// Composing the handler does not touch the source folders: only a slice reads the roots, and a failure to read them is retried.
+$root_reads = 0;
+$lazy_handler = new Free_Library_Source_Discovery_Job_Handler(static function () use (&$root_reads): Free_Library_Source_Roots_Reader {
+    ++$root_reads;
+    throw new RuntimeException('unavailable');
+}, $registry, $store_last, $last_enqueue, discovery_handler_clock(array(0.0)));
+discovery_handler_assert(0 === $root_reads && 'source_discovery' === $lazy_handler->job_kind(), 'Composing the handler must not read the source roots.');
+$db_lazy = $make_db();
+$store_lazy = $make_store($db_lazy);
+$create_scan($store_lazy, 'scan_v1_handler_lazy');
+$lazy_handler = new Free_Library_Source_Discovery_Job_Handler(static function () use (&$root_reads): Free_Library_Source_Roots_Reader {
+    ++$root_reads;
+    throw new RuntimeException('unavailable');
+}, $registry, $store_lazy, $last_enqueue, discovery_handler_clock(array(0.0)));
+discovery_handler_assert('retry' === $lazy_handler->handle(array('command' => Free_Library_Source_Discovery_Job_Handler::build_command($source_uuid, 1, 'scan_v1_handler_lazy', null, null, 1)))['outcome'] && 1 === $root_reads, 'A slice must read the roots and retry when they cannot be read.');
+
 // Root not ready fails the session.
 $missing_root = sys_get_temp_dir() . '/free-library-discovery-missing-' . bin2hex(random_bytes(8));
 discovery_handler_assert(mkdir($missing_root, 0700), 'The removable root must be created.');
 $missing_roots = new Free_Library_Source_Roots_Reader(array('library' => $missing_root), array());
-$missing_allowlist = new Free_Library_Local_Mount_Allowlist($missing_roots->accepted_roots());
 discovery_handler_assert(rmdir($missing_root), 'The removable root must be removed before the slice.');
 $missing_registry = new Discovery_Test_Source_Registry();
 $missing_registry->sources[$source_uuid] = array('generation' => 1, 'enabled' => true, 'configuration' => array('mount_alias' => 'library'));
@@ -423,7 +436,7 @@ $missing_db = $make_db();
 $missing_store = $make_store($missing_db);
 $missing_ref = 'scan_v1_handler_missing_root';
 $missing_store->create_session(array('schema_version' => 1, 'scan_ref' => $missing_ref, 'source_uuid' => $source_uuid, 'source_configuration_generation' => 1, 'traversal_contract_version' => 2, 'traversal_policy_fingerprint' => Free_Library_Local_Mount_Scan_Enumerator::traversal_policy_fingerprint(), 'initial_cursor' => Free_Library_Local_Mount_Scan_Enumerator::initial_cursor(), 'actor' => 7));
-$missing_handler = discovery_handler_make($missing_roots, $missing_allowlist, $missing_registry, $missing_store, static function (array $command): array {
+$missing_handler = discovery_handler_make($missing_roots, $missing_registry, $missing_store, static function (array $command): array {
     unset($command);
     return array('schema_version' => 1, 'state' => 'ok', 'job_envelope' => null, 'reason_code' => 'accepted');
 }, discovery_handler_clock(array(0.0)));
@@ -438,7 +451,7 @@ $gen_ref = 'scan_v1_handler_generation';
 $create_scan($gen_store, $gen_ref);
 $gen_registry = new Discovery_Test_Source_Registry();
 $gen_registry->sources[$source_uuid] = array('generation' => 2, 'enabled' => true, 'configuration' => array('mount_alias' => 'library', 'folder' => 'books'));
-$gen_handler = discovery_handler_make($roots, $allowlist, $gen_registry, $gen_store, static function (array $command): array {
+$gen_handler = discovery_handler_make($roots, $gen_registry, $gen_store, static function (array $command): array {
     unset($command);
     return array('schema_version' => 1, 'state' => 'ok', 'job_envelope' => null, 'reason_code' => 'accepted');
 }, discovery_handler_clock(array(0.0)));
@@ -447,12 +460,11 @@ discovery_handler_assert('fail' === $gen_result['outcome'] && 'failed' === $gen_
 
 // With no roots defined the handler fails the session with a plain reason.
 $no_roots_reader = new Free_Library_Source_Roots_Reader(array(), array());
-$no_roots_allowlist = new Free_Library_Local_Mount_Allowlist(array());
 $no_roots_db = $make_db();
 $no_roots_store = $make_store($no_roots_db);
 $no_roots_ref = 'scan_v1_handler_no_roots';
 $create_scan($no_roots_store, $no_roots_ref);
-$no_roots_handler = discovery_handler_make($no_roots_reader, $no_roots_allowlist, $registry, $no_roots_store, static function (array $command): array {
+$no_roots_handler = discovery_handler_make($no_roots_reader, $registry, $no_roots_store, static function (array $command): array {
     unset($command);
     return array('schema_version' => 1, 'state' => 'ok', 'job_envelope' => null, 'reason_code' => 'accepted');
 }, discovery_handler_clock(array(0.0)));

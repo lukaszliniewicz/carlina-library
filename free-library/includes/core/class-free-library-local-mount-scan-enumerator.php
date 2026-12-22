@@ -208,6 +208,21 @@ final class Free_Library_Local_Mount_Scan_Enumerator {
 		$node_proofs      = array();
 		$changed          = false;
 
+		// The saved position may lie below a directory that became a Nextcloud data directory since.
+		foreach ( $frames as $index => $frame ) {
+			if ( null !== $frame['directory'] && $this->allowlist->in_nextcloud_data_directory( $this->mount_alias, $frame['directory'] ) ) {
+				$root = $this->allowlist->resolve_directory( $this->mount_alias, null );
+				if ( ! self::directory_accepted( $root ) ) {
+					return self::failure( 'conflict', 'conflict' );
+				}
+				$root_identity = $root['root_stat'];
+				$frames        = array_slice( $frames, 0, $index );
+				$findings[]    = $this->finding( $frame['directory'], 'nextcloud_data_directory' );
+				$changed       = true;
+				break;
+			}
+		}
+
 		while ( count( $observations ) + count( $findings ) < $request['limit'] ) {
 			if ( array() === $frames ) {
 				break;

@@ -143,22 +143,21 @@ final class Free_Library_Source_Composition {
 	 * @param callable $enqueue             Callable enqueueing the next durable job command.
 	 * @param int|null $memory_budget_bytes Slice memory budget in bytes.
 	 * @return Free_Library_Durable_Job_Handler
-	 * @throws RuntimeException When the database or roots composition is unavailable.
+	 * @throws RuntimeException When the database composition is unavailable.
 	 */
 	public static function discovery_handler( callable $enqueue, ?int $memory_budget_bytes = null ): Free_Library_Durable_Job_Handler {
 		if ( ! class_exists( 'Free_Library_Source_Discovery_Job_Handler', false ) ) {
 			require_once __DIR__ . '/class-free-library-source-discovery-job-handler.php';
 		}
-		$roots      = self::roots_reader();
-		$allowlist  = self::allowlist( $roots );
 		$registry   = self::source_registry();
 		$scan_store = self::scan_store();
 		if ( null === $scan_store ) {
 			throw new RuntimeException( 'Source discovery composition requires the database port.' );
 		}
 		return new Free_Library_Source_Discovery_Job_Handler(
-			$roots,
-			$allowlist,
+			static function (): Free_Library_Source_Roots_Reader {
+				return self::roots_reader();
+			},
 			$registry,
 			$scan_store,
 			$enqueue,

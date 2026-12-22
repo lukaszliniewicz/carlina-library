@@ -502,7 +502,12 @@ local_enumerator_assert('ok' === $rootMarkerResult['state'] && 0 === count($root
 $swapStore = new Local_Enumerator_Fake_Scan_Store($scanRef, $sourceUuid, 1, Free_Library_Local_Mount_Scan_Enumerator::initial_cursor('secret'));
 $swapStore->session['traversal_policy_fingerprint'] = Free_Library_Local_Mount_Scan_Enumerator::traversal_policy_fingerprint('secret');
 $swapFolder = $folderTree . '/books/secret';
+local_enumerator_assert(unlink($swapFolder . '/.ncdata'), 'The marker must be absent when the page starts.');
 $swapEnumerator = new Free_Library_Local_Mount_Scan_Enumerator($sourceUuid, 1, 'library', new Free_Library_Local_Mount_Allowlist(array('library' => $folderTree . '/books')), $swapStore, array(
+    'opendir' => static function (string $path) use ($swapFolder) {
+        touch($swapFolder . '/.ncdata');
+        return opendir($path);
+    },
     'closedir' => static function ($handle) use ($swapFolder): void {
         closedir($handle);
         rename($swapFolder, $swapFolder . '-old');
@@ -511,6 +516,23 @@ $swapEnumerator = new Free_Library_Local_Mount_Scan_Enumerator($sourceUuid, 1, '
 ), 'secret');
 $swapResult = $swapEnumerator->enumerate_page(array('schema_version' => 1, 'scan_ref' => $scanRef, 'expected_revision' => 1, 'expected_cursor_fingerprint' => $swapStore->session['cursor_fingerprint'], 'actor' => 7, 'limit' => 10));
 local_enumerator_assert('conflict' === $swapResult['state'] && is_dir($swapFolder . '-old') && 0 === $swapStore->apply_calls, 'A marked folder replaced during its listing must not be recorded.');
+
+// A saved position below a directory marked since is left, with one finding for the marked directory.
+$laterRoot = $folderTree . '/later';
+local_enumerator_assert(mkdir($laterRoot . '/cloud/deep', 0700, true), 'The later fixture folders must be created.');
+foreach (array('a.txt', 'cloud/deep/1.txt', 'cloud/deep/2.txt', 'z.txt') as $laterFile) {
+    local_enumerator_assert(false !== file_put_contents($laterRoot . '/' . $laterFile, 'x'), 'The later fixture files must be created.');
+}
+$laterStore = new Local_Enumerator_Fake_Scan_Store($scanRef, $sourceUuid, 1, Free_Library_Local_Mount_Scan_Enumerator::initial_cursor());
+$laterEnumerator = new Free_Library_Local_Mount_Scan_Enumerator($sourceUuid, 1, 'library', new Free_Library_Local_Mount_Allowlist(array('library' => $laterRoot)), $laterStore);
+for ($page = 0; $page < 12 && array() !== $laterStore->cursor['frames']; ++$page) {
+    local_enumerator_assert('ok' === $laterEnumerator->enumerate_page(array('schema_version' => 1, 'scan_ref' => $scanRef, 'expected_revision' => $laterStore->session['revision'], 'expected_cursor_fingerprint' => $laterStore->session['cursor_fingerprint'], 'actor' => 7, 'limit' => 1))['state'], 'Each page of the later fixture must be accepted.');
+    if (array('a.txt', 'cloud/deep/1.txt') === array_column(array_merge(...array_column($laterStore->applied, 'observations')), 'source_locator')) {
+        touch($laterRoot . '/cloud/.ncdata');
+    }
+}
+local_enumerator_assert(array('a.txt', 'cloud/deep/1.txt', 'z.txt') === array_column(array_merge(...array_column($laterStore->applied, 'observations')), 'source_locator'), 'A page must not go on below a directory marked since the last page.');
+local_enumerator_assert(array('nextcloud_data_directory') === array_column(array_merge(...array_column($laterStore->applied, 'findings')), 'reason_code'), 'A directory marked during the scan must be recorded once.');
 local_enumerator_remove_tree($folderTree);
 
 // One page lists each directory once, however many of its entries it takes.

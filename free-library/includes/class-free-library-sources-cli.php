@@ -137,10 +137,6 @@ final class Free_Library_Sources_CLI {
 		$reader   = $this->roots_reader();
 		$accepted = $reader->accepted_roots();
 		if ( ! isset( $accepted[ $alias ] ) ) {
-			if ( array() === $accepted ) {
-				WP_CLI::error( 'No source roots are configured. Define CARLINA_LIBRARY_SOURCE_ROOTS in wp-config.php first.' );
-				return;
-			}
 			$refusal = null;
 			foreach ( $reader->refused_roots() as $entry ) {
 				if ( $alias === $entry['alias'] ) {
@@ -150,6 +146,10 @@ final class Free_Library_Sources_CLI {
 			}
 			if ( null !== $refusal ) {
 				WP_CLI::error( 'Root alias ' . $alias . ' is refused (' . $refusal . ').' );
+				return;
+			}
+			if ( array() === $accepted ) {
+				WP_CLI::error( 'No source roots are configured. Define CARLINA_LIBRARY_SOURCE_ROOTS in wp-config.php first.' );
 				return;
 			}
 			WP_CLI::error( 'Root alias ' . $alias . ' is not configured in CARLINA_LIBRARY_SOURCE_ROOTS.' );
@@ -290,7 +290,8 @@ final class Free_Library_Sources_CLI {
 	}
 
 	/**
-	 * Start a discovery scan for one source, or join its open scan.
+	 * Start a discovery scan for one source, or join the one in progress. An open
+	 * scan whose background job is gone is ended first, and a new one starts.
 	 *
 	 * ## OPTIONS
 	 *
@@ -372,20 +373,35 @@ final class Free_Library_Sources_CLI {
 		if ( null === $open ) {
 			return;
 		}
-		$prepared = null;
-		foreach ( $open as $session ) {
-			if ( 'active' === $session['lifecycle_state'] ) {
-				$this->wake_runner();
-				WP_CLI::line( $session['scan_ref'] );
+		$job_store = $this->job_store();
+		if ( null === $job_store ) {
+			WP_CLI::error( 'The durable job store could not be composed.' );
+			return;
+		}
+		if ( array() !== $open ) {
+			$running = $this->has_discovery_job( $job_store, $source_uuid );
+			if ( null === $running ) {
+				WP_CLI::error( 'The background jobs could not be read.' );
 				return;
 			}
-			if ( $generation === $session['source_configuration_generation'] ) {
-				$prepared = $session['scan_ref'];
+			if ( ! $running && null === $this->end_open_sessions( $scan_store, $source_uuid, $actor ) ) {
+				return;
 			}
-		}
-		if ( null !== $prepared ) {
-			$this->start_scan( $source_uuid, $generation, $prepared );
-			return;
+			$joined = null;
+			foreach ( $running ? $open : array() as $session ) {
+				if ( 'active' === $session['lifecycle_state'] ) {
+					$joined = $session['scan_ref'];
+					break;
+				}
+				if ( $generation === $session['source_configuration_generation'] ) {
+					$joined = $session['scan_ref'];
+				}
+			}
+			if ( null !== $joined ) {
+				$this->wake_runner();
+				WP_CLI::line( $joined );
+				return;
+			}
 		}
 		try {
 			$history = $scan_store->source_sessions(
@@ -438,7 +454,7 @@ final class Free_Library_Sources_CLI {
 			WP_CLI::error( 'The scan session could not be created (' . $reason . ').' );
 			return;
 		}
-		$this->start_scan( $source_uuid, $generation, $created['session']['scan_ref'] );
+		$this->start_scan( $job_store, $source_uuid, $generation, $created['session']['scan_ref'] );
 	}
 
 	/**
@@ -479,40 +495,10 @@ final class Free_Library_Sources_CLI {
 			WP_CLI::error( 'The scan store could not be composed.' );
 			return;
 		}
-		$cancelled = array();
-		// A slice may move its session between the read and the write: read again.
-		for ( $attempt = 0; $attempt <= self::CANCEL_ATTEMPTS; ++$attempt ) {
-			$open = $this->open_sessions( $scan_store, $source_uuid );
-			if ( null === $open ) {
-				return;
-			}
-			if ( array() === $open ) {
-				WP_CLI::line( array() === $cancelled ? 'No open scan.' : implode( "\n", $cancelled ) );
-				return;
-			}
-			if ( self::CANCEL_ATTEMPTS === $attempt ) {
-				break;
-			}
-			foreach ( $open as $session ) {
-				try {
-					$failed = $scan_store->fail_session(
-						array(
-							'schema_version'              => 1,
-							'scan_ref'                    => $session['scan_ref'],
-							'expected_revision'           => $session['revision'],
-							'expected_cursor_fingerprint' => $session['cursor_fingerprint'],
-							'actor'                       => $actor,
-						)
-					);
-				} catch ( Throwable $exception ) {
-					$failed = null;
-				}
-				if ( is_array( $failed ) && 'ok' === ( $failed['state'] ?? null ) ) {
-					$cancelled[] = $session['scan_ref'];
-				}
-			}
+		$ended = $this->end_open_sessions( $scan_store, $source_uuid, $actor );
+		if ( null !== $ended ) {
+			WP_CLI::line( array() === $ended ? 'No open scan.' : implode( "\n", $ended ) );
 		}
-		WP_CLI::error( 'A scan is still open. Run the command again.' );
 	}
 
 	/**
@@ -594,6 +580,73 @@ final class Free_Library_Sources_CLI {
 	}
 
 	/**
+	 * End every open session of one source, or report the error.
+	 *
+	 * @param object $scan_store  Scan store port.
+	 * @param string $source_uuid Source UUID.
+	 * @param int    $actor       Acting user.
+	 * @return array<int,string>|null Ended scan references, or null after an error.
+	 */
+	private function end_open_sessions( object $scan_store, string $source_uuid, int $actor ): ?array {
+		$ended = array();
+		// A slice may move its session between the read and the write: read again.
+		for ( $attempt = 0; $attempt <= self::CANCEL_ATTEMPTS; ++$attempt ) {
+			$open = $this->open_sessions( $scan_store, $source_uuid );
+			if ( null === $open ) {
+				return null;
+			}
+			if ( array() === $open ) {
+				return $ended;
+			}
+			if ( self::CANCEL_ATTEMPTS === $attempt ) {
+				break;
+			}
+			foreach ( $open as $session ) {
+				try {
+					$failed = $scan_store->fail_session(
+						array(
+							'schema_version'              => 1,
+							'scan_ref'                    => $session['scan_ref'],
+							'expected_revision'           => $session['revision'],
+							'expected_cursor_fingerprint' => $session['cursor_fingerprint'],
+							'actor'                       => $actor,
+						)
+					);
+				} catch ( Throwable $exception ) {
+					$failed = null;
+				}
+				if ( is_array( $failed ) && 'ok' === ( $failed['state'] ?? null ) ) {
+					$ended[] = $session['scan_ref'];
+				}
+			}
+		}
+		WP_CLI::error( 'A scan is still open. Run the command again.' );
+		return null;
+	}
+
+	/**
+	 * Check whether a background job will continue the source's open scan.
+	 *
+	 * @param object $job_store   Durable job store port.
+	 * @param string $source_uuid Source UUID.
+	 * @return bool|null Null when the jobs cannot be read.
+	 */
+	private function has_discovery_job( object $job_store, string $source_uuid ): ?bool {
+		try {
+			$pending = $job_store->earliest_pending(
+				array(
+					'schema_version' => 1,
+					'kinds'          => array( 'source_discovery' ),
+					'source_id'      => $source_uuid,
+				)
+			);
+		} catch ( Throwable $exception ) {
+			return null;
+		}
+		return is_array( $pending ) && 'ok' === ( $pending['state'] ?? null ) ? null !== $pending['available_at'] : null;
+	}
+
+	/**
 	 * Read the source's open sessions, oldest first, or report the error.
 	 *
 	 * @param object $scan_store  Scan store port.
@@ -621,21 +674,15 @@ final class Free_Library_Sources_CLI {
 	}
 
 	/**
-	 * Enqueue a prepared scan's first slice, wake the runner and print the scan.
+	 * Enqueue a new scan's first slice, wake the runner and print the scan.
 	 *
-	 * The first slice always has the same key, so repeating this adds no job.
-	 *
+	 * @param object $job_store   Durable job store port.
 	 * @param string $source_uuid Source UUID.
 	 * @param int    $generation  Current source generation.
 	 * @param string $scan_ref    Prepared scan reference.
 	 * @return void
 	 */
-	private function start_scan( string $source_uuid, int $generation, string $scan_ref ): void {
-		$job_store = $this->job_store();
-		if ( null === $job_store ) {
-			WP_CLI::error( 'The durable job store could not be composed.' );
-			return;
-		}
+	private function start_scan( object $job_store, string $source_uuid, int $generation, string $scan_ref ): void {
 		if ( ! class_exists( 'Free_Library_Source_Discovery_Job_Handler', false ) ) {
 			require_once __DIR__ . '/core/class-free-library-source-discovery-job-handler.php';
 		}
@@ -652,10 +699,6 @@ final class Free_Library_Sources_CLI {
 		if ( ! is_array( $enqueued ) || 'ok' !== ( $enqueued['state'] ?? null ) || 'accepted' !== ( $enqueued['reason_code'] ?? null ) ) {
 			$reason = is_array( $enqueued ) && is_string( $enqueued['reason_code'] ?? null ) ? $enqueued['reason_code'] : 'unavailable';
 			WP_CLI::error( 'The first scan slice could not be enqueued (' . $reason . ').' );
-			return;
-		}
-		if ( ! in_array( $enqueued['job_envelope']['state'] ?? 'queued', array( 'queued', 'retry_wait', 'leased' ), true ) ) {
-			WP_CLI::error( 'The scan ' . $scan_ref . ' has no running job. Cancel it with wp free-library sources cancel ' . $source_uuid . ' and scan again.' );
 			return;
 		}
 		$this->wake_runner();

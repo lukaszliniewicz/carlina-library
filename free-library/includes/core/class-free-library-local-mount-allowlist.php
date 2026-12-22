@@ -280,8 +280,10 @@ final class Free_Library_Local_Mount_Allowlist {
 	}
 
 	/**
-	 * Report whether the root, or any directory from it down to the given one,
-	 * is a Nextcloud data directory. Such files are read through WebDAV only.
+	 * Report whether a directory, or any directory above it, is a Nextcloud data
+	 * directory. Such files are read through WebDAV only. Directories above the
+	 * root count too: one may have become a data directory since the root was
+	 * accepted.
 	 *
 	 * Callers ask once per folder or file. The resolvers do not, since a scan
 	 * calls them several times per entry and checks each listing itself.
@@ -294,18 +296,19 @@ final class Free_Library_Local_Mount_Allowlist {
 		if ( ! isset( $this->roots[ $alias ] ) || ( null !== $directory && ! self::valid_locator( $directory ) ) ) {
 			return true;
 		}
-		$current = rtrim( $this->roots[ $alias ], '/' );
-		$parts   = null === $directory ? array() : explode( '/', $directory );
-		do {
+		$path = rtrim( $this->roots[ $alias ], '/' ) . ( null === $directory ? '' : '/' . $directory );
+		while ( true ) {
 			foreach ( self::NEXTCLOUD_MARKERS as $marker ) {
-				if ( is_array( $this->fresh_call( 'lstat', $current . '/' . $marker ) ) ) {
+				if ( is_array( $this->fresh_call( 'lstat', $path . '/' . $marker ) ) ) {
 					return true;
 				}
 			}
-			$part     = array_shift( $parts );
-			$current .= '/' . $part;
-		} while ( null !== $part );
-		return false;
+			$slash = strrpos( $path, '/' );
+			if ( false === $slash ) {
+				return false;
+			}
+			$path = substr( $path, 0, $slash );
+		}
 	}
 
 	/**

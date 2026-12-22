@@ -128,7 +128,7 @@ interface Free_Library_Durable_Job_Store {
 	 * (available_at) and leased jobs (lease_expires_at) of the supplied kinds
 	 * without taking a lease or writing state.
 	 *
-	 * @param array<string,mixed> $job_pending_request Declared kinds to inspect.
+	 * @param array<string,mixed> $job_pending_request Declared kinds to inspect, and optionally the source_id whose jobs count.
 	 * @return array<string,mixed>
 	 */
 	public function earliest_pending( array $job_pending_request ): array;

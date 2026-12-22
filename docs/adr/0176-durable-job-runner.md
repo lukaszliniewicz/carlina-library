@@ -119,8 +119,11 @@ several hard-coded lists.
    registered when no source roots are configured so queued jobs fail their
    sessions plainly. A discovery job that ends without a successor, including a
    retry on its last attempt, also ends its scan session, so no source stays
-   claimed by a scan that nothing continues; an interrupted worker is recovered
-   by the lease, and an operator can cancel an open scan. Each slice applies at
+   claimed by a scan that nothing continues. A worker killed on the last attempt
+   cannot do that, so starting a scan first looks for a pending job of the source
+   and replaces an open scan that has none. An operator can also cancel an open
+   scan. The source folders are touched only when a slice runs, never when the
+   runner is composed. Each slice applies at
    least one page before it checks its time and memory budget. A session that
    ended before its first page touched no object and does not count as a later
    scan. Analysis, enrichment and apply handlers arrive after it. No filter or

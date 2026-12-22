@@ -191,11 +191,17 @@ final class Sources_CLI_Test_Scan_Store {
 
 final class Sources_CLI_Test_Job_Store {
     public array $enqueued = array();
-    public string $state = 'queued';
+    public bool $pending = true;
+    public array $pending_requests = array();
+
+    public function earliest_pending(array $request): array {
+        $this->pending_requests[] = $request;
+        return array('schema_version' => 1, 'state' => 'ok', 'available_at' => $this->pending ? '2026-12-22 12:00:00' : null, 'reason_code' => $this->pending ? 'accepted' : 'not_found');
+    }
 
     public function enqueue(array $command): array {
         $this->enqueued[] = $command;
-        return array('schema_version' => 1, 'state' => 'ok', 'job_envelope' => array('command' => $command, 'state' => $this->state), 'reason_code' => 'accepted');
+        return array('schema_version' => 1, 'state' => 'ok', 'job_envelope' => array('command' => $command), 'reason_code' => 'accepted');
     }
 }
 
@@ -351,6 +357,15 @@ try {
     $threw = true;
 }
 sources_cli_assert($threw && false !== strpos(WP_CLI::$errors[0], 'nextcloud_data_directory'), 'add-folder must report a refused root reason.');
+$refusedCli = new Free_Library_Sources_CLI(new Free_Library_Source_Roots_Reader(array('marked' => $temp . '/marked')), $registry, $scanStore, $jobStore);
+WP_CLI::$errors = array();
+$threw = false;
+try {
+    $refusedCli->add_folder(array(), array('alias' => 'marked', 'label' => 'Marked'));
+} catch (Sources_CLI_Test_Error $error) {
+    $threw = true;
+}
+sources_cli_assert($threw && false !== strpos(WP_CLI::$errors[0], 'nextcloud_data_directory'), 'add-folder must give the refusal reason when the only configured root is refused.');
 $emptyCli = new Free_Library_Sources_CLI(new Free_Library_Source_Roots_Reader(array(), array()), $registry, $scanStore, $jobStore);
 WP_CLI::$errors = array();
 $threw = false;
@@ -451,16 +466,12 @@ sources_cli_assert('No open scan.' === $run('cancel'), 'cancel must say when not
 $realRef = $run('scan');
 sources_cli_assert(1 === preg_match('/^scan_v1_[A-Za-z0-9_-]+$/D', $realRef) && 1 === $wakes, 'scan must create a session in the real store: ' . $realRef);
 
-// A second scan before the first slice ran joins the prepared session and repeats the same job key.
-sources_cli_assert($realRef === $run('scan') && 1 === count($realDb->sessions) && 2 === $wakes, 'scan must join a prepared session.');
-sources_cli_assert($realJobs->enqueued[0]['idempotency_fingerprint'] === $realJobs->enqueued[1]['idempotency_fingerprint'], 'Joining a prepared session must repeat its first slice key.');
-$realJobs->state = 'failed';
-$deadJob = $run('scan');
-sources_cli_assert(0 === strpos($deadJob, 'error: ') && false !== strpos($deadJob, 'sources cancel') && 2 === $wakes, 'scan must say so when a prepared session has no running job.');
-$realJobs->state = 'queued';
+// A second scan before the first slice ran joins the prepared session without another job.
+sources_cli_assert($realRef === $run('scan') && 1 === count($realDb->sessions) && 1 === count($realJobs->enqueued) && 2 === $wakes, 'scan must join a prepared session.');
+sources_cli_assert(array('schema_version' => 1, 'kinds' => array('source_discovery'), 'source_id' => $sourceId) === $realJobs->pending_requests[0], 'scan must look for a discovery job of this source.');
 
 // An active session is joined without another job, and the runner is woken.
-$handler = new Free_Library_Source_Discovery_Job_Handler($roots, new Free_Library_Local_Mount_Allowlist($roots->accepted_roots()), $registry, $realStore, static fn(array $command): array => $realJobs->enqueue($command), static function (): float {
+$handler = new Free_Library_Source_Discovery_Job_Handler(static fn(): Free_Library_Source_Roots_Reader => $roots, $registry, $realStore, static fn(array $command): array => $realJobs->enqueue($command), static function (): float {
     static $calls = 0;
     return 20.0 * $calls++;
 });
@@ -473,14 +484,24 @@ sources_cli_assert($realRef === $run('scan') && 1 === count($realDb->sessions) &
 $realStatus = json_decode($run('status'), true, 512, JSON_THROW_ON_ERROR);
 sources_cli_assert(1 === count($realStatus['sessions']) && $realRef === $realStatus['sessions'][0]['scan_ref'] && 'active' === $realStatus['sessions'][0]['lifecycle_state'] && 1 === $realStatus['sessions'][0]['counts']['observed_count'], 'status must read the real session.');
 
+// An open scan that no job will continue is ended, and a new one takes its place.
+$realJobs->pending = false;
+$lostRef = $realRef;
+$realRef = $run('scan');
+sources_cli_assert($realRef !== $lostRef && 0 === strpos($realRef, 'scan_v1_') && 'failed' === $realDb->sessions[1]['lifecycle_state'] && 'prepared' === $realDb->sessions[2]['lifecycle_state'] && $realRef === $realDb->sessions[2]['scan_ref'] && 4 === $wakes, 'scan must replace a scan whose job is gone: ' . $realRef);
+$realJobs->pending = true;
+$sliceCommand = $realJobs->enqueued[count($realJobs->enqueued) - 1];
+$sliceCommand['payload']['batch_limit'] = 1;
+sources_cli_assert('complete' === $handler->handle(array('command' => $sliceCommand))['outcome'] && 'active' === $realDb->sessions[2]['lifecycle_state'], 'The replacement scan must run.');
+
 // cancel needs a user, ends every open session and frees the source.
 $GLOBALS['sources_cli_user_id'] = 0;
-sources_cli_assert(false !== strpos($run('cancel'), '--user') && 'active' === $realDb->sessions[1]['lifecycle_state'], 'cancel must require --user.');
+sources_cli_assert(false !== strpos($run('cancel'), '--user') && 'active' === $realDb->sessions[2]['lifecycle_state'], 'cancel must require --user.');
 $GLOBALS['sources_cli_user_id'] = 7;
-sources_cli_assert($realRef === $run('cancel') && 'failed' === $realDb->sessions[1]['lifecycle_state'] && null === $realDb->sessions[1]['active_source_id'], 'cancel must fail the open session and print it.');
+sources_cli_assert($realRef === $run('cancel') && 'failed' === $realDb->sessions[2]['lifecycle_state'] && null === $realDb->sessions[2]['active_source_id'], 'cancel must fail the open session and print it.');
 $nextRef = $run('scan');
-sources_cli_assert($nextRef !== $realRef && 2 === count($realDb->sessions) && 'prepared' === $realDb->sessions[2]['lifecycle_state'], 'A new scan must start after a cancel.');
-sources_cli_assert($nextRef === $run('cancel') && 'failed' === $realDb->sessions[2]['lifecycle_state'], 'cancel must also end a prepared session.');
+sources_cli_assert($nextRef !== $realRef && 3 === count($realDb->sessions) && 'prepared' === $realDb->sessions[3]['lifecycle_state'], 'A new scan must start after a cancel.');
+sources_cli_assert($nextRef === $run('cancel') && 'failed' === $realDb->sessions[3]['lifecycle_state'], 'cancel must also end a prepared session.');
 
 // A slice that keeps moving the session is outrun: success on the last attempt is a success.
 $movingStore = new class() {
