@@ -519,6 +519,11 @@ final class Free_Library_S3_Client implements Free_Library_Remote_Source_Client 
 			$below = $this->page( $folder['key'], true, array(), self::PAGE_KEYS );
 			$find( 'ok' === $below['state'] ? $below['files'] : array() );
 		}
+		if ( array() === $files ) {
+			// The books may lie deeper, so the first keys of any depth.
+			$deep = $this->page( '', false, array(), self::PAGE_KEYS );
+			$find( 'ok' === $deep['state'] ? $deep['files'] : array() );
+		}
 
 		$ranges      = null;
 		$conditional = null;

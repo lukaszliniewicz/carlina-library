@@ -22,7 +22,8 @@ addressing style that a person setting it up may not know.
    place, so it goes on with `start-after`. A listing that fails in any way writes nothing and the scan waits. Keys
    that cannot be paths are findings.
 4. **The time of an upload is not observed.** The same bytes uploaded again keep their ETag and are no change. Where
-   the ETag differs, as after an upload in parts, the file is read and its full hash decides.
+   the ETag differs, as after an upload in parts, the file is read and its full hash decides. A file over 100 MB is not
+   fetched whole, so its size and samples decide, as on a WebDAV server.
 5. **Connecting** takes the address, bucket, access key and secret, and finds the rest. The region is the one given,
    else read from the host names of [Amazon](https://docs.aws.amazon.com/AmazonS3/latest/userguide/VirtualHosting.html),
    Backblaze, Wasabi, Scaleway and Hetzner, else `us-east-1`; a server that names another is asked once more. The bucket
@@ -31,8 +32,8 @@ addressing style that a person setting it up may not know.
 6. **What is pasted** may lack `https://` and may carry the bucket, as a path or in front of the host. The host loses a
    leading `<bucket>.` only if two dots remain and the path does not name the bucket. Anything else after the host is
    refused.
-7. **Storage that cannot send ranges or does not honour `If-Match` is refused.** An empty bucket cannot be tried and is
-   accepted.
+7. **Storage that cannot send ranges or does not honour `If-Match` is refused.** A bucket without a file among its first
+   1,000 keys cannot be tried and is accepted.
 
 ## Consequences
 
@@ -40,6 +41,9 @@ addressing style that a person setting it up may not know.
   guard of ADR-0183 asks a person before anything is marked missing.
 - A folder chooser reads at most five pages of a level and then says that there is more.
 - The Library only reads. A key that can only list and read is enough, and is what the documentation recommends.
+
+- A version from before this decision refuses the whole list of sources while a bucket is among them, so there is no
+  clean way back to one after a bucket was added.
 
 ## Alternatives considered
 

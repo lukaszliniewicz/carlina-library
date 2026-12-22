@@ -8,7 +8,7 @@ import type { FormEvent, InputHTMLAttributes } from 'react';
 import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../../ui/buttonStyles';
 import { ChooseFolder } from './ChooseFolder';
 import type { Connection, Source, SourcesClient } from './sourcesClient';
-import { accountOf, bucketOf, errorSentence, serverOf } from './sourceWords';
+import { accountOf, addressOf, bucketOf, errorSentence } from './sourceWords';
 
 /** How often the Library asks whether access has been allowed. */
 const ASK_MS = 3000;
@@ -81,7 +81,7 @@ const kindTitle = (kind: Kind): string =>
 export function ConnectServer({ client, first, again, onDone, onCancel }: Props) {
     const [kind, setKind] = useState(first);
     const nextcloud = kind === 'nextcloud';
-    const [address, setAddress] = useState((again && serverOf(again)) ?? '');
+    const [address, setAddress] = useState(again ? addressOf(again) : '');
     const [login, setLogin] = useState((again && accountOf(again)) ?? '');
     const [bucket, setBucket] = useState((again && bucketOf(again)) ?? '');
     const [accessKey, setAccessKey] = useState('');

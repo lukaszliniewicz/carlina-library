@@ -997,6 +997,26 @@ test('a bucket that no longer lets the Library in is connected again with a new 
     });
 });
 
+test.each([
+    ['http://my-books.s3.test', 'http://my-books.s3.test/my-books'],
+    ['s3.test', 's3.test'],
+])('the storage %s is connected again as itself', async (server, address) => {
+    mockAnswer = () => ({
+        data: list({
+            sources: [
+                storage({
+                    answer: 'locked',
+                    reachable: false,
+                    place: { server, bucket: 'my-books', folder: null },
+                }),
+            ],
+        }),
+    });
+    await show();
+    await press('Connect again: Storage');
+    expect(host.querySelector<HTMLInputElement>('#fl-connect-address')?.value).toBe(address);
+});
+
 test('the whole of a bucket is a source too', async () => {
     mockAnswer = () => ({
         data: list({

@@ -88,6 +88,18 @@ export const accountOf = ({ place }: Source): string | null =>
 export const bucketOf = ({ place }: Source): string | null =>
     place && 'bucket' in place ? place.bucket : null;
 
+/**
+ * The address to connect a source with again. A storage whose name begins like the bucket
+ * would lose that part of its name, unless the bucket is in the path.
+ */
+export function addressOf(source: Source): string {
+    const server = serverOf(source) ?? '';
+    const bucket = bucketOf(source);
+    return bucket && server.replace(/^https?:\/\//, '').startsWith(`${bucket}.`)
+        ? `${server}/${bucket}`
+        : server;
+}
+
 /** Why the files of a source cannot be reached. */
 function awaySentence(source: Source): string {
     const server = serverOf(source);

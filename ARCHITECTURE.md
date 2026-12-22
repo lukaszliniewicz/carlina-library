@@ -339,9 +339,11 @@ items follow files that moved, and changed files are accepted or held for review
 connected by its Login Flow, another WebDAV server by a login, a bucket by an access key; each
 credential is encrypted with a key that only `wp-config.php` holds.
 
-**Direction.** Scans at set times, and what removing a source does to the items made from it. A
-readable source is never treated as writable; writing to a Nextcloud or a bucket and trashing an
-original there are separate, later capabilities.
+A source can be scanned by itself every day or week (ADR-0191).
+
+**Direction.** What removing a source does to the items made from it. A readable source is never
+treated as writable; writing to a Nextcloud or a bucket and trashing an original there are
+separate, later capabilities.
 
 ## Background work
 

@@ -125,6 +125,16 @@ foreach ( array(
 }
 $faults( array( 'if-match' => true ) );
 connector_same( 'connection_bucket_no_ranges', $code( $connect() ), 'A condition that is not looked at.' );
+
+// Books that all lie deep are found too, or the bucket would pass untried.
+$shallow = glob( $tree . '/*' );
+$aside   = array_combine( $shallow, array_map( 'file_get_contents', $shallow ) );
+array_map( 'unlink', $shallow );
+$put( 'By author/A/One.pdf' );
+connector_same( 'connection_bucket_no_ranges', $code( $connect() ), 'The one file is two folders down.' );
+unlink( $tree . '/' . rawurlencode( 'By author/A/One.pdf' ) );
+connector_same( 'connected', $connect()['connection']['state'] ?? '', 'A bucket without a file cannot be tried.' );
+array_map( 'file_put_contents', array_keys( $aside ), $aside );
 $faults();
 
 // A wrong key is asked once, where nothing else could cure it.

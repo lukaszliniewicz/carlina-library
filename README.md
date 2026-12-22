@@ -358,8 +358,8 @@ own and others that speak the S3 protocol) can be a source in the same way. It
 needs the same key in `wp-config.php`. Make an access key that may only list the
 bucket and read its files, and choose "Connect S3 storage" on the Sources tab.
 The address is the one your provider names for its S3 service; the region and how
-the bucket is addressed are found out, and can be given where that fails. On the
-command line:
+the bucket is addressed are found out, and the region can be given where that
+fails. On the command line:
 
 ```sh
 wp --user=<administrator> free-library sources add-bucket --address=<address> --bucket=<bucket> --access-key=<key> --secret-file=<file|-> [--region=<region>] [--folder=<path>] --label=<label>
