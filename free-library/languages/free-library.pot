@@ -7304,8 +7304,8 @@ msgstr ""
 #: src/components/manage/AuthorManager.tsx:373
 #: src/components/manage/CategoryManager.tsx:222
 #: src/components/manage/CollectionManager.tsx:388
-#: src/components/manage/sources/ProposalRow.tsx:128
-#: src/components/manage/sources/ProposalRow.tsx:132
+#: src/components/manage/sources/ProposalRow.tsx:130
+#: src/components/manage/sources/ProposalRow.tsx:134
 #: src/components/my-library/CollectionCard.tsx:160
 #: src/components/my-library/ResourceItemActions.tsx:31
 #: src/components/my-library/SavedReadingCard.tsx:239
@@ -9740,7 +9740,7 @@ msgstr ""
 #. translators: %s: title of a work.
 #. translators: %s: item title.
 #: src/components/manage/AuthorManager.tsx:287
-#: src/components/manage/sources/ProposalRow.tsx:70
+#: src/components/manage/sources/ProposalRow.tsx:72
 #: src/components/my-library/SavedBookRow.tsx:57
 #: src/components/my-library/SavedReadingCard.tsx:145
 #, js-format
@@ -12526,23 +12526,23 @@ msgid "Go back to what the files say"
 msgstr ""
 
 #. translators: 1: title of a work, 2: title of an item.
-#: src/components/manage/sources/ProposalRow.tsx:43
+#: src/components/manage/sources/ProposalRow.tsx:45
 #, js-format
 msgid "Add the files of %1$s to %2$s"
 msgstr ""
 
-#: src/components/manage/sources/ProposalRow.tsx:50
+#: src/components/manage/sources/ProposalRow.tsx:52
 msgid "Add the files to it"
 msgstr ""
 
 #. translators: 1: files such as "EPUB 1.2 MB and PDF 8.4 MB", 2: folder.
-#: src/components/manage/sources/ProposalRow.tsx:112
+#: src/components/manage/sources/ProposalRow.tsx:114
 #, js-format
 msgid "%1$s in %2$s"
 msgstr ""
 
-#: src/components/manage/sources/ProposalRow.tsx:138
-#: src/components/manage/sources/ProposalRow.tsx:142
+#: src/components/manage/sources/ProposalRow.tsx:140
+#: src/components/manage/sources/ProposalRow.tsx:144
 msgid "Separate the files"
 msgstr ""
 
@@ -12891,32 +12891,36 @@ msgstr ""
 msgid "Taking works back: %s left."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:58
+#: src/components/manage/sources/sourceWords.ts:60
+msgid "Paused, with works still on their way. Resume to carry on with them."
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:64
 msgid "Paused. New files are not looked for."
 msgstr ""
 
 #. translators: %s: number of files found so far.
-#: src/components/manage/sources/sourceWords.ts:63
+#: src/components/manage/sources/sourceWords.ts:69
 #, js-format
 msgid "Looking for files: %s so far."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:66
+#: src/components/manage/sources/sourceWords.ts:72
 msgid "Looking for files…"
 msgstr ""
 
 #. translators: 1: number of files read, 2: number of all files.
-#: src/components/manage/sources/sourceWords.ts:71
+#: src/components/manage/sources/sourceWords.ts:77
 #, js-format
 msgid "Reading files: %1$s of %2$s."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:77
+#: src/components/manage/sources/sourceWords.ts:83
 msgid "All files are read. Sorting them into works…"
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:81
+#: src/components/manage/sources/sourceWords.ts:87
 #, js-format
 msgid "Stopped with %s work still to add. Scan again to carry on."
 msgid_plural "Stopped with %s works still to add. Scan again to carry on."
@@ -12924,7 +12928,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:92
+#: src/components/manage/sources/sourceWords.ts:98
 #, js-format
 msgid "Stopped with %s work still to take back. Scan again to carry on."
 msgid_plural "Stopped with %s works still to take back. Scan again to carry on."
@@ -12932,23 +12936,23 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files still to be read.
-#: src/components/manage/sources/sourceWords.ts:104
+#: src/components/manage/sources/sourceWords.ts:110
 #, js-format
 msgid "Stopped with %s file still to read. Scan again to carry on."
 msgid_plural "Stopped with %s files still to read. Scan again to carry on."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/sourceWords.ts:112
+#: src/components/manage/sources/sourceWords.ts:118
 msgid "The last scan ended before it had finished. If nobody stopped it, look in the error log of the site."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:116
+#: src/components/manage/sources/sourceWords.ts:122
 msgid "Not scanned yet."
 msgstr ""
 
 #. translators: 1: date and time, 2: number of files.
-#: src/components/manage/sources/sourceWords.ts:119
+#: src/components/manage/sources/sourceWords.ts:125
 #, js-format
 msgid "Last scanned on %1$s: %2$s file."
 msgid_plural "Last scanned on %1$s: %2$s files."
@@ -12956,7 +12960,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:132
+#: src/components/manage/sources/sourceWords.ts:138
 #, js-format
 msgid "%s could not be read."
 msgid_plural "%s could not be read."
@@ -12964,7 +12968,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:147
+#: src/components/manage/sources/sourceWords.ts:153
 #, js-format
 msgid "%s work to add"
 msgid_plural "%s works to add"
@@ -12972,7 +12976,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:155
+#: src/components/manage/sources/sourceWords.ts:161
 #, js-format
 msgid "%s that the Library may already have"
 msgid_plural "%s that the Library may already have"
@@ -12980,7 +12984,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:168
+#: src/components/manage/sources/sourceWords.ts:174
 #, js-format
 msgid "%s copy of another file"
 msgid_plural "%s copies of other files"
@@ -12988,72 +12992,72 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a list such as "1,288 works to add and 9 copies of other files".
-#: src/components/manage/sources/sourceWords.ts:177
+#: src/components/manage/sources/sourceWords.ts:183
 #, js-format
 msgid "Found: %s."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:183
+#: src/components/manage/sources/sourceWords.ts:189
 msgid "Belongs to Nextcloud, which has to be asked for its files."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:184
+#: src/components/manage/sources/sourceWords.ts:190
 msgid "Already part of another source."
-msgstr ""
-
-#. translators: %s: name of a source.
-#: src/components/manage/sources/sourceWords.ts:188
-#, js-format
-msgid "Already added as %s."
 msgstr ""
 
 #. translators: %s: name of a source.
 #: src/components/manage/sources/sourceWords.ts:194
 #, js-format
+msgid "Already added as %s."
+msgstr ""
+
+#. translators: %s: name of a source.
+#: src/components/manage/sources/sourceWords.ts:200
+#, js-format
 msgid "Contains %s, which is a source already."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/sourceWords.ts:199
+#: src/components/manage/sources/sourceWords.ts:205
 #, js-format
 msgid "Already read as part of %s."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:207
+#: src/components/manage/sources/sourceWords.ts:213
 msgid "CARLINA_LIBRARY_SOURCE_ROOTS has to be a list of folders."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:209
+#: src/components/manage/sources/sourceWords.ts:215
 msgid "its name may hold only small letters, digits, hyphens and underscores"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:213
+#: src/components/manage/sources/sourceWords.ts:219
 msgid "its path is not a full path"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:214
+#: src/components/manage/sources/sourceWords.ts:220
 msgid "it does not exist or cannot be opened"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:215
+#: src/components/manage/sources/sourceWords.ts:221
 msgid "it belongs to Nextcloud"
 msgstr ""
 
 #. translators: 1: name of a folder in wp-config.php, 2: the reason.
-#: src/components/manage/sources/sourceWords.ts:219
+#: src/components/manage/sources/sourceWords.ts:225
 #, js-format
 msgid "%1$s is left out: %2$s."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:221
+#: src/components/manage/sources/sourceWords.ts:227
 msgid "it overlaps another folder or a folder of the site"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:228
+#: src/components/manage/sources/sourceWords.ts:234
 msgid "The site did not answer. Check the connection and try again."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:229
+#: src/components/manage/sources/sourceWords.ts:235
 msgid "Something went wrong. Try again."
 msgstr ""
 

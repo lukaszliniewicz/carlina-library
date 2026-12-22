@@ -17992,3 +17992,7 @@ msgid_plural "Stopped with %s works still to take back. Scan again to carry on."
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
+
+#: src/components/manage/sources/sourceWords.ts:60
+msgid "Paused, with works still on their way. Resume to carry on with them."
+msgstr ""
