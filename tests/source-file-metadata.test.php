@@ -165,7 +165,7 @@ metadata_assert_same(
 	$result['metadata'],
 	'PDF information and identifiers.'
 );
-foreach ( array( 'untitled', 'Untitled-2', 'Bez tytułu1', 'Microsoft Word - draft', '(Microsoft Word - Miros\263aw.doc)', 'Miros\263aw', 'thesis final.docx', 'C:\\x\\book.PDF', 'layout.indd', '262114.p65', 'TF_Template_2011', 'EST403462 217..234' ) as $junk ) {
+foreach ( array( 'untitled', 'Untitled-2', 'Bez tytułu1', 'Microsoft Word - draft', '(Microsoft Word - Miros\263aw.doc)', 'Miros\263aw', 'thesis final.docx', 'C:\\x\\book.PDF', 'layout.indd', '262114.p65', 'TF_Template_2011', 'EST403462 217..234', "\u{FFFD}\u{FFFD}\u{FFFD} 150 \u{FFFD}\u{FFFD}" ) as $junk ) {
 	$result = $extract( 'pdf', '%PDF', $runner( $ok( "Title:          {$junk}\nPages:          1\n" ) ) );
 	metadata_assert_same( false, isset( $result['metadata']['title'] ), "Junk title is dropped: {$junk}" );
 }

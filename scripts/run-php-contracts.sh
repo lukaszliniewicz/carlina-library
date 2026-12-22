@@ -161,6 +161,8 @@ php_tests=(
   tests/durable-job-runner-trigger.test.php
   tests/source-discovery-handler.test.php
   tests/source-analysis-job-handler.test.php
+  tests/source-matching-job-handler.test.php
+  tests/catalogue-work-matcher.test.php
   tests/sources-cli.test.php
   tests/supervised-php-child-protocol.test.php
   tests/supervised-php-child-runner.test.php
@@ -172,7 +174,10 @@ php_tests=(
   tests/source-link-store.test.php
   tests/source-file-reader.test.php
   tests/source-file-metadata.test.php
+  tests/source-work-grouper.test.php
   tests/source-object-analysis-store.test.php
+  tests/source-proposal-store.test.php
+  tests/source-regrouping.test.php
   tests/source-folder-store.test.php
   tests/source-scan-analysis-store.test.php
   tests/local-mount-source-analyzer.test.php

@@ -245,11 +245,13 @@ library is therefore bound by bandwidth; later scans read only what changed.
 ### Grouping files into works
 
 Within one folder, files whose names share a stem once the extension is removed and case is folded become one work
-with several versions (`Dune.epub` and `Dune.pdf`), unless their embedded identifiers conflict (`download.pdf` and
+with several versions (`Dune.epub` and `Dune.pdf`), unless their identifiers and titles conflict (`download.pdf` and
 `download.epub` that are different books stay apart). Everything else is one work per file. A Calibre library folder
 (`metadata.opf` and `cover.jpg` beside the book files) supplies metadata and cover; the format is read, none of
 Calibre's code is used. A lone `cover.*` or `folder.*` image beside one work becomes its cover. Merges and splits in
 the review are remembered for later scans of the same objects.
+A folder is grouped again when a file in it was analysed anew, or when its proposals no longer describe it
+([ADR-0178](../adr/0178-grouping-and-matching.md)).
 
 ### Metadata, in order
 

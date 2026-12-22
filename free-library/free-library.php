@@ -173,7 +173,9 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-managed
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-managed-copy-job-child-composer.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-scan-store.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-link-store.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/trait-free-library-source-store.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-object-analysis-store.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-proposal-store.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-folder-store.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-scan-analysis-store.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-local-mount-source-analyzer.php';
@@ -195,6 +197,8 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/trait-free-library-source-job.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-discovery-job-handler.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-analysis-job-handler.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-catalogue-work-matcher.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-matching-job-handler.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-catalogue-asset-binding-contract.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-managed-blob-cleanup-request-contract.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-locked-journal-database.php';
@@ -271,6 +275,8 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-pdf
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-file-format.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-file-reader.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-file-metadata.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-title-text.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-work-grouper.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-version-navigation-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-lms-reader-preview-service.php';
 

@@ -1,0 +1,350 @@
+<?php
+/**
+ * Contract for grouping the files of a folder into works.
+ *
+ * @package FreeLibrary
+ */
+
+define( 'ABSPATH', __DIR__ . '/fake-wordpress/' );
+
+require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-source-work-grouper.php';
+
+/**
+ * Fail unless two values are the same.
+ *
+ * @param mixed  $expected Expected.
+ * @param mixed  $actual   Actual.
+ * @param string $message  What was checked.
+ */
+function grouper_assert_same( $expected, $actual, string $message ): void {
+	if ( $expected !== $actual ) {
+		fwrite( STDERR, "FAIL: {$message} (expected " . var_export( $expected, true ) . ', got ' . var_export( $actual, true ) . ")\n" );
+		exit( 1 );
+	}
+}
+
+/**
+ * A file whose uuid is its name; the format follows the extension.
+ *
+ * @param string              $name     Base name.
+ * @param array<string,mixed> $metadata Metadata without origins.
+ * @param string|null         $format   Format, or null to follow the extension.
+ */
+function grouper_file( string $name, array $metadata = array(), ?string $format = null ): array {
+	$extension = strtolower( (string) pathinfo( $name, PATHINFO_EXTENSION ) );
+	$origin    = array(
+		'epub' => 'epub',
+		'opf'  => 'opf',
+		'pdf'  => 'pdf_info',
+	);
+	foreach ( array_keys( $metadata ) as $field ) {
+		$metadata['origins'][ $field ] = $origin[ $extension ] ?? 'epub';
+	}
+	return array(
+		'object_uuid' => $name,
+		'name'        => $name,
+		'state'       => 'analysed',
+		'reason_code' => null,
+		'format'      => $format ?? ( in_array( $extension, array( 'jpg', 'png' ), true ) ? 'image' : $extension ),
+		'size_bytes'  => 10,
+		'metadata'    => $metadata,
+	);
+}
+
+/**
+ * Group, and check that the order of the input does not matter.
+ *
+ * @param array<int,mixed>    $files  Files.
+ * @param array<int,string[]> $fixed  Fixed groups.
+ * @param array<string,int>   $linked Linked items.
+ */
+function grouper_group( array $files, array $fixed = array(), array $linked = array() ): array {
+	$result = Free_Library_Source_Work_Grouper::group( $files, $fixed, $linked );
+	foreach ( array( 1, 2, 3 ) as $seed ) {
+		mt_srand( $seed );
+		shuffle( $files );
+		shuffle( $fixed );
+		grouper_assert_same( $result, Free_Library_Source_Work_Grouper::group( $files, array_map( 'array_reverse', $fixed ), $linked ), 'Input order does not matter.' );
+	}
+	return $result;
+}
+
+/**
+ * The files of each work, as "a.epub+a.pdf | b.pdf".
+ *
+ * @param array<int,mixed> $works Works.
+ */
+function grouper_shape( array $works ): string {
+	return implode(
+		' | ',
+		array_map(
+			static function ( array $work ): string {
+				return implode( '+', array_column( $work['files'], 'object_uuid' ) );
+			},
+			$works
+		)
+	);
+}
+
+// Titles.
+foreach (
+	array(
+		'The.Great.Book.epub'               => 'The Great Book',
+		'The_Great_Book.pdf'                => 'The Great Book',
+		'J. R. R. Tolkien - Vol. 2.pdf'     => 'J. R. R. Tolkien - Vol. 2',
+		'J.R.R.Tolkien.Letters.pdf'         => 'J.R.R.Tolkien Letters',
+		'Python.3.5.Guide.pdf'              => 'Python 3.5 Guide',
+		'Version 3.5'                       => 'Version 3.5',
+		'Book (1).epub'                     => 'Book',
+		'Book - Copy (2).pdf'               => 'Book',
+		'Book (1984).pdf'                   => 'Book (1984)',
+		'Book (z-lib.org).epub'             => 'Book',
+		'Book [libgen.rs] (1).epub'         => 'Book',
+		'Book (z-library.sk, z-lib.sk).pdf' => 'Book',
+		'Book www.example.com.pdf'          => 'Book',
+		'Book - libgen.li.pdf'              => 'Book',
+		'Война и мир.epub'                  => 'Война и мир',
+		'红楼梦.pdf'                           => '红楼梦',
+		'.epub'                             => '.epub',
+		'(1).pdf'                           => '(1).pdf',
+		'no extension'                      => 'no extension',
+	) as $name => $title
+) {
+	grouper_assert_same( $title, Free_Library_Title_Text::from_file_name( (string) $name ), "Title of {$name}." );
+}
+grouper_assert_same( 'ὀδύσσεια η β', Free_Library_Title_Text::comparable( ' ὈΔΎΣΣΕΙΑ: (η) β!' ), 'Case folded, punctuation gone.' );
+grouper_assert_same( Free_Library_Title_Text::comparable( "Caf\u{00E9}" ), Free_Library_Title_Text::comparable( "CAFE\u{0301}" ), 'Composed and combining accents agree.' );
+grouper_assert_same( '', Free_Library_Title_Text::stem( '.epub' ), 'A name that is only an extension has no stem.' );
+grouper_assert_same( true, '' !== Free_Library_Title_Text::from_file_name( "bad\xFF.pdf" ), 'Bytes that are not UTF-8 are survived.' );
+
+// Rules 1 and 2: book formats, shared stems, one file per format.
+$failed                = grouper_file( 'b.djvu' );
+$failed['state']       = 'failed';
+$failed['reason_code'] = 'timed_out';
+$failed['metadata']    = null;
+$works                 = grouper_group( array( grouper_file( 'a.txt', array(), 'text' ), grouper_file( 'a.jpg' ), grouper_file( 'a.opf' ), $failed ) );
+grouper_assert_same( 'b.djvu', grouper_shape( $works ), 'A failed book is a book; text, images and OPF make no work.' );
+grouper_assert_same( 'timed_out', $works[0]['files'][0]['reason_code'], 'Its reason is kept.' );
+foreach (
+	array(
+		array( array( 'a.pdf', 'A!.epub', 'b.pdf' ), 'A!.epub+a.pdf | b.pdf' ),
+		array( array( 'a.mobi', 'a.pdf', 'a.azw3', 'a.epub' ), 'a.epub+a.pdf+a.azw3+a.mobi' ),
+		array( array( 'a.pdf', 'A.pdf', 'a.epub' ), 'a.epub+A.pdf | a.pdf' ),
+		array( array( '.epub', '.pdf' ), '.epub | .pdf' ),
+		array( array( 'Книга.epub', 'КНИГА.pdf' ), 'Книга.epub+КНИГА.pdf' ),
+		array( array( "Cafe\u{0301}.epub", "Caf\u{00E9}.pdf" ), "Cafe\u{0301}.epub+Caf\u{00E9}.pdf" ),
+		array( array( '1984.epub', '1984.pdf' ), '1984.epub+1984.pdf' ),
+	) as list( $names, $shape )
+) {
+	grouper_assert_same( $shape, grouper_shape( grouper_group( array_map( 'grouper_file', $names ) ) ), "Grouping {$shape}." );
+}
+
+// Rule 3: apart only with identifiers that share nothing and titles without a common word.
+$one = array(
+	'title' => 'First',
+	'isbn'  => array( '9780306406157' ),
+);
+$two = array(
+	'title' => 'Second',
+	'isbn'  => array( '9781861972712' ),
+);
+foreach (
+	array(
+		'identifiers and titles differ' => array( $one, $two, 'a.epub | a.pdf' ),
+		'DOIs differ too'               => array(
+			array(
+				'title' => 'First',
+				'doi'   => '10.1000/1',
+			),
+			$two,
+			'a.epub | a.pdf',
+		),
+		'one title contains the other'  => array( $one, array( 'title' => 'First: a study' ) + $two, 'a.epub+a.pdf' ),
+		'one title is spelt two ways'   => array( array( 'title' => 'Laws and Orders' ) + $one, array( 'title' => 'Laws & Orders' ) + $two, 'a.epub+a.pdf' ),
+		'titles without word spaces'    => array( array( 'title' => '罪と罰' ) + $one, array( 'title' => '罪と罰 上' ) + $two, 'a.epub+a.pdf' ),
+		'an ISBN is shared'             => array( $one, array( 'title' => 'Second' ) + $one, 'a.epub+a.pdf' ),
+		'one has no identifier'         => array( $one, array( 'title' => 'Second' ), 'a.epub+a.pdf' ),
+		'one has no title'              => array( $one, array( 'isbn' => $two['isbn'] ), 'a.epub+a.pdf' ),
+		'the DOI holds the ISBN'        => array(
+			$one,
+			array(
+				'title' => 'Second',
+				'doi'   => '10.1007/9780306406157_3',
+			),
+			'a.epub+a.pdf',
+		),
+	) as $case => list( $epub, $pdf, $shape )
+) {
+	grouper_assert_same( $shape, grouper_shape( grouper_group( array( grouper_file( 'a.epub', $epub ), grouper_file( 'a.pdf', $pdf ) ) ) ), "Rule 3: {$case}." );
+}
+
+// Rule 4: OPF.
+$opfs = static function ( array $works ): array {
+	return array_column( $works, 'metadata_files' );
+};
+grouper_assert_same( array( array( 'a.opf' ), array() ), $opfs( grouper_group( array_map( 'grouper_file', array( 'a.pdf', 'b.pdf', 'a.opf' ) ) ) ), 'An OPF joins the work of its stem.' );
+grouper_assert_same( array( array( 'metadata.opf' ) ), $opfs( grouper_group( array_map( 'grouper_file', array( 'a.pdf', 'metadata.opf' ) ) ) ), 'metadata.opf joins the only work.' );
+grouper_assert_same( array( array( 'x.opf' ) ), $opfs( grouper_group( array_map( 'grouper_file', array( 'a.pdf', 'x.opf' ) ) ) ), 'So does the only OPF.' );
+grouper_assert_same( array( array() ), $opfs( grouper_group( array_map( 'grouper_file', array( 'a.pdf', 'x.opf', 'y.opf' ) ) ) ), 'One of several strangers does not.' );
+grouper_assert_same( array( array(), array() ), $opfs( grouper_group( array_map( 'grouper_file', array( 'a.pdf', 'b.pdf', 'metadata.opf' ) ) ) ), 'With several works and no match it is unused.' );
+$books = array( grouper_file( 'a.epub', $one ), grouper_file( 'b.epub', $two ) );
+grouper_assert_same( array( array(), array( 'metadata.opf' ) ), $opfs( grouper_group( array_merge( $books, array( grouper_file( 'metadata.opf', array( 'isbn' => $two['isbn'] ) ) ) ) ) ), 'An identifier picks the work.' );
+grouper_assert_same( array( array( 'metadata.opf' ), array() ), $opfs( grouper_group( array_merge( $books, array( grouper_file( 'metadata.opf', array( 'title' => 'FIRST' ) ) ) ) ) ), 'So does the title.' );
+grouper_assert_same( array( array(), array() ), $opfs( grouper_group( array( grouper_file( 'a.epub', $one ), grouper_file( 'b.epub', $one ), grouper_file( 'metadata.opf', $one ) ) ) ), 'Two matches are none.' );
+grouper_assert_same( array( array(), array( 'a.opf' ) ), $opfs( grouper_group( array( grouper_file( 'a.epub', $one ), grouper_file( 'a.pdf', $two ), grouper_file( 'a.opf', array( 'title' => 'Second' ) ) ) ) ), 'Of two works with one stem, the matching one.' );
+grouper_assert_same( array(), grouper_group( array( grouper_file( 'metadata.opf', $one ) ) ), 'An OPF alone is no work.' );
+$both = grouper_group(
+	array(
+		grouper_file( 'a.epub', array( 'title' => 'From the book' ) ),
+		grouper_file(
+			'a.opf',
+			array(
+				'title'     => 'From the other OPF',
+				'publisher' => 'Press',
+			)
+		),
+		grouper_file( 'metadata.opf', array( 'title' => 'Corrected' ) ),
+	)
+);
+grouper_assert_same( array( 'Corrected', 'Press' ), array( $both[0]['fields']['title'], $both[0]['fields']['publisher'] ), 'metadata.opf goes before another OPF, which fills what it lacks.' );
+
+// Rule 5: covers.
+$covers = static function ( array $names, array $metadata = array() ): array {
+	$files = array();
+	foreach ( $names as $name ) {
+		$files[] = grouper_file( $name, $metadata[ $name ] ?? array() );
+	}
+	return array_column( grouper_group( $files ), 'cover' );
+};
+$image  = static function ( string $name ): array {
+	return array( 'object_uuid' => $name );
+};
+$inside = array( 'a.epub' => array( 'has_cover' => true ) );
+grouper_assert_same( array( $image( 'a.jpg' ) ), $covers( array( 'a.epub', 'cover.jpg', 'a.jpg' ), $inside ), 'The image of the stem comes first.' );
+grouper_assert_same( array( $image( 'Cover.jpg' ) ), $covers( array( 'a.epub', 'folder.jpg', 'Cover.jpg' ), $inside ), 'Then cover.*.' );
+grouper_assert_same( array( $image( 'folder.jpg' ) ), $covers( array( 'a.epub', 'folder.jpg', 'x.jpg' ), $inside ), 'Then folder.*.' );
+grouper_assert_same( array( $image( 'x.jpg' ) ), $covers( array( 'a.epub', 'x.jpg' ), $inside ), 'Then the only image.' );
+grouper_assert_same( array( array( 'embedded_in' => 'a.epub' ) ), $covers( array( 'a.epub', 'x.jpg', 'y.jpg' ), $inside ), 'Then the cover in the EPUB.' );
+grouper_assert_same( array( null ), $covers( array( 'a.epub', 'x.jpg', 'y.jpg' ) ), 'Else none.' );
+grouper_assert_same( array( null, $image( 'b.jpg' ) ), $covers( array( 'a.pdf', 'b.pdf', 'cover.jpg', 'b.jpg' ) ), 'With two works, only an image of the stem.' );
+grouper_assert_same( array( null, null ), $covers( array( 'a.pdf', 'b.pdf', 'x.jpg' ) ), 'The only image belongs to neither.' );
+
+// Rules 6 and 7: fields, origins and item type.
+$works = grouper_group(
+	array(
+		grouper_file(
+			'a_9783161484100.pdf',
+			array(
+				'title'     => 'From EPUB, reprinted',
+				'publisher' => 'PDF Press',
+				'doi'       => '10.1000/x',
+			)
+		),
+		grouper_file(
+			'a_9783161484100.epub',
+			array(
+				'title'    => 'From EPUB',
+				'language' => 'en',
+				'isbn'     => array( '9781861972712' ),
+			)
+		),
+		grouper_file(
+			'metadata.opf',
+			array(
+				'title'  => 'From OPF',
+				'isbn'   => array( '9780306406157' ),
+				'series' => 'S',
+			)
+		),
+	)
+);
+grouper_assert_same(
+	array(
+		'title'     => 'From OPF',
+		'language'  => 'en',
+		'publisher' => 'PDF Press',
+		'isbn'      => array( '9780306406157', '9781861972712', '9783161484100' ),
+		'doi'       => '10.1000/x',
+		'series'    => 'S',
+	),
+	$works[0]['fields'],
+	'Field by field: OPF, EPUB, PDF, file name.'
+);
+grouper_assert_same(
+	array(
+		'title'     => 'opf',
+		'language'  => 'epub',
+		'publisher' => 'pdf_info',
+		'isbn'      => 'opf',
+		'doi'       => 'pdf_info',
+		'series'    => 'opf',
+	),
+	$works[0]['origins'],
+	'Each field names its origin.'
+);
+grouper_assert_same( array( 'book', 'a 9783161484100' ), array( $works[0]['item_type'], $works[0]['file_title'] ), 'A book, with its file title.' );
+$works = grouper_group( array( grouper_file( 'Some.Paper.pdf', array( 'doi' => '10.1000/x' ) ) ) );
+grouper_assert_same( array( 'article', 'Some Paper', 'file_name' ), array( $works[0]['item_type'], $works[0]['fields']['title'], $works[0]['origins']['title'] ), 'A DOI alone is an article; the title falls back.' );
+$works = grouper_group( array( grouper_file( 'c.pdf', array( 'doi' => '10.1007/978-0-306-40615-7' ) ) ) );
+grouper_assert_same( array( 'book', array( '9780306406157' ), 'pdf_info' ), array( $works[0]['item_type'], $works[0]['fields']['isbn'], $works[0]['origins']['isbn'] ), 'An ISBN inside a DOI counts.' );
+grouper_assert_same( null, grouper_group( array( grouper_file( 'c.pdf' ) ) )[0]['item_type'], 'Nothing to go by.' );
+$many = array();
+for ( $index = 0; $index < 12; $index++ ) {
+	$base   = '978000000' . str_pad( (string) $index, 3, '0', STR_PAD_LEFT );
+	$many[] = Free_Library_Bibliographic_Identifiers::isbn10_to_13( substr( $base, 3 ) . '0' );
+}
+grouper_assert_same( array_slice( $many, 0, 10 ), grouper_group( array( grouper_file( 'c.pdf', array( 'isbn' => $many ) ) ) )[0]['fields']['isbn'], 'Ten ISBNs at most.' );
+
+// Linked files.
+$files = array_map( 'grouper_file', array( 'a.epub', 'a.pdf', 'b.pdf', 'metadata.opf' ) );
+$works = grouper_group( $files, array(), array( 'a.epub' => 7 ) );
+grouper_assert_same( array( 'new_version', 7, 'a.pdf' ), array( $works[0]['kind'], $works[0]['item_id'], grouper_shape( array( $works[0] ) ) ), 'A new file beside a linked one is a new version.' );
+grouper_assert_same( array( 'new_work', null ), array( $works[1]['kind'], $works[1]['item_id'] ), 'The other is a new work.' );
+grouper_assert_same( array(), $works[1]['metadata_files'], 'A linked work still counts, so metadata.opf is not the other one\'s.' );
+grouper_assert_same(
+	'b.pdf',
+	grouper_shape(
+		grouper_group(
+			$files,
+			array(),
+			array(
+				'a.epub' => 7,
+				'a.pdf'  => 7,
+			)
+		)
+	),
+	'A work with only linked files is left out.'
+);
+$works = grouper_group(
+	array_map( 'grouper_file', array( 'a.epub', 'a.pdf', 'a.mobi', 'a.djvu' ) ),
+	array(),
+	array(
+		'a.epub' => 1,
+		'a.pdf'  => 2,
+	)
+);
+grouper_assert_same( array( 'a.djvu | a.mobi', 'new_work', 'new_work' ), array( grouper_shape( $works ), $works[0]['kind'], $works[1]['kind'] ), 'Links to different items split the rest.' );
+
+// Rule 9: a person's arrangement.
+$files = array_map( 'grouper_file', array( 'a.pdf', 'b.pdf', 'a.epub', 'c.pdf', 'x.jpg', 'y.opf' ) );
+$works = grouper_group( $files, array( array( 'a.pdf', 'b.pdf', 'x.jpg', 'y.opf', 'gone' ), array( 'gone too' ), array() ) );
+grouper_assert_same( 'a.epub | a.pdf+b.pdf | c.pdf', grouper_shape( $works ), 'A fixed group is one work and its files leave the others.' );
+grouper_assert_same( array( 'automatic', 'manual' ), array( $works[0]['arrangement'], $works[1]['arrangement'] ), 'And it is marked.' );
+grouper_assert_same( array( $image( 'x.jpg' ), array( 'y.opf' ) ), array( $works[1]['cover'], $works[1]['metadata_files'] ), 'It keeps the cover and OPF it was given.' );
+grouper_assert_same( 'a.pdf+b.pdf', grouper_shape( grouper_group( array_slice( $files, 0, 2 ), array( array( 'a.pdf', 'b.pdf' ) ) ) ), 'One format twice is allowed there.' );
+
+grouper_assert_same( 'a.pdf+b.pdf | c.pdf', grouper_shape( grouper_group( array_map( 'grouper_file', array( 'a.pdf', 'b.pdf', 'c.pdf' ) ), array( array( 'b.pdf', 'c.pdf' ), array( 'a.pdf', 'b.pdf' ) ) ) ), 'A file listed twice stays in one group.' );
+
+// Scale.
+$files = array();
+for ( $index = 0; $index < 500; $index++ ) {
+	foreach ( array( 'epub', 'pdf', 'jpg', 'opf' ) as $extension ) {
+		$files[] = grouper_file( "Book {$index}.{$extension}", array( 'title' => "Book {$index}" ) );
+	}
+}
+$start = hrtime( true );
+$works = Free_Library_Source_Work_Grouper::group( $files, array(), array() );
+grouper_assert_same( 500, count( $works ), '2,000 files make 500 works.' );
+grouper_assert_same( true, ( hrtime( true ) - $start ) < 1000000000, 'In well under a second.' );
+
+echo "Source work grouper contract passed.\n";

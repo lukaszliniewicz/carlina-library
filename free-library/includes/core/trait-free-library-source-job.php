@@ -2,7 +2,7 @@
 /**
  * What the durable jobs over a server-folder source share.
  *
- * Both jobs resolve their source the same way, work in slices under one budget
+ * The jobs check their source the same way, work in slices under one budget
  * and answer the runner with the same result envelope. A class that uses this
  * declares SCHEMA_VERSION, RETRY_DELAY_SECONDS, SLICE_BUDGET_SECONDS,
  * DEFAULT_MEMORY_BYTES and FAILURE_FINGERPRINT_DOMAIN.
@@ -29,9 +29,9 @@ if ( ! class_exists( 'Free_Library_Local_Mount_Allowlist', false ) ) {
  */
 trait Free_Library_Source_Job {
 	/**
-	 * Returns the roots reader for one slice.
+	 * Returns the roots reader for one slice; null for a job that reads no file.
 	 *
-	 * @var callable
+	 * @var callable|null
 	 */
 	private $roots_reader;
 
@@ -73,7 +73,7 @@ trait Free_Library_Source_Job {
 	/**
 	 * Capture the ports and the slice budget.
 	 *
-	 * @param callable      $roots_reader        Returns the roots reader. Called when a slice runs, since reading the roots touches the file system.
+	 * @param callable|null $roots_reader        Returns the roots reader. Called when a slice runs, since reading the roots touches the file system.
 	 * @param object        $source_registry     Source registry exposing read_configuration().
 	 * @param callable      $enqueue             Callable enqueueing one durable job command.
 	 * @param callable|null $clock               Clock returning Unix seconds.
@@ -81,7 +81,7 @@ trait Free_Library_Source_Job {
 	 * @param int|null      $memory_budget_bytes Memory budget in bytes.
 	 * @throws InvalidArgumentException When the registry or budget is invalid.
 	 */
-	private function set_job_ports( callable $roots_reader, object $source_registry, callable $enqueue, ?callable $clock, ?callable $memory_usage, ?int $memory_budget_bytes ): void {
+	private function set_job_ports( ?callable $roots_reader, object $source_registry, callable $enqueue, ?callable $clock, ?callable $memory_usage, ?int $memory_budget_bytes ): void {
 		$memory_budget_bytes = null === $memory_budget_bytes ? self::DEFAULT_MEMORY_BYTES : $memory_budget_bytes;
 		if ( ! method_exists( $source_registry, 'read_configuration' ) || $memory_budget_bytes < 1 ) {
 			throw new InvalidArgumentException( 'Invalid source job dependency or memory budget.' );
@@ -173,14 +173,14 @@ trait Free_Library_Source_Job {
 	}
 
 	/**
-	 * Resolve the source, its configuration and its accepted root.
+	 * Read a source that a job may still work for: present, enabled and on the job's generation.
 	 *
 	 * @param string $source_uuid Expected source UUID.
 	 * @param int    $generation  Expected source generation.
-	 * @return array{allowlist:Free_Library_Local_Mount_Allowlist,label:string,mount_alias:string,folder:string|null}|array{refusal:string}|array{retry:string}
-	 *         The context, a lasting reason against the source, or a passing one.
+	 * @return array{source:array<array-key,mixed>,configuration:array<array-key,mixed>}|array{refusal:string}|array{retry:string}
+	 *         The source, a lasting reason against it, or a passing one.
 	 */
-	private function resolve_source( string $source_uuid, int $generation ): array {
+	private function read_source( string $source_uuid, int $generation ): array {
 		try {
 			$result = $this->source_registry->read_configuration(
 				array(
@@ -202,16 +202,36 @@ trait Free_Library_Source_Job {
 			return array( 'retry' => 'source_read_failed' );
 		}
 		$source = $result['source'];
-		if ( 'local_mount' !== ( $source['source_type'] ?? null ) ) {
-			return array( 'refusal' => 'unsupported_source_type' );
-		}
 		if ( true !== ( $source['enabled'] ?? null ) ) {
 			return array( 'refusal' => 'source_disabled' );
 		}
 		if ( ( $source['configuration_generation'] ?? null ) !== $generation ) {
 			return array( 'refusal' => 'stale_generation' );
 		}
-		$configuration = $result['configuration'];
+		return array(
+			'source'        => $source,
+			'configuration' => $result['configuration'],
+		);
+	}
+
+	/**
+	 * Resolve the source, its configuration and its accepted root.
+	 *
+	 * @param string $source_uuid Expected source UUID.
+	 * @param int    $generation  Expected source generation.
+	 * @return array{allowlist:Free_Library_Local_Mount_Allowlist,label:string,mount_alias:string,folder:string|null}|array{refusal:string}|array{retry:string}
+	 *         The context, a lasting reason against the source, or a passing one.
+	 */
+	private function resolve_source( string $source_uuid, int $generation ): array {
+		$read = $this->read_source( $source_uuid, $generation );
+		if ( ! isset( $read['source'] ) ) {
+			return $read;
+		}
+		$source = $read['source'];
+		if ( 'local_mount' !== ( $source['source_type'] ?? null ) ) {
+			return array( 'refusal' => 'unsupported_source_type' );
+		}
+		$configuration = $read['configuration'];
 		$config_keys   = array_keys( $configuration );
 		sort( $config_keys, SORT_STRING );
 		$whole_root = array( 'mount_alias' );

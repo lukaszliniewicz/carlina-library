@@ -784,9 +784,9 @@ $GLOBALS['durable_job_trigger_wp_schedules']   = array();
 $GLOBALS['durable_job_trigger_wp_unschedules'] = array();
 $GLOBALS['durable_job_trigger_wp_spawns']      = 0;
 $GLOBALS['durable_job_trigger_cli_events']     = array();
-// Production handler factories register discovery and analysis even with no roots configured.
+// Production handler factories register discovery, analysis and matching even with no roots configured.
 $handler_factories = Free_Library_Durable_Job_Runner_Trigger::handler_factories( static fn( array $command ): array => array( 'command' => $command ) );
-durable_job_trigger_assert( 2 === count( $handler_factories ) && is_callable( $handler_factories[0] ) && is_callable( $handler_factories[1] ), 'Production handler factories must include the discovery and analysis handlers.' );
+durable_job_trigger_assert( 3 === count( $handler_factories ) && is_callable( $handler_factories[0] ) && is_callable( $handler_factories[1] ) && is_callable( $handler_factories[2] ), 'Production handler factories must include the discovery, analysis and matching handlers.' );
 $discovery_handler = $handler_factories[0]();
 durable_job_trigger_assert( $discovery_handler instanceof Free_Library_Durable_Job_Handler && 'source_discovery' === $discovery_handler->job_kind() && 1 === $discovery_handler->schema_version(), 'The discovery factory must produce the source_discovery v1 handler with no roots defined.' );
 $discovery_registry = new Free_Library_Durable_Job_Handler_Registry( array( $discovery_handler ) );
@@ -798,6 +798,10 @@ durable_job_trigger_assert( 'source_analysis' === $analysis_handler->job_kind() 
 $analysis_registry = new Free_Library_Durable_Job_Handler_Registry( array( $analysis_handler ) );
 $analysis_payload  = array( 'schema_version' => 1, 'scan_id' => 'scan_v1_abcdefgh', 'cursor_id' => 'object_7', 'batch_limit' => 100 );
 durable_job_trigger_assert( array( 'source_analysis' ) === $analysis_registry->claimable_kinds() && 'accepted' === $analysis_registry->validate_payload( 'source_analysis', 1, $analysis_payload )['state'], 'The registry must claim source_analysis and accept its payload.' );
+$matching_handler = $handler_factories[2]();
+durable_job_trigger_assert( 'source_matching' === $matching_handler->job_kind() && 1 === $matching_handler->schema_version(), 'The matching factory must produce the source_matching v1 handler with no roots defined.' );
+$matching_registry = new Free_Library_Durable_Job_Handler_Registry( array( $matching_handler ) );
+durable_job_trigger_assert( array( 'source_matching' ) === $matching_registry->claimable_kinds() && 'accepted' === $matching_registry->validate_payload( 'source_matching', 1, $analysis_payload )['state'], 'The registry must claim source_matching and accept its payload.' );
 WP_CLI::$lines  = array();
 WP_CLI::$errors = array();
 $cli->work( array(), array() );

@@ -5,6 +5,7 @@
  * One slice takes the waiting objects of the scan's source in id order, reads
  * one file at a time and records what it is. The store decides what waits, so
  * the chain keeps no queue: its cursor only says where the next slice goes on.
+ * When nothing is left, matching starts.
  *
  * @package FreeLibrary
  */
@@ -26,6 +27,7 @@ foreach (
 		'Free_Library_Source_File_Format'           => 'class-free-library-source-file-format.php',
 		'Free_Library_Source_File_Metadata'         => 'class-free-library-source-file-metadata.php',
 		'Free_Library_Source_Object_Analysis_Store' => 'class-free-library-source-object-analysis-store.php',
+		'Free_Library_Source_Matching_Job_Handler'  => 'class-free-library-source-matching-job-handler.php',
 	) as $free_library_class => $free_library_file
 ) {
 	if ( ! class_exists( $free_library_class, false ) ) {
@@ -167,7 +169,7 @@ final class Free_Library_Source_Analysis_Job_Handler implements Free_Library_Dur
 				return $this->fail_result( $page['reason_code'] );
 			}
 			if ( array() === $page['objects'] ) {
-				return $this->complete_result();
+				return $this->enqueue_matching( $source_uuid, $generation, $scan_ref );
 			}
 			foreach ( $page['objects'] as $object ) {
 				$previous = $object['previous'];
@@ -308,6 +310,31 @@ final class Free_Library_Source_Analysis_Job_Handler implements Free_Library_Dur
 			return $this->complete_result();
 		}
 		return $this->retry_result( 'enqueue_failed' );
+	}
+
+	/**
+	 * Enqueue the first matching slice. The command is the same every time, so a
+	 * repeat finds the job already there.
+	 *
+	 * @param string $source_uuid Source UUID.
+	 * @param int    $generation  Source generation.
+	 * @param string $scan_ref    Scan reference.
+	 * @return array<string,mixed> Handler result.
+	 */
+	private function enqueue_matching( string $source_uuid, int $generation, string $scan_ref ): array {
+		$command = Free_Library_Source_Matching_Job_Handler::build_command( $source_uuid, $generation, $scan_ref, null, Free_Library_Source_Matching_Job_Handler::FOLDERS_PER_PAGE );
+		if ( null === $command ) {
+			return $this->fail_result( 'invalid_command' );
+		}
+		try {
+			$result = call_user_func( $this->enqueue, $command );
+		} catch ( Throwable $exception ) {
+			return $this->retry_result( 'matching_enqueue_failed' );
+		}
+		if ( is_array( $result ) && 'ok' === ( $result['state'] ?? null ) && 'accepted' === ( $result['reason_code'] ?? null ) ) {
+			return $this->complete_result();
+		}
+		return $this->retry_result( 'matching_enqueue_failed' );
 	}
 
 	/**

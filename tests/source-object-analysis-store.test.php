@@ -11,6 +11,7 @@ define( 'ABSPATH', __DIR__ . '/fake-wordpress/' );
 define( 'ARRAY_A', 'ARRAY_A' );
 
 require_once __DIR__ . '/../free-library/includes/core/class-free-library-source-object-analysis-store.php';
+require_once __DIR__ . '/fixtures/source-store-fake-wpdb.php';
 
 function analysis_store_assert( $condition, string $message ): void {
 	if ( ! $condition ) {
@@ -23,155 +24,9 @@ function analysis_store_same( $expected, $actual, string $message ): void {
 	analysis_store_assert( $expected === $actual, $message . ' (expected ' . var_export( $expected, true ) . ', got ' . var_export( $actual, true ) . ')' );
 }
 
-/** A wpdb double backed by SQLite. */
-final class Analysis_Store_Fake_WPDB {
-	public $last_error = '';
-	public $db;
-	public $fail_write = '';
-	public $fail_commit = false;
-	public $fail_rollback = false;
-	public $in_transaction = false;
-	public $list_queries = 0;
-	public $write_count = 0;
-	private $prepared = array();
-
-	public function __construct() {
-		$this->db = new SQLite3( ':memory:' );
-		$this->db->enableExceptions( true );
-		$this->db->exec(
-			'CREATE TABLE wp_free_library_catalogue_sources (id INTEGER PRIMARY KEY, source_uuid TEXT, configuration_generation INTEGER);
-			CREATE TABLE wp_free_library_source_scan_sessions (id INTEGER PRIMARY KEY, scan_fingerprint TEXT, source_id INTEGER, source_configuration_generation INTEGER, lifecycle_state TEXT);
-			CREATE TABLE wp_free_library_source_objects (id INTEGER PRIMARY KEY, object_uuid TEXT, source_id INTEGER, locator_ref TEXT, observation_revision INTEGER, observation_state TEXT, size_bytes INTEGER, etag_fingerprint TEXT, sample_fingerprint TEXT);
-			CREATE TABLE wp_free_library_source_object_analyses (id INTEGER PRIMARY KEY AUTOINCREMENT, source_object_id INTEGER UNIQUE, source_id INTEGER, observation_revision INTEGER, analyser_version INTEGER, state TEXT, reason_code TEXT, attempts INTEGER, scan_id INTEGER, format TEXT, size_bytes INTEGER, sample_fingerprint TEXT, full_hash TEXT, metadata TEXT, metadata_fingerprint TEXT, folder_fingerprint TEXT NOT NULL, needs_grouping INTEGER NOT NULL DEFAULT 1, created_at TEXT, updated_at TEXT)'
-		);
-	}
-
-	public function suppress_errors( $suppress = true ) {
-		return false;
-	}
-
-	public function prepare( $query, $args ) {
-		$index = 0;
-		$sql   = preg_replace_callback(
-			'/%[ds]/',
-			static function ( array $match ) use ( $args, &$index ) {
-				$value = $args[ $index++ ];
-				return '%d' === $match[0] ? (string) (int) $value : "'" . SQLite3::escapeString( (string) $value ) . "'";
-			},
-			$query
-		);
-		$token                    = 'prepared_' . count( $this->prepared );
-		$this->prepared[ $token ] = $sql;
-		return $token;
-	}
-
-	public function query( $query ) {
-		if ( 0 === strpos( $query, 'SAVEPOINT ' ) ) {
-			return 0;
-		}
-		if ( 0 === strpos( $query, 'RELEASE SAVEPOINT ' ) ) {
-			if ( $this->in_transaction ) {
-				return 0;
-			}
-			$this->last_error = 'SAVEPOINT does not exist';
-			return false;
-		}
-		if ( 'START TRANSACTION' === $query ) {
-			$this->db->exec( 'BEGIN' );
-			$this->in_transaction = true;
-			return 0;
-		}
-		if ( 'COMMIT AND NO CHAIN NO RELEASE' === $query ) {
-			if ( $this->fail_commit ) {
-				$this->fail_commit = false;
-				$this->last_error  = 'commit failed';
-				return false;
-			}
-			$this->db->exec( 'COMMIT' );
-			$this->in_transaction = false;
-			return 0;
-		}
-		if ( 'ROLLBACK AND NO CHAIN NO RELEASE' === $query ) {
-			if ( $this->fail_rollback ) {
-				$this->last_error = 'rollback failed';
-				return false;
-			}
-			$this->db->exec( 'ROLLBACK' );
-			$this->in_transaction = false;
-			return 0;
-		}
-		$sql = $this->prepared[ $query ];
-		if ( '' !== $this->fail_write && false !== strpos( $sql, $this->fail_write ) ) {
-			$this->fail_write = '';
-			return false;
-		}
-		// MySQL reports no affected row when a value does not change.
-		if ( preg_match( "/^UPDATE wp_free_library_source_objects SET sample_fingerprint = '([0-9a-f]+)' WHERE id = (\\d+)/", $sql, $match ) && $this->db->querySingle( 'SELECT sample_fingerprint FROM wp_free_library_source_objects WHERE id = ' . $match[2] ) === $match[1] ) {
-			return 0;
-		}
-		$this->db->exec( $sql );
-		++$this->write_count;
-		return $this->db->changes();
-	}
-
-	public function get_row( $query, $format = 'ARRAY_A' ) {
-		if ( 'SHOW ERRORS LIMIT 1' === $query ) {
-			$this->last_error = '';
-			return array( 'Code' => 1305 );
-		}
-		$rows = $this->select( $query );
-		return $rows[0] ?? null;
-	}
-
-	public function get_results( $query, $format = 'ARRAY_A' ) {
-		++$this->list_queries;
-		return $this->select( $query );
-	}
-
-	private function select( string $query ): array {
-		$result = $this->db->query( str_replace( ' FOR UPDATE', '', $this->prepared[ $query ] ) );
-		$rows   = array();
-		while ( true ) {
-			$row = $result->fetchArray( SQLITE3_ASSOC );
-			if ( false === $row ) {
-				return $rows;
-			}
-			$rows[] = array_map( static function ( $value ) { return null === $value ? null : (string) $value; }, $row );
-		}
-	}
-
-	public function add_source( int $id = 1, string $uuid = '11111111-1111-4111-8111-111111111111', int $generation = 1 ): void {
-		$this->db->exec( "INSERT INTO wp_free_library_catalogue_sources VALUES ({$id}, '{$uuid}', {$generation})" );
-	}
-
-	public function add_scan( int $id, string $state = 'completed', int $source = 1, int $generation = 1 ): string {
-		$scan_ref = 'scan_v1_analysis_' . str_pad( (string) $id, 4, '0', STR_PAD_LEFT );
-		$this->db->exec( "INSERT INTO wp_free_library_source_scan_sessions VALUES ({$id}, '" . hash( 'sha256', $scan_ref ) . "', {$source}, {$generation}, '{$state}')" );
-		return $scan_ref;
-	}
-
-	public function add_object( int $id, string $locator, int $revision = 1, string $state = 'available', int $source = 1 ): void {
-		$uuid = sprintf( '00000000-0000-4000-8000-%012d', $id );
-		$this->db->exec( "INSERT INTO wp_free_library_source_objects VALUES ({$id}, '{$uuid}', {$source}, '{$locator}', {$revision}, '{$state}', 100, '" . str_repeat( 'e', 64 ) . "', NULL)" );
-	}
-
-	public function exec( string $sql ): void {
-		$this->db->exec( $sql );
-	}
-
-	public function analysis( int $object_id ): ?array {
-		$row = $this->db->querySingle( "SELECT * FROM wp_free_library_source_object_analyses WHERE source_object_id = {$object_id}", true );
-		return array() === $row ? null : $row;
-	}
-
-	public function object_sample( int $object_id ): ?string {
-		return $this->db->querySingle( "SELECT sample_fingerprint FROM wp_free_library_source_objects WHERE id = {$object_id}" );
-	}
-}
-
 $report = array( 'verified' => true, 'phase' => 'verify', 'schema_version' => 13, 'target_schema_version' => 13, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 13, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() );
 $ready  = static function () use ( $report ): array { return $report; };
-$make   = static function ( Analysis_Store_Fake_WPDB $db, $schema = null ) use ( $ready ): Free_Library_Source_Object_Analysis_Store {
+$make   = static function ( Source_Store_Fake_WPDB $db, $schema = null ) use ( $ready ): Free_Library_Source_Object_Analysis_Store {
 	return new Free_Library_Source_Object_Analysis_Store( $db, 'wp_', $schema ?? $ready, static function (): string { return '2026-01-02 03:04:05'; } );
 };
 $sample = str_repeat( 'a', 32 );
@@ -196,7 +51,7 @@ $ids = static function ( array $result ): array {
 };
 
 // What waits for analysis.
-$db = new Analysis_Store_Fake_WPDB();
+$db = new Source_Store_Fake_WPDB();
 $db->add_source();
 $first  = $db->add_scan( 1 );
 $second = $db->add_scan( 2 );
@@ -276,7 +131,7 @@ analysis_store_same(
 analysis_store_same( 'not_found', $store->counts( array( 'schema_version' => 1, 'source_uuid' => '22222222-2222-4222-8222-222222222222' ) )['reason_code'], 'an unknown source has no counts' );
 
 // Start: attempts, folders and revision guards.
-$db = new Analysis_Store_Fake_WPDB();
+$db = new Source_Store_Fake_WPDB();
 $db->add_source();
 $db->add_source( 2, '22222222-2222-4222-8222-222222222222' );
 $scan  = $db->add_scan( 1 );
@@ -365,7 +220,7 @@ $locked = $finish( $store, $scan, 7, $outcome( array( 'state' => 'failed', 'reas
 analysis_store_same( array( 'encrypted', 'pdf', $sample ), array( $locked['analysis']['reason_code'], $locked['analysis']['format'], $db->object_sample( 7 ) ), 'a file that was read but not parsed keeps its format and sample' );
 
 // Transaction outcomes.
-$db = new Analysis_Store_Fake_WPDB();
+$db = new Source_Store_Fake_WPDB();
 $db->add_source();
 $scan  = $db->add_scan( 1 );
 $store = $make( $db );
