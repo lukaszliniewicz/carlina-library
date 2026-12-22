@@ -932,7 +932,9 @@ test('a bucket is connected with its key, and then its folder is chosen', async 
                         },
                     },
                 });
-            return { data: { id: 'c1', state: 'connected', server: 's3.test' } };
+            return {
+                data: { id: 'c1', state: 'connected', server: 's3.test', bucket: 'my-books' },
+            };
         }
         if (path.startsWith('sources/connections/c1/folders')) return { data: folder() };
         if (method === 'POST') return { data: storage() };
@@ -965,7 +967,10 @@ test('a bucket is connected with its key, and then its folder is chosen', async 
             secret: 'the secret',
         },
     );
-    expect(host.querySelector('h2')?.textContent).toBe('Choose a folder on s3.test');
+    expect(host.querySelector('h2')?.textContent).toBe('Choose a folder in the bucket my-books');
+    expect(host.querySelector<HTMLInputElement>('form input[type="text"], input')?.value).toBe(
+        'my-books',
+    );
     await press('Add this folder and scan it');
     expect(mockCalls.some(({ path }) => path === 'sources/storage/scan')).toBe(true);
     expect(host.innerHTML).not.toContain('the secret');

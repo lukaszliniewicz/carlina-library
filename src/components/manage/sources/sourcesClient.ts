@@ -80,6 +80,8 @@ export interface Connection {
     login_url?: string;
     /** Once connected. */
     server?: string;
+    /** Once connected to S3 storage. */
+    bucket?: string;
 }
 
 export interface Bucket {

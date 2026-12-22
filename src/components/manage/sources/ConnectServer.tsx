@@ -199,15 +199,24 @@ export function ConnectServer({ client, first, again, onDone, onCancel }: Props)
     }, [client, waiting]);
 
     if (connection?.state === 'connected') {
-        const server = connection.server ?? address.trim();
+        const { bucket: inBucket } = connection;
+        const place = inBucket ?? connection.server ?? address.trim();
         return (
             <ChooseFolder
-                title={sprintf(
-                    /* translators: %s: address of a server, such as cloud.example.org. */
-                    __('Choose a folder on %s', 'free-library'),
-                    server,
-                )}
-                roots={[{ id: connection.id, label: server, ready: true }]}
+                title={
+                    inBucket
+                        ? sprintf(
+                              /* translators: %s: name of a bucket in S3 storage. */
+                              __('Choose a folder in the bucket %s', 'free-library'),
+                              inBucket,
+                          )
+                        : sprintf(
+                              /* translators: %s: address of a server, such as cloud.example.org. */
+                              __('Choose a folder on %s', 'free-library'),
+                              place,
+                          )
+                }
+                roots={[{ id: connection.id, label: place, ready: true }]}
                 folders={client.connectedFolders}
                 add={(id, folder, label) =>
                     takeUp(id, () => client.addConnected(id, folder, label))
