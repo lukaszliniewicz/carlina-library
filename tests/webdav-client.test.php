@@ -113,6 +113,7 @@ connector_same( 'busy', $read( 'status-503', 0, 10 )[0]['state'], 'So is a 503 t
 connector_same( 'busy', $read( 'status-503-after-30', 0, 10 )[0]['state'], 'And one that names a wait.' );
 connector_same( 'unreadable', $read( 'status-423', 0, 10 )[0]['state'], 'A locked file is unreadable for now.' );
 connector_same( 'no_etag', $read( 'no-etag', 0, 10 )[0]['reason'], 'An answer without ETag does not count.' );
+connector_same( 'encoded', $read( 'encoded', 0, 10 )[0]['reason'], 'Compressed bytes are not the ones asked for.' );
 connector_same( 'bad_range', $read( 'wrong-range', 0, 10 )[0]['reason'], 'Another range does not count.' );
 connector_same( 'bad_range', $read( 'short', 0, 10 )[0]['reason'], 'A short body does not count.' );
 connector_same( 'bad_range', $read( 'sub/file.bin', 4090, 10 )[0]['reason'], 'A range cut off at the end does not count.' );
@@ -146,6 +147,26 @@ $deaf = new class( $http ) implements Free_Library_Source_HTTP_Port {
 };
 $probe = ( new Free_Library_WebDAV_Client( 'http://127.0.0.1:' . $port . '/dav/files/u/', 'u', 'secret', $deaf ) )->probe();
 connector_same( array( true, false ), array( $probe['ranges'], $probe['conditional'] ), 'A server that ignores If-Match conditions nothing.' );
+
+$same = new class( $http ) implements Free_Library_Source_HTTP_Port {
+	public function __construct( private Free_Library_Source_HTTP_Port $http ) {}
+	public function request( string $method, string $url, array $options = array() ): array {
+		// The file's tag is the one the probe would make up.
+		if ( isset( $options['headers']['If-Match'] ) ) {
+			$options['headers']['If-Match'] = str_replace( '"carlina-probe"', '"file"', $options['headers']['If-Match'] );
+		}
+		$answer = $this->http->request( $method, $url, $options );
+		if ( isset( $answer['headers']['etag'] ) ) {
+			$answer['headers']['etag'] = str_replace( '"file"', '"carlina-probe"', $answer['headers']['etag'] );
+		}
+		if ( isset( $answer['file'] ) && 'PROPFIND' === $method ) {
+			file_put_contents( $answer['file'], preg_replace( '/("|&quot;)file(\\1)/', '$1carlina-probe$2', (string) file_get_contents( $answer['file'] ) ) );
+		}
+		return $answer;
+	}
+};
+$probe = ( new Free_Library_WebDAV_Client( 'http://127.0.0.1:' . $port . '/dav/files/u/', 'u', 'secret', $same ) )->probe();
+connector_same( array( true, true ), array( $probe['ranges'], $probe['conditional'] ), 'The made-up tag is never the file\'s own.' );
 
 // 20,000 entries in flat memory.
 $count  = 0;

@@ -109,10 +109,14 @@ $http->answers = array( $answered( 401 ) );
 connector_same( 'refused', $login->root( 'https://cloud.example.org', 'u', 'pw' )['state'], 'A wrong password is refused.' );
 
 $http->sent    = array();
-$http->answers = array( $answered( 200, '<?xml version="1.0"?><ocs/>' ) );
+$http->answers = array( $answered( 200, array( 'ocs' => array( 'meta' => array( 'status' => 'ok', 'statuscode' => 200 ), 'data' => array() ) ) ) );
 connector_same( array( 'state' => 'ok' ), $login->revoke( 'https://cloud.example.org/', 'u', 'pw' ), 'The password is revoked.' );
 connector_same( array( 'DELETE', 'https://cloud.example.org/ocs/v2.php/core/apppassword' ), array_slice( $http->sent[0], 0, 2 ), 'At the documented endpoint.' );
 $http->answers = array( $answered( 401 ) );
 connector_same( 'refused', $login->revoke( 'https://cloud.example.org', 'u', 'pw' )['state'], 'A refused revocation is reported.' );
+foreach ( array( '<html>Welcome</html>', array( 'ocs' => array() ), array( 'ocs' => array( 'meta' => array( 'status' => 'failure' ) ) ) ) as $page ) {
+	$http->answers = array( $answered( 200, $page ) );
+	connector_same( 'malformed', $login->revoke( 'https://cloud.example.org', 'u', 'pw' )['state'], 'A page that says nothing of it revokes nothing.' );
+}
 
 echo "Nextcloud login contract passed.\n";

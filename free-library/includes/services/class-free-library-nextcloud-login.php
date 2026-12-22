@@ -50,9 +50,10 @@ final class Free_Library_Nextcloud_Login {
 		if ( null === $base ) {
 			return $this->result( 'malformed', 'invalid_url' );
 		}
-		$origin = (string) $this->origin( $base );
-		$target = $base . '/index.php/login/v2';
-		$answer = $this->http->request( 'POST', $target, array( 'max_bytes' => 65536 ) );
+		$origin   = (string) $this->origin( $base );
+		$target   = $base . '/index.php/login/v2';
+		$asked_at = time();
+		$answer   = $this->http->request( 'POST', $target, array( 'max_bytes' => 65536 ) );
 		if ( 'answered' === $answer['state'] && in_array( $answer['status'], array( 301, 302, 307, 308 ), true ) ) {
 			// Once, and only within the server that was typed.
 			$location = (string) ( $answer['headers']['location'] ?? '' );
@@ -81,7 +82,7 @@ final class Free_Library_Nextcloud_Login {
 			'login_url'     => $login,
 			'poll_endpoint' => $poll['endpoint'],
 			'poll_token'    => $poll['token'],
-			'expires_at'    => time() + self::TOKEN_LIFETIME,
+			'expires_at'    => $asked_at + self::TOKEN_LIFETIME,
 		);
 	}
 
@@ -166,11 +167,12 @@ final class Free_Library_Nextcloud_Login {
 	 */
 	public function revoke( string $server, string $login, #[\SensitiveParameter] string $password ): array {
 		$answer = $this->ocs( 'DELETE', rtrim( $server, '/' ) . '/ocs/v2.php/core/apppassword', $login, $password );
-		if ( 'answered' === $answer['state'] && 200 === $answer['status'] ) {
-			return $this->result( 'ok' );
+		$data   = $this->json( $answer );
+		if ( isset( $data['state'] ) ) {
+			return $data;
 		}
-		$data = $this->json( $answer );
-		return isset( $data['state'] ) ? $data : $this->result( 'malformed' );
+		// Any page can answer 200. Only this says that the password is gone.
+		return $this->result( 'ok' === ( $data['json']['ocs']['meta']['status'] ?? null ) ? 'ok' : 'malformed' );
 	}
 
 	/**

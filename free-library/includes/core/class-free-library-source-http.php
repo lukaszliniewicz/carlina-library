@@ -110,7 +110,7 @@ final class Free_Library_Source_HTTP implements Free_Library_Source_HTTP_Port {
 					self::MARKER          => $token,
 				)
 			);
-			return $this->answer( $response, $state, $max_bytes, $to_file );
+			return $this->answer( $response, $state, (array) ( $options['stop_on'] ?? array() ), $max_bytes, $to_file );
 		} catch ( Throwable $error ) {
 			// The message of a transport error can quote the request, so it goes nowhere.
 			return $this->failed( 'unreachable' );
@@ -235,11 +235,12 @@ final class Free_Library_Source_HTTP implements Free_Library_Source_HTTP_Port {
 	 *
 	 * @param mixed       $response Result of wp_remote_request().
 	 * @param object      $state What the transfer reported.
+	 * @param list<int>   $stop_on Statuses whose body is not wanted.
 	 * @param int         $max_bytes Body limit.
 	 * @param string|null $to_file Target file.
 	 * @return array<string,mixed>
 	 */
-	private function answer( mixed $response, object $state, int $max_bytes, ?string $to_file ): array {
+	private function answer( mixed $response, object $state, array $stop_on, int $max_bytes, ?string $to_file ): array {
 		if ( 'too_large' === $state->stop ) {
 			return $this->failed( 'too_large' );
 		}
@@ -266,7 +267,7 @@ final class Free_Library_Source_HTTP implements Free_Library_Source_HTTP_Port {
 				$headers[ strtolower( (string) $name ) ] = implode( ', ', array_map( 'strval', (array) $value ) );
 			}
 			if ( $state->answered ) {
-				$body = (string) wp_remote_retrieve_body( $response );
+				$body = in_array( $status, $stop_on, true ) ? '' : (string) wp_remote_retrieve_body( $response );
 				if ( strlen( $body ) > $max_bytes ) {
 					return $this->failed( 'too_large' );
 				}

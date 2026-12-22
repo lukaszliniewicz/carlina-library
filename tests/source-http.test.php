@@ -89,6 +89,7 @@ $mock = static function () {
 add_filter( 'pre_http_request', $mock );
 connector_same( 'mocked', $other->request( 'GET', 'https://cloud.example/' )['body'], 'A site filter can answer a request.' );
 connector_same( 'too_large', $other->request( 'GET', 'https://cloud.example/', array( 'max_bytes' => 3 ) )['reason'], 'The limit holds for a filtered answer.' );
+connector_same( array( 200, '' ), array_values( array_intersect_key( $other->request( 'GET', 'https://cloud.example/', array( 'max_bytes' => 3, 'stop_on' => array( 200 ) ) ), array_flip( array( 'status', 'body' ) ) ) ), 'A body that is not wanted is not taken from it.' );
 remove_filter( 'pre_http_request', $mock );
 connector_same( array( 'state' => 'failed', 'reason' => 'no_pinning' ), $http->request( 'GET', 'http://localhost:' . $port . '/echo' ), 'An answer from an unpinned transport is dropped.' );
 $GLOBALS['connector_transport'] = 'curl';

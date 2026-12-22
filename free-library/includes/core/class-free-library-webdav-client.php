@@ -193,6 +193,10 @@ final class Free_Library_WebDAV_Client {
 			if ( 206 !== $answer['status'] ) {
 				return $this->about_the_file( $answer, $file ) ? $this->result( 'unreadable', 'status_' . $answer['status'] ) : $this->status_result( $answer );
 			}
+			// Compressed all the same, these would be other bytes than the ones asked for.
+			if ( ! in_array( strtolower( $answer['headers']['content-encoding'] ?? 'identity' ), array( '', 'identity' ), true ) ) {
+				return $this->result( 'malformed', 'encoded' );
+			}
 			$sent = $answer['headers']['etag'] ?? null;
 			if ( null === $sent ) {
 				return $this->result( 'malformed', 'no_etag' );
@@ -294,7 +298,7 @@ final class Free_Library_WebDAV_Client {
 			if ( 'unreadable' === $read['state'] ) {
 				continue;
 			}
-			$wrong = in_array( $read['state'], array( 'ok', 'malformed' ), true ) ? $this->read_range( $file['path'], 0, $length, '"carlina-probe"', $discard ) : $read;
+			$wrong = in_array( $read['state'], array( 'ok', 'malformed' ), true ) ? $this->read_range( $file['path'], 0, $length, '"carlina-probe"' === $file['etag'] ? '"carlina-probe-2"' : '"carlina-probe"', $discard ) : $read;
 			foreach ( array( $read, $wrong ) as $attempt ) {
 				if ( ! in_array( $attempt['state'], array( 'ok', 'malformed', 'changed' ), true ) ) {
 					return $attempt;
@@ -481,7 +485,8 @@ final class Free_Library_WebDAV_Client {
 		if ( null === $href || ! $found || '' === $href || str_contains( $href, '?' ) || str_contains( $href, '#' ) ) {
 			return null;
 		}
-		// Absolute URI or absolute path (RFC 4918, 8.3).
+		// Absolute URI or absolute path (RFC 4918, 8.3). Behind a proxy a server may give its inner name, so the host is
+		// left out: whatever it says, only the server that was connected is ever asked for the path.
 		if ( 1 === preg_match( '/\A[a-z][a-z0-9+.-]*:\/\/[^\/]*/i', $href, $authority ) ) {
 			$href = substr( $href, strlen( $authority[0] ) );
 		}

@@ -191,6 +191,9 @@ http_response_code( 206 );
 if ( 'no-etag' !== $name ) {
 	header( 'ETag: ' . ( 'other-etag' === $name ? '"new"' : $etag ) );
 }
+if ( 'encoded' === $name ) {
+	header( 'Content-Encoding: gzip' );
+}
 header( 'Content-Range: bytes ' . ( 'wrong-range' === $name ? $start + 1 : $start ) . '-' . $end . '/' . $length );
 echo substr( $data, $start, 'short' === $name ? $end - $start : $end - $start + 1 );
 return true;
