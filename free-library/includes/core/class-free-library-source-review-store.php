@@ -695,7 +695,11 @@ final class Free_Library_Source_Review_Store {
 				$originals[ (string) $payload['duplicate_of']['object_uuid'] ] = null;
 			}
 			$progress = json_decode( (string) ( $row['reservation_progress'] ?? '' ), true );
-			$rows[]   = array(
+			if ( 'returned' === ( $row['reservation_state'] ?? null ) && (int) $row['reserved_revision'] !== (int) $row['revision'] ) {
+				// Why it was not added is said until the work changes.
+				$progress = array();
+			}
+			$rows[] = array(
 				'proposal_id' => (string) $row['proposal_uuid'],
 				'revision'    => (int) $row['revision'],
 				'state'       => (string) $row['proposal_state'],
@@ -735,7 +739,7 @@ final class Free_Library_Source_Review_Store {
 	 * @param string               $columns Further columns, each after a comma.
 	 */
 	private static function select_rows( array $tables, string $columns = '' ): string {
-		return "SELECT p.id, p.proposal_uuid, p.revision, p.proposal_state, p.proposal_kind, p.payload, s.source_uuid, r.reservation_state, r.item_id AS reservation_item_id, r.progress AS reservation_progress{$columns} FROM {$tables['proposals']} p INNER JOIN {$tables['sources']} s ON s.id = p.source_id LEFT JOIN {$tables['reservations']} r ON r.proposal_id = p.id";
+		return "SELECT p.id, p.proposal_uuid, p.revision, p.proposal_state, p.proposal_kind, p.payload, s.source_uuid, r.reservation_state, r.item_id AS reservation_item_id, r.progress AS reservation_progress, r.proposal_revision AS reserved_revision{$columns} FROM {$tables['proposals']} p INNER JOIN {$tables['sources']} s ON s.id = p.source_id LEFT JOIN {$tables['reservations']} r ON r.proposal_id = p.id";
 	}
 
 	/**

@@ -145,8 +145,8 @@ final class Free_Library_Source_Draft_Service {
 				$given_up = true;
 				unset( $progress['attempts'] );
 				if ( 'reserved' === $locked['state'] ) {
-					return $store->save_reservation( $locked['id'], 'returned', 0, array( 'reason' => 'failed' ) )
-						&& $store->save_proposal( $locked['proposal']['id'], 'open' );
+					return $store->save_proposal( $locked['proposal']['id'], 'open' )
+						&& $store->save_reservation( $locked['id'], 'returned', 0, array( 'reason' => 'failed' ) );
 				}
 				return $store->save_reservation( $locked['id'], 'applied', $locked['item_id'], array_merge( $progress, array( 'reason' => 'failed' ) ) )
 					&& $store->save_proposal( $locked['proposal']['id'], 'applied' );
@@ -461,8 +461,9 @@ final class Free_Library_Source_Draft_Service {
 			function ( array $work ) use ( $reason, $matches ): bool {
 				$store   = $this->ports['store'];
 				$payload = null === $matches ? null : array_merge( $work['proposal']['payload'], array( 'matches' => $matches ) );
-				return $store->save_reservation( $work['id'], 'returned', 0, array( 'reason' => $reason ) )
-					&& $store->save_proposal( $work['proposal']['id'], 'open', $payload, null === $matches ? null : 'known_work' )
+				// The reason holds for the proposal as it is written here.
+				return $store->save_proposal( $work['proposal']['id'], 'open', $payload, null === $matches ? null : 'known_work' )
+					&& $store->save_reservation( $work['id'], 'returned', 0, array( 'reason' => $reason ) )
 					&& ( 'files_changed' !== $reason || $store->regroup( $work['proposal']['id'] ) );
 			}
 		);

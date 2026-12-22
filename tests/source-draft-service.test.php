@@ -498,6 +498,9 @@ $world->review->scan();
 $id = $world->accept( 'Tale' );
 $world->run( $id );
 proposal_store_same( 'no_usable_file', $world->reservation( $id )['progress']['reason'], 'a work without a usable file is returned' );
+proposal_store_same( 'no_usable_file', $world->review->row( 'Tale' )['reservation']['progress']['reason'] ?? null, 'the list says why' );
+$world->review->edit( $world->review->row( 'Tale' ), array( 'title' => 'Another Tale' ) );
+proposal_store_same( array(), $world->review->row( 'Another Tale' )['reservation']['progress'], 'until the work is changed' );
 
 // One book in two folders makes one draft.
 $world    = new Draft_World();
@@ -530,8 +533,8 @@ $world->take_back( 'One Copy' );
 proposal_store_same( 'done', $world->run( $one )['state'], 'the draft both were known by is taken back' );
 $freed = $world->reservation( $two );
 $kept  = $world->reservation( $three );
-proposal_store_same( array( 'open', 'new_work', array(), 'returned', array() ), array( $freed['proposal'], $freed['kind'], $freed['payload']['matches'], $freed['state'], $freed['progress'] ), 'what was known by it alone is new again, without the reason' );
-proposal_store_same( array( 'known_work', array( array( 'item_id' => 50, 'reason' => 'isbn' ) ), array( 'reason' => 'known_now' ) ), array( $kept['kind'], $kept['payload']['matches'], $kept['progress'] ), 'what another item is known by stays known' );
+proposal_store_same( array( 'open', 'new_work', array(), array() ), array( $freed['proposal'], $freed['kind'], $freed['payload']['matches'], $world->review->row( 'Other Copy' )['reservation']['progress'] ), 'what was known by it alone is new again, without the reason' );
+proposal_store_same( array( 'known_work', array( array( 'item_id' => 50, 'reason' => 'isbn' ) ) ), array( $kept['kind'], $kept['payload']['matches'] ), 'what another item is known by stays known' );
 
 // The person's correction is what is matched and written; a title alone is no match.
 $world = new Draft_World();

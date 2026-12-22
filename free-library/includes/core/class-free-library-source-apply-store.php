@@ -216,7 +216,7 @@ final class Free_Library_Source_Apply_Store {
 	}
 
 	/**
-	 * Write what became of a reservation.
+	 * Write what became of a reservation, and of which revision of its proposal that is true.
 	 *
 	 * @param int                 $reservation_id Reservation.
 	 * @param string              $state          reserved, applied, returned or withdrawing.
@@ -226,7 +226,7 @@ final class Free_Library_Source_Apply_Store {
 	public function save_reservation( int $reservation_id, string $state, int $item_id, array $progress ): bool {
 		$timestamp = $this->now();
 		return null !== $timestamp && 1 === $this->write(
-			"UPDATE {$this->table_prefix}source_apply_reservations SET reservation_state = %s, item_id = NULLIF(%d, 0), progress = %s, revision = revision + 1, updated_at = %s WHERE id = %d",
+			"UPDATE {$this->table_prefix}source_apply_reservations SET reservation_state = %s, proposal_revision = (SELECT p.revision FROM {$this->table_prefix}source_proposals p WHERE p.id = proposal_id), item_id = NULLIF(%d, 0), progress = %s, revision = revision + 1, updated_at = %s WHERE id = %d",
 			array( $state, $item_id, (string) json_encode( (object) $progress ), $timestamp, $reservation_id )
 		);
 	}
@@ -295,11 +295,7 @@ final class Free_Library_Source_Apply_Store {
 					}
 				)
 			);
-			$new                = array() === $payload['matches'];
-			if ( ! $this->save_proposal( (int) $row['id'], (string) $row['proposal_state'], $payload, $new ? 'new_work' : 'known_work' ) ) {
-				return false;
-			}
-			if ( $new && null === $this->write( "UPDATE {$this->table_prefix}source_apply_reservations SET progress = '{}' WHERE proposal_id = %d AND reservation_state = 'returned'", array( (int) $row['id'] ) ) ) {
+			if ( ! $this->save_proposal( (int) $row['id'], (string) $row['proposal_state'], $payload, $payload['matches'] ? 'known_work' : 'new_work' ) ) {
 				return false;
 			}
 		}
