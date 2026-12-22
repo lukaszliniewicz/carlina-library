@@ -8,6 +8,27 @@ interface LibraryRestOptions {
 }
 const invalid = () => new Error('The library response could not be loaded.');
 
+/** Put a path and its query on the REST address, which has a query of its own under plain permalinks. */
+function extendRestUrl(endpoint: URL, path: URL): void {
+    const restRoute = endpoint.searchParams.get('rest_route');
+    if (restRoute !== null) {
+        endpoint.searchParams.set(
+            'rest_route',
+            `${restRoute.replace(/\/?$/, '/')}${path.pathname.slice(1)}`,
+        );
+    } else endpoint.pathname = `${endpoint.pathname.replace(/\/?$/, '/')}${path.pathname.slice(1)}`;
+    // Replace endpoint defaults, then retain repeated native fields such as exclude[].
+    for (const key of new Set(path.searchParams.keys())) endpoint.searchParams.delete(key);
+    path.searchParams.forEach((value, key) => endpoint.searchParams.append(key, value));
+}
+
+/** The address of a route, for what the browser fetches by itself, such as an image. */
+export function libraryRestUrl(restUrl: string, path: string): string {
+    const endpoint = new URL(restUrl, window.location.origin);
+    extendRestUrl(endpoint, new URL(path, `${window.location.origin}/`));
+    return endpoint.toString();
+}
+
 /** Transport only: callers retain operation validation, current authority and outcome decoding. */
 export async function libraryRestTransport(options: LibraryRestOptions): Promise<{
     ok: boolean;
@@ -40,16 +61,7 @@ export async function libraryRestTransport(options: LibraryRestOptions): Promise
         options.path.includes('#')
     )
         throw invalid();
-    const restRoute = endpoint.searchParams.get('rest_route');
-    if (restRoute !== null) {
-        endpoint.searchParams.set(
-            'rest_route',
-            `${restRoute.replace(/\/?$/, '/')}${path.pathname.slice(1)}`,
-        );
-    } else endpoint.pathname = `${endpoint.pathname.replace(/\/?$/, '/')}${path.pathname.slice(1)}`;
-    // Replace endpoint defaults, then retain repeated native fields such as exclude[].
-    for (const key of new Set(path.searchParams.keys())) endpoint.searchParams.delete(key);
-    path.searchParams.forEach((value, key) => endpoint.searchParams.append(key, value));
+    extendRestUrl(endpoint, path);
     let body: string | undefined;
     if (options.data !== undefined) {
         try {

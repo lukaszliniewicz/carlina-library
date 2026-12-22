@@ -319,8 +319,9 @@ their value as constraints for whatever is switched on:
 - A source observation, a catalogue binding and a file the Library owns are three things.
 - Jobs carry opaque ids and never policy grants, credentials or paths.
 - A finding is not permission to create, bind, copy or delete.
-- PHP cannot interrupt a call stuck on a network mount, so work on source bytes runs in a
-  supervised process with a kill deadline.
+- PHP cannot interrupt a call stuck on a network mount. Source files are read in the worker or
+  the request all the same, within limits on their size; ADR-0177 says why not in a child
+  process, and what a stuck worker costs.
 - Before any source writer or worker is registered, the source registry, the analysis store and
   the journals must be shown to behave correctly when a commit or a rollback fails or throws.
   Their tests cover both since December 2026: a rollback that returns false or throws blocks the

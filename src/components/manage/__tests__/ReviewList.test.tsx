@@ -26,6 +26,7 @@ jest.mock('../../../contexts/NotificationsContext', () => {
     return { useNotifications: () => value };
 });
 jest.mock('../../../utils/libraryRestTransport', () => ({
+    ...jest.requireActual<object>('../../../utils/libraryRestTransport'),
     libraryRestTransport: async ({ method, path, data }: Call) => {
         const call = { method, path, ...(data === undefined ? {} : { data }) };
         mockCalls.push(call);
@@ -320,12 +321,16 @@ test('a cover lies over the drawn one, which stays when the image fails', async 
 
 test('a cover address joins a REST address that already has a query', () => {
     const client = createProposalsClient({
-        rest_url: 'https://library.test/?rest_route=/fl/v1/',
+        rest_url: 'https://library.test/?rest_route=/fl/v1/&site=7',
         rest_nonce: 'a b',
     });
-    expect(client.coverUrl(work(1))).toBe(
-        `https://library.test/?rest_route=/fl/v1/source-proposals/${uuid(1)}/cover&revision=1&_wpnonce=a%20b`,
-    );
+    const address = new URL(client.coverUrl(work(1)));
+    expect(Object.fromEntries(address.searchParams)).toEqual({
+        rest_route: `/fl/v1/source-proposals/${uuid(1)}/cover`,
+        site: '7',
+        revision: '1',
+        _wpnonce: 'a b',
+    });
 });
 
 test('from the sources to the works and back', async () => {

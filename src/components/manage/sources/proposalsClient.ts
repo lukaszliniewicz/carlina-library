@@ -1,4 +1,5 @@
 /** The routes for what the scans propose: works that a person takes, skips or corrects. */
+import { libraryRestUrl } from '../../../utils/libraryRestTransport';
 import type { ReviewFilter, ReviewPlace } from './reviewPlace';
 import { createSend, isRecord, type SessionSettings } from './sourcesTransport';
 
@@ -106,11 +107,14 @@ export function createProposalsClient(settings: SessionSettings) {
     return {
         /** The address of a work's cover. An image cannot send a header, so the nonce is in it. */
         coverUrl: ({ id, revision }: Proposal) => {
-            const base = `${settings.rest_url}source-proposals/${id}/cover`;
-            // With plain permalinks the REST address already has a query.
-            const joint = settings.rest_url.includes('?') ? '&' : '?';
-            const nonce = encodeURIComponent(settings.rest_nonce);
-            return `${base}${joint}revision=${revision}&_wpnonce=${nonce}`;
+            const query = new URLSearchParams({
+                revision: String(revision),
+                _wpnonce: settings.rest_nonce,
+            });
+            return libraryRestUrl(
+                settings.rest_url,
+                `source-proposals/${id}/cover?${query.toString()}`,
+            );
         },
         page: ({ source, filter, q, page }: ReviewPlace) => {
             const query = new URLSearchParams({
