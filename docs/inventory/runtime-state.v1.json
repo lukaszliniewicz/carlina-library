@@ -12358,7 +12358,7 @@
             "runtime_instantiation": "analysis_and_cover_service_composition_and_daily_gc",
             "transport_writers": []
           },
-          "writer": "source_analysis_job_only"
+          "writer": "source_analysis_job_and_cover_service"
         },
         "protected_proposals": {
           "schema_version": 13,

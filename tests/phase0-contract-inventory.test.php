@@ -6815,7 +6815,7 @@ phase0_contract_inventory_assert(
 					'runtime_instantiation'  => 'analysis_and_cover_service_composition_and_daily_gc',
 					'transport_writers'      => array(),
 				),
-				'writer'    => 'source_analysis_job_only',
+				'writer'    => 'source_analysis_job_and_cover_service',
 			),
 			'protected_proposals'                      => array(
 				'schema_version'     => 13,
