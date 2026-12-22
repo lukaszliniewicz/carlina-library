@@ -4,7 +4,8 @@
  *
  * ADR-0175 keeps this service detached from scanning, jobs, routes and
  * catalogue ownership. It owns only the link row, its revision CAS and the
- * append-only event that records each accepted transition.
+ * append-only event that records each accepted transition, reads where a
+ * linked file lives, and removes links whose version is deleted.
  *
  * @package FreeLibrary
  */
@@ -15,6 +16,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 if ( ! class_exists( 'Free_Library_Transaction_State', false ) ) {
 	require_once __DIR__ . '/class-free-library-transaction-state.php';
+}
+
+if ( ! class_exists( 'Free_Library_Source_Boundary_Migration', false ) ) {
+	require_once __DIR__ . '/class-free-library-source-boundary-migration.php';
 }
 
 if ( ! class_exists( 'Free_Library_Source_Canonical_JSON' ) ) {
@@ -284,6 +289,75 @@ final class Free_Library_Source_Link_Store {
 		}
 		$result = $this->read_link( $tables, $command['link_uuid'], false );
 		return 'accepted' === $result['state'] ? self::success( $result['row'] ) : self::read_failure( $result['state'] );
+	}
+
+	/**
+	 * Read one link with where its object lives: the object's locator and its source.
+	 *
+	 * The locator is for trusted in-process use only.
+	 *
+	 * @param array<array-key,mixed> $command Exactly link_uuid.
+	 * @return array<string,mixed> As read(), with `locator` and `source_uuid` when the state is ok.
+	 */
+	public function read_location( array $command ): array {
+		$read   = $this->read( $command );
+		$tables = $this->tables();
+		if ( 'ok' !== $read['state'] || null === $tables ) {
+			return $read;
+		}
+		$row = $this->row(
+			"SELECT o.locator_ref, s.source_uuid FROM {$tables['objects']} o INNER JOIN {$tables['sources']} s ON s.id = o.source_id WHERE o.id = %d AND o.source_id = %d LIMIT 1",
+			array( $read['link']['source_object_id'], $read['link']['source_id'] )
+		);
+		if ( ! is_array( $row ) || ! is_string( $row['locator_ref'] ?? null ) || ! self::valid_uuid( $row['source_uuid'] ?? null ) ) {
+			return false === $row ? self::failure( 'transient_failure', 'unavailable' ) : self::failure( 'object_not_found' );
+		}
+		return $read + array(
+			'locator'     => $row['locator_ref'],
+			'source_uuid' => $row['source_uuid'],
+		);
+	}
+
+	/**
+	 * Remove the links of deleted item versions, with their history.
+	 *
+	 * Joins the caller's transaction when there is one, so the links go exactly
+	 * when the versions do. It does nothing where the source tables were never
+	 * installed. No file is touched.
+	 *
+	 * @param array<array-key,mixed> $version_ids Item version ids.
+	 * @return bool False when the links may still be there.
+	 */
+	public function remove_for_versions( array $version_ids ): bool {
+		$ids = array_values( array_filter( array_map( 'intval', $version_ids ), static fn( int $id ): bool => $id > 0 ) );
+		if ( array() === $ids || false === get_option( Free_Library_Source_Boundary_Migration::OPTION_NAME, false ) ) {
+			return true;
+		}
+		$tables = $this->tables();
+		if ( null === $tables || $this->rollback_unconfirmed ) {
+			return false;
+		}
+		// A schema in mid-migration may not have the link tables yet.
+		$present = $this->rows( 'SHOW TABLES LIKE %s', array( addcslashes( $tables['links'], '_%\\' ) ) );
+		if ( null === $present || array() === $present ) {
+			return null !== $present;
+		}
+		$active = Free_Library_Transaction_State::is_active( $this->wpdb );
+		if ( null === $active || ( ! $active && ! $this->begin_transaction() ) ) {
+			return false;
+		}
+		$in      = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		$removed = $this->execute( "DELETE FROM {$tables['events']} WHERE link_id IN (SELECT id FROM {$tables['links']} WHERE item_version_id IN ({$in}))", $ids )
+			&& $this->execute( "DELETE FROM {$tables['links']} WHERE item_version_id IN ({$in})", $ids );
+		if ( $active ) {
+			return $removed;
+		}
+		if ( ! $removed ) {
+			$this->rollback();
+			return false;
+		}
+		$this->commit();
+		return ! $this->rollback_unconfirmed;
 	}
 
 	/**
@@ -589,6 +663,7 @@ final class Free_Library_Source_Link_Store {
 	private function tables(): ?array {
 		return 1 === preg_match( '/^[A-Za-z0-9_]+$/D', $this->table_prefix ) ? array(
 			'objects' => $this->table_prefix . 'source_objects',
+			'sources' => $this->table_prefix . 'catalogue_sources',
 			'links'   => $this->table_prefix . 'source_links',
 			'events'  => $this->table_prefix . 'source_link_events',
 		) : null;
@@ -1090,7 +1165,7 @@ final class Free_Library_Source_Link_Store {
 	 * @param array<string,mixed> $accepted Normalized accepted evidence.
 	 * @return bool
 	 */
-	private static function same_content( array $observed, array $accepted ): bool {
+	public static function same_content( array $observed, array $accepted ): bool {
 		if ( $observed['size_bytes'] !== $accepted['size_bytes'] ) {
 			return false;
 		}
@@ -1471,6 +1546,29 @@ final class Free_Library_Source_Link_Store {
 			return false;
 		}
 		return false !== $result && 1 === (int) $result && ! $this->has_error();
+	}
+
+	/**
+	 * Run one prepared write that may affect any number of rows, none included.
+	 *
+	 * @param string                 $sql Sql.
+	 * @param array<array-key,mixed> $args Raw bound SQL argument cells.
+	 * @return bool
+	 */
+	private function execute( string $sql, array $args ): bool {
+		try {
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- SQL is assembled from fixed text and validated table names; all data values are bound.
+			$query = $this->wpdb->prepare( $sql, $args );
+			if ( ! is_string( $query ) || '' === $query ) {
+				return false;
+			}
+			$this->clear_error();
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Query was prepared immediately above.
+			$result = $this->wpdb->query( $query );
+		} catch ( Throwable $exception ) {
+			return false;
+		}
+		return false !== $result && ! $this->has_error();
 	}
 
 	/**

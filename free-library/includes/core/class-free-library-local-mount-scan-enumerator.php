@@ -750,7 +750,9 @@ final class Free_Library_Local_Mount_Scan_Enumerator {
 	/**
 	 * Fingerprint the stat cells that identify one version of a file.
 	 *
-	 * A scan records it, and whoever reads the file later compares it.
+	 * A scan records it, and whoever reads the file later compares it. The device
+	 * number is left out: a network or stacked file system is given a new one at
+	 * each mount.
 	 *
 	 * @param mixed $stat Native stat result of a regular file.
 	 * @return string|null Lower-case SHA-256, or null when the cells are unusable.
@@ -761,7 +763,6 @@ final class Free_Library_Local_Mount_Scan_Enumerator {
 		}
 		$encoded = Free_Library_Source_Canonical_JSON::encode(
 			array(
-				'dev'   => $stat['dev'],
 				'ino'   => $stat['ino'],
 				'mode'  => $stat['mode'],
 				'size'  => $stat['size'],

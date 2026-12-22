@@ -254,43 +254,45 @@ const RelatedMaterials = ({
                             </div>
 
                             {/* Source Method */}
-                            <div className="md:col-span-5">
-                                <label
-                                    htmlFor={`${idPrefix}-source-${index}`}
-                                    className={labelClass}
-                                >
-                                    {__('Source', 'free-library')}
-                                </label>
-                                <select
-                                    id={`${idPrefix}-source-${index}`}
-                                    value={
-                                        material.source_type === 'url'
-                                            ? 'url'
-                                            : material.source_type === 'library_item'
-                                              ? 'library_item'
-                                              : 'file'
-                                    }
-                                    onChange={(e) =>
-                                        updateMaterial(material, {
-                                            source_type: e.target.value,
-                                            source_value: '',
-                                        })
-                                    }
-                                    className={inputClass}
-                                >
-                                    <option value="file">
-                                        {__('File Upload', 'free-library')}
-                                    </option>
-                                    <option value="url">
-                                        {__('External Link', 'free-library')}
-                                    </option>
-                                    {allowLibraryReuse && (
-                                        <option value="library_item">
-                                            {__('Reuse Existing Item', 'free-library')}
+                            {material.source_type !== 'source_object' && (
+                                <div className="md:col-span-5">
+                                    <label
+                                        htmlFor={`${idPrefix}-source-${index}`}
+                                        className={labelClass}
+                                    >
+                                        {__('Source', 'free-library')}
+                                    </label>
+                                    <select
+                                        id={`${idPrefix}-source-${index}`}
+                                        value={
+                                            material.source_type === 'url'
+                                                ? 'url'
+                                                : material.source_type === 'library_item'
+                                                  ? 'library_item'
+                                                  : 'file'
+                                        }
+                                        onChange={(e) =>
+                                            updateMaterial(material, {
+                                                source_type: e.target.value,
+                                                source_value: '',
+                                            })
+                                        }
+                                        className={inputClass}
+                                    >
+                                        <option value="file">
+                                            {__('File Upload', 'free-library')}
                                         </option>
-                                    )}
-                                </select>
-                            </div>
+                                        <option value="url">
+                                            {__('External Link', 'free-library')}
+                                        </option>
+                                        {allowLibraryReuse && (
+                                            <option value="library_item">
+                                                {__('Reuse Existing Item', 'free-library')}
+                                            </option>
+                                        )}
+                                    </select>
+                                </div>
+                            )}
                         </div>
 
                         {/* File / Source Input */}
@@ -419,6 +421,10 @@ const RelatedMaterials = ({
                                                 })
                                             }
                                         />
+                                    ) : material.source_type === 'source_object' ? (
+                                        <p className="text-sm fl-text-muted">
+                                            {__('Read from a folder on the server', 'free-library')}
+                                        </p>
                                     ) : material.source_type === 'url' ? (
                                         <input
                                             id={`${idPrefix}-source-value-${index}`}

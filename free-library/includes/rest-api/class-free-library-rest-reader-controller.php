@@ -29,6 +29,20 @@ class Free_Library_REST_Reader_Controller {
 	 */
 	const DRIVE_SIZE_TTL = 300;
 
+	/**
+	 * Built on first use.
+	 *
+	 * @var Free_Library_Linked_File_Service|null
+	 */
+	private $linked_files = null;
+
+	/**
+	 * What was found for each linked version, by version id.
+	 *
+	 * @var array<int,array{state:string,size:int|null,key:string}>
+	 */
+	private $linked_states = array();
+
 	/** Resolve the REST namespace for this controller. */
 	public function __construct() {
 		$this->namespace = Free_Library_REST_API::instance()->get_namespace();
@@ -132,6 +146,14 @@ class Free_Library_REST_Reader_Controller {
 		$format = $this->get_reader_format( $record['version'] );
 		if ( empty( $format ) ) {
 			return new WP_Error( 'unsupported_reader_format', __( 'This file type is not supported by the in-app reader.', 'free-library' ), array( 'status' => 415 ) );
+		}
+
+		// The reader shows this sentence. A file it cannot load would only fail with a general one.
+		if ( 'source_object' === $record['version']->source_type ) {
+			$state = $this->linked_state( $record['version'] )['state'];
+			if ( 'ok' !== $state ) {
+				return Free_Library_Linked_File_Service::refusal( $state );
+			}
 		}
 
 		$capability = class_exists( 'Free_Library_Media_Capability' )
@@ -276,6 +298,14 @@ class Free_Library_REST_Reader_Controller {
 
 		if ( 'google_drive' === $version->source_type ) {
 			return $this->stream_google_drive_file( $version, $content_type, $filename );
+		}
+
+		if ( 'source_object' === $version->source_type ) {
+			$opened = $this->linked_files()->open( $version );
+			if ( 'ok' !== $opened['state'] ) {
+				return Free_Library_Linked_File_Service::refusal( $opened['state'] );
+			}
+			return $this->stream_open_file( $opened['handle'], $opened['size'], $content_type, $filename );
 		}
 
 		return new WP_Error( 'unsupported_reader_source', __( 'This file source cannot be opened in the in-app reader yet.', 'free-library' ), array( 'status' => 415 ) );
@@ -474,6 +504,9 @@ class Free_Library_REST_Reader_Controller {
 				$parts[] = $content_hash;
 			}
 		}
+		if ( 'source_object' === ( $version->source_type ?? '' ) ) {
+			$parts[] = 'linked:' . $this->linked_state( $version )['key'];
+		}
 		$path     = $this->reader_source_path( $version );
 		$modified = null === $path ? false : filemtime( $path );
 		if ( false !== $modified ) {
@@ -502,7 +535,8 @@ class Free_Library_REST_Reader_Controller {
 
 	/**
 	 * Report the byte size the reader will receive, when it is known without a
-	 * provider call: an unencrypted local file or media-library attachment.
+	 * provider call: an unencrypted local file, media-library attachment or linked
+	 * file.
 	 * Drive uploads record no size, and encrypted files are sent decrypted.
 	 *
 	 * @param object $version Version row.
@@ -512,6 +546,9 @@ class Free_Library_REST_Reader_Controller {
 		if ( 1 === (int) ( $version->is_encrypted ?? 0 ) ) {
 			return null;
 		}
+		if ( 'source_object' === ( $version->source_type ?? '' ) ) {
+			return $this->linked_state( $version )['size'];
+		}
 		$path = $this->reader_source_path( $version );
 		if ( null === $path ) {
 			return null;
@@ -519,6 +556,32 @@ class Free_Library_REST_Reader_Controller {
 		$size = filesize( $path );
 
 		return false === $size ? null : (int) $size;
+	}
+
+	/**
+	 * The service for files that stay in their source.
+	 *
+	 * @return Free_Library_Linked_File_Service
+	 */
+	private function linked_files() {
+		if ( null === $this->linked_files ) {
+			$this->linked_files = new Free_Library_Linked_File_Service();
+		}
+		return $this->linked_files;
+	}
+
+	/**
+	 * Look at a linked file once for the response being built.
+	 *
+	 * @param object $version Version row.
+	 * @return array{state:string,size:int|null,key:string}
+	 */
+	private function linked_state( $version ) {
+		$id = (int) $version->id;
+		if ( ! isset( $this->linked_states[ $id ] ) ) {
+			$this->linked_states[ $id ] = $this->linked_files()->inspect( $version );
+		}
+		return $this->linked_states[ $id ];
 	}
 
 	/**
@@ -549,7 +612,7 @@ class Free_Library_REST_Reader_Controller {
 			'und'
 		);
 		$selected_language = $this->normalize_reader_language( $selected['language_code'], $item_language );
-		$supported_sources = array( 'local_file', 'media_library_id', 'google_drive' );
+		$supported_sources = array( 'local_file', 'media_library_id', 'google_drive', 'source_object' );
 		$choices           = array();
 		$admitted          = array();
 		$projection        = Free_Library_LMS_Projection_Classifier::classify( $item );
@@ -929,22 +992,36 @@ class Free_Library_REST_Reader_Controller {
 		if ( false === $file_size ) {
 			wp_die( esc_html__( 'File is not readable.', 'free-library' ), 500 );
 		}
+		$handle = fopen( $path, 'rb' );
+		if ( ! $handle ) {
+			wp_die( esc_html__( 'File is not readable.', 'free-library' ), 500 );
+		}
 
+		return $this->stream_open_file( $handle, (int) $file_size, $content_type, $filename );
+	}
+
+	/**
+	 * Stream an open file, honouring one byte range, and close it.
+	 *
+	 * @param resource $handle       Open read handle at the start of the file.
+	 * @param int      $file_size    Size of the file.
+	 * @param string   $content_type Response content type.
+	 * @param string   $filename     Response filename.
+	 * @return WP_Error Error returned when the file cannot be streamed.
+	 */
+	private function stream_open_file( $handle, $file_size, $content_type, $filename ) {
 		$range_header = isset( $_SERVER['HTTP_RANGE'] ) && is_string( $_SERVER['HTTP_RANGE'] )
 			? sanitize_text_field( wp_unslash( $_SERVER['HTTP_RANGE'] ) )
 			: '';
-		$range        = $this->parse_reader_range( $range_header, (int) $file_size );
+		$range        = $this->parse_reader_range( $range_header, $file_size );
 		if ( 416 === $range['status'] ) {
-			$this->send_reader_range_error( $content_type, $filename, (int) $file_size );
+			fclose( $handle );
+			$this->send_reader_range_error( $content_type, $filename, $file_size );
 		}
 
 		$length = $range['end'] - $range['start'] + 1;
 		if ( 200 === $range['status'] && 0 === $file_size ) {
 			$length = 0;
-		}
-		$handle = fopen( $path, 'rb' );
-		if ( ! $handle ) {
-			wp_die( esc_html__( 'File is not readable.', 'free-library' ), 500 );
 		}
 
 		if ( $range['start'] > 0 && 0 !== fseek( $handle, $range['start'] ) ) {

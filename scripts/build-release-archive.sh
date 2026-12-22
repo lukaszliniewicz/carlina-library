@@ -317,6 +317,7 @@ REQUIRED_ENTRIES=(
 	'free-library/includes/core/class-free-library-managed-copy-job-child-composer.php'
 	'free-library/bin/managed-copy-job-child.php'
 	'free-library/includes/core/class-free-library-source-link-store.php'
+	'free-library/includes/services/class-free-library-linked-file-service.php'
 	'free-library/includes/core/class-free-library-title-text.php'
 	'free-library/includes/core/class-free-library-source-work-grouper.php'
 	'free-library/includes/core/class-free-library-catalogue-work-matcher.php'

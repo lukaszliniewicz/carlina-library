@@ -28,7 +28,7 @@ final class Free_Library_LMS_Reader_Preview_Service {
 		if ( is_wp_error( $toc ) ) {
 			return $toc;
 		}
-		if ( ! in_array( $toc['format'], array( 'pdf', 'epub' ), true ) || ! in_array( (string) $version->source_type, array( 'local_file', 'media_library_id', 'google_drive' ), true ) ) {
+		if ( ! in_array( $toc['format'], array( 'pdf', 'epub' ), true ) || ! in_array( (string) $version->source_type, array( 'local_file', 'media_library_id', 'google_drive', 'source_object' ), true ) ) {
 			return new WP_Error( 'reader_preview_format_unsupported', __( 'The working reader format is unavailable.', 'free-library' ), array( 'status' => 415 ) );
 		}
 		$fresh = $navigation->authorize_working_version( $version_id, $course_id );

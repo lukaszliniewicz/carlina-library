@@ -537,6 +537,8 @@ final class Free_Library_Local_Mount_Source implements Free_Library_Catalogue_So
 	 * @param array<string,int> $stat Normalized file-stat fields to fingerprint.
 	 */
 	private static function stat_fingerprint( array $stat ): ?string {
+		// The device number of a network or stacked file system changes at each mount.
+		unset( $stat['dev'] );
 		$encoded = Free_Library_Source_Canonical_JSON::encode( $stat );
 		return 'accepted' === ( $encoded['state'] ?? null ) && is_string( $encoded['payload'] ?? null ) ? hash( 'sha256', $encoded['payload'] ) : null;
 	}

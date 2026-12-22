@@ -683,6 +683,8 @@ final class Free_Library_Local_Mount_Import_Reader {
 	 * @phpstan-param array<string,int> $stat
 	 */
 	private static function stat_fingerprint( array $stat ): ?string {
+		// The device number of a network or stacked file system changes at each mount.
+		unset( $stat['dev'] );
 		$encoded = Free_Library_Source_Canonical_JSON::encode( $stat );
 		return 'accepted' === ( $encoded['state'] ?? null ) && self::valid_fingerprint( $encoded['fingerprint'] ?? null ) ? hash( 'sha256', (string) $encoded['payload'] ) : null;
 	}

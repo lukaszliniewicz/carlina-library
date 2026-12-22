@@ -27,7 +27,6 @@ function local_mount_import_reader_uuid(int $seed = 0): string
 function local_mount_import_reader_stat_fingerprint(array $stat): string
 {
     $canonical = array(
-        'dev' => $stat['dev'],
         'ino' => $stat['ino'],
         'mode' => $stat['mode'],
         'size' => $stat['size'],

@@ -25,7 +25,8 @@ function source_analyzer_uuid(int $seed = 1): string
 
 function source_analyzer_stat_fingerprint(array $stat): string
 {
-    $stat = array('dev' => $stat['dev'], 'ino' => $stat['ino'], 'mode' => $stat['mode'], 'size' => $stat['size'], 'mtime' => $stat['mtime']);
+    // The device number changes at each mount, so the fingerprint leaves it out.
+    $stat = array('ino' => $stat['ino'], 'mode' => $stat['mode'], 'size' => $stat['size'], 'mtime' => $stat['mtime']);
     $encoded = Free_Library_Source_Canonical_JSON::encode($stat);
     source_analyzer_assert('accepted' === $encoded['state'], 'The filesystem stat must be canonical.');
     return hash('sha256', (string) $encoded['payload']);

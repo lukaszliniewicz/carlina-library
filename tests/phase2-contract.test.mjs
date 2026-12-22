@@ -807,7 +807,7 @@ test('Free Library offers an explicit multi-file reader choice and a quiet in-re
     assert.match(controller, /'available_versions'\s*=>\s*\$available_versions/);
     assert.match(
         controller,
-        /\$supported_sources = array\( 'local_file', 'media_library_id', 'google_drive' \)/,
+        /\$supported_sources = array\( 'local_file', 'media_library_id', 'google_drive', 'source_object' \)/,
     );
     assert.doesNotMatch(
         controller.slice(

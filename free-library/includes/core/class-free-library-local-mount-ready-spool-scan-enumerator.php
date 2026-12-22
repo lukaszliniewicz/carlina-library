@@ -723,7 +723,6 @@ final class Free_Library_Local_Mount_Ready_Spool_Scan_Enumerator {
 		}
 		$encoded = Free_Library_Source_Canonical_JSON::encode(
 			array(
-				'dev'   => $stat['dev'],
 				'ino'   => $stat['ino'],
 				'mode'  => $stat['mode'],
 				'size'  => $stat['size'],

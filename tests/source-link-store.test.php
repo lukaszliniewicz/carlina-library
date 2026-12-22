@@ -23,6 +23,10 @@ function source_link_store_same( $expected, $actual, string $message ): void {
 	source_link_store_assert( $expected === $actual, $message . ' (expected ' . var_export( $expected, true ) . ', got ' . var_export( $actual, true ) . ')' );
 }
 
+function get_option( $name, $default = false ) {
+	return $GLOBALS['source_link_store_options'][ $name ] ?? $default;
+}
+
 /** A deterministic stateful wpdb double for the current link-store SQL. */
 final class Source_Link_Store_Fake_WPDB {
 	public $prefix = 'wp_';
@@ -38,6 +42,8 @@ final class Source_Link_Store_Fake_WPDB {
 	public $replace_event_on_commit = null;
 	public $fail_rollback = '';
 	public $rollback_count = 0;
+	public $tables_missing = false;
+	public $fail_delete = false;
 
 	private $snapshot = null;
 	private $prepared = array();
@@ -142,6 +148,20 @@ final class Source_Link_Store_Fake_WPDB {
 			$this->fail_next_write = null;
 			return 0;
 		}
+		if ( 0 === strpos( $sql, 'DELETE FROM wp_free_library_source_link' ) ) {
+			if ( $this->fail_delete && 0 === strpos( $sql, 'DELETE FROM wp_free_library_source_links' ) ) {
+				$this->last_error = 'delete failed';
+				return false;
+			}
+			$links = array_filter( $this->links, static function ( array $row ) use ( $args ): bool { return in_array( $row['item_version_id'], $args, true ); } );
+			if ( false !== strpos( $sql, 'source_link_events' ) ) {
+				$this->events = array_filter( $this->events, static function ( array $row ) use ( $links ): bool { return ! isset( $links[ $row['link_id'] ] ); } );
+			} else {
+				$this->links = array_diff_key( $this->links, $links );
+			}
+			++$this->write_count;
+			return count( $links );
+		}
 		if ( 'link_insert' === $which ) {
 			foreach ( $this->links as $row ) {
 				if ( $row['item_version_id'] === (int) $args[2] || $row['link_uuid'] === $args[0] ) {
@@ -234,6 +254,9 @@ final class Source_Link_Store_Fake_WPDB {
 		}
 		$sql  = $prepared['query'];
 		$args = $prepared['args'];
+		if ( false !== strpos( $sql, 'SELECT o.locator_ref, s.source_uuid' ) ) {
+			return (int) $args[1] === ( $this->objects[ (int) $args[0] ]['source_id'] ?? null ) ? array( 'locator_ref' => 'books/a.pdf', 'source_uuid' => '00000000-0000-4000-8000-000000000009' ) : null;
+		}
 		if ( false !== strpos( $sql, 'FROM wp_free_library_source_objects WHERE id = %d' ) ) {
 			$object = $this->objects[ (int) $args[0] ] ?? null;
 			return is_array( $object ) ? $object : null;
@@ -267,6 +290,9 @@ final class Source_Link_Store_Fake_WPDB {
 		$sql  = $prepared['query'];
 		$args = $prepared['args'];
 		$rows = array();
+		if ( 'SHOW TABLES LIKE %s' === $sql ) {
+			return $this->tables_missing ? array() : array( array( 'table' => $args[0] ) );
+		}
 		if ( false !== strpos( $sql, 'FROM wp_free_library_source_links WHERE' ) ) {
 			$column = false !== strpos( $sql, 'WHERE source_object_id = %d' ) ? 'source_object_id' : 'source_id';
 			$state  = false !== strpos( $sql, 'AND link_state = %s' ) ? $args[1] : null;
@@ -695,5 +721,38 @@ source_link_store_same( 'invalid_request', $hold_extra['reason_code'], 'hold ref
 $repoint_without_reason = $repoint( $link_uuid, 9, 101, $evidence( 4 ) );
 unset( $repoint_without_reason['reason_code'] );
 source_link_store_same( 'invalid_request', $store->repoint( $repoint_without_reason )['reason_code'], 'repoint requires its reason code' );
+
+// Where a linked file lives.
+$where_db = new Source_Link_Store_Fake_WPDB();
+$where_db->seed_object( 100, 5, 3 );
+$where_db->seed_object( 101, 5, 3 );
+$where_store = $make_store( $where_db );
+$first       = $where_store->create( array( 'item_id' => 1, 'item_version_id' => 1, 'source_id' => 5, 'source_object_id' => 100, 'link_mode' => 'in_place', 'evidence' => $evidence( 3 ), 'actor' => 7 ) );
+$second      = $where_store->create( array( 'item_id' => 1, 'item_version_id' => 2, 'source_id' => 5, 'source_object_id' => 101, 'link_mode' => 'in_place', 'evidence' => $evidence( 3 ), 'actor' => 7 ) );
+$located     = $where_store->read_location( array( 'link_uuid' => $first['link']['link_uuid'] ) );
+source_link_store_same( array( 'ok', 'books/a.pdf', '00000000-0000-4000-8000-000000000009', 1 ), array( $located['state'], $located['locator'], $located['source_uuid'], $located['link']['item_version_id'] ), 'the location of a link is its object\'s locator and source' );
+source_link_store_same( 'not_found', $where_store->read_location( array( 'link_uuid' => '00000000-0000-4000-8000-000000000000' ) )['reason_code'], 'an unknown link has no location' );
+
+// Removing the links of deleted versions.
+$GLOBALS['source_link_store_options'] = array();
+source_link_store_same( true, $where_store->remove_for_versions( array( 1 ) ), 'where the source tables were never installed there is nothing to remove' );
+source_link_store_same( 2, count( $where_db->links ), 'and nothing is queried away' );
+$GLOBALS['source_link_store_options'] = array( 'free_library_source_boundary_schema' => array( 'ready' ) );
+$where_db->tables_missing             = true;
+source_link_store_same( true, $where_store->remove_for_versions( array( 1 ) ), 'absent link tables hold no link' );
+source_link_store_same( 2, count( $where_db->links ), 'and nothing is deleted' );
+$where_db->tables_missing = false;
+$where_db->fail_delete    = true;
+source_link_store_same( false, $where_store->remove_for_versions( array( 1 ) ), 'a failed delete is reported' );
+source_link_store_same( array( 2, 2 ), array( count( $where_db->links ), count( $where_db->events ) ), 'and its own transaction is rolled back' );
+$where_db->fail_delete = false;
+source_link_store_same( true, $where_store->remove_for_versions( array( 1, '1', 0 ) ), 'the link of a deleted version is removed' );
+source_link_store_same( array( 1, 1 ), array( count( $where_db->links ), count( $where_db->events ) ), 'with its history and nobody else\'s' );
+source_link_store_same( false, $where_db->in_transaction, 'and committed' );
+$where_db->query( 'START TRANSACTION' );
+source_link_store_same( true, $where_store->remove_for_versions( array( 2 ) ), 'removal joins an open transaction' );
+source_link_store_same( true, $where_db->in_transaction, 'without completing it' );
+$where_db->query( 'ROLLBACK AND NO CHAIN NO RELEASE' );
+source_link_store_same( 1, count( $where_db->links ), 'so the caller\'s rollback keeps the link' );
 
 fwrite( STDOUT, "Stateful source link store contract tests passed.\n" );

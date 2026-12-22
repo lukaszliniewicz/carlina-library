@@ -1781,6 +1781,12 @@ $drifts = array(
 	),
 	array(
 		static function ( $db ) {
+				$db->versions[4]['source_type'] = 'source_object'; },
+		'media_version_linked_file',
+		409,
+	),
+	array(
+		static function ( $db ) {
 				$db->versions[4]['item_id'] = 0; },
 		'media_reference_source_changed',
 		409,

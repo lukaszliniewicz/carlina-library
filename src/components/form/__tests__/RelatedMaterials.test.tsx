@@ -148,3 +148,14 @@ describe('RelatedMaterials local_file and accessible controls', () => {
         expect(clear).toBeDefined();
     });
 });
+
+describe('RelatedMaterials linked files', () => {
+    it('shows where a linked file is read from instead of the source choice and uploader', async () => {
+        const material = localMaterial();
+        material.source_type = 'source_object';
+        await act(async () => root.render(<Fixture initial={[material]} />));
+        expect(mount.textContent).toContain('Read from a folder on the server');
+        expect(mount.querySelector('[data-file-uploader]')).toBeNull();
+        expect(mount.querySelector('select[id*="-source-"]')).toBeNull();
+    });
+});

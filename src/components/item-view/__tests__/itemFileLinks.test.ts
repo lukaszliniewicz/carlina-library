@@ -155,3 +155,13 @@ it.each([
 ])('contains malformed structural input without partially offering its files: %p', (value) => {
     expect(readItemFileLinks(value)).toEqual({ files: [], unavailable: true });
 });
+
+it('offers a linked file for reading and download like a stored one', () => {
+    const result = readItemFileLinks({
+        assets: [file({ source_type: 'source_object', file_type: 'application/pdf' })],
+    });
+    expect(result.unavailable).toBe(false);
+    expect(result.files).toEqual([
+        expect.objectContaining({ kind: 'download', external: false, readerFormat: 'PDF' }),
+    ]);
+});

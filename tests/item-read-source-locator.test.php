@@ -114,6 +114,14 @@ $versions = array(
 	),
 	source_locator_version(
 		array(
+			'id'           => 3108,
+			'source_type'  => 'source_object',
+			'source_value' => '00000000-0000-4000-8000-00000000f11e',
+			'version_role' => 'dub',
+		)
+	),
+	source_locator_version(
+		array(
 			'id'           => 3103,
 			'file_type'    => 'pdf',
 			'source_type'  => 'media_library_id',
@@ -218,10 +226,12 @@ foreach ( array( 'signed out' => false, 'a member' => true ) as $who => $member 
 	foreach ( array( '1DriveLocatorSecret0123456789abcd', 'locator-secret', '"4242"' ) as $secret ) {
 		source_locator_assert( false === strpos( $json, $secret ), $who . ': a file delivered through the download route is not named anywhere: ' . $secret );
 	}
+	source_locator_assert( isset( $values[3108] ) && array( '' ) === array_unique( $values[3108] ) && false === strpos( $json, '00000000f11e' ), $who . ': a linked file\'s link is named nowhere' );
 	$urls = array();
 	foreach ( (array) ( $response['versions'] ?? array() ) as $row ) {
 		$urls[ (int) $row['id'] ] = (string) $row['url'];
 	}
+	source_locator_assert( 0 === strpos( $urls[3108] ?? '', 'https://library.invalid/wp-json/free-library/v1/downloads/version/3108' ) && in_array( 3108, array_map( 'intval', array_column( $response['assets'], 'id' ) ), true ), $who . ': a linked file is offered through the download route' );
 	source_locator_assert(
 		0 === strpos( $urls[3101] ?? '', 'https://library.invalid/wp-json/free-library/v1/downloads/version/3101' )
 			&& 0 === strpos( $urls[3102] ?? '', 'https://library.invalid/wp-json/free-library/v1/downloads/version/3102' ),
