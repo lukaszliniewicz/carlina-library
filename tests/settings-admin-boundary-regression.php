@@ -163,7 +163,7 @@ function home_url( string $path = '' ): string {
 }
 
 /**
- * Add parameters to an address without any.
+ * Set parameters of an address.
  *
  * @param array<string,string>|string $key Parameters, or the name of one.
  * @param string                      $value Address, or the value of the one.
@@ -171,7 +171,38 @@ function home_url( string $path = '' ): string {
  * @return string
  */
 function add_query_arg( array|string $key, string $value, string $url = '' ): string {
-	return is_array( $key ) ? $value . '?' . http_build_query( $key ) : $url . '&' . $key . '=' . $value;
+	list( $base, $query ) = explode( '?', is_array( $key ) ? $value : $url, 2 ) + array( 1 => '' );
+	parse_str( $query, $given );
+	return $base . '?' . http_build_query( array_replace( $given, is_array( $key ) ? $key : array( $key => $value ) ) );
+}
+
+/**
+ * Nobody is signed in.
+ *
+ * @return bool
+ */
+function is_user_logged_in(): bool {
+	return false;
+}
+
+/**
+ * Mark the address that a sign-in leads on to.
+ *
+ * @param string $redirect Address.
+ * @return string
+ */
+function wp_login_url( string $redirect ): string {
+	return 'login:' . $redirect;
+}
+
+/**
+ * End the request with its redirect.
+ *
+ * @param string $location Address.
+ * @throws RuntimeException Always, with the address.
+ */
+function wp_safe_redirect( string $location ): void {
+	throw new RuntimeException( $location ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Test only.
 }
 
 /**
@@ -239,6 +270,25 @@ settings_admin_assert( array() === $settings->plugin_settings_link( array(), 'ot
 $GLOBALS['settings_admin_manage_options'] = false;
 settings_admin_assert( array() === $settings->plugin_settings_link( array(), $own ), 'only an administrator gets a link' );
 $GLOBALS['settings_admin_manage_options'] = true;
+
+// Whoever has to sign in first arrives at the screen that was asked for.
+foreach ( array(
+	array( array(), 'tab=settings' ),
+	array( array( 'section' => 'setup' ), 'tab=settings&section=setup' ),
+	array( array( 'tab' => 'sources' ), 'tab=sources' ),
+	array( array( 'section' => array( 'setup' ) ), 'tab=settings' ),
+	array( array( 'section' => 'set"up&x=1' ), 'tab=settings&section=setupx1' ),
+) as list( $asked, $query ) ) {
+	$_GET = array( 'free_library_manage' => '1' ) + $asked;
+	try {
+		$settings->render_frontend_management();
+		$target = '';
+	} catch ( RuntimeException $redirect ) {
+		$target = $redirect->getMessage();
+	}
+	settings_admin_assert( 'login:https://library.example/?free_library_manage=1&' . $query === $target, 'the sign-in leads on to ' . $query );
+}
+$_GET = array();
 
 // The class is an entry/transport owner; it no longer contains a second form/writer.
 $expected_methods = array( '__construct', 'consume_frontend_notice', 'consume_settings_notice', 'frontend_url', 'handle_google_oauth_migration', 'instance', 'normalize_admin_notice', 'plugin_settings_link', 'queue_admin_notice', 'redirect_legacy_settings', 'render_frontend_management', 'schedule_rewrite_flush' );

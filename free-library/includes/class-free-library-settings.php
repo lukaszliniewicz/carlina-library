@@ -149,11 +149,16 @@ class Free_Library_Settings {
 			}
 			return;
 		}
-        // phpcs:enable WordPress.Security.NonceVerification.Recommended
 		if ( ! is_user_logged_in() ) {
-			wp_safe_redirect( wp_login_url( self::frontend_url() ) );
+			$asked = self::frontend_url();
+			foreach ( array( 'tab', 'section' ) as $part ) {
+				$value = isset( $_GET[ $part ] ) && is_string( $_GET[ $part ] ) ? sanitize_key( $_GET[ $part ] ) : '';
+				$asked = '' === $value ? $asked : add_query_arg( $part, $value, $asked );
+			}
+			wp_safe_redirect( wp_login_url( $asked ) );
 			exit;
 		}
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You do not have permission to manage Free Library settings.', 'free-library' ), '', array( 'response' => 403 ) );
 		}
