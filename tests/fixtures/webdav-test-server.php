@@ -33,6 +33,16 @@ if ( 'redirect' === $name ) {
 	header( 'Location: /dav/files/u/elsewhere', true, 302 );
 	return true;
 }
+// As Apache does for a folder asked for without its slash.
+if ( 'slashed' === $name && ! str_ends_with( $path, '/' ) ) {
+	header( 'Location: ' . $path . '/', true, 301 );
+	return true;
+}
+if ( 'slashed' === $name || 'no-self' === $name ) {
+	dav_start();
+	echo 'slashed' === $name ? dav_entry( $path, true ) : '', dav_entry( rtrim( $path, '/' ) . '/one.pdf', false ), '</d:multistatus>';
+	return true;
+}
 if ( 'slow' === $name ) {
 	http_response_code( 'PROPFIND' === $method ? 207 : 200 );
 	header( 'Content-Length: 1000' );

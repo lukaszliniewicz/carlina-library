@@ -82,6 +82,10 @@ connector_same( array( 'sub', true, 'external' ), array( $list( '' )[1][0]['path
 connector_same( 'root', trim( $client->stat( '' )['entry']['etag'], '"' ), 'The root can be read.' );
 connector_same( 'sub', $client->stat( 'sub' )['entry']['name'], 'A folder can be read.' );
 connector_same( 'not_found', $list( 'plain' )[0]['state'], 'A file is not a folder.' );
+connector_same( array( 'ok', 'slashed/one.pdf' ), array( $list( 'slashed' )[0]['state'], $list( 'slashed' )[1][0]['path'] ), 'A folder is listed under its address with a slash.' );
+connector_same( true, $client->stat( 'slashed' )['entry']['is_folder'], 'And found where only that address answers.' );
+connector_same( 'malformed', $client->stat( 'redirect' )['state'], 'No other redirect is followed.' );
+connector_same( 'malformed', $list( 'no-self' )[0]['state'], 'A listing that leaves out the folder itself is not one of it.' );
 
 // Ranges.
 $read = static function ( string $path, int $offset, int $length, string $etag = '"file"' ) use ( $client ): array {

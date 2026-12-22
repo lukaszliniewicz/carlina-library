@@ -89,8 +89,8 @@ release has no screen or command that does so.
 
 Requests require HTTPS and follow no redirects (one, within the same origin,
 when a login starts). A server on a private network must be listed in
-`CARLINA_LIBRARY_ALLOWED_HOSTS`, and storing a credential needs
-`CARLINA_LIBRARY_SECRETS_KEY`, both in `wp-config.php`.
+`CARLINA_LIBRARY_ALLOWED_HOSTS` (an array, or hosts with commas between them), and
+storing a credential needs `CARLINA_LIBRARY_SECRETS_KEY`, both in `wp-config.php`.
 
 ## Host services, not third parties
 

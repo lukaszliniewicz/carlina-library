@@ -124,11 +124,9 @@ final class Free_Library_Source_Egress {
 	 */
 	private function is_listed( string $bracketed, string $host, int $port ): bool {
 		$listed = defined( self::ALLOWED_HOSTS ) ? constant( self::ALLOWED_HOSTS ) : array();
-		if ( ! is_array( $listed ) ) {
-			return false;
-		}
-		foreach ( $listed as $entry ) {
-			if ( is_string( $entry ) && in_array( strtolower( $entry ), array( $host, $bracketed, $bracketed . ':' . $port ), true ) ) {
+		// One host, or several with commas, may be a plain string.
+		foreach ( is_string( $listed ) ? explode( ',', $listed ) : (array) $listed as $entry ) {
+			if ( is_string( $entry ) && in_array( strtolower( trim( $entry ) ), array( $host, $bracketed, $bracketed . ':' . $port ), true ) ) {
 				return true;
 			}
 		}

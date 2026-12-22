@@ -127,9 +127,9 @@ final class Free_Library_WebDAV_Client {
 		if ( 'ok' !== $result['state'] ) {
 			return $result;
 		}
-		// What was a folder is a file now.
-		if ( false === $folder ) {
-			return $this->result( 'not_found' );
+		// What was a folder is a file now, or the answer is of something else.
+		if ( true !== $folder ) {
+			return $this->result( false === $folder ? 'not_found' : 'malformed' );
 		}
 		return array(
 			'state'   => 'ok',
@@ -334,21 +334,27 @@ final class Free_Library_WebDAV_Client {
 			return $this->result( 'unreachable', 'temporary_file' );
 		}
 		try {
-			$answer = $this->http->request(
-				'PROPFIND',
-				$this->url( $path ),
-				array(
-					'headers'   => array(
-						'Authorization' => $this->authorization,
-						'Depth'         => (string) $depth,
-						'Content-Type'  => 'application/xml; charset=utf-8',
-					),
-					'body'      => self::PROPERTIES,
-					'timeout'   => 120,
-					'max_bytes' => self::MAXIMUM_LISTING_BYTES,
-					'to_file'   => $file,
-				)
-			);
+			// Apache redirects a folder asked for without the slash at its end. Only a stat may not know that it is one.
+			foreach ( 0 === $depth && '' !== $path ? array( '', '/' ) : array( '' === $path ? '' : '/' ) as $slash ) {
+				$answer = $this->http->request(
+					'PROPFIND',
+					$this->url( $path ) . $slash,
+					array(
+						'headers'   => array(
+							'Authorization' => $this->authorization,
+							'Depth'         => (string) $depth,
+							'Content-Type'  => 'application/xml; charset=utf-8',
+						),
+						'body'      => self::PROPERTIES,
+						'timeout'   => 120,
+						'max_bytes' => self::MAXIMUM_LISTING_BYTES,
+						'to_file'   => $file,
+					)
+				);
+				if ( 'answered' !== $answer['state'] || ! in_array( $answer['status'], array( 301, 302, 307, 308 ), true ) ) {
+					break;
+				}
+			}
 			if ( 'answered' !== $answer['state'] ) {
 				return $this->transport_failure( $answer );
 			}

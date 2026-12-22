@@ -9,7 +9,7 @@ require __DIR__ . '/fixtures/source-connector-bootstrap.php';
 require dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-source-http.php';
 
 // Names that no DNS knows: a request can only arrive if its address is pinned.
-define( 'CARLINA_LIBRARY_ALLOWED_HOSTS', array( 'pinned.invalid', 'localhost' ) );
+define( 'CARLINA_LIBRARY_ALLOWED_HOSTS', 'pinned.invalid, localhost' );
 $http = new Free_Library_Source_HTTP( new Free_Library_Source_Egress( static fn( string $host ) => array( '127.0.0.1' ) ) );
 
 if ( '--without-curl' === ( $argv[1] ?? '' ) ) {
