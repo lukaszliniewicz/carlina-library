@@ -486,7 +486,7 @@ final class Free_Library_Source_Draft_Service {
 			return self::retry( 'read_failed' );
 		}
 		if ( null === $item ) {
-			return $this->reopen( $work['id'] );
+			return $this->reopen( $work['id'], $item_id );
 		}
 		$versions = $store->versions( $item_id );
 		if ( null === $versions ) {
@@ -528,7 +528,7 @@ final class Free_Library_Source_Draft_Service {
 		if ( 'done' === ( $progress['cover'] ?? null ) ) {
 			call_user_func( $this->ports['discard'], self::cover_paths( $item_id, $item ) );
 		}
-		return $this->reopen( $work['id'] );
+		return $this->reopen( $work['id'], $item_id );
 	}
 
 	/**
@@ -571,17 +571,19 @@ final class Free_Library_Source_Draft_Service {
 	 * Open a taken-back proposal again.
 	 *
 	 * @param int $reservation_id Reservation.
+	 * @param int $gone           Item that is deleted, or zero when it stays.
 	 * @return array{state:'done'|'skipped'|'retry',reason:string}
 	 */
-	private function reopen( int $reservation_id ): array {
+	private function reopen( int $reservation_id, int $gone = 0 ): array {
 		return $this->settle(
 			$reservation_id,
 			'withdrawing',
-			function ( array $work ): bool {
+			function ( array $work ) use ( $gone ): bool {
 				$store = $this->ports['store'];
 				return $store->save_reservation( $work['id'], 'returned', 0, array() )
 					&& $store->save_proposal( $work['proposal']['id'], 'open' )
-					&& $store->regroup( $work['proposal']['id'] );
+					&& $store->regroup( $work['proposal']['id'] )
+					&& ( 0 === $gone || $store->forget_match( $gone ) );
 			}
 		);
 	}

@@ -235,7 +235,7 @@ final class Free_Library_Source_Apply_Store {
 	 * Move a proposal on, with a new kind and payload where the catalogue now has the work.
 	 *
 	 * @param int                      $proposal_id Proposal.
-	 * @param string                   $state       applied or open.
+	 * @param string                   $state       applied, open or deferred.
 	 * @param array<string,mixed>|null $payload     New payload with its edits, or null to keep it.
 	 * @param string|null              $kind        New kind with the payload.
 	 */
@@ -268,6 +268,42 @@ final class Free_Library_Source_Apply_Store {
 			"UPDATE {$this->table_prefix}source_object_analyses SET needs_grouping = 1 WHERE source_object_id IN (SELECT source_object_id FROM {$this->table_prefix}source_proposal_objects WHERE proposal_id = %d AND object_role = 'file')",
 			array( $proposal_id )
 		);
+	}
+
+	/**
+	 * Forget an item that is gone as a match: a work that was known by it alone is new again.
+	 *
+	 * @param int $item_id Item.
+	 */
+	public function forget_match( int $item_id ): bool {
+		$lock = $this->in_transaction ? ' FOR UPDATE' : '';
+		// Quotes inside a title are escaped in a payload, so only a match reads like this.
+		$rows = $this->rows( "SELECT id, proposal_state, payload FROM {$this->table_prefix}source_proposals WHERE proposal_kind = 'known_work' AND proposal_state IN ('open', 'deferred') AND INSTR(payload, %s) > 0 ORDER BY id ASC{$lock}", array( '{"item_id":' . $item_id . ',' ) );
+		if ( null === $rows ) {
+			return false;
+		}
+		foreach ( $rows as $row ) {
+			$payload = json_decode( (string) $row['payload'], true );
+			if ( ! is_array( $payload ) || ! is_array( $payload['matches'] ?? null ) ) {
+				return false;
+			}
+			$payload['matches'] = array_values(
+				array_filter(
+					$payload['matches'],
+					static function ( array $item ) use ( $item_id ): bool {
+						return $item_id !== (int) $item['item_id'];
+					}
+				)
+			);
+			$new                = array() === $payload['matches'];
+			if ( ! $this->save_proposal( (int) $row['id'], (string) $row['proposal_state'], $payload, $new ? 'new_work' : 'known_work' ) ) {
+				return false;
+			}
+			if ( $new && null === $this->write( "UPDATE {$this->table_prefix}source_apply_reservations SET progress = '{}' WHERE proposal_id = %d AND reservation_state = 'returned'", array( (int) $row['id'] ) ) ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/** Start the transaction of one work. */

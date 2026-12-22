@@ -29,7 +29,8 @@ interrupted, and the person has to be able to undo a run that went wrong.
    out; the draft stands without it.
 5. **Taking back deletes only what nobody touched**: a draft at the revision the job left it, with no other file and no
    part under it. The cover the job made goes with it, with the sizes derived from it. For files added to an existing
-   item only those versions are removed. Source files are never touched. Authors that a draft created stay.
+   item only those versions are removed. Source files are never touched. Authors that a draft created stay. A work that
+   the catalogue had only through that draft is new again, in the same transaction.
 6. **Nobody is told.** Creating drafts sends no activity post, notification, mail or webhook.
 7. **A paused source does not stop the job**, as every file is checked for itself. A pause, a resume and a scan queue
    the job again, because the runner sets aside a job queued for an earlier configuration.

@@ -576,6 +576,14 @@ foreach ( array( 'open', 'deferred', 'accepted', 'applied', 'superseded' ) as $s
 	$world->db->exec( "UPDATE wp_free_library_source_proposals SET proposal_state = '{$state}'" );
 	proposal_store_same( 'superseded' === $state ? 1 : 0, $flag( $world ), "a book of an {$state} proposal" );
 }
+foreach ( array( 'is still there' => 0, 'is gone' => 1 ) as $label => $stale ) {
+	$world = new Proposal_Store_World();
+	$world->file( 1, 'books/x.pdf' );
+	$world->counted();
+	$world->db->exec( 'INSERT INTO wp_free_library_items (id) VALUES (' . ( $stale ? 951 : 95 ) . ')' );
+	$world->db->exec( "UPDATE wp_free_library_source_proposals SET proposal_kind = 'known_work', payload = REPLACE( payload, '\"matches\":[]', '\"matches\":[{\"item_id\":95,\"reason\":\"isbn\"}]' )" );
+	proposal_store_same( $stale, $flag( $world ), "a known work whose item {$label}" );
+}
 $world = $seeded();
 $world->db->exec( "UPDATE wp_free_library_source_proposal_objects SET object_role = 'metadata' WHERE source_object_id = 1" );
 proposal_store_same( 1, $flag( $world ), 'a book that is in a proposal only as something else is stale' );

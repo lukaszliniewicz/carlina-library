@@ -515,6 +515,23 @@ proposal_store_same( array( 1, 'returned', 'known_now', 'open', 'known_work', ar
 $two = $world->accept( 'Other Copy' );
 $world->run( $two );
 proposal_store_same( 2, count( $world->writer->created ), 'a known work is made when it is named' );
+// Known by a draft that is taken back, a work is new again; one that is known by another item too stays known.
+$world = new Draft_World();
+$world->file( 1, 'books/a.epub', 'One Copy', array(), $numbered );
+$world->file( 2, 'other/b.pdf', 'Other Copy', array(), $numbered );
+$world->file( 3, 'third/c.pdf', 'Third Copy', array(), $numbered );
+$world->review->scan();
+$one   = $world->accept( 'One Copy' );
+$two   = $world->accept( 'Other Copy' );
+$three = $world->accept( 'Third Copy' );
+array_map( array( $world, 'run' ), array( $one, $two, $three ) );
+$world->db->exec( "UPDATE wp_free_library_source_proposals SET payload = REPLACE(payload, '\"matches\":[{', '\"matches\":[{\"item_id\":50,\"reason\":\"isbn\"},{') WHERE id = (SELECT proposal_id FROM wp_free_library_source_apply_reservations WHERE id = {$three})" );
+$world->take_back( 'One Copy' );
+proposal_store_same( 'done', $world->run( $one )['state'], 'the draft both were known by is taken back' );
+$freed = $world->reservation( $two );
+$kept  = $world->reservation( $three );
+proposal_store_same( array( 'open', 'new_work', array(), 'returned', array() ), array( $freed['proposal'], $freed['kind'], $freed['payload']['matches'], $freed['state'], $freed['progress'] ), 'what was known by it alone is new again, without the reason' );
+proposal_store_same( array( 'known_work', array( array( 'item_id' => 50, 'reason' => 'isbn' ) ), array( 'reason' => 'known_now' ) ), array( $kept['kind'], $kept['payload']['matches'], $kept['progress'] ), 'what another item is known by stays known' );
 
 // The person's correction is what is matched and written; a title alone is no match.
 $world = new Draft_World();
