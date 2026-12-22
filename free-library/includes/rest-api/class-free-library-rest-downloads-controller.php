@@ -679,7 +679,8 @@ class Free_Library_REST_Downloads_Controller {
 		$end    = $range['end'];
 		$status = $range['status'];
 
-		$length  = $end - $start + 1;
+		// An empty file has no last byte to count to.
+		$length  = $size > 0 ? $end - $start + 1 : 0;
 		$headers = $this->send_download_headers( $content_type, $filename, $length, $status, $start, $end, $size );
 		if ( is_wp_error( $headers ) ) {
 			return $headers;

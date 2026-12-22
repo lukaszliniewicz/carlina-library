@@ -1002,6 +1002,10 @@ function uploads_media_delivery_linked( $state = 'ok' ) {
 	$fixture->link['item_version_id'] = 91;
 	if ( 'changed' === $state ) {
 		$fixture->write( 'other bytes', 1700000900 );
+	} elseif ( 'empty' === $state ) {
+		$fixture->write( '' );
+		$fixture->accept();
+		$fixture->link['item_version_id'] = 91;
 	} elseif ( 'missing' === $state ) {
 		unlink( $fixture->path() );
 	} elseif ( 'unavailable' === $state ) {
@@ -1120,7 +1124,7 @@ if ( '--delivery' === ( $argv[1] ?? '' ) ) {
 	if ( '' !== $range ) {
 		$_SERVER['HTTP_RANGE'] = $range;
 	}
-	$delivery_controller = 'linked' === $source ? uploads_media_delivery_linked()[0] : new Free_Library_REST_Uploads_Controller();
+	$delivery_controller = str_starts_with( $source, 'linked' ) ? uploads_media_delivery_linked( 'linked-empty' === $source ? 'empty' : 'ok' )[0] : new Free_Library_REST_Uploads_Controller();
 	register_shutdown_function(
 		static function () {
 			if ( '' !== $GLOBALS['uploads_media_delivery_redirect'] ) {
@@ -2402,6 +2406,8 @@ foreach (
 ) {
 	uploads_media_delivery_assert( $expected === uploads_media_delivery_run_child( array( '--delivery', $root, 'linked', '0', $method, $range ) ), 'download-linked-' . $label );
 }
+uploads_media_delivery_assert( '|status:200' === uploads_media_delivery_run_child( array( '--delivery', $root, 'linked-empty', '0', 'GET', '' ) ), 'download-linked-empty-file' );
+uploads_media_delivery_assert( '|status:416' === uploads_media_delivery_run_child( array( '--delivery', $root, 'linked-empty', '0', 'GET', 'bytes=0-0' ) ), 'download-linked-empty-file-has-no-range' );
 $linked_request = new Uploads_Media_Delivery_Request( array( 'type' => 'version', 'id' => 91 ) );
 foreach ( array( 'changed' => array( 'library_file_changed', 409 ), 'missing' => array( 'library_file_missing', 404 ), 'unavailable' => array( 'library_file_unavailable', 503 ) ) as $state => list( $code, $status ) ) {
 	uploads_media_delivery_reset( $root );

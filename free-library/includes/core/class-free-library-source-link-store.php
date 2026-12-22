@@ -337,8 +337,9 @@ final class Free_Library_Source_Link_Store {
 		if ( null === $tables || $this->rollback_unconfirmed ) {
 			return false;
 		}
-		// A schema in mid-migration may not have the link tables yet.
-		$present = $this->rows( 'SHOW TABLES LIKE %s', array( addcslashes( $tables['links'], '_%\\' ) ) );
+		// A schema in mid-migration may lack the link tables. The one of the events
+		// is made last, and no link is written before it is there.
+		$present = $this->rows( 'SHOW TABLES LIKE %s', array( addcslashes( $tables['events'], '_%\\' ) ) );
 		if ( null === $present || array() === $present ) {
 			return null !== $present;
 		}

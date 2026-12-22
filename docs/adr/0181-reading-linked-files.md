@@ -34,7 +34,8 @@ longer matches its accepted evidence, and a fingerprint that means the same thin
 
 ## Consequences
 
-- A file changed without any change of size, modification time or inode is not noticed until a scan reads it.
+- A file whose content changes while its size, modification time and inode stay the same is not noticed, neither when it
+  is read nor by a scan. It takes a program that writes into the file and then puts the old time back.
 - The first request for a touched file reads it whole. A file that cannot be hashed within the reader's time limit and
   was accepted with a full hash is unavailable until a scan or a person accepts it again.
 - Server folders scanned before this change carry the old fingerprint, so their next scan reads their files again.

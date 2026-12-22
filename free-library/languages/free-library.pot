@@ -2230,7 +2230,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:158
 #: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:162
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:747
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:748
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:841
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:965
 msgid "Google Drive did not return a file size."
@@ -2246,7 +2246,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:330
 #: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:355
 #: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:425
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:692
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:693
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:754
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:772
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:789
@@ -2260,21 +2260,21 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:311
 #: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:396
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:835
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:836
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1231
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1318
 msgid "Google Drive returned an unexpected content length."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:374
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:824
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:825
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1221
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1268
 msgid "Google Drive returned an invalid streaming response."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:393
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:829
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:830
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1226
 msgid "Google Drive returned an unexpected response status."
 msgstr ""
@@ -2297,18 +2297,18 @@ msgstr ""
 msgid "This download link is ambiguous. Open the item and choose its current file."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:844
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:845
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1240
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1243
 msgid "Google Drive returned an unexpected byte range."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:1096
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:1097
 #: free-library/includes/rest-api/class-free-library-rest-media-controller.php:202
 msgid "The media could not be delivered."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:1193
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:1194
 msgid "The download could not be prepared. Please try again."
 msgstr ""
 
@@ -2768,7 +2768,7 @@ msgid "This file type is not supported by the in-app reader."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:163
-#: free-library/includes/services/class-free-library-lms-reader-preview-service.php:50
+#: free-library/includes/services/class-free-library-lms-reader-preview-service.php:73
 msgid "The protected reader URL could not be created."
 msgstr ""
 
@@ -4790,11 +4790,11 @@ msgstr ""
 msgid "This file is not available right now."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-lms-reader-preview-service.php:32
+#: free-library/includes/services/class-free-library-lms-reader-preview-service.php:48
 msgid "The working reader format is unavailable."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-lms-reader-preview-service.php:40
+#: free-library/includes/services/class-free-library-lms-reader-preview-service.php:56
 msgid "The working reader source changed."
 msgstr ""
 

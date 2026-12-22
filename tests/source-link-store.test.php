@@ -291,7 +291,8 @@ final class Source_Link_Store_Fake_WPDB {
 		$args = $prepared['args'];
 		$rows = array();
 		if ( 'SHOW TABLES LIKE %s' === $sql ) {
-			return $this->tables_missing ? array() : array( array( 'table' => $args[0] ) );
+			$missing = is_array( $this->tables_missing ) ? in_array( stripslashes( $args[0] ), $this->tables_missing, true ) : $this->tables_missing;
+			return $missing ? array() : array( array( 'table' => $args[0] ) );
 		}
 		if ( false !== strpos( $sql, 'FROM wp_free_library_source_links WHERE' ) ) {
 			$column = false !== strpos( $sql, 'WHERE source_object_id = %d' ) ? 'source_object_id' : 'source_id';
@@ -741,6 +742,10 @@ $GLOBALS['source_link_store_options'] = array( 'free_library_source_boundary_sch
 $where_db->tables_missing             = true;
 source_link_store_same( true, $where_store->remove_for_versions( array( 1 ) ), 'absent link tables hold no link' );
 source_link_store_same( 2, count( $where_db->links ), 'and nothing is deleted' );
+$where_db->tables_missing = array( 'wp_free_library_source_link_events' );
+$where_db->fail_delete    = true;
+source_link_store_same( true, $where_store->remove_for_versions( array( 1 ) ), 'a migration stopped between the two tables does not block a deletion' );
+$where_db->fail_delete = false;
 $where_db->tables_missing = false;
 $where_db->fail_delete    = true;
 source_link_store_same( false, $where_store->remove_for_versions( array( 1 ) ), 'a failed delete is reported' );
