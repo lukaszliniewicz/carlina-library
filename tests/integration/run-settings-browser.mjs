@@ -222,6 +222,8 @@ try {
     results.push({ name: 'key-create-backup-hide-and-enable', passed: true });
 
     await page.getByRole('button', { name: 'Installation setup', exact: true }).click();
+    // A new library is guided first.
+    await page.getByRole('button', { name: 'Advanced setup', exact: true }).click();
     await page.locator('.free-library-setup-assistant').waitFor();
     await page
         .getByText('Loading installation setup…', { exact: true })

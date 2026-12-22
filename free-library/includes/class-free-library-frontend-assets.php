@@ -195,6 +195,8 @@ final class Free_Library_Frontend_Assets {
 			'translation_review'            => Free_Library_Translation_Review_Provider::settings(),
 			'is_editor_or_admin'            => free_library_is_editor_or_admin(),
 			'can_manage_settings'           => current_user_can( 'manage_options' ),
+			'setup_offered'                 => current_user_can( 'manage_options' ) && Free_Library_Installation_Context::is_setup_offered(),
+			'guided_setup'                  => current_user_can( 'manage_options' ) && Free_Library_Installation_Context::is_guided_setup_available(),
 			// Only sites that name source folders, or have a key for other servers, see the tab.
 			'can_manage_sources'            => ( defined( 'CARLINA_LIBRARY_SOURCE_ROOTS' ) || defined( 'CARLINA_LIBRARY_SECRETS_KEY' ) ) && free_library_user_can_manage_sources(),
 			'recommendation_settings'       => Free_Library_Recommendations::settings(),

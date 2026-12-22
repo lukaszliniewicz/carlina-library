@@ -18218,6 +18218,26 @@ msgstr ""
 msgid "Only the DOI or ISBN of a work is sent: to doi.org, Open Library and, if this site uses it, Google Books."
 msgstr ""
 
+#: free-library/includes/class-free-library-settings.php:110
+msgid "Set up"
+msgstr ""
+
+#: src/components/Manage.tsx:179
+msgid "Set up your library"
+msgstr ""
+
+#: src/components/Manage.tsx:182
+msgid "Seven short questions, from what kind of library this is to who looks after it. Your site stays as it is until you apply the answers at the end."
+msgstr ""
+
+#: src/components/Manage.tsx:193
+msgid "Start the setup"
+msgstr ""
+
+#: src/components/manage/InstallationSetup.tsx:62
+msgid "Guided setup"
+msgstr ""
+
 #: src/components/manage/sources/proposalWords.tsx:71
 msgctxt "detail of a book, inside a sentence"
 msgid "title"
@@ -18241,4 +18261,464 @@ msgstr ""
 #: src/components/manage/sources/proposalWords.tsx:79
 msgctxt "detail of a book, inside a sentence"
 msgid "publisher"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:123
+msgid "Just for me"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:124
+msgid "Private shelves for your own reading."
+msgstr ""
+
+#: src/setup/wizard/answers.ts:128
+msgid "For me and people I let in"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:129
+msgid "For family, friends or a small group. Each of them needs an account on this site."
+msgstr ""
+
+#: src/setup/wizard/answers.ts:136
+msgid "I publish for anyone"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:137
+msgid "Your own books and papers, open to the public."
+msgstr ""
+
+#: src/setup/wizard/answers.ts:141
+msgid "For an organisation"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:142
+msgid "Staff look after it. Members or the public read it."
+msgstr ""
+
+#: src/setup/wizard/answers.ts:151
+msgid "Anyone can find and read the books"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:152
+msgid "The catalogue and the books are open to everyone."
+msgstr ""
+
+#: src/setup/wizard/answers.ts:156
+msgid "Anyone can find the books, and people who sign in read them"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:160
+msgid "Visitors see titles and covers. Reading needs an account on this site."
+msgstr ""
+
+#: src/setup/wizard/answers.ts:167
+msgid "Only people who sign in can find and read the books"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:168
+msgid "Visitors are asked to sign in and see no titles."
+msgstr ""
+
+#: src/setup/wizard/answers.ts:178
+msgid "Who owns the library"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:183
+msgid "Who runs the library"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:188
+msgid "Who looks after the catalogue"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:189
+msgid "Adds, edits, publishes and removes any book, private ones too, and moderates. Not the settings."
+msgstr ""
+
+#: src/setup/wizard/answers.ts:196
+msgid "Who adds their own books"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:197
+msgid "Adds books and edits their own. Somebody else publishes them."
+msgstr ""
+
+#: src/setup/wizard/answers.ts:204
+msgid "Who takes part"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:205
+msgid "Writes notes and comments on what they read."
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:95 src/setup/wizard/Questions.tsx:242
+msgid "Folders on this server"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:97 src/setup/wizard/Questions.tsx:254
+msgid "A Nextcloud"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:121
+msgid "None yet"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:124
+msgid "A new page"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:130
+msgid "Save the name and the library type"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:134
+msgid "Set who can see it"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:138
+msgid "Give the roles their permissions in the library"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:144
+msgid "Publish the page “Catalogue”"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:145
+msgid "Use this page for the catalogue"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:156
+msgid "A change was interrupted, or a setup was begun elsewhere. The advanced setup shows where it stands and can finish it or take it back."
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:162
+msgid "Open the advanced setup"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:170
+msgid "The changes were taken back only in part. Undo the rest, then you can change your answers and apply them again."
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:182 src/setup/wizard/Apply.tsx:305
+msgid "Undoing…"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:183
+msgid "Undo the rest"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:194
+msgid "Not answered"
+msgstr ""
+
+#. translators: %s: a question of the setup, such as "Name".
+#: src/setup/wizard/Apply.tsx:203
+#, js-format
+msgid "Change: %s"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:217
+msgid "Changes to your site"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:220
+msgid "Apply them one after the other. You can take them back until you finish."
+msgstr ""
+
+#. translators: %s: a change, such as "Set who can see it".
+#: src/setup/wizard/Apply.tsx:262
+#, js-format
+msgid "Apply: %s"
+msgstr ""
+
+#. translators: %s: a question of the setup, such as "Name".
+#: src/setup/wizard/Apply.tsx:279
+#, js-format
+msgid "First answer the question that is open: %s."
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:293
+msgid "Finishing…"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:294
+msgid "Finish"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:306 src/setup/wizard/GuidedSetup.tsx:351
+msgid "Undo the changes"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:311
+msgid "Once you finish, you change these things in Settings."
+msgstr ""
+
+#: src/setup/wizard/Done.tsx:37
+msgid "Choose folders on this server"
+msgstr ""
+
+#: src/setup/wizard/Done.tsx:38
+msgid "Connect your Nextcloud"
+msgstr ""
+
+#. translators: %s: name of the library.
+#: src/setup/wizard/Done.tsx:50
+#, js-format
+msgid "%s is ready"
+msgstr ""
+
+#: src/setup/wizard/Done.tsx:56
+msgid "Now show the library where your books are."
+msgstr ""
+
+#: src/setup/wizard/Done.tsx:57
+msgid "Open the catalogue to add the first book."
+msgstr ""
+
+#: src/setup/wizard/Done.tsx:84
+msgid "Open the catalogue"
+msgstr ""
+
+#: src/setup/wizard/failures.ts:9
+msgid "You were signed out. Sign in and load this page again."
+msgstr ""
+
+#: src/setup/wizard/failures.ts:11
+msgid "Only the administrator who began this setup can go on with it, and they have to be allowed to publish pages."
+msgstr ""
+
+#: src/setup/wizard/failures.ts:17
+msgid "The guided setup does not work in a network of sites. Use Settings instead."
+msgstr ""
+
+#: src/setup/wizard/failures.ts:22
+msgid "Another setup is under way, perhaps in another window. Load this page again."
+msgstr ""
+
+#: src/setup/wizard/failures.ts:34
+msgid "Somebody changed these settings in the meantime. The advanced setup shows what is different."
+msgstr ""
+
+#: src/setup/wizard/failures.ts:40
+msgid "The setup changed in another window. What you see now is how it stands. Try again."
+msgstr ""
+
+#: src/setup/wizard/failures.ts:44
+msgid "That did not work. Try again in a moment."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:65
+msgid "What kind of library is this?"
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:66
+msgid "Choose the one that comes closest. It decides what is asked next."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:72
+msgid "Who can see it?"
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:73
+msgid "You can change this later in Settings."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:76
+msgid "What is it called?"
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:77
+msgid "The name stands at the top of the catalogue."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:80
+msgid "Do you have books already?"
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:81
+msgid "Tick what applies, or nothing if you start with an empty library."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:87
+msgid "Where does the catalogue live?"
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:88
+msgid "People browse and search the books on a page of your site."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:91
+msgid "Who looks after it?"
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:92
+msgid "People keep their accounts. The role they have on this site gains what it may do in the library."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:98 src/setup/wizard/stepNames.ts:13
+msgid "Check and apply"
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:272
+msgid "Give the library a name."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:274
+msgid "This name is too long."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:275 src/setup/wizard/GuidedSetup.tsx:282
+msgid "Use plain text without links."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:279
+msgid "Describe the library in a sentence."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:281
+msgid "This description is too long."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:289
+msgid "Choose a library type."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:293
+msgid "Choose who can see it."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:298
+msgid "Choose a role for each."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:301
+msgid "Choose a different role for each."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:373
+msgid "Setup steps"
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:412
+msgid "Advanced setup"
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:40 src/setup/wizard/stepNames.ts:7
+msgid "Library type"
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:77 src/setup/wizard/Questions.tsx:81
+msgid "A Letter Concerning Toleration"
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:91
+msgid "Sign in to read"
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:103
+msgid "How a book looks"
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:106
+msgid "To a visitor"
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:110
+msgid "Sign in to see the books."
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:116
+msgid "To somebody who is signed in"
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:121
+msgid "You can keep any single book private."
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:135
+msgid "What you publish is open: anyone can find and read the books. For anything else, choose another library type."
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:139
+msgid "A library just for you is private: visitors are asked to sign in and see no titles. For anything else, choose another library type."
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:194
+msgid "Short description"
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:214
+msgid "One or two sentences for visitors: what is in it?"
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:231
+msgid "Books that you add one by one are kept on this site, in a folder that the library looks after."
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:236
+msgid "Where you have books already"
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:243
+msgid "The library reads the files where they are and suggests what to add."
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:255
+msgid "You sign in to it and choose folders. The books stay there."
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:266
+msgid "You choose the folders right after the setup."
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:287
+msgid "Create a new page"
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:288
+msgid "It is called “Catalogue”. You can rename it like any other page."
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:298
+msgid "Use a page that shows the catalogue already"
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:302
+msgid "Choose one of your pages."
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:379
+msgid "Choose a role"
+msgstr ""
+
+#: src/setup/wizard/stepNames.ts:10
+msgid "Where the books are"
+msgstr ""
+
+#: src/setup/wizard/stepNames.ts:12
+msgid "Who looks after it"
+msgstr ""
+
+#: src/components/manage/InstallationSetup.tsx:55
+msgid "What you wrote here and did not save is lost when you leave this screen."
+msgstr ""
+
+#: src/components/manage/InstallationSetup.tsx:59
+msgid "Leave without saving"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:178
+msgid "Does everything in the library. Its settings are for administrators of the site."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:351
+msgid "This takes back who can see the library, the permissions of the roles and the catalogue page. A page that was created becomes a draft. The library type, the name and the description stay. You can then change your answers and apply them again."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:357
+msgid "One change was interrupted. It is completed first, and then taken back with the others."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:368
+msgid "After this the setup can no longer take its changes back. You change them in Settings instead."
 msgstr ""

@@ -840,7 +840,7 @@ const input = (mount: HTMLElement, selector: string, value: string) => {
 
 let roots: Root[] = [];
 
-const renderAssistant = (client: SetupApiClient) => {
+const renderAssistant = (client: SetupApiClient, onUnsaved?: (unsaved: boolean) => void) => {
     const mount = document.createElement('div');
     document.body.appendChild(mount);
     const root = createRoot(mount);
@@ -848,7 +848,7 @@ const renderAssistant = (client: SetupApiClient) => {
     act(() => {
         root.render(
             <NotificationsProvider>
-                <SetupAssistant client={client} />
+                <SetupAssistant client={client} {...(onUnsaved && { onUnsaved })} />
             </NotificationsProvider>,
         );
     });
@@ -3810,6 +3810,27 @@ describe('setup assistant', () => {
             mount.querySelector<HTMLButtonElement>('#free-library-setup-save-public-presentation')
                 ?.textContent,
         ).toBe('Saved');
+    });
+
+    test('says whether something on it is not saved', async () => {
+        const told: boolean[] = [];
+        const mount = renderAssistant(
+            createClient({ replacePresentation: async () => publicPresentationState(3) }),
+            (unsaved) => told.push(unsaved),
+        );
+        await settle();
+        expect(told.at(-1)).toBe(false);
+        input(mount, '#free-library-setup-public-catalogue-name', 'Another name');
+        expect(told.at(-1)).toBe(true);
+        act(() =>
+            mount
+                .querySelector<HTMLButtonElement>('#free-library-setup-save-public-presentation')
+                ?.click(),
+        );
+        await settle();
+        expect(told.at(-1)).toBe(false);
+        input(mount, '#free-library-setup-name', 'Another title');
+        expect(told.at(-1)).toBe(true);
     });
 
     test('does not submit invalid public copy and keeps server details bounded', async () => {
