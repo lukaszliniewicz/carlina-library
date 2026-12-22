@@ -195,6 +195,12 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-unconfi
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-secret-crypto.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-secret-store.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-registry.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-secret-key.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-egress.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/interface-free-library-source-http-port.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-http.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-webdav-client.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-nextcloud-login.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-composition.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-source-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-linked-file-service.php';

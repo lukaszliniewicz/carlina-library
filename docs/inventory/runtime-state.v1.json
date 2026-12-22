@@ -1823,6 +1823,58 @@
           "path": "free-library/includes/core/class-free-library-durable-job-runner-trigger.php",
           "anchor": "Free_Library_Durable_Job_Runner_Trigger::register_hooks"
         }
+      },
+      {
+        "type": "filter",
+        "hook": "http_request_args",
+        "target": null,
+        "callback": "dynamic:$hooks['args']",
+        "priority": 999999,
+        "accepted_args": 1,
+        "registration_guard": "conditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-source-http.php",
+          "anchor": "Free_Library_Source_HTTP::request"
+        }
+      },
+      {
+        "type": "filter",
+        "hook": "https_ssl_verify",
+        "target": null,
+        "callback": "dynamic:$hooks['verify']",
+        "priority": 999999,
+        "accepted_args": 2,
+        "registration_guard": "conditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-source-http.php",
+          "anchor": "Free_Library_Source_HTTP::request"
+        }
+      },
+      {
+        "type": "filter",
+        "hook": "pre_http_request",
+        "target": null,
+        "callback": "dynamic:$hooks['answered']",
+        "priority": 999999,
+        "accepted_args": 2,
+        "registration_guard": "conditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-source-http.php",
+          "anchor": "Free_Library_Source_HTTP::request"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "http_api_curl",
+        "target": null,
+        "callback": "dynamic:$hooks['curl']",
+        "priority": 999999,
+        "accepted_args": 3,
+        "registration_guard": "conditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-source-http.php",
+          "anchor": "Free_Library_Source_HTTP::request"
+        }
       }
     ],
     "exceptions": [

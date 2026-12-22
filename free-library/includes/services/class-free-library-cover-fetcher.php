@@ -71,7 +71,7 @@ final class Free_Library_Cover_Fetcher {
 				}
 				$addresses = array();
 				foreach ( $answers as $address ) {
-					if ( ! is_string( $address ) || ! $this->is_public_address( $address ) ) {
+					if ( ! is_string( $address ) || ! self::is_public_address( $address ) ) {
 						return $this->error( 'safe_http_unsafe_url', 400 );
 					}
 					$addresses[ $address ] = $address;
@@ -277,10 +277,12 @@ final class Free_Library_Cover_Fetcher {
 	/**
 	 * Check global scope plus the integrated owner's conservative deny family.
 	 *
+	 * Also the address rule of the source connectors (Free_Library_Source_Egress).
+	 *
 	 * @param string $address Untrusted DNS answer.
 	 * @return bool Whether every bit belongs to admitted public unicast space.
 	 */
-	private function is_public_address( string $address ): bool {
+	public static function is_public_address( string $address ): bool {
 		if ( false === filter_var( $address, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE ) ) {
 			return false;
 		}
@@ -288,7 +290,7 @@ final class Free_Library_Cover_Fetcher {
 		if ( false === $packed ) {
 			return false;
 		}
-		foreach ( array( '0.0.0.0/8', '10.0.0.0/8', '100.64.0.0/10', '127.0.0.0/8', '169.254.0.0/16', '172.16.0.0/12', '192.0.0.0/24', '192.0.2.0/24', '192.31.196.0/24', '192.52.193.0/24', '192.88.99.0/24', '192.168.0.0/16', '192.175.48.0/24', '198.18.0.0/15', '198.51.100.0/24', '203.0.113.0/24', '224.0.0.0/4', '240.0.0.0/4', '::/96', '::ffff:0:0/96', '64:ff9b::/96', '64:ff9b:1::/48', '100::/64', '2001::/23', '2001:db8::/32', '2002::/16', '3fff::/20', '3ffe::/16', 'fc00::/7', 'fe80::/10', 'ff00::/8' ) as $range ) {
+		foreach ( array( '0.0.0.0/8', '10.0.0.0/8', '100.64.0.0/10', '127.0.0.0/8', '169.254.0.0/16', '172.16.0.0/12', '192.0.0.0/24', '192.0.2.0/24', '192.31.196.0/24', '192.52.193.0/24', '192.88.99.0/24', '192.168.0.0/16', '192.175.48.0/24', '198.18.0.0/15', '198.51.100.0/24', '203.0.113.0/24', '224.0.0.0/4', '240.0.0.0/4', '::/96', '::ffff:0:0/96', '64:ff9b::/96', '64:ff9b:1::/48', '100::/64', '2001::/23', '2001:db8::/32', '2002::/16', '3fff::/20', '3ffe::/16', 'fc00::/7', 'fe80::/10', 'fec0::/10', 'ff00::/8' ) as $range ) {
 			list( $network, $bits ) = explode( '/', $range, 2 );
 			$network                = inet_pton( $network );
 			if ( false === $network ) {
