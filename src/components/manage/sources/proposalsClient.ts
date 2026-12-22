@@ -1,4 +1,5 @@
 /** The routes for what the scans propose: works that a person takes, skips or corrects. */
+import { libraryRestUrl } from '../../../utils/libraryRestTransport';
 import type { ReviewFilter, ReviewPlace } from './reviewPlace';
 import { createSend, isRecord, type SessionSettings } from './sourcesTransport';
 
@@ -104,6 +105,17 @@ const seen = (rows: Proposal[]) => rows.map(({ id, revision }) => ({ id, revisio
 export function createProposalsClient(settings: SessionSettings) {
     const send = createSend(settings);
     return {
+        /** The address of a work's cover. An image cannot send a header, so the nonce is in it. */
+        coverUrl: ({ id, revision }: Proposal) => {
+            const query = new URLSearchParams({
+                revision: String(revision),
+                _wpnonce: settings.rest_nonce,
+            });
+            return libraryRestUrl(
+                settings.rest_url,
+                `source-proposals/${id}/cover?${query.toString()}`,
+            );
+        },
         page: ({ source, filter, q, page }: ReviewPlace) => {
             const query = new URLSearchParams({
                 source,

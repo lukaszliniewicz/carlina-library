@@ -1540,6 +1540,19 @@
       },
       {
         "type": "filter",
+        "hook": "rest_pre_serve_request",
+        "target": null,
+        "callback": "Free_Library_REST_Source_Proposals_Controller::serve_cover",
+        "priority": 10,
+        "accepted_args": 4,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php",
+          "anchor": "Free_Library_REST_Source_Proposals_Controller::register_routes"
+        }
+      },
+      {
+        "type": "filter",
         "hook": "rest_post_dispatch",
         "target": null,
         "callback": "Free_Library_REST_Source_Proposals_Controller::keep_private",
@@ -6325,6 +6338,17 @@
           "route_template": "/source-proposals/(?P<uuid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/split",
           "method": "WP_REST_Server::CREATABLE",
           "callback": "split",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Source_Proposals_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php",
+            "anchor": "Free_Library_REST_Source_Proposals_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/source-proposals/(?P<uuid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/cover",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "get_cover",
           "permission_callback": "manage_permissions_check",
           "controller": "Free_Library_REST_Source_Proposals_Controller",
           "source": {

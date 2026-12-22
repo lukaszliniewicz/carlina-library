@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import SourcesManager from '../SourcesManager';
-import type { Proposal } from '../sources/proposalsClient';
+import { createProposalsClient, type Proposal } from '../sources/proposalsClient';
 import { doneSentence } from '../sources/proposalWords';
 import { placeParams, readPlace } from '../sources/reviewPlace';
 
@@ -26,6 +26,7 @@ jest.mock('../../../contexts/NotificationsContext', () => {
     return { useNotifications: () => value };
 });
 jest.mock('../../../utils/libraryRestTransport', () => ({
+    ...jest.requireActual<object>('../../../utils/libraryRestTransport'),
     libraryRestTransport: async ({ method, path, data }: Call) => {
         const call = { method, path, ...(data === undefined ? {} : { data }) };
         mockCalls.push(call);
@@ -297,6 +298,39 @@ test('a row tells what is known and what to be careful about', async () => {
     expect(fifth).toContain('EPUB 1.2 MB in Books');
     expect(fifth).toContain('The same file as b.epub in Books');
     expect(host.querySelector('a[href="/item/7"]')?.getAttribute('target')).toBe('_blank');
+});
+
+test('a cover lies over the drawn one, which stays when the image fails', async () => {
+    await show(new Server([work(1, { cover: true, revision: 4 }), work(2)]));
+    const [covered, bare] = [...host.querySelectorAll('li')];
+    const image = covered!.querySelector('img')!;
+    expect(image.getAttribute('src')).toBe(
+        `${mockSettings.rest_url}source-proposals/${uuid(1)}/cover?revision=4&_wpnonce=nonce`,
+    );
+    expect(['alt', 'loading', 'decoding'].map((name) => image.getAttribute(name))).toEqual([
+        '',
+        'lazy',
+        'async',
+    ]);
+    expect(covered!.querySelector('.fl-faux-cover')).not.toBeNull();
+    expect(bare!.querySelector('img')).toBeNull();
+    await act(async () => void image.dispatchEvent(new Event('error')));
+    expect(covered!.querySelector('img')).toBeNull();
+    expect(covered!.querySelector('.fl-faux-cover')).not.toBeNull();
+});
+
+test('a cover address joins a REST address that already has a query', () => {
+    const client = createProposalsClient({
+        rest_url: 'https://library.test/?rest_route=/fl/v1/&site=7',
+        rest_nonce: 'a b',
+    });
+    const cover = new URL(client.coverUrl(work(1)));
+    expect(Object.fromEntries(cover.searchParams)).toEqual({
+        rest_route: `/fl/v1/source-proposals/${uuid(1)}/cover`,
+        site: '7',
+        revision: '1',
+        _wpnonce: 'a b',
+    });
 });
 
 test('from the sources to the works and back', async () => {

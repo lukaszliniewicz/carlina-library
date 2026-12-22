@@ -17660,3 +17660,7 @@ msgstr[0] ""
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:627
 msgid "This is saved, but the list could not be read again. Reload the page."
 msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:283
+msgid "This work has no cover to show."
+msgstr ""

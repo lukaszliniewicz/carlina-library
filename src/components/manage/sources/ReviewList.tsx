@@ -414,6 +414,7 @@ export function ReviewList({
                                 ) : (
                                     <ProposalRow
                                         row={row}
+                                        coverUrl={client.coverUrl(row)}
                                         ticked={ticked.has(row.id)}
                                         locked={everything}
                                         working={busy}

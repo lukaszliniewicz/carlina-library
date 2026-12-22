@@ -181,6 +181,7 @@ php_tests=(
   tests/source-proposal-store.test.php
   tests/source-review-store.test.php
   tests/source-proposals-rest.test.php
+  tests/source-cover.test.php
   tests/source-regrouping.test.php
   tests/source-folder-store.test.php
   tests/source-scan-analysis-store.test.php

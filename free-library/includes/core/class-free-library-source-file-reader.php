@@ -57,9 +57,10 @@ final class Free_Library_Source_File_Reader {
 	 * @param string $locator          Root-relative file locator.
 	 * @param int    $size             Observed size in bytes.
 	 * @param string $stat_fingerprint Observed stat fingerprint.
+	 * @param bool   $hash             Whether to hash the whole file; without it `full_hash` is null.
 	 * @return array{state:'ok',path:string,head:string,size:int,sample_fingerprint:string,full_hash:string|null}|array{state:'vanished'|'changed'|'read_failed'}
 	 */
-	public function read( string $alias, string $locator, int $size, string $stat_fingerprint ): array {
+	public function read( string $alias, string $locator, int $size, string $stat_fingerprint, bool $hash = true ): array {
 		$directory = strrpos( $locator, '/' );
 		if ( $this->allowlist->in_nextcloud_data_directory( $alias, false === $directory ? null : substr( $locator, 0, $directory ) ) ) {
 			return array( 'state' => 'read_failed' );
@@ -85,7 +86,7 @@ final class Free_Library_Source_File_Reader {
 				return array( 'state' => 'changed' );
 			}
 			$sample = $this->sample( $handle, $size );
-			$full   = null === $sample ? null : $this->full_hash( $handle, $size );
+			$full   = null === $sample || ! $hash ? null : $this->full_hash( $handle, $size );
 			if ( null === $sample || false === $full ) {
 				// A file cut short while being read has changed; anything else is a failed read.
 				clearstatcache( true, $path );

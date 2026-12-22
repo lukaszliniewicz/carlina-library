@@ -20,6 +20,13 @@ if ( ! class_exists( 'Free_Library_Source_Service' ) ) {
  */
 class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 
+	/** Widest cover the list is sent. */
+	const COVER_WIDTH = 160;
+	/** Largest original sent when the server cannot resize. */
+	const MAX_ORIGINAL_COVER_BYTES = 204800;
+	/** How long the browser keeps a cover. */
+	const COVER_CACHE = 'private, max-age=86400';
+
 	/**
 	 * REST API namespace.
 	 *
@@ -50,7 +57,7 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 	/**
 	 * Initialize the configured namespace.
 	 *
-	 * @param array<string,object> $ports Keys: service, review_store, proposal_store and matcher.
+	 * @param array<string,object> $ports Keys: service, review_store, proposal_store, matcher and covers.
 	 */
 	public function __construct( array $ports = array() ) {
 		$this->namespace = Free_Library_REST_API::instance()->get_namespace();
@@ -123,12 +130,25 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 			)
 		);
 
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<uuid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/cover',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_cover' ),
+					'permission_callback' => array( $this, 'manage_permissions_check' ),
+				),
+			)
+		);
+		add_filter( 'rest_pre_serve_request', array( $this, 'serve_cover' ), 10, 4 );
+
 		// Refusals too must stay out of every cache, and they pass no callback.
 		add_filter( 'rest_post_dispatch', array( $this, 'keep_private' ), 10, 3 );
 	}
 
 	/**
-	 * Mark every answer of these routes private.
+	 * Mark every answer of these routes private. A cover may be kept by the browser.
 	 *
 	 * @param mixed           $response REST response.
 	 * @param WP_REST_Server  $server   Native server.
@@ -138,10 +158,45 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 	public function keep_private( $response, $server, $request ) {
 		unset( $server );
 		$base = '/' . $this->namespace . '/' . $this->rest_base;
-		if ( $response instanceof WP_REST_Response && ( $request->get_route() === $base || 0 === strpos( $request->get_route(), $base . '/' ) ) ) {
+		if ( $response instanceof WP_REST_Response && ( $request->get_route() === $base || 0 === strpos( $request->get_route(), $base . '/' ) ) && ! $this->is_cover( $response, $request ) ) {
 			$response->header( 'Cache-Control', 'private, no-store' );
 		}
 		return $response;
+	}
+
+	/**
+	 * Send a cover's bytes as they are, where WordPress would encode them as JSON.
+	 *
+	 * The headers are set here because WordPress has just told a signed-in
+	 * person's browser to keep nothing.
+	 *
+	 * @param mixed           $served  Whether the request has been served.
+	 * @param mixed           $result  REST response.
+	 * @param WP_REST_Request $request Current request.
+	 * @param WP_REST_Server  $server  Native server.
+	 * @return mixed
+	 */
+	public function serve_cover( $served, $result, $request, $server ) {
+		if ( $served || ! $result instanceof WP_REST_Response || ! $this->is_cover( $result, $request ) ) {
+			return $served;
+		}
+		$server->send_header( 'Cache-Control', self::COVER_CACHE );
+		$server->remove_header( 'Expires' );
+		if ( 'HEAD' !== $request->get_method() ) {
+			echo $result->get_data(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Image bytes under an image content type and nosniff.
+		}
+		return true;
+	}
+
+	/**
+	 * Whether an answer carries a cover.
+	 *
+	 * @param WP_REST_Response $response REST response.
+	 * @param WP_REST_Request  $request  Current request.
+	 */
+	private function is_cover( $response, $request ): bool {
+		$route = '~^/' . preg_quote( $this->namespace . '/' . $this->rest_base, '~' ) . '/[0-9a-f-]{36}/cover$~D';
+		return 200 === $response->get_status() && is_string( $response->get_data() ) && 1 === preg_match( $route, $request->get_route() );
 	}
 
 	/**
@@ -196,6 +251,43 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 			),
 			200
 		);
+	}
+
+	/**
+	 * The cover of one proposed work, small. The revision in the address only
+	 * tells the browser when to ask again.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function get_cover( $request ) {
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		$found = $this->review_store()->read(
+			array(
+				'schema_version' => 1,
+				'proposal_ids'   => array( (string) $request['uuid'] ),
+			)
+		);
+		if ( 'ok' !== $found['state'] ) {
+			return $this->refusal( $found );
+		}
+		$cover = $this->covers()->read( $found['rows'][0] );
+		if ( 'unavailable' === $cover['state'] ) {
+			return $this->refusal( array( 'reason_code' => 'transient_failure' ) );
+		}
+		$small = 'ok' === $cover['state'] ? self::small_cover( $cover ) : null;
+		if ( null === $small ) {
+			return new WP_Error( 'source_no_cover', __( 'This work has no cover to show.', 'free-library' ), array( 'status' => 404 ) );
+		}
+		$response = new WP_REST_Response( $small['bytes'], 200 );
+		$response->header( 'Content-Type', $small['mime'] );
+		$response->header( 'Content-Length', (string) strlen( $small['bytes'] ) );
+		$response->header( 'X-Content-Type-Options', 'nosniff' );
+		$response->header( 'Cache-Control', self::COVER_CACHE );
+		return $response;
 	}
 
 	/**
@@ -537,6 +629,55 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 	}
 
 	/**
+	 * Bring a cover down to the width of the list, as WebP where the server
+	 * writes it. A server that cannot resize sends a small original.
+	 *
+	 * @param array<string,mixed> $cover Cover as the cover service reads it.
+	 * @return array{bytes:string,mime:string}|null Null when there is nothing small enough to send.
+	 */
+	private static function small_cover( array $cover ): ?array {
+		$original = strlen( $cover['bytes'] ) < self::MAX_ORIGINAL_COVER_BYTES ? array(
+			'bytes' => $cover['bytes'],
+			'mime'  => $cover['mime'],
+		) : null;
+		if ( ! function_exists( 'wp_get_image_editor' ) ) {
+			return $original;
+		}
+		// The editor works on files; both are gone before the answer is sent.
+		// phpcs:disable WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions -- Private temporary files of this request.
+		$source = @tempnam( sys_get_temp_dir(), 'free-library-cover-' );
+		if ( false === $source ) {
+			return $original;
+		}
+		$saved = null;
+		try {
+			if ( strlen( $cover['bytes'] ) !== @file_put_contents( $source, $cover['bytes'] ) ) {
+				return $original;
+			}
+			$editor = wp_get_image_editor( $source, array( 'mime_type' => $cover['mime'] ) );
+			if ( is_wp_error( $editor ) || ( $cover['width'] > self::COVER_WIDTH && is_wp_error( $editor->resize( self::COVER_WIDTH, null ) ) ) ) {
+				return $original;
+			}
+			$mime  = $editor->supports_mime_type( 'image/webp' ) ? 'image/webp' : 'image/jpeg';
+			$saved = $editor->save( $source . ( 'image/webp' === $mime ? '.webp' : '.jpg' ), $mime );
+			if ( is_wp_error( $saved ) ) {
+				return $original;
+			}
+			$bytes = @file_get_contents( $saved['path'] );
+			return is_string( $bytes ) && '' !== $bytes ? array(
+				'bytes' => $bytes,
+				'mime'  => $saved['mime-type'],
+			) : $original;
+		} finally {
+			@unlink( $source );
+			if ( is_array( $saved ) ) {
+				@unlink( $saved['path'] );
+			}
+		}
+		// phpcs:enable WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions
+	}
+
+	/**
 	 * Rename the rows of a request as the stores take them. Anything else is left for them to refuse.
 	 *
 	 * @param mixed $rows Raw rows with id and revision.
@@ -649,6 +790,12 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 	private function proposal_store(): object {
 		$this->ports['proposal_store'] ??= Free_Library_Source_Composition::proposal_store();
 		return $this->ports['proposal_store'];
+	}
+
+	/** The reader of proposed covers. */
+	private function covers(): object {
+		$this->ports['covers'] ??= Free_Library_Source_Composition::cover_service();
+		return $this->ports['covers'];
 	}
 
 	/** The catalogue matcher. */

@@ -853,6 +853,7 @@ Server folders the library reads. Answers name a folder by its root alias and ne
 | `POST` | `/source-proposals/{uuid}` | Source managers |
 | `POST` | `/source-proposals/merge` | Source managers |
 | `POST` | `/source-proposals/{uuid}/split` | Source managers |
+| `GET` | `/source-proposals/{uuid}/cover` | Source managers |
 
 - `GET /sources` answers `{ setup, can_add, roots, refused, sources }`. `setup` is `ready`, `needs_setup`, `needs_upgrade` or `unavailable`; unless it is `ready`, the lists are empty.
 - A source is `{ source_id, label, kind, place: { alias, folder }, enabled, reachable, activity: { state, found, reason }, last_scan, files: { waiting, analysed, unsupported, failed }, proposals: { new_work, known_work, new_version, duplicate_file, deferred, folders_waiting } }`. `activity.state` is `never_scanned`, `scanning` (with `found`), `analysing`, `grouping`, `idle` or `failed` (with `reason`: `stalled` or `scan_stopped`). `last_scan` is `null` or `{ finished_at, files, problems }`. Times are ISO 8601 in UTC.
@@ -865,6 +866,7 @@ Server folders the library reads. Answers name a folder by its root alias and ne
 - `GET /source-proposals?source=&filter=&search=&page=&per_page=` answers `{ total, rows, counts, up_to_id }`. `filter` is `to_review` (default), `in_library`, `copies`, `check`, `skipped` or `all_open`; `counts` has a number for each. A row is `{ id, revision, state, kind, source, folder, title, title_from_file_name, file_title, authors, published, language, isbn, doi, item_type, publisher, series, edited, files, cover, matches, version_of, copy_of, needs_check, ignored }`; `state` is `open` or `deferred`. `folder` is the path within the folder of the source, or `null` while the settings of the source cannot be read. A match is `{ item_id, title, url, reason }`, or `{ hidden: true, reason }` for an item the person may not see. `version_of` (for `new_version`) is such an item without the reason; `copy_of` is `{ item }` of that form, or `{ name, folder }` of another file, with `source` when it is in another one.
 - `POST /source-proposals/decide` takes `{ action, rows: [{ id, revision }] }` (at most 200) or `{ action, all: { source, filter, search, up_to_id } }`, with `action` `skip`, `ignore` or `restore` (opens a skipped or ignored proposal). It answers `{ done, changed, changed_count, more }`; on `more`, send the same request again.
 - `POST /source-proposals/{uuid}` takes `{ revision, edits }` (`title`, `authors`, `published`, `language`, `isbn`, `doi`, `item_type` (`book` or `article`); `null` takes an edit back, and an empty text or list, except as title, says there is none). `merge` takes `{ rows }` and `split` takes `{ revision }`. All three answer `{ rows }` with the changed rows.
+- `GET /source-proposals/{uuid}/cover` answers with the image itself, at most 160 px wide (WebP, or JPEG), and `Cache-Control: private, max-age=86400`. The cover is an image file beside the book or the one inside its EPUB; `404` without one that may be shown, `503` when the folder does not answer. A server without an image editor sends the original when it is under 200 KiB.
 
 ### Bibliography and document resource
 
