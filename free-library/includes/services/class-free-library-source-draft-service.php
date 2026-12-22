@@ -28,6 +28,9 @@ final class Free_Library_Source_Draft_Service {
 	/** Failed attempts after which a work is given up. */
 	const MAX_ATTEMPTS = 5;
 
+	/** Room for an identifier in the items table. */
+	const MAX_IDENTIFIER_LENGTH = 50;
+
 	/** Refusals that say "not now" rather than "never". */
 	const PASSING_STATUSES = array( 409, 423, 429 );
 
@@ -45,8 +48,9 @@ final class Free_Library_Source_Draft_Service {
 	 * service), links (link store), matcher (catalogue work matcher), covers
 	 * (source cover service). Callables: may (account: may manage sources and
 	 * create items), may_edit (account, item id), preview (image bytes to a
-	 * staged path), lock_item (item id, returns the release or null). Flag:
-	 * announce, whether a new item starts with "post to activity".
+	 * staged path), discard (paths of a cover that is no longer needed),
+	 * lock_item (item id, returns the release or null). Flag: announce, whether
+	 * a new item starts with "post to activity".
 	 *
 	 * @param array<string,mixed> $ports Ports.
 	 */
@@ -398,7 +402,8 @@ final class Free_Library_Source_Draft_Service {
 			'publisher'        => $text( 'publisher' ),
 			'container_title'  => $series,
 			'identifier_1'     => (string) ( $isbn[0] ?? '' ),
-			'identifier_2'     => $doi,
+			// A longer one would keep the item from being saved at all.
+			'identifier_2'     => strlen( $doi ) > self::MAX_IDENTIFIER_LENGTH ? '' : $doi,
 			'type_slug'        => $type ? $type : ( '' === $doi ? 'book' : 'article' ),
 		);
 		if ( ! empty( $fields['authors'] ) ) {
@@ -520,7 +525,34 @@ final class Free_Library_Source_Draft_Service {
 		if ( is_wp_error( $deleted ) && empty( $deleted->get_error_data()['catalogue_deleted'] ) ) {
 			return $this->not_removed( $work['id'], $deleted );
 		}
+		if ( 'done' === ( $progress['cover'] ?? null ) ) {
+			call_user_func( $this->ports['discard'], self::cover_paths( $item_id, $item ) );
+		}
 		return $this->reopen( $work['id'] );
+	}
+
+	/**
+	 * The files of the cover this job gave an item: the image and what was derived from it.
+	 *
+	 * Only files in the item's own folder are named, so none that another item shows.
+	 *
+	 * @param int                    $item_id Item.
+	 * @param array<array-key,mixed> $item    Item as it was before it was deleted.
+	 * @return list<string>
+	 */
+	private static function cover_paths( int $item_id, array $item ): array {
+		$extra = json_decode( (string) $item['extra_data'], true );
+		$paths = array( $item['thumbnail_path'], $item['og_image_path'], $extra['cover_derivatives']['source_path'] ?? null );
+		return array_values(
+			array_unique(
+				array_filter(
+					$paths,
+					static function ( $path ) use ( $item_id ): bool {
+						return is_string( $path ) && 1 === preg_match( '#^free-library/items/[^/0-9]*' . $item_id . '_[^/]+/[^/]+$#', $path );
+					}
+				)
+			)
+		);
 	}
 
 	/**

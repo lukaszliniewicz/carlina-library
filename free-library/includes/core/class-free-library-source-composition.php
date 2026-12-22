@@ -388,15 +388,15 @@ final class Free_Library_Source_Composition {
 	private static function draft_service( Free_Library_Source_Apply_Store $store ): Free_Library_Source_Draft_Service {
 		global $wpdb;
 		foreach ( array(
-			'Free_Library_Source_Draft_Service'     => 'services/class-free-library-source-draft-service.php',
-			'Free_Library_Source_Review_Store'      => 'core/class-free-library-source-review-store.php',
-			'Free_Library_Item_Write_Service'       => 'services/class-free-library-item-write-service.php',
-			'Free_Library_Item_PDF_Cover_Service'   => 'services/class-free-library-item-pdf-cover-service.php',
-			'Free_Library_EPUB_Extractor'           => 'services/class-free-library-epub-extractor.php',
-			'Free_Library_Local_Storage'            => 'services/class-free-library-local-storage.php',
-			'Free_Library_Media_Storage_Migration'  => 'services/class-free-library-media-storage-migration.php',
-			'Free_Library_Source_Link_Store'        => 'core/class-free-library-source-link-store.php',
-			'Free_Library_Catalogue_Work_Matcher'   => 'core/class-free-library-catalogue-work-matcher.php',
+			'Free_Library_Source_Draft_Service'    => 'services/class-free-library-source-draft-service.php',
+			'Free_Library_Source_Review_Store'     => 'core/class-free-library-source-review-store.php',
+			'Free_Library_Item_Write_Service'      => 'services/class-free-library-item-write-service.php',
+			'Free_Library_Item_PDF_Cover_Service'  => 'services/class-free-library-item-pdf-cover-service.php',
+			'Free_Library_EPUB_Extractor'          => 'services/class-free-library-epub-extractor.php',
+			'Free_Library_Local_Storage'           => 'services/class-free-library-local-storage.php',
+			'Free_Library_Media_Storage_Migration' => 'services/class-free-library-media-storage-migration.php',
+			'Free_Library_Source_Link_Store'       => 'core/class-free-library-source-link-store.php',
+			'Free_Library_Catalogue_Work_Matcher'  => 'core/class-free-library-catalogue-work-matcher.php',
 		) as $name => $file ) {
 			if ( ! class_exists( $name, false ) ) {
 				require_once dirname( __DIR__ ) . '/' . $file;
@@ -421,6 +421,16 @@ final class Free_Library_Source_Composition {
 				},
 				'may_edit'  => array( Free_Library_Source_Review_Store::class, 'may_edit_item' ),
 				'preview'   => array( Free_Library_EPUB_Extractor::class, 'store_preview' ),
+				'discard'   => static function ( array $paths ): void {
+					$storage = new Free_Library_Local_Storage();
+					foreach ( $paths as $path ) {
+						$file = $storage->get_path( $path );
+						if ( '' !== $file && true === $storage->delete_file( $path ) ) {
+							// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- A folder that still holds something stays, which is what is wanted.
+							@rmdir( dirname( $file ) );
+						}
+					}
+				},
 				'lock_item' => static function ( int $item_id ): ?callable {
 					if ( true !== Free_Library_Media_Storage_Migration::acquire_item_storage_lock( $item_id ) ) {
 						return null;

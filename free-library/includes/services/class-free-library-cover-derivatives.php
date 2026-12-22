@@ -1298,7 +1298,10 @@ class Free_Library_Cover_Derivatives {
 				return array( 'status' => 'superseded' );
 			}
 
-			if ( is_wp_error( $result ) ) {
+			if ( is_wp_error( $result ) && 'free_library_missing_item' === $result->get_error_code() ) {
+				// Another try would not bring a deleted item back.
+				unset( $queue[ $item_id ] );
+			} elseif ( is_wp_error( $result ) ) {
 				$attempts                        = (int) ( $queue[ $item_id ]['attempts'] ?? 0 ) + 1;
 				$terminal                        = $attempts >= self::MAX_ATTEMPTS;
 				$queue[ $item_id ]['attempts']   = $attempts;

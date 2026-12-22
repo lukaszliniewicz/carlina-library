@@ -704,6 +704,28 @@ test('works are added as drafts, and looked at again until they have arrived', a
     }
 });
 
+test('the sentence about works on their way goes when they have arrived', async () => {
+    const server = new Server([work(1, { state: 'applied', draft: made(7) }), work(2)]);
+    await show(server, `&review=${SOURCE}&filter=added`);
+    await tick(`fl-tick-${uuid(1)}`);
+    jest.useFakeTimers();
+    try {
+        const button = [...host.querySelectorAll('button')].find(
+            (each) => each.textContent === 'Take back',
+        )!;
+        await act(async () => button.click());
+        await act(async () => jest.advanceTimersByTimeAsync(3100));
+        expect(host.querySelector('li')?.textContent).toContain('Being taken back…');
+        expect(said()).toBe('1 work is being taken back.');
+        Object.assign(server.works[0]!, { state: 'applied', draft: made(7), returned: 'touched' });
+        await act(async () => jest.advanceTimersByTimeAsync(3100));
+        expect(host.querySelector('li')?.textContent).toContain('Not taken back');
+        expect(said()).toBe('');
+    } finally {
+        jest.useRealTimers();
+    }
+});
+
 test('a copy is never added, and known works only when they are named', async () => {
     const many = Array.from({ length: 60 }, (_each, index) =>
         work(index + 1, { kind: 'known_work' }),

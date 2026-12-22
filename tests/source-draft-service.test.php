@@ -182,6 +182,8 @@ final class Draft_World {
 	public array $cover    = array( 'state' => 'ok', 'bytes' => 'image' );
 	public ?string $staged = 'temp/u7-abcdefabcdef-epub-cover.jpg';
 	public int $releases   = 0;
+	/** Cover files thrown away. */
+	public array $discarded = array();
 
 	public function __construct() {
 		$GLOBALS['draft_user']  = 3;
@@ -226,6 +228,9 @@ final class Draft_World {
 				'may'       => fn( int $actor ): bool => $this->may,
 				'may_edit'  => fn( int $actor, int $item ): bool => $this->may_edit,
 				'preview'   => fn( string $bytes ): ?string => $this->staged,
+				'discard'   => function ( array $paths ): void {
+					$this->discarded[] = $paths;
+				},
 				'lock_item' => fn( int $item ): callable => function (): void {
 					++$this->releases;
 				},
@@ -525,6 +530,11 @@ $world->file( 1, 'books/a.epub', 'Paper', array(), array( 'doi' => '10.1000/y', 
 $world->review->scan();
 $world->run( $world->accept( 'Paper' ) );
 proposal_store_same( 'article', $world->writer->created[0]['type_slug'], 'a work with a DOI is an article' );
+$world = new Draft_World();
+$world->file( 1, 'books/a.epub', 'Entry', array(), array( 'doi' => '10.1000/' . str_repeat( 'x', 43 ), 'origins' => array( 'title' => 'epub', 'authors' => 'epub', 'doi' => 'epub' ) ) );
+$world->review->scan();
+$world->run( $world->accept( 'Entry' ) );
+proposal_store_same( array( 'article', '' ), array( $world->writer->created[0]['type_slug'], $world->writer->created[0]['identifier_2'] ), 'a DOI that does not fit is left out, and still makes an article' );
 
 // Attaching adds versions and changes nothing else.
 $world = new Draft_World();
@@ -611,6 +621,18 @@ proposal_store_same( array( array(), 'applied', 'actor' ), array( $world->writer
 list( $world, $id ) = $made( array( 'state' => 'ok', 'bytes' => 'image' ) );
 $world->run( $id );
 proposal_store_same( array( 101 ), $world->writer->deleted, 'a draft with its cover is still untouched' );
+$folder = 'free-library/items/book101_tale_author';
+list( $world, $id ) = $made( array( 'state' => 'ok', 'bytes' => 'image' ) );
+$world->db->exec( "UPDATE wp_free_library_items SET content_revision = content_revision + 1, thumbnail_path = '{$folder}/cover-thumb.webp', og_image_path = '{$folder}/cover-og.webp', extra_data = '{\"cover_derivatives\":{\"status\":\"ready\",\"source_path\":\"{$folder}/cover.jpg\"}}'" );
+$world->run( $id );
+proposal_store_same( array( array( "{$folder}/cover-thumb.webp", "{$folder}/cover-og.webp", "{$folder}/cover.jpg" ) ), $world->discarded, 'the cover and its sizes go with the draft' );
+list( $world, $id ) = $made( array( 'state' => 'ok', 'bytes' => 'image' ) );
+$world->db->exec( "UPDATE wp_free_library_items SET thumbnail_path = 'free-library/items/book1101_other/cover.jpg', og_image_path = 'free-library/items/book101_tale/../x.jpg'" );
+$world->run( $id );
+proposal_store_same( array( array() ), $world->discarded, 'a file outside its own folder stays' );
+list( $world, $id ) = $made();
+$world->run( $id );
+proposal_store_same( array(), $world->discarded, 'a draft without a cover of ours leaves nothing to throw away' );
 
 // A cover that fails is left out, and one attached by a run that died is found.
 foreach ( array(

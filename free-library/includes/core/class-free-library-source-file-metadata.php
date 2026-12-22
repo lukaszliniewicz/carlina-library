@@ -39,8 +39,10 @@ final class Free_Library_Source_File_Metadata {
 	const MAX_PDF_TEXT_BYTES = 1048576;
 	/** PDF titles that name a document file, a page range or nothing at all. */
 	const JUNK_TITLE = '/^(?:(?:untitled|sans titre|ohne titel|sin t[ií]tulo|senza titolo|bez tytu[łl]u|без имени|без названия)[\s_-]*[0-9]*|\(?microsoft (?:word|powerpoint|excel) - .*|.*\.(?:pdf|docx?|odt|rtf|tex|dvi|ps|eps|ai|cdr|indd|indb|fm|p65|pmd|pub|qxd|qxp|wpd|pages|pptx?|xlsx?|txt|html?|epub|djvu)\)?|.*[0-9]\.\.[0-9]+)$/iu';
+	/** What programs write where no author is known, Calibre in the language of its user. */
+	const NO_AUTHOR = '/^[<(\[]?(?:unknown|unbekannt|inconnu|desconocido|desconhecido|sconosciuto|onbekend|nieznany|неизвестен|неизвестно)(?: author|er autor)?[>)\]]?$/iu';
 	/** PDF authors that are an account rather than a person: one word with a digit, or a stock name. */
-	const JUNK_AUTHOR = '/^(?:(?=\S*[0-9])\S+|admin(?:istrator)?|user|owner|unknown|author|microsoft office user|windows user)$/iu';
+	const JUNK_AUTHOR = '/^(?:(?=\S*[0-9])\S+|admin(?:istrator)?|user|owner|author|microsoft office user|windows user)$/iu';
 
 	/**
 	 * Attested Poppler tools, kept for the next file of the same request.
@@ -159,7 +161,7 @@ final class Free_Library_Source_File_Metadata {
 		$others  = array();
 		foreach ( $package['authors'] ?? array() as $author ) {
 			$name = self::clean( $author['name'] ?? '', 200 );
-			if ( '' === $name ) {
+			if ( '' === $name || preg_match( self::NO_AUTHOR, $name ) ) {
 				continue;
 			}
 			// Translators and editors are creators too; authors come first.
@@ -249,7 +251,7 @@ final class Free_Library_Source_File_Metadata {
 		$authors = array();
 		foreach ( explode( ';', $fields['Author'] ?? '' ) as $name ) {
 			$name = self::clean( $name, 200 );
-			if ( '' !== $name && count( $authors ) < 50 && ! self::is_leftover( $name ) && ! preg_match( self::JUNK_AUTHOR, $name ) ) {
+			if ( '' !== $name && count( $authors ) < 50 && ! self::is_leftover( $name ) && ! preg_match( self::JUNK_AUTHOR, $name ) && ! preg_match( self::NO_AUTHOR, $name ) ) {
 				$authors[] = array( 'name' => $name );
 			}
 		}

@@ -64,6 +64,8 @@ export function ReviewList({
     const [working, setWorking] = useState(false);
     const [said, setSaid] = useState('');
     const dirty = useRef(false);
+    /** The sentence about works that were on their way when it was said. */
+    const underway = useRef('');
     /** The way back from an emptied page keeps the sentence about what emptied it. */
     const redirected = useRef(false);
     /** Source, filter and search of the page before this one. */
@@ -199,9 +201,14 @@ export function ReviewList({
     const decide = (action: ProposalAction) =>
         work(async () => {
             if (!list) return '';
+            const finish = (done: number, changed: number) => {
+                const sentence = doneSentence(action, done, changed);
+                if (action === 'accept' || action === 'take_back') underway.current = sentence;
+                return sentence;
+            };
             if (!everything) {
                 const answer = await client.decide(action, chosen);
-                return doneSentence(action, answer.done, answer.changed_count);
+                return finish(answer.done, answer.changed_count);
             }
             let done = 0;
             let changed = 0;
@@ -220,7 +227,7 @@ export function ReviewList({
                 more = answer.more && answer.done > 0;
                 if (more) setSaid(doneSentence(action, done, 0));
             }
-            return doneSentence(action, done, changed);
+            return finish(done, changed);
         });
 
     const closeEdit = (id: string) => {
@@ -264,6 +271,11 @@ export function ReviewList({
         const timer = window.setTimeout(() => setAttempt((value) => value + 1), MOVING_MS);
         return () => window.clearTimeout(timer);
     }, [moving, reading, working, error]);
+    // That they are on their way is no longer true once they have arrived.
+    useEffect(() => {
+        if (!moving) return undefined;
+        return () => setSaid((before) => (before === underway.current ? '' : before));
+    }, [moving]);
 
     const addAll = async () => {
         const sure =

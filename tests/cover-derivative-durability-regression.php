@@ -294,6 +294,12 @@ try {
 
     cover_derivative_reset();
     Free_Library_Cover_Derivatives::queue_item_cover( 1, $source );
+    $wpdb->rows = array();
+    Free_Library_Cover_Derivatives::process_queue();
+    cover_derivative_assert( array() === $GLOBALS['cover_derivative_queue'], 'The job of a deleted item leaves the queue at once.' );
+
+    cover_derivative_reset();
+    Free_Library_Cover_Derivatives::queue_item_cover( 1, $source );
     $GLOBALS['cover_derivative_option_mode'] = 'fail';
     $stats = Free_Library_Cover_Derivatives::process_queue();
     cover_derivative_assert( 1 === $stats['failed'] && isset( $GLOBALS['cover_derivative_queue'][1] ), 'A failed success-checkpoint write must retain the job for idempotent retry.' );

@@ -18,17 +18,18 @@ interrupted, and the person has to be able to undo a run that went wrong.
 2. **One transaction per work.** The item, its versions, their links, the reservation and the proposal change together,
    and the item write service and the link store join it. A crash therefore leaves either nothing or the whole draft,
    and no creation key on the item is needed.
-   A work that fails five times is given up with the reason `failed`, so that it cannot hold up the others. A savepoint set at the start and released before the commit shows that
-   nothing ended the transaction on the way. The item write makes no folder at a storage provider here, because that
-   would be an outside call inside a transaction. The reservation's creation key only fills its unique column.
+   A work that fails five times is given up with the reason `failed`, so that it cannot hold up the others. A
+   savepoint set at the start and released before the commit shows that nothing ended the transaction on the way. The
+   item write makes no folder at a storage provider here, because that would be an outside call inside a transaction.
+   The reservation's creation key only fills its unique column.
 3. **Checked again when made.** Files that changed or are linked meanwhile send the work back to be grouped again. A
    new work that the catalogue has by now, such as the same book in a second folder, goes back as a known work. A
    title alone does not count, as in grouping.
 4. **The cover comes after the commit**, through the narrow update of the PDF cover. A cover that fails once is left
    out; the draft stands without it.
 5. **Taking back deletes only what nobody touched**: a draft at the revision the job left it, with no other file and no
-   part under it. For files added to an existing item only those versions are removed. Source files are never touched.
-   Authors that a draft created stay.
+   part under it. The cover the job made goes with it, with the sizes derived from it. For files added to an existing
+   item only those versions are removed. Source files are never touched. Authors that a draft created stay.
 6. **Nobody is told.** Creating drafts sends no activity post, notification, mail or webhook.
 7. **A paused source does not stop the job**, as every file is checked for itself. A pause, a resume and a scan queue
    the job again, because the runner sets aside a job queued for an earlier configuration.
