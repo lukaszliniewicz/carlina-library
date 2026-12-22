@@ -170,8 +170,8 @@ export function LinkedFiles({ client, place, label, addressOf }: Props) {
                 message: sprintf(
                     /* translators: %s: number of files. */
                     _n(
-                        'Accept the new content of %s file? Files that may be another book now are left out.',
-                        'Accept the new content of %s files? Files that may be another book now are left out.',
+                        'Accept the new content of %s file? Files that may be another book now, or that cannot be opened, are left out.',
+                        'Accept the new content of %s files? Files that may be another book now, or that cannot be opened, are left out.',
                         rows.length,
                         'free-library',
                     ),
