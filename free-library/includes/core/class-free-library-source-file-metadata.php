@@ -37,6 +37,10 @@ final class Free_Library_Source_File_Metadata {
 	const MAX_EPUB_MEMBERS = 10000;
 	/** Most text taken from a PDF. */
 	const MAX_PDF_TEXT_BYTES = 1048576;
+	/** PDF titles that name a document file, a page range or nothing at all. */
+	const JUNK_TITLE = '/^(?:(?:untitled|sans titre|ohne titel|sin t[ií]tulo|senza titolo|bez tytu[łl]u|без имени|без названия)[\s_-]*[0-9]*|\(?microsoft (?:word|powerpoint|excel) - .*|.*\.(?:pdf|docx?|odt|rtf|tex|dvi|ps|eps|ai|cdr|indd|indb|fm|p65|pmd|pub|qxd|qxp|wpd|pages|pptx?|xlsx?|txt|html?|epub|djvu)\)?|.*[0-9]\.\.[0-9]+)$/iu';
+	/** PDF authors that are an account rather than a person: one word with a digit, or a stock name. */
+	const JUNK_AUTHOR = '/^(?:(?=\S*[0-9])\S+|admin(?:istrator)?|user|owner|unknown|author|microsoft office user|windows user)$/iu';
 
 	/**
 	 * Attested Poppler tools, kept for the next file of the same request.
@@ -225,7 +229,7 @@ final class Free_Library_Source_File_Metadata {
 			return Free_Library_Bounded_Native_Command::run( $arguments, 10000, 65536, $limit, array( 'PATH' => '/usr/bin:/bin' ) );
 		};
 
-		$info = $runner( array( $tools['pdfinfo'], '-enc', 'UTF-8', '-isodates', $path ) );
+		$info = $runner( array( $tools['pdfinfo'], '-enc', 'UTF-8', $path ) );
 		if ( null === $info ) {
 			return self::result( 'failed', 'timed_out' );
 		}
@@ -237,14 +241,15 @@ final class Free_Library_Source_File_Metadata {
 		}
 
 		$fields = self::parse_info( $info['stdout'] );
-		$title  = self::clean( $fields['Title'] ?? '', 500 );
-		if ( preg_match( '/^(?:untitled(?:[\s_-]*[0-9]+)?|microsoft (?:word|powerpoint|excel) - .*|.*\.(?:pdf|docx?|odt|rtf|tex|dvi|ps|eps|indd|qxd|qxp|pages|pptx?|xlsx?|txt|html?|epub|djvu))$/iu', $title ) ) {
+		// Publishers' systems leave their own markup in titles.
+		$title = self::clean( preg_replace( '~</?[a-z][^<>]{0,60}>~i', '', $fields['Title'] ?? '' ), 500 );
+		if ( self::is_leftover( $title ) || preg_match( self::JUNK_TITLE, $title ) ) {
 			$title = '';
 		}
 		$authors = array();
 		foreach ( explode( ';', $fields['Author'] ?? '' ) as $name ) {
 			$name = self::clean( $name, 200 );
-			if ( '' !== $name && count( $authors ) < 50 ) {
+			if ( '' !== $name && count( $authors ) < 50 && ! self::is_leftover( $name ) && ! preg_match( self::JUNK_AUTHOR, $name ) ) {
 				$authors[] = array( 'name' => $name );
 			}
 		}
@@ -252,7 +257,6 @@ final class Free_Library_Source_File_Metadata {
 		$metadata = self::put( $metadata, 'title', $title, 'pdf_info' );
 		$metadata = self::put( $metadata, 'authors', $authors, 'pdf_info' );
 		$metadata = self::put( $metadata, 'description', self::plain( $fields['Subject'] ?? '' ), 'pdf_info' );
-		$metadata = self::put( $metadata, 'published', self::clean( $fields['CreationDate'] ?? '', 32 ), 'pdf_info' );
 		$pages    = $fields['Pages'] ?? '';
 		if ( preg_match( '/^[1-9][0-9]{0,8}$/D', $pages ) ) {
 			$metadata = self::put( $metadata, 'page_count', (int) $pages, 'pdf_info' );
@@ -269,6 +273,17 @@ final class Free_Library_Source_File_Metadata {
 	}
 
 	/**
+	 * Recognise what a program left in a text field: escape codes printed as
+	 * text, or a file name (underscores and no space).
+	 *
+	 * @param string $value Cleaned value.
+	 * @return bool
+	 */
+	private static function is_leftover( string $value ): bool {
+		return 1 === preg_match( '/\\\\[0-3][0-7]{2}|^\S*_\S*$/', $value );
+	}
+
+	/**
 	 * Parse pdfinfo's "Key: value" lines.
 	 *
 	 * A value may contain line breaks that imitate later lines: the first of a
@@ -280,7 +295,7 @@ final class Free_Library_Source_File_Metadata {
 	private static function parse_info( string $output ): array {
 		$fields = array();
 		foreach ( explode( "\n", $output ) as $line ) {
-			if ( preg_match( '/^(Title|Subject|Author|CreationDate|Pages):[ \t]+(.*)$/s', $line, $matches ) && ( 'Pages' === $matches[1] || ! isset( $fields[ $matches[1] ] ) ) ) {
+			if ( preg_match( '/^(Title|Subject|Author|Pages):[ \t]+(.*)$/s', $line, $matches ) && ( 'Pages' === $matches[1] || ! isset( $fields[ $matches[1] ] ) ) ) {
 				$fields[ $matches[1] ] = trim( $matches[2] );
 			}
 		}

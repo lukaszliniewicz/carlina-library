@@ -644,7 +644,7 @@ source_boundary_migration_assert( 'applied' === $v4_ready_upgrade_result['status
 $v4_initializing_upgrade = source_boundary_migration_fake( true, 4 );
 $v4_initializing_upgrade->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'initializing', 'no', 4 );
 $v4_initializing_upgrade_result = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $v4_initializing_upgrade_result['status'] && 22 === $v4_initializing_upgrade->dbdelta_calls, 'An exact v4 initializing checkpoint must resume the appended v5 through v11 DDL.' );
+source_boundary_migration_assert( 'applied' === $v4_initializing_upgrade_result['status'] && 22 === $v4_initializing_upgrade->dbdelta_calls, 'An exact v4 initializing checkpoint must resume the later DDL.' );
 $v5_ready_populated = source_boundary_migration_fake( true, 5 );
 $v5_ready_populated->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'ready', 'no', 5 );
 $v5_ready_populated_tables = Free_Library_Source_Boundary_Storage::table_names();
@@ -657,7 +657,7 @@ $v6_initializing_v5 = source_boundary_migration_fake( true, 5 );
 $v6_initializing_v5->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'initializing', 'no', 6 );
 source_boundary_migration_assert( 'upgrade_available' === Free_Library_Source_Boundary_Migration::preflight()['status'], 'An exact v5 surface beneath the already-advanced v6 initializing marker must preflight as resumable.' );
 $v6_initializing_v5_result = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $v6_initializing_v5_result['status'] && 20 === $v6_initializing_v5->dbdelta_calls, 'An exact v5 surface beneath an advanced initializing marker must append the v6 through v11 suffixes.' );
+source_boundary_migration_assert( 'applied' === $v6_initializing_v5_result['status'] && 20 === $v6_initializing_v5->dbdelta_calls, 'An exact v5 surface beneath an advanced initializing marker must append the later suffixes.' );
 $v5_ready_old_stage = source_boundary_migration_fake( true, 4 );
 $v5_ready_old_stage->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'ready', 'no', 5 );
 $v5_ready_old_stage_marker = $v5_ready_old_stage->options_rows['free_library_source_boundary_schema']['option_value'];
@@ -828,7 +828,7 @@ $legacy_initializing = source_boundary_migration_fake( true, 1 );
 $legacy_initializing->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'initializing', 'no', 1 );
 source_boundary_migration_assert( 'upgrade_available' === Free_Library_Source_Boundary_Migration::preflight()['status'], 'An exact v1 initializing marker must remain an upgrade candidate.' );
 $legacy_resume = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $legacy_resume['status'] && 29 === $legacy_initializing->dbdelta_calls, 'A v1 initializing marker must resume into v11.' );
+source_boundary_migration_assert( 'applied' === $legacy_resume['status'] && 29 === $legacy_initializing->dbdelta_calls, 'A v1 initializing marker must resume into the current schema.' );
 
 $v2_ready_upgrade = source_boundary_migration_fake( true, 2 );
 $v2_ready_upgrade->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'ready', 'no', 2 );
@@ -841,7 +841,7 @@ $v2_initializing_upgrade = source_boundary_migration_fake( true, 2 );
 $v2_initializing_upgrade->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'initializing', 'no', 2 );
 source_boundary_migration_assert( 'upgrade_available' === Free_Library_Source_Boundary_Migration::preflight()['status'], 'An exact v2 initializing marker must remain an upgrade candidate.' );
 $v2_initializing_resume = Free_Library_Source_Boundary_Migration::apply( true );
-source_boundary_migration_assert( 'applied' === $v2_initializing_resume['status'] && 29 === $v2_initializing_upgrade->dbdelta_calls, 'A v2 initializing marker must resume into v11.' );
+source_boundary_migration_assert( 'applied' === $v2_initializing_resume['status'] && 29 === $v2_initializing_upgrade->dbdelta_calls, 'A v2 initializing marker must resume into the current schema.' );
 
 // A legacy marker beside the complete current schema is a marker-only upgrade,
 // but a partially present v2 surface is repair work rather than a clean upgrade.
@@ -1401,6 +1401,22 @@ $post_lock_drift->options_rows['free_library_source_boundary_schema'] = source_b
 $post_lock_drift->on_lock = static function ( $db ) { $db->remove_table( 'managed_blobs' ); };
 $post_lock_result = Free_Library_Source_Boundary_Migration::apply( true );
 source_boundary_migration_assert( 'repair_required' === $post_lock_result['status'] && 0 === $post_lock_drift->dbdelta_calls && 'ready' === unserialize( $post_lock_drift->options_rows['free_library_source_boundary_schema']['option_value'] )['status'], 'Post-lock ready-marker drift must be reread and refused without mutation.' );
+
+// A worker's stores verify before every operation: the full inspection is reused, the marker is not.
+$worker = source_boundary_migration_fake( true, 13 );
+$worker->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker();
+$worker_first = Free_Library_Source_Boundary_Migration::verify_for_worker();
+source_boundary_migration_assert( true === $worker_first['verified'] && count( $worker->queries ) > 1, 'A worker first verifies the whole schema.' );
+$worker_queries = count( $worker->queries );
+source_boundary_migration_assert( $worker_first === Free_Library_Source_Boundary_Migration::verify_for_worker() && $worker_queries + 1 === count( $worker->queries ), 'A worker then reads only the marker.' );
+$worker->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker( 'initializing' );
+source_boundary_migration_assert( false === Free_Library_Source_Boundary_Migration::verify_for_worker()['verified'], 'A migration that begins during a run is noticed at once.' );
+$worker->options_rows['free_library_source_boundary_schema'] = source_boundary_migration_ready_marker();
+Free_Library_Source_Boundary_Migration::verify_for_worker();
+$worker_queries = count( $worker->queries );
+$worker->prefix = 'wp_other_';
+Free_Library_Source_Boundary_Migration::verify_for_worker();
+source_boundary_migration_assert( $worker_queries + 1 < count( $worker->queries ), 'Another site of the network is verified for itself.' );
 
 // Prefixes have distinct bounded lock names while reports remain topology-free.
 $lock_method = new ReflectionMethod( 'Free_Library_Source_Boundary_Migration', 'lock_name' );

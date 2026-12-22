@@ -77,7 +77,7 @@ final class Free_Library_Source_Registry {
 	 * @param mixed         $secret_store Must expose create(), inspect(), resolve(), rotate(), and revoke().
 	 * @param callable|null $uuid_factory Returns a lowercase RFC-4122 UUID v4.
 	 * @param callable|null $clock Returns UTC `Y-m-d H:i:s`.
-	 * @param callable|null $schema_verifier Testable read-only source-schema-v12 proof.
+	 * @param callable|null $schema_verifier Testable read-only source-schema proof.
 	 * @throws InvalidArgumentException If either store is not an object or lacks a required method.
 	 */
 	public function __construct( $configuration_store, $secret_store, $uuid_factory = null, $clock = null, $schema_verifier = null ) {

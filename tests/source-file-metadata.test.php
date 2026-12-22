@@ -152,14 +152,12 @@ metadata_assert_same(
 			'title'       => 'pdf_info',
 			'authors'     => 'pdf_info',
 			'description' => 'pdf_info',
-			'published'   => 'pdf_info',
 			'page_count'  => 'pdf_info',
 			'isbn'        => 'pdf_text',
 			'doi'         => 'pdf_text',
 		),
 		'authors'     => array( array( 'name' => 'Ann Author' ), array( 'name' => 'Bo Writer' ) ),
 		'description' => 'About it',
-		'published'   => '2020-01-02T03:04:05+01',
 		'page_count'  => 12,
 		'isbn'        => array( '9783161484100' ),
 		'doi'         => '10.1234/abc.5',
@@ -167,9 +165,15 @@ metadata_assert_same(
 	$result['metadata'],
 	'PDF information and identifiers.'
 );
-foreach ( array( 'untitled', 'Untitled-2', 'Microsoft Word - draft', 'thesis final.docx', 'C:\\x\\book.PDF', 'layout.indd' ) as $junk ) {
+foreach ( array( 'untitled', 'Untitled-2', 'Bez tytułu1', 'Microsoft Word - draft', '(Microsoft Word - Miros\263aw.doc)', 'Miros\263aw', 'thesis final.docx', 'C:\\x\\book.PDF', 'layout.indd', '262114.p65', 'TF_Template_2011', 'EST403462 217..234' ) as $junk ) {
 	$result = $extract( 'pdf', '%PDF', $runner( $ok( "Title:          {$junk}\nPages:          1\n" ) ) );
 	metadata_assert_same( false, isset( $result['metadata']['title'] ), "Junk title is dropped: {$junk}" );
+}
+$result = $extract( 'pdf', '%PDF', $runner( $ok( "Title:          Sharing <italic>bread</italic>: a < b\nAuthor:         u0034373; Plato; Microsoft Office User; admin; J. R. R. Tolkien\n" ) ) );
+metadata_assert_same( array( 'Sharing bread: a < b', array( array( 'name' => 'Plato' ), array( 'name' => 'J. R. R. Tolkien' ) ) ), array( $result['metadata']['title'], $result['metadata']['authors'] ), 'Markup and account names are dropped, people stay.' );
+foreach ( array( 'Vol. 2.5', '1984', 'Catch-22', 'Node.js', 'C++' ) as $title ) {
+	$result = $extract( 'pdf', '%PDF', $runner( $ok( "Title:          {$title}\nPages:          1\n" ) ) );
+	metadata_assert_same( $title, $result['metadata']['title'], 'A short or odd title stays.' );
 }
 $result = $extract( 'pdf', '%PDF', $runner( $ok( "Title:          Fake\nPages:          999\nAuthor:         Real\nPages:          3\n" ) ) );
 metadata_assert_same( array( 'Fake', 3 ), array( $result['metadata']['title'], $result['metadata']['page_count'] ), 'A line break in a title cannot set the page count.' );
@@ -323,7 +327,7 @@ if ( $has_poppler ) {
 	$metadata = $result['metadata'];
 	metadata_assert_same( 'analysed', $result['state'], 'A real PDF is analysed.' );
 	metadata_assert_same( array( 'Real Title', 1, '10.5555/real.1', array( '9780306406157' ) ), array( $metadata['title'], $metadata['page_count'], $metadata['doi'], $metadata['isbn'] ), 'Poppler reads it.' );
-	metadata_assert_same( 0, strpos( $metadata['published'], '2020-01-02T03:04:05' ), 'Creation date in ISO form.' );
+	metadata_assert_same( false, isset( $metadata['published'] ), 'The day a PDF was made is not when the work was published.' );
 	metadata_assert_same( $failed( 'invalid_file' ), $extract( 'pdf', substr( $file, 0, 60 ) ), 'A truncated PDF.' );
 } else {
 	echo "Skipped the Poppler checks: pdfinfo and pdftotext are not installed.\n";

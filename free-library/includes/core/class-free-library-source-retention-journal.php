@@ -126,7 +126,7 @@ final class Free_Library_Source_Retention_Journal {
 	 *
 	 * @param object               $wpdb WPDB-like database port.
 	 * @param string               $table_prefix Site prefix, with or without free_library_.
-	 * @param callable|object|null $schema_verifier Exact read-only v12 verifier.
+	 * @param callable|object|null $schema_verifier Exact read-only schema verifier.
 	 * @param callable|null        $uuid_factory Lowercase RFC-4122 v4 UUID factory.
 	 * @param callable|null        $clock UTC SQL datetime factory.
 	 * @param mixed                $quarantine_policy Trusted explicit-principal policy producer or null.

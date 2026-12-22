@@ -25,7 +25,7 @@ mkdir( $root . '/sub', 0700, true );
 register_shutdown_function(
 	static function () use ( $root ): void {
 		foreach ( array_merge( (array) glob( $root . '/sub/{,.}*', GLOB_BRACE ), (array) glob( $root . '/*' ) ) as $path ) {
-			if ( is_link( $path ) || is_file( $path ) ) {
+			if ( is_link( $path ) || ! is_dir( $path ) ) {
 				unlink( $path );
 			}
 		}
@@ -220,6 +220,8 @@ $cases    = array(
 	'PDF header too late'         => array( str_repeat( 'x', 1100 ) . '%PDF-1.4', 'pdf', null ),
 	'PDF called EPUB'             => array( "%PDF-1.7\n", 'epub', 'pdf' ),
 	'DjVu'                        => array( "AT&TFORM\0\0\0\x10DJVU", 'pdf', 'djvu' ),
+	'DjVu of several pages'       => array( "AT&TFORM\0\0\0\x10DJVM", 'djvu', 'djvu' ),
+	'DjVu thumbnails'             => array( "AT&TFORM\0\0\0\x10THUM", 'djvu', null ),
 	'MOBI'                        => array( $mobi, 'mobi', 'mobi' ),
 	'AZW3'                        => array( $mobi, 'AZW3', 'azw3' ),
 	'MOBI called AZW'             => array( $mobi, 'azw', 'mobi' ),
@@ -256,5 +258,37 @@ reader_assert_same( array( '10.1000/a' ), Free_Library_Bibliographic_Identifiers
 reader_assert_same( null, Free_Library_Bibliographic_Identifiers::doi( '10.12/short' ), 'A short registrant is not a DOI.' );
 reader_assert_same( '9780804429573', Free_Library_Bibliographic_Identifiers::isbn13( 'urn:isbn:080442957x' ), 'A URN is read.' );
 reader_assert_same( null, Free_Library_Bibliographic_Identifiers::isbn13( '9771234567003' ), 'Only the 978 and 979 prefixes are ISBNs.' );
+
+// Whether a path still holds the observed file.
+file_put_contents( $root . '/held', 'held' );
+list( $size, $fingerprint ) = $observe( 'held' );
+$reader = new Free_Library_Source_File_Reader( $allowlist );
+reader_assert_same( true, $reader->unchanged( $root . '/held', $size, $fingerprint ), 'An untouched file is unchanged.' );
+file_put_contents( $root . '/held', 'held and more' );
+reader_assert_same( false, $reader->unchanged( $root . '/held', $size, $fingerprint ), 'A rewritten file has changed.' );
+unlink( $root . '/held' );
+reader_assert_same( false, $reader->unchanged( $root . '/held', $size, $fingerprint ), 'A file that is gone has changed.' );
+
+// A named pipe swapped in between the check and the open must not hold the reader.
+if ( ! function_exists( 'posix_mkfifo' ) || ! function_exists( 'pcntl_alarm' ) ) {
+	echo "Skipped the named pipe case: posix_mkfifo or pcntl_alarm is missing.\n";
+} else {
+	file_put_contents( $root . '/pipe', 'was a file' );
+	$seen = $observe( 'pipe' );
+	$stat = lstat( $root . '/pipe' );
+	unlink( $root . '/pipe' );
+	posix_mkfifo( $root . '/pipe', 0600 );
+	reader_assert_same( 'vanished', $read( 'pipe', $seen )['state'], 'A pipe in the file\'s place is refused before the open.' );
+	// The check still sees the file, as it would have just before the swap.
+	$stale = new Free_Library_Local_Mount_Allowlist(
+		array( 'books' => $root ),
+		array( 'lstat' => static fn( string $path ) => $root . '/pipe' === $path ? $stat : lstat( $path ) )
+	);
+	// Ends the process if the open blocks.
+	pcntl_alarm( 10 );
+	$result = ( new Free_Library_Source_File_Reader( $stale ) )->read( 'books', 'pipe', $seen[0], $seen[1] );
+	pcntl_alarm( 0 );
+	reader_assert_same( 'changed', $result['state'], 'A pipe swapped in is opened without waiting and refused.' );
+}
 
 echo "Source file reader contract passed.\n";

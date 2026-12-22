@@ -76,7 +76,7 @@ Out of this step: writing to Nextcloud or S3, extracting archives, deleting orig
 | Source analyser | type and blinded hash only | extended with fingerprints and metadata extraction |
 | EPUB extractor | live (item editor) | reused inside analysis |
 | Durable job store and executor | built, no loop; four kinds | the one runner (E6): a loop, chained slices, three more kinds |
-| Supervised PHP child | built | runs file parsing; Poppler gets its own timeout too |
+| Supervised PHP child | built | not used by analysis, which parses inside the job (ADR-0177); Poppler gets its own timeout |
 | Reader byte route `reader/assets/{id}` | live; streams local files and Drive with Range | gains a branch for linked objects, modelled on Drive's |
 | Item write service | live; `create_item`, no idempotency key | creates the drafts behind a reservation row |
 | `catalogue_asset_bindings`, direct-source proof, registry and delivery (ADR-0048) | built, local only, write-once proof, no ranges, no route | **not used**: the link table replaces them for scanned sources; a short ADR records why |

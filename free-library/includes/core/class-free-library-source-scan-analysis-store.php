@@ -53,7 +53,7 @@ final class Free_Library_Source_Scan_Analysis_Store {
 	 */
 	private $table_prefix;
 	/**
-	 * Injected read-only schema-v12 readiness proof.
+	 * Injected read-only source-schema readiness proof.
 	 *
 	 * @var callable|object|null
 	 */
@@ -88,7 +88,7 @@ final class Free_Library_Source_Scan_Analysis_Store {
 	 *
 	 * @param object               $wpdb Database port.
 	 * @param string               $table_prefix Per-site WordPress prefix.
-	 * @param callable|object|null $schema_verifier Read-only schema-v12 proof.
+	 * @param callable|object|null $schema_verifier Read-only source-schema proof.
 	 * @param callable|null        $uuid_factory Lowercase RFC-4122 UUID v4 factory.
 	 * @param callable|null        $clock UTC SQL datetime factory.
 	 * @throws InvalidArgumentException Invalid database, prefix or schema-verifier dependency.
@@ -959,7 +959,7 @@ final class Free_Library_Source_Scan_Analysis_Store {
 	}
 
 	/**
-	 * Require source-schema-v12 readiness proof with no reported writes.
+	 * Require source-schema readiness proof with no reported writes.
 	 *
 	 * @return array<string,mixed>|null
 	 */

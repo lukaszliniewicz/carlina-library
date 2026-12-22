@@ -597,7 +597,7 @@ final class Free_Library_Managed_Blob_Cleanup_Request_Journal extends Free_Libra
 	}
 
 	/**
-	 * Check the raw verifier report for the exact v12 readiness evidence.
+	 * Check the raw verifier report for the exact schema readiness evidence.
 	 *
 	 * @return array<string,mixed>|null
 	 */

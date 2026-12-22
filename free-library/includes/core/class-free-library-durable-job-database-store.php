@@ -91,7 +91,7 @@ final class Free_Library_Durable_Job_Database_Store implements Free_Library_Dura
 	 * @param object                                    $wpdb WordPress-compatible database port.
 	 * @param string                                    $table_prefix WordPress site prefix, normally `wp_`.
 	 * @param Free_Library_Durable_Job_Handler_Registry $handler_registry Explicitly composed handlers.
-	 * @param callable|object|null                      $schema_verifier Read-only source-schema-v12 proof or service exposing verify().
+	 * @param callable|object|null                      $schema_verifier Read-only source-schema proof or service exposing verify().
 	 * @param callable|null                             $uuid_factory Lowercase RFC-4122 UUID generator.
 	 * @param callable|null                             $clock UTC `Y-m-d H:i:s` generator.
 	 * @param callable|null                             $lease_token_factory 32-byte raw token generator.

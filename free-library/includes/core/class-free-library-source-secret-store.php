@@ -384,7 +384,7 @@ final class Free_Library_Source_Secret_Store {
 	}
 
 	/**
-	 * Require source-schema-v12 readiness for the named operation.
+	 * Require source-schema readiness for the named operation.
 	 *
 	 * @param string $operation Finite lifecycle operation label.
 	 * @return array<string,mixed>

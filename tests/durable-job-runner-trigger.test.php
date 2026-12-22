@@ -60,6 +60,15 @@ final class Free_Library_Source_Boundary_Migration {
 	public static function verify() {
 		return self::$report;
 	}
+
+	/**
+	 * Return the configured report to a worker's stores.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	public static function verify_for_worker() {
+		return self::$report;
+	}
 }
 
 $GLOBALS['durable_job_trigger_hooks'] = array();
@@ -775,15 +784,20 @@ $GLOBALS['durable_job_trigger_wp_schedules']   = array();
 $GLOBALS['durable_job_trigger_wp_unschedules'] = array();
 $GLOBALS['durable_job_trigger_wp_spawns']      = 0;
 $GLOBALS['durable_job_trigger_cli_events']     = array();
-// Production handler factories register source_discovery even with no roots configured.
+// Production handler factories register discovery and analysis even with no roots configured.
 $handler_factories = Free_Library_Durable_Job_Runner_Trigger::handler_factories( static fn( array $command ): array => array( 'command' => $command ) );
-durable_job_trigger_assert( 1 === count( $handler_factories ) && is_callable( $handler_factories[0] ), 'Production handler factories must include the discovery handler.' );
+durable_job_trigger_assert( 2 === count( $handler_factories ) && is_callable( $handler_factories[0] ) && is_callable( $handler_factories[1] ), 'Production handler factories must include the discovery and analysis handlers.' );
 $discovery_handler = $handler_factories[0]();
 durable_job_trigger_assert( $discovery_handler instanceof Free_Library_Durable_Job_Handler && 'source_discovery' === $discovery_handler->job_kind() && 1 === $discovery_handler->schema_version(), 'The discovery factory must produce the source_discovery v1 handler with no roots defined.' );
 $discovery_registry = new Free_Library_Durable_Job_Handler_Registry( array( $discovery_handler ) );
 durable_job_trigger_assert( array( 'source_discovery' ) === $discovery_registry->claimable_kinds(), 'The registry must claim source_discovery when the discovery handler is registered.' );
 $discovery_payload = array( 'schema_version' => 1, 'scan_id' => 'scan_v1_abcdefgh', 'cursor_id' => null, 'cursor_fingerprint' => null, 'batch_limit' => 100 );
 durable_job_trigger_assert( 'accepted' === $discovery_registry->validate_payload( 'source_discovery', 1, $discovery_payload )['state'], 'The registry must validate the source_discovery payload schema.' );
+$analysis_handler = $handler_factories[1]();
+durable_job_trigger_assert( 'source_analysis' === $analysis_handler->job_kind() && 1 === $analysis_handler->schema_version(), 'The analysis factory must produce the source_analysis v1 handler with no roots defined.' );
+$analysis_registry = new Free_Library_Durable_Job_Handler_Registry( array( $analysis_handler ) );
+$analysis_payload  = array( 'schema_version' => 1, 'scan_id' => 'scan_v1_abcdefgh', 'cursor_id' => 'object_7', 'batch_limit' => 100 );
+durable_job_trigger_assert( array( 'source_analysis' ) === $analysis_registry->claimable_kinds() && 'accepted' === $analysis_registry->validate_payload( 'source_analysis', 1, $analysis_payload )['state'], 'The registry must claim source_analysis and accept its payload.' );
 WP_CLI::$lines  = array();
 WP_CLI::$errors = array();
 $cli->work( array(), array() );

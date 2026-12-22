@@ -34,8 +34,9 @@ final class Free_Library_Source_File_Format {
 		if ( 0 === strncmp( $head, "Rar!\x1A\x07", 6 ) ) {
 			return 'cbr' === $extension ? 'cbr' : null;
 		}
+		// Documents only: thumbnails and shared dictionaries carry the same signature.
 		if ( 0 === strncmp( $head, 'AT&TFORM', 8 ) ) {
-			return 'djvu';
+			return in_array( substr( $head, 12, 4 ), array( 'DJVU', 'DJVM' ), true ) ? 'djvu' : null;
 		}
 		if ( 'BOOKMOBI' === substr( $head, 60, 8 ) ) {
 			return 'azw3' === $extension ? 'azw3' : 'mobi';

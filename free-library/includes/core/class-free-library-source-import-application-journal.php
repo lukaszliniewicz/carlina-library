@@ -1590,7 +1590,7 @@ final class Free_Library_Source_Import_Application_Journal {
 		return $t;
 	}
 	/**
-	 * Require the exact clean schema-v12 verification result.
+	 * Require the exact clean source-schema verification result.
 	 *
 	 * @return array<string,mixed>|null
 	 */

@@ -69,7 +69,7 @@ final class Free_Library_Direct_Source_Delivery_Proof_Store {
 	 *
 	 * @param object|null          $wpdb            WPDB-like connection.
 	 * @param string|null          $table_prefix    Per-site WordPress prefix.
-	 * @param callable|object|null $schema_verifier Exact read-only v12 verifier.
+	 * @param callable|object|null $schema_verifier Exact read-only schema verifier.
 	 * @param callable|null        $clock            UTC SQL datetime factory.
 	 * @throws InvalidArgumentException When the database connection, table prefix, or schema verifier is invalid.
 	 */
@@ -566,7 +566,7 @@ final class Free_Library_Direct_Source_Delivery_Proof_Store {
 	}
 
 	/**
-	 * Check whether the read-only schema verifier reports source schema v12 ready.
+	 * Check whether the read-only schema verifier reports source schema ready.
 	 *
 	 * @return array<string,mixed>|null Null when the verifier reports ready, otherwise a finite unavailable result.
 	 */

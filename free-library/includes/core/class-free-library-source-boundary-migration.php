@@ -36,6 +36,16 @@ final class Free_Library_Source_Boundary_Migration {
 	const STATUS_INITIALIZING      = 'initializing';
 	const STATUS_READY             = 'ready';
 
+	/** Seconds for which a worker reuses one verified report. */
+	const WORKER_REPORT_SECONDS = 60;
+
+	/**
+	 * The verified report a worker reuses, with the database it describes.
+	 *
+	 * @var array{database:mixed,prefix:mixed,until:int|float,report:array<string,mixed>}|null
+	 */
+	private static $worker_report = null;
+
 	/**
 	 * Read schema and marker state without a lock, cache invalidation, or any
 	 * write.  The report is deliberately finite and redacted.
@@ -459,6 +469,35 @@ final class Free_Library_Source_Boundary_Migration {
 		}
 		$report['status']      = 'not_ready';
 		$report['phase_state'] = 'not_ready';
+		return $report;
+	}
+
+	/**
+	 * Verify for a worker whose stores ask before every operation.
+	 *
+	 * verify() inspects every table, close to a hundred queries. A verified
+	 * report is therefore reused for a minute, while the marker is still read
+	 * each time: a migration moves it before it touches a table.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function verify_for_worker(): array {
+		global $wpdb;
+		$held   = self::$worker_report;
+		$prefix = is_object( $wpdb ) && isset( $wpdb->prefix ) ? $wpdb->prefix : null;
+		if ( null !== $held && $held['database'] === $wpdb && $held['prefix'] === $prefix && hrtime( true ) < $held['until'] ) {
+			$marker = self::read_marker();
+			if ( 'valid' === $marker['state'] && self::SCHEMA_VERSION === $marker['schema_version'] && self::STATUS_READY === $marker['status'] ) {
+				return $held['report'];
+			}
+		}
+		$report              = self::verify();
+		self::$worker_report = true === $report['verified'] ? array(
+			'database' => $wpdb,
+			'prefix'   => $prefix,
+			'until'    => hrtime( true ) + self::WORKER_REPORT_SECONDS * 1000000000,
+			'report'   => $report,
+		) : null;
 		return $report;
 	}
 

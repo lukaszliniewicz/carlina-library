@@ -32,18 +32,25 @@ command-line PHP that a web request often cannot find.
 5. **Parsing runs inside the job, with limits instead of a child process.** XML is at most 2 MiB, without entities or
    network access; an EPUB has at most 10,000 members and its cover is never written; Poppler's tools run as bounded
    commands with their own deadlines. The start of each analysis is committed before the file is opened. A file found
-   started a second time ended two runs, so it is recorded as `crashed` and passed over. A slice that meets a started
-   file ends after it, so several bad files cannot use up one job's attempts.
+   started a second time ended two runs, so it is recorded as `crashed` and passed over; the next scan tries it once
+   more, since a restarted server looks the same. A slice that meets a started file ends after it, so several bad files
+   cannot use up one job's attempts.
 6. **The signature decides the format.** The file name's extension separates only formats that share a signature.
 7. **Without Poppler** a PDF keeps its format and hashes and has no metadata, with the reason recorded.
 8. **The job.** `source_analysis` is a durable job kind. Discovery enqueues its first slice when a scan completes; each
    slice analyses files in object order for up to 15 seconds and enqueues the next. A file that cannot be read, or that
    changed since the scan saw it, is tried again by later scans, three times at most until it changes.
+9. **The schema check.** Each store verifies the source schema before every operation, close to a hundred queries. A
+   worker reuses a verified report for a minute and reads only the schema marker in between, which a migration moves
+   before it touches a table.
 
 ## Consequences
 
 - An analysis survives scans: unchanged files are never read again.
-- A crash costs one repeated file. A file that always crashes PHP costs two runs and is then listed with its reason.
+- A PDF's creation date is not offered as a publication date, and titles or authors that a program left behind (file
+  names, escape codes, account names) are dropped, so the file name can take their place.
+- A crash costs one repeated file. A file that always crashes PHP costs three runs and is then left alone, listed with
+  its reason.
 - A file whose permissions are repaired is read again at once when its mode changed, since the mode is part of the stat
   fingerprint. When only its owner changed, three failed attempts leave it alone until it is analysed again on request.
 - Installing Poppler later does not by itself revisit PDFs already recorded without metadata. The review screen's

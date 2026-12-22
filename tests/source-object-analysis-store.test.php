@@ -219,6 +219,9 @@ foreach ( array( 2, 3, 9 ) as $id ) {
 }
 $finish( $store, $first, 6, $failed_outcome( 'read_failed' ) );
 $finish( $store, $first, 7, $failed_outcome( 'crashed' ) );
+$db->add_object( 11, 'books/not-a-pdf.pdf' );
+$start( $store, $first, 11 );
+$finish( $store, $first, 11, $failed_outcome( 'invalid_file' ) );
 $finish( $store, $first, 8, $failed_outcome( 'read_failed' ) );
 $finish( $store, $first, 10, $failed_outcome( 'timed_out' ) );
 $db->exec( 'UPDATE wp_free_library_source_objects SET observation_revision = 2 WHERE id = 2' );
@@ -228,7 +231,7 @@ $db->exec( 'UPDATE wp_free_library_source_object_analyses SET attempts = 3 WHERE
 $queries = $db->list_queries;
 analysis_store_same( array( 1, 2, 3, 5 ), $ids( $pending( $store, $first ) ), 'the scan that saw a retryable failure does not try it again' );
 analysis_store_same( $queries + 1, $db->list_queries, 'waiting objects are read with one query' );
-analysis_store_same( array( 1, 2, 3, 5, 6, 10 ), $ids( $pending( $store, $second ) ), 'a later scan retries read and time failures below three attempts' );
+analysis_store_same( array( 1, 2, 3, 5, 6, 7, 10 ), $ids( $pending( $store, $second ) ), 'a later scan retries read, time and crash failures below three attempts' );
 $page = $pending( $store, $second, 2, 2 );
 analysis_store_same( array( 3, 5 ), $ids( $page ), 'a page starts after the cursor' );
 analysis_store_same( 5, $page['next_after_id'], 'a full page names its cursor' );
@@ -259,14 +262,14 @@ foreach ( array( $pending( $unready, $first ), $start( $unready, $first, 1 ), $u
 
 // Counts.
 analysis_store_same(
-	array( 'waiting' => 4, 'analysed' => 1, 'unsupported' => 0, 'failed' => 4 ),
+	array( 'waiting' => 4, 'analysed' => 1, 'unsupported' => 0, 'failed' => 5 ),
 	$store->counts( array( 'schema_version' => 1, 'source_uuid' => '11111111-1111-4111-8111-111111111111' ) )['counts'],
 	'counts group available objects by the analysis of their current revision'
 );
 $start( $store, $second, 1 );
 $finish( $store, $second, 1, array_merge( $failed_outcome( 'unsupported_format' ), array( 'state' => 'unsupported' ) ) );
 analysis_store_same(
-	array( 'waiting' => 3, 'analysed' => 1, 'unsupported' => 1, 'failed' => 4 ),
+	array( 'waiting' => 3, 'analysed' => 1, 'unsupported' => 1, 'failed' => 5 ),
 	$store->counts( array( 'schema_version' => 1, 'source_uuid' => '11111111-1111-4111-8111-111111111111' ) )['counts'],
 	'an unsupported file is counted apart'
 );

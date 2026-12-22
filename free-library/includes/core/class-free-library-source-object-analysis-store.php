@@ -36,9 +36,10 @@ final class Free_Library_Source_Object_Analysis_Store {
 	const MAX_ATTEMPTS          = 3;
 
 	/**
-	 * Failures worth another attempt in a later scan.
+	 * Failures worth another attempt in a later scan. A run also ends when the
+	 * server restarts, so a crash is not proof against the file.
 	 */
-	const RETRYABLE_REASONS = array( 'read_failed', 'timed_out' );
+	const RETRYABLE_REASONS = array( 'read_failed', 'timed_out', 'crashed' );
 
 	/**
 	 * Reason codes each finished state may carry; null stands for none.

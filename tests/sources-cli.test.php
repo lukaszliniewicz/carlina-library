@@ -99,6 +99,7 @@ final class Sources_CLI_Test_Registry {
     public array $sources = array();
     public array $created_commands = array();
     public int $list_calls = 0;
+    public int $unrelated = 0;
 
     public function create(array $command): array {
         $this->created_commands[] = $command;
@@ -126,6 +127,9 @@ final class Sources_CLI_Test_Registry {
         $sources = array();
         foreach ($this->sources as $entry) {
             $sources[] = $entry['source'];
+        }
+        for ($index = 0; $index < $this->unrelated; ++$index) {
+            $sources[] = array('source_id' => 'other-' . $index, 'source_type' => 'other');
         }
         return array('schema_version' => 1, 'operation' => 'list', 'state' => 'ok', 'reason_code' => 'accepted', 'sources' => $sources);
     }
@@ -189,6 +193,16 @@ final class Sources_CLI_Test_Scan_Store {
     }
 }
 
+final class Sources_CLI_Test_Analysis_Store {
+    public array $result = array('schema_version' => 1, 'state' => 'ok', 'analysis' => null, 'counts' => array('waiting' => 3, 'analysed' => 2, 'unsupported' => 1, 'failed' => 0), 'reason_code' => 'accepted');
+    public array $requests = array();
+
+    public function counts(array $request): array {
+        $this->requests[] = $request;
+        return $this->result;
+    }
+}
+
 final class Sources_CLI_Test_Job_Store {
     public array $enqueued = array();
     public bool $pending = true;
@@ -241,7 +255,8 @@ $sleeper = static function (int $seconds) use (&$sleeps, &$now): void {
 $wake = static function () use (&$wakes): void {
     ++$wakes;
 };
-$cli = new Free_Library_Sources_CLI($roots, $registry, $scanStore, $jobStore, $clock, $sleeper, $wake);
+$analysisStore = new Sources_CLI_Test_Analysis_Store();
+$cli = new Free_Library_Sources_CLI($roots, $registry, $scanStore, $jobStore, $clock, $sleeper, $wake, $analysisStore);
 
 // Schema refusal covers every command and points at source-schema apply --yes.
 Sources_CLI_Test_Trigger::$schema_ready = false;
@@ -325,6 +340,17 @@ sources_cli_assert(1 === count($registry->created_commands), 'A refused overlap 
 // A folder beside it is fine, also when its name starts the same way.
 $cli->add_folder(array(), array('alias' => 'library', 'folder' => 'books-new', 'label' => 'New books'));
 sources_cli_assert(2 === count($registry->created_commands), 'add-folder must accept a folder beside another source.');
+
+// A list cut short at the registry's maximum cannot rule an overlap out.
+sources_cli_assert(mkdir($temp . '/beside', 0700), 'The folder for the full-list case must be created.');
+$registry->unrelated = Free_Library_Source_Registry::MAX_LIST_SOURCES - 2;
+sources_cli_assert(false !== strpos($refuseAdd($cli, 'beside'), 'overlap cannot be ruled out') && 2 === count($registry->created_commands), 'add-folder must refuse when the source list is full.');
+$registry->unrelated = Free_Library_Source_Registry::MAX_LIST_SOURCES - 3;
+$fullRegistry = clone $registry;
+(new Free_Library_Sources_CLI($roots, $fullRegistry, $scanStore, $jobStore))->add_folder(array(), array('alias' => 'library', 'folder' => 'beside', 'label' => 'Beside'));
+sources_cli_assert(3 === count($fullRegistry->created_commands), 'add-folder must accept a folder while the list is not full.');
+$registry->unrelated = 0;
+sources_cli_assert(rmdir($temp . '/beside'), 'The folder for the full-list case must be removed.');
 
 // A folder with a link component is refused during resolution.
 sources_cli_assert(symlink($temp . '/books', $temp . '/linked-books'), 'The CLI fixture folder symlink must be created.');
@@ -433,6 +459,17 @@ WP_CLI::$lines = array();
 $cli->status(array($sourceId), array());
 $statusOutput = json_decode(WP_CLI::$lines[0], true, 512, JSON_THROW_ON_ERROR);
 sources_cli_assert('scan_v1_one' === $statusOutput['sessions'][0]['scan_ref'] && 'completed' === $statusOutput['sessions'][0]['lifecycle_state'] && 4 === $statusOutput['sessions'][0]['revision'] && 2 === $statusOutput['sessions'][0]['counts']['examined_count'] && '2026-12-22 12:00:02' === $statusOutput['sessions'][0]['completed_at'], 'status must print latest session lifecycle, revision, counts and timestamps.');
+sources_cli_assert(array('waiting' => 3, 'analysed' => 2, 'unsupported' => 1, 'failed' => 0) === $statusOutput['analysis'] && array('schema_version' => 1, 'source_uuid' => $sourceId) === $analysisStore->requests[0], 'status must print the analysis counts of the source.');
+$analysisStore->result = array('schema_version' => 1, 'state' => 'unavailable', 'analysis' => null, 'reason_code' => 'not_ready');
+WP_CLI::$errors = array();
+$threw = false;
+try {
+    $cli->status(array($sourceId), array());
+} catch (Sources_CLI_Test_Error $error) {
+    $threw = true;
+}
+sources_cli_assert($threw && false !== strpos(WP_CLI::$errors[0], 'analysis counts could not be read (not_ready)'), 'status must say when the analysis counts cannot be read.');
+$analysisStore->result = array('schema_version' => 1, 'state' => 'ok', 'analysis' => null, 'counts' => array('waiting' => 0, 'analysed' => 0, 'unsupported' => 0, 'failed' => 0), 'reason_code' => 'accepted');
 
 // scan, status and cancel against the real scan store.
 $realDb = new Source_Scan_Store_Fake_WPDB();
@@ -450,7 +487,7 @@ $realStore = new Free_Library_Source_Scan_Store(
     }
 );
 $realJobs = new Sources_CLI_Test_Job_Store();
-$realCli = new Free_Library_Sources_CLI($roots, $registry, $realStore, $realJobs, $clock, $sleeper, $wake);
+$realCli = new Free_Library_Sources_CLI($roots, $registry, $realStore, $realJobs, $clock, $sleeper, $wake, $analysisStore);
 $run = static function (string $command) use ($realCli, $sourceId): string {
     WP_CLI::$lines = array();
     WP_CLI::$errors = array();

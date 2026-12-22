@@ -381,6 +381,12 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 				}
 				return Free_Library_Source_Composition::discovery_handler( $enqueue, self::memory_budget_bytes() );
 			},
+			static function () use ( $enqueue ): Free_Library_Durable_Job_Handler {
+				if ( ! class_exists( 'Free_Library_Source_Composition', false ) ) {
+					require_once __DIR__ . '/class-free-library-source-composition.php';
+				}
+				return Free_Library_Source_Composition::analysis_handler( $enqueue, self::memory_budget_bytes() );
+			},
 		);
 	}
 
@@ -406,7 +412,7 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 			$wpdb->prefix,
 			$registry,
 			static function (): array {
-				return Free_Library_Source_Boundary_Migration::verify();
+				return Free_Library_Source_Boundary_Migration::verify_for_worker();
 			}
 		);
 		$enqueue  = static function ( array $command ) use ( $store ): array {

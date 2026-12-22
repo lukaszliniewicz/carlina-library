@@ -6600,13 +6600,28 @@ phase0_contract_inventory_assert(
 					'next_slice'            => 'max_attempts_5_idempotent_payload',
 					'runtime_instantiation' => 'lazy_handler_factory_only',
 				),
+				'analysis_handler'       => array(
+					'path'                  => 'free-library/includes/core/class-free-library-source-analysis-job-handler.php',
+					'anchor'                => 'Free_Library_Source_Analysis_Job_Handler',
+					'job_pair'              => 'source_analysis_v1',
+					'budget'                => '15_seconds_or_memory_budget_after_at_least_one_file',
+					'cursor_authority'      => 'last_object_id_over_the_stores_waiting_list',
+					'next_slice'            => 'max_attempts_5_idempotent_payload',
+					'interrupted_file'      => 'ends_its_slice_and_is_recorded_crashed_after_two_starts',
+					'runtime_instantiation' => 'lazy_handler_factory_only',
+				),
+				'job_slice'              => array(
+					'path'    => 'free-library/includes/core/trait-free-library-source-job.php',
+					'anchor'  => 'Free_Library_Source_Job',
+					'posture' => 'shared_source_resolution_budget_envelope_and_results',
+				),
 				'composition'            => array(
 					'path'                  => 'free-library/includes/core/class-free-library-source-composition.php',
 					'anchor'                => 'Free_Library_Source_Composition',
 					'runtime_instantiation' => 'lazy_cli_and_runner_trigger_factories_only',
 				),
 				'runtime_instantiation'  => 'lazy_cli_and_runner_trigger_composition_only',
-				'handler_registration'   => 'source_discovery_v1_through_runner_trigger_handler_factories',
+				'handler_registration'   => 'source_discovery_v1_and_source_analysis_v1_through_runner_trigger_handler_factories',
 				'transport_writers'      => array(),
 			),
 			'protected_scan_state'                     => array(
@@ -6683,7 +6698,7 @@ phase0_contract_inventory_assert(
 				'schema_version'     => 13,
 				'tables'             => array( 'source_object_analyses' ),
 				'observation_tables' => array( 'source_objects' ),
-				'posture'            => 'require_only_transport_free_one_row_per_object_analysis_boundary',
+				'posture'            => 'transport_free_one_row_per_object_analysis_boundary',
 				'service'            => array(
 					'path'                   => 'free-library/includes/core/class-free-library-source-object-analysis-store.php',
 					'anchor'                 => 'Free_Library_Source_Object_Analysis_Store',
@@ -6692,7 +6707,7 @@ phase0_contract_inventory_assert(
 					'transaction'            => 'one_owned_transaction_per_mutation_with_exact_revision_cas',
 					'completion'             => 'no_chain_no_release_with_post_commit_readback',
 					'uncertain_rollback'     => 'refuse_further_transactions_and_report_rollback_unconfirmed',
-					'runtime_instantiation'  => 'none',
+					'runtime_instantiation'  => 'lazy_cli_and_runner_trigger_composition_only',
 					'transport_writers'      => array(),
 				),
 				'writer'             => 'transport_free_source_object_analysis_store_only',
@@ -7312,7 +7327,7 @@ phase0_contract_inventory_assert(
 				'cron_registration'       => 'listener_registered_by_trigger_register_hooks_on_free_library_run_durable_jobs',
 				'cli_registration'        => 'free-library_jobs_work_and_status_through_the_jobs_cli_class',
 				'runtime_instantiation'   => 'lazy_inside_trigger_callback_and_cli_jobs_worker_only_when_source_schema_verified_v13',
-				'handler_registration'    => 'explicit_handler_factory_list_registers_source_discovery',
+				'handler_registration'    => 'explicit_handler_factory_list_registers_source_discovery_and_analysis',
 				'fallback_wake'           => 'ensured_once_before_first_due_claim_at_now_plus_lease_plus_30_never_removed_by_settlement',
 				'scheduling_failure'      => 'failed_arming_claims_nothing_state_unavailable_reason_scheduling_failed_and_failed_replacement_restores_old_timestamp_reporting_when_no_event_pending',
 			),
@@ -7323,7 +7338,7 @@ phase0_contract_inventory_assert(
 				'cron_hook'             => 'free_library_run_durable_jobs',
 				'advisory_lock'         => 'shared_non_blocking_mysql_named_lock_for_tick_and_cli_waiting_60_seconds_held_through_settlement_scoped_to_site_table_prefix_blog_and_database',
 				'composition'           => 'lazy_store_registry_executor_and_runner_only_when_source_schema_verified_v13',
-				'handler_factories'     => 'source_discovery_v1_lazy_factory_with_lazy_enqueue_port',
+				'handler_factories'     => 'source_discovery_v1_and_source_analysis_v1_lazy_factories_with_lazy_enqueue_port',
 				'wake_schedule'         => 'one_event_at_earliest_or_now_or_unavailable_retry_300_moved_earlier_or_restoring_on_failure_never_removed_by_settlement',
 				'runtime_instantiation' => 'static_registration_and_lazy_callback_composition_only',
 			),
@@ -7537,7 +7552,9 @@ $source_registry_bootstrap_files = array(
 	'class-free-library-source-secret-store.php',
 	'class-free-library-source-registry.php',
 	'class-free-library-source-composition.php',
+	'trait-free-library-source-job.php',
 	'class-free-library-source-discovery-job-handler.php',
+	'class-free-library-source-analysis-job-handler.php',
 	'class-free-library-catalogue-asset-binding-contract.php',
 	'class-free-library-catalogue-asset-resolver.php',
 	'class-free-library-local-mount-direct-delivery-service.php',
@@ -7606,7 +7623,9 @@ phase0_contract_inventory_assert_order(
 		'class-free-library-source-secret-store.php',
 		'class-free-library-source-registry.php',
 		'class-free-library-source-composition.php',
+		'trait-free-library-source-job.php',
 		'class-free-library-source-discovery-job-handler.php',
+		'class-free-library-source-analysis-job-handler.php',
 		'class-free-library-catalogue-asset-binding-contract.php',
 		'class-free-library-managed-blob-cleanup-request-contract.php',
 		'class-free-library-managed-blob-cleanup-request-journal.php',
@@ -7846,7 +7865,8 @@ $sources_cli_source              = phase0_contract_inventory_source( 'free-libra
 $source_discovery_handler_source = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-discovery-job-handler.php' );
 $runtime_without_source_composition = str_replace( $source_composition_source, '', $runtime_construction_source );
 phase0_contract_inventory_assert( 0 === preg_match( '/new\s+Free_Library_(?:Source_(?:Registry|Configuration_Store|Secret_Store|Secret_Crypto|Configuration_Handler_Registry)|Local_Mount_Configuration_Handler)\b/', $runtime_without_source_composition ), 'Only the source composition slice may construct the source registry, configuration store, secret store and local-mount configuration handler.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/new\s+Free_Library_Local_Mount_Allowlist\b/', str_replace( $source_discovery_handler_source, '', $runtime_without_source_composition ) ), 'Only the source composition and the discovery handler may construct the allowlist.' );
+$source_job_trait_source = phase0_contract_inventory_source( 'free-library/includes/core/trait-free-library-source-job.php' );
+phase0_contract_inventory_assert( 0 === preg_match( '/new\s+Free_Library_Local_Mount_Allowlist\b/', str_replace( $source_job_trait_source, '', $runtime_without_source_composition ) ), 'Only the source composition and the shared source job may construct the allowlist.' );
 phase0_contract_inventory_assert( 0 === preg_match( '/new\s+Free_Library_Local_Mount_(?:Source|Scan_Enumerator)\b/', str_replace( array( $source_discovery_handler_source, $sources_cli_source ), '', $runtime_without_source_composition ) ), 'Only the source composition, the discovery handler and the sources command may construct the local-mount source and scan enumerator.' );
 $runtime_construction_without_runner_trigger = str_replace( $durable_job_runner_trigger_source, '', $runtime_construction_source );
 phase0_contract_inventory_assert( 1 === substr_count( $durable_job_runner_trigger_source, 'new Free_Library_Durable_Job_Handler_Registry' ) && 1 === substr_count( $durable_job_runner_trigger_source, 'new Free_Library_Durable_Job_Database_Store' ) && 1 === substr_count( $durable_job_runner_trigger_source, 'new Free_Library_Durable_Job_Executor' ) && 1 === substr_count( $durable_job_runner_trigger_source, 'new Free_Library_Durable_Job_Runner' ) && 0 === preg_match( '/new\s+Free_Library_Durable_Job_(?:Handler_Registry|Database_Store|Executor|Runner)\b/', $runtime_construction_without_runner_trigger ), 'Only the runner trigger composition may construct the durable-job store, registry, executor and runner.' );

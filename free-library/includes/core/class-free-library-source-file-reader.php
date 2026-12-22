@@ -73,8 +73,9 @@ final class Free_Library_Source_File_Reader {
 		}
 		$path = $resolved['path'];
 
+		// Without n (non-blocking), a named pipe swapped in since the check would hold the open for ever.
 		// phpcs:disable WordPress.PHP.NoSilencedErrors.Discouraged -- A file may vanish at any moment, and warnings would disclose its path.
-		$handle = @fopen( $path, 'rb' );
+		$handle = @fopen( $path, 'rbn' );
 		// phpcs:enable WordPress.PHP.NoSilencedErrors.Discouraged
 		if ( false === $handle ) {
 			return $this->after_failure( $alias, $locator );
@@ -115,6 +116,21 @@ final class Free_Library_Source_File_Reader {
 			'sample_fingerprint' => $sample['fingerprint'],
 			'full_hash'          => $full,
 		);
+	}
+
+	/**
+	 * Say whether a path read earlier still holds the observed file, for a
+	 * caller that went on to read it by name.
+	 *
+	 * @param string $path             Path that read() returned.
+	 * @param int    $size             Observed size in bytes.
+	 * @param string $stat_fingerprint Observed stat fingerprint.
+	 * @return bool
+	 */
+	public function unchanged( string $path, int $size, string $stat_fingerprint ): bool {
+		clearstatcache( true, $path );
+		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- The file may be gone, and a warning would disclose its path.
+		return self::is_observed( @lstat( $path ), $size, $stat_fingerprint );
 	}
 
 	/**
