@@ -406,6 +406,7 @@ test('the release rehearsal workflow is label-gated, pinned and named after the 
         'migration-wp69',
         'structural-rehearsal',
         'neutral-installation-rehearsal',
+        'remote-sources-rehearsal',
     ]);
     // --ci-run matches a successful job by name, so every matrix row must be a
     // step the gate knows.

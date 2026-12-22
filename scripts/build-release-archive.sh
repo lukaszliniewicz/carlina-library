@@ -319,7 +319,7 @@ REQUIRED_ENTRIES=(
 	'free-library/includes/core/class-free-library-source-link-store.php'
 	'free-library/includes/services/interface-free-library-open-file.php'
 	'free-library/includes/services/class-free-library-open-handle.php'
-	'free-library/includes/services/class-free-library-open-webdav-file.php'
+	'free-library/includes/services/class-free-library-open-remote-file.php'
 	'free-library/includes/services/class-free-library-linked-file-service.php'
 	'free-library/includes/core/class-free-library-person-name.php'
 	'free-library/includes/core/class-free-library-source-page-text.php'

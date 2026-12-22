@@ -759,33 +759,36 @@ $hash = str_repeat( 'a', 32 );
 ob_start();
 imagejpeg( imagecreatetruecolor( 20, 30 ) );
 $page  = (string) ob_get_clean();
-$world = new Draft_World();
-$world->file( 1, 'books/a.pdf', 'Scan', array(), array( 'has_cover' => true ) );
-$world->db->exec( "UPDATE wp_free_library_source_object_analyses SET format = 'pdf', full_hash = '{$hash}'" );
-$pages = new Free_Library_Source_Cover_Store( 'wp_' );
-proposal_store_assert( $pages->keep( $hash, $page ), 'the page is kept' );
-$world->reader = new Free_Library_Source_Cover_Service(
-	$world->db,
-	'wp_',
-	new class() {
-		public function read_configuration( array $command ): array {
-			return array(
-				'state'         => 'ok',
-				'source'        => array( 'source_type' => 'webdav' ),
-				'configuration' => array(),
-			);
-		}
-	},
-	new Free_Library_Source_Opener(
-		static fn() => throw new RuntimeException( 'the source stays shut' ),
-		static fn() => throw new RuntimeException( 'the source stays shut' )
-	),
-	$pages
-);
-$world->review->scan();
-$id = $world->accept( 'Scan' );
-proposal_store_same( 'done', $world->run( $id )['state'], 'the draft of a PDF is made' );
-proposal_store_same( array( array( $page ), 'done' ), array( $world->previewed, $world->reservation( $id )['progress']['cover'] ), 'with its first page as cover' );
+foreach ( array( 'webdav', 's3' ) as $remote ) {
+	$world = new Draft_World();
+	$world->file( 1, 'books/a.pdf', 'Scan', array(), array( 'has_cover' => true ) );
+	$world->db->exec( "UPDATE wp_free_library_source_object_analyses SET format = 'pdf', full_hash = '{$hash}'" );
+	$pages = new Free_Library_Source_Cover_Store( 'wp_' );
+	proposal_store_assert( $pages->keep( $hash, $page ), 'the page is kept' );
+	$world->reader = new Free_Library_Source_Cover_Service(
+		$world->db,
+		'wp_',
+		new class( $remote ) {
+			public function __construct( private string $type ) {}
+			public function read_configuration( array $command ): array {
+				return array(
+					'state'         => 'ok',
+					'source'        => array( 'source_type' => $this->type ),
+					'configuration' => array(),
+				);
+			}
+		},
+		new Free_Library_Source_Opener(
+			static fn() => throw new RuntimeException( 'the source stays shut' ),
+			static fn() => throw new RuntimeException( 'the source stays shut' )
+		),
+		$pages
+	);
+	$world->review->scan();
+	$id = $world->accept( 'Scan' );
+	proposal_store_same( 'done', $world->run( $id )['state'], 'the draft of a PDF is made' );
+	proposal_store_same( array( array( $page ), 'done' ), array( $world->previewed, $world->reservation( $id )['progress']['cover'] ), 'with its first page as cover' );
+}
 unlink( "{$private}/source-covers/wp_/{$hash}" );
 rmdir( "{$private}/source-covers/wp_" );
 rmdir( "{$private}/source-covers" );

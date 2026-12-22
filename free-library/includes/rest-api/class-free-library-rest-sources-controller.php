@@ -126,6 +126,24 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 
 		register_rest_route(
 			$this->namespace,
+			'/' . $this->rest_base . '/(?P<uuid>[0-9a-f-]+)/schedule',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'set_schedule' ),
+					'permission_callback' => array( $this, 'manage_permissions_check' ),
+					'args'                => array(
+						'every' => array(
+							'type'     => 'string',
+							'required' => true,
+						),
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
 			'/' . $this->rest_base . '/(?P<uuid>[0-9a-f-]+)/scan',
 			array(
 				array(
@@ -309,7 +327,8 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 	}
 
 	/**
-	 * Start connecting a server: its login page for a Nextcloud, or at once with a login and an app password.
+	 * Start connecting a server: its login page for a Nextcloud, or at once with a login and an app password,
+	 * or with a bucket and its access key.
 	 *
 	 * @param WP_REST_Request $request Current request.
 	 * @return WP_REST_Response|WP_Error
@@ -318,6 +337,12 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 		$url      = $request->get_param( 'url' );
 		$login    = $request->get_param( 'login' ) ?? '';
 		$password = $request->get_param( 'password' ) ?? '';
+		$bucket   = $request->get_param( 'bucket' );
+		$key      = $request->get_param( 'access_key' );
+		$secret   = $request->get_param( 'secret' );
+		if ( null !== $bucket || null !== $key || null !== $secret ) {
+			return $this->create_bucket_connection( $url, $bucket, $key, $secret, $request->get_param( 'region' ) ?? '' );
+		}
 		if ( ! is_string( $url ) || '' === trim( $url ) || ! is_string( $login ) || ! is_string( $password ) || ( '' === $login ) !== ( '' === $password ) ) {
 			return $this->refusal( array( 'code' => 'connection_incomplete' ) );
 		}
@@ -327,6 +352,33 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 		}
 		$user = (int) get_current_user_id();
 		return $this->connection( '' === $login ? $this->connections->start( $user, $url ) : $this->connections->connect( $user, $url, $login, $password ) );
+	}
+
+	/**
+	 * Connect a bucket.
+	 *
+	 * @param mixed $url    Address of the storage.
+	 * @param mixed $bucket Bucket.
+	 * @param mixed $key    Access key id.
+	 * @param mixed $secret Secret access key.
+	 * @param mixed $region Region, empty to find it out.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function create_bucket_connection( $url, $bucket, $key, #[\SensitiveParameter] $secret, $region ) {
+		foreach ( array( $url, $bucket, $key, $secret ) as $value ) {
+			if ( ! is_string( $value ) || '' === trim( $value ) ) {
+				return $this->refusal( array( 'code' => 'connection_bucket_incomplete' ) );
+			}
+		}
+		if ( ! is_string( $region ) ) {
+			return $this->refusal( array( 'code' => 'connection_bucket_incomplete' ) );
+		}
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		// Spaces come along when a value is pasted.
+		return $this->connection( $this->connections->connect_bucket( (int) get_current_user_id(), $url, trim( $bucket ), trim( $key ), trim( $secret ), trim( $region ) ) );
 	}
 
 	/**
@@ -463,6 +515,26 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 		}
 		$source_id = (string) $request['uuid'];
 		$result    = $this->service->set_lookups( (int) get_current_user_id(), $source_id, $enabled );
+		return 'ok' === $result['state'] ? $this->entry( $source_id ) : $this->refusal( $result );
+	}
+
+	/**
+	 * Say how often a source is scanned by itself, and answer with its entry.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function set_schedule( $request ) {
+		$every = $request->get_param( 'every' );
+		if ( ! is_string( $every ) ) {
+			return $this->refusal( array( 'code' => 'invalid_request' ) );
+		}
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		$source_id = (string) $request['uuid'];
+		$result    = $this->service->set_schedule( (int) get_current_user_id(), $source_id, $every );
 		return 'ok' === $result['state'] ? $this->entry( $source_id ) : $this->refusal( $result );
 	}
 

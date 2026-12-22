@@ -6,6 +6,7 @@ declare(strict_types=1);
  * Stateful fakes of the ports of the source service, shared by its tests.
  */
 
+require_once __DIR__ . '/wp-cron-fake.php';
 require_once dirname(__DIR__, 2) . '/free-library/includes/core/class-free-library-source-canonical-json.php';
 require_once dirname(__DIR__, 2) . '/free-library/includes/core/class-free-library-source-roots-reader.php';
 require_once dirname(__DIR__, 2) . '/free-library/includes/core/class-free-library-local-mount-allowlist.php';
@@ -50,6 +51,8 @@ final class Source_Fake_Registry {
     /** @var array<string,array<string,mixed>> */
     public array $sources = array();
     public bool $broken = false;
+    /** A source the database cannot give just now. */
+    public string $down = '';
     /** Whether an update comes too late. */
     public bool $stale = false;
     public string $unreadable = '';
@@ -64,6 +67,7 @@ final class Source_Fake_Registry {
             'source' => array('source_id' => $id, 'source_type' => $command['source_type'], 'label' => $command['label'], 'enabled' => $command['enabled'], 'configuration_generation' => 1, 'readiness' => array()),
             'configuration' => $command['configuration'],
             'revision' => 1,
+            'created_by' => $command['actor'],
         );
         if (null !== $command['credential']) {
             $this->credentials[$id] = $command['credential']['plaintext'];
@@ -85,6 +89,9 @@ final class Source_Fake_Registry {
     }
 
     public function read_configuration(array $command): array {
+        if ($this->down === $command['source_id']) {
+            return array('state' => 'unavailable', 'reason_code' => 'database_unavailable');
+        }
         $entry = $this->sources[$command['source_id']] ?? null;
         return null === $entry || $this->unreadable === $command['source_id']
             ? array('state' => 'failed', 'reason_code' => 'source_not_found', 'source' => null)

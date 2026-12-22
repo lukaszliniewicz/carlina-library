@@ -171,7 +171,7 @@ function free_library_uninstall_delete_user_meta(): void {
  * @return void
  */
 function free_library_uninstall_clear_cron(): void {
-	if ( ! function_exists( '_get_cron_array' ) || ! function_exists( 'wp_clear_scheduled_hook' ) ) {
+	if ( ! function_exists( '_get_cron_array' ) || ! function_exists( 'wp_unschedule_hook' ) ) {
 		return;
 	}
 	$hooks = array();
@@ -183,7 +183,8 @@ function free_library_uninstall_clear_cron(): void {
 		}
 	}
 	foreach ( array_keys( $hooks ) as $hook ) {
-		wp_clear_scheduled_hook( $hook );
+		// Whatever the arguments: a timed scan carries its source.
+		wp_unschedule_hook( $hook );
 	}
 }
 
@@ -296,6 +297,8 @@ function free_library_uninstall_site(): void {
 	free_library_uninstall_delete_options();
 	free_library_uninstall_drop_tables();
 	free_library_uninstall_remove_media();
+	// Each site of a network has its own events.
+	free_library_uninstall_clear_cron();
 }
 
 // Removal needs a readable explicit opt-in. When the option API is unavailable
@@ -324,5 +327,4 @@ if ( is_multisite() && function_exists( 'get_sites' ) && function_exists( 'switc
 }
 
 free_library_uninstall_delete_user_meta();
-free_library_uninstall_clear_cron();
 free_library_uninstall_remove_directory( free_library_uninstall_protected_root() );

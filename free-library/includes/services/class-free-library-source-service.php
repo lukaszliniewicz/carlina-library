@@ -1,6 +1,6 @@
 <?php
 /**
- * The rules for sources: folders the library reads, on this server or on a Nextcloud or WebDAV server.
+ * The rules for sources: folders the library reads, on this server, on a Nextcloud or WebDAV server, or in a bucket.
  *
  * The WP-CLI commands and the REST routes both call this service. Every method
  * answers with a finite envelope: `state` is `ok`, or `error` with a fixed
@@ -27,8 +27,10 @@ final class Free_Library_Source_Service {
 	const FOLDER_LIMIT        = 500;
 	/** Entries looked at to learn whether a folder has subfolders. */
 	const CHILD_PROBE_LIMIT = 1000;
+	/** The recurring event of one source; its only argument is the source UUID. */
+	const SCAN_HOOK = 'free_library_scan_source';
 	/** The kinds of source these rules know. */
-	const TYPES = array( 'local_mount', 'webdav' );
+	const TYPES = array( 'local_mount', 'webdav', 's3' );
 	/** Why a folder is blocked, by how it lies to a source. */
 	const BLOCKED = array(
 		'same'     => 'is_source',
@@ -61,7 +63,7 @@ final class Free_Library_Source_Service {
 				return null !== $port;
 			}
 		);
-		foreach ( array( 'class-free-library-source-roots-reader.php', 'class-free-library-local-mount-allowlist.php', 'class-free-library-source-composition.php', 'class-free-library-webdav-configuration-handler.php' ) as $file ) {
+		foreach ( array( 'class-free-library-source-roots-reader.php', 'class-free-library-local-mount-allowlist.php', 'class-free-library-source-composition.php', 'class-free-library-webdav-configuration-handler.php', 'class-free-library-s3-configuration-handler.php' ) as $file ) {
 			require_once dirname( __DIR__ ) . '/core/' . $file;
 		}
 	}
@@ -220,7 +222,8 @@ final class Free_Library_Source_Service {
 		if ( 'ok' !== $held['state'] ) {
 			return $held;
 		}
-		$registered = $this->registered_folders( 'webdav' );
+		$type       = self::account_type( $held['account'] );
+		$registered = $this->registered_folders( $type );
 		if ( ! $registered['complete'] ) {
 			return self::error( 'sources_unreadable' );
 		}
@@ -234,13 +237,13 @@ final class Free_Library_Source_Service {
 			$folders[] = array(
 				'name'    => $name,
 				'folder'  => $child,
-				'blocked' => self::taken( self::webdav_configuration( $held['account'], $child ), $registered['sources'] ),
+				'blocked' => self::taken( $type, self::remote_configuration( $held['account'], $child ), $registered['sources'] ),
 			);
 		}
 		return self::ok(
 			array(
 				'folder'  => $folder,
-				'blocked' => self::taken( self::webdav_configuration( $held['account'], $folder ), $registered['sources'] ),
+				'blocked' => self::taken( $type, self::remote_configuration( $held['account'], $folder ), $registered['sources'] ),
 				'parent'  => self::parent_folder( $folder ),
 				'folders' => $folders,
 				'more'    => $listed['more'],
@@ -249,7 +252,7 @@ final class Free_Library_Source_Service {
 	}
 
 	/**
-	 * Register a folder of a connection as a source. The connection's password becomes its credential.
+	 * Register a folder of a connection as a source. The connection's password or key becomes its credential.
 	 *
 	 * @param int         $actor      Acting user.
 	 * @param string      $connection Connection id.
@@ -275,10 +278,12 @@ final class Free_Library_Source_Service {
 		}
 		$result = $this->locked(
 			function () use ( $actor, $connection, $held, $folder, $label ): array {
-				$configuration = self::webdav_configuration( $held['account'], $folder );
-				$registered    = $this->registered_folders( 'webdav' );
+				$type          = self::account_type( $held['account'] );
+				$handler       = self::handler( $type );
+				$configuration = self::remote_configuration( $held['account'], $folder );
+				$registered    = $this->registered_folders( $type );
 				foreach ( $registered['sources'] as $source ) {
-					if ( null !== Free_Library_WebDAV_Configuration_Handler::folder_relation( $configuration, $source['configuration'] ) ) {
+					if ( null !== $handler::folder_relation( $configuration, $source['configuration'] ) ) {
 						return self::overlap( $source );
 					}
 				}
@@ -291,12 +296,12 @@ final class Free_Library_Source_Service {
 				}
 				$added = $this->register(
 					$actor,
-					'webdav',
+					$type,
 					$label,
 					$configuration,
 					array(
-						'secret_kind' => Free_Library_WebDAV_Configuration_Handler::SECRET_KIND,
-						'plaintext'   => $taken['account']['password'],
+						'secret_kind' => $handler::SECRET_KIND,
+						'plaintext'   => self::account_secret( $taken['account'] ),
 					)
 				);
 				if ( 'ok' !== $added['state'] ) {
@@ -380,9 +385,9 @@ final class Free_Library_Source_Service {
 			$place     = array();
 			if ( 'local_mount' === ( $source['source_type'] ?? null ) ) {
 				$readiness = self::live_readiness( $registry, $allowlist, $source );
-			} elseif ( 'webdav' === ( $source['source_type'] ?? null ) ) {
+			} elseif ( in_array( $source['source_type'] ?? null, array( 'webdav', 's3' ), true ) ) {
 				$read      = $this->read_source( (string) $source['source_id'] );
-				$place     = array( 'place' => 'ok' === $read['state'] ? self::place( 'webdav', $read['configuration'] ) : null );
+				$place     = array( 'place' => 'ok' === $read['state'] ? self::place( (string) $source['source_type'], $read['configuration'] ) : null );
 				$answer    = Free_Library_Source_Composition::last_answer( (string) $source['source_id'] );
 				$readiness = array(
 					'state'       => null === $answer ? 'unknown' : ( 'ready' === $answer ? 'ready' : 'unavailable' ),
@@ -399,7 +404,7 @@ final class Free_Library_Source_Service {
 					'state'       => $readiness['state'] ?? null,
 					'reason_code' => $readiness['reason_code'] ?? null,
 				),
-			) + $place;
+			) + $place + $this->schedule_of( (string) ( $source['source_id'] ?? '' ) );
 		}
 		return self::ok(
 			array(
@@ -478,7 +483,7 @@ final class Free_Library_Source_Service {
 	 * it proposes and what it has for a person to look at.
 	 *
 	 * @param string $source_id Source UUID.
-	 * @return array<string,mixed> `sessions`, `analysis`, `proposals` and `links`.
+	 * @return array<string,mixed> `sessions`, `analysis`, `proposals`, `links`, `every` and `next_scan`.
 	 */
 	public function status( string $source_id ): array {
 		if ( ! self::valid_uuid( $source_id ) ) {
@@ -522,7 +527,7 @@ final class Free_Library_Source_Service {
 				'analysis'  => $counted['counts'],
 				'proposals' => $proposed['counts'],
 				'links'     => $lost['links'],
-			)
+			) + $this->schedule_of( $source_id )
 		);
 	}
 
@@ -541,6 +546,17 @@ final class Free_Library_Source_Service {
 		if ( ! $this->may( $actor ) ) {
 			return self::error( 'forbidden' );
 		}
+		return $this->start_scan( $actor, $source_id );
+	}
+
+	/**
+	 * Start or join a scan, for whoever may.
+	 *
+	 * @param int    $actor     Account the scan is recorded for.
+	 * @param string $source_id Source UUID.
+	 * @return array<string,mixed> `scan_ref`.
+	 */
+	private function start_scan( int $actor, string $source_id ): array {
 		$result = $this->locked(
 			function () use ( $actor, $source_id ): array {
 				return $this->scan_locked( $actor, $source_id );
@@ -827,18 +843,24 @@ final class Free_Library_Source_Service {
 			return $read;
 		}
 		$old = $read['configuration'];
-		if ( 'webdav' !== ( $read['source']['source_type'] ?? null ) || ! Free_Library_WebDAV_Configuration_Handler::valid( $old ) ) {
+		$type = (string) ( $read['source']['source_type'] ?? '' );
+		if ( ( 'webdav' !== $type && 's3' !== $type ) || ! self::handler( $type )::valid( $old ) ) {
 			return self::error( 'unsupported_type' );
 		}
+		$handler = self::handler( $type );
+		$other   = 's3' === $type ? 'connection_other_bucket' : 'connection_other_account';
 		$held = $this->connections()->account( $actor, $connection );
 		if ( 'ok' !== $held['state'] ) {
 			return $held;
 		}
-		$new = self::webdav_configuration( $held['account'], $old['folder'] ?? null );
-		if ( ! Free_Library_WebDAV_Configuration_Handler::same_account( $old, $new ) ) {
-			return self::error( 'connection_other_account' );
+		if ( self::account_type( $held['account'] ) !== $type ) {
+			return self::error( $other );
 		}
-		$kind     = Free_Library_WebDAV_Configuration_Handler::SECRET_KIND;
+		$new = self::remote_configuration( $held['account'], $old['folder'] ?? null );
+		if ( ! $handler::same_account( $old, $new ) ) {
+			return self::error( $other );
+		}
+		$kind     = $handler::SECRET_KIND;
 		$previous = $this->source_registry()->read_credential( $source_id, $kind );
 		$held     = $this->connections()->take( $actor, $connection );
 		if ( 'ok' !== $held['state'] ) {
@@ -861,7 +883,7 @@ final class Free_Library_Source_Service {
 						'action'              => 'replace',
 						'current_secret_kind' => $kind,
 						'secret_kind'         => $kind,
-						'plaintext'           => $held['account']['password'],
+						'plaintext'           => self::account_secret( $held['account'] ),
 					),
 				)
 			);
@@ -873,7 +895,7 @@ final class Free_Library_Source_Service {
 			return self::error( 'update_failed', array( 'reason' => self::reason( $result ) ) );
 		}
 		// A password typed again must not be withdrawn: it is the new one too.
-		if ( 'nextcloud' === $old['service'] && 'ok' === $previous['state'] && ! hash_equals( $previous['plaintext'], $held['account']['password'] ) ) {
+		if ( 'nextcloud' === ( $old['service'] ?? null ) && 'ok' === $previous['state'] && ! hash_equals( $previous['plaintext'], $held['account']['password'] ) ) {
 			$replaced = array(
 				'root'     => $old['root'],
 				'login'    => $old['login'],
@@ -1222,11 +1244,11 @@ final class Free_Library_Source_Service {
 			}
 			$links['unseen'] = $looking ? 0 : $links['unseen'];
 		}
-		if ( 'webdav' === $type ) {
+		if ( 'webdav' === $type || 's3' === $type ) {
 			// As the last job found it: a listing asks no server anything.
 			$answer    = null === $place ? null : Free_Library_Source_Composition::last_answer( $source_id );
 			$reachable = null !== $place && ! in_array( $answer, array( 'missing', 'refused', 'locked', 'unreachable' ), true );
-			$service   = null === $place ? null : $configuration['service'];
+			$service   = null === $place ? null : ( $configuration['service'] ?? 's3' );
 		} else {
 			$allowlist = Free_Library_Source_Composition::allowlist( $this->roots_reader() );
 			$reachable = null !== $place && 'ok' === ( $allowlist->resolve_directory( $place['alias'], $place['folder'] )['state'] ?? null );
@@ -1250,7 +1272,7 @@ final class Free_Library_Source_Service {
 					'files'     => $counted['counts'],
 					'proposals' => $proposed['counts'],
 					'links'     => $links,
-				),
+				) + $this->schedule_of( $source_id ),
 			)
 		);
 	}
@@ -1318,6 +1340,96 @@ final class Free_Library_Source_Service {
 			$this->wake_runner();
 		}
 		return self::ok();
+	}
+
+	/**
+	 * Say how often a source is scanned by itself. The recurring event is the
+	 * setting: off means that there is none. A paused source keeps it.
+	 *
+	 * @param int    $actor     Acting user.
+	 * @param string $source_id Source UUID.
+	 * @param string $every     off, daily or weekly.
+	 * @return array<string,mixed>
+	 */
+	public function set_schedule( int $actor, string $source_id, string $every ): array {
+		if ( $actor < 1 || ! self::valid_uuid( $source_id ) || ! in_array( $every, array( 'off', 'daily', 'weekly' ), true ) ) {
+			return self::error( 'invalid_request' );
+		}
+		if ( ! $this->may( $actor ) ) {
+			return self::error( 'forbidden' );
+		}
+		$read = $this->read_source( $source_id );
+		if ( 'ok' !== $read['state'] ) {
+			return $read;
+		}
+		if ( ! in_array( $read['source']['source_type'] ?? null, self::TYPES, true ) ) {
+			return self::error( 'unsupported_type' );
+		}
+		// Under the lock, or two requests at once could leave two events.
+		return $this->locked(
+			function () use ( $source_id, $every ): array {
+				$args = array( $source_id );
+				if ( 'off' !== $every && wp_get_schedule( self::SCAN_HOOK, $args ) === $every ) {
+					return self::ok();
+				}
+				$old  = wp_get_scheduled_event( self::SCAN_HOOK, $args );
+				$done = false !== wp_clear_scheduled_hook( self::SCAN_HOOK, $args );
+				if ( $done && 'off' !== $every ) {
+					// The first run is one interval away, and up to an hour more so that sources do not start together.
+					$first = (int) call_user_func( $this->ports['clock'] ?? 'time' )
+						+ ( 'daily' === $every ? DAY_IN_SECONDS : WEEK_IN_SECONDS )
+						+ hexdec( substr( hash( 'sha256', $source_id ), 0, 6 ) ) % 60 * MINUTE_IN_SECONDS;
+					$done  = true === wp_schedule_event( $first, $every, self::SCAN_HOOK, $args );
+					if ( ! $done && is_object( $old ) && $old->schedule ) {
+						// The change failed, so what was set before stands.
+						wp_schedule_event( $old->timestamp, $old->schedule, self::SCAN_HOOK, $args );
+					}
+				}
+				return $done ? self::ok() : self::error( 'update_failed', array( 'reason' => 'cron' ) );
+			}
+		);
+	}
+
+	/**
+	 * Run a timed scan: what "Scan now" does, with nobody there to ask. It is
+	 * quiet, since nobody reads the answer.
+	 *
+	 * @param string $source_id Source UUID, as the event carries it.
+	 */
+	public function scan_on_schedule( string $source_id ): void {
+		// Without the tables nothing is known about the source: keep its event.
+		if ( 'ready' !== $this->setup()['setup'] ) {
+			return;
+		}
+		$read = self::valid_uuid( $source_id ) ? $this->read_source( $source_id ) : self::error( 'not_found' );
+		if ( 'ok' !== $read['state'] ) {
+			// Only a source that is not there loses its event; one that cannot be read just now keeps it.
+			if ( 'not_found' === $read['code'] ) {
+				wp_clear_scheduled_hook( self::SCAN_HOOK, array( $source_id ) );
+			}
+			return;
+		}
+		// The scan store wants an account, so the scan is its creator's. A paused source is refused there.
+		$this->start_scan( (int) ( $read['created_by'] ?? 0 ), $source_id );
+	}
+
+	/**
+	 * How often a source is scanned by itself, and when next. An event with
+	 * another recurrence is not one of ours and reads as off.
+	 *
+	 * @param string $source_id Source UUID.
+	 * @return array{every:string,next_scan:string|null}
+	 */
+	private function schedule_of( string $source_id ): array {
+		$every = wp_get_schedule( self::SCAN_HOOK, array( $source_id ) );
+		$next  = in_array( $every, array( 'daily', 'weekly' ), true ) ? wp_next_scheduled( self::SCAN_HOOK, array( $source_id ) ) : false;
+		return false === $next ? array(
+			'every'     => 'off',
+			'next_scan' => null,
+		) : array(
+			'every'     => (string) $every,
+			'next_scan' => gmdate( 'Y-m-d\TH:i:s\Z', $next ),
+		);
 	}
 
 	/**
@@ -1607,7 +1719,7 @@ final class Free_Library_Source_Service {
 	 * Read one source with its configuration.
 	 *
 	 * @param string $source_id Source UUID.
-	 * @return array<string,mixed> `source`, `configuration` and `revision`.
+	 * @return array<string,mixed> `source`, `configuration`, `revision` and `created_by`.
 	 */
 	private function read_source( string $source_id ): array {
 		try {
@@ -1629,6 +1741,7 @@ final class Free_Library_Source_Service {
 				'source'        => $result['source'],
 				'configuration' => $result['configuration'],
 				'revision'      => $result['revision'] ?? null,
+				'created_by'    => $result['created_by'] ?? null,
 			)
 		);
 	}
@@ -1638,9 +1751,16 @@ final class Free_Library_Source_Service {
 	 *
 	 * @param string              $type          Source type.
 	 * @param array<string,mixed> $configuration Source configuration.
-	 * @return array{alias:string,folder:string|null}|array{server:string,account:string,folder:string|null}|null Null when it is invalid.
+	 * @return array{alias:string,folder:string|null}|array{server:string,account:string,folder:string|null}|array{server:string,bucket:string,folder:string|null}|null Null when it is invalid.
 	 */
 	private static function place( string $type, array $configuration ): ?array {
+		if ( 's3' === $type ) {
+			return Free_Library_S3_Configuration_Handler::valid( $configuration ) ? array(
+				'server' => Free_Library_S3_Configuration_Handler::server( $configuration ),
+				'bucket' => $configuration['bucket'],
+				'folder' => $configuration['folder'] ?? null,
+			) : null;
+		}
 		if ( 'webdav' === $type ) {
 			return Free_Library_WebDAV_Configuration_Handler::valid( $configuration ) ? array(
 				'server'  => Free_Library_WebDAV_Configuration_Handler::server( $configuration ),
@@ -2015,15 +2135,17 @@ final class Free_Library_Source_Service {
 	}
 
 	/**
-	 * Why a folder of another server cannot be chosen.
+	 * Why a folder of another server or of a bucket cannot be chosen.
 	 *
+	 * @param string                                                           $type          `webdav` or `s3`.
 	 * @param array<string,mixed>                                              $configuration Configuration the folder would have.
-	 * @param array<int,array{label:string,configuration:array<string,mixed>}> $sources       Registered WebDAV folders.
+	 * @param array<int,array{label:string,configuration:array<string,mixed>}> $sources       Registered folders of that type.
 	 * @return array{reason:string,label:string}|null
 	 */
-	private static function taken( array $configuration, array $sources ): ?array {
+	private static function taken( string $type, array $configuration, array $sources ): ?array {
+		$handler = self::handler( $type );
 		foreach ( $sources as $source ) {
-			$relation = Free_Library_WebDAV_Configuration_Handler::folder_relation( $configuration, $source['configuration'] );
+			$relation = $handler::folder_relation( $configuration, $source['configuration'] );
 			if ( null !== $relation ) {
 				return array(
 					'reason' => self::BLOCKED[ $relation ],
@@ -2051,18 +2173,43 @@ final class Free_Library_Source_Service {
 	}
 
 	/**
+	 * The type of the sources an account makes.
+	 *
+	 * @param array<string,mixed> $account Account of a connection.
+	 */
+	private static function account_type( array $account ): string {
+		return 's3' === $account['service'] ? 's3' : 'webdav';
+	}
+
+	/**
+	 * The configuration rules of a type of source on another server.
+	 *
+	 * @param string $type `webdav` or `s3`.
+	 * @return class-string<Free_Library_WebDAV_Configuration_Handler>|class-string<Free_Library_S3_Configuration_Handler>
+	 */
+	private static function handler( string $type ): string {
+		return 's3' === $type ? Free_Library_S3_Configuration_Handler::class : Free_Library_WebDAV_Configuration_Handler::class;
+	}
+
+	/**
+	 * What a source keeps as its credential.
+	 *
+	 * @param array<string,mixed> $account Account of a connection.
+	 */
+	private static function account_secret( array $account ): string {
+		return 's3' === $account['service'] ? $account['access_key'] . ':' . $account['secret'] : $account['password'];
+	}
+
+	/**
 	 * The configuration of a source on a folder of an account.
 	 *
-	 * @param array<string,mixed> $account `{root, login, service}`.
+	 * @param array<string,mixed> $account Account of a connection.
 	 * @param string|null         $folder  Folder, or null for the root.
 	 * @return array<string,mixed>
 	 */
-	private static function webdav_configuration( array $account, ?string $folder ): array {
-		$configuration = array(
-			'root'    => $account['root'],
-			'login'   => $account['login'],
-			'service' => $account['service'],
-		);
+	private static function remote_configuration( array $account, ?string $folder ): array {
+		$keys          = 's3' === $account['service'] ? array( 'endpoint', 'region', 'bucket', 'addressing' ) : array( 'root', 'login', 'service' );
+		$configuration = array_intersect_key( $account, array_flip( $keys ) );
 		return null === $folder ? $configuration : $configuration + array( 'folder' => $folder );
 	}
 

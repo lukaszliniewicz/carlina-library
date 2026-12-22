@@ -75,8 +75,9 @@ an editor deciding what gets published.
 
 The next steps, roughly in order:
 
-1. **Getting material in.** Import a folder of files as draft items, then read
-   from Nextcloud.
+1. **Getting material in.** Folders on the server, Nextcloud, WebDAV and S3
+   storage can be scanned and added as drafts; this is experimental and has to be
+   proven on large libraries.
 2. **Reading apps.** An OPDS catalogue for e-reader apps, and reading progress
    synced with KOReader.
 3. **Storage.** One storage layer for local disk, S3 and WebDAV, with file
@@ -304,7 +305,13 @@ scan fails to find many files at once (a disk that is not mounted looks like
 that), nothing is marked until someone confirms it, on the Sources tab or with
 `wp --user=<account> free-library sources confirm-absent <source-id>`.
 
-A source can also look up missing details online, which is off until
+A source can be scanned by itself, every day or every week. This is off until
+somebody chooses it on the Sources tab or with
+`wp --user=<account> free-library sources schedule <source-id> <off|daily|weekly>`,
+and it needs WP-Cron to run.
+
+A source can also look up missing details online, which is off until somebody
+turns it on there or with
 `wp --user=<account> free-library sources lookups <source-id> on`: the DOI or
 ISBN of a waiting work goes to `doi.org` or Open Library, and the answer fills
 what the file does not say. See [external services](docs/EXTERNAL_SERVICES.md).
@@ -343,6 +350,23 @@ define( 'CARLINA_LIBRARY_ALLOWED_HOSTS', array( 'cloud.internal' ) );
 Everything said above about scans, reviews and later changes holds for these
 folders as well. A scan reads each new file once, so the first one of a large
 collection takes time.
+
+### S3-compatible buckets (experimental)
+
+A folder of a bucket (Amazon S3, Backblaze B2, Wasabi, a storage server of your
+own and others that speak the S3 protocol) can be a source in the same way. It
+needs the same key in `wp-config.php`. Make an access key that may only list the
+bucket and read its files, and choose "Connect S3 storage" on the Sources tab.
+The address is the one your provider names for its S3 service; the region and how
+the bucket is addressed are found out, and the region can be given where that
+fails. On the command line:
+
+```sh
+wp --user=<administrator> free-library sources add-bucket --address=<address> --bucket=<bucket> --access-key=<key> --secret-file=<file|-> [--region=<region>] [--folder=<path>] --label=<label>
+```
+
+The storage has to send parts of files (byte ranges) and honour `If-Match`.
+Everything said above about scans, reviews and later changes holds here too.
 
 ## Licence
 

@@ -130,13 +130,33 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 	}
 
 	/**
-	 * Register only the WP-Cron listener.  The listener composes nothing until
-	 * it runs and the source schema is verified.
+	 * Register only the WP-Cron listeners.  They compose nothing until they run
+	 * and the source schema is verified.
 	 *
 	 * @return void
 	 */
 	public static function register_hooks(): void {
 		add_action( 'free_library_run_durable_jobs', array( __CLASS__, 'cron_tick' ) );
+		add_action( 'free_library_scan_source', array( __CLASS__, 'scan_tick' ) );
+	}
+
+	/**
+	 * WP-Cron callback for the timed scan of one source.
+	 *
+	 * @param mixed $source_id Source UUID, the event's only argument.
+	 * @return void
+	 */
+	public static function scan_tick( $source_id = null ): void {
+		if ( ! is_string( $source_id ) ) {
+			return;
+		}
+		try {
+			require_once dirname( __DIR__ ) . '/services/class-free-library-source-service.php';
+			( new Free_Library_Source_Service() )->scan_on_schedule( $source_id );
+		} catch ( Throwable $exception ) {
+			// A timed scan must not abort the rest of WP-Cron or emit details.
+			return;
+		}
 	}
 
 	/**

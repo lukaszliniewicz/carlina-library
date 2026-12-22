@@ -111,11 +111,11 @@ test that proves it. Findings are cited by their register code, LIB-R-nnn.
 
 | | |
 | --- | --- |
-| Now | Step 1, getting material in: the design is accepted ([ADR-0175](docs/adr/0175-scanned-sources-links-and-reconciliation.md)); the failed-rollback gate, the link model's schema and store, and the scan-store changes with the folder store are merged. Step O (public release) is done apart from the setup wizard: the repository is public and its first release, 1.7.186, shipped on 20 December 2026. Step R (remediation) is complete: trains (batches of merged work released together) A, B and C shipped in 1.7.181 to 1.7.183 (18 December 2026), and every confirmed finding has a status in the register |
-| Next | Step 1's runner (experiment E6), then server folders end to end, checked against a benchmark collection |
+| Now | Step 1, getting material in. Its three journeys are built and merged, behind a setting: folders on the server, Nextcloud and WebDAV, and S3-compatible storage, each scanned in the background, on request or by itself every day or week, reviewed as a list of works and added as drafts whose files stay where they are ([ADR-0175](docs/adr/0175-scanned-sources-links-and-reconciliation.md) to [ADR-0189](docs/adr/0189-buckets-as-sources.md), [ADR-0191](docs/adr/0191-timed-scans.md)). The guided setup, the last part of step O, is merged too ([ADR-0190](docs/adr/0190-guided-setup.md)). None of this is released yet; the last release is 1.7.186 of 20 December 2026 |
+| Next | Step 1's acceptance on the maintainer's own library, experiment E1 on large folders, what removing a source does, and the disposition of the import machinery that the journeys do not use |
 | Supported | PHP 8.2 or later and WordPress 6.9 or later. The plugin header states the WordPress minimum since 1.7.182 (LIB-R-219). The [support matrix](docs/SUPPORT_MATRIX.md) owns the evidence. |
 | Publication | All readiness decisions are closed in the [readiness inventory](docs/inventory/open-source-readiness.v1.json), RELEASE-006 included: the public release process is established and no blocker remains open. |
-| Import machinery | Declared and never run: normal start-up builds no source, store or worker and registers no trigger. Step 1 puts it to use or sets parts of it aside. |
+| Import machinery | In use for sources since step 1: the source tables, the scan stores and the job runner. They are set up only when an administrator confirms it. Parts that the journeys do not use are listed for the step's disposition. |
 | File clean-up | Physical deletion of external media stays switched off until every writer that can reference a file coordinates with retirement (step 3). |
 
 ## Order of work
@@ -123,8 +123,8 @@ test that proves it. Findings are cited by their register code, LIB-R-nnn.
 | Step | Outcome | Status |
 | --- | --- | --- |
 | R. Remediation | The review's hot fix, its high and medium findings and its open-source blockers are fixed, with the tests that stop them coming back | Done: 1.7.183, 18 December 2026 |
-| O. Public release | Carlina Library is public on GitHub, with CI, automated review and an installable release | Done apart from the setup wizard: 1.7.186, 20 December 2026 |
-| 1. Getting material in | Folder import with draft items, then Nextcloud and S3-compatible storage read-only; the maintainer's own private research library works end to end | Now |
+| O. Public release | Carlina Library is public on GitHub, with CI, automated review and an installable release | Done: 1.7.186, 20 December 2026; the setup wizard follows in the next release |
+| 1. Getting material in | Folder import with draft items, then Nextcloud and S3-compatible storage read-only; the maintainer's own private research library works end to end | Built, not yet accepted or released |
 | 2. Reading apps | OPDS 1.2, KOReader progress sync and catalogue import | Later |
 | 3. Storage and files | One storage interface; S3 and writable WebDAV; file management | Later |
 | 4. Catalogue depth | Author authority, contribution kinds and search, provenance, periodical workflow, Library Doctor | Later |

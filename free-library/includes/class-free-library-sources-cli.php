@@ -2,7 +2,7 @@
 /**
  * WP-CLI commands for sources and their scans.
  *
- * `wp free-library sources add-folder|add-webdav|list|scan|status|cancel|confirm-absent|lookups` composes protected
+ * `wp free-library sources add-folder|add-webdav|add-bucket|list|scan|status|cancel|confirm-absent|lookups|schedule` composes protected
  * source services lazily and refuses every operation until schema 14 is
  * installed and verified.
  *
@@ -19,7 +19,7 @@ if ( ! class_exists( 'Free_Library_Source_Service', false ) ) {
 require_once __DIR__ . '/services/class-free-library-source-connections.php';
 
 /**
- * Sources: register a folder, of this server or of a Nextcloud or WebDAV server,
+ * Sources: register a folder, of this server, of a Nextcloud or WebDAV server or of a bucket,
  * scan it and watch the scan and the analysis of its files that follows.
  */
 final class Free_Library_Sources_CLI {
@@ -152,15 +152,90 @@ final class Free_Library_Sources_CLI {
 		if ( null === $actor ) {
 			return;
 		}
-		$file = $assoc_args['password-file'];
-		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local file or standard input; the failure is reported below.
-		$password = @file_get_contents( '-' === $file ? 'php://stdin' : $file, false, null, 0, 4096 );
-		$password = false === $password ? '' : rtrim( $password, "\r\n" );
+		$password = self::read_secret( $assoc_args['password-file'] );
 		if ( '' === $password ) {
 			WP_CLI::error( 'No password could be read. Put the app password in the file, or pipe it in with --password-file=-.' );
 			return;
 		}
-		$connected = $this->connections->connect( $actor, $assoc_args['address'], $assoc_args['login'], $password );
+		$this->add_connection( $actor, $this->connections->connect( $actor, $assoc_args['address'], $assoc_args['login'], $password ), $assoc_args );
+	}
+
+	/**
+	 * Add a bucket of S3-compatible storage, or a folder of it, as a source.
+	 *
+	 * ## OPTIONS
+	 *
+	 * --address=<address>
+	 * : Address of the storage, as the provider names it.
+	 *
+	 * --bucket=<bucket>
+	 * : Name of the bucket.
+	 *
+	 * --access-key=<key>
+	 * : Access key id.
+	 *
+	 * --secret-file=<file>
+	 * : File that holds the secret access key, or - to read it from standard input. It is never taken as an argument.
+	 *
+	 * [--region=<region>]
+	 * : Region; omit to have it found.
+	 *
+	 * [--folder=<path>]
+	 * : Folder in the bucket; omit for the whole bucket.
+	 *
+	 * --label=<label>
+	 * : Display label for the source.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp --user=admin free-library sources add-bucket --address=https://s3.eu-central-1.amazonaws.com --bucket=books --access-key=AKIAEXAMPLE --secret-file=- --label="Bucket"
+	 *
+	 * @param array<int,string>   $args       Positional arguments, which must be empty.
+	 * @param array<string,mixed> $assoc_args Named arguments.
+	 * @return void
+	 * @subcommand add-bucket
+	 */
+	public function add_bucket( $args, $assoc_args ): void {
+		$required = array( 'address', 'bucket', 'access-key', 'secret-file', 'label' );
+		if ( array() !== $args || array() !== array_diff( $required, array_keys( $assoc_args ) ) || array() !== array_diff( array_keys( $assoc_args ), $required, array( 'region', 'folder' ) ) || array() !== array_filter( $assoc_args, static fn( $value ): bool => ! is_string( $value ) ) ) {
+			WP_CLI::error( 'Usage: wp free-library sources add-bucket --address=<address> --bucket=<bucket> --access-key=<key> --secret-file=<file|-> [--region=<region>] [--folder=<path>] --label=<label>.' );
+			return;
+		}
+		if ( ! $this->require_schema() ) {
+			return;
+		}
+		$actor = $this->require_user( true );
+		if ( null === $actor ) {
+			return;
+		}
+		$secret = self::read_secret( $assoc_args['secret-file'] );
+		if ( '' === $secret ) {
+			WP_CLI::error( 'No secret could be read. Put the secret access key in the file, or pipe it in with --secret-file=-.' );
+			return;
+		}
+		$this->add_connection( $actor, $this->connections->connect_bucket( $actor, $assoc_args['address'], $assoc_args['bucket'], $assoc_args['access-key'], $secret, $assoc_args['region'] ?? '' ), $assoc_args );
+	}
+
+	/**
+	 * A password or secret from a file or standard input, without its line end.
+	 *
+	 * @param string $file File, or - for standard input.
+	 * @return string Empty when nothing could be read.
+	 */
+	private static function read_secret( string $file ): string {
+		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local file or standard input; the caller reports the failure.
+		$secret = @file_get_contents( '-' === $file ? 'php://stdin' : $file, false, null, 0, 4096 );
+		return false === $secret ? '' : rtrim( $secret, "\r\n" );
+	}
+
+	/**
+	 * Add the folder of a connection as a source, and print its id.
+	 *
+	 * @param int                  $actor      Acting user.
+	 * @param array<string,mixed>  $connected  Answer of the connection.
+	 * @param array<string,string> $assoc_args Named arguments with `label` and maybe `folder`.
+	 */
+	private function add_connection( int $actor, array $connected, array $assoc_args ): void {
 		if ( 'ok' !== $connected['state'] ) {
 			$this->report( $connected );
 			return;
@@ -396,6 +471,8 @@ final class Free_Library_Sources_CLI {
 					'analysis'       => $result['analysis'],
 					'proposals'      => $result['proposals'],
 					'links'          => $result['links'],
+					'every'          => $result['every'],
+					'next_scan'      => $result['next_scan'],
 				),
 				JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES
 			)
@@ -446,6 +523,52 @@ final class Free_Library_Sources_CLI {
 			return;
 		}
 		WP_CLI::line( 'on' === $state ? 'Lookups are on.' : 'Lookups are off.' );
+	}
+
+	/**
+	 * Say how often one source is scanned by itself. The first scan is one day or
+	 * one week from now, and WP-Cron has to run for it. A paused source is
+	 * scanned once it is resumed.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <source-id>
+	 * : Source UUID.
+	 *
+	 * <every>
+	 * : off, daily or weekly.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp --user=admin free-library sources schedule 123e4567-e89b-42d3-a456-426614174000 daily
+	 *
+	 * @param array<int,string>   $args       Positional arguments.
+	 * @param array<string,mixed> $assoc_args Named arguments, which must be empty.
+	 * @return void
+	 */
+	public function schedule( $args, $assoc_args ): void {
+		if ( 2 !== count( $args ) || array() !== $assoc_args || ! in_array( $args[1], array( 'off', 'daily', 'weekly' ), true ) ) {
+			WP_CLI::error( 'Usage: wp free-library sources schedule <source-id> <off|daily|weekly>.' );
+			return;
+		}
+		list( $source_uuid, $every ) = $args;
+		if ( 1 !== preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', $source_uuid ) ) {
+			WP_CLI::error( 'The source id must be a lowercase source UUID.' );
+			return;
+		}
+		if ( ! $this->require_schema() ) {
+			return;
+		}
+		$actor = $this->require_user( false );
+		if ( null === $actor ) {
+			return;
+		}
+		$result = $this->service->set_schedule( $actor, $source_uuid, $every );
+		if ( 'ok' !== $result['state'] ) {
+			$this->report( $result );
+			return;
+		}
+		WP_CLI::line( 'off' === $every ? 'Timed scans are off.' : 'This source is scanned ' . $every . '.' );
 	}
 
 	/**

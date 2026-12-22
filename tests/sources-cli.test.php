@@ -245,6 +245,7 @@ final class Sources_CLI_Test_Job_Store {
     }
 }
 
+require_once __DIR__ . '/fixtures/wp-cron-fake.php';
 require_once dirname(__DIR__) . '/free-library/includes/core/class-free-library-membership-adapter.php';
 require_once dirname(__DIR__) . '/free-library/includes/free-library-permissions.php';
 require_once dirname(__DIR__) . '/free-library/includes/core/class-free-library-source-canonical-json.php';
@@ -304,6 +305,7 @@ foreach (array(
     array('scan', array('123e4567-e89b-42d3-a456-426614174000'), array()),
     array('status', array('123e4567-e89b-42d3-a456-426614174000'), array()),
     array('cancel', array('123e4567-e89b-42d3-a456-426614174000'), array()),
+    array('schedule', array('123e4567-e89b-42d3-a456-426614174000', 'daily'), array()),
 ) as $case) {
     WP_CLI::$errors = array();
     $threw = false;
@@ -546,6 +548,30 @@ try {
 }
 sources_cli_assert($threw && false !== strpos(WP_CLI::$errors[0], 'proposal counts could not be read (not_ready)'), 'status must say when the proposal counts cannot be read.');
 $proposalStore->result = $counted;
+
+// schedule switches timed scans, and list and status say it.
+$schedule = static function (array $args) use ($cli): string {
+    WP_CLI::$lines = array();
+    WP_CLI::$errors = array();
+    try {
+        $cli->schedule($args, array());
+    } catch (Sources_CLI_Test_Error $error) {
+        return 'error: ' . WP_CLI::$errors[0];
+    }
+    return WP_CLI::$lines[0];
+};
+sources_cli_assert(str_starts_with($schedule(array($sourceId, 'hourly')), 'error: Usage:') && str_starts_with($schedule(array($sourceId)), 'error: Usage:') && array() === Cron_Fake::$events, 'schedule takes off, daily or weekly.');
+$GLOBALS['sources_cli_user_id'] = 0;
+sources_cli_assert(false !== strpos($schedule(array($sourceId, 'daily')), '--user') && array() === Cron_Fake::$events, 'schedule must require --user.');
+$GLOBALS['sources_cli_user_id'] = 7;
+sources_cli_assert('This source is scanned weekly.' === $schedule(array($sourceId, 'weekly')) && 1 === count(Cron_Fake::$events), 'schedule switches it on.');
+WP_CLI::$lines = array();
+$cli->status(array($sourceId), array());
+$cli->list(array(), array());
+$said_status = json_decode(WP_CLI::$lines[0], true, 512, JSON_THROW_ON_ERROR);
+$said_list = json_decode(WP_CLI::$lines[1], true, 512, JSON_THROW_ON_ERROR)['sources'][0];
+sources_cli_assert('weekly' === $said_status['every'] && is_string($said_status['next_scan']) && 'weekly' === $said_list['every'] && $said_status['next_scan'] === $said_list['next_scan'], 'status and list say it.');
+sources_cli_assert('Timed scans are off.' === $schedule(array($sourceId, 'off')) && array() === Cron_Fake::$events, 'schedule switches it off.');
 
 // scan, status and cancel against the real scan store.
 $realDb = new Source_Scan_Store_Fake_WPDB();

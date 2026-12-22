@@ -74,6 +74,8 @@ const source = (changes: Partial<Source> = {}): Source => ({
     },
     links: { gone: 0, changed: 0, unseen: 0 },
     lookups: false,
+    every: 'off',
+    next_scan: null,
     ...changes,
 });
 const list = (changes: Partial<SourcesAnswer> = {}): SourcesAnswer => ({
@@ -255,6 +257,47 @@ test('a switch that cannot be read is not shown as one that can be turned', asyn
     mockAnswer = () => ({ data: list({ sources: [source({ lookups: null })] }) });
     await show();
     expect(host.querySelector<HTMLInputElement>('li input[type="checkbox"]')?.disabled).toBe(true);
+});
+
+test('a source is scanned automatically as often as somebody chose', async () => {
+    mockAnswer = (call) => {
+        if (call.method === 'GET') return { data: list() };
+        const { every } = call.data as { every: Source['every'] };
+        return {
+            data: source({ every, next_scan: every === 'off' ? null : '2026-12-24T03:17:00Z' }),
+        };
+    };
+    await show();
+    const choice = () => host.querySelector<HTMLSelectElement>('li select')!;
+    expect(choice().getAttribute('aria-label')).toBe('Scan automatically: Books');
+    expect(choice().value).toBe('off');
+    expect(host.textContent).not.toContain('Next on');
+    for (const every of ['weekly', 'daily', 'off'] as const) {
+        await act(async () => {
+            choice().value = every;
+            choice().dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        expect(mockCalls.at(-1)).toEqual({
+            method: 'POST',
+            path: 'sources/one/schedule',
+            data: { every },
+        });
+        expect(choice().value).toBe(every);
+        expect(host.textContent!.includes('Next on')).toBe(every !== 'off');
+    }
+});
+
+test('a paused source names no next scan', async () => {
+    mockAnswer = () => ({
+        data: list({
+            sources: [
+                source({ enabled: false, every: 'daily', next_scan: '2026-12-24T03:17:00Z' }),
+            ],
+        }),
+    });
+    await show();
+    expect(host.querySelector<HTMLSelectElement>('li select')?.value).toBe('daily');
+    expect(host.textContent).not.toContain('Next on');
 });
 
 test('each reason against a folder has its own sentence', () => {
@@ -863,3 +906,123 @@ test.each(['refused', 'locked'] as const)(
         expect(host.textContent).not.toContain('Connect again');
     },
 );
+
+const storage = (changes: Partial<Source> = {}): Source =>
+    source({
+        source_id: 'storage',
+        label: 'Storage',
+        kind: 's3',
+        service: 's3',
+        place: { server: 's3.test', bucket: 'my-books', folder: 'Fiction' },
+        ...changes,
+    });
+
+test('a bucket is connected with its key, and then its folder is chosen', async () => {
+    let refused = true;
+    mockAnswer = ({ method, path }) => {
+        if (method === 'POST' && path === 'sources/connections') {
+            if (refused)
+                return Object.assign(new Error('refused'), {
+                    code: 'source_connection_wrong_region',
+                    message: 'The bucket is in another region.',
+                    response: {
+                        data: {
+                            code: 'source_connection_wrong_region',
+                            message: 'The bucket is in another region.',
+                        },
+                    },
+                });
+            return {
+                data: { id: 'c1', state: 'connected', server: 's3.test', bucket: 'my-books' },
+            };
+        }
+        if (path.startsWith('sources/connections/c1/folders')) return { data: folder() };
+        if (method === 'POST') return { data: storage() };
+        return { data: list() };
+    };
+    await show();
+    await press('Connect S3 storage');
+    expect(host.querySelector('h2')?.textContent).toBe('Connect S3 storage');
+    // There is no other way to connect it.
+    expect(host.textContent).not.toContain('instead');
+    await type('fl-connect-address', ' s3.test ');
+    await type('fl-connect-bucket', 'my-books');
+    await type('fl-connect-access-key', 'AKEY');
+    await type('fl-connect-secret', 'the secret ');
+    await press('Connect');
+    expect(host.querySelector('[role="alert"]')?.textContent).toBeTruthy();
+    expect(mockCalls.at(-1)?.data).toEqual({
+        url: 's3.test',
+        bucket: 'my-books',
+        access_key: 'AKEY',
+        secret: 'the secret',
+    });
+    // What was typed is kept, so only the region has to be added.
+    refused = false;
+    await type('fl-connect-region', 'eu-test-1');
+    await press('Connect');
+    expect(mockCalls.find(({ data }) => (data as { region?: string })?.region)?.data).toMatchObject(
+        {
+            region: 'eu-test-1',
+            secret: 'the secret',
+        },
+    );
+    expect(host.querySelector('h2')?.textContent).toBe('Choose a folder in the bucket my-books');
+    expect(host.querySelector<HTMLInputElement>('form input[type="text"], input')?.value).toBe(
+        'my-books',
+    );
+    await press('Add this folder and scan it');
+    expect(mockCalls.some(({ path }) => path === 'sources/storage/scan')).toBe(true);
+    expect(host.innerHTML).not.toContain('the secret');
+});
+
+test('a bucket that no longer lets the Library in is connected again with a new key', async () => {
+    mockAnswer = ({ method, path }) => {
+        if (path === 'sources/connections')
+            return { data: { id: 'c2', state: 'connected', server: 's3.test' } };
+        if (method === 'POST') return { data: storage() };
+        return { data: list({ sources: [storage({ reachable: false, answer: 'locked' })] }) };
+    };
+    await show();
+    expect(host.textContent).toContain('Fiction in the bucket my-books on s3.test');
+    expect(host.textContent).toContain('can no longer read its key for s3.test');
+    await press('Connect again: Storage');
+    expect(host.querySelector<HTMLInputElement>('#fl-connect-address')?.value).toBe('s3.test');
+    expect(host.querySelector<HTMLInputElement>('#fl-connect-bucket')?.value).toBe('my-books');
+    await type('fl-connect-access-key', 'NEW');
+    await type('fl-connect-secret', 'other');
+    await press('Connect');
+    expect(mockCalls.find(({ path }) => path === 'sources/storage/reconnect')?.data).toEqual({
+        connection: 'c2',
+    });
+});
+
+test.each([
+    ['http://my-books.s3.test', 'http://my-books.s3.test/my-books'],
+    ['s3.test', 's3.test'],
+])('the storage %s is connected again as itself', async (server, address) => {
+    mockAnswer = () => ({
+        data: list({
+            sources: [
+                storage({
+                    answer: 'locked',
+                    reachable: false,
+                    place: { server, bucket: 'my-books', folder: null },
+                }),
+            ],
+        }),
+    });
+    await show();
+    await press('Connect again: Storage');
+    expect(host.querySelector<HTMLInputElement>('#fl-connect-address')?.value).toBe(address);
+});
+
+test('the whole of a bucket is a source too', async () => {
+    mockAnswer = () => ({
+        data: list({
+            sources: [storage({ place: { server: 's3.test', bucket: 'my-books', folder: null } })],
+        }),
+    });
+    await show();
+    expect(host.textContent).toContain('The whole bucket my-books on s3.test');
+});

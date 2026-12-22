@@ -3,7 +3,7 @@
  * Versions whose file stays in its source.
  *
  * A `source_object` version stores the UUID of its source link. This service
- * finds the file through that link, in a folder on this server or on a WebDAV
+ * finds the file through that link, in a folder on this server, in a bucket or on a WebDAV
  * server, decides whether it may be served and opens it. No answer carries a
  * path, a locator or a root alias.
  *
@@ -20,9 +20,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Free_Library_Linked_File_Service {
 	/** How long a content comparison is remembered. */
 	const VERDICT_SECONDS = 86400;
-	/** How long what a WebDAV server said of a file is taken as true; every range is still conditional. */
+	/** How long what another server said of a file is taken as true; every range is still conditional. */
 	const LOOK_SECONDS = 300;
-	/** The same where the content could not be compared. */
+	/** The same where the file is missing or its content could not be compared. */
 	const FAILED_LOOK_SECONDS = 20;
 	/** How long a verified source schema is trusted while its marker does not move. */
 	const SCHEMA_SECONDS = 300;
@@ -38,8 +38,8 @@ final class Free_Library_Linked_File_Service {
 	 * Capture optional precomposed ports.
 	 *
 	 * Keys: link_store, source_registry, roots_reader (objects); item (callable
-	 * from an item id to its `status` and `visibility`, or null); webdav_client
-	 * (callable like Free_Library_Source_Composition::webdav_client() without
+	 * from an item id to its `status` and `visibility`, or null); remote_client
+	 * (callable like Free_Library_Source_Composition::remote_client() without
 	 * the registry); source_files (callable from a source and its configuration
 	 * to its Free_Library_Source_Files, or null).
 	 *
@@ -191,8 +191,8 @@ final class Free_Library_Linked_File_Service {
 			return $unavailable;
 		}
 		$type = $source['source']['source_type'] ?? null;
-		if ( 'webdav' === $type ) {
-			return $this->locate_webdav( $version, $link, $source, $read['source_uuid'], $locator );
+		if ( 'webdav' === $type || 's3' === $type ) {
+			return $this->locate_remote( $version, $link, $source, $read['source_uuid'], $locator );
 		}
 		$alias = $source['configuration']['mount_alias'] ?? null;
 		if ( 'local_mount' !== $type || ! is_string( $alias ) ) {
@@ -240,7 +240,7 @@ final class Free_Library_Linked_File_Service {
 	}
 
 	/**
-	 * Judge a file on a WebDAV server.
+	 * Judge a file on another server.
 	 *
 	 * What the server said is remembered for a few minutes, so that a range
 	 * costs one request; whether the item is published is asked every time.
@@ -252,17 +252,18 @@ final class Free_Library_Linked_File_Service {
 	 * @param string              $locator     File.
 	 * @return array{state:'ok',size:int,key:string,open:Closure,etag:string,locator:string}|array{state:'changed'|'missing'|'unavailable',retry_after?:int}
 	 */
-	private function locate_webdav( object $version, array $link, array $source, string $source_uuid, string $locator ): array {
+	private function locate_remote( object $version, array $link, array $source, string $source_uuid, string $locator ): array {
 		$configuration = $source['configuration'];
-		$memory        = 'free_library_linked_dav_' . substr( hash( 'sha256', $link['link_uuid'] . "\n" . $link['revision'] . "\n" . $source['source']['configuration_generation'] ), 0, 40 );
+		$type          = (string) $source['source']['source_type'];
+		$memory        = 'free_library_linked_remote_' . substr( hash( 'sha256', $link['link_uuid'] . "\n" . $link['revision'] . "\n" . $source['source']['configuration_generation'] ), 0, 40 );
 		$seen          = get_transient( $memory );
 		if ( ! is_array( $seen ) ) {
-			$seen = $this->look_at_webdav( $link, $source, $source_uuid, $locator );
+			$seen = $this->look_at_remote( $link, $source, $source_uuid, $locator );
 			if ( 'unavailable' === $seen['state'] ) {
 				return $seen;
 			}
-			// A comparison that failed is tried again soon: the file may only have been locked for a moment.
-			set_transient( $memory, $seen, in_array( $seen['verdict'] ?? 'same', array( 'same', 'different' ), true ) ? self::LOOK_SECONDS : self::FAILED_LOOK_SECONDS );
+			// What may pass is asked again soon: a file that is not there may be put back, and one not compared was perhaps locked.
+			set_transient( $memory, $seen, in_array( $seen['verdict'] ?? null, array( 'same', 'different' ), true ) ? self::LOOK_SECONDS : self::FAILED_LOOK_SECONDS );
 		}
 		if ( 'missing' === $seen['state'] ) {
 			return array( 'state' => 'missing' );
@@ -277,13 +278,13 @@ final class Free_Library_Linked_File_Service {
 			'etag'    => $seen['etag'],
 			'locator' => $locator,
 			'key'     => self::content_key( $link, $seen['fingerprint'] ),
-			'open'    => function () use ( $version, $memory, $seen, $source_uuid, $configuration, $locator ): ?Free_Library_Open_File {
-				$client = $this->webdav_client( $source_uuid, $configuration );
+			'open'    => function () use ( $version, $memory, $seen, $source_uuid, $type, $configuration, $locator ): ?Free_Library_Open_File {
+				$client = $this->remote_client( $type, $source_uuid, $configuration );
 				if ( null === $client ) {
 					return null;
 				}
-				require_once __DIR__ . '/class-free-library-open-webdav-file.php';
-				return new Free_Library_Open_WebDAV_File(
+				require_once __DIR__ . '/class-free-library-open-remote-file.php';
+				return new Free_Library_Open_Remote_File(
 					$client,
 					$locator,
 					$seen['etag'],
@@ -298,7 +299,7 @@ final class Free_Library_Linked_File_Service {
 	}
 
 	/**
-	 * Ask a WebDAV server about a file and, if it moved, compare its content.
+	 * Ask another server about a file and, if it moved, compare its content.
 	 *
 	 * @param array<string,mixed> $link        Link record.
 	 * @param array<string,mixed> $source      The registry's answer for the source.
@@ -307,16 +308,16 @@ final class Free_Library_Linked_File_Service {
 	 * @return array{state:'found',etag:string,size:int,fingerprint:string,verdict:string}|array{state:'missing'}|array{state:'unavailable',retry_after?:int}
 	 *         Only the first two are worth remembering.
 	 */
-	private function look_at_webdav( array $link, array $source, string $source_uuid, string $locator ): array {
+	private function look_at_remote( array $link, array $source, string $source_uuid, string $locator ): array {
 		$unavailable = array( 'state' => 'unavailable' );
-		$client      = $this->webdav_client( $source_uuid, $source['configuration'] );
+		$client      = $this->remote_client( (string) $source['source']['source_type'], $source_uuid, $source['configuration'] );
 		if ( null === $client ) {
 			return $unavailable;
 		}
-		$stat = $client->stat( $locator );
+		$stat = $client->stat_file( $locator );
 		if ( 'not_found' === $stat['state'] ) {
 			// Missing only when the source's folder itself still answers.
-			$folder = $client->stat( $source['configuration']['folder'] ?? '' );
+			$folder = $client->stat_folder( $source['configuration']['folder'] ?? '' );
 			return 'ok' === $folder['state'] && $folder['entry']['is_folder'] ? array( 'state' => 'missing' ) : $unavailable;
 		}
 		if ( 'ok' !== $stat['state'] ) {
@@ -329,10 +330,10 @@ final class Free_Library_Linked_File_Service {
 		if ( $entry['is_folder'] || null === $size || null === $etag || ! str_starts_with( $etag, '"' ) ) {
 			return $unavailable;
 		}
-		if ( ! class_exists( 'Free_Library_WebDAV_Source_Files', false ) ) {
-			require_once dirname( __DIR__ ) . '/core/class-free-library-webdav-source-files.php';
+		if ( ! class_exists( 'Free_Library_Remote_Source_Files', false ) ) {
+			require_once dirname( __DIR__ ) . '/core/class-free-library-remote-source-files.php';
 		}
-		$fingerprint = Free_Library_WebDAV_Source_Files::fingerprint( $entry );
+		$fingerprint = Free_Library_Remote_Source_Files::fingerprint( $entry );
 
 		$verdict  = 'same';
 		$accepted = $link['accepted_evidence'];
@@ -445,15 +446,16 @@ final class Free_Library_Linked_File_Service {
 	}
 
 	/**
-	 * The client of a WebDAV source, or null when there is none: no credential or no key.
+	 * The client of a source on another server, or null when there is none: no credential or no key.
 	 *
+	 * @param string              $type          `webdav` or `s3`.
 	 * @param string              $source_uuid   Source UUID.
 	 * @param array<string,mixed> $configuration Its configuration.
 	 */
-	private function webdav_client( string $source_uuid, array $configuration ): ?Free_Library_WebDAV_Client {
-		$made = isset( $this->ports['webdav_client'] )
-			? call_user_func( $this->ports['webdav_client'], $source_uuid, $configuration )
-			: Free_Library_Source_Composition::webdav_client( $source_uuid, $configuration, $this->source_registry() );
+	private function remote_client( string $type, string $source_uuid, array $configuration ): ?Free_Library_Remote_Source_Client {
+		$made = isset( $this->ports['remote_client'] )
+			? call_user_func( $this->ports['remote_client'], $type, $source_uuid, $configuration )
+			: Free_Library_Source_Composition::remote_client( $type, $source_uuid, $configuration, $this->source_registry() );
 		return $made['client'] ?? null;
 	}
 

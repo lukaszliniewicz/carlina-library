@@ -10,6 +10,7 @@ import { useNotifications } from '../../contexts/NotificationsContext';
 import { useSettings } from '../../contexts/SettingsContext';
 import { LoadingStatus } from '../ui/LoadingStatus';
 import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
+import SelectField from '../ui/SelectField';
 import { ChooseFolder } from './sources/ChooseFolder';
 import { ConnectServer } from './sources/ConnectServer';
 import { LinkedFiles } from './sources/LinkedFiles';
@@ -19,6 +20,7 @@ import { createProposalsClient } from './sources/proposalsClient';
 import { ReviewList } from './sources/ReviewList';
 import { placeParams, readPlace, type ReviewPlace } from './sources/reviewPlace';
 import {
+    type Every,
     createSourcesClient,
     type Source,
     type SourceAction,
@@ -30,6 +32,7 @@ import {
     foundSentence,
     isBusy,
     linksSentence,
+    moment,
     placeSentence,
     refusedSentence,
     serverOf,
@@ -61,6 +64,7 @@ function SourceRow({
     onGone,
     onReconnect,
     onLookUp,
+    onSchedule,
 }: {
     source: Source;
     reviewAddress: string;
@@ -71,6 +75,7 @@ function SourceRow({
     /** Set for those who may connect servers. */
     onReconnect: ((source: Source) => void) | undefined;
     onLookUp: (source: Source, enabled: boolean) => void;
+    onSchedule: (source: Source, every: Every) => void;
 }) {
     const found = foundSentence(source);
     const lost = linksSentence(source);
@@ -91,6 +96,7 @@ function SourceRow({
             source.label,
         );
     const lookUpLabel = __('Look up missing details online', 'free-library');
+    const scheduleLabel = __('Scan automatically', 'free-library');
     const button = (action: SourceAction, label: string, className: string, disabled = false) => (
         <button
             type="button"
@@ -142,6 +148,33 @@ function SourceRow({
                         {__('See these files', 'free-library')}
                     </Link>
                 </Notice>
+                <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                    <label htmlFor={`fl-every-${source.source_id}`} className="fl-text-text">
+                        {scheduleLabel}
+                    </label>
+                    <SelectField
+                        id={`fl-every-${source.source_id}`}
+                        aria-label={named(scheduleLabel)}
+                        shellClassName="max-w-44"
+                        className="min-h-[44px]"
+                        value={source.every}
+                        disabled={working}
+                        onChange={(event) => onSchedule(source, event.target.value as Every)}
+                    >
+                        <option value="off">{__('Never', 'free-library')}</option>
+                        <option value="daily">{__('Every day', 'free-library')}</option>
+                        <option value="weekly">{__('Every week', 'free-library')}</option>
+                    </SelectField>
+                    {source.enabled && source.next_scan && (
+                        <span className="fl-text-muted">
+                            {sprintf(
+                                /* translators: %s: date and time. */
+                                __('Next on %s', 'free-library'),
+                                moment(source.next_scan),
+                            )}
+                        </span>
+                    )}
+                </div>
                 <div className="mt-4 flex max-w-xl items-start gap-3 text-sm">
                     <input
                         id={`fl-lookups-${source.source_id}`}
@@ -258,11 +291,10 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
     const reviewing = reviewed !== undefined;
     const [error, setError] = useState('');
     /** What is being added, or the source whose server is being connected again. */
-    const [adding, setAdding] = useState<'folder' | 'server' | Source | null>(null);
+    const [adding, setAdding] = useState<'folder' | 'nextcloud' | 's3' | Source | null>(null);
     /** The source, or "setup", whose action has not been answered yet. */
     const [working, setWorking] = useState<string | null>(null);
-    const folderButton = useRef<HTMLButtonElement>(null);
-    const serverButton = useRef<HTMLButtonElement>(null);
+    const addButtons = useRef<HTMLDivElement>(null);
     const list = useRef<HTMLUListElement>(null);
     const latest = useRef(0);
     const refreshing = useRef(false);
@@ -349,6 +381,9 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
     const lookUp = (source: Source, enabled: boolean) =>
         change(source.source_id, () => client.lookUp(source.source_id, enabled));
 
+    const schedule = (source: Source, every: Every) =>
+        change(source.source_id, () => client.schedule(source.source_id, every));
+
     const confirmGone = async (source: Source) => {
         const scan = source.last_scan?.scan_ref;
         if (!scan) return;
@@ -393,8 +428,8 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
     const close = () => {
         setAdding(null);
         window.requestAnimationFrame(() => {
-            if (adding === 'folder') folderButton.current?.focus();
-            else if (adding === 'server') serverButton.current?.focus();
+            if (typeof adding === 'string')
+                addButtons.current?.querySelector<HTMLElement>(`[data-add="${adding}"]`)?.focus();
             else if (adding)
                 list.current?.querySelector<HTMLElement>(`#fl-source-${adding.source_id}`)?.focus();
         });
@@ -454,18 +489,28 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
         return answer.connect.ready ? (
             <ConnectServer
                 client={client}
-                again={adding === 'server' ? undefined : adding}
+                {...(typeof adding === 'string'
+                    ? { first: adding }
+                    : { again: adding, first: adding.service ?? 'nextcloud' })}
                 onCancel={close}
                 onDone={begin}
             />
         ) : (
-            <AllowServers reason={answer.connect.reason} onCancel={close} />
+            <AllowServers
+                title={
+                    adding === 's3' || (typeof adding !== 'string' && adding.service === 's3')
+                        ? __('Connect S3 storage', 'free-library')
+                        : __('Connect a Nextcloud', 'free-library')
+                }
+                reason={answer.connect.reason}
+                onCancel={close}
+            />
         );
 
     const intro = (
         <p className="m-0 max-w-2xl text-sm fl-text-muted">
             {__(
-                'A source is a folder of books, on this server or in a Nextcloud. The Library reads the files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so.',
+                'A source is a folder of books, on this server, in a Nextcloud or in S3 storage. The Library reads the files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so.',
                 'free-library',
             )}
         </p>
@@ -508,23 +553,24 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
             <div className="flex flex-col gap-4">
                 {intro}
                 {answer.can_add && (
-                    <div className="flex flex-wrap gap-2">
-                        <button
-                            ref={folderButton}
-                            type="button"
-                            className={secondaryButtonClass}
-                            onClick={() => setAdding('folder')}
-                        >
-                            {__('Add a folder', 'free-library')}
-                        </button>
-                        <button
-                            ref={serverButton}
-                            type="button"
-                            className={secondaryButtonClass}
-                            onClick={() => setAdding('server')}
-                        >
-                            {__('Connect a Nextcloud', 'free-library')}
-                        </button>
+                    <div ref={addButtons} className="flex flex-wrap gap-2">
+                        {(
+                            [
+                                ['folder', __('Add a folder', 'free-library')],
+                                ['nextcloud', __('Connect a Nextcloud', 'free-library')],
+                                ['s3', __('Connect S3 storage', 'free-library')],
+                            ] as const
+                        ).map(([what, label]) => (
+                            <button
+                                key={what}
+                                type="button"
+                                data-add={what}
+                                className={secondaryButtonClass}
+                                onClick={() => setAdding(what)}
+                            >
+                                {label}
+                            </button>
+                        ))}
                     </div>
                 )}
             </div>
@@ -554,6 +600,7 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                             onGone={(each) => void confirmGone(each)}
                             onReconnect={answer.can_add ? setAdding : undefined}
                             onLookUp={(each, enabled) => void lookUp(each, enabled)}
+                            onSchedule={(each, every) => void schedule(each, every)}
                         />
                     ))}
                 </ul>

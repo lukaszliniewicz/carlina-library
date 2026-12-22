@@ -1,0 +1,53 @@
+# The servers that the remote source clients are rehearsed against. They share
+# the network of the PHP service, which has none of its own: everything speaks
+# over loopback, which is the only plain HTTP the egress guard lets through,
+# and no request can leave the containers.
+services:
+    php:
+        image: wordpress:7.1.3-php8.2-apache@sha256:ebfc4b47343dec0494d947b87ff5fb557645552f1831bece71cb73ac3789b03e
+        network_mode: none
+        user: ${FL_REMOTE_USER}
+        entrypoint: ['sleep', '600']
+        init: true
+        environment:
+            WEBDAV_PASSWORD: ${FL_REMOTE_WEBDAV_PASSWORD}
+            S3_SECRET: ${FL_REMOTE_S3_SECRET}
+            NEXTCLOUD_PASSWORD: ${FL_REMOTE_NEXTCLOUD_PASSWORD}
+        volumes:
+            - ${FL_REMOTE_ROOT}/free-library/includes:/repo/free-library/includes:ro,z
+            - ${FL_REMOTE_ROOT}/tests:/repo/tests:ro,z
+            - ${FL_REMOTE_DATA}:/data:z
+
+    webdav:
+        image: rclone/rclone:1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134
+        network_mode: service:php
+        user: ${FL_REMOTE_USER}
+        # The rehearsal changes files on disk, so no listing may be remembered.
+        command: ['serve', 'webdav', '/data', '--addr', '127.0.0.1:8080', '--dir-cache-time', '1ms']
+        environment:
+            RCLONE_USER: reader
+            RCLONE_PASS: ${FL_REMOTE_WEBDAV_PASSWORD}
+            XDG_CACHE_HOME: /tmp
+            RCLONE_CONFIG: /tmp/rclone.conf
+        volumes:
+            - ${FL_REMOTE_DATA}/webdav:/data:z
+
+    s3:
+        image: versity/versitygw:v1.12.0@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158
+        network_mode: service:php
+        user: ${FL_REMOTE_USER}
+        command: ['--port', ':7070', '--region', 'eu-test-1', 'posix', '/data']
+        environment:
+            ROOT_ACCESS_KEY: rehearsal
+            ROOT_SECRET_KEY: ${FL_REMOTE_S3_SECRET}
+        volumes:
+            - ${FL_REMOTE_DATA}/s3:/data:z
+
+    nextcloud:
+        image: nextcloud:stable-apache@sha256:5595ae2387a168ecb18f68deb26bd6d18da38e10da689a1b229cc74a231a40cc
+        network_mode: service:php
+        environment:
+            SQLITE_DATABASE: rehearsal
+            NEXTCLOUD_ADMIN_USER: reader
+            NEXTCLOUD_ADMIN_PASSWORD: ${FL_REMOTE_NEXTCLOUD_PASSWORD}
+            NEXTCLOUD_TRUSTED_DOMAINS: 127.0.0.1

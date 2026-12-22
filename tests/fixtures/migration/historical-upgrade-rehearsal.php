@@ -2287,11 +2287,15 @@ final class Free_Library_Historical_Upgrade_Rehearsal {
 			}, $column_rows );
 			$expected_columns = array_keys( $expected['columns'] );
 			// A historical checkpoint is proved against its own descriptor; the
-			// v12 evidence columns are appended to two retained relations and
-			// are tolerated only as the exact known suffix.
-			$v12_added_columns = 'source_objects' === $logical_name ? array( 'provider_file_id', 'local_identity', 'sample_fingerprint' ) : ( 'source_scan_sessions' === $logical_name ? array( 'active_source_id' ) : array() );
-			if ( 12 > $version && array() !== $v12_added_columns && $v12_added_columns === array_slice( $actual_columns, -count( $v12_added_columns ) ) ) {
-				$actual_columns = array_slice( $actual_columns, 0, -count( $v12_added_columns ) );
+			// columns that later versions appended to retained relations are
+			// tolerated only as the exact known suffix.
+			list( $added_in, $added_columns ) = array(
+				'source_objects'       => array( 12, array( 'provider_file_id', 'local_identity', 'sample_fingerprint' ) ),
+				'source_scan_sessions' => array( 12, array( 'active_source_id' ) ),
+				'catalogue_sources'    => array( 14, array( 'lookups' ) ),
+			)[ $logical_name ] ?? array( 0, array() );
+			if ( $added_in > $version && $added_columns === array_slice( $actual_columns, -count( $added_columns ) ) ) {
+				$actual_columns = array_slice( $actual_columns, 0, -count( $added_columns ) );
 			}
 			self::require( $expected_columns === $actual_columns, "post-apply: source-boundary columns for {$logical_name} do not exactly match schema v{$version}." );
 			if ( 3 <= $version && 'source_objects' === $logical_name ) {

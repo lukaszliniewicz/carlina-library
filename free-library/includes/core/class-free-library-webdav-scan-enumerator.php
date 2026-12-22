@@ -135,7 +135,7 @@ final class Free_Library_WebDAV_Scan_Enumerator extends Free_Library_Source_Scan
 				);
 			} else {
 				$modified       = $entry['modified_at'];
-				$observations[] = self::observed( $locator, $entry['size'], null !== $modified && self::valid_timestamp( $modified ) ? $modified : null, Free_Library_WebDAV_Source_Files::fingerprint( $entry ) );
+				$observations[] = self::observed( $locator, $entry['size'], null !== $modified && self::valid_timestamp( $modified ) ? $modified : null, Free_Library_Remote_Source_Files::fingerprint( $entry ) );
 			}
 		}
 

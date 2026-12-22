@@ -1,7 +1,8 @@
 <?php
 /**
- * Contract for reading in place from a WebDAV source: ranges, what is asked of
- * the server and how often, and that only the accepted bytes leave it.
+ * Contract for reading in place from a source on another server: ranges, what is
+ * asked of the server and how often, and that only the accepted bytes leave it.
+ * Run once for a WebDAV server and once for a bucket, whose HEAD counts as the look.
  *
  * @package FreeLibraryTests
  */
@@ -32,22 +33,16 @@ define( 'CARLINA_LIBRARY_ALLOWED_HOSTS', array( '127.0.0.1' ) );
 $includes = dirname( __DIR__ ) . '/free-library/includes/';
 require_once $includes . 'services/class-free-library-linked-file-service.php';
 require_once $includes . 'core/class-free-library-webdav-client.php';
-// The class of the scanning part, or until it is there a stand-in with the same fingerprint.
-if ( is_readable( $includes . 'core/class-free-library-webdav-source-files.php' ) ) {
-	require_once $includes . 'core/class-free-library-webdav-source-files.php';
-} else {
-	final class Free_Library_WebDAV_Source_Files {
-		public static function fingerprint( array $entry ): string {
-			return hash( 'sha256', "carlina-library/webdav-file/v1\n" . ( $entry['etag'] ?? $entry['size'] . "\n" . $entry['modified_at'] ) );
-		}
-	}
-}
+require_once $includes . 'core/class-free-library-s3-client.php';
+require_once $includes . 'core/class-free-library-remote-source-files.php';
 
 const DAV_UUID  = '00000000-0000-4000-8000-0000000000aa';
 const DAV_MB    = 1048576;
 const DAV_PIECE = 4 * DAV_MB;
 
-list( $port, $log ) = connector_server();
+$type                   = $argv[1] ?? 'webdav';
+list( $port, $log )     = connector_server( 's3' === $type ? 's3-test-server.php' : 'webdav-test-server.php' );
+$GLOBALS['dav_type'] = $type;
 $GLOBALS['dav_port'] = $port;
 $GLOBALS['dav_log']  = $log;
 register_shutdown_function(
@@ -97,7 +92,7 @@ final class Dav_Fixture {
 			'revision'          => 1,
 			'accepted_evidence' => array(
 				'size_bytes'         => $size,
-				'etag_fingerprint'   => Free_Library_WebDAV_Source_Files::fingerprint( array( 'etag' => '"v1"' ) ),
+				'etag_fingerprint'   => Free_Library_Remote_Source_Files::fingerprint( array( 'etag' => '"v1"' ) ),
 				'sample_fingerprint' => hash( 'xxh128', $size . "\0" . $body ),
 				'full_hash'          => hash( 'xxh128', $body ),
 			),
@@ -139,10 +134,17 @@ final class Dav_Fixture {
 				'item'            => function () {
 					return $this->item;
 				},
-				'webdav_client'   => function (): array {
-					return $this->credential
-						? array( 'client' => new Free_Library_WebDAV_Client( 'http://127.0.0.1:' . $GLOBALS['dav_port'] . '/dav/linked/', 'u', 'app password', Free_Library_Source_Composition::http() ) )
-						: array( 'refusal' => 'credential_missing' );
+				'remote_client'   => function ( string $type ): array {
+					connector_same( $GLOBALS['dav_type'], $type, 'The client of its type.' );
+					if ( ! $this->credential ) {
+						return array( 'refusal' => 'credential_missing' );
+					}
+					$server = 'http://127.0.0.1:' . $GLOBALS['dav_port'];
+					return array(
+						'client' => 's3' === $GLOBALS['dav_type']
+							? new Free_Library_S3_Client( $server, 'eu-test-1', 'linked', 'path', 'AKIDTEST', 'test+secret/key', Free_Library_Source_Composition::http() )
+							: new Free_Library_WebDAV_Client( $server . '/dav/linked/', 'u', 'app password', Free_Library_Source_Composition::http() ),
+					);
 				},
 				'source_files'    => function () {
 					return $this;
@@ -164,7 +166,7 @@ final class Dav_Fixture {
 		return array(
 			'state'         => 'ok',
 			'source'        => array(
-				'source_type'              => 'webdav',
+				'source_type'              => $GLOBALS['dav_type'],
 				'enabled'                  => false,
 				'configuration_generation' => 1,
 			),
@@ -251,7 +253,7 @@ foreach ( array(
 	'end'      => array( 22, 4, '22-25' ),
 	'one byte' => array( 7, 1, '7-7' ),
 	// sabre/dav reads a last byte of 0 as the end, so the client asks for two.
-	'first'    => array( 0, 1, '0-1' ),
+	'first'    => array( 0, 1, 's3' === $type ? '0-0' : '0-1' ),
 ) as $case => $range ) {
 	connector_same( array( 200, substr( $body, $range[0], $range[1] ) ), dav_send( $fixture, $range[0], $range[1] ), "Range at the {$case}." );
 	connector_same(
@@ -329,6 +331,7 @@ $fixture                  = new Dav_Fixture();
 $fixture->server['files'] = array( 'shelf/other.pdf' => array() );
 $fixture->write();
 connector_same( 404, dav_send( $fixture )[0], 'The folder answers without the file.' );
+connector_same( 20, end( $GLOBALS['dav_transient_writes'] )[1], 'A file put back is found again soon.' );
 $fixture->server['files'] = array();
 $fixture->write();
 $GLOBALS['dav_transients'] = array();
@@ -390,11 +393,11 @@ $fixture->put( 27, 'A', '"v2"' );
 connector_same( 409, dav_send( $fixture )[0], 'Another size is a change.' );
 connector_same( 0, $fixture->whole_reads, 'Without fetching anything.' );
 $fixture = new Dav_Fixture();
-$fixture->link['accepted_evidence']['size_bytes'] = Free_Library_WebDAV_Source_Files::MAX_FETCH_BYTES + 1;
-$fixture->put( Free_Library_WebDAV_Source_Files::MAX_FETCH_BYTES + 1, 'A', '"v2"' );
+$fixture->link['accepted_evidence']['size_bytes'] = Free_Library_Remote_Source_Files::MAX_FETCH_BYTES + 1;
+$fixture->put( Free_Library_Remote_Source_Files::MAX_FETCH_BYTES + 1, 'A', '"v2"' );
 $fixture->whole = array(
 	'state'              => 'ok',
-	'size'               => Free_Library_WebDAV_Source_Files::MAX_FETCH_BYTES + 1,
+	'size'               => Free_Library_Remote_Source_Files::MAX_FETCH_BYTES + 1,
 	'full_hash'          => null,
 	'sample_fingerprint' => $fixture->link['accepted_evidence']['sample_fingerprint'],
 );
@@ -415,4 +418,10 @@ $fixture->link['link_state'] = 'held';
 connector_same( 409, dav_send( $fixture )[0], 'A held link.' );
 connector_same( 0, dav_requests()['PROPFIND'], 'Nothing is asked.' );
 
-echo "Linked file WebDAV contract tests passed.\n";
+echo "Linked file contract tests passed for {$type}.\n";
+
+// The same contract for a bucket, in a process of its own.
+if ( 'webdav' === $type ) {
+	passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __FILE__ ) . ' s3', $status );
+	exit( $status );
+}

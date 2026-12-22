@@ -74,6 +74,7 @@ jobs:
                     tests/integration/run-direct-source-rehearsal.sh \
                     tests/integration/run-managed-copy-rehearsal.sh \
                     tests/integration/run-managed-copy-reconciliation-rehearsal.sh \
+                    tests/integration/run-remote-sources-rehearsal.sh \
                     tests/integration/run-source-retention-rehearsal.sh \
                     tests/integration/run-supervised-php-child-rehearsal.sh \
                     tests/integration/run-managed-copy-job-rehearsal.sh \

@@ -234,7 +234,7 @@ export function BooksQuestion({ answers, change }: QuestionProps) {
                 )}
             </p>
             <Options legend={__('Where you have books already', 'free-library')}>
-                <div className="grid auto-rows-fr gap-3 sm:grid-cols-2">
+                <div className="grid auto-rows-fr gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     <Option
                         type="checkbox"
                         group="fl-setup-sources"
@@ -258,6 +258,18 @@ export function BooksQuestion({ answers, change }: QuestionProps) {
                         )}
                         checked={answers.sources.includes('server')}
                         onChange={toggle('server')}
+                    />
+                    <Option
+                        type="checkbox"
+                        group="fl-setup-sources"
+                        icon="database"
+                        title={__('S3 storage', 'free-library')}
+                        line={__(
+                            'A bucket at Amazon, Backblaze, Hetzner or another provider, or on your own server.',
+                            'free-library',
+                        )}
+                        checked={answers.sources.includes('bucket')}
+                        onChange={toggle('bucket')}
                     />
                 </div>
             </Options>

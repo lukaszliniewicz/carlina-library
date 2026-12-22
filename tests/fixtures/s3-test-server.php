@@ -2,7 +2,9 @@
 /**
  * Router for PHP's built-in server: S3-compatible storage that misbehaves on request.
  *
- * It checks each signature against the request line as it arrived.
+ * It checks each signature against the request line as it arrived. The bucket
+ * `books` is the client's test bed; `tree` (also as `tree.` before the host) and
+ * `linked` are the buckets of the source tests, in s3-tree-server.php.
  */
 
 const S3_REGION  = 'eu-test-1';
@@ -10,12 +12,16 @@ const S3_SECRETS = array(
 	'AKIDTEST'  => 'test+secret/key',
 	'NOLIST'    => 'test+secret/key',
 	'LISTONLY'  => 'test+secret/key',
+	'AKIDNEW'   => 'test+secret/key',
 );
 
 $uri    = (string) $_SERVER['REQUEST_URI'];
 $method = $_SERVER['REQUEST_METHOD'];
 list( $raw_path, $raw_query ) = explode( '?', $uri, 2 ) + array( 1 => '' );
-file_put_contents( getenv( 'WEBDAV_TEST_LOG' ), $method . ' ' . $uri . ' range=' . ( $_SERVER['HTTP_RANGE'] ?? '' ) . "\n", FILE_APPEND );
+// The linked-file test reads a log of its own making.
+if ( ! str_starts_with( $raw_path, '/linked' ) ) {
+	file_put_contents( getenv( 'WEBDAV_TEST_LOG' ), $method . ' ' . $uri . ' range=' . ( $_SERVER['HTTP_RANGE'] ?? '' ) . "\n", FILE_APPEND );
+}
 
 /** An error as S3 gives it; a HEAD gets the status alone. */
 function s3_error( int $status, string $code, string $extra = '' ): bool {
@@ -58,6 +64,12 @@ if ( ! $at || abs( $at->getTimestamp() - time() ) > 900 ) {
 }
 
 $parts = explode( '/', substr( $raw_path, 1 ), 2 );
+// Virtual-hosted style: the bucket is in front of the host. A storage may also be called like that itself.
+$virtual = str_starts_with( (string) $_SERVER['HTTP_HOST'], 'tree.' ) && 'tree' !== $parts[0];
+if ( $virtual || 'tree' === $parts[0] || 'linked' === $parts[0] ) {
+	require __DIR__ . '/s3-tree-server.php';
+	return true;
+}
 if ( 'books' !== $parts[0] ) {
 	return s3_error( 404, 'NoSuchBucket' );
 }

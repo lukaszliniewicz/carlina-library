@@ -93,6 +93,7 @@ export function Apply({
             ? [__('Folders on this server', 'free-library')]
             : []),
         ...(answers.sources.includes('server') ? [__('A Nextcloud', 'free-library')] : []),
+        ...(answers.sources.includes('bucket') ? [__('S3 storage', 'free-library')] : []),
     ];
     const given: [Exclude<Step, 'apply'>, ReactNode][] = [
         ['kind', answers.kind && kindWords(answers.kind).title],

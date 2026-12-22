@@ -433,9 +433,12 @@ function durable_job_trigger_runner( Durable_Job_Runner_Trigger_Test_Store $stor
 	);
 }
 
-// Registration adds only the single cron listener.
+// Registration adds only the two cron listeners.
 Free_Library_Durable_Job_Runner_Trigger::register_hooks();
-durable_job_trigger_assert( array( array( 'free_library_run_durable_jobs', array( 'Free_Library_Durable_Job_Runner_Trigger', 'cron_tick' ) ) ) === $GLOBALS['durable_job_trigger_hooks'], 'Bootstrap listener registration must add only the cron callback.' );
+durable_job_trigger_assert( array( array( 'free_library_run_durable_jobs', array( 'Free_Library_Durable_Job_Runner_Trigger', 'cron_tick' ) ), array( 'free_library_scan_source', array( 'Free_Library_Durable_Job_Runner_Trigger', 'scan_tick' ) ) ) === $GLOBALS['durable_job_trigger_hooks'], 'Bootstrap listener registration must add only the cron callbacks.' );
+// An event somebody else scheduled without a source composes nothing.
+Free_Library_Durable_Job_Runner_Trigger::scan_tick();
+Free_Library_Durable_Job_Runner_Trigger::scan_tick( 7 );
 
 $now_ts = (int) strtotime( '2026-08-25 12:00:00 UTC' );
 $fallback_ts = $now_ts + Free_Library_Durable_Job_Runner::FALLBACK_WAKE_SECONDS;

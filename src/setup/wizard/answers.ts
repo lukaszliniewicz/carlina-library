@@ -12,7 +12,7 @@ import type {
 export type Kind =
     'personal_vault' | 'private_circle' | 'personal_publisher' | 'organization_library';
 export type Audience = 'everyone' | 'readers_sign_in' | 'members';
-export type SourceKind = 'folder' | 'server';
+export type SourceKind = 'folder' | 'server' | 'bucket';
 type PageAnswer = { kind: 'create_new' } | { kind: 'use_existing'; page_id: number };
 
 export interface Answers {
@@ -50,7 +50,7 @@ export const KINDS: readonly Kind[] = [
     'organization_library',
 ];
 export const AUDIENCES: readonly Audience[] = ['everyone', 'readers_sign_in', 'members'];
-const SOURCE_KINDS: readonly SourceKind[] = ['folder', 'server'];
+const SOURCE_KINDS: readonly SourceKind[] = ['folder', 'server', 'bucket'];
 
 /** The server's limits, in bytes. */
 export const NAME_BYTES = 190;
