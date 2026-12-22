@@ -110,6 +110,7 @@ $service = new Free_Library_Source_Service(array(
     'job_store' => $jobs,
     'analysis_store' => new Source_Fake_Analysis_Store(),
     'proposal_store' => new Source_Fake_Proposal_Store(),
+    'reconciliation_store' => new Source_Fake_Reconciliation_Store(),
     'lock' => $lock,
     'wake' => static function (): void {},
     'sleeper' => static function (): void {},
@@ -170,8 +171,9 @@ $cases = array(
     array('POST', "/sources/{$unknown}/cancel", false),
     array('POST', "/sources/{$unknown}/pause", false),
     array('POST', "/sources/{$unknown}/resume", false),
+    array('POST', "/sources/{$unknown}/confirm-absent", false),
 );
-sources_rest_assert(7 === count($GLOBALS['routes']), 'Seven route templates are registered.');
+sources_rest_assert(8 === count($GLOBALS['routes']), 'Eight route templates are registered.');
 foreach ($cases as [$method, $path, $admin_only]) {
     sources_rest_assert(401 === $call('signed_out', $method, $path)->status, "Signed out must be refused: {$method} {$path}");
     sources_rest_assert(403 === $call('reader', $method, $path)->status, "A reader must be refused: {$method} {$path}");

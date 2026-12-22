@@ -132,6 +132,7 @@ require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-librar
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-source-review-store.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-catalogue-work-matcher.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/rest-api/class-free-library-rest-source-links-controller.php';
 
 function proposal_store_same( mixed $expected, mixed $actual, string $message ): void {
 	if ( $expected !== $actual ) {
@@ -432,5 +433,185 @@ $json = (string) json_encode( $answers );
 foreach ( array( 'object_uuid', '00000000-0000-4000-8000', 'creation_key', 'version_ids' ) as $never ) {
 	proposal_store_same( false, strpos( $json, $never ), "no answer carries {$never}" );
 }
+
+// The links of items whose file is gone or changed (ADR-0183), over scripted stores.
+$id     = static fn( int $n ): string => sprintf( '00000000-0000-4000-9000-%012d', $n );
+$link   = static fn( int $n, array $more = array() ): array => $more + array(
+	'link_uuid'   => $id( $n ),
+	'revision'    => 3,
+	'state'       => 'held',
+	'source_uuid' => $books,
+	'version_id'  => 40 + $n,
+	'item_id'     => 8802,
+	'locator'     => 'shelf/file.pdf',
+	'updated_at'  => '2026-12-22 10:00:00',
+	'file_there'  => true,
+	'analysed'    => true,
+	'evidence'    => array( 'full_hash' => "hash{$n}" ),
+	'doubt' => 'format',
+);
+$lost   = new class() {
+	public array $rows   = array();
+	public array $asked  = array();
+	public string $state = 'ok';
+	public function list_page( array $request ): array {
+		$this->asked[] = $request;
+		return array(
+			'state'       => $this->state,
+			'reason_code' => 'ok' === $this->state ? 'accepted' : 'invalid_request',
+			'total'       => count( $this->rows ),
+			'rows'        => $this->rows,
+			'counts'      => array(
+				'gone'    => 1,
+				'changed' => 1,
+			),
+		);
+	}
+	public function read( array $uuids ): array {
+		return array(
+			'state'       => 'ok',
+			'reason_code' => 'accepted',
+			'rows'        => array_values( array_filter( $this->rows, static fn( array $row ): bool => in_array( $row['link_uuid'], $uuids, true ) ) ),
+		);
+	}
+};
+$linker = new class() {
+	public array $accepted = array();
+	public string $state   = 'ok';
+	/** How many are accepted before the store is away. */
+	public int $before     = 0;
+	public function accept_change( array $command ): array {
+		$this->accepted[] = $command;
+		if ( $this->before > 0 ) {
+			--$this->before;
+			return array(
+				'state'       => 'ok',
+				'reason_code' => 'accepted',
+			);
+		}
+		return array(
+			'state'       => $this->state,
+			'reason_code' => 'ok' === $this->state ? 'accepted' : 'observation_revision_conflict',
+		);
+	}
+};
+( new Free_Library_REST_Source_Links_Controller(
+	array(
+		'service'    => $service,
+		'store'      => $lost,
+		'link_store' => $linker,
+		'may_edit'   => static fn( int $actor, int $item ): bool => 7 === $actor || 8802 === $item,
+	)
+) )->register_routes();
+
+foreach ( array( array( 'GET', '/source-links' ), array( 'POST', '/source-links/accept' ) ) as list( $method, $path ) ) {
+	proposal_store_same( 401, $call( 'signed_out', $method, $path )->status, "signed out: {$method} {$path}" );
+	proposal_store_same( 403, $call( 'reader', $method, $path )->status, "a reader: {$method} {$path}" );
+}
+
+$lost->rows = array(
+	$link( 1 ),
+	$link(
+		2,
+		array(
+			'state'      => 'missing',
+			'item_id'    => 8801,
+			'locator'    => 'file.pdf',
+			'file_there' => false,
+			'analysed'   => false,
+		)
+	),
+);
+$shown      = $call( 'source_manager', 'GET', '/source-links', array( 'source' => '', 'state' => '' ) );
+proposal_store_same(
+	array(
+		'source_uuid' => null,
+		'state'       => null,
+		'page'        => 1,
+		'per_page'    => 50,
+	),
+	$lost->asked[0],
+	'every source, fifty a page, unless asked otherwise'
+);
+proposal_store_same( array( 'total', 'rows', 'counts' ), array_keys( $shown->data ), 'the shape of the list' );
+list( $held, $gone ) = $shown->data['rows'];
+proposal_store_same(
+	array( 'id', 'revision', 'state', 'source', 'folder', 'file', 'item', 'version_id', 'since', 'doubt', 'may_accept' ),
+	array_keys( $held ),
+	'the shape of a row'
+);
+proposal_store_same(
+	array( 'changed', array( 'id' => $books, 'label' => 'Books' ), 'shelf', 'file.pdf', $item, '2026-12-22T10:00:00Z', 'format', true ),
+	array( $held['state'], $held['source'], $held['folder'], $held['file'], $held['item'], $held['since'], $held['doubt'], $held['may_accept'] ),
+	'a changed file'
+);
+proposal_store_same( array( 'gone', '', array( 'hidden' => true ), null, false ), array( $gone['state'], $gone['folder'], $gone['item'], $gone['doubt'], $gone['may_accept'] ), 'a gone file of an item the person may not see' );
+$lost->state = 'failed';
+proposal_store_same( 400, $call( 'source_manager', 'GET', '/source-links', array( 'per_page' => '9999' ) )->status, 'what the store refuses is refused' );
+$lost->state = 'ok';
+
+$accept     = static fn( string $actor, mixed $rows ): WP_REST_Response => $call( $actor, 'POST', '/source-links/accept', array( 'rows' => $rows ) );
+$want       = static fn( int $n, int $revision = 3 ): array => array(
+	'id'       => $id( $n ),
+	'revision' => $revision,
+);
+foreach ( array( null, array(), array( 'x' ), array( $want( 1, 0 ) ), array( $want( 1 ), $want( 1 ) ), array_map( $want, range( 1, 201 ) ) ) as $bad ) {
+	proposal_store_same( 400, $accept( 'source_manager', $bad )->status, 'rows that are not a request' );
+}
+$lost->rows = array(
+	$link( 1 ),
+	$link( 2, array( 'file_there' => false ) ),
+	$link( 3 ),
+	$link( 4, array( 'item_id' => 8801 ) ),
+	$link( 5, array( 'analysed' => false ) ),
+	$link( 6, array( 'state' => 'current' ) ),
+);
+$answer     = $accept( 'source_manager', array( $want( 1 ), $want( 2 ), $want( 3, 2 ), $want( 4 ), $want( 5 ), $want( 6 ), $want( 7 ) ) );
+proposal_store_same( 1, $answer->data['done'], 'one is accepted' );
+proposal_store_same(
+	array(
+		$id( 2 ) => 'gone',
+		$id( 3 ) => 'changed_since',
+		$id( 4 ) => 'not_yours',
+		$id( 5 ) => 'not_read_yet',
+		$id( 6 ) => 'changed_since',
+		$id( 7 ) => 'gone',
+	),
+	array_column( $answer->data['failed'], 'reason', 'id' ),
+	'and the others say why not'
+);
+proposal_store_same(
+	array(
+		array(
+			'link_uuid'         => $id( 1 ),
+			'expected_revision' => 3,
+			'evidence'          => array( 'full_hash' => 'hash1' ),
+			'actor'             => 6,
+		),
+	),
+	$linker->accepted,
+	'with the evidence of the current analysis, in the name of who asked'
+);
+$linker->state = 'conflict';
+proposal_store_same( 'changed_since', $accept( 'source_manager', array( $want( 1 ) ) )->data['failed'][0]['reason'], 'a conflict in the store' );
+$linker->state = 'unavailable';
+proposal_store_same( 503, $accept( 'source_manager', array( $want( 1 ) ) )->status, 'a store that is away' );
+$linker->before = 1;
+$lost->rows     = array( $link( 1 ), $link( 3 ) );
+proposal_store_same(
+	array(
+		'done'   => 1,
+		'failed' => array(
+			array(
+				'id'     => $id( 3 ),
+				'reason' => 'unavailable',
+			),
+		),
+	),
+	$accept( 'source_manager', array( $want( 1 ), $want( 3 ) ) )->data,
+	'one that goes away after the first'
+);
+$ready = false;
+proposal_store_same( 'source_not_ready', $call( 'source_manager', 'GET', '/source-links' )->data['code'], 'no links without tables' );
 
 fwrite( STDOUT, "PASS: source proposals REST routes\n" );

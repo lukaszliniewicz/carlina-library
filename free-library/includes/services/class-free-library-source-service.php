@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Add, list, scan, cancel, pause and resume server-folder sources.
+ * Add, list, scan, cancel, pause, resume and confirm the absences of server-folder sources.
  */
 final class Free_Library_Source_Service {
 	const DEFAULT_BATCH_LIMIT = 100;
@@ -39,7 +39,7 @@ final class Free_Library_Source_Service {
 	 * Capture optional precomposed ports.
 	 *
 	 * Keys: roots_reader, source_registry, scan_store, job_store,
-	 * analysis_store, proposal_store (objects); clock, sleeper, wake, lock, schema_verify,
+	 * analysis_store, proposal_store, reconciliation_store (objects); clock, sleeper, wake, lock, schema_verify,
 	 * schema_preflight, schema_apply, arm_worker, may (callables). The lock
 	 * returns the callable that releases it, or null when it is not obtained;
 	 * `may` receives the account and whether an administrator is needed.
@@ -316,11 +316,11 @@ final class Free_Library_Source_Service {
 	}
 
 	/**
-	 * Read the latest scan sessions of one source, how far its analysis is and
-	 * what it proposes.
+	 * Read the latest scan sessions of one source, how far its analysis is, what
+	 * it proposes and what it has for a person to look at.
 	 *
 	 * @param string $source_id Source UUID.
-	 * @return array<string,mixed> `sessions`, `analysis` and `proposals`.
+	 * @return array<string,mixed> `sessions`, `analysis`, `proposals` and `links`.
 	 */
 	public function status( string $source_id ): array {
 		if ( ! self::valid_uuid( $source_id ) ) {
@@ -337,6 +337,10 @@ final class Free_Library_Source_Service {
 		$proposed = $this->proposal_counts( $source_id );
 		if ( 'ok' !== $proposed['state'] ) {
 			return $proposed;
+		}
+		$lost = $this->link_counts( $source_id );
+		if ( 'ok' !== $lost['state'] ) {
+			return $lost;
 		}
 		$sessions = array();
 		foreach ( $history['sessions'] as $session ) {
@@ -359,6 +363,7 @@ final class Free_Library_Source_Service {
 				'sessions'  => $sessions,
 				'analysis'  => $counted['counts'],
 				'proposals' => $proposed['counts'],
+				'links'     => $lost['links'],
 			)
 		);
 	}
@@ -387,6 +392,29 @@ final class Free_Library_Source_Service {
 			$this->requeue_apply( $source_id );
 		}
 		return $result;
+	}
+
+	/**
+	 * Say that the files a scan did not find are gone. Each is looked for once
+	 * more, by a reconciliation that asks no further.
+	 *
+	 * @param int    $actor     Acting user.
+	 * @param string $source_id Source UUID.
+	 * @param string $scan_ref  The completed scan whose absences were shown: it must still be the newest.
+	 * @return array<string,mixed>
+	 */
+	public function confirm_absent( int $actor, string $source_id, string $scan_ref ): array {
+		if ( $actor < 1 || ! self::valid_uuid( $source_id ) || '' === $scan_ref ) {
+			return self::error( 'invalid_request' );
+		}
+		if ( ! $this->may( $actor ) ) {
+			return self::error( 'forbidden' );
+		}
+		return $this->locked(
+			function () use ( $actor, $source_id, $scan_ref ): array {
+				return $this->confirm_locked( $actor, $source_id, $scan_ref );
+			}
+		);
 	}
 
 	/**
@@ -758,6 +786,101 @@ final class Free_Library_Source_Service {
 	}
 
 	/**
+	 * Queue a confirmed reconciliation while no scan can start.
+	 *
+	 * @param int    $actor     Acting user.
+	 * @param string $source_id Source UUID.
+	 * @param string $scan_ref  Scan reference.
+	 * @return array<string,mixed>
+	 */
+	private function confirm_locked( int $actor, string $source_id, string $scan_ref ): array {
+		$read = $this->read_source( $source_id );
+		if ( 'ok' !== $read['state'] ) {
+			return $read;
+		}
+		$source = $read['source'];
+		if ( 'local_mount' !== ( $source['source_type'] ?? null ) ) {
+			return self::error( 'unsupported_type' );
+		}
+		if ( true !== ( $source['enabled'] ?? null ) ) {
+			return self::error( 'disabled' );
+		}
+		$scan_store = $this->scan_store();
+		if ( null === $scan_store ) {
+			return self::error( 'scan_store_unavailable' );
+		}
+		$open = self::open_sessions( $scan_store, $source_id );
+		if ( 'ok' !== $open['state'] ) {
+			return $open;
+		}
+		if ( array() !== $open['sessions'] ) {
+			return self::error( 'scanning' );
+		}
+		$history = $this->history( $source_id, self::HISTORY_LIMIT );
+		if ( 'ok' !== $history['state'] ) {
+			return $history;
+		}
+		$completed = self::last_completed( $history['sessions'] );
+		if ( null === $completed || $scan_ref !== $completed['scan_ref'] ) {
+			return self::error( 'scan_changed' );
+		}
+		$job_store = $this->job_store();
+		if ( null === $job_store ) {
+			return self::error( 'job_store_unavailable' );
+		}
+		require_once dirname( __DIR__ ) . '/core/class-free-library-source-reconciliation-job-handler.php';
+		$command = Free_Library_Source_Reconciliation_Job_Handler::build_command( $source_id, (int) ( $source['configuration_generation'] ?? 0 ), $scan_ref, $actor );
+		if ( null === $command ) {
+			return self::error( 'command_failed' );
+		}
+		try {
+			$enqueued = $job_store->enqueue( $command );
+		} catch ( Throwable $exception ) {
+			$enqueued = null;
+		}
+		if ( ! is_array( $enqueued ) || 'ok' !== ( $enqueued['state'] ?? null ) || 'accepted' !== ( $enqueued['reason_code'] ?? null ) ) {
+			return self::error( 'enqueue_failed', array( 'reason' => self::reason( $enqueued ) ) );
+		}
+		$this->wake_runner();
+		return self::ok();
+	}
+
+	/**
+	 * The newest completed scan among some sessions, newest first.
+	 *
+	 * @param array<int,array<string,mixed>> $sessions Sessions.
+	 * @return array<string,mixed>|null
+	 */
+	private static function last_completed( array $sessions ): ?array {
+		foreach ( $sessions as $session ) {
+			if ( 'completed' === ( $session['lifecycle_state'] ?? null ) ) {
+				return $session;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Whether a job will still go on with what a scan left.
+	 *
+	 * @param string $source_id Source UUID.
+	 * @return bool|null Null when the jobs cannot be read.
+	 */
+	private function reconciling( string $source_id ): ?bool {
+		$job_store = $this->job_store();
+		if ( null === $job_store ) {
+			return null;
+		}
+		foreach ( array( 'source_discovery', 'source_analysis', 'source_reconciliation' ) as $kind ) {
+			$pending = self::has_job( $job_store, $kind, $source_id );
+			if ( false !== $pending ) {
+				return $pending;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Build the entry of one source from a bounded number of reads.
 	 *
 	 * @param array<string,mixed>      $source        Redacted source descriptor.
@@ -791,24 +914,36 @@ final class Free_Library_Source_Service {
 			// Behind a row of scans that were stopped or failed.
 			$sessions = $this->history( $source_id, self::HISTORY_LIMIT )['sessions'] ?? $sessions;
 		}
-		foreach ( $sessions as $session ) {
-			if ( 'completed' === $session['lifecycle_state'] ) {
-				$last_scan = array(
-					'finished_at' => str_replace( ' ', 'T', (string) $session['completed_at'] ) . 'Z',
-					'files'       => $session['counts']['observed_count'],
-					'problems'    => $session['counts']['finding_count'],
-				);
-				break;
-			}
+		$completed = self::last_completed( $sessions );
+		if ( null !== $completed ) {
+			$last_scan = array(
+				'scan_ref'    => $completed['scan_ref'],
+				'finished_at' => str_replace( ' ', 'T', (string) $completed['completed_at'] ) . 'Z',
+				'files'       => $completed['counts']['observed_count'],
+				'problems'    => $completed['counts']['finding_count'],
+			);
 		}
+		$lost = $this->link_counts( $source_id );
+		if ( 'ok' !== $lost['state'] ) {
+			return $lost;
+		}
+		$links    = $lost['links'];
 		$enabled  = true === ( $source['enabled'] ?? null );
-		$activity = $this->activity( $source_id, $enabled, $history['sessions'], (int) $counted['counts']['waiting'], $proposed['counts']['folders_waiting'] > 0, (int) ( $proposed['counts']['accepted'] ?? 0 ), (int) ( $proposed['counts']['withdrawing'] ?? 0 ) );
+		$activity = $this->activity( $source_id, $enabled, $history['sessions'], (int) $counted['counts']['waiting'], $proposed['counts']['folders_waiting'] > 0, (int) ( $proposed['counts']['accepted'] ?? 0 ), (int) ( $proposed['counts']['withdrawing'] ?? 0 ), $links['unseen'] );
 		if ( null === $activity ) {
 			return self::error( 'jobs_unreadable' );
 		}
 		// The last job may have ended between the reads above: only what is still so a second time has stalled.
 		if ( 'stalled' === $activity['reason'] && ! $again ) {
 			return $this->entry( $source, $configuration, true );
+		}
+		// While a job still looks, what it has not reached is not yet a matter for a person.
+		if ( $links['unseen'] > 0 ) {
+			$looking = $this->reconciling( $source_id );
+			if ( null === $looking ) {
+				return self::error( 'jobs_unreadable' );
+			}
+			$links['unseen'] = $looking ? 0 : $links['unseen'];
 		}
 		return self::ok(
 			array(
@@ -823,6 +958,7 @@ final class Free_Library_Source_Service {
 					'last_scan' => $last_scan,
 					'files'     => $counted['counts'],
 					'proposals' => $proposed['counts'],
+					'links'     => $links,
 				),
 			)
 		);
@@ -838,9 +974,10 @@ final class Free_Library_Source_Service {
 	 * @param bool                           $ungrouped Whether folders wait for grouping.
 	 * @param int                            $accepted  Accepted works without a draft yet.
 	 * @param int                            $leaving   Works still to be taken back.
+	 * @param int                            $unseen    Files the newest completed scan did not see.
 	 * @return array{state:string,found:int|null,reason:string|null}|null Null when the jobs cannot be read.
 	 */
-	private function activity( string $source_id, bool $enabled, array $sessions, int $waiting, bool $ungrouped, int $accepted, int $leaving ): ?array {
+	private function activity( string $source_id, bool $enabled, array $sessions, int $waiting, bool $ungrouped, int $accepted, int $leaving, int $unseen ): ?array {
 		$open = array();
 		foreach ( $sessions as $session ) {
 			if ( 'active' === $session['lifecycle_state'] ) {
@@ -849,7 +986,7 @@ final class Free_Library_Source_Service {
 				$open[] = $session;
 			}
 		}
-		if ( array() !== $open || $waiting > 0 || $ungrouped ) {
+		if ( array() !== $open || $waiting > 0 || $ungrouped || $unseen > 0 ) {
 			$job_store = $this->job_store();
 			if ( null === $job_store ) {
 				return null;
@@ -869,13 +1006,25 @@ final class Free_Library_Source_Service {
 				if ( $analysing ) {
 					return self::doing( 'analysing' );
 				}
-				$grouping = self::has_job( $job_store, 'source_matching', $source_id );
+				$grouping = self::has_job( $job_store, 'source_reconciliation', $source_id );
+				// Reconciliation and matching are both grouping to the person waiting.
+				$grouping = false === $grouping ? self::has_job( $job_store, 'source_matching', $source_id ) : $grouping;
 				if ( null === $grouping ) {
 					return null;
 				}
 				if ( $grouping ) {
 					return self::doing( 'grouping' );
 				}
+			}
+		} elseif ( array() !== $sessions ) {
+			// Files are marked before their links, so nothing may be left to count while reconciliation still works.
+			$job_store   = $this->job_store();
+			$reconciling = null === $job_store ? null : self::has_job( $job_store, 'source_reconciliation', $source_id );
+			if ( null === $reconciling ) {
+				return null;
+			}
+			if ( $reconciling ) {
+				return self::doing( 'grouping' );
 			}
 		}
 		if ( $accepted + $leaving > 0 ) {
@@ -1231,6 +1380,28 @@ final class Free_Library_Source_Service {
 			return self::error( 'proposals_unreadable', array( 'reason' => self::reason( $result ) ) );
 		}
 		return self::ok( array( 'counts' => $result['counts'] ) );
+	}
+
+	/**
+	 * Count what one source has for a person to look at.
+	 *
+	 * @param string $source_id Source UUID.
+	 * @return array<string,mixed> `links`: gone, changed and unseen.
+	 */
+	private function link_counts( string $source_id ): array {
+		$this->ports['reconciliation_store'] ??= Free_Library_Source_Composition::reconciliation_store();
+		if ( null === $this->ports['reconciliation_store'] ) {
+			return self::error( 'link_store_unavailable' );
+		}
+		try {
+			$result = $this->ports['reconciliation_store']->summary( $source_id );
+		} catch ( Throwable $exception ) {
+			$result = null;
+		}
+		if ( ! is_array( $result ) || 'ok' !== ( $result['state'] ?? null ) || ! is_array( $result['links'] ?? null ) ) {
+			return self::error( 'links_unreadable', array( 'reason' => self::reason( $result ) ) );
+		}
+		return self::ok( array( 'links' => $result['links'] ) );
 	}
 
 	/**

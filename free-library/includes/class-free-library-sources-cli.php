@@ -2,7 +2,7 @@
 /**
  * WP-CLI commands for server-folder sources and their scans.
  *
- * `wp free-library sources add-folder|list|scan|status|cancel` composes protected
+ * `wp free-library sources add-folder|list|scan|status|cancel|confirm-absent` composes protected
  * source services lazily and refuses every operation until schema 13 is
  * installed and verified.
  *
@@ -42,9 +42,10 @@ final class Free_Library_Sources_CLI {
 	 * @param object|null                           $analysis_store  Object analysis store override.
 	 * @param callable|null                         $lock            Sources lock override.
 	 * @param object|null                           $proposal_store  Proposal store override.
+	 * @param object|null                           $reconciliation_store Reconciliation store override.
 	 */
-	public function __construct( ?Free_Library_Source_Roots_Reader $roots_reader = null, ?object $source_registry = null, ?object $scan_store = null, ?object $job_store = null, ?callable $clock = null, ?callable $sleeper = null, ?callable $wake = null, ?object $analysis_store = null, ?callable $lock = null, ?object $proposal_store = null ) {
-		$this->service = new Free_Library_Source_Service( compact( 'roots_reader', 'source_registry', 'scan_store', 'job_store', 'clock', 'sleeper', 'wake', 'analysis_store', 'lock', 'proposal_store' ) );
+	public function __construct( ?Free_Library_Source_Roots_Reader $roots_reader = null, ?object $source_registry = null, ?object $scan_store = null, ?object $job_store = null, ?callable $clock = null, ?callable $sleeper = null, ?callable $wake = null, ?object $analysis_store = null, ?callable $lock = null, ?object $proposal_store = null, ?object $reconciliation_store = null ) {
+		$this->service = new Free_Library_Source_Service( compact( 'roots_reader', 'source_registry', 'scan_store', 'job_store', 'clock', 'sleeper', 'wake', 'analysis_store', 'lock', 'proposal_store', 'reconciliation_store' ) );
 	}
 
 	/**
@@ -218,6 +219,64 @@ final class Free_Library_Sources_CLI {
 	}
 
 	/**
+	 * Say that the files the last scan did not find are gone. Each is looked
+	 * for once more and marked missing if it is not there.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <source-id>
+	 * : Source UUID.
+	 *
+	 * [--yes]
+	 * : Do not ask first.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp --user=admin free-library sources confirm-absent 123e4567-e89b-42d3-a456-426614174000
+	 *
+	 * @subcommand confirm-absent
+	 *
+	 * @param array<int,string>   $args       Positional arguments.
+	 * @param array<string,mixed> $assoc_args Named arguments: yes.
+	 * @return void
+	 */
+	public function confirm_absent( $args, $assoc_args ): void {
+		if ( 1 !== count( $args ) || array() !== array_diff_key( $assoc_args, array( 'yes' => true ) ) ) {
+			WP_CLI::error( 'Usage: wp free-library sources confirm-absent <source-id> [--yes].' );
+			return;
+		}
+		$source_uuid = $args[0];
+		if ( 1 !== preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', $source_uuid ) ) {
+			WP_CLI::error( 'The source id must be a lowercase source UUID.' );
+			return;
+		}
+		if ( ! $this->require_schema() ) {
+			return;
+		}
+		$actor = $this->require_user( false );
+		if ( null === $actor ) {
+			return;
+		}
+		$entry = $this->service->source( $source_uuid );
+		if ( 'ok' !== $entry['state'] ) {
+			$this->report( $entry );
+			return;
+		}
+		$unseen = $entry['source']['links']['unseen'];
+		if ( 0 === $unseen ) {
+			WP_CLI::line( 'No files are waiting to be confirmed.' );
+			return;
+		}
+		WP_CLI::confirm( sprintf( 'The last scan did not find %d files of this source. Mark those that are still not there as gone?', $unseen ), $assoc_args );
+		$result = $this->service->confirm_absent( $actor, $source_uuid, (string) ( $entry['source']['last_scan']['scan_ref'] ?? '' ) );
+		if ( 'ok' !== $result['state'] ) {
+			$this->report( $result );
+			return;
+		}
+		WP_CLI::line( 'Queued. The background worker marks the files.' );
+	}
+
+	/**
 	 * Print the latest sessions of one source and how far its analysis is.
 	 *
 	 * ## OPTIONS
@@ -259,6 +318,7 @@ final class Free_Library_Sources_CLI {
 					'sessions'       => $result['sessions'],
 					'analysis'       => $result['analysis'],
 					'proposals'      => $result['proposals'],
+					'links'          => $result['links'],
 				),
 				JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES
 			)
@@ -305,6 +365,10 @@ final class Free_Library_Sources_CLI {
 			'analysis_unreadable'        => 'The analysis counts could not be read (' . $reason . ').',
 			'proposal_store_unavailable' => 'The proposal store could not be composed.',
 			'proposals_unreadable'       => 'The proposal counts could not be read (' . $reason . ').',
+			'link_store_unavailable'     => 'The link store could not be composed.',
+			'links_unreadable'           => 'The counts of lost and changed files could not be read (' . $reason . ').',
+			'scanning'                   => 'This source is being scanned. Wait for the scan to finish.',
+			'scan_changed'               => 'The source has been scanned since. Run the command again.',
 		);
 		WP_CLI::error( $sentences[ $result['code'] ] ?? 'The command failed (' . $result['code'] . ').' );
 	}

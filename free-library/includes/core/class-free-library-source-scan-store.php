@@ -327,7 +327,7 @@ final class Free_Library_Source_Scan_Store {
 			if ( 'completed' !== $session['row']['lifecycle_state'] ) {
 				return $this->abort( 'conflict', 'conflict' );
 			}
-			$superseding = $this->row( "SELECT scan_ref FROM {$tables['sessions']} WHERE source_id = %d AND id <> %d AND ( lifecycle_state = 'active' OR ( " . self::ENDED_SCAN_SQL . ' AND completed_at >= %s ) ) ORDER BY id ASC LIMIT 1', array( $session['row']['source_id'], $session['row']['id'], $session['row']['completed_at'] ) );
+			$superseding = $this->row( self::superseding_scan_sql( $tables['sessions'] ), array( $session['row']['source_id'], $session['row']['id'], $session['row']['completed_at'] ) );
 			if ( false === $superseding ) {
 				return $this->abort( 'transient_failure', 'unavailable' );
 			}
@@ -367,6 +367,17 @@ final class Free_Library_Source_Scan_Store {
 			return $this->abort( 'transient_failure', 'unavailable' );
 		}
 	}
+	/**
+	 * The statement that finds a session which supersedes a completed scan's
+	 * list of unseen objects: one that is active, or that ended at or after the
+	 * scan did. Bind the source id, the scan's session id and its completion.
+	 *
+	 * @param string $sessions Sessions table.
+	 */
+	public static function superseding_scan_sql( string $sessions ): string {
+		return "SELECT scan_ref FROM {$sessions} WHERE source_id = %d AND id <> %d AND ( lifecycle_state = 'active' OR ( " . self::ENDED_SCAN_SQL . ' AND completed_at >= %s ) ) ORDER BY id ASC LIMIT 1';
+	}
+
 	/**
 	 * Load the verified cursor for the requested session revision.
 	 *

@@ -144,6 +144,18 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 			)
 		);
 
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<uuid>[0-9a-f-]+)/confirm-absent',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'confirm_absent' ),
+					'permission_callback' => array( $this, 'manage_permissions_check' ),
+				),
+			)
+		);
+
 		// Refusals too must stay out of every cache, and they pass no callback.
 		add_filter( 'rest_post_dispatch', array( $this, 'keep_private' ), 10, 3 );
 	}
@@ -275,6 +287,24 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 	 */
 	public function resume_source( $request ) {
 		return $this->act( $request, 'resume' );
+	}
+
+	/**
+	 * Say that the files the last scan did not find are gone, and answer with
+	 * the source's entry.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function confirm_absent( $request ) {
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		$source_id = (string) $request['uuid'];
+		$scan_ref  = $request->get_param( 'scan_ref' );
+		$result    = $this->service->confirm_absent( (int) get_current_user_id(), $source_id, is_string( $scan_ref ) ? $scan_ref : '' );
+		return 'ok' === $result['state'] ? $this->entry( $source_id ) : $this->refusal( $result );
 	}
 
 	/**
@@ -451,6 +481,14 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 			case 'busy':
 				$status  = 409;
 				$message = __( 'Another change to the sources is under way. Try again in a moment.', 'free-library' );
+				break;
+			case 'scanning':
+				$status  = 409;
+				$message = __( 'This source is being scanned. Wait for the scan to finish.', 'free-library' );
+				break;
+			case 'scan_changed':
+				$status  = 409;
+				$message = __( 'The source has been scanned since. Reload the page and look again.', 'free-library' );
 				break;
 			case 'still_scanning':
 				$status  = 409;

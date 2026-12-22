@@ -15,7 +15,8 @@ export type ReviewFilter = (typeof REVIEW_FILTERS)[number];
 export interface ReviewPlace {
     /** The source whose works are shown. */
     source: string;
-    filter: ReviewFilter;
+    /** `files` is a list of its own: works in the Library whose file is gone or changed. */
+    filter: ReviewFilter | 'files';
     q: string;
     page: number;
 }
@@ -29,11 +30,11 @@ const SOURCE = /^[0-9a-f-]{36}$/;
 export function readPlace(params: URLSearchParams): ReviewPlace | null {
     const source = params.get('review') ?? '';
     if (!SOURCE.test(source)) return null;
-    const filter = params.get('filter') as ReviewFilter;
+    const filter = params.get('filter') as ReviewFilter | 'files';
     const page = params.get('page') ?? '';
     return {
         source,
-        filter: REVIEW_FILTERS.includes(filter) ? filter : 'to_review',
+        filter: filter === 'files' || REVIEW_FILTERS.includes(filter) ? filter : 'to_review',
         q: (params.get('q') ?? '').slice(0, 100),
         page: /^[1-9][0-9]{0,6}$/.test(page) ? Number(page) : 1,
     };

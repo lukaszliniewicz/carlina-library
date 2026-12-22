@@ -274,3 +274,4 @@ decision changes.
 
 - [ADR-0181: Reading a file that stays in its source](0181-reading-linked-files.md): a `source_object` version is read and downloaded through its link from the checked handle, changed bytes under a published item are refused, and the stat fingerprint leaves the device number out.
 - [ADR-0182: Drafts from proposals](0182-drafts-from-proposals.md): a job makes one draft per accepted work in one transaction with its linked versions, and a run can be taken back while the drafts are untouched; amends decision 5 of ADR-0175.
+- [ADR-0183: Reconciling a source after a scan](0183-reconciling-a-source.md): absent files are looked for once more, a moved file keeps its item by its content, many absent files wait for a person, and changed content is held under a published item or when it may be another book; amends decisions 2 and 3 of ADR-0175.

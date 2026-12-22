@@ -266,8 +266,8 @@ $store = $make_store(array(
     'books/d.opf' => '<package></package>',
 ));
 $result = $run($make($store), $command(null, 1));
-$matching = Free_Library_Source_Matching_Job_Handler::build_command($source_uuid, 1, $scan_ref, null, 20);
-analysis_handler_assert('complete' === $result['outcome'] && array($matching) === array_values($jobs), 'A slice with time to spare must finish the chain and start matching.');
+$next = Free_Library_Source_Reconciliation_Job_Handler::build_command($source_uuid, 1, $scan_ref, null, true);
+analysis_handler_assert('complete' === $result['outcome'] && array($next) === array_values($jobs), 'A slice with time to spare must finish the chain and start reconciliation.');
 analysis_handler_assert(array('analysed', 'opf', 'First') === array($store->rows[1]['state'], $store->rows[1]['format'], $store->rows[1]['metadata']['title']), 'An OPF must be analysed with its metadata.');
 analysis_handler_assert(32 === strlen($store->rows[1]['full_hash']) && 32 === strlen($store->rows[1]['sample_fingerprint']) && filesize($temp . '/books/a.opf') === $store->rows[1]['size_bytes'], 'The size and both hashes must be recorded.');
 analysis_handler_assert(array('analysed', 'text') === array($store->rows[2]['state'], $store->rows[2]['format']), 'A text file must be analysed.');
@@ -324,7 +324,7 @@ foreach (array($started(2, 1), $started(2, 2, 0)) as $row) {
     $store->objects[1] = $observe(1, 'books/a.opf', 2);
     $store->rows[1] = $row;
     $run($make($store), $command());
-    analysis_handler_assert('analysed' === $store->rows[1]['state'] && in_array('start:1', $store->log, true) && isset($store->rows[2]) && array($matching) === array_values($jobs), 'An older started row must neither mark the file crashed nor end the slice.');
+    analysis_handler_assert('analysed' === $store->rows[1]['state'] && in_array('start:1', $store->log, true) && isset($store->rows[2]) && array($next) === array_values($jobs), 'An older started row must neither mark the file crashed nor end the slice.');
 }
 
 // A vanished, changed or unreadable file, and one without a size or fingerprint, fail as read_failed.
@@ -384,7 +384,7 @@ for ($index = 0; $index < 10 && null !== $slice; ++$index) {
     }
     $cursors[] = $slice['payload']['cursor_id'] ?? null;
 }
-analysis_handler_assert(array($matching) === array_values($jobs), 'The chain must end by starting matching.');
+analysis_handler_assert(array($next) === array_values($jobs), 'The chain must end by starting reconciliation.');
 analysis_handler_assert(array('object_1', 'object_2', 'object_3', 'object_4', 'object_5', null) === $cursors, 'Each slice over its time must pass one object and name it as the cursor.');
 analysis_handler_assert(array('start:1', 'start:2', 'start:3', 'start:4', 'start:5') === array_values(preg_grep('/^start:/', $store->log)), 'The chain must visit every object exactly once.');
 $store = $make_store($files);
@@ -409,12 +409,12 @@ foreach (array(
 $result = $run($make($store), $command());
 analysis_handler_assert('complete' === $result['outcome'] && 5 === count($store->rows) && 5 === count(preg_grep('/^finish:/', $store->log)), 'The retried job must analyse only what still waits.');
 
-// A matching job that cannot be enqueued is a retry, also once nothing is left to analyse.
+// A next job that cannot be enqueued is a retry, also once nothing is left to analyse.
 foreach (array(
     static fn(array $next): array => array('state' => 'unavailable', 'reason_code' => 'transient_failure'),
     static function (array $next): array { throw new RuntimeException('unavailable'); },
 ) as $refusing) {
-    analysis_handler_assert('retry' === $run($make($store, null, $refusing), $command())['outcome'], 'A failed matching enqueue must be a retry.');
+    analysis_handler_assert('retry' === $run($make($store, null, $refusing), $command())['outcome'], 'A failed reconciliation enqueue must be a retry.');
 }
 
 // A folder-limited source never opens a file outside its folder.

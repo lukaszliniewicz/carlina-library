@@ -92,55 +92,55 @@ final class Free_Library_Source_Boundary_Contract {
 					),
 				),
 				'durable_job_store'   => array(
-					'enqueue'                => array(
+					'enqueue'                  => array(
 						'input'  => array( 'job_command' ),
 						'output' => 'job_store_result',
 					),
-					'claim'                  => array(
+					'claim'                    => array(
 						'input'  => array( 'job_claim_request' ),
 						'output' => 'job_claim_result',
 					),
-					'recover_expired_leases' => array(
+					'recover_expired_leases'   => array(
 						'input'  => array( 'job_recovery_request' ),
 						'output' => 'job_recovery_result',
 					),
-					'inspect'                => array(
+					'inspect'                  => array(
 						'input'  => array( 'job_locator' ),
 						'output' => 'job_store_result',
 					),
-					'checkpoint'             => array(
+					'checkpoint'               => array(
 						'input'  => array( 'job_ref', 'job_checkpoint' ),
 						'output' => 'job_store_result',
 					),
-					'complete'               => array(
+					'complete'                 => array(
 						'input'  => array( 'job_ref', 'job_completion' ),
 						'output' => 'job_store_result',
 					),
-					'retry'                  => array(
+					'retry'                    => array(
 						'input'  => array( 'job_ref', 'job_retry' ),
 						'output' => 'job_store_result',
 					),
-					'fail'                   => array(
+					'fail'                     => array(
 						'input'  => array( 'job_ref', 'job_failure' ),
 						'output' => 'job_store_result',
 					),
-					'quarantine'             => array(
+					'quarantine'               => array(
 						'input'  => array( 'job_locator', 'job_quarantine' ),
 						'output' => 'job_store_result',
 					),
-					'quarantine_leased'      => array(
+					'quarantine_leased'        => array(
 						'input'  => array( 'job_ref', 'job_quarantine' ),
 						'output' => 'job_store_result',
 					),
-					'request_cancel'         => array(
+					'request_cancel'           => array(
 						'input'  => array( 'job_locator', 'job_cancellation' ),
 						'output' => 'job_store_result',
 					),
-					'acknowledge_cancel'     => array(
+					'acknowledge_cancel'       => array(
 						'input'  => array( 'job_ref', 'job_cancellation' ),
 						'output' => 'job_store_result',
 					),
-					'earliest_pending'       => array(
+					'earliest_pending'         => array(
 						'input'  => array( 'job_pending_request' ),
 						'output' => 'job_pending_result',
 					),
@@ -327,6 +327,7 @@ final class Free_Library_Source_Boundary_Contract {
 				'job_payload.source_analysis.batch_limit'  => 100,
 				'job_payload.source_matching.batch_limit'  => 100,
 				'job_payload.source_apply.batch_limit'     => 100,
+				'job_payload.source_reconciliation.batch_limit' => 100,
 				'enforcement'                              => 'reject_out_of_range_never_clamp',
 			),
 			'envelopes'              => array(
@@ -681,7 +682,7 @@ final class Free_Library_Source_Boundary_Contract {
 			),
 			'job_contract'           => array(
 				'payload_schemas'        => array(
-					'source_discovery'   => array(
+					'source_discovery'      => array(
 						1 => array(
 							'schema_version'     => 'literal:1',
 							'scan_id'            => 'opaque_id',
@@ -690,7 +691,7 @@ final class Free_Library_Source_Boundary_Contract {
 							'batch_limit'        => 'bounded_positive_int:100',
 						),
 					),
-					'source_analysis'    => array(
+					'source_analysis'       => array(
 						1 => array(
 							'schema_version' => 'literal:1',
 							'scan_id'        => 'opaque_id',
@@ -698,29 +699,39 @@ final class Free_Library_Source_Boundary_Contract {
 							'batch_limit'    => 'bounded_positive_int:100',
 						),
 					),
-					'source_matching'    => array(
+					'source_matching'       => array(
 						1 => array(
 							'schema_version' => 'literal:1',
 							'scan_id'        => 'opaque_id',
 							'cursor_id'      => 'nullable_opaque_id',
+							'run_id'         => 'nullable_opaque_id',
 							'batch_limit'    => 'bounded_positive_int:100',
 						),
 					),
-					'source_apply'       => array(
+					'source_apply'          => array(
 						1 => array(
 							'schema_version' => 'literal:1',
 							'run_id'         => 'opaque_id',
 							'batch_limit'    => 'bounded_positive_int:100',
 						),
 					),
-					'source_observation' => array(
+					'source_reconciliation' => array(
+						1 => array(
+							'schema_version' => 'literal:1',
+							'scan_id'        => 'opaque_id',
+							'confirmed_by'   => 'nullable_opaque_id',
+							'run_id'         => 'opaque_id',
+							'batch_limit'    => 'bounded_positive_int:100',
+						),
+					),
+					'source_observation'    => array(
 						1 => array(
 							'schema_version'   => 'literal:1',
 							'source_object_id' => 'opaque_id',
 							'expected_observation_revision' => 'positive_int',
 						),
 					),
-					'blob_import'        => array(
+					'blob_import'           => array(
 						1 => array(
 							'schema_version'   => 'literal:1',
 							'source_object_id' => 'opaque_id',
@@ -734,7 +745,7 @@ final class Free_Library_Source_Boundary_Contract {
 							'application_actor_id' => 'positive_int',
 						),
 					),
-					'blob_cleanup'       => array(
+					'blob_cleanup'          => array(
 						1 => array(
 							'schema_version'         => 'literal:1',
 							'blob_id'                => 'opaque_id',
@@ -780,6 +791,7 @@ final class Free_Library_Source_Boundary_Contract {
 						'source_analysis',
 						'source_matching',
 						'source_apply',
+						'source_reconciliation',
 						'source_observation',
 						'blob_import',
 					),
@@ -828,7 +840,7 @@ final class Free_Library_Source_Boundary_Contract {
 					'source_id'           => 'lowercase_rfc4122_uuid',
 					'fingerprint'         => 'sha256_lower_hex',
 					'lease_token'         => 'sha256_lower_hex',
-					'claim_kinds'         => 'unique_nonempty_finite_subset:4',
+					'claim_kinds'         => 'unique_nonempty_finite_subset:5',
 					'lease_seconds'       => array(
 						'minimum' => 30,
 						'maximum' => 86400,
@@ -1141,6 +1153,7 @@ final class Free_Library_Source_Boundary_Contract {
 					'source_analysis',
 					'source_matching',
 					'source_apply',
+					'source_reconciliation',
 					'source_observation',
 					'blob_import',
 					'blob_cleanup',

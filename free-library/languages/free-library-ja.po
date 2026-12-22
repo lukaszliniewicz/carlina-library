@@ -17842,3 +17842,131 @@ msgstr[0] ""
 #: src/components/manage/sources/sourceWords.ts:60
 msgid "Paused, with works still on their way. Resume to carry on with them."
 msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:487
+msgid "This source is being scanned. Wait for the scan to finish."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:491
+msgid "The source has been scanned since. Reload the page and look again."
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/sources/LinkedFiles.tsx:38
+#, js-format
+msgid "%s file accepted."
+msgid_plural "%s files accepted."
+msgstr[0] ""
+
+#. translators: %s: number of files.
+#: src/components/manage/sources/LinkedFiles.tsx:46
+#, js-format
+msgid "%s was left out, because it has changed again or is still being read."
+msgid_plural "%s were left out, because they have changed again or are still being read."
+msgstr[0] ""
+
+#. translators: %s: title of an item.
+#: src/components/manage/sources/LinkedFiles.tsx:93
+#, js-format
+msgid "Accept the new file of %s"
+msgstr ""
+
+#: src/components/manage/sources/LinkedFiles.tsx:99
+msgid "Accept the new file"
+msgstr ""
+
+#: src/components/manage/sources/LinkedFiles.tsx:162
+msgid "None of them can be accepted together. Look at them one by one."
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/sources/LinkedFiles.tsx:172
+#, js-format
+msgid "Accept the new content of %s file? Files that may be another book now, or that cannot be opened, are left out."
+msgid_plural "Accept the new content of %s files? Files that may be another book now, or that cannot be opened, are left out."
+msgstr[0] ""
+
+#: src/components/manage/sources/LinkedFiles.tsx:180
+msgid "Accept them"
+msgstr ""
+
+#. translators: %s: name of a source.
+#: src/components/manage/sources/LinkedFiles.tsx:200
+#, js-format
+msgid "Files gone or changed in %s"
+msgstr ""
+
+#: src/components/manage/sources/LinkedFiles.tsx:211
+msgid "Accept all changed files"
+msgstr ""
+
+#: src/components/manage/sources/LinkedFiles.tsx:235
+msgid "Loading files…"
+msgstr ""
+
+#: src/components/manage/sources/LinkedFiles.tsx:243
+msgid "Back to the first page"
+msgstr ""
+
+#: src/components/manage/sources/LinkedFiles.tsx:246
+msgid "No file is gone or changed."
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/sources/sourceWords.ts:194
+#, js-format
+msgid "%s file that the Library uses is gone."
+msgid_plural "%s files that the Library uses are gone."
+msgstr[0] ""
+
+#. translators: %s: number of files.
+#: src/components/manage/sources/sourceWords.ts:207
+#, js-format
+msgid "%s file that the Library uses has changed and waits to be accepted."
+msgid_plural "%s files that the Library uses have changed and wait to be accepted."
+msgstr[0] ""
+
+#. translators: %s: number of files.
+#: src/components/manage/sources/sourceWords.ts:223
+#, js-format
+msgid "The last scan did not find %s file that was there before. If it was moved or a disk is not connected, put it back and scan again."
+msgid_plural "The last scan did not find %s files that were there before. If they were moved or a disk is not connected, put them back and scan again."
+msgstr[0] ""
+
+#: src/components/manage/sources/sourceWords.ts:235
+msgid "The file is gone. Put it back and scan again, or remove the file from the item."
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:240
+msgid "The file has changed and cannot be opened. If it was still being copied, scan again once the copy is complete."
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:245
+msgid "The file has changed and is of another kind now. Check that it is still the same book before you accept it."
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:250
+msgid "The file has changed and names another ISBN or DOI than the item. Check that it is still the same book before you accept it."
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:254
+msgid "The file has changed since it was added. Nobody can read it here until the new one is accepted."
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:123
+#: src/components/manage/SourcesManager.tsx:127
+#: src/components/manage/SourcesManager.tsx:345
+msgid "They are gone"
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:135
+#: src/components/manage/SourcesManager.tsx:137
+msgid "See these files"
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/SourcesManager.tsx:337
+#, js-format
+msgid "Is %s file gone for good? The Library looks for it once more. A work that uses it stays, but cannot be read until the file is back. A work that you have not added yet leaves the review."
+msgid_plural "Are %s files gone for good? The Library looks for them once more. Works that use them stay, but cannot be read until the files are back. Works that you have not added yet leave the review."
+msgstr[0] ""

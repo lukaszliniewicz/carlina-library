@@ -331,8 +331,10 @@ constraints for whatever is switched on:
   Their tests cover both since December 2026: a rollback that returns false or throws blocks the
   instance instead of passing for a clean one.
 
-**Direction.** For server folders, reconciliation: say what is gone, moved or changed since an item
-was made. Then Nextcloud, read-only over WebDAV, with the originals left in place: sign-in by
+Server folders are reconciled after each scan (ADR-0183): files that are gone are marked,
+items follow files that moved, and changed files are accepted or held for review.
+
+**Direction.** Nextcloud, read-only over WebDAV, with the originals left in place: sign-in by
 Nextcloud's Login Flow or an app password for a dedicated account, several labelled folders per
 installation, identity by the provider's file id where it is stable, and periodic
 reconciliation, because a search by modification time does not report deletions. A readable

@@ -21,8 +21,19 @@ final class WP_CLI {
     /** @var array<int,string> */
     public static array $errors = array();
 
+    /** @var array<int,string> */
+    public static array $questions = array();
+
     public static function line(string $message): void {
         self::$lines[] = $message;
+    }
+
+    /** As WP-CLI: --yes answers, and here nobody else does. */
+    public static function confirm(string $question, array $assoc_args = array()): void {
+        self::$questions[] = $question;
+        if (empty($assoc_args['yes'])) {
+            self::error('Not confirmed.');
+        }
     }
 
     public static function error(string $message): void {
@@ -275,7 +286,14 @@ $wake = static function () use (&$wakes): void {
 $analysisStore = new Sources_CLI_Test_Analysis_Store();
 $proposalStore = new Sources_CLI_Test_Proposal_Store();
 $lock = static fn(): callable => static function (): void {};
-$cli = new Free_Library_Sources_CLI($roots, $registry, $scanStore, $jobStore, $clock, $sleeper, $wake, $analysisStore, $lock, $proposalStore);
+$lostStore = new class() {
+    public array $links = array('gone' => 0, 'changed' => 0, 'unseen' => 0);
+
+    public function summary(string $source): array {
+        return array('state' => 'ok', 'reason_code' => 'accepted', 'links' => $this->links);
+    }
+};
+$cli = new Free_Library_Sources_CLI($roots, $registry, $scanStore, $jobStore, $clock, $sleeper, $wake, $analysisStore, $lock, $proposalStore, $lostStore);
 
 // Schema refusal covers every command and points at source-schema apply --yes.
 Sources_CLI_Test_Trigger::$schema_ready = false;
@@ -480,6 +498,32 @@ $statusOutput = json_decode(WP_CLI::$lines[0], true, 512, JSON_THROW_ON_ERROR);
 sources_cli_assert('scan_v1_one' === $statusOutput['sessions'][0]['scan_ref'] && 'completed' === $statusOutput['sessions'][0]['lifecycle_state'] && 4 === $statusOutput['sessions'][0]['revision'] && 2 === $statusOutput['sessions'][0]['counts']['examined_count'] && '2026-12-22 12:00:02' === $statusOutput['sessions'][0]['completed_at'], 'status must print latest session lifecycle, revision, counts and timestamps.');
 sources_cli_assert(array('waiting' => 3, 'analysed' => 2, 'unsupported' => 1, 'failed' => 0) === $statusOutput['analysis'] && array('schema_version' => 1, 'source_uuid' => $sourceId) === $analysisStore->requests[0], 'status must print the analysis counts of the source.');
 sources_cli_assert($proposalStore->result['counts'] === $statusOutput['proposals'] && array('schema_version' => 1, 'source_uuid' => $sourceId) === $proposalStore->requests[0], 'status must print the proposal counts of the source.');
+// confirm-absent asks, and queues a reconciliation in the name of the user.
+$confirm = static function (array $assoc) use ($cli, $sourceId): string {
+    WP_CLI::$lines = array();
+    WP_CLI::$errors = array();
+    try {
+        $cli->confirm_absent(array($sourceId), $assoc);
+    } catch (Sources_CLI_Test_Error $error) {
+        return 'error: ' . WP_CLI::$errors[0];
+    }
+    return implode("\n", WP_CLI::$lines);
+};
+$pendingBefore = $jobStore->pending;
+$historyBefore = $scanStore->history_result;
+$scanStore->history_result['sessions'][0]['scan_ref'] = 'scan_v1_confirmed0001';
+$jobStore->pending = false;
+$queued = count($jobStore->enqueued);
+sources_cli_assert('No files are waiting to be confirmed.' === $confirm(array()) && $queued === count($jobStore->enqueued) && array() === WP_CLI::$questions, 'confirm-absent must say when nothing waits.');
+$lostStore->links['unseen'] = 3;
+sources_cli_assert('error: Not confirmed.' === $confirm(array()) && $queued === count($jobStore->enqueued) && false !== strpos(WP_CLI::$questions[0], '3 files'), 'confirm-absent must ask first.');
+$said = $confirm(array('yes' => true));
+$last = $jobStore->enqueued[count($jobStore->enqueued) - 1];
+sources_cli_assert('Queued. The background worker marks the files.' === $said && $queued + 1 === count($jobStore->enqueued) && 'source_reconciliation' === $last['kind'] && 'user_7' === $last['payload']['confirmed_by'] && 'scan_v1_confirmed0001' === $last['payload']['scan_id'], 'confirm-absent --yes must queue the reconciliation: ' . $said);
+$lostStore->links['unseen'] = 0;
+$jobStore->pending = $pendingBefore;
+$scanStore->history_result = $historyBefore;
+array_splice($jobStore->enqueued, $queued);
 $analysisStore->result = array('schema_version' => 1, 'state' => 'unavailable', 'analysis' => null, 'reason_code' => 'not_ready');
 WP_CLI::$errors = array();
 $threw = false;
@@ -518,7 +562,7 @@ $realStore = new Free_Library_Source_Scan_Store(
     }
 );
 $realJobs = new Sources_CLI_Test_Job_Store();
-$realCli = new Free_Library_Sources_CLI($roots, $registry, $realStore, $realJobs, $clock, $sleeper, $wake, $analysisStore, $lock, $proposalStore);
+$realCli = new Free_Library_Sources_CLI($roots, $registry, $realStore, $realJobs, $clock, $sleeper, $wake, $analysisStore, $lock, $proposalStore, $lostStore);
 $run = static function (string $command) use ($realCli, $sourceId): string {
     WP_CLI::$lines = array();
     WP_CLI::$errors = array();
@@ -587,7 +631,7 @@ $movingStore = new class() {
         return array('schema_version' => 1, 'state' => 'ok', 'session' => null, 'reason_code' => 'accepted');
     }
 };
-$movingCli = new Free_Library_Sources_CLI($roots, $registry, $movingStore, $realJobs, $clock, $sleeper, $wake, null, $lock);
+$movingCli = new Free_Library_Sources_CLI($roots, $registry, $movingStore, $realJobs, $clock, $sleeper, $wake, null, $lock, null, $lostStore);
 WP_CLI::$lines = array();
 WP_CLI::$errors = array();
 $threw = false;

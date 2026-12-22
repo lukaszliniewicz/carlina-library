@@ -64,6 +64,8 @@ parameters:
 		- ../../free-library/includes/rest-api/class-free-library-rest-highlights-controller.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-sources-controller.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php
+		- ../../free-library/includes/rest-api/trait-free-library-rest-source-items.php
+		- ../../free-library/includes/rest-api/class-free-library-rest-source-links-controller.php
 		- ../../free-library/includes/class-free-library-google-drive-api.php
 		- ../../free-library/includes/class-free-library-youtube-api.php
 		- ../../free-library/includes/services/class-free-library-catalogue-seed-service.php
@@ -308,6 +310,9 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-source-analysis-job-handler.php
 		- ../../free-library/includes/core/class-free-library-catalogue-work-matcher.php
 		- ../../free-library/includes/core/class-free-library-source-matching-job-handler.php
+		- ../../free-library/includes/core/class-free-library-source-reconciliation-store.php
+		- ../../free-library/includes/core/class-free-library-source-file-presence.php
+		- ../../free-library/includes/core/class-free-library-source-reconciliation-job-handler.php
 		- ../../free-library/includes/core/class-free-library-source-apply-store.php
 		- ../../free-library/includes/core/class-free-library-source-apply-job-handler.php
 		- ../../free-library/includes/core/trait-free-library-source-job.php

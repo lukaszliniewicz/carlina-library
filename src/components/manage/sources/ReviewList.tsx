@@ -11,6 +11,7 @@ import FilterChip from '../../ui/FilterChip';
 import { LoadingStatus } from '../../ui/LoadingStatus';
 import SearchField from '../../ui/SearchField';
 import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../../ui/buttonStyles';
+import { Pages } from './Pages';
 import { ProposalEdit } from './ProposalEdit';
 import { ProposalRow } from './ProposalRow';
 import {
@@ -588,36 +589,12 @@ export function ReviewList({
                 </div>
             )}
 
-            {pages > 1 && !beyond && (
-                <nav
-                    aria-label={__('Pages', 'free-library')}
-                    className="mt-5 flex items-center gap-5 text-sm"
-                >
-                    {page > 1 && (
-                        <Link
-                            to={addressOf({ source, filter, q, page: page - 1 })}
-                            className="font-bold fl-text-link"
-                        >
-                            {__('Previous', 'free-library')}
-                        </Link>
-                    )}
-                    <span className="fl-text-muted">
-                        {sprintf(
-                            /* translators: 1: page number, 2: number of pages. */
-                            __('Page %1$s of %2$s', 'free-library'),
-                            count(page),
-                            count(pages),
-                        )}
-                    </span>
-                    {page < pages && (
-                        <Link
-                            to={addressOf({ source, filter, q, page: page + 1 })}
-                            className="font-bold fl-text-link"
-                        >
-                            {__('Next', 'free-library')}
-                        </Link>
-                    )}
-                </nav>
+            {!beyond && (
+                <Pages
+                    page={page}
+                    pages={pages}
+                    addressOf={(next) => addressOf({ source, filter, q, page: next })}
+                />
             )}
         </section>
     );
