@@ -23,6 +23,7 @@ parameters:
 		- share-notification-hosts.stub
 		- network-search-hosts.stub
 		- mcp-connect-hosts.stub
+		- buddypress-profile-hosts.stub
 	paths:
 		- ../../free-library/includes/services/class-free-library-download-read-context.php
 		- ../../free-library/includes/core/class-free-library-author-profile-input.php
