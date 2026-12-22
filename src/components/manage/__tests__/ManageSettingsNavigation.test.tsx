@@ -15,7 +15,7 @@ let mockSettings: {
     is_editor_or_admin: boolean;
     can_manage_settings: boolean;
     translation_review?: { access: boolean };
-    installation?: { setup_status: string } | undefined;
+    setup_offered?: boolean;
 };
 
 jest.mock('../../../contexts/SettingsContext', () => ({
@@ -260,7 +260,7 @@ afterEach(async () => {
 
 test('a library that is not set up leads its administrator to the setup, and nobody else', async () => {
     const card = () => host.querySelector('[aria-labelledby="fl-setup-card"]');
-    mockSettings.installation = { setup_status: 'unconfigured' };
+    mockSettings.setup_offered = true;
     await mountMemory('/manage?tab=moderation');
     const start = card()?.querySelector('button');
     expect(start?.textContent).toBe('Start the setup');
@@ -281,10 +281,8 @@ test('a library that is not set up leads its administrator to the setup, and nob
     expect(card()).toBeNull();
 
     for (const other of [
-        { installation: { setup_status: 'configured' } },
-        { installation: { setup_status: 'legacy' } },
-        { installation: undefined },
-        { installation: { setup_status: 'unconfigured' }, can_manage_settings: false },
+        { setup_offered: false },
+        { setup_offered: true, can_manage_settings: false },
     ]) {
         await act(async () => root.unmount());
         root = createRoot(host);

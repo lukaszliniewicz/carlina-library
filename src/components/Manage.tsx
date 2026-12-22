@@ -167,7 +167,7 @@ const Manage = () => {
             </div>
 
             {canManageSettings &&
-                settings.installation?.setup_status === 'unconfigured' &&
+                settings.setup_offered &&
                 !setUp &&
                 selectedTab !== 'settings' && (
                     <section

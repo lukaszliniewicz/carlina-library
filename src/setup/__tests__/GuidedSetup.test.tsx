@@ -94,10 +94,10 @@ class Site {
         schema_version: 1,
         command_version: 1,
         revision: 0,
-        configuration_source: 'explicit',
+        configuration_source: 'legacy',
         installation: {
-            setup_status: 'unconfigured',
-            compatibility_profile: 'neutral',
+            setup_status: 'legacy',
+            compatibility_profile: 'legacy',
             identity: { kind: null, name: '', slug: '' },
         },
     };

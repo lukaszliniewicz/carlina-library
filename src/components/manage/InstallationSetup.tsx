@@ -19,13 +19,12 @@ export default function InstallationSetup({ onSetUp }: { onSetUp?: (() => void) 
         can_manage_settings: canManageSettings,
     } = settings;
     // A site that runs with a host's settings, or did before there was a setup, keeps to the full screen.
-    const status = settings.installation?.setup_status;
+    const offered = settings.setup_offered === true;
     const guidable =
-        status === 'unconfigured' ||
-        (status === 'configured' && settings.installation?.compatibility_profile === 'neutral');
-    const [guided, setGuided] = useState(
-        () => status === 'unconfigured' || (guidable && readAnswers() !== null),
-    );
+        offered ||
+        (settings.installation?.setup_status === 'configured' &&
+            settings.installation.compatibility_profile === 'neutral');
+    const [guided, setGuided] = useState(() => offered || (guidable && readAnswers() !== null));
     const [stylesReady, setStylesReady] = useState(false);
     const [styleError, setStyleError] = useState(false);
     const client = useMemo(() => {

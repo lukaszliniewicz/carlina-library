@@ -17,7 +17,7 @@ $GLOBALS['settings_admin_hooks']          = array();
 $GLOBALS['settings_admin_transients']     = array();
 $GLOBALS['settings_admin_expiry']         = array();
 $GLOBALS['settings_admin_option_updates'] = array();
-$GLOBALS['settings_admin_setup_status']   = 'unconfigured';
+$GLOBALS['settings_admin_setup_offered']  = true;
 
 /**
  * Assert a bounded entry contract without WordPress or provider I/O.
@@ -195,16 +195,16 @@ function esc_html__( string $text ): string {
 }
 
 /**
- * The setup status of the site.
+ * Whether the setup is on offer.
  */
 final class Free_Library_Installation_Context { // phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound -- Test stand-in.
 	/**
-	 * Report the status alone.
+	 * Report the chosen state.
 	 *
-	 * @return array{setup_status:string}
+	 * @return bool
 	 */
-	public static function get_public_runtime(): array {
-		return array( 'setup_status' => $GLOBALS['settings_admin_setup_status'] );
+	public static function is_setup_offered(): bool {
+		return $GLOBALS['settings_admin_setup_offered'];
 	}
 }
 
@@ -232,11 +232,9 @@ $own           = 'free-library/free-library.php';
 $settings_link = '<a href="https://library.example/?free_library_manage=1&tab=settings">Settings</a>';
 $setup_link    = '<a href="https://library.example/?free_library_manage=1&tab=settings&section=setup">Set up</a>';
 settings_admin_assert( array( 'Deactivate', $setup_link, $settings_link ) === $settings->plugin_settings_link( array( 'Deactivate' ), $own ), 'a library that is not set up offers its setup' );
-foreach ( array( 'configured', 'legacy' ) as $setup_status ) {
-	$GLOBALS['settings_admin_setup_status'] = $setup_status;
-	settings_admin_assert( array( $settings_link ) === $settings->plugin_settings_link( array(), $own ), 'only the settings are offered: ' . $setup_status );
-}
-$GLOBALS['settings_admin_setup_status'] = 'unconfigured';
+$GLOBALS['settings_admin_setup_offered'] = false;
+settings_admin_assert( array( $settings_link ) === $settings->plugin_settings_link( array(), $own ), 'only the settings are offered' );
+$GLOBALS['settings_admin_setup_offered'] = true;
 settings_admin_assert( array() === $settings->plugin_settings_link( array(), 'other/other.php' ), 'another plugin gets no link' );
 $GLOBALS['settings_admin_manage_options'] = false;
 settings_admin_assert( array() === $settings->plugin_settings_link( array(), $own ), 'only an administrator gets a link' );

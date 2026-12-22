@@ -20,13 +20,14 @@ jest.mock('../../../setup/wizard/GuidedSetup', () => ({
 const controls = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 let host: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;
-const open = async (status: string, profile = 'neutral') => {
+const open = async (status: string, profile = 'neutral', offered = false) => {
     mockSettings = {
         rest_url: `${window.location.origin}/wp-json/free-library/v1/`,
         rest_nonce: 'synthetic-nonce',
         is_logged_in: true,
         user_id: 9,
         can_manage_settings: true,
+        setup_offered: offered,
         installation: { setup_status: status, compatibility_profile: profile },
     };
     root = createRoot(host);
@@ -47,7 +48,7 @@ afterEach(async () => {
 });
 
 test('a new library is guided, and the full screen is one press away and back', async () => {
-    expect(await open('unconfigured')).toEqual(['Advanced setup']);
+    expect(await open('legacy', 'legacy', true)).toEqual(['Advanced setup']);
     await act(async () => host.querySelector('button')!.click());
     expect(host.querySelector('button')?.textContent).toBe('Guided setup');
     await act(async () => host.querySelector('button')!.click());

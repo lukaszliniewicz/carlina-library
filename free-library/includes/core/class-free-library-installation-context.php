@@ -115,6 +115,21 @@ final class Free_Library_Installation_Context {
 	}
 
 	/**
+	 * Whether this is a new library that nobody has set up yet.
+	 *
+	 * Before its setup a new site reads like one from before there was a setup, so what tells them apart is the marker
+	 * that activation leaves on a new site (ADR-0018).
+	 *
+	 * @return bool
+	 */
+	public static function is_setup_offered(): bool {
+		$status = self::get_current()['setup_status'];
+
+		return self::SETUP_STATUS_UNCONFIGURED === $status
+			|| ( self::SETUP_STATUS_LEGACY === $status && Free_Library_Installation_Lifecycle::has_valid_marker() );
+	}
+
+	/**
 	 * Return the supported setup states.
 	 *
 	 * @return array<int,string>

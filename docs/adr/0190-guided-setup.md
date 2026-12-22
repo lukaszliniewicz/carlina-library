@@ -27,8 +27,8 @@ library. It also says nothing about books they already have.
 6. **Books that are elsewhere are asked for and connected afterwards.** The answer is a wish, not a setting: the page
    that ends the setup leads to the Sources tab, or shows what the host has to allow first. Uploads are kept in the
    library's protected folder, and the setup says so without asking.
-7. **It is offered** when the installation is not configured, and by a link on the advanced screen when it is
-   configured with the neutral profile. A site that runs with a host's profile, or from before there was a setup, is
+7. **It is offered** on a new site that is not set up, which the marker of ADR-0018 tells from an old one, and by a link on the advanced screen when it is
+   configured with the neutral profile. Administrators alone are told so. A site that runs with a host's profile, or from before there was a setup, is
    never led into it.
 
 ## Consequences
