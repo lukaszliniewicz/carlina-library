@@ -55,7 +55,13 @@ export function stateSentence(source: Source): string {
             __('Taking works back: %s left.', 'free-library'),
             count(activity.found ?? 0),
         );
-    if (!source.enabled) return __('Paused. New files are not looked for.', 'free-library');
+    if (!source.enabled)
+        return activity.state === 'failed'
+            ? __(
+                  'Paused, with works still on their way. Resume to carry on with them.',
+                  'free-library',
+              )
+            : __('Paused. New files are not looked for.', 'free-library');
     if (activity.state === 'scanning')
         return activity.found
             ? sprintf(

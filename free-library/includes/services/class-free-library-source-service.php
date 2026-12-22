@@ -891,14 +891,12 @@ final class Free_Library_Source_Service {
 		if ( array() === $sessions ) {
 			return self::doing( 'never_scanned' );
 		}
-		// A paused source is not at fault: pausing ends scans and leaves files waiting.
-		if ( $enabled ) {
-			if ( array() === $open && 'failed' === $sessions[0]['lifecycle_state'] ) {
-				return self::doing( 'failed', null, 'scan_stopped' );
-			}
-			if ( array() !== $open || $waiting > 0 || $accepted + $leaving > 0 ) {
-				return self::doing( 'failed', null, 'stalled' );
-			}
+		if ( $enabled && array() === $open && 'failed' === $sessions[0]['lifecycle_state'] ) {
+			return self::doing( 'failed', null, 'scan_stopped' );
+		}
+		// Pausing ends scans and leaves files waiting, but not the works that were accepted.
+		if ( $accepted + $leaving > 0 || ( $enabled && ( array() !== $open || $waiting > 0 ) ) ) {
+			return self::doing( 'failed', null, 'stalled' );
 		}
 		return self::doing( 'idle' );
 	}

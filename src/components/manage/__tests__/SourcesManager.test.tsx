@@ -166,6 +166,9 @@ test('the state of a source is told in a sentence', () => {
     ).toMatch(/ended before/);
     expect(say(activity('grouping'))).toMatch(/Sorting them into works/);
     expect(say({ enabled: false, ...activity('scanning') })).toMatch(/^Paused\./);
+    expect(say({ enabled: false, ...activity('failed', { reason: 'stalled' }) })).toBe(
+        'Paused, with works still on their way. Resume to carry on with them.',
+    );
     // Works that were added go on being added in a source that is paused.
     expect(say({ enabled: false, ...activity('creating', { found: 1200 }) })).toBe(
         'Adding works: 1,200 left.',

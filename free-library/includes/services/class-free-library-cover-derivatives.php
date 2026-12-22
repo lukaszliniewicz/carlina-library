@@ -389,17 +389,6 @@ class Free_Library_Cover_Derivatives {
 			return $derivatives;
 		}
 
-		$extra_data                      = $current_extra_data;
-		$extra_data['cover_derivatives'] = array(
-			'status'       => 'ready',
-			'source_path'  => $source_path,
-			'processed_at' => current_time( 'mysql' ),
-			'profiles'     => $derivatives['profiles'],
-			'converter'    => $derivatives['converter'],
-			'last_error'   => '',
-		);
-
-		$encoded_extra_data = wp_json_encode( $extra_data );
 		// The tuple change advances the optimistic revision so a form loaded
 		// before this background write gets a revision conflict on save
 		// instead of a misleading cover-path refusal. The caller holds the
@@ -415,13 +404,27 @@ class Free_Library_Cover_Derivatives {
 		if ( ( ! is_int( $content_revision ) && ! is_string( $content_revision ) ) || ! empty( $diagnostics['last_error'] ) ) {
 			return new WP_Error( 'free_library_cover_item_read_failed', 'The queued Free Library item could not be read; the job remains retryable.' );
 		}
-		$updated = $wpdb->update(
+		$next_revision                   = max( 1, (int) $content_revision + 1 );
+		$extra_data                      = $current_extra_data;
+		$extra_data['cover_derivatives'] = array(
+			'status'        => 'ready',
+			'source_path'   => $source_path,
+			'processed_at'  => current_time( 'mysql' ),
+			'profiles'      => $derivatives['profiles'],
+			'converter'     => $derivatives['converter'],
+			'last_error'    => '',
+			// The revision this write makes, so that it can be told from an editor's.
+			'item_revision' => $next_revision,
+		);
+
+		$encoded_extra_data = wp_json_encode( $extra_data );
+		$updated            = $wpdb->update(
 			$items_table,
 			array(
 				'thumbnail_path'   => $derivatives['thumbnail_path'],
 				'og_image_path'    => $derivatives['og_image_path'],
 				'extra_data'       => $encoded_extra_data,
-				'content_revision' => max( 1, (int) $content_revision + 1 ),
+				'content_revision' => $next_revision,
 			),
 			array( 'id' => $item_id ),
 			array( '%s', '%s', '%s', '%d' ),

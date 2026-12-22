@@ -778,6 +778,13 @@ test('the files of a work go to an item it may belong to', async () => {
     });
 });
 
+test('a file for an item that is known goes there and nowhere else', async () => {
+    const matches = [{ item_id: 7, title: 'Seven', url: '/item/7', reason: 'isbn' as const }];
+    await show(new Server([work(1, { kind: 'new_version', matches })]));
+    expect(host.textContent).toContain('Seven');
+    expect(host.textContent).not.toContain('Add the files to it');
+});
+
 test('what was added can be taken back, after a question', async () => {
     const server = new Server([
         work(1, { state: 'applied', draft: made(7, { status: 'publish' }) }),

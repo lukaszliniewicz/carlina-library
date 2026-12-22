@@ -473,6 +473,7 @@ foreach ( array(
 	'a new revision' => 'UPDATE wp_free_library_source_objects SET observation_revision = 2',
 	'a missing file' => "UPDATE wp_free_library_source_objects SET observation_state = 'missing'",
 	'a linked file'  => "INSERT INTO wp_free_library_source_links (item_version_id, source_object_id) VALUES (900, 1)",
+	'a file of another size, analysed already' => 'UPDATE wp_free_library_source_object_analyses SET size_bytes = size_bytes + 1',
 ) as $label => $change ) {
 	$world = new Draft_World();
 	$world->file( 1, 'books/a.epub', 'Tale' );
@@ -613,7 +614,10 @@ proposal_store_same( array( array( 101 ), array( 0, 0, 0, 0 ), 'returned', 'open
 proposal_store_same( array( 'skipped', array( 101 ) ), array( $world->run( $id )['state'], $world->writer->deleted ), 'running it twice does nothing' );
 
 foreach ( array(
-	'an edited draft'     => "UPDATE wp_free_library_items SET content_revision = 2, date_modified = '2026-04-01 00:00:00'",
+	'an edited draft'     => 'UPDATE wp_free_library_items SET content_revision = 2',
+	'one edited after its cover sizes were made' => "UPDATE wp_free_library_items SET content_revision = 3, extra_data = '{\"cover_derivatives\":{\"status\":\"ready\",\"item_revision\":2}}'",
+	'one edited before they were made' => "UPDATE wp_free_library_items SET content_revision = 3, extra_data = '{\"cover_derivatives\":{\"status\":\"ready\",\"item_revision\":3}}'",
+	'one edited with a cover it had' => "UPDATE wp_free_library_items SET content_revision = 2, extra_data = '{\"cover_derivatives\":{\"status\":\"ready\",\"item_revision\":1}}'",
 	'a published item'    => "UPDATE wp_free_library_items SET status = 'publish'",
 	'a file added by hand' => 'INSERT INTO wp_free_library_item_versions (id, item_id) VALUES (77, 101)',
 	'a part under it'     => 'INSERT INTO wp_free_library_items (id, parent_id) VALUES (200, 101)',
@@ -628,7 +632,7 @@ $world->may_edit = false;
 $world->run( $id );
 proposal_store_same( array( array(), 'touched' ), array( $world->writer->deleted, $world->reservation( $id )['progress']['reason'] ), 'a draft that may not be edited is not deleted' );
 list( $world, $id ) = $made();
-$world->db->exec( "UPDATE wp_free_library_items SET content_revision = 2, extra_data = '{\"cover_derivatives\":{\"status\":\"ready\"}}'" );
+$world->db->exec( "UPDATE wp_free_library_items SET content_revision = 2, extra_data = '{\"cover_derivatives\":{\"status\":\"ready\",\"item_revision\":2}}'" );
 $world->run( $id );
 proposal_store_same( array( 101 ), $world->writer->deleted, 'sizes of the cover made in the background are no edit' );
 list( $world, $id ) = $made();
@@ -668,7 +672,7 @@ $world->run( $id );
 proposal_store_same( array( 101 ), $world->writer->deleted, 'a draft with its cover is still untouched' );
 $folder = 'free-library/items/book101_tale_author';
 list( $world, $id ) = $made( array( 'state' => 'ok', 'bytes' => 'image' ) );
-$world->db->exec( "UPDATE wp_free_library_items SET content_revision = content_revision + 1, thumbnail_path = '{$folder}/cover-thumb.webp', og_image_path = '{$folder}/cover-og.webp', extra_data = '{\"cover_derivatives\":{\"status\":\"ready\",\"source_path\":\"{$folder}/cover.jpg\"}}'" );
+$world->db->exec( "UPDATE wp_free_library_items SET content_revision = content_revision + 1, thumbnail_path = '{$folder}/cover-thumb.webp', og_image_path = '{$folder}/cover-og.webp', extra_data = '{\"cover_derivatives\":{\"status\":\"ready\",\"item_revision\":3,\"source_path\":\"{$folder}/cover.jpg\"}}'" );
 $world->run( $id );
 proposal_store_same( array( array( "{$folder}/cover-thumb.webp", "{$folder}/cover-og.webp", "{$folder}/cover.jpg" ) ), $world->discarded, 'the cover and its sizes go with the draft' );
 list( $world, $id ) = $made( array( 'state' => 'ok', 'bytes' => 'image' ) );
@@ -713,6 +717,24 @@ $world->db->fail_after = -1;
 proposal_store_same( 'pending', $world->reservation( $id )['progress']['cover'], 'the cover is still pending' );
 $world->run( $id );
 proposal_store_same( array( 1, 'done', 2 ), array( count( $world->writer->covers ), $world->reservation( $id )['progress']['cover'], $world->reservation( $id )['progress']['content_revision'] ), 'the next run records it without attaching again' );
+// Before that next run the sizes of the cover are made, or somebody edits the draft.
+foreach ( array(
+	3 => array( 101 ),
+	2 => array(),
+) as $revision_of_sizes => $deleted ) {
+	$world = new Draft_World();
+	$world->file( 1, 'books/a.epub', 'Tale', array(), array( 'has_cover' => true ) );
+	$world->review->scan();
+	$id                    = $world->accept( 'Tale' );
+	$world->db->fail_after = 6;
+	$world->run( $id );
+	$world->db->fail_after = -1;
+	$world->db->exec( "UPDATE wp_free_library_items SET content_revision = 3, extra_data = json_set( extra_data, '$.cover_derivatives', json( '{\"status\":\"ready\",\"item_revision\":{$revision_of_sizes}}' ) )" );
+	$world->run( $id );
+	$world->take_back( 'Tale' );
+	$world->run( $id );
+	proposal_store_same( $deleted, $world->writer->deleted, 'only the sizes leave the draft an untouched one' );
+}
 $world = new Draft_World();
 $world->file( 1, 'books/a.epub', 'Tale', array(), array( 'has_cover' => true ) );
 $world->review->scan();

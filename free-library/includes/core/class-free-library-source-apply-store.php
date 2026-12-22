@@ -163,7 +163,7 @@ final class Free_Library_Source_Apply_Store {
 	 */
 	public function item( int $item_id ) {
 		$lock = $this->in_transaction ? ' FOR UPDATE' : '';
-		return $this->row( "SELECT id, status, language_code, content_revision, date_modified, thumbnail_path, og_image_path, extra_data FROM {$this->table_prefix}items WHERE id = %d LIMIT 1{$lock}", array( $item_id ) );
+		return $this->row( "SELECT id, status, language_code, content_revision, thumbnail_path, og_image_path, extra_data FROM {$this->table_prefix}items WHERE id = %d LIMIT 1{$lock}", array( $item_id ) );
 	}
 
 	/**

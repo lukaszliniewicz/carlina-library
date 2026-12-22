@@ -253,7 +253,7 @@ final class Free_Library_Source_Draft_Service {
 		if ( null === $files ) {
 			return array( 'retry' => 'read_failed' );
 		}
-		if ( array() === $files || in_array( false, array_column( $files, 'as_seen' ), true ) ) {
+		if ( array() === $files || ! self::as_accepted( $files, $payload['files'] ?? array() ) ) {
 			return array( 'return' => 'files_changed' );
 		}
 		$usable = self::usable( $files, $payload['files'] ?? array() );
@@ -359,7 +359,6 @@ final class Free_Library_Source_Draft_Service {
 			// Only a draft made here gets a cover: nothing else about an existing item changes.
 			'cover'            => 0 === $target && ! empty( $payload['cover'] ) ? 'pending' : 'none',
 			'content_revision' => (int) $item['content_revision'],
-			'date_modified'    => (string) $item['date_modified'],
 			'version_ids'      => $added,
 		);
 		if ( $target > 0 ) {
@@ -410,6 +409,25 @@ final class Free_Library_Source_Draft_Service {
 			$data['authors'] = array_map( static fn( array $author ): array => array( 'name' => $author['name'] ), $fields['authors'] );
 		}
 		return $data;
+	}
+
+	/**
+	 * Whether the files are still those that somebody accepted.
+	 *
+	 * An accepted work is not grouped again, so a file that changed and was analysed since
+	 * would get the title and the authors of what it held before.
+	 *
+	 * @param list<array<string,mixed>> $files  Files as they are now.
+	 * @param list<array<string,mixed>> $listed Files as the proposal lists them.
+	 */
+	private static function as_accepted( array $files, array $listed ): bool {
+		$sizes = array_column( $listed, 'size_bytes', 'object_uuid' );
+		foreach ( $files as $file ) {
+			if ( ! $file['as_seen'] || ( $sizes[ $file['object_uuid'] ] ?? null ) !== $file['evidence']['size_bytes'] ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**
@@ -668,7 +686,7 @@ final class Free_Library_Source_Draft_Service {
 		$revision    = (int) $item['content_revision'];
 		if ( ! empty( $item['thumbnail_path'] ) || ! empty( $item['og_image_path'] ) ) {
 			// A run that died after attaching it left the mark of this file.
-			$ours = ( $extra[ Free_Library_Item_PDF_Cover_Service::PROVENANCE_KEY ]['fingerprint'] ?? null ) === $fingerprint && $revision === (int) $work['progress']['content_revision'] + 1;
+			$ours = ( $extra[ Free_Library_Item_PDF_Cover_Service::PROVENANCE_KEY ]['fingerprint'] ?? null ) === $fingerprint && self::left_at( $item, (int) $work['progress']['content_revision'] + 1 );
 			return $this->covered( $work, $ours ? 'done' : 'none', $ours ? $item : null );
 		}
 		$unchanged = self::unchanged( $item, $work['progress'] );
@@ -726,7 +744,6 @@ final class Free_Library_Source_Draft_Service {
 				$progress = array_merge( $locked['progress'], array( 'cover' => $cover ) );
 				if ( null !== $item ) {
 					$progress['content_revision'] = (int) $item['content_revision'];
-					$progress['date_modified']    = (string) $item['date_modified'];
 				}
 				return $this->ports['store']->save_reservation( $locked['id'], $locked['state'], $locked['item_id'], $progress );
 			}
@@ -767,20 +784,28 @@ final class Free_Library_Source_Draft_Service {
 	/**
 	 * Whether an item is still as the job left it.
 	 *
-	 * Cover derivatives are made later, in the background: they advance the
-	 * revision and leave the date of the last change alone.
-	 *
 	 * @param array<array-key,mixed> $item     Item.
 	 * @param array<string,mixed>    $progress What the job recorded.
 	 */
 	private static function unchanged( array $item, array $progress ): bool {
-		$revision = (int) $item['content_revision'];
-		$recorded = (int) ( $progress['content_revision'] ?? 0 );
-		if ( $revision === $recorded ) {
+		return self::left_at( $item, (int) ( $progress['content_revision'] ?? 0 ) );
+	}
+
+	/**
+	 * Whether nobody has saved an item since a revision.
+	 *
+	 * The sizes of a cover are made later, in the background. That write makes a revision too, and names it.
+	 *
+	 * @param array<array-key,mixed> $item     Item.
+	 * @param int                    $revision Revision.
+	 */
+	private static function left_at( array $item, int $revision ): bool {
+		$now = (int) $item['content_revision'];
+		if ( $now === $revision ) {
 			return true;
 		}
 		$extra = json_decode( (string) $item['extra_data'], true );
-		return $recorded + 1 === $revision && ( $progress['date_modified'] ?? null ) === (string) $item['date_modified'] && 'ready' === ( $extra['cover_derivatives']['status'] ?? null );
+		return $now === $revision + 1 && $now === ( $extra['cover_derivatives']['item_revision'] ?? null );
 	}
 
 	/**

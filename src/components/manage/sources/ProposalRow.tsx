@@ -34,7 +34,9 @@ export function ProposalRow(props: Props) {
             row.title,
         );
     const notes = remarks(row, (item: ItemRef) =>
-        row.state === 'open' && row.kind !== 'duplicate_file' && 'item_id' in item ? (
+        row.state === 'open' &&
+        ['new_work', 'known_work'].includes(row.kind) &&
+        'item_id' in item ? (
             <button
                 type="button"
                 className={linkClass}
