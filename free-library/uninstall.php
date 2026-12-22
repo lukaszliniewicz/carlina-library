@@ -171,7 +171,7 @@ function free_library_uninstall_delete_user_meta(): void {
  * @return void
  */
 function free_library_uninstall_clear_cron(): void {
-	if ( ! function_exists( '_get_cron_array' ) || ! function_exists( 'wp_clear_scheduled_hook' ) ) {
+	if ( ! function_exists( '_get_cron_array' ) || ! function_exists( 'wp_unschedule_hook' ) ) {
 		return;
 	}
 	$hooks = array();
@@ -183,7 +183,8 @@ function free_library_uninstall_clear_cron(): void {
 		}
 	}
 	foreach ( array_keys( $hooks ) as $hook ) {
-		wp_clear_scheduled_hook( $hook );
+		// Whatever the arguments: a timed scan carries its source.
+		wp_unschedule_hook( $hook );
 	}
 }
 

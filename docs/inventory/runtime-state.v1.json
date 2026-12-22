@@ -1838,6 +1838,19 @@
         }
       },
       {
+        "type": "action",
+        "hook": "free_library_scan_source",
+        "target": null,
+        "callback": "Free_Library_Durable_Job_Runner_Trigger::scan_tick",
+        "priority": 10,
+        "accepted_args": 1,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-durable-job-runner-trigger.php",
+          "anchor": "Free_Library_Durable_Job_Runner_Trigger::register_hooks"
+        }
+      },
+      {
         "type": "filter",
         "hook": "http_request_args",
         "target": null,
@@ -6333,6 +6346,17 @@
           "route_template": "/sources/(?P<uuid>[0-9a-f-]+)/lookups",
           "method": "WP_REST_Server::CREATABLE",
           "callback": "set_lookups",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Sources_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-sources-controller.php",
+            "anchor": "Free_Library_REST_Sources_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/sources/(?P<uuid>[0-9a-f-]+)/schedule",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "set_schedule",
           "permission_callback": "manage_permissions_check",
           "controller": "Free_Library_REST_Sources_Controller",
           "source": {
@@ -13284,6 +13308,7 @@
           "operations": [
             "register_hooks",
             "cron_tick",
+            "scan_tick",
             "tick",
             "production",
             "arm_fallback",
@@ -13298,6 +13323,7 @@
             "memory_budget_bytes"
           ],
           "cron_hook": "free_library_run_durable_jobs",
+          "source_scan_cron_hook": "free_library_scan_source_one_recurring_daily_or_weekly_event_per_source_uuid_that_is_the_setting_kept_on_deactivation_removed_on_uninstall",
           "advisory_lock": "shared_non_blocking_mysql_named_lock_for_tick_and_cli_waiting_60_seconds_held_through_settlement_scoped_to_site_table_prefix_blog_and_database",
           "composition": "lazy_store_registry_executor_and_runner_only_when_source_schema_verified_v14",
           "handler_factories": "source_discovery_v1_source_analysis_v1_source_matching_v1_source_apply_v1_source_reconciliation_v1_and_source_enrichment_v1_lazy_factories_with_lazy_enqueue_port",

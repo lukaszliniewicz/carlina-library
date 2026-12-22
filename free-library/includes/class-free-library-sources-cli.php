@@ -2,7 +2,7 @@
 /**
  * WP-CLI commands for sources and their scans.
  *
- * `wp free-library sources add-folder|add-webdav|list|scan|status|cancel|confirm-absent|lookups` composes protected
+ * `wp free-library sources add-folder|add-webdav|list|scan|status|cancel|confirm-absent|lookups|schedule` composes protected
  * source services lazily and refuses every operation until schema 14 is
  * installed and verified.
  *
@@ -396,6 +396,8 @@ final class Free_Library_Sources_CLI {
 					'analysis'       => $result['analysis'],
 					'proposals'      => $result['proposals'],
 					'links'          => $result['links'],
+					'every'          => $result['every'],
+					'next_scan'      => $result['next_scan'],
 				),
 				JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES
 			)
@@ -446,6 +448,52 @@ final class Free_Library_Sources_CLI {
 			return;
 		}
 		WP_CLI::line( 'on' === $state ? 'Lookups are on.' : 'Lookups are off.' );
+	}
+
+	/**
+	 * Say how often one source is scanned by itself. The first scan is one day or
+	 * one week from now, and WP-Cron has to run for it. A paused source is
+	 * scanned once it is resumed.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <source-id>
+	 * : Source UUID.
+	 *
+	 * <every>
+	 * : off, daily or weekly.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp --user=admin free-library sources schedule 123e4567-e89b-42d3-a456-426614174000 daily
+	 *
+	 * @param array<int,string>   $args       Positional arguments.
+	 * @param array<string,mixed> $assoc_args Named arguments, which must be empty.
+	 * @return void
+	 */
+	public function schedule( $args, $assoc_args ): void {
+		if ( 2 !== count( $args ) || array() !== $assoc_args || ! in_array( $args[1], array( 'off', 'daily', 'weekly' ), true ) ) {
+			WP_CLI::error( 'Usage: wp free-library sources schedule <source-id> <off|daily|weekly>.' );
+			return;
+		}
+		list( $source_uuid, $every ) = $args;
+		if ( 1 !== preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', $source_uuid ) ) {
+			WP_CLI::error( 'The source id must be a lowercase source UUID.' );
+			return;
+		}
+		if ( ! $this->require_schema() ) {
+			return;
+		}
+		$actor = $this->require_user( false );
+		if ( null === $actor ) {
+			return;
+		}
+		$result = $this->service->set_schedule( $actor, $source_uuid, $every );
+		if ( 'ok' !== $result['state'] ) {
+			$this->report( $result );
+			return;
+		}
+		WP_CLI::line( 'off' === $every ? 'Timed scans are off.' : 'This source is scanned ' . $every . '.' );
 	}
 
 	/**

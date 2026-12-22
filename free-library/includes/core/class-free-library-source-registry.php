@@ -248,6 +248,7 @@ final class Free_Library_Source_Registry {
 			'revision'       => $row['revision'],
 			'source'         => self::source_projection( $row ),
 			'configuration'  => $payload,
+			'created_by'     => $row['created_by'],
 		);
 	}
 

@@ -196,6 +196,7 @@ if ( '--child' === ( $argv[1] ?? '' ) ) {
 		return array(
 			1000 => array(
 				'free_library_daily_gc' => array( '40cd750bba9870f18aada2478b24840a' => array( 'interval' => 86400, 'args' => array() ) ),
+				'free_library_scan_source' => array( '70cd750bba9870f18aada2478b24840a' => array( 'interval' => 86400, 'args' => array( '123e4567-e89b-42d3-a456-000000000001' ) ) ),
 				'other_plugin_event'    => array( '50cd750bba9870f18aada2478b24840a' => array( 'interval' => 3600, 'args' => array() ) ),
 			),
 			2000 => array(
@@ -204,7 +205,8 @@ if ( '--child' === ( $argv[1] ?? '' ) ) {
 		);
 	}
 
-	function wp_clear_scheduled_hook( string $hook ) {
+	// Unlike wp_clear_scheduled_hook() without arguments, this removes events that have them.
+	function wp_unschedule_hook( string $hook ) {
 		$GLOBALS['uninstall_cron_cleared'][] = $hook;
 		return 1;
 	}
@@ -265,7 +267,7 @@ uninstall_assert( in_array( 'free_library_navigation_fp1', $unproven['options'],
 
 $opted = uninstall_run_child( 'opted_in' );
 $opted_queries = implode( "\n", $opted['queries'] );
-uninstall_assert( array( 'free_library_daily_gc', 'free_library_process_share_notifications' ) === $opted['cron_cleared'], 'opted_in: only the plugin cron events may be cleared' );
+uninstall_assert( array( 'free_library_daily_gc', 'free_library_scan_source', 'free_library_process_share_notifications' ) === $opted['cron_cleared'], 'opted_in: all and only the plugin cron events may be cleared' );
 uninstall_assert( false === $opted['uploads_kept'] && false === $opted['private_kept'], 'opted_in: stored public and protected media must be removed' );
 uninstall_assert( false !== strpos( $opted_queries, "DELETE FROM 'wp_options' WHERE option_name LIKE '" . uninstall_sql_like( 'free\_library\_%' ) . "'" ), 'opted_in: plugin options must be removed' );
 uninstall_assert( false !== strpos( $opted_queries, "DELETE FROM 'wp_options' WHERE option_name LIKE '" . uninstall_sql_like( 'fl\_gdrive\_%' ) . "'" ), 'opted_in: temporary Drive options must be removed' );

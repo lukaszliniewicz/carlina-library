@@ -650,6 +650,7 @@ class Free_Library {
 		wp_clear_scheduled_hook( 'free_library_refresh_google_tokens' );
 		wp_clear_scheduled_hook( 'free_library_process_share_notifications' );
 		wp_clear_scheduled_hook( 'free_library_run_durable_jobs' );
+		// The timed scans stay: each event is the setting of a source, and uninstall removes them.
 		flush_rewrite_rules();
 	}
 

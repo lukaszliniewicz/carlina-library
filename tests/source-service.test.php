@@ -171,7 +171,7 @@ source_service_assert($is('never_scanned') === $activity(), 'No session is never
 $scans->add($inner, 'completed', array('examined_count' => 2649, 'observed_count' => 2593, 'finding_count' => 56));
 $entry = $service->source($inner)['source'];
 source_service_assert(
-    array('source_id', 'label', 'kind', 'place', 'enabled', 'reachable', 'answer', 'service', 'lookups', 'activity', 'last_scan', 'files', 'proposals', 'links') === array_keys($entry)
+    array('source_id', 'label', 'kind', 'place', 'enabled', 'reachable', 'answer', 'service', 'lookups', 'activity', 'last_scan', 'files', 'proposals', 'links', 'every', 'next_scan') === array_keys($entry)
     && 'local_mount' === $entry['kind'] && 'ready' === $entry['answer'] && null === $entry['service'] && array('alias' => 'library', 'folder' => 'Holder/inner') === $entry['place'] && true === $entry['reachable']
     && array('scan_ref' => $scans->sessions[0]['scan_ref'], 'finished_at' => '2026-12-22T06:15:00Z', 'files' => 2593, 'problems' => 56) === $entry['last_scan'] && $is('idle') === $entry['activity'],
     'The entry must hold what the screen needs: ' . json_encode($entry)
@@ -350,6 +350,100 @@ $jobs->enqueued = array();
 source_service_assert('ok' === $looking->set_lookups(6, $inner, false)['state'] && false === $looking->source($inner)['source']['lookups'] && array() === $jobs->enqueued, 'Off starts nothing.');
 $scans->add($inner, 'active');
 source_service_assert('ok' === $looking->set_lookups(6, $inner, true)['state'] && array() === $jobs->enqueued, 'A scan in progress starts the lookups when it ends.');
+
+// Timed scans: one recurring event per source, which is the setting.
+$now = (int) strtotime('2026-12-22 06:00:00 UTC');
+$ready = true;
+$timed = new Free_Library_Source_Service(array(
+    'clock' => static function () use (&$now): int {
+        return $now;
+    },
+    'schema_verify' => static function () use (&$ready): array {
+        return array('verified' => $ready);
+    },
+    'schema_preflight' => static fn(): array => array('status' => 'not_applied'),
+    'lookup_store' => new Source_Fake_Lookup_Store(),
+) + $ports);
+$other = '123e4567-e89b-42d3-a456-999999999999';
+$registry->sources[$other] = $registry->sources[$inner];
+$event = static fn(string $id): ?array => Cron_Fake::find('free_library_scan_source', array($id));
+$says = static function (string $id) use ($timed): array {
+    $entry = $timed->source($id)['source'];
+    return array($entry['every'], $entry['next_scan']);
+};
+$off = array('off', null);
+source_service_assert($off === $says($inner), 'No event is off.');
+foreach (array('', 'hourly', 'Daily', 'on') as $wrong) {
+    source_service_assert('invalid_request' === $code($timed->set_schedule(6, $inner, $wrong)), 'Only off, daily or weekly: ' . $wrong);
+}
+source_service_assert('forbidden' === $code($timed->set_schedule(5, $inner, 'daily')) && 'invalid_request' === $code($timed->set_schedule(6, 'x', 'daily')) && 'not_found' === $code($timed->set_schedule(6, '123e4567-e89b-42d3-a456-888888888888', 'daily')) && array() === Cron_Fake::$events, 'Only a source manager sets it, for a source that is there.');
+source_service_assert('ok' === $timed->set_schedule(6, $inner, 'daily')['state'] && 'ok' === $timed->set_schedule(6, $other, 'daily')['state'], 'A source manager switches it on.');
+$first = $event($inner)['timestamp'];
+$spread = $first - $now - 86400;
+source_service_assert('daily' === $event($inner)['schedule'] && $spread >= 0 && $spread < 3600 && 0 === $spread % 60, 'The first run is one day away, at a minute within the hour after.');
+source_service_assert($event($other)['timestamp'] !== $first, 'Two sources switched on together do not start together.');
+source_service_assert(array('daily', gmdate('Y-m-d\\TH:i:s\\Z', $first)) === $says($inner), 'The entry says how often and when next.');
+source_service_assert(array('daily', gmdate('Y-m-d\\TH:i:s\\Z', $first)) === array($timed->status($inner)['every'], $timed->status($inner)['next_scan']), 'So does the status.');
+$now += 1000;
+$timed->set_schedule(6, $inner, 'daily');
+source_service_assert($first === $event($inner)['timestamp'] && 2 === count(Cron_Fake::$events), 'The same value again changes nothing.');
+$timed->set_schedule(6, $inner, 'weekly');
+source_service_assert('weekly' === $event($inner)['schedule'] && $now + 604800 + $spread === $event($inner)['timestamp'] && 2 === count(Cron_Fake::$events), 'A change starts anew, one week away.');
+$now += 1000;
+$timed->set_schedule(6, $inner, 'daily');
+source_service_assert($now + 86400 + $spread === $event($inner)['timestamp'] && 2 === count(Cron_Fake::$events), 'So does the way back.');
+source_service_assert('ok' === $timed->set_schedule(6, $inner, 'off')['state'] && null === $event($inner) && $off === $says($inner) && null !== $event($other), 'Off removes the event of this source only.');
+wp_schedule_event($now + 60, 'hourly', 'free_library_scan_source', array($inner));
+source_service_assert($off === $says($inner), 'An event with another recurrence reads as off.');
+$timed->set_schedule(6, $inner, 'weekly');
+source_service_assert('weekly' === $event($inner)['schedule'] && 2 === count(Cron_Fake::$events), 'And is replaced on the next change.');
+$timed->set_schedule(6, $inner, 'off');
+wp_schedule_event($now + 60, 'hourly', 'free_library_scan_source', array($inner));
+$timed->set_schedule(6, $inner, 'off');
+source_service_assert(null === $event($inner), 'Off removes such an event too.');
+Cron_Fake::$refuse_add = true;
+source_service_assert('update_failed' === $code($timed->set_schedule(6, $inner, 'daily')), 'An event that cannot be added is said.');
+Cron_Fake::$refuse_add = false;
+Cron_Fake::$refuse_remove = true;
+source_service_assert('update_failed' === $code($timed->set_schedule(6, $other, 'off')), 'So is one that cannot be removed.');
+Cron_Fake::$refuse_remove = false;
+$lock->refuse = true;
+source_service_assert('busy' === $code($timed->set_schedule(6, $inner, 'daily')) && null === $event($inner), 'Without the lock nothing is changed.');
+$lock->refuse = false;
+$timed->pause(6, $inner);
+source_service_assert('ok' === $timed->set_schedule(6, $inner, 'daily')['state'] && 'daily' === $says($inner)[0], 'A paused source may be set.');
+
+// What the event does. The creator of the source is not asked for a right.
+$scans->sessions = array();
+$scans->created = array();
+$jobs->pending = array();
+$wakes = 0;
+$timed->scan_on_schedule($inner);
+source_service_assert(array() === $scans->sessions && null !== $event($inner), 'A paused source is left alone and keeps its event.');
+$timed->resume(6, $inner);
+$registry->sources[$inner]['created_by'] = 5;
+$timed->scan_on_schedule($inner);
+source_service_assert(1 === count($scans->sessions) && 5 === $scans->created[0]['actor'] && 1 === $wakes, 'The event starts a scan in the name of the creator of the source, and wakes the runner.');
+$timed->scan_on_schedule($inner);
+source_service_assert(1 === count($scans->sessions) && 2 === $wakes, 'An open scan is joined.');
+$scans->sessions = array();
+$jobs->pending = array();
+$ready = false;
+$timed->scan_on_schedule($inner);
+$timed->scan_on_schedule($other);
+source_service_assert(array() === $scans->sessions && 2 === count(Cron_Fake::$events), 'Without the tables nothing is done and nothing is removed.');
+$ready = true;
+$registry->down = $inner;
+$timed->scan_on_schedule($inner);
+source_service_assert(array() === $scans->sessions && null !== $event($inner), 'A source that cannot be read just now keeps its event.');
+$registry->down = '';
+unset($registry->sources[$other]);
+$timed->scan_on_schedule($other);
+source_service_assert(null === $event($other) && null !== $event($inner), 'A source that is gone loses its own event and no other.');
+wp_schedule_event($now + 60, 'daily', 'free_library_scan_source', array('nonsense'));
+$timed->scan_on_schedule('nonsense');
+source_service_assert(null === $event('nonsense') && null !== $event($inner) && array() === $scans->sessions, 'So does an argument that names no source.');
+Cron_Fake::$events = array();
 
 $unlocked = $ports;
 unset($unlocked['lock']);
