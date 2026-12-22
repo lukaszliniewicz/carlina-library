@@ -305,21 +305,24 @@ two.
 
 **Today:** upload in the editor, adoption of an existing Google Drive file, video by YouTube
 reference, and metadata lookup. Private PDFs staged through Drive never sit in a shared folder.
-Where an operator allows folders on the server (experimental), a scan reads what they hold, a
-person reviews the works it found and adds them as drafts that read their files in place
-(ADR-0175 to ADR-0182).
+Where an operator allows it (experimental), a scan reads what a folder holds, on the server, on a
+Nextcloud or WebDAV server or in S3-compatible storage; a person reviews the works it found and
+adds them as drafts that read their files in place (ADR-0175 to ADR-0189). Details that the files
+do not give can be looked up by DOI or ISBN, where a source has that switched on (ADR-0187).
 
 **The import machinery.** In August and September 2026 the foundations of a source and import
 system were built: a source registry with secrets kept outside ordinary settings,
 allowlisted local folders, scans that resume, analysis and review records, a journalled
 application step, source-loss and retention records, a durable job store and a supervised child
-process. Server folders use the registry, the allowlist, the scans and the job store; the rest is
+process. Sources use the registry, the allowlist, the scans and the job store; the rest is
 declared and never run. All of it ships labelled experimental. Its decisions keep their value as
 constraints for whatever is switched on:
 
 - Only folders an administrator has allowed, with containment checked on the real path. The
   browser never picks from the server's file system.
 - Never read or write Nextcloud's own data directory; go through WebDAV.
+- Another server is asked only over HTTPS and at a public address, unless the operator names its
+  host, and only with reading requests (ADR-0184, ADR-0188).
 - A source observation, a catalogue binding and a file the Library owns are three things.
 - Jobs carry opaque ids and never policy grants, credentials or paths.
 - A finding is not permission to create, bind, copy or delete.
@@ -331,15 +334,14 @@ constraints for whatever is switched on:
   Their tests cover both since December 2026: a rollback that returns false or throws blocks the
   instance instead of passing for a clean one.
 
-Server folders are reconciled after each scan (ADR-0183): files that are gone are marked,
-items follow files that moved, and changed files are accepted or held for review.
+Every source is reconciled after each scan (ADR-0183): files that are gone are marked,
+items follow files that moved, and changed files are accepted or held for review. A Nextcloud is
+connected by its Login Flow, another WebDAV server by a login, a bucket by an access key; each
+credential is encrypted with a key that only `wp-config.php` holds.
 
-**Direction.** Nextcloud, read-only over WebDAV, with the originals left in place: sign-in by
-Nextcloud's Login Flow or an app password for a dedicated account, several labelled folders per
-installation, identity by the provider's file id where it is stable, and periodic
-reconciliation, because a search by modification time does not report deletions. A readable
-source is never treated as writable; writing to Nextcloud and trashing a remote original are
-separate, later capabilities.
+**Direction.** Scans at set times, and what removing a source does to the items made from it. A
+readable source is never treated as writable; writing to a Nextcloud or a bucket and trashing an
+original there are separate, later capabilities.
 
 ## Background work
 
@@ -349,10 +351,10 @@ claim, lease and submit tables of the translation runs. Native tools (Poppler, c
 outline extraction) run as supervised child processes with time and output limits; each is
 optional and has a fallback.
 
-Server folders run on the durable job store, through one bounded runner on WP-Cron and WP-CLI
+Sources run on the durable job store, through one bounded runner on WP-Cron and WP-CLI
 (ADR-0176).
 
-**Direction:** that runner for everything after folder import too. A fourth mechanism is not
+**Direction:** that runner for everything else too. A fourth mechanism is not
 added. A CLI worker serves large libraries so that work does not depend on web traffic.
 
 **Helpers.** PHP coordinates and decides; C does the heavy lifting already (hashing, ZIP, XML).

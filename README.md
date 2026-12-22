@@ -75,8 +75,9 @@ an editor deciding what gets published.
 
 The next steps, roughly in order:
 
-1. **Getting material in.** Import a folder of files as draft items, then read
-   from Nextcloud.
+1. **Getting material in.** Folders on the server, Nextcloud, WebDAV and S3
+   storage can be scanned and added as drafts; this is experimental and has to be
+   proven on large libraries.
 2. **Reading apps.** An OPDS catalogue for e-reader apps, and reading progress
    synced with KOReader.
 3. **Storage.** One storage layer for local disk, S3 and WebDAV, with file
