@@ -384,15 +384,16 @@ final class Free_Library_Source_Reconciliation_Job_Handler implements Free_Libra
 	 * Bring back a link whose file returned, and hold or accept changed content.
 	 *
 	 * Changed content is accepted for a draft and for a private item, and held
-	 * for a published one. A file that may be another book is held for every
-	 * item (ADR-0183, decision 7).
+	 * for a published one. A file that may be another book or cannot be opened
+	 * is held for every item. A held file is decided again each time, so one
+	 * that has its accepted content back is held no longer (ADR-0183, decision 7).
 	 *
 	 * @param array<string,mixed> $run  This run.
 	 * @param array<string,mixed> $link Link as changed_links() gives it.
 	 * @return array<string,mixed> The link store's result.
 	 */
 	private function changed( array $run, array $link ): array {
-		$accept  = null === $link['maybe_other'] && ( 'publish' !== $link['status'] || 'private' === $link['visibility'] );
+		$accept  = null === $link['doubt'] && ( 'publish' !== $link['status'] || 'private' === $link['visibility'] );
 		$command = array(
 			'link_uuid'         => $link['link_uuid'],
 			'expected_revision' => $link['revision'],
@@ -405,6 +406,13 @@ final class Free_Library_Source_Reconciliation_Job_Handler implements Free_Libra
 				return $cleared;
 			}
 			$command['expected_revision'] = $cleared['link']['revision'];
+		} elseif ( 'held' === $link['state'] ) {
+			if ( ! $accept && ! $link['as_accepted'] ) {
+				return array(
+					'state'       => 'ok',
+					'reason_code' => 'accepted',
+				);
+			}
 		} elseif ( ! $accept ) {
 			return $this->ask( $this->link_store, 'hold', $command + array( 'scan_id' => $run['scan_id'] ) );
 		}

@@ -230,18 +230,23 @@ export const unseenSentence = (unseen: number): string =>
     );
 
 /** What happened to the file of a work, and what can be done about it. */
-export function trouble({ state, maybe_other: other }: LinkedFile): string {
+export function trouble({ state, doubt }: LinkedFile): string {
     if (state === 'gone')
         return __(
             'The file is gone. Put it back and scan again, or remove the file from the item.',
             'free-library',
         );
-    if (other === 'format')
+    if (doubt === 'broken')
+        return __(
+            'The file has changed and cannot be opened. If it was still being copied, scan again once the copy is complete.',
+            'free-library',
+        );
+    if (doubt === 'format')
         return __(
             'The file has changed and is of another kind now. Check that it is still the same book before you accept it.',
             'free-library',
         );
-    if (other === 'identifiers')
+    if (doubt === 'identifiers')
         return __(
             'The file has changed and names another ISBN or DOI than the item. Check that it is still the same book before you accept it.',
             'free-library',

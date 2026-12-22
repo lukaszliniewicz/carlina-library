@@ -36,9 +36,11 @@ a moved file belongs to, never what a reader is served.
    item, its version, notes and collections stay. A file that comes back is seen by the next scan and clears the mark,
    and its link is compared with the accepted content.
 7. **Changed.** Other content at the place of a linked file is accepted for a draft and for a private item, and held for
-   a published one until somebody accepts it. It is held for every item when the file may be another book: the format
-   differs from the version's, or the item and the file both carry an ISBN, or both a DOI, and none agrees. A copied-in
-   version is never held, since the Library has its own bytes.
+   a published one until somebody accepts it. It is held for every item when the file may be another book (the format
+   differs from the version's, or the item and the file both carry an ISBN, or both a DOI, and none agrees) and when it
+   cannot be opened, as while it is still being copied. A held file is decided again after each scan: with its accepted
+   content back, or once nothing speaks against it for a draft, it is held no longer. A copied-in version is never held,
+   since the Library has its own bytes.
 8. Links that are gone or held are listed with their items. A held one can be accepted by a person who may manage
    sources and edit the item. A missing version is removed in the item editor, by a person.
 9. Marks made by a scan carry the person who started the scan, and confirmed ones the person who confirmed.

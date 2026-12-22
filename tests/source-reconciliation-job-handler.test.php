@@ -264,7 +264,7 @@ $next   = $w->store->list_page(
 	)
 );
 model_assert(
-	2 === $listed['total'] && 'held' === $listed['rows'][0]['state'] && $open === $listed['rows'][0]['item_id'] && $epub === $next['rows'][0]['item_id'] && 'format' === $next['rows'][0]['maybe_other'] && null === $listed['rows'][0]['maybe_other'] && 'books/2.pdf' === $listed['rows'][0]['locator'] && true === $listed['rows'][0]['analysed'],
+	2 === $listed['total'] && 'held' === $listed['rows'][0]['state'] && $open === $listed['rows'][0]['item_id'] && $epub === $next['rows'][0]['item_id'] && 'format' === $next['rows'][0]['doubt'] && null === $listed['rows'][0]['doubt'] && 'books/2.pdf' === $listed['rows'][0]['locator'] && true === $listed['rows'][0]['analysed'],
 	'the list is by title, a page at a time'
 );
 model_assert(
@@ -285,6 +285,41 @@ file_put_contents( "{$w->root}/books/1.pdf", 'newer' );
 $w->scan();
 $w->reconcile( null );
 model_assert( $was === $links( $w )[ $copy ]['accepted_full_hash'] && 'current' === $state( $w, $copy ), 'a change at the source does not touch a copy' );
+
+// A file that cannot be opened is held for a draft too, and decided again after the next scan.
+$w     = $world( 3 );
+$draft = $w->link( 'books/1.pdf' );
+$open  = $w->link( 'books/2.pdf', array( 'status' => 'publish' ) );
+$other = $w->link( 'books/3.pdf', array( 'status' => 'publish' ) );
+$first = $links( $w );
+$old   = file_get_contents( "{$w->root}/books/2.pdf" );
+foreach ( array( 1, 2, 3 ) as $n ) {
+	file_put_contents( "{$w->root}/books/{$n}.pdf", 'broken ' . $n );
+}
+$w->scan();
+$w->reconcile( null );
+model_assert( array( 'held', 'held', 'held' ) === array( $state( $w, $draft ), $state( $w, $open ), $state( $w, $other ) ), 'a file that cannot be opened is held for every item' );
+$listed = $w->store->list_page(
+	array(
+		'source_uuid' => null,
+		'state'       => 'changed',
+		'page'        => 1,
+		'per_page'    => 10,
+	)
+);
+model_assert( array( 'broken', 'broken', 'broken' ) === array_column( $listed['rows'], 'doubt' ), 'the list says that it cannot be opened' );
+file_put_contents( "{$w->root}/books/1.pdf", 'the whole copy' );
+file_put_contents( "{$w->root}/books/2.pdf", $old );
+file_put_contents( "{$w->root}/books/3.pdf", 'another edition' );
+$w->scan();
+$w->reconcile( null );
+$now = $links( $w );
+model_assert( 'current' === $now[ $draft ]['link_state'] && md5( 'the whole copy' ) === $now[ $draft ]['accepted_full_hash'], 'the finished copy is accepted for a draft' );
+model_assert( 'current' === $now[ $open ]['link_state'] && $first[ $open ]['accepted_full_hash'] === $now[ $open ]['accepted_full_hash'], 'a published item has its file back' );
+model_assert( 'held' === $now[ $other ]['link_state'] && $first[ $other ]['accepted_full_hash'] === $now[ $other ]['accepted_full_hash'], 'other content stays held for a published item' );
+$writes = $w->db->write_count;
+$w->reconcile( null );
+model_assert( $writes === $w->db->write_count, 'a file that stays held is not written again' );
 
 // A missing link whose file returns: unchanged it is current again, changed it is decided as above.
 $w     = $world( 6 );

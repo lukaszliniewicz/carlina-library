@@ -448,7 +448,7 @@ $link   = static fn( int $n, array $more = array() ): array => $more + array(
 	'file_there'  => true,
 	'analysed'    => true,
 	'evidence'    => array( 'full_hash' => "hash{$n}" ),
-	'maybe_other' => 'format',
+	'doubt' => 'format',
 );
 $lost   = new class() {
 	public array $rows   = array();
@@ -527,16 +527,16 @@ proposal_store_same(
 proposal_store_same( array( 'total', 'rows', 'counts' ), array_keys( $shown->data ), 'the shape of the list' );
 list( $held, $gone ) = $shown->data['rows'];
 proposal_store_same(
-	array( 'id', 'revision', 'state', 'source', 'folder', 'file', 'item', 'version_id', 'since', 'maybe_other', 'may_accept' ),
+	array( 'id', 'revision', 'state', 'source', 'folder', 'file', 'item', 'version_id', 'since', 'doubt', 'may_accept' ),
 	array_keys( $held ),
 	'the shape of a row'
 );
 proposal_store_same(
 	array( 'changed', array( 'id' => $books, 'label' => 'Books' ), 'shelf', 'file.pdf', $item, '2026-12-22T10:00:00Z', 'format', true ),
-	array( $held['state'], $held['source'], $held['folder'], $held['file'], $held['item'], $held['since'], $held['maybe_other'], $held['may_accept'] ),
+	array( $held['state'], $held['source'], $held['folder'], $held['file'], $held['item'], $held['since'], $held['doubt'], $held['may_accept'] ),
 	'a changed file'
 );
-proposal_store_same( array( 'gone', '', array( 'hidden' => true ), null, false ), array( $gone['state'], $gone['folder'], $gone['item'], $gone['maybe_other'], $gone['may_accept'] ), 'a gone file of an item the person may not see' );
+proposal_store_same( array( 'gone', '', array( 'hidden' => true ), null, false ), array( $gone['state'], $gone['folder'], $gone['item'], $gone['doubt'], $gone['may_accept'] ), 'a gone file of an item the person may not see' );
 $lost->state = 'failed';
 proposal_store_same( 400, $call( 'source_manager', 'GET', '/source-links', array( 'per_page' => '9999' ) )->status, 'what the store refuses is refused' );
 $lost->state = 'ok';

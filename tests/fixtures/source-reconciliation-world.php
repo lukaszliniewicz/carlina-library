@@ -66,6 +66,8 @@ final class Model_World {
 	private int $created = 0;
 	/** Folders whose permissions were taken, by path. */
 	public array $closed = array();
+	/** What the edited files held before, by locator. */
+	public array $edited = array();
 
 	public function __construct( string $root ) {
 		$this->root = $root;
@@ -256,16 +258,17 @@ final class Model_World {
 			// phpcs:ignore -- A file may be out of reach.
 			$bytes = @file_get_contents( $this->root . '/' . $object['locator_ref'] );
 			$read  = is_string( $bytes );
+			$whole = $read && 0 !== strpos( $bytes, 'broken' );
 			$done  = $this->analyses->finish(
 				$request + array(
 					'outcome' => array(
-						'state'              => $read ? 'analysed' : 'failed',
-						'reason_code'        => $read ? null : 'read_failed',
+						'state'              => $whole ? 'analysed' : 'failed',
+						'reason_code'        => $whole ? null : ( $read ? 'invalid_file' : 'read_failed' ),
 						'format'             => $read ? 'pdf' : null,
 						'size_bytes'         => $read ? strlen( $bytes ) : null,
 						'sample_fingerprint' => $read ? md5( 'sample' . $bytes ) : null,
 						'full_hash'          => $read ? md5( $bytes ) : null,
-						'metadata'           => $read ? array( 'title' => 'x' ) : null,
+						'metadata'           => $whole ? array( 'title' => 'x' ) : null,
 					),
 				)
 			);

@@ -255,7 +255,7 @@ class Free_Library_REST_Source_Links_Controller extends WP_REST_Controller {
 				'item'        => $this->seen_to_edit( $link['item_id'] ) ?? array( 'hidden' => true ),
 				'version_id'  => $link['version_id'],
 				'since'       => str_replace( ' ', 'T', $link['updated_at'] ) . 'Z',
-				'maybe_other' => $changed ? $link['maybe_other'] : null,
+				'doubt' => $changed ? $link['doubt'] : null,
 				'may_accept'  => $changed && $link['file_there'] && $link['analysed'] && $this->may_edit( $actor, $link['item_id'] ),
 			);
 		}

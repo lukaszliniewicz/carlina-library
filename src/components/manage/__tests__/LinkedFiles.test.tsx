@@ -37,7 +37,7 @@ const file = (id: string, changes: Partial<LinkedFile> = {}): LinkedFile => ({
         edit_url: 'https://library.test/edit/7',
     },
     since: '2026-12-22T10:00:00Z',
-    maybe_other: null,
+    doubt: null,
     may_accept: true,
     ...changes,
 });
@@ -107,8 +107,8 @@ test('each file says what happened to it, and only a changed one can be accepted
         page([
             file('a', { state: 'gone', may_accept: false }),
             file('b'),
-            file('c', { maybe_other: 'format' }),
-            file('d', { maybe_other: 'identifiers', folder: '' }),
+            file('c', { doubt: 'format' }),
+            file('d', { doubt: 'identifiers', folder: '' }),
             file('e', { item: { hidden: true }, may_accept: false }),
         ]),
     );
@@ -168,7 +168,7 @@ test('what was accepted before the site stopped answering is still told', async 
 });
 
 test('nothing is asked when each file needs a look of its own', async () => {
-    client.page.mockResolvedValue(page([file('a', { maybe_other: 'format' }), file('b')]));
+    client.page.mockResolvedValue(page([file('a', { doubt: 'format' }), file('b')]));
     client.acceptable.mockResolvedValue([]);
     await show();
     await press('Accept all changed files');
@@ -191,7 +191,7 @@ test('the client reads every changed file and leaves out those that need a look'
         path.includes('page=1&')
             ? page(full, 203)
             : page([
-                  file('x', { maybe_other: 'format' }),
+                  file('x', { doubt: 'format' }),
                   file('y', { may_accept: false }),
                   file('z'),
               ]);

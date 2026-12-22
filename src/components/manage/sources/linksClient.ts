@@ -14,7 +14,7 @@ export interface LinkedFile {
     item: NonNullable<Draft['item']>;
     since: string;
     /** Why the changed file may be another book, or null. */
-    maybe_other: 'format' | 'identifiers' | null;
+    doubt: 'format' | 'identifiers' | 'broken' | null;
     may_accept: boolean;
 }
 
@@ -68,7 +68,7 @@ export function createLinksClient(settings: SessionSettings) {
                     page: String(number),
                     per_page: String(LINKS_AT_ONCE),
                 });
-                found.push(...rows.filter((row) => row.may_accept && !row.maybe_other));
+                found.push(...rows.filter((row) => row.may_accept && !row.doubt));
                 if (rows.length < LINKS_AT_ONCE) return found;
             }
         },

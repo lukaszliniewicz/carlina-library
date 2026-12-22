@@ -38,6 +38,8 @@ final class Free_Library_Source_Reconciliation_Store {
 	const SOURCE_SCHEMA_VERSION = 13;
 	const MAX_COUNT             = 9007199254740991;
 	const MAX_PAGE_SIZE         = 100;
+	/** The link store's same_content rule. A file too large for a full hash cannot be compared with one. */
+	const SAME_CONTENT_SQL = 'COALESCE( COALESCE(a.size_bytes, -1) = COALESCE(l.accepted_size_bytes, -1) AND ( ( l.accepted_full_hash IS NOT NULL AND ( a.full_hash IS NULL OR a.full_hash = l.accepted_full_hash ) ) OR ( l.accepted_full_hash IS NULL AND l.accepted_sample_fingerprint IS NOT NULL AND a.sample_fingerprint = l.accepted_sample_fingerprint ) ), 0 )';
 	/** Most links in one page of the list, and in one read. */
 	const MAX_LIST_SIZE = 200;
 	/** The states of the list and the link states behind them. */
@@ -272,8 +274,8 @@ final class Free_Library_Source_Reconciliation_Store {
 
 	/**
 	 * One page of links whose file is there and analysed as it is now, and that
-	 * are either marked missing, or current, in place and of other content than
-	 * was accepted.
+	 * are marked missing or held, or are current, in place and of other content
+	 * than was accepted.
 	 *
 	 * @param string $source_uuid Source uuid.
 	 * @param int    $after_id    Last link of the page before, or 0.
@@ -288,10 +290,8 @@ final class Free_Library_Source_Reconciliation_Store {
 		if ( is_array( $source_id ) ) {
 			return $source_id;
 		}
-		// The link store's same_content rule. A file too large for a full hash cannot be compared with one.
-		$same = 'COALESCE(a.size_bytes, -1) = COALESCE(l.accepted_size_bytes, -1) AND ( ( l.accepted_full_hash IS NOT NULL AND ( a.full_hash IS NULL OR a.full_hash = l.accepted_full_hash ) ) OR ( l.accepted_full_hash IS NULL AND l.accepted_sample_fingerprint IS NOT NULL AND a.sample_fingerprint = l.accepted_sample_fingerprint ) )';
 		$rows = $this->rows(
-			$this->link_select() . " AND l.source_id = %d AND l.id > %d AND o.observation_state = 'available' AND a.size_bytes IS NOT NULL AND ( l.link_state = 'missing' OR ( l.link_state = 'current' AND l.link_mode = 'in_place' AND NOT COALESCE({$same}, 0) ) ) ORDER BY l.id ASC LIMIT %d",
+			$this->link_select() . " AND l.source_id = %d AND l.id > %d AND o.observation_state = 'available' AND a.size_bytes IS NOT NULL AND ( l.link_state IN ( 'missing', 'held' ) OR ( l.link_mode = 'in_place' AND NOT " . self::SAME_CONTENT_SQL . ' ) ) ORDER BY l.id ASC LIMIT %d',
 			array( Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION, $source_id, $after_id, $limit )
 		);
 		if ( null === $rows ) {
@@ -387,15 +387,20 @@ final class Free_Library_Source_Reconciliation_Store {
 	}
 
 	/**
-	 * Why a changed file may be another book than the item (ADR-0183, decision 7).
+	 * Why a person should look at a changed file first (ADR-0183, decision 7).
 	 *
 	 * @param string              $version_format The version's format.
 	 * @param string              $file_format    The file's format, or an empty string.
 	 * @param string[]            $item_ids       The item's identifiers, as typed.
 	 * @param array<string,mixed> $metadata       What the file says of itself.
-	 * @return string|null `format`, `identifiers` or null.
+	 * @param string|null         $problem        Why the file could not be read, or null.
+	 * @return string|null `format` or `identifiers` when it may be another book, `broken` when it cannot be opened, or null.
 	 */
-	public static function maybe_other( string $version_format, string $file_format, array $item_ids, array $metadata ): ?string {
+	public static function doubt( string $version_format, string $file_format, array $item_ids, array $metadata, ?string $problem = null ): ?string {
+		// A file that is still being copied looks like this too.
+		if ( in_array( $problem, array( 'invalid_file', 'encrypted' ), true ) ) {
+			return 'broken';
+		}
 		if ( strtolower( $version_format ) !== strtolower( $file_format ) ) {
 			return 'format';
 		}
@@ -426,14 +431,15 @@ final class Free_Library_Source_Reconciliation_Store {
 	 * is now. Binds the analyser version first; the caller goes on with AND.
 	 */
 	private function link_select(): string {
-		return "SELECT l.id, l.link_uuid, l.revision, l.link_state, l.link_mode, l.updated_at, s.source_uuid, v.id AS version_id, v.file_type, v.item_id, i.title, i.status, i.visibility, i.identifier_1, i.identifier_2, o.locator_ref, o.observation_state, o.observation_revision, o.etag_fingerprint, a.format, a.size_bytes, a.sample_fingerprint, a.full_hash, a.metadata FROM {$this->table_prefix}source_links l INNER JOIN {$this->table_prefix}catalogue_sources s ON s.id = l.source_id INNER JOIN {$this->table_prefix}source_objects o ON o.id = l.source_object_id INNER JOIN {$this->table_prefix}item_versions v ON v.id = l.item_version_id INNER JOIN {$this->table_prefix}items i ON i.id = v.item_id LEFT JOIN {$this->table_prefix}source_object_analyses a ON a.source_object_id = o.id AND a.observation_revision = o.observation_revision AND a.analyser_version = %d AND a.state <> 'started' WHERE 1 = 1";
+		return 'SELECT l.id, l.link_uuid, l.revision, l.link_state, l.link_mode, l.updated_at, s.source_uuid, v.id AS version_id, v.file_type, v.item_id, i.title, i.status, i.visibility, i.identifier_1, i.identifier_2, o.locator_ref, o.observation_state, o.observation_revision, o.etag_fingerprint, a.reason_code, a.format, a.size_bytes, a.sample_fingerprint, a.full_hash, a.metadata, ' . self::SAME_CONTENT_SQL . " AS as_accepted FROM {$this->table_prefix}source_links l INNER JOIN {$this->table_prefix}catalogue_sources s ON s.id = l.source_id INNER JOIN {$this->table_prefix}source_objects o ON o.id = l.source_object_id INNER JOIN {$this->table_prefix}item_versions v ON v.id = l.item_version_id INNER JOIN {$this->table_prefix}items i ON i.id = v.item_id LEFT JOIN {$this->table_prefix}source_object_analyses a ON a.source_object_id = o.id AND a.observation_revision = o.observation_revision AND a.analyser_version = %d AND a.state <> 'started' WHERE 1 = 1";
 	}
 
 	/**
 	 * A row of link_select() as the callers read it.
 	 *
 	 * @param array<array-key,mixed> $row Row.
-	 * @return array<string,mixed> `analysed` when the file as it is now has been read; `evidence` is then of it.
+	 * @return array<string,mixed> `analysed` when the file as it is now has been read; `evidence` is then of it, and
+	 *         `as_accepted` says whether it has the accepted content.
 	 */
 	private static function link( array $row ): array {
 		$analysed = null !== $row['size_bytes'];
@@ -453,7 +459,8 @@ final class Free_Library_Source_Reconciliation_Store {
 			'file_there'  => 'available' === $row['observation_state'],
 			'analysed'    => $analysed,
 			'evidence'    => $analysed ? self::evidence( $row ) : null,
-			'maybe_other' => $analysed ? self::maybe_other( (string) $row['file_type'], (string) $row['format'], array( (string) $row['identifier_1'], (string) $row['identifier_2'] ), is_array( $metadata ) ? $metadata : array() ) : null,
+			'doubt'       => $analysed ? self::doubt( (string) $row['file_type'], (string) $row['format'], array( (string) $row['identifier_1'], (string) $row['identifier_2'] ), is_array( $metadata ) ? $metadata : array(), $row['reason_code'] ) : null,
+			'as_accepted' => $analysed && 1 === (int) $row['as_accepted'],
 		);
 	}
 

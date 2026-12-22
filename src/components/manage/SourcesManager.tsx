@@ -3,7 +3,7 @@
  * reads, what each scan found, and adding another folder.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from '@wordpress/element';
-import type { MutableRefObject } from 'react';
+import type { MutableRefObject, ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useNotifications } from '../../contexts/NotificationsContext';
@@ -39,6 +39,18 @@ const REFRESH_MS = 5000;
 
 const CONFIG_LINE =
     "define( 'CARLINA_LIBRARY_SOURCE_ROOTS', array( 'books' => '/path/to/your/books' ) );";
+
+/** Something to look at, with what can be done about it. The text is announced when it appears. */
+function Notice({ text, children }: { text: string; children: ReactNode }) {
+    return (
+        <div className={text ? 'mt-4' : undefined}>
+            <p role="status" className="m-0 max-w-2xl text-sm fl-text-text">
+                {text}
+            </p>
+            {text && children && <div className="mt-2">{children}</div>}
+        </div>
+    );
+}
 
 function SourceRow({
     source,
@@ -102,33 +114,29 @@ function SourceRow({
                 <div role="status" className="mt-3 text-sm fl-text-text">
                     <p className="m-0">{stateSentence(source)}</p>
                     {found && <p className="m-0 mt-1">{found}</p>}
-                    {unseen > 0 && <p className="m-0 mt-1 max-w-2xl">{unseenSentence(unseen)}</p>}
-                    {lost && <p className="m-0 mt-1 max-w-2xl">{lost}</p>}
                 </div>
-                {(unseen > 0 || lost) && (
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
-                        {unseen > 0 && source.enabled && (
-                            <button
-                                type="button"
-                                className={secondaryButtonClass}
-                                aria-label={named(__('They are gone', 'free-library'))}
-                                disabled={working}
-                                onClick={() => onGone(source)}
-                            >
-                                {__('They are gone', 'free-library')}
-                            </button>
-                        )}
-                        {lost && (
-                            <Link
-                                to={filesAddress}
-                                className={secondaryButtonClass}
-                                aria-label={named(__('See these files', 'free-library'))}
-                            >
-                                {__('See these files', 'free-library')}
-                            </Link>
-                        )}
-                    </div>
-                )}
+                <Notice text={unseen > 0 ? unseenSentence(unseen) : ''}>
+                    {source.enabled && (
+                        <button
+                            type="button"
+                            className={secondaryButtonClass}
+                            aria-label={named(__('They are gone', 'free-library'))}
+                            disabled={working}
+                            onClick={() => onGone(source)}
+                        >
+                            {__('They are gone', 'free-library')}
+                        </button>
+                    )}
+                </Notice>
+                <Notice text={lost}>
+                    <Link
+                        to={filesAddress}
+                        className={secondaryButtonClass}
+                        aria-label={named(__('See these files', 'free-library'))}
+                    >
+                        {__('See these files', 'free-library')}
+                    </Link>
+                </Notice>
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-2">
                 {anything && (

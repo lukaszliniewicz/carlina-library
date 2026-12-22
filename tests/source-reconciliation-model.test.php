@@ -53,7 +53,7 @@ function model_change( Model_World $world, string $away ): string {
 	};
 	// Few contents, so that the same bytes turn up in several places.
 	$content = static fn(): string => mt_rand( 0, 2 ) ? 'content ' . mt_rand( 0, 100000 ) : 'same ' . mt_rand( 0, 3 );
-	switch ( mt_rand( 0, 10 ) ) {
+	switch ( mt_rand( 0, 11 ) ) {
 		case 0:
 			if ( null !== $folder ) {
 				for ( $count = mt_rand( 1, 4 ); $count; --$count ) {
@@ -63,8 +63,10 @@ function model_change( Model_World $world, string $away ): string {
 			}
 			break;
 		case 1:
+		case 11:
 			if ( $usable ) {
-				file_put_contents( "{$root}/{$file}", $content() . ' edited' );
+				$world->edited[ $file ] ??= file_get_contents( "{$root}/{$file}" );
+				file_put_contents( "{$root}/{$file}", ( mt_rand( 0, 2 ) ? '' : 'broken ' ) . $content() . ' edited' );
 				return "edit {$file}";
 			}
 			break;
@@ -129,6 +131,17 @@ function model_change( Model_World $world, string $away ): string {
 	}
 	$world->open_folders();
 	return 'open folders';
+}
+
+/** Give the edited files that are in reach the content they had before. */
+function model_put_back( Model_World $world ): string {
+	foreach ( $world->edited as $file => $content ) {
+		if ( is_file( "{$world->root}/{$file}" ) && is_writable( "{$world->root}/{$file}" ) ) {
+			file_put_contents( "{$world->root}/{$file}", $content );
+			unset( $world->edited[ $file ] );
+		}
+	}
+	return 'put edited files back';
 }
 
 /** The properties that hold after one reconciliation. */
@@ -204,6 +217,9 @@ for ( $seed = 1; $seed <= MODEL_SEEDS; ++$seed ) {
 			$stopping               = ! mt_rand( 0, 2 );
 			$GLOBALS['model_log'][] = 'reconcile' . ( $stopping ? ' with stops' : '' );
 			model_reconcile( $world, null, $stopping );
+			if ( ! mt_rand( 0, 3 ) ) {
+				$GLOBALS['model_log'][] = model_put_back( $world );
+			}
 		} elseif ( 8 === $kind ) {
 			$GLOBALS['model_log'][] = 'cancelled scan, then reconcile';
 			$world->scan( true );
@@ -239,10 +255,14 @@ for ( $seed = 1; $seed <= MODEL_SEEDS; ++$seed ) {
 	$world->reconcile( null );
 	model_assert( $writes === $world->db->write_count, 'a second run without changes writes nothing (' . ( $world->db->write_count - $writes ) . ')' );
 
-	$links = $world->all( 'SELECT l.*, o.observation_state FROM wp_free_library_source_links l INNER JOIN wp_free_library_source_objects o ON o.id = l.source_object_id' );
+	$links = $world->all( 'SELECT l.*, o.observation_state, o.locator_ref FROM wp_free_library_source_links l INNER JOIN wp_free_library_source_objects o ON o.id = l.source_object_id' );
 	model_assert( count( $links ) === $world->link_count(), 'no link is lost' );
 	$unclaimed = $world->all( "SELECT a.full_hash, a.size_bytes, o.locator_ref FROM wp_free_library_source_objects o INNER JOIN wp_free_library_source_object_analyses a ON a.source_object_id = o.id AND a.observation_revision = o.observation_revision WHERE o.observation_state = 'available' AND o.last_observed_at >= (SELECT created_at FROM wp_free_library_source_scan_sessions WHERE lifecycle_state = 'completed' ORDER BY id DESC LIMIT 1) AND NOT EXISTS (SELECT 1 FROM wp_free_library_source_links l WHERE l.source_object_id = o.id)" );
 	foreach ( $links as $link ) {
+		if ( 'held' === $link['link_state'] ) {
+			$there = $world->files()[ $link['locator_ref'] ] ?? null;
+			model_assert( null === $there || md5_file( "{$root}/{$link['locator_ref']}" ) !== $link['accepted_full_hash'], "no link is held whose file has its accepted content: {$link['id']}" );
+		}
 		if ( 'missing' !== $link['link_state'] ) {
 			continue;
 		}
