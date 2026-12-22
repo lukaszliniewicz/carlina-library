@@ -274,13 +274,14 @@ final class Free_Library_Source_File_Metadata {
 
 	/**
 	 * Recognise what a program left in a text field: escape codes printed as
-	 * text, or a file name (underscores and no space).
+	 * text, letters lost to a wrong encoding, or a file name (underscores and no
+	 * space).
 	 *
 	 * @param string $value Cleaned value.
 	 * @return bool
 	 */
 	private static function is_leftover( string $value ): bool {
-		return 1 === preg_match( '/\\\\[0-3][0-7]{2}|^\S*_\S*$/', $value );
+		return 1 === preg_match( '/\\\\[0-3][0-7]{2}|\x{FFFD}|^\S*_\S*$/u', $value );
 	}
 
 	/**
