@@ -73,7 +73,13 @@ function SourceRow({
     return (
         <li className="flex flex-col gap-3 py-6 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
-                <h3 className="m-0 text-lg font-bold break-words fl-text-text">{source.label}</h3>
+                <h3
+                    id={`fl-source-${source.source_id}`}
+                    tabIndex={-1}
+                    className="m-0 scroll-mt-20 text-lg font-bold break-words fl-text-text"
+                >
+                    {source.label}
+                </h3>
                 <p className="m-0 mt-1 text-sm break-words fl-text-muted">
                     {source.place
                         ? sprintf(
@@ -191,6 +197,7 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
     /** The source, or "setup", whose action has not been answered yet. */
     const [working, setWorking] = useState<string | null>(null);
     const addButton = useRef<HTMLButtonElement>(null);
+    const list = useRef<HTMLUListElement>(null);
     const latest = useRef(0);
     const refreshing = useRef(false);
 
@@ -219,6 +226,15 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
             latest.current += 1;
         };
     }, [load, reviewing]);
+
+    // The link back goes with the review: the reader finds themselves at the source they came from.
+    const reviewedId = reviewed?.source_id;
+    const cameFrom = useRef<string | undefined>(undefined);
+    useEffect(() => {
+        if (!reviewedId && cameFrom.current)
+            list.current?.querySelector<HTMLElement>(`#fl-source-${cameFrom.current}`)?.focus();
+        cameFrom.current = reviewedId;
+    }, [reviewedId]);
 
     const watching = !reviewing && Boolean(answer?.sources.some(isBusy));
     useEffect(() => {
@@ -380,7 +396,10 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                 )}
             </div>
             {answer.sources.length > 0 && (
-                <ul className="m-0 mt-6 list-none divide-y divide-fl-border-border border-y p-0 fl-border-border">
+                <ul
+                    ref={list}
+                    className="m-0 mt-6 list-none divide-y divide-fl-border-border border-y p-0 fl-border-border"
+                >
                     {answer.sources.map((source) => (
                         <SourceRow
                             key={source.source_id}

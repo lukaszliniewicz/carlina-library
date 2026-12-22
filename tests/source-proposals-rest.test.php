@@ -182,7 +182,7 @@ $registry = new Source_Fake_Registry();
 foreach ( array( '11111111-1111-4111-8111-111111111111' => 'Books', '22222222-2222-4222-8222-222222222222' => 'Music' ) as $source_id => $label ) {
 	$registry->sources[ $source_id ] = array(
 		'source'        => array( 'source_id' => $source_id, 'source_type' => 'other', 'label' => $label, 'enabled' => true, 'configuration_generation' => 1, 'readiness' => array() ),
-		'configuration' => array(),
+		'configuration' => array( 'mount_alias' => 'library' ),
 		'revision'      => 1,
 	);
 }
@@ -277,6 +277,9 @@ $within = $call( 'source_manager', 'GET', '/source-proposals', array( 'filter' =
 proposal_store_same( array( '', 'other' ), array( $by_title( $within )['Open Book']['folder'], ( array_values( array_filter( $within, static fn( array $row ): bool => 'other' === $row['folder'] ) )[0] ?? array() )['folder'] ?? null ), 'a folder is named within the one the source reads' );
 proposal_store_same( array( 'name' => 'three.pdf', 'folder' => '' ), array_values( array_filter( $within, static fn( array $row ): bool => 'duplicate_file' === $row['kind'] ) )[0]['copy_of'], 'and so is that of an original' );
 $registry->sources[ $books ]['configuration'] = array();
+$unread = $call( 'source_manager', 'GET', '/source-proposals', array( 'filter' => 'all_open', 'source' => $books ) )->data['rows'];
+proposal_store_same( array( null ), array_values( array_unique( array_column( $unread, 'folder' ) ) ), 'a folder is not named while the settings of its source cannot be read' );
+$registry->sources[ $books ]['configuration'] = array( 'mount_alias' => 'library' );
 $json = (string) json_encode( $answers );
 foreach ( array( 'Secret Diary', '8801', 'secret-diary-slug', 'object_uuid', '00000000-0000-4000-8000', 'full_hash', 'twin', 'payload' ) as $never ) {
 	proposal_store_same( false, strpos( $json, $never ), "no answer carries {$never}" );
@@ -297,6 +300,11 @@ proposal_store_same( 400, $call( 'source_manager', 'POST', "/source-proposals/{$
 $none = $call( 'source_manager', 'POST', "/source-proposals/{$secret['id']}", array( 'revision' => $row['revision'], 'edits' => array( 'isbn' => '', 'item_type' => '' ) ) )->data['rows'][0];
 proposal_store_same( array( null, null, array( 8802 ) ), array( $none['isbn'], $none['item_type'], array_column( $none['matches'], 'item_id' ) ), 'saying there is no ISBN ends the match by it' );
 proposal_store_same( 404, $call( 'source_manager', 'POST', "/source-proposals/{$unknown}", array( 'revision' => 1, 'edits' => array( 'title' => 'x' ) ) )->status, 'an unknown row' );
+$db->exec( 'ALTER TABLE wp_free_library_items RENAME TO out_of_reach' );
+$saved = $call( 'source_manager', 'POST', "/source-proposals/{$secret['id']}", array( 'revision' => $none['revision'], 'edits' => array( 'published' => '1999' ) ) );
+$db->exec( 'ALTER TABLE out_of_reach RENAME TO wp_free_library_items' );
+proposal_store_same( array( 503, 'source_saved_not_read' ), array( $saved->status, $saved->data['code'] ?? null ), 'an edit that was saved and could not be read again says so' );
+++$none['revision'];
 
 // Who may see the item sees it.
 $call( 'source_manager', 'POST', "/source-proposals/{$secret['id']}", array( 'revision' => $none['revision'], 'edits' => array( 'title' => null, 'authors' => null, 'isbn' => null, 'item_type' => null ) ) );

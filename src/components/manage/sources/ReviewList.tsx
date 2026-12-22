@@ -24,6 +24,7 @@ import {
 import { doneSentence, filterLabel } from './proposalWords';
 import { REVIEW_FILTERS, type ReviewPlace } from './reviewPlace';
 import { count, errorSentence } from './sourceWords';
+import { SourcesError } from './sourcesTransport';
 
 interface Props {
     client: ProposalsClient;
@@ -149,7 +150,13 @@ export function ReviewList({
     const oneFolder =
         !everything &&
         chosen.length > 1 &&
-        chosen.every((row) => row.state === 'open' && row.folder === chosen[0]?.folder);
+        chosen.every(
+            (row) =>
+                row.state === 'open' &&
+                row.kind !== 'new_version' &&
+                row.folder !== null &&
+                row.folder === chosen[0]?.folder,
+        );
 
     const visit = async (next: ReviewPlace) => {
         if (await mayLeave()) go(next);
@@ -197,7 +204,13 @@ export function ReviewList({
             let changed = 0;
             let more = true;
             while (more) {
-                const answer = await client.decideAll(action, place, list.up_to_id);
+                let answer;
+                try {
+                    answer = await client.decideAll(action, place, list.up_to_id);
+                } catch (reason) {
+                    if (!done) throw reason;
+                    return `${doneSentence(action, done, changed)} ${errorSentence(reason)}`;
+                }
                 done += answer.done;
                 changed = answer.changed_count;
                 // An answer that took nothing would repeat itself for ever.
@@ -229,7 +242,11 @@ export function ReviewList({
             );
             closeEdit(row.id);
         } catch (reason) {
-            setEditError(errorSentence(reason));
+            if (reason instanceof SourcesError && reason.code === 'source_saved_not_read') {
+                closeEdit(row.id);
+                setSaid(errorSentence(reason));
+                setAttempt((value) => value + 1);
+            } else setEditError(errorSentence(reason));
         } finally {
             setWorking(false);
         }
@@ -389,7 +406,7 @@ export function ReviewList({
                                         saving={working}
                                         error={editError}
                                         onDirty={onDirty}
-                                        onSave={(edits) => void save(row, edits)}
+                                        onSave={(opened, edits) => void save(opened, edits)}
                                         onClose={() =>
                                             void mayLeave().then((yes) => yes && closeEdit(row.id))
                                         }

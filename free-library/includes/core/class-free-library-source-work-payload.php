@@ -97,13 +97,14 @@ final class Free_Library_Source_Work_Payload {
 	 *
 	 * @param array<string,mixed>    $work Admitted work, or a stored payload.
 	 * @param array<array-key,mixed> $edits Fields a person changed.
+	 * @param bool                   $whole Refuse what does not fit instead of leaving something out.
 	 * @return array<string,string> Result of the canonical encoder.
 	 */
-	public static function encode( array $work, array $edits ): array {
+	public static function encode( array $work, array $edits, bool $whole = false ): array {
 		unset( $work['kind'] );
 		$work['edits'] = $edits;
 		$encoded       = Free_Library_Source_Canonical_JSON::encode( $work );
-		if ( 'payload_too_large' !== ( $encoded['reason'] ?? null ) ) {
+		if ( $whole || 'payload_too_large' !== ( $encoded['reason'] ?? null ) ) {
 			return $encoded;
 		}
 		unset( $work['fields']['description'], $work['origins']['description'] );

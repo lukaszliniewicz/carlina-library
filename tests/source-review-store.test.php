@@ -321,6 +321,33 @@ $review->world->db->exec( 'UPDATE wp_free_library_source_object_analyses SET nee
 proposal_store_same( 4, $review->decide_all( 'restore', 'skipped', $up_to )['done'], 'both kinds are restored' );
 proposal_store_same( array( 0, 450, 0 ), array( $review->list( 'skipped' )['total'], $review->list()['total'], $review->ignores() ), 'all open, nothing ignored' );
 proposal_store_same( 2, (int) $review->world->column( 'SELECT COUNT(*) FROM wp_free_library_source_object_analyses WHERE needs_grouping = 1' )[0], 'only the folders of ignored files are grouped again' );
+$review->world->db->fail_write = 'IN ( 201, ';
+$result                        = $review->decide_all( 'skip', 'all_open', $up_to );
+proposal_store_same( array( 'ok', 200, true ), array( $result['state'], $result['done'], $result['more'] ), 'what was done before a failure is told' );
+$review->world->db->fail_write = 'IN ( 201, ';
+proposal_store_same( 'transient_failure', $review->decide_all( 'skip', 'all_open', $up_to )['reason_code'], 'a failure before anything was done is one' );
+proposal_store_same( 250, $review->decide_all( 'skip', 'all_open', $up_to )['done'], 'and the rest is done later' );
+
+// A correction that does not fit beside what the files say is refused, and costs nothing of it.
+$review = new Review_World();
+$long   = static fn( string $sign ): array => array_map( static fn( int $number ): string => $number . str_repeat( $sign, 190 ), range( 10, 59 ) );
+$review->file( 1, 'long/a.epub', 'Many Hands', array(), $long( '𝔄' ) );
+$review->scan();
+$before = $review->row( 'Many Hands' );
+proposal_store_same( 'payload_too_large', $review->edit( $before, array( 'authors' => $long( '𝔅' ) ) )['reason_code'], 'a correction as long as the authors' );
+proposal_store_same( $before, $review->row( 'Many Hands' ), 'nothing was lost to it' );
+
+// Separating a work asks the catalogue in the portions it takes.
+$review = new Review_World();
+for ( $i = 1; $i <= 201; $i++ ) {
+	$review->file( $i, sprintf( 'parts/p%03d.epub', $i ), "Part {$i}" );
+}
+$review->scan();
+while ( $review->list()['total'] > 1 ) {
+	proposal_store_same( 'accepted', $review->arrange( 'merge', $review->list()['rows'] )['reason_code'], 'works are put together' );
+}
+$split = $review->arrange( 'split', $review->list()['rows'] );
+proposal_store_same( array( 'ok', 201 ), array( $split['state'], count( $split['proposal_ids'] ?? array() ) ), 'all of them are separated again' );
 
 // Putting together and separating.
 $review = new Review_World();

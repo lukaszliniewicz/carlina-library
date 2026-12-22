@@ -59,12 +59,14 @@ interface Props {
     row: Proposal;
     saving: boolean;
     error: string;
-    onSave: (edits: ProposalEdits) => void;
+    onSave: (row: Proposal, edits: ProposalEdits) => void;
     onClose: () => void;
     onDirty: (dirty: boolean) => void;
 }
 
-export function ProposalEdit({ row, saving, error, onSave, onClose, onDirty }: Props) {
+export function ProposalEdit({ row: given, saving, error, onSave, onClose, onDirty }: Props) {
+    // The list may be read again meanwhile. What was typed answers the row as it was when it was opened.
+    const [row] = useState(given);
     const [draft, setDraft] = useState<Draft>(() => draftOf(row));
     const title = useRef<HTMLInputElement>(null);
     const form = useRef<HTMLFormElement>(null);
@@ -106,7 +108,7 @@ export function ProposalEdit({ row, saving, error, onSave, onClose, onDirty }: P
             onSubmit={(event) => {
                 event.preventDefault();
                 if (!draft.title.trim()) return;
-                if (dirty) onSave(edits);
+                if (dirty) onSave(row, edits);
                 else onClose();
             }}
         >
@@ -235,7 +237,10 @@ export function ProposalEdit({ row, saving, error, onSave, onClose, onDirty }: P
                         className={quietButtonClass}
                         disabled={saving}
                         onClick={() =>
-                            onSave(Object.fromEntries(row.edited.map((field) => [field, null])))
+                            onSave(
+                                row,
+                                Object.fromEntries(row.edited.map((field) => [field, null])),
+                            )
                         }
                     >
                         {__('Go back to what the files say', 'free-library')}

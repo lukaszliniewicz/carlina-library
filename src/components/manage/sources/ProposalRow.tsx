@@ -98,7 +98,7 @@ export function ProposalRow({ row, ticked, locked, working, onTick, onEdit, onSp
                         >
                             {__('Edit', 'free-library')}
                         </button>
-                        {row.files.length > 1 && (
+                        {row.files.length > 1 && row.kind !== 'new_version' && (
                             <button
                                 type="button"
                                 className={linkClass}

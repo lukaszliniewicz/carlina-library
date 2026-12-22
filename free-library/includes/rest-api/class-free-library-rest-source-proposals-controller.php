@@ -272,8 +272,7 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 		if ( 'ok' !== $result['state'] ) {
 			return $this->refusal( $result );
 		}
-		$rows = $this->rows_of( array( (string) $request['uuid'] ) );
-		return $this->answer_rows( $rows );
+		return $this->answer_rows( $this->saved_rows( array( (string) $request['uuid'] ) ) );
 	}
 
 	/**
@@ -337,7 +336,18 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 			),
 			$this->matcher()
 		);
-		return 'ok' === $result['state'] ? $this->rows_of( $result['proposal_ids'] ) : $this->refusal( $result );
+		return 'ok' === $result['state'] ? $this->saved_rows( $result['proposal_ids'] ) : $this->refusal( $result );
+	}
+
+	/**
+	 * Read what was just written. A failure here is not one of the write, and says so.
+	 *
+	 * @param string[] $proposal_ids Proposal uuids.
+	 * @return list<array<string,mixed>>|WP_Error
+	 */
+	private function saved_rows( array $proposal_ids ) {
+		$rows = $this->rows_of( $proposal_ids );
+		return $rows instanceof WP_Error ? $this->refusal( array( 'reason_code' => 'saved_not_read' ) ) : $rows;
 	}
 
 	/**
@@ -485,8 +495,8 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 	/**
 	 * Say what a copy is a copy of.
 	 *
-	 * @param array<string,mixed>|null $duplicate_of The payload's account of the original.
-	 * @param array<string,mixed>      $row          Stored row of the copy, with its `original`.
+	 * @param array<string,mixed>|null                             $duplicate_of The payload's account of the original.
+	 * @param array<string,mixed>                                  $row          Stored row of the copy, with its `original`.
 	 * @param array<string,array{label:string|null,folder:string}> $places Sources by uuid.
 	 * @return array<string,mixed>|null
 	 */
@@ -516,10 +526,13 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 	/**
 	 * The path of a folder within its source, whose own folder the source's name stands for.
 	 *
-	 * @param string $folder Path within the root.
-	 * @param string $source The source's folder within the root.
+	 * @param string      $folder Path within the root.
+	 * @param string|null $source The source's folder within the root, or null when it cannot be read.
 	 */
-	private static function within( string $folder, string $source ): string {
+	private static function within( string $folder, ?string $source ): ?string {
+		if ( null === $source ) {
+			return null;
+		}
 		return '' !== $source && 0 === strpos( $folder . '/', $source . '/' ) ? ltrim( substr( $folder, strlen( $source ) ), '/' ) : $folder;
 	}
 
@@ -609,6 +622,9 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 			case 'not_possible':
 				$status  = 409;
 				$message = __( 'These cannot be put together or separated. Put together works of one folder, separate a work with several files, and leave new versions as they are.', 'free-library' );
+				break;
+			case 'saved_not_read':
+				$message = __( 'This is saved, but the list could not be read again. Reload the page.', 'free-library' );
 				break;
 			case 'not_ready':
 				$message = __( 'The source tables are not ready. Set up sources first.', 'free-library' );

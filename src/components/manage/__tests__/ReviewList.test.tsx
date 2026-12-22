@@ -17,7 +17,8 @@ const SOURCE = '11111111-1111-4111-8111-111111111111';
 const mockSettings = { rest_url: 'https://library.test/wp-json/fl/v1/', rest_nonce: 'nonce' };
 const mockConfirm = jest.fn<(options: unknown) => Promise<boolean>>();
 const mockCalls: Call[] = [];
-let mockAnswer: (call: Call) => { status?: number; data: unknown };
+type Answer = { status?: number; data: unknown };
+let mockAnswer: (call: Call) => Answer | Promise<Answer>;
 
 jest.mock('../../../contexts/SettingsContext', () => ({ useSettings: () => mockSettings }));
 jest.mock('../../../contexts/NotificationsContext', () => {
@@ -28,7 +29,7 @@ jest.mock('../../../utils/libraryRestTransport', () => ({
     libraryRestTransport: async ({ method, path, data }: Call) => {
         const call = { method, path, ...(data === undefined ? {} : { data }) };
         mockCalls.push(call);
-        const { status = 200, data: body } = mockAnswer(call);
+        const { status = 200, data: body } = await mockAnswer(call);
         return { ok: status < 400, status, data: body, headers: { get: () => null } };
     },
 }));
@@ -75,7 +76,7 @@ class Server {
         return this.works.filter((each) => {
             const open = each.state === 'open';
             const kinds: Record<string, boolean> = {
-                to_review: open && each.kind === 'new_work',
+                to_review: open && ['new_work', 'new_version'].includes(each.kind),
                 in_library: open && each.kind === 'known_work',
                 copies: open && each.kind === 'duplicate_file',
                 check: open && each.needs_check,
@@ -189,7 +190,8 @@ function Address() {
 const settle = () =>
     act(async () => {
         for (let turn = 0; turn < 12; turn += 1) await Promise.resolve();
-        await new Promise((resolve) => setTimeout(resolve, 20));
+        // The focus moves in the next frame.
+        await new Promise((resolve) => requestAnimationFrame(resolve));
     });
 const show = async (server: Server, search = `&review=${SOURCE}`) => {
     mockAnswer = server.answer;
@@ -303,6 +305,8 @@ test('from the sources to the works and back', async () => {
     await press('All sources', 'a');
     expect(address).toBe('?tab=sources');
     expect(host.textContent).toContain('Add a folder');
+    expect(host.ownerDocument.activeElement?.tagName).toBe('H3');
+    expect(host.ownerDocument.activeElement?.textContent).toBe('Books');
 });
 
 test('filters and the search go into the address and to the server', async () => {
@@ -358,6 +362,22 @@ test('all of them are decided in as many requests as it takes, without what came
     });
     expect(said()).toBe('512 works will be ignored from now on.');
     expect(titles()).toEqual(['Work 513']);
+});
+
+test('what was done before a request failed is told with the failure', async () => {
+    const server = new Server(Array.from({ length: 512 }, (_each, index) => work(index + 1)));
+    await show(server);
+    await tick('fl-tick-page');
+    await press('Select all 512 in this list');
+    const usual = server.answer;
+    mockAnswer = (call) =>
+        call.path.endsWith('decide') && sent().length > 1
+            ? { status: 503, data: { code: 'source_transient_failure', message: 'Not now.' } }
+            : usual(call);
+    await press('Skip');
+    expect(sent()).toHaveLength(2);
+    expect(said()).toBe('200 works skipped. Not now.');
+    expect(host.textContent).toContain('To review 312');
 });
 
 test('a server that takes nothing is not asked for ever', async () => {
@@ -444,6 +464,58 @@ test('works of one folder can be put together, works of two cannot', async () =>
             ],
         },
     });
+});
+
+test('a new version of an item is neither put together nor separated', async () => {
+    const files = ['epub', 'pdf'].map((format) => ({ ...work(1).files[0]!, format }));
+    await show(new Server([work(1, { files }), work(2, { files, kind: 'new_version' })]));
+    expect(titles()).toEqual(['Work 1', 'Work 2']);
+    expect(host.textContent?.match(/Separate the files/g)).toHaveLength(1);
+    await tick(`fl-tick-${uuid(1)}`);
+    await tick(`fl-tick-${uuid(2)}`);
+    expect(host.textContent).toContain('2 selected');
+    expect(host.textContent).not.toContain('Put together');
+});
+
+test('a correction answers the row as it was when it was opened', async () => {
+    const server = new Server([work(1, { authors: ['A. Writer'] }), work(2)]);
+    await show(server);
+    const usual = server.answer;
+    let release = () => {};
+    mockAnswer = (call) => {
+        if (call.method !== 'GET') return usual(call);
+        const late = new Promise<void>((resolve) => (release = resolve));
+        return late.then(() => usual(call));
+    };
+    await tick(`fl-tick-${uuid(2)}`);
+    await press('Skip');
+    // The list is still being read again when the editor opens, and brings a changed row.
+    await press('Edit: Work 1');
+    Object.assign(server.works[0]!, { authors: ['Somebody Else'], revision: 2 });
+    await act(async () => release());
+    await settle();
+    await type(host.querySelector<HTMLInputElement>(`#fl-work-${uuid(1)}-title`)!, 'Better');
+    await press('Save');
+    expect(sent()[1]?.data).toEqual({ revision: 1, edits: { title: 'Better' } });
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe('It has changed.');
+});
+
+test('a correction that was saved but cannot be shown closes the editor and says so', async () => {
+    const server = new Server([work(1)]);
+    await show(server);
+    const usual = server.answer;
+    mockAnswer = (call) => {
+        const answer = usual(call);
+        return call.method === 'POST'
+            ? { status: 503, data: { code: 'source_saved_not_read', message: 'It is saved.' } }
+            : answer;
+    };
+    await press('Edit: Work 1');
+    await type(host.querySelector<HTMLInputElement>('form.grid input')!, 'Better');
+    await press('Save');
+    expect(titles()).toEqual(['Better']);
+    expect(said()).toBe('It is saved.');
+    expect(host.querySelector('form.grid')).toBeNull();
 });
 
 test('an edit sends only what changed, and focus returns to the row', async () => {

@@ -300,7 +300,7 @@ final class Free_Library_Source_Service {
 	 * Name some sources and the folder each one reads, within its root.
 	 *
 	 * @param string[] $source_ids Source UUIDs.
-	 * @return array<string,array{label:string|null,folder:string}> By source; a source that cannot be read has no label.
+	 * @return array<string,array{label:string|null,folder:string|null}> By source; what cannot be read is null.
 	 */
 	public function places( array $source_ids ): array {
 		$places = array();
@@ -309,7 +309,7 @@ final class Free_Library_Source_Service {
 			$place                = 'ok' === $read['state'] ? self::place( $read['configuration'] ) : null;
 			$places[ $source_id ] = array(
 				'label'  => $read['source']['label'] ?? null,
-				'folder' => (string) ( $place['folder'] ?? '' ),
+				'folder' => $place ? (string) $place['folder'] : null,
 			);
 		}
 		return $places;

@@ -33,7 +33,8 @@ export interface Proposal extends ProposalFields {
     state: 'open' | 'deferred';
     kind: 'new_work' | 'known_work' | 'new_version' | 'duplicate_file';
     source: { id: string; label: string };
-    folder: string;
+    /** Within the source; null while the settings of the source cannot be read. */
+    folder: string | null;
     title_from_file_name: boolean;
     file_title: string;
     edited: (keyof ProposalFields)[];
@@ -43,7 +44,7 @@ export interface Proposal extends ProposalFields {
     ignored: boolean;
     matches: Match[];
     version_of: ItemRef | null;
-    copy_of: { name: string; folder: string; source?: string } | { item: ItemRef } | null;
+    copy_of: { name: string; folder: string | null; source?: string } | { item: ItemRef } | null;
 }
 
 export interface ProposalsPage {
@@ -74,7 +75,7 @@ function isProposal(value: unknown): value is Proposal {
         typeof value.id === 'string' &&
         typeof value.revision === 'number' &&
         typeof value.title === 'string' &&
-        typeof value.folder === 'string' &&
+        (value.folder === null || typeof value.folder === 'string') &&
         Array.isArray(value.authors) &&
         Array.isArray(value.files) &&
         Array.isArray(value.matches) &&

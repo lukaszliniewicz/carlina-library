@@ -13,11 +13,13 @@ at the same list. What they decide must not be lost, and nothing may be shown th
 
 Deciding, editing and arranging check that the account may manage sources in the store itself, not only in the route.
 
-1. **Revisions guard every decision.** A row is decided only at the revision the person saw. A row that moved on is
+1. **Revisions guard every decision about chosen rows.** A row is decided only at the revision the person saw. A row that moved on is
    counted and named, never overwritten.
 2. **"All" is a filter and a highest id.** Selecting every row of a list sends the filter, the search and `up_to_id`,
-   the highest proposal id when the list was read, so that works a scan adds meanwhile are left out. It is decided in
-   chunks of 200, each in its own transaction, and after ten seconds the answer asks for the same request again.
+   the highest proposal id when the list was read, so that works a scan adds meanwhile are left out. A work that was
+   listed is decided as it is when its turn comes, also when a scan has added a file to it since: the person decided
+   about whatever matches, and can take it back. It is decided in chunks of 200, each in its own transaction. After ten
+   seconds, or when a later chunk fails, the answer says what was done and asks for the same request again.
 3. **An ignored file is one that scans no longer propose.** Ignoring records the path of each book file of a work and
    keeps the proposal, deferred and marked `ignored`, so that it can be taken back. No scan writes such a proposal or
    groups its folder because of it. Restoring it, as a skipped one is restored, removes the paths, opens the proposal

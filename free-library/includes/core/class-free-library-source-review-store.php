@@ -196,13 +196,14 @@ final class Free_Library_Source_Review_Store {
 			if ( (int) $request['revision'] !== $revision || ! in_array( $row['proposal_state'], array( 'open', 'deferred' ), true ) ) {
 				return $this->abort( 'state_conflict', 'conflict' );
 			}
-			$edits   = array_filter(
+			$edits = array_filter(
 				array_merge( $payload['edits'] ?? array(), $changes ),
 				static function ( $value ): bool {
 					return null !== $value;
 				}
 			);
-			$encoded = Free_Library_Source_Work_Payload::encode( $payload, $edits );
+			// A correction never costs what the files say: that is what taking it back returns to.
+			$encoded = Free_Library_Source_Work_Payload::encode( $payload, $edits, true );
 			if ( 'accepted' !== $encoded['state'] ) {
 				return $this->abort( 'payload_too_large' );
 			}
@@ -283,15 +284,18 @@ final class Free_Library_Source_Review_Store {
 			$deadline                = call_user_func( $this->seconds ) + self::DECIDE_SECONDS;
 			$after                   = 0;
 			do {
-				$rows = $this->rows(
+				$rows      = $this->rows(
 					"SELECT p.id, p.proposal_uuid, p.revision, p.payload FROM {$tables['proposals']} p WHERE {$where}{$like} AND p.id > %d ORDER BY p.id ASC LIMIT %d",
 					array_merge( $args, $patterns, array( $after, self::MAX_ROWS ) )
 				);
-				if ( null === $rows ) {
-					return self::failure( 'transient_failure', 'unavailable' );
-				}
+				$result    = null === $rows
+					? array( 'failure' => self::failure( 'transient_failure', 'unavailable' ) )
+					: array(
+						'done'    => 0,
+						'changed' => array(),
+					);
 				$revisions = array();
-				foreach ( $rows as $row ) {
+				foreach ( $rows ?? array() as $row ) {
 					$after = (int) $row['id'];
 					if ( self::has_words( (string) $row['payload'], $words ) ) {
 						$revisions[ (string) $row['proposal_uuid'] ] = (int) $row['revision'];
@@ -299,13 +303,18 @@ final class Free_Library_Source_Review_Store {
 				}
 				if ( $revisions ) {
 					$result = $this->decide_chunk( $tables, $action, $revisions, $actor, $timestamp );
-					if ( isset( $result['failure'] ) ) {
+				}
+				if ( isset( $result['failure'] ) ) {
+					if ( 0 === $done ) {
 						return $result['failure'];
 					}
-					$done   += $result['done'];
-					$changed = array_merge( $changed, $result['changed'] );
+					// What earlier chunks did is kept and told. The next request meets the failure, if it lasts.
+					$more = true;
+					break;
 				}
-				$more = self::MAX_ROWS === count( $rows );
+				$done   += $result['done'];
+				$changed = array_merge( $changed, $result['changed'] );
+				$more    = self::MAX_ROWS === count( $rows ?? array() );
 			} while ( $more && call_user_func( $this->seconds ) < $deadline );
 		}
 		return self::success(

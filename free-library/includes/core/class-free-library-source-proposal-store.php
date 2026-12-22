@@ -430,9 +430,16 @@ final class Free_Library_Source_Proposal_Store {
 			}
 		}
 		ksort( $works );
-		$matches = $matcher->match( array_values( $works ) );
-		if ( count( $works ) !== count( $wanted ) || ! is_array( $matches ) ) {
+		if ( count( $works ) !== count( $wanted ) ) {
 			return $unavailable;
+		}
+		$matches = array();
+		foreach ( array_chunk( $works, Free_Library_Catalogue_Work_Matcher::MAX_WORKS ) as $chunk ) {
+			$matched = $matcher->match( $chunk );
+			if ( ! is_array( $matched ) ) {
+				return $unavailable;
+			}
+			$matches = array_merge( $matches, $matched );
 		}
 
 		$files = array_column( $folder['files'], null, 'object_uuid' );

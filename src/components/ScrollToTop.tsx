@@ -83,6 +83,11 @@ const routeLabel = (pathname: string): string => {
     }
 };
 
+const setDocumentTitle = (label: string, suffix: TitleSuffix | null) => {
+    const next = suffix ? `${label}${suffix.separator}${suffix.suffix}` : label;
+    if (document.title !== next) document.title = next;
+};
+
 const focusElement = (node: HTMLElement) => {
     if (!node.hasAttribute('tabindex')) node.setAttribute('tabindex', '-1');
     node.focus({ preventScroll: true });
@@ -106,11 +111,14 @@ const ScrollToTop = () => {
     // Read, not watched: a new filter on the same page is no new page, whatever kind of navigation it is.
     const latestType = useRef(navigationType);
     latestType.current = navigationType;
-    const page = new URLSearchParams(search).get('fl_page');
+    const params = new URLSearchParams(search);
+    const page = params.get('fl_page');
+    const language = params.get('lang');
     const anchorRef = useRef<HTMLSpanElement>(null);
     const mounted = useRef(false);
     const capturedTitle = useRef(false);
     const titleSuffix = useRef<TitleSuffix | null>(null);
+    const shown = useRef({ pathname, language });
 
     if (!capturedTitle.current && typeof document !== 'undefined') {
         capturedTitle.current = true;
@@ -131,11 +139,7 @@ const ScrollToTop = () => {
         const entityRoute = ENTITY_ROUTE.test(path);
         const readerRoute = READER_ROUTE.test(path);
         const fallback = routeLabel(pathname);
-        const applyTitle = (label: string) => {
-            const suffix = titleSuffix.current;
-            const next = suffix ? `${label}${suffix.separator}${suffix.suffix}` : label;
-            if (document.title !== next) document.title = next;
-        };
+        const applyTitle = (label: string) => setDocumentTitle(label, titleSuffix.current);
         applyTitle(fallback);
 
         const initialActive = activeElementIn(scope);
@@ -220,6 +224,33 @@ const ScrollToTop = () => {
 
         return stopWatching;
     }, [pathname, page]);
+
+    // The same item in another language is no new page, but its title changes when the translation arrives.
+    useEffect(() => {
+        const before = shown.current;
+        shown.current = { pathname, language };
+        const scope = readScope(anchorRef.current);
+        if (
+            !scope ||
+            before.language === language ||
+            before.pathname !== pathname ||
+            !ENTITY_ROUTE.test(pathname)
+        )
+            return undefined;
+        const earlier = headingIn(scope, 'h1')?.text;
+        const observer = new MutationObserver(() => {
+            const text = headingIn(scope, 'h1')?.text;
+            if (!text || text === earlier) return;
+            setDocumentTitle(text, titleSuffix.current);
+            observer.disconnect();
+        });
+        observer.observe(scope, { childList: true, subtree: true, characterData: true });
+        const timer = window.setTimeout(() => observer.disconnect(), ROUTE_WATCH_TIMEOUT_MS);
+        return () => {
+            observer.disconnect();
+            window.clearTimeout(timer);
+        };
+    }, [pathname, language]);
 
     return <span ref={anchorRef} hidden aria-hidden="true" />;
 };
