@@ -135,7 +135,7 @@ The plugin works with your existing theme and leaves it as it is.
 After activation, follow the plugin's **Set up** link in the list of plugins (or
 go to `/?free_library_manage=1&tab=settings&section=setup` on your site).
 
-![The guided setup asking what kind of library this is](docs/images/setup.png)
+![The guided setup asking for the library type](docs/images/setup.png)
 
 Seven short questions cover the library type, who can see it, its name, where
 you have books already, the catalogue page and the roles that look after it.
