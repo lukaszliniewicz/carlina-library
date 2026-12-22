@@ -104,6 +104,14 @@ const seen = (rows: Proposal[]) => rows.map(({ id, revision }) => ({ id, revisio
 export function createProposalsClient(settings: SessionSettings) {
     const send = createSend(settings);
     return {
+        /** The address of a work's cover. An image cannot send a header, so the nonce is in it. */
+        coverUrl: ({ id, revision }: Proposal) => {
+            const base = `${settings.rest_url}source-proposals/${id}/cover`;
+            // With plain permalinks the REST address already has a query.
+            const joint = settings.rest_url.includes('?') ? '&' : '?';
+            const nonce = encodeURIComponent(settings.rest_nonce);
+            return `${base}${joint}revision=${revision}&_wpnonce=${nonce}`;
+        },
         page: ({ source, filter, q, page }: ReviewPlace) => {
             const query = new URLSearchParams({
                 source,

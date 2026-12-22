@@ -96,92 +96,11 @@ final class Free_Library_EPUB_Extractor {
 
 		try {
 			$entries = self::entry_map( $zip );
-			self::mimetype_compatibility_warnings( $zip, $entries, $warnings );
-			$container_path = 'META-INF/container.xml';
-			if ( ! isset( $entries[ $container_path ] ) ) {
-				$container_path = self::case_insensitive_entry_path( $entries, $container_path );
-				if ( $container_path ) {
-					self::warning( $warnings, 'container_path_case_fallback', 'The EPUB container path has non-standard casing; it was read using a case-insensitive fallback.', array( 'path' => $container_path ) );
-				}
-			}
-			if ( ! $container_path || ! isset( $entries[ $container_path ] ) ) {
-				self::warning( $warnings, 'container_missing', 'The EPUB container file is unavailable.' );
+			$package = self::open_package( $zip, $entries, $warnings );
+			if ( ! $package ) {
 				return self::finish( $result, $metadata, $warnings );
 			}
-
-			$container_xml = self::read_entry( $zip, $entries, $container_path, self::MAX_XML_BYTES, $warnings, 'container' );
-			$container     = self::parse_xml( $container_xml, $warnings, 'container' );
-			if ( ! $container || self::CONTAINER_NS !== (string) $container->documentElement->namespaceURI || 'container' !== strtolower( (string) $container->documentElement->localName ) ) {
-				if ( $container ) {
-					self::warning( $warnings, 'container_namespace_invalid', 'The EPUB container does not use the required container namespace.' );
-				}
-				return self::finish( $result, $metadata, $warnings );
-			}
-
-			$rootfiles = array();
-			foreach ( self::elements( $container ) as $element ) {
-				if ( self::CONTAINER_NS !== (string) $element->namespaceURI || 'rootfile' !== strtolower( (string) $element->localName ) ) {
-					continue;
-				}
-				$full_path  = trim( (string) $element->getAttribute( 'full-path' ) );
-				$media_type = strtolower( trim( (string) $element->getAttribute( 'media-type' ) ) );
-				if ( '' !== $full_path ) {
-					$rootfiles[] = array(
-						'full_path'  => $full_path,
-						'media_type' => $media_type,
-					);
-				}
-			}
-			$normative_rootfiles = array_values(
-				array_filter(
-					$rootfiles,
-					/**
-					 * Filter for the normative EPUB package media type.
-					 *
-					 * @param array{full_path:string,media_type:string} $rootfile Declared package rootfile.
-					 * @return bool
-					 */
-					static function ( $rootfile ) {
-						return 'application/oebps-package+xml' === $rootfile['media_type'];
-					}
-				)
-			);
-			if ( empty( $normative_rootfiles ) ) {
-				if ( empty( $rootfiles ) ) {
-					self::warning( $warnings, 'container_rootfile_missing', 'The EPUB container does not declare a package document.' );
-					return self::finish( $result, $metadata, $warnings );
-				}
-				self::warning( $warnings, 'container_rootfile_media_type_missing', 'The EPUB container has no normative package media type; using its first declared rootfile.' );
-				$normative_rootfiles = $rootfiles;
-			}
-			if ( count( $normative_rootfiles ) > 1 ) {
-				self::warning( $warnings, 'multiple_rootfiles', 'The EPUB declares multiple package documents; the first usable package document was selected.' );
-			}
-
-			$opf      = null;
-			$opf_path = '';
-			foreach ( $normative_rootfiles as $rootfile ) {
-				$candidate_path = self::resolve_archive_path( '', $rootfile['full_path'] );
-				if ( ! $candidate_path || ! isset( $entries[ $candidate_path ] ) ) {
-					self::warning( $warnings, 'rootfile_unavailable', 'A declared EPUB package document is unavailable or uses an unsafe path.', array( 'path' => $rootfile['full_path'] ) );
-					continue;
-				}
-				$opf_xml       = self::read_entry( $zip, $entries, $candidate_path, self::MAX_XML_BYTES, $warnings, 'package' );
-				$candidate_opf = self::parse_xml( $opf_xml, $warnings, 'package' );
-				if ( ! $candidate_opf || self::OPF_NS !== (string) $candidate_opf->documentElement->namespaceURI || 'package' !== strtolower( (string) $candidate_opf->documentElement->localName ) ) {
-					if ( $candidate_opf ) {
-						self::warning( $warnings, 'package_namespace_invalid', 'An EPUB package document does not use the required OPF namespace.', array( 'path' => $candidate_path ) );
-					}
-					continue;
-				}
-				$opf      = $candidate_opf;
-				$opf_path = $candidate_path;
-				break;
-			}
-			if ( ! $opf ) {
-				self::warning( $warnings, 'package_unavailable', 'No usable EPUB package document was found.' );
-				return self::finish( $result, $metadata, $warnings );
-			}
+			list( $opf, $opf_path ) = $package;
 
 			$metadata      = self::metadata_from_package( $opf, $opf_path, $warnings );
 			$manifest      = self::manifest_from_package( $opf, $opf_path, $warnings );
@@ -203,6 +122,139 @@ final class Free_Library_EPUB_Extractor {
 		} finally {
 			$zip->close();
 		}
+	}
+
+	/**
+	 * Read the bytes of the first usable package-declared cover, storing nothing.
+	 *
+	 * @param string $path Local EPUB path.
+	 * @return array{bytes:string,mime:string,extension:string}|null Null without a safe cover.
+	 */
+	public static function read_cover( $path ) {
+		if ( ! class_exists( 'ZipArchive' ) || ! class_exists( 'DOMDocument' ) ) {
+			return null;
+		}
+		$zip = new ZipArchive();
+		if ( true !== $zip->open( $path, ZipArchive::CHECKCONS ) ) {
+			return null;
+		}
+		try {
+			$warnings = array();
+			$entries  = self::entry_map( $zip );
+			$package  = self::open_package( $zip, $entries, $warnings );
+			if ( ! $package ) {
+				return null;
+			}
+			list( $opf, $opf_path ) = $package;
+			$manifest               = self::manifest_from_package( $opf, $opf_path, $warnings );
+			$candidates             = self::cover_candidates( $zip, $entries, $opf, $opf_path, $manifest, $warnings );
+			$encrypted              = self::encrypted_resources( $zip, $entries, $warnings );
+			foreach ( self::checked_covers( $zip, $entries, $candidates, $encrypted, $warnings ) as $cover ) {
+				return $cover;
+			}
+			return null;
+		} finally {
+			$zip->close();
+		}
+	}
+
+	/**
+	 * Locate and parse the package document of an open archive.
+	 *
+	 * @param ZipArchive        $zip Open EPUB archive.
+	 * @param EntryMap          $entries Indexed ZIP entries.
+	 * @param list<EpubWarning> $warnings Warning list to update.
+	 * @return array{0:DOMDocument,1:string}|null The package and its archive path.
+	 */
+	private static function open_package( $zip, $entries, &$warnings ) {
+		self::mimetype_compatibility_warnings( $zip, $entries, $warnings );
+		$container_path = 'META-INF/container.xml';
+		if ( ! isset( $entries[ $container_path ] ) ) {
+			$container_path = self::case_insensitive_entry_path( $entries, $container_path );
+			if ( $container_path ) {
+				self::warning( $warnings, 'container_path_case_fallback', 'The EPUB container path has non-standard casing; it was read using a case-insensitive fallback.', array( 'path' => $container_path ) );
+			}
+		}
+		if ( ! $container_path || ! isset( $entries[ $container_path ] ) ) {
+			self::warning( $warnings, 'container_missing', 'The EPUB container file is unavailable.' );
+			return null;
+		}
+
+		$container_xml = self::read_entry( $zip, $entries, $container_path, self::MAX_XML_BYTES, $warnings, 'container' );
+		$container     = self::parse_xml( $container_xml, $warnings, 'container' );
+		if ( ! $container || self::CONTAINER_NS !== (string) $container->documentElement->namespaceURI || 'container' !== strtolower( (string) $container->documentElement->localName ) ) {
+			if ( $container ) {
+				self::warning( $warnings, 'container_namespace_invalid', 'The EPUB container does not use the required container namespace.' );
+			}
+			return null;
+		}
+
+		$rootfiles = array();
+		foreach ( self::elements( $container ) as $element ) {
+			if ( self::CONTAINER_NS !== (string) $element->namespaceURI || 'rootfile' !== strtolower( (string) $element->localName ) ) {
+				continue;
+			}
+			$full_path  = trim( (string) $element->getAttribute( 'full-path' ) );
+			$media_type = strtolower( trim( (string) $element->getAttribute( 'media-type' ) ) );
+			if ( '' !== $full_path ) {
+				$rootfiles[] = array(
+					'full_path'  => $full_path,
+					'media_type' => $media_type,
+				);
+			}
+		}
+		$normative_rootfiles = array_values(
+			array_filter(
+				$rootfiles,
+				/**
+				 * Filter for the normative EPUB package media type.
+				 *
+				 * @param array{full_path:string,media_type:string} $rootfile Declared package rootfile.
+				 * @return bool
+				 */
+				static function ( $rootfile ) {
+					return 'application/oebps-package+xml' === $rootfile['media_type'];
+				}
+			)
+		);
+		if ( empty( $normative_rootfiles ) ) {
+			if ( empty( $rootfiles ) ) {
+				self::warning( $warnings, 'container_rootfile_missing', 'The EPUB container does not declare a package document.' );
+				return null;
+			}
+			self::warning( $warnings, 'container_rootfile_media_type_missing', 'The EPUB container has no normative package media type; using its first declared rootfile.' );
+			$normative_rootfiles = $rootfiles;
+		}
+		if ( count( $normative_rootfiles ) > 1 ) {
+			self::warning( $warnings, 'multiple_rootfiles', 'The EPUB declares multiple package documents; the first usable package document was selected.' );
+		}
+
+		$opf      = null;
+		$opf_path = '';
+		foreach ( $normative_rootfiles as $rootfile ) {
+			$candidate_path = self::resolve_archive_path( '', $rootfile['full_path'] );
+			if ( ! $candidate_path || ! isset( $entries[ $candidate_path ] ) ) {
+				self::warning( $warnings, 'rootfile_unavailable', 'A declared EPUB package document is unavailable or uses an unsafe path.', array( 'path' => $rootfile['full_path'] ) );
+				continue;
+			}
+			$opf_xml       = self::read_entry( $zip, $entries, $candidate_path, self::MAX_XML_BYTES, $warnings, 'package' );
+			$candidate_opf = self::parse_xml( $opf_xml, $warnings, 'package' );
+			if ( ! $candidate_opf || self::OPF_NS !== (string) $candidate_opf->documentElement->namespaceURI || 'package' !== strtolower( (string) $candidate_opf->documentElement->localName ) ) {
+				if ( $candidate_opf ) {
+					self::warning( $warnings, 'package_namespace_invalid', 'An EPUB package document does not use the required OPF namespace.', array( 'path' => $candidate_path ) );
+				}
+				continue;
+			}
+			$opf      = $candidate_opf;
+			$opf_path = $candidate_path;
+			break;
+		}
+		if ( ! $opf ) {
+			self::warning( $warnings, 'package_unavailable', 'No usable EPUB package document was found.' );
+			return null;
+		}
+
+		return array( $opf, $opf_path );
 	}
 
 	/**
@@ -1340,6 +1392,36 @@ final class Free_Library_EPUB_Extractor {
 	 * @return StoredCover|null
 	 */
 	private static function discover_cover( $zip, $entries, $opf, $opf_path, $manifest, $encrypted, $storage, &$warnings ) {
+		$candidates = self::cover_candidates( $zip, $entries, $opf, $opf_path, $manifest, $warnings );
+		// A caller may pass a driver that cannot store (a dummy object suppresses
+		// covers): decide once, so no candidate is read or decoded for nothing.
+		$storage = self::usable_cover_storage( $storage );
+		if ( null === $storage ) {
+			if ( ! empty( $candidates ) ) {
+				self::warning( $warnings, 'cover_storage_unavailable', 'The EPUB cover was found but preview storage is unavailable.' );
+			}
+			return null;
+		}
+		foreach ( self::checked_covers( $zip, $entries, $candidates, $encrypted, $warnings ) as $cover ) {
+			$preview = self::store_cover( $cover['bytes'], $cover, $storage, $warnings );
+			if ( $preview ) {
+				return $preview;
+			}
+		}
+		return null;
+	}
+
+	/** List the images the package declares or names as its cover, best first.
+	 *
+	 * @param ZipArchive        $zip Open EPUB archive.
+	 * @param EntryMap          $entries Indexed ZIP entries.
+	 * @param DOMDocument       $opf Parsed OPF document.
+	 * @param string            $opf_path Archive path of the OPF document.
+	 * @param Manifest          $manifest Package manifest.
+	 * @param list<EpubWarning> $warnings Warning list to update.
+	 * @return list<array{path:string|null,source:string}>
+	 */
+	private static function cover_candidates( $zip, $entries, $opf, $opf_path, $manifest, &$warnings ) {
 		$candidates = array();
 		foreach ( $manifest as $item ) {
 			if ( in_array( 'cover-image', $item['properties'], true ) ) {
@@ -1390,16 +1472,20 @@ final class Free_Library_EPUB_Extractor {
 			);
 		}
 
+		return $candidates;
+	}
+
+	/** Yield each candidate whose bytes are a safe raster image.
+	 *
+	 * @param ZipArchive                                  $zip Open EPUB archive.
+	 * @param EntryMap                                    $entries Indexed ZIP entries.
+	 * @param list<array{path:string|null,source:string}> $candidates Candidates, best first.
+	 * @param array<string,true>                          $encrypted Encrypted archive paths.
+	 * @param list<EpubWarning>                           $warnings Warning list to update.
+	 * @return Generator<int,array{bytes:string,extension:string,mime:string}>
+	 */
+	private static function checked_covers( $zip, $entries, $candidates, $encrypted, &$warnings ) {
 		$seen = array();
-		// A caller may pass a driver that cannot store (a dummy object suppresses
-		// covers): decide once, so no candidate is read or decoded for nothing.
-		$storage = self::usable_cover_storage( $storage );
-		if ( null === $storage ) {
-			if ( ! empty( $candidates ) ) {
-				self::warning( $warnings, 'cover_storage_unavailable', 'The EPUB cover was found but preview storage is unavailable.' );
-			}
-			return null;
-		}
 		foreach ( $candidates as $candidate ) {
 			$path = $candidate['path'];
 			if ( ! $path || isset( $seen[ $path ] ) ) {
@@ -1437,12 +1523,8 @@ final class Free_Library_EPUB_Extractor {
 				);
 				continue;
 			}
-			$preview = self::store_cover( $bytes, $image, $storage, $warnings );
-			if ( $preview ) {
-				return $preview;
-			}
+			yield array( 'bytes' => $bytes ) + $image;
 		}
-		return null;
 	}
 
 	/** Find a supported local raster image in an EPUB2 guide document.
@@ -1539,20 +1621,12 @@ final class Free_Library_EPUB_Extractor {
 	}
 
 	/**
-	 * Validate a small, bounded raster cover before it is materialized.
+	 * Name the raster format of some bytes by their signature, never by a name.
 	 *
-	 * The getimagesizefromstring() call is used only for inexpensive preflight
-	 * dimensions/mime checks. It is not accepted as a complete decode: a GD
-	 * decoder must successfully read the whole image first. Where GD is not
-	 * installed we decline to materialize the cover rather than trusting a
-	 * header-only image.
-	 *
-	 * @param string $bytes Compressed cover bytes.
-	 * @param string $error Validation error code to update.
-	 * @return ImageDescriptor|null
+	 * @param string $bytes Image bytes, or at least their first twelve.
+	 * @return ImageDescriptor|null JPEG, PNG, GIF or WebP, else null.
 	 */
-	private static function raster_image( $bytes, &$error = '' ) {
-		$error  = '';
+	public static function image_type( $bytes ) {
 		$length = strlen( $bytes );
 		$image  = null;
 		if ( $length >= 3 && "\xFF\xD8\xFF" === substr( $bytes, 0, 3 ) ) {
@@ -1576,6 +1650,25 @@ final class Free_Library_EPUB_Extractor {
 				'mime'      => 'image/webp',
 			);
 		}
+		return $image;
+	}
+
+	/**
+	 * Validate a small, bounded raster cover before it is materialized.
+	 *
+	 * The getimagesizefromstring() call is used only for inexpensive preflight
+	 * dimensions/mime checks. It is not accepted as a complete decode: a GD
+	 * decoder must successfully read the whole image first. Where GD is not
+	 * installed we decline to materialize the cover rather than trusting a
+	 * header-only image.
+	 *
+	 * @param string $bytes Compressed cover bytes.
+	 * @param string $error Validation error code to update.
+	 * @return ImageDescriptor|null
+	 */
+	private static function raster_image( $bytes, &$error = '' ) {
+		$error = '';
+		$image = self::image_type( $bytes );
 		if ( ! $image ) {
 			$error = 'invalid_cover_image';
 			return null;

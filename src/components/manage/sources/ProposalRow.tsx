@@ -1,4 +1,5 @@
 /** One proposed work in the review list. */
+import { useState } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
 import FauxCover from '../../FauxCover';
 import type { Proposal } from './proposalsClient';
@@ -6,6 +7,8 @@ import { creditLine, fileLabel, listNames, remarks } from './proposalWords';
 
 interface Props {
     row: Proposal;
+    /** Where the work's cover is, if it has one. */
+    coverUrl: string;
     ticked: boolean;
     /** Whether "all of them" is chosen, which no single row can leave. */
     locked: boolean;
@@ -18,7 +21,9 @@ interface Props {
 const linkClass =
     'inline-flex min-h-[44px] items-center text-sm font-bold fl-text-link disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0';
 
-export function ProposalRow({ row, ticked, locked, working, onTick, onEdit, onSplit }: Props) {
+export function ProposalRow(props: Props) {
+    const { row, coverUrl, ticked, locked, working, onTick, onEdit, onSplit } = props;
+    const [failedCover, setFailedCover] = useState('');
     const credit = creditLine(row);
     const notes = remarks(row);
     const named = (label: string) =>
@@ -61,6 +66,16 @@ export function ProposalRow({ row, ticked, locked, working, onTick, onEdit, onSp
                         ...(row.authors[0] ? { author_name: row.authors[0] } : {}),
                     }}
                 />
+                {row.cover && failedCover !== coverUrl && (
+                    <img
+                        src={coverUrl}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        className="absolute inset-0 h-full w-full object-cover"
+                        onError={() => setFailedCover(coverUrl)}
+                    />
+                )}
             </div>
             <div className="min-w-0 flex-1 text-sm">
                 <h3 className="m-0 text-base font-bold break-words fl-text-text" dir="auto">

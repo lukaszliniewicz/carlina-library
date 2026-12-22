@@ -228,6 +228,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-str
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-local-storage.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-epub-validator.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-epub-extractor.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-source-cover-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-external-media-cleanup.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-media-storage-migration.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-media-service.php';

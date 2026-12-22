@@ -49,6 +49,8 @@ file_put_contents( $root . '/sub/small.txt', 'hello' );
 $result = $read( 'sub/small.txt' );
 reader_assert_same( 'ok', $result['state'], 'A small file is read.' );
 reader_assert_same( 'hello', $result['head'], 'The head is the file.' );
+$unhashed = ( new Free_Library_Source_File_Reader( $allowlist ) )->read( 'books', 'sub/small.txt', ...array_merge( $observe( 'sub/small.txt' ), array( false ) ) );
+reader_assert_same( array( 'ok', null ), array( $unhashed['state'], $unhashed['full_hash'] ), 'A caller may leave the full hash out.' );
 reader_assert_same( $root . '/sub/small.txt', $result['path'], 'The native path is returned for in-process use.' );
 reader_assert_same( '9b54b971de89c1458dc45e5bd5e83451', hash( 'xxh128', "5\0hello" ), 'XXH128 of the known sample input.' );
 reader_assert_same( '9b54b971de89c1458dc45e5bd5e83451', $result['sample_fingerprint'], 'The sample fingerprint prefixes the size.' );

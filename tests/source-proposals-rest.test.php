@@ -27,6 +27,12 @@ final class WP_REST_Response {
 	public function header( string $name, string $value ): void {
 		$this->headers[ $name ] = $value;
 	}
+	public function get_status(): int {
+		return $this->status;
+	}
+	public function get_data(): mixed {
+		return $this->data;
+	}
 }
 final class WP_REST_Request implements ArrayAccess {
 	public function __construct( private string $route, private array $params ) {}
@@ -232,11 +238,11 @@ $call    = static function ( string $actor, string $method, string $path, array 
 };
 
 $unknown = '123e4567-e89b-42d3-a456-999999999999';
-foreach ( array( array( 'GET', '/source-proposals' ), array( 'POST', '/source-proposals/decide' ), array( 'POST', '/source-proposals/merge' ), array( 'POST', "/source-proposals/{$unknown}" ), array( 'POST', "/source-proposals/{$unknown}/split" ) ) as list( $method, $path ) ) {
+foreach ( array( array( 'GET', '/source-proposals' ), array( 'POST', '/source-proposals/decide' ), array( 'POST', '/source-proposals/merge' ), array( 'POST', "/source-proposals/{$unknown}" ), array( 'POST', "/source-proposals/{$unknown}/split" ), array( 'GET', "/source-proposals/{$unknown}/cover" ) ) as list( $method, $path ) ) {
 	proposal_store_same( 401, $call( 'signed_out', $method, $path )->status, "signed out: {$method} {$path}" );
 	proposal_store_same( 403, $call( 'reader', $method, $path )->status, "a reader: {$method} {$path}" );
 }
-proposal_store_same( 5, count( $GLOBALS['routes'] ), 'five route templates' );
+proposal_store_same( 6, count( $GLOBALS['routes'] ), 'six route templates' );
 
 // Below the controller, the plugin's own rule decides who may change a proposal.
 $direct = static function ( int $actor ) use ( $db, $verify, $unknown, $matcher ): array {

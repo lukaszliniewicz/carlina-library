@@ -243,6 +243,29 @@ final class Free_Library_Source_Composition {
 	}
 
 	/**
+	 * Compose the reader of proposed covers when the database port is present.
+	 *
+	 * @return Free_Library_Source_Cover_Service|null
+	 */
+	public static function cover_service(): ?Free_Library_Source_Cover_Service {
+		global $wpdb;
+		if ( ! is_object( $wpdb ) || ! isset( $wpdb->prefix ) || ! is_string( $wpdb->prefix ) || '' === $wpdb->prefix ) {
+			return null;
+		}
+		if ( ! class_exists( 'Free_Library_Source_Cover_Service', false ) ) {
+			require_once dirname( __DIR__ ) . '/services/class-free-library-source-cover-service.php';
+		}
+		return new Free_Library_Source_Cover_Service(
+			$wpdb,
+			$wpdb->prefix,
+			self::source_registry(),
+			static function (): Free_Library_Source_Roots_Reader {
+				return self::roots_reader();
+			}
+		);
+	}
+
+	/**
 	 * Compose the analysis job handler with the supplied enqueue port.
 	 *
 	 * @param callable $enqueue             Callable enqueueing the next durable job command.
