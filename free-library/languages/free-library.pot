@@ -8035,20 +8035,20 @@ msgstr ""
 msgid "requires its own subtitles"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:547
+#: src/components/form/FileFormats.tsx:553
 #: src/components/form/RelatedMaterials.tsx:426
 msgid "Read from a folder on the server"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:560
+#: src/components/form/FileFormats.tsx:567
 msgid "YouTube ID or URL"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:610
+#: src/components/form/FileFormats.tsx:617
 msgid "Add dubbed video"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:611
+#: src/components/form/FileFormats.tsx:618
 msgid "Add File"
 msgstr ""
 
