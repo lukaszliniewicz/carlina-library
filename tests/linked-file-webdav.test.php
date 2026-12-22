@@ -330,6 +330,7 @@ $fixture                  = new Dav_Fixture();
 $fixture->server['files'] = array( 'shelf/other.pdf' => array() );
 $fixture->write();
 connector_same( 404, dav_send( $fixture )[0], 'The folder answers without the file.' );
+connector_same( 20, end( $GLOBALS['dav_transient_writes'] )[1], 'A file put back is found again soon.' );
 $fixture->server['files'] = array();
 $fixture->write();
 $GLOBALS['dav_transients'] = array();

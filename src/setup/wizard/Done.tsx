@@ -26,17 +26,26 @@ export function Done({
     const settings = useSettings();
     const canAdd = settings.can_manage_sources === true;
     const [preparing, setPreparing] = useState<SourceKind | null>(null);
+    const words: Record<SourceKind, string> = {
+        folder: __('Choose folders on this server', 'free-library'),
+        server: __('Connect your Nextcloud', 'free-library'),
+        bucket: __('Connect S3 storage', 'free-library'),
+    };
     if (preparing === 'folder') return <AllowFolders onCancel={() => setPreparing(null)} />;
-    if (preparing) return <AllowServers reason="no_key" onCancel={() => setPreparing(null)} />;
+    if (preparing) {
+        return (
+            <AllowServers
+                title={words[preparing]}
+                reason="no_key"
+                onCancel={() => setPreparing(null)}
+            />
+        );
+    }
     // The settings are at the front page of the site, where WordPress leads on from a page's number to its address.
     const home = settings.settings_url;
     const catalogue =
         home && pageId !== null ? addressWith(home, { page_id: String(pageId) }) : null;
     const sources = home && addressWith(home, { free_library_manage: '1', tab: 'sources' });
-    const words: Record<SourceKind, string> = {
-        folder: __('Choose folders on this server', 'free-library'),
-        server: __('Connect your Nextcloud', 'free-library'),
-    };
     return (
         <section aria-labelledby="fl-setup-done">
             <h2

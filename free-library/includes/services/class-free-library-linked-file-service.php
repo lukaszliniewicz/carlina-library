@@ -20,9 +20,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Free_Library_Linked_File_Service {
 	/** How long a content comparison is remembered. */
 	const VERDICT_SECONDS = 86400;
-	/** How long what a WebDAV server said of a file is taken as true; every range is still conditional. */
+	/** How long what another server said of a file is taken as true; every range is still conditional. */
 	const LOOK_SECONDS = 300;
-	/** The same where the content could not be compared. */
+	/** The same where the file is missing or its content could not be compared. */
 	const FAILED_LOOK_SECONDS = 20;
 	/** How long a verified source schema is trusted while its marker does not move. */
 	const SCHEMA_SECONDS = 300;
@@ -262,8 +262,8 @@ final class Free_Library_Linked_File_Service {
 			if ( 'unavailable' === $seen['state'] ) {
 				return $seen;
 			}
-			// A comparison that failed is tried again soon: the file may only have been locked for a moment.
-			set_transient( $memory, $seen, in_array( $seen['verdict'] ?? 'same', array( 'same', 'different' ), true ) ? self::LOOK_SECONDS : self::FAILED_LOOK_SECONDS );
+			// What may pass is asked again soon: a file that is not there may be put back, and one not compared was perhaps locked.
+			set_transient( $memory, $seen, in_array( $seen['verdict'] ?? null, array( 'same', 'different' ), true ) ? self::LOOK_SECONDS : self::FAILED_LOOK_SECONDS );
 		}
 		if ( 'missing' === $seen['state'] ) {
 			return array( 'state' => 'missing' );

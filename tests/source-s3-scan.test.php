@@ -241,6 +241,30 @@ connector_same(
 );
 connector_assert( $complete( $world->scans, $scan ), 'The marker at the end is passed too.' );
 
+// Forty pages of nothing but markers: a page of the scan asks 32 times at most, keeps its place, and the next goes on.
+$markers = new class() implements Free_Library_Source_HTTP_Port {
+	public int $asked = 0;
+	public function request( string $method, string $url, array $options = array() ): array {
+		++$this->asked;
+		parse_str( (string) parse_url( $url, PHP_URL_QUERY ), $fields );
+		$number = 1 + (int) substr( $fields['start-after'] ?? '', strlen( 'books/' ), 3 );
+		$key    = $number > 40 ? 'books/file' : sprintf( 'books/%03d/', $number );
+		$list   = '<ListBucketResult><IsTruncated>' . ( $number > 40 ? 'false' : 'true' ) . "</IsTruncated><KeyCount>1</KeyCount><Contents><Key>{$key}</Key><LastModified>2026-01-01T00:00:00.000Z</LastModified><ETag>\"e\"</ETag><Size>" . ( $number > 40 ? 1 : 0 ) . '</Size></Contents></ListBucketResult>';
+		file_put_contents( $options['to_file'], $list );
+		return array(
+			'state'   => 'answered',
+			'status'  => 200,
+			'headers' => array( 'content-type' => 'application/xml' ),
+		);
+	}
+};
+$world   = new Model_World( $tree );
+$scan    = $session( $world->scans, 'books' );
+$walker  = static fn(): Free_Library_S3_Scan_Enumerator => new Free_Library_S3_Scan_Enumerator( MODEL_SOURCE, 1, new Free_Library_S3_Client( 'http://127.0.0.1:1', 'eu-test-1', 'tree', 'path', 'AKIDTEST', 'secret', $markers ), $world->scans, 'books' );
+connector_same( array( 'ok', 32, array() ), array( $page( $walker(), $scan )['state'], $markers->asked, $observed() ), 'A page of the scan ends after 32 requests.' );
+connector_same( array( 'ok', 41, array( 'books/file' ) ), array( $page( $walker(), $scan )['state'], $markers->asked, $observed() ), 'The next goes on where it stood.' );
+connector_assert( $complete( $world->scans, $scan ), 'And comes to the end.' );
+
 $empty();
 $world = new Model_World( $tree );
 $scan  = $session( $world->scans, null );

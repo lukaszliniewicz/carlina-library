@@ -965,6 +965,7 @@ test('the end leads to the books somebody has, or says what the host has to allo
         await type('Short description', 'Novels.');
         await press('Continue');
         await pick('A Nextcloud');
+        await pick('S3 storage');
         await press('Continue');
         await press('Continue');
         await press('Continue');
@@ -972,8 +973,12 @@ test('the end leads to the books somebody has, or says what the host has to allo
         await press('Finish');
     };
     await finish();
-    await press('Connect your Nextcloud');
-    expect(host.querySelector('code')?.textContent).toContain('CARLINA_LIBRARY_SECRETS_KEY');
+    for (const connect of ['Connect your Nextcloud', 'Connect S3 storage']) {
+        await press(connect);
+        expect(host.querySelector('h2')?.textContent).toBe(connect);
+        expect(host.querySelector('code')?.textContent).toContain('CARLINA_LIBRARY_SECRETS_KEY');
+        await press('Back');
+    }
     await act(async () => root.unmount());
     root = createRoot(host);
     site = new Site();
