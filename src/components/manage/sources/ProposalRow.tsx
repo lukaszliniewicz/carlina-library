@@ -1,5 +1,5 @@
 /** One proposed work in the review list. */
-import { useState } from 'react';
+import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import FauxCover from '../../FauxCover';
 import type { Proposal } from './proposalsClient';

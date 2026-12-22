@@ -113,12 +113,16 @@ function cover_same( mixed $expected, mixed $actual, string $message ): void {
 	}
 }
 
-$root = realpath( sys_get_temp_dir() ) . '/fl-cover-' . bin2hex( random_bytes( 6 ) );
+// Temporary files of this run go to a folder of its own. PHP reads TMPDIR once, at the first use.
+$root = realpath( getenv( 'TMPDIR' ) ? getenv( 'TMPDIR' ) : '/tmp' ) . '/fl-cover-' . bin2hex( random_bytes( 6 ) );
 mkdir( $root . '/books', 0700, true );
+mkdir( $root . '/tmp', 0700 );
+putenv( "TMPDIR={$root}/tmp" );
 register_shutdown_function(
 	static function () use ( $root ): void {
 		array_map( 'unlink', (array) glob( $root . '/books/*' ) );
 		rmdir( $root . '/books' );
+		rmdir( $root . '/tmp' );
 		rmdir( $root );
 	}
 );
@@ -221,9 +225,7 @@ $image = $file( 'cover.jpg', $png );
 cover_same( 'image/png', $service->read( $of( $image ) )['mime'], 'the bytes name the format, not the file' );
 
 // The cover inside an EPUB, and an EPUB without one; neither leaves a file behind.
-$temporary = static fn(): array => (array) glob( sys_get_temp_dir() . '/free-library-*' );
-$before    = $temporary();
-$book      = $file( 'with.epub', $epub( $png ) );
+$book = $file( 'with.epub', $epub( $png ) );
 cover_same(
 	array(
 		'state'  => 'ok',
@@ -237,7 +239,7 @@ cover_same(
 );
 cover_same( $none, $service->read( $in( $file( 'without.epub', $epub( null ) ) ) ), 'an EPUB without a cover' );
 cover_same( $none, $service->read( $in( $file( 'broken.epub', 'PK not a book' ) ) ), 'a damaged EPUB' );
-cover_same( $before, $temporary(), 'no temporary file is left' );
+cover_same( array( "{$root}/tmp", array() ), array( sys_get_temp_dir(), glob( "{$root}/tmp/*" ) ), 'no temporary file is left' );
 
 // What may not be shown.
 cover_same( $none, $service->read( $row( null ) ), 'a work without a cover' );
