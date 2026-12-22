@@ -104,7 +104,7 @@ final class Proposal_Store_World {
 		$folder   = hash( 'sha256', false === $slash ? '' : substr( $locator, 0, $slash ) );
 		$metadata = null === $with['metadata'] ? 'NULL' : "'" . SQLite3::escapeString( json_encode( $with['metadata'] ) ) . "'";
 		$reason   = null === $with['reason'] ? 'NULL' : "'{$with['reason']}'";
-		$this->db->exec( "INSERT INTO wp_free_library_source_object_analyses (source_object_id, source_id, observation_revision, analyser_version, state, reason_code, attempts, scan_id, format, size_bytes, full_hash, metadata, folder_fingerprint, needs_grouping) VALUES ({$id}, {$with['source']}, 1, 1, '{$with['state']}', {$reason}, 1, 1, '{$with['format']}', {$with['size']}, '{$with['hash']}', {$metadata}, '{$folder}', {$with['flag']})" );
+		$this->db->exec( "INSERT INTO wp_free_library_source_object_analyses (source_object_id, source_id, observation_revision, analyser_version, state, reason_code, attempts, scan_id, format, size_bytes, full_hash, metadata, folder_fingerprint, needs_grouping) VALUES ({$id}, {$with['source']}, 1, " . Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION . ", '{$with['state']}', {$reason}, 1, 1, '{$with['format']}', {$with['size']}, '{$with['hash']}', {$metadata}, '{$folder}', {$with['flag']})" );
 	}
 
 	/**

@@ -98,7 +98,7 @@ analysis_store_same(
 	'a new object has no earlier analysis'
 );
 analysis_store_same(
-	array( 'state' => 'analysed', 'reason_code' => null, 'attempts' => 1, 'observation_revision' => 1, 'analyser_version' => 1, 'size_bytes' => 100, 'sample_fingerprint' => $sample, 'full_hash' => $full, 'format' => 'pdf' ),
+	array( 'state' => 'analysed', 'reason_code' => null, 'attempts' => 1, 'observation_revision' => 1, 'analyser_version' => Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION, 'size_bytes' => 100, 'sample_fingerprint' => $sample, 'full_hash' => $full, 'format' => 'pdf' ),
 	$listed[1]['previous'],
 	'a changed object carries its earlier analysis'
 );

@@ -13,6 +13,7 @@ foreach (
 	array(
 		'Free_Library_Bibliographic_Identifiers' => __DIR__ . '/class-free-library-bibliographic-identifiers.php',
 		'Free_Library_Title_Text'                => __DIR__ . '/class-free-library-title-text.php',
+		'Free_Library_Person_Name'               => __DIR__ . '/class-free-library-person-name.php',
 	) as $free_library_class => $free_library_file
 ) {
 	if ( ! class_exists( $free_library_class, false ) ) {
@@ -353,8 +354,15 @@ final class Free_Library_Source_Work_Grouper {
 		}
 		list( $fields, $origins ) = self::fields( array_merge( $calibre, $others, $books ) );
 		if ( ! isset( $fields['title'] ) ) {
-			$fields  = array( 'title' => $file_title ) + $fields;
-			$origins = array( 'title' => 'file_name' ) + $origins;
+			foreach ( self::from_name( $file_title, $fields['authors'] ?? array() ) as $field => $value ) {
+				if ( ! isset( $fields[ $field ] ) ) {
+					$fields[ $field ]  = $value;
+					$origins[ $field ] = 'file_name';
+				}
+			}
+			$order   = array_intersect_key( array_flip( self::FIELDS ), $fields );
+			$fields  = array_replace( $order, $fields );
+			$origins = array_replace( $order, $origins );
 		}
 
 		$cover = $work['images'] ? array( 'object_uuid' => $work['images'][0]['object_uuid'] ) : null;
@@ -397,13 +405,17 @@ final class Free_Library_Source_Work_Grouper {
 	/**
 	 * Take each field from the first source that has it: OPF, EPUB, PDF, the rest, the file name.
 	 *
-	 * ISBNs are collected from all of them.
+	 * ISBNs are collected from all of them. The year printed in a PDF goes before
+	 * one from an OPF or from the PDF's information, which often only say when the
+	 * file was made or added to a collection.
 	 *
 	 * @param list<array<string,mixed>> $sources OPF files, then books in their listed order.
 	 * @return array{0:array<string,mixed>,1:array<string,string>} Fields and their origins.
 	 */
 	private static function fields( array $sources ): array {
-		$values = array();
+		$values  = array();
+		$printed = null;
+		$made    = array_merge( array(), ...array_map( static fn( array $source ): array => $source['metadata']['file_dates'] ?? array(), $sources ) );
 		foreach ( $sources as $source ) {
 			$metadata = $source['metadata'] ?? array();
 			$isbns    = self::isbns( $metadata );
@@ -411,6 +423,12 @@ final class Free_Library_Source_Work_Grouper {
 				$values[] = array( 'isbn', $isbns, $metadata['origins']['isbn'] ?? $metadata['origins']['doi'] );
 			}
 			foreach ( self::FIELDS as $field ) {
+				if ( 'published' === $field && 'pdf_text' === ( $metadata['origins'][ $field ] ?? '' ) ) {
+					$printed ??= $metadata[ $field ];
+				}
+				if ( 'published' === $field && 'opf' === ( $metadata['origins'][ $field ] ?? '' ) && self::is_file_date( $metadata[ $field ], $made ) ) {
+					continue;
+				}
 				if ( 'isbn' !== $field && isset( $metadata[ $field ] ) ) {
 					$values[] = array( $field, $metadata[ $field ], $metadata['origins'][ $field ] );
 				}
@@ -436,6 +454,10 @@ final class Free_Library_Source_Work_Grouper {
 			$first[ $field ]   ??= $value;
 			$origins[ $field ] ??= $origin;
 		}
+		if ( null !== $printed && in_array( $origins['published'], array( 'opf', 'pdf_info' ), true ) ) {
+			$first['published']   = $printed;
+			$origins['published'] = 'pdf_text';
+		}
 		if ( $isbns ) {
 			$first['isbn'] = array_slice( array_values( array_unique( $isbns ) ), 0, self::MAX_ISBNS );
 		}
@@ -447,6 +469,109 @@ final class Free_Library_Source_Work_Grouper {
 			}
 		}
 		return array( $fields, array_replace( array_intersect_key( array_flip( self::FIELDS ), $fields ), $origins ) );
+	}
+
+	/**
+	 * Whether a sidecar's date is only the day a PDF was made.
+	 *
+	 * Calibre writes that where it knows no date of publication. The two may lie a
+	 * day apart, as each is in a time zone of its own.
+	 *
+	 * @param string   $date Date of the sidecar.
+	 * @param string[] $made Dates of the work's PDF files.
+	 * @return bool
+	 */
+	private static function is_file_date( string $date, array $made ): bool {
+		if ( 10 !== strlen( $date ) ) {
+			return false;
+		}
+		foreach ( $made as $day ) {
+			if ( abs( (int) strtotime( $date . ' UTC' ) - (int) strtotime( $day . ' UTC' ) ) <= 86400 ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Read a title, and where it says so an author and a year, from a file name.
+	 *
+	 * Calibre writes "Title - Author" and others "Author - Title". A side is the
+	 * author when the files name that person, or when it alone reads as names; a
+	 * name that leaves both possible stays whole.
+	 *
+	 * @param string                   $name  Title made from the file name.
+	 * @param list<array{name:string}> $known Authors that the files state.
+	 * @return array<string,mixed> Always "title"; "authors" and "published" when found.
+	 */
+	private static function from_name( string $name, array $known ): array {
+		$found = array();
+		// "-Publisher (Year)" or "(Year)". A hyphen in the first word of a part is that of a name or a compound.
+		if ( preg_match( '/^(.*?\S)\s*\(((?:1[4-9]|20)[0-9]{2})\)$/u', $name, $parts ) ) {
+			$name               = (string) preg_replace( '/^(.*?\s[-\x{2013}\x{2014}]\s+[^-()]*\S\s[^-()]*[^\s-])-(?=\p{Lu})[^-()]{2,60}(?:-\p{Lu}{2,}[^-()]{0,30})*$/u', '$1', $parts[1] );
+			$found['published'] = $parts[2];
+		}
+		$found['title'] = Free_Library_Title_Text::tidy( $name );
+		if ( '' === $found['title'] ) {
+			$found['title'] = $name;
+		}
+
+		$sides = preg_split( '/\s+[-\x{2013}\x{2014}]\s+/u', $found['title'] );
+		if ( count( $sides ) < 2 ) {
+			return $found;
+		}
+		$ends = array( 0, count( $sides ) - 1 );
+		foreach ( array( 'is_author', 'reads_as_names' ) as $test ) {
+			$hits = array();
+			foreach ( $ends as $end ) {
+				$names = 'is_author' === $test ? self::is_author( $sides[ $end ], $known ) : array() !== Free_Library_Person_Name::read( $sides[ $end ] );
+				if ( $names ) {
+					$hits[] = $end;
+				}
+			}
+			if ( count( $hits ) > 1 ) {
+				return $found;
+			}
+			if ( $hits ) {
+				$authors = array_map(
+					static fn( string $author ): array => array( 'name' => $author ),
+					Free_Library_Person_Name::read( $sides[ $hits[0] ] )
+				);
+				unset( $sides[ $hits[0] ] );
+				// One word in small letters, as in "Some Place - folder", is a label and not the title.
+				if ( 1 === preg_match( '/^\p{Ll}+$/u', implode( ' - ', $sides ) ) ) {
+					return $found;
+				}
+				$rest           = Free_Library_Title_Text::tidy( implode( ' - ', $sides ) );
+				$found['title'] = '' === $rest ? implode( ' - ', $sides ) : $rest;
+				if ( $authors ) {
+					$found['authors'] = $authors;
+				}
+				return $found;
+			}
+		}
+		return $found;
+	}
+
+	/**
+	 * Whether a part of a file name is one of the authors that the files state.
+	 *
+	 * @param string                   $side  Part of the name.
+	 * @param list<array{name:string}> $known Authors.
+	 * @return bool
+	 */
+	private static function is_author( string $side, array $known ): bool {
+		$words = static function ( string $text ): array {
+			return array_filter( explode( ' ', Free_Library_Title_Text::comparable( $text ) ), static fn( string $word ): bool => mb_strlen( $word ) > 1 );
+		};
+		$there = $words( $side );
+		foreach ( $known as $author ) {
+			$wanted = $words( $author['name'] );
+			if ( $wanted && count( array_intersect( $wanted, $there ) ) >= min( 2, count( $wanted ) ) && count( $there ) <= count( $wanted ) + 1 ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

@@ -16,6 +16,9 @@ foreach (
 		'Free_Library_Bounded_Native_Command'    => dirname( __DIR__ ) . '/services/class-free-library-bounded-native-command.php',
 		'Free_Library_PDF_Outline_Extractor'     => dirname( __DIR__ ) . '/services/class-free-library-pdf-outline-extractor.php',
 		'Free_Library_EPUB_Extractor'            => dirname( __DIR__ ) . '/services/class-free-library-epub-extractor.php',
+		'Free_Library_Person_Name'               => __DIR__ . '/class-free-library-person-name.php',
+		'Free_Library_Source_Page_Text'          => __DIR__ . '/class-free-library-source-page-text.php',
+		'Free_Library_Title_Text'                => __DIR__ . '/class-free-library-title-text.php',
 	) as $free_library_class => $free_library_file
 ) {
 	if ( ! class_exists( $free_library_class, false ) ) {
@@ -35,9 +38,11 @@ final class Free_Library_Source_File_Metadata {
 	const MAX_OPF_BYTES = Free_Library_EPUB_Extractor::MAX_XML_BYTES;
 	/** Most members an EPUB may list. */
 	const MAX_EPUB_MEMBERS = 10000;
+	/** First pages of a PDF whose text is read: title, copyright and what follows them. */
+	const PDF_TEXT_PAGES = 8;
 	/** Most text taken from a PDF. */
 	const MAX_PDF_TEXT_BYTES = 1048576;
-	/** PDF titles that name a document file, a page range or nothing at all. */
+	/** Titles that name a document file, a page range or nothing at all. */
 	const JUNK_TITLE = '/^(?:(?:untitled|sans titre|ohne titel|sin t[ií]tulo|senza titolo|bez tytu[łl]u|без имени|без названия)[\s_-]*[0-9]*|\(?microsoft (?:word|powerpoint|excel) - .*|.*\.(?:pdf|docx?|odt|rtf|tex|dvi|ps|eps|ai|cdr|indd|indb|fm|p65|pmd|pub|qxd|qxp|wpd|pages|pptx?|xlsx?|txt|html?|epub|djvu)\)?|.*[0-9]\.\.[0-9]+)$/iu';
 	/** Languages with a two-letter code, by their three-letter ones (ISO 639-2): a tag has to use the short code. */
 	const SHORT_LANGUAGES =
@@ -170,12 +175,12 @@ final class Free_Library_Source_File_Metadata {
 	 */
 	private static function from_package( array $package, string $origin ): array {
 		$metadata = array();
-		$metadata = self::put( $metadata, 'title', self::clean( $package['title'] ?? '', 500 ), $origin );
+		$metadata = self::put( $metadata, 'title', self::title( self::clean( $package['title'] ?? '', 500 ) ), $origin );
 
 		$authors = array();
 		$others  = array();
 		foreach ( $package['authors'] ?? array() as $author ) {
-			$name = self::clean( $author['name'] ?? '', 200 );
+			$name = Free_Library_Person_Name::natural( self::clean( $author['name'] ?? '', 200 ) );
 			if ( '' === $name || preg_match( self::NO_AUTHOR, $name ) ) {
 				continue;
 			}
@@ -259,16 +264,23 @@ final class Free_Library_Source_File_Metadata {
 
 		$fields = self::parse_info( $info['stdout'] );
 		// Publishers' systems leave their own markup in titles.
-		$title = self::clean( preg_replace( '~</?[a-z][^<>]{0,60}>~i', '', $fields['Title'] ?? '' ), 500 );
-		if ( self::is_leftover( $title ) || preg_match( self::JUNK_TITLE, $title ) ) {
-			$title = '';
-		}
+		$title   = self::title( self::clean( preg_replace( '~</?[a-z][^<>]{0,60}>~i', '', $fields['Title'] ?? '' ), 500 ) );
 		$authors = array();
 		foreach ( explode( ';', $fields['Author'] ?? '' ) as $name ) {
 			$name = self::clean( $name, 200 );
 			if ( '' !== $name && count( $authors ) < 50 && ! self::is_leftover( $name ) && ! preg_match( self::JUNK_AUTHOR, $name ) && ! preg_match( self::NO_AUTHOR, $name ) ) {
-				$authors[] = array( 'name' => $name );
+				$authors[] = array( 'name' => Free_Library_Person_Name::natural( $name ) );
 			}
+		}
+		// What the document says of itself is often left over from a template, so its pages are asked first.
+		$text      = $runner( array( $tools['pdftotext'], '-q', '-f', '1', '-l', (string) self::PDF_TEXT_PAGES, '-enc', 'UTF-8', $path, '-' ) );
+		$page_text = null !== $text && 0 === $text['exit_code'] ? self::valid_utf8( $text['stdout'] ) : '';
+		$seen      = Free_Library_Source_Page_Text::fold( $page_text );
+		if ( Free_Library_Source_Page_Text::can_check( $seen ) ) {
+			if ( '' !== $title && ! Free_Library_Source_Page_Text::shows( $seen, $title ) ) {
+				$title = '';
+			}
+			$authors = array_values( array_filter( $authors, static fn( array $author ): bool => Free_Library_Source_Page_Text::names( $seen, $author['name'] ) ) );
 		}
 		$metadata = array();
 		$metadata = self::put( $metadata, 'title', $title, 'pdf_info' );
@@ -279,14 +291,51 @@ final class Free_Library_Source_File_Metadata {
 			$metadata = self::put( $metadata, 'page_count', (int) $pages, 'pdf_info' );
 		}
 
-		// The identifiers are an extra: a file that gives no text keeps the rest.
-		$text = $runner( array( $tools['pdftotext'], '-q', '-f', '1', '-l', '5', '-enc', 'UTF-8', $path, '-' ) );
-		if ( null !== $text && 0 === $text['exit_code'] ) {
-			$found    = Free_Library_Bibliographic_Identifiers::find( $text['stdout'] );
+		// Not the book's date: the grouper knows by these a sidecar that repeats them as one.
+		$made = array();
+		foreach ( array( 'CreationDate', 'ModDate' ) as $field ) {
+			if ( preg_match( '/^\w{3} (\w{3}) +([0-9]{1,2}) [0-9:]+ ([0-9]{4})/', $fields[ $field ] ?? '', $parts ) ) {
+				$time = strtotime( "{$parts[2]} {$parts[1]} {$parts[3]} UTC" );
+				if ( false !== $time ) {
+					$made[] = gmdate( 'Y-m-d', $time );
+				}
+			}
+		}
+		$metadata = self::put( $metadata, 'file_dates', array_values( array_unique( $made ) ), 'pdf_info' );
+
+		// What the pages add is an extra: a file that gives no text keeps the rest.
+		if ( '' !== $page_text ) {
+			$found    = Free_Library_Bibliographic_Identifiers::find( $page_text );
 			$metadata = self::put( $metadata, 'isbn', array_slice( $found['isbn'], 0, 10 ), 'pdf_text' );
 			$metadata = self::put( $metadata, 'doi', $found['doi'][0] ?? '', 'pdf_text' );
+			$metadata = self::put( $metadata, 'language', Free_Library_Source_Page_Text::language( $page_text ), 'pdf_text' );
+			$metadata = self::put( $metadata, 'published', Free_Library_Source_Page_Text::year( $page_text, (int) gmdate( 'Y' ) + 1 ), 'pdf_text' );
 		}
 		return self::result( 'analysed', null, self::bounded( $metadata ) );
+	}
+
+	/**
+	 * Drop a title that a program left behind, and cut what was added to one.
+	 *
+	 * @param string $title Cleaned title.
+	 * @return string Empty when it is no title.
+	 */
+	private static function title( string $title ): string {
+		$title = Free_Library_Title_Text::tidy( $title );
+		return self::is_leftover( $title ) || preg_match( self::JUNK_TITLE, $title ) ? '' : $title;
+	}
+
+	/**
+	 * Replace bytes that are not UTF-8, which would empty every pattern match.
+	 *
+	 * @param string $text Any bytes.
+	 * @return string
+	 */
+	private static function valid_utf8( string $text ): string {
+		if ( 1 === preg_match( '//u', $text ) ) {
+			return $text;
+		}
+		return function_exists( 'mb_scrub' ) ? (string) mb_scrub( $text, 'UTF-8' ) : '';
 	}
 
 	/**
@@ -313,7 +362,7 @@ final class Free_Library_Source_File_Metadata {
 	private static function parse_info( string $output ): array {
 		$fields = array();
 		foreach ( explode( "\n", $output ) as $line ) {
-			if ( preg_match( '/^(Title|Subject|Author|Pages):[ \t]+(.*)$/s', $line, $matches ) && ( 'Pages' === $matches[1] || ! isset( $fields[ $matches[1] ] ) ) ) {
+			if ( preg_match( '/^(Title|Subject|Author|CreationDate|ModDate|Pages):[ \t]+(.*)$/s', $line, $matches ) && ( 'Pages' === $matches[1] || ! isset( $fields[ $matches[1] ] ) ) ) {
 				$fields[ $matches[1] ] = trim( $matches[2] );
 			}
 		}

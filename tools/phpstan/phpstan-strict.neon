@@ -322,6 +322,8 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-source-file-format.php
 		- ../../free-library/includes/core/class-free-library-source-file-reader.php
 		- ../../free-library/includes/core/class-free-library-source-file-metadata.php
+		- ../../free-library/includes/core/class-free-library-person-name.php
+		- ../../free-library/includes/core/class-free-library-source-page-text.php
 		- ../../free-library/includes/core/class-free-library-title-text.php
 		- ../../free-library/includes/core/class-free-library-source-work-grouper.php
 		- ../../free-library/includes/core/trait-free-library-source-store.php

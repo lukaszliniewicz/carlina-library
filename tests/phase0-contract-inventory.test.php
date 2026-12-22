@@ -7627,6 +7627,8 @@ $source_registry_bootstrap_files = array(
 	'class-free-library-bibliographic-identifiers.php',
 	'class-free-library-source-file-format.php',
 	'class-free-library-source-file-reader.php',
+	'class-free-library-person-name.php',
+	'class-free-library-source-page-text.php',
 	'class-free-library-source-file-metadata.php',
 	'class-free-library-title-text.php',
 	'class-free-library-source-work-grouper.php',

@@ -288,6 +288,17 @@ grouper_assert_same( array( 'article', 'Some Paper', 'file_name' ), array( $work
 $works = grouper_group( array( grouper_file( 'c.pdf', array( 'doi' => '10.1007/978-0-306-40615-7' ) ) ) );
 grouper_assert_same( array( 'book', array( '9780306406157' ), 'pdf_info' ), array( $works[0]['item_type'], $works[0]['fields']['isbn'], $works[0]['origins']['isbn'] ), 'An ISBN inside a DOI counts.' );
 grouper_assert_same( null, grouper_group( array( grouper_file( 'c.pdf' ) ) )[0]['item_type'], 'Nothing to go by.' );
+foreach ( array(
+	'2018-07-20' => null,
+	'2018-07-21' => null,
+	'2018-07-22' => '2018-07-22',
+	'2018'       => '2018',
+	'1960-01-01' => '1960-01-01',
+) as $given => $kept ) {
+	$works = grouper_group( array( grouper_file( 'c.pdf', array( 'file_dates' => array( '2018-07-20', '2019-01-05' ) ) ), grouper_file( 'c.opf', array( 'title' => 'T', 'published' => (string) $given ) ) ) );
+	grouper_assert_same( $kept, $works[0]['fields']['published'] ?? null, "A sidecar's date that is the PDF's own says nothing of the book: {$given}" );
+	grouper_assert_same( false, isset( $works[0]['fields']['file_dates'] ), 'The dates of the file are no field of the work.' );
+}
 $many = array();
 for ( $index = 0; $index < 12; $index++ ) {
 	$base   = '978000000' . str_pad( (string) $index, 3, '0', STR_PAD_LEFT );
@@ -334,6 +345,53 @@ grouper_assert_same( array( $image( 'x.jpg' ), array( 'y.opf' ) ), array( $works
 grouper_assert_same( 'a.pdf+b.pdf', grouper_shape( grouper_group( array_slice( $files, 0, 2 ), array( array( 'a.pdf', 'b.pdf' ) ) ) ), 'One format twice is allowed there.' );
 
 grouper_assert_same( 'a.pdf+b.pdf | c.pdf', grouper_shape( grouper_group( array_map( 'grouper_file', array( 'a.pdf', 'b.pdf', 'c.pdf' ) ), array( array( 'b.pdf', 'c.pdf' ), array( 'a.pdf', 'b.pdf' ) ) ) ), 'A file listed twice stays in one group.' );
+
+// An author, a title and a year in a file name, where no file states a title.
+foreach (
+	array(
+		'Ann Author - The Long Road.pdf'                      => array( 'The Long Road', 'Ann Author', null ),
+		'The Long Road - Ann Author.pdf'                      => array( 'The Long Road', 'Ann Author', null ),
+		'Author, Ann - Hamlet.pdf'                            => array( 'Hamlet', 'Ann Author', null ),
+		'W. Congreve – Hamlet.pdf'                             => array( 'Hamlet', 'W. Congreve', null ),
+		'A.Author — Hamlet.pdf'                               => array( 'Hamlet', 'A. Author', null ),
+		'Ann Author & Bo Writer - The Long Road.pdf'          => array( 'The Long Road', 'Ann Author; Bo Writer', null ),
+		'Ann Author - The Long Road-Penguin Books (1999).pdf' => array( 'The Long Road', 'Ann Author', '1999' ),
+		'Ann Author - The Long Road-ACME-PRESS (1999).pdf'    => array( 'The Long Road', 'Ann Author', '1999' ),
+		'The Long Road - Jean-Paul Writer (1950).pdf'         => array( 'The Long Road', 'Jean-Paul Writer', '1950' ),
+		'On Self-Reliance (1841).pdf'                         => array( 'On Self-Reliance', null, '1841' ),
+		'Ann Author - The Long Road (trans. Bo Writer).pdf'   => array( 'The Long Road', 'Ann Author', null ),
+		'Ann Author - Winter Light.pdf'                       => array( 'Ann Author - Winter Light', null, null ),
+		'The Long Road - The Short Way.pdf'                   => array( 'The Long Road - The Short Way', null, null ),
+		'Some Place - folder.pdf'                             => array( 'Some Place - folder', null, null ),
+		'Sophocles - Antigone.pdf'                            => array( 'Sophocles - Antigone', null, null ),
+		'Ann Author-The Long Road.pdf'                        => array( 'Ann Author-The Long Road', null, null ),
+		'1984.pdf'                                            => array( '1984', null, null ),
+	) as $name => $expected
+) {
+	$work = grouper_group( array( grouper_file( (string) $name ) ) )[0];
+	grouper_assert_same(
+		$expected,
+		array( $work['fields']['title'], isset( $work['fields']['authors'] ) ? implode( '; ', array_column( $work['fields']['authors'], 'name' ) ) : null, $work['fields']['published'] ?? null ),
+		"Read from {$name}."
+	);
+	grouper_assert_same( array( 'file_name' ), array_values( array_unique( $work['origins'] ) ), "All of it from the name: {$name}." );
+}
+$named = static function ( string $name, array $metadata ): array {
+	return grouper_group( array( grouper_file( $name, $metadata ) ) )[0];
+};
+$work  = $named( 'Winter Light - Ann Author.pdf', array( 'authors' => array( array( 'name' => 'Ann Author' ) ) ) );
+grouper_assert_same( array( 'Winter Light', 'pdf_info' ), array( $work['fields']['title'], $work['origins']['authors'] ), 'The author a file states settles which side is the title.' );
+grouper_assert_same( 'Antigone', $named( 'Sophocles - Antigone.pdf', array( 'authors' => array( array( 'name' => 'Sophocles' ) ) ) )['fields']['title'], 'Also for a name of one word.' );
+$work = $named( 'Ann Author - The Long Road.pdf', array( 'title' => 'Stated' ) );
+grouper_assert_same( array( 'Stated', false ), array( $work['fields']['title'], isset( $work['fields']['authors'] ) ), 'A name is read only where no title is stated.' );
+
+// The year printed in a PDF goes before what says when a file was made.
+$printed                         = grouper_file( 'a.pdf', array( 'published' => '1975' ) );
+$printed['metadata']['origins']  = array( 'published' => 'pdf_text' );
+foreach ( array( 'metadata.opf' => array( '1975', 'pdf_text' ), 'a.epub' => array( '2019-05-04', 'epub' ) ) as $other => $expected ) {
+	$work = grouper_group( array( $printed, grouper_file( $other, array( 'published' => '2019-05-04' ) ) ) )[0];
+	grouper_assert_same( $expected, array( $work['fields']['published'], $work['origins']['published'] ), "Against {$other}." );
+}
 
 // Scale.
 $files = array();
