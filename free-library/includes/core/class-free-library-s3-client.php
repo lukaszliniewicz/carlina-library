@@ -557,8 +557,11 @@ final class Free_Library_S3_Client {
 					return $this->result( 'malformed', 'prefix_ignored' );
 				}
 			}
-			if ( ! $level && array() !== $page['prefixes'] ) {
-				return $this->result( 'malformed', 'bad_listing' );
+			// A folder is told by its slash, which is taken off later.
+			foreach ( $page['prefixes'] as $item ) {
+				if ( ! $level || ! str_ends_with( $item['key'], '/' ) ) {
+					return $this->result( 'malformed', 'bad_listing' );
+				}
 			}
 			return $page;
 		} finally {

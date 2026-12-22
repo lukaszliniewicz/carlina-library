@@ -198,6 +198,7 @@ foreach ( array( $page( 'endless-body' ), $folder( 'endless-body' ) ) as $answer
 connector_same( array( 'state' => 'busy', 'retry_after' => 30 ), $page( 'busy' )[0], 'SlowDown waits as told.' );
 connector_same( array( 'state' => 'no_bucket' ), $folder( 'gone' )[0], 'NoSuchBucket.' );
 connector_same( 'bad_listing', $page( 'grouped' )[0]['reason'], 'Folders where none were asked for would hide files.' );
+connector_same( 'bad_listing', $folder( 'bare-folder' )[0]['reason'], 'A folder without its slash.' );
 connector_same( 'delimiter_ignored', $folder( 'flat' )[0]['reason'], 'And files of a deeper level where one level was asked for.' );
 connector_same( 'truncated', $folder( 'no-token' )[0]['reason'], 'One level goes on only with a token.' );
 $before = substr_count( $logged(), 'prefix=same-token' );

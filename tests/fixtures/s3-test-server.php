@@ -139,6 +139,8 @@ if ( 'GET' === $method && isset( $query['list-type'] ) ) {
 			return $result( $item( $prefix . 'sub/a', 1 ) );
 		case 'grouped':
 			return $result( '<CommonPrefixes><Prefix>' . $prefix . 'sub/</Prefix></CommonPrefixes>' );
+		case 'bare-folder':
+			return $result( '<CommonPrefixes><Prefix>' . $prefix . 'sub</Prefix></CommonPrefixes>' );
 		case 'keyless':
 			return $result( '<Contents><Size>1</Size></Contents>' );
 		case 'unencoded':
