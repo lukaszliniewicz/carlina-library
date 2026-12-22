@@ -279,9 +279,10 @@ test('a row tells what is known and what to be careful about', async () => {
         work(2, { title_from_file_name: true }),
         work(3, { copy_of: { name: 'b.epub', folder: 'Old', source: 'Disk' } }),
         work(4, { copy_of: { item: { hidden: true } }, version_of: { hidden: true } }),
+        work(5, { folder: null, copy_of: { name: 'b.epub', folder: null } }),
     ]);
     await show(server);
-    const [first, second, third, fourth] = [...host.querySelectorAll('li')].map(
+    const [first, second, third, fourth, fifth] = [...host.querySelectorAll('li')].map(
         (each) => each.textContent,
     );
     expect(first).toContain('Ursula K. Le Guin, 1974, English');
@@ -293,6 +294,8 @@ test('a row tells what is known and what to be careful about', async () => {
     expect(second).toContain('Title taken from the file name');
     expect(third).toContain('The same file as b.epub in Disk/Old');
     expect(fourth).toContain('The same file belongs to an item you may not open');
+    expect(fifth).toContain('EPUB 1.2 MB in Books');
+    expect(fifth).toContain('The same file as b.epub in Books');
     expect(host.querySelector('a[href="/item/7"]')?.getAttribute('target')).toBe('_blank');
 });
 

@@ -93,7 +93,8 @@ export function remarks(row: Proposal): { key: string; line: ReactNode }[] {
                 /* translators: 1: file name, 2: folder. */
                 __('The same file as %1$s in %2$s', 'free-library'),
                 row.copy_of.name,
-                [row.copy_of.source, row.copy_of.folder].filter(Boolean).join('/'),
+                [row.copy_of.source, row.copy_of.folder].filter(Boolean).join('/') ||
+                    row.source.label,
             ),
         });
     row.matches.forEach((match, index) =>

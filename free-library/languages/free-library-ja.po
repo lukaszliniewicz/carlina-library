@@ -17656,3 +17656,7 @@ msgstr ""
 msgid "Review %s work"
 msgid_plural "Review %s works"
 msgstr[0] ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:627
+msgid "This is saved, but the list could not be read again. Reload the page."
+msgstr ""
