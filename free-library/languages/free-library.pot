@@ -1693,7 +1693,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:997
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:2025
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:2047
-#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:2339
+#: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:2344
 msgid "Invalid author slug."
 msgstr ""
 
@@ -1772,7 +1772,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-highlights-controller.php:181
 #: free-library/includes/rest-api/class-free-library-rest-item-files-controller.php:226
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:894
-#: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:651
+#: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:658
 #: free-library/includes/rest-api/class-free-library-rest-settings-controller.php:90
 #: free-library/includes/rest-api/class-free-library-rest-setup-controller.php:316
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:468
@@ -2978,35 +2978,35 @@ msgstr ""
 msgid "The author search could not be completed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:415
-#: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:420
-#: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:424
+#: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:422
+#: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:427
+#: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:431
 msgid "Provide valid item search parameters."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:434
+#: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:441
 msgid "The item search could not be completed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:656
+#: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:663
 msgid "Please provide an ISBN."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:716
+#: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:723
 msgid "Book data fetched successfully!"
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:734
-#: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:748
+#: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:741
+#: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:755
 #: free-library/includes/services/class-free-library-book-metadata-service.php:52
 msgid "Please provide a search term."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:741
+#: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:748
 msgid "The page parameter is invalid."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:1062
+#: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:1069
 msgid "The article lookup could not be completed."
 msgstr ""
 
