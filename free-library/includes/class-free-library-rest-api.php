@@ -82,6 +82,7 @@ class Free_Library_REST_API {
 			'Free_Library_REST_TOCs_Controller',
 			'Free_Library_REST_Navigation_Controller',
 			'Free_Library_REST_Highlights_Controller',
+			'Free_Library_REST_Sources_Controller',
 			'Free_Library_REST_Document_Resource_Controller',
 			'Free_Library_MCP_Server',
 		);

@@ -268,3 +268,5 @@ decision changes.
 - [ADR-0177: Analysing the files of a scanned source](0177-source-file-analysis.md): one analysis row per source object, found waiting by its observation revision, with XXH128 fingerprints, bounded parsing inside the job and a crashing file passed over after two runs.
 
 - [ADR-0178: Grouping scanned files into works and matching them with the catalogue](0178-grouping-and-matching.md): files are grouped folder by folder into proposals a person decides on, matched by ISBN, DOI or title and author, and a folder is grouped again when its proposals no longer describe it.
+
+- [ADR-0179: Setting up sources from the library](0179-source-setup-from-the-library.md): amends ADR-0026 so that an administrator may apply the source schema through a confirmed REST request.

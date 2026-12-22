@@ -315,16 +315,36 @@ final class Free_Library_Local_Mount_Allowlist {
 	 * Report whether two source folders are the same or one lies inside the
 	 * other. Two sources may not overlap, or one file would belong to both.
 	 *
-	 * Roots can overlap too, so locations are compared and not aliases.
-	 *
 	 * @param array<string,mixed> $left  Source configuration: mount_alias and optional folder.
 	 * @param array<string,mixed> $right Source configuration: mount_alias and optional folder.
 	 * @return bool
 	 */
 	public function folders_overlap( array $left, array $right ): bool {
+		return null !== $this->folder_relation( $left, $right );
+	}
+
+	/**
+	 * Say how one source folder lies to another.
+	 *
+	 * Roots can overlap too, so locations are compared and not aliases.
+	 *
+	 * @param array<string,mixed> $left  Source configuration: mount_alias and optional folder.
+	 * @param array<string,mixed> $right Source configuration: mount_alias and optional folder.
+	 * @return string|null `same`, or that the left one is `inside` the right one or `contains` it; null when apart.
+	 */
+	public function folder_relation( array $left, array $right ): ?string {
 		$left_path  = $this->folder_location( $left );
 		$right_path = $this->folder_location( $right );
-		return null !== $left_path && null !== $right_path && ( self::contained( $left_path, $right_path ) || self::contained( $right_path, $left_path ) );
+		if ( null === $left_path || null === $right_path ) {
+			return null;
+		}
+		if ( $left_path === $right_path ) {
+			return 'same';
+		}
+		if ( self::contained( $right_path, $left_path ) ) {
+			return 'inside';
+		}
+		return self::contained( $left_path, $right_path ) ? 'contains' : null;
 	}
 
 	/**

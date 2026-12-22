@@ -270,7 +270,8 @@ wp free-library sources status <source-id>
 wp --user=<account> free-library sources cancel <source-id>
 ```
 
-`scan` records which files a folder holds, or joins the scan already open for
+The account needs the right to manage sources (`free_library_manage_sources`),
+which administrators have. `scan` records which files a folder holds, or joins the scan already open for
 it, and wakes the background job runner. On a host without a working WP-Cron,
 run `wp free-library jobs work` after it. A completed scan is followed by
 analysis, in the same background jobs: each new or changed file is read for its
@@ -280,6 +281,12 @@ each folder are grouped into works and compared with the catalogue; `status`
 counts the resulting proposals: new works, works the catalogue seems to have,
 new files for an item, and copies. `cancel` ends an open scan. None of this
 changes the files or adds anything to the catalogue yet.
+
+Once `CARLINA_LIBRARY_SOURCE_ROOTS` is defined, Library Management has a
+Sources tab for the same work: an administrator creates the tables there and
+adds a folder, and whoever may manage sources can scan, stop, pause and resume.
+It uses the REST routes under `free-library/v1/sources`; see the
+[API reference](free-library/API_REFERENCE.md).
 
 ## Licence
 

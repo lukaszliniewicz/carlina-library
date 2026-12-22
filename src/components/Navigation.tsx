@@ -66,7 +66,7 @@ const Navigation = ({ embedded = false }: { embedded?: boolean }) => {
                       active: pathname === '/manage',
                   },
               ]
-            : settings.translation_review?.access
+            : settings.translation_review?.access || settings.can_manage_sources
               ? [
                     {
                         to: '/manage',

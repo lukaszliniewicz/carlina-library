@@ -1,0 +1,184 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Stateful fakes of the ports of the source service, shared by its tests.
+ */
+
+require_once dirname(__DIR__, 2) . '/free-library/includes/core/class-free-library-source-canonical-json.php';
+require_once dirname(__DIR__, 2) . '/free-library/includes/core/class-free-library-source-roots-reader.php';
+require_once dirname(__DIR__, 2) . '/free-library/includes/core/class-free-library-local-mount-allowlist.php';
+require_once dirname(__DIR__, 2) . '/free-library/includes/core/interface-free-library-catalogue-source.php';
+require_once dirname(__DIR__, 2) . '/free-library/includes/core/class-free-library-local-mount-source.php';
+require_once dirname(__DIR__, 2) . '/free-library/includes/core/class-free-library-local-mount-scan-enumerator.php';
+require_once dirname(__DIR__, 2) . '/free-library/includes/core/class-free-library-source-scan-store.php';
+require_once dirname(__DIR__, 2) . '/free-library/includes/core/interface-free-library-durable-job-handler.php';
+require_once dirname(__DIR__, 2) . '/free-library/includes/core/class-free-library-source-discovery-job-handler.php';
+require_once dirname(__DIR__, 2) . '/free-library/includes/services/class-free-library-source-service.php';
+
+/** Pause the running fiber, so that a second caller can arrive in the middle. */
+function source_fake_yield(string $point): void {
+    if (($GLOBALS['source_fake_yield_at'] ?? '') === $point && null !== Fiber::getCurrent()) {
+        $GLOBALS['source_fake_yield_at'] = '';
+        Fiber::suspend();
+    }
+}
+
+/** A lock that holds for one caller at a time; a second fiber waits. */
+final class Source_Fake_Lock {
+    public bool $held = false;
+    public bool $refuse = false;
+    public int $releases = 0;
+
+    public function __invoke(): ?callable {
+        while ($this->held && null !== Fiber::getCurrent()) {
+            Fiber::suspend();
+        }
+        if ($this->held || $this->refuse) {
+            return null;
+        }
+        $this->held = true;
+        return function (): void {
+            $this->held = false;
+            ++$this->releases;
+        };
+    }
+}
+
+final class Source_Fake_Registry {
+    /** @var array<string,array<string,mixed>> */
+    public array $sources = array();
+    public bool $broken = false;
+    public string $unreadable = '';
+    public array $updates = array();
+
+    public function create(array $command): array {
+        source_fake_yield('create');
+        $id = sprintf('123e4567-e89b-42d3-a456-%012d', count($this->sources) + 1);
+        $this->sources[$id] = array(
+            'source' => array('source_id' => $id, 'source_type' => 'local_mount', 'label' => $command['label'], 'enabled' => $command['enabled'], 'configuration_generation' => 1, 'readiness' => array()),
+            'configuration' => $command['configuration'],
+            'revision' => 1,
+        );
+        return array('state' => 'ok', 'reason_code' => 'accepted', 'source' => $this->sources[$id]['source']);
+    }
+
+    public function list_sources(array $command): array {
+        if ($this->broken) {
+            return array('state' => 'unavailable', 'reason_code' => 'database_unavailable');
+        }
+        return array('state' => 'ok', 'reason_code' => 'accepted', 'sources' => array_values(array_column($this->sources, 'source')));
+    }
+
+    public function read_configuration(array $command): array {
+        $entry = $this->sources[$command['source_id']] ?? null;
+        return null === $entry || $this->unreadable === $command['source_id']
+            ? array('state' => 'failed', 'reason_code' => 'source_not_found', 'source' => null)
+            : array('state' => 'ok', 'reason_code' => 'accepted') + $entry;
+    }
+
+    public function update(array $command): array {
+        $this->updates[] = $command;
+        $entry = &$this->sources[$command['source_id']];
+        if ($command['expected_revision'] !== $entry['revision']) {
+            return array('state' => 'conflict', 'reason_code' => 'conflict');
+        }
+        ++$entry['revision'];
+        ++$entry['source']['configuration_generation'];
+        $entry['source']['enabled'] = $command['enabled'];
+        return array('state' => 'ok', 'reason_code' => 'accepted', 'source' => $entry['source']);
+    }
+}
+
+final class Source_Fake_Scan_Store {
+    /** @var array<int,array<string,mixed>> Oldest first. */
+    public array $sessions = array();
+
+    public function open_sessions(array $request): array {
+        $open = array_values(array_filter($this->of($request['source_uuid']), static fn(array $s): bool => in_array($s['lifecycle_state'], array('prepared', 'active'), true)));
+        return array('state' => 'ok', 'reason_code' => 'accepted', 'sessions' => $open);
+    }
+
+    public function source_sessions(array $request): array {
+        $newest = array_reverse($this->of($request['source_uuid']));
+        return array('state' => 'ok', 'reason_code' => 'accepted', 'sessions' => array_slice($newest, 0, $request['limit']), 'latest_completed_at' => null);
+    }
+
+    public function create_session(array $request): array {
+        source_fake_yield('create_session');
+        $session = $this->add($request['source_uuid'], 'prepared', array(), $request['source_configuration_generation'], $request['scan_ref']);
+        return array('state' => 'ok', 'reason_code' => 'accepted', 'session' => $session);
+    }
+
+    public function fail_session(array $request): array {
+        foreach ($this->sessions as &$session) {
+            if ($session['scan_ref'] === $request['scan_ref']) {
+                $session['lifecycle_state'] = 'failed';
+                ++$session['revision'];
+                return array('state' => 'ok', 'reason_code' => 'accepted', 'session' => $session);
+            }
+        }
+        return array('state' => 'failed', 'reason_code' => 'not_found');
+    }
+
+    public function add(string $source, string $lifecycle, array $counts = array(), int $generation = 1, ?string $ref = null): array {
+        $session = array(
+            'scan_ref' => $ref ?? 'scan_v1_fake' . str_pad((string) count($this->sessions), 8, '0', STR_PAD_LEFT),
+            'source_uuid' => $source,
+            'source_configuration_generation' => $generation,
+            'lifecycle_state' => $lifecycle,
+            'revision' => 1,
+            'cursor_fingerprint' => str_repeat('a', 64),
+            'counts' => $counts + array('examined_count' => 0, 'observed_count' => 0, 'finding_count' => 0),
+            'created_at' => '2026-12-22 06:00:00',
+            'updated_at' => '2026-12-22 06:15:00',
+            'completed_at' => in_array($lifecycle, array('completed', 'failed'), true) ? '2026-12-22 06:15:00' : null,
+        );
+        $this->sessions[] = $session;
+        return $session;
+    }
+
+    private function of(string $source): array {
+        return array_values(array_filter($this->sessions, static fn(array $s): bool => $s['source_uuid'] === $source));
+    }
+}
+
+final class Source_Fake_Job_Store {
+    /** @var array<string,bool> Keyed by kind and source. */
+    public array $pending = array();
+    public array $enqueued = array();
+
+    public function earliest_pending(array $request): array {
+        $pending = isset($this->pending[$request['kinds'][0] . '|' . $request['source_id']]);
+        return array('state' => 'ok', 'reason_code' => 'accepted', 'available_at' => $pending ? '2026-12-22 06:00:00' : null);
+    }
+
+    public function enqueue(array $command): array {
+        $this->enqueued[] = $command;
+        $this->pending[$command['kind'] . '|' . $command['source_id']] = true;
+        return array('state' => 'ok', 'reason_code' => 'accepted');
+    }
+}
+
+final class Source_Fake_Proposal_Store {
+    /** @var array<string,array<string,int>> */
+    public array $counts = array();
+
+    public function counts(array $request): array {
+        return array('state' => 'ok', 'reason_code' => 'accepted', 'counts' => ($this->counts[$request['source_uuid']] ?? array()) + array('new_work' => 0, 'known_work' => 0, 'new_version' => 0, 'duplicate_file' => 0, 'deferred' => 0, 'folders_waiting' => 0));
+    }
+}
+
+final class Source_Fake_Analysis_Store {
+    /** @var array<string,array<string,int>> */
+    public array $counts = array();
+    /** Counts of the next answer only, or null. */
+    public ?array $once = null;
+
+    public function counts(array $request): array {
+        $counts = $this->once ?? $this->counts;
+        $this->once = null;
+        return array('state' => 'ok', 'reason_code' => 'accepted', 'counts' => $counts[$request['source_uuid']] ?? array('waiting' => 0, 'analysed' => 0, 'unsupported' => 0, 'failed' => 0));
+    }
+}

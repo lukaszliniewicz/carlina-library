@@ -3659,6 +3659,11 @@ $expected_authorization_route_controllers = array(
 		'path'   => 'free-library/includes/rest-api/class-free-library-rest-catalogue-export-controller.php',
 		'anchor' => 'Free_Library_REST_Catalogue_Export_Controller::register_routes',
 	),
+	array(
+		'class'  => 'Free_Library_REST_Sources_Controller',
+		'path'   => 'free-library/includes/rest-api/class-free-library-rest-sources-controller.php',
+		'anchor' => 'Free_Library_REST_Sources_Controller::register_routes',
+	),
 );
 phase0_contract_inventory_assert( $expected_authorization_route_controllers === $authorization_route_ownership['scope']['controllers'], 'REST authorization-route ownership must match the current bounded controller set.' );
 $expected_deferred_rest_controller_classes = array();
@@ -3867,7 +3872,7 @@ $source_runtime_hook_dynamic_expressions = array();
 $source_runtime_hook_records             = phase0_contract_inventory_runtime_hook_records_from_source( $source_runtime_hook_dynamic_expressions );
 $source_runtime_hook_descriptors         = phase0_contract_inventory_runtime_hook_descriptors( $source_runtime_hook_records, 'Source runtime-hook ownership' );
 phase0_contract_inventory_assert( $source_runtime_hook_descriptors === $inventory_runtime_hook_descriptors, 'Exact runtime-hook inventory records must match every scoped source registration.' );
-phase0_contract_inventory_assert( 112 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 112.' );
+phase0_contract_inventory_assert( 113 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 113.' );
 $runtime_hook_counts = array_count_values(
 	array_map(
 		static function ( $record ) {
@@ -3882,9 +3887,9 @@ phase0_contract_inventory_assert(
 		'action'       => 64,
 		'activation'   => 1,
 		'deactivation' => 1,
-		'filter'       => 46,
+		'filter'       => 47,
 	) === $runtime_hook_counts,
-	'First-party runtime-hook registrations must retain exactly 64 actions, 46 filters, one activation hook, and one deactivation hook.'
+	'First-party runtime-hook registrations must retain exactly 64 actions, 47 filters, one activation hook, and one deactivation hook.'
 );
 $processing_memory_hooks = array_values(
 	array_filter(
@@ -6211,8 +6216,8 @@ phase0_contract_inventory_assert( 0 === preg_match( '/\\b(?:add_role|remove_role
 phase0_contract_inventory_assert( '' !== $role_capability_source, 'The inventoried setup role-capability boundary must exist.' );
 phase0_contract_inventory_assert( 0 === preg_match( '/\\b(?:add_cap|remove_cap)\\s*\\(/', str_replace( $role_capability_source, '', $production_source ) ), 'Capability writes must remain isolated to the reviewed setup-adoption boundary.' );
 phase0_contract_inventory_assert( false !== strpos( $role_capability_source, '$role->add_cap( $capability, $grant )' ) && false !== strpos( $role_capability_source, '$role->remove_cap( $capability )' ), 'The setup-adoption boundary must retain only its bounded selected-capability add/restore calls.' );
-preg_match_all( "/\\bcurrent_user_can\\s*\\(\\s*'([a-z_]+)'/", $production_source, $capability_matches );
-phase0_contract_inventory_assert( phase0_contract_inventory_sorted_unique( $capability_matches[1] ) === phase0_contract_inventory_sorted_unique( $inventory['capabilities']['known_wordpress_capability_strings'] ), 'Capability inventory must match literal current_user_can checks.' );
+preg_match_all( "/\\b(?:current_user_can\\s*\\(|user_can\\s*\\(\\s*\\$[a-z_]+,)\\s*'([a-z_]+)'/", $production_source, $capability_matches );
+phase0_contract_inventory_assert( phase0_contract_inventory_sorted_unique( $capability_matches[1] ) === phase0_contract_inventory_sorted_unique( $inventory['capabilities']['known_wordpress_capability_strings'] ), 'Capability inventory must match literal capability checks.' );
 
 phase0_contract_inventory_assert( $inventory['storage_and_source_types']['item_and_version_source_types'] === array_values( array_unique( $inventory['storage_and_source_types']['item_and_version_source_types'] ) ), 'Storage/source types must be unique.' );
 phase0_contract_inventory_assert( $inventory['storage_and_source_types']['video_stream_provider_values'] === array( 'youtube', 'original_file' ), 'Stream-provider inventory must preserve the legacy closed vocabulary.' );
@@ -6634,9 +6639,16 @@ phase0_contract_inventory_assert(
 				'composition'            => array(
 					'path'                  => 'free-library/includes/core/class-free-library-source-composition.php',
 					'anchor'                => 'Free_Library_Source_Composition',
-					'runtime_instantiation' => 'lazy_cli_and_runner_trigger_factories_only',
+					'runtime_instantiation' => 'lazy_cli_rest_and_runner_trigger_factories_only',
 				),
-				'runtime_instantiation'  => 'lazy_cli_and_runner_trigger_composition_only',
+				'source_service'         => array(
+					'path'                  => 'free-library/includes/services/class-free-library-source-service.php',
+					'anchor'                => 'Free_Library_Source_Service',
+					'callers'               => 'wp_cli_sources_commands_and_rest_sources_routes',
+					'check_then_write'      => 'add_and_scan_under_one_named_site_lock',
+					'runtime_instantiation' => 'lazy_cli_command_and_rest_route_registration_only',
+				),
+				'runtime_instantiation'  => 'lazy_cli_rest_and_runner_trigger_composition_only',
 				'handler_registration'   => 'source_discovery_v1_source_analysis_v1_and_source_matching_v1_through_runner_trigger_handler_factories',
 				'transport_writers'      => array(),
 			),
@@ -7591,6 +7603,7 @@ $source_registry_bootstrap_files = array(
 	'class-free-library-source-secret-store.php',
 	'class-free-library-source-registry.php',
 	'class-free-library-source-composition.php',
+	'class-free-library-source-service.php',
 	'trait-free-library-source-job.php',
 	'class-free-library-source-discovery-job-handler.php',
 	'class-free-library-source-analysis-job-handler.php',
@@ -7666,6 +7679,7 @@ phase0_contract_inventory_assert_order(
 		'class-free-library-source-secret-store.php',
 		'class-free-library-source-registry.php',
 		'class-free-library-source-composition.php',
+		'class-free-library-source-service.php',
 		'trait-free-library-source-job.php',
 		'class-free-library-source-discovery-job-handler.php',
 		'class-free-library-source-analysis-job-handler.php',
@@ -7906,13 +7920,13 @@ foreach ( array( 'class-free-library-rest-items-controller.php', 'class-free-lib
 }
 phase0_contract_inventory_assert( 0 === preg_match( '/new\s+(?:Free_Library_Source_(?:Scan_Analysis_Store|Scan_Spool_Store|Import_Review_Journal)|Free_Library_Managed_Blob_Cleanup_Request_Journal|Free_Library_Catalogue_Asset_Resolver|Free_Library_Local_Mount_(?:Spool_Binding|Source_Analyzer|Ready_Spool_Scan_Enumerator|Direct_Delivery_Service)|Free_Library_Local_Private_(?:Blob_Store|Delivery_Service)|Free_Library_Linux_Sqlite_Find_Producer)\b/', $runtime_construction_source ), 'Protected asset-resolution, local-mount direct-delivery, local-private, analysis, review-journal, cleanup-request journal, and ordered-spool services must remain uninstantiated by runtime code before their composition slices.' );
 $source_composition_source       = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-composition.php' );
-$sources_cli_source              = phase0_contract_inventory_source( 'free-library/includes/class-free-library-sources-cli.php' );
+$source_service_source           = phase0_contract_inventory_source( 'free-library/includes/services/class-free-library-source-service.php' );
 $source_discovery_handler_source = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-discovery-job-handler.php' );
 $runtime_without_source_composition = str_replace( $source_composition_source, '', $runtime_construction_source );
 phase0_contract_inventory_assert( 0 === preg_match( '/new\s+Free_Library_(?:Source_(?:Registry|Configuration_Store|Secret_Store|Secret_Crypto|Configuration_Handler_Registry)|Local_Mount_Configuration_Handler)\b/', $runtime_without_source_composition ), 'Only the source composition slice may construct the source registry, configuration store, secret store and local-mount configuration handler.' );
 $source_job_trait_source = phase0_contract_inventory_source( 'free-library/includes/core/trait-free-library-source-job.php' );
 phase0_contract_inventory_assert( 0 === preg_match( '/new\s+Free_Library_Local_Mount_Allowlist\b/', str_replace( $source_job_trait_source, '', $runtime_without_source_composition ) ), 'Only the source composition and the shared source job may construct the allowlist.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/new\s+Free_Library_Local_Mount_(?:Source|Scan_Enumerator)\b/', str_replace( array( $source_discovery_handler_source, $sources_cli_source ), '', $runtime_without_source_composition ) ), 'Only the source composition, the discovery handler and the sources command may construct the local-mount source and scan enumerator.' );
+phase0_contract_inventory_assert( 0 === preg_match( '/new\s+Free_Library_Local_Mount_(?:Source|Scan_Enumerator)\b/', str_replace( array( $source_discovery_handler_source, $source_service_source ), '', $runtime_without_source_composition ) ), 'Only the source composition, the discovery handler and the source service may construct the local-mount source and scan enumerator.' );
 $runtime_construction_without_runner_trigger = str_replace( $durable_job_runner_trigger_source, '', $runtime_construction_source );
 phase0_contract_inventory_assert( 1 === substr_count( $durable_job_runner_trigger_source, 'new Free_Library_Durable_Job_Handler_Registry' ) && 1 === substr_count( $durable_job_runner_trigger_source, 'new Free_Library_Durable_Job_Database_Store' ) && 1 === substr_count( $durable_job_runner_trigger_source, 'new Free_Library_Durable_Job_Executor' ) && 1 === substr_count( $durable_job_runner_trigger_source, 'new Free_Library_Durable_Job_Runner' ) && 0 === preg_match( '/new\s+Free_Library_Durable_Job_(?:Handler_Registry|Database_Store|Executor|Runner)\b/', $runtime_construction_without_runner_trigger ), 'Only the runner trigger composition may construct the durable-job store, registry, executor and runner.' );
 

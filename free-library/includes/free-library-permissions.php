@@ -119,6 +119,21 @@ function free_library_is_editor_or_admin( mixed $user_id = 0 ): bool {
 }
 
 /**
+ * Whether a user may look after sources, the server folders the library reads.
+ * Adding one additionally needs manage_options.
+ *
+ * @param int $user_id WordPress user ID, or 0 for the current user.
+ * @return bool
+ */
+function free_library_user_can_manage_sources( int $user_id = 0 ): bool {
+	$user_id = $user_id > 0 ? $user_id : (int) get_current_user_id();
+	if ( $user_id < 1 || ! Free_Library_Membership_Adapter::is_approved_principal( $user_id ) ) {
+		return false;
+	}
+	return user_can( $user_id, 'manage_options' ) || user_can( $user_id, 'free_library_manage_sources' );
+}
+
+/**
  * Return the complete marker payload for an LMS-owned Library projection.
  *
  * Extension fields and key types are retained for existing integrations.

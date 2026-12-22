@@ -17,6 +17,7 @@ import { useLeaveGuard } from '../hooks/useLeaveGuard';
 
 const LibrarySettings = lazy(() => import('./manage/LibrarySettings'));
 const TranslationsManager = lazy(() => import('./manage/TranslationsManager'));
+const SourcesManager = lazy(() => import('./manage/SourcesManager'));
 const HighlightManager = lazy(() => import('./highlights/HighlightManager'));
 
 const Manage = () => {
@@ -34,15 +35,22 @@ const Manage = () => {
     const isEditorOrAdmin = settings?.is_editor_or_admin;
     const canManageSettings = Boolean(settings.can_manage_settings);
     const canReviewTranslations = settings.translation_review?.access === true;
+    const canManageSources = settings.can_manage_sources === true;
     const hasFullManageAccess = Boolean(isEditorOrAdmin || canManageSettings);
-    const isReviewOnly = canReviewTranslations && !hasFullManageAccess;
     const translationsTab = {
         id: 'translations',
         label: SINGLE.Translations(),
         icon: 'translation',
     };
-    const tabs = isReviewOnly
-        ? [translationsTab]
+    // For people who look after sources or translations and nothing else here.
+    const ownTabs = [
+        ...(canManageSources
+            ? [{ id: 'sources', label: __('Sources', 'free-library'), icon: 'folder' }]
+            : []),
+        ...(canReviewTranslations ? [translationsTab] : []),
+    ];
+    const tabs = !hasFullManageAccess
+        ? ownTabs
         : [
               ...(canManageSettings
                   ? [
@@ -59,13 +67,15 @@ const Manage = () => {
               { id: 'authors', label: __('Authors', 'free-library'), icon: 'businessman' },
               { id: 'collections', label: __('Collections', 'free-library'), icon: 'portfolio' },
               { id: 'filters', label: __('Quick Filters', 'free-library'), icon: 'filter' },
-              ...(canReviewTranslations ? [translationsTab] : []),
+              ...ownTabs,
           ];
     const selectedTab = tabs.some((tab) => tab.id === activeTab)
         ? activeTab
-        : isReviewOnly
-          ? 'translations'
-          : 'moderation';
+        : hasFullManageAccess
+          ? 'moderation'
+          : (tabs[0]?.id ?? '');
+    // Someone with a single screen here sees it named for what it is.
+    const onlyTab = !hasFullManageAccess && tabs.length === 1 ? tabs[0] : undefined;
 
     const locationId = `${location.key}|${location.pathname}${location.search}${location.hash}`;
     const previousLocation = useRef(locationId);
@@ -92,7 +102,19 @@ const Manage = () => {
         settingsDirty || (selectedTab === 'translations' && translationsDirty),
     );
 
-    if (!hasFullManageAccess && !canReviewTranslations)
+    // In a narrow column the bar scrolls sideways, and an address can name a tab beyond its edge.
+    const tabBar = useRef<HTMLElement>(null);
+    useEffect(() => {
+        const bar = tabBar.current;
+        const tab = bar?.querySelector('[aria-current="page"]');
+        if (!bar || !tab) return;
+        const outer = bar.getBoundingClientRect();
+        const inner = tab.getBoundingClientRect();
+        if (inner.left < outer.left || inner.right > outer.right)
+            bar.scrollLeft += inner.left - outer.left - (outer.width - inner.width) / 2;
+    }, [selectedTab]);
+
+    if (!tabs.length)
         return (
             <div
                 role="alert"
@@ -118,13 +140,10 @@ const Manage = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 font-sans">
             <div className="flex flex-col md:flex-row md:items-center justify-between mb-8">
                 <div>
-                    {/* Someone who only reviews translations has one screen here, named for it. */}
                     <h1 className="text-3xl font-bold fl-text-text">
-                        {isReviewOnly
-                            ? SINGLE.Translations()
-                            : __('Library Management', 'free-library')}
+                        {onlyTab?.label ?? __('Library Management', 'free-library')}
                     </h1>
-                    {!isReviewOnly && (
+                    {!onlyTab && (
                         <p className="fl-text-muted mt-1">
                             {__(
                                 'Manage your content, structure, and settings from one place.',
@@ -147,6 +166,7 @@ const Manage = () => {
             {/* Elegant Tab Navigation, left out when there is only the one tab */}
             <div className="border-b fl-border-border mb-8" hidden={tabs.length < 2}>
                 <nav
+                    ref={tabBar}
                     className="-mb-px flex space-x-8 overflow-x-auto scrollbar-hide"
                     aria-label={__('Tabs', 'free-library')}
                 >
@@ -191,6 +211,12 @@ const Manage = () => {
                 {selectedTab === 'collections' && <CollectionManager />}
 
                 {selectedTab === 'filters' && <QuickFiltersManager />}
+
+                {selectedTab === 'sources' && canManageSources && (
+                    <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
+                        <SourcesManager />
+                    </Suspense>
+                )}
 
                 {selectedTab === 'translations' && canReviewTranslations && (
                     <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
