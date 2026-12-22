@@ -297,6 +297,25 @@ final class Free_Library_Source_Service {
 	}
 
 	/**
+	 * Name some sources and the folder each one reads, within its root.
+	 *
+	 * @param string[] $source_ids Source UUIDs.
+	 * @return array<string,array{label:string|null,folder:string|null}> By source; what cannot be read is null.
+	 */
+	public function places( array $source_ids ): array {
+		$places = array();
+		foreach ( array_unique( $source_ids ) as $source_id ) {
+			$read                 = $this->read_source( $source_id );
+			$place                = 'ok' === $read['state'] ? self::place( $read['configuration'] ) : null;
+			$places[ $source_id ] = array(
+				'label'  => $read['source']['label'] ?? null,
+				'folder' => $place ? (string) $place['folder'] : null,
+			);
+		}
+		return $places;
+	}
+
+	/**
 	 * Read the latest scan sessions of one source, how far its analysis is and
 	 * what it proposes.
 	 *

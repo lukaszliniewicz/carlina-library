@@ -76,6 +76,8 @@ final class Source_Store_Fake_WPDB {
 	public function __construct() {
 		$this->db = new SQLite3( ':memory:' );
 		$this->db->enableExceptions( true );
+		// LIKE as the site's collation reads it: neither case nor accents count.
+		$this->db->createFunction( 'like', array( self::class, 'like' ), 3 );
 		$this->db->exec(
 			'CREATE TABLE wp_free_library_catalogue_sources (id INTEGER PRIMARY KEY, source_uuid TEXT, configuration_generation INTEGER);
 			CREATE TABLE wp_free_library_source_scan_sessions (id INTEGER PRIMARY KEY, scan_fingerprint TEXT, source_id INTEGER, source_configuration_generation INTEGER, lifecycle_state TEXT);
@@ -93,6 +95,30 @@ final class Source_Store_Fake_WPDB {
 	}
 
 	/**
+	 * The LIKE of the site's collation, near enough for the letters the tests use.
+	 *
+	 * @param string $pattern Pattern.
+	 * @param string $value   Value.
+	 * @param string $escape  Escape character.
+	 */
+	public static function like( $pattern, $value, $escape ): int {
+		$fold  = static function ( string $text ): string {
+			return strtr( mb_strtolower( preg_replace( '/\p{Mn}+/u', '', Normalizer::normalize( $text, Normalizer::FORM_D ) ), 'UTF-8' ), array( 'ł' => 'l' ) );
+		};
+		$regex = '';
+		$chars = mb_str_split( $fold( (string) $pattern ) );
+		for ( $index = 0, $count = count( $chars ); $index < $count; $index++ ) {
+			$char = $chars[ $index ];
+			if ( $char === $escape ) {
+				$regex .= preg_quote( $chars[ ++$index ], '/' );
+			} else {
+				$regex .= '%' === $char ? '.*' : ( '_' === $char ? '.' : preg_quote( $char, '/' ) );
+			}
+		}
+		return preg_match( '/^' . $regex . '$/su', $fold( (string) $value ) );
+	}
+
+	/**
 	 * As wpdb.
 	 *
 	 * @param bool $suppress Ignored.
@@ -104,15 +130,19 @@ final class Source_Store_Fake_WPDB {
 	/**
 	 * Fill the placeholders and return a token.
 	 *
-	 * @param string           $query Statement.
-	 * @param array<int,mixed> $args Values.
+	 * @param string $query Statement.
+	 * @param mixed  ...$args Values, or one array of them.
 	 */
-	public function prepare( $query, $args ) {
+	public function prepare( $query, ...$args ) {
+		$args                     = 1 === count( $args ) && is_array( $args[0] ) ? $args[0] : $args;
 		$index                    = 0;
 		$sql                      = preg_replace_callback(
-			'/%[ds]/',
+			'/%[dsi]/',
 			static function ( array $found ) use ( $args, &$index ) {
 				$value = $args[ $index++ ];
+				if ( '%i' === $found[0] ) {
+					return (string) $value;
+				}
 				return '%d' === $found[0] ? (string) (int) $value : "'" . SQLite3::escapeString( (string) $value ) . "'";
 			},
 			$query

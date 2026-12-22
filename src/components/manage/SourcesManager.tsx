@@ -3,12 +3,17 @@
  * reads, what each scan found, and adding another folder.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
+import type { MutableRefObject } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { useNotifications } from '../../contexts/NotificationsContext';
 import { useSettings } from '../../contexts/SettingsContext';
 import { LoadingStatus } from '../ui/LoadingStatus';
 import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
 import { AddFolder } from './sources/AddFolder';
+import { createProposalsClient } from './sources/proposalsClient';
+import { ReviewList } from './sources/ReviewList';
+import { placeParams, readPlace, type ReviewPlace } from './sources/reviewPlace';
 import {
     createSourcesClient,
     type Source,
@@ -16,6 +21,7 @@ import {
     type SourcesAnswer,
 } from './sources/sourcesClient';
 import {
+    count,
     errorSentence,
     foundSentence,
     isBusy,
@@ -33,13 +39,19 @@ const CONFIG_LINE =
 function SourceRow({
     source,
     working,
+    reviewAddress,
     onAct,
 }: {
     source: Source;
+    reviewAddress: string;
     working: boolean;
     onAct: (source: Source, action: SourceAction) => void;
 }) {
     const found = foundSentence(source);
+    const waiting = source.proposals.new_work + source.proposals.new_version;
+    const anything = Object.entries(source.proposals).some(
+        ([kind, number]) => kind !== 'folders_waiting' && number > 0,
+    );
     const named = (label: string) =>
         sprintf(
             /* translators: 1: an action such as Scan now, 2: name of the source. */
@@ -61,7 +73,13 @@ function SourceRow({
     return (
         <li className="flex flex-col gap-3 py-6 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
-                <h3 className="m-0 text-lg font-bold break-words fl-text-text">{source.label}</h3>
+                <h3
+                    id={`fl-source-${source.source_id}`}
+                    tabIndex={-1}
+                    className="m-0 scroll-mt-20 text-lg font-bold break-words fl-text-text"
+                >
+                    {source.label}
+                </h3>
                 <p className="m-0 mt-1 text-sm break-words fl-text-muted">
                     {source.place
                         ? sprintf(
@@ -77,6 +95,21 @@ function SourceRow({
                 </div>
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-2">
+                {anything && (
+                    <Link
+                        to={reviewAddress}
+                        className={waiting ? primaryButtonClass : secondaryButtonClass}
+                        aria-label={named(__('Review', 'free-library'))}
+                    >
+                        {waiting
+                            ? sprintf(
+                                  /* translators: %s: number of works. */
+                                  _n('Review %s work', 'Review %s works', waiting, 'free-library'),
+                                  count(waiting),
+                              )
+                            : __('Review', 'free-library')}
+                    </Link>
+                )}
                 {source.enabled ? (
                     <>
                         {/* Only the search for files can be stopped; reading them is paused. */}
@@ -131,19 +164,40 @@ function AllowFolders() {
     );
 }
 
-const SourcesManager = () => {
+interface Props {
+    /** Set while the tab is open: whether it may be left, asking first about unsaved corrections. */
+    leaveGuard?: MutableRefObject<(() => Promise<boolean>) | null>;
+    onDirtyChange?: (dirty: boolean) => void;
+}
+
+const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
     const settings = useSettings();
+    const [params, setParams] = useSearchParams();
     const { confirm, notify } = useNotifications();
     const client = useMemo(
         () => createSourcesClient({ rest_url: settings.rest_url, rest_nonce: settings.rest_nonce }),
         [settings.rest_url, settings.rest_nonce],
     );
+    const proposals = useMemo(
+        () =>
+            createProposalsClient({ rest_url: settings.rest_url, rest_nonce: settings.rest_nonce }),
+        [settings.rest_url, settings.rest_nonce],
+    );
+    const place = readPlace(params);
+    const go = useCallback(
+        (next: ReviewPlace) => setParams((before) => placeParams(before, next)),
+        [setParams],
+    );
+    const addressOf = (next: ReviewPlace | null) => `?${placeParams(params, next).toString()}`;
     const [answer, setAnswer] = useState<SourcesAnswer | null>(null);
+    const reviewed = answer?.sources.find((each) => each.source_id === place?.source);
+    const reviewing = reviewed !== undefined;
     const [error, setError] = useState('');
     const [adding, setAdding] = useState(false);
     /** The source, or "setup", whose action has not been answered yet. */
     const [working, setWorking] = useState<string | null>(null);
     const addButton = useRef<HTMLButtonElement>(null);
+    const list = useRef<HTMLUListElement>(null);
     const latest = useRef(0);
     const refreshing = useRef(false);
 
@@ -165,14 +219,24 @@ const SourcesManager = () => {
         [client],
     );
 
+    // Read again on the way back from the review: the numbers have changed there.
     useEffect(() => {
         void load();
         return () => {
             latest.current += 1;
         };
-    }, [load]);
+    }, [load, reviewing]);
 
-    const watching = Boolean(answer?.sources.some(isBusy));
+    // The link back goes with the review: the reader finds themselves at the source they came from.
+    const reviewedId = reviewed?.source_id;
+    const cameFrom = useRef<string | undefined>(undefined);
+    useEffect(() => {
+        if (!reviewedId && cameFrom.current)
+            list.current?.querySelector<HTMLElement>(`#fl-source-${cameFrom.current}`)?.focus();
+        cameFrom.current = reviewedId;
+    }, [reviewedId]);
+
+    const watching = !reviewing && Boolean(answer?.sources.some(isBusy));
     useEffect(() => {
         if (!watching) return undefined;
         const timer = window.setInterval(() => {
@@ -249,6 +313,18 @@ const SourcesManager = () => {
             </div>
         );
     if (!answer) return <LoadingStatus label={__('Loading sources…', 'free-library')} />;
+    if (place && reviewed)
+        return (
+            <ReviewList
+                client={proposals}
+                place={place}
+                label={reviewed.label}
+                addressOf={addressOf}
+                go={go}
+                leaveGuard={leaveGuard}
+                onDirtyChange={onDirtyChange}
+            />
+        );
     if (adding)
         return (
             <AddFolder
@@ -312,7 +388,7 @@ const SourcesManager = () => {
                     <button
                         ref={addButton}
                         type="button"
-                        className={`${primaryButtonClass} shrink-0`}
+                        className={`${answer.sources.length ? secondaryButtonClass : primaryButtonClass} shrink-0`}
                         onClick={() => setAdding(true)}
                     >
                         {__('Add a folder', 'free-library')}
@@ -320,11 +396,20 @@ const SourcesManager = () => {
                 )}
             </div>
             {answer.sources.length > 0 && (
-                <ul className="m-0 mt-6 list-none divide-y divide-fl-border-border border-y p-0 fl-border-border">
+                <ul
+                    ref={list}
+                    className="m-0 mt-6 list-none divide-y divide-fl-border-border border-y p-0 fl-border-border"
+                >
                     {answer.sources.map((source) => (
                         <SourceRow
                             key={source.source_id}
                             source={source}
+                            reviewAddress={addressOf({
+                                source: source.source_id,
+                                filter: 'to_review',
+                                q: '',
+                                page: 1,
+                            })}
                             working={working !== null}
                             onAct={(each, action) => void act(each.source_id, action)}
                         />

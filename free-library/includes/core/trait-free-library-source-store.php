@@ -60,6 +60,12 @@ trait Free_Library_Source_Store {
 	 * @var bool
 	 */
 	private $rollback_unconfirmed = false;
+	/**
+	 * Replaces the check of who may manage sources, or null.
+	 *
+	 * @var callable|null
+	 */
+	private $may;
 
 	/**
 	 * Configure the generic database port and optional raw dependency overrides.
@@ -68,9 +74,24 @@ trait Free_Library_Source_Store {
 	 * @param string $table_prefix Per-site WordPress prefix.
 	 * @param mixed  $schema_verifier Raw optional read-only verifier dependency; its report is admitted later.
 	 * @param mixed  $clock Raw optional clock factory; callback output is admitted later.
+	 * @param callable|null $may Says whether an account may manage sources; the plugin's own rule by default.
 	 * @throws InvalidArgumentException When the database port, prefix or verifier is invalid.
 	 */
-	public function __construct( object $wpdb, string $table_prefix, $schema_verifier = null, $clock = null ) {
+	public function __construct( object $wpdb, string $table_prefix, $schema_verifier = null, $clock = null, ?callable $may = null ) {
+		$this->set_store_ports( $wpdb, $table_prefix, $schema_verifier, $clock );
+		$this->may = $may;
+	}
+
+	/**
+	 * Admit and keep the ports, for the constructor and for a store that has its own.
+	 *
+	 * @param object $wpdb Database port.
+	 * @param string $table_prefix Per-site WordPress prefix.
+	 * @param mixed  $schema_verifier Verifier dependency.
+	 * @param mixed  $clock Clock factory.
+	 * @throws InvalidArgumentException When the database port, prefix or verifier is invalid.
+	 */
+	private function set_store_ports( object $wpdb, string $table_prefix, $schema_verifier, $clock ): void {
 		if ( ! method_exists( $wpdb, 'prepare' ) || ! method_exists( $wpdb, 'query' ) || ! method_exists( $wpdb, 'get_row' ) || ! method_exists( $wpdb, 'get_results' ) || ! preg_match( '/^[A-Za-z0-9_]+$/D', $table_prefix ) || strlen( $table_prefix ) > 64 || ( null !== $schema_verifier && ! is_callable( $schema_verifier ) && ! method_exists( $schema_verifier, 'verify' ) ) ) {
 			throw new InvalidArgumentException( 'Invalid source store dependency.' );
 		}
@@ -80,6 +101,15 @@ trait Free_Library_Source_Store {
 		$this->clock           = is_callable( $clock ) ? $clock : static function (): string {
 			return gmdate( 'Y-m-d H:i:s' );
 		};
+	}
+
+	/**
+	 * Whether an account may change what a person decides about sources.
+	 *
+	 * @param int $actor Account.
+	 */
+	private function may( int $actor ): bool {
+		return (bool) ( $this->may ? call_user_func( $this->may, $actor ) : free_library_user_can_manage_sources( $actor ) );
 	}
 
 	/**

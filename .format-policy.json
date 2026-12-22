@@ -21,7 +21,6 @@
         "scripts/build-portability-policy.mjs": "de08180bae78e7d3f9b4ac6d91d4bfc2330d107facd06282e012e3c2edcd0b77",
         "scripts/check-eslint-baseline.mjs": "60d8c1f22bd211f0800b523152efc50f78c37bb7d094c94969f6d4fcf41c87e3",
         "scripts/check-phpcs-baseline.mjs": "3ada32347cbd3c5f7fd2011bd7f1ffa38f75b4f8e707c38ddaf4449c98f36b8d",
-        "scripts/neutralize-pdfjs-build-path-plugin.cjs": "2eab9f93943acc054c5c4fc3ecf78b71524bc07f161bd6baac9f15f36623bba0",
         "scripts/open-source-audit-policy.mjs": "1541af4a945b76d78150a599db063e11d886d104a0428ea20c96e965543df49d",
         "src/components/CollectionView.tsx": "f0de18adaba0b3684e7b1d51a200b3f136d485c2a5c88d0109a422353ff18143",
         "src/components/Manage.tsx": "570705d51d1a12dcbffeabe808a1f8dcde799542e0c701af44e5d9ffaf6509f1",

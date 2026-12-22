@@ -3664,6 +3664,11 @@ $expected_authorization_route_controllers = array(
 		'path'   => 'free-library/includes/rest-api/class-free-library-rest-sources-controller.php',
 		'anchor' => 'Free_Library_REST_Sources_Controller::register_routes',
 	),
+	array(
+		'class'  => 'Free_Library_REST_Source_Proposals_Controller',
+		'path'   => 'free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php',
+		'anchor' => 'Free_Library_REST_Source_Proposals_Controller::register_routes',
+	),
 );
 phase0_contract_inventory_assert( $expected_authorization_route_controllers === $authorization_route_ownership['scope']['controllers'], 'REST authorization-route ownership must match the current bounded controller set.' );
 $expected_deferred_rest_controller_classes = array();
@@ -3872,7 +3877,7 @@ $source_runtime_hook_dynamic_expressions = array();
 $source_runtime_hook_records             = phase0_contract_inventory_runtime_hook_records_from_source( $source_runtime_hook_dynamic_expressions );
 $source_runtime_hook_descriptors         = phase0_contract_inventory_runtime_hook_descriptors( $source_runtime_hook_records, 'Source runtime-hook ownership' );
 phase0_contract_inventory_assert( $source_runtime_hook_descriptors === $inventory_runtime_hook_descriptors, 'Exact runtime-hook inventory records must match every scoped source registration.' );
-phase0_contract_inventory_assert( 113 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 113.' );
+phase0_contract_inventory_assert( 114 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 114.' );
 $runtime_hook_counts = array_count_values(
 	array_map(
 		static function ( $record ) {
@@ -3887,9 +3892,9 @@ phase0_contract_inventory_assert(
 		'action'       => 64,
 		'activation'   => 1,
 		'deactivation' => 1,
-		'filter'       => 47,
+		'filter'       => 48,
 	) === $runtime_hook_counts,
-	'First-party runtime-hook registrations must retain exactly 64 actions, 47 filters, one activation hook, and one deactivation hook.'
+	'First-party runtime-hook registrations must retain exactly 64 actions, 48 filters, one activation hook, and one deactivation hook.'
 );
 $processing_memory_hooks = array_values(
 	array_filter(
@@ -6748,7 +6753,7 @@ phase0_contract_inventory_assert(
 				'service'            => array(
 					'path'                   => 'free-library/includes/core/class-free-library-source-proposal-store.php',
 					'anchor'                 => 'Free_Library_Source_Proposal_Store',
-					'implemented_operations' => array( 'flag_stale_folders', 'folders_to_group', 'load_folder', 'save_folder', 'counts' ),
+					'implemented_operations' => array( 'flag_stale_folders', 'folders_to_group', 'load_folder', 'save_folder', 'arrange', 'counts' ),
 					'analysis_flag_writes'   => 'needs_grouping_set_for_stale_folders_cleared_with_the_folders_proposals',
 					'schema_prerequisite'    => 'verified_v13',
 					'transaction'            => 'one_owned_transaction_per_folder_with_read_token_and_revision_cas',
@@ -6757,7 +6762,14 @@ phase0_contract_inventory_assert(
 					'runtime_instantiation'  => 'lazy_source_composition_only',
 					'transport_writers'      => array(),
 				),
-				'writer'             => 'transport_free_source_proposal_store_only',
+				'review'             => array(
+					'path'                   => 'free-library/includes/core/class-free-library-source-review-store.php',
+					'anchor'                 => 'Free_Library_Source_Review_Store',
+					'implemented_operations' => array( 'list_page', 'read', 'edit', 'decide' ),
+					'table_writes'           => array( 'source_proposals', 'source_ignores', 'source_object_analyses' ),
+					'transaction'            => 'one_owned_transaction_per_edit_or_decision_chunk_with_revision_cas',
+				),
+				'writer'             => 'transport_free_source_proposal_and_review_stores_only',
 			),
 			'protected_analysis_evidence'              => array(
 				'schema_version'        => 13,
@@ -7589,6 +7601,8 @@ $source_registry_bootstrap_files = array(
 	'trait-free-library-source-store.php',
 	'class-free-library-source-object-analysis-store.php',
 	'class-free-library-source-proposal-store.php',
+	'class-free-library-source-review-store.php',
+	'class-free-library-source-work-payload.php',
 	'class-free-library-source-folder-store.php',
 	'class-free-library-source-scan-analysis-store.php',
 	'class-free-library-local-mount-source-analyzer.php',

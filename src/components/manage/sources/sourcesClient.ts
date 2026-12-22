@@ -1,8 +1,5 @@
-/**
- * The routes for sources: the folders on the server that the Library reads. Every
- * request carries the person's own session, and the server decides each one again.
- */
-import { libraryRestTransport } from '../../../utils/libraryRestTransport';
+/** The routes for sources: the folders on the server that the Library reads. */
+import { createSend, isRecord, type SessionSettings } from './sourcesTransport';
 
 type ActivityState = 'never_scanned' | 'scanning' | 'analysing' | 'grouping' | 'idle' | 'failed';
 
@@ -53,18 +50,6 @@ export interface FolderAnswer {
     more: boolean;
 }
 
-/** A refusal with the server's own sentence, which is already in the person's language. */
-export class SourcesError extends Error {
-    readonly code: string;
-    constructor(code: string, message = '') {
-        super(message);
-        this.code = code;
-    }
-}
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-    typeof value === 'object' && value !== null && !Array.isArray(value);
-
 function isSource(value: unknown): value is Source {
     return (
         isRecord(value) &&
@@ -94,35 +79,8 @@ function isFolder(value: unknown): value is FolderAnswer {
 
 export type SourceAction = 'scan' | 'cancel' | 'pause' | 'resume';
 
-export function createSourcesClient(settings: { rest_url: string; rest_nonce: string }) {
-    async function send<T>(
-        method: 'GET' | 'POST',
-        path: string,
-        admit: (value: unknown) => value is T,
-        data?: Record<string, unknown>,
-    ): Promise<T> {
-        let response: Awaited<ReturnType<typeof libraryRestTransport>>;
-        try {
-            response = await libraryRestTransport({
-                restUrl: settings.rest_url,
-                path,
-                method,
-                headers: { 'X-WP-Nonce': settings.rest_nonce },
-                ...(data === undefined ? {} : { data }),
-            });
-        } catch {
-            throw new SourcesError('offline');
-        }
-        if (!response.ok) {
-            const refusal = isRecord(response.data) ? response.data : {};
-            throw new SourcesError(
-                typeof refusal.code === 'string' ? refusal.code : 'unknown',
-                typeof refusal.message === 'string' ? refusal.message : '',
-            );
-        }
-        if (!admit(response.data)) throw new SourcesError('malformed');
-        return response.data;
-    }
+export function createSourcesClient(settings: SessionSettings) {
+    const send = createSend(settings);
 
     return {
         list: () => send('GET', 'sources', isSources),

@@ -172,7 +172,7 @@ final class Free_Library_Source_File_Metadata {
 		$metadata = self::put( $metadata, 'authors', array_slice( $authors ? $authors : $others, 0, 50 ), $origin );
 		$metadata = self::put( $metadata, 'language', self::clean( $package['language'] ?? '', 35 ), $origin );
 		$metadata = self::put( $metadata, 'publisher', self::clean( $package['publisher'] ?? '', 500 ), $origin );
-		$metadata = self::put( $metadata, 'published', self::clean( $package['publication_date'] ?? '', 32 ), $origin );
+		$metadata = self::put( $metadata, 'published', self::date( $package['publication_date'] ?? '' ), $origin );
 		$metadata = self::put( $metadata, 'description', self::plain( $package['description'] ?? '' ), $origin );
 
 		$isbns       = array();
@@ -349,13 +349,34 @@ final class Free_Library_Source_File_Metadata {
 	}
 
 	/**
+	 * Reduce a publication date to YYYY, YYYY-MM or YYYY-MM-DD.
+	 *
+	 * Calibre writes midnight where the person was as a moment in UTC, so half a
+	 * day is added to a moment in UTC to find the day that was meant. For a book
+	 * without a date it writes the year 101.
+	 *
+	 * @param mixed $value Untrusted value.
+	 * @return string Empty when no year from 1000 on is found.
+	 */
+	private static function date( $value ): string {
+		if ( 1 !== preg_match( '/^([1-9][0-9]{3})(?:-?(0[1-9]|1[0-2])(?:-?(0[1-9]|[12][0-9]|3[01])(?:[T ]([0-9:.]+)(Z|\+00:?00)?)?)?)?(?![0-9])/', self::clean( $value, 64 ), $parts ) ) {
+			return '';
+		}
+		$date = rtrim( implode( '-', array_slice( $parts, 1, 3 ) ), '-' );
+		if ( ! empty( $parts[5] ) && checkdate( (int) $parts[2], (int) $parts[3], (int) $parts[1] ) ) {
+			$date = gmdate( 'Y-m-d', gmmktime( (int) $parts[4] + 12, 0, 0, (int) $parts[2], (int) $parts[3], (int) $parts[1] ) );
+		}
+		return $date;
+	}
+
+	/**
 	 * Make one line of valid, bounded text.
 	 *
 	 * @param mixed $value  Untrusted value.
 	 * @param int   $length Most characters kept.
 	 * @return string
 	 */
-	private static function clean( $value, int $length ): string {
+	public static function clean( $value, int $length ): string {
 		if ( ! is_string( $value ) ) {
 			return '';
 		}

@@ -25,6 +25,7 @@ foreach (
 	array(
 		'Free_Library_Source_Work_Grouper'    => 'class-free-library-source-work-grouper.php',
 		'Free_Library_Catalogue_Work_Matcher' => 'class-free-library-catalogue-work-matcher.php',
+		'Free_Library_Source_Work_Payload'    => 'class-free-library-source-work-payload.php',
 	) as $free_library_class => $free_library_file
 ) {
 	if ( ! class_exists( $free_library_class, false ) ) {
@@ -263,7 +264,7 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 		foreach ( $folders as $folder ) {
 			$payloads = array();
 			foreach ( $folder['works'] as $work ) {
-				$payloads[] = self::payload( $folder['path'], $folder['files'], $work, $matches[ $next++ ] );
+				$payloads[] = Free_Library_Source_Work_Payload::build( $folder['path'], $folder['files'], $work, $matches[ $next++ ] );
 			}
 			$saved = $this->call_store( 'save_folder', $folder['request'] + array( 'works' => $payloads ) );
 			if ( 'unavailable' === $saved['state'] ) {
@@ -277,78 +278,6 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 			}
 		}
 		return $again && $changed ? $this->process_folders( $scan_ref, $changed, false ) : null;
-	}
-
-	/**
-	 * Make the proposal of one work, as the store saves it.
-	 *
-	 * @param string                                 $folder  Path of the folder within the source.
-	 * @param array<string,array<string,mixed>>      $files   Loaded files by object uuid.
-	 * @param array<string,mixed>                    $work    Work, as the grouper gives it.
-	 * @param list<array{item_id:int,reason:string}> $matches Catalogue matches.
-	 * @return array<string,mixed> Payload without edits, with its kind.
-	 */
-	private static function payload( string $folder, array $files, array $work, array $matches ): array {
-		$needs_check = 'file_name' === $work['origins']['title'] || empty( $work['fields']['authors'] );
-		$listed      = array();
-		$duplicates  = array();
-		foreach ( $work['files'] as $file ) {
-			$uuid     = $file['object_uuid'];
-			$listed[] = array(
-				'object_uuid' => $uuid,
-				'name'        => $files[ $uuid ]['name'],
-				'format'      => $file['format'],
-				'size_bytes'  => $file['size_bytes'],
-				'reason_code' => $file['reason_code'],
-			);
-			if ( null !== $file['reason_code'] ) {
-				$needs_check = true;
-			}
-			if ( null !== $files[ $uuid ]['duplicate_of'] ) {
-				$duplicates[] = $files[ $uuid ]['duplicate_of'];
-			}
-		}
-
-		// Only a work of nothing but copies is a duplicate; a copy that is in the catalogue says the most.
-		$duplicate_of = null;
-		if ( count( $duplicates ) === count( $listed ) ) {
-			$duplicate_of = $duplicates[0];
-			foreach ( $duplicates as $duplicate ) {
-				if ( null !== $duplicate['item_id'] ) {
-					$duplicate_of = $duplicate;
-					break;
-				}
-			}
-		}
-		$kind = $work['kind'];
-		if ( null !== $duplicate_of ) {
-			$kind = 'duplicate_file';
-		} elseif ( 'new_version' !== $kind && $matches ) {
-			// A title alone may be another book's: that work stays new, for a person to look at.
-			if ( 'title' === $matches[0]['reason'] ) {
-				$needs_check = true;
-			} else {
-				$kind = 'known_work';
-			}
-		}
-
-		return array(
-			'schema'         => 1,
-			'folder'         => $folder,
-			'arrangement'    => $work['arrangement'],
-			'item_id'        => $work['item_id'],
-			'item_type'      => $work['item_type'],
-			'fields'         => $work['fields'],
-			'origins'        => $work['origins'],
-			'file_title'     => $work['file_title'],
-			'files'          => $listed,
-			'metadata_files' => $work['metadata_files'],
-			'cover'          => $work['cover'],
-			'matches'        => $matches,
-			'duplicate_of'   => $duplicate_of,
-			'needs_check'    => $needs_check,
-			'kind'           => $kind,
-		);
 	}
 
 	/**

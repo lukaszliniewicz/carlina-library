@@ -18,7 +18,8 @@ const budgets = {
     // folder it is built in, which measured 40,001 gzip outside the committing worktree (118,868 raw).
     // Since the next release the lazy chunks are hashed by content ([contenthash]), so the entry is the same in every
     // folder (measured 118,868 raw / 39,978 gzip).
-    'index.js': { raw: 120_000, gzip: 40_500 },
+    // The browser title follows an item into another language: needed on every route (measured 120,175 / 40,342).
+    'index.js': { raw: 122_000, gzip: 41_000 },
     // TR-31a: the vendored review.css, imported through src/index.css for the
     // Translations screens. Measured at this change: 269,087 raw / 34,510 gzip.
     // 1.7.176: +2.6 KB raw / 0.9 KB gzip for the reader's E-ink rules and docked layout.

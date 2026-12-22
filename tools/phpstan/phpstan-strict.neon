@@ -95,6 +95,7 @@ parameters:
 		- ../../free-library/includes/services/class-free-library-highlight-service.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-highlights-controller.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-sources-controller.php
+		- ../../free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php
 		- ../../free-library/includes/class-free-library-google-drive-api.php
 		- ../../free-library/includes/class-free-library-youtube-api.php
 		- ../../free-library/includes/services/class-free-library-catalogue-seed-service.php
@@ -321,6 +322,8 @@ parameters:
 		- ../../free-library/includes/core/trait-free-library-source-store.php
 		- ../../free-library/includes/core/class-free-library-source-object-analysis-store.php
 		- ../../free-library/includes/core/class-free-library-source-proposal-store.php
+		- ../../free-library/includes/core/class-free-library-source-review-store.php
+		- ../../free-library/includes/core/class-free-library-source-work-payload.php
 		- ../../free-library/includes/core/class-free-library-source-folder-store.php
 		- ../../free-library/includes/core/class-free-library-source-scan-spool-store.php
 		- ../../free-library/includes/core/class-free-library-source-scan-analysis-store.php

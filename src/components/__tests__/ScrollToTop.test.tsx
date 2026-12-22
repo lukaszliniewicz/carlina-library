@@ -54,6 +54,12 @@ const App = () => {
             <button type="button" onClick={() => navigate('/reader/5')}>
                 Open reader
             </button>
+            <button type="button" onClick={() => navigate('?filter=books')}>
+                Filter
+            </button>
+            <button type="button" onClick={() => navigate('?lang=pl')}>
+                In Polish
+            </button>
             <button type="button" onClick={() => navigate('/my-library')}>
                 Open library
             </button>
@@ -167,6 +173,29 @@ it('updates the title from the loaded view and focuses its heading on route chan
     expect(host?.ownerDocument.activeElement?.tagName).toBe('H1');
     expect(host?.ownerDocument.activeElement?.textContent).toBe('Loaded book');
     expect(scrollTo).toHaveBeenCalledWith(0, 0);
+});
+
+it('leaves the page where it is when only the filters change', async () => {
+    await mount();
+    scrollTo.mockReset();
+    await click(document, 'Filter');
+    expect(scrollTo).not.toHaveBeenCalled();
+    expect(host?.ownerDocument.activeElement?.textContent).toBe('Filter');
+});
+
+it('names an item anew when its language changes, and leaves the page where it is', async () => {
+    await mount();
+    await click(document, 'Open replaced item');
+    expect(document.title).toBe('Loaded book – Example Site');
+    scrollTo.mockReset();
+    await click(document, 'In Polish');
+    expect(document.title).toBe('Loaded book – Example Site');
+    await act(async () => {
+        replaceHeading();
+        await flush();
+    });
+    expect(document.title).toBe('Replacement book – Example Site');
+    expect(scrollTo).not.toHaveBeenCalled();
 });
 
 it('waits for an asynchronously loaded heading to set the title and focus it', async () => {

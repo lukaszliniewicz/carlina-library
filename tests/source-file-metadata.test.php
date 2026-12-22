@@ -87,7 +87,26 @@ $metadata = $result['metadata'];
 metadata_assert_same( 'A Title', $metadata['title'], 'Title, single-spaced.' );
 metadata_assert_same( array( array( 'name' => 'Ann Author' ) ), $metadata['authors'], 'Only authors when there are any.' );
 metadata_assert_same( array( 'en', 'Press' ), array( $metadata['language'], $metadata['publisher'] ), 'Language and publisher.' );
-metadata_assert_same( '2001-05-06T00:00:00+00:00 and mo', $metadata['published'], 'The date is kept as found, at most 32 characters.' );
+metadata_assert_same( '2001-05-06', $metadata['published'], 'Only the day of a date is kept.' );
+foreach (
+	array(
+		'1974'                             => '1974',
+		'1974-05'                          => '1974-05',
+		'1974-05-06'                       => '1974-05-06',
+		'19740506T10:00'                   => '1974-05-06',
+		'2017-12-04T23:00:00+00:00'        => '2017-12-05',
+		'2017-12-31T23:00:00.000Z'         => '2018-01-01',
+		'2018-06-11T04:00:00.000000+00:00' => '2018-06-11',
+		'2017-12-04 23:00:00-07:00'        => '2017-12-04',
+		'2017-12-04T23:00:00'              => '2017-12-04',
+		'0101-01-01T00:00:00+00:00'        => null,
+		'NONE'                             => null,
+		'20175'                            => null,
+	) as $given => $kept
+) {
+	$dated = $extract( 'opf', $opf( '<dc:title>T</dc:title><dc:date>' . $given . '</dc:date>' ) )['metadata'];
+	metadata_assert_same( $kept, $dated['published'] ?? null, 'The date ' . $given );
+}
 metadata_assert_same( 'First. Second & last.', $metadata['description'], 'The description is plain text.' );
 metadata_assert_same( array( '9780306406157' ), $metadata['isbn'], 'ISBN-13.' );
 metadata_assert_same( '10.1000/xy.1', $metadata['doi'], 'DOI without a URL.' );

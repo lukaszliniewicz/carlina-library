@@ -1,6 +1,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
+import { MemoryRouter } from 'react-router-dom';
 import SourcesManager from '../SourcesManager';
 import type { FolderAnswer, Source, SourcesAnswer } from '../sources/sourcesClient';
 import {
@@ -93,7 +94,13 @@ const settle = () =>
         for (let turn = 0; turn < 8; turn += 1) await Promise.resolve();
     });
 const show = async () => {
-    await act(async () => root.render(<SourcesManager />));
+    await act(async () =>
+        root.render(
+            <MemoryRouter initialEntries={['/manage?tab=sources']}>
+                <SourcesManager />
+            </MemoryRouter>,
+        ),
+    );
     await settle();
 };
 const button = (name: string) => {
