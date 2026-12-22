@@ -6484,7 +6484,7 @@ phase0_contract_inventory_assert(
 			'source_registry'                          => array(
 				'path'           => 'free-library/includes/core/class-free-library-source-registry.php',
 				'anchor'         => 'Free_Library_Source_Registry',
-				'operations'     => array( 'create', 'read', 'update' ),
+				'operations'     => array( 'create', 'read', 'read_configuration', 'list', 'update' ),
 				'actor_required' => true,
 				'hard_delete'    => false,
 				'descriptor'     => 'redacted',
@@ -6520,8 +6520,10 @@ phase0_contract_inventory_assert(
 				'configuration_handler'  => array(
 					'path'              => 'free-library/includes/core/class-free-library-local-mount-configuration-handler.php',
 					'anchor'            => 'Free_Library_Local_Mount_Configuration_Handler',
-					'payload_fields'    => array( 'mount_alias' ),
+					'payload_fields'    => array( 'mount_alias', 'folder' ),
 					'filesystem_access' => false,
+					'whole_root_form'   => 'mount_alias_only',
+					'folder_form'       => 'mount_alias_and_relative_locator',
 				),
 				'allowlist'              => array(
 					'path'                 => 'free-library/includes/core/class-free-library-local-mount-allowlist.php',
@@ -6532,6 +6534,13 @@ phase0_contract_inventory_assert(
 					'directory_resolution' => 'fresh_component_walk_containment_and_identity_recheck',
 					'writes'               => false,
 				),
+				'roots_reader'           => array(
+					'path'      => 'free-library/includes/core/class-free-library-source-roots-reader.php',
+					'anchor'    => 'Free_Library_Source_Roots_Reader',
+					'constant'  => 'CARLINA_LIBRARY_SOURCE_ROOTS',
+					'refusals'  => array( 'invalid_alias', 'invalid_path', 'root_unavailable', 'overlaps_abspath', 'overlaps_wp_content', 'overlaps_protected_storage', 'nextcloud_data_directory' ),
+					'markers'   => array( '.ncdata', '.ocdata' ),
+				),
 				'source'                 => array(
 					'path'              => 'free-library/includes/core/class-free-library-local-mount-source.php',
 					'anchor'            => 'Free_Library_Local_Mount_Source',
@@ -6540,6 +6549,7 @@ phase0_contract_inventory_assert(
 					'discovery'         => 'non_complete_sentinel_without_enumeration',
 					'readiness'         => 'in_memory_probe_only',
 					'policy_evaluation' => false,
+					'folder_confined'   => 'stat_open_read_and_readiness_resolve_configured_folder',
 				),
 				'enumerator'             => array(
 					'path'                         => 'free-library/includes/core/class-free-library-local-mount-scan-enumerator.php',
@@ -6552,6 +6562,8 @@ phase0_contract_inventory_assert(
 					'output'                       => 'transport_free_observations_and_non_reversible_findings',
 					'large_flat_directory_support' => 'separate_require_only_ready_spool_cursor_v3_consumer',
 					'policy_evaluation'            => false,
+					'base_folder'                  => 'optional_initial_cursor_frame_and_policy_fingerprint',
+					'nextcloud_marker_policy'      => 'listing_checked_before_emission_one_nextcloud_data_directory_finding',
 				),
 				'spool_binding'          => array(
 					'path'                  => 'free-library/includes/core/class-free-library-local-mount-spool-binding.php',
@@ -6573,8 +6585,22 @@ phase0_contract_inventory_assert(
 					'runtime_instantiation' => 'none',
 					'transport_writers'     => array(),
 				),
-				'runtime_instantiation'  => 'none',
-				'handler_registration'   => 'none',
+				'discovery_handler'      => array(
+					'path'                  => 'free-library/includes/core/class-free-library-source-discovery-job-handler.php',
+					'anchor'                => 'Free_Library_Source_Discovery_Job_Handler',
+					'job_pair'              => 'source_discovery_v1',
+					'budget'                => '15_seconds_or_memory_budget',
+					'cursor_authority'      => 'session_current_cursor',
+					'next_slice'            => 'max_attempts_5_idempotent_payload',
+					'runtime_instantiation' => 'lazy_handler_factory_only',
+				),
+				'composition'            => array(
+					'path'                  => 'free-library/includes/core/class-free-library-source-composition.php',
+					'anchor'                => 'Free_Library_Source_Composition',
+					'runtime_instantiation' => 'lazy_cli_and_runner_trigger_factories_only',
+				),
+				'runtime_instantiation'  => 'lazy_cli_and_runner_trigger_composition_only',
+				'handler_registration'   => 'source_discovery_v1_through_runner_trigger_handler_factories',
 				'transport_writers'      => array(),
 			),
 			'protected_scan_state'                     => array(
@@ -6591,11 +6617,13 @@ phase0_contract_inventory_assert(
 				'session_claim'        => 'one_active_source_per_source_keyed_in_the_activating_update_with_legacy_null_key_and_stale_baseline_refusal',
 				'unchanged_sighting'   => 'batched_last_observed_update_without_an_entry_row',
 				'double_sighting'      => 'accepted_finding_entry_without_a_second_observed_entry',
+				'prepared_session_failure' => 'allowed_for_readiness_and_generation_refusal',
 				'row_forms'            => array( 'observed_with_object', 'finding_without_object' ),
+				'finding_reasons'      => array( 'invalid_utf8', 'locator_too_long', 'component_too_long', 'unsafe_locator', 'symlink', 'not_regular_file', 'unreadable', 'vanished', 'double_sighting', 'nextcloud_data_directory' ),
 				'service'              => array(
 					'path'                   => 'free-library/includes/core/class-free-library-source-scan-store.php',
 					'anchor'                 => 'Free_Library_Source_Scan_Store',
-					'implemented_operations' => array( 'create_session', 'inspect_session', 'load_cursor', 'apply_page', 'apply_discovery_page', 'apply_ready_spool_discovery_page', 'complete_session', 'fail_session', 'active_session', 'unseen_objects', 'review_status' ),
+					'implemented_operations' => array( 'create_session', 'inspect_session', 'load_cursor', 'apply_page', 'apply_discovery_page', 'apply_ready_spool_discovery_page', 'complete_session', 'fail_session', 'active_session', 'source_sessions', 'unseen_objects', 'review_status' ),
 					'schema_prerequisite'    => 'verified_v12',
 					'cursor_projection'      => 'private_in_process_only',
 					'runtime_instantiation'  => 'none',
@@ -7260,7 +7288,7 @@ phase0_contract_inventory_assert(
 				'cron_registration'       => 'listener_registered_by_trigger_register_hooks_on_free_library_run_durable_jobs',
 				'cli_registration'        => 'free-library_jobs_work_and_status_through_the_jobs_cli_class',
 				'runtime_instantiation'   => 'lazy_inside_trigger_callback_and_cli_jobs_worker_only_when_source_schema_verified_v12',
-				'handler_registration'    => 'explicit_handler_factory_list_ships_empty',
+				'handler_registration'    => 'explicit_handler_factory_list_registers_source_discovery',
 				'fallback_wake'           => 'ensured_once_before_first_due_claim_at_now_plus_lease_plus_30_never_removed_by_settlement',
 				'scheduling_failure'      => 'failed_arming_claims_nothing_state_unavailable_reason_scheduling_failed_and_failed_replacement_restores_old_timestamp_reporting_when_no_event_pending',
 			),
@@ -7271,7 +7299,7 @@ phase0_contract_inventory_assert(
 				'cron_hook'             => 'free_library_run_durable_jobs',
 				'advisory_lock'         => 'shared_non_blocking_mysql_named_lock_for_tick_and_cli_waiting_60_seconds_held_through_settlement_scoped_to_site_table_prefix_blog_and_database',
 				'composition'           => 'lazy_store_registry_executor_and_runner_only_when_source_schema_verified_v12',
-				'handler_factories'     => 'empty',
+				'handler_factories'     => 'source_discovery_v1_lazy_factory_with_lazy_enqueue_port',
 				'wake_schedule'         => 'one_event_at_earliest_or_now_or_unavailable_retry_300_moved_earlier_or_restoring_on_failure_never_removed_by_settlement',
 				'runtime_instantiation' => 'static_registration_and_lazy_callback_composition_only',
 			),
@@ -7452,6 +7480,7 @@ $source_registry_bootstrap_files = array(
 	'class-free-library-local-mount-allowlist.php',
 	'class-free-library-local-mount-spool-binding.php',
 	'class-free-library-local-mount-source.php',
+	'class-free-library-source-roots-reader.php',
 	'class-free-library-direct-source-registry.php',
 	'class-free-library-direct-source-delivery-proof-store.php',
 	'class-free-library-local-private-blob-store.php',
@@ -7471,14 +7500,12 @@ $source_registry_bootstrap_files = array(
 	'class-free-library-local-mount-scan-enumerator.php',
 	'class-free-library-local-mount-ready-spool-scan-enumerator.php',
 	'class-free-library-source-configuration-store.php',
-	'interface-free-library-source-secret-key-provider.php',
-	'interface-free-library-ordered-spool-producer.php',
-	'class-free-library-ordered-spool-producer-contract.php',
-	'class-free-library-private-sqlite-spool-state.php',
-	'class-free-library-gnu-find-listing-runner.php',
+	'class-free-library-unconfigured-source-secret-key-provider.php',
 	'class-free-library-source-secret-crypto.php',
 	'class-free-library-source-secret-store.php',
 	'class-free-library-source-registry.php',
+	'class-free-library-source-composition.php',
+	'class-free-library-source-discovery-job-handler.php',
 	'class-free-library-catalogue-asset-binding-contract.php',
 	'class-free-library-catalogue-asset-resolver.php',
 	'class-free-library-local-mount-direct-delivery-service.php',
@@ -7517,6 +7544,7 @@ phase0_contract_inventory_assert_order(
 		'class-free-library-local-mount-allowlist.php',
 		'class-free-library-local-mount-spool-binding.php',
 		'class-free-library-local-mount-source.php',
+		'class-free-library-source-roots-reader.php',
 		'class-free-library-direct-source-registry.php',
 		'class-free-library-direct-source-delivery-proof-store.php',
 		'class-free-library-local-private-blob-store.php',
@@ -7540,9 +7568,12 @@ phase0_contract_inventory_assert_order(
 		'class-free-library-source-boundary-storage.php',
 		'class-free-library-source-boundary-migration.php',
 		'class-free-library-source-configuration-store.php',
+		'class-free-library-unconfigured-source-secret-key-provider.php',
 		'class-free-library-source-secret-crypto.php',
 		'class-free-library-source-secret-store.php',
 		'class-free-library-source-registry.php',
+		'class-free-library-source-composition.php',
+		'class-free-library-source-discovery-job-handler.php',
 		'class-free-library-catalogue-asset-binding-contract.php',
 		'class-free-library-managed-blob-cleanup-request-contract.php',
 		'class-free-library-managed-blob-cleanup-request-journal.php',
@@ -7776,7 +7807,14 @@ foreach ( array( 'class-free-library-rest-items-controller.php', 'class-free-lib
 	$legacy_source_caller_source = phase0_contract_inventory_source( $legacy_source_caller_path );
 	phase0_contract_inventory_assert( false === strpos( $legacy_source_caller_source, 'Free_Library_Source_Registry' ) && false === strpos( $legacy_source_caller_source, 'Free_Library_Source_Configuration_Store' ) && false === strpos( $legacy_source_caller_source, 'Free_Library_Source_Secret_Store' ) && false === strpos( $legacy_source_caller_source, 'Free_Library_Catalogue_Asset_Resolver' ), "{$legacy_source_caller_path} must not call protected source services before its migration slice." );
 }
-phase0_contract_inventory_assert( 0 === preg_match( '/new\s+(?:Free_Library_Source_(?:Registry|Configuration_Store|Secret_Store|Secret_Crypto|Configuration_Handler_Registry|Scan_Analysis_Store|Scan_Spool_Store|Import_Review_Journal)|Free_Library_Managed_Blob_Cleanup_Request_Journal|Free_Library_Catalogue_Asset_Resolver|Free_Library_Local_Mount_(?:Configuration_Handler|Allowlist|Spool_Binding|Source|Source_Analyzer|Scan_Enumerator|Ready_Spool_Scan_Enumerator|Direct_Delivery_Service)|Free_Library_Local_Private_(?:Blob_Store|Delivery_Service)|Free_Library_Linux_Sqlite_Find_Producer)\b/', $runtime_construction_source ), 'Protected source-registry, asset-resolution, local-mount direct-delivery, local-private, analysis, review-journal, cleanup-request journal, and ordered-spool services must remain uninstantiated by runtime code before their composition slices.' );
+phase0_contract_inventory_assert( 0 === preg_match( '/new\s+(?:Free_Library_Source_(?:Scan_Analysis_Store|Scan_Spool_Store|Import_Review_Journal)|Free_Library_Managed_Blob_Cleanup_Request_Journal|Free_Library_Catalogue_Asset_Resolver|Free_Library_Local_Mount_(?:Spool_Binding|Source_Analyzer|Ready_Spool_Scan_Enumerator|Direct_Delivery_Service)|Free_Library_Local_Private_(?:Blob_Store|Delivery_Service)|Free_Library_Linux_Sqlite_Find_Producer)\b/', $runtime_construction_source ), 'Protected asset-resolution, local-mount direct-delivery, local-private, analysis, review-journal, cleanup-request journal, and ordered-spool services must remain uninstantiated by runtime code before their composition slices.' );
+$source_composition_source       = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-composition.php' );
+$sources_cli_source              = phase0_contract_inventory_source( 'free-library/includes/class-free-library-sources-cli.php' );
+$source_discovery_handler_source = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-discovery-job-handler.php' );
+$runtime_without_source_composition = str_replace( $source_composition_source, '', $runtime_construction_source );
+phase0_contract_inventory_assert( 0 === preg_match( '/new\s+Free_Library_(?:Source_(?:Registry|Configuration_Store|Secret_Store|Secret_Crypto|Configuration_Handler_Registry)|Local_Mount_Configuration_Handler)\b/', $runtime_without_source_composition ), 'Only the source composition slice may construct the source registry, configuration store, secret store and local-mount configuration handler.' );
+phase0_contract_inventory_assert( 0 === preg_match( '/new\s+Free_Library_Local_Mount_Allowlist\b/', str_replace( $source_discovery_handler_source, '', $runtime_without_source_composition ) ), 'Only the source composition and the discovery handler may construct the allowlist.' );
+phase0_contract_inventory_assert( 0 === preg_match( '/new\s+Free_Library_Local_Mount_(?:Source|Scan_Enumerator)\b/', str_replace( array( $source_discovery_handler_source, $sources_cli_source ), '', $runtime_without_source_composition ) ), 'Only the source composition, the discovery handler and the sources command may construct the local-mount source and scan enumerator.' );
 $runtime_construction_without_runner_trigger = str_replace( $durable_job_runner_trigger_source, '', $runtime_construction_source );
 phase0_contract_inventory_assert( 1 === substr_count( $durable_job_runner_trigger_source, 'new Free_Library_Durable_Job_Handler_Registry' ) && 1 === substr_count( $durable_job_runner_trigger_source, 'new Free_Library_Durable_Job_Database_Store' ) && 1 === substr_count( $durable_job_runner_trigger_source, 'new Free_Library_Durable_Job_Executor' ) && 1 === substr_count( $durable_job_runner_trigger_source, 'new Free_Library_Durable_Job_Runner' ) && 0 === preg_match( '/new\s+Free_Library_Durable_Job_(?:Handler_Registry|Database_Store|Executor|Runner)\b/', $runtime_construction_without_runner_trigger ), 'Only the runner trigger composition may construct the durable-job store, registry, executor and runner.' );
 
@@ -8119,7 +8157,7 @@ foreach ( $cli_methods as $cli_method ) {
 	phase0_contract_inventory_assert( 1 === $cli_definitions[ $cli_method ], "WP-CLI {$cli_method} must retain one method definition." );
 }
 phase0_contract_inventory_assert(
-	array( 'localization-migration', 'youtube-conversion-plan', 'reading-workspace-migration', 'migrate_storage', 'generate_thumbnails', 'process_cover_queue', 'periodical-cover-collages', 'reconcile_media_storage', 'audit_video_storage', 'catalogue-export', 'youtube-conversion', 'translation-retirement', 'jobs' ) === array_map(
+	array( 'localization-migration', 'youtube-conversion-plan', 'reading-workspace-migration', 'migrate_storage', 'generate_thumbnails', 'process_cover_queue', 'periodical-cover-collages', 'reconcile_media_storage', 'audit_video_storage', 'catalogue-export', 'youtube-conversion', 'translation-retirement', 'jobs', 'sources' ) === array_map(
 		static function ( $command ) {
 			return $command['command'];
 		},
@@ -8157,7 +8195,7 @@ $youtube_transport_source = phase0_contract_inventory_source( $youtube_transport
 phase0_contract_inventory_assert( false === strpos( $youtube_transport_source, 'add_command(' ) && false !== strpos( $cli_source, 'class-free-library-youtube-conversion-cli.php' ) && false === strpos( phase0_contract_inventory_source( 'free-library/free-library.php' ), 'class-free-library-youtube-conversion-cli.php' ), 'Only the existing CLI bootstrap may load and register the selected transport.' );
 phase0_contract_inventory_assert_order( phase0_contract_inventory_compact_source( $cli_source ), array( "if(defined('WP_CLI')&&WP_CLI)", "WP_CLI::add_command('free-library','Free_Library_CLI')", "require_once__DIR__.'/class-free-library-youtube-conversion-cli.php'", "WP_CLI::add_command('free-libraryyoutube-conversion','Free_Library_YouTube_Conversion_CLI')" ), 'Selected conversion CLI registration order' );
 phase0_contract_inventory_assert( false !== strpos( phase0_contract_inventory_compact_source( $cli_source ), "require_once__DIR__.'/class-free-library-jobs-cli.php'" ) && false !== strpos( phase0_contract_inventory_compact_source( $cli_source ), "WP_CLI::add_command('free-libraryjobs','Free_Library_Jobs_CLI')" ), 'The existing CLI bootstrap must load and register the durable-job jobs commands.' );
-phase0_contract_inventory_assert_order( phase0_contract_inventory_compact_source( $cli_source ), array( "WP_CLI::add_command('free-library','Free_Library_CLI')", "require_once__DIR__.'/class-free-library-jobs-cli.php'", "WP_CLI::add_command('free-libraryjobs','Free_Library_Jobs_CLI')" ), 'Durable-job jobs CLI registration order' );
+phase0_contract_inventory_assert_order( phase0_contract_inventory_compact_source( $cli_source ), array( "WP_CLI::add_command('free-library','Free_Library_CLI')", "require_once__DIR__.'/class-free-library-jobs-cli.php'", "WP_CLI::add_command('free-libraryjobs','Free_Library_Jobs_CLI')", "require_once__DIR__.'/class-free-library-sources-cli.php'", "WP_CLI::add_command('free-librarysources','Free_Library_Sources_CLI')" ), 'Durable-job jobs and sources CLI registration order' );
 phase0_contract_inventory_assert( array( 'operation: apply|restore' ) === $cli_inventory_by_command['youtube-conversion']['arguments']['positional'] && array( '--manifest=<absolute private file path> (required)', '--manifest-sha256=<exact lowercase file SHA256> (required)', '--yes (required)' ) === $cli_inventory_by_command['youtube-conversion']['arguments']['flags'], 'Registered conversion inventory must retain exact reviewed operation arguments.' );
 phase0_contract_inventory_assert( false === strpos( $apply, 'backfill_youtube_versions(' ) && false === strpos( $apply, 'project_youtube_versions(' ) && false === strpos( $reconciliation_source, 'function backfill_youtube_versions(' ) && false === strpos( $reconciliation_source, 'function project_youtube_versions(' ), 'Global YouTube write passes must be retired while normalization remains.' );
 phase0_contract_inventory_assert( false !== strpos( $cli_source, 'class-free-library-private-maintenance-manifest-file.php' ) && false === strpos( $cli_source, 'private static function youtube_conversion_persist_manifest' ), 'Planner artifact I/O must have one shared manifest-file owner.' );

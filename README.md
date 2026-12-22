@@ -252,9 +252,28 @@ npm run i18n:check       # confirm everything is current
 `npm run zip` also needs Python 3, Info-ZIP (`zip` and `unzip`), GNU gettext
 and WP-CLI 2.12.0, and stops if one of them is missing.
 
-`wp free-library source-schema` is an experimental command. It belongs to the
-import machinery that the coming folder import will use, and nothing in the
-plugin uses it yet.
+### Server folders (experimental)
+
+The first parts of the coming folder import are operator commands. They need
+the import tables, which `wp free-library source-schema apply --yes` creates,
+and folders named in `wp-config.php`:
+
+```php
+define( 'CARLINA_LIBRARY_SOURCE_ROOTS', array( 'books' => '/path/to/books' ) );
+```
+
+```sh
+wp --user=<administrator> free-library sources add-folder --alias=<alias> [--folder=<path>] --label=<label>
+wp free-library sources list
+wp --user=<account> free-library sources scan <source-id>
+wp free-library sources status <source-id>
+wp --user=<account> free-library sources cancel <source-id>
+```
+
+`scan` records which files a folder holds, or joins the scan already open for
+it, and wakes the background job runner. On a host without a working WP-Cron,
+run `wp free-library jobs work` after it. `cancel` ends an open scan. A scan
+only reads: it adds nothing to the catalogue yet.
 
 ## Licence
 

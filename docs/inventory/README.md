@@ -73,7 +73,7 @@ deactivation hook), with
 five explicit dynamic-expression exceptions. The JSON is authoritative; these
 counts summarise it at the time of writing. The upload processing-memory filter is registered only for its WordPress memory request and removed in `finally`; its lexical record is not a persistent bootstrap hook. It also characterizes current type-
 configuration/dynamic-field ownership and migration/lifecycle authority. The
-latter contains 39 source-checked records, eleven WP-CLI command surfaces, both
+latter contains 39 source-checked records, twelve WP-CLI command surfaces, both
 DDL builders, nine explicit conflict/containment notes, and current
 write/destructive gates. The Google credential record distinguishes zero-write
 non-candidates from serialized, ordered, post-read-verified migration and

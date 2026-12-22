@@ -72,6 +72,13 @@ final class Free_Library_Local_Mount_Source implements Free_Library_Catalogue_So
 	private $mount_alias;
 
 	/**
+	 * Optional folder locator beneath the root, or null for the whole root.
+	 *
+	 * @var string|null
+	 */
+	private $folder;
+
+	/**
 	 * Allowlist used to probe and resolve the mount root.
 	 *
 	 * @var Free_Library_Local_Mount_Allowlist
@@ -103,10 +110,11 @@ final class Free_Library_Local_Mount_Source implements Free_Library_Catalogue_So
 	 * @param Free_Library_Local_Mount_Allowlist $allowlist Allowlist that resolves the configured mount alias.
 	 * @param mixed                              $clock Returns UTC `Y-m-d H:i:s` when callable.
 	 * @param array<mixed,mixed>                 $filesystem Optional native-call seams for tests.
+	 * @param string|null                        $folder Optional folder locator beneath the mount root.
 	 * @throws InvalidArgumentException The descriptor, clock, or filesystem callables are invalid.
 	 */
-	public function __construct( string $source_id, string $label, bool $enabled, int $configuration_generation, string $mount_alias, Free_Library_Local_Mount_Allowlist $allowlist, $clock = null, array $filesystem = array() ) {
-		if ( ! self::valid_uuid( $source_id ) || ! self::valid_label( $label ) || $configuration_generation < 1 || 1 !== preg_match( '/^[a-z][a-z0-9_-]{0,62}$/D', $mount_alias ) ) {
+	public function __construct( string $source_id, string $label, bool $enabled, int $configuration_generation, string $mount_alias, Free_Library_Local_Mount_Allowlist $allowlist, $clock = null, array $filesystem = array(), ?string $folder = null ) {
+		if ( ! self::valid_uuid( $source_id ) || ! self::valid_label( $label ) || $configuration_generation < 1 || 1 !== preg_match( '/^[a-z][a-z0-9_-]{0,62}$/D', $mount_alias ) || ( null !== $folder && ! Free_Library_Local_Mount_Allowlist::valid_locator( $folder ) ) ) {
 			throw new InvalidArgumentException( 'Invalid local mount source descriptor.' );
 		}
 		if ( null !== $clock && ! is_callable( $clock ) ) {
@@ -130,6 +138,7 @@ final class Free_Library_Local_Mount_Source implements Free_Library_Catalogue_So
 		$this->enabled                  = $enabled;
 		$this->configuration_generation = $configuration_generation;
 		$this->mount_alias              = $mount_alias;
+		$this->folder                   = $folder;
 		$this->allowlist                = $allowlist;
 		$this->clock                    = is_callable( $clock ) ? $clock : static function (): string {
 			return gmdate( 'Y-m-d H:i:s' );
@@ -182,8 +191,11 @@ final class Free_Library_Local_Mount_Source implements Free_Library_Catalogue_So
 			return $this->readiness_result( 'disabled', null, $checked_at );
 		}
 
-		$probe = $this->allowlist->probe( $this->mount_alias );
+		$probe = null === $this->folder ? $this->allowlist->probe( $this->mount_alias ) : $this->allowlist->resolve_directory( $this->mount_alias, $this->folder );
 		if ( 'ok' === ( $probe['state'] ?? null ) && 'accepted' === ( $probe['reason_code'] ?? null ) ) {
+			if ( $this->allowlist->in_nextcloud_data_directory( $this->mount_alias, $this->folder ) ) {
+				return $this->readiness_result( 'incompatible', 'forbidden', $checked_at );
+			}
 			return $this->readiness_result( 'ready', 'accepted', $checked_at );
 		}
 		if ( 'conflict' === ( $probe['state'] ?? null ) ) {
@@ -228,6 +240,9 @@ final class Free_Library_Local_Mount_Source implements Free_Library_Catalogue_So
 		}
 		if ( ! $this->enabled ) {
 			return self::observation_failure( 'unavailable', 'not_ready' );
+		}
+		if ( ! $this->locator_allowed( $source_object_ref['locator_ref'] ) ) {
+			return self::observation_failure( 'denied', 'forbidden' );
 		}
 
 		$resolved = $this->allowlist->resolve_file( $this->mount_alias, $source_object_ref['locator_ref'] );
@@ -283,6 +298,9 @@ final class Free_Library_Local_Mount_Source implements Free_Library_Catalogue_So
 		if ( ! $this->enabled ) {
 			return self::read_failure( 'unavailable', 'not_ready' );
 		}
+		if ( ! $this->locator_allowed( $source_object_ref['locator_ref'] ) ) {
+			return self::read_failure( 'denied', 'forbidden' );
+		}
 
 		$resolved = $this->allowlist->resolve_file( $this->mount_alias, $source_object_ref['locator_ref'] );
 		if ( 'ok' !== ( $resolved['state'] ?? null ) || ! is_string( $resolved['path'] ?? null ) ) {
@@ -322,6 +340,22 @@ final class Free_Library_Local_Mount_Source implements Free_Library_Catalogue_So
 			'etag_fingerprint' => $etag,
 			'reason_code'      => 'accepted',
 		);
+	}
+
+	/**
+	 * Check that a locator belongs to this source's folder and that no directory
+	 * above the file is a Nextcloud data directory, which may have become one
+	 * since the file was scanned.
+	 *
+	 * @param string $locator Root-relative source locator.
+	 * @return bool
+	 */
+	private function locator_allowed( string $locator ): bool {
+		if ( null !== $this->folder && 0 !== strpos( $locator, $this->folder . '/' ) ) {
+			return false;
+		}
+		$slash = strrpos( $locator, '/' );
+		return ! $this->allowlist->in_nextcloud_data_directory( $this->mount_alias, false === $slash ? null : substr( $locator, 0, $slash ) );
 	}
 
 	/**

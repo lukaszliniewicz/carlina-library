@@ -442,6 +442,119 @@ $raceEnumerator = new Free_Library_Local_Mount_Scan_Enumerator(
 $raceResult = $raceEnumerator->enumerate_page(array('schema_version' => 1, 'scan_ref' => $scanRef, 'expected_revision' => 1, 'expected_cursor_fingerprint' => $raceStore->session['cursor_fingerprint'], 'actor' => 7, 'limit' => 1));
 local_enumerator_assert('ok' === $raceResult['state'] && 'vanished' === $raceStore->applied[0]['findings'][0]['reason_code'], 'A vanished child with a stable parent must become the finite vanished finding.');
 
+// The root cursor and the policy fingerprint are stored with each session: a change here refuses open scans.
+local_enumerator_assert(array('schema_version' => 2, 'ordering' => 'bytewise-v1', 'frames' => array(array('directory' => null, 'after_name_b64url' => null))) === Free_Library_Local_Mount_Scan_Enumerator::initial_cursor(), 'Root-only initial cursor must stay unchanged.');
+local_enumerator_assert('af194d7c34c5fdece34c6b518631c60dc7298c53fbbabf6ca94cb9a1b50b502d' === Free_Library_Local_Mount_Scan_Enumerator::traversal_policy_fingerprint(), 'The root traversal policy fingerprint must change only with the policy.');
+
+$folderTree = sys_get_temp_dir() . '/free-library-local-enumerator-folder-' . bin2hex(random_bytes(8));
+local_enumerator_assert(mkdir($folderTree, 0700), 'The folder enumeration root must be created.');
+local_enumerator_assert(mkdir($folderTree . '/books', 0700), 'The selected folder must be created.');
+local_enumerator_assert(mkdir($folderTree . '/books/nested', 0700), 'The nested selected folder must be created.');
+local_enumerator_assert(mkdir($folderTree . '/books/secret', 0700), 'The marker directory must be created.');
+local_enumerator_assert(mkdir($folderTree . '/other', 0700), 'The unselected folder must be created.');
+local_enumerator_assert(false !== file_put_contents($folderTree . '/books/a.txt', 'a'), 'The selected file must be created.');
+local_enumerator_assert(false !== file_put_contents($folderTree . '/books/nested/b.txt', 'b'), 'The nested selected file must be created.');
+local_enumerator_assert(false !== file_put_contents($folderTree . '/books/secret/!a.txt', 'a'), 'The marker sibling that sorts first must be created.');
+local_enumerator_assert(false !== file_put_contents($folderTree . '/books/secret/.ncdata', 'marker'), 'The marker file must be created.');
+local_enumerator_assert(false !== file_put_contents($folderTree . '/other/c.txt', 'c'), 'The unselected file must be created.');
+local_enumerator_assert(false !== file_put_contents($folderTree . '/top.txt', 't'), 'The root file must be created.');
+
+$folderAllowlist = new Free_Library_Local_Mount_Allowlist(array('library' => $folderTree));
+$folderCursor = Free_Library_Local_Mount_Scan_Enumerator::initial_cursor('books');
+local_enumerator_assert(array('books') === array_column($folderCursor['frames'], 'directory'), 'A folder cursor must start at the selected folder.');
+local_enumerator_assert(Free_Library_Local_Mount_Scan_Enumerator::traversal_policy_fingerprint('books') !== Free_Library_Local_Mount_Scan_Enumerator::traversal_policy_fingerprint(), 'The selected folder must change the traversal policy fingerprint.');
+local_enumerator_assert(Free_Library_Local_Mount_Scan_Enumerator::traversal_policy_fingerprint('books') !== Free_Library_Local_Mount_Scan_Enumerator::traversal_policy_fingerprint('other'), 'Different folders must have different traversal policy fingerprints.');
+$folderStore = new Local_Enumerator_Fake_Scan_Store($scanRef, $sourceUuid, 1, $folderCursor);
+$folderStore->session['traversal_policy_fingerprint'] = Free_Library_Local_Mount_Scan_Enumerator::traversal_policy_fingerprint('books');
+$folderEnumerator = new Free_Library_Local_Mount_Scan_Enumerator($sourceUuid, 1, 'library', $folderAllowlist, $folderStore, array(), 'books');
+for ($page = 0; $page < 16 && array() !== $folderStore->cursor['frames']; ++$page) {
+    $pageResult = $folderEnumerator->enumerate_page(array('schema_version' => 1, 'scan_ref' => $scanRef, 'expected_revision' => $folderStore->session['revision'], 'expected_cursor_fingerprint' => $folderStore->session['cursor_fingerprint'], 'actor' => 7, 'limit' => 1));
+    local_enumerator_assert('ok' === $pageResult['state'], 'A bounded page over a folder source must be accepted.');
+}
+local_enumerator_assert(array() === $folderStore->cursor['frames'], 'Folder enumeration must reach a completed cursor.');
+$folderObserved = array();
+$folderFindings = array();
+foreach ($folderStore->applied as $request) {
+    foreach ($request['observations'] as $observation) {
+        $folderObserved[] = $observation['source_locator'];
+        local_enumerator_assert(0 === strpos($observation['source_locator'], 'books/'), 'Every folder-source locator must lie under the selected folder.');
+    }
+    foreach ($request['findings'] as $finding) {
+        $folderFindings[] = $finding['reason_code'];
+    }
+}
+local_enumerator_assert(array('books/a.txt', 'books/nested/b.txt') === $folderObserved, 'Folder enumeration must emit only selected-folder files in bytewise DFS order.');
+local_enumerator_assert(array('nextcloud_data_directory') === $folderFindings, 'A marker directory must be skipped with exactly one nextcloud_data_directory finding.');
+
+$wrongFolderStore = new Local_Enumerator_Fake_Scan_Store($scanRef, $sourceUuid, 1, Free_Library_Local_Mount_Scan_Enumerator::initial_cursor('other'));
+$wrongFolderStore->session['traversal_policy_fingerprint'] = Free_Library_Local_Mount_Scan_Enumerator::traversal_policy_fingerprint('other');
+$wrongFolderEnumerator = new Free_Library_Local_Mount_Scan_Enumerator($sourceUuid, 1, 'library', $folderAllowlist, $wrongFolderStore, array(), 'books');
+$wrongFolderResult = $wrongFolderEnumerator->enumerate_page(array('schema_version' => 1, 'scan_ref' => $scanRef, 'expected_revision' => 1, 'expected_cursor_fingerprint' => $wrongFolderStore->session['cursor_fingerprint'], 'actor' => 7, 'limit' => 1));
+local_enumerator_assert('conflict' === $wrongFolderResult['state'] && 0 === $wrongFolderStore->apply_calls, 'A session created for another folder must not be continued.');
+
+$rootMarkerStore = new Local_Enumerator_Fake_Scan_Store($scanRef, $sourceUuid, 1, Free_Library_Local_Mount_Scan_Enumerator::initial_cursor());
+$rootMarkerAllowlist = new Free_Library_Local_Mount_Allowlist(array('library' => $folderTree . '/books/secret'));
+$rootMarkerEnumerator = new Free_Library_Local_Mount_Scan_Enumerator($sourceUuid, 1, 'library', $rootMarkerAllowlist, $rootMarkerStore);
+$rootMarkerResult = $rootMarkerEnumerator->enumerate_page(array('schema_version' => 1, 'scan_ref' => $scanRef, 'expected_revision' => 1, 'expected_cursor_fingerprint' => $rootMarkerStore->session['cursor_fingerprint'], 'actor' => 7, 'limit' => 10));
+local_enumerator_assert('ok' === $rootMarkerResult['state'] && 0 === count($rootMarkerStore->applied[0]['observations']) && array('nextcloud_data_directory') === array_column($rootMarkerStore->applied[0]['findings'], 'reason_code'), 'A root holding a marker must emit nothing and record one finding even when a sibling sorts before the marker.');
+
+// A folder replaced while it is listed is a conflict, even when the listing held a marker.
+$swapStore = new Local_Enumerator_Fake_Scan_Store($scanRef, $sourceUuid, 1, Free_Library_Local_Mount_Scan_Enumerator::initial_cursor('secret'));
+$swapStore->session['traversal_policy_fingerprint'] = Free_Library_Local_Mount_Scan_Enumerator::traversal_policy_fingerprint('secret');
+$swapFolder = $folderTree . '/books/secret';
+local_enumerator_assert(unlink($swapFolder . '/.ncdata'), 'The marker must be absent when the page starts.');
+$swapEnumerator = new Free_Library_Local_Mount_Scan_Enumerator($sourceUuid, 1, 'library', new Free_Library_Local_Mount_Allowlist(array('library' => $folderTree . '/books')), $swapStore, array(
+    'opendir' => static function (string $path) use ($swapFolder) {
+        touch($swapFolder . '/.ncdata');
+        return opendir($path);
+    },
+    'closedir' => static function ($handle) use ($swapFolder): void {
+        closedir($handle);
+        rename($swapFolder, $swapFolder . '-old');
+        mkdir($swapFolder, 0700);
+    },
+), 'secret');
+$swapResult = $swapEnumerator->enumerate_page(array('schema_version' => 1, 'scan_ref' => $scanRef, 'expected_revision' => 1, 'expected_cursor_fingerprint' => $swapStore->session['cursor_fingerprint'], 'actor' => 7, 'limit' => 10));
+local_enumerator_assert('conflict' === $swapResult['state'] && is_dir($swapFolder . '-old') && 0 === $swapStore->apply_calls, 'A marked folder replaced during its listing must not be recorded.');
+
+// A saved position below a directory marked since is left, with one finding for the marked directory.
+$laterRoot = $folderTree . '/later';
+local_enumerator_assert(mkdir($laterRoot . '/cloud/deep', 0700, true), 'The later fixture folders must be created.');
+foreach (array('a.txt', 'cloud/deep/1.txt', 'cloud/deep/2.txt', 'z.txt') as $laterFile) {
+    local_enumerator_assert(false !== file_put_contents($laterRoot . '/' . $laterFile, 'x'), 'The later fixture files must be created.');
+}
+$laterStore = new Local_Enumerator_Fake_Scan_Store($scanRef, $sourceUuid, 1, Free_Library_Local_Mount_Scan_Enumerator::initial_cursor());
+$laterEnumerator = new Free_Library_Local_Mount_Scan_Enumerator($sourceUuid, 1, 'library', new Free_Library_Local_Mount_Allowlist(array('library' => $laterRoot)), $laterStore);
+for ($page = 0; $page < 12 && array() !== $laterStore->cursor['frames']; ++$page) {
+    local_enumerator_assert('ok' === $laterEnumerator->enumerate_page(array('schema_version' => 1, 'scan_ref' => $scanRef, 'expected_revision' => $laterStore->session['revision'], 'expected_cursor_fingerprint' => $laterStore->session['cursor_fingerprint'], 'actor' => 7, 'limit' => 1))['state'], 'Each page of the later fixture must be accepted.');
+    if (array('a.txt', 'cloud/deep/1.txt') === array_column(array_merge(...array_column($laterStore->applied, 'observations')), 'source_locator')) {
+        touch($laterRoot . '/cloud/.ncdata');
+    }
+}
+local_enumerator_assert(array('a.txt', 'cloud/deep/1.txt', 'z.txt') === array_column(array_merge(...array_column($laterStore->applied, 'observations')), 'source_locator'), 'A page must not go on below a directory marked since the last page.');
+local_enumerator_assert(array('nextcloud_data_directory') === array_column(array_merge(...array_column($laterStore->applied, 'findings')), 'reason_code'), 'A directory marked during the scan must be recorded once.');
+local_enumerator_remove_tree($folderTree);
+
+// One page lists each directory once, however many of its entries it takes.
+$listingRoot = sys_get_temp_dir() . '/free-library-local-enumerator-listing-' . bin2hex(random_bytes(8));
+local_enumerator_assert(mkdir($listingRoot, 0700) && mkdir($listingRoot . '/m', 0700), 'The listing fixture directories must be created.');
+for ($i = 0; $i < 50; ++$i) {
+    local_enumerator_assert(false !== file_put_contents($listingRoot . '/' . ($i < 25 ? 'a' : 'z') . $i . '.txt', 'x'), 'Each listing fixture file must be created.');
+}
+local_enumerator_assert(false !== file_put_contents($listingRoot . '/m/inner.txt', 'x'), 'The nested listing fixture file must be created.');
+$listingStore = new Local_Enumerator_Fake_Scan_Store($scanRef, $sourceUuid, 1, Free_Library_Local_Mount_Scan_Enumerator::initial_cursor());
+$listed = array();
+$listingEnumerator = new Free_Library_Local_Mount_Scan_Enumerator($sourceUuid, 1, 'library', new Free_Library_Local_Mount_Allowlist(array('library' => $listingRoot)), $listingStore, array(
+    'opendir' => static function (string $path) use (&$listed) {
+        $listed[] = $path;
+        return opendir($path);
+    },
+));
+$listingResult = $listingEnumerator->enumerate_page(array('schema_version' => 1, 'scan_ref' => $scanRef, 'expected_revision' => 1, 'expected_cursor_fingerprint' => $listingStore->session['cursor_fingerprint'], 'actor' => 7, 'limit' => 100));
+local_enumerator_assert('ok' === $listingResult['state'] && 51 === count($listingStore->applied[0]['observations']) && array() === $listingStore->cursor['frames'], 'One page must take every entry of a small tree.');
+local_enumerator_assert(array($listingRoot, $listingRoot . '/m') === $listed, 'One page must list each directory exactly once.');
+local_enumerator_remove_tree($listingRoot);
+
 foreach (array(
     'free-library/includes/core/class-free-library-local-mount-scan-enumerator.php',
     'free-library/includes/core/class-free-library-local-mount-allowlist.php',

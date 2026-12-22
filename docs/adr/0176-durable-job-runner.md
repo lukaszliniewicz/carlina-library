@@ -113,9 +113,21 @@ several hard-coded lists.
    event.
 8. **Handlers are composed explicitly.** The runner's registry is built from an
    explicit list of handler factories in one method. This part ships the list
-   empty, so no job kind is claimed yet; discovery arrives in part four and
-   analysis, enrichment and apply after it. No filter or action lets other code
-   add handlers.
+   with `source_discovery` as its first registered kind; its factory composes
+   the server-folder roots reader, source registry and configuration store,
+   scan store, enumerator and an enqueue port for the next slice, and remains
+   registered when no source roots are configured so queued jobs fail their
+   sessions plainly. A discovery job that ends without a successor, including a
+   retry on its last attempt, also ends its scan session, so no source stays
+   claimed by a scan that nothing continues. A worker killed on the last attempt
+   cannot do that, so starting a scan first looks for a pending job of the source
+   and replaces an open scan that has none. An operator can also cancel an open
+   scan. The source folders are touched only when a slice runs, never when the
+   runner is composed. Each slice applies at
+   least one page before it checks its time and memory budget. A session that
+   ended before its first page touched no object and does not count as a later
+   scan. Analysis, enrichment and apply handlers arrive after it. No filter or
+   action lets other code add handlers.
 9. **Kinds in one place.** The handler registry, the database store (claim
    allowlist, source-ownership checks and row normalisation) and the execution
    contract read the job kinds and source ownership from the source boundary

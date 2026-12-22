@@ -272,14 +272,15 @@ try {
 
 	$command = new Free_Library_CLI();
 	youtube_plan_cli_assert(
-		5 === WP_CLI::$registrations && array(
+		6 === WP_CLI::$registrations && array(
 			'free-library'                        => 'Free_Library_CLI',
 			'free-library youtube-conversion'     => 'Free_Library_YouTube_Conversion_CLI',
 			'free-library translation-retirement' => 'Free_Library_Translation_Retirement_CLI',
 			'free-library review'                 => 'Free_Library_Translation_Review_CLI',
 			'free-library jobs'                   => 'Free_Library_Jobs_CLI',
+			'free-library sources'                => 'Free_Library_Sources_CLI',
 		) === WP_CLI::$commands,
-		'The plugin CLI should register its root and the finite conversion, retirement, review and jobs commands.'
+		'The plugin CLI should register its root and the finite conversion, retirement, review, jobs and sources commands.'
 	);
 
 	$target = $private_dir . DIRECTORY_SEPARATOR . 'valid-manifest.json';

@@ -48,6 +48,33 @@ $normalized = $handler->normalize(array('mount_alias' => 'library'));
 local_mount_assert(array('state', 'reason', 'payload') === array_keys($normalized), 'Accepted configuration must have the exact handler result shape.');
 local_mount_assert('accepted' === $normalized['state'] && 'accepted' === $normalized['reason'], 'A valid alias must be accepted.');
 local_mount_assert('{"mount_alias":"library"}' === $normalized['payload'], 'Accepted configuration must use canonical JSON.');
+$wholeRootFingerprint = Free_Library_Source_Canonical_JSON::encode(array('mount_alias' => 'library'));
+local_mount_assert('accepted' === $wholeRootFingerprint['state'] && hash('sha256', '{"mount_alias":"library"}') === $wholeRootFingerprint['fingerprint'], 'The whole-root canonical form and fingerprint must stay unchanged.');
+
+$folderNormalized = $handler->normalize(array('mount_alias' => 'library', 'folder' => 'nested/books'));
+local_mount_assert('accepted' === $folderNormalized['state'] && '{"folder":"nested/books","mount_alias":"library"}' === $folderNormalized['payload'], 'A valid folder must be accepted and canonicalized.');
+$folderReordered = $handler->normalize(array('folder' => 'nested/books', 'mount_alias' => 'library'));
+local_mount_assert('accepted' === $folderReordered['state'] && $folderNormalized['payload'] === $folderReordered['payload'], 'Folder configuration key order must normalize identically.');
+foreach (array(
+    '',
+    '../books',
+    'nested/../books',
+    '/books',
+    'books//nested',
+    'books/',
+    'books/.',
+    'books/..',
+    'books\\nested',
+    "books/\nested",
+    "books\0nested",
+    'php://filter/books',
+    str_repeat('a', 256) . '/books',
+    array('books'),
+    1,
+) as $invalidFolder) {
+    $rejected = $handler->normalize(array('mount_alias' => 'library', 'folder' => $invalidFolder));
+    local_mount_assert(array('state', 'reason') === array_keys($rejected) && 'rejected' === $rejected['state'] && 'invalid_configuration' === $rejected['reason'], 'Bad folders must be refused as invalid configuration.');
+}
 
 foreach (array(
     array(),

@@ -174,10 +174,13 @@ final class Durable_Job_Store_Test_DB {
 		}
 		if ( false !== strpos( $entry[0], 'ORDER BY available_at ASC, j.id ASC LIMIT' ) ) {
 			$limit = (int) $args[ count( $args ) - 1 ];
-			$kinds = array_slice( $args, 0, count( $args ) - 1 );
+			$by_source = false !== strpos( $entry[0], 's.source_uuid = %s' );
+			$source    = null;
+			foreach ( $this->sources as $candidate_source ) { if ( $by_source && $candidate_source['source_uuid'] === $args[ count( $args ) - 2 ] ) { $source = $candidate_source['id']; } }
+			$kinds     = array_slice( $args, 0, count( $args ) - ( $by_source ? 2 : 1 ) );
 			$rows  = array();
 			foreach ( $this->jobs as $job ) {
-				if ( ! in_array( $job['state'], array( 'queued', 'retry_wait', 'leased' ), true ) || null !== $job['terminal_at'] || ! in_array( $job['job_kind'], $kinds, true ) ) {
+				if ( ! in_array( $job['state'], array( 'queued', 'retry_wait', 'leased' ), true ) || null !== $job['terminal_at'] || ! in_array( $job['job_kind'], $kinds, true ) || ( $by_source && ( null === $source || (int) $job['source_id'] !== $source ) ) ) {
 					continue;
 				}
 				$pending = 'leased' === $job['state'] ? $job['lease_expires_at'] : $job['available_at'];
@@ -956,6 +959,10 @@ durable_job_store_assert( 'ok' === $read_earliest['state'] && 'accepted' === $re
 durable_job_store_assert( $read_before[1] === $read_db->writes && $read_db->queries > $read_before[0] && false !== strpos( $read_db->last_select_sql, 'ORDER BY available_at ASC, j.id ASC LIMIT %d' ) && false !== strpos( $read_db->last_select_sql, "j.state IN ('queued', 'retry_wait', 'leased')" ) && 1 === $read_db->last_select_args[ count( $read_db->last_select_args ) - 1 ], 'The pending read must be bounded by one row, ordered by pending time and write nothing.' );
 $read_source_only = $read_claim_store->earliest_pending( array( 'schema_version' => 1, 'kinds' => array( 'source_observation' ) ) );
 durable_job_store_assert( 'ok' === $read_source_only['state'] && '2026-08-25 12:04:00' === $read_source_only['available_at'], 'The pending read must filter by the requested kinds.' );
+$read_kinds_of_source = static function ( $source_id ) use ( $read_claim_store ): array { return $read_claim_store->earliest_pending( array( 'schema_version' => 1, 'kinds' => array( 'source_observation' ), 'source_id' => $source_id ) ); };
+durable_job_store_assert( '2026-08-25 12:04:00' === $read_kinds_of_source( '12121212-1212-4121-8121-121212121212' )['available_at'], 'The pending read must find a job of the named source.' );
+durable_job_store_assert( 'ok' === $read_kinds_of_source( '34343434-3434-4343-8343-343434343434' )['state'] && null === $read_kinds_of_source( '34343434-3434-4343-8343-343434343434' )['available_at'], 'The pending read must not count the jobs of another source.' );
+durable_job_store_assert( 'invalid_request' === $read_kinds_of_source( 'not-a-uuid' )['reason_code'], 'The pending read must refuse a malformed source id.' );
 $leased_db  = new Durable_Job_Store_Test_DB();
 $leased_store = new Free_Library_Durable_Job_Database_Store( $leased_db, 'wp_', $registry, $schema_proof, static function (): string { return '60606060-6060-4060-8060-606060606060'; }, static function (): string { return '2026-08-25 12:00:00'; }, static function (): string { return str_repeat( 'e', 64 ); } );
 $leased_payload = durable_job_store_payload( $schema['job_contract']['payload_schemas']['blob_cleanup'][1] );

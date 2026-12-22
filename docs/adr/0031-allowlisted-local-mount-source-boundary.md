@@ -29,25 +29,82 @@ empty deferred result means a source has no files.
 
 ## Decision
 
-### Store only a deployment alias
+### Store only a deployment alias and optional folder
 
-The schema-v1 `local_mount` configuration is exactly:
+The schema-v1 `local_mount` configuration is either the canonical whole-root
+form:
 
 ```json
 { "mount_alias": "library" }
 ```
 
-`mount_alias` is a case-sensitive ASCII identifier matching
-`^[a-z][a-z0-9_-]{0,62}$`. The handler rejects additional keys, paths, URLs,
-credentials, write flags, cursors, user content, non-strings, and non-canonical
-aliases. Normalization is pure and returns canonical JSON; it does not inspect
-the filesystem or deployment environment.
+or the same envelope with one relative `folder` locator beneath that root:
 
-Runtime composition will inject a server-only map from alias to absolute POSIX
-root. The map is deployment configuration, not WordPress state, and is never
+```json
+{ "folder": "books", "mount_alias": "library" }
+```
+
+`mount_alias` is a case-sensitive ASCII identifier matching
+`^[a-z][a-z0-9_-]{0,62}$`. `folder`, when present, follows the same relative
+locator component rules as a source object locator: non-empty components of at
+most 255 bytes, no `.` or `..`, no leading or trailing slash, and no NUL,
+control, backslash or wrapper syntax. The whole-root form omits the `folder`
+key so existing fingerprints and readers stay valid. The handler rejects
+additional keys, paths, URLs, credentials, write flags, cursors, user content,
+non-strings, and non-canonical aliases. Normalisation is pure and returns
+canonical JSON; it does not inspect the filesystem or deployment environment.
+
+### Read roots from one deployment constant
+
+At runtime composition, `CARLINA_LIBRARY_SOURCE_ROOTS` in `wp-config.php` is
+read once by the roots reader before the allowlist is constructed:
+
+```php
+define( 'CARLINA_LIBRARY_SOURCE_ROOTS', array( 'books' => '/path/to/books' ) );
+```
+
+The map is server-only deployment configuration and is never returned by a
+descriptor, source result, log, inventory, browser response, MCP result, or
+durable job. A malformed alias or path is refused with a finite reason. A root
+that is, contains or lies inside `ABSPATH`, `WP_CONTENT_DIR`, or the library's
+protected storage root (`Free_Library_Local_Storage`), compared by `realpath()`,
+is refused. A protected location that does not exist yet is compared through its
+deepest existing ancestor. A root with `.ncdata` or `.ocdata` in it or in any ancestor
+directory, checked with `lstat()` without following links, is also refused. A
+refused root is omitted from the allowlist; the other configured roots remain
+usable. An undefined or empty constant yields no roots, and adding a
+server-folder source is then refused plainly.
+
+Runtime composition injects the accepted alias-to-root map into the allowlist.
+The map is deployment configuration, not WordPress state, and is never
 returned by a descriptor, source result, log, inventory, browser response, MCP
-result, or durable job. P3-02 adds the map abstraction but no environment-file
-reader, WordPress constant, source writer, setup form, or runtime composition.
+result, or durable job. The constant is the sole deployment reader; source
+writers and setup forms arrive with their own slices.
+
+### Confine a source to its folder
+
+A new server folder may not be, contain or lie inside the folder of another
+source, so one file belongs to one source. The locations are compared, since two
+roots can overlap as well.
+
+Locators remain relative to the allowlisted root, so object identity does not
+depend on how a folder is spelled. Every locator of a folder source lies under
+`folder/`. The source's `stat()` and `open_read()` refuse a locator outside
+that folder, and `readiness()` resolves the folder through the allowlist
+directory probe. All three also refuse when the directory
+of the folder or file, or any directory above it, holds `.ncdata` or `.ocdata`: those files
+belong to Nextcloud and are read through WebDAV only. The scan enumerator accepts an optional base folder whose
+locator is the first frame of its initial cursor and is part of the traversal
+policy fingerprint, so a session created for one folder cannot be continued for
+another. The policy names every finding reason, so adding
+`nextcloud_data_directory` changed the root-only fingerprint as well.
+Within a scan, when the enumerator lists a directory holding `.ncdata` or
+`.ocdata`, it emits and enters nothing from that directory and records one
+`nextcloud_data_directory` finding.
+
+One page lists each directory once and takes as many of its entries as the page
+allows; the next page lists it again. Every entry still proves its parent, and
+every listed directory is proved again before the page is written.
 
 ### Resolve and contain at each explicit use
 

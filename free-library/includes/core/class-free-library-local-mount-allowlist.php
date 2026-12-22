@@ -16,6 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Validate configured roots and resolve contained local-mount paths. */
 final class Free_Library_Local_Mount_Allowlist {
+	/** Files that mark a Nextcloud data directory, current and older name. */
+	const NEXTCLOUD_MARKERS = array( '.ncdata', '.ocdata' );
+
 	/** Maximum byte length of a configured absolute root path. */
 	const MAX_PATH_BYTES = 4096;
 	/** Maximum byte length of a root-relative locator. */
@@ -274,6 +277,75 @@ final class Free_Library_Local_Mount_Allowlist {
 			'path'           => $canonical,
 			'directory_stat' => $canonical_stat,
 		);
+	}
+
+	/**
+	 * Report whether a directory, or any directory above it, is a Nextcloud data
+	 * directory. Such files are read through WebDAV only. Directories above the
+	 * root count too: one may have become a data directory since the root was
+	 * accepted.
+	 *
+	 * Callers ask once per folder or file. The resolvers do not, since a scan
+	 * calls them several times per entry and checks each listing itself.
+	 *
+	 * @param string      $alias     Deployment alias.
+	 * @param string|null $directory Root-relative directory locator, or null for the root.
+	 * @return bool True when a marker is found, or when the request is invalid.
+	 */
+	public function in_nextcloud_data_directory( string $alias, ?string $directory ): bool {
+		if ( ! isset( $this->roots[ $alias ] ) || ( null !== $directory && ! self::valid_locator( $directory ) ) ) {
+			return true;
+		}
+		$path = rtrim( $this->roots[ $alias ], '/' ) . ( null === $directory ? '' : '/' . $directory );
+		while ( true ) {
+			foreach ( self::NEXTCLOUD_MARKERS as $marker ) {
+				if ( is_array( $this->fresh_call( 'lstat', $path . '/' . $marker ) ) ) {
+					return true;
+				}
+			}
+			$slash = strrpos( $path, '/' );
+			if ( false === $slash ) {
+				return false;
+			}
+			$path = substr( $path, 0, $slash );
+		}
+	}
+
+	/**
+	 * Report whether two source folders are the same or one lies inside the
+	 * other. Two sources may not overlap, or one file would belong to both.
+	 *
+	 * Roots can overlap too, so locations are compared and not aliases.
+	 *
+	 * @param array<string,mixed> $left  Source configuration: mount_alias and optional folder.
+	 * @param array<string,mixed> $right Source configuration: mount_alias and optional folder.
+	 * @return bool
+	 */
+	public function folders_overlap( array $left, array $right ): bool {
+		$left_path  = $this->folder_location( $left );
+		$right_path = $this->folder_location( $right );
+		return null !== $left_path && null !== $right_path && ( self::contained( $left_path, $right_path ) || self::contained( $right_path, $left_path ) );
+	}
+
+	/**
+	 * Locate a source folder, also when the folder itself is gone for now.
+	 *
+	 * @param array<string,mixed> $configuration Source configuration: mount_alias and optional folder.
+	 * @return string|null Native path, or null when its root is no longer allowed.
+	 */
+	private function folder_location( array $configuration ): ?string {
+		$alias  = $configuration['mount_alias'] ?? null;
+		$folder = $configuration['folder'] ?? null;
+		if ( ! is_string( $alias ) || ! isset( $this->roots[ $alias ] ) || ( null !== $folder && ! self::valid_locator( $folder ) ) ) {
+			return null;
+		}
+		$resolved = $this->resolve_directory( $alias, $folder );
+		if ( 'ok' === $resolved['state'] ) {
+			return $resolved['path'];
+		}
+		$root = $this->probe( $alias );
+		$path = 'ok' === $root['state'] ? $root['root_path'] : $this->roots[ $alias ];
+		return null === $folder ? $path : rtrim( $path, '/' ) . '/' . $folder;
 	}
 
 	/**

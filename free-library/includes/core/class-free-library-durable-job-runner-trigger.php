@@ -29,6 +29,9 @@ if ( ! class_exists( 'Free_Library_Durable_Job_Database_Store' ) ) {
 if ( ! class_exists( 'Free_Library_Durable_Job_Executor' ) ) {
 	require_once __DIR__ . '/class-free-library-durable-job-executor.php';
 }
+if ( ! class_exists( 'Free_Library_Source_Composition' ) ) {
+	require_once __DIR__ . '/class-free-library-source-composition.php';
+}
 
 /**
  * Compose and run the bounded durable-job worker on demand.
@@ -363,31 +366,32 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 	 * The explicit list of handler factories for the runner's registry.
 	 *
 	 * Each entry is a callable returning one Free_Library_Durable_Job_Handler.
-	 * This part ships the list empty; discovery, analysis, enrichment and apply
-	 * handlers arrive with their own payload schemas.
+	 * The discovery handler is registered even when no source roots are
+	 * defined, so queued jobs fail their sessions with a plain reason rather
+	 * than being stranded without a handler.
 	 *
+	 * @param callable $enqueue Enqueue port for chained discovery slices.
 	 * @return array<int,callable>
 	 */
-	public static function handler_factories(): array {
-		return array();
-	}
-
-	/**
-	 * Build the registry from the explicit handler factory list.
-	 *
-	 * @return Free_Library_Durable_Job_Handler_Registry Registry with all valid handlers.
-	 */
-	private static function compose_registry(): Free_Library_Durable_Job_Handler_Registry {
-		$handlers = array();
-		foreach ( self::handler_factories() as $factory ) {
-			$handlers[] = $factory();
-		}
-		return new Free_Library_Durable_Job_Handler_Registry( $handlers );
+	public static function handler_factories( callable $enqueue ): array {
+		return array(
+			static function () use ( $enqueue ): Free_Library_Durable_Job_Handler {
+				if ( ! class_exists( 'Free_Library_Source_Composition', false ) ) {
+					require_once __DIR__ . '/class-free-library-source-composition.php';
+				}
+				return Free_Library_Source_Composition::discovery_handler( $enqueue, self::memory_budget_bytes() );
+			},
+		);
 	}
 
 	/**
 	 * Compose the database store and its explicit registry when the database
 	 * port is present.
+	 *
+	 * The store is constructed first with an empty registry; the registry is
+	 * then populated with handler factories that receive the store's enqueue
+	 * method, breaking the store-to-registry-to-handler cycle without global
+	 * state.
 	 *
 	 * @return array{store:Free_Library_Durable_Job_Database_Store,registry:Free_Library_Durable_Job_Handler_Registry}|null
 	 */
@@ -396,7 +400,7 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 		if ( ! is_object( $wpdb ) || ! isset( $wpdb->prefix ) || ! is_string( $wpdb->prefix ) || '' === $wpdb->prefix ) {
 			return null;
 		}
-		$registry = self::compose_registry();
+		$registry = new Free_Library_Durable_Job_Handler_Registry();
 		$store    = new Free_Library_Durable_Job_Database_Store(
 			$wpdb,
 			$wpdb->prefix,
@@ -405,6 +409,12 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 				return Free_Library_Source_Boundary_Migration::verify();
 			}
 		);
+		$enqueue  = static function ( array $command ) use ( $store ): array {
+			return $store->enqueue( $command );
+		};
+		foreach ( self::handler_factories( $enqueue ) as $factory ) {
+			$registry->add( $factory() );
+		}
 		return array(
 			'store'    => $store,
 			'registry' => $registry,
