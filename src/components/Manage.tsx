@@ -36,15 +36,21 @@ const Manage = () => {
     const canManageSettings = Boolean(settings.can_manage_settings);
     const canReviewTranslations = settings.translation_review?.access === true;
     const canManageSources = settings.can_manage_sources === true;
-    const hasFullManageAccess = Boolean(isEditorOrAdmin || canManageSettings || canManageSources);
-    const isReviewOnly = canReviewTranslations && !hasFullManageAccess;
+    const hasFullManageAccess = Boolean(isEditorOrAdmin || canManageSettings);
     const translationsTab = {
         id: 'translations',
         label: SINGLE.Translations(),
         icon: 'translation',
     };
-    const tabs = isReviewOnly
-        ? [translationsTab]
+    // For people who look after sources or translations and nothing else here.
+    const ownTabs = [
+        ...(canManageSources
+            ? [{ id: 'sources', label: __('Sources', 'free-library'), icon: 'folder' }]
+            : []),
+        ...(canReviewTranslations ? [translationsTab] : []),
+    ];
+    const tabs = !hasFullManageAccess
+        ? ownTabs
         : [
               ...(canManageSettings
                   ? [
@@ -61,16 +67,15 @@ const Manage = () => {
               { id: 'authors', label: __('Authors', 'free-library'), icon: 'businessman' },
               { id: 'collections', label: __('Collections', 'free-library'), icon: 'portfolio' },
               { id: 'filters', label: __('Quick Filters', 'free-library'), icon: 'filter' },
-              ...(canManageSources
-                  ? [{ id: 'sources', label: __('Sources', 'free-library'), icon: 'folder' }]
-                  : []),
-              ...(canReviewTranslations ? [translationsTab] : []),
+              ...ownTabs,
           ];
     const selectedTab = tabs.some((tab) => tab.id === activeTab)
         ? activeTab
-        : isReviewOnly
-          ? 'translations'
-          : 'moderation';
+        : hasFullManageAccess
+          ? 'moderation'
+          : (tabs[0]?.id ?? '');
+    // Someone with a single screen here sees it named for what it is.
+    const onlyTab = !hasFullManageAccess && tabs.length === 1 ? tabs[0] : undefined;
 
     const locationId = `${location.key}|${location.pathname}${location.search}${location.hash}`;
     const previousLocation = useRef(locationId);
@@ -109,7 +114,7 @@ const Manage = () => {
             bar.scrollLeft += inner.left - outer.left - (outer.width - inner.width) / 2;
     }, [selectedTab]);
 
-    if (!hasFullManageAccess && !canReviewTranslations)
+    if (!tabs.length)
         return (
             <div
                 role="alert"
@@ -135,13 +140,10 @@ const Manage = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 font-sans">
             <div className="flex flex-col md:flex-row md:items-center justify-between mb-8">
                 <div>
-                    {/* Someone who only reviews translations has one screen here, named for it. */}
                     <h1 className="text-3xl font-bold fl-text-text">
-                        {isReviewOnly
-                            ? SINGLE.Translations()
-                            : __('Library Management', 'free-library')}
+                        {onlyTab?.label ?? __('Library Management', 'free-library')}
                     </h1>
-                    {!isReviewOnly && (
+                    {!onlyTab && (
                         <p className="fl-text-muted mt-1">
                             {__(
                                 'Manage your content, structure, and settings from one place.',

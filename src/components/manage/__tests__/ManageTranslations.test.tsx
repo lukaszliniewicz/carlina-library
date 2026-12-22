@@ -35,6 +35,10 @@ jest.mock('../ModerationQueue', () => ({
     __esModule: true,
     default: () => <p>Moderation panel</p>,
 }));
+jest.mock('../SourcesManager', () => ({
+    __esModule: true,
+    default: () => <p>Sources panel</p>,
+}));
 jest.mock('../TypeManager', () => ({
     __esModule: true,
     default: () => <p>Type panel</p>,
@@ -180,6 +184,33 @@ test('a person with no review access and no editor role is refused as before', a
     expect(host.querySelector('[role="alert"]')?.textContent).toContain(
         'You do not have permission to manage this Library.',
     );
+});
+
+test('a person who only looks after sources sees that screen and no other', async () => {
+    mockSettings = settings({
+        is_editor_or_admin: false,
+        can_manage_settings: false,
+        can_manage_sources: true,
+        translation_review: translationReview(false),
+    });
+    await mount('/manage?tab=moderation');
+    expect(tabLabels()).toEqual(['Sources']);
+    expect(heading('h1')).toBe('Sources');
+    expect(host.textContent).toContain('Sources panel');
+    expect(host.textContent).not.toContain('Moderation panel');
+});
+
+test('sources and translations without any other right are two tabs', async () => {
+    mockSettings = settings({
+        is_editor_or_admin: false,
+        can_manage_settings: false,
+        can_manage_sources: true,
+        translation_review: translationReview(true),
+    });
+    await mount('/manage?tab=translations');
+    expect(tabLabels()).toEqual(['Sources', 'Translations']);
+    expect(heading('h1')).toBe('Library Management');
+    expect(heading('h2')).toBe('Everything in Polish');
 });
 
 test('staff with review access see every tab, Translations included', async () => {
