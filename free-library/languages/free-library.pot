@@ -18,7 +18,7 @@ msgstr ""
 msgid "%1$s requires WordPress %3$s or later. This site runs WordPress %2$s, so %1$s is inactive until WordPress is updated."
 msgstr ""
 
-#: free-library/free-library.php:589
+#: free-library/free-library.php:592
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:335
@@ -29,23 +29,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:680
+#: free-library/free-library.php:683
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:681
+#: free-library/free-library.php:684
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:693
+#: free-library/free-library.php:696
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:713
+#: free-library/free-library.php:716
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:729
+#: free-library/free-library.php:732
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -397,7 +397,7 @@ msgstr ""
 
 #: free-library/includes/core/class-free-library-item-input.php:92
 #: free-library/includes/core/class-free-library-item-input.php:292
-#: free-library/includes/services/class-free-library-item-write-service.php:3791
+#: free-library/includes/services/class-free-library-item-write-service.php:3816
 msgid "The item reference additions are invalid."
 msgstr ""
 
@@ -459,8 +459,8 @@ msgid "Use a Media Library image or a staged preview to change the cover."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-item-input.php:566
-#: free-library/includes/services/class-free-library-item-write-service.php:490
-#: free-library/includes/services/class-free-library-item-write-service.php:1365
+#: free-library/includes/services/class-free-library-item-write-service.php:497
+#: free-library/includes/services/class-free-library-item-write-service.php:1390
 #: free-library/includes/services/class-free-library-structure-service.php:376
 msgid "The selected item hierarchy is too deep."
 msgstr ""
@@ -754,68 +754,68 @@ msgstr ""
 msgid "Editorial selection"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-router.php:847
-#: free-library/includes/core/class-free-library-router.php:2148
+#: free-library/includes/core/class-free-library-router.php:852
+#: free-library/includes/core/class-free-library-router.php:2153
 #: free-library/includes/free-library-public-fallback.php:73
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3122
 #: src/components/item-view/ItemNotFound.tsx:26
 msgid "Item not found"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-router.php:1713
-#: free-library/includes/core/class-free-library-router.php:2393
+#: free-library/includes/core/class-free-library-router.php:1718
+#: free-library/includes/core/class-free-library-router.php:2398
 msgid "Explore public books, articles, reports, recordings, and learning resources on freedom of religion or belief."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-router.php:1759
-#: free-library/includes/core/class-free-library-router.php:2155
+#: free-library/includes/core/class-free-library-router.php:1764
+#: free-library/includes/core/class-free-library-router.php:2160
 msgid "Library authors"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-router.php:1759
-#: free-library/includes/core/class-free-library-router.php:2155
+#: free-library/includes/core/class-free-library-router.php:1764
+#: free-library/includes/core/class-free-library-router.php:2160
 msgid "Library collections"
 msgstr ""
 
 #. translators: 1: entity kind (authors or collections), 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:1763
-#: free-library/includes/core/class-free-library-router.php:2162
-#: free-library/includes/core/class-free-library-router.php:2823
+#: free-library/includes/core/class-free-library-router.php:1768
+#: free-library/includes/core/class-free-library-router.php:2167
+#: free-library/includes/core/class-free-library-router.php:2828
 #, php-format
 msgid "Browse %1$s in the %2$s."
 msgstr ""
 
 #. translators: 1: entity kind (authors or collections), 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:1763
-#: free-library/includes/core/class-free-library-router.php:2162
-#: free-library/includes/core/class-free-library-router.php:2824
+#: free-library/includes/core/class-free-library-router.php:1768
+#: free-library/includes/core/class-free-library-router.php:2167
+#: free-library/includes/core/class-free-library-router.php:2829
 msgid "authors"
 msgstr ""
 
 #. translators: 1: entity kind (authors or collections), 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:1763
-#: free-library/includes/core/class-free-library-router.php:2162
-#: free-library/includes/core/class-free-library-router.php:2824
+#: free-library/includes/core/class-free-library-router.php:1768
+#: free-library/includes/core/class-free-library-router.php:2167
+#: free-library/includes/core/class-free-library-router.php:2829
 msgid "collections"
 msgstr ""
 
 #. translators: 1: author name, 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:2176
-#: free-library/includes/core/class-free-library-router.php:2831
+#: free-library/includes/core/class-free-library-router.php:2181
+#: free-library/includes/core/class-free-library-router.php:2836
 #, php-format
 msgid "Explore works by %1$s in the %2$s."
 msgstr ""
 
 #. translators: 1: collection title, 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:2183
-#: free-library/includes/core/class-free-library-router.php:2839
+#: free-library/includes/core/class-free-library-router.php:2188
+#: free-library/includes/core/class-free-library-router.php:2844
 #, php-format
 msgid "Explore the %1$s collection in the %2$s."
 msgstr ""
 
 #. translators: 1: Library item title, 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:2190
-#: free-library/includes/core/class-free-library-router.php:2847
+#: free-library/includes/core/class-free-library-router.php:2195
+#: free-library/includes/core/class-free-library-router.php:2852
 #, php-format
 msgid "Explore “%1$s” in the %2$s."
 msgstr ""
@@ -1269,8 +1269,8 @@ msgid "This item needs an explicit legacy YouTube conversion before its media ca
 msgstr ""
 
 #: free-library/includes/core/class-free-library-youtube-alias-retirement.php:270
-#: free-library/includes/services/class-free-library-item-write-service.php:2132
-#: free-library/includes/services/class-free-library-item-write-service.php:2140
+#: free-library/includes/services/class-free-library-item-write-service.php:2157
+#: free-library/includes/services/class-free-library-item-write-service.php:2165
 #: free-library/includes/services/class-free-library-lms-projection-service.php:2091
 #: free-library/includes/services/class-free-library-lms-projection-service.php:2098
 msgid "The item's legacy YouTube identity could not be verified."
@@ -1642,8 +1642,8 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:972
 #: free-library/includes/services/class-free-library-author-service.php:147
 #: free-library/includes/services/class-free-library-author-service.php:844
-#: free-library/includes/services/class-free-library-item-write-service.php:286
-#: free-library/includes/services/class-free-library-item-write-service.php:3991
+#: free-library/includes/services/class-free-library-item-write-service.php:293
+#: free-library/includes/services/class-free-library-item-write-service.php:4016
 msgid "A valid author identity is required."
 msgstr ""
 
@@ -1944,8 +1944,8 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1538
 #: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1750
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:1100
-#: free-library/includes/services/class-free-library-item-write-service.php:108
-#: free-library/includes/services/class-free-library-item-write-service.php:2206
+#: free-library/includes/services/class-free-library-item-write-service.php:115
+#: free-library/includes/services/class-free-library-item-write-service.php:2231
 #: src/components/modals/useCollectionEditor.ts:254
 msgid "Title is required."
 msgstr ""
@@ -2607,8 +2607,8 @@ msgstr ""
 #: free-library/includes/services/class-free-library-item-file-service.php:4838
 #: free-library/includes/services/class-free-library-item-pdf-cover-service.php:128
 #: free-library/includes/services/class-free-library-item-pdf-cover-service.php:320
-#: free-library/includes/services/class-free-library-item-write-service.php:2115
-#: free-library/includes/services/class-free-library-item-write-service.php:2499
+#: free-library/includes/services/class-free-library-item-write-service.php:2140
+#: free-library/includes/services/class-free-library-item-write-service.php:2524
 msgid "The item was changed by another editor."
 msgstr ""
 
@@ -2701,7 +2701,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-moderation-controller.php:231
 #: free-library/includes/services/class-free-library-item-activity-command.php:185
-#: free-library/includes/services/class-free-library-item-write-service.php:4648
+#: free-library/includes/services/class-free-library-item-write-service.php:4673
 msgid "resource"
 msgstr ""
 
@@ -2710,7 +2710,7 @@ msgstr ""
 #. translators: %1$s: Actor link; %2$s: Library item type.
 #: free-library/includes/rest-api/class-free-library-rest-moderation-controller.php:235
 #: free-library/includes/services/class-free-library-item-activity-command.php:189
-#: free-library/includes/services/class-free-library-item-write-service.php:4653
+#: free-library/includes/services/class-free-library-item-write-service.php:4678
 #, php-format
 msgid "%1$s published a new %2$s recommendation"
 msgstr ""
@@ -2720,7 +2720,7 @@ msgstr ""
 #. translators: %1$s: Actor link; %2$s: Library item type.
 #: free-library/includes/rest-api/class-free-library-rest-moderation-controller.php:238
 #: free-library/includes/services/class-free-library-item-activity-command.php:195
-#: free-library/includes/services/class-free-library-item-write-service.php:4656
+#: free-library/includes/services/class-free-library-item-write-service.php:4681
 #, php-format
 msgid "%1$s published a new %2$s"
 msgstr ""
@@ -3020,7 +3020,7 @@ msgid "You are not allowed to manage setup."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:214
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:748
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:799
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:292
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:411
 msgid "You do not have permission to manage sources."
@@ -3030,48 +3030,56 @@ msgstr ""
 msgid "This work has no cover to show."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:728
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:779
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:393
 msgid "The sources could not be read or changed just now. Try again in a moment; if it goes on, check the server’s error log."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:732
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:783
 msgid "The request is incomplete or a value in it is not valid. Check what you typed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:736
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:787
 msgid "This is not a valid ISBN. Check its digits."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:740
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:791
 msgid "This is not a valid DOI. It starts with 10. and has a slash."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:744
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:795
 msgid "This is too much text for one work. Shorten it."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:752
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:803
+msgid "You do not have permission to create items."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:807
+msgid "You do not have permission to add files to this item. Choose an item that you may edit."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:811
 msgid "This is no longer in the list. Reload the page."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:757
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:816
 msgid "This changed while you were looking. Reload the page and try again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:761
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:820
 msgid "The files of this folder are being read. Try again when the scan has finished."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:765
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:824
 msgid "These cannot be put together or separated. Put together works of one folder, separate a work with several files, and leave new versions as they are."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:768
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:827
 msgid "This is saved, but the list could not be read again. Reload the page."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:771
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:830
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:468
 msgid "The source tables are not ready. Set up sources first."
 msgstr ""
@@ -3486,7 +3494,7 @@ msgid "The author photo could not be saved."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-author-service.php:756
-#: free-library/includes/services/class-free-library-item-write-service.php:306
+#: free-library/includes/services/class-free-library-item-write-service.php:313
 msgid "Provide one value per name component."
 msgstr ""
 
@@ -3499,17 +3507,17 @@ msgid "Provide an author object."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-author-service.php:855
-#: free-library/includes/services/class-free-library-item-write-service.php:295
+#: free-library/includes/services/class-free-library-item-write-service.php:302
 msgid "Select a valid photo attachment."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-author-service.php:866
-#: free-library/includes/services/class-free-library-item-write-service.php:298
+#: free-library/includes/services/class-free-library-item-write-service.php:305
 msgid "Select a valid linked user."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-author-service.php:876
-#: free-library/includes/services/class-free-library-item-write-service.php:301
+#: free-library/includes/services/class-free-library-item-write-service.php:308
 msgid "Provide one email address."
 msgstr ""
 
@@ -3526,7 +3534,7 @@ msgid "Author name is required."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-author-service.php:984
-#: free-library/includes/services/class-free-library-item-write-service.php:244
+#: free-library/includes/services/class-free-library-item-write-service.php:251
 msgid "Author type must be network or custom."
 msgstr ""
 
@@ -3536,7 +3544,7 @@ msgid "The existing Network author cannot be reassigned to another user."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-author-service.php:997
-#: free-library/includes/services/class-free-library-item-write-service.php:249
+#: free-library/includes/services/class-free-library-item-write-service.php:256
 msgid "A valid network user is required for a network author."
 msgstr ""
 
@@ -4460,321 +4468,321 @@ msgstr ""
 msgid "The item type could not be read."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:123
-#: free-library/includes/services/class-free-library-item-write-service.php:2246
-#: free-library/includes/services/class-free-library-item-write-service.php:2255
+#: free-library/includes/services/class-free-library-item-write-service.php:130
+#: free-library/includes/services/class-free-library-item-write-service.php:2271
+#: free-library/includes/services/class-free-library-item-write-service.php:2280
 msgid "The item visibility settings are invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:135
-#: free-library/includes/services/class-free-library-item-write-service.php:2222
+#: free-library/includes/services/class-free-library-item-write-service.php:142
+#: free-library/includes/services/class-free-library-item-write-service.php:2247
 msgid "The item status is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:163
+#: free-library/includes/services/class-free-library-item-write-service.php:170
 msgid "This item type requires a parent (e.g., Course)."
 msgstr ""
 
 #. translators: %s: Item title.
-#: free-library/includes/services/class-free-library-item-write-service.php:175
+#: free-library/includes/services/class-free-library-item-write-service.php:182
 #, php-format
 msgid "Item \"%s\" cannot be in structure. Structure items must be Units or Containers."
 msgstr ""
 
 #. translators: %s: Item title.
-#: free-library/includes/services/class-free-library-item-write-service.php:189
+#: free-library/includes/services/class-free-library-item-write-service.php:196
 #, php-format
 msgid "Item \"%s\" cannot be auxiliary. Auxiliary items must be of auxiliary type (e.g. Handout)."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:199
-#: free-library/includes/services/class-free-library-item-write-service.php:270
+#: free-library/includes/services/class-free-library-item-write-service.php:206
+#: free-library/includes/services/class-free-library-item-write-service.php:277
 msgid "Authors must be an array of author objects."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:230
-#: free-library/includes/services/class-free-library-item-write-service.php:4028
+#: free-library/includes/services/class-free-library-item-write-service.php:237
+#: free-library/includes/services/class-free-library-item-write-service.php:4053
 msgid "A referenced Library author does not exist."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:282
+#: free-library/includes/services/class-free-library-item-write-service.php:289
 msgid "Each author must be an object."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:289
+#: free-library/includes/services/class-free-library-item-write-service.php:296
 msgid "Provide one role per author entry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:292
+#: free-library/includes/services/class-free-library-item-write-service.php:299
 msgid "Provide one printed credit per author entry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:316
+#: free-library/includes/services/class-free-library-item-write-service.php:323
 msgid "A by-name author requires a nonempty name or structured person identity."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:468
+#: free-library/includes/services/class-free-library-item-write-service.php:475
 msgid "The selected parent item does not exist."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:471
+#: free-library/includes/services/class-free-library-item-write-service.php:478
 msgid "You do not have permission to add content to the selected parent."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:478
+#: free-library/includes/services/class-free-library-item-write-service.php:485
 msgid "The selected parent would create a circular item hierarchy."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:506
-#: free-library/includes/services/class-free-library-item-write-service.php:4260
-#: free-library/includes/services/class-free-library-item-write-service.php:4287
+#: free-library/includes/services/class-free-library-item-write-service.php:513
+#: free-library/includes/services/class-free-library-item-write-service.php:4285
+#: free-library/includes/services/class-free-library-item-write-service.php:4312
 msgid "The selected translation source does not exist."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:509
-#: free-library/includes/services/class-free-library-item-write-service.php:4263
+#: free-library/includes/services/class-free-library-item-write-service.php:516
+#: free-library/includes/services/class-free-library-item-write-service.php:4288
 msgid "An item cannot be a translation of itself."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:530
-#: free-library/includes/services/class-free-library-item-write-service.php:4305
+#: free-library/includes/services/class-free-library-item-write-service.php:537
+#: free-library/includes/services/class-free-library-item-write-service.php:4330
 msgid "The selected translation source is not available to you."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:686
-#: free-library/includes/services/class-free-library-item-write-service.php:1250
+#: free-library/includes/services/class-free-library-item-write-service.php:693
+#: free-library/includes/services/class-free-library-item-write-service.php:1275
 msgid "The selected cover is not a valid staged image."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:689
+#: free-library/includes/services/class-free-library-item-write-service.php:696
 msgid "You may only use a staged cover generated by your upload."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:698
+#: free-library/includes/services/class-free-library-item-write-service.php:705
 msgid "The selected staged cover no longer exists."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:706
+#: free-library/includes/services/class-free-library-item-write-service.php:713
 msgid "You may only use an attachment you uploaded as the item cover."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:869
+#: free-library/includes/services/class-free-library-item-write-service.php:876
 msgid "The PDF source could not be checked before attaching its cover."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:880
+#: free-library/includes/services/class-free-library-item-write-service.php:887
 msgid "The PDF source changed while its cover was being generated."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:894
-#: free-library/includes/services/class-free-library-item-write-service.php:904
-#: free-library/includes/services/class-free-library-item-write-service.php:946
+#: free-library/includes/services/class-free-library-item-write-service.php:901
+#: free-library/includes/services/class-free-library-item-write-service.php:911
+#: free-library/includes/services/class-free-library-item-write-service.php:953
 msgid "The PDF cover write payload is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:1148
+#: free-library/includes/services/class-free-library-item-write-service.php:1173
 msgid "The selected cover image could not be copied into item storage."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:1283
-#: free-library/includes/services/class-free-library-item-write-service.php:2454
+#: free-library/includes/services/class-free-library-item-write-service.php:1308
+#: free-library/includes/services/class-free-library-item-write-service.php:2479
 msgid "The cover migration transaction could not be started."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:1331
-#: free-library/includes/services/class-free-library-item-write-service.php:1347
+#: free-library/includes/services/class-free-library-item-write-service.php:1356
+#: free-library/includes/services/class-free-library-item-write-service.php:1372
 #: free-library/includes/services/class-free-library-structure-service.php:243
 #: free-library/includes/services/class-free-library-structure-service.php:250
 msgid "You do not have permission to update this child item from the current parent."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:1480
+#: free-library/includes/services/class-free-library-item-write-service.php:1505
 msgid "The migrated cover could not be attached to the item."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:1759
+#: free-library/includes/services/class-free-library-item-write-service.php:1784
 msgid "Google Drive files must be uploaded and processed before they can be attached."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:1774
+#: free-library/includes/services/class-free-library-item-write-service.php:1799
 msgid "The claimed Google Drive upload was not found."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:1777
+#: free-library/includes/services/class-free-library-item-write-service.php:1802
 msgid "The claimed Google Drive upload is not ready."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:1782
+#: free-library/includes/services/class-free-library-item-write-service.php:1807
 msgid "The provider object does not match the claimed Library version."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:1789
+#: free-library/includes/services/class-free-library-item-write-service.php:1814
 #: free-library/includes/services/class-free-library-media-service.php:132
 #: free-library/includes/services/class-free-library-media-service.php:159
 msgid "You do not have permission to claim this staged file."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:1792
+#: free-library/includes/services/class-free-library-item-write-service.php:1817
 msgid "This media version belongs to another item."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:2101
+#: free-library/includes/services/class-free-library-item-write-service.php:2126
 msgid "Invalid item ID for update."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:2342
+#: free-library/includes/services/class-free-library-item-write-service.php:2367
 msgid "The unsafe existing cover could not be detached."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:2714
-#: free-library/includes/services/class-free-library-item-write-service.php:2773
+#: free-library/includes/services/class-free-library-item-write-service.php:2739
+#: free-library/includes/services/class-free-library-item-write-service.php:2798
 msgid "The staged cover could not be read from temporary storage."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:2735
+#: free-library/includes/services/class-free-library-item-write-service.php:2760
 msgid "The staged cover could not be secured for private storage."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:2749
+#: free-library/includes/services/class-free-library-item-write-service.php:2774
 msgid "The secured staged cover could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:2757
+#: free-library/includes/services/class-free-library-item-write-service.php:2782
 msgid "The public staged cover could not be removed before private attachment."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:2792
+#: free-library/includes/services/class-free-library-item-write-service.php:2817
 msgid "The staged cover could not be copied into item storage."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:2813
-#: free-library/includes/services/class-free-library-item-write-service.php:2823
-#: free-library/includes/services/class-free-library-item-write-service.php:2834
-#: free-library/includes/services/class-free-library-item-write-service.php:2845
+#: free-library/includes/services/class-free-library-item-write-service.php:2838
+#: free-library/includes/services/class-free-library-item-write-service.php:2848
+#: free-library/includes/services/class-free-library-item-write-service.php:2859
+#: free-library/includes/services/class-free-library-item-write-service.php:2870
 msgid "The generated cover provenance could not be bound safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:2867
+#: free-library/includes/services/class-free-library-item-write-service.php:2892
 msgid "The cover migration could not be committed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:2927
+#: free-library/includes/services/class-free-library-item-write-service.php:2952
 #: free-library/includes/services/class-free-library-media-service.php:205
 #: free-library/includes/services/class-free-library-media-service.php:3227
 msgid "The media version could not be saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3079
+#: free-library/includes/services/class-free-library-item-write-service.php:3104
 msgid "Public activity removal could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3113
-#: free-library/includes/services/class-free-library-item-write-service.php:4877
+#: free-library/includes/services/class-free-library-item-write-service.php:3138
+#: free-library/includes/services/class-free-library-item-write-service.php:4902
 msgid "Public cache invalidation could not be completed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3167
+#: free-library/includes/services/class-free-library-item-write-service.php:3192
 #: free-library/includes/services/class-free-library-media-service.php:3187
 msgid "The item type could not be resolved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3199
+#: free-library/includes/services/class-free-library-item-write-service.php:3224
 msgid "The video attachment changes could not be saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3337
+#: free-library/includes/services/class-free-library-item-write-service.php:3362
 msgid "The parent item dates could not be saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3403
+#: free-library/includes/services/class-free-library-item-write-service.php:3428
 msgid "The controlled Library 1.7 migration must be applied and verified before editing items."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3451
+#: free-library/includes/services/class-free-library-item-write-service.php:3476
 msgid "The item could not be saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3462
+#: free-library/includes/services/class-free-library-item-write-service.php:3487
 msgid "The item relationship tables are not ready for transactional writes."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3465
+#: free-library/includes/services/class-free-library-item-write-service.php:3490
 msgid "The item relationship transaction could not be checked."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3468
+#: free-library/includes/services/class-free-library-item-write-service.php:3493
 msgid "The item relationships could not be committed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3471
+#: free-library/includes/services/class-free-library-item-write-service.php:3496
 msgid "The item relationship changes could not be rolled back."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3474
+#: free-library/includes/services/class-free-library-item-write-service.php:3499
 msgid "The item could not be locked for relationship changes."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3476
+#: free-library/includes/services/class-free-library-item-write-service.php:3501
 msgid "The item relationships could not be saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3676
+#: free-library/includes/services/class-free-library-item-write-service.php:3701
 msgid "The item references are invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:4729
-#: free-library/includes/services/class-free-library-item-write-service.php:4773
+#: free-library/includes/services/class-free-library-item-write-service.php:4754
+#: free-library/includes/services/class-free-library-item-write-service.php:4798
 msgid "The item deletion transaction could not be started."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:4786
-#: free-library/includes/services/class-free-library-item-write-service.php:5050
-#: free-library/includes/services/class-free-library-item-write-service.php:5078
+#: free-library/includes/services/class-free-library-item-write-service.php:4811
+#: free-library/includes/services/class-free-library-item-write-service.php:5075
+#: free-library/includes/services/class-free-library-item-write-service.php:5103
 msgid "The item hierarchy changed during deletion. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:4797
+#: free-library/includes/services/class-free-library-item-write-service.php:4822
 msgid "The item deletion transaction could not be committed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:4861
+#: free-library/includes/services/class-free-library-item-write-service.php:4886
 msgid "Items were deleted, but public activity removal could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:4928
-#: free-library/includes/services/class-free-library-item-write-service.php:4951
-#: free-library/includes/services/class-free-library-item-write-service.php:4955
-#: free-library/includes/services/class-free-library-item-write-service.php:5072
-#: free-library/includes/services/class-free-library-item-write-service.php:5108
+#: free-library/includes/services/class-free-library-item-write-service.php:4953
+#: free-library/includes/services/class-free-library-item-write-service.php:4976
+#: free-library/includes/services/class-free-library-item-write-service.php:4980
+#: free-library/includes/services/class-free-library-item-write-service.php:5097
+#: free-library/includes/services/class-free-library-item-write-service.php:5133
 msgid "The item hierarchy could not be checked before deletion."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:4934
+#: free-library/includes/services/class-free-library-item-write-service.php:4959
 msgid "The item hierarchy changed during deletion preflight."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:4988
-#: free-library/includes/services/class-free-library-item-write-service.php:4992
+#: free-library/includes/services/class-free-library-item-write-service.php:5013
+#: free-library/includes/services/class-free-library-item-write-service.php:5017
 #: free-library/includes/services/class-free-library-media-service.php:2457
 msgid "The item media could not be checked before deletion."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:5020
-#: free-library/includes/services/class-free-library-item-write-service.php:5026
+#: free-library/includes/services/class-free-library-item-write-service.php:5045
+#: free-library/includes/services/class-free-library-item-write-service.php:5051
 msgid "The item media cleanup result could not be checked."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:5053
+#: free-library/includes/services/class-free-library-item-write-service.php:5078
 msgid "A circular item hierarchy prevented safe deletion."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:5145
+#: free-library/includes/services/class-free-library-item-write-service.php:5170
 msgid "The item row could not be deleted."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:5171
-#: free-library/includes/services/class-free-library-item-write-service.php:5197
-#: free-library/includes/services/class-free-library-item-write-service.php:5236
+#: free-library/includes/services/class-free-library-item-write-service.php:5196
+#: free-library/includes/services/class-free-library-item-write-service.php:5222
+#: free-library/includes/services/class-free-library-item-write-service.php:5261
 msgid "A dependent Library row could not be deleted."
 msgstr ""
 
@@ -6736,7 +6744,7 @@ msgstr ""
 #: src/components/ItemView.tsx:209
 #: src/components/manage/AuthorManager.tsx:244
 #: src/components/manage/sources/AddFolder.tsx:233
-#: src/components/manage/sources/ReviewList.tsx:337
+#: src/components/manage/sources/ReviewList.tsx:401
 #: src/components/manage/SourcesManager.tsx:311
 #: src/components/modals/ArticleSearchModal.tsx:117
 #: src/components/modals/BookSearchModal.tsx:197
@@ -6855,7 +6863,7 @@ msgstr ""
 
 #: src/components/AuthorsList.tsx:202
 #: src/components/manage/ModerationQueue.tsx:217
-#: src/components/manage/sources/ReviewList.tsx:507
+#: src/components/manage/sources/ReviewList.tsx:601
 #: src/components/reader/BookSearch.tsx:289
 msgid "Previous"
 msgstr ""
@@ -6864,7 +6872,7 @@ msgstr ""
 #: src/components/Browse.tsx:826
 #: src/components/ItemForm.tsx:1015
 #: src/components/manage/ModerationQueue.tsx:235
-#: src/components/manage/sources/ReviewList.tsx:523
+#: src/components/manage/sources/ReviewList.tsx:617
 #: src/components/modals/ArticleSearchModal.tsx:237
 #: src/components/modals/BookSearchModal.tsx:338
 #: src/components/reader/BookSearch.tsx:311
@@ -6966,7 +6974,7 @@ msgstr ""
 
 #: src/components/Browse.tsx:585
 #: src/components/item-view/ItemNotFound.tsx:57
-#: src/components/manage/sources/ReviewList.tsx:316
+#: src/components/manage/sources/ReviewList.tsx:380
 #: src/components/modals/ArticleSearchModal.tsx:98
 #: src/components/modals/BookSearchModal.tsx:165
 #: src/components/reader/ReaderView.tsx:1158
@@ -7296,8 +7304,8 @@ msgstr ""
 #: src/components/manage/AuthorManager.tsx:373
 #: src/components/manage/CategoryManager.tsx:222
 #: src/components/manage/CollectionManager.tsx:388
-#: src/components/manage/sources/ProposalRow.tsx:110
-#: src/components/manage/sources/ProposalRow.tsx:114
+#: src/components/manage/sources/ProposalRow.tsx:128
+#: src/components/manage/sources/ProposalRow.tsx:132
 #: src/components/my-library/CollectionCard.tsx:160
 #: src/components/my-library/ResourceItemActions.tsx:31
 #: src/components/my-library/SavedReadingCard.tsx:239
@@ -9732,7 +9740,7 @@ msgstr ""
 #. translators: %s: title of a work.
 #. translators: %s: item title.
 #: src/components/manage/AuthorManager.tsx:287
-#: src/components/manage/sources/ProposalRow.tsx:52
+#: src/components/manage/sources/ProposalRow.tsx:70
 #: src/components/my-library/SavedBookRow.tsx:57
 #: src/components/my-library/SavedReadingCard.tsx:145
 #, js-format
@@ -12517,91 +12525,181 @@ msgstr ""
 msgid "Go back to what the files say"
 msgstr ""
 
+#. translators: 1: title of a work, 2: title of an item.
+#: src/components/manage/sources/ProposalRow.tsx:43
+#, js-format
+msgid "Add the files of %1$s to %2$s"
+msgstr ""
+
+#: src/components/manage/sources/ProposalRow.tsx:50
+msgid "Add the files to it"
+msgstr ""
+
 #. translators: 1: files such as "EPUB 1.2 MB and PDF 8.4 MB", 2: folder.
-#: src/components/manage/sources/ProposalRow.tsx:94
+#: src/components/manage/sources/ProposalRow.tsx:112
 #, js-format
 msgid "%1$s in %2$s"
 msgstr ""
 
-#: src/components/manage/sources/ProposalRow.tsx:120
-#: src/components/manage/sources/ProposalRow.tsx:124
+#: src/components/manage/sources/ProposalRow.tsx:138
+#: src/components/manage/sources/ProposalRow.tsx:142
 msgid "Separate the files"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:11
+#: src/components/manage/sources/proposalWords.tsx:18
 msgid "To review"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:12
+#: src/components/manage/sources/proposalWords.tsx:19
 msgid "Perhaps in the Library"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:13
+#: src/components/manage/sources/proposalWords.tsx:20
 msgid "Copies"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:14
+#: src/components/manage/sources/proposalWords.tsx:21
 msgid "Worth a look"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:15
+#: src/components/manage/sources/proposalWords.tsx:22
 msgid "Skipped"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:50
+#: src/components/manage/sources/proposalWords.tsx:23
+msgid "Added"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:58
 msgid "an item you may not open"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:54
+#: src/components/manage/sources/proposalWords.tsx:62
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:61
+#: src/components/manage/sources/proposalWords.tsx:69
 msgid "Perhaps in the Library, same ISBN:"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:62
+#: src/components/manage/sources/proposalWords.tsx:70
 msgid "Perhaps in the Library, same DOI:"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:63
+#: src/components/manage/sources/proposalWords.tsx:71
 msgid "Perhaps in the Library, same title and author:"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:64
+#: src/components/manage/sources/proposalWords.tsx:72
 msgid "Something in the Library has this title:"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:75
+#: src/components/manage/sources/proposalWords.tsx:78
+msgid "Not added: it failed several times. Try again; if it goes on, look in the error log of the site."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:82
+msgid "Not added: the person who asked for it may no longer add items."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:86
+msgid "Not added: its files have changed since. Look at it again after the next scan."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:90
+msgid "Not added: by now the Library seems to have it. Add it all the same if it is another work."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:94
+msgid "Not added: the Library can open none of its files."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:96
+msgid "Not added: the Library did not accept its details. Correct them and try again."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:102
+msgid "Not taken back: the person who asked for it may no longer do so."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:106
+msgid "Not taken back: it failed several times. Try again; if it goes on, look in the error log of the site."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:111
+msgid "Not taken back: somebody has worked on it. Delete it on its own page if it has to go."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:117
+msgid "Being added…"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:118
+msgid "Being taken back…"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:119
+msgid "Its item has been deleted."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:124
+msgid "In the Library:"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:124
+msgid "Draft:"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:148
 msgid "Another file for"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:84
+#: src/components/manage/sources/proposalWords.tsx:157
 msgid "The same file belongs to"
 msgstr ""
 
 #. translators: 1: file name, 2: folder.
-#: src/components/manage/sources/proposalWords.tsx:94
+#: src/components/manage/sources/proposalWords.tsx:167
 #, js-format
 msgid "The same file as %1$s in %2$s"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:113
+#: src/components/manage/sources/proposalWords.tsx:189
 msgid "Title taken from the file name"
 msgstr ""
 
+#: src/components/manage/sources/proposalWords.tsx:192
+msgid "No author found"
+msgstr ""
+
 #. translators: %s: file format such as PDF.
-#: src/components/manage/sources/proposalWords.tsx:121
+#: src/components/manage/sources/proposalWords.tsx:199
 #, js-format
 msgid "The %s could not be read in full"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:125
+#: src/components/manage/sources/proposalWords.tsx:203
 msgid "Always ignored"
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:135
+#: src/components/manage/sources/proposalWords.tsx:213
+#, js-format
+msgid "%s work is being added. Look under Added to see it arrive."
+msgid_plural "%s works are being added. Look under Added to see them arrive."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/proposalWords.tsx:221
+#, js-format
+msgid "%s work is being taken back."
+msgid_plural "%s works are being taken back."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/proposalWords.tsx:229
 #, js-format
 msgid "%s work skipped."
 msgid_plural "%s works skipped."
@@ -12609,7 +12707,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:138
+#: src/components/manage/sources/proposalWords.tsx:232
 #, js-format
 msgid "%s work will be ignored from now on."
 msgid_plural "%s works will be ignored from now on."
@@ -12617,7 +12715,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:146
+#: src/components/manage/sources/proposalWords.tsx:240
 #, js-format
 msgid "%s work put back."
 msgid_plural "%s works put back."
@@ -12625,26 +12723,51 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:152
+#: src/components/manage/sources/proposalWords.tsx:246
 #, js-format
 msgid "%s had changed in the meantime and was left as it is."
 msgid_plural "%s had changed in the meantime and were left as they are."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/ReviewList.tsx:121
+#: src/components/manage/sources/ReviewList.tsx:126
 msgid "Leave without saving your corrections?"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:122
+#: src/components/manage/sources/ReviewList.tsx:127
 msgid "Discard them"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:269
+#. translators: %s: number of works.
+#: src/components/manage/sources/ReviewList.tsx:286
+#, js-format
+msgid "Add %s work as a draft? Only people who look after the Library see it until it is published, and you can take it back."
+msgid_plural "Add %s works as drafts? Only people who look after the Library see them until they are published, and you can take them back."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/sources/ReviewList.tsx:294
+msgid "Add them"
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/ReviewList.tsx:302
+#, js-format
+msgid "Take back %s work? Its draft is deleted, unless somebody has worked on it. The files stay where they are."
+msgid_plural "Take back %s works? Their drafts are deleted, except those that somebody has worked on. The files stay where they are."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/sources/ReviewList.tsx:310
+#: src/components/manage/sources/ReviewList.tsx:542
+msgid "Take back"
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:333
 msgid "All sources"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:283
+#: src/components/manage/sources/ReviewList.tsx:347
 #: src/components/my-library/SavedBooksTab.tsx:159
 #: src/components/my-library/SubFilterNav.tsx:27
 #: src/components/MyLibrary.tsx:2043
@@ -12652,32 +12775,32 @@ msgstr ""
 msgid "Show"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:309
+#: src/components/manage/sources/ReviewList.tsx:373
 msgid "Search titles, authors and files"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:310
+#: src/components/manage/sources/ReviewList.tsx:374
 msgid "Title, author or file"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:341
+#: src/components/manage/sources/ReviewList.tsx:405
 msgid "Loading works…"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:345
+#: src/components/manage/sources/ReviewList.tsx:409
 msgid "Nothing here matches your search."
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:347
+#: src/components/manage/sources/ReviewList.tsx:411
 msgid "Nothing left to review."
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:348
+#: src/components/manage/sources/ReviewList.tsx:412
 msgid "Nothing here."
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/ReviewList.tsx:372
+#: src/components/manage/sources/ReviewList.tsx:436
 #, js-format
 msgid "Select the %s work on this page"
 msgid_plural "Select the %s works on this page"
@@ -12685,53 +12808,57 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/ReviewList.tsx:390
+#: src/components/manage/sources/ReviewList.tsx:454
 #, js-format
 msgid "Select all %s in this list"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:432
+#: src/components/manage/sources/ReviewList.tsx:506
 msgid "Each file is a work of its own now."
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:449
+#: src/components/manage/sources/ReviewList.tsx:523
 msgid "Selected works"
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/ReviewList.tsx:455
+#: src/components/manage/sources/ReviewList.tsx:529
 #, js-format
 msgid "%s selected"
 msgid_plural "%s selected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/ReviewList.tsx:460
+#: src/components/manage/sources/ReviewList.tsx:534
 msgid "Put back"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:463
+#: src/components/manage/sources/ReviewList.tsx:554
+msgid "Add as drafts"
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:557
 msgid "Skip"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:466
+#: src/components/manage/sources/ReviewList.tsx:560
 msgid "Always ignore"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:479
+#: src/components/manage/sources/ReviewList.tsx:573
 msgid "They are one work now."
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:483
+#: src/components/manage/sources/ReviewList.tsx:577
 msgid "Put together"
 msgstr ""
 
-#: src/components/manage/sources/ReviewList.tsx:492
+#: src/components/manage/sources/ReviewList.tsx:586
 msgid "Clear"
 msgstr ""
 
 #. translators: Item detail label: number of pages.
-#: src/components/manage/sources/ReviewList.tsx:499
+#: src/components/manage/sources/ReviewList.tsx:593
 #: src/utils/fieldLabels.ts:23
 msgid "Pages"
 msgstr ""
@@ -12740,7 +12867,7 @@ msgstr ""
 #. translators: 1: page shown in the e-book reader, 2: number of pages.
 #. translators: 1: page within the current chapter, 2: pages in that chapter. Sentence case, starts a line.
 #. translators: 1: current page, 2: pages in the document. Sentence case.
-#: src/components/manage/sources/ReviewList.tsx:513
+#: src/components/manage/sources/ReviewList.tsx:607
 #: src/components/my-library/readingLabels.ts:100
 #: src/components/reader/readerPlace.ts:136
 #: src/components/reader/readerPlace.ts:210
@@ -12748,52 +12875,80 @@ msgstr ""
 msgid "Page %1$s of %2$s"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:40
+#: src/components/manage/sources/sourceWords.ts:42
 msgid "The folder cannot be opened. Check that the disk is connected and that the web server may read it."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:44
+#. translators: %s: number of works.
+#: src/components/manage/sources/sourceWords.ts:49
+#, js-format
+msgid "Adding works: %s left."
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/sourceWords.ts:55
+#, js-format
+msgid "Taking works back: %s left."
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:58
 msgid "Paused. New files are not looked for."
 msgstr ""
 
 #. translators: %s: number of files found so far.
-#: src/components/manage/sources/sourceWords.ts:49
+#: src/components/manage/sources/sourceWords.ts:63
 #, js-format
 msgid "Looking for files: %s so far."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:52
+#: src/components/manage/sources/sourceWords.ts:66
 msgid "Looking for files…"
 msgstr ""
 
 #. translators: 1: number of files read, 2: number of all files.
-#: src/components/manage/sources/sourceWords.ts:57
+#: src/components/manage/sources/sourceWords.ts:71
 #, js-format
 msgid "Reading files: %1$s of %2$s."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:63
+#: src/components/manage/sources/sourceWords.ts:77
 msgid "All files are read. Sorting them into works…"
 msgstr ""
 
+#. translators: %s: number of works.
+#: src/components/manage/sources/sourceWords.ts:81
+#, js-format
+msgid "Stopped with %s work still to add. Scan again to carry on."
+msgid_plural "Stopped with %s works still to add. Scan again to carry on."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/sourceWords.ts:92
+#, js-format
+msgid "Stopped with %s work still to take back. Scan again to carry on."
+msgid_plural "Stopped with %s works still to take back. Scan again to carry on."
+msgstr[0] ""
+msgstr[1] ""
+
 #. translators: %s: number of files still to be read.
-#: src/components/manage/sources/sourceWords.ts:68
+#: src/components/manage/sources/sourceWords.ts:104
 #, js-format
 msgid "Stopped with %s file still to read. Scan again to carry on."
 msgid_plural "Stopped with %s files still to read. Scan again to carry on."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/sourceWords.ts:76
+#: src/components/manage/sources/sourceWords.ts:112
 msgid "The last scan ended before it had finished. If nobody stopped it, look in the error log of the site."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:80
+#: src/components/manage/sources/sourceWords.ts:116
 msgid "Not scanned yet."
 msgstr ""
 
 #. translators: 1: date and time, 2: number of files.
-#: src/components/manage/sources/sourceWords.ts:83
+#: src/components/manage/sources/sourceWords.ts:119
 #, js-format
 msgid "Last scanned on %1$s: %2$s file."
 msgid_plural "Last scanned on %1$s: %2$s files."
@@ -12801,7 +12956,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:96
+#: src/components/manage/sources/sourceWords.ts:132
 #, js-format
 msgid "%s could not be read."
 msgid_plural "%s could not be read."
@@ -12809,7 +12964,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:111
+#: src/components/manage/sources/sourceWords.ts:147
 #, js-format
 msgid "%s work to add"
 msgid_plural "%s works to add"
@@ -12817,7 +12972,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:119
+#: src/components/manage/sources/sourceWords.ts:155
 #, js-format
 msgid "%s that the Library may already have"
 msgid_plural "%s that the Library may already have"
@@ -12825,7 +12980,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:132
+#: src/components/manage/sources/sourceWords.ts:168
 #, js-format
 msgid "%s copy of another file"
 msgid_plural "%s copies of other files"
@@ -12833,72 +12988,72 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a list such as "1,288 works to add and 9 copies of other files".
-#: src/components/manage/sources/sourceWords.ts:141
+#: src/components/manage/sources/sourceWords.ts:177
 #, js-format
 msgid "Found: %s."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:147
+#: src/components/manage/sources/sourceWords.ts:183
 msgid "Belongs to Nextcloud, which has to be asked for its files."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:148
+#: src/components/manage/sources/sourceWords.ts:184
 msgid "Already part of another source."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/sourceWords.ts:152
+#: src/components/manage/sources/sourceWords.ts:188
 #, js-format
 msgid "Already added as %s."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/sourceWords.ts:158
+#: src/components/manage/sources/sourceWords.ts:194
 #, js-format
 msgid "Contains %s, which is a source already."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/sourceWords.ts:163
+#: src/components/manage/sources/sourceWords.ts:199
 #, js-format
 msgid "Already read as part of %s."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:171
+#: src/components/manage/sources/sourceWords.ts:207
 msgid "CARLINA_LIBRARY_SOURCE_ROOTS has to be a list of folders."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:173
+#: src/components/manage/sources/sourceWords.ts:209
 msgid "its name may hold only small letters, digits, hyphens and underscores"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:177
+#: src/components/manage/sources/sourceWords.ts:213
 msgid "its path is not a full path"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:178
+#: src/components/manage/sources/sourceWords.ts:214
 msgid "it does not exist or cannot be opened"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:179
+#: src/components/manage/sources/sourceWords.ts:215
 msgid "it belongs to Nextcloud"
 msgstr ""
 
 #. translators: 1: name of a folder in wp-config.php, 2: the reason.
-#: src/components/manage/sources/sourceWords.ts:183
+#: src/components/manage/sources/sourceWords.ts:219
 #, js-format
 msgid "%1$s is left out: %2$s."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:185
+#: src/components/manage/sources/sourceWords.ts:221
 msgid "it overlaps another folder or a folder of the site"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:192
+#: src/components/manage/sources/sourceWords.ts:228
 msgid "The site did not answer. Check the connection and try again."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:193
+#: src/components/manage/sources/sourceWords.ts:229
 msgid "Something went wrong. Try again."
 msgstr ""
 
