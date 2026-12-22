@@ -15,6 +15,7 @@ let mockSettings: {
     is_editor_or_admin: boolean;
     can_manage_settings: boolean;
     translation_review?: { access: boolean };
+    installation?: { setup_status: string } | undefined;
 };
 
 jest.mock('../../../contexts/SettingsContext', () => ({
@@ -53,12 +54,21 @@ jest.mock('../TranslationsManager', () => ({
 }));
 jest.mock('../LibrarySettings', () => {
     const { createElement, useState } = jest.requireActual('react') as typeof import('react');
-    function SettingsPanel({ onDirtyChange }: { onDirtyChange: (dirty: boolean) => void }) {
+    function SettingsPanel({
+        onDirtyChange,
+        toSetup,
+        onSetUp,
+    }: {
+        onDirtyChange: (dirty: boolean) => void;
+        toSetup: boolean;
+        onSetUp: () => void;
+    }) {
         const [draft, setDraft] = useState('');
         return createElement(
             'div',
             { 'data-testid': 'settings-panel' },
-            'Settings panel',
+            toSetup ? 'Settings panel at the setup' : 'Settings panel',
+            createElement('button', { onClick: onSetUp }, 'Finish'),
             createElement('input', {
                 'aria-label': 'Settings draft',
                 value: draft,
@@ -246,6 +256,42 @@ afterEach(async () => {
         (
             globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }
         ).IS_REACT_ACT_ENVIRONMENT = originalAct;
+});
+
+test('a library that is not set up leads its administrator to the setup, and nobody else', async () => {
+    const card = () => host.querySelector('[aria-labelledby="fl-setup-card"]');
+    mockSettings.installation = { setup_status: 'unconfigured' };
+    await mountMemory('/manage?tab=moderation');
+    const start = card()?.querySelector('button');
+    expect(start?.textContent).toBe('Start the setup');
+    await click(start!);
+    await waitFor(() => host.textContent?.includes('Settings panel at the setup') === true);
+    expect(card()).toBeNull();
+    // Coming back to the settings later opens them where they always open.
+    await click(tabButton('Moderation'));
+    expect(card()).not.toBeNull();
+    await click(anchor('Settings tab link'));
+    await waitFor(() => host.textContent?.includes('Settings panel') === true);
+    expect(host.textContent).not.toContain('at the setup');
+
+    await click(
+        [...host.querySelectorAll('button')].find((each) => each.textContent === 'Finish')!,
+    );
+    await click(tabButton('Moderation'));
+    expect(card()).toBeNull();
+
+    for (const other of [
+        { installation: { setup_status: 'configured' } },
+        { installation: { setup_status: 'legacy' } },
+        { installation: undefined },
+        { installation: { setup_status: 'unconfigured' }, can_manage_settings: false },
+    ]) {
+        await act(async () => root.unmount());
+        root = createRoot(host);
+        mockSettings = { ...mockSettings, can_manage_settings: true, ...other };
+        await mountMemory('/manage?tab=moderation');
+        expect(card()).toBeNull();
+    }
 });
 
 test('unsaved settings ask before an in-app layout link and stay on rejection', async () => {

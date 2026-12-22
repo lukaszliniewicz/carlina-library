@@ -27,10 +27,12 @@ const secretLabels: Record<SettingsSecret, string> = {
 export default function LibrarySettings({
     onDirtyChange,
     toSetup = false,
+    onSetUp,
 }: {
     onDirtyChange: (dirty: boolean) => void;
     /** Open at the setup, where the management page leads somebody new. */
     toSetup?: boolean;
+    onSetUp?: () => void;
 }) {
     const runtime = useSettings();
     const {
@@ -928,7 +930,7 @@ export default function LibrarySettings({
                                 />
                             }
                         >
-                            <InstallationSetup />
+                            <InstallationSetup onSetUp={onSetUp} />
                         </Suspense>
                     </div>
                 </div>

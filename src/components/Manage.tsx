@@ -27,6 +27,8 @@ const Manage = () => {
     const location = useLocation();
     const activeTab = params.get('tab') || 'moderation';
     const [settingsDirty, setSettingsDirty] = useState(false);
+    /** The settings of this page are from before the setup that was finished on it. */
+    const [setUp, setSetUp] = useState(false);
     const [showHighlights, setShowHighlights] = useState(false);
     // Set by the Translations and Sources tabs: whether they may be left, asking first about
     // unsaved corrections.
@@ -166,6 +168,7 @@ const Manage = () => {
 
             {canManageSettings &&
                 settings.installation?.setup_status === 'unconfigured' &&
+                !setUp &&
                 selectedTab !== 'settings' && (
                     <section
                         aria-labelledby="fl-setup-card"
@@ -263,6 +266,7 @@ const Manage = () => {
                         <LibrarySettings
                             onDirtyChange={setSettingsDirty}
                             toSetup={params.get('section') === 'setup'}
+                            onSetUp={() => setSetUp(true)}
                         />
                     </Suspense>
                 )}

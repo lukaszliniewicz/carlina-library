@@ -440,10 +440,13 @@ let host: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;
 let site: Site;
 const advanced = jest.fn();
+const finished = jest.fn();
 
 const open = async () => {
     const client = site.client();
-    await act(async () => root.render(<GuidedSetup client={client} onAdvanced={advanced} />));
+    await act(async () =>
+        root.render(<GuidedSetup client={client} onAdvanced={advanced} onFinished={finished} />),
+    );
 };
 const reopen = async () => {
     await act(async () => root.unmount());
@@ -505,6 +508,7 @@ beforeEach(() => {
     controls.IS_REACT_ACT_ENVIRONMENT = true;
     window.sessionStorage.clear();
     advanced.mockReset();
+    finished.mockReset();
     mockConfirm.mockReset().mockResolvedValue(true);
     host = document.body.appendChild(document.createElement('div'));
     root = createRoot(host);
@@ -551,7 +555,9 @@ test('every answer is asked for before anything changes, and each change is appl
     await press(APPLY[3]!);
     expect(site.page).toEqual({ kind: 'create_new' });
     expect(offered()).toEqual([]);
+    expect(finished).not.toHaveBeenCalled();
     await press('Finish');
+    expect(finished).toHaveBeenCalled();
     expect(title()).toBe('The Reading Room is ready');
     expect(site.operation).toBeNull();
     expect([...host.querySelectorAll('a')].map((each) => each.getAttribute('href'))).toEqual([

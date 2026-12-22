@@ -107,9 +107,11 @@ interface Server {
 export function GuidedSetup({
     client,
     onAdvanced,
+    onFinished,
 }: {
     client: SetupApiClient;
     onAdvanced: () => void;
+    onFinished?: (() => void) | undefined;
 }) {
     const { confirm } = useNotifications();
     const { catalogue_visibility: catalogueNow, access_visibility: accessNow } = useSettings();
@@ -356,6 +358,7 @@ export function GuidedSetup({
             forgetAnswers();
             moved.current = true;
             setDone({ pageId });
+            onFinished?.();
         });
 
     const asked = { answers, presets, change };

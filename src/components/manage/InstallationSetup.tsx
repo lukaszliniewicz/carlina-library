@@ -9,7 +9,7 @@ import { GuidedSetup } from '../../setup/wizard/GuidedSetup';
 import { readAnswers } from '../../setup/wizard/answers';
 import { quietButtonClass } from '../ui/buttonStyles';
 
-export default function InstallationSetup() {
+export default function InstallationSetup({ onSetUp }: { onSetUp?: (() => void) | undefined }) {
     const settings = useSettings();
     const {
         rest_url: restUrl,
@@ -49,7 +49,9 @@ export default function InstallationSetup() {
     }, [restUrl, restNonce, userId, isLoggedIn, canManageSettings]);
     if (!settings.can_manage_settings) return null;
     if (guided && client)
-        return <GuidedSetup client={client} onAdvanced={() => setGuided(false)} />;
+        return (
+            <GuidedSetup client={client} onAdvanced={() => setGuided(false)} onFinished={onSetUp} />
+        );
     return (
         <>
             {guidable && (
