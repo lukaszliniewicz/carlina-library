@@ -97,6 +97,18 @@ const Manage = () => {
         settingsDirty || (selectedTab === 'translations' && translationsDirty),
     );
 
+    // In a narrow column the bar scrolls sideways, and an address can name a tab beyond its edge.
+    const tabBar = useRef<HTMLElement>(null);
+    useEffect(() => {
+        const bar = tabBar.current;
+        const tab = bar?.querySelector('[aria-current="page"]');
+        if (!bar || !tab) return;
+        const outer = bar.getBoundingClientRect();
+        const inner = tab.getBoundingClientRect();
+        if (inner.left < outer.left || inner.right > outer.right)
+            bar.scrollLeft += inner.left - outer.left - (outer.width - inner.width) / 2;
+    }, [selectedTab]);
+
     if (!hasFullManageAccess && !canReviewTranslations)
         return (
             <div
@@ -152,6 +164,7 @@ const Manage = () => {
             {/* Elegant Tab Navigation, left out when there is only the one tab */}
             <div className="border-b fl-border-border mb-8" hidden={tabs.length < 2}>
                 <nav
+                    ref={tabBar}
                     className="-mb-px flex space-x-8 overflow-x-auto scrollbar-hide"
                     aria-label={__('Tabs', 'free-library')}
                 >

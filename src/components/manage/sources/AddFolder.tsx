@@ -51,11 +51,15 @@ export function AddFolder({ client, roots, onAdded, onCancel }: Props) {
     const [saving, setSaving] = useState(false);
     const [attempt, setAttempt] = useState(0);
     const heading = useRef<HTMLHeadingElement>(null);
+    const here = useRef<HTMLSpanElement>(null);
+    /** Opening a folder replaces the button that was pressed: go on from the folder's name. */
+    const moved = useRef(false);
 
     useEffect(() => heading.current?.focus(), []);
 
     useEffect(() => {
         if (!place) return undefined;
+        if (moved.current) here.current?.focus();
         let live = true;
         setAnswer(null);
         setError('');
@@ -69,6 +73,7 @@ export function AddFolder({ client, roots, onAdded, onCancel }: Props) {
     }, [client, place, attempt]);
 
     const open = (next: Place | null) => {
+        moved.current = true;
         setPlace(next);
         if (!named) setName(next ? lastPart(next) : '');
     };
@@ -94,11 +99,11 @@ export function AddFolder({ client, roots, onAdded, onCancel }: Props) {
                 id="fl-add-folder"
                 ref={heading}
                 tabIndex={-1}
-                className="text-xl font-bold fl-text-text"
+                className="m-0 text-xl font-bold fl-text-text"
             >
                 {__('Add a folder', 'free-library')}
             </h2>
-            <p className="mt-1 text-sm fl-text-muted">
+            <p className="m-0 mt-2 text-sm fl-text-muted">
                 {__(
                     'Open the folder that holds your books, with everything below it. The Library reads the files where they are and changes nothing in the folder.',
                     'free-library',
@@ -108,7 +113,7 @@ export function AddFolder({ client, roots, onAdded, onCancel }: Props) {
             {place && (
                 <nav
                     aria-label={__('Folders above', 'free-library')}
-                    className="mt-5 flex flex-wrap items-center gap-x-1 text-sm"
+                    className="-ms-3 mt-5 flex flex-wrap items-center gap-x-1 text-sm"
                 >
                     {ready.length > 1 && (
                         <button
@@ -126,6 +131,8 @@ export function AddFolder({ client, roots, onAdded, onCancel }: Props) {
                             )}
                             {index === steps.length - 1 ? (
                                 <span
+                                    ref={here}
+                                    tabIndex={-1}
                                     aria-current="location"
                                     className="px-3 font-bold fl-text-text"
                                 >
@@ -147,7 +154,7 @@ export function AddFolder({ client, roots, onAdded, onCancel }: Props) {
 
             <div className="mt-2 border-y fl-border-border" aria-busy={place !== null && !answer}>
                 {!place && (
-                    <ul className="divide-y divide-fl-border-border">
+                    <ul className="m-0 list-none divide-y divide-fl-border-border p-0">
                         {roots.map((root) => (
                             <li key={root.alias}>
                                 <button
@@ -180,7 +187,7 @@ export function AddFolder({ client, roots, onAdded, onCancel }: Props) {
                     </p>
                 )}
                 {place && answer && answer.folders.length > 0 && (
-                    <ul className="max-h-96 divide-y overflow-y-auto divide-fl-border-border">
+                    <ul className="m-0 max-h-96 list-none divide-y divide-fl-border-border overflow-y-auto p-0">
                         {answer.folders.map((child) => (
                             <li key={child.folder}>
                                 <button

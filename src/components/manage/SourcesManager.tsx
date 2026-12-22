@@ -61,18 +61,18 @@ function SourceRow({
     return (
         <li className="flex flex-col gap-3 py-6 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
-                <h3 className="text-lg font-bold break-words fl-text-text">{source.label}</h3>
-                <p className="text-sm break-words fl-text-muted">
+                <h3 className="m-0 text-lg font-bold break-words fl-text-text">{source.label}</h3>
+                <p className="m-0 mt-1 text-sm break-words fl-text-muted">
                     {sprintf(
                         /* translators: %s: folder on the server, such as books/fiction. */
                         __('%s on this server', 'free-library'),
                         placeName(source.place.alias, source.place.folder),
                     )}
                 </p>
-                <p role="status" className="mt-2 text-sm fl-text-text">
+                <p role="status" className="m-0 mt-3 text-sm fl-text-text">
                     {stateSentence(source)}
                 </p>
-                {found && <p className="text-sm fl-text-text">{found}</p>}
+                {found && <p className="m-0 mt-1 text-sm fl-text-text">{found}</p>}
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-2">
                 {source.enabled ? (
@@ -250,7 +250,7 @@ const SourcesManager = () => {
         );
 
     const intro = (
-        <p className="max-w-2xl text-sm fl-text-muted">
+        <p className="m-0 max-w-2xl text-sm fl-text-muted">
             {__(
                 'A source is a folder of books on this server. The Library reads the files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so.',
                 'free-library',
@@ -306,7 +306,7 @@ const SourcesManager = () => {
                 )}
             </div>
             {answer.sources.length > 0 && (
-                <ul className="mt-6 divide-y border-y fl-border-border divide-fl-border-border">
+                <ul className="m-0 mt-6 list-none divide-y divide-fl-border-border border-y p-0 fl-border-border">
                     {answer.sources.map((source) => (
                         <SourceRow
                             key={source.source_id}

@@ -299,6 +299,7 @@ test('a folder is opened level by level, named after itself, added and scanned',
     expect(name()).toBe('books');
     await press('Fiction');
     expect(name()).toBe('Fiction');
+    expect(host.ownerDocument.activeElement?.textContent).toBe('Fiction');
 
     // A folder that is a source already can be looked into but not added.
     await press('Le Guin & othersAlready added as Le Guin.');
