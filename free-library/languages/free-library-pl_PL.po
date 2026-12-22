@@ -18371,3 +18371,33 @@ msgstr ""
 #, js-format
 msgid "The Library can no longer read its password for %s. Connect it again."
 msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:71
+msgid "title"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:75
+msgid "year"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:77
+msgid "language"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:79
+msgid "publisher"
+msgstr ""
+
+#. translators: %s: list of details, such as "authors, year".
+#: src/components/manage/sources/proposalWords.tsx:214
+#, js-format
+msgid "Looked up online: %s"
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:93
+msgid "Look up missing details online"
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:167
+msgid "Only the DOI or ISBN of a work is sent: to doi.org, Open Library and, if this site uses it, Google Books."
+msgstr ""
