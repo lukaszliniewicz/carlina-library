@@ -17457,3 +17457,7 @@ msgstr ""
 #: src/components/manage/SourcesManager.tsx:287
 msgid "An administrator has to set up sources first."
 msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:72
+msgid "Its settings cannot be read."
+msgstr ""

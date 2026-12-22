@@ -68,6 +68,8 @@ $ports = array(
         ++$wakes;
     },
     'sleeper' => static function (): void {},
+    // 7 is an administrator, 6 looks after sources.
+    'may' => static fn(int $actor, bool $administrator): bool => 7 === $actor || (6 === $actor && !$administrator),
 );
 $service = new Free_Library_Source_Service($ports);
 
@@ -201,6 +203,21 @@ source_service_assert('ok' === $service->resume(7, $inner)['state'] && true === 
 source_service_assert('ok' === $service->scan(7, $inner)['state'], 'A resumed source is scanned again.');
 source_service_assert(1 === count($service->cancel(7, $inner)['ended']) && array() === $service->cancel(7, $inner)['ended'], 'cancel ends what is open.');
 
+// Whoever is not allowed is refused by the service itself, before it reads or changes anything.
+foreach (array('scan', 'cancel', 'pause', 'resume') as $action) {
+    source_service_assert('forbidden' === $code($service->$action(5, $inner)), "A reader may not {$action}.");
+    source_service_assert('ok' === $service->$action(6, $inner)['state'], "Someone who looks after sources may {$action}.");
+}
+source_service_assert('forbidden' === $code($service->add(6, 'library', 'Music', 'Music')) && 'forbidden' === $code($service->add(5, 'library', 'Music', 'Music')), 'Only an administrator adds a folder.');
+
+// A pause and what it ends are one change: a scan cannot start between the two.
+$scans->add($inner, 'active');
+$lock->refuse = true;
+source_service_assert('busy' === $code($service->pause(7, $inner)) && true === $registry->sources[$inner]['source']['enabled'], 'A pause waits for the lock.');
+source_service_assert('busy' === $code($service->resume(7, $inner)), 'A resume waits for the lock.');
+$lock->refuse = false;
+source_service_assert(1 === count($service->cancel(7, $inner)['ended']), 'The scan was left alone.');
+
 // Setup.
 $status = 'not_applied';
 $armed = 0;
@@ -216,17 +233,19 @@ $setup = new Free_Library_Source_Service(array(
     'arm_worker' => static function () use (&$armed): void {
         ++$armed;
     },
+    'may' => $ports['may'],
 ));
 foreach (array('not_applied' => 'needs_setup', 'upgrade_available' => 'needs_upgrade', 'repair_required' => 'unavailable', 'unavailable' => 'unavailable') as $preflight => $expected) {
     $status = $preflight;
     source_service_assert($expected === $setup->setup()['setup'], 'setup state for ' . $preflight);
 }
 $status = 'lock_busy';
-source_service_assert('busy' === $code($setup->apply_setup()) && 0 === $armed, 'A busy migration is busy.');
+source_service_assert('busy' === $code($setup->apply_setup(7)) && 0 === $armed, 'A busy migration is busy.');
 $status = 'repair_required';
-source_service_assert('setup_failed' === $code($setup->apply_setup()) && 0 === $armed, 'A failed migration books nothing.');
+source_service_assert('setup_failed' === $code($setup->apply_setup(7)) && 0 === $armed, 'A failed migration books nothing.');
 $status = 'applied';
-source_service_assert('ok' === $setup->apply_setup()['state'] && 1 === $armed, 'An applied migration books one worker pass.');
+source_service_assert('forbidden' === $code($setup->apply_setup(6)) && 0 === $armed, 'Only an administrator sets up the tables.');
+source_service_assert('ok' === $setup->apply_setup(7)['state'] && 1 === $armed, 'An applied migration books one worker pass.');
 
 // The production lock is taken by name, for this site, and released.
 $GLOBALS['wpdb'] = new class() {

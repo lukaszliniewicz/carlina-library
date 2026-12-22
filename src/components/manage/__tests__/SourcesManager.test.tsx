@@ -22,6 +22,7 @@ const mockNotify = jest.fn();
 const mockConfirm = jest.fn<(options: unknown) => Promise<boolean>>();
 const mockCalls: Call[] = [];
 let mockAnswer: (call: Call) => Answer;
+let mockSlow: (() => Promise<Answer>) | null = null;
 
 jest.mock('../../../contexts/SettingsContext', () => ({ useSettings: () => mockSettings }));
 jest.mock('../../../contexts/NotificationsContext', () => {
@@ -35,7 +36,7 @@ jest.mock('../../../utils/libraryRestTransport', () => ({
     libraryRestTransport: async ({ method, path, data }: Call) => {
         const call = { method, path, ...(data === undefined ? {} : { data }) };
         mockCalls.push(call);
-        const answer = mockAnswer(call);
+        const answer = mockSlow ? await mockSlow() : mockAnswer(call);
         if (answer instanceof Error) throw answer;
         const status = answer.status ?? 200;
         return { ok: status < 400, status, data: answer.data, headers: { get: () => null } };
@@ -115,6 +116,7 @@ beforeEach(() => {
     mockNotify.mockReset();
     mockConfirm.mockReset().mockResolvedValue(true);
     mockAnswer = () => ({ data: list() });
+    mockSlow = null;
 });
 afterEach(async () => {
     await act(async () => root.unmount());
@@ -228,6 +230,25 @@ test('a scan starts, is watched while the page is visible, and ends', async () =
     expect(reads()).toBe(after);
 });
 
+test('a slow answer is waited for, not overtaken by the next refresh', async () => {
+    jest.useFakeTimers();
+    let answerSlowly: ((answer: Answer) => void) | null = null;
+    let sent = 0;
+    mockAnswer = () => ({ data: list({ sources: [source(activity('scanning', { found: 3 }))] }) });
+    await show();
+    mockSlow = () => {
+        sent += 1;
+        return new Promise((resolve) => {
+            answerSlowly = resolve;
+        });
+    };
+    await act(async () => jest.advanceTimersByTime(20000));
+    expect(sent).toBe(1);
+    await act(async () => answerSlowly!({ data: list() }));
+    await settle();
+    expect(host.textContent).toContain('Last scanned on');
+});
+
 test('a refused action is told in the words of the server, and the list is read again', async () => {
     mockAnswer = ({ path }) =>
         path === 'sources/one/pause'
@@ -253,6 +274,17 @@ test('a paused source can only be resumed, and an unreachable one not scanned', 
     mockAnswer = () => ({ data: list({ sources: [source({ reachable: false })] }) });
     await show();
     expect(button('Scan now: Books').disabled).toBe(true);
+});
+
+test('a source whose settings cannot be read does not hide the others', async () => {
+    const broken = source({ source_id: 'two', label: 'Old', place: null, reachable: false });
+    mockAnswer = () => ({ data: list({ sources: [source(), broken] }) });
+    await show();
+    expect([...host.querySelectorAll('h3')].map((each) => each.textContent)).toEqual([
+        'Books',
+        'Old',
+    ]);
+    expect(host.textContent).toContain('Its settings cannot be read.');
 });
 
 test('a folder is opened level by level, named after itself, added and scanned', async () => {
@@ -320,6 +352,40 @@ test('a folder is opened level by level, named after itself, added and scanned',
         { method: 'POST', path: 'sources/two/scan' },
     ]);
     expect(host.querySelector('h2')).toBeNull();
+});
+
+test('an added folder is shown even when the list cannot be read again', async () => {
+    let added = false;
+    mockAnswer = ({ method, path }) => {
+        if (method === 'POST') {
+            added = true;
+            return { data: source({ source_id: 'two', label: 'Films' }) };
+        }
+        if (path.startsWith('sources/folders')) return { data: folder() };
+        return added ? new Error('network') : { data: list() };
+    };
+    await show();
+    await press('Add a folder');
+    await press('Add this folder and scan it');
+    expect([...host.querySelectorAll('h3')].map((each) => each.textContent)).toEqual([
+        'Books',
+        'Films',
+    ]);
+});
+
+test('the fault of one folder is gone from the list of all of them', async () => {
+    const roots = [
+        { alias: 'books', ready: true },
+        { alias: 'films', ready: true },
+    ];
+    mockAnswer = ({ path }) =>
+        path.startsWith('sources/folders') ? new Error('network') : { data: list({ roots }) };
+    await show();
+    await press('Add a folder');
+    await press('films');
+    expect(host.querySelector('[role="alert"]')).not.toBeNull();
+    await press('All folders');
+    expect(host.querySelector('[role="alert"]')).toBeNull();
 });
 
 test('a folder that cannot be opened offers another try', async () => {

@@ -5,7 +5,7 @@
  * The WP-CLI commands and the REST routes both call this service. Every method
  * answers with a finite envelope: `state` is `ok`, or `error` with a fixed
  * `code` whose sentence belongs to the caller. Nothing here prints, exits or
- * reads the current user.
+ * reads the current user; whoever changes something is checked by account.
  *
  * @package FreeLibrary
  */
@@ -39,8 +39,9 @@ final class Free_Library_Source_Service {
 	 *
 	 * Keys: roots_reader, source_registry, scan_store, job_store,
 	 * analysis_store, proposal_store (objects); clock, sleeper, wake, lock, schema_verify,
-	 * schema_preflight, schema_apply, arm_worker (callables). The lock returns
-	 * the callable that releases it, or null when it is not obtained.
+	 * schema_preflight, schema_apply, arm_worker, may (callables). The lock
+	 * returns the callable that releases it, or null when it is not obtained;
+	 * `may` receives the account and whether an administrator is needed.
 	 *
 	 * @param array<string,mixed> $ports Port overrides.
 	 */
@@ -179,6 +180,9 @@ final class Free_Library_Source_Service {
 	public function add( int $actor, string $alias, ?string $folder, string $label ): array {
 		if ( $actor < 1 || ! Free_Library_Source_Roots_Reader::valid_alias( $alias ) || '' === trim( $label ) || trim( $label ) !== $label || ( null !== $folder && ! Free_Library_Local_Mount_Allowlist::valid_locator( $folder ) ) ) {
 			return self::error( 'invalid_request' );
+		}
+		if ( ! $this->may( $actor, true ) ) {
+			return self::error( 'forbidden' );
 		}
 		return $this->locked(
 			function () use ( $actor, $alias, $folder, $label ): array {
@@ -349,6 +353,9 @@ final class Free_Library_Source_Service {
 		if ( $actor < 1 || ! self::valid_uuid( $source_id ) ) {
 			return self::error( 'invalid_request' );
 		}
+		if ( ! $this->may( $actor ) ) {
+			return self::error( 'forbidden' );
+		}
 		return $this->locked(
 			function () use ( $actor, $source_id ): array {
 				return $this->scan_locked( $actor, $source_id );
@@ -367,6 +374,9 @@ final class Free_Library_Source_Service {
 		if ( $actor < 1 || ! self::valid_uuid( $source_id ) ) {
 			return self::error( 'invalid_request' );
 		}
+		if ( ! $this->may( $actor ) ) {
+			return self::error( 'forbidden' );
+		}
 		$scan_store = $this->scan_store();
 		if ( null === $scan_store ) {
 			return self::error( 'scan_store_unavailable' );
@@ -375,15 +385,20 @@ final class Free_Library_Source_Service {
 	}
 
 	/**
-	 * Stop reading a source: disable it, then end its open scan.
+	 * Stop reading a source: disable it, then end its open scan. Both under the
+	 * lock, or a scan that starts after a resume could be ended by this pause.
 	 *
 	 * @param int    $actor     Acting user.
 	 * @param string $source_id Source UUID.
 	 * @return array<string,mixed> `ended` scan references.
 	 */
 	public function pause( int $actor, string $source_id ): array {
-		$changed = $this->set_enabled( $actor, $source_id, false );
-		return 'ok' === $changed['state'] ? $this->cancel( $actor, $source_id ) : $changed;
+		return $this->locked(
+			function () use ( $actor, $source_id ): array {
+				$changed = $this->set_enabled( $actor, $source_id, false );
+				return 'ok' === $changed['state'] ? $this->cancel( $actor, $source_id ) : $changed;
+			}
+		);
 	}
 
 	/**
@@ -394,7 +409,11 @@ final class Free_Library_Source_Service {
 	 * @return array<string,mixed>
 	 */
 	public function resume( int $actor, string $source_id ): array {
-		return $this->set_enabled( $actor, $source_id, true );
+		return $this->locked(
+			function () use ( $actor, $source_id ): array {
+				return $this->set_enabled( $actor, $source_id, true );
+			}
+		);
 	}
 
 	/**
@@ -424,9 +443,13 @@ final class Free_Library_Source_Service {
 	/**
 	 * Create or upgrade the source tables. The caller has confirmed it.
 	 *
+	 * @param int $actor Acting user.
 	 * @return array<string,mixed>
 	 */
-	public function apply_setup(): array {
+	public function apply_setup( int $actor ): array {
+		if ( ! $this->may( $actor, true ) ) {
+			return self::error( 'forbidden' );
+		}
 		try {
 			$report = call_user_func( $this->schema_port( 'apply' ), true );
 			$status = $report['status'] ?? null;
@@ -811,6 +834,9 @@ final class Free_Library_Source_Service {
 		if ( $actor < 1 || ! self::valid_uuid( $source_id ) ) {
 			return self::error( 'invalid_request' );
 		}
+		if ( ! $this->may( $actor ) ) {
+			return self::error( 'forbidden' );
+		}
 		$read = $this->read_source( $source_id );
 		if ( 'ok' !== $read['state'] ) {
 			return $read;
@@ -841,6 +867,22 @@ final class Free_Library_Source_Service {
 			return self::error( 'update_failed', array( 'reason' => self::reason( $result ) ) );
 		}
 		return self::ok();
+	}
+
+	/**
+	 * Whether an account may change sources.
+	 *
+	 * @param int  $actor         Acting user.
+	 * @param bool $administrator Whether the change reaches into the server and needs an administrator.
+	 */
+	private function may( int $actor, bool $administrator = false ): bool {
+		if ( $actor < 1 ) {
+			return false;
+		}
+		if ( isset( $this->ports['may'] ) ) {
+			return true === call_user_func( $this->ports['may'], $actor, $administrator );
+		}
+		return free_library_user_can_manage_sources( $actor ) && ( ! $administrator || user_can( $actor, 'manage_options' ) );
 	}
 
 	/**

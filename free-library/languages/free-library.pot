@@ -172,7 +172,7 @@ msgid "The bulk text item workflow has been retired. Use revisioned item relatio
 msgstr ""
 
 #: free-library/includes/class-free-library-settings.php:109
-#: src/components/Manage.tsx:53
+#: src/components/Manage.tsx:59
 #: src/components/manage/LibrarySettings.tsx:382
 #: src/components/MyLibrary.tsx:1106
 msgid "Settings"
@@ -184,7 +184,7 @@ msgid "You do not have permission to manage Free Library settings."
 msgstr ""
 
 #: free-library/includes/class-free-library-settings.php:168
-#: src/components/Manage.tsx:142
+#: src/components/Manage.tsx:144
 #: src/components/ScrollToTop.tsx:76
 msgid "Library Management"
 msgstr ""
@@ -1465,7 +1465,7 @@ msgstr ""
 msgid "Vietnamese"
 msgstr ""
 
-#: free-library/includes/free-library-permissions.php:215
+#: free-library/includes/free-library-permissions.php:216
 #: free-library/includes/services/class-free-library-bibliography-service.php:112
 #: free-library/includes/services/class-free-library-bibliography-service.php:115
 #: free-library/includes/services/class-free-library-bibliography-service.php:269
@@ -1481,11 +1481,11 @@ msgstr ""
 msgid "The Library item does not exist."
 msgstr ""
 
-#: free-library/includes/free-library-permissions.php:224
+#: free-library/includes/free-library-permissions.php:225
 msgid "This item has an ambiguous LMS ownership marker and requires reconciliation before it can be edited."
 msgstr ""
 
-#: free-library/includes/free-library-permissions.php:239
+#: free-library/includes/free-library-permissions.php:240
 msgid "This item is managed by the LMS. Edit the canonical course instead."
 msgstr ""
 
@@ -1511,7 +1511,7 @@ msgstr ""
 
 #: free-library/includes/free-library-public-fallback.php:113
 #: src/components/AuthorsList.tsx:59
-#: src/components/Manage.tsx:61
+#: src/components/Manage.tsx:67
 #: src/components/Navigation.tsx:50
 #: src/components/ScrollToTop.tsx:62
 msgid "Authors"
@@ -1521,7 +1521,7 @@ msgstr ""
 #: src/components/CollectionView.tsx:197
 #: src/components/CollectionView.tsx:250
 #: src/components/CollectionView.tsx:252
-#: src/components/Manage.tsx:62
+#: src/components/Manage.tsx:68
 #: src/components/manage/CollectionManager.tsx:444
 #: src/components/Navigation.tsx:44
 #: src/components/PublicCollectionsList.tsx:59
@@ -3015,6 +3015,7 @@ msgid "You are not allowed to manage setup."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:292
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:411
 msgid "You do not have permission to manage sources."
 msgstr ""
 
@@ -3038,61 +3039,61 @@ msgstr ""
 msgid "The name cannot be used. Give a shorter, plain one."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:411
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:415
 msgid "This source no longer exists. Reload the page."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:415
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:419
 msgid "This root is not configured. Reload the page and choose another."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:419
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:423
 msgid "No source roots are configured. Define CARLINA_LIBRARY_SOURCE_ROOTS in wp-config.php first."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:423
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:427
 msgid "The library may not use this root. Correct it in wp-config.php."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:427
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:431
 msgid "The folder is not reachable. Check that it exists, that the disk is mounted and that the server may read it."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:431
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:435
 msgid "This folder holds Nextcloud’s own data, which can only be read through Nextcloud. Choose another folder."
 msgstr ""
 
 #. translators: %s: name of the source that is in the way.
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:436
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:440
 #, php-format
 msgid "This folder overlaps the source “%s”. Choose a folder outside it."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:440
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:444
 msgid "This source is paused. Resume it first."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:445
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:449
 msgid "This source is not set up as a server folder and cannot be scanned."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:449
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:453
 msgid "Another change to the sources is under way. Try again in a moment."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:453
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:457
 msgid "The scan is still running. Cancel it again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:460
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:464
 msgid "The source changed in the meantime. Reload the page and try again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:464
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:468
 msgid "The source tables are not ready. Set up sources first."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:467
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:471
 msgid "The source tables could not be set up. Run “wp free-library source-schema preflight” on the server to see why."
 msgstr ""
 
@@ -6662,7 +6663,7 @@ msgstr ""
 #: src/components/ItemView.tsx:209
 #: src/components/manage/AuthorManager.tsx:244
 #: src/components/manage/sources/AddFolder.tsx:234
-#: src/components/manage/SourcesManager.tsx:233
+#: src/components/manage/SourcesManager.tsx:244
 #: src/components/modals/ArticleSearchModal.tsx:117
 #: src/components/modals/BookSearchModal.tsx:197
 #: src/components/modals/EditItemAuthorNameModal.tsx:108
@@ -6711,8 +6712,8 @@ msgstr ""
 
 #: src/components/AuthorProfile.tsx:299
 #: src/components/highlights/HighlightManager.tsx:546
-#: src/components/Manage.tsx:214
-#: src/components/Manage.tsx:220
+#: src/components/Manage.tsx:216
+#: src/components/Manage.tsx:222
 #: src/components/manage/CataloguePresentation.tsx:117
 #: src/components/manage/LibrarySettings.tsx:905
 #: src/index.tsx:698
@@ -7348,7 +7349,7 @@ msgstr ""
 
 #: src/components/filters/CategoryFilter.tsx:159
 #: src/components/filters/CategoryFilter.tsx:167
-#: src/components/Manage.tsx:60
+#: src/components/Manage.tsx:66
 #: src/components/wizard/TaxonomyStep.tsx:37
 msgid "Categories"
 msgstr ""
@@ -8470,7 +8471,7 @@ msgid "You have unsaved changes. Leave this item and discard your draft?"
 msgstr ""
 
 #: src/components/form/useEditorLeaveGuard.ts:40
-#: src/components/Manage.tsx:88
+#: src/components/Manage.tsx:93
 #: src/components/manage/translations/reviewWords.tsx:93
 #: src/components/toc/VersionTocEditor.tsx:1054
 msgid "Discard changes"
@@ -8672,7 +8673,7 @@ msgstr ""
 #: src/components/highlights/HighlightManager.tsx:303
 #: src/components/highlights/HighlightManager.tsx:312
 #: src/components/highlights/HighlightsSection.tsx:221
-#: src/components/Manage.tsx:159
+#: src/components/Manage.tsx:161
 msgid "Manage highlights"
 msgstr ""
 
@@ -8690,7 +8691,7 @@ msgstr ""
 
 #: src/components/highlights/HighlightManager.tsx:375
 #: src/components/highlights/HighlightsSection.tsx:327
-#: src/components/Manage.tsx:238
+#: src/components/Manage.tsx:240
 msgid "Loading highlights…"
 msgstr ""
 
@@ -9562,41 +9563,41 @@ msgstr ""
 msgid "Skip to content"
 msgstr ""
 
-#: src/components/Manage.tsx:58
-msgid "Moderation"
-msgstr ""
-
-#: src/components/Manage.tsx:59
-msgid "Item Types"
-msgstr ""
-
-#: src/components/Manage.tsx:63
-msgid "Quick Filters"
-msgstr ""
-
-#: src/components/Manage.tsx:65
-#: src/components/manage/SourcesManager.tsx:263
-#: src/components/manage/SourcesManager.tsx:294
+#: src/components/Manage.tsx:48
+#: src/components/manage/SourcesManager.tsx:274
+#: src/components/manage/SourcesManager.tsx:305
 msgid "Sources"
 msgstr ""
 
-#: src/components/Manage.tsx:87
+#: src/components/Manage.tsx:64
+msgid "Moderation"
+msgstr ""
+
+#: src/components/Manage.tsx:65
+msgid "Item Types"
+msgstr ""
+
+#: src/components/Manage.tsx:69
+msgid "Quick Filters"
+msgstr ""
+
+#: src/components/Manage.tsx:92
 msgid "Discard your unsaved settings before changing tabs?"
 msgstr ""
 
-#: src/components/Manage.tsx:118
+#: src/components/Manage.tsx:123
 msgid "You do not have permission to manage this Library."
 msgstr ""
 
-#: src/components/Manage.tsx:146
+#: src/components/Manage.tsx:148
 msgid "Manage your content, structure, and settings from one place."
 msgstr ""
 
-#: src/components/Manage.tsx:169
+#: src/components/Manage.tsx:171
 msgid "Tabs"
 msgstr ""
 
-#: src/components/Manage.tsx:230
+#: src/components/Manage.tsx:232
 #: src/components/manage/LibrarySettings.tsx:124
 msgid "Loading settings…"
 msgstr ""
@@ -12343,7 +12344,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/components/manage/sources/AddFolder.tsx:104
-#: src/components/manage/SourcesManager.tsx:304
+#: src/components/manage/SourcesManager.tsx:315
 msgid "Add a folder"
 msgstr ""
 
@@ -12544,69 +12545,73 @@ msgid "Something went wrong. Try again."
 msgstr ""
 
 #. translators: %s: folder on the server, such as books/fiction.
-#: src/components/manage/SourcesManager.tsx:68
+#: src/components/manage/SourcesManager.tsx:69
 #, js-format
 msgid "%s on this server"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:82
+#: src/components/manage/SourcesManager.tsx:72
+msgid "Its settings cannot be read."
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:84
 msgid "Stop"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:86
+#: src/components/manage/SourcesManager.tsx:88
 msgid "Scan now"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:90
+#: src/components/manage/SourcesManager.tsx:92
 msgid "Pause"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:93
+#: src/components/manage/SourcesManager.tsx:95
 msgid "Resume"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:106
+#: src/components/manage/SourcesManager.tsx:108
 msgid "Copied."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:109
+#: src/components/manage/SourcesManager.tsx:111
 msgid "Copying did not work. Select the line and copy it."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:117
+#: src/components/manage/SourcesManager.tsx:119
 msgid "First tell the site which folders on the server it may read. Add this line to wp-config.php with the full path of your folder, then load this page again. You can name several folders."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:126
+#: src/components/manage/SourcesManager.tsx:128
 msgid "Copy the line"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:205
+#: src/components/manage/SourcesManager.tsx:216
 msgid "This adds the tables that sources need to the database of the site. Nothing that is there now changes."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:209
-#: src/components/manage/SourcesManager.tsx:283
+#: src/components/manage/SourcesManager.tsx:220
+#: src/components/manage/SourcesManager.tsx:294
 msgid "Set up sources"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:237
+#: src/components/manage/SourcesManager.tsx:248
 msgid "Loading sources…"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:254
+#: src/components/manage/SourcesManager.tsx:265
 msgid "A source is a folder of books on this server. The Library reads the files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:267
+#: src/components/manage/SourcesManager.tsx:278
 msgid "The tables for sources cannot be read. Look in the error log of the site."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:282
+#: src/components/manage/SourcesManager.tsx:293
 msgid "Update sources"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:287
+#: src/components/manage/SourcesManager.tsx:298
 msgid "An administrator has to set up sources first."
 msgstr ""
 

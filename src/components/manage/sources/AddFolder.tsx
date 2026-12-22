@@ -58,11 +58,11 @@ export function AddFolder({ client, roots, onAdded, onCancel }: Props) {
     useEffect(() => heading.current?.focus(), []);
 
     useEffect(() => {
+        setAnswer(null);
+        setError('');
         if (!place) return undefined;
         if (moved.current) here.current?.focus();
         let live = true;
-        setAnswer(null);
-        setError('');
         client.folders(place.alias, place.folder).then(
             (value) => live && setAnswer(value),
             (reason: unknown) => live && setError(errorSentence(reason)),

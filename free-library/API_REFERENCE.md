@@ -851,6 +851,7 @@ Server folders the library reads. Answers name a folder by its root alias and ne
 
 - `GET /sources` answers `{ setup, can_add, roots, refused, sources }`. `setup` is `ready`, `needs_setup`, `needs_upgrade` or `unavailable`; unless it is `ready`, the lists are empty.
 - A source is `{ source_id, label, kind, place: { alias, folder }, enabled, reachable, activity: { state, found, reason }, last_scan, files: { waiting, analysed, unsupported, failed }, proposals: { new_work, known_work, new_version, duplicate_file, deferred, folders_waiting } }`. `activity.state` is `never_scanned`, `scanning` (with `found`), `analysing`, `grouping`, `idle` or `failed` (with `reason`: `stalled` or `scan_stopped`). `last_scan` is `null` or `{ finished_at, files, problems }`. Times are ISO 8601 in UTC.
+- `place` is `null` for a source whose configuration cannot be read; `reachable` is then `false`.
 - `POST /sources` takes `{ alias, folder, label }`; leave `folder` out for the whole root. It and the four actions answer with the source.
 - `POST /sources/setup` takes `{ "confirm": true }`, creates or upgrades the source tables and answers like `GET /sources`.
 - `GET /sources/folders?alias=&folder=` answers `{ alias, folder, blocked, parent, folders: [ { name, folder, has_children, blocked } ], more }`, one level, at most 500 folders. `blocked` is `null` or `{ reason, label }` with `reason` `is_source`, `contains_source`, `inside_source` or `nextcloud_data`.

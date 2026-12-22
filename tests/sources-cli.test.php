@@ -39,7 +39,12 @@ function get_current_user_id(): int {
 }
 
 function current_user_can(string $capability): bool {
-    return 'manage_options' === $capability && true === $GLOBALS['sources_cli_manage_options'];
+    return user_can(get_current_user_id(), $capability);
+}
+
+/** Everyone here looks after sources; whether they are an administrator is up to the test. */
+function user_can(int $user_id, string $capability): bool {
+    return $user_id > 0 && ('free_library_manage_sources' === $capability || ('manage_options' === $capability && true === $GLOBALS['sources_cli_manage_options']));
 }
 
 function wp_json_encode($value, int $flags = 0): string|false {
@@ -229,6 +234,8 @@ final class Sources_CLI_Test_Job_Store {
     }
 }
 
+require_once dirname(__DIR__) . '/free-library/includes/core/class-free-library-membership-adapter.php';
+require_once dirname(__DIR__) . '/free-library/includes/free-library-permissions.php';
 require_once dirname(__DIR__) . '/free-library/includes/core/class-free-library-source-canonical-json.php';
 require_once dirname(__DIR__) . '/free-library/includes/core/class-free-library-source-roots-reader.php';
 require_once dirname(__DIR__) . '/free-library/includes/core/class-free-library-local-mount-allowlist.php';

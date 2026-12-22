@@ -186,7 +186,7 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 		if ( true !== $request->get_param( 'confirm' ) ) {
 			return $this->refusal( array( 'code' => 'confirmation_required' ) );
 		}
-		$result = $this->service->apply_setup();
+		$result = $this->service->apply_setup( (int) get_current_user_id() );
 		return 'ok' === $result['state'] ? $this->overview() : $this->refusal( $result );
 	}
 
@@ -405,6 +405,10 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 					$status  = 400;
 					$message = __( 'The name cannot be used. Give a shorter, plain one.', 'free-library' );
 				}
+				break;
+			case 'forbidden':
+				$status  = 403;
+				$message = __( 'You do not have permission to manage sources.', 'free-library' );
 				break;
 			case 'not_found':
 				$status  = 404;

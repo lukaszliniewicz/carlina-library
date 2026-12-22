@@ -63,11 +63,13 @@ function SourceRow({
             <div className="min-w-0">
                 <h3 className="m-0 text-lg font-bold break-words fl-text-text">{source.label}</h3>
                 <p className="m-0 mt-1 text-sm break-words fl-text-muted">
-                    {sprintf(
-                        /* translators: %s: folder on the server, such as books/fiction. */
-                        __('%s on this server', 'free-library'),
-                        placeName(source.place.alias, source.place.folder),
-                    )}
+                    {source.place
+                        ? sprintf(
+                              /* translators: %s: folder on the server, such as books/fiction. */
+                              __('%s on this server', 'free-library'),
+                              placeName(source.place.alias, source.place.folder),
+                          )
+                        : __('Its settings cannot be read.', 'free-library')}
                 </p>
                 <p role="status" className="m-0 mt-3 text-sm fl-text-text">
                     {stateSentence(source)}
@@ -143,6 +145,7 @@ const SourcesManager = () => {
     const [working, setWorking] = useState<string | null>(null);
     const addButton = useRef<HTMLButtonElement>(null);
     const latest = useRef(0);
+    const refreshing = useRef(false);
 
     const load = useCallback(
         async (quiet = false) => {
@@ -173,7 +176,12 @@ const SourcesManager = () => {
     useEffect(() => {
         if (!watching) return undefined;
         const timer = window.setInterval(() => {
-            if (document.visibilityState === 'visible') void load(true);
+            // On a slow server a second request would make the first one's answer stale.
+            if (refreshing.current || document.visibilityState !== 'visible') return;
+            refreshing.current = true;
+            void load(true).finally(() => {
+                refreshing.current = false;
+            });
         }, REFRESH_MS);
         return () => window.clearInterval(timer);
     }, [watching, load]);
@@ -187,9 +195,12 @@ const SourcesManager = () => {
                 (before) =>
                     before && {
                         ...before,
-                        sources: before.sources.map((each) =>
-                            each.source_id === sourceId ? source : each,
-                        ),
+                        // A source just added is missing here when reading the list again failed.
+                        sources: before.sources.some((each) => each.source_id === sourceId)
+                            ? before.sources.map((each) =>
+                                  each.source_id === sourceId ? source : each,
+                              )
+                            : [...before.sources, source],
                     },
             );
         } catch (reason) {

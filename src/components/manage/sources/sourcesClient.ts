@@ -10,7 +10,8 @@ export interface Source {
     source_id: string;
     label: string;
     kind: string;
-    place: { alias: string; folder: string | null };
+    /** Null when the server cannot read how the source is set up. */
+    place: { alias: string; folder: string | null } | null;
     enabled: boolean;
     /** Whether the folder could be opened just now. */
     reachable: boolean;
@@ -69,7 +70,7 @@ function isSource(value: unknown): value is Source {
         isRecord(value) &&
         typeof value.source_id === 'string' &&
         typeof value.label === 'string' &&
-        isRecord(value.place) &&
+        (value.place === null || isRecord(value.place)) &&
         isRecord(value.activity) &&
         isRecord(value.files) &&
         isRecord(value.proposals)

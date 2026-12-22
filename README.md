@@ -270,7 +270,8 @@ wp free-library sources status <source-id>
 wp --user=<account> free-library sources cancel <source-id>
 ```
 
-`scan` records which files a folder holds, or joins the scan already open for
+The account needs the right to manage sources (`free_library_manage_sources`),
+which administrators have. `scan` records which files a folder holds, or joins the scan already open for
 it, and wakes the background job runner. On a host without a working WP-Cron,
 run `wp free-library jobs work` after it. A completed scan is followed by
 analysis, in the same background jobs: each new or changed file is read for its

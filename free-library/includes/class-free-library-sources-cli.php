@@ -275,6 +275,7 @@ final class Free_Library_Sources_CLI {
 	private function report( array $result, string $alias = '' ): void {
 		$reason    = (string) ( $result['reason'] ?? '' );
 		$sentences = array(
+			'forbidden'                  => 'This account may not manage sources.',
 			'busy'                       => 'Another source is being added or scanned. Run the command again.',
 			'root_refused'               => 'Root alias ' . $alias . ' is refused (' . $reason . ').',
 			'roots_not_configured'       => 'No source roots are configured. Define CARLINA_LIBRARY_SOURCE_ROOTS in wp-config.php first.',

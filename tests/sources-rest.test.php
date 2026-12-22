@@ -70,8 +70,16 @@ function get_current_user_id(): int {
 function is_user_logged_in(): bool {
     return get_current_user_id() > 0;
 }
+function user_can(int $user_id, string $capability): bool {
+    foreach (SOURCES_REST_ACTORS as list($id, $capabilities)) {
+        if ($id === $user_id) {
+            return in_array($capability, $capabilities, true);
+        }
+    }
+    return false;
+}
 function current_user_can(string $capability): bool {
-    return in_array($capability, SOURCES_REST_ACTORS[$GLOBALS['actor']][1], true);
+    return user_can(get_current_user_id(), $capability);
 }
 
 require_once __DIR__ . '/fixtures/source-service-fakes.php';
