@@ -13,7 +13,7 @@ articles rather than files, to see which of them the library already has, and ne
 
 1. **The folder is the unit.** Files are grouped within one folder. A folder is grouped again when one of its files was
    analysed anew, or when its proposals no longer describe it: a file of an open or deferred proposal is gone or
-   ignored, a book is in no proposal and belongs to no item, or a copy has lost its original. These are looked for when
+   ignored, a book is in no proposal and belongs to no item, or a copy has lost the original it names. These are looked for when
    a matching run starts, so that no part of the site has to remember to flag a folder. A folder with files still to be
    analysed waits, so that a file being read again is not taken for one that left. Grouping is a pure function of the
    folder's files, the person's own arrangements and the files that already belong to an item, so it gives the same

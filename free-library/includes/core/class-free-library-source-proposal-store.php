@@ -159,6 +159,9 @@ final class Free_Library_Source_Proposal_Store {
 		list( $joins, $is_twin ) = self::twin_rule( $tables );
 		$proposed                = "FROM {$tables['proposals']} p INNER JOIN {$tables['members']} m ON m.proposal_id = p.id INNER JOIN {$tables['analyses']} a ON a.source_object_id = m.source_object_id";
 		$current                 = "p.source_id = %d AND p.proposal_state IN ( 'open', 'deferred' ) AND a.source_id = %d";
+		// The original as the payload names it. A quote inside a title is escaped there, so only the key itself matches.
+		$tail  = "SUBSTR( p.payload, INSTR( p.payload, '\"duplicate_of\":{' ) )";
+		$named = "SUBSTR( {$tail}, INSTR( {$tail}, '\"object_uuid\":\"' ) + 15, 36 )";
 		return array(
 			// A member that is gone or ignored.
 			array(
@@ -173,6 +176,11 @@ final class Free_Library_Source_Proposal_Store {
 			// A copy that no longer has an original.
 			array(
 				"SELECT DISTINCT a.folder_fingerprint {$proposed} WHERE {$current} AND p.proposal_kind = 'duplicate_file' AND m.object_role = 'file' AND NOT EXISTS (SELECT 1 FROM {$tables['analyses']} b {$joins} WHERE b.full_hash = a.full_hash AND {$is_twin} AND ( v.item_id > 0 OR b.source_object_id < a.source_object_id ))",
+				array( $source_id, $source_id, $version ),
+			),
+			// A copy whose named original is gone or has changed, though another one is left.
+			array(
+				"SELECT DISTINCT f.folder_fingerprint FROM {$tables['proposals']} p INNER JOIN {$tables['members']} n ON n.proposal_id = p.id INNER JOIN {$tables['analyses']} f ON f.source_object_id = n.source_object_id WHERE p.source_id = %d AND p.proposal_state IN ( 'open', 'deferred' ) AND f.source_id = %d AND p.proposal_kind = 'duplicate_file' AND NOT EXISTS (SELECT 1 FROM {$tables['members']} m INNER JOIN {$tables['analyses']} a ON a.source_object_id = m.source_object_id INNER JOIN {$tables['analyses']} b ON b.full_hash = a.full_hash {$joins} WHERE m.proposal_id = p.id AND m.object_role = 'file' AND {$is_twin} AND ( v.item_id > 0 OR b.source_object_id < a.source_object_id ) AND t.object_uuid = {$named})",
 				array( $source_id, $source_id, $version ),
 			),
 		);

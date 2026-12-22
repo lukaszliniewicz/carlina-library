@@ -238,6 +238,21 @@ proposal_store_same(
 );
 regrouping_settled( $world, 'a vanished original' );
 
+// The named original of a copy vanishes, and an older copy is left.
+$world = new Proposal_Store_World();
+$world->file( 1, 'far/original.pdf', array( 'hash' => md5( 'same' ) ) );
+$world->file( 2, 'near/copy.pdf', array( 'hash' => md5( 'same' ) ) );
+$world->file( 3, 'books/a "duplicate_of":{ copy.pdf', array( 'hash' => md5( 'same' ) ) );
+regrouping_run( $world );
+proposal_store_same( proposal_store_uuid( 1 ), $world->proposal( 3 )['payload']['duplicate_of']['object_uuid'], 'the oldest file is the original' );
+regrouping_settled( $world, 'two copies' );
+regrouping_observe( $world, 1, 'missing' );
+regrouping_run( $world );
+proposal_store_same( array( 'open', 'new_work', array( 2 ) ), regrouping_proposals( $world )[2], 'the older copy becomes a new work' );
+proposal_store_same( array( 'open', 'duplicate_file', array( 3 ) ), regrouping_proposals( $world )[3], 'the newer one stays a copy' );
+proposal_store_same( proposal_store_uuid( 2 ), $world->proposal( 3 )['payload']['duplicate_of']['object_uuid'], 'and names the original that is left' );
+regrouping_settled( $world, 'a replaced original' );
+
 // A person's edits survive a file that is touched while its folder is grouped again.
 $world            = regrouping_pair();
 $payload          = $world->proposal( 1 )['payload'];

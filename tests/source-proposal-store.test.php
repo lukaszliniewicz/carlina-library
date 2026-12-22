@@ -623,6 +623,8 @@ $world->file(
 	)
 );
 $world->link( 3, 8 );
+proposal_store_same( 1, $flag( $world ), 'a copy that names a missing original is stale, though another one is left' );
+$world->db->exec( "UPDATE wp_free_library_source_proposals SET payload = REPLACE( payload, '" . proposal_store_uuid( 1 ) . "', '" . proposal_store_uuid( 3 ) . "' ) WHERE id = 2" );
 proposal_store_same( 0, $flag( $world ), 'a linked twin is an original, however young' );
 $world->db->exec( 'DELETE FROM wp_free_library_source_links' );
 $world->db->exec( "UPDATE wp_free_library_source_proposals SET proposal_kind = 'new_work' WHERE id = 2" );
