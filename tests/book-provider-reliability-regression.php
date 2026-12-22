@@ -377,6 +377,11 @@ book_provider_reset( [ book_provider_response( 503 ), book_provider_response( 50
 $clock_service->search( 'Beyond Resistance', 'title', 'openlibrary', 1, false );
 book_provider_assert( 2 === count( $GLOBALS['book_provider_calls'] ) && 8 === $GLOBALS['book_provider_calls'][0]['args']['timeout'] && 2 === $GLOBALS['book_provider_calls'][1]['args']['timeout'], 'a retry timeout shrinks to the remaining shared budget' );
 $GLOBALS['book_provider_on_call'] = null;
+$paced_service = new Book_Provider_Clock_Service();
+$paced_service->set_pacer( static function () use ( $paced_service ) { $paced_service->now += 17.0; } );
+book_provider_reset( [ book_provider_response( 503 ), book_provider_json_response( book_provider_openlibrary_book() ) ] );
+$paced_service->lookup_by_isbn( '0913552747', 'openlibrary' );
+book_provider_assert( 1 === count( $GLOBALS['book_provider_calls'] ) && 3 === $GLOBALS['book_provider_calls'][0]['args']['timeout'], 'a wait before a request comes out of the shared budget' );
 $malformed = book_provider_google_book();
 $malformed['volumeInfo']['authors'] = 'not-an-array';
 book_provider_reset( [ book_provider_json_response( [ 'totalItems' => 1, 'items' => [ $malformed ] ] ), book_provider_response( 200, '{}' ) ] );

@@ -1272,13 +1272,14 @@ class Free_Library_Book_Metadata_Service {
 			$this->provider_deadline = $this->provider_now() + self::PROVIDER_TIME_BUDGET;
 		}
 		foreach ( array( 1, 2 ) as $attempt ) {
+			// The wait counts, so it comes before the time left is read.
+			if ( null !== $this->pacer ) {
+				call_user_func( $this->pacer, $provider );
+			}
 			$remaining = $this->provider_deadline - $this->provider_now();
 			$timeout   = (int) min( 'openlibrary' === $provider && 1 === $attempt ? 8 : 4, floor( max( 0, $remaining ) ) );
 			if ( $timeout < 1 ) {
 				return $this->book_provider_error( $provider );
-			}
-			if ( null !== $this->pacer ) {
-				call_user_func( $this->pacer, $provider );
 			}
 			$response = wp_safe_remote_get(
 				$url,

@@ -227,7 +227,7 @@ final class Free_Library_Source_Enrichment_Job_Handler implements Free_Library_D
 					return $this->retry_result( 'lookup_write_failed' );
 				}
 				$after = $proposal['id'];
-				if ( $asked && $this->budget_spent( $started_at ) ) {
+				if ( $this->budget_spent( $started_at ) ) {
 					return $this->enqueue_command( self::build_command( $source_uuid, $generation, $scan_ref, $run_id, $after ) );
 				}
 			}

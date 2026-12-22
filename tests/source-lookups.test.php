@@ -227,6 +227,8 @@ final class Lookup_World {
 	public float $now = 1000000.0;
 	/** Seconds that one request takes. */
 	public float $request_seconds = 0.0;
+	/** Seconds that pass with every look at the clock. */
+	public float $tick = 0.0;
 	/** @var list<float> */
 	public array $slept = array();
 	/** Run after each request. */
@@ -258,7 +260,7 @@ final class Lookup_World {
 	}
 
 	private function handlers(): array {
-		$clock  = fn(): float => $this->now;
+		$clock  = fn(): float => $this->now += $this->tick;
 		$client = new Free_Library_Source_Lookup_Client(
 			$this->http,
 			new Free_Library_Book_Metadata_Service(),
@@ -752,6 +754,16 @@ $run->world->db->exec( 'DELETE FROM wp_free_library_source_lookups' );
 $run->scan();
 proposal_store_same( array( 'source_matching', 'source_enrichment', 'source_enrichment', 'source_enrichment', 'source_enrichment' ), $run->kinds, 'one slow request a slice, and an end' );
 proposal_store_same( 6, $run->requests(), 'none is asked twice' );
+
+// Works whose answers are there already take time too: they are gone through in slices, and asked for nothing.
+$run->queue           = array();
+$run->kinds           = array();
+$run->request_seconds = 0.0;
+$run->tick            = 20.0;
+$run->enqueue( Free_Library_Source_Enrichment_Job_Handler::build_command( LOOKUP_ONE, 1, $run->world->scan, 'run_' . str_repeat( 'a', 32 ) ) );
+$run->drain();
+proposal_store_same( array_fill( 0, 4, 'source_enrichment' ), $run->kinds, 'one work a slice, and an end' );
+proposal_store_same( 6, $run->requests(), 'without a request' );
 
 // A slow first work with several identifiers does not stop its own slice from moving on.
 $run = new Lookup_World();
