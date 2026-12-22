@@ -45,6 +45,21 @@ export function placeSentence({ place }: Source): string {
             __('%s on this server', 'free-library'),
             placeName(place.alias, place.folder),
         );
+    if ('bucket' in place)
+        return place.folder
+            ? sprintf(
+                  /* translators: 1: folder, 2: name of an S3 bucket, 3: address of the storage. */
+                  __('%1$s in the bucket %2$s on %3$s', 'free-library'),
+                  place.folder,
+                  place.bucket,
+                  place.server,
+              )
+            : sprintf(
+                  /* translators: 1: name of an S3 bucket, 2: address of the storage. */
+                  __('The whole bucket %1$s on %2$s', 'free-library'),
+                  place.bucket,
+                  place.server,
+              );
     return place.folder
         ? sprintf(
               /* translators: 1: folder, 2: address of a server, 3: name of an account there. */
@@ -69,6 +84,10 @@ export const serverOf = ({ place }: Source): string | null =>
 export const accountOf = ({ place }: Source): string | null =>
     place && 'account' in place ? place.account : null;
 
+/** The bucket that a source is in. */
+export const bucketOf = ({ place }: Source): string | null =>
+    place && 'bucket' in place ? place.bucket : null;
+
 /** Why the files of a source cannot be reached. */
 function awaySentence(source: Source): string {
     const server = serverOf(source);
@@ -76,6 +95,12 @@ function awaySentence(source: Source): string {
         return sprintf(
             /* translators: %s: address of a server. */
             __('%s no longer lets the Library in. Connect it again.', 'free-library'),
+            server,
+        );
+    if (server && source.answer === 'locked' && source.service === 's3')
+        return sprintf(
+            /* translators: %s: address of S3 storage. */
+            __('The Library can no longer read its key for %s. Connect it again.', 'free-library'),
             server,
         );
     if (server && source.answer === 'locked')

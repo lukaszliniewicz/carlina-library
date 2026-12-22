@@ -21,12 +21,13 @@ export interface Source {
     place:
         | { alias: string; folder: string | null }
         | { server: string; account: string; folder: string | null }
+        | { server: string; bucket: string; folder: string | null }
         | null;
     enabled: boolean;
     /** Whether the folder could be opened just now, or by the last scan where it is on another server. */
     reachable: boolean;
     /** What runs on the other server, or null for a folder on this one. */
-    service: 'nextcloud' | 'webdav' | null;
+    service: 'nextcloud' | 'webdav' | 's3' | null;
     /** How it answered. */
     answer: 'ready' | 'missing' | 'refused' | 'locked' | 'unreachable' | null;
     activity: { state: ActivityState; found: number | null; reason: string | null };
@@ -79,6 +80,14 @@ export interface Connection {
     login_url?: string;
     /** Once connected. */
     server?: string;
+}
+
+export interface Bucket {
+    bucket: string;
+    accessKey: string;
+    secret: string;
+    /** Empty: the site finds it out. */
+    region: string;
 }
 
 export interface Login {
@@ -154,6 +163,13 @@ export function createSourcesClient(settings: SessionSettings) {
         /** Start to connect a server: a Nextcloud by its address alone, any WebDAV server with a login. */
         connect: (url: string, login?: Login) =>
             send('POST', 'sources/connections', isConnection, { url, ...login }),
+        connectBucket: (url: string, { accessKey, region, ...bucket }: Bucket) =>
+            send('POST', 'sources/connections', isConnection, {
+                url,
+                ...bucket,
+                access_key: accessKey,
+                ...(region ? { region } : {}),
+            }),
         connection: (id: string) => send('GET', `sources/connections/${id}`, isConnection),
         connectedFolders: (id: string, folder: string | null) =>
             send('GET', `sources/connections/${id}/folders${inside(folder)}`, isFolder),

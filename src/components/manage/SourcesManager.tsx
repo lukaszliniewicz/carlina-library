@@ -291,11 +291,10 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
     const reviewing = reviewed !== undefined;
     const [error, setError] = useState('');
     /** What is being added, or the source whose server is being connected again. */
-    const [adding, setAdding] = useState<'folder' | 'server' | Source | null>(null);
+    const [adding, setAdding] = useState<'folder' | 'nextcloud' | 's3' | Source | null>(null);
     /** The source, or "setup", whose action has not been answered yet. */
     const [working, setWorking] = useState<string | null>(null);
-    const folderButton = useRef<HTMLButtonElement>(null);
-    const serverButton = useRef<HTMLButtonElement>(null);
+    const addButtons = useRef<HTMLDivElement>(null);
     const list = useRef<HTMLUListElement>(null);
     const latest = useRef(0);
     const refreshing = useRef(false);
@@ -429,8 +428,8 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
     const close = () => {
         setAdding(null);
         window.requestAnimationFrame(() => {
-            if (adding === 'folder') folderButton.current?.focus();
-            else if (adding === 'server') serverButton.current?.focus();
+            if (typeof adding === 'string')
+                addButtons.current?.querySelector<HTMLElement>(`[data-add="${adding}"]`)?.focus();
             else if (adding)
                 list.current?.querySelector<HTMLElement>(`#fl-source-${adding.source_id}`)?.focus();
         });
@@ -490,18 +489,28 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
         return answer.connect.ready ? (
             <ConnectServer
                 client={client}
-                again={adding === 'server' ? undefined : adding}
+                {...(typeof adding === 'string'
+                    ? { first: adding }
+                    : { again: adding, first: adding.service ?? 'nextcloud' })}
                 onCancel={close}
                 onDone={begin}
             />
         ) : (
-            <AllowServers reason={answer.connect.reason} onCancel={close} />
+            <AllowServers
+                title={
+                    adding === 's3' || (typeof adding !== 'string' && adding.service === 's3')
+                        ? __('Connect S3 storage', 'free-library')
+                        : __('Connect a Nextcloud', 'free-library')
+                }
+                reason={answer.connect.reason}
+                onCancel={close}
+            />
         );
 
     const intro = (
         <p className="m-0 max-w-2xl text-sm fl-text-muted">
             {__(
-                'A source is a folder of books, on this server or in a Nextcloud. The Library reads the files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so.',
+                'A source is a folder of books, on this server, in a Nextcloud or in S3 storage. The Library reads the files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so.',
                 'free-library',
             )}
         </p>
@@ -544,23 +553,24 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
             <div className="flex flex-col gap-4">
                 {intro}
                 {answer.can_add && (
-                    <div className="flex flex-wrap gap-2">
-                        <button
-                            ref={folderButton}
-                            type="button"
-                            className={secondaryButtonClass}
-                            onClick={() => setAdding('folder')}
-                        >
-                            {__('Add a folder', 'free-library')}
-                        </button>
-                        <button
-                            ref={serverButton}
-                            type="button"
-                            className={secondaryButtonClass}
-                            onClick={() => setAdding('server')}
-                        >
-                            {__('Connect a Nextcloud', 'free-library')}
-                        </button>
+                    <div ref={addButtons} className="flex flex-wrap gap-2">
+                        {(
+                            [
+                                ['folder', __('Add a folder', 'free-library')],
+                                ['nextcloud', __('Connect a Nextcloud', 'free-library')],
+                                ['s3', __('Connect S3 storage', 'free-library')],
+                            ] as const
+                        ).map(([what, label]) => (
+                            <button
+                                key={what}
+                                type="button"
+                                data-add={what}
+                                className={secondaryButtonClass}
+                                onClick={() => setAdding(what)}
+                            >
+                                {label}
+                            </button>
+                        ))}
                     </div>
                 )}
             </div>

@@ -58,15 +58,17 @@ export function AllowFolders({ onCancel }: { onCancel: () => void }) {
 }
 
 export function AllowServers({
+    title,
     reason,
     onCancel,
 }: {
+    title: string;
     reason: SourcesAnswer['connect']['reason'];
     onCancel: () => void;
 }) {
     const [line] = useState(keyLine);
     return (
-        <Page title={__('Connect a Nextcloud', 'free-library')} onCancel={onCancel}>
+        <Page title={title} onCancel={onCancel}>
             {reason === 'no_curl' ? (
                 <p className="m-0 text-sm fl-text-text">
                     {__(
