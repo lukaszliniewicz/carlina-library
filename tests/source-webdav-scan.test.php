@@ -353,6 +353,7 @@ $chain = new class( $world(), $opener, $opened, $registry ) {
 	public array $last  = array();
 	private int $number = 0;
 	public $time        = null;
+	public $covers      = null;
 
 	public function __construct( public Model_World $world, private object $opener, private Closure $opened, private object $registry ) {}
 
@@ -397,7 +398,7 @@ $chain = new class( $world(), $opener, $opened, $registry ) {
 			list( $command, $attempt ) = array_shift( $this->queue );
 			$handler                   = match ( $command['kind'] ) {
 				'source_discovery'      => new Free_Library_Source_Discovery_Job_Handler( $this->opener, $this->registry, $this->world->scans, $enqueue ),
-				'source_analysis'       => new Free_Library_Source_Analysis_Job_Handler( $this->opener, $this->registry, $this->world->analyses, $enqueue ),
+				'source_analysis'       => new Free_Library_Source_Analysis_Job_Handler( $this->opener, $this->registry, $this->world->analyses, $enqueue, null, null, null, $this->covers ),
 				'source_reconciliation' => new Free_Library_Source_Reconciliation_Job_Handler( $this->opener, $this->registry, $this->world->store, $this->world->scans, $this->world->links, $enqueue, $this->time ),
 				'source_matching'       => new Free_Library_Source_Matching_Job_Handler( $this->registry, $proposals, $matcher, $enqueue ),
 			};
@@ -682,6 +683,48 @@ connector_same( array( 'state' => 'unavailable' ), $cover(), 'A busy server.' );
 $faults( array( 'books' => '401' ) );
 connector_same( array( 'state' => 'unavailable' ), $cover(), 'A refused password.' );
 $faults();
+
+// An EPUB's cover is kept while the book is analysed, so showing it fetches nothing.
+require __DIR__ . '/fixtures/source-cover-storage.php';
+putenv( "FREE_LIBRARY_PRIVATE_MEDIA_DIR={$temp}/private" );
+$book = "{$temp}/book.epub";
+$zip  = new ZipArchive();
+$zip->open( $book, ZipArchive::CREATE );
+$zip->addFromString( 'mimetype', 'application/epub+zip' );
+$zip->setCompressionName( 'mimetype', ZipArchive::CM_STORE );
+$zip->addFromString( 'META-INF/container.xml', '<?xml version="1.0"?><container xmlns="urn:oasis:names:tc:opendocument:xmlns:container" version="1.0"><rootfiles><rootfile full-path="package.opf" media-type="application/oebps-package+xml"/></rootfiles></container>' );
+$zip->addFromString( 'package.opf', '<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>T</dc:title></metadata><manifest><item id="c" href="c.png" media-type="image/png" properties="cover-image"/></manifest><spine/></package>' );
+$zip->addFromString( 'c.png', $picture );
+$zip->close();
+$put( 'books/inside.epub', (string) file_get_contents( $book ) );
+$chain->covers = new Free_Library_Source_Cover_Store( 'wp_' );
+$requests();
+connector_same( 'done', $chain->scan(), 'With an EPUB: ' . json_encode( $chain->ran ) );
+$gets     = static fn( array $made ): int => count( preg_grep( '~^GET books/inside\.epub$~', $made ) );
+$covers   = new Free_Library_Source_Cover_Service( $w->db, 'wp_', $registry, $opener );
+$inside   = static fn(): array => $covers->read(
+	array(
+		'source_id' => MODEL_SOURCE,
+		'payload'   => array( 'cover' => array( 'embedded_in' => $w->all( "SELECT object_uuid FROM wp_free_library_source_objects WHERE locator_ref = 'books/inside.epub'" )[0]['object_uuid'] ) ),
+	)
+);
+$analysed = $gets( $requests() );
+$first    = $inside();
+$inside();
+connector_same( array( 1, 'ok', $picture, 0 ), array( $analysed, $first['state'], $first['bytes'] ?? null, $gets( $requests() ) ), 'The book is fetched once, for its analysis.' );
+connector_same( array(), $leftover(), 'And leaves nothing.' );
+
+// A PDF has a cover only once that is kept, since it is not fetched again to draw it.
+$chain->covers = new Free_Library_Source_Cover_Store( 'wp_', static fn(): string => $picture );
+$has_cover     = static fn( string $file ): bool => ! empty( json_decode( (string) $w->all( "SELECT a.metadata FROM wp_free_library_source_objects o INNER JOIN wp_free_library_source_object_analyses a ON a.source_object_id = o.id WHERE o.locator_ref = '{$file}'" )[0]['metadata'], true )['has_cover'] );
+$pdf           = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 300] >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n";
+$put( 'books/kept.pdf', $pdf );
+connector_same( 'done', $chain->scan(), 'With a PDF: ' . json_encode( $chain->ran ) );
+putenv( "FREE_LIBRARY_PRIVATE_MEDIA_DIR={$book}/no-folder" );
+$put( 'books/not-kept.pdf', $pdf . '%other' );
+connector_same( 'done', $chain->scan(), 'Without storage: ' . json_encode( $chain->ran ) );
+connector_same( array( true, false ), array( $has_cover( 'books/kept.pdf' ), $has_cover( 'books/not-kept.pdf' ) ), 'Only the kept one.' );
+putenv( "FREE_LIBRARY_PRIVATE_MEDIA_DIR={$temp}/private" );
 
 // ---- A folder with more entries than a scan takes. ----
 mkdir( "{$tree}/books/flood" );

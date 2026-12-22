@@ -251,6 +251,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-str
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-local-storage.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-epub-validator.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-epub-extractor.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-source-cover-store.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-source-cover-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-source-draft-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-external-media-cleanup.php';
@@ -457,6 +458,7 @@ class Free_Library {
 
 		// Daily Garbage Collection.
 		add_action( 'free_library_daily_gc', array( $this, 'run_garbage_collection' ) );
+		add_action( 'free_library_daily_gc', array( $this, 'sweep_source_covers' ) );
 		add_action( 'free_library_finalize_media_deletions', array( $this, 'handle_pending_media_deletions' ) );
 		add_action( 'free_library_retry_external_media_cleanup', array( $this, 'retry_external_media_cleanup' ) );
 		add_action( 'free_library_refresh_google_tokens', array( $this, 'handle_google_token_refresh' ) );
@@ -1261,6 +1263,16 @@ class Free_Library {
 		}
 		return (int) $value;
 	}
+	/**
+	 * Remove covers of source files that no analysis names any more (ADR-0186).
+	 *
+	 * @return void
+	 */
+	public function sweep_source_covers(): void {
+		global $wpdb;
+		( new Free_Library_Source_Cover_Store( $wpdb->prefix ) )->sweep( $wpdb );
+	}
+
 	/**
 	 * Process staged media using the existing reference and claim guards.
 	 *

@@ -34,6 +34,10 @@ foreach (
 }
 unset( $free_library_class, $free_library_file );
 
+if ( ! class_exists( 'Free_Library_Source_Cover_Store', false ) ) {
+	require_once dirname( __DIR__ ) . '/services/class-free-library-source-cover-store.php';
+}
+
 /**
  * Execute one bounded source_analysis durable-job slice.
  */
@@ -56,23 +60,32 @@ final class Free_Library_Source_Analysis_Job_Handler implements Free_Library_Dur
 	private $analysis_store;
 
 	/**
+	 * Keeps the covers made of files while they are here, or null for none.
+	 *
+	 * @var Free_Library_Source_Cover_Store|null
+	 */
+	private $covers;
+
+	/**
 	 * Capture the explicit analysis ports and slice budget.
 	 *
-	 * @param Free_Library_Source_Opener $opener Opens a source's files.
-	 * @param object                     $source_registry     Source registry exposing read_configuration().
-	 * @param object                     $analysis_store      Protected object analysis store.
-	 * @param callable                   $enqueue             Callable enqueueing one durable job command.
-	 * @param callable|null              $clock               Clock returning Unix seconds.
-	 * @param callable|null              $memory_usage        Memory-usage port returning bytes.
-	 * @param int|null                   $memory_budget_bytes Memory budget in bytes.
+	 * @param Free_Library_Source_Opener           $opener Opens a source's files.
+	 * @param object                               $source_registry     Source registry exposing read_configuration().
+	 * @param object                               $analysis_store      Protected object analysis store.
+	 * @param callable                             $enqueue             Callable enqueueing one durable job command.
+	 * @param callable|null                        $clock               Clock returning Unix seconds.
+	 * @param callable|null                        $memory_usage        Memory-usage port returning bytes.
+	 * @param int|null                             $memory_budget_bytes Memory budget in bytes.
+	 * @param Free_Library_Source_Cover_Store|null $covers    Kept covers, or null to make none.
 	 * @throws InvalidArgumentException When a dependency or budget is invalid.
 	 */
-	public function __construct( Free_Library_Source_Opener $opener, object $source_registry, object $analysis_store, callable $enqueue, ?callable $clock = null, ?callable $memory_usage = null, ?int $memory_budget_bytes = null ) {
+	public function __construct( Free_Library_Source_Opener $opener, object $source_registry, object $analysis_store, callable $enqueue, ?callable $clock = null, ?callable $memory_usage = null, ?int $memory_budget_bytes = null, ?Free_Library_Source_Cover_Store $covers = null ) {
 		if ( ! method_exists( $analysis_store, 'pending' ) || ! method_exists( $analysis_store, 'start' ) || ! method_exists( $analysis_store, 'finish' ) || ! method_exists( $analysis_store, 'defer' ) ) {
 			throw new InvalidArgumentException( 'Invalid source analysis handler dependency.' );
 		}
 		$this->set_job_ports( $opener, $source_registry, $enqueue, $clock, $memory_usage, $memory_budget_bytes );
 		$this->analysis_store = $analysis_store;
+		$this->covers         = $covers;
 	}
 
 	/** Return the durable job kind handled by this implementation. */
@@ -294,9 +307,19 @@ final class Free_Library_Source_Analysis_Job_Handler implements Free_Library_Dur
 			) + $identity;
 		}
 		$extracted = Free_Library_Source_File_Metadata::extract( $format, $read['path'] );
-		// The extractor opens the file by name, after the proven read.
+		// The file is here and proven, so its cover is made now.
+		$hash  = 'analysed' === $extracted['state'] ? $read['full_hash'] : null;
+		$cover = null === $this->covers || null === $hash ? null : $this->covers->make( $format, $read['path'], $context['remote'], $hash );
+		// The extractor and the renderer open the file by name, after the proven read.
 		if ( ! $context['files']->unchanged( $item['size_bytes'], $item['stat_fingerprint'] ) ) {
 			return self::failed_outcome( 'read_failed' );
+		}
+		if ( null !== $cover ) {
+			$kept = $this->covers->keep( $hash, $cover );
+			// Where nothing can be kept, a PDF of a server folder is drawn when it is asked for.
+			if ( 'pdf' === $format && ( $kept || ! $context['remote'] ) ) {
+				$extracted['metadata'] = self::with_cover( $extracted['metadata'] ?? array() );
+			}
 		}
 		return array(
 			'state'       => $extracted['state'],
@@ -304,6 +327,19 @@ final class Free_Library_Source_Analysis_Job_Handler implements Free_Library_Dur
 			'format'      => $format,
 			'metadata'    => $extracted['metadata'],
 		) + $identity;
+	}
+
+	/**
+	 * Say in a PDF's metadata that it has a cover, unless that no longer fits.
+	 *
+	 * @param array<string,mixed> $metadata Metadata.
+	 * @return array<string,mixed>
+	 */
+	private static function with_cover( array $metadata ): array {
+		$with                         = $metadata;
+		$with['has_cover']            = true;
+		$with['origins']['has_cover'] = 'pdf';
+		return 'accepted' === Free_Library_Source_Canonical_JSON::encode( $with )['state'] ? $with : $metadata;
 	}
 
 	/**

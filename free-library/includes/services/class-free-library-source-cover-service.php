@@ -19,21 +19,20 @@ foreach (
 	}
 }
 unset( $free_library_class, $free_library_file );
-if ( ! class_exists( 'Free_Library_EPUB_Extractor', false ) ) {
-	require_once __DIR__ . '/class-free-library-epub-extractor.php';
+if ( ! class_exists( 'Free_Library_Source_Cover_Store', false ) ) {
+	require_once __DIR__ . '/class-free-library-source-cover-store.php';
 }
 
 /**
- * Reads the cover a proposal names, from the source folder, when asked.
+ * Reads the cover a proposal names, when asked.
  *
- * A cover is an image file beside the book or the one inside an EPUB. Nothing
- * is kept, and no path leaves this class.
+ * A cover is an image file beside the book, the one inside an EPUB or the first
+ * page of a PDF. One kept at analysis is given out without opening the source;
+ * no path leaves this class.
  */
 final class Free_Library_Source_Cover_Service {
 	/** Largest image file read. */
-	const MAX_BYTES = 20971520;
-	/** Most pixels of an image file. */
-	const MAX_PIXELS = 40000000;
+	const MAX_BYTES = Free_Library_Source_Cover_Store::MAX_BYTES;
 
 	/**
 	 * Database port.
@@ -64,18 +63,27 @@ final class Free_Library_Source_Cover_Service {
 	private $opener;
 
 	/**
+	 * Kept covers and the first pages of PDFs.
+	 *
+	 * @var Free_Library_Source_Cover_Store
+	 */
+	private $covers;
+
+	/**
 	 * Configure the service.
 	 *
-	 * @param object                     $wpdb            Database port.
-	 * @param string                     $table_prefix    Per-site WordPress prefix.
-	 * @param object                     $source_registry Source registry exposing read_configuration().
-	 * @param Free_Library_Source_Opener $opener Opens a source's files.
+	 * @param object                               $wpdb            Database port.
+	 * @param string                               $table_prefix    Per-site WordPress prefix.
+	 * @param object                               $source_registry Source registry exposing read_configuration().
+	 * @param Free_Library_Source_Opener           $opener Opens a source's files.
+	 * @param Free_Library_Source_Cover_Store|null $covers Kept covers; null composes the site's own.
 	 */
-	public function __construct( object $wpdb, string $table_prefix, object $source_registry, Free_Library_Source_Opener $opener ) {
+	public function __construct( object $wpdb, string $table_prefix, object $source_registry, Free_Library_Source_Opener $opener, ?Free_Library_Source_Cover_Store $covers = null ) {
 		$this->wpdb            = $wpdb;
 		$this->table_prefix    = $table_prefix;
 		$this->source_registry = $source_registry;
 		$this->opener          = $opener;
+		$this->covers          = $covers ?? new Free_Library_Source_Cover_Store( $table_prefix );
 	}
 
 	/**
@@ -95,7 +103,7 @@ final class Free_Library_Source_Cover_Service {
 		// phpcs:disable WordPress.DB.PreparedSQL -- Table names are internal; the value is prepared.
 		$object = $this->wpdb->get_row(
 			$this->wpdb->prepare(
-				"SELECT o.locator_ref, o.size_bytes, o.etag_fingerprint, o.observation_state, s.source_uuid FROM {$this->table_prefix}free_library_source_objects o INNER JOIN {$this->table_prefix}free_library_catalogue_sources s ON s.id = o.source_id WHERE o.object_uuid = %s LIMIT 1",
+				"SELECT o.locator_ref, o.size_bytes, o.etag_fingerprint, o.observation_state, s.source_uuid, a.format, a.full_hash FROM {$this->table_prefix}free_library_source_objects o INNER JOIN {$this->table_prefix}free_library_catalogue_sources s ON s.id = o.source_id LEFT JOIN {$this->table_prefix}free_library_source_object_analyses a ON a.source_object_id = o.id AND a.observation_revision = o.observation_revision AND a.state <> 'started' WHERE o.object_uuid = %s LIMIT 1",
 				$uuid
 			),
 			ARRAY_A
@@ -107,20 +115,22 @@ final class Free_Library_Source_Cover_Service {
 		if ( 'available' !== $object['observation_state'] || $object['source_uuid'] !== $proposal['source_id'] || null === $object['size_bytes'] || null === $object['etag_fingerprint'] || ( ! $embedded && (int) $object['size_bytes'] > self::MAX_BYTES ) ) {
 			return array( 'state' => 'none' );
 		}
-		return $this->from_folder( $proposal['source_id'], (string) $object['locator_ref'], (int) $object['size_bytes'], (string) $object['etag_fingerprint'], $embedded );
+		return $this->from_folder( $proposal['source_id'], $object, $embedded );
 	}
 
 	/**
-	 * Read the observed file from the source's folder.
+	 * Give out the kept cover, or else read the observed file from the source's folder.
 	 *
-	 * @param string $source_id   Source uuid.
-	 * @param string $locator     Root-relative path of the file.
-	 * @param int    $size        Observed size.
-	 * @param string $fingerprint Observed fingerprint.
-	 * @param bool   $embedded    Whether the cover is inside an EPUB.
+	 * @param string              $source_id Source uuid.
+	 * @param array<string,mixed> $object    Observed object with what analysis found of it.
+	 * @param bool                $embedded  Whether the cover is part of a book.
 	 * @return array{state:'ok',bytes:string,mime:string,width:int,height:int}|array{state:'none'|'unavailable'}
 	 */
-	private function from_folder( string $source_id, string $locator, int $size, string $fingerprint, bool $embedded ): array {
+	private function from_folder( string $source_id, array $object, bool $embedded ): array {
+		$locator     = (string) $object['locator_ref'];
+		$size        = (int) $object['size_bytes'];
+		$fingerprint = (string) $object['etag_fingerprint'];
+		$page        = $embedded && 'pdf' === $object['format'];
 		$none        = array( 'state' => 'none' );
 		$unavailable = array( 'state' => 'unavailable' );
 		try {
@@ -136,6 +146,14 @@ final class Free_Library_Source_Cover_Service {
 			$folder = $read['configuration']['folder'] ?? null;
 			// A file seen under an earlier configuration may lie outside the folder. A paused source is still read: pausing stops scans only.
 			if ( null !== $folder && ( ! is_string( $folder ) || 0 !== strpos( $locator, $folder . '/' ) ) ) {
+				return $none;
+			}
+			$kept = $embedded && null !== $object['full_hash'] ? $this->covers->read( (string) $object['full_hash'] ) : null;
+			if ( null !== $kept ) {
+				return $kept;
+			}
+			// A PDF on another server is not fetched to draw its page each time, nor is a file that is just being read again.
+			if ( $embedded && 'epub' !== $object['format'] && 'local_mount' !== ( $read['source']['source_type'] ?? null ) ) {
 				return $none;
 			}
 			$opened = $this->opener->open( $read['source'], $read['configuration'] );
@@ -157,9 +175,15 @@ final class Free_Library_Source_Cover_Service {
 				if ( null === $file['path'] ) {
 					return $none;
 				}
-				$image = self::image( $file['path'], $embedded );
+				$image = $page ? Free_Library_Source_Cover_Store::describe( $this->covers->page( $file['path'] ) ) : self::image( $file['path'], $embedded );
 				// The file was opened again by name, after the proven read.
-				return null !== $image && $files->unchanged( $size, $fingerprint ) ? $image : $none;
+				if ( null === $image || ! $files->unchanged( $size, $fingerprint ) ) {
+					return $none;
+				}
+				if ( $page && null !== $object['full_hash'] ) {
+					$this->covers->keep( (string) $object['full_hash'], $image['bytes'] );
+				}
+				return $image;
 			} finally {
 				$files->release();
 			}
@@ -190,21 +214,7 @@ final class Free_Library_Source_Cover_Service {
 				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A bounded local read.
 				$bytes = file_get_contents( $path, false, null, 0, self::MAX_BYTES + 1 );
 			}
-			if ( ! is_string( $bytes ) || strlen( $bytes ) > self::MAX_BYTES ) {
-				return null;
-			}
-			$type    = Free_Library_EPUB_Extractor::image_type( $bytes );
-			$details = null === $type ? false : getimagesizefromstring( $bytes );
-			if ( false === $details || $details['mime'] !== $type['mime'] || $details[0] < 1 || $details[1] < 1 || $details[0] > intdiv( self::MAX_PIXELS, $details[1] ) ) {
-				return null;
-			}
-			return array(
-				'state'  => 'ok',
-				'bytes'  => $bytes,
-				'mime'   => $type['mime'],
-				'width'  => $details[0],
-				'height' => $details[1],
-			);
+			return Free_Library_Source_Cover_Store::describe( is_string( $bytes ) ? $bytes : null );
 		} finally {
 			restore_error_handler();
 		}

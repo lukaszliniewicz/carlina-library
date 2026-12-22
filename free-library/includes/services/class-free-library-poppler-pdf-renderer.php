@@ -65,18 +65,27 @@ final class Free_Library_Poppler_PDF_Renderer {
 	private int $timeout_ms;
 
 	/**
+	 * Whether pages are drawn as far as their crop box.
+	 *
+	 * @var bool
+	 */
+	private bool $cropped;
+
+	/**
 	 * Store only the admitted source, tools, page geometry, and timeout.
 	 *
 	 * @param string                                $pdf_path         Normalized readable local PDF path.
 	 * @param array{pdftoppm:string,pdfinfo:string} $tools       Resolved sibling Poppler tools.
 	 * @param array<int,int>                        $expected_heights Expected output height for each admitted page.
 	 * @param int                                   $timeout_ms       Per-page monotonic deadline.
+	 * @param bool                                  $cropped          Whether pages are drawn as far as their crop box.
 	 */
-	private function __construct( string $pdf_path, array $tools, array $expected_heights, int $timeout_ms ) {
+	private function __construct( string $pdf_path, array $tools, array $expected_heights, int $timeout_ms, bool $cropped ) {
 		$this->pdf_path         = $pdf_path;
 		$this->tools            = $tools;
 		$this->expected_heights = $expected_heights;
 		$this->timeout_ms       = $timeout_ms;
+		$this->cropped          = $cropped;
 	}
 
 	/**
@@ -85,9 +94,10 @@ final class Free_Library_Poppler_PDF_Renderer {
 	 * @param string $pdf_path   Local PDF path.
 	 * @param int    $max_pages  Maximum pages to admit; clamped to one through three.
 	 * @param int    $timeout_ms Per-command deadline; clamped to one through 20,000 milliseconds.
+	 * @param bool   $cropped    Draw the part of a page that a reader shows. Without it a page that shows only a part is not admitted, as ADR-0139 asks of previews.
 	 * @return self|null Ready renderer, or null when unavailable, unsupported, or invalid.
 	 */
-	public static function prepare( string $pdf_path, int $max_pages = self::DEFAULT_MAX_PAGES, int $timeout_ms = self::DEFAULT_TIMEOUT_MS ): ?self {
+	public static function prepare( string $pdf_path, int $max_pages = self::DEFAULT_MAX_PAGES, int $timeout_ms = self::DEFAULT_TIMEOUT_MS, bool $cropped = false ): ?self {
 		if ( ! self::native_runtime_available() ) {
 			return null;
 		}
@@ -124,12 +134,12 @@ final class Free_Library_Poppler_PDF_Renderer {
 				return null;
 			}
 
-			$expected_heights = self::parse_page_geometry( $metadata_result['stdout'], $max_pages );
+			$expected_heights = self::parse_page_geometry( $metadata_result['stdout'], $max_pages, $cropped );
 			if ( null === $expected_heights ) {
 				return null;
 			}
 
-			return new self( $real_pdf_path, $tools, $expected_heights, $timeout_ms );
+			return new self( $real_pdf_path, $tools, $expected_heights, $timeout_ms, $cropped );
 		} catch ( Throwable $throwable ) {
 			return null;
 		} finally {
@@ -168,6 +178,7 @@ final class Free_Library_Poppler_PDF_Renderer {
 					'-l',
 					(string) $page,
 					'-singlefile',
+					...( $this->cropped ? array( '-cropbox' ) : array() ),
 					'-scale-dimension-before-rotation',
 					'-r',
 					'300',
@@ -365,9 +376,10 @@ final class Free_Library_Poppler_PDF_Renderer {
 	 *
 	 * @param string $metadata Bounded pdfinfo stdout.
 	 * @param int    $max_pages Already clamped page ceiling.
+	 * @param bool   $cropped Whether pages are drawn as far as their crop box.
 	 * @return array<int,int>|null Expected height per admitted page.
 	 */
-	private static function parse_page_geometry( string $metadata, int $max_pages ): ?array {
+	private static function parse_page_geometry( string $metadata, int $max_pages, bool $cropped ): ?array {
 		$page_count      = null;
 		$page_count_rows = 0;
 		$page_rows       = array();
@@ -444,12 +456,12 @@ final class Free_Library_Poppler_PDF_Renderer {
 			$rotation = $page_rows[ $page ]['rot'];
 			$media    = $page_rows[ $page ]['MediaBox'];
 			$crop     = $page_rows[ $page ]['CropBox'];
-			if ( ! in_array( $rotation, array( 0, 90, 180, 270 ), true ) || $media !== $crop ) {
+			if ( ! in_array( $rotation, array( 0, 90, 180, 270 ), true ) || ( ! $cropped && $media !== $crop ) ) {
 				return null;
 			}
 
-			$width  = $media[2] - $media[0];
-			$height = $media[3] - $media[1];
+			$width  = $crop[2] - $crop[0];
+			$height = $crop[3] - $crop[1];
 			if ( ! is_finite( $width ) || ! is_finite( $height ) || $width <= 0 || $height <= 0 ) {
 				return null;
 			}

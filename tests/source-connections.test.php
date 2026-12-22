@@ -454,13 +454,13 @@ connector_assert( ! $revoked( 'app-pass-one' ), 'A screen that never got the ans
 $file = $log . '.password';
 file_put_contents( $file, "app-pass-one\n" );
 $cli = new Free_Library_Sources_CLI( null, $registry, $scans, $jobs, null, null, null, new Source_Fake_Analysis_Store(), new Source_Fake_Lock(), new Source_Fake_Proposal_Store(), $links, $connections );
-$cli->add_webdav( array(), array( 'url' => $origin . '/webdav', 'login' => 'ann', 'password' => 'app-pass-one', 'label' => 'x' ) );
+$cli->add_webdav( array(), array( 'address' => $origin . '/webdav', 'login' => 'ann', 'password' => 'app-pass-one', 'label' => 'x' ) );
 connector_assert( 1 === count( WP_CLI::$errors ) && str_starts_with( WP_CLI::$errors[0], 'Usage:' ), 'A password argument is refused.' );
-$cli->add_webdav( array(), array( 'url' => $origin . '/webdav', 'login' => 'ann', 'password-file' => $file . '-none', 'label' => 'x' ) );
+$cli->add_webdav( array(), array( 'address' => $origin . '/webdav', 'login' => 'ann', 'password-file' => $file . '-none', 'label' => 'x' ) );
 connector_assert( str_contains( WP_CLI::$errors[1], '--password-file=-' ), 'No password, and what to do.' );
-$cli->add_webdav( array(), array( 'url' => 'https://10.0.0.1', 'login' => 'ann', 'password-file' => $file, 'label' => 'x' ) );
+$cli->add_webdav( array(), array( 'address' => 'https://10.0.0.1', 'login' => 'ann', 'password-file' => $file, 'label' => 'x' ) );
 connector_assert( str_contains( WP_CLI::$errors[2], 'CARLINA_LIBRARY_ALLOWED_HOSTS' ), 'The same sentences as the screen.' );
-$cli->add_webdav( array(), array( 'url' => $origin . '/webdav', 'login' => 'ann', 'password-file' => $file, 'folder' => 'Music', 'label' => 'Music' ) );
+$cli->add_webdav( array(), array( 'address' => $origin . '/webdav', 'login' => 'ann', 'password-file' => $file, 'folder' => 'Music', 'label' => 'Music' ) );
 connector_same( 2, count( $registry->sources ), 'Added.' );
 $added = WP_CLI::$lines[0];
 connector_same( 'app-pass-one', $registry->credentials[ $added ], 'With its password.' );
@@ -471,7 +471,7 @@ connector_same( 'Music', $listing[1]['place']['folder'], 'With their place.' );
 $cli->status( array( $added ), array() );
 connector_same( $added, json_decode( WP_CLI::$lines[2], true )['source_id'], 'status too.' );
 $transients = $GLOBALS['transients'];
-$cli->add_webdav( array(), array( 'url' => $origin . '/webdav', 'login' => 'ann', 'password-file' => $file, 'folder' => 'Music', 'label' => 'Again' ) );
+$cli->add_webdav( array(), array( 'address' => $origin . '/webdav', 'login' => 'ann', 'password-file' => $file, 'folder' => 'Music', 'label' => 'Again' ) );
 connector_assert( str_contains( WP_CLI::$errors[3], 'overlaps' ) && $transients === $GLOBALS['transients'], 'A refused add keeps no connection.' );
 
 // No answer, message, output or stored value ever held a password or a token.

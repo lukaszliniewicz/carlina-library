@@ -196,6 +196,7 @@ php_tests=(
   tests/source-apply-job-handler.test.php
   tests/source-draft-service.test.php
   tests/source-cover.test.php
+  tests/source-covers-from-files.test.php
   tests/source-regrouping.test.php
   tests/source-folder-store.test.php
   tests/source-scan-analysis-store.test.php
