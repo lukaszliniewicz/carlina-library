@@ -152,8 +152,8 @@ final class Free_Library_Source_Cover_Service {
 			if ( null !== $kept ) {
 				return $kept;
 			}
-			// A PDF on another server is not fetched to draw its page each time.
-			if ( $page && 'local_mount' !== ( $read['source']['source_type'] ?? null ) ) {
+			// A PDF on another server is not fetched to draw its page each time, nor is a file that is just being read again.
+			if ( $embedded && 'epub' !== $object['format'] && 'local_mount' !== ( $read['source']['source_type'] ?? null ) ) {
 				return $none;
 			}
 			$opened = $this->opener->open( $read['source'], $read['configuration'] );

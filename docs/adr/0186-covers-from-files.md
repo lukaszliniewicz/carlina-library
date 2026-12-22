@@ -13,7 +13,7 @@ whole file each time it is shown, because nothing is kept.
 ## Decision
 
 1. **Analysis makes the cover** while it has the file locally, proven and unchanged: page one of a PDF, drawn by
-   Poppler in at most 10 seconds, and, for a source on another server, the image inside an EPUB when it is at most
+   Poppler with a limit of 10 seconds, after shorter ones for finding the tools and the page's size, and, for a source on another server, the image inside an EPUB when it is at most
    2 MB. An EPUB of a server folder is read on demand, as before.
 2. **It is kept in protected storage,** in `source-covers/<table prefix>/`, named by the content hash of the file, so
    a moved or renamed file keeps it. The directory is per site, since sites of a network share the protected root. It

@@ -34,12 +34,12 @@ putenv( "FREE_LIBRARY_PRIVATE_MEDIA_DIR={$temp}/private" );
 register_shutdown_function( static fn() => model_clean( $temp ) );
 
 /** A one-page PDF with a rectangle of the given width on it. */
-$pdf = static function ( int $width ): string {
+$pdf = static function ( int $width, string $crop = '' ): string {
 	$draw    = "0 0 1 rg 20 20 {$width} 100 re f";
 	$objects = array(
 		'<< /Type /Catalog /Pages 2 0 R >>',
 		'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-		'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 300] /Contents 4 0 R >>',
+		'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 300]' . $crop . ' /Contents 4 0 R >>',
 		'<< /Length ' . strlen( $draw ) . " >>\nstream\n{$draw}\nendstream",
 	);
 	$out     = "%PDF-1.4\n";
@@ -122,7 +122,7 @@ $kept    = static fn(): array => array_values( array_map( 'basename', (array) gl
 $none    = array( 'state' => 'none' );
 
 // The part of a page that a reader shows is what is drawn. Previews leave such a page to Imagick.
-file_put_contents( "{$temp}/cropped.pdf", str_replace( '/MediaBox [0 0 200 300]', '/MediaBox [0 0 200 300] /CropBox [20 100 180 220]', $pdf( 90 ) ) );
+file_put_contents( "{$temp}/cropped.pdf", $pdf( 90, ' /CropBox [20 100 180 220]' ) );
 if ( null !== Free_Library_Poppler_PDF_Renderer::prepare( "{$temp}/tree/books/a.pdf", 1 ) ) {
 	$own  = new Free_Library_Source_Cover_Store( 'wp_' );
 	$size = static fn( string $path ): array => array_slice( (array) getimagesizefromstring( (string) $own->page( $path ) ), 0, 2 );
@@ -193,6 +193,9 @@ rename( "{$folder}/{$hash}", "{$temp}/aside" );
 $touched = 0;
 $drawn   = 0;
 covers_same( array( $none, 0, 0 ), array( $elsewhere( 'webdav', array() ), $touched, $drawn ), 'a PDF on another server is not fetched to draw it' );
+$world->db->exec( "UPDATE wp_free_library_source_object_analyses SET state = 'started'" );
+covers_same( array( $none, 0 ), array( $elsewhere( 'webdav', array() ), $touched ), 'nor while it is being read again' );
+$world->db->exec( "UPDATE wp_free_library_source_object_analyses SET state = 'analysed' WHERE full_hash IS NOT NULL" );
 rename( "{$temp}/aside", "{$folder}/{$hash}" );
 
 // Files analysed before covers were made are read again at the next scan.
@@ -254,7 +257,22 @@ $world->db->fail_all = true;
 covers_same( 0, $covers->sweep( $world->db ), 'nothing goes while the database does not answer' );
 $world->db->fail_all   = false;
 $world->db->last_error = '';
-covers_same( 2, $covers->sweep( $world->db ), 'the old cover and the left temporary file' );
+// One that is written anew while the database is asked stays.
+$again = basename( (string) current( array_diff( (array) glob( "{$folder}/*" ), array( "{$folder}/{$new}", "{$folder}/{$fresh}", "{$folder}/tmp-left" ) ) ) );
+$late  = new class( $world->db, "{$folder}/{$again}" ) {
+	public string $last_error = '';
+	public function __construct( private object $db, private string $path ) {}
+	public function prepare( string $sql, array $values ): string {
+		return $this->db->prepare( $sql, $values );
+	}
+	public function get_col( string $sql ): array {
+		touch( $this->path );
+		return $this->db->get_col( $sql );
+	}
+};
+covers_same( 1, $covers->sweep( $late ), 'only the left temporary file' );
+$age();
+covers_same( 1, $covers->sweep( $world->db ), 'the old cover, once it is old again' );
 $left = $kept();
 sort( $left );
 $want = array( $new, $fresh );

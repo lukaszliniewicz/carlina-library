@@ -235,12 +235,14 @@ final class Free_Library_Source_Cover_Store {
 					}
 				}
 				$removed = 0;
+				clearstatcache();
 				foreach ( $names as $name ) {
 					$path = $directory . '/' . $name;
 					if ( in_array( $name, $named, true ) ) {
 						// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_touch -- Moves a kept file to the back of the queue.
 						touch( $path );
-					} elseif ( $ages[ $name ] < $old ) {
+					} elseif ( (int) filemtime( $path ) < $old ) {
+						// Its age is read again, since an analysis may have written it anew in the meantime.
 						// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- A cover of our own that nothing names.
 						$removed += unlink( $path ) ? 1 : 0;
 					}
