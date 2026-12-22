@@ -47,8 +47,11 @@ set_error_handler(
 		return true;
 	}
 );
-$root = realpath( sys_get_temp_dir() ) . '/fl-metadata-' . bin2hex( random_bytes( 6 ) );
+// Other tests may write to the common temporary folder at the same time. PHP reads TMPDIR once, at the first use.
+$root = realpath( getenv( 'TMPDIR' ) ? getenv( 'TMPDIR' ) : '/tmp' ) . '/fl-metadata-' . bin2hex( random_bytes( 6 ) );
 mkdir( $root, 0700 );
+putenv( "TMPDIR={$root}" );
+metadata_assert_same( $root, sys_get_temp_dir(), 'The test has a temporary folder of its own.' );
 register_shutdown_function(
 	static function () use ( $root ): void {
 		array_map( 'unlink', (array) glob( $root . '/*' ) );
