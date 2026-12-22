@@ -25,7 +25,7 @@ msgstr ""
 #: src/components/manage/LibrarySettings.tsx:444
 #: src/components/my-library/WorkspaceSidebar.tsx:80
 #: src/components/Navigation.tsx:22
-#: src/setup/SetupAssistant.tsx:844
+#: src/setup/SetupAssistant.tsx:861
 msgid "Catalogue"
 msgstr ""
 
@@ -6868,8 +6868,8 @@ msgstr ""
 #: src/components/toc/ItemTableOfContents.tsx:174
 #: src/components/translation/SourceVersionSelect.tsx:147
 #: src/components/translation/TranslationBibliographyPanel.tsx:619
-#: src/setup/wizard/GuidedSetup.tsx:255
-#: src/setup/wizard/GuidedSetup.tsx:436
+#: src/setup/wizard/GuidedSetup.tsx:260
+#: src/setup/wizard/GuidedSetup.tsx:455
 msgid "Try again"
 msgstr ""
 
@@ -6909,10 +6909,10 @@ msgstr ""
 #: src/components/manage/CataloguePresentation.tsx:117
 #: src/components/manage/LibrarySettings.tsx:910
 #: src/index.tsx:699
-#: src/setup/SetupAssistant.tsx:335
-#: src/setup/wizard/GuidedSetup.tsx:259
-#: src/setup/wizard/GuidedSetup.tsx:297
-#: src/setup/wizard/GuidedSetup.tsx:303
+#: src/setup/SetupAssistant.tsx:352
+#: src/setup/wizard/GuidedSetup.tsx:264
+#: src/setup/wizard/GuidedSetup.tsx:302
+#: src/setup/wizard/GuidedSetup.tsx:308
 #: src/setup/wizard/Questions.tsx:279
 #: src/setup/wizard/Questions.tsx:347
 msgid "Loading…"
@@ -8358,9 +8358,9 @@ msgstr ""
 #: src/components/reader/ReaderNotesPanel.tsx:679
 #: src/components/toc/VersionTocEditor.tsx:1043
 #: src/components/translation/TranslationBibliographyPanel.tsx:1201
-#: src/setup/SetupAssistant.tsx:298
-#: src/setup/SetupAssistant.tsx:304
-#: src/setup/SetupAssistant.tsx:336
+#: src/setup/SetupAssistant.tsx:315
+#: src/setup/SetupAssistant.tsx:321
+#: src/setup/SetupAssistant.tsx:353
 msgid "Saving…"
 msgstr ""
 
@@ -8401,9 +8401,9 @@ msgid "Keep published"
 msgstr ""
 
 #: src/components/form/ItemLocalizationPanel.tsx:390
-#: src/setup/SetupAssistant.tsx:300
-#: src/setup/SetupAssistant.tsx:306
-#: src/setup/SetupAssistant.tsx:337
+#: src/setup/SetupAssistant.tsx:317
+#: src/setup/SetupAssistant.tsx:323
+#: src/setup/SetupAssistant.tsx:354
 msgid "Saved"
 msgstr ""
 
@@ -8533,7 +8533,7 @@ msgid "Insert link"
 msgstr ""
 
 #: src/components/form/RichTextEditor.tsx:55
-#: src/setup/wizard/Apply.tsx:268
+#: src/setup/wizard/Apply.tsx:265
 msgid "Apply"
 msgstr ""
 
@@ -8842,7 +8842,7 @@ msgstr ""
 #: src/components/item-view/ItemReadPanel.tsx:231
 #: src/components/manage/sources/ProposalRow.tsx:32
 #: src/components/manage/SourcesManager.tsx:89
-#: src/setup/wizard/Apply.tsx:85
+#: src/setup/wizard/Apply.tsx:83
 #, js-format
 msgid "%1$s: %2$s"
 msgstr ""
@@ -9006,7 +9006,7 @@ msgstr ""
 #: src/components/my-library/WorkspaceToolbar.tsx:183
 #: src/components/reader/ReaderOverlayPanel.tsx:95
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:254
-#: src/setup/wizard/Apply.tsx:253
+#: src/setup/wizard/Apply.tsx:250
 msgid "Done"
 msgstr ""
 
@@ -9694,7 +9694,7 @@ msgstr ""
 #: src/components/ItemForm.tsx:993
 #: src/components/manage/sources/PrepareSite.tsx:41
 #: src/components/modals/AIModeModal.tsx:294
-#: src/setup/wizard/GuidedSetup.tsx:491
+#: src/setup/wizard/GuidedSetup.tsx:510
 msgid "Back"
 msgstr ""
 
@@ -9863,7 +9863,7 @@ msgstr ""
 #: src/components/manage/TypeManager.tsx:311
 #: src/components/my-library/CreateCollectionDialog.tsx:76
 #: src/components/toc/VersionTocEditor.tsx:473
-#: src/setup/SetupAssistant.tsx:434
+#: src/setup/SetupAssistant.tsx:451
 #: src/setup/wizard/Questions.tsx:174
 #: src/setup/wizard/stepNames.ts:9
 msgid "Name"
@@ -9899,7 +9899,7 @@ msgstr ""
 
 #: src/components/manage/AuthorManager.tsx:352
 #: src/components/modals/EditAuthorModal.tsx:159
-#: src/setup/SetupAssistant.tsx:420
+#: src/setup/SetupAssistant.tsx:437
 msgid "Organization"
 msgstr ""
 
@@ -9929,8 +9929,8 @@ msgid "Library settings could not initialize. Reload this page to try again."
 msgstr ""
 
 #: src/components/manage/CataloguePresentation.tsx:91
-#: src/setup/SetupAssistant.tsx:312
-#: src/setup/wizard/GuidedSetup.tsx:238
+#: src/setup/SetupAssistant.tsx:329
+#: src/setup/wizard/GuidedSetup.tsx:243
 msgid "The session changed. Reload before managing setup."
 msgstr ""
 
@@ -10384,15 +10384,23 @@ msgstr ""
 msgid "Show in Catalogue"
 msgstr ""
 
-#: src/components/manage/InstallationSetup.tsx:62
-msgid "Guided setup"
+#: src/components/manage/InstallationSetup.tsx:55
+msgid "What you wrote here and did not save is lost when you leave this screen."
+msgstr ""
+
+#: src/components/manage/InstallationSetup.tsx:59
+msgid "Leave without saving"
 msgstr ""
 
 #: src/components/manage/InstallationSetup.tsx:75
+msgid "Guided setup"
+msgstr ""
+
+#: src/components/manage/InstallationSetup.tsx:88
 msgid "Setup styles could not load. Reload this page to try again."
 msgstr ""
 
-#: src/components/manage/InstallationSetup.tsx:81
+#: src/components/manage/InstallationSetup.tsx:94
 #: src/components/manage/LibrarySettings.tsx:929
 msgid "Loading installation setup…"
 msgstr ""
@@ -10481,15 +10489,15 @@ msgstr ""
 #: src/components/my-library/SettingsTab.tsx:46
 #: src/components/my-library/SubFilterNav.tsx:11
 #: src/setup/labels.ts:5
-#: src/setup/SetupAssistant.tsx:774
-#: src/setup/SetupAssistant.tsx:798
+#: src/setup/SetupAssistant.tsx:791
+#: src/setup/SetupAssistant.tsx:815
 msgid "Public"
 msgstr ""
 
 #: src/components/manage/LibrarySettings.tsx:356
 #: src/setup/labels.ts:6
-#: src/setup/SetupAssistant.tsx:776
-#: src/setup/SetupAssistant.tsx:800
+#: src/setup/SetupAssistant.tsx:793
+#: src/setup/SetupAssistant.tsx:817
 msgid "Members only"
 msgstr ""
 
@@ -14455,7 +14463,7 @@ msgstr ""
 
 #: src/components/modals/EditAuthorModal.tsx:540
 #: src/components/translation/TranslationBibliographyPanel.tsx:843
-#: src/setup/wizard/Apply.tsx:209
+#: src/setup/wizard/Apply.tsx:206
 msgid "Change"
 msgstr ""
 
@@ -15248,7 +15256,7 @@ msgstr ""
 #: src/components/my-library/ContinueReadingStrip.tsx:165
 #: src/components/my-library/SavedBookRow.tsx:124
 #: src/components/my-library/SavedReadingResourceContext.tsx:117
-#: src/setup/wizard/GuidedSetup.tsx:495
+#: src/setup/wizard/GuidedSetup.tsx:514
 msgid "Continue"
 msgstr ""
 
@@ -18653,7 +18661,7 @@ msgstr ""
 
 #: src/setup/AdoptionPanel.tsx:866
 #: src/setup/AdoptionPanel.tsx:985
-#: src/setup/wizard/Apply.tsx:254
+#: src/setup/wizard/Apply.tsx:251
 msgid "Applying…"
 msgstr ""
 
@@ -18919,7 +18927,7 @@ msgid "Organization library"
 msgstr ""
 
 #: src/setup/labels.ts:16
-#: src/setup/SetupAssistant.tsx:522
+#: src/setup/SetupAssistant.tsx:539
 msgid "Host-managed organization"
 msgstr ""
 
@@ -19084,7 +19092,7 @@ msgid "Unknown adoption status"
 msgstr ""
 
 #: src/setup/labels.ts:102
-#: src/setup/SetupAssistant.tsx:394
+#: src/setup/SetupAssistant.tsx:411
 msgid "Installation identity"
 msgstr ""
 
@@ -19192,223 +19200,223 @@ msgstr ""
 msgid "This adoption preview reported an unrecognised reason."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:56
+#: src/setup/SetupAssistant.tsx:62
 msgid "Setup assistant unavailable"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:59
+#: src/setup/SetupAssistant.tsx:65
 msgid "The setup assistant could not verify its secure connection settings. Refresh the page or contact an administrator."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:71
+#: src/setup/SetupAssistant.tsx:77
 msgid "Invitations"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:72
+#: src/setup/SetupAssistant.tsx:78
 msgid "Native workspaces"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:73
+#: src/setup/SetupAssistant.tsx:79
 msgid "Source connectors"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:253
+#: src/setup/SetupAssistant.tsx:270
 msgid "Complete the required installation details before saving."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:267
+#: src/setup/SetupAssistant.tsx:284
 msgid "Installation details saved."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:301
+#: src/setup/SetupAssistant.tsx:318
 msgid "Save installation details"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:307
+#: src/setup/SetupAssistant.tsx:324
 msgid "Save public catalogue copy"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:325
+#: src/setup/SetupAssistant.tsx:342
 msgid "Define this library installation"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:328
+#: src/setup/SetupAssistant.tsx:345
 msgid "Choose the identity and compatibility profile that describe this installation. Presets below are planning previews only; they do not change library settings or permissions."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:338
+#: src/setup/SetupAssistant.tsx:355
 msgid "Review required"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:344
+#: src/setup/SetupAssistant.tsx:361
 msgid "Loading the current setup state…"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:352
+#: src/setup/SetupAssistant.tsx:369
 msgid "Retry loading"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:357
+#: src/setup/SetupAssistant.tsx:374
 msgid "Your draft is still present. Check it, then use the save button to retry against the newly loaded revision."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:375
+#: src/setup/SetupAssistant.tsx:392
 msgid "Review required fields"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:376
+#: src/setup/SetupAssistant.tsx:393
 msgid "Correct the highlighted fields before saving."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:397
+#: src/setup/SetupAssistant.tsx:414
 msgid "Identity type"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:416
+#: src/setup/SetupAssistant.tsx:433
 msgid "Choose an identity type"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:418
+#: src/setup/SetupAssistant.tsx:435
 msgid "Personal"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:461
+#: src/setup/SetupAssistant.tsx:478
 msgid "Slug (optional)"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:476
+#: src/setup/SetupAssistant.tsx:493
 msgid "The server will sanitize this value. Leave it empty to let the server keep it empty."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:485
+#: src/setup/SetupAssistant.tsx:502
 msgid "Compatibility profile"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:488
+#: src/setup/SetupAssistant.tsx:505
 msgid "Profile"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:512
+#: src/setup/SetupAssistant.tsx:529
 msgid "Choose a compatibility profile"
 msgstr ""
 
 #. translators: %s: Library name.
-#: src/setup/SetupAssistant.tsx:517
+#: src/setup/SetupAssistant.tsx:534
 #, js-format
 msgid "Neutral %s"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:529
+#: src/setup/SetupAssistant.tsx:546
 msgid "This profile is an explicit choice. It is never inferred from optional integrations."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:555
+#: src/setup/SetupAssistant.tsx:572
 msgid "Current revision:"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:569
-#: src/setup/SetupAssistant.tsx:602
+#: src/setup/SetupAssistant.tsx:586
+#: src/setup/SetupAssistant.tsx:619
 msgid "Public catalogue presentation"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:573
+#: src/setup/SetupAssistant.tsx:590
 msgid "Loading the public catalogue copy…"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:584
+#: src/setup/SetupAssistant.tsx:601
 msgid "Retry public catalogue copy"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:605
+#: src/setup/SetupAssistant.tsx:622
 msgid "These values are public catalogue copy. They are deliberately separate from the private installation identity and are never filled from it automatically."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:615
+#: src/setup/SetupAssistant.tsx:632
 msgid "Your public-copy draft is still present. Review it, then save again to retry against the newly loaded revision."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:625
+#: src/setup/SetupAssistant.tsx:642
 msgid "Public catalogue name"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:655
+#: src/setup/SetupAssistant.tsx:672
 msgid "Public catalogue summary"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:699
+#: src/setup/SetupAssistant.tsx:716
 msgid "Public copy revision:"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:712
+#: src/setup/SetupAssistant.tsx:729
 msgid "Explore setup presets"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:715
+#: src/setup/SetupAssistant.tsx:732
 msgid "These descriptors are metadata-only planning aids. Selecting one requests an exposure preview and never applies it."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:722
+#: src/setup/SetupAssistant.tsx:739
 msgid "Preset"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:744
+#: src/setup/SetupAssistant.tsx:761
 msgid "Not available yet for this preset:"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:755
+#: src/setup/SetupAssistant.tsx:772
 msgid "Exposure choices for preview"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:758
+#: src/setup/SetupAssistant.tsx:775
 msgid "Catalogue visibility"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:772
-#: src/setup/SetupAssistant.tsx:796
+#: src/setup/SetupAssistant.tsx:789
+#: src/setup/SetupAssistant.tsx:813
 msgid "Choose a visibility"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:782
+#: src/setup/SetupAssistant.tsx:799
 msgid "Content access visibility"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:810
+#: src/setup/SetupAssistant.tsx:827
 msgid "The setup state changed. Refresh the exposure preview before creating another adoption preview."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:820
+#: src/setup/SetupAssistant.tsx:837
 msgid "Refresh exposure preview"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:825
+#: src/setup/SetupAssistant.tsx:842
 msgid "Loading the exposure preview…"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:830
+#: src/setup/SetupAssistant.tsx:847
 msgid "The exposure preview is unavailable."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:835
+#: src/setup/SetupAssistant.tsx:852
 msgid "Preview only"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:837
+#: src/setup/SetupAssistant.tsx:854
 msgid "No settings, permissions, or capabilities have been changed."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:852
+#: src/setup/SetupAssistant.tsx:869
 msgid "Content access"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:873
+#: src/setup/SetupAssistant.tsx:890
 msgid "Creating this adoption preview changes nothing. Only the separately confirmed visibility controls below can change the two legacy visibility settings; roles, pages, storage, and the remaining setup stages stay untouched."
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:894
+#: src/setup/SetupAssistant.tsx:911
 msgid "Creating preview…"
 msgstr ""
 
-#: src/setup/SetupAssistant.tsx:895
+#: src/setup/SetupAssistant.tsx:912
 msgid "Create adoption preview"
 msgstr ""
 
@@ -19472,202 +19480,202 @@ msgstr ""
 msgid "Choose a compatibility profile."
 msgstr ""
 
-#: src/setup/wizard/answers.ts:123
+#: src/setup/wizard/answers.ts:126
 msgid "Just for me"
 msgstr ""
 
-#: src/setup/wizard/answers.ts:124
+#: src/setup/wizard/answers.ts:127
 msgid "Private shelves for your own reading."
 msgstr ""
 
-#: src/setup/wizard/answers.ts:128
+#: src/setup/wizard/answers.ts:131
 msgid "For me and people I let in"
 msgstr ""
 
-#: src/setup/wizard/answers.ts:129
+#: src/setup/wizard/answers.ts:132
 msgid "For family, friends or a small group. Each of them needs an account on this site."
 msgstr ""
 
-#: src/setup/wizard/answers.ts:136
+#: src/setup/wizard/answers.ts:139
 msgid "I publish for anyone"
 msgstr ""
 
-#: src/setup/wizard/answers.ts:137
+#: src/setup/wizard/answers.ts:140
 msgid "Your own books and papers, open to the public."
 msgstr ""
 
-#: src/setup/wizard/answers.ts:141
+#: src/setup/wizard/answers.ts:144
 msgid "For an organisation"
 msgstr ""
 
-#: src/setup/wizard/answers.ts:142
+#: src/setup/wizard/answers.ts:145
 msgid "Staff look after it. Members or the public read it."
 msgstr ""
 
-#: src/setup/wizard/answers.ts:151
+#: src/setup/wizard/answers.ts:154
 msgid "Anyone can find and read the books"
 msgstr ""
 
-#: src/setup/wizard/answers.ts:152
+#: src/setup/wizard/answers.ts:155
 msgid "The catalogue and the books are open to everyone."
 msgstr ""
 
-#: src/setup/wizard/answers.ts:156
+#: src/setup/wizard/answers.ts:159
 msgid "Anyone can find the books, and people who sign in read them"
 msgstr ""
 
-#: src/setup/wizard/answers.ts:160
+#: src/setup/wizard/answers.ts:163
 msgid "Visitors see titles and covers. Reading needs an account on this site."
 msgstr ""
 
-#: src/setup/wizard/answers.ts:167
+#: src/setup/wizard/answers.ts:170
 msgid "Only people who sign in can find and read the books"
 msgstr ""
 
-#: src/setup/wizard/answers.ts:168
+#: src/setup/wizard/answers.ts:171
 msgid "Visitors are asked to sign in and see no titles."
 msgstr ""
 
 #: src/setup/wizard/answers.ts:178
+msgid "Does everything in the library. Its settings are for administrators of the site."
+msgstr ""
+
+#: src/setup/wizard/answers.ts:185
 msgid "Who owns the library"
 msgstr ""
 
-#: src/setup/wizard/answers.ts:179
-#: src/setup/wizard/answers.ts:184
-msgid "Does everything, the settings of the library included."
-msgstr ""
-
-#: src/setup/wizard/answers.ts:183
+#: src/setup/wizard/answers.ts:190
 msgid "Who runs the library"
 msgstr ""
 
-#: src/setup/wizard/answers.ts:188
+#: src/setup/wizard/answers.ts:195
 msgid "Who looks after the catalogue"
 msgstr ""
 
-#: src/setup/wizard/answers.ts:189
+#: src/setup/wizard/answers.ts:196
 msgid "Adds, edits, publishes and removes any book, private ones too, and moderates. Not the settings."
 msgstr ""
 
-#: src/setup/wizard/answers.ts:196
+#: src/setup/wizard/answers.ts:203
 msgid "Who adds their own books"
 msgstr ""
 
-#: src/setup/wizard/answers.ts:197
+#: src/setup/wizard/answers.ts:204
 msgid "Adds books and edits their own. Somebody else publishes them."
 msgstr ""
 
-#: src/setup/wizard/answers.ts:204
+#: src/setup/wizard/answers.ts:211
 msgid "Who takes part"
 msgstr ""
 
-#: src/setup/wizard/answers.ts:205
+#: src/setup/wizard/answers.ts:212
 msgid "Writes notes and comments on what they read."
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:95
+#: src/setup/wizard/Apply.tsx:93
 #: src/setup/wizard/Questions.tsx:242
 msgid "Folders on this server"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:97
+#: src/setup/wizard/Apply.tsx:95
 #: src/setup/wizard/Questions.tsx:254
 msgid "A Nextcloud"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:121
+#: src/setup/wizard/Apply.tsx:119
 msgid "None yet"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:124
+#: src/setup/wizard/Apply.tsx:122
 msgid "A new page"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:130
+#: src/setup/wizard/Apply.tsx:128
 msgid "Save the name and the library type"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:134
+#: src/setup/wizard/Apply.tsx:132
 msgid "Set who can see it"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:138
+#: src/setup/wizard/Apply.tsx:136
 msgid "Give the roles their permissions in the library"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:144
+#: src/setup/wizard/Apply.tsx:141
 msgid "Publish the page “Catalogue”"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:145
+#: src/setup/wizard/Apply.tsx:142
 msgid "Use this page for the catalogue"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:156
+#: src/setup/wizard/Apply.tsx:153
 msgid "A change was interrupted, or a setup was begun elsewhere. The advanced setup shows where it stands and can finish it or take it back."
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:162
+#: src/setup/wizard/Apply.tsx:159
 msgid "Open the advanced setup"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:170
+#: src/setup/wizard/Apply.tsx:167
 msgid "The changes were taken back only in part. Undo the rest, then you can change your answers and apply them again."
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:182
-#: src/setup/wizard/Apply.tsx:305
+#: src/setup/wizard/Apply.tsx:179
+#: src/setup/wizard/Apply.tsx:302
 msgid "Undoing…"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:183
+#: src/setup/wizard/Apply.tsx:180
 msgid "Undo the rest"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:194
+#: src/setup/wizard/Apply.tsx:191
 msgid "Not answered"
 msgstr ""
 
 #. translators: %s: a question of the setup, such as "Name".
-#: src/setup/wizard/Apply.tsx:203
+#: src/setup/wizard/Apply.tsx:200
 #, js-format
 msgid "Change: %s"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:217
+#: src/setup/wizard/Apply.tsx:214
 msgid "Changes to your site"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:220
+#: src/setup/wizard/Apply.tsx:217
 msgid "Apply them one after the other. You can take them back until you finish."
 msgstr ""
 
 #. translators: %s: a change, such as "Set who can see it".
-#: src/setup/wizard/Apply.tsx:262
+#: src/setup/wizard/Apply.tsx:259
 #, js-format
 msgid "Apply: %s"
 msgstr ""
 
 #. translators: %s: a question of the setup, such as "Name".
-#: src/setup/wizard/Apply.tsx:279
+#: src/setup/wizard/Apply.tsx:276
 #, js-format
 msgid "First answer the question that is open: %s."
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:293
+#: src/setup/wizard/Apply.tsx:290
 msgid "Finishing…"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:294
+#: src/setup/wizard/Apply.tsx:291
+#: src/setup/wizard/GuidedSetup.tsx:372
 msgid "Finish"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:306
-#: src/setup/wizard/GuidedSetup.tsx:351
+#: src/setup/wizard/Apply.tsx:303
+#: src/setup/wizard/GuidedSetup.tsx:362
 msgid "Undo the changes"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:311
+#: src/setup/wizard/Apply.tsx:308
 msgid "Once you finish, you change these things in Settings."
 msgstr ""
 
@@ -19725,105 +19733,113 @@ msgstr ""
 msgid "That did not work. Try again in a moment."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:65
+#: src/setup/wizard/GuidedSetup.tsx:66
 msgid "What kind of library is this?"
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:66
+#: src/setup/wizard/GuidedSetup.tsx:67
 msgid "Choose the one that comes closest. It decides what is asked next."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:72
+#: src/setup/wizard/GuidedSetup.tsx:73
 msgid "Who can see it?"
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:73
+#: src/setup/wizard/GuidedSetup.tsx:74
 msgid "You can change this later in Settings."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:76
+#: src/setup/wizard/GuidedSetup.tsx:77
 msgid "What is it called?"
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:77
+#: src/setup/wizard/GuidedSetup.tsx:78
 msgid "The name stands at the top of the catalogue."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:80
+#: src/setup/wizard/GuidedSetup.tsx:81
 msgid "Do you have books already?"
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:81
+#: src/setup/wizard/GuidedSetup.tsx:82
 msgid "Tick what applies, or nothing if you start with an empty library."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:87
+#: src/setup/wizard/GuidedSetup.tsx:88
 msgid "Where does the catalogue live?"
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:88
+#: src/setup/wizard/GuidedSetup.tsx:89
 msgid "People browse and search the books on a page of your site."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:91
+#: src/setup/wizard/GuidedSetup.tsx:92
 msgid "Who looks after it?"
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:92
+#: src/setup/wizard/GuidedSetup.tsx:93
 msgid "People keep their accounts. The role they have on this site gains what it may do in the library."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:98
+#: src/setup/wizard/GuidedSetup.tsx:99
 #: src/setup/wizard/stepNames.ts:13
 msgid "Check and apply"
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:272
+#: src/setup/wizard/GuidedSetup.tsx:277
 msgid "Give the library a name."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:274
+#: src/setup/wizard/GuidedSetup.tsx:279
 msgid "This name is too long."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:275
-#: src/setup/wizard/GuidedSetup.tsx:282
+#: src/setup/wizard/GuidedSetup.tsx:280
+#: src/setup/wizard/GuidedSetup.tsx:287
 msgid "Use plain text without links."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:279
+#: src/setup/wizard/GuidedSetup.tsx:284
 msgid "Describe the library in a sentence."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:281
+#: src/setup/wizard/GuidedSetup.tsx:286
 msgid "This description is too long."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:289
+#: src/setup/wizard/GuidedSetup.tsx:294
 msgid "Choose a library type."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:293
+#: src/setup/wizard/GuidedSetup.tsx:298
 msgid "Choose who can see it."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:298
+#: src/setup/wizard/GuidedSetup.tsx:303
 msgid "Choose a role for each."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:301
+#: src/setup/wizard/GuidedSetup.tsx:306
 msgid "Choose a different role for each."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:347
-msgid "This takes back who can see the library, the permissions of the roles and the catalogue page. A page that was created becomes a draft. The name and the description stay. You can then change your answers and apply them again."
+#: src/setup/wizard/GuidedSetup.tsx:351
+msgid "This takes back who can see the library, the permissions of the roles and the catalogue page. A page that was created becomes a draft. The library type, the name and the description stay. You can then change your answers and apply them again."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:373
+#: src/setup/wizard/GuidedSetup.tsx:357
+msgid "One change was interrupted. It is completed first, and then taken back with the others."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:368
+msgid "After this the setup can no longer take its changes back. You change them in Settings instead."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:392
 msgid "Setup steps"
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:412
+#: src/setup/wizard/GuidedSetup.tsx:431
 msgid "Advanced setup"
 msgstr ""
 

@@ -18491,10 +18491,6 @@ msgstr ""
 msgid "Who owns the library"
 msgstr ""
 
-#: src/setup/wizard/answers.ts:179 src/setup/wizard/answers.ts:184
-msgid "Does everything, the settings of the library included."
-msgstr ""
-
 #: src/setup/wizard/answers.ts:183
 msgid "Who runs the library"
 msgstr ""
@@ -18767,10 +18763,6 @@ msgstr ""
 msgid "Choose a different role for each."
 msgstr ""
 
-#: src/setup/wizard/GuidedSetup.tsx:347
-msgid "This takes back who can see the library, the permissions of the roles and the catalogue page. A page that was created becomes a draft. The name and the description stay. You can then change your answers and apply them again."
-msgstr ""
-
 #: src/setup/wizard/GuidedSetup.tsx:373
 msgid "Setup steps"
 msgstr ""
@@ -18873,4 +18865,28 @@ msgstr ""
 
 #: src/setup/wizard/stepNames.ts:12
 msgid "Who looks after it"
+msgstr ""
+
+#: src/components/manage/InstallationSetup.tsx:55
+msgid "What you wrote here and did not save is lost when you leave this screen."
+msgstr ""
+
+#: src/components/manage/InstallationSetup.tsx:59
+msgid "Leave without saving"
+msgstr ""
+
+#: src/setup/wizard/answers.ts:178
+msgid "Does everything in the library. Its settings are for administrators of the site."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:351
+msgid "This takes back who can see the library, the permissions of the roles and the catalogue page. A page that was created becomes a draft. The library type, the name and the description stay. You can then change your answers and apply them again."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:357
+msgid "One change was interrupted. It is completed first, and then taken back with the others."
+msgstr ""
+
+#: src/setup/wizard/GuidedSetup.tsx:368
+msgid "After this the setup can no longer take its changes back. You change them in Settings instead."
 msgstr ""
