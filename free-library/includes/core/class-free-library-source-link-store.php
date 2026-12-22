@@ -1277,7 +1277,7 @@ final class Free_Library_Source_Link_Store {
 			'schema_version' => self::SCHEMA_VERSION,
 			'state'          => in_array( $state, array( 'failed', 'unavailable', 'conflict' ), true ) ? $state : 'failed',
 			'link'           => null,
-			'reason_code'    => in_array( $reason, array( 'invalid_request', 'not_ready', 'not_found', 'object_not_found', 'link_not_found', 'source_mismatch', 'observation_conflict', 'revision_conflict', 'state_conflict', 'same_object', 'conflict', 'transient_failure', 'rollback_unconfirmed', 'malformed_state' ), true ) ? $reason : 'transient_failure',
+			'reason_code'    => in_array( $reason, array( 'invalid_request', 'not_ready', 'not_found', 'object_not_found', 'link_not_found', 'source_mismatch', 'observation_conflict', 'revision_conflict', 'state_conflict', 'same_object', 'item_not_found', 'item_published', 'conflict', 'transient_failure', 'rollback_unconfirmed', 'malformed_state' ), true ) ? $reason : 'transient_failure',
 		);
 	}
 

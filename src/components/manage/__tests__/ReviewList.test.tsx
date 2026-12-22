@@ -14,6 +14,9 @@ interface Call {
 }
 
 const SOURCE = '11111111-1111-4111-8111-111111111111';
+// The first test loads the whole screen, which takes a while on a busy machine.
+jest.setTimeout(30_000);
+
 const mockSettings = { rest_url: 'https://library.test/wp-json/fl/v1/', rest_nonce: 'nonce' };
 const mockConfirm = jest.fn<(options: unknown) => Promise<boolean>>();
 const mockCalls: Call[] = [];
@@ -164,6 +167,7 @@ const sourcesAnswer = (server: Server) => ({
     can_add: true,
     roots: [{ alias: 'books', ready: true }],
     refused: [],
+    connect: { ready: true, reason: null },
     sources: [
         {
             source_id: SOURCE,
@@ -172,6 +176,8 @@ const sourcesAnswer = (server: Server) => ({
             place: { alias: 'books', folder: null },
             enabled: true,
             reachable: true,
+            answer: 'ready',
+            service: null,
             activity: { state: 'idle', found: null, reason: null },
             last_scan: { finished_at: '2026-12-22T06:15:00Z', files: 3, problems: 0 },
             files: { waiting: 0, analysed: 3, unsupported: 0, failed: 0 },

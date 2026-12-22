@@ -846,6 +846,22 @@ $generation_next     = $generation_store->create_session( $generation_next_reque
 $generation_next_page = $generation_store->apply_discovery_page( $discovery_page( $generation_next_ref, 1, $generation_next['session']['cursor_fingerprint'], $counts_zero, $done_cursor, array( $observation( 'books/generation-next.pdf' ) ), array() ) );
 source_scan_store_same( 'ok', $generation_next_page['state'], 'a new generation claims after the old session fails' );
 
+// Connecting a source again changes its generation. Files with the same ETag stay as they are; without one that is not certain.
+$again_db = new Source_Scan_Store_Fake_WPDB();
+$again_db->seed_source( $source_uuid );
+$again_store = $make_store( $again_db );
+$again_files = array( $observation( 'books/tagged.pdf' ), array_merge( $observation( 'books/untagged.pdf' ), array( 'etag_fingerprint' => null ) ) );
+foreach ( array( 1, 2 ) as $again_generation ) {
+	$again_db->sources[1]['configuration_generation'] = $again_generation;
+	$again_ref     = 'scan_v1_connected_' . $again_generation;
+	$again_session = $again_store->create_session( array_merge( $create_request( $again_ref ), array( 'source_configuration_generation' => $again_generation ) ) );
+	$again_page    = $again_store->apply_discovery_page( $discovery_page( $again_ref, 1, $again_session['session']['cursor_fingerprint'], $counts_zero, $done_cursor, $again_files, array() ) );
+	$again_done    = $again_store->complete_session( array( 'schema_version' => 1, 'scan_ref' => $again_ref, 'expected_revision' => 2, 'expected_cursor_fingerprint' => $again_page['session']['cursor_fingerprint'], 'actor' => 7 ) );
+	source_scan_store_same( 'ok', $again_done['state'], 'the scan of generation ' . $again_generation . ' completes' );
+}
+source_scan_store_same( array( 1, 2 ), array_column( $again_db->objects, 'observation_revision' ), 'only the file without an ETag counts as changed' );
+source_scan_store_same( array( 2, 2 ), array_column( $again_db->objects, 'source_configuration_generation' ), 'both belong to the new generation' );
+
 // A page may sight one locator twice: first unchanged, then changed. The changed sighting supersedes the
 // deferred touch, and the page commits and replays exactly.
 $dup_db = new Source_Scan_Store_Fake_WPDB();

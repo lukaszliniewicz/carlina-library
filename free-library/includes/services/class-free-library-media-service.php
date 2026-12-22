@@ -612,7 +612,7 @@ class Free_Library_Media_Service {
 				}
 				// A source link belongs to one version, so a copy of this row would have nothing to read.
 				if ( 'source_object' === $source->source_type || 'source_object' === $canonical->source_type ) {
-					$result = new WP_Error( 'media_version_linked_file', __( 'A file read from a folder on the server cannot be copied to another item.', 'free-library' ), array( 'status' => 409 ) );
+					$result = new WP_Error( 'media_version_linked_file', __( 'A file that is read from a source cannot be copied to another item.', 'free-library' ), array( 'status' => 409 ) );
 					break;
 				}
 				$actor             = get_current_user_id();

@@ -11,11 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 foreach (
 	array(
-		'Free_Library_Source_Composition'          => 'class-free-library-source-composition.php',
-		'Free_Library_Source_Roots_Reader'         => 'class-free-library-source-roots-reader.php',
-		'Free_Library_Local_Mount_Allowlist'       => 'class-free-library-local-mount-allowlist.php',
-		'Free_Library_Local_Mount_Scan_Enumerator' => 'class-free-library-local-mount-scan-enumerator.php',
-		'Free_Library_Source_File_Reader'          => 'class-free-library-source-file-reader.php',
+		'Free_Library_Source_Opener' => 'class-free-library-source-opener.php',
 	) as $free_library_class => $free_library_file
 ) {
 	if ( ! class_exists( $free_library_class, false ) ) {
@@ -61,25 +57,25 @@ final class Free_Library_Source_Cover_Service {
 	private $source_registry;
 
 	/**
-	 * Returns the roots reader.
+	 * Opens a source's files.
 	 *
-	 * @var callable
+	 * @var Free_Library_Source_Opener
 	 */
-	private $roots_reader;
+	private $opener;
 
 	/**
 	 * Configure the service.
 	 *
-	 * @param object   $wpdb            Database port.
-	 * @param string   $table_prefix    Per-site WordPress prefix.
-	 * @param object   $source_registry Source registry exposing read_configuration().
-	 * @param callable $roots_reader    Returns the roots reader. Called for a read, since reading the roots touches the file system.
+	 * @param object                     $wpdb            Database port.
+	 * @param string                     $table_prefix    Per-site WordPress prefix.
+	 * @param object                     $source_registry Source registry exposing read_configuration().
+	 * @param Free_Library_Source_Opener $opener Opens a source's files.
 	 */
-	public function __construct( object $wpdb, string $table_prefix, object $source_registry, callable $roots_reader ) {
+	public function __construct( object $wpdb, string $table_prefix, object $source_registry, Free_Library_Source_Opener $opener ) {
 		$this->wpdb            = $wpdb;
 		$this->table_prefix    = $table_prefix;
 		$this->source_registry = $source_registry;
-		$this->roots_reader    = $roots_reader;
+		$this->opener          = $opener;
 	}
 
 	/**
@@ -120,7 +116,7 @@ final class Free_Library_Source_Cover_Service {
 	 * @param string $source_id   Source uuid.
 	 * @param string $locator     Root-relative path of the file.
 	 * @param int    $size        Observed size.
-	 * @param string $fingerprint Observed stat fingerprint.
+	 * @param string $fingerprint Observed fingerprint.
 	 * @param bool   $embedded    Whether the cover is inside an EPUB.
 	 * @return array{state:'ok',bytes:string,mime:string,width:int,height:int}|array{state:'none'|'unavailable'}
 	 */
@@ -137,29 +133,36 @@ final class Free_Library_Source_Cover_Service {
 			if ( 'ok' !== ( $read['state'] ?? null ) ) {
 				return 'source_not_found' === ( $read['reason_code'] ?? null ) ? $none : $unavailable;
 			}
-			$alias  = $read['configuration']['mount_alias'] ?? null;
 			$folder = $read['configuration']['folder'] ?? null;
 			// A file seen under an earlier configuration may lie outside the folder. A paused source is still read: pausing stops scans only.
-			if ( 'local_mount' !== ( $read['source']['source_type'] ?? null ) || ! Free_Library_Source_Roots_Reader::valid_alias( $alias ) || ( null !== $folder && 0 !== strpos( $locator, $folder . '/' ) ) ) {
+			if ( null !== $folder && ( ! is_string( $folder ) || 0 !== strpos( $locator, $folder . '/' ) ) ) {
 				return $none;
 			}
-			$roots = call_user_func( $this->roots_reader );
-			if ( ! isset( $roots->accepted_roots()[ $alias ] ) ) {
+			$opened = $this->opener->open( $read['source'], $read['configuration'] );
+			if ( ! isset( $opened['files'] ) ) {
+				// Another kind of source, or settings that make no sense, has no cover to show ever.
+				return in_array( $opened['refusal'] ?? null, array( 'unsupported_source_type', 'invalid_configuration' ), true ) ? $none : $unavailable;
+			}
+			$files = $opened['files'];
+			if ( 'ready' !== $files->answers() ) {
 				return $unavailable;
 			}
-			$allowlist = Free_Library_Source_Composition::allowlist( $roots );
-			if ( 'ok' !== $allowlist->resolve_directory( $alias, $folder )['state'] ) {
-				return $unavailable;
-			}
-			$reader = new Free_Library_Source_File_Reader( $allowlist );
 			// No full hash: the list asks for many covers at once, and books are large.
-			$file = $reader->read( $alias, $locator, $size, $fingerprint, false );
-			if ( 'ok' !== $file['state'] ) {
-				return 'read_failed' === $file['state'] ? $unavailable : $none;
+			$file = $files->read( $locator, $size, $fingerprint, false );
+			try {
+				if ( 'ok' !== $file['state'] ) {
+					return in_array( $file['state'], array( 'read_failed', 'unreachable' ), true ) ? $unavailable : $none;
+				}
+				// Too large to fetch from another server.
+				if ( null === $file['path'] ) {
+					return $none;
+				}
+				$image = self::image( $file['path'], $embedded );
+				// The file was opened again by name, after the proven read.
+				return null !== $image && $files->unchanged( $size, $fingerprint ) ? $image : $none;
+			} finally {
+				$files->release();
 			}
-			$image = self::image( $file['path'], $embedded );
-			// The file was opened again by name, after the proven read.
-			return null !== $image && $reader->unchanged( $file['path'], $size, $fingerprint ) ? $image : $none;
 		} catch ( Throwable $exception ) {
 			return $unavailable;
 		}

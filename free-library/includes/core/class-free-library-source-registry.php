@@ -252,6 +252,52 @@ final class Free_Library_Source_Registry {
 	}
 
 	/**
+	 * Read the credential of one source as it is now.
+	 *
+	 * Trusted in-process use only: the plaintext is for the request to the
+	 * source and must not be stored, logged or answered.
+	 *
+	 * @param string $source_id   Source UUID.
+	 * @param string $secret_kind Kind the source type stores.
+	 * @return array{state:'ok',plaintext:string}|array{state:'failed'|'unavailable',reason_code:string} `key_unavailable`
+	 *         when no key or another one is configured; `credential_missing` when the source has none that can be used.
+	 */
+	public function read_credential( string $source_id, string $secret_kind ): array {
+		$failed = static fn( string $state, string $reason ): array => array(
+			'state'       => $state,
+			'reason_code' => $reason,
+		);
+		if ( ! self::valid_uuid( $source_id ) || ! self::valid_secret_kind( $secret_kind ) ) {
+			return $failed( 'failed', 'invalid_command' );
+		}
+		if ( null !== $this->schema_ready( 'read' ) ) {
+			return $failed( 'unavailable', 'not_ready' );
+		}
+		$row = $this->read_source_row( $source_id, false );
+		if ( null === $row ) {
+			return $this->last_error() ? $failed( 'unavailable', 'database_unavailable' ) : $failed( 'failed', 'source_not_found' );
+		}
+		if ( null === $row['credential_ref'] ) {
+			return $failed( 'failed', 'credential_missing' );
+		}
+		$secret = $this->secret_call( 'resolve', array( $row['credential_ref'], $source_id, $secret_kind ) );
+		if ( null === $secret ) {
+			return $failed( 'unavailable', 'dependency_unavailable' );
+		}
+		if ( 'ok' === ( $secret['status'] ?? null ) && is_string( $secret['plaintext'] ?? null ) ) {
+			return array(
+				'state'     => 'ok',
+				'plaintext' => $secret['plaintext'],
+			);
+		}
+		$reason = $secret['reason_code'] ?? null;
+		if ( in_array( $reason, array( 'secret_not_found', 'secret_revoked', 'secret_context_mismatch', 'storage_malformed', 'envelope_invalid', 'encoding_invalid', 'decryption_failed' ), true ) ) {
+			return $failed( 'failed', 'credential_missing' );
+		}
+		return in_array( $reason, array( 'database_unavailable', 'schema_unavailable' ), true ) ? $failed( 'unavailable', $reason ) : $failed( 'failed', 'key_unavailable' );
+	}
+
+	/**
 	 * List registered sources, oldest first, through redacted descriptors.
 	 *
 	 * @param array<string,mixed> $command Exact schema_version-only read request.

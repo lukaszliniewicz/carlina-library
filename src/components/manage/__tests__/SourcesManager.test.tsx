@@ -51,6 +51,8 @@ const source = (changes: Partial<Source> = {}): Source => ({
     place: { alias: 'books', folder: 'fiction' },
     enabled: true,
     reachable: true,
+    service: null,
+    answer: 'ready',
     activity: { state: 'idle', found: null, reason: null },
     last_scan: {
         scan_ref: 'scan_one',
@@ -78,14 +80,13 @@ const list = (changes: Partial<SourcesAnswer> = {}): SourcesAnswer => ({
     can_add: true,
     roots: [{ alias: 'books', ready: true }],
     refused: [],
+    connect: { ready: true, reason: null },
     sources: [source()],
     ...changes,
 });
 const folder = (changes: Partial<FolderAnswer> = {}): FolderAnswer => ({
-    alias: 'books',
     folder: null,
     blocked: null,
-    parent: null,
     folders: [],
     more: false,
     ...changes,
@@ -392,9 +393,7 @@ test('a folder is opened level by level, named after itself, added and scanned',
         if (path === 'sources/folders?alias=books')
             return {
                 data: folder({
-                    folders: [
-                        { name: 'Fiction', folder: 'Fiction', has_children: true, blocked: null },
-                    ],
+                    folders: [{ name: 'Fiction', folder: 'Fiction', blocked: null }],
                 }),
             };
         if (path === 'sources/folders?alias=books&folder=Fiction')
@@ -405,7 +404,6 @@ test('a folder is opened level by level, named after itself, added and scanned',
                         {
                             name: 'Le Guin & others',
                             folder: 'Fiction/Le Guin & others',
-                            has_children: false,
                             blocked: { reason: 'is_source', label: 'Le Guin' },
                         },
                     ],
@@ -415,7 +413,6 @@ test('a folder is opened level by level, named after itself, added and scanned',
             return {
                 data: folder({
                     folder: 'Fiction/Le Guin & others',
-                    parent: 'Fiction',
                     blocked: { reason: 'is_source', label: 'Le Guin' },
                 }),
             };
@@ -500,7 +497,7 @@ test('a folder that cannot be opened offers another try', async () => {
     expect(button('Add this folder and scan it').disabled).toBe(false);
 });
 
-test('without allowed folders the line for wp-config.php is shown', async () => {
+test('without allowed folders the line for wp-config.php is shown to whoever adds one', async () => {
     mockAnswer = () => ({
         data: list({
             roots: [],
@@ -509,9 +506,11 @@ test('without allowed folders the line for wp-config.php is shown', async () => 
         }),
     });
     await show();
-    expect(host.querySelector('code')?.textContent).toContain('CARLINA_LIBRARY_SOURCE_ROOTS');
     expect(host.textContent).toContain('films is left out: its path is not a full path.');
-    expect(host.textContent).not.toContain('Add a folder');
+    await press('Add a folder');
+    expect(host.querySelector('code')?.textContent).toContain('CARLINA_LIBRARY_SOURCE_ROOTS');
+    await press('Back');
+    expect(host.querySelector('code')).toBeNull();
 });
 
 test('someone who may not add folders sees the sources only', async () => {
@@ -519,6 +518,7 @@ test('someone who may not add folders sees the sources only', async () => {
     await show();
     expect(host.querySelector('code')).toBeNull();
     expect(host.textContent).not.toContain('Add a folder');
+    expect(host.textContent).not.toContain('Connect a Nextcloud');
     expect(button('Scan now: Books')).toBeTruthy();
 });
 
@@ -555,4 +555,243 @@ test('an answer in another shape is an error, not an empty list', async () => {
     mockAnswer = () => ({ data: list() });
     await press('Try again');
     expect(host.textContent).toContain('Books');
+});
+
+const cloud = (changes: Partial<Source> = {}): Source =>
+    source({
+        source_id: 'cloud',
+        label: 'Cloud',
+        kind: 'webdav',
+        service: 'nextcloud',
+        place: { server: 'cloud.test', account: 'reader', folder: 'Books' },
+        ...changes,
+    });
+const type = async (id: string, value: string) => {
+    const input = host.querySelector<HTMLInputElement>(`#${id}`)!;
+    await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(
+            input,
+            value,
+        );
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+};
+const later = async (milliseconds: number) => {
+    await act(async () => jest.advanceTimersByTime(milliseconds));
+    await settle();
+};
+
+test('a site without a key is told to make one, another with every visit', async () => {
+    mockAnswer = () => ({ data: list({ connect: { ready: false, reason: 'no_key' } }) });
+    await show();
+    await press('Connect a Nextcloud');
+    const line = host.querySelector('code')!.textContent!;
+    const key = /^define\( 'CARLINA_LIBRARY_SECRETS_KEY', '([A-Za-z0-9+/]{43}=)' \);$/.exec(line);
+    expect(atob(key![1]!)).toHaveLength(32);
+    await press('Back');
+    await press('Connect a Nextcloud');
+    expect(host.querySelector('code')!.textContent).not.toBe(line);
+    expect(mockCalls).toHaveLength(1);
+});
+
+test('a site without cURL gets no line to copy', async () => {
+    mockAnswer = () => ({ data: list({ connect: { ready: false, reason: 'no_curl' } }) });
+    await show();
+    await press('Connect a Nextcloud');
+    expect(host.textContent).toContain('has no cURL');
+    expect(host.querySelector('code')).toBeNull();
+});
+
+test('a Nextcloud is connected on its own page, then a folder is chosen, added and scanned', async () => {
+    jest.useFakeTimers();
+    let allowed = false;
+    mockAnswer = ({ method, path }) => {
+        if (path === 'sources/connections')
+            return {
+                data: { id: 'c1', state: 'waiting', login_url: 'https://cloud.test/login/flow' },
+            };
+        if (path === 'sources/connections/c1')
+            return {
+                data: allowed
+                    ? { id: 'c1', state: 'connected', server: 'cloud.test' }
+                    : { id: 'c1', state: 'waiting' },
+            };
+        if (path === 'sources/connections/c1/folders')
+            return {
+                data: folder({
+                    folders: [{ name: 'Books & more', folder: 'Books & more', blocked: null }],
+                }),
+            };
+        if (path.startsWith('sources/connections/c1/folders?'))
+            return { data: folder({ folder: 'Books & more' }) };
+        return { data: method === 'POST' ? cloud() : list() };
+    };
+    await show();
+    await press('Connect a Nextcloud');
+    await type('fl-connect-address', ' cloud.test ');
+    await press('Connect');
+    expect(mockCalls.at(-1)).toEqual({
+        method: 'POST',
+        path: 'sources/connections',
+        data: { url: 'cloud.test' },
+    });
+    const link = [...host.querySelectorAll('a')].find((each) => each.target === '_blank')!;
+    expect(link.href).toBe('https://cloud.test/login/flow');
+    expect(link.rel).toContain('noopener');
+    await later(3000);
+    expect(host.textContent).toContain('Waiting for access to be allowed');
+    allowed = true;
+    await later(3000);
+    expect(host.querySelector('h2')?.textContent).toBe('Choose a folder on cloud.test');
+    await press('Books & more');
+    expect(mockCalls.at(-1)?.path).toBe('sources/connections/c1/folders?folder=Books%20%26%20more');
+    await press('Add this folder and scan it');
+    expect(mockCalls.slice(-2)).toEqual([
+        {
+            method: 'POST',
+            path: 'sources',
+            data: { connection: 'c1', folder: 'Books & more', label: 'Books & more' },
+        },
+        { method: 'POST', path: 'sources/cloud/scan' },
+    ]);
+    expect(host.textContent).toContain('Books on cloud.test, as reader');
+    // What was used is not given up.
+    expect(mockCalls.some(({ method }) => method === 'DELETE')).toBe(false);
+});
+
+test('a connection that is not used is given up', async () => {
+    jest.useFakeTimers();
+    mockAnswer = ({ path }) => ({
+        data: path.startsWith('sources/connections')
+            ? { id: 'c1', state: 'waiting', login_url: 'https://cloud.test/login' }
+            : list(),
+    });
+    await show();
+    await press('Connect a Nextcloud');
+    await type('fl-connect-address', 'cloud.test');
+    await press('Connect');
+    await press('Cancel');
+    expect(mockCalls.at(-1)).toEqual({ method: 'DELETE', path: 'sources/connections/c1' });
+    const asked = mockCalls.length;
+    await later(10000);
+    expect(mockCalls).toHaveLength(asked);
+});
+
+test('leaving gives a connection up when it arrives late, and not while it is taken into use', async () => {
+    const connected = { data: { id: 'c1', state: 'connected', server: 'cloud.test' } };
+    let arrive: (answer: Answer) => void = () => undefined;
+    mockAnswer = ({ path }) => (path.endsWith('/folders') ? { data: folder() } : { data: list() });
+    const waitFor = () => {
+        mockSlow = () => new Promise((resolve) => (arrive = resolve));
+    };
+    await show();
+    await press('Connect a Nextcloud');
+    await type('fl-connect-address', 'cloud.test');
+    waitFor();
+    await press('Connect');
+    await press('Cancel');
+    mockSlow = null;
+    await act(async () => arrive(connected));
+    expect(mockCalls.at(-1)).toEqual({ method: 'DELETE', path: 'sources/connections/c1' });
+
+    await press('Connect a Nextcloud');
+    await type('fl-connect-address', 'cloud.test');
+    waitFor();
+    await press('Connect');
+    mockSlow = null;
+    await act(async () => arrive(connected));
+    waitFor();
+    await press('Add this folder and scan it');
+    expect(mockCalls.at(-1)).toMatchObject({ method: 'POST', path: 'sources' });
+    const asked = mockCalls.length;
+    await act(async () => root.unmount());
+    expect(mockCalls).toHaveLength(asked);
+});
+
+test('waiting outlasts a lost answer, and ends when time runs out or the server refuses', async () => {
+    jest.useFakeTimers();
+    let next: Answer = new Error('network');
+    mockAnswer = ({ method, path }) => {
+        if (path === 'sources') return { data: list() };
+        return method === 'GET'
+            ? next
+            : { data: { id: 'c1', state: 'waiting', login_url: 'https://cloud.test/login' } };
+    };
+    await show();
+    await press('Connect a Nextcloud');
+    await type('fl-connect-address', 'cloud.test');
+    await press('Connect');
+    await later(3000);
+    expect(host.querySelector('[role="alert"]')?.textContent).toMatch(/did not answer/);
+    next = { status: 503, data: { code: 'source_connection_busy', message: 'It is busy.' } };
+    await later(3000);
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe('It is busy.');
+    expect(host.textContent).toContain('Waiting for access');
+    next = { data: { id: 'c1', state: 'expired' } };
+    await later(3000);
+    expect(host.textContent).toContain('Access was not allowed in time.');
+    await press('Connect');
+    next = {
+        status: 422,
+        data: { code: 'source_connection_no_ranges', message: 'It cannot send parts.' },
+    };
+    await later(3000);
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe('It cannot send parts.');
+    expect(host.querySelector<HTMLInputElement>('#fl-connect-address')!.value).toBe('cloud.test');
+});
+
+test('another WebDAV server is connected with a login', async () => {
+    mockAnswer = ({ method, path }) => {
+        if (method === 'POST')
+            return {
+                status: 403,
+                data: { code: 'source_connection_login_refused', message: 'Not let in.' },
+            };
+        return { data: path === 'sources' ? list() : folder() };
+    };
+    await show();
+    await press('Connect a Nextcloud');
+    await press('Connect another WebDAV server instead');
+    expect(host.querySelector('h2')?.textContent).toBe('Connect a WebDAV server');
+    await type('fl-connect-address', 'https://files.test/dav');
+    await type('fl-connect-login', 'reader');
+    await type('fl-connect-password', 'secret');
+    await press('Connect');
+    expect(mockCalls.at(-1)?.data).toEqual({
+        url: 'https://files.test/dav',
+        login: 'reader',
+        password: 'secret',
+    });
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe('Not let in.');
+});
+
+test('a server says itself why its files cannot be reached', () => {
+    const say = (changes: Partial<Source>) =>
+        stateSentence(cloud({ reachable: false, ...changes }));
+    expect(say({ answer: 'refused' })).toMatch(/^cloud\.test no longer lets the Library in/);
+    expect(say({ answer: 'missing' })).toMatch(/^The folder is no longer on cloud\.test/);
+    expect(say({ answer: 'unreachable' })).toMatch(/^cloud\.test did not answer/);
+    // While it is asked again, what the last scan met no longer counts.
+    expect(say({ answer: 'unreachable', ...activity('scanning') })).toMatch(/^Looking for files/);
+});
+
+test('a source whose server lets nobody in is connected again, and can be scanned meanwhile', async () => {
+    const lost = cloud({ reachable: false, answer: 'refused' });
+    mockAnswer = ({ method, path }) => {
+        if (path === 'sources/connections')
+            return { data: { id: 'c1', state: 'connected', server: 'cloud.test' } };
+        return { data: method === 'POST' ? cloud() : list({ sources: [lost] }) };
+    };
+    await show();
+    expect(button('Scan now: Cloud').disabled).toBe(false);
+    await press('Connect again: Cloud');
+    expect(host.querySelector('h2')?.textContent).toBe('Connect Cloud again');
+    expect(host.textContent).not.toContain('Connect another WebDAV server instead');
+    await press('Connect');
+    expect(mockCalls.slice(-3)).toEqual([
+        { method: 'POST', path: 'sources/connections', data: { url: 'cloud.test' } },
+        { method: 'POST', path: 'sources/cloud/reconnect', data: { connection: 'c1' } },
+        { method: 'POST', path: 'sources/cloud/scan' },
+    ]);
+    expect(host.textContent).not.toContain('Connect again');
 });

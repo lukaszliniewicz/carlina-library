@@ -7637,6 +7637,7 @@ $source_registry_bootstrap_files = array(
 	'interface-free-library-source-configuration-handler.php',
 	'class-free-library-source-configuration-handler-registry.php',
 	'class-free-library-local-mount-configuration-handler.php',
+	'class-free-library-webdav-configuration-handler.php',
 	'class-free-library-local-mount-allowlist.php',
 	'class-free-library-local-mount-spool-binding.php',
 	'class-free-library-local-mount-source.php',
@@ -7670,10 +7671,10 @@ $source_registry_bootstrap_files = array(
 	'class-free-library-local-mount-import-reader.php',
 	'class-free-library-source-scan-spool-store.php',
 	'class-free-library-linux-sqlite-find-producer.php',
+	'class-free-library-source-scan-session-enumerator.php',
 	'class-free-library-local-mount-scan-enumerator.php',
 	'class-free-library-local-mount-ready-spool-scan-enumerator.php',
 	'class-free-library-source-configuration-store.php',
-	'class-free-library-unconfigured-source-secret-key-provider.php',
 	'class-free-library-source-secret-crypto.php',
 	'class-free-library-source-secret-store.php',
 	'class-free-library-source-registry.php',
@@ -7682,9 +7683,19 @@ $source_registry_bootstrap_files = array(
 	'interface-free-library-source-http-port.php',
 	'class-free-library-source-http.php',
 	'class-free-library-webdav-client.php',
+	'interface-free-library-source-scan-enumerator.php',
+	'interface-free-library-source-files.php',
+	'class-free-library-local-source-files.php',
+	'class-free-library-webdav-scan-enumerator.php',
+	'class-free-library-webdav-source-files.php',
+	'class-free-library-source-opener.php',
 	'class-free-library-nextcloud-login.php',
 	'class-free-library-source-composition.php',
+	'class-free-library-source-connections.php',
 	'class-free-library-source-service.php',
+	'interface-free-library-open-file.php',
+	'class-free-library-open-handle.php',
+	'class-free-library-open-webdav-file.php',
 	'class-free-library-linked-file-service.php',
 	'trait-free-library-source-job.php',
 	'class-free-library-source-discovery-job-handler.php',
@@ -7761,12 +7772,14 @@ phase0_contract_inventory_assert_order(
 		'class-free-library-source-boundary-storage.php',
 		'class-free-library-source-boundary-migration.php',
 		'class-free-library-source-configuration-store.php',
-		'class-free-library-unconfigured-source-secret-key-provider.php',
 		'class-free-library-source-secret-crypto.php',
 		'class-free-library-source-secret-store.php',
 		'class-free-library-source-registry.php',
 		'class-free-library-source-composition.php',
 		'class-free-library-source-service.php',
+		'interface-free-library-open-file.php',
+		'class-free-library-open-handle.php',
+		'class-free-library-open-webdav-file.php',
 		'class-free-library-linked-file-service.php',
 		'trait-free-library-source-job.php',
 		'class-free-library-source-discovery-job-handler.php',
@@ -7806,6 +7819,8 @@ $direct_source_registry_source                = phase0_contract_inventory_source
 $direct_source_delivery_proof_contract_source = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-direct-source-delivery-proof-contract.php' );
 $direct_source_delivery_proof_store_source    = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-direct-source-delivery-proof-store.php' );
 $local_mount_enumerator_source                = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-local-mount-scan-enumerator.php' );
+// The paging it shares with the other scan enumerators.
+$local_mount_enumeration_source               = $local_mount_enumerator_source . phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-scan-session-enumerator.php' );
 $local_mount_ready_spool_enumerator_source    = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-local-mount-ready-spool-scan-enumerator.php' );
 phase0_contract_inventory_assert( false !== strpos( $local_mount_handler_source, 'implements Free_Library_Source_Configuration_Handler' ) && false !== strpos( $local_mount_handler_source, 'mount_alias' ), 'Local-mount typed configuration must retain its alias-only handler.' );
 phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:lstat|stat|realpath|is_dir|is_file|is_readable|fopen|file_get_contents|glob|scandir)\s*\(/i', $local_mount_handler_source ), 'Local-mount configuration normalization must remain filesystem-free.' );
@@ -7819,7 +7834,7 @@ phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter
 phase0_contract_inventory_assert( false !== strpos( $direct_source_delivery_proof_contract_source, 'class Free_Library_Direct_Source_Delivery_Proof_Contract' ) && false !== strpos( phase0_contract_inventory_evidence_source( $direct_source_delivery_proof_contract_source ), phase0_contract_inventory_evidence_source( "const CONTRACT_DOMAIN        = 'free-library/direct-source-delivery-proof/v1'" ) ) && false !== strpos( $direct_source_delivery_proof_store_source, 'class Free_Library_Direct_Source_Delivery_Proof_Store' ) && false !== strpos( $direct_source_delivery_proof_store_source, 'function composition_identity' ) && false !== strpos( $direct_source_delivery_proof_store_source, 'function record' ) && false !== strpos( $direct_source_delivery_proof_store_source, 'function authenticate' ) && false !== strpos( $direct_source_delivery_proof_store_source, 'Free_Library_Transaction_State::is_active' ) && false !== strpos( $direct_source_delivery_proof_store_source, 'FOR UPDATE' ) && false !== strpos( $direct_source_delivery_proof_store_source, 'direct_source_proof' ), 'Direct-source delivery proof must retain its exact immutable canonical identity, explicit composition identity, zero-write replay authentication, and caller-owned transaction store.' );
 phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|wp_insert_post|wp_update_post|wp_delete_post)\b/is', $direct_source_delivery_proof_contract_source . "\n" . $direct_source_delivery_proof_store_source ) && false === strpos( $direct_source_delivery_proof_store_source, 'START TRANSACTION' ) && false === strpos( $direct_source_delivery_proof_store_source, 'COMMIT' ) && false === strpos( $direct_source_delivery_proof_store_source, 'ROLLBACK' ) && false === strpos( $direct_source_delivery_proof_store_source, 'Free_Library_Policy_Service' ) && false === strpos( $direct_source_delivery_proof_store_source, '->stat(' ) && false === strpos( $direct_source_delivery_proof_store_source, '->open_read(' ), 'Direct-source proof persistence must remain transport-free, caller-transaction-owned, and detached from source bytes, policy, jobs, and catalogue writes.' );
 phase0_contract_inventory_assert( false === strpos( $plugin_bootstrap_source, 'new Free_Library_Direct_Source_Registry' ) && false === strpos( $plugin_bootstrap_source, 'new Free_Library_Direct_Source_Delivery_Proof_Store' ), 'Bootstrap may require direct-source declarations but must not compose a registry or proof store.' );
-phase0_contract_inventory_assert( false !== strpos( $local_mount_enumerator_source, 'function enumerate_page' ) && false !== strpos( $local_mount_enumerator_source, 'apply_discovery_page' ) && false !== strpos( $local_mount_enumerator_source, 'MAX_DIRECTORY_ENTRIES' ), 'Local-mount enumeration must retain its detached bounded mixed-page boundary.' );
+phase0_contract_inventory_assert( false !== strpos( $local_mount_enumeration_source, 'function enumerate_page' ) && false !== strpos( $local_mount_enumeration_source, 'apply_discovery_page' ) && false !== strpos( $local_mount_enumeration_source, 'MAX_DIRECTORY_ENTRIES' ), 'Local-mount enumeration must retain its detached bounded mixed-page boundary.' );
 phase0_contract_inventory_assert( false !== strpos( $local_mount_ready_spool_enumerator_source, 'Free_Library_Local_Mount_Ready_Spool_Scan_Enumerator' ) && false !== strpos( $local_mount_ready_spool_enumerator_source, 'function enumerate_page' ) && false !== strpos( $local_mount_ready_spool_enumerator_source, "'load_page'" ) && false !== strpos( $local_mount_ready_spool_enumerator_source, "'apply_ready_spool_discovery_page'" ) && false !== strpos( $local_mount_ready_spool_enumerator_source, "'flat-directory-v1'" ), 'Ready-spool cursor-v3 enumeration must retain its detached single-directory read-and-atomic-checkpoint boundary.' );
 phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:opendir|readdir|scandir|glob|fopen|file_get_contents|proc_open|shell_exec|exec)\s*\(/i', $local_mount_ready_spool_enumerator_source ) && 0 === preg_match( '/->(?:create|prepare_manifest|declare_manifest|append_ordered_batch|mark_ready|prepare_cleanup|terminalize|cleanup)\s*\(/', $local_mount_ready_spool_enumerator_source ), 'Ready-spool cursor-v3 enumeration must not list directories, open files, execute processes, or mutate spool lifecycle.' );
 $local_mount_declaration_pattern = '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM)\b/is';
@@ -7827,14 +7842,14 @@ $local_mount_declaration_code    = implode(
 	"\n",
 	array_map(
 		'phase0_contract_inventory_evidence_source',
-		array( $local_mount_handler_source, $local_mount_allowlist_source, $local_mount_spool_binding_source, $local_mount_source, $local_mount_enumerator_source, $local_mount_ready_spool_enumerator_source )
+		array( $local_mount_handler_source, $local_mount_allowlist_source, $local_mount_spool_binding_source, $local_mount_source, $local_mount_enumeration_source, $local_mount_ready_spool_enumerator_source )
 	)
 );
 phase0_contract_inventory_assert( 0 === preg_match( $local_mount_declaration_pattern, phase0_contract_inventory_evidence_source( '<?php /** Update scan sessions. */ function inspect() { return array(); } /** Set the current cursor. */' ) ), 'Local-mount declaration guards must ignore documentation prose.' );
 foreach ( array( '<?php add_action( "init", "handler" );', '<?php $sql = "INSERT INTO owned VALUES (1)";', '<?php $sql = "UPDATE owned SET state = 1";', '<?php $sql = "DELETE FROM owned";' ) as $local_mount_forbidden_probe ) {
 	phase0_contract_inventory_assert( 1 === preg_match( $local_mount_declaration_pattern, phase0_contract_inventory_evidence_source( $local_mount_forbidden_probe ) ), 'Local-mount declaration guards must still detect runtime registration and SQL writes.' );
 }
-phase0_contract_inventory_assert( 0 === preg_match( $local_mount_declaration_pattern, $local_mount_declaration_code ) && false === strpos( $local_mount_source, 'Free_Library_Policy_Service' ) && false === strpos( $local_mount_source, 'Free_Library_Local_Storage' ) && false === strpos( $local_mount_enumerator_source, 'Free_Library_Policy_Service' ) && false === strpos( $local_mount_ready_spool_enumerator_source, 'Free_Library_Policy_Service' ), 'Local-mount declarations must not register runtime, write state directly, evaluate policy, or reuse managed local storage.' );
+phase0_contract_inventory_assert( 0 === preg_match( $local_mount_declaration_pattern, $local_mount_declaration_code ) && false === strpos( $local_mount_source, 'Free_Library_Policy_Service' ) && false === strpos( $local_mount_source, 'Free_Library_Local_Storage' ) && false === strpos( $local_mount_enumeration_source, 'Free_Library_Policy_Service' ) && false === strpos( $local_mount_ready_spool_enumerator_source, 'Free_Library_Policy_Service' ), 'Local-mount declarations must not register runtime, write state directly, evaluate policy, or reuse managed local storage.' );
 $local_private_blob_store_source              = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-local-private-blob-store.php' );
 $local_private_delivery_source                = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-local-private-delivery-service.php' );
 $local_mount_direct_delivery_source           = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-local-mount-direct-delivery-service.php' );
@@ -8014,12 +8029,12 @@ foreach ( array( 'class-free-library-rest-items-controller.php', 'class-free-lib
 phase0_contract_inventory_assert( 0 === preg_match( '/new\s+(?:Free_Library_Source_(?:Scan_Analysis_Store|Scan_Spool_Store|Import_Review_Journal)|Free_Library_Managed_Blob_Cleanup_Request_Journal|Free_Library_Catalogue_Asset_Resolver|Free_Library_Local_Mount_(?:Spool_Binding|Source_Analyzer|Ready_Spool_Scan_Enumerator|Direct_Delivery_Service)|Free_Library_Local_Private_(?:Blob_Store|Delivery_Service)|Free_Library_Linux_Sqlite_Find_Producer)\b/', $runtime_construction_source ), 'Protected asset-resolution, local-mount direct-delivery, local-private, analysis, review-journal, cleanup-request journal, and ordered-spool services must remain uninstantiated by runtime code before their composition slices.' );
 $source_composition_source       = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-composition.php' );
 $source_service_source           = phase0_contract_inventory_source( 'free-library/includes/services/class-free-library-source-service.php' );
-$source_discovery_handler_source = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-discovery-job-handler.php' );
+$local_source_files_source       = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-local-source-files.php' );
 $runtime_without_source_composition = str_replace( $source_composition_source, '', $runtime_construction_source );
 phase0_contract_inventory_assert( 0 === preg_match( '/new\s+Free_Library_(?:Source_(?:Registry|Configuration_Store|Secret_Store|Secret_Crypto|Configuration_Handler_Registry)|Local_Mount_Configuration_Handler)\b/', $runtime_without_source_composition ), 'Only the source composition slice may construct the source registry, configuration store, secret store and local-mount configuration handler.' );
-$source_job_trait_source = phase0_contract_inventory_source( 'free-library/includes/core/trait-free-library-source-job.php' );
-phase0_contract_inventory_assert( 0 === preg_match( '/new\s+Free_Library_Local_Mount_Allowlist\b/', str_replace( $source_job_trait_source, '', $runtime_without_source_composition ) ), 'Only the source composition and the shared source job may construct the allowlist.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/new\s+Free_Library_Local_Mount_(?:Source|Scan_Enumerator)\b/', str_replace( array( $source_discovery_handler_source, $source_service_source ), '', $runtime_without_source_composition ) ), 'Only the source composition, the discovery handler and the source service may construct the local-mount source and scan enumerator.' );
+$source_opener_source = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-opener.php' );
+phase0_contract_inventory_assert( 0 === preg_match( '/new\s+Free_Library_Local_Mount_Allowlist\b/', str_replace( $source_opener_source, '', $runtime_without_source_composition ) ), 'Only the source composition and the source opener may construct the allowlist.' );
+phase0_contract_inventory_assert( 0 === preg_match( '/new\s+Free_Library_Local_Mount_(?:Source|Scan_Enumerator)\b/', str_replace( array( $local_source_files_source, $source_service_source ), '', $runtime_without_source_composition ) ), 'Only the source composition, the server-folder source files and the source service may construct the local-mount source and scan enumerator.' );
 $runtime_construction_without_runner_trigger = str_replace( $durable_job_runner_trigger_source, '', $runtime_construction_source );
 phase0_contract_inventory_assert( 1 === substr_count( $durable_job_runner_trigger_source, 'new Free_Library_Durable_Job_Handler_Registry' ) && 1 === substr_count( $durable_job_runner_trigger_source, 'new Free_Library_Durable_Job_Database_Store' ) && 1 === substr_count( $durable_job_runner_trigger_source, 'new Free_Library_Durable_Job_Executor' ) && 1 === substr_count( $durable_job_runner_trigger_source, 'new Free_Library_Durable_Job_Runner' ) && 0 === preg_match( '/new\s+Free_Library_Durable_Job_(?:Handler_Registry|Database_Store|Executor|Runner)\b/', $runtime_construction_without_runner_trigger ), 'Only the runner trigger composition may construct the durable-job store, registry, executor and runner.' );
 

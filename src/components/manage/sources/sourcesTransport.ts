@@ -21,7 +21,7 @@ export const isRecord = (value: unknown): value is Record<string, unknown> =>
 /** Requests with the person's own session. The server decides each one again. */
 export function createSend(settings: SessionSettings) {
     return async function send<T>(
-        method: 'GET' | 'POST',
+        method: 'GET' | 'POST' | 'DELETE',
         path: string,
         admit: (value: unknown) => value is T,
         data?: Record<string, unknown>,

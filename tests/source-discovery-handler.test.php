@@ -13,6 +13,7 @@ require_once dirname(__DIR__) . '/free-library/includes/core/class-free-library-
 require_once dirname(__DIR__) . '/free-library/includes/core/class-free-library-local-mount-scan-enumerator.php';
 require_once dirname(__DIR__) . '/free-library/includes/core/class-free-library-source-scan-store.php';
 require_once dirname(__DIR__) . '/free-library/includes/core/class-free-library-source-discovery-job-handler.php';
+require_once __DIR__ . '/fixtures/source-local-opener.php';
 
 /**
  * Assert one discovery-handler expectation.
@@ -159,7 +160,7 @@ final class Discovery_Test_Conflict_Store
  */
 function discovery_handler_make(Free_Library_Source_Roots_Reader $roots, object $registry, object $store, callable $enqueue, callable $clock): Free_Library_Source_Discovery_Job_Handler
 {
-    return new Free_Library_Source_Discovery_Job_Handler(static fn(): Free_Library_Source_Roots_Reader => $roots, $registry, $store, $enqueue, $clock);
+    return new Free_Library_Source_Discovery_Job_Handler(source_local_opener(static fn(): Free_Library_Source_Roots_Reader => $roots), $registry, $store, $enqueue, $clock);
 }
 
 /**
@@ -428,7 +429,7 @@ $store_memory = $make_store($db_memory);
 $ref_memory = 'scan_v1_handler_memory';
 $create_scan($store_memory, $ref_memory);
 $memory_jobs = array();
-$memory_handler = new Free_Library_Source_Discovery_Job_Handler(static fn(): Free_Library_Source_Roots_Reader => $roots, $registry, $store_memory, static function (array $command) use (&$memory_jobs): array {
+$memory_handler = new Free_Library_Source_Discovery_Job_Handler(source_local_opener(static fn(): Free_Library_Source_Roots_Reader => $roots), $registry, $store_memory, static function (array $command) use (&$memory_jobs): array {
     if ('source_discovery' === $command['kind']) {
         $memory_jobs[$command['idempotency_fingerprint']] = $command;
     }
@@ -444,18 +445,18 @@ discovery_handler_assert('completed' === $store_memory->inspect_session(array('s
 
 // Composing the handler does not touch the source folders: only a slice reads the roots, and a failure to read them is retried.
 $root_reads = 0;
-$lazy_handler = new Free_Library_Source_Discovery_Job_Handler(static function () use (&$root_reads): Free_Library_Source_Roots_Reader {
+$lazy_handler = new Free_Library_Source_Discovery_Job_Handler(source_local_opener(static function () use (&$root_reads): Free_Library_Source_Roots_Reader {
     ++$root_reads;
     throw new RuntimeException('unavailable');
-}, $registry, $store_last, $last_enqueue, discovery_handler_clock(array(0.0)));
+}), $registry, $store_last, $last_enqueue, discovery_handler_clock(array(0.0)));
 discovery_handler_assert(0 === $root_reads && 'source_discovery' === $lazy_handler->job_kind(), 'Composing the handler must not read the source roots.');
 $db_lazy = $make_db();
 $store_lazy = $make_store($db_lazy);
 $create_scan($store_lazy, 'scan_v1_handler_lazy');
-$lazy_handler = new Free_Library_Source_Discovery_Job_Handler(static function () use (&$root_reads): Free_Library_Source_Roots_Reader {
+$lazy_handler = new Free_Library_Source_Discovery_Job_Handler(source_local_opener(static function () use (&$root_reads): Free_Library_Source_Roots_Reader {
     ++$root_reads;
     throw new RuntimeException('unavailable');
-}, $registry, $store_lazy, $last_enqueue, discovery_handler_clock(array(0.0)));
+}), $registry, $store_lazy, $last_enqueue, discovery_handler_clock(array(0.0)));
 discovery_handler_assert('retry' === $lazy_handler->handle(array('command' => Free_Library_Source_Discovery_Job_Handler::build_command($source_uuid, 1, 'scan_v1_handler_lazy', null, null, 1)))['outcome'] && 1 === $root_reads, 'A slice must read the roots and retry when they cannot be read.');
 
 // Root not ready fails the session.

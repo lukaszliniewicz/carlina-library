@@ -676,7 +676,7 @@ final class Free_Library_Source_Scan_Store {
 			}
 			if ( array() !== $touch ) {
 				foreach ( array_chunk( array_keys( $touch ), self::MAX_TOUCH_BATCH ) as $chunk ) {
-					if ( ! $this->touch_objects( $tables, $chunk, $timestamp ) ) {
+					if ( ! $this->touch_objects( $tables, $chunk, $timestamp, $session['source_configuration_generation'] ) ) {
 						return $this->abort( 'transient_failure', 'unavailable' );
 					}
 				}
@@ -1614,14 +1614,16 @@ final class Free_Library_Source_Scan_Store {
 		$current = self::normalize_object( $row, $session );
 		if ( null === $current ) {
 			return null; }
-		$changed = 'missing' === $current['observation_state'] || $current['source_configuration_generation'] !== $session['source_configuration_generation'] || $current['evidence_fingerprint'] !== $observation['evidence_fingerprint'];
+		// A source that was only connected again has a new generation and the same files. Without an ETag that is not certain.
+		$rebound = $current['source_configuration_generation'] !== $session['source_configuration_generation'];
+		$changed = 'missing' === $current['observation_state'] || $current['evidence_fingerprint'] !== $observation['evidence_fingerprint'] || ( $rebound && null === $observation['etag_fingerprint'] );
 		if ( ! $changed ) {
 			if ( $defer_touch ) {
 				return array_merge( $current, array( 'unchanged' => true ) );
 			}
-			if ( $current['last_observed_at'] === $timestamp && $current['updated_at'] === $timestamp ) {
+			if ( ! $rebound && $current['last_observed_at'] === $timestamp && $current['updated_at'] === $timestamp ) {
 				return $current; }
-			$this->write( "UPDATE {$tables['objects']} SET last_observed_at = %s, updated_at = %s WHERE id = %d AND observation_revision = %d", array( $timestamp, $timestamp, $current['id'], $current['observation_revision'] ) );
+			$this->write( "UPDATE {$tables['objects']} SET last_observed_at = %s, updated_at = %s, source_configuration_generation = %d WHERE id = %d AND observation_revision = %d", array( $timestamp, $timestamp, $session['source_configuration_generation'], $current['id'], $current['observation_revision'] ) );
 			$readback = $this->read_object( $tables, $current['id'], $session );
 			return null !== $readback && $readback['observation_revision'] === $current['observation_revision'] && $readback['last_observed_at'] === $timestamp && $readback['updated_at'] === $timestamp ? $readback : null;
 		}
@@ -2411,8 +2413,9 @@ final class Free_Library_Source_Scan_Store {
 	 * @param array<string,string> $tables Constructed canonical table mappings.
 	 * @param array<int,int>       $ids Positive object ids.
 	 * @param string               $timestamp Timestamp.
+	 * @param int                  $generation Configuration generation they were seen under.
 	 */
-	private function touch_objects( array $tables, array $ids, string $timestamp ): bool {
+	private function touch_objects( array $tables, array $ids, string $timestamp, int $generation ): bool {
 		$placeholders = array();
 		foreach ( $ids as $id ) {
 			if ( null === self::positive_int( $id ) ) {
@@ -2423,7 +2426,7 @@ final class Free_Library_Source_Scan_Store {
 		if ( array() === $placeholders ) {
 			return true;
 		}
-		return $this->write_batch( "UPDATE {$tables['objects']} SET last_observed_at = %s, updated_at = %s WHERE id IN (" . implode( ', ', $placeholders ) . ')', array_merge( array( $timestamp, $timestamp ), $ids ), count( $ids ) );
+		return $this->write_batch( "UPDATE {$tables['objects']} SET last_observed_at = %s, updated_at = %s, source_configuration_generation = %d WHERE id IN (" . implode( ', ', $placeholders ) . ')', array_merge( array( $timestamp, $timestamp, $generation ), $ids ), count( $ids ) );
 	}
 
 	/**

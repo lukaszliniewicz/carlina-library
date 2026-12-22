@@ -301,7 +301,7 @@ final class Free_Library_Source_Reconciliation_Store {
 			return $source_id;
 		}
 		$rows = $this->rows(
-			$this->link_select() . " AND l.source_id = %d AND l.id > %d AND o.observation_state = 'available' AND a.size_bytes IS NOT NULL AND ( l.link_state IN ( 'missing', 'held' ) OR ( l.link_mode = 'in_place' AND NOT " . self::SAME_CONTENT_SQL . ' ) ) ORDER BY l.id ASC LIMIT %d',
+			$this->link_select() . " AND l.source_id = %d AND l.id > %d AND o.observation_state = 'available' AND a.size_bytes IS NOT NULL AND ( l.link_state IN ( 'missing', 'held' ) OR ( l.link_mode = 'in_place' AND ( NOT " . self::SAME_CONTENT_SQL . " OR COALESCE(l.accepted_etag_fingerprint, '') <> COALESCE(o.etag_fingerprint, '') ) ) ) ORDER BY l.id ASC LIMIT %d",
 			array( Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION, $source_id, $after_id, $limit )
 		);
 		if ( null === $rows ) {

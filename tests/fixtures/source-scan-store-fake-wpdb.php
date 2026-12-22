@@ -191,9 +191,9 @@ final class Source_Scan_Store_Fake_WPDB {
 			return 1;
 		}
 		if ( 'object_touch' === $which ) {
-			$row = $this->objects[ (int) $args[2] ] ?? null;
-			if ( ! is_array( $row ) || (int) $row['observation_revision'] !== (int) $args[3] ) { return 0; }
-			$row['last_observed_at'] = $args[0]; $row['updated_at'] = $args[1]; $this->objects[ (int) $args[2] ] = $row;
+			$row = $this->objects[ (int) $args[3] ] ?? null;
+			if ( ! is_array( $row ) || (int) $row['observation_revision'] !== (int) $args[4] ) { return 0; }
+			$row['last_observed_at'] = $args[0]; $row['updated_at'] = $args[1]; $row['source_configuration_generation'] = (int) $args[2]; $this->objects[ (int) $args[3] ] = $row;
 			++$this->write_count;
 			return 1;
 		}
@@ -248,10 +248,10 @@ final class Source_Scan_Store_Fake_WPDB {
 		}
 		if ( 'object_touch_batch' === $which ) {
 			$count = 0;
-			foreach ( array_slice( $args, 2 ) as $id ) {
+			foreach ( array_slice( $args, 3 ) as $id ) {
 				$row = $this->objects[ (int) $id ] ?? null;
 				if ( ! is_array( $row ) ) { continue; }
-				$row['last_observed_at'] = $args[0]; $row['updated_at'] = $args[1]; $this->objects[ (int) $id ] = $row;
+				$row['last_observed_at'] = $args[0]; $row['updated_at'] = $args[1]; $row['source_configuration_generation'] = (int) $args[2]; $this->objects[ (int) $id ] = $row;
 				++$count;
 			}
 			++$this->touch_batch_count;

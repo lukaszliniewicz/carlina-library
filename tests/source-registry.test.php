@@ -283,7 +283,7 @@ final class Source_Registry_Fake_Secret_Store {
 		}
 		$row = $this->db->secrets[ $ref ] ?? null;
 		if ( ! is_array( $row ) || 'active' !== $row['state'] || $uuid !== $row['source_uuid'] || $kind !== $row['kind'] ) {
-			return array( 'status' => 'failed', 'operation' => 'resolve', 'reason_code' => 'unavailable' );
+			return array( 'status' => 'failed', 'operation' => 'resolve', 'reason_code' => 'secret_context_mismatch' );
 		}
 		return array( 'status' => 'ok', 'operation' => 'resolve', 'state' => 'active', 'secret_ref' => $ref, 'revision' => $row['revision'], 'plaintext' => $row['plaintext'] );
 	}
@@ -423,6 +423,11 @@ source_registry_assert( 'ok' === $created['state'] && 1 === $created['revision']
 $serialized = json_encode( $created );
 source_registry_assert( false === strpos( $serialized, 'synthetic-password' ) && false === strpos( $serialized, 'research-library' ) && false === strpos( $serialized, 'cfg_v1_' ) && false === strpos( $serialized, 'sec_v1_' ), 'Registry descriptors must redact configuration and credential material.' );
 source_registry_assert( 1 === count( $db->sources ) && 1 === count( $db->configurations ) && 1 === count( $db->secrets ), 'Create must adopt exactly one source, configuration, and secret.' );
+$credential = $registry->read_credential( $source_id, 'webdav_basic' );
+source_registry_assert( array( 'state' => 'ok', 'plaintext' => 'synthetic-password' ) === $credential, 'The credential of a source must be readable in process.' );
+source_registry_assert( 'credential_missing' === $registry->read_credential( $source_id, 'webdav_token' )['reason_code'], 'Another kind of credential must not be answered.' );
+source_registry_assert( 'source_not_found' === $registry->read_credential( '99999999-9999-4999-8999-999999999999', 'webdav_basic' )['reason_code'], 'An unknown source has no credential.' );
+source_registry_assert( array( 'state' => 'unavailable', 'reason_code' => 'not_ready' ) === $unready_registry->read_credential( $source_id, 'webdav_basic' ), 'Without a verified schema nothing is read.' );
 
 $invalid_read = $registry->read( array( 'actor' => 0, 'schema_version' => 1, 'source_id' => $source_id ) );
 source_registry_assert( 'invalid_command' === $invalid_read['reason_code'], 'Protected reads must require an explicit positive actor.' );

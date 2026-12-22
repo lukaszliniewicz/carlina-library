@@ -245,6 +245,7 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-local-mount-scan-enumerator.php
 		- ../../free-library/includes/core/class-free-library-local-mount-import-reader.php
 		- ../../free-library/includes/core/class-free-library-local-mount-configuration-handler.php
+		- ../../free-library/includes/core/class-free-library-webdav-configuration-handler.php
 		- ../../free-library/includes/core/class-free-library-local-mount-ready-spool-scan-enumerator.php
 		- ../../free-library/includes/core/class-free-library-local-mount-spool-binding.php
 		- ../../free-library/includes/core/class-free-library-local-mount-source.php
@@ -300,11 +301,14 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-source-scalar-contract.php
 		- ../../free-library/includes/core/class-free-library-source-scan-store.php
 		- ../../free-library/includes/core/class-free-library-source-roots-reader.php
-		- ../../free-library/includes/core/class-free-library-unconfigured-source-secret-key-provider.php
 		- ../../free-library/includes/core/class-free-library-source-composition.php
+		- ../../free-library/includes/services/class-free-library-source-connections.php
 		- ../../free-library/includes/services/class-free-library-source-service.php
 		- ../../free-library/includes/services/class-free-library-source-cover-service.php
 		- ../../free-library/includes/services/class-free-library-source-draft-service.php
+		- ../../free-library/includes/services/interface-free-library-open-file.php
+		- ../../free-library/includes/services/class-free-library-open-handle.php
+		- ../../free-library/includes/services/class-free-library-open-webdav-file.php
 		- ../../free-library/includes/services/class-free-library-linked-file-service.php
 		- ../../free-library/includes/core/class-free-library-source-discovery-job-handler.php
 		- ../../free-library/includes/core/class-free-library-source-analysis-job-handler.php
@@ -323,6 +327,13 @@ parameters:
 		- ../../free-library/includes/core/interface-free-library-source-http-port.php
 		- ../../free-library/includes/core/class-free-library-source-http.php
 		- ../../free-library/includes/core/class-free-library-webdav-client.php
+		- ../../free-library/includes/core/interface-free-library-source-scan-enumerator.php
+		- ../../free-library/includes/core/interface-free-library-source-files.php
+		- ../../free-library/includes/core/class-free-library-source-scan-session-enumerator.php
+		- ../../free-library/includes/core/class-free-library-local-source-files.php
+		- ../../free-library/includes/core/class-free-library-webdav-scan-enumerator.php
+		- ../../free-library/includes/core/class-free-library-webdav-source-files.php
+		- ../../free-library/includes/core/class-free-library-source-opener.php
 		- ../../free-library/includes/services/class-free-library-nextcloud-login.php
 		- ../../free-library/includes/core/class-free-library-bibliographic-identifiers.php
 		- ../../free-library/includes/core/class-free-library-source-file-format.php

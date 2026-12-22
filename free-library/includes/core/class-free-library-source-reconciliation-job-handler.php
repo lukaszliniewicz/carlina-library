@@ -22,7 +22,6 @@ if ( ! trait_exists( 'Free_Library_Source_Job', false ) ) {
 }
 foreach (
 	array(
-		'Free_Library_Source_File_Presence'        => 'class-free-library-source-file-presence.php',
 		'Free_Library_Source_Matching_Job_Handler' => 'class-free-library-source-matching-job-handler.php',
 	) as $free_library_class => $free_library_file
 ) {
@@ -79,22 +78,22 @@ final class Free_Library_Source_Reconciliation_Job_Handler implements Free_Libra
 	/**
 	 * Capture the ports and the slice budget.
 	 *
-	 * @param callable      $roots_reader        Returns the roots reader.
-	 * @param object        $source_registry     Source registry exposing read_configuration().
-	 * @param object        $store               Reconciliation store.
-	 * @param object        $scan_store          Scan store exposing unseen_objects().
-	 * @param object        $link_store          Link store.
-	 * @param callable      $enqueue             Callable enqueueing one durable job command.
-	 * @param callable|null $clock               Clock returning Unix seconds.
-	 * @param callable|null $memory_usage        Memory-usage port returning bytes.
-	 * @param int|null      $memory_budget_bytes Memory budget in bytes.
+	 * @param Free_Library_Source_Opener $opener Opens a source's files.
+	 * @param object                     $source_registry     Source registry exposing read_configuration().
+	 * @param object                     $store               Reconciliation store.
+	 * @param object                     $scan_store          Scan store exposing unseen_objects().
+	 * @param object                     $link_store          Link store.
+	 * @param callable                   $enqueue             Callable enqueueing one durable job command.
+	 * @param callable|null              $clock               Clock returning Unix seconds.
+	 * @param callable|null              $memory_usage        Memory-usage port returning bytes.
+	 * @param int|null                   $memory_budget_bytes Memory budget in bytes.
 	 * @throws InvalidArgumentException When a dependency or budget is invalid.
 	 */
-	public function __construct( callable $roots_reader, object $source_registry, object $store, object $scan_store, object $link_store, callable $enqueue, ?callable $clock = null, ?callable $memory_usage = null, ?int $memory_budget_bytes = null ) {
+	public function __construct( Free_Library_Source_Opener $opener, object $source_registry, object $store, object $scan_store, object $link_store, callable $enqueue, ?callable $clock = null, ?callable $memory_usage = null, ?int $memory_budget_bytes = null ) {
 		if ( ! method_exists( $store, 'mark_absent' ) || ! method_exists( $scan_store, 'unseen_objects' ) || ! method_exists( $link_store, 'repoint' ) ) {
 			throw new InvalidArgumentException( 'Invalid source reconciliation handler dependency.' );
 		}
-		$this->set_job_ports( $roots_reader, $source_registry, $enqueue, $clock, $memory_usage, $memory_budget_bytes );
+		$this->set_job_ports( $opener, $source_registry, $enqueue, $clock, $memory_usage, $memory_budget_bytes );
 		$this->store      = $store;
 		$this->scan_store = $scan_store;
 		$this->link_store = $link_store;
@@ -167,14 +166,11 @@ final class Free_Library_Source_Reconciliation_Job_Handler implements Free_Libra
 		if ( isset( $context['retry'] ) ) {
 			return $this->retry_result( $context['retry'] );
 		}
-		$presence = null;
 		if ( isset( $context['refusal'] ) ) {
 			// Without its root no file can be looked for; what the tables say is still acted on.
 			if ( ! in_array( $context['refusal'], array( 'source_roots_unavailable', 'root_refused', 'root_not_configured' ), true ) ) {
 				return $this->fail_result( $context['refusal'] );
 			}
-		} else {
-			$presence = new Free_Library_Source_File_Presence( $context['allowlist'], $context['mount_alias'], $context['folder'] );
 		}
 		$run['started_at'] = $this->now_seconds();
 		if ( null === $run['started_at'] ) {
@@ -187,7 +183,7 @@ final class Free_Library_Source_Reconciliation_Job_Handler implements Free_Libra
 		$run['scan_id'] = $read['scan']['id'];
 		$run['actor']   = $run['confirmed_by'] ?? $read['scan']['created_by'];
 
-		$result = null === $presence ? null : $this->absent_files( $run, $presence );
+		$result = isset( $context['files'] ) ? $this->absent_files( $run, $context['files'], $context['remote'] ) : null;
 		$result = $result ?? $this->links( $run, 'lost_links' );
 		$result = $result ?? $this->links( $run, 'changed_links' );
 		return $result ?? $this->enqueue_matching( $run );
@@ -201,13 +197,18 @@ final class Free_Library_Source_Reconciliation_Job_Handler implements Free_Libra
 	 * brake only a person can say that they are gone, and from there on only
 	 * files that may have moved are still looked for.
 	 *
-	 * @param array<string,mixed>               $run      This run.
-	 * @param Free_Library_Source_File_Presence $presence Looks at files.
+	 * Each look at a file on another server is a request, so there the time is
+	 * checked between files.
+	 *
+	 * @param array<string,mixed>       $run    This run.
+	 * @param Free_Library_Source_Files $files  The source's files.
+	 * @param bool                      $remote Whether they are on another server.
 	 * @return array<string,mixed>|null A result that ends the slice, or null to go on.
 	 */
-	private function absent_files( array $run, Free_Library_Source_File_Presence $presence ): ?array {
+	private function absent_files( array $run, Free_Library_Source_Files $files, bool $remote ): ?array {
 		$gone    = array();
 		$settled = 0;
+		$left    = 0;
 		$after   = 0;
 		$size    = $this->size( $run );
 		if ( null === $size ) {
@@ -227,8 +228,9 @@ final class Free_Library_Source_Reconciliation_Job_Handler implements Free_Libra
 			if ( 'ok' !== $page['state'] ) {
 				return $this->refused( $page );
 			}
-			if ( ! $presence->answers() ) {
-				return null;
+			$answer = $files->answers();
+			if ( 'ready' !== $answer ) {
+				return $remote ? $this->not_answering( $answer ) : null;
 			}
 			$objects = $page['objects'];
 			if ( count( $gone ) > self::brake( $size ) ) {
@@ -236,22 +238,35 @@ final class Free_Library_Source_Reconciliation_Job_Handler implements Free_Libra
 				if ( 'ok' !== $elsewhere['state'] ) {
 					return $this->refused( $elsewhere );
 				}
-				$objects = array_filter( $objects, static fn( array $object ): bool => in_array( $object['id'], $elsewhere['moved'], true ) );
+				$objects = array_values( array_filter( $objects, static fn( array $object ): bool => in_array( $object['id'], $elsewhere['moved'], true ) ) );
 			}
 			$seen   = array();
 			$absent = array();
-			foreach ( $objects as $object ) {
-				$found = $presence->look( $object['source_locator'] );
+			$next   = $page['next_after_id'];
+			foreach ( $objects as $index => $object ) {
+				$found = $files->look( $object['source_locator'] );
 				if ( 'present' === $found ) {
 					$seen[] = $object['id'];
 				} elseif ( 'absent' === $found ) {
 					$absent[] = $object['id'];
-				} else {
+				} elseif ( ! $remote ) {
 					return null;
+				} else {
+					// A server that answers for the folder but not for one file leaves that file unseen.
+					$answer = $files->answers();
+					if ( 'ready' !== $answer ) {
+						return $this->not_answering( $answer );
+					}
+					++$left;
+				}
+				if ( $remote && isset( $objects[ $index + 1 ] ) && $this->budget_spent( $run['started_at'] ) ) {
+					$next = $object['id'];
+					break;
 				}
 			}
-			if ( ! $presence->answers() ) {
-				return null;
+			$answer = $files->answers();
+			if ( 'ready' !== $answer ) {
+				return $remote ? $this->not_answering( $answer ) : null;
 			}
 			$saw = $this->ask( $this->store, 'saw', $run['scan_ref'], $seen );
 			if ( 'ok' !== $saw['state'] ) {
@@ -270,14 +285,18 @@ final class Free_Library_Source_Reconciliation_Job_Handler implements Free_Libra
 			if ( 'ok' !== $written['state'] ) {
 				return $this->refused( $written );
 			}
-			if ( null === $page['next_after_id'] ) {
+			if ( null === $next ) {
 				break;
 			}
-			$after    = $page['next_after_id'];
+			$after    = $next;
 			$settled += count( $seen ) + count( $marked );
 			// The next slice starts over with what is left, so this one must have settled more than it has to look at again.
-			if ( $settled > count( $gone ) && $this->budget_spent( $run['started_at'] ) ) {
+			if ( $settled > count( $gone ) + $left && $this->budget_spent( $run['started_at'] ) ) {
 				return $this->enqueue_again( $run );
+			}
+			// Files the server cannot tell about must not keep this slice going for ever. The next scan asks again.
+			if ( $left > 0 && $this->budget_spent( $run['started_at'] ) ) {
+				return null;
 			}
 		}
 		if ( array() === $gone ) {
@@ -293,6 +312,16 @@ final class Free_Library_Source_Reconciliation_Job_Handler implements Free_Libra
 		}
 		$written = $this->ask( $this->store, 'mark_absent', $run['scan_ref'], $gone );
 		return 'ok' === $written['state'] ? null : $this->refused( $written );
+	}
+
+	/**
+	 * End a slice because another server's folder does not answer.
+	 *
+	 * @param string $answer `unreachable`, `missing` or `refused`.
+	 * @return array<string,mixed> Handler result.
+	 */
+	private function not_answering( string $answer ): array {
+		return 'unreachable' === $answer ? $this->retry_later( 'source_unreachable' ) : $this->fail_result( 'source_' . $answer );
 	}
 
 	/**
@@ -401,6 +430,8 @@ final class Free_Library_Source_Reconciliation_Job_Handler implements Free_Libra
 	 * for a published one. A file that may be another book or cannot be opened
 	 * is held for every item. A held file is decided again each time, so one
 	 * that has its accepted content back is held no longer (ADR-0183, decision 7).
+	 * A file that was only touched is accepted as it is, so that a reader's
+	 * request need not read all of it to find out.
 	 *
 	 * @param array<string,mixed> $run  This run.
 	 * @param array<string,mixed> $link Link as changed_links() gives it.
@@ -427,7 +458,7 @@ final class Free_Library_Source_Reconciliation_Job_Handler implements Free_Libra
 					'reason_code' => 'accepted',
 				);
 			}
-		} elseif ( ! $accept ) {
+		} elseif ( ! $accept && ! $link['as_accepted'] ) {
 			return $this->ask( $this->link_store, 'hold', $command + array( 'scan_id' => $run['scan_id'] ) );
 		}
 		// Somebody may publish the item at this moment, and then its content is for a person to accept.

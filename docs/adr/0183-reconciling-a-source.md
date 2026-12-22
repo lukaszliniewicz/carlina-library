@@ -42,7 +42,8 @@ a moved file belongs to, never what a reader is served.
    content, so that publishing at that moment is not missed. It is held for every item when the file may be another book (the format
    differs from the version's, or the item and the file both carry an ISBN, or both a DOI, and none agrees) and when it
    cannot be opened, as while it is still being copied. A held file is decided again after each scan: with its accepted
-   content back, or once nothing speaks against it for a draft, it is held no longer. A copied-in version is never held,
+   content back, or once nothing speaks against it for a draft, it is held no longer. A file that was only touched is
+   accepted as it is, so that readers' requests need not compare it again. A copied-in version is never held,
    since the Library has its own bytes.
 8. Links that are gone or held are listed with their items. A held one can be accepted by a person who may manage
    sources and edit the item. A missing version is removed in the item editor, by a person.

@@ -23,7 +23,8 @@ command-line PHP that a web request often cannot find.
    is not used for scanned sources and stays as it is until its disposition is decided.
 2. **What waits for analysis** is worked out from the rows: an available object without a row for its current
    observation revision and the current analyser version. Raising the analyser version therefore analyses everything
-   again, and a scan needs no entry for an unchanged object that is still waiting.
+   again, and a scan needs no entry for an unchanged object that is still waiting. PDFs that were read while Poppler was
+   missing wait again once it is there.
 3. **Fingerprints** are XXH128: one over the size and three 64 KiB samples, one over the whole file. A full hash that
    takes longer than 60 seconds is given up, and the file keeps its sample fingerprint. Hashes identify content for this
    site's own bookkeeping and are no protection against forgery; no route, log or page shows them.
@@ -69,6 +70,5 @@ command-line PHP that a web request often cannot find.
   its reason.
 - A file whose permissions are repaired is read again at once when its mode changed, since the mode is part of the stat
   fingerprint. When only its owner changed, three failed attempts leave it alone until it is analysed again on request.
-- Installing Poppler later does not by itself revisit PDFs already recorded without metadata. The review screen's
-  "analyse again" action is the place for that.
+- Installing Poppler does not start a scan. The next one reads the PDFs that were recorded without metadata.
 - Remote sources will analyse a downloaded copy through the same readers.

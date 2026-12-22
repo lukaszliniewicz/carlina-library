@@ -1,6 +1,6 @@
 <?php
 /**
- * Bounded server-folder discovery slice handler for the durable job runner.
+ * Bounded discovery slice handler for the durable job runner.
  *
  * One invocation continues from the scan session's current cursor, applies
  * bounded enumerator pages until the cursor completes or the slice budget is
@@ -19,12 +19,6 @@ if ( ! interface_exists( 'Free_Library_Durable_Job_Handler', false ) ) {
 }
 if ( ! trait_exists( 'Free_Library_Source_Job', false ) ) {
 	require_once __DIR__ . '/trait-free-library-source-job.php';
-}
-if ( ! class_exists( 'Free_Library_Local_Mount_Source', false ) ) {
-	require_once __DIR__ . '/class-free-library-local-mount-source.php';
-}
-if ( ! class_exists( 'Free_Library_Local_Mount_Scan_Enumerator', false ) ) {
-	require_once __DIR__ . '/class-free-library-local-mount-scan-enumerator.php';
 }
 if ( ! class_exists( 'Free_Library_Source_Analysis_Job_Handler', false ) ) {
 	require_once __DIR__ . '/class-free-library-source-analysis-job-handler.php';
@@ -55,20 +49,20 @@ final class Free_Library_Source_Discovery_Job_Handler implements Free_Library_Du
 	/**
 	 * Capture the explicit discovery ports and slice budget.
 	 *
-	 * @param callable      $roots_reader        Returns the roots reader. Called when a slice runs, since reading the roots touches the file system.
-	 * @param object        $source_registry    Source registry exposing read_configuration().
-	 * @param object        $scan_store         Protected scan store.
-	 * @param callable      $enqueue            Callable enqueueing one durable job command.
-	 * @param callable|null $clock              Clock returning Unix seconds.
-	 * @param callable|null $memory_usage       Memory-usage port returning bytes.
-	 * @param int|null      $memory_budget_bytes Memory budget in bytes.
+	 * @param Free_Library_Source_Opener $opener Opens a source's files.
+	 * @param object                     $source_registry    Source registry exposing read_configuration().
+	 * @param object                     $scan_store         Protected scan store.
+	 * @param callable                   $enqueue            Callable enqueueing one durable job command.
+	 * @param callable|null              $clock              Clock returning Unix seconds.
+	 * @param callable|null              $memory_usage       Memory-usage port returning bytes.
+	 * @param int|null                   $memory_budget_bytes Memory budget in bytes.
 	 * @throws InvalidArgumentException When a dependency or budget is invalid.
 	 */
-	public function __construct( callable $roots_reader, object $source_registry, object $scan_store, callable $enqueue, ?callable $clock = null, ?callable $memory_usage = null, ?int $memory_budget_bytes = null ) {
+	public function __construct( Free_Library_Source_Opener $opener, object $source_registry, object $scan_store, callable $enqueue, ?callable $clock = null, ?callable $memory_usage = null, ?int $memory_budget_bytes = null ) {
 		if ( ! method_exists( $scan_store, 'inspect_session' ) || ! method_exists( $scan_store, 'load_cursor' ) || ! method_exists( $scan_store, 'complete_session' ) || ! method_exists( $scan_store, 'fail_session' ) ) {
 			throw new InvalidArgumentException( 'Invalid source discovery handler dependency.' );
 		}
-		$this->set_job_ports( $roots_reader, $source_registry, $enqueue, $clock, $memory_usage, $memory_budget_bytes );
+		$this->set_job_ports( $opener, $source_registry, $enqueue, $clock, $memory_usage, $memory_budget_bytes );
 		$this->scan_store = $scan_store;
 	}
 
@@ -179,12 +173,14 @@ final class Free_Library_Source_Discovery_Job_Handler implements Free_Library_Du
 		if ( isset( $context['result'] ) ) {
 			return $context['result'];
 		}
-		$source = new Free_Library_Local_Mount_Source( $source_uuid, $context['label'], true, $generation, $context['mount_alias'], $context['allowlist'], null, array(), $context['folder'] );
-		$ready  = $source->readiness();
-		if ( 'ready' !== ( $ready['state'] ?? null ) ) {
-			return $this->fail_session_and_result( $session, 'root_not_ready' );
+		$answer = $context['files']->answers();
+		if ( 'ready' !== $answer ) {
+			if ( ! $context['remote'] ) {
+				return $this->fail_session_and_result( $session, 'root_not_ready' );
+			}
+			return 'unreachable' === $answer ? $this->retry_later( 'source_unreachable' ) : $this->fail_session_and_result( $session, 'source_' . $answer );
 		}
-		$enumerator = new Free_Library_Local_Mount_Scan_Enumerator( $source_uuid, $generation, $context['mount_alias'], $context['allowlist'], $this->scan_store, array(), $context['folder'] );
+		$enumerator = $context['files']->enumerator( $this->scan_store );
 
 		$started_at = $this->now_seconds();
 		if ( null === $started_at ) {
@@ -264,8 +260,8 @@ final class Free_Library_Source_Discovery_Job_Handler implements Free_Library_Du
 			if ( 'failed' === $state && in_array( $reason, array( 'directory_limit', 'traversal_depth_limit', 'entry_name_limit', 'invalid_request' ), true ) ) {
 				return $this->fail_session_and_result( $session, $reason );
 			}
-			if ( 'unavailable' === $state || in_array( $reason, array( 'transient_failure', 'not_ready' ), true ) ) {
-				return $this->retry_result( $reason );
+			if ( $context['remote'] && 'unavailable' === $state ) {
+				return $this->retry_later( $reason, (int) ( $page['retry_after'] ?? 0 ) );
 			}
 			return $this->retry_result( $reason );
 		}
@@ -408,7 +404,7 @@ final class Free_Library_Source_Discovery_Job_Handler implements Free_Library_Du
 		if ( isset( $context['result'] ) ) {
 			return $context['result'];
 		}
-		$enumerator = new Free_Library_Local_Mount_Scan_Enumerator( $source_uuid, $generation, $context['mount_alias'], $context['allowlist'], $this->scan_store, array(), $context['folder'] );
+		$enumerator = $context['files']->enumerator( $this->scan_store );
 		return null;
 	}
 

@@ -77,15 +77,15 @@ editor removes them.
 
 ## A Nextcloud or WebDAV server you connect
 
-The plugin contains the client that reads a Nextcloud or other WebDAV server as
-a source. **Nothing is sent until an administrator connects a server**, and this
-release has no screen or command that does so.
+A Nextcloud or other WebDAV server can be a source of the library. **Nothing is
+sent until an administrator connects a server**, on the Sources routes or with
+`wp free-library sources add-webdav`.
 
 | Sent to | What starts it | What is sent |
 | --- | --- | --- |
-| The server the administrator types, and no other | Connecting it (Nextcloud Login Flow v2) | The poll token; the account's password is entered in the browser on that server and never passes through the Library |
-| The same server | Reading it | The login name and app password, folder and file paths, byte ranges and change tags, the server's IP address, and `Carlina-Library/<version>` as the user agent. The site's address is not sent |
-| The same server | Disconnecting it | A request to delete the app password |
+| The server the administrator types, and no other | Connecting with Nextcloud's Login Flow v2 | A request to start the login, then the poll token; the account's password is entered in the browser on that server and never passes through the Library |
+| The same server | Connecting it, choosing a folder, reading it | The login name and app password, folder and file paths, byte ranges and change tags, the server's IP address, and `Carlina-Library/<version>` as the user agent. The site's address is not sent |
+| The same server | Giving up a Nextcloud connection, or reconnecting a source | A request to delete the app password that the login made |
 
 Requests require HTTPS and follow no redirects (one, within the same origin,
 when a login starts). A server on a private network must be listed in

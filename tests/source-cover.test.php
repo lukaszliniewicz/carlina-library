@@ -104,6 +104,7 @@ require_once __DIR__ . '/fixtures/source-service-fakes.php';
 require_once __DIR__ . '/fixtures/source-store-fake-wpdb.php';
 $includes = dirname( __DIR__ ) . '/free-library/includes/';
 require_once $includes . 'services/class-free-library-source-cover-service.php';
+require_once __DIR__ . '/fixtures/source-local-opener.php';
 require_once $includes . 'rest-api/class-free-library-rest-source-proposals-controller.php';
 
 function cover_same( mixed $expected, mixed $actual, string $message ): void {
@@ -186,10 +187,12 @@ $service                           = new Free_Library_Source_Cover_Service(
 	$db,
 	'wp_',
 	$registry,
-	static function () use ( &$mount, &$touched ): Free_Library_Source_Roots_Reader {
-		++$touched;
-		return new Free_Library_Source_Roots_Reader( array( 'library' => $mount ), array( 'abspath' => ABSPATH ) );
-	}
+	source_local_opener(
+		static function () use ( &$mount, &$touched ): Free_Library_Source_Roots_Reader {
+			++$touched;
+			return new Free_Library_Source_Roots_Reader( array( 'library' => $mount ), array( 'abspath' => ABSPATH ) );
+		}
+	)
 );
 $row                               = static fn( ?array $cover ): array => array(
 	'source_id' => COVER_SOURCE,

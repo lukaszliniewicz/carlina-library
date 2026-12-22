@@ -26,6 +26,9 @@ if ( ! interface_exists( 'Free_Library_Source_HTTP_Port' ) ) {
 final class Free_Library_WebDAV_Client {
 	/** Largest listing accepted: some hundreds of thousands of entries. */
 	const MAXIMUM_LISTING_BYTES = 268435456;
+	/** Largest listing of a folder with everything below it, about 10,000 entries, and the seconds it may take. */
+	const MAXIMUM_TREE_BYTES   = 8388608;
+	const MAXIMUM_TREE_SECONDS = 20;
 	/** Longest wait a server can ask for, in seconds. */
 	const MAXIMUM_RETRY_AFTER = 3600;
 	/** Wait when a busy server names none, in seconds. */
@@ -83,7 +86,7 @@ final class Free_Library_WebDAV_Client {
 		$entry  = null;
 		$result = $this->propfind(
 			$path,
-			0,
+			'0',
 			static function ( array $found, bool $is_self ) use ( &$entry ): void {
 				if ( $is_self ) {
 					$entry = $found;
@@ -110,11 +113,38 @@ final class Free_Library_WebDAV_Client {
 	 * @return array<string,mixed> `{state: ok, entries, odd}`.
 	 */
 	public function list_folder( string $path, callable $each ): array {
+		return $this->list_to( $path, '1', $each );
+	}
+
+	/**
+	 * Pass every entry below a folder, at any depth, to a callback.
+	 *
+	 * One request in place of one per folder. A server may refuse it, or answer
+	 * for one level only and not say so, and a storage that is away can look like
+	 * an empty folder: only a folder that came with entries has been listed.
+	 *
+	 * @param string   $path Folder.
+	 * @param callable $each As for list_folder().
+	 * @return array<string,mixed> As list_folder(); `malformed` with `too_large` beyond the limit.
+	 */
+	public function list_tree( string $path, callable $each ): array {
+		return $this->list_to( $path, 'infinity', $each );
+	}
+
+	/**
+	 * List a folder to a depth.
+	 *
+	 * @param string         $path Folder.
+	 * @param '1'|'infinity' $depth Depth header.
+	 * @param callable       $each Receiver.
+	 * @return array<string,mixed>
+	 */
+	private function list_to( string $path, string $depth, callable $each ): array {
 		$entries = 0;
 		$folder  = null;
 		$result  = $this->propfind(
 			$path,
-			1,
+			$depth,
 			static function ( array $found, bool $is_self ) use ( $each, &$entries, &$folder ): void {
 				if ( $is_self ) {
 					$folder = $found['is_folder'];
@@ -139,23 +169,23 @@ final class Free_Library_WebDAV_Client {
 	}
 
 	/**
-	 * Read bytes of the version of a file that has the given ETag.
+	 * Read bytes of the version of a file that has the given ETag, or of any version.
 	 *
 	 * Nothing is passed to the callback unless the whole range arrived as asked.
 	 *
-	 * @param string   $path File.
-	 * @param int      $offset First byte.
-	 * @param int      $length Number of bytes, within the file.
-	 * @param string   $etag Strong ETag as the server sent it.
-	 * @param callable $write Receives the bytes in pieces.
-	 * @return array<string,mixed> `{state: ok, bytes}`.
+	 * @param string      $path File.
+	 * @param int         $offset First byte.
+	 * @param int         $length Number of bytes, within the file.
+	 * @param string|null $etag Strong ETag as the server sent it, or null to learn it with the bytes.
+	 * @param callable    $write Receives the bytes in pieces.
+	 * @return array<string,mixed> `{state: ok, bytes, etag}`.
 	 */
-	public function read_range( string $path, int $offset, int $length, string $etag, callable $write ): array {
+	public function read_range( string $path, int $offset, int $length, ?string $etag, callable $write ): array {
 		if ( ! $this->valid_path( $path ) || '' === $path || $offset < 0 || $length < 1 || $length > PHP_INT_MAX - $offset ) {
 			return $this->result( 'malformed', 'invalid_request' );
 		}
 		// If-Match compares strongly (RFC 9110, 13.1.1), so a weak tag can condition nothing.
-		if ( 1 !== preg_match( '/\A"[\x21\x23-\x7e\x80-\xff]*"\z/', $etag ) ) {
+		if ( null !== $etag && ! self::strong( $etag ) ) {
 			return $this->result( 'malformed', 'weak_etag' );
 		}
 		// sabre/dav reads a last byte of 0 as "to the end", so the first byte alone is asked for with the second.
@@ -172,9 +202,8 @@ final class Free_Library_WebDAV_Client {
 					'headers'   => array(
 						'Authorization'   => $this->authorization,
 						'Range'           => 'bytes=' . $offset . '-' . ( $offset + $asked - 1 ),
-						'If-Match'        => $etag,
 						'Accept-Encoding' => 'identity',
-					),
+					) + ( null === $etag ? array() : array( 'If-Match' => $etag ) ),
 					'timeout'   => 60,
 					'max_bytes' => max( $asked, 65536 ),
 					'to_file'   => $file,
@@ -201,8 +230,11 @@ final class Free_Library_WebDAV_Client {
 			if ( null === $sent ) {
 				return $this->result( 'malformed', 'no_etag' );
 			}
-			if ( $sent !== $etag ) {
+			if ( null !== $etag && $sent !== $etag ) {
 				return $this->result( 'changed', 'etag' );
+			}
+			if ( ! self::strong( $sent ) ) {
+				return $this->result( 'malformed', 'weak_etag' );
 			}
 			$got = $asked;
 			if ( 1 !== preg_match( '/\Abytes (\d+)-(\d+)\/(\d+|\*)\z/', $answer['headers']['content-range'] ?? '', $range ) || (string) $offset !== $range[1] ) {
@@ -236,6 +268,7 @@ final class Free_Library_WebDAV_Client {
 			return 0 === $left ? array(
 				'state' => 'ok',
 				'bytes' => $length,
+				'etag'  => $sent,
 			) : $this->result( 'unreachable', 'temporary_file' );
 		} finally {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Removes our own temporary file.
@@ -262,7 +295,7 @@ final class Free_Library_WebDAV_Client {
 		};
 		$result  = $this->propfind(
 			'',
-			1,
+			'1',
 			static function ( array $found, bool $is_self ) use ( &$self, &$first, &$folders, $find ): void {
 				if ( $is_self ) {
 					$self = $found;
@@ -325,33 +358,34 @@ final class Free_Library_WebDAV_Client {
 	 * Run one PROPFIND and pass each entry to a callback with whether it is the resource asked for.
 	 *
 	 * @param string   $path Relative path.
-	 * @param int      $depth 0 or 1.
+	 * @param string   $depth `0`, `1` or `infinity`.
 	 * @param callable $each Receiver.
 	 * @return array<string,mixed> `{state: ok, odd}`.
 	 */
-	private function propfind( string $path, int $depth, callable $each ): array {
+	private function propfind( string $path, string $depth, callable $each ): array {
 		if ( ! $this->valid_path( $path ) ) {
 			return $this->result( 'malformed', 'invalid_path' );
 		}
+		$deep = 'infinity' === $depth;
 		$file = $this->temporary_file();
 		if ( null === $file ) {
 			return $this->result( 'unreachable', 'temporary_file' );
 		}
 		try {
 			// Apache redirects a folder asked for without the slash at its end. Only a stat may not know that it is one.
-			foreach ( 0 === $depth && '' !== $path ? array( '', '/' ) : array( '' === $path ? '' : '/' ) as $slash ) {
+			foreach ( '0' === $depth && '' !== $path ? array( '', '/' ) : array( '' === $path ? '' : '/' ) as $slash ) {
 				$answer = $this->http->request(
 					'PROPFIND',
 					$this->url( $path ) . $slash,
 					array(
 						'headers'   => array(
 							'Authorization' => $this->authorization,
-							'Depth'         => (string) $depth,
+							'Depth'         => $depth,
 							'Content-Type'  => 'application/xml; charset=utf-8',
 						),
 						'body'      => self::PROPERTIES,
-						'timeout'   => 120,
-						'max_bytes' => self::MAXIMUM_LISTING_BYTES,
+						'timeout'   => $deep ? self::MAXIMUM_TREE_SECONDS : 120,
+						'max_bytes' => $deep ? self::MAXIMUM_TREE_BYTES : self::MAXIMUM_LISTING_BYTES,
 						'to_file'   => $file,
 					)
 				);
@@ -365,7 +399,7 @@ final class Free_Library_WebDAV_Client {
 			if ( 207 !== $answer['status'] ) {
 				return $this->status_result( $answer );
 			}
-			return $this->read_multistatus( $file, $path, $each );
+			return $this->read_multistatus( $file, $path, $deep, $each );
 		} finally {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Removes our own temporary file.
 			unlink( $file );
@@ -380,10 +414,11 @@ final class Free_Library_WebDAV_Client {
 	 *
 	 * @param string   $file Body.
 	 * @param string   $path Path asked for.
+	 * @param bool     $deep Whether everything below it was asked for.
 	 * @param callable $each Receiver.
 	 * @return array<string,mixed> `{state: ok, odd}`.
 	 */
-	private function read_multistatus( string $file, string $path, callable $each ): array {
+	private function read_multistatus( string $file, string $path, bool $deep, callable $each ): array {
 		if ( ! class_exists( 'XMLReader' ) || ! class_exists( 'DOMDocument' ) ) {
 			return $this->result( 'malformed', 'no_xml' );
 		}
@@ -424,7 +459,7 @@ final class Free_Library_WebDAV_Client {
 				if ( ! $node instanceof DOMElement ) {
 					return $this->result( 'malformed' );
 				}
-				$found = $this->entry( $node, $folder, $path );
+				$found = $this->entry( $node, $folder, $path, $deep );
 				if ( null === $found ) {
 					++$odd;
 				} else {
@@ -448,14 +483,15 @@ final class Free_Library_WebDAV_Client {
 	}
 
 	/**
-	 * Make an entry of one response element, if its href is the resource or lies directly in it.
+	 * Make an entry of one response element, if its href is the resource or lies in it.
 	 *
 	 * @param DOMElement        $response Response element.
 	 * @param array<int,string> $folder Decoded segments of the path asked for, from the origin.
 	 * @param string            $path Relative path asked for.
+	 * @param bool              $deep Whether it may lie at any depth, or directly in the resource only.
 	 * @return array{0:array<string,mixed>,1:bool}|null Entry and whether it is the resource asked for.
 	 */
-	private function entry( DOMElement $response, array $folder, string $path ): ?array {
+	private function entry( DOMElement $response, array $folder, string $path, bool $deep ): ?array {
 		$href  = null;
 		$props = array();
 		$found = false;
@@ -495,15 +531,18 @@ final class Free_Library_WebDAV_Client {
 		}
 		$segments = array_map( 'rawurldecode', $this->segments( $href ) );
 		$count    = count( $folder );
-		if ( array_slice( $segments, 0, $count ) !== $folder || count( $segments ) > $count + 1 ) {
+		if ( array_slice( $segments, 0, $count ) !== $folder || ( ! $deep && count( $segments ) > $count + 1 ) ) {
 			return null;
 		}
 		$is_self = count( $segments ) === $count;
-		$name    = $is_self ? (string) ( '' === $path ? '' : $folder[ $count - 1 ] ) : $segments[ $count ];
-		// A name that is not UTF-8 cannot be part of a path.
-		if ( ! $is_self && ( '' === $name || '.' === $name || '..' === $name || str_contains( $name, '/' ) || 1 === preg_match( '/[\x00-\x1f\x7f]/', $name ) || 1 !== preg_match( '//u', $name ) ) ) {
-			return null;
+		$below   = array_slice( $segments, $count );
+		foreach ( $below as $name ) {
+			// A name that is not UTF-8 cannot be part of a path.
+			if ( '' === $name || '.' === $name || '..' === $name || str_contains( $name, '/' ) || 1 === preg_match( '/[\x00-\x1f\x7f]/', $name ) || 1 !== preg_match( '//u', $name ) ) {
+				return null;
+			}
 		}
+		$name = (string) ( $is_self ? ( '' === $path ? '' : $folder[ $count - 1 ] ) : end( $below ) );
 
 		$type      = $props['{DAV:}resourcetype'] ?? null;
 		$is_folder = false;
@@ -519,7 +558,7 @@ final class Free_Library_WebDAV_Client {
 
 		return array(
 			array(
-				'path'        => $is_self ? $path : ( '' === $path ? $name : $path . '/' . $name ),
+				'path'        => trim( $path . '/' . implode( '/', $below ), '/' ),
 				'name'        => $name,
 				'is_folder'   => $is_folder,
 				'size'        => null !== $size && 1 === preg_match( '/\A\d{1,18}\z/', $size ) ? (int) $size : null,
@@ -607,6 +646,15 @@ final class Free_Library_WebDAV_Client {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_tempnam -- wp_tempnam() is only loaded in wp-admin.
 		$file = tempnam( function_exists( 'get_temp_dir' ) ? get_temp_dir() : sys_get_temp_dir(), 'cl-dav' );
 		return false === $file ? null : $file;
+	}
+
+	/**
+	 * Whether an ETag stands for exactly these bytes.
+	 *
+	 * @param string $etag ETag as the server sent it.
+	 */
+	private static function strong( string $etag ): bool {
+		return 1 === preg_match( '/\A"[\x21\x23-\x7e\x80-\xff]*"\z/', $etag );
 	}
 
 	/**

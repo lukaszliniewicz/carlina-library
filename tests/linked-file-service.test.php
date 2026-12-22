@@ -61,8 +61,11 @@ function linked_read( Linked_Fixture $fixture ): array {
 	$opened = $fixture->service()->open( $fixture->version() );
 	$bytes  = null;
 	if ( 'ok' === $opened['state'] ) {
-		$bytes = stream_get_contents( $opened['handle'] );
-		fclose( $opened['handle'] );
+		$opened['file']->ready( 0, $opened['size'] );
+		for ( $bytes = ''; '' !== ( $piece = $opened['file']->piece() ); ) {
+			$bytes .= $piece;
+		}
+		$opened['file']->close();
 	}
 	return array( $opened['state'], $bytes, $opened['size'] );
 }

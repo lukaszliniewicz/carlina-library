@@ -3,8 +3,9 @@
  * Versions whose file stays in its source.
  *
  * A `source_object` version stores the UUID of its source link. This service
- * finds the file through that link, decides whether it may be served and opens
- * it. No answer carries a path, a locator or a root alias.
+ * finds the file through that link, in a folder on this server or on a WebDAV
+ * server, decides whether it may be served and opens it. No answer carries a
+ * path, a locator or a root alias.
  *
  * @package FreeLibrary
  */
@@ -19,6 +20,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Free_Library_Linked_File_Service {
 	/** How long a content comparison is remembered. */
 	const VERDICT_SECONDS = 86400;
+	/** How long what a WebDAV server said of a file is taken as true; every range is still conditional. */
+	const LOOK_SECONDS = 300;
 	/** How long a verified source schema is trusted while its marker does not move. */
 	const SCHEMA_SECONDS = 300;
 
@@ -33,7 +36,10 @@ final class Free_Library_Linked_File_Service {
 	 * Capture optional precomposed ports.
 	 *
 	 * Keys: link_store, source_registry, roots_reader (objects); item (callable
-	 * from an item id to its `status` and `visibility`, or null).
+	 * from an item id to its `status` and `visibility`, or null); webdav_client
+	 * (callable like Free_Library_Source_Composition::webdav_client() without
+	 * the registry); source_files (callable from a source and its configuration
+	 * to its Free_Library_Source_Files, or null).
 	 *
 	 * @param array<string,mixed> $ports Port overrides.
 	 */
@@ -52,82 +58,91 @@ final class Free_Library_Linked_File_Service {
 				require_once $core . $file;
 			}
 		}
+		require_once __DIR__ . '/class-free-library-open-handle.php';
 	}
 
 	/**
 	 * Say what a request for a version's file would be answered with.
 	 *
 	 * @param object $version Version row.
-	 * @return array{state:'ok'|'changed'|'missing'|'unavailable',size:int|null,key:string} `key` changes whenever the served bytes may differ.
+	 * @return array{state:'ok'|'changed'|'missing'|'unavailable',size:int|null,key:string,retry_after:int} `key` changes
+	 *         whenever the served bytes may differ; `retry_after` is the wait a busy source asked for, else 0.
 	 */
 	public function inspect( object $version ): array {
 		$found = $this->find( $version );
 		return 'ok' === $found['state']
 			? array(
-				'state' => 'ok',
-				'size'  => $found['size'],
-				'key'   => $found['key'],
+				'state'       => 'ok',
+				'size'        => $found['size'],
+				'key'         => $found['key'],
+				'retry_after' => 0,
 			)
 			: array(
-				'state' => $found['state'],
-				'size'  => null,
-				'key'   => '',
+				'state'       => $found['state'],
+				'size'        => null,
+				'key'         => '',
+				'retry_after' => $found['retry_after'] ?? 0,
 			);
 	}
 
 	/**
-	 * Open a version's file for reading. The caller closes the handle.
+	 * Open a version's file for sending. The caller closes it.
 	 *
 	 * @param object $version Version row.
-	 * @return array{state:'ok',handle:resource,size:int}|array{state:'changed'|'missing'|'unavailable',handle:null,size:null}
+	 * @return array{state:'ok',file:Free_Library_Open_File,size:int,retry_after:int}|array{state:'changed'|'missing'|'unavailable',file:null,size:null,retry_after:int}
 	 */
 	public function open( object $version ): array {
 		$found = $this->find( $version );
 		if ( 'ok' === $found['state'] ) {
-			// Without n (non-blocking), a named pipe swapped in since the check would hold the open for ever.
-			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- A file may vanish at any moment, and warnings would disclose its path.
-			$handle = @fopen( $found['path'], 'rbn' );
-			if ( false !== $handle ) {
-				// The bytes must come from the very file that was checked, not from whatever now has its name.
-				if ( self::same_file( fstat( $handle ), $found['stat'] ) ) {
-					return array(
-						'state'  => 'ok',
-						'handle' => $handle,
-						'size'   => $found['size'],
-					);
-				}
-				fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Close the read-only source handle.
+			$file = $found['open']();
+			if ( null !== $file ) {
+				return array(
+					'state'       => 'ok',
+					'file'        => $file,
+					'size'        => $file->size(),
+					'retry_after' => 0,
+				);
 			}
 			$found = array( 'state' => 'unavailable' );
 		}
 		return array(
-			'state'  => $found['state'],
-			'handle' => null,
-			'size'   => null,
+			'state'       => $found['state'],
+			'file'        => null,
+			'size'        => null,
+			'retry_after' => $found['retry_after'] ?? 0,
 		);
 	}
 
 	/**
 	 * The refusal for a state other than `ok`.
 	 *
-	 * @param string $state State from inspect() or open().
+	 * @param string $state       State from inspect() or open().
+	 * @param int    $retry_after Wait a busy source asked for, in seconds.
 	 * @return WP_Error
 	 */
-	public static function refusal( string $state ): WP_Error {
+	public static function refusal( string $state, int $retry_after = 0 ): WP_Error {
 		if ( 'changed' === $state ) {
 			return new WP_Error( 'library_file_changed', __( 'This file has changed since it was added and is waiting for review.', 'free-library' ), array( 'status' => 409 ) );
 		}
 		if ( 'missing' === $state ) {
-			return new WP_Error( 'library_file_missing', __( 'This file is no longer in its folder on the server.', 'free-library' ), array( 'status' => 404 ) );
+			return new WP_Error( 'library_file_missing', __( 'This file is no longer in the folder it was added from.', 'free-library' ), array( 'status' => 404 ) );
 		}
-		return new WP_Error( 'library_file_unavailable', __( 'This file is not available right now.', 'free-library' ), array( 'status' => 503 ) );
+		$data = array( 'status' => 503 );
+		if ( $retry_after > 0 ) {
+			$data['retry_after'] = $retry_after;
+			// A WP_Error cannot carry headers, and this one is kept when the response is sent.
+			if ( ! headers_sent() ) {
+				header( 'Retry-After: ' . $retry_after );
+			}
+		}
+		return new WP_Error( 'library_file_unavailable', __( 'This file is not available right now.', 'free-library' ), $data );
 	}
 
 	/**
-	 * Resolve a version to a contained file whose content may be served.
+	 * Resolve a version to a file whose content may be served.
 	 *
 	 * @param object $version Version row.
-	 * @return array{state:'ok',path:string,stat:array<array-key,mixed>,size:int,key:string}|array{state:'changed'|'missing'|'unavailable'}
+	 * @return array{state:'ok',size:int,key:string,open:Closure,etag?:string}|array{state:'changed'|'missing'|'unavailable',retry_after?:int}
 	 */
 	private function find( object $version ): array {
 		try {
@@ -141,7 +156,7 @@ final class Free_Library_Linked_File_Service {
 	 * Follow the link to the file and judge what is there.
 	 *
 	 * @param object $version Version row.
-	 * @return array{state:'ok',path:string,stat:array<array-key,mixed>,size:int,key:string}|array{state:'changed'|'missing'|'unavailable'}
+	 * @return array{state:'ok',size:int,key:string,open:Closure,etag?:string}|array{state:'changed'|'missing'|'unavailable',retry_after?:int}
 	 */
 	private function locate( object $version ): array {
 		$unavailable = array( 'state' => 'unavailable' );
@@ -164,14 +179,21 @@ final class Free_Library_Linked_File_Service {
 				'source_id'      => $read['source_uuid'],
 			)
 		);
-		$alias  = $source['configuration']['mount_alias'] ?? null;
 		$folder = $source['configuration']['folder'] ?? null;
-		if ( 'ok' !== ( $source['state'] ?? null ) || 'local_mount' !== ( $source['source']['source_type'] ?? null ) || ! is_string( $alias ) || ( null !== $folder && ! is_string( $folder ) ) ) {
+		if ( 'ok' !== ( $source['state'] ?? null ) || ( null !== $folder && ! is_string( $folder ) ) ) {
 			return $unavailable;
 		}
 		$locator = $read['locator'];
 		// The configuration may have narrowed since the file was found.
 		if ( null !== $folder && 0 !== strpos( $locator, $folder . '/' ) ) {
+			return $unavailable;
+		}
+		$type = $source['source']['source_type'] ?? null;
+		if ( 'webdav' === $type ) {
+			return $this->locate_webdav( $version, $link, $source, $read['source_uuid'], $locator );
+		}
+		$alias = $source['configuration']['mount_alias'] ?? null;
+		if ( 'local_mount' !== $type || ! is_string( $alias ) ) {
 			return $unavailable;
 		}
 
@@ -192,21 +214,153 @@ final class Free_Library_Linked_File_Service {
 		}
 		$accepted = $link['accepted_evidence'];
 		if ( $stat['size'] !== $accepted['size_bytes'] || $fingerprint !== $accepted['etag_fingerprint'] ) {
-			$same = $this->content_matches( $allowlist, $alias, $locator, $link, $stat['size'], $fingerprint );
-			if ( null === $same ) {
+			$verdict = $this->compare(
+				$link,
+				$stat['size'],
+				$fingerprint,
+				static fn(): array => ( new Free_Library_Source_File_Reader( $allowlist ) )->read( $alias, $locator, $stat['size'], $fingerprint )
+			);
+			if ( 'same' !== $verdict && 'different' !== $verdict ) {
 				return $unavailable;
 			}
-			if ( ! $same && $this->published( (int) ( $version->item_id ?? 0 ) ) ) {
+			if ( 'different' === $verdict && $this->published( (int) ( $version->item_id ?? 0 ) ) ) {
 				return array( 'state' => 'changed' );
 			}
 		}
 
+		$path = $resolved['path'];
 		return array(
 			'state' => 'ok',
-			'path'  => $resolved['path'],
-			'stat'  => $stat,
 			'size'  => $stat['size'],
-			'key'   => hash( 'sha256', $link['link_uuid'] . "\n" . $link['revision'] . "\n" . $fingerprint ),
+			'key'   => self::content_key( $link, $fingerprint ),
+			'open'  => static fn(): ?Free_Library_Open_File => self::open_path( $path, $stat ),
+		);
+	}
+
+	/**
+	 * Judge a file on a WebDAV server.
+	 *
+	 * What the server said is remembered for a few minutes, so that a range
+	 * costs one request; whether the item is published is asked every time.
+	 *
+	 * @param object              $version     Version row.
+	 * @param array<string,mixed> $link        Link record.
+	 * @param array<string,mixed> $source      The registry's answer for the source.
+	 * @param string              $source_uuid Source UUID.
+	 * @param string              $locator     File.
+	 * @return array{state:'ok',size:int,key:string,open:Closure,etag:string}|array{state:'changed'|'missing'|'unavailable',retry_after?:int}
+	 */
+	private function locate_webdav( object $version, array $link, array $source, string $source_uuid, string $locator ): array {
+		$configuration = $source['configuration'];
+		$memory        = 'free_library_linked_dav_' . substr( hash( 'sha256', $link['link_uuid'] . "\n" . $link['revision'] . "\n" . $source['source']['configuration_generation'] ), 0, 40 );
+		$seen          = get_transient( $memory );
+		if ( ! is_array( $seen ) ) {
+			$seen = $this->look_at_webdav( $link, $source, $source_uuid, $locator );
+			if ( 'unavailable' === $seen['state'] ) {
+				return $seen;
+			}
+			set_transient( $memory, $seen, self::LOOK_SECONDS );
+		}
+		if ( 'missing' === $seen['state'] ) {
+			return array( 'state' => 'missing' );
+		}
+		if ( 'same' !== $seen['verdict'] && $this->published( (int) ( $version->item_id ?? 0 ) ) ) {
+			return array( 'state' => 'different' === $seen['verdict'] ? 'changed' : 'unavailable' );
+		}
+
+		return array(
+			'state' => 'ok',
+			'size'  => $seen['size'],
+			'etag'  => $seen['etag'],
+			'key'   => self::content_key( $link, $seen['fingerprint'] ),
+			'open'  => function () use ( $version, $memory, $seen, $source_uuid, $configuration, $locator ): ?Free_Library_Open_File {
+				$client = $this->webdav_client( $source_uuid, $configuration );
+				if ( null === $client ) {
+					return null;
+				}
+				require_once __DIR__ . '/class-free-library-open-webdav-file.php';
+				return new Free_Library_Open_WebDAV_File(
+					$client,
+					$locator,
+					$seen['etag'],
+					$seen['size'],
+					function () use ( $version, $memory ): array {
+						delete_transient( $memory );
+						return $this->find( $version );
+					}
+				);
+			},
+		);
+	}
+
+	/**
+	 * Ask a WebDAV server about a file and, if it moved, compare its content.
+	 *
+	 * @param array<string,mixed> $link        Link record.
+	 * @param array<string,mixed> $source      The registry's answer for the source.
+	 * @param string              $source_uuid Source UUID.
+	 * @param string              $locator     File.
+	 * @return array{state:'found',etag:string,size:int,fingerprint:string,verdict:string}|array{state:'missing'}|array{state:'unavailable',retry_after?:int}
+	 *         Only the first two are worth remembering.
+	 */
+	private function look_at_webdav( array $link, array $source, string $source_uuid, string $locator ): array {
+		$unavailable = array( 'state' => 'unavailable' );
+		$client      = $this->webdav_client( $source_uuid, $source['configuration'] );
+		if ( null === $client ) {
+			return $unavailable;
+		}
+		$stat = $client->stat( $locator );
+		if ( 'not_found' === $stat['state'] ) {
+			// Missing only when the source's folder itself still answers.
+			$folder = $client->stat( $source['configuration']['folder'] ?? '' );
+			return 'ok' === $folder['state'] && $folder['entry']['is_folder'] ? array( 'state' => 'missing' ) : $unavailable;
+		}
+		if ( 'ok' !== $stat['state'] ) {
+			return isset( $stat['retry_after'] ) ? $unavailable + array( 'retry_after' => $stat['retry_after'] ) : $unavailable;
+		}
+		$entry = $stat['entry'];
+		$etag  = $entry['etag'];
+		$size  = $entry['size'];
+		// Without a strong ETag no range can be tied to what was judged.
+		if ( $entry['is_folder'] || null === $size || null === $etag || ! str_starts_with( $etag, '"' ) ) {
+			return $unavailable;
+		}
+		if ( ! class_exists( 'Free_Library_WebDAV_Source_Files', false ) ) {
+			require_once dirname( __DIR__ ) . '/core/class-free-library-webdav-source-files.php';
+		}
+		$fingerprint = Free_Library_WebDAV_Source_Files::fingerprint( $entry );
+
+		$verdict  = 'same';
+		$accepted = $link['accepted_evidence'];
+		if ( $size !== $accepted['size_bytes'] || $fingerprint !== $accepted['etag_fingerprint'] ) {
+			$verdict = $this->compare(
+				$link,
+				$size,
+				$fingerprint,
+				function () use ( $source, $locator, $size, $fingerprint ): array {
+					$files = $this->source_files( $source['source'], $source['configuration'] );
+					if ( null === $files ) {
+						return array( 'state' => 'read_failed' );
+					}
+					try {
+						return $files->read( $locator, $size, $fingerprint );
+					} finally {
+						$files->release();
+					}
+				}
+			);
+			// The server may answer better in a moment; that is no judgement of the file.
+			if ( in_array( $verdict, array( 'unreachable', 'changed', 'vanished' ), true ) ) {
+				return $unavailable;
+			}
+		}
+
+		return array(
+			'state'       => 'found',
+			'etag'        => $etag,
+			'size'        => $size,
+			'fingerprint' => $fingerprint,
+			'verdict'     => $verdict,
 		);
 	}
 
@@ -214,19 +368,17 @@ final class Free_Library_Linked_File_Service {
 	 * Compare a touched or replaced file with the accepted content. A PDF
 	 * viewer sends many range requests, so the answer is remembered.
 	 *
-	 * @param Free_Library_Local_Mount_Allowlist $allowlist   Containment boundary.
-	 * @param string                             $alias       Root alias.
-	 * @param string                             $locator     Root-relative file locator.
-	 * @param array<string,mixed>                $link        Link record.
-	 * @param int                                $size        Current size.
-	 * @param string                             $fingerprint Current stat fingerprint.
-	 * @return bool|null Null when the content could not be judged.
+	 * @param array<string,mixed> $link        Link record.
+	 * @param int                 $size        Current size.
+	 * @param string              $fingerprint Current fingerprint.
+	 * @param callable            $read        Reads the current file, as Free_Library_Source_Files::read() answers.
+	 * @return string `same` or `different`; else why there is no judgement: the state of the read, or `read_failed`.
 	 */
-	private function content_matches( Free_Library_Local_Mount_Allowlist $allowlist, string $alias, string $locator, array $link, int $size, string $fingerprint ): ?bool {
-		$key    = 'free_library_linked_' . substr( hash( 'sha256', $link['link_uuid'] . "\n" . $link['revision'] . "\n" . $fingerprint ), 0, 40 );
+	private function compare( array $link, int $size, string $fingerprint, callable $read ): string {
+		$key    = 'free_library_linked_' . substr( self::content_key( $link, $fingerprint ), 0, 40 );
 		$cached = get_transient( $key );
 		if ( 'same' === $cached || 'different' === $cached ) {
-			return 'same' === $cached;
+			return $cached;
 		}
 		$accepted = $link['accepted_evidence'];
 		if ( $size !== $accepted['size_bytes'] ) {
@@ -234,23 +386,85 @@ final class Free_Library_Linked_File_Service {
 		} else {
 			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Some hosts forbid it; the reader bounds the hash itself.
 			@set_time_limit( Free_Library_Source_File_Reader::HASH_SECONDS + 30 );
-			$read = ( new Free_Library_Source_File_Reader( $allowlist ) )->read( $alias, $locator, $size, $fingerprint );
+			$now = $read();
+			if ( 'ok' !== $now['state'] ) {
+				return $now['state'];
+			}
 			// A file too large to hash in time cannot be judged against a full hash.
-			if ( 'ok' !== $read['state'] || ( null !== $accepted['full_hash'] && null === $read['full_hash'] ) ) {
-				return null;
+			if ( null !== $accepted['full_hash'] && null === $now['full_hash'] ) {
+				return 'read_failed';
 			}
 			$same = Free_Library_Source_Link_Store::same_content(
 				array(
-					'size_bytes'         => $read['size'],
-					'full_hash'          => $read['full_hash'],
-					'sample_fingerprint' => $read['sample_fingerprint'],
+					'size_bytes'         => $now['size'],
+					'full_hash'          => $now['full_hash'],
+					'sample_fingerprint' => $now['sample_fingerprint'],
 				),
 				$accepted
 			);
 		}
-		set_transient( $key, $same ? 'same' : 'different', self::VERDICT_SECONDS );
+		$verdict = $same ? 'same' : 'different';
+		set_transient( $key, $verdict, self::VERDICT_SECONDS );
 
-		return $same;
+		return $verdict;
+	}
+
+	/**
+	 * A name for what a link serves now.
+	 *
+	 * @param array<string,mixed> $link        Link record.
+	 * @param string              $fingerprint Current fingerprint.
+	 */
+	private static function content_key( array $link, string $fingerprint ): string {
+		return hash( 'sha256', $link['link_uuid'] . "\n" . $link['revision'] . "\n" . $fingerprint );
+	}
+
+	/**
+	 * Open the file that was checked, and no other.
+	 *
+	 * @param string                 $path Checked path.
+	 * @param array<array-key,mixed> $stat Its stat then.
+	 */
+	private static function open_path( string $path, array $stat ): ?Free_Library_Open_File {
+		// Without n (non-blocking), a named pipe swapped in since the check would hold the open for ever.
+		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- A file may vanish at any moment, and warnings would disclose its path.
+		$handle = @fopen( $path, 'rbn' );
+		if ( false === $handle ) {
+			return null;
+		}
+		// The bytes must come from the very file that was checked, not from whatever now has its name.
+		if ( ! self::same_file( fstat( $handle ), $stat ) ) {
+			fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Close the read-only source handle.
+			return null;
+		}
+		return new Free_Library_Open_Handle( $handle, $stat['size'] );
+	}
+
+	/**
+	 * The client of a WebDAV source, or null when there is none: no credential or no key.
+	 *
+	 * @param string              $source_uuid   Source UUID.
+	 * @param array<string,mixed> $configuration Its configuration.
+	 */
+	private function webdav_client( string $source_uuid, array $configuration ): ?Free_Library_WebDAV_Client {
+		$made = isset( $this->ports['webdav_client'] )
+			? call_user_func( $this->ports['webdav_client'], $source_uuid, $configuration )
+			: Free_Library_Source_Composition::webdav_client( $source_uuid, $configuration, $this->source_registry() );
+		return $made['client'] ?? null;
+	}
+
+	/**
+	 * The files of a source, for reading one whole.
+	 *
+	 * @param array<string,mixed> $source        Source descriptor.
+	 * @param array<string,mixed> $configuration Its configuration.
+	 * @return Free_Library_Source_Files|null
+	 */
+	private function source_files( array $source, array $configuration ) {
+		$opened = isset( $this->ports['source_files'] )
+			? array( 'files' => call_user_func( $this->ports['source_files'], $source, $configuration ) )
+			: Free_Library_Source_Composition::source_opener()->open( $source, $configuration );
+		return $opened['files'] ?? null;
 	}
 
 	/**

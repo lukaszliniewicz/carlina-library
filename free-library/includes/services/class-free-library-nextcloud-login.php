@@ -228,12 +228,12 @@ final class Free_Library_Nextcloud_Login {
 	}
 
 	/**
-	 * The server's base URL from what a person typed.
+	 * The server's base URL from what a person typed; nothing is sent.
 	 *
 	 * @param string $url Typed text.
 	 * @return string|null Origin and installation path, without a trailing slash.
 	 */
-	private function base( string $url ): ?string {
+	public function base( string $url ): ?string {
 		$url = trim( $url );
 		if ( '' === $url ) {
 			return null;

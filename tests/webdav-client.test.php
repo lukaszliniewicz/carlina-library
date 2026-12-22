@@ -88,7 +88,7 @@ connector_same( 'malformed', $client->stat( 'redirect' )['state'], 'No other red
 connector_same( 'malformed', $list( 'no-self' )[0]['state'], 'A listing that leaves out the folder itself is not one of it.' );
 
 // Ranges.
-$read = static function ( string $path, int $offset, int $length, string $etag = '"file"' ) use ( $client ): array {
+$read = static function ( string $path, int $offset, int $length, ?string $etag = '"file"' ) use ( $client ): array {
 	$bytes  = '';
 	$result = $client->read_range(
 		$path,
@@ -114,6 +114,10 @@ connector_same( 'busy', $read( 'status-503-after-30', 0, 10 )[0]['state'], 'And 
 connector_same( 'unreadable', $read( 'status-423', 0, 10 )[0]['state'], 'A locked file is unreadable for now.' );
 connector_same( 'no_etag', $read( 'no-etag', 0, 10 )[0]['reason'], 'An answer without ETag does not count.' );
 connector_same( 'encoded', $read( 'encoded', 0, 10 )[0]['reason'], 'Compressed bytes are not the ones asked for.' );
+connector_same( 'no_etag', $read( 'no-etag', 0, 10, null )[0]['reason'], 'Nor when none was named.' );
+$learned = $read( 'other-etag', 0, 10, null )[0];
+connector_same( 'ok', $learned['state'], 'Any version is read when none is named.' );
+connector_same( '"new"', $learned['etag'], 'And which one it was is told.' );
 connector_same( 'bad_range', $read( 'wrong-range', 0, 10 )[0]['reason'], 'Another range does not count.' );
 connector_same( 'bad_range', $read( 'short', 0, 10 )[0]['reason'], 'A short body does not count.' );
 connector_same( 'bad_range', $read( 'sub/file.bin', 4090, 10 )[0]['reason'], 'A range cut off at the end does not count.' );
@@ -121,8 +125,8 @@ $before = strlen( $logged() );
 connector_same( 'weak_etag', $read( 'sub/file.bin', 0, 10, 'W/"file"' )[0]['reason'], 'A weak ETag conditions nothing.' );
 connector_same( 'invalid_request', $read( 'sub/file.bin', 0, 0 )[0]['reason'], 'An empty range is not asked for.' );
 connector_same( $before, strlen( $logged() ), 'Neither is sent.' );
-connector_same( array( array( 'state' => 'ok', 'bytes' => 5 ), 'bcdef' ), $read( 'sub/file.bin', 1, 5 ), 'A range is read.' );
-connector_same( array( array( 'state' => 'ok', 'bytes' => 1 ), 'a' ), $read( 'sub/file.bin', 0, 1 ), 'The first byte alone is read.' );
+connector_same( array( array( 'state' => 'ok', 'bytes' => 5, 'etag' => '"file"' ), 'bcdef' ), $read( 'sub/file.bin', 1, 5 ), 'A range is read.' );
+connector_same( array( array( 'state' => 'ok', 'bytes' => 1, 'etag' => '"file"' ), 'a' ), $read( 'sub/file.bin', 0, 1 ), 'The first byte alone is read.' );
 connector_same( 'a', $read( 'one-byte', 0, 1 )[1], 'A one-byte file is read.' );
 
 connector_same(

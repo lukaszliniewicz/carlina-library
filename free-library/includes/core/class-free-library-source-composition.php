@@ -1,6 +1,6 @@
 <?php
 /**
- * Lazy production composition for server-folder source discovery, analysis and matching.
+ * Lazy production composition for source discovery, analysis and matching.
  *
  * Every constructor runs only inside an explicit CLI command or durable-job
  * handler factory; normal bootstrap requires this declaration without calling
@@ -18,6 +18,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Compose the protected source services used by server-folder discovery, analysis and matching.
  */
 final class Free_Library_Source_Composition {
+	/** Name of the transient that keeps a source's last answer, before its UUID. */
+	const ANSWER_KEY = 'free_library_source_answer_';
+
 	/**
 	 * Compose the deployment roots reader from the wp-config constant.
 	 *
@@ -44,7 +47,7 @@ final class Free_Library_Source_Composition {
 	}
 
 	/**
-	 * Compose the immutable source configuration store for local mounts.
+	 * Compose the immutable source configuration store.
 	 *
 	 * @return Free_Library_Source_Configuration_Store
 	 */
@@ -73,7 +76,10 @@ final class Free_Library_Source_Composition {
 		if ( ! class_exists( 'Free_Library_Source_Configuration_Store', false ) ) {
 			require_once __DIR__ . '/class-free-library-source-configuration-store.php';
 		}
-		$handlers = new Free_Library_Source_Configuration_Handler_Registry( array( new Free_Library_Local_Mount_Configuration_Handler() ) );
+		if ( ! class_exists( 'Free_Library_WebDAV_Configuration_Handler', false ) ) {
+			require_once __DIR__ . '/class-free-library-webdav-configuration-handler.php';
+		}
+		$handlers = new Free_Library_Source_Configuration_Handler_Registry( array( new Free_Library_Local_Mount_Configuration_Handler(), new Free_Library_WebDAV_Configuration_Handler() ) );
 		return new Free_Library_Source_Configuration_Store( $handlers );
 	}
 
@@ -84,15 +90,6 @@ final class Free_Library_Source_Composition {
 	 * @return Free_Library_Source_Registry
 	 */
 	public static function source_registry( ?callable $schema_verifier = null ): Free_Library_Source_Registry {
-		if ( ! interface_exists( 'Free_Library_Source_Secret_Key_Provider', false ) ) {
-			require_once __DIR__ . '/interface-free-library-source-secret-key-provider.php';
-		}
-		if ( ! class_exists( 'Free_Library_Unconfigured_Source_Secret_Key_Provider', false ) ) {
-			require_once __DIR__ . '/class-free-library-unconfigured-source-secret-key-provider.php';
-		}
-		if ( ! class_exists( 'Free_Library_Source_Secret_Crypto', false ) ) {
-			require_once __DIR__ . '/class-free-library-source-secret-crypto.php';
-		}
 		if ( ! class_exists( 'Free_Library_Source_Secret_Store', false ) ) {
 			require_once __DIR__ . '/class-free-library-source-secret-store.php';
 		}
@@ -100,17 +97,116 @@ final class Free_Library_Source_Composition {
 			require_once __DIR__ . '/class-free-library-source-registry.php';
 		}
 		$configuration = self::configuration_store();
-		$crypto        = new Free_Library_Source_Secret_Crypto( new Free_Library_Unconfigured_Source_Secret_Key_Provider() );
-		$secrets       = new Free_Library_Source_Secret_Store( $crypto );
-		return new Free_Library_Source_Registry(
-			$configuration,
-			$secrets,
-			null,
-			null,
-			$schema_verifier ?? static function (): array {
-				return Free_Library_Source_Boundary_Migration::verify_for_worker();
-			}
+		$verifier      = $schema_verifier ?? static function (): array {
+			return Free_Library_Source_Boundary_Migration::verify_for_worker();
+		};
+		$secrets       = new Free_Library_Source_Secret_Store( self::secret_crypto(), null, null, $verifier );
+		return new Free_Library_Source_Registry( $configuration, $secrets, null, null, $verifier );
+	}
+
+	/**
+	 * Compose the encryption of source secrets with the configured key.
+	 *
+	 * @return Free_Library_Source_Secret_Crypto
+	 */
+	public static function secret_crypto(): Free_Library_Source_Secret_Crypto {
+		if ( ! interface_exists( 'Free_Library_Source_Secret_Key_Provider', false ) ) {
+			require_once __DIR__ . '/interface-free-library-source-secret-key-provider.php';
+		}
+		if ( ! class_exists( 'Free_Library_Source_Secret_Key', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-secret-key.php';
+		}
+		if ( ! class_exists( 'Free_Library_Source_Secret_Crypto', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-secret-crypto.php';
+		}
+		if ( ! class_exists( 'Free_Library_Source_Canonical_JSON', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-canonical-json.php';
+		}
+		return new Free_Library_Source_Secret_Crypto( new Free_Library_Source_Secret_Key() );
+	}
+
+	/**
+	 * Compose the transport for requests to a source's server.
+	 *
+	 * @return Free_Library_Source_HTTP_Port
+	 */
+	public static function http(): Free_Library_Source_HTTP_Port {
+		if ( ! class_exists( 'Free_Library_Source_HTTP', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-http.php';
+		}
+		if ( ! class_exists( 'Free_Library_Source_Egress', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-egress.php';
+		}
+		return new Free_Library_Source_HTTP( new Free_Library_Source_Egress() );
+	}
+
+	/**
+	 * Keep how a source on another server answered a job, so that a screen can say so without asking the server.
+	 *
+	 * @param string $source_uuid Source UUID.
+	 * @param string $answer      Answer of Free_Library_Source_Files::answers().
+	 */
+	public static function note_answer( string $source_uuid, string $answer ): void {
+		set_transient( self::ANSWER_KEY . $source_uuid, $answer, MONTH_IN_SECONDS );
+	}
+
+	/**
+	 * How a source on another server last answered a job.
+	 *
+	 * @param string $source_uuid Source UUID.
+	 * @return string|null `ready`, `missing`, `refused` or `unreachable`, or null when nothing asked it lately.
+	 */
+	public static function last_answer( string $source_uuid ): ?string {
+		$answer = get_transient( self::ANSWER_KEY . $source_uuid );
+		return in_array( $answer, array( 'ready', 'missing', 'refused', 'unreachable' ), true ) ? $answer : null;
+	}
+
+	/**
+	 * Compose the opener of a source's files. Nothing is read until a source is opened.
+	 *
+	 * @param Free_Library_Source_Registry|null $registry Registry that holds the credentials; null composes one when first needed.
+	 * @return Free_Library_Source_Opener
+	 */
+	public static function source_opener( ?Free_Library_Source_Registry $registry = null ): Free_Library_Source_Opener {
+		if ( ! class_exists( 'Free_Library_Source_Opener', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-opener.php';
+		}
+		return new Free_Library_Source_Opener(
+			static function (): Free_Library_Source_Roots_Reader {
+				return self::roots_reader();
+			},
+			static function ( string $source_uuid, array $configuration ) use ( &$registry ): array {
+				$registry = $registry ?? self::source_registry();
+				return self::webdav_client( $source_uuid, $configuration, $registry );
+			},
+			array( self::class, 'note_answer' )
 		);
+	}
+
+	/**
+	 * Compose the client of a WebDAV source.
+	 *
+	 * @param string                       $source_uuid   Source UUID.
+	 * @param array<string,mixed>          $configuration Its decoded configuration.
+	 * @param Free_Library_Source_Registry $registry      Registry that holds its credential.
+	 * @return array{client:Free_Library_WebDAV_Client}|array{refusal:string}|array{retry:string} The client, a lasting
+	 *         reason why there is none (`invalid_configuration`, `credential_missing`, `key_unavailable`), or a passing one.
+	 */
+	public static function webdav_client( string $source_uuid, array $configuration, Free_Library_Source_Registry $registry ): array {
+		if ( ! class_exists( 'Free_Library_WebDAV_Configuration_Handler', false ) ) {
+			require_once __DIR__ . '/class-free-library-webdav-configuration-handler.php';
+		}
+		if ( ! class_exists( 'Free_Library_WebDAV_Client', false ) ) {
+			require_once __DIR__ . '/class-free-library-webdav-client.php';
+		}
+		if ( ! Free_Library_WebDAV_Configuration_Handler::valid( $configuration ) ) {
+			return array( 'refusal' => 'invalid_configuration' );
+		}
+		$credential = $registry->read_credential( $source_uuid, Free_Library_WebDAV_Configuration_Handler::SECRET_KIND );
+		if ( 'ok' !== $credential['state'] ) {
+			return array( 'unavailable' === $credential['state'] ? 'retry' : 'refusal' => $credential['reason_code'] );
+		}
+		return array( 'client' => new Free_Library_WebDAV_Client( $configuration['root'], $configuration['login'], $credential['plaintext'], self::http() ) );
 	}
 
 	/**
@@ -156,9 +252,7 @@ final class Free_Library_Source_Composition {
 			throw new RuntimeException( 'Source discovery composition requires the database port.' );
 		}
 		return new Free_Library_Source_Discovery_Job_Handler(
-			static function (): Free_Library_Source_Roots_Reader {
-				return self::roots_reader();
-			},
+			self::source_opener( $registry ),
 			$registry,
 			$scan_store,
 			$enqueue,
@@ -256,14 +350,8 @@ final class Free_Library_Source_Composition {
 		if ( ! class_exists( 'Free_Library_Source_Cover_Service', false ) ) {
 			require_once dirname( __DIR__ ) . '/services/class-free-library-source-cover-service.php';
 		}
-		return new Free_Library_Source_Cover_Service(
-			$wpdb,
-			$wpdb->prefix,
-			self::source_registry(),
-			static function (): Free_Library_Source_Roots_Reader {
-				return self::roots_reader();
-			}
-		);
+		$registry = self::source_registry();
+		return new Free_Library_Source_Cover_Service( $wpdb, $wpdb->prefix, $registry, self::source_opener( $registry ) );
 	}
 
 	/**
@@ -284,9 +372,7 @@ final class Free_Library_Source_Composition {
 			throw new RuntimeException( 'Source analysis composition requires the database port.' );
 		}
 		return new Free_Library_Source_Analysis_Job_Handler(
-			static function (): Free_Library_Source_Roots_Reader {
-				return self::roots_reader();
-			},
+			self::source_opener( $registry ),
 			$registry,
 			$analysis_store,
 			$enqueue,
@@ -393,11 +479,10 @@ final class Free_Library_Source_Composition {
 		if ( null === $store || null === $scan_store || null === $link_store ) {
 			throw new RuntimeException( 'Source reconciliation composition requires the database port.' );
 		}
+		$registry = self::source_registry();
 		return new Free_Library_Source_Reconciliation_Job_Handler(
-			static function (): Free_Library_Source_Roots_Reader {
-				return self::roots_reader();
-			},
-			self::source_registry(),
+			self::source_opener( $registry ),
+			$registry,
 			$store,
 			$scan_store,
 			$link_store,

@@ -56,7 +56,9 @@ const budgets = {
     // screens: measured 4,557,892 raw / 1,251,237 gzip in all.
     // 1.7.183: the total now counts nested vendored assets such as the pdfjs-wasm fallback;
     // measured 5,002,253 raw / 1,370,411 gzip.
-    total: { raw: 5_105_000, gzip: 1_400_000 },
+    // Source folders: the review list, linked files and connecting a server, all in Manage's lazy
+    // chunks; measured 5,113,457 raw / 1,401,936 gzip.
+    total: { raw: 5_165_000, gzip: 1_416_000 },
 };
 
 const measured = (path) => {

@@ -1,6 +1,6 @@
 <?php
 /**
- * The rules for sources: server folders the library reads.
+ * The rules for sources: folders the library reads, on this server or on a Nextcloud or WebDAV server.
  *
  * The WP-CLI commands and the REST routes both call this service. Every method
  * answers with a finite envelope: `state` is `ok`, or `error` with a fixed
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Add, list, scan, cancel, pause, resume and confirm the absences of server-folder sources.
+ * Add, list, scan, cancel, pause, resume and confirm the absences of sources.
  */
 final class Free_Library_Source_Service {
 	const DEFAULT_BATCH_LIMIT = 100;
@@ -27,6 +27,14 @@ final class Free_Library_Source_Service {
 	const FOLDER_LIMIT        = 500;
 	/** Entries looked at to learn whether a folder has subfolders. */
 	const CHILD_PROBE_LIMIT = 1000;
+	/** The kinds of source these rules know. */
+	const TYPES = array( 'local_mount', 'webdav' );
+	/** Why a folder is blocked, by how it lies to a source. */
+	const BLOCKED = array(
+		'same'     => 'is_source',
+		'inside'   => 'inside_source',
+		'contains' => 'contains_source',
+	);
 
 	/**
 	 * Precomposed ports by name. A missing one is composed on first use.
@@ -39,7 +47,7 @@ final class Free_Library_Source_Service {
 	 * Capture optional precomposed ports.
 	 *
 	 * Keys: roots_reader, source_registry, scan_store, job_store,
-	 * analysis_store, proposal_store, reconciliation_store (objects); clock, sleeper, wake, lock, schema_verify,
+	 * analysis_store, proposal_store, reconciliation_store, connections, source_opener (objects); clock, sleeper, wake, lock, schema_verify,
 	 * schema_preflight, schema_apply, arm_worker, may (callables). The lock
 	 * returns the callable that releases it, or null when it is not obtained;
 	 * `may` receives the account and whether an administrator is needed.
@@ -53,7 +61,7 @@ final class Free_Library_Source_Service {
 				return null !== $port;
 			}
 		);
-		foreach ( array( 'class-free-library-source-roots-reader.php', 'class-free-library-local-mount-allowlist.php', 'class-free-library-source-composition.php' ) as $file ) {
+		foreach ( array( 'class-free-library-source-roots-reader.php', 'class-free-library-local-mount-allowlist.php', 'class-free-library-source-composition.php', 'class-free-library-webdav-configuration-handler.php' ) as $file ) {
 			require_once dirname( __DIR__ ) . '/core/' . $file;
 		}
 	}
@@ -113,7 +121,7 @@ final class Free_Library_Source_Service {
 		if ( 'ok' !== ( $before['state'] ?? null ) ) {
 			return self::unresolved( $before );
 		}
-		$registered = $this->registered_folders();
+		$registered = $this->registered_folders( 'local_mount' );
 		if ( ! $registered['complete'] ) {
 			return self::error( 'sources_unreadable' );
 		}
@@ -158,13 +166,12 @@ final class Free_Library_Source_Service {
 		if ( $after['directory_stat']['dev'] !== $before['directory_stat']['dev'] || $after['directory_stat']['ino'] !== $before['directory_stat']['ino'] ) {
 			return self::error( 'folder_unresolved', array( 'reason' => 'conflict' ) );
 		}
-		$slash = null === $folder ? false : strrpos( $folder, '/' );
 		return self::ok(
 			array(
 				'alias'   => $alias,
 				'folder'  => $folder,
 				'blocked' => $blocked,
-				'parent'  => false === $slash ? null : substr( (string) $folder, 0, $slash ),
+				'parent'  => self::parent_folder( $folder ),
 				'folders' => $folders,
 				'more'    => $more,
 			)
@@ -192,6 +199,142 @@ final class Free_Library_Source_Service {
 				return $this->add_locked( $actor, $alias, $folder, $label );
 			}
 		);
+	}
+
+	/**
+	 * Look at one folder of a connection, with what keeps each folder from being chosen.
+	 *
+	 * @param int         $actor      Acting user.
+	 * @param string      $connection Connection id.
+	 * @param string|null $folder     Folder, or null for the root.
+	 * @return array<string,mixed> `folder`, `blocked`, `parent`, `folders` and `more`.
+	 */
+	public function connection_folders( int $actor, string $connection, ?string $folder = null ): array {
+		if ( null !== $folder && ! Free_Library_Local_Mount_Allowlist::valid_locator( $folder ) ) {
+			return self::error( 'invalid_request' );
+		}
+		if ( ! $this->may( $actor, true ) ) {
+			return self::error( 'forbidden' );
+		}
+		$held = $this->connections()->account( $actor, $connection );
+		if ( 'ok' !== $held['state'] ) {
+			return $held;
+		}
+		$registered = $this->registered_folders( 'webdav' );
+		if ( ! $registered['complete'] ) {
+			return self::error( 'sources_unreadable' );
+		}
+		$listed = $this->connections()->subfolders( $held['account'], $folder );
+		if ( 'ok' !== $listed['state'] ) {
+			return $listed;
+		}
+		$folders = array();
+		foreach ( $listed['folders'] as $name ) {
+			$child     = null === $folder ? $name : $folder . '/' . $name;
+			$folders[] = array(
+				'name'    => $name,
+				'folder'  => $child,
+				'blocked' => self::taken( self::webdav_configuration( $held['account'], $child ), $registered['sources'] ),
+			);
+		}
+		return self::ok(
+			array(
+				'folder'  => $folder,
+				'blocked' => self::taken( self::webdav_configuration( $held['account'], $folder ), $registered['sources'] ),
+				'parent'  => self::parent_folder( $folder ),
+				'folders' => $folders,
+				'more'    => $listed['more'],
+			)
+		);
+	}
+
+	/**
+	 * Register a folder of a connection as a source. The connection's password becomes its credential.
+	 *
+	 * @param int         $actor      Acting user.
+	 * @param string      $connection Connection id.
+	 * @param string|null $folder     Folder, or null for everything the account sees.
+	 * @param string      $label      Display label.
+	 * @return array<string,mixed> `source_id`.
+	 */
+	public function add_connected( int $actor, string $connection, ?string $folder, string $label ): array {
+		if ( $actor < 1 || '' === trim( $label ) || trim( $label ) !== $label || ( null !== $folder && ! Free_Library_Local_Mount_Allowlist::valid_locator( $folder ) ) ) {
+			return self::error( 'invalid_request' );
+		}
+		if ( ! $this->may( $actor, true ) ) {
+			return self::error( 'forbidden' );
+		}
+		$held = $this->connections()->account( $actor, $connection );
+		if ( 'ok' !== $held['state'] ) {
+			return $held;
+		}
+		// Asked before the lock is taken: a slow server must not hold up the other sources.
+		$there = $this->connections()->folder( $held['account'], $folder );
+		if ( 'ok' !== $there['state'] ) {
+			return $there;
+		}
+		$result = $this->locked(
+			function () use ( $actor, $held, $folder, $label ): array {
+				$configuration = self::webdav_configuration( $held['account'], $folder );
+				$registered    = $this->registered_folders( 'webdav' );
+				foreach ( $registered['sources'] as $source ) {
+					if ( null !== Free_Library_WebDAV_Configuration_Handler::folder_relation( $configuration, $source['configuration'] ) ) {
+						return self::overlap( $source );
+					}
+				}
+				if ( ! $registered['complete'] ) {
+					return self::error( 'sources_unreadable' );
+				}
+				return $this->register(
+					$actor,
+					'webdav',
+					$label,
+					$configuration,
+					array(
+						'secret_kind' => Free_Library_WebDAV_Configuration_Handler::SECRET_KIND,
+						'plaintext'   => $held['account']['password'],
+					)
+				);
+			}
+		);
+		if ( 'ok' === $result['state'] ) {
+			$this->connections()->used( $actor, $connection );
+			Free_Library_Source_Composition::note_answer( $result['source_id'], 'ready' );
+		}
+		return $result;
+	}
+
+	/**
+	 * Give a source a new password from a connection to the same account. What it has found and linked stays.
+	 *
+	 * @param int    $actor      Acting user.
+	 * @param string $source_id  Source UUID.
+	 * @param string $connection Connection id.
+	 * @return array<string,mixed>
+	 */
+	public function reconnect( int $actor, string $source_id, string $connection ): array {
+		if ( $actor < 1 || ! self::valid_uuid( $source_id ) ) {
+			return self::error( 'invalid_request' );
+		}
+		if ( ! $this->may( $actor, true ) ) {
+			return self::error( 'forbidden' );
+		}
+		$replaced = null;
+		$result   = $this->locked(
+			function () use ( $actor, $source_id, $connection, &$replaced ): array {
+				return $this->reconnect_locked( $actor, $source_id, $connection, $replaced );
+			}
+		);
+		if ( 'ok' !== $result['state'] ) {
+			return $result;
+		}
+		$this->connections()->used( $actor, $connection );
+		Free_Library_Source_Composition::note_answer( $source_id, 'ready' );
+		if ( null !== $replaced ) {
+			$this->connections()->revoke( $replaced['root'], $replaced['login'], $replaced['password'] );
+		}
+		$this->requeue_apply( $source_id );
+		return $result;
 	}
 
 	/**
@@ -228,8 +371,17 @@ final class Free_Library_Source_Service {
 				continue;
 			}
 			$readiness = is_array( $source['readiness'] ?? null ) ? $source['readiness'] : array();
+			$place     = array();
 			if ( 'local_mount' === ( $source['source_type'] ?? null ) ) {
 				$readiness = self::live_readiness( $registry, $allowlist, $source );
+			} elseif ( 'webdav' === ( $source['source_type'] ?? null ) ) {
+				$read      = $this->read_source( (string) $source['source_id'] );
+				$place     = array( 'place' => 'ok' === $read['state'] ? self::place( 'webdav', $read['configuration'] ) : null );
+				$answer    = Free_Library_Source_Composition::last_answer( (string) $source['source_id'] );
+				$readiness = array(
+					'state'       => null === $answer ? 'unknown' : ( 'ready' === $answer ? 'ready' : 'unavailable' ),
+					'reason_code' => 'ready' === $answer ? null : $answer,
+				);
 			}
 			$sources[] = array(
 				'source_id'                => $source['source_id'] ?? null,
@@ -241,7 +393,7 @@ final class Free_Library_Source_Service {
 					'state'       => $readiness['state'] ?? null,
 					'reason_code' => $readiness['reason_code'] ?? null,
 				),
-			);
+			) + $place;
 		}
 		return self::ok(
 			array(
@@ -252,7 +404,7 @@ final class Free_Library_Source_Service {
 	}
 
 	/**
-	 * Describe every server-folder source and what it is doing.
+	 * Describe every source and what it is doing.
 	 *
 	 * @return array<string,mixed> `sources`.
 	 */
@@ -263,7 +415,7 @@ final class Free_Library_Source_Service {
 		}
 		$entries = array();
 		foreach ( $listed['sources'] as $source ) {
-			if ( 'local_mount' !== ( $source['source_type'] ?? null ) ) {
+			if ( ! in_array( $source['source_type'] ?? null, self::TYPES, true ) ) {
 				continue;
 			}
 			$read  = $this->read_source( (string) $source['source_id'] );
@@ -290,7 +442,7 @@ final class Free_Library_Source_Service {
 		if ( 'ok' !== $read['state'] ) {
 			return $read;
 		}
-		if ( 'local_mount' !== ( $read['source']['source_type'] ?? null ) ) {
+		if ( ! in_array( $read['source']['source_type'] ?? null, self::TYPES, true ) ) {
 			return self::error( 'unsupported_type' );
 		}
 		return $this->entry( $read['source'], $read['configuration'] );
@@ -306,7 +458,7 @@ final class Free_Library_Source_Service {
 		$places = array();
 		foreach ( array_unique( $source_ids ) as $source_id ) {
 			$read                 = $this->read_source( $source_id );
-			$place                = 'ok' === $read['state'] ? self::place( $read['configuration'] ) : null;
+			$place                = 'ok' === $read['state'] ? self::place( (string) $read['source']['source_type'], $read['configuration'] ) : null;
 			$places[ $source_id ] = array(
 				'label'  => $read['source']['label'] ?? null,
 				'folder' => $place ? (string) $place['folder'] : null,
@@ -606,17 +758,11 @@ final class Free_Library_Source_Service {
 			'mount_alias' => $alias,
 			'folder'      => $folder,
 		);
-		$registered    = $this->registered_folders();
+		$registered    = $this->registered_folders( 'local_mount' );
 		try {
 			foreach ( $registered['sources'] as $source ) {
 				if ( $allowlist->folders_overlap( $configuration, $source['configuration'] ) ) {
-					return self::error(
-						'overlap',
-						array(
-							'source_id' => $source['source_id'],
-							'label'     => $source['label'],
-						)
-					);
+					return self::overlap( $source );
 				}
 			}
 		} catch ( Throwable $exception ) {
@@ -625,16 +771,30 @@ final class Free_Library_Source_Service {
 		if ( ! $registered['complete'] ) {
 			return self::error( 'sources_unreadable' );
 		}
+		return $this->register( $actor, 'local_mount', $label, $configuration, null );
+	}
+
+	/**
+	 * Write a new, enabled source.
+	 *
+	 * @param int                       $actor         Acting user.
+	 * @param string                    $type          Source type.
+	 * @param string                    $label         Display label.
+	 * @param array<string,mixed>       $configuration Configuration.
+	 * @param array<string,string>|null $credential    `{secret_kind, plaintext}`, or null.
+	 * @return array<string,mixed> `source_id`.
+	 */
+	private function register( int $actor, string $type, string $label, array $configuration, #[\SensitiveParameter] ?array $credential ): array {
 		try {
 			$result = $this->source_registry()->create(
 				array(
 					'schema_version' => 1,
 					'actor'          => $actor,
-					'source_type'    => 'local_mount',
+					'source_type'    => $type,
 					'label'          => $label,
 					'enabled'        => true,
 					'configuration'  => $configuration,
-					'credential'     => null,
+					'credential'     => $credential,
 				)
 			);
 		} catch ( Throwable $exception ) {
@@ -644,6 +804,77 @@ final class Free_Library_Source_Service {
 			return self::error( 'create_failed', array( 'reason' => self::reason( $result ) ) );
 		}
 		return self::ok( array( 'source_id' => $result['source']['source_id'] ) );
+	}
+
+	/**
+	 * Replace a source's password while no add or scan can run.
+	 *
+	 * @param int                      $actor      Acting user.
+	 * @param string                   $source_id  Source UUID.
+	 * @param string                   $connection Connection id.
+	 * @param array<string,mixed>|null $replaced   Set to the old account when its app password is to be withdrawn.
+	 * @return array<string,mixed>
+	 */
+	private function reconnect_locked( int $actor, string $source_id, string $connection, ?array &$replaced ): array {
+		$read = $this->read_source( $source_id );
+		if ( 'ok' !== $read['state'] ) {
+			return $read;
+		}
+		$old = $read['configuration'];
+		if ( 'webdav' !== ( $read['source']['source_type'] ?? null ) || ! Free_Library_WebDAV_Configuration_Handler::valid( $old ) ) {
+			return self::error( 'unsupported_type' );
+		}
+		$held = $this->connections()->account( $actor, $connection );
+		if ( 'ok' !== $held['state'] ) {
+			return $held;
+		}
+		$new = self::webdav_configuration( $held['account'], $old['folder'] ?? null );
+		if ( ! Free_Library_WebDAV_Configuration_Handler::same_account( $old, $new ) ) {
+			return self::error( 'connection_other_account' );
+		}
+		$kind     = Free_Library_WebDAV_Configuration_Handler::SECRET_KIND;
+		$previous = $this->source_registry()->read_credential( $source_id, $kind );
+		try {
+			$result = $this->source_registry()->update(
+				array(
+					'schema_version'       => 1,
+					'actor'                => $actor,
+					'source_id'            => $source_id,
+					'expected_revision'    => $read['revision'],
+					'label'                => $read['source']['label'],
+					'enabled'              => $read['source']['enabled'],
+					'configuration_change' => $new == $old ? array( 'action' => 'preserve' ) : array( // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual -- The order of the keys does not matter.
+						'action' => 'replace',
+						'value'  => $new,
+					),
+					'credential_change'    => array(
+						'action'              => 'replace',
+						'current_secret_kind' => $kind,
+						'secret_kind'         => $kind,
+						'plaintext'           => $held['account']['password'],
+					),
+				)
+			);
+		} catch ( Throwable $exception ) {
+			$result = null;
+		}
+		if ( ! is_array( $result ) || 'ok' !== ( $result['state'] ?? null ) ) {
+			return self::error( 'update_failed', array( 'reason' => self::reason( $result ) ) );
+		}
+		// A password typed again must not be withdrawn: it is the new one too.
+		if ( 'nextcloud' === $old['service'] && 'ok' === $previous['state'] && ! hash_equals( $previous['plaintext'], $held['account']['password'] ) ) {
+			$replaced = array(
+				'root'     => $old['root'],
+				'login'    => $old['login'],
+				'password' => $previous['plaintext'],
+			);
+		}
+		// A scan begun with the old password can no longer go on.
+		$scan_store = $this->scan_store();
+		if ( null !== $scan_store ) {
+			$this->end_open_sessions( $scan_store, $source_id, $actor );
+		}
+		return self::ok();
 	}
 
 	/**
@@ -659,15 +890,14 @@ final class Free_Library_Source_Service {
 			return $read;
 		}
 		$source = $read['source'];
-		if ( 'local_mount' !== ( $source['source_type'] ?? null ) ) {
+		if ( ! in_array( $source['source_type'] ?? null, self::TYPES, true ) ) {
 			return self::error( 'unsupported_type' );
 		}
 		if ( true !== ( $source['enabled'] ?? null ) ) {
 			return self::error( 'disabled' );
 		}
 		$generation = $source['configuration_generation'] ?? null;
-		$place      = self::place( $read['configuration'] );
-		if ( ! is_int( $generation ) || $generation < 1 || null === $place ) {
+		if ( ! is_int( $generation ) || $generation < 1 || null === self::place( $source['source_type'], $read['configuration'] ) ) {
 			return self::error( 'invalid_configuration' );
 		}
 		$scan_store = $this->scan_store();
@@ -708,21 +938,26 @@ final class Free_Library_Source_Service {
 				return self::ok( array( 'scan_ref' => $joined ) );
 			}
 		}
-		return $this->new_scan( $actor, $source_id, $generation, $place['folder'], $scan_store, $job_store );
+		return $this->new_scan( $actor, $source, $read['configuration'], $scan_store, $job_store );
 	}
 
 	/**
 	 * Create a scan session, enqueue its first slice and wake the runner.
 	 *
-	 * @param int         $actor      Acting user.
-	 * @param string      $source_id  Source UUID.
-	 * @param int         $generation Current source generation.
-	 * @param string|null $folder     Source folder.
-	 * @param object      $scan_store Scan store port.
-	 * @param object      $job_store  Durable job store port.
+	 * @param int                 $actor         Acting user.
+	 * @param array<string,mixed> $source        Source descriptor.
+	 * @param array<string,mixed> $configuration Its configuration.
+	 * @param object              $scan_store    Scan store port.
+	 * @param object              $job_store     Durable job store port.
 	 * @return array<string,mixed>
 	 */
-	private function new_scan( int $actor, string $source_id, int $generation, ?string $folder, object $scan_store, object $job_store ): array {
+	private function new_scan( int $actor, array $source, array $configuration, object $scan_store, object $job_store ): array {
+		$source_id  = (string) $source['source_id'];
+		$generation = (int) $source['configuration_generation'];
+		$traversal  = $this->traversal( $source, $configuration, $scan_store );
+		if ( 'ok' !== $traversal['state'] ) {
+			return $traversal;
+		}
 		try {
 			$history = $scan_store->source_sessions(
 				array(
@@ -747,7 +982,6 @@ final class Free_Library_Source_Service {
 				}
 			}
 		}
-		require_once dirname( __DIR__ ) . '/core/class-free-library-local-mount-scan-enumerator.php';
 		$scan_ref = 'scan_v1_' . rtrim( strtr( base64_encode( random_bytes( 12 ) ), '+/', '-_' ), '=' );
 		try {
 			$created = $scan_store->create_session(
@@ -756,9 +990,9 @@ final class Free_Library_Source_Service {
 					'scan_ref'                        => $scan_ref,
 					'source_uuid'                     => $source_id,
 					'source_configuration_generation' => $generation,
-					'traversal_contract_version'      => 2,
-					'traversal_policy_fingerprint'    => Free_Library_Local_Mount_Scan_Enumerator::traversal_policy_fingerprint( $folder ),
-					'initial_cursor'                  => Free_Library_Local_Mount_Scan_Enumerator::initial_cursor( $folder ),
+					'traversal_contract_version'      => $traversal['traversal']['contract_version'],
+					'traversal_policy_fingerprint'    => $traversal['traversal']['policy_fingerprint'],
+					'initial_cursor'                  => $traversal['traversal']['initial_cursor'],
 					'actor'                           => $actor,
 				)
 			);
@@ -786,6 +1020,42 @@ final class Free_Library_Source_Service {
 	}
 
 	/**
+	 * What a new scan of a source starts with. Nothing is asked of its server.
+	 *
+	 * @param array<string,mixed> $source        Source descriptor.
+	 * @param array<string,mixed> $configuration Its configuration.
+	 * @param object              $scan_store    Scan store port.
+	 * @return array<string,mixed> `traversal`.
+	 */
+	private function traversal( array $source, array $configuration, object $scan_store ): array {
+		if ( 'local_mount' === $source['source_type'] ) {
+			return self::ok( array( 'traversal' => self::local_traversal( $configuration['folder'] ?? null ) ) );
+		}
+		$opener = $this->ports['source_opener'] ?? Free_Library_Source_Composition::source_opener();
+		$opened = $opener->open( $source, $configuration );
+		if ( ! isset( $opened['files'] ) ) {
+			$refusal = $opened['refusal'] ?? null;
+			return self::error( in_array( $refusal, array( 'credential_missing', 'key_unavailable', 'invalid_configuration' ), true ) ? $refusal : 'source_unreadable' );
+		}
+		return self::ok( array( 'traversal' => $opened['files']->enumerator( $scan_store )->traversal() ) );
+	}
+
+	/**
+	 * What a new scan of a server folder starts with.
+	 *
+	 * @param string|null $folder Source folder.
+	 * @return array<string,mixed>
+	 */
+	private static function local_traversal( ?string $folder ): array {
+		require_once dirname( __DIR__ ) . '/core/class-free-library-local-mount-scan-enumerator.php';
+		return array(
+			'contract_version'   => 2,
+			'policy_fingerprint' => Free_Library_Local_Mount_Scan_Enumerator::traversal_policy_fingerprint( $folder ),
+			'initial_cursor'     => Free_Library_Local_Mount_Scan_Enumerator::initial_cursor( $folder ),
+		);
+	}
+
+	/**
 	 * Queue a confirmed reconciliation while no scan can start.
 	 *
 	 * @param int    $actor     Acting user.
@@ -799,7 +1069,7 @@ final class Free_Library_Source_Service {
 			return $read;
 		}
 		$source = $read['source'];
-		if ( 'local_mount' !== ( $source['source_type'] ?? null ) ) {
+		if ( ! in_array( $source['source_type'] ?? null, self::TYPES, true ) ) {
 			return self::error( 'unsupported_type' );
 		}
 		if ( true !== ( $source['enabled'] ?? null ) ) {
@@ -902,12 +1172,8 @@ final class Free_Library_Source_Service {
 		if ( 'ok' !== $proposed['state'] ) {
 			return $proposed;
 		}
-		$place     = null === $configuration ? null : self::place( $configuration );
-		$reachable = false;
-		if ( null !== $place ) {
-			$allowlist = Free_Library_Source_Composition::allowlist( $this->roots_reader() );
-			$reachable = 'ok' === ( $allowlist->resolve_directory( $place['alias'], $place['folder'] )['state'] ?? null );
-		}
+		$type      = (string) $source['source_type'];
+		$place     = null === $configuration ? null : self::place( $type, $configuration );
 		$last_scan = null;
 		$sessions  = $history['sessions'];
 		if ( self::STATUS_LIMIT === count( $sessions ) && ! in_array( 'completed', array_column( $sessions, 'lifecycle_state' ), true ) ) {
@@ -945,15 +1211,28 @@ final class Free_Library_Source_Service {
 			}
 			$links['unseen'] = $looking ? 0 : $links['unseen'];
 		}
+		if ( 'webdav' === $type ) {
+			// As the last job found it: a listing asks no server anything.
+			$answer    = null === $place ? null : Free_Library_Source_Composition::last_answer( $source_id );
+			$reachable = null !== $place && ! in_array( $answer, array( 'missing', 'refused', 'unreachable' ), true );
+			$service   = null === $place ? null : $configuration['service'];
+		} else {
+			$allowlist = Free_Library_Source_Composition::allowlist( $this->roots_reader() );
+			$reachable = null !== $place && 'ok' === ( $allowlist->resolve_directory( $place['alias'], $place['folder'] )['state'] ?? null );
+			$answer    = $reachable ? 'ready' : 'unreachable';
+			$service   = null;
+		}
 		return self::ok(
 			array(
 				'source' => array(
 					'source_id' => $source_id,
 					'label'     => $source['label'],
-					'kind'      => $source['source_type'],
+					'kind'      => $type,
 					'place'     => $place,
 					'enabled'   => $enabled,
 					'reachable' => $reachable,
+					'answer'    => $answer,
+					'service'   => $service,
 					'activity'  => $activity,
 					'last_scan' => $last_scan,
 					'files'     => $counted['counts'],
@@ -1085,7 +1364,7 @@ final class Free_Library_Source_Service {
 		if ( 'ok' !== $read['state'] ) {
 			return $read;
 		}
-		if ( 'local_mount' !== ( $read['source']['source_type'] ?? null ) ) {
+		if ( ! in_array( $read['source']['source_type'] ?? null, self::TYPES, true ) ) {
 			return self::error( 'unsupported_type' );
 		}
 		if ( $enabled === $read['source']['enabled'] ) {
@@ -1180,12 +1459,13 @@ final class Free_Library_Source_Service {
 	}
 
 	/**
-	 * Read the registered server folders.
+	 * Read the registered folders of one type of source.
 	 *
+	 * @param string $type Source type.
 	 * @return array{sources:list<array{source_id:string,label:string,configuration:array<string,mixed>}>,complete:bool}
 	 *         Incomplete when a source could not be read or the list may leave some out.
 	 */
-	private function registered_folders(): array {
+	private function registered_folders( string $type ): array {
 		$sources  = array();
 		$complete = false;
 		try {
@@ -1194,7 +1474,7 @@ final class Free_Library_Source_Service {
 			if ( 'ok' === $listed['state'] ) {
 				$complete = true;
 				foreach ( $listed['sources'] as $source ) {
-					if ( 'local_mount' !== $source['source_type'] ) {
+					if ( $type !== $source['source_type'] ) {
 						continue;
 					}
 					$read = $registry->read_configuration(
@@ -1277,12 +1557,20 @@ final class Free_Library_Source_Service {
 	}
 
 	/**
-	 * Read the alias and folder of a source configuration.
+	 * Where a source reads, as a screen may show it.
 	 *
+	 * @param string              $type          Source type.
 	 * @param array<string,mixed> $configuration Source configuration.
-	 * @return array{alias:string,folder:string|null}|null Null when it is invalid.
+	 * @return array{alias:string,folder:string|null}|array{server:string,account:string,folder:string|null}|null Null when it is invalid.
 	 */
-	private static function place( array $configuration ): ?array {
+	private static function place( string $type, array $configuration ): ?array {
+		if ( 'webdav' === $type ) {
+			return Free_Library_WebDAV_Configuration_Handler::valid( $configuration ) ? array(
+				'server'  => Free_Library_WebDAV_Configuration_Handler::server( $configuration ),
+				'account' => $configuration['login'],
+				'folder'  => $configuration['folder'] ?? null,
+			) : null;
+		}
 		$keys = array_keys( $configuration );
 		sort( $keys, SORT_STRING );
 		$alias = $configuration['mount_alias'] ?? null;
@@ -1637,21 +1925,78 @@ final class Free_Library_Source_Service {
 			'mount_alias' => $alias,
 			'folder'      => $folder,
 		);
-		$reasons       = array(
-			'same'     => 'is_source',
-			'inside'   => 'inside_source',
-			'contains' => 'contains_source',
-		);
 		foreach ( $sources as $source ) {
 			$relation = $allowlist->folder_relation( $configuration, $source['configuration'] );
 			if ( null !== $relation ) {
 				return array(
-					'reason' => $reasons[ $relation ],
+					'reason' => self::BLOCKED[ $relation ],
 					'label'  => $source['label'],
 				);
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Why a folder of another server cannot be chosen.
+	 *
+	 * @param array<string,mixed>                                              $configuration Configuration the folder would have.
+	 * @param array<int,array{label:string,configuration:array<string,mixed>}> $sources       Registered WebDAV folders.
+	 * @return array{reason:string,label:string}|null
+	 */
+	private static function taken( array $configuration, array $sources ): ?array {
+		foreach ( $sources as $source ) {
+			$relation = Free_Library_WebDAV_Configuration_Handler::folder_relation( $configuration, $source['configuration'] );
+			if ( null !== $relation ) {
+				return array(
+					'reason' => self::BLOCKED[ $relation ],
+					'label'  => $source['label'],
+				);
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * The refusal that names the source in the way.
+	 *
+	 * @param array<string,mixed> $source Registered source.
+	 * @return array<string,mixed>
+	 */
+	private static function overlap( array $source ): array {
+		return self::error(
+			'overlap',
+			array(
+				'source_id' => $source['source_id'],
+				'label'     => $source['label'],
+			)
+		);
+	}
+
+	/**
+	 * The configuration of a source on a folder of an account.
+	 *
+	 * @param array<string,mixed> $account `{root, login, service}`.
+	 * @param string|null         $folder  Folder, or null for the root.
+	 * @return array<string,mixed>
+	 */
+	private static function webdav_configuration( array $account, ?string $folder ): array {
+		$configuration = array(
+			'root'    => $account['root'],
+			'login'   => $account['login'],
+			'service' => $account['service'],
+		);
+		return null === $folder ? $configuration : $configuration + array( 'folder' => $folder );
+	}
+
+	/**
+	 * The folder above one, or null when that is the root.
+	 *
+	 * @param string|null $folder Folder locator.
+	 */
+	private static function parent_folder( ?string $folder ): ?string {
+		$slash = null === $folder ? false : strrpos( $folder, '/' );
+		return false === $slash ? null : substr( (string) $folder, 0, $slash );
 	}
 
 	/**
@@ -1710,6 +2055,15 @@ final class Free_Library_Source_Service {
 	private function roots_reader(): Free_Library_Source_Roots_Reader {
 		$this->ports['roots_reader'] ??= Free_Library_Source_Composition::roots_reader();
 		return $this->ports['roots_reader'];
+	}
+
+	/** Resolve the connections port. */
+	private function connections(): Free_Library_Source_Connections {
+		if ( ! isset( $this->ports['connections'] ) ) {
+			require_once __DIR__ . '/class-free-library-source-connections.php';
+			$this->ports['connections'] = new Free_Library_Source_Connections();
+		}
+		return $this->ports['connections'];
 	}
 
 	/** Resolve the source registry port. */
