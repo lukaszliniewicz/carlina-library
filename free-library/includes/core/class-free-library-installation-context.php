@@ -118,11 +118,14 @@ final class Free_Library_Installation_Context {
 	 * Whether this is a new library that nobody has set up yet.
 	 *
 	 * Before its setup a new site reads like one from before there was a setup, so what tells them apart is the marker
-	 * that activation leaves on a new site (ADR-0018).
+	 * that activation leaves on a new site (ADR-0018). In a network of sites the setup does not work.
 	 *
 	 * @return bool
 	 */
 	public static function is_setup_offered(): bool {
+		if ( function_exists( 'is_multisite' ) && is_multisite() ) {
+			return false;
+		}
 		$status = self::get_current()['setup_status'];
 
 		return self::SETUP_STATUS_UNCONFIGURED === $status

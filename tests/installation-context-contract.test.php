@@ -260,5 +260,9 @@ foreach (
     installation_context_assert( $offered === Free_Library_Installation_Context::is_setup_offered(), 'Setup offer: ' . $case . '.' );
 }
 installation_context_assert( 2 === $GLOBALS['free_library_installation_context_marker_reads'], 'The marker is read only where the status leaves it open.' );
+$GLOBALS['free_library_installation_context_test_option'] = false;
+$GLOBALS['free_library_installation_context_marker'] = true;
+eval( 'function is_multisite() { return true; }' );
+installation_context_assert( false === Free_Library_Installation_Context::is_setup_offered(), 'Setup offer: a site of a network is not offered it.' );
 
 fwrite( STDOUT, "Installation context contract tests passed.\n" );
