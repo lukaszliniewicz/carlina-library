@@ -18365,3 +18365,9 @@ msgstr ""
 #: src/components/manage/sources/ConnectServer.tsx:284
 msgid "Password or app password"
 msgstr ""
+
+#. translators: %s: address of a server.
+#: src/components/manage/sources/sourceWords.ts:84
+#, js-format
+msgid "The Library can no longer read its password for %s. Connect it again."
+msgstr ""
