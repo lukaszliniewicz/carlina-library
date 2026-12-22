@@ -356,8 +356,7 @@ final class Free_Library_Source_Link_Store {
 			$this->rollback();
 			return false;
 		}
-		$this->commit();
-		return ! $this->rollback_unconfirmed;
+		return $this->commit();
 	}
 
 	/**

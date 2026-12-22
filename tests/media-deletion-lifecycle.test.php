@@ -2972,7 +2972,7 @@ foreach ( array( false, true ) as $link_delete_fails ) {
 		continue;
 	}
 	deletion_assert( true === $link_result && ! isset( $link_db->versions[1] ), 'A linked version is deleted like any other.' );
-	deletion_assert( 2 === count( $link_deletes ) && str_contains( $link_deletes[0][1], 'source_link_events' ) && true === $link_deletes[0][2] && true === $link_deletes[1][2], 'Its link and history go inside the deletion transaction.' );
+	deletion_assert( 2 === count( $link_deletes ) && str_contains( $link_deletes[0][1], 'source_link_events' ) && str_starts_with( $link_deletes[1][1], 'DELETE FROM wp_free_library_source_links ' ) && true === $link_deletes[0][2] && true === $link_deletes[1][2], 'Its link and history go inside the deletion transaction.' );
 }
 $GLOBALS['wpdb'] = $linked_previous_db; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restore the fixture double.
 unset( $GLOBALS['deletion_options']['free_library_source_boundary_schema'] );
