@@ -21,7 +21,12 @@ export interface Source {
     /** Whether the folder could be opened just now. */
     reachable: boolean;
     activity: { state: ActivityState; found: number | null; reason: string | null };
-    last_scan: { finished_at: string; files: number; problems: number } | null;
+    last_scan: {
+        scan_ref: string;
+        finished_at: string;
+        files: number;
+        problems: number;
+    } | null;
     files: { waiting: number; analysed: number; unsupported: number; failed: number };
     /** What the scans suggest, by kind, and what became of it. */
     proposals: {
@@ -35,6 +40,11 @@ export interface Source {
         withdrawing: number;
         folders_waiting: number;
     };
+    /**
+     * Files that works in the Library read and that are gone or changed, and files the last
+     * scan did not find, of which so many are missing that somebody has to say they are gone.
+     */
+    links: { gone: number; changed: number; unseen: number };
 }
 
 export interface SourcesAnswer {
@@ -69,7 +79,8 @@ function isSource(value: unknown): value is Source {
         (value.place === null || isRecord(value.place)) &&
         isRecord(value.activity) &&
         isRecord(value.files) &&
-        isRecord(value.proposals)
+        isRecord(value.proposals) &&
+        isRecord(value.links)
     );
 }
 
@@ -105,6 +116,9 @@ export function createSourcesClient(settings: SessionSettings) {
             send('POST', 'sources', isSource, { alias, folder, label }),
         act: (sourceId: string, action: SourceAction) =>
             send('POST', `sources/${sourceId}/${action}`, isSource),
+        /** Say that the files the named scan did not find are gone. */
+        confirmAbsent: (sourceId: string, scanRef: string) =>
+            send('POST', `sources/${sourceId}/confirm-absent`, isSource, { scan_ref: scanRef }),
     };
 }
 

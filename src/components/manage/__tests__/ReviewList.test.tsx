@@ -185,6 +185,7 @@ const sourcesAnswer = (server: Server) => ({
                 applied: 0,
                 folders_waiting: 0,
             },
+            links: { gone: 0, changed: 0, unseen: 0 },
         },
     ],
 });

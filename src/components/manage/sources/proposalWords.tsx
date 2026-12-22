@@ -54,7 +54,7 @@ export function creditLine(row: Proposal): string {
         .join(', ');
 }
 
-function ItemLink({ item }: { item: ItemRef }) {
+export function ItemLink({ item }: { item: ItemRef }) {
     if ('hidden' in item) return <>{__('an item you may not open', 'free-library')}</>;
     return (
         <a href={item.url} target="_blank" rel="noreferrer" className="font-bold fl-text-link">

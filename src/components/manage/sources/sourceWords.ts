@@ -1,5 +1,6 @@
 /** What the Sources tab says about a source, a folder and a refusal. */
 import { __, _n, sprintf } from '@wordpress/i18n';
+import type { LinkedFile } from './linksClient';
 import type { Blocked, Source } from './sourcesClient';
 import type { SourcesError } from './sourcesTransport';
 
@@ -181,6 +182,74 @@ export function foundSentence(source: Source): string {
     );
     /* translators: %s: a list such as "1,288 works to add and 9 copies of other files". */
     return sprintf(__('Found: %s.', 'free-library'), list);
+}
+
+/** How many works in the Library have lost their file in this source, or have a changed one. */
+export function linksSentence({ links: { gone, changed } }: Source): string {
+    const parts: string[] = [];
+    if (gone)
+        parts.push(
+            sprintf(
+                /* translators: %s: number of files. */
+                _n(
+                    '%s file that the Library uses is gone.',
+                    '%s files that the Library uses are gone.',
+                    gone,
+                    'free-library',
+                ),
+                count(gone),
+            ),
+        );
+    if (changed)
+        parts.push(
+            sprintf(
+                /* translators: %s: number of files. */
+                _n(
+                    '%s file that the Library uses has changed and waits to be accepted.',
+                    '%s files that the Library uses have changed and wait to be accepted.',
+                    changed,
+                    'free-library',
+                ),
+                count(changed),
+            ),
+        );
+    return parts.join(' ');
+}
+
+/** Many files are missing at once. That is a disk or a folder more often than a decision. */
+export const unseenSentence = (unseen: number): string =>
+    sprintf(
+        /* translators: %s: number of files. */
+        _n(
+            'The last scan did not find %s file that was there before. If it was moved or a disk is not connected, put it back and scan again.',
+            'The last scan did not find %s files that were there before. If they were moved or a disk is not connected, put them back and scan again.',
+            unseen,
+            'free-library',
+        ),
+        count(unseen),
+    );
+
+/** What happened to the file of a work, and what can be done about it. */
+export function trouble({ state, maybe_other: other }: LinkedFile): string {
+    if (state === 'gone')
+        return __(
+            'The file is gone. Put it back and scan again, or remove the file from the item.',
+            'free-library',
+        );
+    if (other === 'format')
+        return __(
+            'The file has changed and is of another kind now. Check that it is still the same book before you accept it.',
+            'free-library',
+        );
+    if (other === 'identifiers')
+        return __(
+            'The file has changed and names another ISBN or DOI than the item. Check that it is still the same book before you accept it.',
+            'free-library',
+        );
+    return __(
+        'The file has changed since it was added. Nobody can read it here until the new one is accepted.',
+        'free-library',
+    );
 }
 
 /** Why a folder cannot be added. */

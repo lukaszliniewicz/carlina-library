@@ -11,6 +11,8 @@ import { useSettings } from '../../contexts/SettingsContext';
 import { LoadingStatus } from '../ui/LoadingStatus';
 import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
 import { AddFolder } from './sources/AddFolder';
+import { LinkedFiles } from './sources/LinkedFiles';
+import { createLinksClient } from './sources/linksClient';
 import { createProposalsClient } from './sources/proposalsClient';
 import { ReviewList } from './sources/ReviewList';
 import { placeParams, readPlace, type ReviewPlace } from './sources/reviewPlace';
@@ -25,9 +27,11 @@ import {
     errorSentence,
     foundSentence,
     isBusy,
+    linksSentence,
     placeName,
     refusedSentence,
     stateSentence,
+    unseenSentence,
 } from './sources/sourceWords';
 
 /** How often a running scan is asked how far it is. */
@@ -40,14 +44,20 @@ function SourceRow({
     source,
     working,
     reviewAddress,
+    filesAddress,
     onAct,
+    onGone,
 }: {
     source: Source;
     reviewAddress: string;
+    filesAddress: string;
     working: boolean;
     onAct: (source: Source, action: SourceAction) => void;
+    onGone: (source: Source) => void;
 }) {
     const found = foundSentence(source);
+    const lost = linksSentence(source);
+    const unseen = isBusy(source) || !source.reachable ? 0 : source.links.unseen;
     const waiting = source.proposals.new_work + source.proposals.new_version;
     const anything = Object.entries(source.proposals).some(
         ([kind, number]) => kind !== 'folders_waiting' && number > 0,
@@ -92,7 +102,33 @@ function SourceRow({
                 <div role="status" className="mt-3 text-sm fl-text-text">
                     <p className="m-0">{stateSentence(source)}</p>
                     {found && <p className="m-0 mt-1">{found}</p>}
+                    {unseen > 0 && <p className="m-0 mt-1 max-w-2xl">{unseenSentence(unseen)}</p>}
+                    {lost && <p className="m-0 mt-1 max-w-2xl">{lost}</p>}
                 </div>
+                {(unseen > 0 || lost) && (
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                        {unseen > 0 && source.enabled && (
+                            <button
+                                type="button"
+                                className={secondaryButtonClass}
+                                aria-label={named(__('They are gone', 'free-library'))}
+                                disabled={working}
+                                onClick={() => onGone(source)}
+                            >
+                                {__('They are gone', 'free-library')}
+                            </button>
+                        )}
+                        {lost && (
+                            <Link
+                                to={filesAddress}
+                                className={secondaryButtonClass}
+                                aria-label={named(__('See these files', 'free-library'))}
+                            >
+                                {__('See these files', 'free-library')}
+                            </Link>
+                        )}
+                    </div>
+                )}
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-2">
                 {anything && (
@@ -183,6 +219,10 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
             createProposalsClient({ rest_url: settings.rest_url, rest_nonce: settings.rest_nonce }),
         [settings.rest_url, settings.rest_nonce],
     );
+    const links = useMemo(
+        () => createLinksClient({ rest_url: settings.rest_url, rest_nonce: settings.rest_nonce }),
+        [settings.rest_url, settings.rest_nonce],
+    );
     const place = readPlace(params);
     const go = useCallback(
         (next: ReviewPlace) => setParams((before) => placeParams(before, next)),
@@ -266,16 +306,38 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
         );
     };
 
-    const act = async (sourceId: string, action: SourceAction) => {
+    const change = async (sourceId: string, ask: () => Promise<Source>) => {
         setWorking(sourceId);
         try {
-            put(await client.act(sourceId, action));
+            put(await ask());
         } catch (reason) {
             notify(errorSentence(reason), 'error');
             await load(true);
         } finally {
             setWorking(null);
         }
+    };
+    const act = (sourceId: string, action: SourceAction) =>
+        change(sourceId, () => client.act(sourceId, action));
+
+    const confirmGone = async (source: Source) => {
+        const scan = source.last_scan?.scan_ref;
+        if (!scan) return;
+        const agreed = await confirm({
+            message: sprintf(
+                /* translators: %s: number of files. */
+                _n(
+                    'Is %s file gone for good? The Library looks for it once more. A work that uses it stays, but cannot be read until the file is back. A work that you have not added yet leaves the review.',
+                    'Are %s files gone for good? The Library looks for them once more. Works that use them stay, but cannot be read until the files are back. Works that you have not added yet leave the review.',
+                    source.links.unseen,
+                    'free-library',
+                ),
+                count(source.links.unseen),
+            ),
+            confirmLabel: __('They are gone', 'free-library'),
+        });
+        if (agreed)
+            await change(source.source_id, () => client.confirmAbsent(source.source_id, scan));
     };
 
     const setUp = async () => {
@@ -313,6 +375,15 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
             </div>
         );
     if (!answer) return <LoadingStatus label={__('Loading sources…', 'free-library')} />;
+    if (place && reviewed && place.filter === 'files')
+        return (
+            <LinkedFiles
+                client={links}
+                place={place}
+                label={reviewed.label}
+                addressOf={addressOf}
+            />
+        );
     if (place && reviewed)
         return (
             <ReviewList
@@ -410,8 +481,15 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                                 q: '',
                                 page: 1,
                             })}
+                            filesAddress={addressOf({
+                                source: source.source_id,
+                                filter: 'files',
+                                q: '',
+                                page: 1,
+                            })}
                             working={working !== null}
                             onAct={(each, action) => void act(each.source_id, action)}
+                            onGone={(each) => void confirmGone(each)}
                         />
                     ))}
                 </ul>

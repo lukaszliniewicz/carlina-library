@@ -52,7 +52,12 @@ const source = (changes: Partial<Source> = {}): Source => ({
     enabled: true,
     reachable: true,
     activity: { state: 'idle', found: null, reason: null },
-    last_scan: { finished_at: '2026-12-22T06:15:00Z', files: 2593, problems: 56 },
+    last_scan: {
+        scan_ref: 'scan_one',
+        finished_at: '2026-12-22T06:15:00Z',
+        files: 2593,
+        problems: 56,
+    },
     files: { waiting: 0, analysed: 2404, unsupported: 128, failed: 5 },
     proposals: {
         new_work: 1286,
@@ -65,6 +70,7 @@ const source = (changes: Partial<Source> = {}): Source => ({
         withdrawing: 0,
         folders_waiting: 0,
     },
+    links: { gone: 0, changed: 0, unseen: 0 },
     ...changes,
 });
 const list = (changes: Partial<SourcesAnswer> = {}): SourcesAnswer => ({
@@ -84,6 +90,7 @@ const folder = (changes: Partial<FolderAnswer> = {}): FolderAnswer => ({
     more: false,
     ...changes,
 });
+const SOURCE = 'f897db75-380b-4be4-88fd-000000000001';
 const activity = (state: Source['activity']['state'], more = {}) => ({
     activity: { state, found: null, reason: null, ...more },
 });
@@ -139,7 +146,7 @@ test('the state of a source is told in a sentence', () => {
     expect(say({})).toMatch(/^Last scanned on .*2026.*: 2,593 files\. 61 could not be read\.$/);
     expect(
         say({
-            last_scan: { finished_at: '2026-12-22T06:15:00Z', files: 1, problems: 0 },
+            last_scan: { ...source().last_scan!, files: 1, problems: 0 },
             files: { waiting: 0, analysed: 1, unsupported: 0, failed: 0 },
         }),
     ).toMatch(/: 1 file\.$/);
@@ -261,6 +268,63 @@ test('a scan starts, is watched while the page is visible, and ends', async () =
     const after = reads();
     await act(async () => jest.advanceTimersByTime(20000));
     expect(reads()).toBe(after);
+});
+
+test('files that a scan did not find are only gone once a person says so', async () => {
+    let now = source({ links: { gone: 0, changed: 0, unseen: 312 } });
+    mockAnswer = ({ path }) => {
+        if (path === 'sources/one/confirm-absent') {
+            now = source({
+                ...activity('grouping'),
+                links: { gone: 0, changed: 0, unseen: 0 },
+            });
+            return { data: now };
+        }
+        return { data: list({ sources: [now] }) };
+    };
+    await show();
+    expect(host.textContent).toContain('did not find 312 files that were there before.');
+    mockConfirm.mockResolvedValueOnce(false);
+    await press('They are gone: Books');
+    expect(mockCalls).toHaveLength(1);
+    await press('They are gone: Books');
+    expect(mockCalls.at(-1)).toEqual({
+        method: 'POST',
+        path: 'sources/one/confirm-absent',
+        data: { scan_ref: 'scan_one' },
+    });
+    expect(host.textContent).not.toContain('did not find');
+});
+
+test('nothing is said about missing files while a source works or cannot be opened', async () => {
+    const links = { gone: 0, changed: 0, unseen: 312 };
+    for (const changes of [activity('analysing'), { reachable: false }]) {
+        mockAnswer = () => ({ data: list({ sources: [source({ ...changes, links })] }) });
+        await show();
+        expect(host.textContent).not.toContain('did not find');
+        await act(async () => root.unmount());
+        root = createRoot(host);
+    }
+});
+
+test('files that are gone or changed lead to a list of their own', async () => {
+    mockAnswer = () => ({
+        data: list({
+            sources: [source({ source_id: SOURCE, links: { gone: 1, changed: 2, unseen: 0 } })],
+        }),
+    });
+    await show();
+    expect(host.textContent).toContain(
+        '1 file that the Library uses is gone. 2 files that the Library uses have changed and wait to be accepted.',
+    );
+    mockAnswer = () => ({ data: { total: 0, rows: [], counts: { gone: 0, changed: 0 } } });
+    const link = [...host.querySelectorAll('a')].find(
+        (each) => each.textContent === 'See these files',
+    )!;
+    await act(async () => link.click());
+    await settle();
+    expect(host.querySelector('h2')?.textContent).toBe('Files gone or changed in Books');
+    expect(host.textContent).toContain('No file is gone or changed.');
 });
 
 test('a slow answer is waited for, not overtaken by the next refresh', async () => {
