@@ -1436,11 +1436,24 @@ final class Free_Library_Historical_Upgrade_Rehearsal {
 		}
 	}
 
+	/**
+	 * Name the tables that schemas later than the given one brought.
+	 *
+	 * @param int $version Schema version.
+	 * @return list<string> Logical names, in schema order.
+	 */
+	private static function tables_added_after( int $version ): array {
+		$current = Free_Library_Source_Boundary_Storage::schema_descriptor();
+		$earlier = Free_Library_Source_Boundary_Storage::schema_descriptor( $version );
+		self::require( is_array( $current ) && is_array( $earlier ), "seed-source-schema-v{$version}: the schema descriptors are unavailable." );
+		return array_values( array_diff( array_keys( $current['tables'] ), array_keys( $earlier['tables'] ) ) );
+	}
+
 	private static function restore_v4_predecessor_from_current_schema( string $phase ): void {
 		global $wpdb;
 		$tables = Free_Library_Source_Boundary_Storage::table_names();
 		self::require( is_array( $tables ), "{$phase}: source-boundary table names are unavailable." );
-		foreach ( array( 'source_scan_spools', 'source_scan_spool_entries', 'source_scan_entry_analyses', 'source_scan_duplicate_candidates', 'source_import_reviews', 'source_import_review_entries', 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests', 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ) as $appended_table ) {
+		foreach ( self::tables_added_after( 4 ) as $appended_table ) {
 			$dropped = $wpdb->query( "DROP TABLE IF EXISTS {$tables[ $appended_table ]}" );
 			self::require( false !== $dropped && empty( $wpdb->last_error ), "{$phase}: could not remove the appended {$appended_table} table." );
 		}
@@ -1500,7 +1513,7 @@ final class Free_Library_Historical_Upgrade_Rehearsal {
 		$tables = Free_Library_Source_Boundary_Storage::table_names();
 		self::require( is_array( $tables ), 'seed-source-schema-v5-spool-prefix: source-boundary table names are unavailable.' );
 		self::require( 0 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$tables['source_scan_spools']}" ), 'seed-source-schema-v5-spool-prefix: the existing spool prefix must be empty.' );
-		foreach ( array( 'source_scan_entry_analyses', 'source_scan_duplicate_candidates', 'source_import_reviews', 'source_import_review_entries', 'source_import_applications', 'direct_source_delivery_proofs', 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews', 'managed_blob_cleanup_requests', 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores' ) as $analysis_table ) {
+		foreach ( self::tables_added_after( 5 ) as $analysis_table ) {
 			$dropped = $wpdb->query( "DROP TABLE IF EXISTS {$tables[ $analysis_table ]}" );
 			self::require( false !== $dropped && empty( $wpdb->last_error ), "seed-source-schema-v5-spool-prefix: could not remove the appended {$analysis_table} table." );
 		}

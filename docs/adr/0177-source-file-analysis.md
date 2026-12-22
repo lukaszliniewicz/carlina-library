@@ -47,6 +47,8 @@ command-line PHP that a web request often cannot find.
 ## Consequences
 
 - An analysis survives scans: unchanged files are never read again.
+- A read that hangs inside the operating system, as on a network mount whose server is gone, holds the worker until the
+  mount answers or gives up. Discovery has the same limit. A source on a network share should be mounted with a timeout.
 - A PDF's creation date is not offered as a publication date, and titles or authors that a program left behind (file
   names, escape codes, account names) are dropped, so the file name can take their place.
 - A crash costs one repeated file. A file that always crashes PHP costs three runs and is then left alone, listed with
