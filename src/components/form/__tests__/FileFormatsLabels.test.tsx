@@ -107,7 +107,7 @@ test('a linked file shows where it is read from instead of the source choice and
             />,
         );
     });
-    expect(host.textContent).toContain('fr[Read from a folder on the server]');
+    expect(host.textContent).toContain('book.pdffr[Read from a folder on the server]');
     expect(host.textContent).not.toContain('00000000-0000-4000-8000-0000000000aa');
     expect(host.querySelector('select[id*="-source-type-"]')).toBeNull();
     expect(host.querySelector('select[id*="-format-"]')).not.toBeNull();

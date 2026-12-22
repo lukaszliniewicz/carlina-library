@@ -543,9 +543,16 @@ const FileFormats = ({
                         </div>
 
                         {format.source_type === 'source_object' ? (
-                            <p className="text-sm fl-text-muted">
-                                {__('Read from a folder on the server', 'free-library')}
-                            </p>
+                            <>
+                                {format.original_filename && (
+                                    <p className="m-0 text-sm break-words">
+                                        {format.original_filename}
+                                    </p>
+                                )}
+                                <p className="m-0 text-sm fl-text-muted">
+                                    {__('Read from a folder on the server', 'free-library')}
+                                </p>
+                            </>
                         ) : ['url', 'youtube'].includes(format.source_type) ? (
                             <input
                                 id={`${idPrefix}-source-value-${index}`}
