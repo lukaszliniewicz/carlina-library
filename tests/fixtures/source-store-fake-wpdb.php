@@ -79,7 +79,10 @@ final class Source_Store_Fake_WPDB {
 			CREATE TABLE wp_free_library_source_proposal_objects (id INTEGER PRIMARY KEY AUTOINCREMENT, proposal_id INTEGER, source_object_id INTEGER, object_role TEXT, created_at TEXT, UNIQUE (proposal_id, source_object_id));
 			CREATE TABLE wp_free_library_source_ignores (id INTEGER PRIMARY KEY AUTOINCREMENT, source_id INTEGER, locator_fingerprint TEXT, actor_id INTEGER, created_at TEXT, UNIQUE (source_id, locator_fingerprint));
 			CREATE TABLE wp_free_library_source_links (id INTEGER PRIMARY KEY AUTOINCREMENT, item_version_id INTEGER UNIQUE, source_object_id INTEGER, link_state TEXT);
-			CREATE TABLE wp_free_library_item_versions (id INTEGER PRIMARY KEY, item_id INTEGER)'
+			CREATE TABLE wp_free_library_item_versions (id INTEGER PRIMARY KEY, item_id INTEGER);
+			CREATE TABLE wp_free_library_items (id INTEGER PRIMARY KEY, title TEXT, identifier_1 TEXT, identifier_2 TEXT);
+			CREATE TABLE wp_free_library_authors (id INTEGER PRIMARY KEY, name TEXT);
+			CREATE TABLE wp_free_library_item_author_relationships (id INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER, author_id INTEGER, display_name TEXT)'
 		);
 	}
 

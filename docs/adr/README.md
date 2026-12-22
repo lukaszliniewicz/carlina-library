@@ -266,3 +266,5 @@ decision changes.
 - [ADR-0176: The durable job runner](0176-durable-job-runner.md): the durable job store becomes step 1's single bounded runner on WP-Cron and WP-CLI, with lazy composition, chained slices instead of lease renewal, a non-blocking tick lock, a WordPress loopback wake and one declared job-kind vocabulary.
 
 - [ADR-0177: Analysing the files of a scanned source](0177-source-file-analysis.md): one analysis row per source object, found waiting by its observation revision, with XXH128 fingerprints, bounded parsing inside the job and a crashing file passed over after two runs.
+
+- [ADR-0178: Grouping scanned files into works and matching them with the catalogue](0178-grouping-and-matching.md): files are grouped folder by folder into proposals a person decides on, matched by ISBN, DOI or title and author, and a folder is grouped again when its proposals no longer describe it.

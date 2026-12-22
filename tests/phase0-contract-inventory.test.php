@@ -6736,8 +6736,8 @@ phase0_contract_inventory_assert(
 				'service'            => array(
 					'path'                   => 'free-library/includes/core/class-free-library-source-proposal-store.php',
 					'anchor'                 => 'Free_Library_Source_Proposal_Store',
-					'implemented_operations' => array( 'folders_to_group', 'load_folder', 'save_folder', 'counts' ),
-					'analysis_flag_writes'   => 'needs_grouping_cleared_with_the_folders_proposals',
+					'implemented_operations' => array( 'flag_stale_folders', 'folders_to_group', 'load_folder', 'save_folder', 'counts' ),
+					'analysis_flag_writes'   => 'needs_grouping_set_for_stale_folders_cleared_with_the_folders_proposals',
 					'schema_prerequisite'    => 'verified_v13',
 					'transaction'            => 'one_owned_transaction_per_folder_with_read_token_and_revision_cas',
 					'completion'             => 'no_chain_no_release_with_checked_commit',

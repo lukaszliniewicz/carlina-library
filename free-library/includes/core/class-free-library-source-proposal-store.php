@@ -5,6 +5,8 @@
  * A folder is read as a whole, grouped and matched outside the database, and
  * saved in one transaction. A fingerprint of everything read refuses the save
  * when something moved in between, so no lock is held while works are matched.
+ * A folder waits for grouping when its files were analysed anew, or when a
+ * matching run finds that its proposals no longer describe them.
  *
  * @package FreeLibrary
  */
@@ -22,6 +24,9 @@ if ( ! class_exists( 'Free_Library_Source_Canonical_JSON' ) ) {
 if ( ! class_exists( 'Free_Library_Source_Object_Analysis_Store', false ) ) {
 	require_once __DIR__ . '/class-free-library-source-object-analysis-store.php';
 }
+if ( ! class_exists( 'Free_Library_Source_Work_Grouper', false ) ) {
+	require_once __DIR__ . '/class-free-library-source-work-grouper.php';
+}
 
 /**
  * Persist the proposals of source folders with the files they are made of.
@@ -36,6 +41,7 @@ final class Free_Library_Source_Proposal_Store {
 	const PAYLOAD_SCHEMA        = 1;
 	const MAX_COUNT             = 9007199254740991;
 	const MAX_PAGE_SIZE         = 100;
+	const FLAG_CHUNK            = 500;
 
 	/**
 	 * Kinds a work may be saved as.
@@ -92,6 +98,103 @@ final class Free_Library_Source_Proposal_Store {
 	}
 
 	/**
+	 * Flag the folders of a completed scan's source whose proposals went stale.
+	 *
+	 * What makes a proposal wrong without a file being analysed is looked for
+	 * here, not flagged at each place that could cause it: a file that is gone
+	 * or ignored, a book without a proposal and a copy whose original is gone.
+	 * Flagging twice is harmless, so there is no transaction. The request has
+	 * exactly these keys: schema_version and scan_ref.
+	 *
+	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
+	 * @return array<string,mixed> With `folders`, the number of stale folders.
+	 */
+	public function flag_stale_folders( array $request ): array {
+		if ( ! self::exact_keys( $request, array( 'schema_version', 'scan_ref' ) ) || self::SCHEMA_VERSION !== $request['schema_version'] || ! self::valid_scan_ref( $request['scan_ref'] ) ) {
+			return self::failure( 'invalid_request' );
+		}
+		$failure = $this->schema_ready();
+		$tables  = $this->tables();
+		if ( null !== $failure || null === $tables ) {
+			return $failure ?? self::failure( 'invalid_request' );
+		}
+		$scan = $this->read_scan( $tables, $request['scan_ref'] );
+		if ( isset( $scan['failure'] ) ) {
+			return $scan['failure'];
+		}
+		$folders = array();
+		foreach ( self::stale_queries( $tables, $scan['source_id'] ) as list( $sql, $args ) ) {
+			$rows = $this->rows( $sql, $args );
+			if ( null === $rows ) {
+				return self::failure( 'transient_failure', 'unavailable' );
+			}
+			foreach ( $rows as $row ) {
+				$fingerprint = $row['folder_fingerprint'] ?? null;
+				if ( ! is_string( $fingerprint ) || ! self::valid_fingerprint( $fingerprint ) ) {
+					return self::failure( 'malformed_state', 'unavailable' );
+				}
+				$folders[ $fingerprint ] = $fingerprint;
+			}
+		}
+		// Read first and written by folder, as MySQL cannot read the table it updates.
+		foreach ( array_chunk( array_values( $folders ), self::FLAG_CHUNK ) as $chunk ) {
+			$placeholders = implode( ', ', array_fill( 0, count( $chunk ), '%s' ) );
+			if ( null === $this->write( "UPDATE {$tables['analyses']} SET needs_grouping = 1 WHERE source_id = %d AND folder_fingerprint IN ( {$placeholders} ) AND needs_grouping = 0", array_merge( array( $scan['source_id'] ), $chunk ) ) ) {
+				return self::failure( 'transient_failure', 'unavailable' );
+			}
+		}
+		return self::success( array( 'folders' => count( $folders ) ) );
+	}
+
+	/**
+	 * The statements that find a source's stale folders.
+	 *
+	 * @param array<string,string> $tables Constructed canonical table mappings.
+	 * @param int                  $source_id Source identity.
+	 * @return list<array{0:string,1:array<int,int|string>}> Each statement with its values.
+	 */
+	private static function stale_queries( array $tables, int $source_id ): array {
+		$version                 = Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION;
+		$formats                 = implode( ', ', array_fill( 0, count( Free_Library_Source_Work_Grouper::BOOK_FORMATS ), '%s' ) );
+		list( $joins, $is_twin ) = self::twin_rule( $tables );
+		$proposed                = "FROM {$tables['proposals']} p INNER JOIN {$tables['members']} m ON m.proposal_id = p.id INNER JOIN {$tables['analyses']} a ON a.source_object_id = m.source_object_id";
+		$current                 = "p.source_id = %d AND p.proposal_state IN ( 'open', 'deferred' ) AND a.source_id = %d";
+		return array(
+			// A member that is gone or ignored.
+			array(
+				"SELECT DISTINCT a.folder_fingerprint {$proposed} INNER JOIN {$tables['objects']} o ON o.id = m.source_object_id LEFT JOIN {$tables['ignores']} i ON i.source_id = o.source_id AND i.locator_fingerprint = o.locator_fingerprint WHERE {$current} AND ( o.observation_state <> 'available' OR i.id IS NOT NULL )",
+				array( $source_id, $source_id ),
+			),
+			// A book that is in no proposal and belongs to no item.
+			array(
+				"SELECT DISTINCT a.folder_fingerprint FROM {$tables['analyses']} a INNER JOIN {$tables['objects']} o ON o.id = a.source_object_id AND o.observation_revision = a.observation_revision WHERE a.source_id = %d AND a.format IN ( {$formats} ) AND a.analyser_version = %d AND a.state <> 'started' AND o.observation_state = 'available' AND NOT EXISTS (SELECT 1 FROM {$tables['ignores']} i WHERE i.source_id = o.source_id AND i.locator_fingerprint = o.locator_fingerprint) AND NOT EXISTS (SELECT 1 FROM {$tables['links']} l INNER JOIN {$tables['versions']} v ON v.id = l.item_version_id WHERE l.source_object_id = o.id AND v.item_id > 0) AND NOT EXISTS (SELECT 1 FROM {$tables['members']} m INNER JOIN {$tables['proposals']} p ON p.id = m.proposal_id WHERE m.source_object_id = o.id AND m.object_role = 'file' AND p.proposal_state <> 'superseded')",
+				array_merge( array( $source_id ), Free_Library_Source_Work_Grouper::BOOK_FORMATS, array( $version ) ),
+			),
+			// A copy that no longer has an original.
+			array(
+				"SELECT DISTINCT a.folder_fingerprint {$proposed} WHERE {$current} AND p.proposal_kind = 'duplicate_file' AND m.object_role = 'file' AND NOT EXISTS (SELECT 1 FROM {$tables['analyses']} b {$joins} WHERE b.full_hash = a.full_hash AND {$is_twin} AND ( v.item_id > 0 OR b.source_object_id < a.source_object_id ))",
+				array( $source_id, $source_id, $version ),
+			),
+		);
+	}
+
+	/**
+	 * When file b has the content of file a and may be named as its original.
+	 *
+	 * The caller joins b to a on the full hash, and takes b if it belongs to an
+	 * item (v.item_id) or is older than a. An ignored file is nobody's original.
+	 *
+	 * @param array<string,string> $tables Constructed canonical table mappings.
+	 * @return array{0:string,1:string} Joins that follow b, and conditions with one analyser version to bind.
+	 */
+	private static function twin_rule( array $tables ): array {
+		return array(
+			"INNER JOIN {$tables['objects']} t ON t.id = b.source_object_id AND t.observation_revision = b.observation_revision LEFT JOIN {$tables['ignores']} ti ON ti.source_id = t.source_id AND ti.locator_fingerprint = t.locator_fingerprint LEFT JOIN {$tables['links']} l ON l.source_object_id = t.id LEFT JOIN {$tables['versions']} v ON v.id = l.item_version_id",
+			"b.source_object_id <> a.source_object_id AND b.size_bytes = a.size_bytes AND a.size_bytes > 0 AND b.analyser_version = %d AND b.state <> 'started' AND t.observation_state = 'available' AND ti.id IS NULL",
+		);
+	}
+
+	/**
 	 * Read what grouping one folder needs.
 	 *
 	 * The request has exactly these keys: schema_version, scan_ref and
@@ -126,7 +229,7 @@ final class Free_Library_Source_Proposal_Store {
 	 * The request has exactly these keys: schema_version, scan_ref,
 	 * folder_fingerprint, token (from load_folder) and works. A work is a payload
 	 * without `edits`, with its `kind`. Accepted and applied proposals are never
-	 * written.
+	 * written, and nothing is while the folder has files waiting for analysis.
 	 *
 	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
 	 * @return array<string,mixed>
@@ -240,8 +343,9 @@ final class Free_Library_Source_Proposal_Store {
 		// Every link state still ties the file to its item: held and missing links await a person or a scan.
 		$links = $this->rows( "SELECT l.source_object_id, MIN(v.item_id) AS item_id FROM {$tables['links']} l INNER JOIN {$tables['versions']} v ON v.id = l.item_version_id WHERE v.item_id > 0 AND l.source_object_id IN ( {$objects} ) GROUP BY l.source_object_id ORDER BY l.source_object_id ASC", $folder );
 		// One row per file that has a twin: the linked one if any, else an older one.
-		$duplicates = $this->rows(
-			"SELECT d.object_id, o.object_uuid, (SELECT MIN(v.item_id) FROM {$tables['links']} l INNER JOIN {$tables['versions']} v ON v.id = l.item_version_id WHERE l.source_object_id = o.id AND v.item_id > 0) AS item_id FROM (SELECT a.source_object_id AS object_id, COALESCE(MIN(CASE WHEN v.item_id > 0 THEN b.source_object_id END), MIN(CASE WHEN b.source_object_id < a.source_object_id THEN b.source_object_id END)) AS twin_id FROM {$tables['analyses']} a INNER JOIN {$tables['analyses']} b ON b.full_hash = a.full_hash AND b.size_bytes = a.size_bytes AND b.source_object_id <> a.source_object_id INNER JOIN {$tables['objects']} t ON t.id = b.source_object_id AND t.observation_revision = b.observation_revision LEFT JOIN {$tables['links']} l ON l.source_object_id = t.id LEFT JOIN {$tables['versions']} v ON v.id = l.item_version_id WHERE a.source_id = %d AND a.folder_fingerprint = %s AND a.size_bytes > 0 AND b.analyser_version = %d AND b.state <> 'started' AND t.observation_state = 'available' GROUP BY a.source_object_id) d INNER JOIN {$tables['objects']} o ON o.id = d.twin_id ORDER BY d.object_id ASC",
+		list( $joins, $is_twin ) = self::twin_rule( $tables );
+		$duplicates              = $this->rows(
+			"SELECT d.object_id, o.object_uuid, (SELECT MIN(v.item_id) FROM {$tables['links']} l INNER JOIN {$tables['versions']} v ON v.id = l.item_version_id WHERE l.source_object_id = o.id AND v.item_id > 0) AS item_id FROM (SELECT a.source_object_id AS object_id, COALESCE(MIN(CASE WHEN v.item_id > 0 THEN b.source_object_id END), MIN(CASE WHEN b.source_object_id < a.source_object_id THEN b.source_object_id END)) AS twin_id FROM {$tables['analyses']} a INNER JOIN {$tables['analyses']} b ON b.full_hash = a.full_hash {$joins} WHERE a.source_id = %d AND a.folder_fingerprint = %s AND {$is_twin} GROUP BY a.source_object_id) d INNER JOIN {$tables['objects']} o ON o.id = d.twin_id ORDER BY d.object_id ASC",
 			array( $source_id, $fingerprint, Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION )
 		);
 		if ( null === $proposals || null === $files || null === $links || null === $duplicates ) {
@@ -250,6 +354,10 @@ final class Free_Library_Source_Proposal_Store {
 		$view = self::view( $fingerprint, $rows, $proposals, $files, $links, $duplicates );
 		if ( null === $view ) {
 			return array( 'failure' => self::failure( 'malformed_state', 'unavailable' ) );
+		}
+		// A newer scan is at work: grouping without its files would drop them from their proposals.
+		if ( $view['waiting'] ) {
+			return array( 'failure' => self::failure( 'folder_waiting', 'conflict' ) );
 		}
 		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- Only hashed, never unserialised.
 		$view['token'] = hash( 'sha256', serialize( array( $rows, $proposals, $files, $links, $duplicates ) ) );
@@ -337,9 +445,10 @@ final class Free_Library_Source_Proposal_Store {
 			);
 		}
 
-		$folder = '';
-		$files  = array();
-		$ids    = array();
+		$folder  = '';
+		$files   = array();
+		$ids     = array();
+		$waiting = false;
 		foreach ( $rows as $row ) {
 			$id     = (int) $row['id'];
 			$slash  = strrpos( $row['locator_ref'], '/' );
@@ -348,7 +457,11 @@ final class Free_Library_Source_Proposal_Store {
 			if ( hash( 'sha256', $parent ) === $fingerprint ) {
 				$folder = $parent;
 			}
-			if ( 'available' !== $row['observation_state'] || (string) $row['observation_revision'] !== (string) $row['analysed_revision'] || Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION !== (int) $row['analyser_version'] || 'started' === $row['state'] || null !== $row['ignore_id'] || isset( $decided[ $id ] ) ) {
+			if ( 'available' !== $row['observation_state'] || null !== $row['ignore_id'] || isset( $decided[ $id ] ) ) {
+				continue;
+			}
+			if ( (string) $row['observation_revision'] !== (string) $row['analysed_revision'] || Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION !== (int) $row['analyser_version'] || 'started' === $row['state'] ) {
+				$waiting = true;
 				continue;
 			}
 			$metadata = null === $row['metadata'] ? null : json_decode( (string) $row['metadata'], true );
@@ -378,6 +491,7 @@ final class Free_Library_Source_Proposal_Store {
 			'linked_items' => $linked_items,
 			'object_ids'   => $ids,
 			'proposals'    => $mutable,
+			'waiting'      => $waiting,
 		);
 	}
 
@@ -522,6 +636,9 @@ final class Free_Library_Source_Proposal_Store {
 	/**
 	 * Encode a work's payload, leaving out what does not fit.
 	 *
+	 * The description goes first, then all but the title, files and folder and
+	 * what the kind rests on: the item, the matches and the copied file.
+	 *
 	 * @param array<string,mixed>    $work Admitted work.
 	 * @param array<array-key,mixed> $edits Fields a person changed.
 	 * @return array<string,string> Result of the canonical encoder.
@@ -543,8 +660,6 @@ final class Free_Library_Source_Proposal_Store {
 		$work['item_type']      = null;
 		$work['metadata_files'] = array();
 		$work['cover']          = null;
-		$work['matches']        = array();
-		$work['duplicate_of']   = null;
 		return Free_Library_Source_Canonical_JSON::encode( $work );
 	}
 
@@ -659,7 +774,7 @@ final class Free_Library_Source_Proposal_Store {
 		return array(
 			'schema_version' => self::SCHEMA_VERSION,
 			'state'          => in_array( $state, array( 'failed', 'unavailable', 'conflict' ), true ) ? $state : 'failed',
-			'reason_code'    => in_array( $reason, array( 'invalid_request', 'payload_too_large', 'not_ready', 'not_found', 'scan_not_completed', 'superseded', 'folder_changed', 'state_conflict', 'transient_failure', 'rollback_unconfirmed', 'malformed_state' ), true ) ? $reason : 'transient_failure',
+			'reason_code'    => in_array( $reason, array( 'invalid_request', 'payload_too_large', 'not_ready', 'not_found', 'scan_not_completed', 'superseded', 'folder_changed', 'folder_waiting', 'state_conflict', 'transient_failure', 'rollback_unconfirmed', 'malformed_state' ), true ) ? $reason : 'transient_failure',
 		);
 	}
 

@@ -5,7 +5,8 @@
  * One slice takes the folders that wait for grouping, a page at a time: it
  * groups each folder's files into works, matches them with the catalogue and
  * saves each folder's proposals. The store decides which folders wait, so the
- * cursor only says where the next slice goes on. No file is opened.
+ * cursor only says where the next slice goes on. The first slice has the store
+ * flag the folders whose proposals went stale. No file is opened.
  *
  * @package FreeLibrary
  */
@@ -74,7 +75,7 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 	 * @throws InvalidArgumentException When a dependency or budget is invalid.
 	 */
 	public function __construct( object $source_registry, object $proposal_store, object $matcher, callable $enqueue, ?callable $clock = null, ?callable $memory_usage = null, ?int $memory_budget_bytes = null ) {
-		if ( ! method_exists( $proposal_store, 'folders_to_group' ) || ! method_exists( $proposal_store, 'load_folder' ) || ! method_exists( $proposal_store, 'save_folder' ) || ! method_exists( $matcher, 'match' ) ) {
+		if ( ! method_exists( $proposal_store, 'flag_stale_folders' ) || ! method_exists( $proposal_store, 'folders_to_group' ) || ! method_exists( $proposal_store, 'load_folder' ) || ! method_exists( $proposal_store, 'save_folder' ) || ! method_exists( $matcher, 'match' ) ) {
 			throw new InvalidArgumentException( 'Invalid source matching handler dependency.' );
 		}
 		// The job reads no file, so it needs no source roots.
@@ -149,6 +150,21 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 			return $this->retry_result( 'clock_unavailable' );
 		}
 
+		if ( null === $cursor ) {
+			$flagged = $this->call_store(
+				'flag_stale_folders',
+				array(
+					'schema_version' => 1,
+					'scan_ref'       => $scan_ref,
+				)
+			);
+			if ( 'unavailable' === $flagged['state'] ) {
+				return $this->retry_result( $flagged['reason_code'] );
+			}
+			if ( 'ok' !== $flagged['state'] ) {
+				return $this->fail_result( $flagged['reason_code'] );
+			}
+		}
 		$after_id = null === $cursor ? 0 : (int) substr( $cursor, strlen( 'object_' ) );
 		while ( true ) {
 			$page = $this->call_store(
@@ -184,7 +200,8 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 	/**
 	 * Group, match and save some folders.
 	 *
-	 * A folder that cannot be grouped or saved keeps its flag for a later run.
+	 * A folder that cannot be grouped or saved, or that has files still to be
+	 * analysed, keeps its flag for a later run.
 	 *
 	 * @param string   $scan_ref     Scan reference.
 	 * @param string[] $fingerprints Folders.
@@ -204,8 +221,8 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 			if ( 'unavailable' === $loaded['state'] ) {
 				return $this->retry_result( $loaded['reason_code'] );
 			}
-			// A conflict here is about the scan, not this folder.
-			if ( 'conflict' === $loaded['state'] ) {
+			// Any other conflict is about the scan, not this folder.
+			if ( 'conflict' === $loaded['state'] && 'folder_waiting' !== $loaded['reason_code'] ) {
 				return $this->fail_result( $loaded['reason_code'] );
 			}
 			if ( 'ok' !== $loaded['state'] ) {
@@ -252,7 +269,7 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 			if ( 'unavailable' === $saved['state'] ) {
 				return $this->retry_result( $saved['reason_code'] );
 			}
-			if ( 'conflict' === $saved['state'] ) {
+			if ( 'conflict' === $saved['state'] && 'folder_waiting' !== $saved['reason_code'] ) {
 				if ( 'folder_changed' !== $saved['reason_code'] ) {
 					return $this->fail_result( $saved['reason_code'] );
 				}
@@ -315,7 +332,7 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 			}
 		}
 
-		$payload = array(
+		return array(
 			'schema'         => 1,
 			'folder'         => $folder,
 			'arrangement'    => $work['arrangement'],
@@ -330,34 +347,8 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 			'matches'        => $matches,
 			'duplicate_of'   => $duplicate_of,
 			'needs_check'    => $needs_check,
+			'kind'           => $kind,
 		);
-		if ( ! self::fits( $payload ) ) {
-			unset( $payload['fields']['description'], $payload['origins']['description'] );
-		}
-		if ( ! self::fits( $payload ) ) {
-			// The item a version belongs to, the matches and the copied file are kept: without them the kind says nothing.
-			$payload = array_replace(
-				$payload,
-				array(
-					'item_type'      => null,
-					'fields'         => array( 'title' => $payload['fields']['title'] ),
-					'origins'        => array( 'title' => $payload['origins']['title'] ),
-					'metadata_files' => array(),
-					'cover'          => null,
-				)
-			);
-		}
-		return $payload + array( 'kind' => $kind );
-	}
-
-	/**
-	 * Check that a payload can be stored once the store has added its edits.
-	 *
-	 * @param array<string,mixed> $payload Payload without edits.
-	 * @return bool
-	 */
-	private static function fits( array $payload ): bool {
-		return 'accepted' === Free_Library_Source_Canonical_JSON::encode( $payload + array( 'edits' => array() ) )['state'];
 	}
 
 	/**
@@ -389,7 +380,7 @@ final class Free_Library_Source_Matching_Job_Handler implements Free_Library_Dur
 	/**
 	 * Call one operation of the proposal store.
 	 *
-	 * @param string              $operation folders_to_group, load_folder or save_folder.
+	 * @param string              $operation One of the four operations the job uses.
 	 * @param array<string,mixed> $request   Request of that operation.
 	 * @return array<string,mixed> The store's result, or an unavailable one.
 	 */

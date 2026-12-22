@@ -15,6 +15,7 @@ define( 'ARRAY_A', 'ARRAY_A' );
 require_once __DIR__ . '/../free-library/includes/core/class-free-library-source-proposal-store.php';
 require_once __DIR__ . '/../free-library/includes/core/class-free-library-source-work-grouper.php';
 require_once __DIR__ . '/fixtures/source-store-fake-wpdb.php';
+require_once __DIR__ . '/fixtures/source-proposal-world.php';
 
 /**
  * Fail unless the condition holds.
@@ -38,264 +39,6 @@ function proposal_store_assert( $condition, string $message ): void {
  */
 function proposal_store_same( $expected, $actual, string $message ): void {
 	proposal_store_assert( $expected === $actual, $message . ' (expected ' . var_export( $expected, true ) . ', got ' . var_export( $actual, true ) . ')' );
-}
-
-/**
- * The uuid the double gives an object.
- *
- * @param int $id Object id.
- */
-function proposal_store_uuid( int $id ): string {
-	return sprintf( '00000000-0000-4000-8000-%012d', $id );
-}
-
-/** One source with a completed scan, and the helpers that fill its folders. */
-final class Proposal_Store_World {
-	/**
-	 * Database double.
-	 *
-	 * @var Source_Store_Fake_WPDB
-	 */
-	public Source_Store_Fake_WPDB $db;
-	/**
-	 * Store under test.
-	 *
-	 * @var Free_Library_Source_Proposal_Store
-	 */
-	public Free_Library_Source_Proposal_Store $store;
-	/**
-	 * Completed scan in use.
-	 *
-	 * @var string
-	 */
-	public string $scan;
-
-	/**
-	 * Seed two sources and a scan.
-	 *
-	 * @param mixed $schema Schema verifier override.
-	 */
-	public function __construct( $schema = null ) {
-		$report      = array(
-			'verified'              => true,
-			'phase'                 => 'verify',
-			'schema_version'        => 13,
-			'target_schema_version' => 13,
-			'status'                => 'verified',
-			'phase_state'           => 'verified',
-			'schema_state'          => 'ready',
-			'marker_state'          => 'valid',
-			'marker_status'         => 'ready',
-			'marker_schema_version' => 13,
-			'writes'                => array(
-				'tables'  => array(),
-				'options' => array(),
-			),
-			'errors'                => array(),
-		);
-		$this->db    = new Source_Store_Fake_WPDB();
-		$this->store = new Free_Library_Source_Proposal_Store(
-			$this->db,
-			'wp_',
-			$schema ?? static function () use ( $report ): array {
-				return $report;
-			},
-			static function (): string {
-				return '2026-01-02 03:04:05';
-			}
-		);
-		$this->db->add_source();
-		$this->db->add_source( 2, '22222222-2222-4222-8222-222222222222' );
-		$this->scan = $this->db->add_scan( 1 );
-	}
-
-	/**
-	 * Add an available object with its finished analysis.
-	 *
-	 * @param int                 $id Object id.
-	 * @param string              $locator Path in the source.
-	 * @param array<string,mixed> $with Columns that differ from the defaults.
-	 */
-	public function file( int $id, string $locator, array $with = array() ): void {
-		$with += array(
-			'source'   => 1,
-			'format'   => pathinfo( $locator, PATHINFO_EXTENSION ),
-			'size'     => 100,
-			'hash'     => md5( "file {$id}" ),
-			'metadata' => null,
-			'state'    => 'analysed',
-			'reason'   => null,
-			'flag'     => 1,
-			'observed' => 'available',
-		);
-		$this->db->add_object( $id, $locator, 1, $with['observed'], $with['source'] );
-		$slash    = strrpos( $locator, '/' );
-		$folder   = hash( 'sha256', false === $slash ? '' : substr( $locator, 0, $slash ) );
-		$metadata = null === $with['metadata'] ? 'NULL' : "'" . SQLite3::escapeString( json_encode( $with['metadata'] ) ) . "'";
-		$reason   = null === $with['reason'] ? 'NULL' : "'{$with['reason']}'";
-		$this->db->exec( "INSERT INTO wp_free_library_source_object_analyses (source_object_id, source_id, observation_revision, analyser_version, state, reason_code, attempts, scan_id, format, size_bytes, full_hash, metadata, folder_fingerprint, needs_grouping) VALUES ({$id}, {$with['source']}, 1, 1, '{$with['state']}', {$reason}, 1, 1, '{$with['format']}', {$with['size']}, '{$with['hash']}', {$metadata}, '{$folder}', {$with['flag']})" );
-	}
-
-	/**
-	 * Link an object to an item through a version.
-	 *
-	 * @param int    $object_id Object id.
-	 * @param int    $item_id Item id.
-	 * @param string $state Link state.
-	 */
-	public function link( int $object_id, int $item_id, string $state = 'current' ): void {
-		$version = 1000 + $object_id;
-		$this->db->exec( "INSERT INTO wp_free_library_item_versions VALUES ({$version}, {$item_id})" );
-		$this->db->exec( "INSERT INTO wp_free_library_source_links (item_version_id, source_object_id, link_state) VALUES ({$version}, {$object_id}, '{$state}')" );
-	}
-
-	/**
-	 * Ignore a path of the first source.
-	 *
-	 * @param string $locator Path.
-	 */
-	public function ignore( string $locator ): void {
-		$this->db->exec( "INSERT INTO wp_free_library_source_ignores (source_id, locator_fingerprint, actor_id) VALUES (1, '" . hash( 'sha256', $locator ) . "', 1)" );
-	}
-
-	/**
-	 * Load one folder.
-	 *
-	 * @param string $folder Folder path.
-	 */
-	public function load( string $folder = 'books' ): array {
-		return $this->store->load_folder(
-			array(
-				'schema_version'     => 1,
-				'scan_ref'           => $this->scan,
-				'folder_fingerprint' => hash( 'sha256', $folder ),
-			)
-		);
-	}
-
-	/**
-	 * Group what was loaded the way the matching job does, without catalogue matches.
-	 *
-	 * @param array<string,mixed> $loaded Loaded folder.
-	 */
-	public static function works( array $loaded ): array {
-		$by_uuid = array_column( $loaded['files'], null, 'object_uuid' );
-		$works   = array();
-		foreach ( Free_Library_Source_Work_Grouper::group( $loaded['files'], $loaded['fixed_groups'], $loaded['linked_items'] ) as $work ) {
-			$duplicates = array();
-			foreach ( $work['files'] as $index => $file ) {
-				$work['files'][ $index ]['name'] = $by_uuid[ $file['object_uuid'] ]['name'];
-				$duplicates[]                    = $by_uuid[ $file['object_uuid'] ]['duplicate_of'];
-			}
-			$duplicate = in_array( null, $duplicates, true ) ? null : $duplicates[0];
-			$works[]   = array_merge(
-				$work,
-				array(
-					'schema'       => 1,
-					'folder'       => $loaded['folder'],
-					'matches'      => array(),
-					'duplicate_of' => $duplicate,
-					'needs_check'  => false,
-					'kind'         => null === $duplicate ? $work['kind'] : 'duplicate_file',
-				)
-			);
-		}
-		return $works;
-	}
-
-	/**
-	 * Save the given works.
-	 *
-	 * @param array<string,mixed> $loaded Loaded folder.
-	 * @param array<int,mixed>    $works Works.
-	 * @param string              $folder Folder path.
-	 */
-	public function save_works( array $loaded, array $works, string $folder = 'books' ): array {
-		return $this->store->save_folder(
-			array(
-				'schema_version'     => 1,
-				'scan_ref'           => $this->scan,
-				'folder_fingerprint' => hash( 'sha256', $folder ),
-				'token'              => $loaded['token'],
-				'works'              => $works,
-			)
-		);
-	}
-
-	/**
-	 * Load, group and save one folder.
-	 *
-	 * @param string $folder Folder path.
-	 */
-	public function save( string $folder = 'books' ): array {
-		$loaded = $this->load( $folder );
-		proposal_store_same( 'ok', $loaded['state'], "folder {$folder} loads" );
-		return $this->save_works( $loaded, self::works( $loaded ), $folder );
-	}
-
-	/**
-	 * Save one folder and return what was counted.
-	 *
-	 * @param string $folder Folder path.
-	 */
-	public function counted( string $folder = 'books' ): array {
-		$saved = $this->save( $folder );
-		proposal_store_same( 'ok', $saved['state'], 'the folder is saved: ' . $saved['reason_code'] );
-		return array_values( $saved['counts'] );
-	}
-
-	/**
-	 * A proposal row with its payload decoded.
-	 *
-	 * @param int $id Proposal id.
-	 */
-	public function proposal( int $id ): array {
-		$row            = $this->db->db->querySingle( "SELECT * FROM wp_free_library_source_proposals WHERE id = {$id}", true );
-		$row['payload'] = json_decode( $row['payload'] ?? 'null', true );
-		return $row;
-	}
-
-	/**
-	 * Role by object id of one proposal.
-	 *
-	 * @param int $proposal Proposal id.
-	 */
-	public function objects( int $proposal ): array {
-		$result  = $this->db->db->query( "SELECT source_object_id, object_role FROM wp_free_library_source_proposal_objects WHERE proposal_id = {$proposal} ORDER BY source_object_id" );
-		$objects = array();
-		for ( $row = $result->fetchArray( SQLITE3_NUM ); $row; $row = $result->fetchArray( SQLITE3_NUM ) ) {
-			$objects[ $row[0] ] = $row[1];
-		}
-		return $objects;
-	}
-
-	/**
-	 * The first column of a query.
-	 *
-	 * @param string $sql Query.
-	 */
-	public function column( string $sql ): array {
-		$result = $this->db->db->query( $sql );
-		$values = array();
-		for ( $row = $result->fetchArray( SQLITE3_NUM ); $row; $row = $result->fetchArray( SQLITE3_NUM ) ) {
-			$values[] = $row[0];
-		}
-		return $values;
-	}
-
-	/**
-	 * Proposal states in id order.
-	 */
-	public function states(): array {
-		return $this->column( 'SELECT proposal_state FROM wp_free_library_source_proposals ORDER BY id' );
-	}
-
-	/**
-	 * Rows changed since the database was opened.
-	 */
-	public function changes(): int {
-		return (int) $this->db->db->querySingle( 'SELECT total_changes()' );
-	}
 }
 
 $title = static function ( string $value ): array {
@@ -352,11 +95,6 @@ proposal_store_same( 'invalid_request', $folders( 0, 101 )['reason_code'], 'a pa
 $world = new Proposal_Store_World();
 $world->file( 1, 'books/a.epub', array( 'metadata' => $title( 'Alpha' ) ) );
 $world->file( 2, 'books/gone.pdf', array( 'observed' => 'missing' ) );
-$world->file( 3, 'books/stale.pdf' );
-$world->db->exec( 'UPDATE wp_free_library_source_objects SET observation_revision = 2 WHERE id = 3' );
-$world->file( 4, 'books/old.pdf' );
-$world->db->exec( 'UPDATE wp_free_library_source_object_analyses SET analyser_version = 9 WHERE source_object_id = 4' );
-$world->file( 5, 'books/reading.pdf', array( 'state' => 'started' ) );
 $world->file( 6, 'books/never.pdf' );
 $world->ignore( 'books/never.pdf' );
 $world->file(
@@ -369,7 +107,7 @@ $world->file(
 );
 $world->file( 8, 'other/h.pdf' );
 $loaded = $world->load();
-proposal_store_same( array( 1, 7 ), array_column( $loaded['files'], 'object_id' ), 'only current, finished, available and not ignored files are loaded' );
+proposal_store_same( array( 1, 7 ), array_column( $loaded['files'], 'object_id' ), 'only available and not ignored files are loaded' );
 proposal_store_same(
 	array(
 		'object_id'    => 1,
@@ -391,6 +129,39 @@ proposal_store_same( '', $world->load( '' )['folder'], 'the root folder is the e
 proposal_store_same( 'not_found', $world->load( 'nowhere' )['reason_code'], 'an unknown folder is refused' );
 $world->db->exec( "UPDATE wp_free_library_source_scan_sessions SET lifecycle_state = 'active'" );
 proposal_store_same( 'scan_not_completed', $world->load()['reason_code'], 'an unfinished scan is refused' );
+
+// A folder with files still to be analysed waits; a gone, ignored or decided file does not make it wait.
+$unfinished = array(
+	'a changed file'             => 'UPDATE wp_free_library_source_objects SET observation_revision = 2 WHERE id = 2',
+	'another analyser\'s result' => 'UPDATE wp_free_library_source_object_analyses SET analyser_version = 9 WHERE source_object_id = 2',
+	'a file being read'          => "UPDATE wp_free_library_source_object_analyses SET state = 'started' WHERE source_object_id = 2",
+);
+foreach ( $unfinished as $label => $change ) {
+	$world = new Proposal_Store_World();
+	$world->file( 1, 'books/x.epub' );
+	$world->file( 2, 'books/y.pdf' );
+	$loaded = $world->load();
+	$works  = Proposal_Store_World::works( $loaded );
+	$world->db->exec( $change );
+	$changes = $world->changes();
+	foreach ( array( $world->load(), $world->save_works( $loaded, $works ) ) as $refused ) {
+		proposal_store_same( array( 'conflict', 'folder_waiting' ), array( $refused['state'], $refused['reason_code'] ), "{$label} makes the folder wait" );
+	}
+	proposal_store_same( $changes, $world->changes(), "{$label}: nothing is written" );
+	$world->db->exec( "UPDATE wp_free_library_source_objects SET observation_state = 'missing' WHERE id = 2" );
+	proposal_store_same( 'ok', $world->load()['state'], "{$label} that is gone does not hold the folder" );
+	$world->db->exec( "UPDATE wp_free_library_source_objects SET observation_state = 'available' WHERE id = 2" );
+	$world->ignore( 'books/y.pdf' );
+	proposal_store_same( 'ok', $world->load()['state'], "{$label} that is ignored does not hold the folder" );
+}
+foreach ( array( 'accepted', 'applied' ) as $state ) {
+	$world = new Proposal_Store_World();
+	$world->file( 1, 'books/x.epub' );
+	$world->counted();
+	$world->db->exec( "UPDATE wp_free_library_source_proposals SET proposal_state = '{$state}'" );
+	$world->db->exec( 'UPDATE wp_free_library_source_objects SET observation_revision = 2 WHERE id = 1' );
+	proposal_store_same( 'ok', $world->load()['state'], "a changed file of an {$state} proposal does not hold the folder" );
+}
 
 // A first save, then the same works again.
 $world = new Proposal_Store_World();
@@ -648,6 +419,233 @@ $world->file(
 );
 proposal_store_same( array( null, null, null ), array( $twins()[6], $twins()[7], $twins()[8] ), 'another size or an empty file is no duplicate' );
 
+// An ignored file is nobody's original.
+$world = new Proposal_Store_World();
+$same  = md5( 'same' );
+$world->file( 1, 'books/first.pdf', array( 'hash' => $same ) );
+$world->file( 2, 'books/second.pdf', array( 'hash' => $same ) );
+$world->file( 3, 'books/third.pdf', array( 'hash' => $same ) );
+$world->ignore( 'books/first.pdf' );
+proposal_store_same( array( null, proposal_store_uuid( 2 ) ), array_map( static fn( array $file ): ?string => $file['duplicate_of']['object_uuid'] ?? null, $world->load()['files'] ), 'the oldest file that is not ignored is the original' );
+$world->link( 1, 5 );
+proposal_store_same( null, $world->load()['files'][0]['duplicate_of'], 'not even when it is linked' );
+
+// Stale folders: what makes proposals wrong without a file being analysed.
+$flag    = static function ( Proposal_Store_World $world ): int {
+	$result = $world->store->flag_stale_folders(
+		array(
+			'schema_version' => 1,
+			'scan_ref'       => $world->scan,
+		)
+	);
+	proposal_store_same( 'ok', $result['state'], 'stale folders are flagged: ' . $result['reason_code'] );
+	return $result['folders'];
+};
+$waiting = static function ( Proposal_Store_World $world ): array {
+	return $world->column( 'SELECT source_object_id FROM wp_free_library_source_object_analyses WHERE needs_grouping = 1 ORDER BY source_object_id' );
+};
+$seeded  = static function (): Proposal_Store_World {
+	$world = new Proposal_Store_World();
+	$world->file( 1, 'books/x.epub' );
+	$world->file(
+		2,
+		'books/x.opf',
+		array(
+			'metadata' => array(
+				'title'   => 'X',
+				'origins' => array( 'title' => 'opf' ),
+			),
+		)
+	);
+	$world->file( 3, 'books/x.jpg', array( 'format' => 'image' ) );
+	$world->file( 4, 'other/y.pdf' );
+	$world->counted();
+	$world->counted( 'other' );
+	return $world;
+};
+
+// A. A member that is gone.
+foreach ( array( 'open', 'deferred' ) as $state ) {
+	foreach ( array(
+		1 => 'books/x.epub',
+		2 => 'books/x.opf',
+		3 => 'books/x.jpg',
+	) as $id => $path ) {
+		foreach ( array( 'gone', 'ignored' ) as $how ) {
+			$world = $seeded();
+			$world->db->exec( "UPDATE wp_free_library_source_proposals SET proposal_state = '{$state}'" );
+			proposal_store_same( 0, $flag( $world ), 'nothing is stale after a run' );
+			if ( 'gone' === $how ) {
+				$world->db->exec( "UPDATE wp_free_library_source_objects SET observation_state = 'missing' WHERE id = {$id}" );
+			} else {
+				$world->ignore( $path );
+			}
+			proposal_store_same( array( 1, array( 1, 2, 3 ) ), array( $flag( $world ), $waiting( $world ) ), "a member of a {$state} proposal that is {$how} flags its whole folder: {$path}" );
+		}
+	}
+}
+$changes = $world->changes();
+proposal_store_same( array( 1, $changes ), array( $flag( $world ), $world->changes() ), 'a flagged folder stays flagged and is not written again' );
+foreach ( array( 'accepted', 'applied', 'superseded' ) as $state ) {
+	$world = $seeded();
+	$world->db->exec( "UPDATE wp_free_library_source_proposals SET proposal_state = '{$state}'" );
+	$world->db->exec( "UPDATE wp_free_library_source_objects SET observation_state = 'missing' WHERE id = 3" );
+	// The book of a superseded proposal is stale by rule B, so only the decided states stay quiet.
+	proposal_store_same( 'superseded' === $state ? 2 : 0, $flag( $world ), "a gone member of an {$state} proposal" );
+}
+
+// B. A book without a proposal.
+foreach ( Free_Library_Source_Work_Grouper::BOOK_FORMATS as $format ) {
+	$world = new Proposal_Store_World();
+	$world->file( 1, "books/x.{$format}", array( 'flag' => 0 ) );
+	proposal_store_same( array( 1, array( 1 ) ), array( $flag( $world ), $waiting( $world ) ), "a {$format} without a proposal is stale" );
+}
+$quiet = array(
+	'an image'               => static function ( Proposal_Store_World $world ): void {
+		$world->file(
+			1,
+			'books/x.jpg',
+			array(
+				'flag'   => 0,
+				'format' => 'image',
+			)
+		);
+	},
+	'a missing book'         => static function ( Proposal_Store_World $world ): void {
+		$world->file(
+			1,
+			'books/x.pdf',
+			array(
+				'flag'     => 0,
+				'observed' => 'missing',
+			)
+		);
+	},
+	'a changed book'         => static function ( Proposal_Store_World $world ): void {
+		$world->file( 1, 'books/x.pdf', array( 'flag' => 0 ) );
+		$world->db->exec( 'UPDATE wp_free_library_source_objects SET observation_revision = 2' );
+	},
+	'another analyser'       => static function ( Proposal_Store_World $world ): void {
+		$world->file( 1, 'books/x.pdf', array( 'flag' => 0 ) );
+		$world->db->exec( 'UPDATE wp_free_library_source_object_analyses SET analyser_version = 9' );
+	},
+	'a book being read'      => static function ( Proposal_Store_World $world ): void {
+		$world->file(
+			1,
+			'books/x.pdf',
+			array(
+				'flag'  => 0,
+				'state' => 'started',
+			)
+		);
+	},
+	'an ignored book'        => static function ( Proposal_Store_World $world ): void {
+		$world->file( 1, 'books/x.pdf', array( 'flag' => 0 ) );
+		$world->ignore( 'books/x.pdf' );
+	},
+	'a linked book'          => static function ( Proposal_Store_World $world ): void {
+		$world->file( 1, 'books/x.pdf', array( 'flag' => 0 ) );
+		$world->link( 1, 5 );
+	},
+	'another source\'s book' => static function ( Proposal_Store_World $world ): void {
+		$world->file(
+			1,
+			'books/x.pdf',
+			array(
+				'flag'   => 0,
+				'source' => 2,
+			)
+		);
+	},
+);
+foreach ( $quiet as $label => $make ) {
+	$world = new Proposal_Store_World();
+	$make( $world );
+	proposal_store_same( array( 0, array() ), array( $flag( $world ), $waiting( $world ) ), "{$label} is not stale" );
+}
+$world = new Proposal_Store_World();
+$world->file( 1, 'books/x.pdf' );
+$world->link( 1, 5 );
+$world->db->exec( 'DELETE FROM wp_free_library_item_versions' );
+$world->db->exec( 'UPDATE wp_free_library_source_object_analyses SET needs_grouping = 0' );
+proposal_store_same( 1, $flag( $world ), 'a book whose version is gone is stale' );
+foreach ( array( 'open', 'deferred', 'accepted', 'applied', 'superseded' ) as $state ) {
+	$world = new Proposal_Store_World();
+	$world->file( 1, 'books/x.pdf' );
+	$world->counted();
+	$world->db->exec( "UPDATE wp_free_library_source_proposals SET proposal_state = '{$state}'" );
+	proposal_store_same( 'superseded' === $state ? 1 : 0, $flag( $world ), "a book of an {$state} proposal" );
+}
+$world = $seeded();
+$world->db->exec( "UPDATE wp_free_library_source_proposal_objects SET object_role = 'metadata' WHERE source_object_id = 1" );
+proposal_store_same( 1, $flag( $world ), 'a book that is in a proposal only as something else is stale' );
+
+// C. A copy whose original is gone.
+$copied  = static function (): Proposal_Store_World {
+	$world = new Proposal_Store_World();
+	$same  = md5( 'same' );
+	$world->file( 1, 'far/original.pdf', array( 'hash' => $same ) );
+	$world->file( 2, 'books/copy.pdf', array( 'hash' => $same ) );
+	$world->counted( 'far' );
+	$world->counted();
+	proposal_store_same( 'duplicate_file', $world->proposal( 2 )['proposal_kind'], 'the copy is proposed as one' );
+	return $world;
+};
+$without = array(
+	'gone'             => "UPDATE wp_free_library_source_objects SET observation_state = 'missing' WHERE id = 1",
+	'changed'          => 'UPDATE wp_free_library_source_objects SET observation_revision = 2 WHERE id = 1',
+	'of another bytes' => "UPDATE wp_free_library_source_object_analyses SET full_hash = 'other' WHERE source_object_id = 1",
+	'of another size'  => 'UPDATE wp_free_library_source_object_analyses SET size_bytes = 7 WHERE source_object_id = 1',
+	'being read'       => "UPDATE wp_free_library_source_object_analyses SET state = 'started' WHERE source_object_id = 1",
+	'of an old reader' => 'UPDATE wp_free_library_source_object_analyses SET analyser_version = 9 WHERE source_object_id = 1',
+	'ignored'          => "INSERT INTO wp_free_library_source_ignores (source_id, locator_fingerprint, actor_id) VALUES (1, '" . hash( 'sha256', 'far/original.pdf' ) . "', 1)",
+);
+foreach ( $without as $label => $change ) {
+	$world = $copied();
+	// The original's own proposal is decided, so that rule A stays out of it.
+	$world->db->exec( "UPDATE wp_free_library_source_proposals SET proposal_state = 'accepted' WHERE id = 1" );
+	proposal_store_same( 0, $flag( $world ), 'a copy with its original is not stale' );
+	$world->db->exec( $change );
+	proposal_store_same( array( 1, array( 2 ) ), array( $flag( $world ), $waiting( $world ) ), "a copy whose original is {$label} is stale" );
+	$world->db->exec( "UPDATE wp_free_library_source_proposals SET proposal_state = 'accepted' WHERE id = 2" );
+	$world->db->exec( 'UPDATE wp_free_library_source_object_analyses SET needs_grouping = 0' );
+	proposal_store_same( 0, $flag( $world ), "a decided copy is left alone: {$label}" );
+}
+$world = $copied();
+$world->db->exec( "UPDATE wp_free_library_source_proposals SET proposal_state = 'accepted' WHERE id = 1" );
+$world->db->exec( "UPDATE wp_free_library_source_objects SET observation_state = 'missing' WHERE id = 1" );
+$world->file(
+	3,
+	'late/linked.pdf',
+	array(
+		'hash' => md5( 'same' ),
+		'flag' => 0,
+	)
+);
+$world->link( 3, 8 );
+proposal_store_same( 0, $flag( $world ), 'a linked twin is an original, however young' );
+$world->db->exec( 'DELETE FROM wp_free_library_source_links' );
+$world->db->exec( "UPDATE wp_free_library_source_proposals SET proposal_kind = 'new_work' WHERE id = 2" );
+$world->db->exec( 'DELETE FROM wp_free_library_source_object_analyses WHERE source_object_id = 3' );
+proposal_store_same( 0, $flag( $world ), 'only a proposal of copies is looked at' );
+
+// Flagging is per source and in chunks, and refuses what the others refuse.
+$world = new Proposal_Store_World();
+for ( $id = 1; $id <= 501; ++$id ) {
+	$world->file( $id, "f{$id}/x.pdf", array( 'flag' => 0 ) );
+}
+proposal_store_same( array( 501, 501 ), array( $flag( $world ), count( $waiting( $world ) ) ), 'more folders than one chunk are all flagged' );
+$world->db->exec( 'UPDATE wp_free_library_source_object_analyses SET needs_grouping = 0' );
+$world->db->fail_write = 'SET needs_grouping = 1';
+$request               = array(
+	'schema_version' => 1,
+	'scan_ref'       => $world->scan,
+);
+proposal_store_same( 'transient_failure', $world->store->flag_stale_folders( $request )['reason_code'], 'a failed flag write is reported' );
+proposal_store_same( 'invalid_request', $world->store->flag_stale_folders( array( 'schema_version' => 1 ) )['reason_code'], 'a partial request is refused' );
+$world->db->exec( "UPDATE wp_free_library_source_scan_sessions SET lifecycle_state = 'active'" );
+proposal_store_same( 'scan_not_completed', $world->store->flag_stale_folders( $request )['reason_code'], 'an unfinished scan flags nothing' );
+
 // A save is refused when anything it was grouped from has moved.
 $moves = array(
 	'an analysis'      => "UPDATE wp_free_library_source_object_analyses SET metadata = '{}' WHERE source_object_id = 1",
@@ -713,10 +711,32 @@ proposal_store_same( 'ok', $world->save_works( $loaded, array( $work ) )['state'
 $payload = $world->proposal( 1 )['payload'];
 proposal_store_same( array( false, false, 'House', 1 ), array( isset( $payload['fields']['description'] ), isset( $payload['origins']['description'] ), $payload['fields']['publisher'], count( $payload['matches'] ) ), 'only the description is dropped' );
 $work['fields']['publisher'] = str_repeat( 'y', 70000 );
+$work['duplicate_of']        = array(
+	'object_uuid' => proposal_store_uuid( 9 ),
+	'item_id'     => 4,
+);
 $loaded                      = $world->load();
 proposal_store_same( 'ok', $world->save_works( $loaded, array( $work ) )['state'], 'a payload still too large is cut down' );
 $payload = $world->proposal( 1 )['payload'];
-proposal_store_same( array( array( 'title' => 'x' ), array(), 'books', 1 ), array( $payload['fields'], $payload['matches'], $payload['folder'], count( $payload['files'] ) ), 'title, files and folder remain' );
+proposal_store_same( array( array( 'title' => 'x' ), 'books', 1 ), array( $payload['fields'], $payload['folder'], count( $payload['files'] ) ), 'title, files and folder remain' );
+proposal_store_same(
+	array(
+		array(
+			'item_id' => 3,
+			'reason'  => 'title',
+		),
+	),
+	$payload['matches'],
+	'the matches remain, as a known work means nothing without them'
+);
+proposal_store_same(
+	array(
+		'item_id'     => 4,
+		'object_uuid' => proposal_store_uuid( 9 ),
+	),
+	$payload['duplicate_of'],
+	'and so does the copied file'
+);
 proposal_store_assert( array_key_exists( 'cover', $payload ) && array_key_exists( 'metadata_files', $payload ), 'the keys stay present' );
 $work['files'][0]['name'] = str_repeat( 'n', 70000 );
 $loaded                   = $world->load();
@@ -798,6 +818,12 @@ foreach ( array(
 		)
 	),
 	$unready->save_works( array( 'token' => str_repeat( 'a', 64 ) ), array() ),
+	$unready->store->flag_stale_folders(
+		array(
+			'schema_version' => 1,
+			'scan_ref'       => $unready->scan,
+		)
+	),
 ) as $refusal ) {
 	proposal_store_same( 'not_ready', $refusal['reason_code'], 'an unverified schema is refused' );
 }

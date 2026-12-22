@@ -177,6 +177,7 @@ php_tests=(
   tests/source-work-grouper.test.php
   tests/source-object-analysis-store.test.php
   tests/source-proposal-store.test.php
+  tests/source-regrouping.test.php
   tests/source-folder-store.test.php
   tests/source-scan-analysis-store.test.php
   tests/local-mount-source-analyzer.test.php

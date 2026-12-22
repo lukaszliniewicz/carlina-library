@@ -82,6 +82,13 @@ final class Matching_Test_Store
         return null === $next ? null : array('schema_version' => 1, 'state' => $next[0], 'reason_code' => $next[1]);
     }
 
+    public function flag_stale_folders(array $request): array
+    {
+        matching_handler_assert(array('schema_version', 'scan_ref') === array_keys($request), 'flag_stale_folders takes exactly its keys.');
+        $this->log[] = 'flag';
+        return $this->answer('flag_stale_folders') ?? array('schema_version' => 1, 'state' => 'ok', 'reason_code' => 'accepted', 'folders' => 0);
+    }
+
     public function folders_to_group(array $request): array
     {
         matching_handler_assert(array('schema_version', 'scan_ref', 'after_id', 'limit') === array_keys($request), 'folders_to_group takes exactly its keys.');
@@ -195,7 +202,7 @@ $matcher = new Matching_Test_Matcher();
 $matcher->known = array('Beta' => array(array('item_id' => 5, 'reason' => 'isbn')));
 $result = $run($store, $command(null, 2), $matcher);
 matching_handler_assert('complete' === $result['outcome'] && array() === $jobs && array() === $flagged($store), 'Every folder must be saved and the chain ended.');
-matching_handler_assert(array('folders:0', 'load:10', 'load:20', 'save:10', 'save:20', 'folders:20', 'load:30', 'save:30', 'folders:30') === $store->log, 'Pages must be loaded before they are saved, and the next page asked after the last first object.');
+matching_handler_assert(array('flag', 'folders:0', 'load:10', 'load:20', 'save:10', 'save:20', 'folders:20', 'load:30', 'save:30', 'folders:30') === $store->log, 'Pages must be loaded before they are saved, and the next page asked after the last first object.');
 matching_handler_assert(array(2, 1) === $matcher->calls, 'Each page must be matched with one call.');
 
 // The payload of a proposal.
@@ -242,17 +249,9 @@ $loose = array(matching_handler_file(1, 'a.epub'), matching_handler_file(2, 'b.p
 $work = $one($loose, array('fixed_groups' => array(array($loose[0]['object_uuid'], $loose[1]['object_uuid']))));
 matching_handler_assert(1 === count($work) && 'manual' === $work[0]['arrangement'], 'A person\'s arrangement must reach the grouper.');
 
-// A payload too large for its column loses the description first, then all but title, files and folder.
-$large = static fn(int $bytes): array => $one(array(matching_handler_file(1, 'a.epub', array('metadata' => array('description' => str_repeat('d', $bytes), 'origins' => $good['origins'] + array('description' => 'epub')) + $good))))[0];
-matching_handler_assert(isset($large(60000)['fields']['description']), 'A payload that fits keeps its description.');
-$work = $large(66000);
-matching_handler_assert(!isset($work['fields']['description']) && !isset($work['origins']['description']) && isset($work['fields']['authors']) && array() !== $work['matches'], 'Over 64 KiB the description is left out.');
-$authors = array();
-for ($index = 0; $index < 50; ++$index) {
-    $authors[] = array('name' => str_repeat('n', 1500));
-}
-$work = $one(array(matching_handler_file(1, 'a.epub', array('metadata' => array('authors' => $authors) + $good))))[0];
-matching_handler_assert(array(array('title' => 'Known'), array('title' => 'epub'), 5, 'f1', 1, 'known_work') === array($work['fields'], $work['origins'], $work['matches'][0]['item_id'], $work['folder'], count($work['files']), $work['kind']), 'A payload still too large keeps its title, matches, files, folder and kind.');
+// What does not fit is the store's to leave out, as only it knows a person's edits.
+$work = $one(array(matching_handler_file(1, 'a.epub', array('metadata' => array('description' => str_repeat('d', 70000), 'origins' => $good['origins'] + array('description' => 'epub')) + $good))))[0];
+matching_handler_assert(70000 === strlen($work['fields']['description']), 'The job hands the payload over whole.');
 
 // A folder with nothing new is saved all the same, so that old proposals are superseded.
 $store = new Matching_Test_Store();
@@ -282,7 +281,7 @@ $store = $make_two();
 $store->answers = array('save_folder' => array(array('conflict', 'folder_changed')));
 $matcher = new Matching_Test_Matcher();
 $result = $run($store, null, $matcher);
-matching_handler_assert('complete' === $result['outcome'] && array() === $flagged($store) && array('folders:0', 'load:10', 'load:20', 'save:10', 'save:20', 'load:10', 'save:10', 'folders:20') === $store->log && array(2, 1) === $matcher->calls, 'A changed folder must be loaded, matched and saved once more.');
+matching_handler_assert('complete' === $result['outcome'] && array() === $flagged($store) && array('flag', 'folders:0', 'load:10', 'load:20', 'save:10', 'save:20', 'load:10', 'save:10', 'folders:20') === $store->log && array(2, 1) === $matcher->calls, 'A changed folder must be loaded, matched and saved once more.');
 $store = $make_two();
 $store->answers = array('save_folder' => array(array('conflict', 'folder_changed'), null, array('conflict', 'folder_changed')));
 $result = $run($store);
@@ -303,6 +302,24 @@ foreach (array('load_folder', 'save_folder') as $operation) {
     matching_handler_assert('complete' === $result['outcome'] && array(10) === $flagged($store), "A folder that {$operation} refuses must be skipped.");
 }
 
+// Stale folders are looked for once, when the chain starts.
+$store = $make_two();
+$run($store, $command(5));
+matching_handler_assert(!in_array('flag', $store->log, true), 'A later slice must not look for stale folders.');
+foreach (array(array('unavailable', 'retry'), array('conflict', 'fail'), array('failed', 'fail')) as list($state, $outcome)) {
+    $store = $make_two();
+    $store->answers = array('flag_stale_folders' => array(array($state, 'transient_failure')));
+    matching_handler_assert($outcome === $run($store)['outcome'] && array('flag') === $store->log, "Stale folders answered {$state} must end in {$outcome} before any folder.");
+}
+
+// A folder with files still to be analysed is passed over, once, and stays flagged.
+foreach (array('load_folder', 'save_folder') as $operation) {
+    $store = $make_two();
+    $store->answers = array($operation => array(array('conflict', 'folder_waiting')));
+    $result = $run($store);
+    matching_handler_assert('complete' === $result['outcome'] && array(10) === $flagged($store) && 1 === count(preg_grep('/^load:10$/', $store->log)), "A waiting folder at {$operation} must be passed over.");
+}
+
 // An unavailable store is a retry; a superseded scan ends the chain.
 foreach (array('folders_to_group', 'load_folder', 'save_folder') as $operation) {
     $store = $make_two();
@@ -314,6 +331,10 @@ foreach (array('folders_to_group', 'load_folder', 'save_folder') as $operation) 
     matching_handler_assert('fail' === $run($store)['outcome'] && array() === $jobs && array(10, 20) === $flagged($store), "A superseded scan at {$operation} must end the chain.");
 }
 $store = new class() {
+    public function flag_stale_folders(array $request): array
+    {
+        return array('state' => 'ok', 'reason_code' => 'accepted', 'folders' => 0);
+    }
     public function folders_to_group(array $request): array
     {
         throw new RuntimeException('unavailable');
