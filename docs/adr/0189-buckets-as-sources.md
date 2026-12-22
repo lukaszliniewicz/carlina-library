@@ -25,17 +25,12 @@ addressing style that a person setting it up may not know.
    the ETag differs, as after an upload in parts, the file is read and its full hash decides.
 5. **Connecting** takes the address, bucket, access key and secret, and finds the rest. The region is the one given,
    else read from the host names of [Amazon](https://docs.aws.amazon.com/AmazonS3/latest/userguide/VirtualHosting.html),
-   [Backblaze](https://www.backblaze.com/docs/cloud-storage-call-the-s3-compatible-api),
-   [Wasabi](https://docs.wasabi.com/docs/service-urls-for-wasabis-storage-regions),
-   [Scaleway](https://www.scaleway.com/en/docs/object-storage/concepts/) and
-   [Hetzner](https://docs.hetzner.com/storage/object-storage/getting-started/using-s3-api-tools), else `us-east-1`; a
-   server that names another is asked once more. The bucket goes in the path first. It goes in front of the host where
-   that is refused, as by
-   [Alibaba](https://help.aliyun.com/zh/oss/how-to-handle-the-secondleveldomainforbidden-error-message-when-you-request-oss-resources),
-   [Tencent](https://cloud.tencent.com/document/faq/436/102489) and
-   [Tigris](https://www.tigrisdata.com/blog/virtual-hosted-urls/). An unknown key or a wrong secret is asked once.
+   Backblaze, Wasabi, Scaleway and Hetzner, else `us-east-1`; a server that names another is asked once more. The bucket
+   goes in the path first. It goes in front of the host where that is refused, as by Alibaba, Tencent and Tigris. An
+   unknown key or a wrong secret is asked once.
 6. **What is pasted** may lack `https://` and may carry the bucket, as a path or in front of the host. The host loses a
-   leading `<bucket>.` only if two dots remain. Anything else after the host is refused.
+   leading `<bucket>.` only if two dots remain and the path does not name the bucket. Anything else after the host is
+   refused.
 7. **Storage that cannot send ranges or does not honour `If-Match` is refused.** An empty bucket cannot be tried and is
    accepted.
 
