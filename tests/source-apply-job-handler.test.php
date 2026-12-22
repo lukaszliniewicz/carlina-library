@@ -67,7 +67,7 @@ final class Apply_Test_World {
 						$this->world->ran[] = $id;
 						$this->world->now  += $this->world->cost;
 						$state              = $this->world->outcomes[ $id ] ?? 'done';
-						if ( 'retry' !== $state ) {
+						if ( ! in_array( $state, array( 'retry', 'unfinished' ), true ) ) {
 							$this->world->waiting = array_values( array_diff( $this->world->waiting, array( $id ) ) );
 						}
 						if ( $this->world->after ) {

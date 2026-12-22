@@ -645,7 +645,8 @@ final class Free_Library_Source_Draft_Service {
 		if ( false === $item ) {
 			return self::retry( 'read_failed' );
 		}
-		if ( null === $item ) {
+		// After a run that died, this may be long after the draft was made.
+		if ( null === $item || true !== call_user_func( $this->ports['may_edit'], $work['actor'], $item_id ) ) {
 			return $this->covered( $work, 'none', null );
 		}
 		$versions = $this->ports['store']->versions( $item_id );

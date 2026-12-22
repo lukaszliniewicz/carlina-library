@@ -713,6 +713,13 @@ $world->db->fail_after = -1;
 proposal_store_same( 'pending', $world->reservation( $id )['progress']['cover'], 'the cover is still pending' );
 $world->run( $id );
 proposal_store_same( array( 1, 'done', 2 ), array( count( $world->writer->covers ), $world->reservation( $id )['progress']['cover'], $world->reservation( $id )['progress']['content_revision'] ), 'the next run records it without attaching again' );
+$world = new Draft_World();
+$world->file( 1, 'books/a.epub', 'Tale', array(), array( 'has_cover' => true ) );
+$world->review->scan();
+$id              = $world->accept( 'Tale' );
+$world->may_edit = false;
+$world->run( $id );
+proposal_store_same( array( 0, 'none', 'applied' ), array( count( $world->writer->covers ), $world->reservation( $id )['progress']['cover'], $world->reservation( $id )['state'] ), 'nobody gives a cover to an item they may not edit' );
 
 // A work that always fails is given up, and strands none of the others.
 $many = static function ( int $count ): Draft_World {
