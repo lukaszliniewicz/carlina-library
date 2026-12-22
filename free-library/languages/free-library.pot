@@ -18,7 +18,7 @@ msgstr ""
 msgid "%1$s requires WordPress %3$s or later. This site runs WordPress %2$s, so %1$s is inactive until WordPress is updated."
 msgstr ""
 
-#: free-library/free-library.php:624
+#: free-library/free-library.php:627
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:335
@@ -29,23 +29,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:716
+#: free-library/free-library.php:719
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:717
+#: free-library/free-library.php:720
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:729
+#: free-library/free-library.php:732
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:749
+#: free-library/free-library.php:752
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:765
+#: free-library/free-library.php:768
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -1779,7 +1779,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:651
 #: free-library/includes/rest-api/class-free-library-rest-settings-controller.php:90
 #: free-library/includes/rest-api/class-free-library-rest-setup-controller.php:316
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:544
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:578
 #: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:141
 #: free-library/includes/rest-api/trait-free-library-rest-source-items.php:32
 #: free-library/includes/services/class-free-library-highlight-service.php:572
@@ -3025,7 +3025,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:330
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:708
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:659
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:693
 msgid "The sources could not be read or changed just now. Try again in a moment; if it goes on, check the server’s error log."
 msgstr ""
 
@@ -3036,7 +3036,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:335
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:759
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:742
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:776
 msgid "The source tables are not ready. Set up sources first."
 msgstr ""
 
@@ -3057,8 +3057,8 @@ msgid "This is too much text for one work. Shorten it."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:728
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:547
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:677
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:581
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:711
 #: free-library/includes/rest-api/trait-free-library-rest-source-items.php:35
 msgid "You do not have permission to manage sources."
 msgstr ""
@@ -3091,81 +3091,81 @@ msgstr ""
 msgid "This is saved, but the list could not be read again. Reload the page."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:564
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:598
 msgid "Only an administrator may add or connect sources."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:663
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:697
 msgid "The request is incomplete or malformed. Choose a folder and give it a name."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:667
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:701
 msgid "Confirm that the source tables should be created."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:672
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:706
 msgid "The name cannot be used. Give a shorter, plain one."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:681
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:715
 msgid "This source no longer exists. Reload the page."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:685
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:719
 msgid "This root is not configured. Reload the page and choose another."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:689
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:723
 msgid "No source roots are configured. Define CARLINA_LIBRARY_SOURCE_ROOTS in wp-config.php first."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:693
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:727
 msgid "The library may not use this root. Correct it in wp-config.php."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:697
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:731
 msgid "The folder is not reachable. Check that it exists, that the disk is mounted and that the server may read it."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:701
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:735
 msgid "This folder holds Nextcloud’s own data, which can only be read through Nextcloud. Choose another folder."
 msgstr ""
 
 #. translators: %s: name of the source that is in the way.
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:706
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:740
 #, php-format
 msgid "This folder overlaps the source “%s”. Choose a folder outside it."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:710
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:744
 msgid "This source is paused. Resume it first."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:715
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:749
 msgid "This source is not set up in a way that allows this. Reload the page; if it stays, add the folder again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:719
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:753
 msgid "Another change to the sources is under way. Try again in a moment."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:723
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:757
 msgid "This source is being scanned. Wait for the scan to finish."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:727
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:761
 msgid "The source has been scanned since. Reload the page and look again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:731
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:765
 msgid "The scan is still running. Cancel it again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:738
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:772
 msgid "The source changed in the meantime. Reload the page and try again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:745
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:779
 msgid "The source tables could not be set up. Run “wp free-library source-schema preflight” on the server to see why."
 msgstr ""
 
@@ -6064,96 +6064,160 @@ msgstr ""
 msgid "Settings are temporarily unavailable. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:376
+#: free-library/includes/services/class-free-library-source-connections.php:464
 msgid "Give the address of the server. For a server other than a Nextcloud, give the login name and an app password as well."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:377
-msgid "Connecting needs a key for the password. Define CARLINA_LIBRARY_SECRETS_KEY in wp-config.php: 32 random bytes in base64, as “openssl rand -base64 32” prints them."
+#: free-library/includes/services/class-free-library-source-connections.php:465
+msgid "Connecting needs a key to encrypt the stored password or key. Define CARLINA_LIBRARY_SECRETS_KEY in wp-config.php: 32 random bytes in base64, as “openssl rand -base64 32” prints them."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:378
+#: free-library/includes/services/class-free-library-source-connections.php:466
 msgid "CARLINA_LIBRARY_SECRETS_KEY in wp-config.php is not a usable key. Replace it with 32 random bytes in base64, as “openssl rand -base64 32” prints them."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:379
+#: free-library/includes/services/class-free-library-source-connections.php:467
 msgid "Connecting needs the cURL extension of PHP with TLS support. Ask whoever runs the server to enable it."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:380
+#: free-library/includes/services/class-free-library-source-connections.php:468
 msgid "This address is not understood. Give it as it appears in the browser, such as https://cloud.example.org."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:381
-msgid "The password would travel unprotected. Give an address that begins with https://."
+#: free-library/includes/services/class-free-library-source-connections.php:469
+msgid "The password or key would travel unprotected. Give an address that begins with https://."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:382
+#: free-library/includes/services/class-free-library-source-connections.php:470
 msgid "This address is on a private network. To allow it, add its host name to CARLINA_LIBRARY_ALLOWED_HOSTS in wp-config.php."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:383
+#: free-library/includes/services/class-free-library-source-connections.php:471
 msgid "The server did not answer. Check the address and that the server is up, then try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:384
+#: free-library/includes/services/class-free-library-source-connections.php:472
 msgid "The server is busy or under maintenance. Try again in a few minutes."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:385
+#: free-library/includes/services/class-free-library-source-connections.php:473
 msgid "No Nextcloud answers at this address. For another server, give its WebDAV address with a login name and an app password."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:386
+#: free-library/includes/services/class-free-library-source-connections.php:474
 msgid "The server sends the login to another address. Type the address it uses itself, as shown in the browser after you sign in."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:387
+#: free-library/includes/services/class-free-library-source-connections.php:475
 msgid "No WebDAV folder answers at this address. Copy the WebDAV address from the server’s settings or its documentation."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:388
+#: free-library/includes/services/class-free-library-source-connections.php:476
 msgid "The login name or password cannot be used. A login name has no colon; copy both as the server shows them."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:389
+#: free-library/includes/services/class-free-library-source-connections.php:477
 msgid "The server did not accept the login. Check the login name, make a new app password and connect again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:390
+#: free-library/includes/services/class-free-library-source-connections.php:478
 msgid "This server cannot send parts of a file, or cannot say whether a file has changed, so the library cannot read from it. Ask its administrator to allow byte ranges and ETags."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:391
+#: free-library/includes/services/class-free-library-source-connections.php:479
 msgid "The connection has expired. Connect again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:392
+#: free-library/includes/services/class-free-library-source-connections.php:480
 msgid "Access has not been granted yet. Finish signing in on the server’s page first."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:393
+#: free-library/includes/services/class-free-library-source-connections.php:481
 msgid "The connection could not be kept. Connect again; if it goes on, check the server’s error log."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:394
+#: free-library/includes/services/class-free-library-source-connections.php:482
 msgid "This folder is not on the server. Choose another."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:395
+#: free-library/includes/services/class-free-library-source-connections.php:483
 msgid "The server cannot show this folder. Check that the account may open it, or choose another."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:396
+#: free-library/includes/services/class-free-library-source-connections.php:484
 msgid "This is another server or account. Connect with the same one as before, or add it as a new source."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:397
-msgid "The password of this source can no longer be used. Connect the source again."
+#: free-library/includes/services/class-free-library-source-connections.php:485
+msgid "Give the address of the storage, the name of the bucket, the access key and the secret."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:398
-msgid "The key that protects the password is missing or has changed. Restore CARLINA_LIBRARY_SECRETS_KEY in wp-config.php, or connect the source again."
+#: free-library/includes/services/class-free-library-source-connections.php:486
+msgid "This address is not understood. Give the address of the storage as your provider names it, such as https://s3.eu-central-1.amazonaws.com, with nothing after it but the bucket."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:487
+msgid "This is not the name of a bucket. Give it as your provider shows it: small letters, digits, dots and hyphens."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:488
+msgid "The access key or the secret cannot be used. Copy both as your provider shows them, without spaces."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:489
+msgid "This is not the name of a region. Give it as your provider names it, such as eu-central-1, or leave it out."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:490
+msgid "The storage does not know this access key. Check it, or make a new key."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:491
+msgid "The secret does not belong to this access key. Copy it again, or make a new key."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:492
+msgid "This key may not list the files of the bucket. Allow it to list the bucket and to read its files."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:493
+msgid "This key may list the files of the bucket but not read them. Allow it to read them as well."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:494
+msgid "The storage refused this key. Check that it is active and may list the bucket and read its files."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:495
+msgid "There is no bucket of this name at this address. Check the name and the address."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:496
+msgid "The bucket is in another region than the one asked. Give its region as your provider names it."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:497
+msgid "The storage refuses requests because the clock of this server is wrong. Ask whoever runs the server to set it, then try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:498
+msgid "This address does not answer as S3 storage does. Give the address of the S3 service, which your provider’s documentation names."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:499
+msgid "This storage cannot send parts of a file, or does not check whether a file has changed, so the library cannot read from it. Use storage that supports byte ranges and If-Match."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:500
+msgid "This is another storage or bucket. Give a key for the same one as before, or add it as a new source."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:501
+msgid "The password or key of this source can no longer be used. Connect the source again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:502
+msgid "The key that protects the stored password or key is missing or has changed. Restore CARLINA_LIBRARY_SECRETS_KEY in wp-config.php, or connect the source again."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-structure-service.php:57
@@ -6853,7 +6917,7 @@ msgstr ""
 #: src/components/manage/sources/ChooseFolder.tsx:241
 #: src/components/manage/sources/LinkedFiles.tsx:235
 #: src/components/manage/sources/ReviewList.tsx:402
-#: src/components/manage/SourcesManager.tsx:450
+#: src/components/manage/SourcesManager.tsx:449
 #: src/components/modals/ArticleSearchModal.tsx:117
 #: src/components/modals/BookSearchModal.tsx:197
 #: src/components/modals/EditItemAuthorNameModal.tsx:108
@@ -6913,8 +6977,8 @@ msgstr ""
 #: src/setup/wizard/GuidedSetup.tsx:264
 #: src/setup/wizard/GuidedSetup.tsx:302
 #: src/setup/wizard/GuidedSetup.tsx:308
-#: src/setup/wizard/Questions.tsx:279
-#: src/setup/wizard/Questions.tsx:347
+#: src/setup/wizard/Questions.tsx:291
+#: src/setup/wizard/Questions.tsx:359
 msgid "Loading…"
 msgstr ""
 
@@ -7322,8 +7386,8 @@ msgstr ""
 #: src/components/manage/CollectionManager.tsx:294
 #: src/components/manage/EditTypeModal.tsx:979
 #: src/components/manage/sources/ChooseFolder.tsx:295
-#: src/components/manage/sources/ConnectServer.tsx:201
-#: src/components/manage/sources/ConnectServer.tsx:321
+#: src/components/manage/sources/ConnectServer.tsx:271
+#: src/components/manage/sources/ConnectServer.tsx:400
 #: src/components/manage/sources/ProposalEdit.tsx:232
 #: src/components/manage/TypeManager.tsx:147
 #: src/components/manage/useModerationQueue.ts:131
@@ -8533,7 +8597,7 @@ msgid "Insert link"
 msgstr ""
 
 #: src/components/form/RichTextEditor.tsx:55
-#: src/setup/wizard/Apply.tsx:265
+#: src/setup/wizard/Apply.tsx:266
 msgid "Apply"
 msgstr ""
 
@@ -9006,7 +9070,7 @@ msgstr ""
 #: src/components/my-library/WorkspaceToolbar.tsx:183
 #: src/components/reader/ReaderOverlayPanel.tsx:95
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:254
-#: src/setup/wizard/Apply.tsx:250
+#: src/setup/wizard/Apply.tsx:251
 msgid "Done"
 msgstr ""
 
@@ -9785,8 +9849,8 @@ msgid "Skip to content"
 msgstr ""
 
 #: src/components/Manage.tsx:53
-#: src/components/manage/SourcesManager.tsx:512
-#: src/components/manage/SourcesManager.tsx:543
+#: src/components/manage/SourcesManager.tsx:521
+#: src/components/manage/SourcesManager.tsx:552
 msgid "Sources"
 msgstr ""
 
@@ -10474,7 +10538,7 @@ msgid "Reconnect"
 msgstr ""
 
 #: src/components/manage/LibrarySettings.tsx:338
-#: src/components/manage/sources/ConnectServer.tsx:314
+#: src/components/manage/sources/ConnectServer.tsx:393
 msgid "Connect"
 msgstr ""
 
@@ -12651,85 +12715,130 @@ msgstr ""
 msgid "Copy the line"
 msgstr ""
 
+#: src/components/manage/sources/ConnectServer.tsx:76
+#: src/components/manage/SourcesManager.tsx:503
+#: src/components/manage/SourcesManager.tsx:560
+msgid "Connect a Nextcloud"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:77
+msgid "Connect a WebDAV server"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:78
+#: src/components/manage/SourcesManager.tsx:502
+#: src/components/manage/SourcesManager.tsx:561
+#: src/setup/wizard/Done.tsx:32
+msgid "Connect S3 storage"
+msgstr ""
+
+#. translators: %s: name of a bucket in S3 storage.
+#: src/components/manage/sources/ConnectServer.tsx:210
+#, js-format
+msgid "Choose a folder in the bucket %s"
+msgstr ""
+
 #. translators: %s: address of a server, such as cloud.example.org.
-#: src/components/manage/sources/ConnectServer.tsx:144
+#: src/components/manage/sources/ConnectServer.tsx:215
 #, js-format
 msgid "Choose a folder on %s"
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/ConnectServer.tsx:166
+#: src/components/manage/sources/ConnectServer.tsx:238
 #, js-format
 msgid "Connect %s again"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:170
-#: src/components/manage/sources/PrepareSite.tsx:69
-#: src/components/manage/SourcesManager.tsx:562
-msgid "Connect a Nextcloud"
-msgstr ""
-
-#: src/components/manage/sources/ConnectServer.tsx:171
-msgid "Connect a WebDAV server"
-msgstr ""
-
-#: src/components/manage/sources/ConnectServer.tsx:186
+#: src/components/manage/sources/ConnectServer.tsx:256
 msgid "Open your Nextcloud, log in and allow access. Then come back: this page goes on by itself."
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:198
+#: src/components/manage/sources/ConnectServer.tsx:268
 msgid "Open the Nextcloud"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:205
+#: src/components/manage/sources/ConnectServer.tsx:275
 msgid "Waiting for access to be allowed…"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:212
+#: src/components/manage/sources/ConnectServer.tsx:283
+msgid "The Library reads the books where they are and changes nothing there. A key that may only list the bucket and read its files is enough."
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:287
 msgid "The Library reads the books where they are and changes nothing there. It can open whatever the account can open that allows the access."
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:219
+#: src/components/manage/sources/ConnectServer.tsx:294
 msgid "Access was not allowed in time. Connect once more."
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:232
+#: src/components/manage/sources/ConnectServer.tsx:309
 msgid "Address of the Nextcloud"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:233
+#: src/components/manage/sources/ConnectServer.tsx:310
 msgid "WebDAV address"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:253
+#: src/components/manage/sources/ConnectServer.tsx:311
+msgid "Address of the storage"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:316
 msgid "For example cloud.example.org"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:254
+#: src/components/manage/sources/ConnectServer.tsx:317
 msgid "The full address of the folder that the server gives you for WebDAV"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:267
+#: src/components/manage/sources/ConnectServer.tsx:321
+msgid "As your provider gives it, for example s3.eu-central-1.amazonaws.com"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:335
 msgid "User name"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:286
+#: src/components/manage/sources/ConnectServer.tsx:344
 msgid "Password or app password"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:302
+#: src/components/manage/sources/ConnectServer.tsx:345
 msgid "If the server can make app passwords, make one for the Library."
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:313
+#: src/components/manage/sources/ConnectServer.tsx:359
+msgid "Bucket"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:366
+msgid "Access key"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:375
+msgid "Secret key"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:381
+msgid "Region (optional)"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:382
+msgid "The Library finds it out by itself. Give it only if that fails."
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:392
 msgid "Connecting…"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:337
+#: src/components/manage/sources/ConnectServer.tsx:417
 msgid "Connect another WebDAV server instead"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:338
+#: src/components/manage/sources/ConnectServer.tsx:418
 msgid "Connect a Nextcloud instead"
 msgstr ""
 
@@ -12829,8 +12938,8 @@ msgid "Page %1$s of %2$s"
 msgstr ""
 
 #: src/components/manage/sources/PrepareSite.tsx:49
-#: src/components/manage/SourcesManager.tsx:481
-#: src/components/manage/SourcesManager.tsx:554
+#: src/components/manage/SourcesManager.tsx:480
+#: src/components/manage/SourcesManager.tsx:559
 msgid "Add a folder"
 msgstr ""
 
@@ -12838,19 +12947,19 @@ msgstr ""
 msgid "First tell the site which folders on the server it may read. Add this line to wp-config.php with the full path of your folder, then load this page again. You can name several folders."
 msgstr ""
 
-#: src/components/manage/sources/PrepareSite.tsx:72
+#: src/components/manage/sources/PrepareSite.tsx:74
 msgid "The PHP of this site has no cURL, which the Library needs to talk to another server. Ask whoever runs the server to switch it on."
 msgstr ""
 
-#: src/components/manage/sources/PrepareSite.tsx:80
+#: src/components/manage/sources/PrepareSite.tsx:82
 msgid "The key in wp-config.php cannot be used. Replace its line with this one, then load this page again."
 msgstr ""
 
-#: src/components/manage/sources/PrepareSite.tsx:84
+#: src/components/manage/sources/PrepareSite.tsx:86
 msgid "First give the site a key, with which it locks away the passwords for other servers. Add this line to wp-config.php, then load this page again."
 msgstr ""
 
-#: src/components/manage/sources/PrepareSite.tsx:88
+#: src/components/manage/sources/PrepareSite.tsx:90
 msgid "Leave it there: with another key the servers have to be connected again."
 msgstr ""
 
@@ -13252,88 +13361,106 @@ msgstr ""
 msgid "%s on this server"
 msgstr ""
 
+#. translators: 1: folder, 2: name of an S3 bucket, 3: address of the storage.
+#: src/components/manage/sources/sourceWords.ts:52
+#, js-format
+msgid "%1$s in the bucket %2$s on %3$s"
+msgstr ""
+
+#. translators: 1: name of an S3 bucket, 2: address of the storage.
+#: src/components/manage/sources/sourceWords.ts:59
+#, js-format
+msgid "The whole bucket %1$s on %2$s"
+msgstr ""
+
 #. translators: 1: folder, 2: address of a server, 3: name of an account there.
-#: src/components/manage/sources/sourceWords.ts:51
+#: src/components/manage/sources/sourceWords.ts:66
 #, js-format
 msgid "%1$s on %2$s, as %3$s"
 msgstr ""
 
 #. translators: 1: address of a server, 2: name of an account there.
-#: src/components/manage/sources/sourceWords.ts:58
+#: src/components/manage/sources/sourceWords.ts:73
 #, js-format
 msgid "All files on %1$s, as %2$s"
 msgstr ""
 
 #. translators: %s: address of a server.
-#: src/components/manage/sources/sourceWords.ts:78
+#: src/components/manage/sources/sourceWords.ts:97
 #, js-format
 msgid "%s no longer lets the Library in. Connect it again."
 msgstr ""
 
+#. translators: %s: address of S3 storage.
+#: src/components/manage/sources/sourceWords.ts:103
+#, js-format
+msgid "The Library can no longer read its key for %s. Connect it again."
+msgstr ""
+
 #. translators: %s: address of a server.
-#: src/components/manage/sources/sourceWords.ts:84
+#: src/components/manage/sources/sourceWords.ts:109
 #, js-format
 msgid "The Library can no longer read its password for %s. Connect it again."
 msgstr ""
 
 #. translators: %s: address of a server.
-#: src/components/manage/sources/sourceWords.ts:93
+#: src/components/manage/sources/sourceWords.ts:118
 #, js-format
 msgid "The folder is no longer on %s. If it was moved back or shared again, scan again."
 msgstr ""
 
 #. translators: %s: address of a server.
-#: src/components/manage/sources/sourceWords.ts:102
+#: src/components/manage/sources/sourceWords.ts:127
 #, js-format
 msgid "%s did not answer. Scan again when it can be reached."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:105
+#: src/components/manage/sources/sourceWords.ts:130
 msgid "The folder cannot be opened. Check that the disk is connected and that the web server may read it."
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:118
+#: src/components/manage/sources/sourceWords.ts:143
 #, js-format
 msgid "Adding works: %s left."
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:124
+#: src/components/manage/sources/sourceWords.ts:149
 #, js-format
 msgid "Taking works back: %s left."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:129
+#: src/components/manage/sources/sourceWords.ts:154
 msgid "Paused, with works still on their way. Resume to carry on with them."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:133
+#: src/components/manage/sources/sourceWords.ts:158
 msgid "Paused. New files are not looked for."
 msgstr ""
 
 #. translators: %s: number of files found so far.
-#: src/components/manage/sources/sourceWords.ts:138
+#: src/components/manage/sources/sourceWords.ts:163
 #, js-format
 msgid "Looking for files: %s so far."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:141
+#: src/components/manage/sources/sourceWords.ts:166
 msgid "Looking for files…"
 msgstr ""
 
 #. translators: 1: number of files read, 2: number of all files.
-#: src/components/manage/sources/sourceWords.ts:146
+#: src/components/manage/sources/sourceWords.ts:171
 #, js-format
 msgid "Reading files: %1$s of %2$s."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:152
+#: src/components/manage/sources/sourceWords.ts:177
 msgid "All files are read. Sorting them into works…"
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:156
+#: src/components/manage/sources/sourceWords.ts:181
 #, js-format
 msgid "Stopped with %s work still to add. Scan again to carry on."
 msgid_plural "Stopped with %s works still to add. Scan again to carry on."
@@ -13341,7 +13468,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:167
+#: src/components/manage/sources/sourceWords.ts:192
 #, js-format
 msgid "Stopped with %s work still to take back. Scan again to carry on."
 msgid_plural "Stopped with %s works still to take back. Scan again to carry on."
@@ -13349,23 +13476,23 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files still to be read.
-#: src/components/manage/sources/sourceWords.ts:179
+#: src/components/manage/sources/sourceWords.ts:204
 #, js-format
 msgid "Stopped with %s file still to read. Scan again to carry on."
 msgid_plural "Stopped with %s files still to read. Scan again to carry on."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/sourceWords.ts:187
+#: src/components/manage/sources/sourceWords.ts:212
 msgid "The last scan ended before it had finished. If nobody stopped it, look in the error log of the site."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:191
+#: src/components/manage/sources/sourceWords.ts:216
 msgid "Not scanned yet."
 msgstr ""
 
 #. translators: 1: date and time, 2: number of files.
-#: src/components/manage/sources/sourceWords.ts:194
+#: src/components/manage/sources/sourceWords.ts:219
 #, js-format
 msgid "Last scanned on %1$s: %2$s file."
 msgid_plural "Last scanned on %1$s: %2$s files."
@@ -13373,7 +13500,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:207
+#: src/components/manage/sources/sourceWords.ts:232
 #, js-format
 msgid "%s could not be read."
 msgid_plural "%s could not be read."
@@ -13381,7 +13508,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:222
+#: src/components/manage/sources/sourceWords.ts:247
 #, js-format
 msgid "%s work to add"
 msgid_plural "%s works to add"
@@ -13389,7 +13516,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/sourceWords.ts:230
+#: src/components/manage/sources/sourceWords.ts:255
 #, js-format
 msgid "%s that the Library may already have"
 msgid_plural "%s that the Library may already have"
@@ -13397,7 +13524,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:243
+#: src/components/manage/sources/sourceWords.ts:268
 #, js-format
 msgid "%s copy of another file"
 msgid_plural "%s copies of other files"
@@ -13405,13 +13532,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a list such as "1,288 works to add and 9 copies of other files".
-#: src/components/manage/sources/sourceWords.ts:252
+#: src/components/manage/sources/sourceWords.ts:277
 #, js-format
 msgid "Found: %s."
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:262
+#: src/components/manage/sources/sourceWords.ts:287
 #, js-format
 msgid "%s file that the Library uses is gone."
 msgid_plural "%s files that the Library uses are gone."
@@ -13419,7 +13546,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:275
+#: src/components/manage/sources/sourceWords.ts:300
 #, js-format
 msgid "%s file that the Library uses has changed and waits to be accepted."
 msgid_plural "%s files that the Library uses have changed and wait to be accepted."
@@ -13427,94 +13554,94 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/sourceWords.ts:291
+#: src/components/manage/sources/sourceWords.ts:316
 #, js-format
 msgid "The last scan did not find %s file that was there before. If it was moved or a disk is not connected, put it back and scan again."
 msgid_plural "The last scan did not find %s files that were there before. If they were moved or a disk is not connected, put them back and scan again."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/sourceWords.ts:303
+#: src/components/manage/sources/sourceWords.ts:328
 msgid "The file is gone. Put it back and scan again, or remove the file from the item."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:308
+#: src/components/manage/sources/sourceWords.ts:333
 msgid "The file has changed and cannot be opened. If it was still being copied, scan again once the copy is complete."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:313
+#: src/components/manage/sources/sourceWords.ts:338
 msgid "The file has changed and is of another kind now. Check that it is still the same book before you accept it."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:318
+#: src/components/manage/sources/sourceWords.ts:343
 msgid "The file has changed and names another ISBN or DOI than the item. Check that it is still the same book before you accept it."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:322
+#: src/components/manage/sources/sourceWords.ts:347
 msgid "The file has changed since it was added. Nobody can read it here until the new one is accepted."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:331
+#: src/components/manage/sources/sourceWords.ts:356
 msgid "Belongs to Nextcloud, which has to be asked for its files."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:332
+#: src/components/manage/sources/sourceWords.ts:357
 msgid "Already part of another source."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/sourceWords.ts:336
+#: src/components/manage/sources/sourceWords.ts:361
 #, js-format
 msgid "Already added as %s."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/sourceWords.ts:342
+#: src/components/manage/sources/sourceWords.ts:367
 #, js-format
 msgid "Contains %s, which is a source already."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/sourceWords.ts:347
+#: src/components/manage/sources/sourceWords.ts:372
 #, js-format
 msgid "Already read as part of %s."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:355
+#: src/components/manage/sources/sourceWords.ts:380
 msgid "CARLINA_LIBRARY_SOURCE_ROOTS has to be a list of folders."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:357
+#: src/components/manage/sources/sourceWords.ts:382
 msgid "its name may hold only small letters, digits, hyphens and underscores"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:361
+#: src/components/manage/sources/sourceWords.ts:386
 msgid "its path is not a full path"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:362
+#: src/components/manage/sources/sourceWords.ts:387
 msgid "it does not exist or cannot be opened"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:363
+#: src/components/manage/sources/sourceWords.ts:388
 msgid "it belongs to Nextcloud"
 msgstr ""
 
 #. translators: 1: name of a folder in wp-config.php, 2: the reason.
-#: src/components/manage/sources/sourceWords.ts:367
+#: src/components/manage/sources/sourceWords.ts:392
 #, js-format
 msgid "%1$s is left out: %2$s."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:369
+#: src/components/manage/sources/sourceWords.ts:394
 msgid "it overlaps another folder or a folder of the site"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:376
+#: src/components/manage/sources/sourceWords.ts:401
 msgid "The site did not answer. Check the connection and try again."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:377
+#: src/components/manage/sources/sourceWords.ts:402
 msgid "Something went wrong. Try again."
 msgstr ""
 
@@ -13528,7 +13655,7 @@ msgstr ""
 
 #: src/components/manage/SourcesManager.tsx:134
 #: src/components/manage/SourcesManager.tsx:138
-#: src/components/manage/SourcesManager.tsx:402
+#: src/components/manage/SourcesManager.tsx:401
 msgid "They are gone"
 msgstr ""
 
@@ -13589,39 +13716,39 @@ msgid "Resume"
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/SourcesManager.tsx:394
+#: src/components/manage/SourcesManager.tsx:393
 #, js-format
 msgid "Is %s file gone for good? The Library looks for it once more. A work that uses it stays, but cannot be read until the file is back. A work that you have not added yet leaves the review."
 msgid_plural "Are %s files gone for good? The Library looks for them once more. Works that use them stay, but cannot be read until the files are back. Works that you have not added yet leave the review."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/SourcesManager.tsx:410
+#: src/components/manage/SourcesManager.tsx:409
 msgid "This adds the tables that sources need to the database of the site. Nothing that is there now changes."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:414
-#: src/components/manage/SourcesManager.tsx:532
+#: src/components/manage/SourcesManager.tsx:413
+#: src/components/manage/SourcesManager.tsx:541
 msgid "Set up sources"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:454
+#: src/components/manage/SourcesManager.tsx:453
 msgid "Loading sources…"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:503
-msgid "A source is a folder of books, on this server or in a Nextcloud. The Library reads the files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so."
+#: src/components/manage/SourcesManager.tsx:512
+msgid "A source is a folder of books, on this server, in a Nextcloud or in S3 storage. The Library reads the files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:516
+#: src/components/manage/SourcesManager.tsx:525
 msgid "The tables for sources cannot be read. Look in the error log of the site."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:531
+#: src/components/manage/SourcesManager.tsx:540
 msgid "Update sources"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:536
+#: src/components/manage/SourcesManager.tsx:545
 msgid "An administrator has to set up sources first."
 msgstr ""
 
@@ -14321,7 +14448,7 @@ msgstr ""
 #: src/components/my-library/readingLocator.ts:64
 #: src/components/reader/PdfDisplaySections.tsx:75
 #: src/components/reader/PdfDisplaySections.tsx:122
-#: src/setup/wizard/Questions.tsx:314
+#: src/setup/wizard/Questions.tsx:326
 msgid "Page"
 msgstr ""
 
@@ -14485,7 +14612,7 @@ msgstr ""
 
 #: src/components/modals/EditAuthorModal.tsx:540
 #: src/components/translation/TranslationBibliographyPanel.tsx:843
-#: src/setup/wizard/Apply.tsx:206
+#: src/setup/wizard/Apply.tsx:207
 msgid "Change"
 msgstr ""
 
@@ -18620,7 +18747,7 @@ msgstr ""
 
 #: src/setup/AdoptionPanel.tsx:595
 #: src/setup/labels.ts:105
-#: src/setup/wizard/Questions.tsx:283
+#: src/setup/wizard/Questions.tsx:295
 #: src/setup/wizard/stepNames.ts:11
 msgid "Catalogue page"
 msgstr ""
@@ -18683,7 +18810,7 @@ msgstr ""
 
 #: src/setup/AdoptionPanel.tsx:866
 #: src/setup/AdoptionPanel.tsx:985
-#: src/setup/wizard/Apply.tsx:251
+#: src/setup/wizard/Apply.tsx:252
 msgid "Applying…"
 msgstr ""
 
@@ -19604,126 +19731,131 @@ msgstr ""
 msgid "A Nextcloud"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:119
+#: src/setup/wizard/Apply.tsx:96
+#: src/setup/wizard/Questions.tsx:266
+msgid "S3 storage"
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:120
 msgid "None yet"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:122
+#: src/setup/wizard/Apply.tsx:123
 msgid "A new page"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:128
+#: src/setup/wizard/Apply.tsx:129
 msgid "Save the name and the library type"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:132
+#: src/setup/wizard/Apply.tsx:133
 msgid "Set who can see it"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:136
+#: src/setup/wizard/Apply.tsx:137
 msgid "Give the roles their permissions in the library"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:141
+#: src/setup/wizard/Apply.tsx:142
 msgid "Publish the page “Catalogue”"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:142
+#: src/setup/wizard/Apply.tsx:143
 msgid "Use this page for the catalogue"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:153
+#: src/setup/wizard/Apply.tsx:154
 msgid "A change was interrupted, or a setup was begun elsewhere. The advanced setup shows where it stands and can finish it or take it back."
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:159
+#: src/setup/wizard/Apply.tsx:160
 msgid "Open the advanced setup"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:167
+#: src/setup/wizard/Apply.tsx:168
 msgid "The changes were taken back only in part. Undo the rest, then you can change your answers and apply them again."
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:179
-#: src/setup/wizard/Apply.tsx:302
+#: src/setup/wizard/Apply.tsx:180
+#: src/setup/wizard/Apply.tsx:303
 msgid "Undoing…"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:180
+#: src/setup/wizard/Apply.tsx:181
 msgid "Undo the rest"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:191
+#: src/setup/wizard/Apply.tsx:192
 msgid "Not answered"
 msgstr ""
 
 #. translators: %s: a question of the setup, such as "Name".
-#: src/setup/wizard/Apply.tsx:200
+#: src/setup/wizard/Apply.tsx:201
 #, js-format
 msgid "Change: %s"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:214
+#: src/setup/wizard/Apply.tsx:215
 msgid "Changes to your site"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:217
+#: src/setup/wizard/Apply.tsx:218
 msgid "Apply them one after the other. You can take them back until you finish."
 msgstr ""
 
 #. translators: %s: a change, such as "Set who can see it".
-#: src/setup/wizard/Apply.tsx:259
+#: src/setup/wizard/Apply.tsx:260
 #, js-format
 msgid "Apply: %s"
 msgstr ""
 
 #. translators: %s: a question of the setup, such as "Name".
-#: src/setup/wizard/Apply.tsx:276
+#: src/setup/wizard/Apply.tsx:277
 #, js-format
 msgid "First answer the question that is open: %s."
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:290
+#: src/setup/wizard/Apply.tsx:291
 msgid "Finishing…"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:291
+#: src/setup/wizard/Apply.tsx:292
 #: src/setup/wizard/GuidedSetup.tsx:372
 msgid "Finish"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:303
+#: src/setup/wizard/Apply.tsx:304
 #: src/setup/wizard/GuidedSetup.tsx:362
 msgid "Undo the changes"
 msgstr ""
 
-#: src/setup/wizard/Apply.tsx:308
+#: src/setup/wizard/Apply.tsx:309
 msgid "Once you finish, you change these things in Settings."
 msgstr ""
 
-#: src/setup/wizard/Done.tsx:37
+#: src/setup/wizard/Done.tsx:30
 msgid "Choose folders on this server"
 msgstr ""
 
-#: src/setup/wizard/Done.tsx:38
+#: src/setup/wizard/Done.tsx:31
 msgid "Connect your Nextcloud"
 msgstr ""
 
 #. translators: %s: name of the library.
-#: src/setup/wizard/Done.tsx:50
+#: src/setup/wizard/Done.tsx:59
 #, js-format
 msgid "%s is ready"
 msgstr ""
 
-#: src/setup/wizard/Done.tsx:56
+#: src/setup/wizard/Done.tsx:65
 msgid "Now show the library where your books are."
 msgstr ""
 
-#: src/setup/wizard/Done.tsx:57
+#: src/setup/wizard/Done.tsx:66
 msgid "Open the catalogue to add the first book."
 msgstr ""
 
-#: src/setup/wizard/Done.tsx:84
+#: src/setup/wizard/Done.tsx:93
 msgid "Open the catalogue"
 msgstr ""
 
@@ -19931,27 +20063,31 @@ msgstr ""
 msgid "You sign in to it and choose folders. The books stay there."
 msgstr ""
 
-#: src/setup/wizard/Questions.tsx:266
+#: src/setup/wizard/Questions.tsx:267
+msgid "A bucket at Amazon, Backblaze, Hetzner or another provider, or on your own server."
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:278
 msgid "You choose the folders right after the setup."
 msgstr ""
 
-#: src/setup/wizard/Questions.tsx:287
+#: src/setup/wizard/Questions.tsx:299
 msgid "Create a new page"
 msgstr ""
 
-#: src/setup/wizard/Questions.tsx:288
+#: src/setup/wizard/Questions.tsx:300
 msgid "It is called “Catalogue”. You can rename it like any other page."
 msgstr ""
 
-#: src/setup/wizard/Questions.tsx:298
+#: src/setup/wizard/Questions.tsx:310
 msgid "Use a page that shows the catalogue already"
 msgstr ""
 
-#: src/setup/wizard/Questions.tsx:302
+#: src/setup/wizard/Questions.tsx:314
 msgid "Choose one of your pages."
 msgstr ""
 
-#: src/setup/wizard/Questions.tsx:379
+#: src/setup/wizard/Questions.tsx:391
 msgid "Choose a role"
 msgstr ""
 

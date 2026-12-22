@@ -18051,10 +18051,6 @@ msgstr ""
 msgid "Give the address of the server. For a server other than a Nextcloud, give the login name and an app password as well."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-source-connections.php:357
-msgid "Connecting needs a key for the password. Define CARLINA_LIBRARY_SECRETS_KEY in wp-config.php: 32 random bytes in base64, as “openssl rand -base64 32” prints them."
-msgstr ""
-
 #: free-library/includes/services/class-free-library-source-connections.php:358
 msgid "CARLINA_LIBRARY_SECRETS_KEY in wp-config.php is not a usable key. Replace it with 32 random bytes in base64, as “openssl rand -base64 32” prints them."
 msgstr ""
@@ -18065,10 +18061,6 @@ msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:360
 msgid "This address is not understood. Give it as it appears in the browser, such as https://cloud.example.org."
-msgstr ""
-
-#: free-library/includes/services/class-free-library-source-connections.php:361
-msgid "The password would travel unprotected. Give an address that begins with https://."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:362
@@ -18129,14 +18121,6 @@ msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:376
 msgid "This is another server or account. Connect with the same one as before, or add it as a new source."
-msgstr ""
-
-#: free-library/includes/services/class-free-library-source-connections.php:377
-msgid "The password of this source can no longer be used. Connect the source again."
-msgstr ""
-
-#: free-library/includes/services/class-free-library-source-connections.php:378
-msgid "The key that protects the password is missing or has changed. Restore CARLINA_LIBRARY_SECRETS_KEY in wp-config.php, or connect the source again."
 msgstr ""
 
 #. translators: %s: number of folders.
@@ -18272,10 +18256,6 @@ msgstr ""
 #: src/components/manage/SourcesManager.tsx:145
 #: src/components/manage/SourcesManager.tsx:149
 msgid "Connect again"
-msgstr ""
-
-#: src/components/manage/SourcesManager.tsx:429
-msgid "A source is a folder of books, on this server or in a Nextcloud. The Library reads the files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so."
 msgstr ""
 
 #: src/components/manage/sources/ConnectServer.tsx:284
@@ -18827,4 +18807,158 @@ msgstr ""
 #: src/components/manage/SourcesManager.tsx:172
 #, js-format
 msgid "Next on %s"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:465
+msgid "Connecting needs a key to encrypt the stored password or key. Define CARLINA_LIBRARY_SECRETS_KEY in wp-config.php: 32 random bytes in base64, as “openssl rand -base64 32” prints them."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:469
+msgid "The password or key would travel unprotected. Give an address that begins with https://."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:485
+msgid "Give the address of the storage, the name of the bucket, the access key and the secret."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:486
+msgid "This address is not understood. Give the address of the storage as your provider names it, such as https://s3.eu-central-1.amazonaws.com, with nothing after it but the bucket."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:487
+msgid "This is not the name of a bucket. Give it as your provider shows it: small letters, digits, dots and hyphens."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:488
+msgid "The access key or the secret cannot be used. Copy both as your provider shows them, without spaces."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:489
+msgid "This is not the name of a region. Give it as your provider names it, such as eu-central-1, or leave it out."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:490
+msgid "The storage does not know this access key. Check it, or make a new key."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:491
+msgid "The secret does not belong to this access key. Copy it again, or make a new key."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:492
+msgid "This key may not list the files of the bucket. Allow it to list the bucket and to read its files."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:493
+msgid "This key may list the files of the bucket but not read them. Allow it to read them as well."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:494
+msgid "The storage refused this key. Check that it is active and may list the bucket and read its files."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:495
+msgid "There is no bucket of this name at this address. Check the name and the address."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:496
+msgid "The bucket is in another region than the one asked. Give its region as your provider names it."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:497
+msgid "The storage refuses requests because the clock of this server is wrong. Ask whoever runs the server to set it, then try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:498
+msgid "This address does not answer as S3 storage does. Give the address of the S3 service, which your provider’s documentation names."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:499
+msgid "This storage cannot send parts of a file, or does not check whether a file has changed, so the library cannot read from it. Use storage that supports byte ranges and If-Match."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:500
+msgid "This is another storage or bucket. Give a key for the same one as before, or add it as a new source."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:501
+msgid "The password or key of this source can no longer be used. Connect the source again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-source-connections.php:502
+msgid "The key that protects the stored password or key is missing or has changed. Restore CARLINA_LIBRARY_SECRETS_KEY in wp-config.php, or connect the source again."
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:78
+#: src/components/manage/SourcesManager.tsx:502
+#: src/components/manage/SourcesManager.tsx:561 src/setup/wizard/Done.tsx:32
+msgid "Connect S3 storage"
+msgstr ""
+
+#. translators: %s: name of a bucket in S3 storage.
+#: src/components/manage/sources/ConnectServer.tsx:210
+#, js-format
+msgid "Choose a folder in the bucket %s"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:283
+msgid "The Library reads the books where they are and changes nothing there. A key that may only list the bucket and read its files is enough."
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:311
+msgid "Address of the storage"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:321
+msgid "As your provider gives it, for example s3.eu-central-1.amazonaws.com"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:359
+msgid "Bucket"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:366
+msgid "Access key"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:375
+msgid "Secret key"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:381
+msgid "Region (optional)"
+msgstr ""
+
+#: src/components/manage/sources/ConnectServer.tsx:382
+msgid "The Library finds it out by itself. Give it only if that fails."
+msgstr ""
+
+#. translators: 1: folder, 2: name of an S3 bucket, 3: address of the storage.
+#: src/components/manage/sources/sourceWords.ts:52
+#, js-format
+msgid "%1$s in the bucket %2$s on %3$s"
+msgstr ""
+
+#. translators: 1: name of an S3 bucket, 2: address of the storage.
+#: src/components/manage/sources/sourceWords.ts:59
+#, js-format
+msgid "The whole bucket %1$s on %2$s"
+msgstr ""
+
+#. translators: %s: address of S3 storage.
+#: src/components/manage/sources/sourceWords.ts:103
+#, js-format
+msgid "The Library can no longer read its key for %s. Connect it again."
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:512
+msgid "A source is a folder of books, on this server, in a Nextcloud or in S3 storage. The Library reads the files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so."
+msgstr ""
+
+#: src/setup/wizard/Apply.tsx:96 src/setup/wizard/Questions.tsx:266
+msgid "S3 storage"
+msgstr ""
+
+#: src/setup/wizard/Questions.tsx:267
+msgid "A bucket at Amazon, Backblaze, Hetzner or another provider, or on your own server."
 msgstr ""
