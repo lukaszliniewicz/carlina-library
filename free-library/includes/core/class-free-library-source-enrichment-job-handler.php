@@ -44,6 +44,8 @@ final class Free_Library_Source_Enrichment_Job_Handler implements Free_Library_D
 	const RETRY_DELAY_SECONDS        = 5;
 	const DEFAULT_MEMORY_BYTES       = 134217728;
 	const FAILURE_FINGERPRINT_DOMAIN = 'free-library/source-enrichment-failure/v1';
+	/** Longest a job sleeps; a service that wants longer is found busy again. */
+	const LONGEST_DELAY = 86400;
 	/** Seconds before a failed lookup is tried again; doubled each time. */
 	const AGAIN_SECONDS = 86400;
 	/** Name of the transient that holds until when a service is left alone, before its name. */
@@ -248,10 +250,11 @@ final class Free_Library_Source_Enrichment_Job_Handler implements Free_Library_D
 		list( $kind, $value ) = $identifier;
 		$until                = (int) call_user_func( $this->waiting, $kind );
 		if ( $until > $now ) {
-			return $this->retry_result( 'lookup_service_busy', min( 86400, $until - $now ) );
+			return $this->retry_result( 'lookup_service_busy', min( self::LONGEST_DELAY, $until - $now ) );
 		}
 		$key      = Free_Library_Source_Lookup_Rules::key( $identifier );
 		$answer   = $this->client->lookup( $kind, $value );
+		$now      = max( $now, (int) $this->now_seconds() );
 		$attempts = ( $answers[ $key ]['attempts'] ?? 0 ) + 1;
 		$state    = 'busy' === $answer['state'] ? 'failed' : $answer['state'];
 		$again    = null;
@@ -270,7 +273,7 @@ final class Free_Library_Source_Enrichment_Job_Handler implements Free_Library_D
 			'attempts'     => $attempts,
 			'try_again_at' => $again,
 		);
-		return 'busy' === $answer['state'] ? $this->retry_result( 'lookup_service_busy', $answer['wait'] ) : null;
+		return 'busy' === $answer['state'] ? $this->retry_result( 'lookup_service_busy', min( self::LONGEST_DELAY, $answer['wait'] ) ) : null;
 	}
 
 	/**

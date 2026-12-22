@@ -149,8 +149,8 @@ function SourceRow({
                         className="mt-1"
                         aria-label={named(lookUpLabel)}
                         aria-describedby={`fl-lookups-${source.source_id}-sends`}
-                        checked={source.lookups}
-                        disabled={working}
+                        checked={source.lookups === true}
+                        disabled={working || source.lookups === null}
                         onChange={(event) => onLookUp(source, event.target.checked)}
                     />
                     <div className="min-w-0">

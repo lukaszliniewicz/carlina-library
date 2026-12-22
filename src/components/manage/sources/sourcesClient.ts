@@ -53,7 +53,8 @@ export interface Source {
      */
     links: { gone: number; changed: number; unseen: number };
     /** Whether missing details are looked up by DOI and ISBN. */
-    lookups: boolean;
+    /** Null when that cannot be read just now. */
+    lookups: boolean | null;
 }
 
 export interface SourcesAnswer {

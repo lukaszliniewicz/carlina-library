@@ -208,7 +208,8 @@ class Free_Library_Book_Metadata_Service {
 		$result         = $primary_result;
 
 		if ( is_wp_error( $primary_result ) ) {
-			if ( null === $secondary_fetch ) {
+			// In the background the second provider is asked only about a book that the first does not know.
+			if ( null === $secondary_fetch || ( $this->brief && 'not_found' !== $primary_result->get_error_code() ) ) {
 				return $primary_result;
 			}
 			$secondary_result = call_user_func( $secondary_fetch, $clean_isbn );
@@ -1311,8 +1312,8 @@ class Free_Library_Book_Metadata_Service {
 						'provider'    => $provider,
 						'retry_after' => $retry_after,
 					);
-					// A service that names a time is not asked again before it.
-					if ( '' !== $retry_after ) {
+					// A service that names a time is not asked again before it, and in the background never at once.
+					if ( '' !== $retry_after || $this->brief ) {
 						return $this->book_provider_error( $provider );
 					}
 				}

@@ -1256,13 +1256,13 @@ final class Free_Library_Source_Service {
 	}
 
 	/**
-	 * Whether a source looks up missing details.
+	 * Whether a source looks up missing details, or null when that cannot be read.
 	 *
 	 * @param string $source_id Source UUID.
 	 */
-	private function looks_up( string $source_id ): bool {
+	private function looks_up( string $source_id ): ?bool {
 		$store = $this->lookup_store();
-		return null !== $store && true === ( $store->source( $source_id )['lookups'] ?? null );
+		return null === $store ? null : ( $store->source( $source_id )['lookups'] ?? null );
 	}
 
 	/**

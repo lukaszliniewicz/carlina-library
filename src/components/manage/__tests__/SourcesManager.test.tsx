@@ -251,6 +251,12 @@ test('details are looked up online only once somebody turns it on', async () => 
     }
 });
 
+test('a switch that cannot be read is not shown as one that can be turned', async () => {
+    mockAnswer = () => ({ data: list({ sources: [source({ lookups: null })] }) });
+    await show();
+    expect(host.querySelector<HTMLInputElement>('li input[type="checkbox"]')?.disabled).toBe(true);
+});
+
 test('each reason against a folder has its own sentence', () => {
     expect(blockedSentence({ reason: 'is_source', label: 'Books' })).toBe(
         'Already added as Books.',

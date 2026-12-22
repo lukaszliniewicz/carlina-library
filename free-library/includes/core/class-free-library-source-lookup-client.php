@@ -37,7 +37,7 @@ final class Free_Library_Source_Lookup_Client {
 	/** Seconds to stay away when a busy service names no time. */
 	const DEFAULT_WAIT = 60;
 	/** Most seconds to stay away, the longest a job can be put off. */
-	const MAX_WAIT = 86400;
+	const MAX_WAIT = 30 * 86400;
 
 	/**
 	 * Guarded HTTP port.

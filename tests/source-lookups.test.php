@@ -231,6 +231,8 @@ final class Lookup_World {
 	public float $tick = 0.0;
 	/** @var list<float> */
 	public array $slept = array();
+	/** When the first answer came. */
+	public ?float $answered = null;
 	/** Run after each request. */
 	public $meanwhile = null;
 
@@ -534,7 +536,8 @@ proposal_store_same( array( 'busy', 120, 1 ), $doi( Lookup_HTTP::answer( 429, ''
 $busy = $doi( Lookup_HTTP::answer( 503, '', array( 'retry-after' => gmdate( 'D, d M Y H:i:s', time() + 600 ) . ' GMT' ) ) );
 proposal_store_same( array( 'busy', true ), array( $busy[0], $busy[1] > 590 && $busy[1] <= 600 ), '503 with a date' );
 proposal_store_same( array( 'busy', 60, 1 ), $doi( Lookup_HTTP::answer( 429 ) ), '429 without a time' );
-proposal_store_same( array( 'busy', 86400, 1 ), $doi( Lookup_HTTP::answer( 429, '', array( 'retry-after' => '999999' ) ) ), 'no longer than a day' );
+proposal_store_same( array( 'busy', 999999, 1 ), $doi( Lookup_HTTP::answer( 429, '', array( 'retry-after' => '999999' ) ) ), 'a long pause is kept whole' );
+proposal_store_same( array( 'busy', 30 * 86400, 1 ), $doi( Lookup_HTTP::answer( 429, '', array( 'retry-after' => '99999999' ) ) ), 'up to a month' );
 foreach ( array(
 	'not JSON'       => '<html>',
 	'a list'         => '[1,2]',
@@ -584,7 +587,21 @@ proposal_store_same( 'Carlina-Library/9.9.9', $GLOBALS['lookup_requests'][0][1][
 proposal_store_same( true, false !== strpos( $GLOBALS['lookup_requests'][0][0], 'openlibrary.org/api/books?bibkeys=ISBN:' . LOOKUP_ISBN ), 'no cover and nothing else is fetched' );
 proposal_store_same( array( 'not_found', 0, 1, null ), $isbn( array( 'code' => 200, 'headers' => array(), 'body' => '{}' ) ), 'an unknown ISBN' );
 proposal_store_same( array( 'busy', 90, 1, null ), $isbn( array( 'code' => 429, 'headers' => array( 'retry-after' => '90' ), 'body' => '' ) ), '429 with Retry-After is not asked twice' );
+proposal_store_same( array( 'busy', 60, 1, null ), $isbn( array( 'code' => 503, 'headers' => array(), 'body' => '' ) ), 'nor 503 without one' );
 proposal_store_same( 'failed', $isbn( array( 'code' => 200, 'headers' => array(), 'body' => '<html>' ) )[0], 'malformed' );
+// The other service, where there is a key for it, is asked only about a book that the first does not know.
+$GLOBALS['lookup_options'] = array( 'free_library_google_api_key' => 'k' );
+foreach ( array(
+	array( 200, '{}', 2 ),
+	array( 500, '', 2 ),
+	array( 503, '', 1 ),
+	array( 200, '<html>', 1 ),
+) as list( $code, $body, $count ) ) {
+	$isbn( array( 'code' => $code, 'headers' => array(), 'body' => $body ) );
+	$hosts = array_map( static fn( array $request ): string => (string) parse_url( $request[0], PHP_URL_HOST ), $GLOBALS['lookup_requests'] );
+	proposal_store_same( array( $count, 200 === $code && '{}' === $body ), array( count( $hosts ), in_array( 'www.googleapis.com', $hosts, true ) ), "Google after {$code} {$body}" );
+}
+$GLOBALS['lookup_options'] = array();
 proposal_store_same( 'failed', $isbn( array( 'code' => 200, 'headers' => array(), 'body' => '{"ISBN:' . LOOKUP_ISBN . '":"x"}' ) )[0], 'another shape' );
 proposal_store_same( 'failed', $isbn( array( 'code' => 200, 'headers' => array(), 'body' => substr( lookup_open_library( 'x' )['body'], 0, 40 ) ) )[0], 'cut off at the size limit' );
 foreach ( array(
@@ -707,6 +724,26 @@ $retries = array_values( array_filter( $run->results, static fn( $result ) => 'r
 proposal_store_same( array( 1, 900 ), array( count( $retries ), $retries[0]['retry_delay_seconds'] ), 'the job is put off by Retry-After' );
 proposal_store_same( true, $run->now - $started >= 900, 'and waits' );
 proposal_store_same( array( 'doi ' . LOOKUP_DOI . ' found 2', 'doi 10.5555/example.2 not_found 1' ), $run->answers(), 'then goes on' );
+
+// The pause counts from the answer. One longer than a day is not slept through: a later scan asks again.
+$run = new Lookup_World();
+$run->file( 1, 'books/a.pdf', array( 'doi' => LOOKUP_DOI ) );
+$run->switch_on();
+$run->request_seconds       = 9.0;
+$run->http->answers[ $url ] = Lookup_HTTP::answer( 429, '', array( 'retry-after' => '200000' ) );
+$run->meanwhile             = static function () use ( $run ): void {
+	$run->answered ??= $run->now;
+	$run->http->answers = array();
+};
+$run->scan();
+proposal_store_same( (int) $run->answered + 200000, $run->waits['doi'], 'from the answer on' );
+proposal_store_same( array( 86400 ), array_values( array_filter( array_column( $run->results, 'retry_delay_seconds' ) ) ), 'a day at most' );
+$run->now = $run->waits['doi'] - 1;
+$run->scan();
+proposal_store_same( 1, $run->requests(), 'not before the time' );
+$run->now = $run->waits['doi'] + 1;
+$run->scan();
+proposal_store_same( 2, $run->requests(), 'and then again' );
 
 // While one service is busy, a job does not ask it at all.
 $run = new Lookup_World();

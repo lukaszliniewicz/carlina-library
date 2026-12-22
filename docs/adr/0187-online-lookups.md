@@ -32,7 +32,7 @@ services know the rest. ADR-0175 allows lookups by those identifiers, off by def
 
 ## Consequences
 
-- Turning the switch off stops the requests at once. Looked-up values stay in a proposal until its folder is grouped
+- After the switch is off no further identifier is asked for; one that is being asked about is finished. Looked-up values stay in a proposal until its folder is grouped
   again.
 - Words are compared as they stand, so "Art of Examples" does not agree with "The Art of Examples" by title alone.
 - A failed lookup is retried only when a matching run happens, so a source that is never scanned again keeps it failed.
