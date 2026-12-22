@@ -94,6 +94,7 @@ parameters:
 		- ../../free-library/includes/rest-api/class-free-library-rest-setup-controller.php
 		- ../../free-library/includes/services/class-free-library-highlight-service.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-highlights-controller.php
+		- ../../free-library/includes/rest-api/class-free-library-rest-sources-controller.php
 		- ../../free-library/includes/class-free-library-google-drive-api.php
 		- ../../free-library/includes/class-free-library-youtube-api.php
 		- ../../free-library/includes/services/class-free-library-catalogue-seed-service.php
@@ -303,6 +304,7 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-source-roots-reader.php
 		- ../../free-library/includes/core/class-free-library-unconfigured-source-secret-key-provider.php
 		- ../../free-library/includes/core/class-free-library-source-composition.php
+		- ../../free-library/includes/services/class-free-library-source-service.php
 		- ../../free-library/includes/core/class-free-library-source-discovery-job-handler.php
 		- ../../free-library/includes/core/class-free-library-source-analysis-job-handler.php
 		- ../../free-library/includes/core/class-free-library-catalogue-work-matcher.php

@@ -194,6 +194,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-secret-store.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-registry.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-composition.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-source-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/trait-free-library-source-job.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-discovery-job-handler.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-analysis-job-handler.php';
@@ -341,6 +342,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-res
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-tocs-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-navigation-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-highlights-controller.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-sources-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-document-resource-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-sitemap-provider.php';
 

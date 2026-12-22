@@ -835,6 +835,27 @@ registration: `EDITABLE` is `POST, PUT, PATCH`.
 | `POST` | `/highlights/settings` | Signed-in users who may manage highlights |
 | `POST` | `/items/{id}/highlight` | Signed-in users who may manage highlights |
 
+### Sources
+
+Server folders the library reads. Answers name a folder by its root alias and never carry a server path; all of them are `private, no-store`. "Source managers" hold `free_library_manage_sources` or `manage_options`.
+
+| Methods | Path | Who may call it |
+| --- | --- | --- |
+| `GET, POST` | `/sources` | Source managers (GET); Administrators (POST) |
+| `POST` | `/sources/setup` | Administrators |
+| `GET` | `/sources/folders` | Administrators |
+| `POST` | `/sources/{uuid}/scan` | Source managers |
+| `POST` | `/sources/{uuid}/cancel` | Source managers |
+| `POST` | `/sources/{uuid}/pause` | Source managers |
+| `POST` | `/sources/{uuid}/resume` | Source managers |
+
+- `GET /sources` answers `{ setup, can_add, roots, refused, sources }`. `setup` is `ready`, `needs_setup`, `needs_upgrade` or `unavailable`; unless it is `ready`, the lists are empty.
+- A source is `{ source_id, label, kind, place: { alias, folder }, enabled, reachable, activity: { state, found, reason }, last_scan, files: { waiting, analysed, unsupported, failed }, proposals: { new_work, known_work, new_version, duplicate_file, deferred, folders_waiting } }`. `activity.state` is `never_scanned`, `scanning` (with `found`), `analysing`, `grouping`, `idle` or `failed` (with `reason`: `stalled` or `scan_stopped`). `last_scan` is `null` or `{ finished_at, files, problems }`. Times are ISO 8601 in UTC.
+- `POST /sources` takes `{ alias, folder, label }`; leave `folder` out for the whole root. It and the four actions answer with the source.
+- `POST /sources/setup` takes `{ "confirm": true }`, creates or upgrades the source tables and answers like `GET /sources`.
+- `GET /sources/folders?alias=&folder=` answers `{ alias, folder, blocked, parent, folders: [ { name, folder, has_children, blocked } ], more }`, one level, at most 500 folders. `blocked` is `null` or `{ reason, label }` with `reason` `is_source`, `contains_source`, `inside_source` or `nextcloud_data`.
+- Errors carry a `source_` code with status 400, 403, 404, 409 or 503.
+
 ### Bibliography and document resource
 
 | Methods | Path | Who may call it |

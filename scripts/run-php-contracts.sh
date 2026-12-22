@@ -164,6 +164,8 @@ php_tests=(
   tests/source-matching-job-handler.test.php
   tests/catalogue-work-matcher.test.php
   tests/sources-cli.test.php
+  tests/source-service.test.php
+  tests/sources-rest.test.php
   tests/supervised-php-child-protocol.test.php
   tests/supervised-php-child-runner.test.php
   tests/managed-copy-job-contract.test.php

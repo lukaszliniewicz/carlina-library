@@ -281,6 +281,11 @@ counts the resulting proposals: new works, works the catalogue seems to have,
 new files for an item, and copies. `cancel` ends an open scan. None of this
 changes the files or adds anything to the catalogue yet.
 
+The same operations, with pause and resume, are REST routes under
+`free-library/v1/sources`, for the coming Sources screen. They include the
+confirmed creation of the tables; see the
+[API reference](free-library/API_REFERENCE.md).
+
 ## Licence
 
 Carlina Library is free software, licensed under the

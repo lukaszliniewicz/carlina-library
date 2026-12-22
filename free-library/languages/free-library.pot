@@ -18,7 +18,7 @@ msgstr ""
 msgid "%1$s requires WordPress %3$s or later. This site runs WordPress %2$s, so %1$s is inactive until WordPress is updated."
 msgstr ""
 
-#: free-library/free-library.php:582
+#: free-library/free-library.php:584
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:335
@@ -29,23 +29,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:673
+#: free-library/free-library.php:675
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:674
+#: free-library/free-library.php:676
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:686
+#: free-library/free-library.php:688
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:706
+#: free-library/free-library.php:708
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:722
+#: free-library/free-library.php:724
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -1465,7 +1465,7 @@ msgstr ""
 msgid "Vietnamese"
 msgstr ""
 
-#: free-library/includes/free-library-permissions.php:201
+#: free-library/includes/free-library-permissions.php:215
 #: free-library/includes/services/class-free-library-bibliography-service.php:112
 #: free-library/includes/services/class-free-library-bibliography-service.php:115
 #: free-library/includes/services/class-free-library-bibliography-service.php:269
@@ -1481,11 +1481,11 @@ msgstr ""
 msgid "The Library item does not exist."
 msgstr ""
 
-#: free-library/includes/free-library-permissions.php:210
+#: free-library/includes/free-library-permissions.php:224
 msgid "This item has an ambiguous LMS ownership marker and requires reconciliation before it can be edited."
 msgstr ""
 
-#: free-library/includes/free-library-permissions.php:225
+#: free-library/includes/free-library-permissions.php:239
 msgid "This item is managed by the LMS. Edit the canonical course instead."
 msgstr ""
 
@@ -1771,6 +1771,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:651
 #: free-library/includes/rest-api/class-free-library-rest-settings-controller.php:90
 #: free-library/includes/rest-api/class-free-library-rest-setup-controller.php:316
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:289
 #: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:141
 #: free-library/includes/services/class-free-library-highlight-service.php:572
 #: free-library/includes/services/class-free-library-settings-service.php:421
@@ -3011,6 +3012,88 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-setup-controller.php:319
 msgid "You are not allowed to manage setup."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:292
+msgid "You do not have permission to manage sources."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:309
+msgid "Only an administrator may add server folders."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:393
+msgid "The sources could not be read or changed just now. Try again in a moment; if it goes on, check the server’s error log."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:397
+msgid "The request is incomplete or malformed. Choose a folder and give it a name."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:401
+msgid "Confirm that the source tables should be created."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:406
+msgid "The name cannot be used. Give a shorter, plain one."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:411
+msgid "This source no longer exists. Reload the page."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:415
+msgid "This root is not configured. Reload the page and choose another."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:419
+msgid "No source roots are configured. Define CARLINA_LIBRARY_SOURCE_ROOTS in wp-config.php first."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:423
+msgid "The library may not use this root. Correct it in wp-config.php."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:427
+msgid "The folder is not reachable. Check that it exists, that the disk is mounted and that the server may read it."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:431
+msgid "This folder holds Nextcloud’s own data, which can only be read through Nextcloud. Choose another folder."
+msgstr ""
+
+#. translators: %s: name of the source that is in the way.
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:436
+#, php-format
+msgid "This folder overlaps the source “%s”. Choose a folder outside it."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:440
+msgid "This source is paused. Resume it first."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:445
+msgid "This source is not set up as a server folder and cannot be scanned."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:449
+msgid "Another change to the sources is under way. Try again in a moment."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:453
+msgid "The scan is still running. Cancel it again."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:460
+msgid "The source changed in the meantime. Reload the page and try again."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:464
+msgid "The source tables are not ready. Set up sources first."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:467
+msgid "The source tables could not be set up. Run “wp free-library source-schema preflight” on the server to see why."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-taxonomies-controller.php:130

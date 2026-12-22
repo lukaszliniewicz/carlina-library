@@ -267,7 +267,8 @@ $wake = static function () use (&$wakes): void {
 };
 $analysisStore = new Sources_CLI_Test_Analysis_Store();
 $proposalStore = new Sources_CLI_Test_Proposal_Store();
-$cli = new Free_Library_Sources_CLI($roots, $registry, $scanStore, $jobStore, $clock, $sleeper, $wake, $analysisStore, $proposalStore);
+$lock = static fn(): callable => static function (): void {};
+$cli = new Free_Library_Sources_CLI($roots, $registry, $scanStore, $jobStore, $clock, $sleeper, $wake, $analysisStore, $lock, $proposalStore);
 
 // Schema refusal covers every command and points at source-schema apply --yes.
 Sources_CLI_Test_Trigger::$schema_ready = false;
@@ -324,7 +325,7 @@ sources_cli_assert(1 === preg_match('/^[0-9a-f-]{36}$/D', $sourceId), 'add-folde
 
 // Whole-root add-folder keeps the canonical alias-only configuration.
 $wholeRegistry = new Sources_CLI_Test_Registry();
-$wholeCli = new Free_Library_Sources_CLI($roots, $wholeRegistry, $scanStore, $jobStore);
+$wholeCli = new Free_Library_Sources_CLI($roots, $wholeRegistry, $scanStore, $jobStore, null, null, null, null, $lock);
 $wholeCli->add_folder(array(), array('alias' => 'library', 'label' => 'Whole root'));
 sources_cli_assert(array('mount_alias' => 'library') === $wholeRegistry->created_commands[0]['configuration'], 'Whole-root add-folder must keep the alias-only configuration.');
 
@@ -358,7 +359,7 @@ $registry->unrelated = Free_Library_Source_Registry::MAX_LIST_SOURCES - 2;
 sources_cli_assert(false !== strpos($refuseAdd($cli, 'beside'), 'overlap cannot be ruled out') && 2 === count($registry->created_commands), 'add-folder must refuse when the source list is full.');
 $registry->unrelated = Free_Library_Source_Registry::MAX_LIST_SOURCES - 3;
 $fullRegistry = clone $registry;
-(new Free_Library_Sources_CLI($roots, $fullRegistry, $scanStore, $jobStore))->add_folder(array(), array('alias' => 'library', 'folder' => 'beside', 'label' => 'Beside'));
+(new Free_Library_Sources_CLI($roots, $fullRegistry, $scanStore, $jobStore, null, null, null, null, $lock))->add_folder(array(), array('alias' => 'library', 'folder' => 'beside', 'label' => 'Beside'));
 sources_cli_assert(3 === count($fullRegistry->created_commands), 'add-folder must accept a folder while the list is not full.');
 $registry->unrelated = 0;
 sources_cli_assert(rmdir($temp . '/beside'), 'The folder for the full-list case must be removed.');
@@ -394,7 +395,7 @@ try {
     $threw = true;
 }
 sources_cli_assert($threw && false !== strpos(WP_CLI::$errors[0], 'nextcloud_data_directory'), 'add-folder must report a refused root reason.');
-$refusedCli = new Free_Library_Sources_CLI(new Free_Library_Source_Roots_Reader(array('marked' => $temp . '/marked')), $registry, $scanStore, $jobStore);
+$refusedCli = new Free_Library_Sources_CLI(new Free_Library_Source_Roots_Reader(array('marked' => $temp . '/marked')), $registry, $scanStore, $jobStore, null, null, null, null, $lock);
 WP_CLI::$errors = array();
 $threw = false;
 try {
@@ -403,7 +404,7 @@ try {
     $threw = true;
 }
 sources_cli_assert($threw && false !== strpos(WP_CLI::$errors[0], 'nextcloud_data_directory'), 'add-folder must give the refusal reason when the only configured root is refused.');
-$emptyCli = new Free_Library_Sources_CLI(new Free_Library_Source_Roots_Reader(array(), array()), $registry, $scanStore, $jobStore);
+$emptyCli = new Free_Library_Sources_CLI(new Free_Library_Source_Roots_Reader(array(), array()), $registry, $scanStore, $jobStore, null, null, null, null, $lock);
 WP_CLI::$errors = array();
 $threw = false;
 try {
@@ -510,7 +511,7 @@ $realStore = new Free_Library_Source_Scan_Store(
     }
 );
 $realJobs = new Sources_CLI_Test_Job_Store();
-$realCli = new Free_Library_Sources_CLI($roots, $registry, $realStore, $realJobs, $clock, $sleeper, $wake, $analysisStore, $proposalStore);
+$realCli = new Free_Library_Sources_CLI($roots, $registry, $realStore, $realJobs, $clock, $sleeper, $wake, $analysisStore, $lock, $proposalStore);
 $run = static function (string $command) use ($realCli, $sourceId): string {
     WP_CLI::$lines = array();
     WP_CLI::$errors = array();
@@ -579,7 +580,7 @@ $movingStore = new class() {
         return array('schema_version' => 1, 'state' => 'ok', 'session' => null, 'reason_code' => 'accepted');
     }
 };
-$movingCli = new Free_Library_Sources_CLI($roots, $registry, $movingStore, $realJobs, $clock, $sleeper, $wake);
+$movingCli = new Free_Library_Sources_CLI($roots, $registry, $movingStore, $realJobs, $clock, $sleeper, $wake, null, $lock);
 WP_CLI::$lines = array();
 WP_CLI::$errors = array();
 $threw = false;

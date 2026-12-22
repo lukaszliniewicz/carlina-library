@@ -71,6 +71,7 @@ export interface FreeLibrarySettings {
     /** 'theme' when the active theme's global control owns the language choice. */
     content_language_control?: string;
     can_manage_settings?: boolean;
+    can_manage_sources?: boolean;
     settings_url?: string;
     setup_css_url?: string;
     management_entry?: boolean;

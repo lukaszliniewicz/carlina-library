@@ -1,0 +1,1445 @@
+<?php
+/**
+ * The rules for sources: server folders the library reads.
+ *
+ * The WP-CLI commands and the REST routes both call this service. Every method
+ * answers with a finite envelope: `state` is `ok`, or `error` with a fixed
+ * `code` whose sentence belongs to the caller. Nothing here prints, exits or
+ * reads the current user.
+ *
+ * @package FreeLibrary
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Add, list, scan, cancel, pause and resume server-folder sources.
+ */
+final class Free_Library_Source_Service {
+	const DEFAULT_BATCH_LIMIT = 100;
+	const STATUS_LIMIT        = 10;
+	const OPEN_LIMIT          = 100;
+	const CANCEL_ATTEMPTS     = 3;
+	const LOCK_SECONDS        = 10;
+	const FOLDER_LIMIT        = 500;
+	/** Entries looked at to learn whether a folder has subfolders. */
+	const CHILD_PROBE_LIMIT = 1000;
+
+	/**
+	 * Precomposed ports by name. A missing one is composed on first use.
+	 *
+	 * @var array<string,mixed>
+	 */
+	private $ports;
+
+	/**
+	 * Capture optional precomposed ports.
+	 *
+	 * Keys: roots_reader, source_registry, scan_store, job_store,
+	 * analysis_store, proposal_store (objects); clock, sleeper, wake, lock, schema_verify,
+	 * schema_preflight, schema_apply, arm_worker (callables). The lock returns
+	 * the callable that releases it, or null when it is not obtained.
+	 *
+	 * @param array<string,mixed> $ports Port overrides.
+	 */
+	public function __construct( array $ports = array() ) {
+		$this->ports = array_filter(
+			$ports,
+			static function ( $port ): bool {
+				return null !== $port;
+			}
+		);
+		foreach ( array( 'class-free-library-source-roots-reader.php', 'class-free-library-local-mount-allowlist.php', 'class-free-library-source-composition.php' ) as $file ) {
+			require_once dirname( __DIR__ ) . '/core/' . $file;
+		}
+	}
+
+	/**
+	 * List the configured roots by alias, never by path.
+	 *
+	 * @return array<string,mixed> `roots` and `refused`.
+	 */
+	public function roots(): array {
+		$reader    = $this->roots_reader();
+		$allowlist = Free_Library_Source_Composition::allowlist( $reader );
+		$roots     = array();
+		foreach ( array_keys( $reader->accepted_roots() ) as $alias ) {
+			$roots[] = array(
+				'alias' => (string) $alias,
+				'ready' => 'ok' === ( $allowlist->probe( (string) $alias )['state'] ?? null ),
+			);
+		}
+		$refused = array();
+		foreach ( $reader->refused_roots() as $entry ) {
+			// A mistyped configuration can put a path where the alias belongs.
+			$refused[] = array(
+				'alias'  => false === strpbrk( $entry['alias'], '/\\' ) ? $entry['alias'] : '',
+				'reason' => $entry['reason'],
+			);
+		}
+		return self::ok(
+			array(
+				'roots'   => $roots,
+				'refused' => $refused,
+			)
+		);
+	}
+
+	/**
+	 * Describe one folder and list its direct subfolders in the order people
+	 * read them.
+	 *
+	 * Links, unreadable folders and names that cannot be a locator are left out.
+	 *
+	 * @param string      $alias  Root alias.
+	 * @param string|null $folder Folder beneath the root, or null for the root.
+	 * @return array<string,mixed> `alias`, `folder`, `blocked`, `parent`, `folders` and `more`.
+	 */
+	public function folders( string $alias, ?string $folder = null ): array {
+		if ( ! Free_Library_Source_Roots_Reader::valid_alias( $alias ) || ( null !== $folder && ! Free_Library_Local_Mount_Allowlist::valid_locator( $folder ) ) ) {
+			return self::error( 'invalid_request' );
+		}
+		$reader  = $this->roots_reader();
+		$refusal = self::root_refusal( $reader, $alias );
+		if ( null !== $refusal ) {
+			return $refusal;
+		}
+		$allowlist = Free_Library_Source_Composition::allowlist( $reader );
+		$before    = $allowlist->resolve_directory( $alias, $folder );
+		if ( 'ok' !== ( $before['state'] ?? null ) ) {
+			return self::unresolved( $before );
+		}
+		$registered = $this->registered_folders();
+		if ( ! $registered['complete'] ) {
+			return self::error( 'sources_unreadable' );
+		}
+		$names = self::entry_names( $before['path'] );
+		if ( null === $names ) {
+			return self::error( 'folder_unresolved', array( 'reason' => 'not_ready' ) );
+		}
+		usort(
+			$names,
+			static function ( string $left, string $right ): int {
+				$order = strnatcasecmp( $left, $right );
+				return 0 === $order ? strcmp( $left, $right ) : $order;
+			}
+		);
+		$folders = array();
+		$more    = false;
+		foreach ( $names as $name ) {
+			$path = self::subfolder( $allowlist, $alias, $folder, $before['path'], $name );
+			if ( null === $path ) {
+				continue;
+			}
+			if ( self::FOLDER_LIMIT === count( $folders ) ) {
+				$more = true;
+				break;
+			}
+			$child     = null === $folder ? $name : $folder . '/' . $name;
+			$folders[] = array(
+				'name'         => $name,
+				'folder'       => $child,
+				'has_children' => self::has_subfolder( $allowlist, $alias, $child, $path ),
+				'blocked'      => self::blocked( $allowlist, $alias, $child, $registered['sources'] ),
+			);
+		}
+		$blocked = self::blocked( $allowlist, $alias, $folder, $registered['sources'] );
+		// The names count only when they were read from the folder that was checked.
+		$after = $allowlist->resolve_directory( $alias, $folder );
+		if ( 'ok' !== ( $after['state'] ?? null ) ) {
+			return self::unresolved( $after );
+		}
+		if ( $after['directory_stat']['dev'] !== $before['directory_stat']['dev'] || $after['directory_stat']['ino'] !== $before['directory_stat']['ino'] ) {
+			return self::error( 'folder_unresolved', array( 'reason' => 'conflict' ) );
+		}
+		$slash = null === $folder ? false : strrpos( $folder, '/' );
+		return self::ok(
+			array(
+				'alias'   => $alias,
+				'folder'  => $folder,
+				'blocked' => $blocked,
+				'parent'  => false === $slash ? null : substr( (string) $folder, 0, $slash ),
+				'folders' => $folders,
+				'more'    => $more,
+			)
+		);
+	}
+
+	/**
+	 * Register one server folder as a source.
+	 *
+	 * @param int         $actor  Acting user.
+	 * @param string      $alias  Root alias.
+	 * @param string|null $folder Folder beneath the root, or null for the whole root.
+	 * @param string      $label  Display label.
+	 * @return array<string,mixed> `source_id`.
+	 */
+	public function add( int $actor, string $alias, ?string $folder, string $label ): array {
+		if ( $actor < 1 || ! Free_Library_Source_Roots_Reader::valid_alias( $alias ) || '' === trim( $label ) || trim( $label ) !== $label || ( null !== $folder && ! Free_Library_Local_Mount_Allowlist::valid_locator( $folder ) ) ) {
+			return self::error( 'invalid_request' );
+		}
+		return $this->locked(
+			function () use ( $actor, $alias, $folder, $label ): array {
+				return $this->add_locked( $actor, $alias, $folder, $label );
+			}
+		);
+	}
+
+	/**
+	 * List the roots and sources as the command line prints them.
+	 *
+	 * @return array<string,mixed> `roots` and `sources`.
+	 */
+	public function listing(): array {
+		$reader   = $this->roots_reader();
+		$registry = $this->source_registry();
+		$listed   = self::list_registry( $registry );
+		if ( 'ok' !== $listed['state'] ) {
+			return $listed;
+		}
+		$roots = array();
+		foreach ( array_keys( $reader->accepted_roots() ) as $alias ) {
+			$roots[] = array(
+				'alias'  => $alias,
+				'status' => 'accepted',
+				'reason' => 'accepted',
+			);
+		}
+		foreach ( $reader->refused_roots() as $entry ) {
+			$roots[] = array(
+				'alias'  => $entry['alias'],
+				'status' => 'refused',
+				'reason' => $entry['reason'],
+			);
+		}
+		$allowlist = Free_Library_Source_Composition::allowlist( $reader );
+		$sources   = array();
+		foreach ( $listed['sources'] as $source ) {
+			if ( ! is_array( $source ) ) {
+				continue;
+			}
+			$readiness = is_array( $source['readiness'] ?? null ) ? $source['readiness'] : array();
+			if ( 'local_mount' === ( $source['source_type'] ?? null ) ) {
+				$readiness = self::live_readiness( $registry, $allowlist, $source );
+			}
+			$sources[] = array(
+				'source_id'                => $source['source_id'] ?? null,
+				'source_type'              => $source['source_type'] ?? null,
+				'label'                    => $source['label'] ?? null,
+				'enabled'                  => $source['enabled'] ?? null,
+				'configuration_generation' => $source['configuration_generation'] ?? null,
+				'readiness'                => array(
+					'state'       => $readiness['state'] ?? null,
+					'reason_code' => $readiness['reason_code'] ?? null,
+				),
+			);
+		}
+		return self::ok(
+			array(
+				'roots'   => $roots,
+				'sources' => $sources,
+			)
+		);
+	}
+
+	/**
+	 * Describe every server-folder source and what it is doing.
+	 *
+	 * @return array<string,mixed> `sources`.
+	 */
+	public function sources(): array {
+		$listed = self::list_registry( $this->source_registry() );
+		if ( 'ok' !== $listed['state'] ) {
+			return $listed;
+		}
+		$entries = array();
+		foreach ( $listed['sources'] as $source ) {
+			if ( 'local_mount' !== ( $source['source_type'] ?? null ) ) {
+				continue;
+			}
+			$read  = $this->read_source( (string) $source['source_id'] );
+			$entry = $this->entry( $source, 'ok' === $read['state'] ? $read['configuration'] : null );
+			if ( 'ok' !== $entry['state'] ) {
+				return $entry;
+			}
+			$entries[] = $entry['source'];
+		}
+		return self::ok( array( 'sources' => $entries ) );
+	}
+
+	/**
+	 * Describe one source, as sources() does.
+	 *
+	 * @param string $source_id Source UUID.
+	 * @return array<string,mixed> `source`.
+	 */
+	public function source( string $source_id ): array {
+		if ( ! self::valid_uuid( $source_id ) ) {
+			return self::error( 'invalid_request' );
+		}
+		$read = $this->read_source( $source_id );
+		if ( 'ok' !== $read['state'] ) {
+			return $read;
+		}
+		if ( 'local_mount' !== ( $read['source']['source_type'] ?? null ) ) {
+			return self::error( 'unsupported_type' );
+		}
+		return $this->entry( $read['source'], $read['configuration'] );
+	}
+
+	/**
+	 * Read the latest scan sessions of one source, how far its analysis is and
+	 * what it proposes.
+	 *
+	 * @param string $source_id Source UUID.
+	 * @return array<string,mixed> `sessions`, `analysis` and `proposals`.
+	 */
+	public function status( string $source_id ): array {
+		if ( ! self::valid_uuid( $source_id ) ) {
+			return self::error( 'invalid_request' );
+		}
+		$history = $this->history( $source_id );
+		if ( 'ok' !== $history['state'] ) {
+			return $history;
+		}
+		$counted = $this->analysis_counts( $source_id );
+		if ( 'ok' !== $counted['state'] ) {
+			return $counted;
+		}
+		$proposed = $this->proposal_counts( $source_id );
+		if ( 'ok' !== $proposed['state'] ) {
+			return $proposed;
+		}
+		$sessions = array();
+		foreach ( $history['sessions'] as $session ) {
+			if ( ! is_array( $session ) ) {
+				continue;
+			}
+			$sessions[] = array(
+				'scan_ref'                        => $session['scan_ref'] ?? null,
+				'source_configuration_generation' => $session['source_configuration_generation'] ?? null,
+				'lifecycle_state'                 => $session['lifecycle_state'] ?? null,
+				'revision'                        => $session['revision'] ?? null,
+				'counts'                          => $session['counts'] ?? null,
+				'created_at'                      => $session['created_at'] ?? null,
+				'updated_at'                      => $session['updated_at'] ?? null,
+				'completed_at'                    => $session['completed_at'] ?? null,
+			);
+		}
+		return self::ok(
+			array(
+				'sessions'  => $sessions,
+				'analysis'  => $counted['counts'],
+				'proposals' => $proposed['counts'],
+			)
+		);
+	}
+
+	/**
+	 * Start a discovery scan, or join the one in progress. An open scan whose
+	 * background job is gone is ended first, and a new one starts.
+	 *
+	 * @param int    $actor     Acting user.
+	 * @param string $source_id Source UUID.
+	 * @return array<string,mixed> `scan_ref`.
+	 */
+	public function scan( int $actor, string $source_id ): array {
+		if ( $actor < 1 || ! self::valid_uuid( $source_id ) ) {
+			return self::error( 'invalid_request' );
+		}
+		return $this->locked(
+			function () use ( $actor, $source_id ): array {
+				return $this->scan_locked( $actor, $source_id );
+			}
+		);
+	}
+
+	/**
+	 * End every open scan of one source.
+	 *
+	 * @param int    $actor     Acting user.
+	 * @param string $source_id Source UUID.
+	 * @return array<string,mixed> `ended` scan references.
+	 */
+	public function cancel( int $actor, string $source_id ): array {
+		if ( $actor < 1 || ! self::valid_uuid( $source_id ) ) {
+			return self::error( 'invalid_request' );
+		}
+		$scan_store = $this->scan_store();
+		if ( null === $scan_store ) {
+			return self::error( 'scan_store_unavailable' );
+		}
+		return $this->end_open_sessions( $scan_store, $source_id, $actor );
+	}
+
+	/**
+	 * Stop reading a source: disable it, then end its open scan.
+	 *
+	 * @param int    $actor     Acting user.
+	 * @param string $source_id Source UUID.
+	 * @return array<string,mixed> `ended` scan references.
+	 */
+	public function pause( int $actor, string $source_id ): array {
+		$changed = $this->set_enabled( $actor, $source_id, false );
+		return 'ok' === $changed['state'] ? $this->cancel( $actor, $source_id ) : $changed;
+	}
+
+	/**
+	 * Allow a paused source to be scanned again.
+	 *
+	 * @param int    $actor     Acting user.
+	 * @param string $source_id Source UUID.
+	 * @return array<string,mixed>
+	 */
+	public function resume( int $actor, string $source_id ): array {
+		return $this->set_enabled( $actor, $source_id, true );
+	}
+
+	/**
+	 * Report whether the source tables are there.
+	 *
+	 * @return array<string,mixed> `setup`: ready, needs_setup, needs_upgrade or unavailable.
+	 */
+	public function setup(): array {
+		try {
+			$report = call_user_func( $this->schema_port( 'verify' ) );
+			if ( true === ( $report['verified'] ?? null ) ) {
+				return self::ok( array( 'setup' => 'ready' ) );
+			}
+			$report = call_user_func( $this->schema_port( 'preflight' ) );
+			$status = $report['status'] ?? null;
+		} catch ( Throwable $exception ) {
+			$status = null;
+		}
+		$states = array(
+			'ready'             => 'ready',
+			'not_applied'       => 'needs_setup',
+			'upgrade_available' => 'needs_upgrade',
+		);
+		return self::ok( array( 'setup' => is_string( $status ) && isset( $states[ $status ] ) ? $states[ $status ] : 'unavailable' ) );
+	}
+
+	/**
+	 * Create or upgrade the source tables. The caller has confirmed it.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public function apply_setup(): array {
+		try {
+			$report = call_user_func( $this->schema_port( 'apply' ), true );
+			$status = $report['status'] ?? null;
+		} catch ( Throwable $exception ) {
+			$status = null;
+		}
+		if ( 'lock_busy' === $status ) {
+			return self::error( 'busy' );
+		}
+		if ( 'applied' !== $status && 'already_ready' !== $status ) {
+			return self::error( 'setup_failed' );
+		}
+		// A runner event that fired before the tables existed booked no successor.
+		// Without one, the next scan wakes the worker.
+		try {
+			if ( isset( $this->ports['arm_worker'] ) ) {
+				call_user_func( $this->ports['arm_worker'] );
+			} else {
+				Free_Library_Durable_Job_Runner_Trigger::production()->arm_fallback();
+			}
+		} catch ( Throwable $exception ) {
+			return self::ok();
+		}
+		return self::ok();
+	}
+
+	/**
+	 * Add a source while no other add or scan can run.
+	 *
+	 * @param int         $actor  Acting user.
+	 * @param string      $alias  Root alias.
+	 * @param string|null $folder Folder beneath the root.
+	 * @param string      $label  Display label.
+	 * @return array<string,mixed>
+	 */
+	private function add_locked( int $actor, string $alias, ?string $folder, string $label ): array {
+		$reader  = $this->roots_reader();
+		$refusal = self::root_refusal( $reader, $alias );
+		if ( null !== $refusal ) {
+			return $refusal;
+		}
+		$allowlist = Free_Library_Source_Composition::allowlist( $reader );
+		$resolved  = $allowlist->resolve_directory( $alias, $folder );
+		if ( 'ok' !== ( $resolved['state'] ?? null ) || 'accepted' !== ( $resolved['reason_code'] ?? null ) ) {
+			return self::unresolved( $resolved );
+		}
+		if ( $allowlist->in_nextcloud_data_directory( $alias, $folder ) ) {
+			return self::error( 'nextcloud_data' );
+		}
+		$configuration = null === $folder ? array( 'mount_alias' => $alias ) : array(
+			'mount_alias' => $alias,
+			'folder'      => $folder,
+		);
+		$registered    = $this->registered_folders();
+		try {
+			foreach ( $registered['sources'] as $source ) {
+				if ( $allowlist->folders_overlap( $configuration, $source['configuration'] ) ) {
+					return self::error(
+						'overlap',
+						array(
+							'source_id' => $source['source_id'],
+							'label'     => $source['label'],
+						)
+					);
+				}
+			}
+		} catch ( Throwable $exception ) {
+			return self::error( 'sources_unreadable' );
+		}
+		if ( ! $registered['complete'] ) {
+			return self::error( 'sources_unreadable' );
+		}
+		try {
+			$result = $this->source_registry()->create(
+				array(
+					'schema_version' => 1,
+					'actor'          => $actor,
+					'source_type'    => 'local_mount',
+					'label'          => $label,
+					'enabled'        => true,
+					'configuration'  => $configuration,
+					'credential'     => null,
+				)
+			);
+		} catch ( Throwable $exception ) {
+			$result = null;
+		}
+		if ( ! is_array( $result ) || 'ok' !== ( $result['state'] ?? null ) || ! isset( $result['source']['source_id'] ) || ! is_string( $result['source']['source_id'] ) ) {
+			return self::error( 'create_failed', array( 'reason' => self::reason( $result ) ) );
+		}
+		return self::ok( array( 'source_id' => $result['source']['source_id'] ) );
+	}
+
+	/**
+	 * Start or join a scan while no other add or scan can run.
+	 *
+	 * @param int    $actor     Acting user.
+	 * @param string $source_id Source UUID.
+	 * @return array<string,mixed>
+	 */
+	private function scan_locked( int $actor, string $source_id ): array {
+		$read = $this->read_source( $source_id );
+		if ( 'ok' !== $read['state'] ) {
+			return $read;
+		}
+		$source = $read['source'];
+		if ( 'local_mount' !== ( $source['source_type'] ?? null ) ) {
+			return self::error( 'unsupported_type' );
+		}
+		if ( true !== ( $source['enabled'] ?? null ) ) {
+			return self::error( 'disabled' );
+		}
+		$generation = $source['configuration_generation'] ?? null;
+		$place      = self::place( $read['configuration'] );
+		if ( ! is_int( $generation ) || $generation < 1 || null === $place ) {
+			return self::error( 'invalid_configuration' );
+		}
+		$scan_store = $this->scan_store();
+		if ( null === $scan_store ) {
+			return self::error( 'scan_store_unavailable' );
+		}
+		$open = self::open_sessions( $scan_store, $source_id );
+		if ( 'ok' !== $open['state'] ) {
+			return $open;
+		}
+		$job_store = $this->job_store();
+		if ( null === $job_store ) {
+			return self::error( 'job_store_unavailable' );
+		}
+		if ( array() !== $open['sessions'] ) {
+			$running = self::has_job( $job_store, 'source_discovery', $source_id );
+			if ( null === $running ) {
+				return self::error( 'jobs_unreadable' );
+			}
+			if ( ! $running ) {
+				$ended = $this->end_open_sessions( $scan_store, $source_id, $actor );
+				if ( 'ok' !== $ended['state'] ) {
+					return $ended;
+				}
+			}
+			$joined = null;
+			foreach ( $running ? $open['sessions'] : array() as $session ) {
+				if ( 'active' === $session['lifecycle_state'] ) {
+					$joined = $session['scan_ref'];
+					break;
+				}
+				if ( $generation === $session['source_configuration_generation'] ) {
+					$joined = $session['scan_ref'];
+				}
+			}
+			if ( null !== $joined ) {
+				$this->wake_runner();
+				return self::ok( array( 'scan_ref' => $joined ) );
+			}
+		}
+		return $this->new_scan( $actor, $source_id, $generation, $place['folder'], $scan_store, $job_store );
+	}
+
+	/**
+	 * Create a scan session, enqueue its first slice and wake the runner.
+	 *
+	 * @param int         $actor      Acting user.
+	 * @param string      $source_id  Source UUID.
+	 * @param int         $generation Current source generation.
+	 * @param string|null $folder     Source folder.
+	 * @param object      $scan_store Scan store port.
+	 * @param object      $job_store  Durable job store port.
+	 * @return array<string,mixed>
+	 */
+	private function new_scan( int $actor, string $source_id, int $generation, ?string $folder, object $scan_store, object $job_store ): array {
+		try {
+			$history = $scan_store->source_sessions(
+				array(
+					'schema_version' => 1,
+					'source_uuid'    => $source_id,
+					'limit'          => 1,
+				)
+			);
+		} catch ( Throwable $exception ) {
+			$history = null;
+		}
+		if ( ! is_array( $history ) || 'ok' !== ( $history['state'] ?? null ) ) {
+			return self::error( 'history_unreadable', array( 'reason' => self::reason( $history ) ) );
+		}
+		if ( is_string( $history['latest_completed_at'] ?? null ) ) {
+			$ended = strtotime( $history['latest_completed_at'] . ' UTC' );
+			$now   = (int) call_user_func( $this->ports['clock'] ?? 'time' );
+			if ( false !== $ended && $now <= $ended ) {
+				$wait = min( 1, max( 0, $ended - $now + 1 ) );
+				if ( $wait > 0 ) {
+					call_user_func( $this->ports['sleeper'] ?? 'sleep', $wait );
+				}
+			}
+		}
+		require_once dirname( __DIR__ ) . '/core/class-free-library-local-mount-scan-enumerator.php';
+		$scan_ref = 'scan_v1_' . rtrim( strtr( base64_encode( random_bytes( 12 ) ), '+/', '-_' ), '=' );
+		try {
+			$created = $scan_store->create_session(
+				array(
+					'schema_version'                  => 1,
+					'scan_ref'                        => $scan_ref,
+					'source_uuid'                     => $source_id,
+					'source_configuration_generation' => $generation,
+					'traversal_contract_version'      => 2,
+					'traversal_policy_fingerprint'    => Free_Library_Local_Mount_Scan_Enumerator::traversal_policy_fingerprint( $folder ),
+					'initial_cursor'                  => Free_Library_Local_Mount_Scan_Enumerator::initial_cursor( $folder ),
+					'actor'                           => $actor,
+				)
+			);
+		} catch ( Throwable $exception ) {
+			$created = null;
+		}
+		if ( ! is_array( $created ) || 'ok' !== ( $created['state'] ?? null ) || ! isset( $created['session']['scan_ref'] ) || ! is_string( $created['session']['scan_ref'] ) ) {
+			return self::error( 'session_failed', array( 'reason' => self::reason( $created ) ) );
+		}
+		require_once dirname( __DIR__ ) . '/core/class-free-library-source-discovery-job-handler.php';
+		$command = Free_Library_Source_Discovery_Job_Handler::build_command( $source_id, $generation, $created['session']['scan_ref'], null, null, self::DEFAULT_BATCH_LIMIT );
+		if ( null === $command ) {
+			return self::error( 'command_failed' );
+		}
+		try {
+			$enqueued = $job_store->enqueue( $command );
+		} catch ( Throwable $exception ) {
+			$enqueued = null;
+		}
+		if ( ! is_array( $enqueued ) || 'ok' !== ( $enqueued['state'] ?? null ) || 'accepted' !== ( $enqueued['reason_code'] ?? null ) ) {
+			return self::error( 'enqueue_failed', array( 'reason' => self::reason( $enqueued ) ) );
+		}
+		$this->wake_runner();
+		return self::ok( array( 'scan_ref' => $created['session']['scan_ref'] ) );
+	}
+
+	/**
+	 * Build the entry of one source from a bounded number of reads.
+	 *
+	 * @param array<string,mixed>      $source        Redacted source descriptor.
+	 * @param array<string,mixed>|null $configuration Source configuration, or null when unreadable.
+	 * @return array<string,mixed> `source`.
+	 */
+	private function entry( array $source, ?array $configuration ): array {
+		$source_id = (string) $source['source_id'];
+		$history   = $this->history( $source_id );
+		if ( 'ok' !== $history['state'] ) {
+			return $history;
+		}
+		$counted = $this->analysis_counts( $source_id );
+		if ( 'ok' !== $counted['state'] ) {
+			return $counted;
+		}
+		$proposed = $this->proposal_counts( $source_id );
+		if ( 'ok' !== $proposed['state'] ) {
+			return $proposed;
+		}
+		$place     = null === $configuration ? null : self::place( $configuration );
+		$reachable = false;
+		if ( null !== $place ) {
+			$allowlist = Free_Library_Source_Composition::allowlist( $this->roots_reader() );
+			$reachable = 'ok' === ( $allowlist->resolve_directory( $place['alias'], $place['folder'] )['state'] ?? null );
+		}
+		$last_scan = null;
+		foreach ( $history['sessions'] as $session ) {
+			if ( 'completed' === $session['lifecycle_state'] ) {
+				$last_scan = array(
+					'finished_at' => str_replace( ' ', 'T', (string) $session['completed_at'] ) . 'Z',
+					'files'       => $session['counts']['observed_count'],
+					'problems'    => $session['counts']['finding_count'],
+				);
+				break;
+			}
+		}
+		$enabled  = true === ( $source['enabled'] ?? null );
+		$activity = $this->activity( $source_id, $enabled, $history['sessions'], (int) $counted['counts']['waiting'], $proposed['counts']['folders_waiting'] > 0 );
+		if ( null === $activity ) {
+			return self::error( 'jobs_unreadable' );
+		}
+		return self::ok(
+			array(
+				'source' => array(
+					'source_id' => $source_id,
+					'label'     => $source['label'],
+					'kind'      => $source['source_type'],
+					'place'     => $place,
+					'enabled'   => $enabled,
+					'reachable' => $reachable,
+					'activity'  => $activity,
+					'last_scan' => $last_scan,
+					'files'     => $counted['counts'],
+					'proposals' => $proposed['counts'],
+				),
+			)
+		);
+	}
+
+	/**
+	 * Say what a source is doing now.
+	 *
+	 * @param string                         $source_id Source UUID.
+	 * @param bool                           $enabled   Whether the source is enabled.
+	 * @param array<int,array<string,mixed>> $sessions  Latest sessions, newest first.
+	 * @param int                            $waiting   Files waiting for analysis.
+	 * @param bool                           $ungrouped Whether folders wait for grouping.
+	 * @return array{state:string,found:int|null,reason:string|null}|null Null when the jobs cannot be read.
+	 */
+	private function activity( string $source_id, bool $enabled, array $sessions, int $waiting, bool $ungrouped ): ?array {
+		$open = array();
+		foreach ( $sessions as $session ) {
+			if ( 'active' === $session['lifecycle_state'] ) {
+				array_unshift( $open, $session );
+			} elseif ( 'prepared' === $session['lifecycle_state'] ) {
+				$open[] = $session;
+			}
+		}
+		if ( array() !== $open || $waiting > 0 || $ungrouped ) {
+			$job_store = $this->job_store();
+			if ( null === $job_store ) {
+				return null;
+			}
+			$discovering = self::has_job( $job_store, 'source_discovery', $source_id );
+			if ( null === $discovering ) {
+				return null;
+			}
+			if ( array() !== $open && $discovering ) {
+				return self::doing( 'scanning', (int) $open[0]['counts']['observed_count'] );
+			}
+			if ( array() === $open ) {
+				$analysing = $discovering ? true : self::has_job( $job_store, 'source_analysis', $source_id );
+				if ( null === $analysing ) {
+					return null;
+				}
+				if ( $analysing ) {
+					return self::doing( 'analysing' );
+				}
+				$grouping = self::has_job( $job_store, 'source_matching', $source_id );
+				if ( null === $grouping ) {
+					return null;
+				}
+				if ( $grouping ) {
+					return self::doing( 'grouping' );
+				}
+			}
+		}
+		if ( array() === $sessions ) {
+			return self::doing( 'never_scanned' );
+		}
+		// A paused source is not at fault: pausing ends scans and leaves files waiting.
+		if ( $enabled ) {
+			if ( array() === $open && 'failed' === $sessions[0]['lifecycle_state'] ) {
+				return self::doing( 'failed', null, 'scan_stopped' );
+			}
+			if ( array() !== $open || $waiting > 0 ) {
+				return self::doing( 'failed', null, 'stalled' );
+			}
+		}
+		return self::doing( 'idle' );
+	}
+
+	/**
+	 * One activity, always with the same keys.
+	 *
+	 * @param string      $state  What the source is doing.
+	 * @param int|null    $found  Files found so far, while scanning.
+	 * @param string|null $reason Fixed reason, when failed.
+	 * @return array{state:string,found:int|null,reason:string|null}
+	 */
+	private static function doing( string $state, ?int $found = null, ?string $reason = null ): array {
+		return array(
+			'state'  => $state,
+			'found'  => $found,
+			'reason' => $reason,
+		);
+	}
+
+	/**
+	 * Change whether a source may be read.
+	 *
+	 * @param int    $actor     Acting user.
+	 * @param string $source_id Source UUID.
+	 * @param bool   $enabled   Wanted flag.
+	 * @return array<string,mixed>
+	 */
+	private function set_enabled( int $actor, string $source_id, bool $enabled ): array {
+		if ( $actor < 1 || ! self::valid_uuid( $source_id ) ) {
+			return self::error( 'invalid_request' );
+		}
+		$read = $this->read_source( $source_id );
+		if ( 'ok' !== $read['state'] ) {
+			return $read;
+		}
+		if ( 'local_mount' !== ( $read['source']['source_type'] ?? null ) ) {
+			return self::error( 'unsupported_type' );
+		}
+		if ( $enabled === $read['source']['enabled'] ) {
+			return self::ok();
+		}
+		try {
+			$result = $this->source_registry()->update(
+				array(
+					'schema_version'       => 1,
+					'actor'                => $actor,
+					'source_id'            => $source_id,
+					'expected_revision'    => $read['revision'],
+					'label'                => $read['source']['label'],
+					'enabled'              => $enabled,
+					'configuration_change' => array( 'action' => 'preserve' ),
+					'credential_change'    => array( 'action' => 'preserve' ),
+				)
+			);
+		} catch ( Throwable $exception ) {
+			$result = null;
+		}
+		if ( ! is_array( $result ) || ! in_array( $result['state'] ?? null, array( 'ok', 'unchanged' ), true ) ) {
+			return self::error( 'update_failed', array( 'reason' => self::reason( $result ) ) );
+		}
+		return self::ok();
+	}
+
+	/**
+	 * Run one check-then-write under the sources lock of this site.
+	 *
+	 * @param callable $work Work to run; it returns a result envelope.
+	 * @return array<string,mixed>
+	 */
+	private function locked( callable $work ): array {
+		$release = call_user_func( $this->ports['lock'] ?? array( self::class, 'database_lock' ) );
+		if ( ! is_callable( $release ) ) {
+			return self::error( 'busy' );
+		}
+		try {
+			return $work();
+		} finally {
+			call_user_func( $release );
+		}
+	}
+
+	/**
+	 * Take the named database lock of this site.
+	 *
+	 * @return callable|null Releases the lock; null when it was not obtained.
+	 */
+	private static function database_lock(): ?callable {
+		global $wpdb;
+		if ( ! is_object( $wpdb ) || ! method_exists( $wpdb, 'get_var' ) || ! method_exists( $wpdb, 'prepare' ) ) {
+			return null;
+		}
+		// GET_LOCK names are server-wide: database, prefix and blog scope this one.
+		$name = 'free_library_sources_' . substr( hash( 'sha256', ( defined( 'DB_NAME' ) ? (string) DB_NAME : '' ) . '|' . ( get_object_vars( $wpdb )['prefix'] ?? '' ) . '|' . ( function_exists( 'get_current_blog_id' ) ? (string) get_current_blog_id() : '0' ) ), 0, 24 );
+		try {
+			$locked = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $name, self::LOCK_SECONDS ) );
+		} catch ( Throwable $exception ) {
+			return null;
+		}
+		if ( '1' !== (string) $locked ) {
+			return null;
+		}
+		return static function () use ( $wpdb, $name ): void {
+			try {
+				$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $name ) );
+			} catch ( Throwable $exception ) {
+				// MySQL releases named locks with the connection.
+				return;
+			}
+		};
+	}
+
+	/**
+	 * Read the registered server folders.
+	 *
+	 * @return array{sources:list<array{source_id:string,label:string,configuration:array<string,mixed>}>,complete:bool}
+	 *         Incomplete when a source could not be read or the list may leave some out.
+	 */
+	private function registered_folders(): array {
+		$sources  = array();
+		$complete = false;
+		try {
+			$registry = $this->source_registry();
+			$listed   = $registry->list_sources( array( 'schema_version' => 1 ) );
+			if ( 'ok' === $listed['state'] ) {
+				$complete = true;
+				foreach ( $listed['sources'] as $source ) {
+					if ( 'local_mount' !== $source['source_type'] ) {
+						continue;
+					}
+					$read = $registry->read_configuration(
+						array(
+							'schema_version' => 1,
+							'source_id'      => $source['source_id'],
+						)
+					);
+					if ( 'ok' !== $read['state'] ) {
+						$complete = false;
+						break;
+					}
+					$sources[] = array(
+						'source_id'     => (string) $source['source_id'],
+						'label'         => (string) ( $source['label'] ?? '' ),
+						'configuration' => $read['configuration'],
+					);
+				}
+				// A full list may leave sources out, and those could overlap too.
+				require_once dirname( __DIR__ ) . '/core/class-free-library-source-registry.php';
+				if ( count( $listed['sources'] ) >= Free_Library_Source_Registry::MAX_LIST_SOURCES ) {
+					$complete = false;
+				}
+			}
+		} catch ( Throwable $exception ) {
+			$complete = false;
+		}
+		return array(
+			'sources'  => $sources,
+			'complete' => $complete,
+		);
+	}
+
+	/**
+	 * Read the registry's source list.
+	 *
+	 * @param object $registry Source registry port.
+	 * @return array<string,mixed> `sources`.
+	 */
+	private static function list_registry( object $registry ): array {
+		try {
+			$result = $registry->list_sources( array( 'schema_version' => 1 ) );
+		} catch ( Throwable $exception ) {
+			$result = null;
+		}
+		if ( ! is_array( $result ) || 'ok' !== ( $result['state'] ?? null ) || ! is_array( $result['sources'] ?? null ) ) {
+			return self::error( 'list_unreadable', array( 'reason' => self::reason( $result ) ) );
+		}
+		return self::ok( array( 'sources' => $result['sources'] ) );
+	}
+
+	/**
+	 * Read one source with its configuration.
+	 *
+	 * @param string $source_id Source UUID.
+	 * @return array<string,mixed> `source`, `configuration` and `revision`.
+	 */
+	private function read_source( string $source_id ): array {
+		try {
+			$result = $this->source_registry()->read_configuration(
+				array(
+					'schema_version' => 1,
+					'source_id'      => $source_id,
+				)
+			);
+		} catch ( Throwable $exception ) {
+			$result = null;
+		}
+		if ( ! is_array( $result ) || 'ok' !== ( $result['state'] ?? null ) || ! is_array( $result['source'] ?? null ) || ! is_array( $result['configuration'] ?? null ) ) {
+			$reason = self::reason( $result );
+			return self::error( 'source_not_found' === $reason ? 'not_found' : 'source_unreadable', array( 'reason' => $reason ) );
+		}
+		return self::ok(
+			array(
+				'source'        => $result['source'],
+				'configuration' => $result['configuration'],
+				'revision'      => $result['revision'] ?? null,
+			)
+		);
+	}
+
+	/**
+	 * Read the alias and folder of a source configuration.
+	 *
+	 * @param array<string,mixed> $configuration Source configuration.
+	 * @return array{alias:string,folder:string|null}|null Null when it is invalid.
+	 */
+	private static function place( array $configuration ): ?array {
+		$keys = array_keys( $configuration );
+		sort( $keys, SORT_STRING );
+		$alias = $configuration['mount_alias'] ?? null;
+		if ( ( array( 'mount_alias' ) !== $keys && array( 'folder', 'mount_alias' ) !== $keys ) || ! Free_Library_Source_Roots_Reader::valid_alias( $alias ) ) {
+			return null;
+		}
+		$folder = $configuration['folder'] ?? null;
+		if ( 2 === count( $keys ) && ! Free_Library_Local_Mount_Allowlist::valid_locator( $folder ) ) {
+			return null;
+		}
+		return array(
+			'alias'  => (string) $alias,
+			'folder' => $folder,
+		);
+	}
+
+	/**
+	 * Read the latest sessions of one source.
+	 *
+	 * @param string $source_id Source UUID.
+	 * @return array<string,mixed> `sessions`, newest first.
+	 */
+	private function history( string $source_id ): array {
+		$scan_store = $this->scan_store();
+		if ( null === $scan_store ) {
+			return self::error( 'scan_store_unavailable' );
+		}
+		try {
+			$result = $scan_store->source_sessions(
+				array(
+					'schema_version' => 1,
+					'source_uuid'    => $source_id,
+					'limit'          => self::STATUS_LIMIT,
+				)
+			);
+		} catch ( Throwable $exception ) {
+			$result = null;
+		}
+		if ( ! is_array( $result ) || 'ok' !== ( $result['state'] ?? null ) || ! is_array( $result['sessions'] ?? null ) ) {
+			return self::error( 'status_unreadable', array( 'reason' => self::reason( $result ) ) );
+		}
+		return self::ok( array( 'sessions' => $result['sessions'] ) );
+	}
+
+	/**
+	 * Count the files of one source by analysis state.
+	 *
+	 * @param string $source_id Source UUID.
+	 * @return array<string,mixed> `counts`.
+	 */
+	private function analysis_counts( string $source_id ): array {
+		$analysis_store = $this->analysis_store();
+		if ( null === $analysis_store ) {
+			return self::error( 'analysis_store_unavailable' );
+		}
+		try {
+			$result = $analysis_store->counts(
+				array(
+					'schema_version' => 1,
+					'source_uuid'    => $source_id,
+				)
+			);
+		} catch ( Throwable $exception ) {
+			$result = null;
+		}
+		if ( ! is_array( $result ) || 'ok' !== ( $result['state'] ?? null ) || ! is_array( $result['counts'] ?? null ) ) {
+			return self::error( 'analysis_unreadable', array( 'reason' => self::reason( $result ) ) );
+		}
+		return self::ok( array( 'counts' => $result['counts'] ) );
+	}
+
+	/**
+	 * Count the proposals of one source and its folders still to be grouped.
+	 *
+	 * @param string $source_id Source UUID.
+	 * @return array<string,mixed> `counts`.
+	 */
+	private function proposal_counts( string $source_id ): array {
+		$proposal_store = $this->proposal_store();
+		if ( null === $proposal_store ) {
+			return self::error( 'proposal_store_unavailable' );
+		}
+		try {
+			$result = $proposal_store->counts(
+				array(
+					'schema_version' => 1,
+					'source_uuid'    => $source_id,
+				)
+			);
+		} catch ( Throwable $exception ) {
+			$result = null;
+		}
+		if ( ! is_array( $result ) || 'ok' !== ( $result['state'] ?? null ) || ! is_array( $result['counts'] ?? null ) ) {
+			return self::error( 'proposals_unreadable', array( 'reason' => self::reason( $result ) ) );
+		}
+		return self::ok( array( 'counts' => $result['counts'] ) );
+	}
+
+	/**
+	 * End every open session of one source.
+	 *
+	 * @param object $scan_store Scan store port.
+	 * @param string $source_id  Source UUID.
+	 * @param int    $actor      Acting user.
+	 * @return array<string,mixed> `ended` scan references.
+	 */
+	private function end_open_sessions( object $scan_store, string $source_id, int $actor ): array {
+		$ended = array();
+		// A slice may move its session between the read and the write: read again.
+		for ( $attempt = 0; $attempt <= self::CANCEL_ATTEMPTS; ++$attempt ) {
+			$open = self::open_sessions( $scan_store, $source_id );
+			if ( 'ok' !== $open['state'] ) {
+				return $open;
+			}
+			if ( array() === $open['sessions'] ) {
+				return self::ok( array( 'ended' => $ended ) );
+			}
+			if ( self::CANCEL_ATTEMPTS === $attempt ) {
+				break;
+			}
+			foreach ( $open['sessions'] as $session ) {
+				try {
+					$failed = $scan_store->fail_session(
+						array(
+							'schema_version'              => 1,
+							'scan_ref'                    => $session['scan_ref'],
+							'expected_revision'           => $session['revision'],
+							'expected_cursor_fingerprint' => $session['cursor_fingerprint'],
+							'actor'                       => $actor,
+						)
+					);
+				} catch ( Throwable $exception ) {
+					$failed = null;
+				}
+				if ( is_array( $failed ) && 'ok' === ( $failed['state'] ?? null ) ) {
+					$ended[] = $session['scan_ref'];
+				}
+			}
+		}
+		return self::error( 'still_scanning' );
+	}
+
+	/**
+	 * Read the source's open sessions, oldest first.
+	 *
+	 * @param object $scan_store Scan store port.
+	 * @param string $source_id  Source UUID.
+	 * @return array<string,mixed> `sessions`.
+	 */
+	private static function open_sessions( object $scan_store, string $source_id ): array {
+		try {
+			$result = $scan_store->open_sessions(
+				array(
+					'schema_version' => 1,
+					'source_uuid'    => $source_id,
+					'limit'          => self::OPEN_LIMIT,
+				)
+			);
+		} catch ( Throwable $exception ) {
+			$result = null;
+		}
+		if ( ! is_array( $result ) || 'ok' !== ( $result['state'] ?? null ) || ! is_array( $result['sessions'] ?? null ) ) {
+			return self::error( 'open_scans_unreadable', array( 'reason' => self::reason( $result ) ) );
+		}
+		return self::ok( array( 'sessions' => $result['sessions'] ) );
+	}
+
+	/**
+	 * Check whether a background job of one kind will go on with a source.
+	 *
+	 * @param object $job_store Durable job store port.
+	 * @param string $kind      Job kind.
+	 * @param string $source_id Source UUID.
+	 * @return bool|null Null when the jobs cannot be read.
+	 */
+	private static function has_job( object $job_store, string $kind, string $source_id ): ?bool {
+		try {
+			$pending = $job_store->earliest_pending(
+				array(
+					'schema_version' => 1,
+					'kinds'          => array( $kind ),
+					'source_id'      => $source_id,
+				)
+			);
+		} catch ( Throwable $exception ) {
+			return null;
+		}
+		return is_array( $pending ) && 'ok' === ( $pending['state'] ?? null ) ? null !== $pending['available_at'] : null;
+	}
+
+	/**
+	 * Wake the durable job runner. A queued slice stays available without it.
+	 *
+	 * @return void
+	 */
+	private function wake_runner(): void {
+		try {
+			if ( isset( $this->ports['wake'] ) ) {
+				call_user_func( $this->ports['wake'] );
+				return;
+			}
+			require_once dirname( __DIR__ ) . '/core/class-free-library-durable-job-runner.php';
+			Free_Library_Durable_Job_Runner::wake();
+		} catch ( Throwable $exception ) {
+			// The queued slice remains available to the CLI worker.
+			return;
+		}
+	}
+
+	/**
+	 * Check one server folder now: the stored readiness is never refreshed.
+	 *
+	 * @param object                             $registry  Source registry port.
+	 * @param Free_Library_Local_Mount_Allowlist $allowlist Allowlist of accepted roots.
+	 * @param array<string,mixed>                $source    Redacted source descriptor.
+	 * @return array{state:string|null,reason_code:string|null}
+	 */
+	private static function live_readiness( object $registry, Free_Library_Local_Mount_Allowlist $allowlist, array $source ): array {
+		try {
+			$result        = $registry->read_configuration(
+				array(
+					'schema_version' => 1,
+					'source_id'      => $source['source_id'],
+				)
+			);
+			$configuration = $result['configuration'];
+			$mount         = new Free_Library_Local_Mount_Source( $source['source_id'], $source['label'], $source['enabled'], $source['configuration_generation'], $configuration['mount_alias'], $allowlist, null, array(), $configuration['folder'] ?? null );
+			$readiness     = $mount->readiness();
+		} catch ( Throwable $exception ) {
+			return array(
+				'state'       => 'unavailable',
+				'reason_code' => 'not_ready',
+			);
+		}
+		return array(
+			'state'       => $readiness['state'],
+			'reason_code' => $readiness['reason_code'],
+		);
+	}
+
+	/**
+	 * Say why a root alias cannot be used.
+	 *
+	 * @param Free_Library_Source_Roots_Reader $reader Roots reader.
+	 * @param string                           $alias  Root alias.
+	 * @return array<string,mixed>|null Error envelope, or null when the root is accepted.
+	 */
+	private static function root_refusal( Free_Library_Source_Roots_Reader $reader, string $alias ): ?array {
+		$accepted = $reader->accepted_roots();
+		if ( isset( $accepted[ $alias ] ) ) {
+			return null;
+		}
+		foreach ( $reader->refused_roots() as $entry ) {
+			if ( $alias === $entry['alias'] ) {
+				return self::error( 'root_refused', array( 'reason' => $entry['reason'] ) );
+			}
+		}
+		return self::error( array() === $accepted ? 'roots_not_configured' : 'root_unknown' );
+	}
+
+	/**
+	 * Names of everything in a folder.
+	 *
+	 * @param string $path Resolved folder.
+	 * @return list<string>|null Null when it cannot be listed.
+	 */
+	private static function entry_names( string $path ): ?array {
+		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- A folder that goes away must not put its path in a warning.
+		$names = @scandir( $path, SCANDIR_SORT_NONE );
+		return false === $names ? null : array_values( array_diff( $names, array( '.', '..' ) ) );
+	}
+
+	/**
+	 * Resolve one entry of a folder when it is a subfolder that may be shown.
+	 *
+	 * @param Free_Library_Local_Mount_Allowlist $allowlist Allowlist of accepted roots.
+	 * @param string                             $alias     Root alias.
+	 * @param string|null                        $folder    Parent locator.
+	 * @param string                             $path      Resolved parent.
+	 * @param string                             $name      Entry name.
+	 * @return string|null Resolved subfolder, or null.
+	 */
+	private static function subfolder( Free_Library_Local_Mount_Allowlist $allowlist, string $alias, ?string $folder, string $path, string $name ): ?string {
+		$locator = null === $folder ? $name : $folder . '/' . $name;
+		// The first test spares the allowlist walk for every file.
+		if ( ! is_dir( $path . '/' . $name ) || ! Free_Library_Local_Mount_Allowlist::valid_locator( $locator ) ) {
+			return null;
+		}
+		$resolved = $allowlist->resolve_directory( $alias, $locator );
+		return 'ok' === ( $resolved['state'] ?? null ) ? $resolved['path'] : null;
+	}
+
+	/**
+	 * Whether a folder has a subfolder. A very large folder without one among
+	 * the first entries is assumed to have one, so it can still be opened.
+	 *
+	 * @param Free_Library_Local_Mount_Allowlist $allowlist Allowlist of accepted roots.
+	 * @param string                             $alias     Root alias.
+	 * @param string                             $folder    Folder locator.
+	 * @param string                             $path      Resolved folder.
+	 */
+	private static function has_subfolder( Free_Library_Local_Mount_Allowlist $allowlist, string $alias, string $folder, string $path ): bool {
+		$names = self::entry_names( $path ) ?? array();
+		foreach ( array_slice( $names, 0, self::CHILD_PROBE_LIMIT ) as $name ) {
+			if ( null !== self::subfolder( $allowlist, $alias, $folder, $path, $name ) ) {
+				return true;
+			}
+		}
+		return count( $names ) > self::CHILD_PROBE_LIMIT;
+	}
+
+	/**
+	 * Why a folder cannot be chosen as a source.
+	 *
+	 * @param Free_Library_Local_Mount_Allowlist                               $allowlist Allowlist of accepted roots.
+	 * @param string                                                           $alias     Root alias.
+	 * @param string|null                                                      $folder    Folder locator, or null for the root.
+	 * @param array<int,array{label:string,configuration:array<string,mixed>}> $sources Registered folders.
+	 * @return array{reason:string,label:string|null}|null
+	 */
+	private static function blocked( Free_Library_Local_Mount_Allowlist $allowlist, string $alias, ?string $folder, array $sources ): ?array {
+		if ( $allowlist->in_nextcloud_data_directory( $alias, $folder ) ) {
+			return array(
+				'reason' => 'nextcloud_data',
+				'label'  => null,
+			);
+		}
+		$configuration = null === $folder ? array( 'mount_alias' => $alias ) : array(
+			'mount_alias' => $alias,
+			'folder'      => $folder,
+		);
+		$reasons       = array(
+			'same'     => 'is_source',
+			'inside'   => 'inside_source',
+			'contains' => 'contains_source',
+		);
+		foreach ( $sources as $source ) {
+			$relation = $allowlist->folder_relation( $configuration, $source['configuration'] );
+			if ( null !== $relation ) {
+				return array(
+					'reason' => $reasons[ $relation ],
+					'label'  => $source['label'],
+				);
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Build the error for a folder the allowlist did not resolve.
+	 *
+	 * @param array<string,mixed> $resolved Allowlist result.
+	 * @return array<string,mixed>
+	 */
+	private static function unresolved( array $resolved ): array {
+		return self::error( 'folder_unresolved', array( 'reason' => is_string( $resolved['reason_code'] ?? null ) ? $resolved['reason_code'] : 'not_ready' ) );
+	}
+
+	/**
+	 * Read the finite reason of a port result.
+	 *
+	 * @param mixed $result Port result.
+	 */
+	private static function reason( $result ): string {
+		return is_array( $result ) && is_string( $result['reason_code'] ?? null ) ? $result['reason_code'] : 'unavailable';
+	}
+
+	/**
+	 * Build a success envelope.
+	 *
+	 * @param array<string,mixed> $fields Result fields.
+	 * @return array<string,mixed>
+	 */
+	private static function ok( array $fields = array() ): array {
+		return array( 'state' => 'ok' ) + $fields;
+	}
+
+	/**
+	 * Build an error envelope.
+	 *
+	 * @param string              $code   Fixed code.
+	 * @param array<string,mixed> $fields Further fields.
+	 * @return array<string,mixed>
+	 */
+	private static function error( string $code, array $fields = array() ): array {
+		return array(
+			'state' => 'error',
+			'code'  => $code,
+		) + $fields;
+	}
+
+	/**
+	 * Validate a lowercase source UUID.
+	 *
+	 * @param string $value Candidate.
+	 */
+	private static function valid_uuid( string $value ): bool {
+		return 1 === preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', $value );
+	}
+
+	/** Resolve the roots reader port. */
+	private function roots_reader(): Free_Library_Source_Roots_Reader {
+		$this->ports['roots_reader'] ??= Free_Library_Source_Composition::roots_reader();
+		return $this->ports['roots_reader'];
+	}
+
+	/** Resolve the source registry port. */
+	private function source_registry(): object {
+		$this->ports['source_registry'] ??= Free_Library_Source_Composition::source_registry();
+		return $this->ports['source_registry'];
+	}
+
+	/** Resolve the scan store port. */
+	private function scan_store(): ?object {
+		$this->ports['scan_store'] ??= Free_Library_Source_Composition::scan_store();
+		return $this->ports['scan_store'];
+	}
+
+	/** Resolve the object analysis store port. */
+	private function analysis_store(): ?object {
+		$this->ports['analysis_store'] ??= Free_Library_Source_Composition::analysis_store();
+		return $this->ports['analysis_store'];
+	}
+
+	/** Resolve the proposal store port. */
+	private function proposal_store(): ?object {
+		$this->ports['proposal_store'] ??= Free_Library_Source_Composition::proposal_store();
+		return $this->ports['proposal_store'];
+	}
+
+	/** Resolve the durable job store port. */
+	private function job_store(): ?object {
+		if ( ! isset( $this->ports['job_store'] ) ) {
+			require_once dirname( __DIR__ ) . '/core/class-free-library-durable-job-runner-trigger.php';
+			$this->ports['job_store'] = Free_Library_Durable_Job_Runner_Trigger::compose_store();
+		}
+		return $this->ports['job_store'];
+	}
+
+	/**
+	 * Resolve one schema maintenance port.
+	 *
+	 * @param string $operation verify, preflight or apply.
+	 */
+	private function schema_port( string $operation ): callable {
+		return $this->ports[ 'schema_' . $operation ] ?? array( 'Free_Library_Source_Boundary_Migration', 'verify' === $operation ? 'verify_for_worker' : $operation );
+	}
+}

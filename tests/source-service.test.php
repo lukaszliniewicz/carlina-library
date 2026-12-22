@@ -1,0 +1,253 @@
+<?php
+
+declare(strict_types=1);
+
+define('ABSPATH', __DIR__ . '/fake-wordpress/');
+
+require_once __DIR__ . '/fixtures/source-service-fakes.php';
+
+function source_service_assert(bool $condition, string $message): void {
+    if (!$condition) {
+        fwrite(STDERR, "FAIL: {$message}\n");
+        exit(1);
+    }
+}
+
+function source_service_remove_tree(string $path): void {
+    if (is_dir($path) && !is_link($path)) {
+        chmod($path, 0700);
+        foreach (array_diff(scandir($path), array('.', '..')) as $item) {
+            source_service_remove_tree($path . '/' . $item);
+        }
+        rmdir($path);
+    } else {
+        unlink($path);
+    }
+}
+
+$temp = sys_get_temp_dir() . '/free-library-source-service-' . bin2hex(random_bytes(8));
+$root = $temp . '/root';
+$make = static function (string ...$folders) use ($root): void {
+    foreach ($folders as $folder) {
+        source_service_assert(mkdir($root . '/' . $folder, 0700, true), 'A fixture folder must be created: ' . $folder);
+    }
+};
+mkdir($temp, 0700);
+mkdir($temp . '/outside', 0700);
+$make('Books/shelf', 'Books 2', 'books 10', 'Music', 'Cloud/files', 'Many', 'Quo"te\'s', "line\nbreak", "bad\xff", 'closed', 'alpha/only-files', 'Holder/inner/deeper');
+file_put_contents($root . '/Cloud/.ncdata', '');
+file_put_contents($root . '/a-file.epub', '');
+file_put_contents($root . '/alpha/only-files/book.epub', '');
+symlink($temp . '/outside', $root . '/out');
+symlink($root . '/Books', $root . '/inside-link');
+for ($i = 1; $i <= 501; ++$i) {
+    mkdir($root . '/Many/' . $i, 0700);
+}
+chmod($root . '/closed', 0000);
+
+$roots = new Free_Library_Source_Roots_Reader(
+    array('library' => $root, 'marked' => $root . '/Cloud', 'gone' => $temp . '/gone', '/srv/oops' => 'books'),
+    array('abspath' => ABSPATH)
+);
+$lock = new Source_Fake_Lock();
+$registry = new Source_Fake_Registry();
+$scans = new Source_Fake_Scan_Store();
+$jobs = new Source_Fake_Job_Store();
+$analysis = new Source_Fake_Analysis_Store();
+$proposals = new Source_Fake_Proposal_Store();
+$wakes = 0;
+$ports = array(
+    'roots_reader' => $roots,
+    'source_registry' => $registry,
+    'scan_store' => $scans,
+    'job_store' => $jobs,
+    'analysis_store' => $analysis,
+    'proposal_store' => $proposals,
+    'lock' => $lock,
+    'wake' => static function () use (&$wakes): void {
+        ++$wakes;
+    },
+    'sleeper' => static function (): void {},
+);
+$service = new Free_Library_Source_Service($ports);
+
+// Roots: aliases and reasons only, and nothing path-shaped as an alias.
+$listed = $service->roots();
+source_service_assert(array(array('alias' => 'library', 'ready' => true)) === $listed['roots'], 'Accepted roots must be listed with their readiness.');
+source_service_assert(array(array('alias' => 'marked', 'reason' => 'nextcloud_data_directory'), array('alias' => 'gone', 'reason' => 'root_unavailable'), array('alias' => '', 'reason' => 'invalid_alias')) === $listed['refused'], 'Refused roots must carry the reader reasons and no path.');
+
+// add(): refusals.
+$code = static fn(array $result): string => $result['code'] ?? $result['state'];
+source_service_assert('invalid_request' === $code($service->add(7, 'library', 'Books', ' Books ')), 'An untrimmed label must be refused.');
+source_service_assert('invalid_request' === $code($service->add(0, 'library', 'Books', 'Books')), 'An absent actor must be refused.');
+source_service_assert('root_refused' === $code($service->add(7, 'marked', null, 'x')), 'A refused root must be refused.');
+source_service_assert('root_unknown' === $code($service->add(7, 'other', null, 'x')), 'An unknown root must be refused.');
+source_service_assert('folder_unresolved' === $code($service->add(7, 'library', 'out', 'x')), 'A link out of the root must be refused.');
+source_service_assert('nextcloud_data' === $code($service->add(7, 'library', 'Cloud/files', 'x')), 'Nextcloud data must be refused.');
+$lock->refuse = true;
+source_service_assert('busy' === $code($service->add(7, 'library', 'Books', 'Books')) && array() === $registry->sources, 'Without the lock nothing may be added.');
+$lock->refuse = false;
+
+// Two adds at once: the second waits, then finds the first.
+$run_two = static function (string $point, callable $first, callable $second): array {
+    $GLOBALS['source_fake_yield_at'] = $point;
+    $a = new Fiber($first);
+    $b = new Fiber($second);
+    $a->start();
+    $b->start();
+    source_service_assert($a->isSuspended() && !$b->isTerminated(), 'The second caller must wait while the first holds the lock.');
+    $a->resume();
+    $b->isSuspended() && $b->resume();
+    return array($a->getReturn(), $b->getReturn());
+};
+[$first, $second] = $run_two(
+    'create',
+    static fn(): array => $service->add(7, 'library', 'Holder/inner', 'Inner books'),
+    static fn(): array => $service->add(7, 'library', 'Holder', 'Holder')
+);
+source_service_assert('ok' === $first['state'] && 'overlap' === $code($second) && $first['source_id'] === $second['source_id'] && 'Inner books' === $second['label'] && 1 === count($registry->sources), 'The second of two adds must find the first.');
+source_service_assert(!$lock->held, 'The lock must be released.');
+$inner = $first['source_id'];
+
+// folders(): what is listed, in which order and why something is blocked.
+$level = $service->folders('library');
+source_service_assert('ok' === $level['state'] && 'library' === $level['alias'] && null === $level['folder'] && null === $level['parent'] && false === $level['more'], 'The root level must describe itself.');
+source_service_assert(array('alpha', 'Books', 'Books 2', 'books 10', 'Cloud', 'Holder', 'Many', 'Music', 'Quo"te\'s') === array_column($level['folders'], 'name'), 'Folders must be natural order, no case, without links, unreadable folders or unusable names: ' . json_encode(array_column($level['folders'], 'name')));
+source_service_assert(array('reason' => 'contains_source', 'label' => 'Inner books') === $level['blocked'], 'The root holds a source.');
+$by_name = array_column($level['folders'], null, 'name');
+source_service_assert(true === $by_name['Books']['has_children'] && false === $by_name['Music']['has_children'] && true === $by_name['Holder']['has_children'] && null === $by_name['Music']['blocked'], 'has_children must say whether there is a subfolder.');
+source_service_assert(array('reason' => 'contains_source', 'label' => 'Inner books') === $by_name['Holder']['blocked'], 'A folder above a source is blocked.');
+source_service_assert(array('reason' => 'nextcloud_data', 'label' => null) === $by_name['Cloud']['blocked'], 'A Nextcloud data directory is blocked.');
+$holder = $service->folders('library', 'Holder');
+source_service_assert('Holder' === $holder['folder'] && null === $holder['parent'] && array('reason' => 'is_source', 'label' => 'Inner books') === $holder['folders'][0]['blocked'] && 'Holder/inner' === $holder['folders'][0]['folder'], 'The source folder itself is blocked as a source.');
+$below = $service->folders('library', 'Holder/inner');
+source_service_assert('Holder' === $below['parent'] && 'is_source' === $below['blocked']['reason'] && array('reason' => 'inside_source', 'label' => 'Inner books') === $below['folders'][0]['blocked'], 'A folder below a source is inside it.');
+$many = $service->folders('library', 'Many');
+source_service_assert(500 === count($many['folders']) && true === $many['more'] && '1' === $many['folders'][0]['name'] && '2' === $many['folders'][1]['name'] && '500' === $many['folders'][499]['name'], '501 folders must give 500 and say there are more.');
+source_service_assert(false === $service->folders('library', 'alpha')['folders'][0]['has_children'], 'Files are not subfolders.');
+source_service_assert('folder_unresolved' === $code($service->folders('library', 'out')) && 'folder_unresolved' === $code($service->folders('library', 'closed')) && 'invalid_request' === $code($service->folders('library', '../outside')), 'Listing goes through the allowlist.');
+$registry->broken = true;
+source_service_assert('sources_unreadable' === $code($service->folders('library')) && 'sources_unreadable' === $code($service->add(7, 'library', 'Music', 'Music')), 'Unreadable sources rule nothing out.');
+$registry->broken = false;
+$registry->unreadable = $inner;
+source_service_assert('sources_unreadable' === $code($service->folders('library')) && 'sources_unreadable' === $code($service->add(7, 'library', 'Music', 'Music')) && 1 === count($registry->sources), 'One source that cannot be read rules nothing out.');
+$registry->unreadable = '';
+source_service_assert(false === strpos((string) json_encode(array($listed, $level, $second)), $temp), 'No answer may carry a server path.');
+
+// Two scans at once: the second waits, then joins the first.
+[$first, $second] = $run_two(
+    'create_session',
+    static fn(): array => $service->scan(7, $inner),
+    static fn(): array => $service->scan(7, $inner)
+);
+source_service_assert('ok' === $first['state'] && $first === $second && 1 === count($scans->sessions) && 1 === count($jobs->enqueued), 'The second of two scans must join the first.');
+$lock->refuse = true;
+source_service_assert('busy' === $code($service->scan(7, $inner)), 'Without the lock nothing may be scanned.');
+$lock->refuse = false;
+source_service_assert('not_found' === $code($service->scan(7, '123e4567-e89b-42d3-a456-999999999999')), 'An unknown source must be said to be unknown.');
+
+// The entry and its activity.
+$activity = static function () use ($service, $inner): array {
+    return $service->source($inner)['source']['activity'];
+};
+$is = static fn(string $state, ?int $found = null, ?string $reason = null): array => array('state' => $state, 'found' => $found, 'reason' => $reason);
+$scans->sessions[0]['lifecycle_state'] = 'active';
+$scans->sessions[0]['counts']['observed_count'] = 1240;
+source_service_assert($is('scanning', 1240) === $activity(), 'An open scan with a job is scanning.');
+$jobs->pending = array();
+source_service_assert($is('failed', null, 'stalled') === $activity(), 'An open scan without a job is stalled.');
+$joined = $service->scan(7, $inner);
+source_service_assert('failed' === $scans->sessions[0]['lifecycle_state'] && $joined['scan_ref'] === $scans->sessions[1]['scan_ref'], 'scan must start a stalled source again.');
+
+$jobs->pending = array();
+$scans->sessions = array();
+source_service_assert($is('never_scanned') === $activity(), 'No session is never scanned.');
+$scans->add($inner, 'completed', array('examined_count' => 2649, 'observed_count' => 2593, 'finding_count' => 56));
+$entry = $service->source($inner)['source'];
+source_service_assert(
+    array('source_id', 'label', 'kind', 'place', 'enabled', 'reachable', 'activity', 'last_scan', 'files', 'proposals') === array_keys($entry)
+    && 'local_mount' === $entry['kind'] && array('alias' => 'library', 'folder' => 'Holder/inner') === $entry['place'] && true === $entry['reachable']
+    && array('finished_at' => '2026-12-22T06:15:00Z', 'files' => 2593, 'problems' => 56) === $entry['last_scan'] && $is('idle') === $entry['activity'],
+    'The entry must hold what the screen needs: ' . json_encode($entry)
+);
+source_service_assert(array($entry) === $service->sources()['sources'], 'sources() lists the same entry.');
+$analysis->counts[$inner] = array('waiting' => 5, 'analysed' => 1, 'unsupported' => 0, 'failed' => 0);
+source_service_assert($is('failed', null, 'stalled') === $activity(), 'Waiting files without a job are stalled.');
+$jobs->pending['source_analysis|' . $inner] = true;
+source_service_assert($is('analysing') === $activity(), 'Waiting files with a job are being analysed.');
+$jobs->pending = array('source_discovery|' . $inner => true);
+source_service_assert($is('analysing') === $activity(), 'A completed scan whose job is still to hand over is analysing.');
+$analysis->counts[$inner] = array('waiting' => 0, 'analysed' => 6, 'unsupported' => 0, 'failed' => 0);
+$proposals->counts[$inner] = array('new_work' => 2, 'folders_waiting' => 1);
+$jobs->pending = array('source_matching|' . $inner => true);
+source_service_assert($is('grouping') === $activity(), 'Folders that wait with a job are being grouped.');
+source_service_assert(2 === $service->source($inner)['source']['proposals']['new_work'], 'The entry counts what waits for review.');
+$proposals->counts[$inner]['folders_waiting'] = 0;
+source_service_assert($is('idle') === $activity(), 'Nothing left to group is idle.');
+$jobs->pending = array();
+$scans->add($inner, 'failed');
+source_service_assert($is('failed', null, 'scan_stopped') === $activity() && null !== $service->source($inner)['source']['last_scan'], 'A scan that did not finish is said so, and the last finished one stays.');
+rename($root . '/Holder/inner', $root . '/Holder/away');
+source_service_assert(false === $service->source($inner)['source']['reachable'], 'A folder that has gone is not reachable.');
+rename($root . '/Holder/away', $root . '/Holder/inner');
+
+// pause and resume.
+$scans->add($inner, 'active');
+$paused = $service->pause(7, $inner);
+source_service_assert('ok' === $paused['state'] && 1 === count($paused['ended']) && false === $registry->sources[$inner]['source']['enabled'] && array('action' => 'preserve') === $registry->updates[0]['configuration_change'], 'pause disables the source and ends its open scan.');
+source_service_assert($is('idle') === $activity(), 'A paused source is not at fault.');
+source_service_assert('disabled' === $code($service->scan(7, $inner)), 'A paused source is not scanned.');
+source_service_assert('ok' === $service->resume(7, $inner)['state'] && true === $registry->sources[$inner]['source']['enabled'] && 'ok' === $service->resume(7, $inner)['state'] && 2 === count($registry->updates), 'resume enables it once.');
+source_service_assert('ok' === $service->scan(7, $inner)['state'], 'A resumed source is scanned again.');
+source_service_assert(1 === count($service->cancel(7, $inner)['ended']) && array() === $service->cancel(7, $inner)['ended'], 'cancel ends what is open.');
+
+// Setup.
+$status = 'not_applied';
+$armed = 0;
+$setup = new Free_Library_Source_Service(array(
+    'schema_verify' => static fn(): array => array('verified' => false),
+    'schema_preflight' => static function () use (&$status): array {
+        return array('status' => $status);
+    },
+    'schema_apply' => static function (bool $confirmed) use (&$status): array {
+        source_service_assert(true === $confirmed, 'apply is confirmed.');
+        return array('status' => $status);
+    },
+    'arm_worker' => static function () use (&$armed): void {
+        ++$armed;
+    },
+));
+foreach (array('not_applied' => 'needs_setup', 'upgrade_available' => 'needs_upgrade', 'repair_required' => 'unavailable', 'unavailable' => 'unavailable') as $preflight => $expected) {
+    $status = $preflight;
+    source_service_assert($expected === $setup->setup()['setup'], 'setup state for ' . $preflight);
+}
+$status = 'lock_busy';
+source_service_assert('busy' === $code($setup->apply_setup()) && 0 === $armed, 'A busy migration is busy.');
+$status = 'repair_required';
+source_service_assert('setup_failed' === $code($setup->apply_setup()) && 0 === $armed, 'A failed migration books nothing.');
+$status = 'applied';
+source_service_assert('ok' === $setup->apply_setup()['state'] && 1 === $armed, 'An applied migration books one worker pass.');
+
+// The production lock is taken by name, for this site, and released.
+$GLOBALS['wpdb'] = new class() {
+    public string $prefix = 'wp_';
+    public array $queries = array();
+    public string $answer = '1';
+    public function prepare(string $sql, ...$args): string {
+        return vsprintf(str_replace('%s', "'%s'", $sql), $args);
+    }
+    public function get_var(string $sql): string {
+        $this->queries[] = $sql;
+        return $this->answer;
+    }
+};
+$unlocked = $ports;
+unset($unlocked['lock']);
+(new Free_Library_Source_Service($unlocked))->add(7, 'library', 'Music', 'Music');
+$queries = $GLOBALS['wpdb']->queries;
+source_service_assert(2 === count($queries) && 1 === preg_match("/^SELECT GET_LOCK\('free_library_sources_[0-9a-f]{24}', 10\)$/", $queries[0]) && str_replace(array('GET_LOCK', ', 10'), array('RELEASE_LOCK', ''), $queries[0]) === $queries[1], 'The named lock must be taken for 10 seconds and released: ' . json_encode($queries));
+$GLOBALS['wpdb']->answer = '0';
+source_service_assert('busy' === $code((new Free_Library_Source_Service($unlocked))->add(7, 'library', 'alpha', 'Alpha')), 'A lock that is not obtained is busy.');
+
+source_service_remove_tree($temp);
+fwrite(STDOUT, "PASS: source service\n");

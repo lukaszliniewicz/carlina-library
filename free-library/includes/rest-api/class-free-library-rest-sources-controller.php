@@ -1,0 +1,472 @@
+<?php
+/**
+ * REST routes for sources, the server folders the library reads.
+ *
+ * @package FreeLibrary
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+if ( ! class_exists( 'Free_Library_Source_Service' ) ) {
+	require_once dirname( __DIR__ ) . '/services/class-free-library-source-service.php';
+}
+
+/**
+ * Thin transport over the source service. Answers name folders by root alias
+ * and never carry a server path.
+ */
+class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
+
+	/**
+	 * REST API namespace.
+	 *
+	 * @var string
+	 */
+	protected $namespace;
+	/**
+	 * Sources route base.
+	 *
+	 * @var string
+	 */
+	protected $rest_base = 'sources';
+
+	/**
+	 * The rules the routes call.
+	 *
+	 * @var Free_Library_Source_Service
+	 */
+	private $service;
+
+	/**
+	 * Initialize the configured namespace and the service.
+	 *
+	 * @param Free_Library_Source_Service|null $service Precomposed service.
+	 */
+	public function __construct( ?Free_Library_Source_Service $service = null ) {
+		$this->namespace = Free_Library_REST_API::instance()->get_namespace();
+		$this->service   = $service ?? new Free_Library_Source_Service();
+	}
+
+	/**
+	 * Register the routes for sources.
+	 *
+	 * @return void
+	 */
+	public function register_routes() {
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base,
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_sources' ),
+					'permission_callback' => array( $this, 'manage_permissions_check' ),
+				),
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'create_source' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/setup',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'set_up' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/folders',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_folders' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<uuid>[0-9a-f-]+)/scan',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'scan_source' ),
+					'permission_callback' => array( $this, 'manage_permissions_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<uuid>[0-9a-f-]+)/cancel',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'cancel_scan' ),
+					'permission_callback' => array( $this, 'manage_permissions_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<uuid>[0-9a-f-]+)/pause',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'pause_source' ),
+					'permission_callback' => array( $this, 'manage_permissions_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<uuid>[0-9a-f-]+)/resume',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'resume_source' ),
+					'permission_callback' => array( $this, 'manage_permissions_check' ),
+				),
+			)
+		);
+
+		// Refusals too must stay out of every cache, and they pass no callback.
+		add_filter( 'rest_post_dispatch', array( $this, 'keep_private' ), 10, 3 );
+	}
+
+	/**
+	 * Mark every answer of these routes private.
+	 *
+	 * @param mixed           $response REST response.
+	 * @param WP_REST_Server  $server   Native server.
+	 * @param WP_REST_Request $request  Current request.
+	 * @return mixed
+	 */
+	public function keep_private( $response, $server, $request ) {
+		unset( $server );
+		$base = '/' . $this->namespace . '/' . $this->rest_base;
+		if ( $response instanceof WP_REST_Response && ( $request->get_route() === $base || 0 === strpos( $request->get_route(), $base . '/' ) ) ) {
+			$response->header( 'Cache-Control', 'private, no-store' );
+		}
+		return $response;
+	}
+
+	/**
+	 * The setup state, the roots and the sources.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function get_sources( $request ) {
+		unset( $request );
+		return $this->overview();
+	}
+
+	/**
+	 * Create or upgrade the source tables, once confirmed.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function set_up( $request ) {
+		if ( true !== $request->get_param( 'confirm' ) ) {
+			return $this->refusal( array( 'code' => 'confirmation_required' ) );
+		}
+		$result = $this->service->apply_setup();
+		return 'ok' === $result['state'] ? $this->overview() : $this->refusal( $result );
+	}
+
+	/**
+	 * One level of folders under a root.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function get_folders( $request ) {
+		$alias  = $request->get_param( 'alias' );
+		$folder = $request->get_param( 'folder' );
+		$folder = '' === $folder ? null : $folder;
+		if ( ! is_string( $alias ) || ( null !== $folder && ! is_string( $folder ) ) ) {
+			return $this->refusal( array( 'code' => 'invalid_request' ) );
+		}
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		$result = $this->service->folders( $alias, $folder );
+		if ( 'ok' !== $result['state'] ) {
+			return $this->refusal( $result );
+		}
+		unset( $result['state'] );
+		return new WP_REST_Response( $result, 200 );
+	}
+
+	/**
+	 * Add a server folder as a source.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function create_source( $request ) {
+		$alias  = $request->get_param( 'alias' );
+		$folder = $request->get_param( 'folder' );
+		$folder = '' === $folder ? null : $folder;
+		$label  = $request->get_param( 'label' );
+		if ( ! is_string( $alias ) || ! is_string( $label ) || ( null !== $folder && ! is_string( $folder ) ) ) {
+			return $this->refusal( array( 'code' => 'invalid_request' ) );
+		}
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		$result = $this->service->add( (int) get_current_user_id(), $alias, $folder, trim( $label ) );
+		return 'ok' === $result['state'] ? $this->entry( $result['source_id'] ) : $this->refusal( $result );
+	}
+
+	/**
+	 * Scan a source now.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function scan_source( $request ) {
+		return $this->act( $request, 'scan' );
+	}
+
+	/**
+	 * End the open scan of a source.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function cancel_scan( $request ) {
+		return $this->act( $request, 'cancel' );
+	}
+
+	/**
+	 * Pause a source.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function pause_source( $request ) {
+		return $this->act( $request, 'pause' );
+	}
+
+	/**
+	 * Resume a source.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function resume_source( $request ) {
+		return $this->act( $request, 'resume' );
+	}
+
+	/**
+	 * Require someone who looks after sources.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return true|WP_Error
+	 */
+	public function manage_permissions_check( $request ) {
+		unset( $request );
+		if ( ! is_user_logged_in() ) {
+			return new WP_Error( 'rest_not_logged_in', __( 'Authentication is required.', 'free-library' ), array( 'status' => 401 ) );
+		}
+		if ( ! free_library_user_can_manage_sources() ) {
+			return new WP_Error( 'rest_forbidden', __( 'You do not have permission to manage sources.', 'free-library' ), array( 'status' => 403 ) );
+		}
+		return true;
+	}
+
+	/**
+	 * Require, in addition, an administrator: this reaches into the server's folders.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return true|WP_Error
+	 */
+	public function add_permissions_check( $request ) {
+		$allowed = $this->manage_permissions_check( $request );
+		if ( true !== $allowed ) {
+			return $allowed;
+		}
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return new WP_Error( 'rest_forbidden', __( 'Only an administrator may add server folders.', 'free-library' ), array( 'status' => 403 ) );
+		}
+		return true;
+	}
+
+	/**
+	 * Run one action on a source and answer with its entry.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @param string          $action  scan, cancel, pause or resume.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function act( $request, string $action ) {
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		$source_id = (string) $request['uuid'];
+		$result    = $this->service->{$action}( (int) get_current_user_id(), $source_id );
+		return 'ok' === $result['state'] ? $this->entry( $source_id ) : $this->refusal( $result );
+	}
+
+	/**
+	 * Answer with one source's entry.
+	 *
+	 * @param string $source_id Source UUID.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function entry( string $source_id ) {
+		$result = $this->service->source( $source_id );
+		return 'ok' === $result['state'] ? new WP_REST_Response( $result['source'], 200 ) : $this->refusal( $result );
+	}
+
+	/**
+	 * Build the answer of GET sources. Without ready tables it has empty lists.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function overview() {
+		$setup   = $this->service->setup()['setup'];
+		$roots   = array();
+		$refused = array();
+		$sources = array();
+		if ( 'ready' === $setup ) {
+			$configured = $this->service->roots();
+			$listed     = $this->service->sources();
+			if ( 'ok' !== $listed['state'] ) {
+				return $this->refusal( $listed );
+			}
+			$roots   = $configured['roots'];
+			$refused = $configured['refused'];
+			$sources = $listed['sources'];
+		}
+		return new WP_REST_Response(
+			array(
+				'setup'   => $setup,
+				'can_add' => current_user_can( 'manage_options' ),
+				'roots'   => $roots,
+				'refused' => $refused,
+				'sources' => $sources,
+			),
+			200
+		);
+	}
+
+	/**
+	 * Refuse work that needs the source tables while they are not ready.
+	 *
+	 * @return WP_Error|null
+	 */
+	private function not_ready(): ?WP_Error {
+		return 'ready' === $this->service->setup()['setup'] ? null : $this->refusal( array( 'code' => 'not_ready' ) );
+	}
+
+	/**
+	 * Turn a service error into a sentence that says what to do.
+	 *
+	 * @param array<string,mixed> $result Service error.
+	 * @return WP_Error
+	 */
+	private function refusal( array $result ): WP_Error {
+		$code    = (string) $result['code'];
+		$reason  = $result['reason'] ?? '';
+		$status  = 503;
+		$message = __( 'The sources could not be read or changed just now. Try again in a moment; if it goes on, check the server’s error log.', 'free-library' );
+		switch ( $code ) {
+			case 'invalid_request':
+				$status  = 400;
+				$message = __( 'The request is incomplete or malformed. Choose a folder and give it a name.', 'free-library' );
+				break;
+			case 'confirmation_required':
+				$status  = 400;
+				$message = __( 'Confirm that the source tables should be created.', 'free-library' );
+				break;
+			case 'create_failed':
+				if ( 'invalid_command' === $reason ) {
+					$status  = 400;
+					$message = __( 'The name cannot be used. Give a shorter, plain one.', 'free-library' );
+				}
+				break;
+			case 'not_found':
+				$status  = 404;
+				$message = __( 'This source no longer exists. Reload the page.', 'free-library' );
+				break;
+			case 'root_unknown':
+				$status  = 404;
+				$message = __( 'This root is not configured. Reload the page and choose another.', 'free-library' );
+				break;
+			case 'roots_not_configured':
+				$status  = 409;
+				$message = __( 'No source roots are configured. Define CARLINA_LIBRARY_SOURCE_ROOTS in wp-config.php first.', 'free-library' );
+				break;
+			case 'root_refused':
+				$status  = 409;
+				$message = __( 'The library may not use this root. Correct it in wp-config.php.', 'free-library' );
+				break;
+			case 'folder_unresolved':
+				$status  = 'not_found' === $reason ? 404 : 409;
+				$message = __( 'The folder is not reachable. Check that it exists, that the disk is mounted and that the server may read it.', 'free-library' );
+				break;
+			case 'nextcloud_data':
+				$status  = 409;
+				$message = __( 'This folder holds Nextcloud’s own data, which can only be read through Nextcloud. Choose another folder.', 'free-library' );
+				break;
+			case 'overlap':
+				$status = 409;
+				/* translators: %s: name of the source that is in the way. */
+				$message = sprintf( __( 'This folder overlaps the source “%s”. Choose a folder outside it.', 'free-library' ), (string) ( $result['label'] ?? '' ) );
+				break;
+			case 'disabled':
+				$status  = 409;
+				$message = __( 'This source is paused. Resume it first.', 'free-library' );
+				break;
+			case 'unsupported_type':
+			case 'invalid_configuration':
+				$status  = 409;
+				$message = __( 'This source is not set up as a server folder and cannot be scanned.', 'free-library' );
+				break;
+			case 'busy':
+				$status  = 409;
+				$message = __( 'Another change to the sources is under way. Try again in a moment.', 'free-library' );
+				break;
+			case 'still_scanning':
+				$status  = 409;
+				$message = __( 'The scan is still running. Cancel it again.', 'free-library' );
+				break;
+			case 'session_failed':
+			case 'update_failed':
+			case 'enqueue_failed':
+				if ( 'conflict' === $reason || 'stale_generation' === $reason ) {
+					$status  = 409;
+					$message = __( 'The source changed in the meantime. Reload the page and try again.', 'free-library' );
+				}
+				break;
+			case 'not_ready':
+				$message = __( 'The source tables are not ready. Set up sources first.', 'free-library' );
+				break;
+			case 'setup_failed':
+				$message = __( 'The source tables could not be set up. Run “wp free-library source-schema preflight” on the server to see why.', 'free-library' );
+				break;
+		}
+		return new WP_Error( 'source_' . $code, $message, array( 'status' => $status ) );
+	}
+}
