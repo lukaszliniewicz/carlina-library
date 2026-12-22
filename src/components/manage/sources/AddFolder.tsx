@@ -1,0 +1,287 @@
+/**
+ * Choosing a folder on the server: one level at a time, the way a file dialog does it.
+ * Only the folders that wp-config.php allows are offered.
+ */
+import { useEffect, useRef, useState } from '@wordpress/element';
+import { __, sprintf } from '@wordpress/i18n';
+import Icon from '../../Icon';
+import { LoadingStatus } from '../../ui/LoadingStatus';
+import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../../ui/buttonStyles';
+import type { FolderAnswer, SourcesAnswer, SourcesClient } from './sourcesClient';
+import { blockedSentence, errorSentence } from './sourceWords';
+
+interface Place {
+    alias: string;
+    folder: string | null;
+}
+
+interface Props {
+    client: SourcesClient;
+    roots: SourcesAnswer['roots'];
+    onAdded: (sourceId: string) => void;
+    onCancel: () => void;
+}
+
+const lastPart = ({ alias, folder }: Place): string => folder?.split('/').pop() || alias;
+
+/** The folders above a place, from the root down, ending with the place itself. */
+function trail({ alias, folder }: Place): Place[] {
+    const steps: Place[] = [{ alias, folder: null }];
+    if (folder)
+        folder.split('/').forEach((_part, index, parts) => {
+            steps.push({ alias, folder: parts.slice(0, index + 1).join('/') });
+        });
+    return steps;
+}
+
+const rowClass =
+    'flex min-h-[44px] w-full items-center gap-3 px-2 py-2 text-start text-sm fl-text-text';
+
+export function AddFolder({ client, roots, onAdded, onCancel }: Props) {
+    const ready = roots.filter((root) => root.ready);
+    const only = ready.length === 1 ? ready[0] : undefined;
+    const [place, setPlace] = useState<Place | null>(
+        only ? { alias: only.alias, folder: null } : null,
+    );
+    const [answer, setAnswer] = useState<FolderAnswer | null>(null);
+    const [name, setName] = useState('');
+    /** The name follows the folder until the person types one. */
+    const [named, setNamed] = useState(false);
+    const [error, setError] = useState('');
+    const [saving, setSaving] = useState(false);
+    const [attempt, setAttempt] = useState(0);
+    const heading = useRef<HTMLHeadingElement>(null);
+
+    useEffect(() => heading.current?.focus(), []);
+
+    useEffect(() => {
+        if (!place) return undefined;
+        let live = true;
+        setAnswer(null);
+        setError('');
+        client.folders(place.alias, place.folder).then(
+            (value) => live && setAnswer(value),
+            (reason: unknown) => live && setError(errorSentence(reason)),
+        );
+        return () => {
+            live = false;
+        };
+    }, [client, place, attempt]);
+
+    const open = (next: Place | null) => {
+        setPlace(next);
+        if (!named) setName(next ? lastPart(next) : '');
+    };
+    const shownName = named || !place ? name : name || lastPart(place);
+    const usable = place !== null && answer !== null && answer.blocked === null;
+
+    const add = async () => {
+        if (!place || !usable || !shownName.trim()) return;
+        setSaving(true);
+        setError('');
+        try {
+            const source = await client.add(place.alias, place.folder, shownName.trim());
+            onAdded(source.source_id);
+        } catch (reason) {
+            setError(errorSentence(reason));
+            setSaving(false);
+        }
+    };
+
+    return (
+        <section aria-labelledby="fl-add-folder" className="max-w-2xl">
+            <h2
+                id="fl-add-folder"
+                ref={heading}
+                tabIndex={-1}
+                className="text-xl font-bold fl-text-text"
+            >
+                {__('Add a folder', 'free-library')}
+            </h2>
+            <p className="mt-1 text-sm fl-text-muted">
+                {__(
+                    'Open the folder that holds your books, with everything below it. The Library reads the files where they are and changes nothing in the folder.',
+                    'free-library',
+                )}
+            </p>
+
+            {place && (
+                <nav
+                    aria-label={__('Folders above', 'free-library')}
+                    className="mt-5 flex flex-wrap items-center gap-x-1 text-sm"
+                >
+                    {ready.length > 1 && (
+                        <button
+                            type="button"
+                            className={quietButtonClass}
+                            onClick={() => open(null)}
+                        >
+                            {__('All folders', 'free-library')}
+                        </button>
+                    )}
+                    {trail(place).map((step, index, steps) => (
+                        <span key={step.folder ?? ''} className="inline-flex items-center">
+                            {(index > 0 || ready.length > 1) && (
+                                <Icon name="arrow-right" className="h-4 w-4 fl-text-muted" />
+                            )}
+                            {index === steps.length - 1 ? (
+                                <span
+                                    aria-current="location"
+                                    className="px-3 font-bold fl-text-text"
+                                >
+                                    {lastPart(step)}
+                                </span>
+                            ) : (
+                                <button
+                                    type="button"
+                                    className={quietButtonClass}
+                                    onClick={() => open(step)}
+                                >
+                                    {lastPart(step)}
+                                </button>
+                            )}
+                        </span>
+                    ))}
+                </nav>
+            )}
+
+            <div className="mt-2 border-y fl-border-border" aria-busy={place !== null && !answer}>
+                {!place && (
+                    <ul className="divide-y divide-fl-border-border">
+                        {roots.map((root) => (
+                            <li key={root.alias}>
+                                <button
+                                    type="button"
+                                    disabled={!root.ready}
+                                    className={`${rowClass} hover:fl-bg-sunken disabled:cursor-not-allowed disabled:opacity-60`}
+                                    onClick={() => open({ alias: root.alias, folder: null })}
+                                >
+                                    <Icon name="folder" className="h-5 w-5 fl-text-muted" />
+                                    <span className="flex-1 break-words">{root.alias}</span>
+                                    {!root.ready && (
+                                        <span className="fl-text-muted">
+                                            {__('Cannot be opened now', 'free-library')}
+                                        </span>
+                                    )}
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+                {place && !answer && !error && (
+                    <LoadingStatus
+                        className="px-2"
+                        label={__('Opening the folder…', 'free-library')}
+                    />
+                )}
+                {place && answer && answer.folders.length === 0 && (
+                    <p className="px-2 py-4 text-sm fl-text-muted">
+                        {__('No folders inside this one.', 'free-library')}
+                    </p>
+                )}
+                {place && answer && answer.folders.length > 0 && (
+                    <ul className="max-h-96 divide-y overflow-y-auto divide-fl-border-border">
+                        {answer.folders.map((child) => (
+                            <li key={child.folder}>
+                                <button
+                                    type="button"
+                                    className={`${rowClass} hover:fl-bg-sunken`}
+                                    onClick={() =>
+                                        open({ alias: answer.alias, folder: child.folder })
+                                    }
+                                >
+                                    <Icon
+                                        name="folder"
+                                        className="h-5 w-5 shrink-0 fl-text-muted"
+                                    />
+                                    <span className="min-w-0 flex-1 break-words">
+                                        {child.name}
+                                        {child.blocked && (
+                                            <span className="block fl-text-muted">
+                                                {blockedSentence(child.blocked)}
+                                            </span>
+                                        )}
+                                    </span>
+                                    <Icon name="arrow-right" className="h-4 w-4 fl-text-muted" />
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </div>
+            {answer?.more && (
+                <p className="mt-2 text-sm fl-text-muted">
+                    {__('Only the first 500 folders are shown.', 'free-library')}
+                </p>
+            )}
+
+            {error && (
+                <p role="alert" className="mt-4 text-sm fl-text-danger">
+                    {error}{' '}
+                    {!answer && (
+                        <button
+                            type="button"
+                            className="font-bold underline"
+                            onClick={() => setAttempt((value) => value + 1)}
+                        >
+                            {__('Try again', 'free-library')}
+                        </button>
+                    )}
+                </p>
+            )}
+            {answer?.blocked && (
+                <p role="status" className="mt-4 text-sm fl-text-text">
+                    {sprintf(
+                        /* translators: 1: folder name, 2: a sentence with the reason. */
+                        __('%1$s cannot be added. %2$s', 'free-library'),
+                        place ? lastPart(place) : '',
+                        blockedSentence(answer.blocked),
+                    )}
+                </p>
+            )}
+
+            <form
+                className="mt-6"
+                onSubmit={(event) => {
+                    event.preventDefault();
+                    void add();
+                }}
+            >
+                <label htmlFor="fl-source-name" className="block text-sm font-bold fl-text-text">
+                    {__('Name', 'free-library')}
+                </label>
+                <input
+                    id="fl-source-name"
+                    type="text"
+                    maxLength={191}
+                    value={shownName}
+                    disabled={!place}
+                    onChange={(event) => {
+                        setNamed(true);
+                        setName(event.target.value);
+                    }}
+                    className="mt-1 block w-full max-w-md rounded-md border px-3 py-2 fl-border-control-border fl-bg-surface fl-text-text"
+                />
+                <div className="mt-5 flex flex-wrap gap-3">
+                    <button
+                        type="submit"
+                        className={primaryButtonClass}
+                        disabled={!usable || !shownName.trim() || saving}
+                    >
+                        {saving
+                            ? __('Adding…', 'free-library')
+                            : __('Add this folder and scan it', 'free-library')}
+                    </button>
+                    <button
+                        type="button"
+                        className={secondaryButtonClass}
+                        disabled={saving}
+                        onClick={onCancel}
+                    >
+                        {__('Cancel', 'free-library')}
+                    </button>
+                </div>
+            </form>
+        </section>
+    );
+}

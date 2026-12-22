@@ -17,6 +17,7 @@ import { useLeaveGuard } from '../hooks/useLeaveGuard';
 
 const LibrarySettings = lazy(() => import('./manage/LibrarySettings'));
 const TranslationsManager = lazy(() => import('./manage/TranslationsManager'));
+const SourcesManager = lazy(() => import('./manage/SourcesManager'));
 const HighlightManager = lazy(() => import('./highlights/HighlightManager'));
 
 const Manage = () => {
@@ -34,7 +35,8 @@ const Manage = () => {
     const isEditorOrAdmin = settings?.is_editor_or_admin;
     const canManageSettings = Boolean(settings.can_manage_settings);
     const canReviewTranslations = settings.translation_review?.access === true;
-    const hasFullManageAccess = Boolean(isEditorOrAdmin || canManageSettings);
+    const canManageSources = settings.can_manage_sources === true;
+    const hasFullManageAccess = Boolean(isEditorOrAdmin || canManageSettings || canManageSources);
     const isReviewOnly = canReviewTranslations && !hasFullManageAccess;
     const translationsTab = {
         id: 'translations',
@@ -59,6 +61,9 @@ const Manage = () => {
               { id: 'authors', label: __('Authors', 'free-library'), icon: 'businessman' },
               { id: 'collections', label: __('Collections', 'free-library'), icon: 'portfolio' },
               { id: 'filters', label: __('Quick Filters', 'free-library'), icon: 'filter' },
+              ...(canManageSources
+                  ? [{ id: 'sources', label: __('Sources', 'free-library'), icon: 'folder' }]
+                  : []),
               ...(canReviewTranslations ? [translationsTab] : []),
           ];
     const selectedTab = tabs.some((tab) => tab.id === activeTab)
@@ -191,6 +196,12 @@ const Manage = () => {
                 {selectedTab === 'collections' && <CollectionManager />}
 
                 {selectedTab === 'filters' && <QuickFiltersManager />}
+
+                {selectedTab === 'sources' && canManageSources && (
+                    <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
+                        <SourcesManager />
+                    </Suspense>
+                )}
 
                 {selectedTab === 'translations' && canReviewTranslations && (
                     <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>

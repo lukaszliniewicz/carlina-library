@@ -1,0 +1,330 @@
+/**
+ * The Sources tab in Library Management: the folders on the server that the Library
+ * reads, what each scan found, and adding another folder.
+ */
+import { useCallback, useEffect, useMemo, useRef, useState } from '@wordpress/element';
+import { __, sprintf } from '@wordpress/i18n';
+import { useNotifications } from '../../contexts/NotificationsContext';
+import { useSettings } from '../../contexts/SettingsContext';
+import { LoadingStatus } from '../ui/LoadingStatus';
+import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
+import { AddFolder } from './sources/AddFolder';
+import {
+    createSourcesClient,
+    type Source,
+    type SourceAction,
+    type SourcesAnswer,
+} from './sources/sourcesClient';
+import {
+    errorSentence,
+    isBusy,
+    placeName,
+    refusedSentence,
+    stateSentence,
+} from './sources/sourceWords';
+
+/** How often a running scan is asked how far it is. */
+const REFRESH_MS = 5000;
+
+const CONFIG_LINE =
+    "define( 'CARLINA_LIBRARY_SOURCE_ROOTS', array( 'books' => '/path/to/your/books' ) );";
+
+function SourceRow({
+    source,
+    working,
+    onAct,
+}: {
+    source: Source;
+    working: boolean;
+    onAct: (source: Source, action: SourceAction) => void;
+}) {
+    const busy = isBusy(source);
+    const named = (label: string) =>
+        sprintf(
+            /* translators: 1: an action such as Scan now, 2: name of the source. */
+            __('%1$s: %2$s', 'free-library'),
+            label,
+            source.label,
+        );
+    const button = (action: SourceAction, label: string, className: string, disabled = false) => (
+        <button
+            type="button"
+            className={className}
+            aria-label={named(label)}
+            disabled={working || disabled}
+            onClick={() => onAct(source, action)}
+        >
+            {label}
+        </button>
+    );
+    return (
+        <li className="flex flex-col gap-3 py-6 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
+                <h3 className="text-lg font-bold break-words fl-text-text">{source.label}</h3>
+                <p className="text-sm break-words fl-text-muted">
+                    {sprintf(
+                        /* translators: %s: folder on the server, such as books/fiction. */
+                        __('%s on this server', 'free-library'),
+                        placeName(source.place.alias, source.place.folder),
+                    )}
+                </p>
+                <p role="status" className="mt-2 text-sm fl-text-text">
+                    {stateSentence(source)}
+                </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+                {source.enabled ? (
+                    <>
+                        {busy
+                            ? button('cancel', __('Stop', 'free-library'), secondaryButtonClass)
+                            : button(
+                                  'scan',
+                                  __('Scan now', 'free-library'),
+                                  secondaryButtonClass,
+                                  !source.reachable,
+                              )}
+                        {button('pause', __('Pause', 'free-library'), quietButtonClass)}
+                    </>
+                ) : (
+                    button('resume', __('Resume', 'free-library'), secondaryButtonClass)
+                )}
+            </div>
+        </li>
+    );
+}
+
+/** What to put into wp-config.php before a folder can be chosen. */
+function AllowFolders() {
+    const { notify } = useNotifications();
+    const copy = async () => {
+        try {
+            await navigator.clipboard.writeText(CONFIG_LINE);
+            notify(__('Copied.', 'free-library'), 'success');
+        } catch {
+            notify(
+                __('Copying did not work. Select the line and copy it.', 'free-library'),
+                'error',
+            );
+        }
+    };
+    return (
+        <div className="max-w-2xl">
+            <p className="text-sm fl-text-text">
+                {__(
+                    'First tell the site which folders on the server it may read. Add this line to wp-config.php with the full path of your folder, then load this page again. You can name several folders.',
+                    'free-library',
+                )}
+            </p>
+            <pre className="mt-3 overflow-x-auto rounded-md border p-3 text-sm fl-border-border fl-bg-sunken fl-text-text">
+                <code>{CONFIG_LINE}</code>
+            </pre>
+            <button type="button" className={`${secondaryButtonClass} mt-3`} onClick={copy}>
+                {__('Copy the line', 'free-library')}
+            </button>
+        </div>
+    );
+}
+
+const SourcesManager = () => {
+    const settings = useSettings();
+    const { confirm, notify } = useNotifications();
+    const client = useMemo(
+        () => createSourcesClient({ rest_url: settings.rest_url, rest_nonce: settings.rest_nonce }),
+        [settings.rest_url, settings.rest_nonce],
+    );
+    const [answer, setAnswer] = useState<SourcesAnswer | null>(null);
+    const [error, setError] = useState('');
+    const [adding, setAdding] = useState(false);
+    /** The source, or "setup", whose action has not been answered yet. */
+    const [working, setWorking] = useState<string | null>(null);
+    const addButton = useRef<HTMLButtonElement>(null);
+    const latest = useRef(0);
+
+    const load = useCallback(
+        async (quiet = false) => {
+            const turn = ++latest.current;
+            if (!quiet) setError('');
+            try {
+                const value = await client.list();
+                if (turn === latest.current) {
+                    setAnswer(value);
+                    setError('');
+                }
+            } catch (reason) {
+                // A missed refresh of a running scan is made up by the next one.
+                if (turn === latest.current && !quiet) setError(errorSentence(reason));
+            }
+        },
+        [client],
+    );
+
+    useEffect(() => {
+        void load();
+        return () => {
+            latest.current += 1;
+        };
+    }, [load]);
+
+    const watching = Boolean(answer?.sources.some(isBusy));
+    useEffect(() => {
+        if (!watching) return undefined;
+        const timer = window.setInterval(() => {
+            if (document.visibilityState === 'visible') void load(true);
+        }, REFRESH_MS);
+        return () => window.clearInterval(timer);
+    }, [watching, load]);
+
+    const act = async (sourceId: string, action: SourceAction) => {
+        setWorking(sourceId);
+        try {
+            const source = await client.act(sourceId, action);
+            latest.current += 1;
+            setAnswer(
+                (before) =>
+                    before && {
+                        ...before,
+                        sources: before.sources.map((each) =>
+                            each.source_id === sourceId ? source : each,
+                        ),
+                    },
+            );
+        } catch (reason) {
+            notify(errorSentence(reason), 'error');
+            await load(true);
+        } finally {
+            setWorking(null);
+        }
+    };
+
+    const setUp = async () => {
+        const agreed = await confirm({
+            message: __(
+                'This adds the tables that sources need to the database of the site. Nothing that is there now changes.',
+                'free-library',
+            ),
+            confirmLabel: __('Set up sources', 'free-library'),
+        });
+        if (!agreed) return;
+        setWorking('setup');
+        try {
+            await client.setup();
+            await load();
+        } catch (reason) {
+            notify(errorSentence(reason), 'error');
+        } finally {
+            setWorking(null);
+        }
+    };
+
+    const close = () => {
+        setAdding(false);
+        window.requestAnimationFrame(() => addButton.current?.focus());
+    };
+
+    if (error && !answer)
+        return (
+            <div role="alert" className="py-6 text-sm fl-text-danger">
+                {error}{' '}
+                <button type="button" className="font-bold underline" onClick={() => void load()}>
+                    {__('Try again', 'free-library')}
+                </button>
+            </div>
+        );
+    if (!answer) return <LoadingStatus label={__('Loading sources…', 'free-library')} />;
+    if (adding)
+        return (
+            <AddFolder
+                client={client}
+                roots={answer.roots}
+                onCancel={close}
+                onAdded={async (sourceId) => {
+                    await load(true);
+                    close();
+                    await act(sourceId, 'scan');
+                }}
+            />
+        );
+
+    const intro = (
+        <p className="max-w-2xl text-sm fl-text-muted">
+            {__(
+                'A source is a folder of books on this server. The Library reads the files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so.',
+                'free-library',
+            )}
+        </p>
+    );
+
+    if (answer.setup !== 'ready')
+        return (
+            <section className="space-y-5" aria-label={__('Sources', 'free-library')}>
+                {intro}
+                {answer.setup === 'unavailable' && (
+                    <p role="alert" className="text-sm fl-text-danger">
+                        {__(
+                            'The tables for sources cannot be read. Look in the error log of the site.',
+                            'free-library',
+                        )}
+                    </p>
+                )}
+                {answer.setup !== 'unavailable' &&
+                    (answer.can_add ? (
+                        <button
+                            type="button"
+                            className={primaryButtonClass}
+                            disabled={working === 'setup'}
+                            onClick={() => void setUp()}
+                        >
+                            {answer.setup === 'needs_upgrade'
+                                ? __('Update sources', 'free-library')
+                                : __('Set up sources', 'free-library')}
+                        </button>
+                    ) : (
+                        <p className="text-sm fl-text-text">
+                            {__('An administrator has to set up sources first.', 'free-library')}
+                        </p>
+                    ))}
+            </section>
+        );
+
+    return (
+        <section aria-label={__('Sources', 'free-library')}>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                {intro}
+                {answer.can_add && answer.roots.length > 0 && (
+                    <button
+                        ref={addButton}
+                        type="button"
+                        className={`${primaryButtonClass} shrink-0`}
+                        onClick={() => setAdding(true)}
+                    >
+                        {__('Add a folder', 'free-library')}
+                    </button>
+                )}
+            </div>
+            {answer.sources.length > 0 && (
+                <ul className="mt-6 divide-y border-y fl-border-border divide-fl-border-border">
+                    {answer.sources.map((source) => (
+                        <SourceRow
+                            key={source.source_id}
+                            source={source}
+                            working={working !== null}
+                            onAct={(each, action) => void act(each.source_id, action)}
+                        />
+                    ))}
+                </ul>
+            )}
+            {answer.can_add && (
+                <div className="mt-8 space-y-4">
+                    {answer.roots.length === 0 && <AllowFolders />}
+                    {answer.refused.map(({ alias, reason }) => (
+                        <p key={`${alias} ${reason}`} className="text-sm fl-text-muted">
+                            {refusedSentence(alias, reason)}
+                        </p>
+                    ))}
+                </div>
+            )}
+        </section>
+    );
+};
+
+export default SourcesManager;
