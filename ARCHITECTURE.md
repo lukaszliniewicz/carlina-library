@@ -305,13 +305,17 @@ two.
 
 **Today:** upload in the editor, adoption of an existing Google Drive file, video by YouTube
 reference, and metadata lookup. Private PDFs staged through Drive never sit in a shared folder.
+Where an operator allows folders on the server (experimental), a scan reads what they hold, a
+person reviews the works it found and adds them as drafts that read their files in place
+(ADR-0175 to ADR-0182).
 
 **The import machinery.** In August and September 2026 the foundations of a source and import
 system were built: a source registry with secrets kept outside ordinary settings,
 allowlisted local folders, scans that resume, analysis and review records, a journalled
 application step, source-loss and retention records, a durable job store and a supervised child
-process. It is declared and never run. It ships labelled experimental. Its decisions keep
-their value as constraints for whatever is switched on:
+process. Server folders use the registry, the allowlist, the scans and the job store; the rest is
+declared and never run. All of it ships labelled experimental. Its decisions keep their value as
+constraints for whatever is switched on:
 
 - Only folders an administrator has allowed, with containment checked on the real path. The
   browser never picks from the server's file system.
@@ -327,8 +331,8 @@ their value as constraints for whatever is switched on:
   Their tests cover both since December 2026: a rollback that returns false or throws blocks the
   instance instead of passing for a clean one.
 
-**Direction.** Folder import: point at an allowed folder, review what was found, get draft
-items. Then Nextcloud, read-only over WebDAV, with the originals left in place: sign-in by
+**Direction.** For server folders, reconciliation: say what is gone, moved or changed since an item
+was made. Then Nextcloud, read-only over WebDAV, with the originals left in place: sign-in by
 Nextcloud's Login Flow or an app password for a dedicated account, several labelled folders per
 installation, identity by the provider's file id where it is stable, and periodic
 reconciliation, because a search by modification time does not report deletions. A readable
@@ -343,10 +347,11 @@ claim, lease and submit tables of the translation runs. Native tools (Poppler, c
 outline extraction) run as supervised child processes with time and output limits; each is
 optional and has a fallback.
 
-**Direction:** one job runner for folder import and everything after it, chosen by experiment
-between the durable job store built earlier and the translation-run tables made general. A
-fourth mechanism is not added. A CLI worker serves large libraries so that work does not depend
-on web traffic.
+Server folders run on the durable job store, through one bounded runner on WP-Cron and WP-CLI
+(ADR-0176).
+
+**Direction:** that runner for everything after folder import too. A fourth mechanism is not
+added. A CLI worker serves large libraries so that work does not depend on web traffic.
 
 **Helpers.** PHP coordinates and decides; C does the heavy lifting already (hashing, ZIP, XML).
 Where PHP is the wrong tool (network mounts, concurrency, watching folders), an optional helper

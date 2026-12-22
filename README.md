@@ -254,8 +254,8 @@ and WP-CLI 2.12.0, and stops if one of them is missing.
 
 ### Server folders (experimental)
 
-The first parts of the coming folder import are operator commands. They need
-the import tables, which `wp free-library source-schema apply --yes` creates,
+The Library can read books from a folder on the server and leave them there. It
+needs the import tables, which `wp free-library source-schema apply --yes` creates,
 and folders named in `wp-config.php`:
 
 ```php
@@ -279,13 +279,18 @@ format, fingerprints and metadata, and `status` counts the files waiting,
 analysed, unsupported and failed. PDF metadata needs Poppler. Then the files of
 each folder are grouped into works and compared with the catalogue; `status`
 counts the resulting proposals: new works, works the catalogue seems to have,
-new files for an item, and copies. `cancel` ends an open scan. None of this
-changes the files or adds anything to the catalogue yet.
+new files for an item, and copies. `cancel` ends an open scan. A scan never
+changes the files and adds nothing to the catalogue.
 
 Once `CARLINA_LIBRARY_SOURCE_ROOTS` is defined, Library Management has a
 Sources tab for the same work: an administrator creates the tables there and
 adds a folder, and whoever may manage sources can scan, stop, pause and resume.
-It uses the REST routes under `free-library/v1/sources`; see the
+There the works that a scan found are also reviewed: a person corrects them,
+skips them, puts files together, and adds works to the Library as drafts, one or
+all at once. A draft reads its files from the folder, is seen only by people who
+look after the Library until it is published, and can be taken back as long as
+nobody has worked on it. The tab uses the REST routes under
+`free-library/v1/sources` and `free-library/v1/source-proposals`; see the
 [API reference](free-library/API_REFERENCE.md).
 
 ## Licence

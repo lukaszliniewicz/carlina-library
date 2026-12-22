@@ -17831,3 +17831,164 @@ msgstr ""
 #: src/components/form/RelatedMaterials.tsx:426
 msgid "Read from a folder on the server"
 msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:803
+msgid "You do not have permission to create items."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:807
+msgid "You do not have permission to add files to this item. Choose an item that you may edit."
+msgstr ""
+
+#. translators: 1: title of a work, 2: title of an item.
+#: src/components/manage/sources/ProposalRow.tsx:43
+#, js-format
+msgid "Add the files of %1$s to %2$s"
+msgstr ""
+
+#: src/components/manage/sources/ProposalRow.tsx:50
+msgid "Add the files to it"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:23
+msgid "Added"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:78
+msgid "Not added: it failed several times. Try again; if it goes on, look in the error log of the site."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:82
+msgid "Not added: the person who asked for it may no longer add items."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:86
+msgid "Not added: its files have changed since. Look at it again after the next scan."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:90
+msgid "Not added: by now the Library seems to have it. Add it all the same if it is another work."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:94
+msgid "Not added: the Library can open none of its files."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:96
+msgid "Not added: the Library did not accept its details. Correct them and try again."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:102
+msgid "Not taken back: the person who asked for it may no longer do so."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:106
+msgid "Not taken back: it failed several times. Try again; if it goes on, look in the error log of the site."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:111
+msgid "Not taken back: somebody has worked on it. Delete it on its own page if it has to go."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:117
+msgid "Being added…"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:118
+msgid "Being taken back…"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:119
+msgid "Its item has been deleted."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:124
+msgid "In the Library:"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:124
+msgid "Draft:"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:192
+msgid "No author found"
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/proposalWords.tsx:213
+#, js-format
+msgid "%s work is being added. Look under Added to see it arrive."
+msgid_plural "%s works are being added. Look under Added to see them arrive."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/proposalWords.tsx:221
+#, js-format
+msgid "%s work is being taken back."
+msgid_plural "%s works are being taken back."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/ReviewList.tsx:286
+#, js-format
+msgid "Add %s work as a draft? Only people who look after the Library see it until it is published, and you can take it back."
+msgid_plural "Add %s works as drafts? Only people who look after the Library see them until they are published, and you can take them back."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: src/components/manage/sources/ReviewList.tsx:294
+msgid "Add them"
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/ReviewList.tsx:302
+#, js-format
+msgid "Take back %s work? Its draft is deleted, unless somebody has worked on it. The files stay where they are."
+msgid_plural "Take back %s works? Their drafts are deleted, except those that somebody has worked on. The files stay where they are."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: src/components/manage/sources/ReviewList.tsx:310
+#: src/components/manage/sources/ReviewList.tsx:542
+msgid "Take back"
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:554
+msgid "Add as drafts"
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/sourceWords.ts:49
+#, js-format
+msgid "Adding works: %s left."
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/sourceWords.ts:55
+#, js-format
+msgid "Taking works back: %s left."
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/sourceWords.ts:81
+#, js-format
+msgid "Stopped with %s work still to add. Scan again to carry on."
+msgid_plural "Stopped with %s works still to add. Scan again to carry on."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/sourceWords.ts:92
+#, js-format
+msgid "Stopped with %s work still to take back. Scan again to carry on."
+msgid_plural "Stopped with %s works still to take back. Scan again to carry on."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
