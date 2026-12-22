@@ -177,6 +177,7 @@ $cases = array(
     array('POST', "/sources/{$unknown}/pause", false),
     array('POST', "/sources/{$unknown}/resume", false),
     array('POST', "/sources/{$unknown}/lookups", false),
+    array('POST', "/sources/{$unknown}/schedule", false),
     array('POST', "/sources/{$unknown}/confirm-absent", false),
     array('POST', "/sources/{$unknown}/reconnect", true),
     array('POST', '/sources/connections', true),
@@ -184,7 +185,7 @@ $cases = array(
     array('DELETE', '/sources/connections/' . str_repeat('0', 32), true),
     array('GET', '/sources/connections/' . str_repeat('0', 32) . '/folders', true),
 );
-sources_rest_assert(13 === count($GLOBALS['routes']), 'Thirteen route templates are registered.');
+sources_rest_assert(14 === count($GLOBALS['routes']), 'Fourteen route templates are registered.');
 foreach ($cases as [$method, $path, $admin_only]) {
     sources_rest_assert(401 === $call('signed_out', $method, $path)->status, "Signed out must be refused: {$method} {$path}");
     sources_rest_assert(403 === $call('reader', $method, $path)->status, "A reader must be refused: {$method} {$path}");
@@ -229,6 +230,15 @@ sources_rest_assert(false === $off && 200 === $on->status && true === $on->data[
 sources_rest_assert(false === $call('source_manager', 'POST', "/sources/{$id}/lookups", array('enabled' => false))->data['lookups'], 'And can be turned off.');
 $refused_switch = $call('source_manager', 'POST', "/sources/{$id}/lookups", array('enabled' => 'yes'));
 sources_rest_assert(400 === $refused_switch->status && false === $call('source_manager', 'GET', '/sources')->data['sources'][0]['lookups'], 'Only true or false turns the switch.');
+$daily = $call('source_manager', 'POST', "/sources/{$id}/schedule", array('every' => 'daily'));
+sources_rest_assert(200 === $daily->status && 'daily' === $daily->data['every'] && is_string($daily->data['next_scan']), 'A timed scan is switched on, and the answer is the entry.');
+foreach (array('hourly', 1, true, array('daily')) as $wrong) {
+    $refused_every = $call('source_manager', 'POST', "/sources/{$id}/schedule", array('every' => $wrong));
+    sources_rest_assert(400 === $refused_every->status && 'source_invalid_request' === $refused_every->data['code'], 'Only off, daily or weekly: ' . json_encode($wrong));
+}
+sources_rest_assert(400 === $call('source_manager', 'POST', "/sources/{$id}/schedule")->status && 'daily' === $call('source_manager', 'GET', '/sources')->data['sources'][0]['every'], 'A refusal changes nothing.');
+$switched_off = $call('source_manager', 'POST', "/sources/{$id}/schedule", array('every' => 'off'))->data;
+sources_rest_assert('off' === $switched_off['every'] && null === $switched_off['next_scan'], 'And it is switched off.');
 foreach (array('scan', 'cancel', 'pause', 'resume') as $action) {
     sources_rest_assert(404 === $call('source_manager', 'POST', "/sources/{$unknown}/{$action}")->status && 400 === $call('source_manager', 'POST', "/sources/abc/{$action}")->status, "Unknown and malformed sources: {$action}");
 }

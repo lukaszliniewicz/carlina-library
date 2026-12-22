@@ -19,7 +19,7 @@ export function inLocale<T>(format: (tag: string | undefined) => T): T {
 export const count = (value: number): string =>
     inLocale((tag) => new Intl.NumberFormat(tag).format(value));
 
-const moment = (value: string): string => {
+export const moment = (value: string): string => {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return value;
     return inLocale((tag) =>

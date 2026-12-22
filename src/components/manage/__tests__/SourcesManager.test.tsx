@@ -74,6 +74,8 @@ const source = (changes: Partial<Source> = {}): Source => ({
     },
     links: { gone: 0, changed: 0, unseen: 0 },
     lookups: false,
+    every: 'off',
+    next_scan: null,
     ...changes,
 });
 const list = (changes: Partial<SourcesAnswer> = {}): SourcesAnswer => ({
@@ -255,6 +257,47 @@ test('a switch that cannot be read is not shown as one that can be turned', asyn
     mockAnswer = () => ({ data: list({ sources: [source({ lookups: null })] }) });
     await show();
     expect(host.querySelector<HTMLInputElement>('li input[type="checkbox"]')?.disabled).toBe(true);
+});
+
+test('a source is scanned automatically as often as somebody chose', async () => {
+    mockAnswer = (call) => {
+        if (call.method === 'GET') return { data: list() };
+        const { every } = call.data as { every: Source['every'] };
+        return {
+            data: source({ every, next_scan: every === 'off' ? null : '2026-12-24T03:17:00Z' }),
+        };
+    };
+    await show();
+    const choice = () => host.querySelector<HTMLSelectElement>('li select')!;
+    expect(choice().getAttribute('aria-label')).toBe('Scan automatically: Books');
+    expect(choice().value).toBe('off');
+    expect(host.textContent).not.toContain('Next on');
+    for (const every of ['weekly', 'daily', 'off'] as const) {
+        await act(async () => {
+            choice().value = every;
+            choice().dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        expect(mockCalls.at(-1)).toEqual({
+            method: 'POST',
+            path: 'sources/one/schedule',
+            data: { every },
+        });
+        expect(choice().value).toBe(every);
+        expect(host.textContent!.includes('Next on')).toBe(every !== 'off');
+    }
+});
+
+test('a paused source names no next scan', async () => {
+    mockAnswer = () => ({
+        data: list({
+            sources: [
+                source({ enabled: false, every: 'daily', next_scan: '2026-12-24T03:17:00Z' }),
+            ],
+        }),
+    });
+    await show();
+    expect(host.querySelector<HTMLSelectElement>('li select')?.value).toBe('daily');
+    expect(host.textContent).not.toContain('Next on');
 });
 
 test('each reason against a folder has its own sentence', () => {

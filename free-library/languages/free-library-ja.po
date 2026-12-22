@@ -18722,3 +18722,25 @@ msgstr ""
 #: src/setup/wizard/GuidedSetup.tsx:368
 msgid "After this the setup can no longer take its changes back. You change them in Settings instead."
 msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:99
+msgid "Scan automatically"
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:164
+msgid "Never"
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:165
+msgid "Every day"
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:166
+msgid "Every week"
+msgstr ""
+
+#. translators: %s: date and time.
+#: src/components/manage/SourcesManager.tsx:172
+#, js-format
+msgid "Next on %s"
+msgstr ""

@@ -280,3 +280,4 @@ decision changes.
 - [ADR-0187: Online lookups by DOI and ISBN](0187-online-lookups.md): off by default per source, only the identifier is sent, an answer counts when its title or authors agree with the file, and it never replaces what the file says.
 - [ADR-0188: Talking to S3-compatible storage](0188-talking-to-s3-storage.md): three requests signed without an SDK, the path signed as it is sent, listings resumed by the last key and never taken for whole unless the server says so, and a HEAD that finds nothing confirmed by a listing.
 - [ADR-0190: A guided setup](0190-guided-setup.md): seven questions whose answers are applied through the existing setup stages one by one, with one undo for all of them; what it cannot answer goes to the advanced setup.
+- [ADR-0191: Timed scans](0191-timed-scans.md): one recurring WP-Cron event per source, daily or weekly, is the setting; it does what "Scan now" does, and uninstalling removes it.

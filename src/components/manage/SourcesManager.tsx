@@ -10,6 +10,7 @@ import { useNotifications } from '../../contexts/NotificationsContext';
 import { useSettings } from '../../contexts/SettingsContext';
 import { LoadingStatus } from '../ui/LoadingStatus';
 import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
+import SelectField from '../ui/SelectField';
 import { ChooseFolder } from './sources/ChooseFolder';
 import { ConnectServer } from './sources/ConnectServer';
 import { LinkedFiles } from './sources/LinkedFiles';
@@ -19,6 +20,7 @@ import { createProposalsClient } from './sources/proposalsClient';
 import { ReviewList } from './sources/ReviewList';
 import { placeParams, readPlace, type ReviewPlace } from './sources/reviewPlace';
 import {
+    type Every,
     createSourcesClient,
     type Source,
     type SourceAction,
@@ -30,6 +32,7 @@ import {
     foundSentence,
     isBusy,
     linksSentence,
+    moment,
     placeSentence,
     refusedSentence,
     serverOf,
@@ -61,6 +64,7 @@ function SourceRow({
     onGone,
     onReconnect,
     onLookUp,
+    onSchedule,
 }: {
     source: Source;
     reviewAddress: string;
@@ -71,6 +75,7 @@ function SourceRow({
     /** Set for those who may connect servers. */
     onReconnect: ((source: Source) => void) | undefined;
     onLookUp: (source: Source, enabled: boolean) => void;
+    onSchedule: (source: Source, every: Every) => void;
 }) {
     const found = foundSentence(source);
     const lost = linksSentence(source);
@@ -91,6 +96,7 @@ function SourceRow({
             source.label,
         );
     const lookUpLabel = __('Look up missing details online', 'free-library');
+    const scheduleLabel = __('Scan automatically', 'free-library');
     const button = (action: SourceAction, label: string, className: string, disabled = false) => (
         <button
             type="button"
@@ -142,6 +148,33 @@ function SourceRow({
                         {__('See these files', 'free-library')}
                     </Link>
                 </Notice>
+                <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                    <label htmlFor={`fl-every-${source.source_id}`} className="fl-text-text">
+                        {scheduleLabel}
+                    </label>
+                    <SelectField
+                        id={`fl-every-${source.source_id}`}
+                        aria-label={named(scheduleLabel)}
+                        shellClassName="max-w-44"
+                        className="min-h-[44px]"
+                        value={source.every}
+                        disabled={working}
+                        onChange={(event) => onSchedule(source, event.target.value as Every)}
+                    >
+                        <option value="off">{__('Never', 'free-library')}</option>
+                        <option value="daily">{__('Every day', 'free-library')}</option>
+                        <option value="weekly">{__('Every week', 'free-library')}</option>
+                    </SelectField>
+                    {source.enabled && source.next_scan && (
+                        <span className="fl-text-muted">
+                            {sprintf(
+                                /* translators: %s: date and time. */
+                                __('Next on %s', 'free-library'),
+                                moment(source.next_scan),
+                            )}
+                        </span>
+                    )}
+                </div>
                 <div className="mt-4 flex max-w-xl items-start gap-3 text-sm">
                     <input
                         id={`fl-lookups-${source.source_id}`}
@@ -349,6 +382,9 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
     const lookUp = (source: Source, enabled: boolean) =>
         change(source.source_id, () => client.lookUp(source.source_id, enabled));
 
+    const schedule = (source: Source, every: Every) =>
+        change(source.source_id, () => client.schedule(source.source_id, every));
+
     const confirmGone = async (source: Source) => {
         const scan = source.last_scan?.scan_ref;
         if (!scan) return;
@@ -554,6 +590,7 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                             onGone={(each) => void confirmGone(each)}
                             onReconnect={answer.can_add ? setAdding : undefined}
                             onLookUp={(each, enabled) => void lookUp(each, enabled)}
+                            onSchedule={(each, every) => void schedule(each, every)}
                         />
                     ))}
                 </ul>
