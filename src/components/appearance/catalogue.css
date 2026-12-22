@@ -192,7 +192,7 @@
         color: var(--iarf-appearance-link-hover, #154477);
     }
 }
-.divide-fl-border-border > :not([hidden]) ~ :not([hidden]) {
+.divide-fl-border-border > * {
     border-color: var(--iarf-appearance-border, #d4dae1);
 }
 @media (hover: hover) {

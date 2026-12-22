@@ -69,6 +69,10 @@ final class Proposal_Store_World {
 			},
 			static function (): string {
 				return '2026-01-02 03:04:05';
+			},
+			// Account 5 is a reader.
+			static function ( int $actor ): bool {
+				return 5 !== $actor;
 			}
 		);
 		$this->db->add_source();

@@ -1,0 +1,117 @@
+/** One proposed work in the review list. */
+import { __, sprintf } from '@wordpress/i18n';
+import FauxCover from '../../FauxCover';
+import type { Proposal } from './proposalsClient';
+import { creditLine, fileLabel, listNames, remarks } from './proposalWords';
+
+interface Props {
+    row: Proposal;
+    ticked: boolean;
+    /** Whether "all of them" is chosen, which no single row can leave. */
+    locked: boolean;
+    working: boolean;
+    onTick: (row: Proposal) => void;
+    onEdit: (row: Proposal) => void;
+    onSplit: (row: Proposal) => void;
+}
+
+const linkClass =
+    'inline-flex min-h-[44px] items-center text-sm font-bold fl-text-link disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0';
+
+export function ProposalRow({ row, ticked, locked, working, onTick, onEdit, onSplit }: Props) {
+    const credit = creditLine(row);
+    const notes = remarks(row);
+    const named = (label: string) =>
+        sprintf(
+            /* translators: 1: an action such as Edit, 2: title of a work. */
+            __('%1$s: %2$s', 'free-library'),
+            label,
+            row.title,
+        );
+    return (
+        <div className="flex gap-3 sm:gap-4">
+            <label
+                htmlFor={`fl-tick-${row.id}`}
+                className="-m-2 flex h-11 w-9 shrink-0 cursor-pointer items-start p-2 pt-3"
+            >
+                <input
+                    id={`fl-tick-${row.id}`}
+                    type="checkbox"
+                    checked={ticked || locked}
+                    disabled={locked || working}
+                    onChange={() => onTick(row)}
+                />
+                <span className="sr-only">
+                    {sprintf(
+                        /* translators: %s: title of a work. */
+                        __('Select %s', 'free-library'),
+                        row.title,
+                    )}
+                </span>
+            </label>
+            <div
+                className="fl-cover-frame relative w-12 shrink-0 self-start rounded shadow-sm sm:w-14"
+                aria-hidden="true"
+            >
+                <FauxCover
+                    compact
+                    item={{
+                        id: parseInt(row.id.slice(0, 8), 16),
+                        title: row.title,
+                        ...(row.authors[0] ? { author_name: row.authors[0] } : {}),
+                    }}
+                />
+            </div>
+            <div className="min-w-0 flex-1 text-sm">
+                <h3 className="m-0 text-base font-bold break-words fl-text-text" dir="auto">
+                    {row.title}
+                </h3>
+                {(credit || row.isbn || row.doi) && (
+                    <p className="m-0 mt-0.5 flex flex-wrap gap-x-4 break-words fl-text-text">
+                        {credit && <span dir="auto">{credit}</span>}
+                        {row.isbn && <span>ISBN {row.isbn}</span>}
+                        {row.doi && <span>DOI {row.doi}</span>}
+                    </p>
+                )}
+                <p className="m-0 mt-0.5 break-words fl-text-muted">
+                    {sprintf(
+                        /* translators: 1: files such as "EPUB 1.2 MB and PDF 8.4 MB", 2: folder. */
+                        __('%1$s in %2$s', 'free-library'),
+                        listNames(row.files.map(fileLabel)),
+                        row.folder || row.source.label,
+                    )}
+                </p>
+                {notes.map(({ key, line }) => (
+                    <p key={key} className="m-0 mt-0.5 break-words fl-text-text">
+                        {line}
+                    </p>
+                ))}
+                {row.state === 'open' && (
+                    <div className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
+                        <button
+                            type="button"
+                            id={`fl-edit-${row.id}`}
+                            className={linkClass}
+                            aria-label={named(__('Edit', 'free-library'))}
+                            disabled={working}
+                            onClick={() => onEdit(row)}
+                        >
+                            {__('Edit', 'free-library')}
+                        </button>
+                        {row.files.length > 1 && (
+                            <button
+                                type="button"
+                                className={linkClass}
+                                aria-label={named(__('Separate the files', 'free-library'))}
+                                disabled={working}
+                                onClick={() => onSplit(row)}
+                            >
+                                {__('Separate the files', 'free-library')}
+                            </button>
+                        )}
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}

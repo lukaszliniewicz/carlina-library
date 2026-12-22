@@ -1,11 +1,12 @@
 /** What the Sources tab says about a source, a folder and a refusal. */
 import { __, _n, sprintf } from '@wordpress/i18n';
-import type { Blocked, Source, SourcesError } from './sourcesClient';
+import type { Blocked, Source } from './sourcesClient';
+import type { SourcesError } from './sourcesTransport';
 
 const locale = () =>
     (typeof document === 'undefined' ? '' : document.documentElement.lang) || undefined;
 
-function inLocale<T>(format: (tag: string | undefined) => T): T {
+export function inLocale<T>(format: (tag: string | undefined) => T): T {
     try {
         return format(locale());
     } catch {
@@ -14,7 +15,7 @@ function inLocale<T>(format: (tag: string | undefined) => T): T {
     }
 }
 
-const count = (value: number): string =>
+export const count = (value: number): string =>
     inLocale((tag) => new Intl.NumberFormat(tag).format(value));
 
 const moment = (value: string): string => {

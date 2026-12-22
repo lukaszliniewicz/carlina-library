@@ -848,6 +848,11 @@ Server folders the library reads. Answers name a folder by its root alias and ne
 | `POST` | `/sources/{uuid}/cancel` | Source managers |
 | `POST` | `/sources/{uuid}/pause` | Source managers |
 | `POST` | `/sources/{uuid}/resume` | Source managers |
+| `GET` | `/source-proposals` | Source managers |
+| `POST` | `/source-proposals/decide` | Source managers |
+| `POST` | `/source-proposals/{uuid}` | Source managers |
+| `POST` | `/source-proposals/merge` | Source managers |
+| `POST` | `/source-proposals/{uuid}/split` | Source managers |
 
 - `GET /sources` answers `{ setup, can_add, roots, refused, sources }`. `setup` is `ready`, `needs_setup`, `needs_upgrade` or `unavailable`; unless it is `ready`, the lists are empty.
 - A source is `{ source_id, label, kind, place: { alias, folder }, enabled, reachable, activity: { state, found, reason }, last_scan, files: { waiting, analysed, unsupported, failed }, proposals: { new_work, known_work, new_version, duplicate_file, deferred, folders_waiting } }`. `activity.state` is `never_scanned`, `scanning` (with `found`), `analysing`, `grouping`, `idle` or `failed` (with `reason`: `stalled` or `scan_stopped`). `last_scan` is `null` or `{ finished_at, files, problems }`. Times are ISO 8601 in UTC.
@@ -857,6 +862,9 @@ Server folders the library reads. Answers name a folder by its root alias and ne
 - `GET /sources/folders?alias=&folder=` answers `{ alias, folder, blocked, parent, folders: [ { name, folder, has_children, blocked } ], more }`, one level, at most 500 folders. `blocked` is `null` or `{ reason, label }` with `reason` `is_source`, `contains_source`, `inside_source` or `nextcloud_data`.
 - Pausing starts no further work. A step that is running, a few seconds of reading files, still finishes.
 - Errors carry a `source_` code with status 400, 403, 404, 409 or 503. Someone who is signed out gets `rest_not_logged_in` (401), and someone without the right `rest_forbidden` (403).
+- `GET /source-proposals?source=&filter=&search=&page=&per_page=` answers `{ total, rows, counts, up_to_id }`. `filter` is `to_review` (default), `in_library`, `copies`, `check`, `skipped` or `all_open`; `counts` has a number for each. A row is `{ id, revision, state, kind, source, folder, title, title_from_file_name, file_title, authors, published, language, isbn, doi, item_type, publisher, series, edited, files, cover, matches, version_of, copy_of, needs_check, ignored }`; `state` is `open` or `deferred`. `folder` is the path within the folder of the source. A match is `{ item_id, title, url, reason }`, or `{ hidden: true, reason }` for an item the person may not see. `version_of` (for `new_version`) is such an item without the reason; `copy_of` is `{ item }` of that form, or `{ name, folder }` of another file, with `source` when it is in another one.
+- `POST /source-proposals/decide` takes `{ action, rows: [{ id, revision }] }` (at most 200) or `{ action, all: { source, filter, search, up_to_id } }`, with `action` `skip`, `ignore` or `restore` (opens a skipped or ignored proposal). It answers `{ done, changed, changed_count, more }`; on `more`, send the same request again.
+- `POST /source-proposals/{uuid}` takes `{ revision, edits }` (`title`, `authors`, `published`, `language`, `isbn`, `doi`, `item_type` (`book` or `article`); `null` takes an edit back, and an empty text or list, except as title, says there is none). `merge` takes `{ rows }` and `split` takes `{ revision }`. All three answer `{ rows }` with the changed rows.
 
 ### Bibliography and document resource
 

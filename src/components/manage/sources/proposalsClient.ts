@@ -1,0 +1,133 @@
+/** The routes for what the scans propose: works that a person takes, skips or corrects. */
+import type { ReviewFilter, ReviewPlace } from './reviewPlace';
+import { createSend, isRecord, type SessionSettings } from './sourcesTransport';
+
+/** An item of the catalogue, or only that there is one, when this person may not see it. */
+export type ItemRef = { item_id: number; title: string; url: string } | { hidden: true };
+type MatchReason = 'isbn' | 'doi' | 'title_author' | 'title';
+export type Match = ItemRef & { reason: MatchReason };
+
+export interface ProposalFile {
+    name: string;
+    format: string;
+    size_bytes: number;
+    /** Why the file could not be read in full, or null. */
+    problem: string | null;
+}
+
+/** The fields a person can correct. */
+export interface ProposalFields {
+    title: string;
+    authors: string[];
+    published: string | null;
+    language: string | null;
+    isbn: string | null;
+    doi: string | null;
+    item_type: 'book' | 'article' | null;
+}
+
+export interface Proposal extends ProposalFields {
+    id: string;
+    /** Sent back with each decision: one about an older state is refused. */
+    revision: number;
+    state: 'open' | 'deferred';
+    kind: 'new_work' | 'known_work' | 'new_version' | 'duplicate_file';
+    source: { id: string; label: string };
+    folder: string;
+    title_from_file_name: boolean;
+    file_title: string;
+    edited: (keyof ProposalFields)[];
+    files: ProposalFile[];
+    cover: boolean;
+    needs_check: boolean;
+    ignored: boolean;
+    matches: Match[];
+    version_of: ItemRef | null;
+    copy_of: { name: string; folder: string; source?: string } | { item: ItemRef } | null;
+}
+
+export interface ProposalsPage {
+    total: number;
+    rows: Proposal[];
+    counts: Record<ReviewFilter, number>;
+    /** The newest work there was: "all of them" leaves out what a scan adds later. */
+    up_to_id: string;
+}
+
+export type ProposalAction = 'skip' | 'ignore' | 'restore';
+/** An empty value says that there is none; null takes an earlier correction back. */
+export type ProposalEdits = Partial<{
+    [Key in keyof ProposalFields]: ProposalFields[Key] | '' | null;
+}>;
+
+interface Decided {
+    done: number;
+    changed_count: number;
+    more: boolean;
+}
+
+export const PER_PAGE = 50;
+
+function isProposal(value: unknown): value is Proposal {
+    return (
+        isRecord(value) &&
+        typeof value.id === 'string' &&
+        typeof value.revision === 'number' &&
+        typeof value.title === 'string' &&
+        typeof value.folder === 'string' &&
+        Array.isArray(value.authors) &&
+        Array.isArray(value.files) &&
+        Array.isArray(value.matches) &&
+        Array.isArray(value.edited)
+    );
+}
+
+const isRows = (value: unknown): value is { rows: Proposal[] } =>
+    isRecord(value) && Array.isArray(value.rows) && value.rows.every(isProposal);
+
+const isPage = (value: unknown): value is ProposalsPage =>
+    isRecord(value) &&
+    typeof value.total === 'number' &&
+    typeof value.up_to_id === 'string' &&
+    isRecord(value.counts) &&
+    isRows(value);
+
+const isDecided = (value: unknown): value is Decided =>
+    isRecord(value) &&
+    typeof value.done === 'number' &&
+    typeof value.changed_count === 'number' &&
+    typeof value.more === 'boolean';
+
+const seen = (rows: Proposal[]) => rows.map(({ id, revision }) => ({ id, revision }));
+
+export function createProposalsClient(settings: SessionSettings) {
+    const send = createSend(settings);
+    return {
+        page: ({ source, filter, q, page }: ReviewPlace) => {
+            const query = new URLSearchParams({
+                source,
+                filter,
+                page: String(page),
+                per_page: String(PER_PAGE),
+            });
+            if (q) query.set('search', q);
+            return send('GET', `source-proposals?${query.toString()}`, isPage);
+        },
+        decide: (action: ProposalAction, rows: Proposal[]) =>
+            send('POST', 'source-proposals/decide', isDecided, { action, rows: seen(rows) }),
+        /** Everything the list holds, on every page. One request may do a part and say so. */
+        decideAll: (action: ProposalAction, { source, filter, q }: ReviewPlace, upToId: string) =>
+            send('POST', 'source-proposals/decide', isDecided, {
+                action,
+                all: { source, filter, search: q, up_to_id: upToId },
+            }),
+        edit: ({ id, revision }: Proposal, edits: ProposalEdits) =>
+            send('POST', `source-proposals/${id}`, isRows, { revision, edits }),
+        merge: (rows: Proposal[]) =>
+            send('POST', 'source-proposals/merge', isRows, { rows: seen(rows) }),
+        split: ({ id, revision }: Proposal) =>
+            send('POST', `source-proposals/${id}/split`, isRows, { revision }),
+    };
+}
+
+export type ProposalsClient = ReturnType<typeof createProposalsClient>;

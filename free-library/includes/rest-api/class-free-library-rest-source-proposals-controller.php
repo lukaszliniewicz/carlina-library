@@ -1,0 +1,644 @@
+<?php
+/**
+ * REST routes for the review list of what source folders hold.
+ *
+ * @package FreeLibrary
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+if ( ! class_exists( 'Free_Library_Source_Service' ) ) {
+	require_once dirname( __DIR__ ) . '/services/class-free-library-source-service.php';
+}
+
+/**
+ * Thin transport over the review store. A match is matched again when it is
+ * shown, and goes through the policy service for the person asking. Answers
+ * name files and folders within their source, never a server path.
+ */
+class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
+
+	/**
+	 * REST API namespace.
+	 *
+	 * @var string
+	 */
+	protected $namespace;
+	/**
+	 * Proposals route base.
+	 *
+	 * @var string
+	 */
+	protected $rest_base = 'source-proposals';
+
+	/**
+	 * Precomposed ports by name. A missing one is composed on first use.
+	 *
+	 * @var array<string,object>
+	 */
+	private $ports;
+
+	/**
+	 * Items read for this request, by id.
+	 *
+	 * @var array<int,object|null>
+	 */
+	private $items = array();
+
+	/**
+	 * Initialize the configured namespace.
+	 *
+	 * @param array<string,object> $ports Keys: service, review_store, proposal_store and matcher.
+	 */
+	public function __construct( array $ports = array() ) {
+		$this->namespace = Free_Library_REST_API::instance()->get_namespace();
+		$this->ports     = $ports;
+	}
+
+	/**
+	 * Register the routes for proposals.
+	 *
+	 * @return void
+	 */
+	public function register_routes() {
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base,
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_proposals' ),
+					'permission_callback' => array( $this, 'manage_permissions_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/decide',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'decide' ),
+					'permission_callback' => array( $this, 'manage_permissions_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/merge',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'merge' ),
+					'permission_callback' => array( $this, 'manage_permissions_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<uuid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'edit' ),
+					'permission_callback' => array( $this, 'manage_permissions_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<uuid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/split',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'split' ),
+					'permission_callback' => array( $this, 'manage_permissions_check' ),
+				),
+			)
+		);
+
+		// Refusals too must stay out of every cache, and they pass no callback.
+		add_filter( 'rest_post_dispatch', array( $this, 'keep_private' ), 10, 3 );
+	}
+
+	/**
+	 * Mark every answer of these routes private.
+	 *
+	 * @param mixed           $response REST response.
+	 * @param WP_REST_Server  $server   Native server.
+	 * @param WP_REST_Request $request  Current request.
+	 * @return mixed
+	 */
+	public function keep_private( $response, $server, $request ) {
+		unset( $server );
+		$base = '/' . $this->namespace . '/' . $this->rest_base;
+		if ( $response instanceof WP_REST_Response && ( $request->get_route() === $base || 0 === strpos( $request->get_route(), $base . '/' ) ) ) {
+			$response->header( 'Cache-Control', 'private, no-store' );
+		}
+		return $response;
+	}
+
+	/**
+	 * Require someone who looks after sources.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return true|WP_Error
+	 */
+	public function manage_permissions_check( $request ) {
+		unset( $request );
+		if ( ! is_user_logged_in() ) {
+			return new WP_Error( 'rest_not_logged_in', __( 'Authentication is required.', 'free-library' ), array( 'status' => 401 ) );
+		}
+		if ( ! free_library_user_can_manage_sources() ) {
+			return new WP_Error( 'rest_forbidden', __( 'You do not have permission to manage sources.', 'free-library' ), array( 'status' => 403 ) );
+		}
+		return true;
+	}
+
+	/**
+	 * One page of the list.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function get_proposals( $request ) {
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		$source = $request->get_param( 'source' );
+		$result = $this->review_store()->list_page(
+			array(
+				'schema_version' => 1,
+				'source_id'      => '' === $source ? null : $source,
+				'filter'         => $request->get_param( 'filter' ) ?? 'to_review',
+				'search'         => $request->get_param( 'search' ) ?? '',
+				'page'           => self::number( $request->get_param( 'page' ) ?? 1 ),
+				'per_page'       => self::number( $request->get_param( 'per_page' ) ?? 50 ),
+			)
+		);
+		if ( 'ok' !== $result['state'] ) {
+			return $this->refusal( $result );
+		}
+		$rows = $this->shown( $result['rows'] );
+		return $rows instanceof WP_Error ? $rows : new WP_REST_Response(
+			array(
+				'total'    => $result['total'],
+				'rows'     => $rows,
+				'counts'   => $result['counts'],
+				'up_to_id' => $result['up_to_id'],
+			),
+			200
+		);
+	}
+
+	/**
+	 * Skip, ignore or restore.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function decide( $request ) {
+		$rows = $request->get_param( 'rows' );
+		$all  = $request->get_param( 'all' );
+		if ( ( null === $rows ) === ( null === $all ) || ( null !== $all && ! is_array( $all ) ) ) {
+			return $this->refusal( array( 'reason_code' => 'invalid_request' ) );
+		}
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		$command = array(
+			'schema_version' => 1,
+			'action'         => $request->get_param( 'action' ),
+			'actor'          => (int) get_current_user_id(),
+		);
+		if ( null !== $rows ) {
+			$command['rows'] = self::store_rows( $rows );
+		} else {
+			$command['all'] = array(
+				'source_id' => '' === ( $all['source'] ?? '' ) ? null : $all['source'],
+				'filter'    => $all['filter'] ?? null,
+				'search'    => $all['search'] ?? '',
+				'up_to_id'  => $all['up_to_id'] ?? null,
+			);
+		}
+		$result = $this->review_store()->decide( $command );
+		if ( 'ok' !== $result['state'] ) {
+			return $this->refusal( $result );
+		}
+		return new WP_REST_Response(
+			array(
+				'done'          => $result['done'],
+				'changed'       => array_map(
+					static function ( array $row ): array {
+						return array( 'id' => $row['proposal_id'] );
+					},
+					$result['changed']
+				),
+				'changed_count' => $result['changed_count'],
+				'more'          => $result['more'],
+			),
+			200
+		);
+	}
+
+	/**
+	 * Correct what is known of one work, and answer with its row in `rows`.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function edit( $request ) {
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		$result = $this->review_store()->edit(
+			array(
+				'schema_version' => 1,
+				'proposal_id'    => (string) $request['uuid'],
+				'revision'       => $request->get_param( 'revision' ),
+				'edits'          => $request->get_param( 'edits' ),
+				'actor'          => (int) get_current_user_id(),
+			)
+		);
+		if ( 'ok' !== $result['state'] ) {
+			return $this->refusal( $result );
+		}
+		$rows = $this->rows_of( array( (string) $request['uuid'] ) );
+		return $this->answer_rows( $rows );
+	}
+
+	/**
+	 * Put several proposals together, and answer with the row that remains.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function merge( $request ) {
+		return $this->answer_rows( $this->arrange( 'merge', self::store_rows( $request->get_param( 'rows' ) ) ) );
+	}
+
+	/**
+	 * Separate the files of one proposal, and answer with the rows.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function split( $request ) {
+		return $this->answer_rows(
+			$this->arrange(
+				'split',
+				array(
+					array(
+						'proposal_id' => (string) $request['uuid'],
+						'revision'    => $request->get_param( 'revision' ),
+					),
+				)
+			)
+		);
+	}
+
+	/**
+	 * Answer with changed rows in the list's form.
+	 *
+	 * @param list<array<string,mixed>>|WP_Error $rows Rows as the screen gets them.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function answer_rows( $rows ) {
+		return $rows instanceof WP_Error ? $rows : new WP_REST_Response( array( 'rows' => $rows ), 200 );
+	}
+
+	/**
+	 * Merge or split, and read what came out.
+	 *
+	 * @param string $action merge or split.
+	 * @param mixed  $rows   Rows as the store takes them.
+	 * @return list<array<string,mixed>>|WP_Error
+	 */
+	private function arrange( string $action, $rows ) {
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		$result = $this->proposal_store()->arrange(
+			array(
+				'schema_version' => 1,
+				'action'         => $action,
+				'actor'          => (int) get_current_user_id(),
+				'rows'           => $rows,
+			),
+			$this->matcher()
+		);
+		return 'ok' === $result['state'] ? $this->rows_of( $result['proposal_ids'] ) : $this->refusal( $result );
+	}
+
+	/**
+	 * Read some proposals as the screen gets them.
+	 *
+	 * @param string[] $proposal_ids Proposal uuids.
+	 * @return list<array<string,mixed>>|WP_Error
+	 */
+	private function rows_of( array $proposal_ids ) {
+		$rows = array();
+		foreach ( array_chunk( $proposal_ids, Free_Library_Source_Review_Store::MAX_PAGE_SIZE ) as $ids ) {
+			$result = $this->review_store()->read(
+				array(
+					'schema_version' => 1,
+					'proposal_ids'   => $ids,
+				)
+			);
+			$shown  = 'ok' === $result['state'] ? $this->shown( $result['rows'] ) : $this->refusal( $result );
+			if ( $shown instanceof WP_Error ) {
+				return $shown;
+			}
+			$rows = array_merge( $rows, $shown );
+		}
+		return $rows;
+	}
+
+	/**
+	 * Turn stored rows into the screen's: edits applied, matched again, and
+	 * nothing of an item that the person may not see.
+	 *
+	 * @param list<array<string,mixed>> $stored Rows of the review store.
+	 * @return list<array<string,mixed>>|WP_Error
+	 */
+	private function shown( array $stored ) {
+		if ( ! $stored ) {
+			return array();
+		}
+		$works   = array_map(
+			static function ( array $row ): array {
+				$payload = $row['payload'];
+				$fields  = array_merge( $payload['fields'], $payload['edits'] ?? array() );
+				// An edited ISBN is one text, where the files may state several.
+				$fields['isbn'] = array_values( array_filter( (array) ( $fields['isbn'] ?? array() ) ) );
+				return array(
+					'fields'     => $fields,
+					'file_title' => $payload['file_title'],
+				);
+			},
+			$stored
+		);
+		$matches = $this->matcher()->match( $works );
+		if ( null === $matches ) {
+			return $this->refusal( array( 'reason_code' => 'transient_failure' ) );
+		}
+		$sources = array_column( $stored, 'source_id' );
+		foreach ( $stored as $row ) {
+			$sources[] = $row['original']['source_id'] ?? $row['source_id'];
+		}
+		$places = $this->service()->places( $sources );
+		$rows   = array();
+		foreach ( $stored as $index => $row ) {
+			$payload = $row['payload'];
+			$fields  = $works[ $index ]['fields'];
+			$edits   = $payload['edits'] ?? array();
+			$text    = static function ( string $key ) use ( $fields ): ?string {
+				$value = (string) ( $fields[ $key ] ?? '' );
+				return '' === $value ? null : $value;
+			};
+			$linked  = 'new_version' === $row['kind'] ? (int) $payload['item_id'] : 0;
+			$found   = array();
+			foreach ( $matches[ $index ] as $match ) {
+				$item = $match['item_id'] === $linked ? null : $this->seen( $match['item_id'] );
+				if ( $item ) {
+					$found[] = $item + array( 'reason' => $match['reason'] );
+				}
+			}
+			$rows[] = array(
+				'id'                   => $row['proposal_id'],
+				'revision'             => $row['revision'],
+				'state'                => $row['state'],
+				'kind'                 => $row['kind'],
+				'source'               => array(
+					'id'    => $row['source_id'],
+					'label' => $places[ $row['source_id'] ]['label'],
+				),
+				'folder'               => self::within( $payload['folder'], $places[ $row['source_id'] ]['folder'] ),
+				'title'                => $fields['title'],
+				'title_from_file_name' => ! isset( $edits['title'] ) && 'file_name' === ( $payload['origins']['title'] ?? null ),
+				'file_title'           => $payload['file_title'],
+				'authors'              => array_column( $fields['authors'] ?? array(), 'name' ),
+				'published'            => $text( 'published' ),
+				'language'             => $text( 'language' ),
+				'isbn'                 => $fields['isbn'][0] ?? null,
+				'doi'                  => $text( 'doi' ),
+				'item_type'            => array_key_exists( 'item_type', $edits ) ? $text( 'item_type' ) : $payload['item_type'],
+				'publisher'            => $text( 'publisher' ),
+				'series'               => $text( 'series' ),
+				'edited'               => array_keys( $edits ),
+				'files'                => array_map(
+					static function ( array $file ): array {
+						return array(
+							'name'       => $file['name'],
+							'format'     => $file['format'],
+							'size_bytes' => $file['size_bytes'],
+							'problem'    => $file['reason_code'],
+						);
+					},
+					$payload['files']
+				),
+				'cover'                => ! empty( $payload['cover'] ),
+				'matches'              => $found,
+				'version_of'           => $linked ? $this->seen( $linked ) : null,
+				'copy_of'              => $this->original( $payload['duplicate_of'] ?? null, $row, $places ),
+				'needs_check'          => $payload['needs_check'],
+				'ignored'              => true === ( $payload['ignored'] ?? null ),
+			);
+		}
+		return $rows;
+	}
+
+	/**
+	 * What a person may see of an item.
+	 *
+	 * @param int $item_id Item.
+	 * @return array<string,mixed>|null Null when there is no such item any more.
+	 */
+	private function seen( int $item_id ): ?array {
+		if ( ! array_key_exists( $item_id, $this->items ) ) {
+			$this->items[ $item_id ] = free_library_get_item_for_permissions( $item_id );
+		}
+		$item = $this->items[ $item_id ];
+		if ( ! $item ) {
+			return null;
+		}
+		if ( true !== ( Free_Library_Policy_Service::decide_item_metadata_view( $item )['allowed'] ?? null ) ) {
+			return array( 'hidden' => true );
+		}
+		return array(
+			'item_id' => $item_id,
+			'title'   => (string) $item->title,
+			'url'     => free_library_get_item_public_url( $item ),
+		);
+	}
+
+	/**
+	 * Say what a copy is a copy of.
+	 *
+	 * @param array<string,mixed>|null $duplicate_of The payload's account of the original.
+	 * @param array<string,mixed>      $row          Stored row of the copy, with its `original`.
+	 * @param array<string,array{label:string|null,folder:string}> $places Sources by uuid.
+	 * @return array<string,mixed>|null
+	 */
+	private function original( ?array $duplicate_of, array $row, array $places ): ?array {
+		if ( null === $duplicate_of ) {
+			return null;
+		}
+		if ( null !== $duplicate_of['item_id'] ) {
+			$item = $this->seen( (int) $duplicate_of['item_id'] );
+			return $item ? array( 'item' => $item ) : null;
+		}
+		if ( null === $row['original'] ) {
+			return null;
+		}
+		$locator = $row['original']['path'];
+		$slash   = strrpos( $locator, '/' );
+		$file    = array(
+			'name'   => false === $slash ? $locator : substr( $locator, $slash + 1 ),
+			'folder' => self::within( false === $slash ? '' : substr( $locator, 0, $slash ), $places[ $row['original']['source_id'] ]['folder'] ),
+		);
+		if ( $row['original']['source_id'] !== $row['source_id'] ) {
+			$file['source'] = $places[ $row['original']['source_id'] ]['label'];
+		}
+		return $file;
+	}
+
+	/**
+	 * The path of a folder within its source, whose own folder the source's name stands for.
+	 *
+	 * @param string $folder Path within the root.
+	 * @param string $source The source's folder within the root.
+	 */
+	private static function within( string $folder, string $source ): string {
+		return '' !== $source && 0 === strpos( $folder . '/', $source . '/' ) ? ltrim( substr( $folder, strlen( $source ) ), '/' ) : $folder;
+	}
+
+	/**
+	 * Rename the rows of a request as the stores take them. Anything else is left for them to refuse.
+	 *
+	 * @param mixed $rows Raw rows with id and revision.
+	 * @return mixed
+	 */
+	private static function store_rows( $rows ) {
+		if ( ! is_array( $rows ) ) {
+			return $rows;
+		}
+		return array_map(
+			static function ( $row ) {
+				return is_array( $row ) ? array(
+					'proposal_id' => $row['id'] ?? null,
+					'revision'    => $row['revision'] ?? null,
+				) : $row;
+			},
+			array_values( $rows )
+		);
+	}
+
+	/**
+	 * A whole number from a query string, or zero, which the store refuses.
+	 *
+	 * @param mixed $value Raw value.
+	 */
+	private static function number( $value ): int {
+		return ( is_int( $value ) || is_string( $value ) ) && 1 === preg_match( '/^[0-9]{1,9}$/D', (string) $value ) ? (int) $value : 0;
+	}
+
+	/**
+	 * Refuse while the source tables are not ready.
+	 *
+	 * @return WP_Error|null
+	 */
+	private function not_ready(): ?WP_Error {
+		return 'ready' === $this->service()->setup()['setup'] ? null : $this->refusal( array( 'reason_code' => 'not_ready' ) );
+	}
+
+	/**
+	 * Turn a store's refusal into a sentence that says what to do.
+	 *
+	 * @param array<string,mixed> $result Store result.
+	 * @return WP_Error
+	 */
+	private function refusal( array $result ): WP_Error {
+		$code    = (string) $result['reason_code'];
+		$status  = 503;
+		$message = __( 'The sources could not be read or changed just now. Try again in a moment; if it goes on, check the server’s error log.', 'free-library' );
+		switch ( $code ) {
+			case 'invalid_request':
+				$status  = 400;
+				$message = __( 'The request is incomplete or a value in it is not valid. Check what you typed.', 'free-library' );
+				break;
+			case 'invalid_isbn':
+				$status  = 400;
+				$message = __( 'This is not a valid ISBN. Check its digits.', 'free-library' );
+				break;
+			case 'invalid_doi':
+				$status  = 400;
+				$message = __( 'This is not a valid DOI. It starts with 10. and has a slash.', 'free-library' );
+				break;
+			case 'payload_too_large':
+				$status  = 400;
+				$message = __( 'This is too much text for one work. Shorten it.', 'free-library' );
+				break;
+			case 'forbidden':
+				$status  = 403;
+				$message = __( 'You do not have permission to manage sources.', 'free-library' );
+				break;
+			case 'not_found':
+				$status  = 404;
+				$message = __( 'This is no longer in the list. Reload the page.', 'free-library' );
+				break;
+			case 'state_conflict':
+			case 'folder_changed':
+				$status  = 409;
+				$message = __( 'This changed while you were looking. Reload the page and try again.', 'free-library' );
+				break;
+			case 'folder_waiting':
+				$status  = 409;
+				$message = __( 'The files of this folder are being read. Try again when the scan has finished.', 'free-library' );
+				break;
+			case 'not_possible':
+				$status  = 409;
+				$message = __( 'These cannot be put together or separated. Put together works of one folder, separate a work with several files, and leave new versions as they are.', 'free-library' );
+				break;
+			case 'not_ready':
+				$message = __( 'The source tables are not ready. Set up sources first.', 'free-library' );
+				break;
+		}
+		return new WP_Error( 'source_' . $code, $message, array( 'status' => $status ) );
+	}
+
+	/** The source service. */
+	private function service(): Free_Library_Source_Service {
+		$this->ports['service'] ??= new Free_Library_Source_Service();
+		return $this->ports['service'];
+	}
+
+	/** The store of what a person reads and decides. */
+	private function review_store(): object {
+		$this->ports['review_store'] ??= Free_Library_Source_Composition::review_store();
+		return $this->ports['review_store'];
+	}
+
+	/** The store of the proposals themselves. */
+	private function proposal_store(): object {
+		$this->ports['proposal_store'] ??= Free_Library_Source_Composition::proposal_store();
+		return $this->ports['proposal_store'];
+	}
+
+	/** The catalogue matcher. */
+	private function matcher(): object {
+		global $wpdb;
+		$this->ports['matcher'] ??= new Free_Library_Catalogue_Work_Matcher( $wpdb, $wpdb->prefix );
+		return $this->ports['matcher'];
+	}
+}

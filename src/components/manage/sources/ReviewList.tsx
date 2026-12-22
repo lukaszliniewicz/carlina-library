@@ -1,0 +1,512 @@
+/**
+ * The works that the scans of one source propose: a page of rows with filters and a
+ * search, all of it in the address, and decisions about one row, several or all of them.
+ */
+import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
+import type { MutableRefObject } from 'react';
+import { Link } from 'react-router-dom';
+import { __, _n, sprintf } from '@wordpress/i18n';
+import { useNotifications } from '../../../contexts/NotificationsContext';
+import FilterChip from '../../ui/FilterChip';
+import { LoadingStatus } from '../../ui/LoadingStatus';
+import SearchField from '../../ui/SearchField';
+import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../../ui/buttonStyles';
+import { ProposalEdit } from './ProposalEdit';
+import { ProposalRow } from './ProposalRow';
+import {
+    PER_PAGE,
+    type Proposal,
+    type ProposalAction,
+    type ProposalEdits,
+    type ProposalsClient,
+    type ProposalsPage,
+} from './proposalsClient';
+import { doneSentence, filterLabel } from './proposalWords';
+import { REVIEW_FILTERS, type ReviewPlace } from './reviewPlace';
+import { count, errorSentence } from './sourceWords';
+
+interface Props {
+    client: ProposalsClient;
+    place: ReviewPlace;
+    /** The name of the source. */
+    label: string;
+    /** An address within this tab, for links. */
+    addressOf: (place: ReviewPlace | null) => string;
+    go: (place: ReviewPlace) => void;
+    leaveGuard?: MutableRefObject<(() => Promise<boolean>) | null> | undefined;
+    onDirtyChange?: ((dirty: boolean) => void) | undefined;
+}
+
+export function ReviewList({
+    client,
+    place,
+    label,
+    addressOf,
+    go,
+    leaveGuard,
+    onDirtyChange,
+}: Props) {
+    const { confirm } = useNotifications();
+    /** The last answer, and which address it answers. */
+    const [list, setList] = useState<(ProposalsPage & { at: string }) | null>(null);
+    const [error, setError] = useState('');
+    const [reading, setReading] = useState(true);
+    const [attempt, setAttempt] = useState(0);
+    const [search, setSearch] = useState(place.q);
+    const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
+    const [everything, setEverything] = useState(false);
+    const [editing, setEditing] = useState<string | null>(null);
+    const [editError, setEditError] = useState('');
+    const [working, setWorking] = useState(false);
+    const [said, setSaid] = useState('');
+    const dirty = useRef(false);
+    /** The way back from an emptied page keeps the sentence about what emptied it. */
+    const redirected = useRef(false);
+    /** Source, filter and search of the page before this one. */
+    const asked = useRef('');
+    const status = useRef<HTMLParagraphElement>(null);
+    const heading = useRef<HTMLHeadingElement>(null);
+    const holder = useRef<HTMLUListElement>(null);
+    const { source, filter, q, page } = place;
+    const at = JSON.stringify([source, filter, q, page]);
+
+    useEffect(() => setSearch(q), [q]);
+    useEffect(() => {
+        let live = true;
+        setReading(true);
+        setError('');
+        client.page({ source, filter, q, page }).then(
+            (answer) => {
+                if (!live) return;
+                setList({ ...answer, at });
+                setReading(false);
+            },
+            (reason: unknown) => {
+                if (!live) return;
+                setError(errorSentence(reason));
+                setReading(false);
+            },
+        );
+        return () => {
+            live = false;
+        };
+    }, [client, source, filter, q, page, at, attempt]);
+    // A page that was turned is read from its top. A filter or a search leaves the reader where they are.
+    useEffect(() => {
+        const answers = JSON.stringify([source, filter, q]);
+        if (!redirected.current && ['', answers].includes(asked.current)) heading.current?.focus();
+        asked.current = answers;
+    }, [source, filter, q, page]);
+    // What was chosen belongs to the page it was chosen on.
+    useEffect(() => {
+        setTicked(new Set());
+        setEverything(false);
+        setEditing(null);
+        if (!redirected.current) setSaid('');
+        redirected.current = false;
+    }, [source, filter, q, page]);
+
+    const onDirty = useCallback(
+        (value: boolean) => {
+            dirty.current = value;
+            onDirtyChange?.(value);
+        },
+        [onDirtyChange],
+    );
+    const mayLeave = useCallback(
+        async () =>
+            !dirty.current ||
+            confirm({
+                message: __('Leave without saving your corrections?', 'free-library'),
+                confirmLabel: __('Discard them', 'free-library'),
+            }),
+        [confirm],
+    );
+    useEffect(() => {
+        if (!leaveGuard) return undefined;
+        leaveGuard.current = mayLeave;
+        return () => {
+            leaveGuard.current = null;
+        };
+    }, [leaveGuard, mayLeave]);
+
+    const rows = list?.rows ?? [];
+    const total = list?.total ?? 0;
+    const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+    // Deciding everything on the last page leaves nothing there.
+    const beyond = list?.at === at && page > pages;
+    // The rows of the address before this one stay in sight, out of use, until the answer comes.
+    const busy = working || (list !== null && list.at !== at);
+    useEffect(() => {
+        if (!beyond) return;
+        redirected.current = true;
+        go({ source, filter, q, page: pages });
+    }, [beyond, go, source, filter, q, pages]);
+
+    const chosen = rows.filter((row) => ticked.has(row.id));
+    const wholePage = rows.length > 0 && chosen.length === rows.length;
+    const number = everything ? total : chosen.length;
+    const oneFolder =
+        !everything &&
+        chosen.length > 1 &&
+        chosen.every((row) => row.state === 'open' && row.folder === chosen[0]?.folder);
+
+    const visit = async (next: ReviewPlace) => {
+        if (await mayLeave()) go(next);
+    };
+    const tick = (row: Proposal) =>
+        setTicked((before) => {
+            const next = new Set(before);
+            if (!next.delete(row.id)) next.add(row.id);
+            return next;
+        });
+    const clear = () => {
+        setTicked(new Set());
+        setEverything(false);
+    };
+    const tell = (sentence: string) => {
+        setSaid(sentence);
+        window.requestAnimationFrame(() => status.current?.focus());
+    };
+
+    /** Do something to rows, then show the list as it is now. */
+    const work = async (task: () => Promise<string>) => {
+        // The work being corrected may be among them, and its row is about to be replaced.
+        if (!(await mayLeave())) return;
+        setEditing(null);
+        setWorking(true);
+        try {
+            tell(await task());
+        } catch (reason) {
+            tell(errorSentence(reason));
+        } finally {
+            clear();
+            setWorking(false);
+            setAttempt((value) => value + 1);
+        }
+    };
+
+    const decide = (action: ProposalAction) =>
+        work(async () => {
+            if (!list) return '';
+            if (!everything) {
+                const answer = await client.decide(action, chosen);
+                return doneSentence(action, answer.done, answer.changed_count);
+            }
+            let done = 0;
+            let changed = 0;
+            let more = true;
+            while (more) {
+                const answer = await client.decideAll(action, place, list.up_to_id);
+                done += answer.done;
+                changed = answer.changed_count;
+                // An answer that took nothing would repeat itself for ever.
+                more = answer.more && answer.done > 0;
+                if (more) setSaid(doneSentence(action, done, 0));
+            }
+            return doneSentence(action, done, changed);
+        });
+
+    const closeEdit = (id: string) => {
+        setEditing(null);
+        setEditError('');
+        window.requestAnimationFrame(() =>
+            holder.current?.querySelector<HTMLElement>(`#fl-edit-${id}`)?.focus(),
+        );
+    };
+    const save = async (row: Proposal, edits: ProposalEdits) => {
+        setWorking(true);
+        setEditError('');
+        try {
+            const answer = await client.edit(row, edits);
+            const saved = answer.rows.find((each) => each.id === row.id);
+            setList(
+                (before) =>
+                    before && {
+                        ...before,
+                        rows: before.rows.map((each) => (each.id === row.id && saved) || each),
+                    },
+            );
+            closeEdit(row.id);
+        } catch (reason) {
+            setEditError(errorSentence(reason));
+        } finally {
+            setWorking(false);
+        }
+    };
+
+    const action = (name: ProposalAction, text: string, className: string) => (
+        <button
+            type="button"
+            className={className}
+            disabled={working}
+            onClick={() => void decide(name)}
+        >
+            {text}
+        </button>
+    );
+
+    return (
+        <section aria-labelledby="fl-review-works">
+            <Link to={addressOf(null)} className="text-sm font-bold fl-text-link">
+                {__('All sources', 'free-library')}
+            </Link>
+            <h2
+                id="fl-review-works"
+                ref={heading}
+                tabIndex={-1}
+                className="m-0 mt-2 scroll-mt-20 text-xl font-bold break-words fl-text-text"
+            >
+                {label}
+            </h2>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+                <div
+                    role="group"
+                    aria-label={__('Show', 'free-library')}
+                    className="flex flex-wrap gap-2"
+                >
+                    {REVIEW_FILTERS.map((each) => (
+                        <FilterChip
+                            key={each}
+                            pressed={filter === each}
+                            count={list?.counts[each]}
+                            onClick={() => void visit({ source, filter: each, q, page: 1 })}
+                        >
+                            {filterLabel(each)}
+                        </FilterChip>
+                    ))}
+                </div>
+                <form
+                    role="search"
+                    className="flex max-w-md flex-1 basis-72 items-center gap-2"
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        void visit({ source, filter, q: search.trim(), page: 1 });
+                    }}
+                >
+                    <SearchField
+                        type="search"
+                        maxLength={100}
+                        value={search}
+                        aria-label={__('Search titles, authors and files', 'free-library')}
+                        placeholder={__('Title, author or file', 'free-library')}
+                        shellClassName="min-w-0 flex-1"
+                        inputClassName="rounded-md border px-3 py-2 text-sm fl-border-control-border fl-bg-surface fl-text-text"
+                        onChange={(event) => setSearch(event.target.value)}
+                    />
+                    <button type="submit" className={secondaryButtonClass}>
+                        {__('Search', 'free-library')}
+                    </button>
+                </form>
+            </div>
+
+            <p
+                ref={status}
+                role="status"
+                tabIndex={-1}
+                className={`m-0 text-sm fl-text-text ${said ? 'mt-4' : ''}`}
+            >
+                {said}
+            </p>
+            {error && (
+                <p role="alert" className="m-0 mt-4 text-sm fl-text-danger">
+                    {error}{' '}
+                    <button
+                        type="button"
+                        className="font-bold underline"
+                        onClick={() => setAttempt((value) => value + 1)}
+                    >
+                        {__('Try again', 'free-library')}
+                    </button>
+                </p>
+            )}
+            {!list && !error && <LoadingStatus label={__('Loading works…', 'free-library')} />}
+            {list && !error && !rows.length && !beyond && (
+                <p className="m-0 mt-6 text-sm fl-text-muted">
+                    {q
+                        ? __('Nothing here matches your search.', 'free-library')
+                        : filter === 'to_review'
+                          ? __('Nothing left to review.', 'free-library')
+                          : __('Nothing here.', 'free-library')}
+                </p>
+            )}
+
+            {rows.length > 0 && !error && (
+                <>
+                    <div className="mt-4 flex min-h-[44px] flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+                        <label
+                            htmlFor="fl-tick-page"
+                            className="inline-flex cursor-pointer items-center gap-3 fl-text-text"
+                        >
+                            <input
+                                id="fl-tick-page"
+                                type="checkbox"
+                                checked={wholePage || everything}
+                                disabled={busy}
+                                onChange={() =>
+                                    wholePage || everything
+                                        ? clear()
+                                        : setTicked(new Set(rows.map((row) => row.id)))
+                                }
+                            />
+                            {sprintf(
+                                /* translators: %s: number of works. */
+                                _n(
+                                    'Select the %s work on this page',
+                                    'Select the %s works on this page',
+                                    rows.length,
+                                    'free-library',
+                                ),
+                                count(rows.length),
+                            )}
+                        </label>
+                        {wholePage && !everything && total > rows.length && (
+                            <button
+                                type="button"
+                                className="font-bold fl-text-link"
+                                disabled={working}
+                                onClick={() => setEverything(true)}
+                            >
+                                {sprintf(
+                                    /* translators: %s: number of works. */
+                                    __('Select all %s in this list', 'free-library'),
+                                    count(total),
+                                )}
+                            </button>
+                        )}
+                    </div>
+                    <ul
+                        ref={holder}
+                        aria-busy={reading || working}
+                        className={`${list?.at === at ? '' : 'opacity-60 '}m-0 list-none divide-y divide-fl-border-border border-y p-0 fl-border-border`}
+                    >
+                        {rows.map((row) => (
+                            <li key={row.id} className="py-4">
+                                {editing === row.id ? (
+                                    <ProposalEdit
+                                        row={row}
+                                        saving={working}
+                                        error={editError}
+                                        onDirty={onDirty}
+                                        onSave={(edits) => void save(row, edits)}
+                                        onClose={() =>
+                                            void mayLeave().then((yes) => yes && closeEdit(row.id))
+                                        }
+                                    />
+                                ) : (
+                                    <ProposalRow
+                                        row={row}
+                                        ticked={ticked.has(row.id)}
+                                        locked={everything}
+                                        working={busy}
+                                        onTick={tick}
+                                        onEdit={() =>
+                                            void mayLeave().then((yes) => {
+                                                if (!yes) return;
+                                                setEditError('');
+                                                setEditing(row.id);
+                                            })
+                                        }
+                                        onSplit={() =>
+                                            void work(async () => {
+                                                await client.split(row);
+                                                return __(
+                                                    'Each file is a work of its own now.',
+                                                    'free-library',
+                                                );
+                                            })
+                                        }
+                                    />
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            )}
+
+            {number > 0 && (
+                <div
+                    role="region"
+                    aria-label={__('Selected works', 'free-library')}
+                    className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t py-3 fl-border-border fl-bg-surface"
+                >
+                    <p aria-live="polite" className="m-0 me-2 text-sm font-bold fl-text-text">
+                        {sprintf(
+                            /* translators: %s: number of works. */
+                            _n('%s selected', '%s selected', number, 'free-library'),
+                            count(number),
+                        )}
+                    </p>
+                    {filter === 'skipped' ? (
+                        action('restore', __('Put back', 'free-library'), primaryButtonClass)
+                    ) : (
+                        <>
+                            {action('skip', __('Skip', 'free-library'), secondaryButtonClass)}
+                            {action(
+                                'ignore',
+                                __('Always ignore', 'free-library'),
+                                secondaryButtonClass,
+                            )}
+                        </>
+                    )}
+                    {oneFolder && (
+                        <button
+                            type="button"
+                            className={secondaryButtonClass}
+                            disabled={working}
+                            onClick={() =>
+                                void work(async () => {
+                                    await client.merge(chosen);
+                                    return __('They are one work now.', 'free-library');
+                                })
+                            }
+                        >
+                            {__('Put together', 'free-library')}
+                        </button>
+                    )}
+                    <button
+                        type="button"
+                        className={quietButtonClass}
+                        disabled={working}
+                        onClick={clear}
+                    >
+                        {__('Clear', 'free-library')}
+                    </button>
+                </div>
+            )}
+
+            {pages > 1 && !beyond && (
+                <nav
+                    aria-label={__('Pages', 'free-library')}
+                    className="mt-5 flex items-center gap-5 text-sm"
+                >
+                    {page > 1 && (
+                        <Link
+                            to={addressOf({ source, filter, q, page: page - 1 })}
+                            className="font-bold fl-text-link"
+                        >
+                            {__('Previous', 'free-library')}
+                        </Link>
+                    )}
+                    <span className="fl-text-muted">
+                        {sprintf(
+                            /* translators: 1: page number, 2: number of pages. */
+                            __('Page %1$s of %2$s', 'free-library'),
+                            count(page),
+                            count(pages),
+                        )}
+                    </span>
+                    {page < pages && (
+                        <Link
+                            to={addressOf({ source, filter, q, page: page + 1 })}
+                            className="font-bold fl-text-link"
+                        >
+                            {__('Next', 'free-library')}
+                        </Link>
+                    )}
+                </nav>
+            )}
+        </section>
+    );
+}

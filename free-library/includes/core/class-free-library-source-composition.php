@@ -218,6 +218,31 @@ final class Free_Library_Source_Composition {
 	}
 
 	/**
+	 * Compose the store of the review list when the database port is present.
+	 *
+	 * @return Free_Library_Source_Review_Store|null
+	 */
+	public static function review_store(): ?Free_Library_Source_Review_Store {
+		global $wpdb;
+		if ( ! is_object( $wpdb ) || ! isset( $wpdb->prefix ) || ! is_string( $wpdb->prefix ) || '' === $wpdb->prefix ) {
+			return null;
+		}
+		if ( ! class_exists( 'Free_Library_Source_Review_Store', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-review-store.php';
+		}
+		if ( ! class_exists( 'Free_Library_Source_Boundary_Migration', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-boundary-migration.php';
+		}
+		return new Free_Library_Source_Review_Store(
+			$wpdb,
+			$wpdb->prefix,
+			static function (): array {
+				return Free_Library_Source_Boundary_Migration::verify_for_worker();
+			}
+		);
+	}
+
+	/**
 	 * Compose the analysis job handler with the supplied enqueue port.
 	 *
 	 * @param callable $enqueue             Callable enqueueing the next durable job command.

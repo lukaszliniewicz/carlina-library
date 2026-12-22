@@ -17525,3 +17525,276 @@ msgstr ""
 #: src/components/manage/SourcesManager.tsx:72
 msgid "Its settings cannot be read."
 msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:557
+msgid "The request is incomplete or a value in it is not valid. Check what you typed."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:561
+msgid "This is not a valid ISBN. Check its digits."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:565
+msgid "This is not a valid DOI. It starts with 10. and has a slash."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:569
+msgid "This is too much text for one work. Shorten it."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:577
+msgid "This is no longer in the list. Reload the page."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:582
+msgid "This changed while you were looking. Reload the page and try again."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:586
+msgid "The files of this folder are being read. Try again when the scan has finished."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:590
+msgid "These cannot be put together or separated. Put together works of one folder, separate a work with several files, and leave new versions as they are."
+msgstr ""
+
+#: src/components/manage/sources/ProposalEdit.tsx:105
+msgid "Correct the details"
+msgstr ""
+
+#: src/components/manage/sources/ProposalEdit.tsx:133
+msgid "Use the file name:"
+msgstr ""
+
+#: src/components/manage/sources/ProposalEdit.tsx:139
+msgid "Authors, one on each line"
+msgstr ""
+
+#: src/components/manage/sources/ProposalEdit.tsx:180
+#: src/components/manage/sources/ProposalEdit.tsx:198
+msgid "Not known"
+msgstr ""
+
+#: src/components/manage/sources/ProposalEdit.tsx:236
+msgid "Go back to what the files say"
+msgstr ""
+
+#. translators: 1: files such as "EPUB 1.2 MB and PDF 8.4 MB", 2: folder.
+#: src/components/manage/sources/ProposalRow.tsx:76
+#, js-format
+msgid "%1$s in %2$s"
+msgstr ""
+
+#: src/components/manage/sources/ProposalRow.tsx:102
+#: src/components/manage/sources/ProposalRow.tsx:106
+msgid "Separate the files"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:11
+msgid "To review"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:12
+msgid "Perhaps in the Library"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:13
+msgid "Copies"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:14
+msgid "Worth a look"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:15
+msgid "Skipped"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:49
+msgid "an item you may not open"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:53
+msgid "(opens in a new tab)"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:60
+msgid "Perhaps in the Library, same ISBN:"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:61
+msgid "Perhaps in the Library, same DOI:"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:62
+msgid "Perhaps in the Library, same title and author:"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:63
+msgid "Something in the Library has this title:"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:74
+msgid "Another file for"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:83
+msgid "The same file belongs to"
+msgstr ""
+
+#. translators: 1: file name, 2: folder.
+#: src/components/manage/sources/proposalWords.tsx:93
+#, js-format
+msgid "The same file as %1$s in %2$s"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:111
+msgid "Title taken from the file name"
+msgstr ""
+
+#. translators: %s: file format such as PDF.
+#: src/components/manage/sources/proposalWords.tsx:119
+#, js-format
+msgid "The %s could not be read in full"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:123
+msgid "Always ignored"
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/proposalWords.tsx:133
+#, js-format
+msgid "%s work skipped."
+msgid_plural "%s works skipped."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/proposalWords.tsx:136
+#, js-format
+msgid "%s work will be ignored from now on."
+msgid_plural "%s works will be ignored from now on."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/proposalWords.tsx:144
+#, js-format
+msgid "%s work put back."
+msgid_plural "%s works put back."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/proposalWords.tsx:150
+#, js-format
+msgid "%s had changed in the meantime and was left as it is."
+msgid_plural "%s had changed in the meantime and were left as they are."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: src/components/manage/sources/ReviewList.tsx:111
+msgid "Leave without saving your corrections?"
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:112
+msgid "Discard them"
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:241
+msgid "All sources"
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:281
+msgid "Search titles, authors and files"
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:282
+msgid "Title, author or file"
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:313
+msgid "Loading works…"
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:317
+msgid "Nothing here matches your search."
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:319
+msgid "Nothing left to review."
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:320
+msgid "Nothing here."
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/ReviewList.tsx:344
+#, js-format
+msgid "Select the %s work on this page"
+msgid_plural "Select the %s works on this page"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/ReviewList.tsx:362
+#, js-format
+msgid "Select all %s in this list"
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:403
+msgid "Each file is a work of its own now."
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:420
+msgid "Selected works"
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/ReviewList.tsx:426
+#, js-format
+msgid "%s selected"
+msgid_plural "%s selected"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: src/components/manage/sources/ReviewList.tsx:431
+msgid "Put back"
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:434
+msgid "Skip"
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:437
+msgid "Always ignore"
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:450
+msgid "They are one work now."
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:454
+msgid "Put together"
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:463
+msgid "Clear"
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/SourcesManager.tsx:101
+#, js-format
+msgid "Review %s work"
+msgid_plural "Review %s works"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""

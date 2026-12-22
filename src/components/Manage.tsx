@@ -13,6 +13,7 @@ import Icon from './Icon';
 import { useNotifications } from '../contexts/NotificationsContext';
 import { SINGLE } from './manage/reviewWording';
 import { REVIEW_KEYS } from './manage/translations/reviewRoute';
+import { SOURCES_KEYS } from './manage/sources/reviewPlace';
 import { useLeaveGuard } from '../hooks/useLeaveGuard';
 
 const LibrarySettings = lazy(() => import('./manage/LibrarySettings'));
@@ -26,10 +27,11 @@ const Manage = () => {
     const activeTab = params.get('tab') || 'moderation';
     const [settingsDirty, setSettingsDirty] = useState(false);
     const [showHighlights, setShowHighlights] = useState(false);
-    // Set by the Translations tab: whether it may be left, asking first about unsaved corrections.
-    const translationsLeave = useRef<(() => Promise<boolean>) | null>(null);
-    // Whether the Translations tab holds unsaved corrections, so the leave guard arms only then.
-    const [translationsDirty, setTranslationsDirty] = useState(false);
+    // Set by the Translations and Sources tabs: whether they may be left, asking first about
+    // unsaved corrections.
+    const screenLeave = useRef<(() => Promise<boolean>) | null>(null);
+    // Whether one of them holds unsaved corrections, so the leave guard arms only then.
+    const [screenDirty, setScreenDirty] = useState(false);
     const { confirm } = useNotifications();
     const settings = useSettings();
     const isEditorOrAdmin = settings?.is_editor_or_admin;
@@ -94,13 +96,10 @@ const Manage = () => {
             }))
         )
             return false;
-        if (translationsLeave.current && !(await translationsLeave.current())) return false;
+        if (screenLeave.current && !(await screenLeave.current())) return false;
         return true;
     }, [confirm, settingsDirty]);
-    useLeaveGuard(
-        confirmLeave,
-        settingsDirty || (selectedTab === 'translations' && translationsDirty),
-    );
+    useLeaveGuard(confirmLeave, settingsDirty || screenDirty);
 
     // In a narrow column the bar scrolls sideways, and an address can name a tab beyond its edge.
     const tabBar = useRef<HTMLElement>(null);
@@ -129,8 +128,8 @@ const Manage = () => {
         if (!(await confirmLeave())) return;
         setParams((previous) => {
             const next = new URLSearchParams(previous);
-            // The Translations tab's own views do not follow the person to another tab.
-            for (const key of REVIEW_KEYS) next.delete(key);
+            // A tab's own views do not follow the person to another tab.
+            for (const key of [...REVIEW_KEYS, ...SOURCES_KEYS]) next.delete(key);
             next.set('tab', tab);
             return next;
         });
@@ -214,15 +213,15 @@ const Manage = () => {
 
                 {selectedTab === 'sources' && canManageSources && (
                     <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
-                        <SourcesManager />
+                        <SourcesManager leaveGuard={screenLeave} onDirtyChange={setScreenDirty} />
                     </Suspense>
                 )}
 
                 {selectedTab === 'translations' && canReviewTranslations && (
                     <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
                         <TranslationsManager
-                            leaveGuard={translationsLeave}
-                            onDirtyChange={setTranslationsDirty}
+                            leaveGuard={screenLeave}
+                            onDirtyChange={setScreenDirty}
                         />
                     </Suspense>
                 )}

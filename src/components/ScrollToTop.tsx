@@ -103,6 +103,9 @@ const focusStillAtNavigation = (
 const ScrollToTop = () => {
     const { pathname, search } = useLocation();
     const navigationType = useNavigationType();
+    // Read, not watched: a new filter on the same page is no new page, whatever kind of navigation it is.
+    const latestType = useRef(navigationType);
+    latestType.current = navigationType;
     const page = new URLSearchParams(search).get('fl_page');
     const anchorRef = useRef<HTMLSpanElement>(null);
     const mounted = useRef(false);
@@ -118,7 +121,7 @@ const ScrollToTop = () => {
         const scope = readScope(anchorRef.current);
         if (!scope) return;
         // Instant scroll to top on route change
-        if (navigationType !== 'POP') window.scrollTo(0, 0);
+        if (latestType.current !== 'POP') window.scrollTo(0, 0);
         if (!mounted.current) {
             mounted.current = true;
             return;
@@ -216,7 +219,7 @@ const ScrollToTop = () => {
         }
 
         return stopWatching;
-    }, [pathname, page, navigationType]);
+    }, [pathname, page]);
 
     return <span ref={anchorRef} hidden aria-hidden="true" />;
 };

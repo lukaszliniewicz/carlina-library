@@ -27,6 +27,9 @@ if ( ! class_exists( 'Free_Library_Source_Object_Analysis_Store', false ) ) {
 if ( ! class_exists( 'Free_Library_Source_Work_Grouper', false ) ) {
 	require_once __DIR__ . '/class-free-library-source-work-grouper.php';
 }
+if ( ! class_exists( 'Free_Library_Source_Work_Payload', false ) ) {
+	require_once __DIR__ . '/class-free-library-source-work-payload.php';
+}
 
 /**
  * Persist the proposals of source folders with the files they are made of.
@@ -42,6 +45,12 @@ final class Free_Library_Source_Proposal_Store {
 	const MAX_COUNT             = 9007199254740991;
 	const MAX_PAGE_SIZE         = 100;
 	const FLAG_CHUNK            = 500;
+	const MAX_MERGED            = 100;
+
+	/**
+	 * How a payload says that its files are ignored. Inside a text the quotes would be escaped.
+	 */
+	const IGNORED = '"ignored":true';
 
 	/**
 	 * Kinds a work may be saved as.
@@ -158,7 +167,9 @@ final class Free_Library_Source_Proposal_Store {
 		$formats                 = implode( ', ', array_fill( 0, count( Free_Library_Source_Work_Grouper::BOOK_FORMATS ), '%s' ) );
 		list( $joins, $is_twin ) = self::twin_rule( $tables );
 		$proposed                = "FROM {$tables['proposals']} p INNER JOIN {$tables['members']} m ON m.proposal_id = p.id INNER JOIN {$tables['analyses']} a ON a.source_object_id = m.source_object_id";
-		$current                 = "p.source_id = %d AND p.proposal_state IN ( 'open', 'deferred' ) AND a.source_id = %d";
+		// An ignored proposal keeps what was known of its files until a person takes it back.
+		$kept    = "INSTR( p.payload, '" . self::IGNORED . "' ) = 0";
+		$current = "p.source_id = %d AND p.proposal_state IN ( 'open', 'deferred' ) AND {$kept} AND a.source_id = %d";
 		// The original as the payload names it. A quote inside a title is escaped there, so only the key itself matches.
 		$tail  = "SUBSTR( p.payload, INSTR( p.payload, '\"duplicate_of\":{' ) )";
 		$named = "SUBSTR( {$tail}, INSTR( {$tail}, '\"object_uuid\":\"' ) + 15, 36 )";
@@ -180,7 +191,7 @@ final class Free_Library_Source_Proposal_Store {
 			),
 			// A copy whose named original is gone or has changed, though another one is left.
 			array(
-				"SELECT DISTINCT f.folder_fingerprint FROM {$tables['proposals']} p INNER JOIN {$tables['members']} n ON n.proposal_id = p.id INNER JOIN {$tables['analyses']} f ON f.source_object_id = n.source_object_id WHERE p.source_id = %d AND p.proposal_state IN ( 'open', 'deferred' ) AND f.source_id = %d AND p.proposal_kind = 'duplicate_file' AND NOT EXISTS (SELECT 1 FROM {$tables['members']} m INNER JOIN {$tables['analyses']} a ON a.source_object_id = m.source_object_id INNER JOIN {$tables['analyses']} b ON b.full_hash = a.full_hash {$joins} WHERE m.proposal_id = p.id AND m.object_role = 'file' AND {$is_twin} AND ( v.item_id > 0 OR b.source_object_id < a.source_object_id ) AND t.object_uuid = {$named})",
+				"SELECT DISTINCT f.folder_fingerprint FROM {$tables['proposals']} p INNER JOIN {$tables['members']} n ON n.proposal_id = p.id INNER JOIN {$tables['analyses']} f ON f.source_object_id = n.source_object_id WHERE p.source_id = %d AND p.proposal_state IN ( 'open', 'deferred' ) AND {$kept} AND f.source_id = %d AND p.proposal_kind = 'duplicate_file' AND NOT EXISTS (SELECT 1 FROM {$tables['members']} m INNER JOIN {$tables['analyses']} a ON a.source_object_id = m.source_object_id INNER JOIN {$tables['analyses']} b ON b.full_hash = a.full_hash {$joins} WHERE m.proposal_id = p.id AND m.object_role = 'file' AND {$is_twin} AND ( v.item_id > 0 OR b.source_object_id < a.source_object_id ) AND t.object_uuid = {$named})",
 				array( $source_id, $source_id, $version ),
 			),
 		);
@@ -278,6 +289,208 @@ final class Free_Library_Source_Proposal_Store {
 		} catch ( Throwable $exception ) {
 			return $this->abort( 'transient_failure', 'unavailable' );
 		}
+	}
+
+	/**
+	 * Save a person's arrangement of open proposals: `merge` makes one of several
+	 * of a folder, `split` one of each book file of one.
+	 *
+	 * The oldest proposal goes on, with its edits, and what was edited only in a
+	 * proposal it takes in is kept too. The works are made by the
+	 * grouper and matched as a scan makes them, and are `manual`, so that later
+	 * scans leave them so. The request has exactly these keys: schema_version,
+	 * action, actor and rows, each with proposal_id and the revision the person saw.
+	 *
+	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
+	 * @param object                 $matcher Catalogue work matcher.
+	 * @return array<string,mixed> With `proposal_ids`, the proposals that came out.
+	 */
+	public function arrange( array $request, object $matcher ): array {
+		if ( ! self::exact_keys( $request, array( 'schema_version', 'action', 'actor', 'rows' ) ) || self::SCHEMA_VERSION !== $request['schema_version'] || ! in_array( $request['action'], array( 'merge', 'split' ), true ) || ! is_array( $request['rows'] ) || count( $request['rows'] ) > self::MAX_MERGED || ! self::valid_positive_input( $request['actor'] ) ) {
+			return self::failure( 'invalid_request' );
+		}
+		if ( ! $this->may( (int) $request['actor'] ) ) {
+			return self::failure( 'forbidden' );
+		}
+		$revisions = array();
+		foreach ( $request['rows'] as $row ) {
+			if ( ! is_array( $row ) || ! self::exact_keys( $row, array( 'proposal_id', 'revision' ) ) || ! self::valid_uuid( $row['proposal_id'] ) || ! self::valid_positive_input( $row['revision'] ) ) {
+				return self::failure( 'invalid_request' );
+			}
+			$revisions[ $row['proposal_id'] ] = (int) $row['revision'];
+		}
+		if ( count( $revisions ) !== count( $request['rows'] ) || ( 'split' === $request['action'] ? 1 !== count( $revisions ) : count( $revisions ) < 2 ) ) {
+			return self::failure( 'invalid_request' );
+		}
+		$timestamp = $this->now();
+		if ( null === $timestamp ) {
+			return self::failure( 'invalid_request' );
+		}
+		$failure = $this->schema_ready();
+		$tables  = $this->tables();
+		if ( null !== $failure || null === $tables ) {
+			return $failure ?? self::failure( 'invalid_request' );
+		}
+		// Names the folder to lock. Read before the transaction, so that the locking read is its first.
+		$placeholders = implode( ', ', array_fill( 0, count( $revisions ), '%s' ) );
+		$found        = $this->rows( "SELECT id, proposal_uuid, source_id, payload, first_scan_id, last_scan_id FROM {$tables['proposals']} WHERE proposal_uuid IN ( {$placeholders} ) ORDER BY id ASC", array_keys( $revisions ) );
+		if ( null === $found ) {
+			return self::failure( 'transient_failure', 'unavailable' );
+		}
+		if ( count( $found ) !== count( $revisions ) ) {
+			return self::failure( 'not_found' );
+		}
+		$places = array();
+		foreach ( $found as $row ) {
+			$payload = json_decode( (string) $row['payload'], true );
+			$places[ $row['source_id'] . '/' . hash( 'sha256', (string) ( $payload['folder'] ?? '' ) ) ] = true;
+		}
+		if ( count( $places ) > 1 ) {
+			return self::failure( 'not_possible', 'conflict' );
+		}
+		list( $source_id, $fingerprint ) = explode( '/', (string) array_key_first( $places ) );
+		if ( ! $this->begin_transaction() ) {
+			return self::failure( 'transient_failure', 'unavailable' );
+		}
+		try {
+			$result = $this->write_arrangement( $tables, (int) $source_id, $fingerprint, $request['action'], $found, $revisions, $matcher, $timestamp );
+			if ( isset( $result['failure'] ) ) {
+				return $this->abort( $result['failure']['reason_code'], $result['failure']['state'] );
+			}
+			if ( ! $this->commit() ) {
+				return $this->rollback_unconfirmed ? self::failure( 'rollback_unconfirmed', 'unavailable' ) : self::failure( 'transient_failure', 'unavailable' );
+			}
+			return self::success( $result );
+		} catch ( Throwable $exception ) {
+			return $this->abort( 'transient_failure', 'unavailable' );
+		}
+	}
+
+	/**
+	 * Do the writes of arrange inside its transaction.
+	 *
+	 * @param array<string,string> $tables Constructed canonical table mappings.
+	 * @param int                  $source_id Source identity.
+	 * @param string               $fingerprint Folder fingerprint.
+	 * @param string               $action merge or split.
+	 * @param array<int,RawRecord> $found The proposals, oldest first.
+	 * @param array<string,int>    $revisions Revision the person saw, by proposal uuid.
+	 * @param object               $matcher Catalogue work matcher.
+	 * @param string               $timestamp Write time.
+	 * @return array<string,mixed> With `proposal_ids`, or `failure` to abort.
+	 */
+	private function write_arrangement( array $tables, int $source_id, string $fingerprint, string $action, array $found, array $revisions, object $matcher, string $timestamp ): array {
+		$unavailable = array( 'failure' => self::failure( 'transient_failure', 'unavailable' ) );
+		$folder      = $this->read_folder( $tables, $source_id, $fingerprint, true );
+		if ( isset( $folder['failure'] ) ) {
+			return $folder;
+		}
+		$uuids   = array_flip( $folder['object_ids'] );
+		$members = array();
+		$edits   = array();
+		foreach ( $found as $row ) {
+			$proposal = $folder['proposals'][ (int) $row['id'] ] ?? null;
+			if ( null === $proposal || 'open' !== $proposal['state'] || $revisions[ $row['proposal_uuid'] ] !== $proposal['revision'] ) {
+				return array( 'failure' => self::failure( 'state_conflict', 'conflict' ) );
+			}
+			// The item a new version belongs to comes from a linked file, which no arrangement holds.
+			if ( 'new_version' === $proposal['kind'] ) {
+				return array( 'failure' => self::failure( 'not_possible', 'conflict' ) );
+			}
+			if ( array_diff( $proposal['files'], array_keys( $uuids ) ) ) {
+				return array( 'failure' => self::failure( 'folder_changed', 'conflict' ) );
+			}
+			$edits += $proposal['edits'];
+			foreach ( $proposal['files'] as $object_id ) {
+				$members[] = $uuids[ $object_id ];
+			}
+		}
+		$keeper = (int) $found[0]['id'];
+		if ( 'split' === $action && count( $members ) < 2 ) {
+			return array( 'failure' => self::failure( 'not_possible', 'conflict' ) );
+		}
+		if ( 'split' === $action ) {
+			// The files stand in the order the payload lists them, which decides which one goes on.
+			$listed  = json_decode( (string) $found[0]['payload'], true );
+			$members = array_values( array_intersect( array_column( $listed['files'] ?? array(), 'object_uuid' ), $members ) );
+		}
+		$wanted = 'merge' === $action ? array( $members ) : array_chunk( $members, 1 );
+		$groups = array_filter(
+			$folder['fixed_groups'],
+			static function ( array $group ) use ( $members ): bool {
+				return ! array_intersect( $group, $members );
+			}
+		);
+		$works  = array();
+		foreach ( Free_Library_Source_Work_Grouper::group( $folder['files'], array_merge( $groups, $wanted ), $folder['linked_items'] ) as $work ) {
+			foreach ( $wanted as $index => $group ) {
+				if ( array_intersect( array_column( $work['files'], 'object_uuid' ), $group ) ) {
+					$works[ $index ] = $work;
+				}
+			}
+		}
+		ksort( $works );
+		$matches = $matcher->match( array_values( $works ) );
+		if ( count( $works ) !== count( $wanted ) || ! is_array( $matches ) ) {
+			return $unavailable;
+		}
+
+		$files = array_column( $folder['files'], null, 'object_uuid' );
+		$ids   = array();
+		foreach ( array_values( $works ) as $index => $work ) {
+			$payload = Free_Library_Source_Work_Payload::build( $folder['folder'], $files, $work, $matches[ $index ] );
+			$encoded = Free_Library_Source_Work_Payload::encode( $payload, 0 === $index ? $edits : array() );
+			$objects = self::work_objects( $payload, $folder['object_ids'] );
+			if ( 'accepted' !== $encoded['state'] || null === $objects ) {
+				return $unavailable;
+			}
+			if ( 0 !== $index ) {
+				$uuid = $this->insert_proposal( $tables, $source_id, $payload['kind'], $encoded, $objects, array( (int) $found[0]['first_scan_id'], (int) $found[0]['last_scan_id'] ), $timestamp );
+				if ( null === $uuid ) {
+					return $unavailable;
+				}
+				$ids[] = $uuid;
+				continue;
+			}
+			if ( 1 !== $this->write(
+				"UPDATE {$tables['proposals']} SET proposal_kind = %s, revision = revision + 1, payload = %s, payload_fingerprint = %s, updated_at = %s WHERE id = %d",
+				array( $payload['kind'], $encoded['payload'], $encoded['fingerprint'], $timestamp, $keeper )
+			) || null === $this->write( "DELETE FROM {$tables['members']} WHERE proposal_id = %d", array( $keeper ) ) || ! $this->write_objects( $tables, $keeper, $objects, $timestamp ) ) {
+				return $unavailable;
+			}
+			$ids[] = $found[0]['proposal_uuid'];
+		}
+		foreach ( array_slice( $found, 1 ) as $row ) {
+			if ( 1 !== $this->write( "UPDATE {$tables['proposals']} SET proposal_state = 'superseded', revision = revision + 1, updated_at = %s WHERE id = %d", array( $timestamp, (int) $row['id'] ) ) ) {
+				return $unavailable;
+			}
+		}
+		return array( 'proposal_ids' => $ids );
+	}
+
+	/**
+	 * Add an open proposal with its files.
+	 *
+	 * @param array<string,string> $tables Constructed canonical table mappings.
+	 * @param int                  $source_id Source identity.
+	 * @param string               $kind Kind.
+	 * @param array<string,string> $encoded Encoded payload.
+	 * @param array<int,string>    $objects Role by object id.
+	 * @param array{0:int,1:int}   $scans First and last scan.
+	 * @param string               $timestamp Write time.
+	 * @return string|null Its uuid, or null when a write failed.
+	 */
+	private function insert_proposal( array $tables, int $source_id, string $kind, array $encoded, array $objects, array $scans, string $timestamp ): ?string {
+		$uuid = self::uuid();
+		if ( 1 !== $this->write(
+			"INSERT INTO {$tables['proposals']} (proposal_uuid, source_id, proposal_kind, proposal_state, revision, payload, payload_fingerprint, first_scan_id, last_scan_id, created_at, updated_at) VALUES (%s, %d, %s, 'open', 1, %s, %s, %d, %d, %s, %s)",
+			array( $uuid, $source_id, $kind, $encoded['payload'], $encoded['fingerprint'], $scans[0], $scans[1], $timestamp, $timestamp )
+		) ) {
+			return null;
+		}
+		$row = $this->row( "SELECT id FROM {$tables['proposals']} WHERE proposal_uuid = %s LIMIT 1", array( $uuid ) );
+		$id  = is_array( $row ) ? self::positive_int( $row['id'] ?? null ) : null;
+		return null !== $id && $this->write_objects( $tables, $id, $objects, $timestamp ) ? $uuid : null;
 	}
 
 	/**
@@ -414,6 +627,10 @@ final class Free_Library_Source_Proposal_Store {
 			$files = $member_files[ $id ] ?? array();
 			if ( in_array( $proposal['proposal_state'], array( 'accepted', 'applied' ), true ) ) {
 				$decided += $files;
+				continue;
+			}
+			// No scan writes an ignored proposal.
+			if ( true === ( $payload['ignored'] ?? null ) ) {
 				continue;
 			}
 			if ( 'manual' === ( $payload['arrangement'] ?? null ) && $files ) {
@@ -556,22 +773,13 @@ final class Free_Library_Source_Proposal_Store {
 		foreach ( $works as $index => $entry ) {
 			$id       = $matched[ $index ] ?? null;
 			$proposal = null === $id ? null : $folder['proposals'][ $id ];
-			$encoded  = self::encode_payload( $entry['work'], null === $proposal ? array() : $proposal['edits'] );
+			$encoded  = Free_Library_Source_Work_Payload::encode( $entry['work'], null === $proposal ? array() : $proposal['edits'] );
 			if ( 'accepted' !== $encoded['state'] ) {
 				return array( 'failure' => self::failure( 'payload_too_large' === $encoded['reason'] ? 'payload_too_large' : 'invalid_request' ) );
 			}
 			$kind = $entry['work']['kind'];
 			if ( null === $proposal ) {
-				$uuid = self::uuid();
-				if ( 1 !== $this->write(
-					"INSERT INTO {$tables['proposals']} (proposal_uuid, source_id, proposal_kind, proposal_state, revision, payload, payload_fingerprint, first_scan_id, last_scan_id, created_at, updated_at) VALUES (%s, %d, %s, 'open', 1, %s, %s, %d, %d, %s, %s)",
-					array( $uuid, $source_id, $kind, $encoded['payload'], $encoded['fingerprint'], $scan['id'], $scan['id'], $timestamp, $timestamp )
-				) ) {
-					return $unavailable;
-				}
-				$row = $this->row( "SELECT id FROM {$tables['proposals']} WHERE proposal_uuid = %s LIMIT 1", array( $uuid ) );
-				$id  = is_array( $row ) ? self::positive_int( $row['id'] ?? null ) : null;
-				if ( null === $id || ! $this->write_objects( $tables, $id, $entry['objects'], $timestamp ) ) {
+				if ( null === $this->insert_proposal( $tables, $source_id, $kind, $encoded, $entry['objects'], array( $scan['id'], $scan['id'] ), $timestamp ) ) {
 					return $unavailable;
 				}
 				++$counts['created'];
@@ -639,36 +847,6 @@ final class Free_Library_Source_Proposal_Store {
 			}
 		}
 		return $matched;
-	}
-
-	/**
-	 * Encode a work's payload, leaving out what does not fit.
-	 *
-	 * The description goes first, then all but the title, files and folder and
-	 * what the kind rests on: the item, the matches and the copied file.
-	 *
-	 * @param array<string,mixed>    $work Admitted work.
-	 * @param array<array-key,mixed> $edits Fields a person changed.
-	 * @return array<string,string> Result of the canonical encoder.
-	 */
-	private static function encode_payload( array $work, array $edits ): array {
-		unset( $work['kind'] );
-		$work['edits'] = $edits;
-		$encoded       = Free_Library_Source_Canonical_JSON::encode( $work );
-		if ( 'payload_too_large' !== ( $encoded['reason'] ?? null ) ) {
-			return $encoded;
-		}
-		unset( $work['fields']['description'], $work['origins']['description'] );
-		$encoded = Free_Library_Source_Canonical_JSON::encode( $work );
-		if ( 'payload_too_large' !== ( $encoded['reason'] ?? null ) ) {
-			return $encoded;
-		}
-		$work['fields']         = array_intersect_key( $work['fields'], array( 'title' => true ) );
-		$work['origins']        = array_intersect_key( $work['origins'], array( 'title' => true ) );
-		$work['item_type']      = null;
-		$work['metadata_files'] = array();
-		$work['cover']          = null;
-		return Free_Library_Source_Canonical_JSON::encode( $work );
 	}
 
 	/**
@@ -782,7 +960,7 @@ final class Free_Library_Source_Proposal_Store {
 		return array(
 			'schema_version' => self::SCHEMA_VERSION,
 			'state'          => in_array( $state, array( 'failed', 'unavailable', 'conflict' ), true ) ? $state : 'failed',
-			'reason_code'    => in_array( $reason, array( 'invalid_request', 'payload_too_large', 'not_ready', 'not_found', 'scan_not_completed', 'superseded', 'folder_changed', 'folder_waiting', 'state_conflict', 'transient_failure', 'rollback_unconfirmed', 'malformed_state' ), true ) ? $reason : 'transient_failure',
+			'reason_code'    => in_array( $reason, array( 'invalid_request', 'payload_too_large', 'not_ready', 'not_found', 'scan_not_completed', 'superseded', 'folder_changed', 'folder_waiting', 'state_conflict', 'transient_failure', 'rollback_unconfirmed', 'malformed_state', 'not_possible', 'forbidden' ), true ) ? $reason : 'transient_failure',
 		);
 	}
 

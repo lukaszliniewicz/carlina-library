@@ -1,0 +1,542 @@
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
+import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
+import SourcesManager from '../SourcesManager';
+import type { Proposal } from '../sources/proposalsClient';
+import { doneSentence } from '../sources/proposalWords';
+import { placeParams, readPlace } from '../sources/reviewPlace';
+
+interface Call {
+    method: string;
+    path: string;
+    data?: any;
+}
+
+const SOURCE = '11111111-1111-4111-8111-111111111111';
+const mockSettings = { rest_url: 'https://library.test/wp-json/fl/v1/', rest_nonce: 'nonce' };
+const mockConfirm = jest.fn<(options: unknown) => Promise<boolean>>();
+const mockCalls: Call[] = [];
+let mockAnswer: (call: Call) => { status?: number; data: unknown };
+
+jest.mock('../../../contexts/SettingsContext', () => ({ useSettings: () => mockSettings }));
+jest.mock('../../../contexts/NotificationsContext', () => {
+    const value = { notify: () => undefined, confirm: (options: unknown) => mockConfirm(options) };
+    return { useNotifications: () => value };
+});
+jest.mock('../../../utils/libraryRestTransport', () => ({
+    libraryRestTransport: async ({ method, path, data }: Call) => {
+        const call = { method, path, ...(data === undefined ? {} : { data }) };
+        mockCalls.push(call);
+        const { status = 200, data: body } = mockAnswer(call);
+        return { ok: status < 400, status, data: body, headers: { get: () => null } };
+    },
+}));
+
+const copy = <T,>(value: T): T => JSON.parse(JSON.stringify(value));
+const uuid = (number: number) => `${String(number).padStart(8, '0')}-0000-4000-8000-000000000000`;
+const work = (number: number, changes: Partial<Proposal> = {}): Proposal => ({
+    id: uuid(number),
+    revision: 1,
+    state: 'open',
+    kind: 'new_work',
+    source: { id: SOURCE, label: 'Books' },
+    folder: 'Science fiction',
+    title: `Work ${number}`,
+    title_from_file_name: false,
+    file_title: `Work ${number}`,
+    authors: [],
+    published: null,
+    language: null,
+    isbn: null,
+    doi: null,
+    item_type: null,
+    edited: [],
+    files: [{ name: `work-${number}.epub`, format: 'epub', size_bytes: 1_240_000, problem: null }],
+    cover: false,
+    needs_check: false,
+    ignored: false,
+    matches: [],
+    version_of: null,
+    copy_of: null,
+    ...changes,
+});
+
+/** A server in small: it keeps the works, and takes a decision only about what it holds. */
+class Server {
+    works: Proposal[];
+    /** How many works one request about "all of them" gets through. */
+    pace = 200;
+    constructor(works: Proposal[]) {
+        this.works = works;
+    }
+    private under(filter: string, search: string) {
+        const words = search.toLowerCase().split(' ').filter(Boolean);
+        return this.works.filter((each) => {
+            const open = each.state === 'open';
+            const kinds: Record<string, boolean> = {
+                to_review: open && each.kind === 'new_work',
+                in_library: open && each.kind === 'known_work',
+                copies: open && each.kind === 'duplicate_file',
+                check: open && each.needs_check,
+                skipped: !open,
+            };
+            return kinds[filter] && words.every((word) => each.title.toLowerCase().includes(word));
+        });
+    }
+    private decide(action: string, each: Proposal) {
+        each.revision += 1;
+        each.state = action === 'restore' ? 'open' : 'deferred';
+        each.ignored = action === 'ignore';
+    }
+    answer = ({ method, path, data }: Call): { status?: number; data: unknown } => {
+        if (path === 'sources') return { data: sourcesAnswer(this) };
+        if (method === 'GET') {
+            const query = new URLSearchParams(path.split('?')[1]);
+            const search = query.get('search') ?? '';
+            const found = this.under(query.get('filter')!, search);
+            const start = (Number(query.get('page')) - 1) * 50;
+            const names = ['to_review', 'in_library', 'copies', 'check', 'skipped'];
+            return {
+                data: {
+                    total: found.length,
+                    rows: copy(found.slice(start, start + 50)),
+                    counts: Object.fromEntries(
+                        names.map((name) => [name, this.under(name, search).length]),
+                    ),
+                    up_to_id: String(this.works.length),
+                },
+            };
+        }
+        if (path === 'source-proposals/decide') {
+            if (data.all) {
+                const last = Number(data.all.up_to_id);
+                const all = this.under(data.all.filter, data.all.search).filter(
+                    (each) => this.works.indexOf(each) < last,
+                );
+                const now = all.slice(0, this.pace);
+                now.forEach((each) => this.decide(data.action, each));
+                return {
+                    data: { done: now.length, changed_count: 0, more: all.length > now.length },
+                };
+            }
+            const taken = data.rows.filter(({ id, revision }: Proposal) =>
+                this.works.some((each) => each.id === id && each.revision === revision),
+            );
+            taken.forEach(({ id }: Proposal) =>
+                this.decide(
+                    data.action,
+                    this.works.find((each) => each.id === id)!,
+                ),
+            );
+            const changed = data.rows.length - taken.length;
+            return { data: { done: taken.length, changed_count: changed, more: false } };
+        }
+        const row = this.works.find((each) => path.includes(each.id));
+        if (row && path.endsWith(row.id)) {
+            if (data.revision !== row.revision)
+                return { status: 409, data: { code: 'changed', message: 'It has changed.' } };
+            Object.assign(row, data.edits, {
+                revision: row.revision + 1,
+                edited: Object.keys(data.edits),
+            });
+            return { data: { rows: [copy(row)] } };
+        }
+        return { data: { rows: [] } };
+    };
+}
+
+const sourcesAnswer = (server: Server) => ({
+    setup: 'ready',
+    can_add: true,
+    roots: [{ alias: 'books', ready: true }],
+    refused: [],
+    sources: [
+        {
+            source_id: SOURCE,
+            label: 'Books',
+            kind: 'local_mount',
+            place: { alias: 'books', folder: null },
+            enabled: true,
+            reachable: true,
+            activity: { state: 'idle', found: null, reason: null },
+            last_scan: { finished_at: '2026-12-22T06:15:00Z', files: 3, problems: 0 },
+            files: { waiting: 0, analysed: 3, unsupported: 0, failed: 0 },
+            proposals: {
+                new_work: server.works.filter((each) => each.state === 'open').length,
+                known_work: 0,
+                new_version: 0,
+                duplicate_file: 0,
+                deferred: server.works.filter((each) => each.state === 'deferred').length,
+                folders_waiting: 0,
+            },
+        },
+    ],
+});
+
+const controls = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
+let host: HTMLDivElement;
+let root: Root;
+let address = '';
+let goTo: (to: string) => void;
+
+function Address() {
+    const { search } = useLocation();
+    address = search;
+    goTo = useNavigate();
+    return null;
+}
+const settle = () =>
+    act(async () => {
+        for (let turn = 0; turn < 12; turn += 1) await Promise.resolve();
+        await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+const show = async (server: Server, search = `&review=${SOURCE}`) => {
+    mockAnswer = server.answer;
+    await act(async () =>
+        root.render(
+            <MemoryRouter initialEntries={[`/manage?tab=sources${search}`]}>
+                <SourcesManager />
+                <Address />
+            </MemoryRouter>,
+        ),
+    );
+    await settle();
+};
+const named = (each: Element) => (each.getAttribute('aria-label') ?? each.textContent)?.trim();
+const control = <T extends HTMLElement>(selector: string, name: string): T => {
+    const found = [...host.querySelectorAll<T>(selector)].find((each) => named(each) === name);
+    if (!found) throw new Error(`No ${selector} "${name}" in: ${host.textContent}`);
+    return found;
+};
+const press = async (name: string, selector = 'button') => {
+    await act(async () => control(selector, name).click());
+    await settle();
+};
+const tick = async (id: string) => {
+    await act(async () => host.querySelector<HTMLInputElement>(`#${id}`)!.click());
+};
+const type = async (field: HTMLInputElement | HTMLTextAreaElement, value: string) => {
+    const owner =
+        field instanceof HTMLTextAreaElement
+            ? HTMLTextAreaElement.prototype
+            : HTMLInputElement.prototype;
+    await act(async () => {
+        Object.getOwnPropertyDescriptor(owner, 'value')!.set!.call(field, value);
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+};
+const titles = () => [...host.querySelectorAll('li h3')].map((each) => each.textContent);
+const said = () => host.querySelector('p[role="status"]')?.textContent;
+const sent = () => mockCalls.filter(({ method }) => method === 'POST');
+
+beforeEach(() => {
+    controls.IS_REACT_ACT_ENVIRONMENT = true;
+    host = document.body.appendChild(document.createElement('div'));
+    root = createRoot(host);
+    mockCalls.length = 0;
+    mockConfirm.mockReset().mockResolvedValue(true);
+});
+afterEach(async () => {
+    await act(async () => root.unmount());
+    host.remove();
+});
+
+test('the address keeps what is shown, and nothing malformed gets in', () => {
+    const place = { source: SOURCE, filter: 'copies' as const, q: 'le guin', page: 3 };
+    const params = placeParams(new URLSearchParams('tab=sources&page=9'), place);
+    expect(params.toString()).toBe(`tab=sources&review=${SOURCE}&filter=copies&q=le+guin&page=3`);
+    expect(readPlace(params)).toEqual(place);
+    expect(placeParams(params, null).toString()).toBe('tab=sources');
+    expect(readPlace(new URLSearchParams('review=../x'))).toBeNull();
+    expect(readPlace(new URLSearchParams(`review=${SOURCE}&filter=all&page=-1`))).toEqual({
+        source: SOURCE,
+        filter: 'to_review',
+        q: '',
+        page: 1,
+    });
+});
+
+test('a row tells what is known and what to be careful about', async () => {
+    const server = new Server([
+        work(1, {
+            title: 'The Dispossessed',
+            authors: ['Ursula K. Le Guin'],
+            published: '1974',
+            language: 'en',
+            isbn: '9780061054884',
+            files: [
+                { name: 'a.epub', format: 'epub', size_bytes: 1_240_000, problem: null },
+                { name: 'a.pdf', format: 'pdf', size_bytes: 8_400_000, problem: 'encrypted' },
+            ],
+            matches: [
+                { item_id: 7, title: 'The Dispossessed', url: '/item/7', reason: 'isbn' },
+                { hidden: true, reason: 'title' },
+            ],
+        }),
+        work(2, { title_from_file_name: true }),
+        work(3, { copy_of: { name: 'b.epub', folder: 'Old', source: 'Disk' } }),
+        work(4, { copy_of: { item: { hidden: true } }, version_of: { hidden: true } }),
+    ]);
+    await show(server);
+    const [first, second, third, fourth] = [...host.querySelectorAll('li')].map(
+        (each) => each.textContent,
+    );
+    expect(first).toContain('Ursula K. Le Guin, 1974, English');
+    expect(first).toContain('ISBN 9780061054884');
+    expect(first).toMatch(/EPUB 1\.2 MB and PDF 8\.4 MB in Science fiction/);
+    expect(first).toContain('Perhaps in the Library, same ISBN: The Dispossessed');
+    expect(first).toContain('Something in the Library has this title: an item you may not open');
+    expect(first).toContain('The PDF could not be read in full');
+    expect(second).toContain('Title taken from the file name');
+    expect(third).toContain('The same file as b.epub in Disk/Old');
+    expect(fourth).toContain('The same file belongs to an item you may not open');
+    expect(host.querySelector('a[href="/item/7"]')?.getAttribute('target')).toBe('_blank');
+});
+
+test('from the sources to the works and back', async () => {
+    await show(new Server([work(1), work(2)]), '');
+    await press('Review: Books', 'a');
+    expect(titles()).toEqual(['Work 1', 'Work 2']);
+    expect(address).toContain(`review=${SOURCE}`);
+    expect(host.ownerDocument.activeElement?.textContent).toBe('Books');
+    await press('All sources', 'a');
+    expect(address).toBe('?tab=sources');
+    expect(host.textContent).toContain('Add a folder');
+});
+
+test('filters and the search go into the address and to the server', async () => {
+    const server = new Server([work(1), work(2, { kind: 'known_work' }), work(12)]);
+    await show(server);
+    await press('Perhaps in the Library 1');
+    expect(titles()).toEqual(['Work 2']);
+    expect(address).toContain('filter=in_library');
+    await press('To review 2');
+    await type(control('input', 'Search titles, authors and files'), 'work 12');
+    await press('Search');
+    expect(titles()).toEqual(['Work 12']);
+    expect(address).toContain('q=work+12');
+    await type(control('input', 'Search titles, authors and files'), 'nothing');
+    await press('Search');
+    expect(host.textContent).toContain('Nothing here matches your search.');
+});
+
+test('ticked works are skipped, one that changed is left, and the message has the focus', async () => {
+    const server = new Server([work(1), work(2), work(3)]);
+    await show(server);
+    await tick(`fl-tick-${uuid(1)}`);
+    await tick(`fl-tick-${uuid(3)}`);
+    expect(host.textContent).toContain('2 selected');
+    server.works[2]!.revision = 5;
+    await press('Skip');
+    expect(sent()[0]?.data).toEqual({
+        action: 'skip',
+        rows: [
+            { id: uuid(1), revision: 1 },
+            { id: uuid(3), revision: 1 },
+        ],
+    });
+    expect(said()).toBe('1 work skipped. 1 had changed in the meantime and was left as it is.');
+    expect(host.ownerDocument.activeElement?.textContent).toBe(said());
+    expect(titles()).toEqual(['Work 2', 'Work 3']);
+    expect(host.textContent).not.toContain('selected');
+});
+
+test('all of them are decided in as many requests as it takes, without what came later', async () => {
+    const server = new Server(Array.from({ length: 512 }, (_each, index) => work(index + 1)));
+    await show(server);
+    expect(host.textContent).not.toContain('Select all 512');
+    await tick('fl-tick-page');
+    await press('Select all 512 in this list');
+    expect(host.textContent).toContain('512 selected');
+    server.works.push(work(513));
+    await press('Always ignore');
+    expect(sent()).toHaveLength(3);
+    expect(sent()[0]?.data).toEqual({
+        action: 'ignore',
+        all: { source: SOURCE, filter: 'to_review', search: '', up_to_id: '512' },
+    });
+    expect(said()).toBe('512 works will be ignored from now on.');
+    expect(titles()).toEqual(['Work 513']);
+});
+
+test('a server that takes nothing is not asked for ever', async () => {
+    const server = new Server(Array.from({ length: 60 }, (_each, index) => work(index + 1)));
+    await show(server);
+    await tick('fl-tick-page');
+    await press('Select all 60 in this list');
+    const usual = server.answer;
+    mockAnswer = (call) =>
+        call.path.endsWith('decide')
+            ? { data: { done: 0, changed_count: 60, more: true } }
+            : usual(call);
+    await press('Skip');
+    expect(sent()).toHaveLength(1);
+    expect(said()).toBe('60 had changed in the meantime and were left as they are.');
+});
+
+test('skipped works are put back, and an emptied last page leads to the one before', async () => {
+    const server = new Server(
+        Array.from({ length: 51 }, (_each, index) =>
+            work(index + 1, { state: 'deferred', ignored: index === 50 }),
+        ),
+    );
+    await show(server, `&review=${SOURCE}&filter=skipped&page=2`);
+    expect(titles()).toEqual(['Work 51']);
+    expect(host.textContent).toContain('Always ignored');
+    expect([...host.querySelectorAll('button')].map(named)).not.toContain('Edit: Work 51');
+    await tick(`fl-tick-${uuid(51)}`);
+    await press('Put back');
+    expect(sent()[0]?.data.action).toBe('restore');
+    expect(address).not.toContain('page=2');
+    expect(titles()).toHaveLength(50);
+    expect(said()).toBe('1 work put back.');
+    await press('Copies 0');
+    expect(said()).toBe('');
+});
+
+test('a far page is not judged by the list that was shown before it', async () => {
+    const works = Array.from({ length: 120 }, (_each, index) => work(index + 1));
+    const server = new Server([...works, work(200, { kind: 'duplicate_file' })]);
+    await show(server, `&review=${SOURCE}&filter=copies`);
+    expect(titles()).toEqual(['Work 200']);
+    await act(async () => goTo(`/manage?tab=sources&review=${SOURCE}&page=3`));
+    await settle();
+    expect(address).toContain('page=3');
+    expect(titles()).toHaveLength(20);
+});
+
+test('a turned page starts at its heading, a filter leaves the focus where it was', async () => {
+    const works = Array.from({ length: 60 }, (_each, index) => work(index + 1));
+    await show(new Server([...works, work(200, { kind: 'duplicate_file' })]));
+    const heading = host.querySelector('#fl-review-works');
+    const next = [...host.querySelectorAll('a')].find((link) => link.textContent === 'Next')!;
+    await act(async () => next.click());
+    await settle();
+    expect(address).toContain('page=2');
+    expect(host.ownerDocument.activeElement).toBe(heading);
+    const chip = [...host.querySelectorAll('button')].find((each) =>
+        each.textContent?.startsWith('Copies'),
+    )!;
+    chip.focus();
+    await act(async () => chip.click());
+    await settle();
+    expect(titles()).toEqual(['Work 200']);
+    expect(host.ownerDocument.activeElement).toBe(chip);
+});
+
+test('works of one folder can be put together, works of two cannot', async () => {
+    await show(new Server([work(1), work(2), work(3, { folder: 'Other' })]));
+    await tick(`fl-tick-${uuid(1)}`);
+    expect(host.textContent).not.toContain('Put together');
+    await tick(`fl-tick-${uuid(3)}`);
+    expect(host.textContent).not.toContain('Put together');
+    await tick(`fl-tick-${uuid(3)}`);
+    await tick(`fl-tick-${uuid(2)}`);
+    await press('Put together');
+    expect(sent()[0]).toEqual({
+        method: 'POST',
+        path: 'source-proposals/merge',
+        data: {
+            rows: [
+                { id: uuid(1), revision: 1 },
+                { id: uuid(2), revision: 1 },
+            ],
+        },
+    });
+});
+
+test('an edit sends only what changed, and focus returns to the row', async () => {
+    const server = new Server([
+        work(1, { authors: ['A. Writer'], isbn: '9780061054884', file_title: 'work-1' }),
+    ]);
+    await show(server);
+    await press('Edit: Work 1');
+    const field = (name: string) =>
+        host.querySelector<HTMLInputElement>(`#fl-work-${uuid(1)}-${name}`)!;
+    expect(host.ownerDocument.activeElement).toBe(field('title'));
+    await press('Use the file name: work-1');
+    expect(field('title').value).toBe('work-1');
+    await type(field('authors'), 'A. Writer\n  B. Other \n\n');
+    await type(field('isbn'), '');
+    await press('Save');
+    expect(sent()[0]?.data).toEqual({
+        revision: 1,
+        edits: { title: 'work-1', authors: ['A. Writer', 'B. Other'], isbn: '' },
+    });
+    expect(titles()).toEqual(['work-1']);
+    expect(host.textContent).toContain('A. Writer and B. Other');
+    expect(named(host.ownerDocument.activeElement!)).toBe('Edit: work-1');
+
+    await press('Edit: work-1');
+    await press('Go back to what the files say');
+    expect(sent()[1]?.data.edits).toEqual({ title: null, authors: null, isbn: null });
+});
+
+test('a refused edit keeps what was typed and says why', async () => {
+    const server = new Server([work(1)]);
+    await show(server);
+    await press('Edit: Work 1');
+    server.works[0]!.revision = 4;
+    const title = host.querySelector<HTMLInputElement>('form.grid input')!;
+    await type(title, 'Better');
+    await press('Save');
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe('It has changed.');
+    expect(host.querySelector<HTMLInputElement>('form.grid input')!.value).toBe('Better');
+});
+
+test('unsaved corrections are left only after a yes', async () => {
+    await show(new Server([work(1), work(2)]));
+    await press('Edit: Work 1');
+    await press('Cancel');
+    expect(mockConfirm).not.toHaveBeenCalled();
+    await press('Edit: Work 1');
+    await type(host.querySelector<HTMLInputElement>('form.grid input')!, 'Better');
+    mockConfirm.mockResolvedValueOnce(false);
+    await press('Copies 0');
+    expect(address).not.toContain('copies');
+    expect(host.querySelector('form.grid')).not.toBeNull();
+    await act(async () => {
+        host.querySelector('form.grid input')!.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+        );
+    });
+    await settle();
+    expect(mockConfirm).toHaveBeenCalledTimes(2);
+    expect(host.querySelector('form.grid')).toBeNull();
+});
+
+test('a decision asks first when a work is being corrected', async () => {
+    await show(new Server([work(1), work(2)]));
+    await tick('fl-tick-page');
+    await press('Edit: Work 1');
+    await type(host.querySelector<HTMLInputElement>('form.grid input')!, 'Better');
+    mockConfirm.mockResolvedValueOnce(false);
+    await press('Skip');
+    expect(sent()).toHaveLength(0);
+    expect(host.querySelector<HTMLInputElement>('form.grid input')!.value).toBe('Better');
+    await press('Skip');
+    expect(sent()).toHaveLength(1);
+    expect(host.textContent).toContain('Nothing left to review.');
+});
+
+test('a list that cannot be read offers another try', async () => {
+    const server = new Server([work(1)]);
+    let broken = true;
+    const usual = server.answer;
+    server.answer = (call) =>
+        broken && call.path.startsWith('source-proposals')
+            ? { status: 503, data: { code: 'x', message: 'Not just now.' } }
+            : usual(call);
+    await show(server);
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain('Not just now.');
+    broken = false;
+    await press('Try again');
+    expect(titles()).toEqual(['Work 1']);
+});
+
+test('a decision is told in numbers', () => {
+    expect(doneSentence('restore', 1, 0)).toBe('1 work put back.');
+    expect(doneSentence('skip', 1200, 0)).toBe('1,200 works skipped.');
+    expect(doneSentence('skip', 0, 0)).toBe('0 works skipped.');
+});

@@ -1,0 +1,358 @@
+<?php
+/**
+ * Contract coverage for the REST routes of the review list.
+ *
+ * The routes run over the real stores, matcher and policy service, on the
+ * database double.
+ *
+ * @package FreeLibrary
+ */
+
+declare(strict_types=1);
+
+define( 'ABSPATH', __DIR__ . '/fake-wordpress/' );
+define( 'ARRAY_A', 'ARRAY_A' );
+
+final class WP_Error {
+	public function __construct( public string $code, public string $message = '', public array $data = array() ) {}
+}
+final class WP_REST_Server {
+	const READABLE  = 'GET';
+	const CREATABLE = 'POST';
+}
+class WP_REST_Controller {}
+final class WP_REST_Response {
+	public array $headers = array();
+	public function __construct( public mixed $data = null, public int $status = 200 ) {}
+	public function header( string $name, string $value ): void {
+		$this->headers[ $name ] = $value;
+	}
+}
+final class WP_REST_Request implements ArrayAccess {
+	public function __construct( private string $route, private array $params ) {}
+	public function get_route(): string {
+		return $this->route;
+	}
+	public function get_param( string $key ): mixed {
+		return $this->params[ $key ] ?? null;
+	}
+	public function offsetExists( mixed $offset ): bool {
+		return isset( $this->params[ $offset ] );
+	}
+	public function offsetGet( mixed $offset ): mixed {
+		return $this->params[ $offset ] ?? null;
+	}
+	public function offsetSet( mixed $offset, mixed $value ): void {}
+	public function offsetUnset( mixed $offset ): void {}
+}
+final class Free_Library_REST_API {
+	public static function instance(): self {
+		return new self();
+	}
+	public function get_namespace(): string {
+		return 'free-library/v1';
+	}
+}
+final class Free_Library_Database {
+	public static function instance(): self {
+		return new self();
+	}
+	public function get_table_name( string $name ): string {
+		return 'wp_free_library_' . $name;
+	}
+}
+
+$GLOBALS['routes']  = array();
+$GLOBALS['filters'] = array();
+$GLOBALS['actor']   = 'signed_out';
+const PROPOSALS_REST_ACTORS = array(
+	'signed_out'     => array( 0, array() ),
+	'reader'         => array( 5, array( 'read' ) ),
+	'source_manager' => array( 6, array( 'free_library_manage_sources' ) ),
+	'administrator'  => array( 7, array( 'manage_options' ) ),
+);
+
+function __( string $text, string $domain = '' ): string {
+	return $text;
+}
+function register_rest_route( string $namespace, string $route, array $definitions ): void {
+	$GLOBALS['routes'][ '/' . $namespace . $route ] = $definitions;
+}
+function add_filter( string $hook, callable $callback, int $priority = 10, int $args = 1 ): void {
+	$GLOBALS['filters'][ $hook ] = $callback;
+}
+function apply_filters( string $hook, mixed $value ): mixed {
+	return $value;
+}
+function get_current_user_id(): int {
+	return PROPOSALS_REST_ACTORS[ $GLOBALS['actor'] ][0];
+}
+function is_user_logged_in(): bool {
+	return get_current_user_id() > 0;
+}
+function current_user_can( string $capability ): bool {
+	return in_array( $capability, PROPOSALS_REST_ACTORS[ $GLOBALS['actor'] ][1], true );
+}
+function user_can( int $user_id, string $capability ): bool {
+	foreach ( PROPOSALS_REST_ACTORS as list( $id, $capabilities ) ) {
+		if ( $id === $user_id ) {
+			return in_array( $capability, $capabilities, true );
+		}
+	}
+	return false;
+}
+function get_option( string $name, mixed $fallback = false ): mixed {
+	return $fallback;
+}
+function free_library_get_item_public_url( object $item ): string {
+	return 'https://example.test/item/' . $item->slug;
+}
+
+require_once __DIR__ . '/fixtures/source-service-fakes.php';
+require_once __DIR__ . '/fixtures/source-store-fake-wpdb.php';
+require_once __DIR__ . '/fixtures/source-proposal-world.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-membership-adapter.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/free-library-permissions.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-policy-service.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-source-review-store.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-catalogue-work-matcher.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php';
+
+function proposal_store_same( mixed $expected, mixed $actual, string $message ): void {
+	if ( $expected !== $actual ) {
+		fwrite( STDERR, "FAIL: {$message} (expected " . var_export( $expected, true ) . ', got ' . var_export( $actual, true ) . ")\n" );
+		exit( 1 );
+	}
+}
+
+$world = new Proposal_Store_World();
+$db    = $world->db;
+foreach ( array( 'slug TEXT', 'visibility TEXT', 'author_id INTEGER', 'access_level TEXT', 'sharing_token TEXT' ) as $column ) {
+	$db->exec( "ALTER TABLE wp_free_library_items ADD COLUMN {$column}" );
+}
+$db->exec( "INSERT INTO wp_free_library_items VALUES (8801, 'Secret Diary', '9780306406157', NULL, 'secret-diary-slug', 'private', 99, 'default', '')" );
+$db->exec( "INSERT INTO wp_free_library_items VALUES (8802, 'Open Book', NULL, NULL, 'open-book', 'public', 99, 'default', '')" );
+$db->exec( "INSERT INTO wp_free_library_authors VALUES (1, 'Vera Hidden')" );
+$db->exec( "INSERT INTO wp_free_library_item_author_relationships (item_id, author_id, display_name) VALUES (8801, 1, '')" );
+$GLOBALS['wpdb'] = new class( $db ) {
+	public string $prefix     = 'wp_';
+	public string $last_error = '';
+	public function __construct( private Source_Store_Fake_WPDB $db ) {}
+	public function prepare( string $query, mixed ...$args ): mixed {
+		return $this->db->prepare( $query, ...$args );
+	}
+	public function get_row( string $query ): ?object {
+		$row = $this->db->get_row( $query );
+		return $row ? (object) $row : null;
+	}
+	public function get_results( string $query ): array {
+		return array();
+	}
+};
+
+$metadata = static fn( string $title, array $more = array() ): array => array(
+	'metadata' => $more + array(
+		'title'   => $title,
+		'authors' => array( array( 'name' => 'Vera Hidden' ) ),
+		'origins' => array(
+			'title'   => 'epub',
+			'authors' => 'epub',
+		),
+	),
+);
+$world->file( 1, 'books/one.epub', $metadata( 'Scanned Notes', array( 'authors' => array( array( 'name' => 'Ann Scanner' ) ), 'isbn' => array( '9780306406157' ), 'origins' => array( 'title' => 'epub', 'authors' => 'epub', 'isbn' => 'epub' ) ) ) );
+$world->file( 2, 'books/two.epub', $metadata( 'Open Book' ) );
+$world->file( 3, 'books/three.pdf', array( 'hash' => 'twin' ) );
+$world->file( 4, 'other/four.pdf', array( 'hash' => 'twin' ) );
+$world->file( 5, 'other/five.epub', $metadata( 'Pair' ) );
+$world->file( 6, 'other/six.pdf', $metadata( 'Couple' ) );
+$matcher = new Free_Library_Catalogue_Work_Matcher( $db, 'wp_' );
+foreach ( array( 'books', 'other' ) as $folder ) {
+	$loaded  = $world->load( $folder );
+	$works   = Free_Library_Source_Work_Grouper::group( $loaded['files'], $loaded['fixed_groups'], $loaded['linked_items'] );
+	$files   = array_column( $loaded['files'], null, 'object_uuid' );
+	$found   = $matcher->match( $works );
+	$payload = array_map( static fn( array $work, array $matches ): array => Free_Library_Source_Work_Payload::build( $loaded['folder'], $files, $work, $matches ), $works, $found );
+	proposal_store_same( 'ok', $world->save_works( $loaded, $payload, $folder )['state'], "{$folder} is saved" );
+}
+
+$report   = array( 'verified' => true, 'phase' => 'verify', 'schema_version' => 13, 'target_schema_version' => 13, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 13, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() );
+$verify   = static fn(): array => $report;
+$registry = new Source_Fake_Registry();
+foreach ( array( '11111111-1111-4111-8111-111111111111' => 'Books', '22222222-2222-4222-8222-222222222222' => 'Music' ) as $source_id => $label ) {
+	$registry->sources[ $source_id ] = array(
+		'source'        => array( 'source_id' => $source_id, 'source_type' => 'other', 'label' => $label, 'enabled' => true, 'configuration_generation' => 1, 'readiness' => array() ),
+		'configuration' => array(),
+		'revision'      => 1,
+	);
+}
+$ready   = true;
+$service = new Free_Library_Source_Service(
+	array(
+		'roots_reader'    => new Free_Library_Source_Roots_Reader( array(), array( 'abspath' => ABSPATH ) ),
+		'source_registry' => $registry,
+		'schema_verify'   => static function () use ( &$ready ): array {
+			return array( 'verified' => $ready );
+		},
+		'schema_preflight' => static fn(): array => array( 'status' => 'not_applied' ),
+	)
+);
+( new Free_Library_REST_Source_Proposals_Controller(
+	array(
+		'service'        => $service,
+		'review_store'   => new Free_Library_Source_Review_Store( $db, 'wp_', $verify ),
+		'proposal_store' => new Free_Library_Source_Proposal_Store( $db, 'wp_', $verify ),
+		'matcher'        => $matcher,
+	)
+) )->register_routes();
+
+/** Dispatch one request as WordPress does, refusals included. */
+$answers = array();
+$call    = static function ( string $actor, string $method, string $path, array $params = array() ) use ( &$answers ): WP_REST_Response {
+	$GLOBALS['actor'] = $actor;
+	$route            = '/free-library/v1' . $path;
+	foreach ( $GLOBALS['routes'] as $pattern => $definitions ) {
+		if ( 1 !== preg_match( '~^' . $pattern . '$~', $route, $matches ) || $definitions[0]['methods'] !== $method ) {
+			continue;
+		}
+		$request = new WP_REST_Request( $route, $params + array_filter( $matches, 'is_string', ARRAY_FILTER_USE_KEY ) );
+		$result  = $definitions[0]['permission_callback']( $request );
+		if ( true === $result ) {
+			$result = $definitions[0]['callback']( $request );
+		}
+		if ( $result instanceof WP_Error ) {
+			$result = new WP_REST_Response( array( 'code' => $result->code, 'message' => $result->message ), $result->data['status'] );
+		}
+		$response = $GLOBALS['filters']['rest_post_dispatch']( $result, null, $request );
+		proposal_store_same( 'private, no-store', $response->headers['Cache-Control'] ?? null, "private: {$method} {$path}" );
+		$answers[ $actor ][] = $response->data;
+		return $response;
+	}
+	proposal_store_same( true, false, "no route: {$method} {$path}" );
+};
+
+$unknown = '123e4567-e89b-42d3-a456-999999999999';
+foreach ( array( array( 'GET', '/source-proposals' ), array( 'POST', '/source-proposals/decide' ), array( 'POST', '/source-proposals/merge' ), array( 'POST', "/source-proposals/{$unknown}" ), array( 'POST', "/source-proposals/{$unknown}/split" ) ) as list( $method, $path ) ) {
+	proposal_store_same( 401, $call( 'signed_out', $method, $path )->status, "signed out: {$method} {$path}" );
+	proposal_store_same( 403, $call( 'reader', $method, $path )->status, "a reader: {$method} {$path}" );
+}
+proposal_store_same( 5, count( $GLOBALS['routes'] ), 'five route templates' );
+
+// Below the controller, the plugin's own rule decides who may change a proposal.
+$direct = static function ( int $actor ) use ( $db, $verify, $unknown, $matcher ): array {
+	$review = new Free_Library_Source_Review_Store( $db, 'wp_', $verify );
+	$rows   = array( array( 'proposal_id' => $unknown, 'revision' => 1 ) );
+	return array(
+		$review->decide( array( 'schema_version' => 1, 'action' => 'skip', 'actor' => $actor, 'rows' => $rows ) )['reason_code'],
+		$review->edit( array( 'schema_version' => 1, 'proposal_id' => $unknown, 'revision' => 1, 'edits' => array( 'title' => 'x' ), 'actor' => $actor ) )['reason_code'],
+		( new Free_Library_Source_Proposal_Store( $db, 'wp_', $verify ) )->arrange( array( 'schema_version' => 1, 'action' => 'split', 'actor' => $actor, 'rows' => $rows ), $matcher )['reason_code'],
+	);
+};
+$report  = array( 'verified' => true, 'phase' => 'verify', 'schema_version' => 13, 'target_schema_version' => 13, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 13, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() );
+proposal_store_same( array( 'forbidden', 'forbidden', 'forbidden' ), $direct( 5 ), 'a reader is refused below the controller' );
+proposal_store_same( array( 'accepted', 'not_found', 'not_found' ), $direct( 6 ), 'a source manager is not' );
+
+$ready = false;
+proposal_store_same( 'source_not_ready', $call( 'source_manager', 'GET', '/source-proposals' )->data['code'], 'nothing without tables' );
+$ready = true;
+
+$by_title = static function ( array $rows ): array {
+	return array_column( $rows, null, 'title' );
+};
+$answers  = array();
+$page     = $call( 'source_manager', 'GET', '/source-proposals', array( 'filter' => 'all_open', 'source' => '' ) );
+proposal_store_same( 200, $page->status, 'the list is read' );
+proposal_store_same( array( 'total', 'rows', 'counts', 'up_to_id' ), array_keys( $page->data ), 'its shape' );
+$rows = $by_title( $page->data['rows'] );
+proposal_store_same( array( 'id', 'revision', 'state', 'kind', 'source', 'folder', 'title', 'title_from_file_name', 'file_title', 'authors', 'published', 'language', 'isbn', 'doi', 'item_type', 'publisher', 'series', 'edited', 'files', 'cover', 'matches', 'version_of', 'copy_of', 'needs_check', 'ignored' ), array_keys( $rows['Scanned Notes'] ), 'the shape of a row' );
+proposal_store_same( array( array( 'hidden' => true, 'reason' => 'isbn' ) ), $rows['Scanned Notes']['matches'], 'an item the person may not see is only hidden' );
+proposal_store_same( array( array( 'item_id' => 8802, 'title' => 'Open Book', 'url' => 'https://example.test/item/open-book', 'reason' => 'title' ) ), $rows['Open Book']['matches'], 'an item the person may see is named' );
+proposal_store_same( array( 'id' => '11111111-1111-4111-8111-111111111111', 'label' => 'Books' ), $rows['Open Book']['source'], 'the source' );
+proposal_store_same( array( array( 'name' => 'two.epub', 'format' => 'epub', 'size_bytes' => 100, 'problem' => null ) ), $rows['Open Book']['files'], 'the files' );
+$copies = array_values( array_filter( $page->data['rows'], static fn( array $row ): bool => 'duplicate_file' === $row['kind'] ) );
+proposal_store_same( array( 'name' => 'three.pdf', 'folder' => 'books' ), $copies[0]['copy_of'], 'a copy names its original' );
+$books = '11111111-1111-4111-8111-111111111111';
+$registry->sources[ $books ]['configuration'] = array( 'folder' => 'books', 'mount_alias' => 'library' );
+$within = $call( 'source_manager', 'GET', '/source-proposals', array( 'filter' => 'all_open', 'source' => $books ) )->data['rows'];
+proposal_store_same( array( '', 'other' ), array( $by_title( $within )['Open Book']['folder'], ( array_values( array_filter( $within, static fn( array $row ): bool => 'other' === $row['folder'] ) )[0] ?? array() )['folder'] ?? null ), 'a folder is named within the one the source reads' );
+proposal_store_same( array( 'name' => 'three.pdf', 'folder' => '' ), array_values( array_filter( $within, static fn( array $row ): bool => 'duplicate_file' === $row['kind'] ) )[0]['copy_of'], 'and so is that of an original' );
+$registry->sources[ $books ]['configuration'] = array();
+$json = (string) json_encode( $answers );
+foreach ( array( 'Secret Diary', '8801', 'secret-diary-slug', 'object_uuid', '00000000-0000-4000-8000', 'full_hash', 'twin', 'payload' ) as $never ) {
+	proposal_store_same( false, strpos( $json, $never ), "no answer carries {$never}" );
+}
+
+// An edit answers with the row, matched again as it now reads.
+$secret = $rows['Scanned Notes'];
+$edited = $call( 'source_manager', 'POST', "/source-proposals/{$secret['id']}", array( 'revision' => $secret['revision'], 'edits' => array( 'title' => 'Open Book', 'authors' => array() ) ) );
+proposal_store_same( array( 'rows' ), array_keys( $edited->data ), 'an edit answers with rows' );
+$row = $edited->data['rows'][0];
+proposal_store_same( array( 200, 'Open Book', array(), array( 'authors', 'title' ), 8802 ), array( $edited->status, $row['title'], $row['authors'], $row['edited'], $row['matches'][1]['item_id'] ?? null ), 'an edited row' );
+proposal_store_same( array( 'known_work', 'known_work' ), array( $secret['kind'], $row['kind'] ), 'the match found at the scan makes it known' );
+$db->exec( "UPDATE wp_free_library_items SET identifier_1 = NULL WHERE id = 8801" );
+proposal_store_same( 'known_work', $by_title( $call( 'source_manager', 'GET', '/source-proposals', array( 'filter' => 'in_library' ) )->data['rows'] )['Open Book']['kind'], 'a read does not change the kind' );
+$db->exec( "UPDATE wp_free_library_items SET identifier_1 = '9780306406157' WHERE id = 8801" );
+proposal_store_same( 409, $call( 'source_manager', 'POST', "/source-proposals/{$secret['id']}", array( 'revision' => $secret['revision'], 'edits' => array( 'title' => 'Late' ) ) )->status, 'an old revision' );
+proposal_store_same( 400, $call( 'source_manager', 'POST', "/source-proposals/{$secret['id']}", array( 'revision' => $row['revision'], 'edits' => array( 'isbn' => '123' ) ) )->status, 'a wrong ISBN' );
+$none = $call( 'source_manager', 'POST', "/source-proposals/{$secret['id']}", array( 'revision' => $row['revision'], 'edits' => array( 'isbn' => '', 'item_type' => '' ) ) )->data['rows'][0];
+proposal_store_same( array( null, null, array( 8802 ) ), array( $none['isbn'], $none['item_type'], array_column( $none['matches'], 'item_id' ) ), 'saying there is no ISBN ends the match by it' );
+proposal_store_same( 404, $call( 'source_manager', 'POST', "/source-proposals/{$unknown}", array( 'revision' => 1, 'edits' => array( 'title' => 'x' ) ) )->status, 'an unknown row' );
+
+// Who may see the item sees it.
+$call( 'source_manager', 'POST', "/source-proposals/{$secret['id']}", array( 'revision' => $none['revision'], 'edits' => array( 'title' => null, 'authors' => null, 'isbn' => null, 'item_type' => null ) ) );
+$seen = $by_title( $call( 'administrator', 'GET', '/source-proposals', array( 'filter' => 'all_open' ) )->data['rows'] );
+proposal_store_same( 8801, $seen['Scanned Notes']['matches'][0]['item_id'], 'an editor sees the private item' );
+
+// Deciding, by rows and by filter.
+$open    = $rows['Open Book'];
+$decided = $call( 'source_manager', 'POST', '/source-proposals/decide', array( 'action' => 'ignore', 'rows' => array( array( 'id' => $open['id'], 'revision' => $open['revision'] ), array( 'id' => $unknown, 'revision' => 1 ) ) ) );
+proposal_store_same( array( 'done' => 1, 'changed' => array( array( 'id' => $unknown ) ), 'changed_count' => 1, 'more' => false ), $decided->data, 'decide by rows' );
+$skipped = $call( 'source_manager', 'GET', '/source-proposals', array( 'filter' => 'skipped' ) );
+proposal_store_same( array( 'deferred', true ), array( $skipped->data['rows'][0]['state'], $skipped->data['rows'][0]['ignored'] ), 'an ignored row says so' );
+$all = $call( 'source_manager', 'POST', '/source-proposals/decide', array( 'action' => 'restore', 'all' => array( 'source' => '', 'filter' => 'skipped', 'search' => 'open', 'up_to_id' => $skipped->data['up_to_id'] ) ) );
+proposal_store_same( 1, $all->data['done'], 'decide by filter' );
+foreach ( array( array( 'action' => 'skip' ), array( 'action' => 'skip', 'all' => 'x' ), array( 'action' => 'skip', 'rows' => 'x' ), array( 'action' => 'skip', 'rows' => array( 1 ) ) ) as $bad ) {
+	proposal_store_same( 400, $call( 'source_manager', 'POST', '/source-proposals/decide', $bad )->status, 'refused: ' . json_encode( $bad ) );
+}
+foreach ( array( array( 'page' => '0' ), array( 'per_page' => '101' ), array( 'filter' => 'none' ), array( 'search' => array( 'x' ) ) ) as $bad ) {
+	proposal_store_same( 400, $call( 'source_manager', 'GET', '/source-proposals', $bad )->status, 'refused: ' . json_encode( $bad ) );
+}
+
+// Putting together and separating.
+$rows   = $by_title( $call( 'source_manager', 'GET', '/source-proposals', array( 'filter' => 'all_open', 'per_page' => '100' ) )->data['rows'] );
+$ref    = static fn( array $row ): array => array( 'id' => $row['id'], 'revision' => $row['revision'] );
+$merged = $call( 'source_manager', 'POST', '/source-proposals/merge', array( 'rows' => array( $ref( $rows['Pair'] ), $ref( $rows['Couple'] ) ) ) );
+proposal_store_same( array( 200, 1 ), array( $merged->status, count( $merged->data['rows'] ) ), 'merge answers with the row that remains' );
+$whole = $merged->data['rows'][0];
+proposal_store_same( 2, count( $whole['files'] ), 'with both files' );
+$split = $call( 'source_manager', 'POST', "/source-proposals/{$whole['id']}/split", array( 'revision' => $whole['revision'] ) );
+proposal_store_same( array( 200, 2 ), array( $split->status, count( $split->data['rows'] ) ), 'split answers with the rows' );
+proposal_store_same( 409, $call( 'source_manager', 'POST', "/source-proposals/{$whole['id']}/split", array( 'revision' => $whole['revision'] ) )->status, 'an old split' );
+
+// A version names its item, and a copy its original, by no more than the person may see.
+$world->file( 20, 'v/book.epub', $metadata( 'Versioned' ) );
+$world->file( 21, 'v/book.pdf', $metadata( 'Versioned' ) );
+$world->file( 22, 'v/copy.pdf', array( 'hash' => 'held' ) );
+$world->file( 23, 'v/more.pdf', array( 'hash' => 'far' ) );
+$world->file( 24, 'w/held.pdf', array( 'hash' => 'held' ) );
+$world->file( 9, 'elsewhere/far.pdf', array( 'hash' => 'far', 'source' => 2 ) );
+$world->link( 20, 8801 );
+$world->link( 24, 8802 );
+$loaded = $world->load( 'v' );
+$works  = Free_Library_Source_Work_Grouper::group( $loaded['files'], $loaded['fixed_groups'], $loaded['linked_items'] );
+$files  = array_column( $loaded['files'], null, 'object_uuid' );
+$world->save_works( $loaded, array_map( static fn( array $work ): array => Free_Library_Source_Work_Payload::build( $loaded['folder'], $files, $work, array() ), $works ), 'v' );
+$of = static function ( string $actor ) use ( $call ): array {
+	$found = array();
+	foreach ( $call( $actor, 'GET', '/source-proposals', array( 'filter' => 'all_open', 'search' => 'v' ) )->data['rows'] as $row ) {
+		$found[ $row['files'][0]['name'] ] = array( $row['kind'], $row['version_of'], $row['copy_of'] );
+	}
+	return $found;
+};
+$found = $of( 'source_manager' );
+proposal_store_same( array( 'new_version', array( 'hidden' => true ), null ), $found['book.pdf'], 'a version of an item that may not be seen' );
+proposal_store_same( array( 'duplicate_file', null, array( 'item' => array( 'item_id' => 8802, 'title' => 'Open Book', 'url' => 'https://example.test/item/open-book' ) ) ), $found['copy.pdf'], 'a copy of what an item holds' );
+proposal_store_same( array( 'duplicate_file', null, array( 'name' => 'far.pdf', 'folder' => 'elsewhere', 'source' => 'Music' ) ), $found['more.pdf'], 'a copy of another source\'s file' );
+proposal_store_same( 8801, $of( 'administrator' )['book.pdf'][1]['item_id'], 'an editor sees the item of the version' );
+
+fwrite( STDOUT, "PASS: source proposals REST routes\n" );

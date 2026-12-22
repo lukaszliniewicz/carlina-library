@@ -1,0 +1,874 @@
+<?php
+/**
+ * What a person reads and decides in the review list of proposals.
+ *
+ * The scan's side of the same rows is Free_Library_Source_Proposal_Store.
+ *
+ * @package FreeLibrary
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+require_once __DIR__ . '/trait-free-library-source-store.php';
+
+foreach (
+	array(
+		'Free_Library_Source_Proposal_Store'     => 'class-free-library-source-proposal-store.php',
+		'Free_Library_Bibliographic_Identifiers' => 'class-free-library-bibliographic-identifiers.php',
+		'Free_Library_Source_File_Metadata'      => 'class-free-library-source-file-metadata.php',
+	) as $free_library_class => $free_library_file
+) {
+	if ( ! class_exists( $free_library_class, false ) ) {
+		require_once __DIR__ . '/' . $free_library_file;
+	}
+}
+unset( $free_library_class, $free_library_file );
+
+/**
+ * List, edit and decide proposals. No decision overwrites a row that moved on.
+ *
+ * @phpstan-type RawRecord array<array-key,mixed>
+ */
+final class Free_Library_Source_Review_Store {
+	use Free_Library_Source_Store;
+
+	const SCHEMA_VERSION        = 1;
+	const SOURCE_SCHEMA_VERSION = 13;
+	const MAX_COUNT             = 9007199254740991;
+	const MAX_PAGE_SIZE         = 100;
+	const MAX_ROWS              = 200;
+	const MAX_CHANGED           = 100;
+	const MAX_WORDS             = 8;
+	const MAX_SEARCH_LENGTH     = 200;
+	const SEARCH_CHUNK          = 500;
+	const DECIDE_SECONDS        = 10;
+	const FILTERS               = array( 'to_review', 'in_library', 'copies', 'check', 'skipped', 'all_open' );
+	const ACTIONS               = array( 'skip', 'ignore', 'restore' );
+	const EDITABLE              = array( 'title', 'authors', 'published', 'language', 'isbn', 'doi', 'item_type' );
+
+	/**
+	 * Seconds counter that limits one call of decide().
+	 *
+	 * @var callable
+	 */
+	private $seconds;
+
+	/**
+	 * Configure the store.
+	 *
+	 * @param object        $wpdb            Database port.
+	 * @param string        $table_prefix    Per-site WordPress prefix.
+	 * @param mixed         $schema_verifier Read-only verifier of the source schema.
+	 * @param mixed         $clock           Returns the UTC time of a write.
+	 * @param callable|null $seconds         Returns a monotonic number of seconds.
+	 * @param callable|null $may             Says whether an account may manage sources; the plugin's own rule by default.
+	 */
+	public function __construct( object $wpdb, string $table_prefix, $schema_verifier = null, $clock = null, ?callable $seconds = null, ?callable $may = null ) {
+		$this->set_store_ports( $wpdb, $table_prefix, $schema_verifier, $clock );
+		$this->may     = $may;
+		$this->seconds = $seconds ?? static function (): float {
+			return hrtime( true ) / 1e9;
+		};
+	}
+
+	/**
+	 * One page of proposals in folder order, with the number under every filter.
+	 *
+	 * The request has exactly these keys: schema_version, source_id (uuid, or
+	 * null for every source), filter, search, page and per_page.
+	 *
+	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
+	 * @return array<string,mixed> With `total`, `rows`, `counts` and `up_to_id`.
+	 */
+	public function list_page( array $request ): array {
+		if ( ! self::exact_keys( $request, array( 'schema_version', 'source_id', 'filter', 'search', 'page', 'per_page' ) ) || self::SCHEMA_VERSION !== $request['schema_version'] || ! self::valid_selection( $request ) || ! is_int( $request['page'] ) || $request['page'] < 1 || $request['page'] > 1000000 || ! is_int( $request['per_page'] ) || $request['per_page'] < 1 || $request['per_page'] > self::MAX_PAGE_SIZE ) {
+			return self::failure( 'invalid_request' );
+		}
+		$tables = $this->ready_tables();
+		if ( isset( $tables['failure'] ) ) {
+			return $tables['failure'];
+		}
+		$source = $this->source_condition( $tables, $request['source_id'] );
+		if ( isset( $source['failure'] ) ) {
+			return $source['failure'];
+		}
+		$last  = $this->row( "SELECT COALESCE(MAX(id), 0) AS id FROM {$tables['proposals']} WHERE id > %d", array( 0 ) );
+		$up_to = is_array( $last ) ? self::count_int( $last['id'] ?? null ) : null;
+		if ( null === $up_to ) {
+			return self::failure( 'transient_failure', 'unavailable' );
+		}
+		$source = array( $source[0] . ' AND p.id <= %d', array_merge( $source[1], array( $up_to ) ) );
+		$offset = ( $request['page'] - 1 ) * $request['per_page'];
+		$words  = self::words( $request['search'] );
+		$found  = $words
+			? $this->search_page( $tables, $source, $words, $request['filter'], $offset, $request['per_page'] )
+			: $this->plain_page( $tables, $source, $request['filter'], $offset, $request['per_page'] );
+		if ( null === $found ) {
+			return self::failure( 'transient_failure', 'unavailable' );
+		}
+		$rows = $this->public_rows( $tables, $found['rows'] );
+		if ( null === $rows ) {
+			return self::failure( 'transient_failure', 'unavailable' );
+		}
+		return self::success(
+			array(
+				'total'    => $found['counts'][ $request['filter'] ],
+				'rows'     => $rows,
+				'counts'   => $found['counts'],
+				'up_to_id' => (string) $up_to,
+			)
+		);
+	}
+
+	/**
+	 * Read some proposals by their uuids, in folder order, as list_page() gives rows.
+	 *
+	 * The request has exactly these keys: schema_version and proposal_ids.
+	 *
+	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
+	 * @return array<string,mixed> With `rows`.
+	 */
+	public function read( array $request ): array {
+		if ( ! self::exact_keys( $request, array( 'schema_version', 'proposal_ids' ) ) || self::SCHEMA_VERSION !== $request['schema_version'] || ! is_array( $request['proposal_ids'] ) || array() === $request['proposal_ids'] || count( $request['proposal_ids'] ) > self::MAX_ROWS || array_filter( $request['proposal_ids'], array( self::class, 'valid_uuid' ) ) !== $request['proposal_ids'] ) {
+			return self::failure( 'invalid_request' );
+		}
+		$tables = $this->ready_tables();
+		if ( isset( $tables['failure'] ) ) {
+			return $tables['failure'];
+		}
+		$ids   = array_values( $request['proposal_ids'] );
+		$found = $this->rows(
+			self::select_rows( $tables ) . ' WHERE p.proposal_uuid IN ( ' . self::placeholders( $ids ) . ' ) ORDER BY p.id ASC',
+			$ids
+		);
+		$rows  = null === $found ? null : $this->public_rows( $tables, $found );
+		if ( null === $rows ) {
+			return self::failure( 'transient_failure', 'unavailable' );
+		}
+		return $rows ? self::success( array( 'rows' => $rows ) ) : self::failure( 'not_found' );
+	}
+
+	/**
+	 * Keep a person's corrections beside what the files say.
+	 *
+	 * The request has exactly these keys: schema_version, proposal_id, revision,
+	 * edits and actor. A null takes an edit back, and an empty text or list
+	 * says that there is none, which is kept like any edit; only the title may
+	 * not be empty. Only an open or skipped proposal is written.
+	 *
+	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
+	 * @return array<string,mixed> With `revision`.
+	 */
+	public function edit( array $request ): array {
+		if ( ! self::exact_keys( $request, array( 'schema_version', 'proposal_id', 'revision', 'edits', 'actor' ) ) || self::SCHEMA_VERSION !== $request['schema_version'] || ! self::valid_uuid( $request['proposal_id'] ) || ! self::valid_positive_input( $request['revision'] ) || ! self::valid_positive_input( $request['actor'] ) ) {
+			return self::failure( 'invalid_request' );
+		}
+		if ( ! $this->may( (int) $request['actor'] ) ) {
+			return self::failure( 'forbidden' );
+		}
+		$changes = self::clean_edits( $request['edits'] );
+		if ( is_string( $changes ) ) {
+			return self::failure( $changes );
+		}
+		$timestamp = $this->now();
+		if ( null === $timestamp ) {
+			return self::failure( 'invalid_request' );
+		}
+		$tables = $this->ready_tables();
+		if ( isset( $tables['failure'] ) ) {
+			return $tables['failure'];
+		}
+		if ( ! $this->begin_transaction() ) {
+			return self::failure( 'transient_failure', 'unavailable' );
+		}
+		try {
+			$row = $this->row( "SELECT id, proposal_state, revision, payload, payload_fingerprint FROM {$tables['proposals']} WHERE proposal_uuid = %s LIMIT 1 FOR UPDATE", array( $request['proposal_id'] ) );
+			if ( null === $row ) {
+				return $this->abort( 'not_found' );
+			}
+			$payload  = is_array( $row ) ? json_decode( (string) $row['payload'], true ) : null;
+			$revision = is_array( $row ) ? self::positive_int( $row['revision'] ) : null;
+			if ( ! is_array( $row ) || ! is_array( $payload ) || null === $revision ) {
+				return $this->abort( 'transient_failure', 'unavailable' );
+			}
+			if ( (int) $request['revision'] !== $revision || ! in_array( $row['proposal_state'], array( 'open', 'deferred' ), true ) ) {
+				return $this->abort( 'state_conflict', 'conflict' );
+			}
+			$edits   = array_filter(
+				array_merge( $payload['edits'] ?? array(), $changes ),
+				static function ( $value ): bool {
+					return null !== $value;
+				}
+			);
+			$encoded = Free_Library_Source_Work_Payload::encode( $payload, $edits );
+			if ( 'accepted' !== $encoded['state'] ) {
+				return $this->abort( 'payload_too_large' );
+			}
+			if ( $encoded['fingerprint'] !== $row['payload_fingerprint'] ) {
+				++$revision;
+				if ( 1 !== $this->write(
+					"UPDATE {$tables['proposals']} SET revision = %d, payload = %s, payload_fingerprint = %s, updated_at = %s WHERE id = %d",
+					array( $revision, $encoded['payload'], $encoded['fingerprint'], $timestamp, (int) $row['id'] )
+				) ) {
+					return $this->abort( 'transient_failure', 'unavailable' );
+				}
+			}
+			if ( ! $this->commit() ) {
+				return self::failure( $this->rollback_unconfirmed ? 'rollback_unconfirmed' : 'transient_failure', 'unavailable' );
+			}
+			return self::success( array( 'revision' => $revision ) );
+		} catch ( Throwable $exception ) {
+			return $this->abort( 'transient_failure', 'unavailable' );
+		}
+	}
+
+	/**
+	 * Skip, ignore or restore proposals. Restoring opens a skipped or ignored one.
+	 *
+	 * The request has exactly the keys schema_version, action, actor and one of
+	 * `rows` (at most MAX_ROWS, each with proposal_id and revision) or `all`
+	 * (source_id, filter, search and up_to_id). Every chunk is a transaction of
+	 * its own. After DECIDE_SECONDS the answer says `more`, and the same request
+	 * goes on where this one stopped, as what was decided is no longer eligible.
+	 *
+	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
+	 * @return array<string,mixed> With `done`, `changed`, `changed_count` and `more`.
+	 */
+	public function decide( array $request ): array {
+		$all = array_key_exists( 'all', $request );
+		if ( ! self::exact_keys( $request, array( 'schema_version', 'action', 'actor', $all ? 'all' : 'rows' ) ) || self::SCHEMA_VERSION !== $request['schema_version'] || ! in_array( $request['action'], self::ACTIONS, true ) || ! self::valid_positive_input( $request['actor'] ) ) {
+			return self::failure( 'invalid_request' );
+		}
+		if ( ! $this->may( (int) $request['actor'] ) ) {
+			return self::failure( 'forbidden' );
+		}
+		$revisions = $all ? array() : self::row_revisions( $request['rows'] );
+		$selection = $all ? $request['all'] : null;
+		if ( null === $revisions || ( $all && ( ! is_array( $selection ) || ! self::exact_keys( $selection, array( 'source_id', 'filter', 'search', 'up_to_id' ) ) || ! self::valid_selection( $selection ) || ! is_string( $selection['up_to_id'] ) || 1 !== preg_match( '/^(0|[1-9][0-9]{0,15})$/D', $selection['up_to_id'] ) ) ) ) {
+			return self::failure( 'invalid_request' );
+		}
+		$timestamp = $this->now();
+		if ( null === $timestamp ) {
+			return self::failure( 'invalid_request' );
+		}
+		$tables = $this->ready_tables();
+		if ( isset( $tables['failure'] ) ) {
+			return $tables['failure'];
+		}
+		$action  = $request['action'];
+		$actor   = (int) $request['actor'];
+		$done    = 0;
+		$changed = array();
+		$more    = false;
+		if ( ! $all ) {
+			$result = $this->decide_chunk( $tables, $action, $revisions, $actor, $timestamp );
+			if ( isset( $result['failure'] ) ) {
+				return $result['failure'];
+			}
+			$done    = $result['done'];
+			$changed = $result['changed'];
+		} else {
+			$source = $this->source_condition( $tables, $selection['source_id'] );
+			if ( isset( $source['failure'] ) ) {
+				return $source['failure'];
+			}
+			$filters                 = self::filters();
+			$eligible                = self::eligible( $action );
+			$where                   = "{$source[0]} AND p.id <= %d AND {$filters[ $selection['filter'] ]} AND {$eligible}";
+			$args                    = array_merge( $source[1], array( (int) $selection['up_to_id'] ) );
+			$words                   = self::words( $selection['search'] );
+			list( $like, $patterns ) = self::like( $words );
+			$deadline                = call_user_func( $this->seconds ) + self::DECIDE_SECONDS;
+			$after                   = 0;
+			do {
+				$rows = $this->rows(
+					"SELECT p.id, p.proposal_uuid, p.revision, p.payload FROM {$tables['proposals']} p WHERE {$where}{$like} AND p.id > %d ORDER BY p.id ASC LIMIT %d",
+					array_merge( $args, $patterns, array( $after, self::MAX_ROWS ) )
+				);
+				if ( null === $rows ) {
+					return self::failure( 'transient_failure', 'unavailable' );
+				}
+				$revisions = array();
+				foreach ( $rows as $row ) {
+					$after = (int) $row['id'];
+					if ( self::has_words( (string) $row['payload'], $words ) ) {
+						$revisions[ (string) $row['proposal_uuid'] ] = (int) $row['revision'];
+					}
+				}
+				if ( $revisions ) {
+					$result = $this->decide_chunk( $tables, $action, $revisions, $actor, $timestamp );
+					if ( isset( $result['failure'] ) ) {
+						return $result['failure'];
+					}
+					$done   += $result['done'];
+					$changed = array_merge( $changed, $result['changed'] );
+				}
+				$more = self::MAX_ROWS === count( $rows );
+			} while ( $more && call_user_func( $this->seconds ) < $deadline );
+		}
+		return self::success(
+			array(
+				'done'          => $done,
+				'changed'       => array_map(
+					static function ( string $uuid ): array {
+						return array( 'proposal_id' => $uuid );
+					},
+					array_slice( $changed, 0, self::MAX_CHANGED )
+				),
+				'changed_count' => count( $changed ),
+				'more'          => $more,
+			)
+		);
+	}
+
+	/**
+	 * Decide some rows in one transaction.
+	 *
+	 * @param array<string,string> $tables    Table names.
+	 * @param string               $action    One of ACTIONS.
+	 * @param array<string,int>    $revisions Revision the person saw, by proposal uuid.
+	 * @param int                  $actor     Who decides.
+	 * @param string               $timestamp Write time.
+	 * @return array{done:int,changed:list<string>}|array{failure:array<string,mixed>}
+	 */
+	private function decide_chunk( array $tables, string $action, array $revisions, int $actor, string $timestamp ): array {
+		$unavailable = 'transient_failure';
+		if ( ! $this->begin_transaction() ) {
+			return array( 'failure' => self::failure( $unavailable, 'unavailable' ) );
+		}
+		try {
+			$eligible = self::eligible( $action );
+			$uuids    = array_map( 'strval', array_keys( $revisions ) );
+			$rows     = $this->rows(
+				"SELECT p.id, p.proposal_uuid, p.revision, p.payload, CASE WHEN {$eligible} THEN 1 ELSE 0 END AS eligible FROM {$tables['proposals']} p WHERE p.proposal_uuid IN ( " . self::placeholders( $uuids ) . ' ) ORDER BY p.id ASC FOR UPDATE',
+				$uuids
+			);
+			if ( null === $rows ) {
+				return array( 'failure' => $this->abort( $unavailable, 'unavailable' ) );
+			}
+			$taken = array();
+			foreach ( $rows as $row ) {
+				if ( '1' === (string) $row['eligible'] && (int) $row['revision'] === $revisions[ $row['proposal_uuid'] ] ) {
+					$taken[ (int) $row['id'] ] = $row;
+					unset( $revisions[ $row['proposal_uuid'] ] );
+				}
+			}
+			if ( $taken && ! $this->apply( $tables, $action, $taken, $actor, $timestamp ) ) {
+				return array( 'failure' => $this->abort( $unavailable, 'unavailable' ) );
+			}
+			if ( ! $this->commit() ) {
+				return array( 'failure' => self::failure( $this->rollback_unconfirmed ? 'rollback_unconfirmed' : $unavailable, 'unavailable' ) );
+			}
+			return array(
+				'done'    => count( $taken ),
+				'changed' => array_map( 'strval', array_keys( $revisions ) ),
+			);
+		} catch ( Throwable $exception ) {
+			return array( 'failure' => $this->abort( $unavailable, 'unavailable' ) );
+		}
+	}
+
+	/**
+	 * Write one decision on locked, eligible proposals.
+	 *
+	 * @param array<string,string> $tables    Table names.
+	 * @param string               $action    One of ACTIONS.
+	 * @param array<int,RawRecord> $rows      Rows by proposal id.
+	 * @param int                  $actor     Who decides.
+	 * @param string               $timestamp Write time.
+	 * @return bool False when a write failed.
+	 */
+	private function apply( array $tables, string $action, array $rows, int $actor, string $timestamp ): bool {
+		$ids     = array_keys( $rows );
+		$list    = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
+		$state   = 'restore' === $action ? 'open' : 'deferred';
+		$decided = 'proposal_state = %s, revision = revision + 1, decided_by = %d, decided_at = %s, updated_at = %s';
+		$values  = array( $state, $actor, $timestamp, $timestamp );
+		if ( 'skip' === $action ) {
+			return count( $ids ) === $this->write( "UPDATE {$tables['proposals']} SET {$decided} WHERE id IN ( {$list} )", array_merge( $values, $ids ) );
+		}
+		$ignored = array();
+		foreach ( $rows as $id => $row ) {
+			$payload = json_decode( (string) $row['payload'], true );
+			if ( ! is_array( $payload ) ) {
+				return false;
+			}
+			// A skipped proposal that was never ignored keeps its payload.
+			if ( 'restore' === $action && true !== ( $payload['ignored'] ?? null ) ) {
+				if ( 1 !== $this->write( "UPDATE {$tables['proposals']} SET {$decided} WHERE id = %d", array_merge( $values, array( $id ) ) ) ) {
+					return false;
+				}
+				continue;
+			}
+			$ignored[] = $id;
+			if ( 'ignore' === $action ) {
+				$payload['ignored'] = true;
+			} else {
+				unset( $payload['ignored'] );
+			}
+			$encoded = Free_Library_Source_Work_Payload::encode( $payload, $payload['edits'] ?? array() );
+			if ( 'accepted' !== $encoded['state'] || 1 !== $this->write(
+				"UPDATE {$tables['proposals']} SET {$decided}, payload = %s, payload_fingerprint = %s WHERE id = %d",
+				array_merge( $values, array( $encoded['payload'], $encoded['fingerprint'], $id ) )
+			) ) {
+				return false;
+			}
+		}
+		if ( ! $ignored ) {
+			return true;
+		}
+		$list  = implode( ', ', array_fill( 0, count( $ignored ), '%d' ) );
+		$files = "FROM {$tables['members']} m INNER JOIN {$tables['objects']} o ON o.id = m.source_object_id";
+		$mine  = "m.proposal_id IN ( {$list} ) AND m.object_role = 'file'";
+		if ( 'ignore' === $action ) {
+			return null !== $this->write(
+				"INSERT INTO {$tables['ignores']} (source_id, locator_fingerprint, actor_id, created_at) SELECT o.source_id, o.locator_fingerprint, %d, %s {$files} LEFT JOIN {$tables['ignores']} i ON i.source_id = o.source_id AND i.locator_fingerprint = o.locator_fingerprint WHERE {$mine} AND i.id IS NULL",
+				array_merge( array( $actor, $timestamp ), $ignored )
+			);
+		}
+		// The folders are grouped again by the next matching run, as their files may have changed meanwhile.
+		return null !== $this->write(
+			"DELETE FROM {$tables['ignores']} WHERE EXISTS (SELECT 1 {$files} WHERE {$mine} AND o.source_id = {$tables['ignores']}.source_id AND o.locator_fingerprint = {$tables['ignores']}.locator_fingerprint)",
+			$ignored
+		) && null !== $this->write(
+			"UPDATE {$tables['analyses']} SET needs_grouping = 1 WHERE source_object_id IN (SELECT m.source_object_id FROM {$tables['members']} m WHERE {$mine})",
+			$ignored
+		);
+	}
+
+	/**
+	 * A page and its counts, straight from the database.
+	 *
+	 * @param array<string,string>             $tables   Table names.
+	 * @param array{0:string,1:array<int,int>} $source   Condition on p and its values.
+	 * @param string                           $filter   Filter of the page.
+	 * @param int                              $offset   Rows before the page.
+	 * @param int                              $per_page Rows of the page.
+	 * @return array{counts:array<string,int>,rows:array<int,RawRecord>}|null
+	 */
+	private function plain_page( array $tables, array $source, string $filter, int $offset, int $per_page ): ?array {
+		$filters = self::filters();
+		$sums    = array();
+		foreach ( $filters as $name => $condition ) {
+			$sums[] = "COALESCE(SUM(CASE WHEN {$condition} THEN 1 ELSE 0 END), 0) AS f_{$name}";
+		}
+		$counted = $this->row( 'SELECT ' . implode( ', ', $sums ) . " FROM {$tables['proposals']} p WHERE {$source[0]}", $source[1] );
+		$rows    = $this->rows(
+			self::select_rows( $tables ) . " WHERE {$source[0]} AND {$filters[ $filter ]} ORDER BY p.id ASC LIMIT %d OFFSET %d",
+			array_merge( $source[1], array( $per_page, $offset ) )
+		);
+		if ( ! is_array( $counted ) || null === $rows ) {
+			return null;
+		}
+		$counts = array();
+		foreach ( self::FILTERS as $name ) {
+			$counts[ $name ] = (int) $counted[ 'f_' . $name ];
+		}
+		return array(
+			'counts' => $counts,
+			'rows'   => $rows,
+		);
+	}
+
+	/**
+	 * A page and its counts of a search: every candidate is read.
+	 *
+	 * The database's LIKE finds the words anywhere in the payload, under its own
+	 * collation; has_words() then drops those found only outside the title, the
+	 * authors, the file names and the folder.
+	 *
+	 * @param array<string,string>             $tables   Table names.
+	 * @param array{0:string,1:array<int,int>} $source   Condition on p and its values.
+	 * @param string[]                         $words    Words searched for.
+	 * @param string                           $filter   Filter of the page.
+	 * @param int                              $offset   Rows before the page.
+	 * @param int                              $per_page Rows of the page.
+	 * @return array{counts:array<string,int>,rows:array<int,RawRecord>}|null
+	 */
+	private function search_page( array $tables, array $source, array $words, string $filter, int $offset, int $per_page ): ?array {
+		$flags = '';
+		foreach ( self::filters() as $name => $condition ) {
+			$flags .= ", CASE WHEN {$condition} THEN 1 ELSE 0 END AS f_{$name}";
+		}
+		list( $like, $patterns ) = self::like( $words );
+		$counts                  = array_fill_keys( self::FILTERS, 0 );
+		$page                    = array();
+		$after                   = 0;
+		do {
+			$rows = $this->rows(
+				self::select_rows( $tables, $flags ) . " WHERE {$source[0]} AND p.proposal_state IN ( 'open', 'deferred' ){$like} AND p.id > %d ORDER BY p.id ASC LIMIT %d",
+				array_merge( $source[1], $patterns, array( $after, self::SEARCH_CHUNK ) )
+			);
+			if ( null === $rows ) {
+				return null;
+			}
+			foreach ( $rows as $row ) {
+				$after = (int) $row['id'];
+				if ( ! self::has_words( (string) $row['payload'], $words ) ) {
+					continue;
+				}
+				if ( '1' === (string) $row[ 'f_' . $filter ] && $counts[ $filter ] >= $offset && count( $page ) < $per_page ) {
+					$page[] = $row;
+				}
+				foreach ( self::FILTERS as $name ) {
+					$counts[ $name ] += (int) $row[ 'f_' . $name ];
+				}
+			}
+		} while ( self::SEARCH_CHUNK === count( $rows ) );
+		return array(
+			'counts' => $counts,
+			'rows'   => $page,
+		);
+	}
+
+	/**
+	 * Admit rows for the caller, naming the original of each copy that no item holds.
+	 *
+	 * @param array<string,string> $tables Table names.
+	 * @param array<int,RawRecord> $found  Database rows.
+	 * @return list<array<string,mixed>>|null
+	 */
+	private function public_rows( array $tables, array $found ): ?array {
+		$rows      = array();
+		$originals = array();
+		foreach ( $found as $row ) {
+			$payload = json_decode( (string) $row['payload'], true );
+			if ( ! is_array( $payload ) ) {
+				return null;
+			}
+			if ( isset( $payload['duplicate_of']['object_uuid'] ) && null === ( $payload['duplicate_of']['item_id'] ?? null ) ) {
+				$originals[ (string) $payload['duplicate_of']['object_uuid'] ] = null;
+			}
+			$rows[] = array(
+				'proposal_id' => (string) $row['proposal_uuid'],
+				'revision'    => (int) $row['revision'],
+				'state'       => (string) $row['proposal_state'],
+				'kind'        => (string) $row['proposal_kind'],
+				'source_id'   => (string) $row['source_uuid'],
+				'payload'     => $payload,
+			);
+		}
+		if ( $originals ) {
+			$uuids   = array_map( 'strval', array_keys( $originals ) );
+			$objects = $this->rows( "SELECT o.object_uuid, o.locator_ref, s.source_uuid FROM {$tables['objects']} o INNER JOIN {$tables['sources']} s ON s.id = o.source_id WHERE o.object_uuid IN ( " . self::placeholders( $uuids ) . ' )', $uuids );
+			if ( null === $objects ) {
+				return null;
+			}
+			foreach ( $objects as $object ) {
+				$originals[ (string) $object['object_uuid'] ] = array(
+					'source_id' => (string) $object['source_uuid'],
+					'path'      => (string) $object['locator_ref'],
+				);
+			}
+		}
+		foreach ( $rows as $index => $row ) {
+			$rows[ $index ]['original'] = $originals[ $row['payload']['duplicate_of']['object_uuid'] ?? '' ] ?? null;
+		}
+		return $rows;
+	}
+
+	/**
+	 * The statement that reads proposals with their source's uuid.
+	 *
+	 * @param array<string,string> $tables  Table names.
+	 * @param string               $columns Further columns, each after a comma.
+	 */
+	private static function select_rows( array $tables, string $columns = '' ): string {
+		return "SELECT p.id, p.proposal_uuid, p.revision, p.proposal_state, p.proposal_kind, p.payload, s.source_uuid{$columns} FROM {$tables['proposals']} p INNER JOIN {$tables['sources']} s ON s.id = p.source_id";
+	}
+
+	/**
+	 * The condition of each filter on a proposal p.
+	 *
+	 * @return array<string,string>
+	 */
+	private static function filters(): array {
+		$open = "p.proposal_state = 'open'";
+		return array(
+			'to_review'  => "{$open} AND p.proposal_kind IN ( 'new_work', 'new_version' )",
+			'in_library' => "{$open} AND p.proposal_kind = 'known_work'",
+			'copies'     => "{$open} AND p.proposal_kind = 'duplicate_file'",
+			'check'      => "{$open} AND INSTR( p.payload, '\"needs_check\":true' ) > 0",
+			'skipped'    => "p.proposal_state = 'deferred'",
+			'all_open'   => $open,
+		);
+	}
+
+	/**
+	 * The proposals p that an action may be taken on.
+	 *
+	 * @param string $action One of ACTIONS.
+	 */
+	private static function eligible( string $action ): string {
+		$ignored = "INSTR( p.payload, '" . Free_Library_Source_Proposal_Store::IGNORED . "' )";
+		$rules   = array(
+			'skip'    => "p.proposal_state = 'open'",
+			'ignore'  => "p.proposal_state IN ( 'open', 'deferred' ) AND {$ignored} = 0",
+			'restore' => "p.proposal_state = 'deferred'",
+		);
+		return $rules[ $action ];
+	}
+
+	/**
+	 * Restrict to one source, or to none.
+	 *
+	 * @param array<string,string> $tables    Table names.
+	 * @param string|null          $source_id Source uuid.
+	 * @return array{0:string,1:array<int,int>}|array{failure:array<string,mixed>}
+	 */
+	private function source_condition( array $tables, ?string $source_id ): array {
+		if ( null === $source_id ) {
+			return array( '1 = 1', array() );
+		}
+		$row = $this->row( "SELECT id FROM {$tables['sources']} WHERE source_uuid = %s LIMIT 1", array( $source_id ) );
+		$id  = is_array( $row ) ? self::positive_int( $row['id'] ?? null ) : null;
+		if ( null === $id ) {
+			return array( 'failure' => null === $row ? self::failure( 'not_found' ) : self::failure( 'transient_failure', 'unavailable' ) );
+		}
+		return array( 'p.source_id = %d', array( $id ) );
+	}
+
+	/**
+	 * Admit source_id, filter and search.
+	 *
+	 * @param array<array-key,mixed> $selection Raw fields.
+	 */
+	private static function valid_selection( array $selection ): bool {
+		return ( null === $selection['source_id'] || self::valid_uuid( $selection['source_id'] ) )
+			&& in_array( $selection['filter'], self::FILTERS, true )
+			&& is_string( $selection['search'] ) && 1 === preg_match( '//u', $selection['search'] ) && mb_strlen( $selection['search'], 'UTF-8' ) <= self::MAX_SEARCH_LENGTH;
+	}
+
+	/**
+	 * Index the revisions of the ticked rows.
+	 *
+	 * @param mixed $rows Raw rows.
+	 * @return array<string,int>|null
+	 */
+	private static function row_revisions( $rows ): ?array {
+		if ( ! is_array( $rows ) || array() === $rows || count( $rows ) > self::MAX_ROWS ) {
+			return null;
+		}
+		$revisions = array();
+		foreach ( $rows as $row ) {
+			if ( ! is_array( $row ) || ! self::exact_keys( $row, array( 'proposal_id', 'revision' ) ) || ! self::valid_uuid( $row['proposal_id'] ) || ! self::valid_positive_input( $row['revision'] ) ) {
+				return null;
+			}
+			$revisions[ $row['proposal_id'] ] = (int) $row['revision'];
+		}
+		return $revisions;
+	}
+
+	/**
+	 * The words of a search.
+	 *
+	 * @param string $search Valid UTF-8.
+	 * @return list<string>
+	 */
+	private static function words( string $search ): array {
+		$words = preg_split( '/[\s\x{00A0}]+/u', $search, -1, PREG_SPLIT_NO_EMPTY );
+		return array_slice( is_array( $words ) ? $words : array(), 0, self::MAX_WORDS );
+	}
+
+	/**
+	 * Conditions that find each word somewhere in the payload.
+	 *
+	 * A word is spelt as JSON holds it. The escape character is not the
+	 * backslash, whose own spelling in a literal differs between databases.
+	 *
+	 * @param string[] $words Words.
+	 * @return array{0:string,1:list<string>} Conditions, each after AND, and their values.
+	 */
+	private static function like( array $words ): array {
+		$patterns = array();
+		foreach ( $words as $word ) {
+			$held       = substr( (string) json_encode( $word, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ), 1, -1 );
+			$patterns[] = '%' . str_replace( array( '!', '%', '_' ), array( '!!', '!%', '!_' ), $held ) . '%';
+		}
+		return array( str_repeat( " AND p.payload LIKE %s ESCAPE '!'", count( $patterns ) ), $patterns );
+	}
+
+	/**
+	 * Whether every word is in a title, an author, a file name or the folder.
+	 *
+	 * @param string   $payload Stored payload.
+	 * @param string[] $words   Words.
+	 */
+	private static function has_words( string $payload, array $words ): bool {
+		if ( ! $words ) {
+			return true;
+		}
+		$data  = json_decode( $payload, true );
+		$texts = array( $data['folder'] ?? '' );
+		foreach ( array( $data['fields'] ?? array(), $data['edits'] ?? array() ) as $fields ) {
+			$texts[] = $fields['title'] ?? '';
+			foreach ( $fields['authors'] ?? array() as $author ) {
+				$texts[] = $author['name'] ?? '';
+			}
+		}
+		foreach ( $data['files'] ?? array() as $file ) {
+			$texts[] = $file['name'] ?? '';
+		}
+		$text = self::fold( implode( "\n", $texts ) );
+		foreach ( $words as $word ) {
+			if ( false === strpos( $text, self::fold( $word ) ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Drop case and accents. At least as forgiving as the database, which has decided already.
+	 *
+	 * @param string $text Text.
+	 */
+	private static function fold( string $text ): string {
+		if ( class_exists( 'Normalizer' ) ) {
+			$text = (string) preg_replace( '/\p{Mn}+/u', '', (string) Normalizer::normalize( $text, Normalizer::FORM_D ) );
+		}
+		$text = function_exists( 'mb_convert_case' ) ? mb_convert_case( $text, MB_CASE_FOLD, 'UTF-8' ) : strtolower( $text );
+		return strtr(
+			$text,
+			array(
+				'ł' => 'l',
+				'ø' => 'o',
+				'đ' => 'd',
+				'ħ' => 'h',
+			)
+		);
+	}
+
+	/**
+	 * Clean and check what a person typed.
+	 *
+	 * @param mixed $edits Raw edits.
+	 * @return array<string,mixed>|string Values as the payload keeps fields, a null to take an edit back; or why they are refused.
+	 */
+	private static function clean_edits( $edits ) {
+		if ( ! is_array( $edits ) || array() === $edits || array_diff( array_keys( $edits ), self::EDITABLE ) ) {
+			return 'invalid_request';
+		}
+		$clean = array();
+		foreach ( $edits as $key => $value ) {
+			if ( null === $value ) {
+				$clean[ $key ] = null;
+				continue;
+			}
+			if ( 'authors' === $key ) {
+				if ( ! is_array( $value ) || count( $value ) > 50 ) {
+					return 'invalid_request';
+				}
+				$authors = array();
+				foreach ( $value as $name ) {
+					$name = self::line( $name, 200 );
+					if ( null === $name || '' === $name ) {
+						return 'invalid_request';
+					}
+					$authors[] = array( 'name' => $name );
+				}
+				$clean[ $key ] = $authors;
+				continue;
+			}
+			$text = self::line(
+				$value,
+				array(
+					'title'     => 500,
+					'published' => 32,
+					'language'  => 35,
+					'isbn'      => 64,
+					'doi'       => 512,
+					'item_type' => 64,
+				)[ $key ]
+			);
+			if ( null === $text || ( 'title' === $key && '' === $text ) ) {
+				return 'invalid_request';
+			}
+			if ( '' !== $text && 'isbn' === $key ) {
+				$text = Free_Library_Bibliographic_Identifiers::isbn13( $text );
+			} elseif ( '' !== $text && 'doi' === $key ) {
+				$text = Free_Library_Bibliographic_Identifiers::doi( $text );
+			} elseif ( '' !== $text && 'item_type' === $key && ! in_array( $text, array( 'book', 'article' ), true ) ) {
+				$text = null;
+			}
+			if ( null === $text ) {
+				return in_array( $key, array( 'isbn', 'doi' ), true ) ? 'invalid_' . $key : 'invalid_request';
+			}
+			$clean[ $key ] = $text;
+		}
+		return $clean;
+	}
+
+	/**
+	 * One line of text, as the metadata reader makes it, refused rather than cut.
+	 *
+	 * @param mixed $value  Raw value.
+	 * @param int   $length Most characters.
+	 */
+	private static function line( $value, int $length ): ?string {
+		if ( ! is_string( $value ) || 1 !== preg_match( '//u', $value ) ) {
+			return null;
+		}
+		$text = Free_Library_Source_File_Metadata::clean( $value, $length + 1 );
+		return mb_strlen( $text, 'UTF-8' ) > $length ? null : $text;
+	}
+
+	/**
+	 * The store's tables once the schema is verified.
+	 *
+	 * @return array<string,string>|array{failure:array<string,mixed>}
+	 */
+	private function ready_tables(): array {
+		$failure = $this->schema_ready();
+		if ( null !== $failure || $this->rollback_unconfirmed ) {
+			return array( 'failure' => $failure ?? self::failure( 'rollback_unconfirmed', 'unavailable' ) );
+		}
+		return array(
+			'sources'   => $this->table_prefix . 'catalogue_sources',
+			'objects'   => $this->table_prefix . 'source_objects',
+			'analyses'  => $this->table_prefix . 'source_object_analyses',
+			'proposals' => $this->table_prefix . 'source_proposals',
+			'members'   => $this->table_prefix . 'source_proposal_objects',
+			'ignores'   => $this->table_prefix . 'source_ignores',
+		);
+	}
+
+	/**
+	 * A list of string placeholders.
+	 *
+	 * @param string[] $values Values.
+	 */
+	private static function placeholders( array $values ): string {
+		return implode( ', ', array_fill( 0, count( $values ), '%s' ) );
+	}
+
+	/**
+	 * Construct a success envelope.
+	 *
+	 * @param array<string,mixed> $values Result of the operation.
+	 * @return array<string,mixed>
+	 */
+	private static function success( array $values ): array {
+		return array(
+			'schema_version' => self::SCHEMA_VERSION,
+			'state'          => 'ok',
+		) + $values + array( 'reason_code' => 'accepted' );
+	}
+
+	/**
+	 * Construct a bounded failure envelope without a payload.
+	 *
+	 * @param string $reason Reason.
+	 * @param string $state  State.
+	 * @return array<string,mixed>
+	 */
+	private static function failure( string $reason, string $state = 'failed' ): array {
+		return array(
+			'schema_version' => self::SCHEMA_VERSION,
+			'state'          => $state,
+			'reason_code'    => $reason,
+		);
+	}
+}

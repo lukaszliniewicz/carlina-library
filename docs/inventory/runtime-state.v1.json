@@ -1542,6 +1542,19 @@
         "type": "filter",
         "hook": "rest_post_dispatch",
         "target": null,
+        "callback": "Free_Library_REST_Source_Proposals_Controller::keep_private",
+        "priority": 10,
+        "accepted_args": 3,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php",
+          "anchor": "Free_Library_REST_Source_Proposals_Controller::register_routes"
+        }
+      },
+      {
+        "type": "filter",
+        "hook": "rest_post_dispatch",
+        "target": null,
         "callback": "Free_Library_REST_Sources_Controller::keep_private",
         "priority": 10,
         "accepted_args": 3,
@@ -4369,6 +4382,11 @@
             "class": "Free_Library_REST_Sources_Controller",
             "path": "free-library/includes/rest-api/class-free-library-rest-sources-controller.php",
             "anchor": "Free_Library_REST_Sources_Controller::register_routes"
+          },
+          {
+            "class": "Free_Library_REST_Source_Proposals_Controller",
+            "path": "free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php",
+            "anchor": "Free_Library_REST_Source_Proposals_Controller::register_routes"
           }
         ],
         "deferred_route_owner_families": {
@@ -6258,6 +6276,61 @@
             "path": "free-library/includes/rest-api/class-free-library-rest-sources-controller.php",
             "anchor": "Free_Library_REST_Sources_Controller::register_routes"
           }
+        },
+        {
+          "route_template": "/source-proposals",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "get_proposals",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Source_Proposals_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php",
+            "anchor": "Free_Library_REST_Source_Proposals_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/source-proposals/decide",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "decide",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Source_Proposals_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php",
+            "anchor": "Free_Library_REST_Source_Proposals_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/source-proposals/merge",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "merge",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Source_Proposals_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php",
+            "anchor": "Free_Library_REST_Source_Proposals_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/source-proposals/(?P<uuid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "edit",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Source_Proposals_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php",
+            "anchor": "Free_Library_REST_Source_Proposals_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/source-proposals/(?P<uuid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/split",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "split",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Source_Proposals_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php",
+            "anchor": "Free_Library_REST_Source_Proposals_Controller::register_routes"
+          }
         }
       ]
     },
@@ -6412,6 +6485,10 @@
       {
         "class": "Free_Library_REST_Sources_Controller",
         "path": "free-library/includes/rest-api/class-free-library-rest-sources-controller.php"
+      },
+      {
+        "class": "Free_Library_REST_Source_Proposals_Controller",
+        "path": "free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php"
       },
       {
         "class": "Free_Library_REST_Document_Resource_Controller",
@@ -12025,6 +12102,7 @@
               "folders_to_group",
               "load_folder",
               "save_folder",
+              "arrange",
               "counts"
             ],
             "analysis_flag_writes": "needs_grouping_set_for_stale_folders_cleared_with_the_folders_proposals",
@@ -12035,7 +12113,23 @@
             "runtime_instantiation": "lazy_source_composition_only",
             "transport_writers": []
           },
-          "writer": "transport_free_source_proposal_store_only"
+          "review": {
+            "path": "free-library/includes/core/class-free-library-source-review-store.php",
+            "anchor": "Free_Library_Source_Review_Store",
+            "implemented_operations": [
+              "list_page",
+              "read",
+              "edit",
+              "decide"
+            ],
+            "table_writes": [
+              "source_proposals",
+              "source_ignores",
+              "source_object_analyses"
+            ],
+            "transaction": "one_owned_transaction_per_edit_or_decision_chunk_with_revision_cas"
+          },
+          "writer": "transport_free_source_proposal_and_review_stores_only"
         },
         "protected_analysis_evidence": {
           "schema_version": 13,

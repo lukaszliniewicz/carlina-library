@@ -323,6 +323,8 @@ REQUIRED_ENTRIES=(
 	'free-library/includes/core/class-free-library-source-matching-job-handler.php'
 	'free-library/includes/core/class-free-library-source-object-analysis-store.php'
 	'free-library/includes/core/class-free-library-source-proposal-store.php'
+	'free-library/includes/core/class-free-library-source-review-store.php'
+	'free-library/includes/core/class-free-library-source-work-payload.php'
 	'free-library/includes/core/trait-free-library-source-store.php'
 	'free-library/includes/core/class-free-library-source-folder-store.php'
 	'free-library/includes/core/class-free-library-source-scan-analysis-store.php'
