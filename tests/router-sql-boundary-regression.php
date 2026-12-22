@@ -137,6 +137,7 @@ function remove_action( $hook, $callback, $priority = 10 ) { unset( $hook, $call
 function remove_filter( $hook, $callback, $priority = 10 ) { unset( $hook, $callback, $priority ); }
 function get_query_var( $name, $default = '' ) { return $GLOBALS['router_boundary_query_vars'][ $name ] ?? $default; }
 function is_admin() { return false; }
+function is_user_logged_in() { return ! empty( $GLOBALS['router_boundary_signed_in'] ); }
 function get_current_user_id() {
     if ( ! empty( $GLOBALS['router_boundary_expect_policy_principal'] ) ) {
         $GLOBALS['router_boundary_principal_reads']++;
@@ -359,6 +360,18 @@ foreach ( array( 'owned', 'ambiguous' ) as $projection_kind ) {
     router_boundary_assert( ! $query->is_404 && array( 'type' => 'view', 'data' => array( 'view' => 'item', 'missing' => true ) ) === $GLOBALS['router_boundary_current_entity'], 'anonymous-' . $projection_kind . '-item-route-answers-like-an-unknown-address' );
     router_boundary_assert( 0 === $GLOBALS['router_boundary_access_checks'] && 0 === $GLOBALS['router_boundary_principal_reads'], 'anonymous-' . $projection_kind . '-item-route-fails-closed-before-standalone-membership' );
 }
+
+// A draft: only looked for when somebody is signed in, and an unknown address to whoever may not see it.
+router_boundary_run_route( array( 'free_library_item_slug' => 'draft' ), 'item', null );
+router_boundary_assert( false !== strpos( $GLOBALS['wpdb']->prepare_calls[0]['query'], "status = 'publish'" ), 'an-anonymous-visitor-only-finds-published-items' );
+$GLOBALS['router_boundary_signed_in'] = true;
+$draft = array( 'status' => 'draft' ) + $item;
+router_boundary_run_route( array( 'free_library_item_slug' => 'draft' ), 'item', $draft );
+router_boundary_assert( false === strpos( $GLOBALS['wpdb']->prepare_calls[0]['query'], 'status' ), 'a-signed-in-person-may-find-a-draft' );
+router_boundary_assert( array( 'type' => 'item', 'data' => $draft ) === $GLOBALS['router_boundary_current_entity'] && 1 === $GLOBALS['router_boundary_access_checks'], 'a-draft-has-a-page-for-whoever-may-see-it' );
+router_boundary_run_route( array( 'free_library_item_slug' => 'draft' ), 'item', $draft, '', '', '', '', false );
+router_boundary_assert( array( 'type' => 'view', 'data' => array( 'view' => 'item', 'missing' => true ) ) === $GLOBALS['router_boundary_current_entity'], 'a-draft-is-an-unknown-address-to-anybody-else' );
+$GLOBALS['router_boundary_signed_in'] = false;
 
 $query = router_boundary_run_route( array( 'free_library_item_slug' => 'missing' ), 'item', null );
 router_boundary_assert( ! $query->is_404 && array( 'type' => 'view', 'data' => array( 'view' => 'item', 'missing' => true ) ) === $GLOBALS['router_boundary_current_entity'], 'missing-item-route-renders-the-library-not-found-view' );

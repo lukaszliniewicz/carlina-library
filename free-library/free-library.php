@@ -203,6 +203,8 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-analysis-job-handler.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-catalogue-work-matcher.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-matching-job-handler.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-apply-store.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-apply-job-handler.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-catalogue-asset-binding-contract.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-managed-blob-cleanup-request-contract.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-locked-journal-database.php';
@@ -230,6 +232,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-loc
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-epub-validator.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-epub-extractor.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-source-cover-service.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-source-draft-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-external-media-cleanup.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-media-storage-migration.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-media-service.php';

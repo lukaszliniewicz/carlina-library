@@ -1,0 +1,770 @@
+<?php
+/**
+ * Make the draft of one accepted work, or take it back.
+ *
+ * The item, its versions, their links, the reservation and the proposal change
+ * in one transaction, so whatever fails on the way leaves nothing behind. The
+ * work is done as the person who decided, and creating a draft tells nobody.
+ *
+ * @package FreeLibrary
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * One work at a time.
+ *
+ * @phpstan-type Work array{id:int,state:string,item_id:int,actor:int,progress:array<string,mixed>,proposal:array{id:int,uuid:string,state:string,kind:string,source_id:int,source_uuid:string,payload:array<string,mixed>}}
+ */
+final class Free_Library_Source_Draft_Service {
+	/** Reading formats first: the first file of an item without a main one is its main file. */
+	const FORMAT_ORDER = array(
+		'epub' => 0,
+		'pdf'  => 1,
+	);
+
+	/** Failed attempts after which a work is given up. */
+	const MAX_ATTEMPTS = 5;
+
+	/** Refusals that say "not now" rather than "never". */
+	const PASSING_STATUSES = array( 409, 423, 429 );
+
+	/**
+	 * Ports by name.
+	 *
+	 * @var array<string,mixed>
+	 */
+	private $ports;
+
+	/**
+	 * Capture the ports.
+	 *
+	 * Objects: store (apply store), writer (item write service), media (media
+	 * service), links (link store), matcher (catalogue work matcher), covers
+	 * (source cover service). Callables: may (account: may manage sources and
+	 * create items), may_edit (account, item id), preview (image bytes to a
+	 * staged path), lock_item (item id, returns the release or null). Flag:
+	 * announce, whether a new item starts with "post to activity".
+	 *
+	 * @param array<string,mixed> $ports Ports.
+	 */
+	public function __construct( array $ports ) {
+		$this->ports = $ports;
+	}
+
+	/**
+	 * Do what one reservation waits for, and count the attempt if it failed.
+	 *
+	 * @param int $reservation_id Reservation.
+	 * @return array{state:'done'|'skipped'|'retry'|'unfinished',reason:string} `skipped` when it has
+	 *         moved on; `unfinished` when the draft was made and its cover is still to be recorded.
+	 */
+	public function run( int $reservation_id ): array {
+		try {
+			$work = $this->ports['store']->read( $reservation_id );
+			if ( ! $work ) {
+				return false === $work ? self::retry( 'read_failed' ) : self::outcome( 'skipped' );
+			}
+			$outcome = $this->attempt( $work );
+			if ( 'retry' !== $outcome['state'] || ! in_array( $work['state'], array( 'reserved', 'withdrawing' ), true ) ) {
+				return $outcome;
+			}
+			return $this->count_failure( $work, $outcome['reason'] );
+		} catch ( Throwable $exception ) {
+			$this->ports['store']->cancel();
+			return self::retry( 'work_failed' );
+		}
+	}
+
+	/**
+	 * Try one work, as the person who decided.
+	 *
+	 * @param array<string,mixed> $work Work.
+	 * @phpstan-param Work $work
+	 * @return array{state:'done'|'skipped'|'retry'|'unfinished',reason:string}
+	 */
+	private function attempt( array $work ): array {
+		try {
+			$actor = $work['actor'];
+			// An account that was deleted holds no right.
+			if ( ! get_userdata( $actor ) || true !== call_user_func( $this->ports['may'], $actor ) ) {
+				return $this->without_actor( $work );
+			}
+			$previous = (int) get_current_user_id();
+			wp_set_current_user( $actor );
+			try {
+				if ( 'reserved' === $work['state'] ) {
+					return $this->apply( $work );
+				}
+				if ( 'withdrawing' === $work['state'] ) {
+					return $this->withdraw( $work );
+				}
+				if ( 'applied' === $work['state'] && 'pending' === ( $work['progress']['cover'] ?? null ) ) {
+					return $this->cover( $work );
+				}
+				return self::outcome( 'skipped' );
+			} finally {
+				wp_set_current_user( $previous );
+			}
+		} catch ( Throwable $exception ) {
+			$this->ports['store']->cancel();
+			return self::retry( 'work_failed' );
+		}
+	}
+
+	/**
+	 * Count a failed attempt, after its rollback, and give the work up after
+	 * the last one, so that it cannot hold up the others for good.
+	 *
+	 * The write also puts the work behind those that wait. If it fails too, the
+	 * database is the trouble and nothing is counted.
+	 *
+	 * @param array<string,mixed> $work   Work as it was tried.
+	 * @param string              $reason Why the attempt failed.
+	 * @phpstan-param Work $work
+	 * @return array{state:'done'|'retry'|'unfinished',reason:string} `done` when the work is given up.
+	 */
+	private function count_failure( array $work, string $reason ): array {
+		$given_up = false;
+		$counted  = $this->settle(
+			$work['id'],
+			$work['state'],
+			function ( array $locked ) use ( &$given_up ): bool {
+				$store    = $this->ports['store'];
+				$progress = $locked['progress'];
+				$attempts = (int) ( $progress['attempts'] ?? 0 ) + 1;
+				if ( $attempts < self::MAX_ATTEMPTS ) {
+					return $store->save_reservation( $locked['id'], $locked['state'], $locked['item_id'], array_merge( $progress, array( 'attempts' => $attempts ) ) );
+				}
+				$given_up = true;
+				unset( $progress['attempts'] );
+				if ( 'reserved' === $locked['state'] ) {
+					return $store->save_reservation( $locked['id'], 'returned', 0, array( 'reason' => 'failed' ) )
+						&& $store->save_proposal( $locked['proposal']['id'], 'open' );
+				}
+				return $store->save_reservation( $locked['id'], 'applied', $locked['item_id'], array_merge( $progress, array( 'reason' => 'failed' ) ) )
+					&& $store->save_proposal( $locked['proposal']['id'], 'applied' );
+			}
+		);
+		if ( 'skipped' === $counted['state'] ) {
+			// It moved before it failed, as when the draft was made and the cover
+			// threw: the next slice looks at what is left of it.
+			return array(
+				'state'  => 'unfinished',
+				'reason' => $reason,
+			);
+		}
+		if ( 'done' === $counted['state'] && $given_up ) {
+			return $counted;
+		}
+		return self::retry( $reason );
+	}
+
+	/**
+	 * Settle a work whose person may no longer do it.
+	 *
+	 * @param array<string,mixed> $work Work.
+	 * @phpstan-param Work $work
+	 * @return array{state:'done'|'skipped'|'retry',reason:string}
+	 */
+	private function without_actor( array $work ): array {
+		if ( 'reserved' === $work['state'] ) {
+			return $this->give_back( $work['id'], 'actor' );
+		}
+		if ( 'withdrawing' === $work['state'] ) {
+			return $this->leave( $work['id'], 'actor' );
+		}
+		return $this->covered( $work, 'none', null );
+	}
+
+	/**
+	 * Make the draft, or add the files to an item, in one transaction.
+	 *
+	 * @param array<string,mixed> $work Work.
+	 * @phpstan-param Work $work
+	 * @return array{state:'done'|'skipped'|'retry'|'unfinished',reason:string}
+	 */
+	private function apply( array $work ): array {
+		$store = $this->ports['store'];
+		if ( ! $store->begin() ) {
+			return self::retry( 'transaction_failed' );
+		}
+		$release = null;
+		$result  = null;
+		try {
+			$locked = $store->read( $work['id'] );
+			if ( false === $locked ) {
+				$result = array( 'retry' => 'read_failed' );
+			} elseif ( null === $locked || 'reserved' !== $locked['state'] || 'accepted' !== $locked['proposal']['state'] ) {
+				$result = array( 'skip' => true );
+			} else {
+				$result = $this->make( $locked, $release );
+			}
+			if ( isset( $result['made'] ) && ! $store->finish() ) {
+				$result = array( 'retry' => 'commit_failed' );
+			}
+		} finally {
+			// Anything not committed is undone, also after an exception.
+			if ( ! isset( $result['made'] ) && $store->cancel() ) {
+				$this->forget_cache_version();
+			}
+			if ( is_callable( $release ) ) {
+				call_user_func( $release );
+			}
+		}
+		if ( isset( $result['made'] ) ) {
+			free_library_bump_public_cache_version();
+			// The cover follows at once; a run that dies here finds it still pending.
+			$applied = $store->read( $work['id'] );
+			if ( ! is_array( $applied ) || 'pending' !== ( $applied['progress']['cover'] ?? null ) ) {
+				return self::outcome( 'done' );
+			}
+			$covered = $this->cover( $applied );
+			return 'retry' === $covered['state'] ? array(
+				'state'  => 'unfinished',
+				'reason' => $covered['reason'],
+			) : $covered;
+		}
+		if ( isset( $result['retry'] ) ) {
+			return self::retry( $result['retry'] );
+		}
+		return isset( $result['skip'] ) ? self::outcome( 'skipped' ) : $this->give_back( $work['id'], $result['return'], $result['matches'] ?? null );
+	}
+
+	/**
+	 * The writes of one work, inside its transaction.
+	 *
+	 * @param array<string,mixed> $work    Locked work.
+	 * @param callable|null       $release Set to what releases the item's lock.
+	 * @phpstan-param Work $work
+	 * @return array<string,mixed> `made`; or `return` with a reason; or `retry` with one.
+	 */
+	private function make( array $work, ?callable &$release ): array {
+		$store   = $this->ports['store'];
+		$payload = $work['proposal']['payload'];
+		$kind    = $work['proposal']['kind'];
+		$files   = $store->files( $work['proposal']['id'] );
+		if ( null === $files ) {
+			return array( 'retry' => 'read_failed' );
+		}
+		if ( array() === $files || in_array( false, array_column( $files, 'as_seen' ), true ) ) {
+			return array( 'return' => 'files_changed' );
+		}
+		$usable = self::usable( $files, $payload['files'] ?? array() );
+		if ( array() === $usable ) {
+			return array( 'return' => 'no_usable_file' );
+		}
+		$fields = array_merge( $payload['fields'], $payload['edits'] ?? array() );
+		$target = (int) ( $work['progress']['target_item_id'] ?? ( 'new_version' === $kind ? $payload['item_id'] : 0 ) );
+
+		if ( 0 === $target && 'new_work' === $kind ) {
+			$matched = $fields;
+			// An edited ISBN is one text, where the files may state several.
+			$matched['isbn'] = array_values( array_filter( (array) ( $fields['isbn'] ?? array() ) ) );
+			$matches         = $this->ports['matcher']->match(
+				array(
+					array(
+						'fields'     => $matched,
+						'file_title' => $payload['file_title'],
+					),
+				)
+			);
+			if ( null === $matches ) {
+				return array( 'retry' => 'match_failed' );
+			}
+			// A title alone may be another book's, as when the folder was grouped.
+			if ( array_diff( array_column( $matches[0], 'reason' ), array( 'title' ) ) ) {
+				return array(
+					'return'  => 'known_now',
+					'matches' => $matches[0],
+				);
+			}
+		}
+
+		if ( $target > 0 ) {
+			$release = call_user_func( $this->ports['lock_item'], $target );
+			if ( null === $release ) {
+				return array( 'retry' => 'item_busy' );
+			}
+			$item = $store->item( $target );
+			if ( false === $item ) {
+				return array( 'retry' => 'read_failed' );
+			}
+			if ( null === $item || true !== call_user_func( $this->ports['may_edit'], $work['actor'], $target ) ) {
+				return array( 'return' => 'refused' );
+			}
+			$item_id = $target;
+		} else {
+			$item_id = $this->ports['writer']->create_item_without_provider_folder( $this->item_data( $fields, $payload ) );
+			if ( is_wp_error( $item_id ) ) {
+				$status = self::status( $item_id );
+				return $status >= 400 && $status < 500 ? array( 'return' => 'refused' ) : array( 'retry' => 'item_write_failed' );
+			}
+			// Nothing more is written if the item write ended the transaction.
+			if ( ! $store->intact() ) {
+				return array( 'retry' => 'transaction_lost' );
+			}
+		}
+
+		$item     = $store->item( (int) $item_id );
+		$existing = $store->versions( (int) $item_id );
+		if ( ! is_array( $item ) || null === $existing ) {
+			return array( 'retry' => 'read_failed' );
+		}
+		$has_main = false;
+		foreach ( $existing as $version ) {
+			$has_main = $has_main || ( 'main' === $version['version_role'] && ! empty( $version['is_primary'] ) );
+		}
+		$added = array();
+		foreach ( $usable as $file ) {
+			$version_id = $store->add_version(
+				array(
+					'item_id'           => (int) $item_id,
+					'author_id'         => $work['actor'],
+					'file_type'         => $file['file_type'],
+					'original_filename' => $file['name'],
+					'language_code'     => free_library_normalize_language_code( $item['language_code'], 'und' ),
+					'is_primary'        => $has_main ? 0 : 1,
+					'date_created'      => current_time( 'mysql' ),
+				)
+			);
+			if ( null === $version_id ) {
+				return array( 'retry' => 'version_write_failed' );
+			}
+			$link = $this->ports['links']->create(
+				array(
+					'item_id'          => (int) $item_id,
+					'item_version_id'  => $version_id,
+					'source_id'        => $work['proposal']['source_id'],
+					'source_object_id' => $file['object_id'],
+					'link_mode'        => 'in_place',
+					'evidence'         => $file['evidence'],
+					'actor'            => $work['actor'],
+				)
+			);
+			if ( 'ok' !== ( $link['state'] ?? null ) || ! $store->set_version_link( $version_id, $link['link']['link_uuid'] ) ) {
+				return array( 'retry' => 'link_write_failed' );
+			}
+			$has_main = true;
+			$added[]  = $version_id;
+		}
+
+		$progress = array(
+			// Only a draft made here gets a cover: nothing else about an existing item changes.
+			'cover'            => 0 === $target && ! empty( $payload['cover'] ) ? 'pending' : 'none',
+			'content_revision' => (int) $item['content_revision'],
+			'date_modified'    => (string) $item['date_modified'],
+			'version_ids'      => $added,
+		);
+		if ( $target > 0 ) {
+			$progress['target_item_id'] = $target;
+		}
+		if ( ! $store->save_reservation( $work['id'], 'applied', (int) $item_id, $progress ) || ! $store->save_proposal( $work['proposal']['id'], 'applied' ) ) {
+			return array( 'retry' => 'state_write_failed' );
+		}
+		return array( 'made' => true );
+	}
+
+	/**
+	 * The item as the editor would send it for a new draft.
+	 *
+	 * @param array<string,mixed> $fields  Fields as corrected.
+	 * @param array<string,mixed> $payload Payload of the work.
+	 * @return array<string,mixed>
+	 */
+	private function item_data( array $fields, array $payload ): array {
+		$edits = $payload['edits'] ?? array();
+		$type  = array_key_exists( 'item_type', $edits ) && '' !== $edits['item_type'] ? $edits['item_type'] : $payload['item_type'];
+		$doi   = (string) ( $fields['doi'] ?? '' );
+		$isbn  = (array) ( $fields['isbn'] ?? array() );
+		$text  = static fn( string $key ): string => (string) ( $fields[ $key ] ?? '' );
+		// The library has no series field; the title of the larger work is where one belongs.
+		$series = $text( 'series' );
+		if ( '' !== $series && '' !== $text( 'series_index' ) ) {
+			$series .= ', ' . $text( 'series_index' );
+		}
+		$data = array(
+			// The writer unslashes, as for a request.
+			'title'            => wp_slash( $text( 'title' ) ),
+			'description'      => wp_slash( $text( 'description' ) ),
+			'status'           => 'draft',
+			'visibility'       => 'public',
+			'access_level'     => 'default',
+			'post_to_activity' => empty( $this->ports['announce'] ) ? 0 : 1,
+			'date_display'     => $text( 'published' ),
+			'language_code'    => '' === $text( 'language' ) ? 'und' : $text( 'language' ),
+			'publisher'        => $text( 'publisher' ),
+			'container_title'  => $series,
+			'identifier_1'     => (string) ( $isbn[0] ?? '' ),
+			'identifier_2'     => $doi,
+			'type_slug'        => $type ? $type : ( '' === $doi ? 'book' : 'article' ),
+		);
+		if ( ! empty( $fields['authors'] ) ) {
+			$data['authors'] = array_map( static fn( array $author ): array => array( 'name' => $author['name'] ), $fields['authors'] );
+		}
+		return $data;
+	}
+
+	/**
+	 * The files the item editor would take, in the order they are attached.
+	 *
+	 * A file whose analysis gave no fingerprint is left out too: nothing could
+	 * later tell whether it is still the same file.
+	 *
+	 * @param list<array<string,mixed>> $files  Files as they are now.
+	 * @param list<array<string,mixed>> $listed Files as the proposal lists them.
+	 * @return list<array{object_id:int,evidence:array<string,mixed>,name:string,file_type:string}>
+	 */
+	private static function usable( array $files, array $listed ): array {
+		$listed  = array_column( $listed, null, 'object_uuid' );
+		$allowed = Free_Library_Local_Storage::allowed_extensions();
+		$usable  = array();
+		$order   = array();
+		foreach ( $files as $file ) {
+			$entry  = $listed[ $file['object_uuid'] ] ?? null;
+			$format = (string) ( $entry['format'] ?? '' );
+			if ( null === $entry || ! in_array( $format, $allowed, true ) || null === $file['evidence']['sample_fingerprint'] || null === $file['evidence']['size_bytes'] ) {
+				continue;
+			}
+			$extension = (string) pathinfo( $entry['name'], PATHINFO_EXTENSION );
+			$usable[]  = array(
+				'object_id' => $file['object_id'],
+				'evidence'  => $file['evidence'],
+				'name'      => (string) $entry['name'],
+				'file_type' => strtolower( $extension ) === $format ? $extension : $format,
+			);
+			$order[]   = array( self::FORMAT_ORDER[ $format ] ?? 2, (string) $entry['name'] );
+		}
+		array_multisort( $order, $usable );
+		return $usable;
+	}
+
+	/**
+	 * Return a work to the list with a reason, in a transaction of its own.
+	 *
+	 * @param int                                 $reservation_id Reservation.
+	 * @param string                              $reason         Why it could not be made.
+	 * @param array<int,array<string,mixed>>|null $matches  What the catalogue has of it now.
+	 * @return array{state:'done'|'skipped'|'retry',reason:string}
+	 */
+	private function give_back( int $reservation_id, string $reason, ?array $matches = null ): array {
+		return $this->settle(
+			$reservation_id,
+			'reserved',
+			function ( array $work ) use ( $reason, $matches ): bool {
+				$store   = $this->ports['store'];
+				$payload = null === $matches ? null : array_merge( $work['proposal']['payload'], array( 'matches' => $matches ) );
+				return $store->save_reservation( $work['id'], 'returned', 0, array( 'reason' => $reason ) )
+					&& $store->save_proposal( $work['proposal']['id'], 'open', $payload, null === $matches ? null : 'known_work' )
+					&& ( 'files_changed' !== $reason || $store->regroup( $work['proposal']['id'] ) );
+			}
+		);
+	}
+
+	/**
+	 * Take one work back: delete an untouched draft, or remove the versions it added.
+	 *
+	 * Each step can be repeated: what is already gone is passed over.
+	 *
+	 * @param array<string,mixed> $work Work.
+	 * @phpstan-param Work $work
+	 * @return array{state:'done'|'skipped'|'retry',reason:string}
+	 */
+	private function withdraw( array $work ): array {
+		$store    = $this->ports['store'];
+		$progress = $work['progress'];
+		$item_id  = $work['item_id'];
+		$item     = $item_id > 0 ? $store->item( $item_id ) : null;
+		if ( false === $item ) {
+			return self::retry( 'read_failed' );
+		}
+		if ( null === $item ) {
+			return $this->reopen( $work['id'] );
+		}
+		$versions = $store->versions( $item_id );
+		if ( null === $versions ) {
+			return self::retry( 'read_failed' );
+		}
+		$present = array_map( 'intval', array_column( $versions, 'id' ) );
+		$added   = array_map( 'intval', $progress['version_ids'] ?? array() );
+		$may     = true === call_user_func( $this->ports['may_edit'], $work['actor'], $item_id );
+
+		if ( isset( $progress['target_item_id'] ) ) {
+			$mine = array_values( array_intersect( $added, $present ) );
+			if ( array() === $mine ) {
+				return $this->reopen( $work['id'] );
+			}
+			if ( ! $may ) {
+				return $this->leave( $work['id'], 'touched' );
+			}
+			$removed = $this->ports['media']->delete_versions( $mine, $item_id );
+			if ( true !== $removed ) {
+				return $this->not_removed( $work['id'], $removed );
+			}
+			free_library_bump_public_cache_version();
+			return $this->reopen( $work['id'] );
+		}
+
+		$children = $store->children( $item_id );
+		if ( null === $children ) {
+			return self::retry( 'read_failed' );
+		}
+		// Another work's files, or a part put under it, would be lost with the draft.
+		if ( ! $may || 'draft' !== $item['status'] || ! self::unchanged( $item, $progress ) || 0 !== $children || array_diff( $present, $added ) ) {
+			return $this->leave( $work['id'], 'touched' );
+		}
+		$deleted = $this->ports['writer']->delete_item( $item_id );
+		// The item can be gone although what follows a deletion failed.
+		if ( is_wp_error( $deleted ) && empty( $deleted->get_error_data()['catalogue_deleted'] ) ) {
+			return $this->not_removed( $work['id'], $deleted );
+		}
+		return $this->reopen( $work['id'] );
+	}
+
+	/**
+	 * Judge a deletion that did not happen.
+	 *
+	 * @param int   $reservation_id Reservation.
+	 * @param mixed $result         What the deletion answered.
+	 * @return array{state:'done'|'skipped'|'retry',reason:string}
+	 */
+	private function not_removed( int $reservation_id, $result ): array {
+		$status = is_wp_error( $result ) ? self::status( $result ) : 0;
+		return $status >= 400 && $status < 500 && ! in_array( $status, self::PASSING_STATUSES, true ) ? $this->leave( $reservation_id, 'touched' ) : self::retry( 'delete_failed' );
+	}
+
+	/**
+	 * Open a taken-back proposal again.
+	 *
+	 * @param int $reservation_id Reservation.
+	 * @return array{state:'done'|'skipped'|'retry',reason:string}
+	 */
+	private function reopen( int $reservation_id ): array {
+		return $this->settle(
+			$reservation_id,
+			'withdrawing',
+			function ( array $work ): bool {
+				$store = $this->ports['store'];
+				return $store->save_reservation( $work['id'], 'returned', 0, array() )
+					&& $store->save_proposal( $work['proposal']['id'], 'open' )
+					&& $store->regroup( $work['proposal']['id'] );
+			}
+		);
+	}
+
+	/**
+	 * Leave a work applied, saying why it was not taken back.
+	 *
+	 * @param int    $reservation_id Reservation.
+	 * @param string $reason         touched or actor.
+	 * @return array{state:'done'|'skipped'|'retry',reason:string}
+	 */
+	private function leave( int $reservation_id, string $reason ): array {
+		return $this->settle(
+			$reservation_id,
+			'withdrawing',
+			function ( array $work ) use ( $reason ): bool {
+				$progress = array_merge( $work['progress'], array( 'reason' => $reason ) );
+				unset( $progress['attempts'] );
+				return $this->ports['store']->save_reservation( $work['id'], 'applied', $work['item_id'], $progress )
+					// The list shows the row anew.
+					&& $this->ports['store']->save_proposal( $work['proposal']['id'], 'applied' );
+			}
+		);
+	}
+
+	/**
+	 * Give a new draft its cover, when the work has one. A cover that fails is left out.
+	 *
+	 * @param array<string,mixed> $work Work.
+	 * @phpstan-param Work $work
+	 * @return array{state:'done'|'skipped'|'retry',reason:string}
+	 */
+	private function cover( array $work ): array {
+		$item_id = $work['item_id'];
+		$item    = $this->ports['store']->item( $item_id );
+		if ( false === $item ) {
+			return self::retry( 'read_failed' );
+		}
+		if ( null === $item ) {
+			return $this->covered( $work, 'none', null );
+		}
+		$versions = $this->ports['store']->versions( $item_id );
+		if ( null === $versions ) {
+			return self::retry( 'read_failed' );
+		}
+		$main = null;
+		foreach ( $versions as $version ) {
+			if ( in_array( (int) $version['id'], $work['progress']['version_ids'] ?? array(), true ) && ( null === $main || ! empty( $version['is_primary'] ) ) ) {
+				$main = $version;
+			}
+		}
+		if ( null === $main ) {
+			return $this->covered( $work, 'none', null );
+		}
+		$fingerprint = Free_Library_Item_PDF_Cover_Service::version_source_fingerprint( $item_id, (int) $main['id'], $main );
+		$extra       = json_decode( (string) $item['extra_data'], true );
+		$extra       = is_array( $extra ) ? $extra : array();
+		$revision    = (int) $item['content_revision'];
+		if ( ! empty( $item['thumbnail_path'] ) || ! empty( $item['og_image_path'] ) ) {
+			// A run that died after attaching it left the mark of this file.
+			$ours = ( $extra[ Free_Library_Item_PDF_Cover_Service::PROVENANCE_KEY ]['fingerprint'] ?? null ) === $fingerprint && $revision === (int) $work['progress']['content_revision'] + 1;
+			return $this->covered( $work, $ours ? 'done' : 'none', $ours ? $item : null );
+		}
+		$unchanged = self::unchanged( $item, $work['progress'] );
+		try {
+			$cover = $this->ports['covers']->read(
+				array(
+					'payload'   => $work['proposal']['payload'],
+					'source_id' => $work['proposal']['source_uuid'],
+				)
+			);
+			$path  = 'ok' === $cover['state'] ? call_user_func( $this->ports['preview'], $cover['bytes'] ) : null;
+			if ( null === $path ) {
+				return $this->covered( $work, 'none', null );
+			}
+			$extra[ Free_Library_Item_PDF_Cover_Service::PROVENANCE_KEY ] = array( 'fingerprint' => $fingerprint );
+			$written = $this->ports['writer']->update_item(
+				$item_id,
+				array(
+					'thumbnail_path'    => $path,
+					'extra_data'        => $extra,
+					'expected_revision' => $revision,
+				),
+				array(
+					'operation'          => 'item_pdf_cover',
+					'source_fingerprint' => $fingerprint,
+					'version_id'         => (int) $main['id'],
+				)
+			);
+		} catch ( Throwable $exception ) {
+			return $this->covered( $work, 'none', null );
+		}
+		if ( is_wp_error( $written ) ) {
+			return $this->covered( $work, 'none', null );
+		}
+		$after = $this->ports['store']->item( $item_id );
+		return $this->covered( $work, 'done', $unchanged && is_array( $after ) ? $after : null );
+	}
+
+	/**
+	 * Record what became of a cover, and the item as the job left it.
+	 *
+	 * @param array<string,mixed>         $work  Work.
+	 * @param string                      $cover done or none.
+	 * @param array<array-key,mixed>|null $item  Item whose revision the job may vouch for, or null.
+	 * @phpstan-param Work $work
+	 * @return array{state:'done'|'skipped'|'retry',reason:string}
+	 */
+	private function covered( array $work, string $cover, ?array $item ): array {
+		// A take-back asked for meanwhile still needs the revision.
+		return $this->settle(
+			$work['id'],
+			null,
+			function ( array $locked ) use ( $cover, $item ): bool {
+				$progress = array_merge( $locked['progress'], array( 'cover' => $cover ) );
+				if ( null !== $item ) {
+					$progress['content_revision'] = (int) $item['content_revision'];
+					$progress['date_modified']    = (string) $item['date_modified'];
+				}
+				return $this->ports['store']->save_reservation( $locked['id'], $locked['state'], $locked['item_id'], $progress );
+			}
+		);
+	}
+
+	/**
+	 * Change one reservation in a transaction of its own, unless it has moved on.
+	 *
+	 * @param int         $reservation_id Reservation.
+	 * @param string|null $state          State it must still have, or null for any.
+	 * @param callable    $write          Writes on the locked work; false when a write failed.
+	 * @return array{state:'done'|'skipped'|'retry',reason:string}
+	 */
+	private function settle( int $reservation_id, ?string $state, callable $write ): array {
+		$store = $this->ports['store'];
+		if ( ! $store->begin() ) {
+			return self::retry( 'transaction_failed' );
+		}
+		$done = false;
+		try {
+			$work = $store->read( $reservation_id );
+			if ( false === $work ) {
+				return self::retry( 'read_failed' );
+			}
+			if ( null === $work || ( null !== $state && $state !== $work['state'] ) ) {
+				return self::outcome( 'skipped' );
+			}
+			$done = true === $write( $work ) && $store->finish();
+			return $done ? self::outcome( 'done' ) : self::retry( 'state_write_failed' );
+		} finally {
+			if ( ! $done ) {
+				$store->cancel();
+			}
+		}
+	}
+
+	/**
+	 * Whether an item is still as the job left it.
+	 *
+	 * Cover derivatives are made later, in the background: they advance the
+	 * revision and leave the date of the last change alone.
+	 *
+	 * @param array<array-key,mixed> $item     Item.
+	 * @param array<string,mixed>    $progress What the job recorded.
+	 */
+	private static function unchanged( array $item, array $progress ): bool {
+		$revision = (int) $item['content_revision'];
+		$recorded = (int) ( $progress['content_revision'] ?? 0 );
+		if ( $revision === $recorded ) {
+			return true;
+		}
+		$extra = json_decode( (string) $item['extra_data'], true );
+		return $recorded + 1 === $revision && ( $progress['date_modified'] ?? null ) === (string) $item['date_modified'] && 'ready' === ( $extra['cover_derivatives']['status'] ?? null );
+	}
+
+	/**
+	 * A rolled-back save may have left a new cache version in the object cache only.
+	 */
+	private function forget_cache_version(): void {
+		wp_cache_delete( 'free_library_public_cache_version', 'options' );
+		free_library_bump_public_cache_version();
+	}
+
+	/**
+	 * The HTTP status of an error.
+	 *
+	 * @param WP_Error $error Error.
+	 */
+	private static function status( WP_Error $error ): int {
+		$data = $error->get_error_data();
+		return is_array( $data ) ? (int) ( $data['status'] ?? 500 ) : 500;
+	}
+
+	/**
+	 * An outcome without a failure.
+	 *
+	 * @param 'done'|'skipped' $state State.
+	 * @return array{state:'done'|'skipped',reason:string}
+	 */
+	private static function outcome( string $state ): array {
+		return array(
+			'state'  => $state,
+			'reason' => 'accepted',
+		);
+	}
+
+	/**
+	 * A passing failure.
+	 *
+	 * @param string $reason Reason token.
+	 * @return array{state:'retry',reason:string}
+	 */
+	private static function retry( string $reason ): array {
+		return array(
+			'state'  => 'retry',
+			'reason' => $reason,
+		);
+	}
+}

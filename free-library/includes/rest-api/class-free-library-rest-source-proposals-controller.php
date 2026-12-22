@@ -291,7 +291,7 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 	}
 
 	/**
-	 * Skip, ignore or restore.
+	 * Skip, ignore, restore, accept, attach or take back.
 	 *
 	 * @param WP_REST_Request $request Current request.
 	 * @return WP_REST_Response|WP_Error
@@ -311,6 +311,9 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 			'action'         => $request->get_param( 'action' ),
 			'actor'          => (int) get_current_user_id(),
 		);
+		if ( 'attach' === $command['action'] ) {
+			$command['item_id'] = self::number( $request->get_param( 'item_id' ) );
+		}
 		if ( null !== $rows ) {
 			$command['rows'] = self::store_rows( $rows );
 		} else {
@@ -324,6 +327,10 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 		$result = $this->review_store()->decide( $command );
 		if ( 'ok' !== $result['state'] ) {
 			return $this->refusal( $result );
+		}
+		// The decision stands either way: a source left without a job shows as stalled.
+		foreach ( $result['sources'] as $source_id ) {
+			$this->service()->queue_apply( $source_id );
 		}
 		return new WP_REST_Response(
 			array(
@@ -555,9 +562,53 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 				'copy_of'              => $this->original( $payload['duplicate_of'] ?? null, $row, $places ),
 				'needs_check'          => $payload['needs_check'],
 				'ignored'              => true === ( $payload['ignored'] ?? null ),
+				'draft'                => $this->draft( $row ),
+				'returned'             => $row['reservation']['progress']['reason'] ?? null,
 			);
 		}
 		return $rows;
+	}
+
+	/**
+	 * Where the draft of an accepted work stands.
+	 *
+	 * @param array<string,mixed> $row Stored row.
+	 * @return array{state:string,item:array<string,mixed>|null}|null Null unless the work was accepted.
+	 */
+	private function draft( array $row ): ?array {
+		if ( 'accepted' === $row['state'] ) {
+			return array(
+				'state' => 'creating',
+				'item'  => null,
+			);
+		}
+		if ( 'applied' !== $row['state'] || null === $row['reservation'] ) {
+			return null;
+		}
+		$item_id = $row['reservation']['item_id'];
+		$seen    = $item_id ? $this->seen( $item_id ) : null;
+		if ( $seen && empty( $seen['hidden'] ) ) {
+			$seen += array(
+				'status'   => (string) $this->items[ $item_id ]->status,
+				'edit_url' => self::edit_url( $item_id ),
+			);
+		}
+		$state = 'withdrawing' === $row['reservation']['state'] ? 'taking_back' : 'made';
+		return array(
+			'state' => null === $seen ? 'gone' : $state,
+			'item'  => $seen,
+		);
+	}
+
+	/**
+	 * The address of an item's editor, or nothing where the library has no page.
+	 *
+	 * @param int $item_id Item.
+	 */
+	private static function edit_url( int $item_id ): string {
+		$page_id = (int) get_option( 'free_library_page_id', 0 );
+		$base    = $page_id ? get_permalink( $page_id ) : false;
+		return $base ? user_trailingslashit( trailingslashit( $base ) . 'edit-item/' . $item_id ) : '';
 	}
 
 	/**
@@ -746,6 +797,14 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 			case 'forbidden':
 				$status  = 403;
 				$message = __( 'You do not have permission to manage sources.', 'free-library' );
+				break;
+			case 'cannot_create':
+				$status  = 403;
+				$message = __( 'You do not have permission to create items.', 'free-library' );
+				break;
+			case 'cannot_edit':
+				$status  = 403;
+				$message = __( 'You do not have permission to add files to this item. Choose an item that you may edit.', 'free-library' );
 				break;
 			case 'not_found':
 				$status  = 404;

@@ -1,0 +1,726 @@
+<?php
+/**
+ * Contract coverage for the drafts made of accepted proposals, and for taking them back.
+ *
+ * The apply, review and link stores run over the database double. The item and
+ * media writers are doubles that write the same tables inside the same
+ * transaction.
+ *
+ * @package FreeLibrary
+ */
+
+declare(strict_types=1);
+
+define( 'ABSPATH', __DIR__ . '/fake-wordpress/' );
+define( 'ARRAY_A', 'ARRAY_A' );
+
+final class WP_Error {
+	public function __construct( public string $code = '', public string $message = '', public array $data = array() ) {}
+	public function get_error_data(): array {
+		return $this->data;
+	}
+}
+function is_wp_error( mixed $value ): bool {
+	return $value instanceof WP_Error;
+}
+function __( string $text, string $domain = '' ): string {
+	return $text;
+}
+function get_current_user_id(): int {
+	return $GLOBALS['draft_user'];
+}
+function wp_set_current_user( int $user ): void {
+	$GLOBALS['draft_user'] = $user;
+}
+function get_userdata( int $user ): object|false {
+	return 99 === $user ? false : (object) array( 'ID' => $user );
+}
+function current_time( string $type ): string {
+	return '2026-03-04 05:06:07';
+}
+function wp_slash( string $value ): string {
+	return addslashes( $value );
+}
+function wp_cache_delete( string $key, string $group = '' ): bool {
+	return true;
+}
+function free_library_bump_public_cache_version(): void {
+	++$GLOBALS['draft_bumps'];
+	if ( $GLOBALS['draft_bump_throws'] ?? false ) {
+		throw new RuntimeException( 'cache' );
+	}
+}
+function free_library_normalize_language_code( mixed $code, string $fallback ): string {
+	return is_string( $code ) && '' !== $code ? $code : $fallback;
+}
+
+require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-source-review-store.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-catalogue-work-matcher.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-source-apply-store.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-source-link-store.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-source-draft-service.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-source-apply-job-handler.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-local-storage.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-item-pdf-cover-service.php';
+require_once __DIR__ . '/fixtures/source-store-fake-wpdb.php';
+require_once __DIR__ . '/fixtures/source-proposal-world.php';
+require_once __DIR__ . '/fixtures/source-review-world.php';
+
+function proposal_store_assert( mixed $condition, string $message ): void {
+	if ( ! $condition ) {
+		fwrite( STDERR, "FAIL: {$message}\n" );
+		exit( 1 );
+	}
+}
+function proposal_store_same( mixed $expected, mixed $actual, string $message ): void {
+	proposal_store_assert( $expected === $actual, $message . ' (expected ' . var_export( $expected, true ) . ', got ' . var_export( $actual, true ) . ')' );
+}
+
+const DRAFT_ACTOR = 7;
+
+/** The item write service, as far as the draft service calls it. */
+final class Draft_Writer {
+	/** Data of each creation. */
+	public array $created = array();
+	/** Ids deleted and covers attached. */
+	public array $deleted = array();
+	public array $covers  = array();
+	/** What the next creation or deletion answers instead. */
+	public mixed $create_answer = null;
+	public mixed $delete_answer = null;
+	public mixed $cover_answer  = null;
+	/** Titles whose creation always fails, and how many failing calls were made. */
+	public array $bad_titles = array();
+	public int $bad_calls    = 0;
+	/** Whether the next creation ends the transaction it is in. */
+	public bool $ends_transaction = false;
+
+	public function __construct( private Source_Store_Fake_WPDB $db ) {}
+
+	public function create_item_without_provider_folder( array $data ): mixed {
+		proposal_store_assert( $this->db->in_transaction, 'the item is written inside the transaction' );
+		proposal_store_same( DRAFT_ACTOR, get_current_user_id(), 'the item is written as the person who decided' );
+		if ( in_array( $data['title'], $this->bad_titles, true ) ) {
+			++$this->bad_calls;
+			return new WP_Error( 'item_save_failed', '', array( 'status' => 500 ) );
+		}
+		if ( $this->create_answer instanceof Throwable ) {
+			throw $this->create_answer;
+		}
+		if ( null !== $this->create_answer ) {
+			return $this->create_answer;
+		}
+		$this->created[] = $data;
+		if ( $this->ends_transaction ) {
+			$this->db->query( 'COMMIT AND NO CHAIN NO RELEASE' );
+		}
+		$id              = 1 + (int) $this->db->db->querySingle( 'SELECT COALESCE(MAX(id), 100) FROM wp_free_library_items' );
+		$this->db->exec( "INSERT INTO wp_free_library_items (id, title, identifier_1, identifier_2, status, language_code, content_revision, date_modified) VALUES ({$id}, '" . SQLite3::escapeString( stripslashes( $data['title'] ) ) . "', '{$data['identifier_1']}', '{$data['identifier_2']}', '{$data['status']}', '{$data['language_code']}', 1, '2026-03-04 05:06:07')" );
+		return $id;
+	}
+
+	public function delete_item( int $id ): mixed {
+		if ( $this->delete_answer instanceof WP_Error && empty( $this->delete_answer->data['catalogue_deleted'] ) ) {
+			++$this->bad_calls;
+			return $this->delete_answer;
+		}
+		$this->deleted[] = $id;
+		$this->db->exec( "DELETE FROM wp_free_library_source_link_events WHERE link_id IN (SELECT id FROM wp_free_library_source_links WHERE item_id = {$id})" );
+		$this->db->exec( "DELETE FROM wp_free_library_source_links WHERE item_id = {$id}" );
+		$this->db->exec( "DELETE FROM wp_free_library_item_versions WHERE item_id = {$id}" );
+		$this->db->exec( "DELETE FROM wp_free_library_items WHERE id = {$id}" );
+		return $this->delete_answer ?? true;
+	}
+
+	public function update_item( int $id, array $data, array $context ): mixed {
+		proposal_store_assert( ! $this->db->in_transaction, 'the cover is attached outside the transaction' );
+		if ( $this->cover_answer instanceof Throwable ) {
+			throw $this->cover_answer;
+		}
+		if ( null !== $this->cover_answer ) {
+			return $this->cover_answer;
+		}
+		$this->covers[] = array( $id, $data, $context );
+		$extra          = SQLite3::escapeString( json_encode( $data['extra_data'] ) );
+		$this->db->exec( "UPDATE wp_free_library_items SET thumbnail_path = '{$data['thumbnail_path']}', extra_data = '{$extra}', content_revision = content_revision + 1, date_modified = '2026-03-04 05:06:08' WHERE id = {$id}" );
+		return $id;
+	}
+}
+
+/** The media service's deletion of versions. */
+final class Draft_Media {
+	public array $deleted = array();
+	public mixed $answer  = true;
+
+	public function __construct( private Source_Store_Fake_WPDB $db ) {}
+
+	public function delete_versions( array $ids, int $item_id ): mixed {
+		if ( true !== $this->answer ) {
+			return $this->answer;
+		}
+		$this->deleted[] = array( $item_id, $ids );
+		$list            = implode( ', ', $ids );
+		$this->db->exec( "DELETE FROM wp_free_library_source_link_events WHERE link_id IN (SELECT id FROM wp_free_library_source_links WHERE item_version_id IN ({$list}))" );
+		$this->db->exec( "DELETE FROM wp_free_library_source_links WHERE item_version_id IN ({$list})" );
+		$this->db->exec( "DELETE FROM wp_free_library_item_versions WHERE item_id = {$item_id} AND id IN ({$list})" );
+		return true;
+	}
+}
+
+/** A review world with the tables the job writes, and the service over it. */
+final class Draft_World {
+	public Review_World $review;
+	public Source_Store_Fake_WPDB $db;
+	public Free_Library_Source_Apply_Store $store;
+	public Free_Library_Source_Draft_Service $drafts;
+	public Draft_Writer $writer;
+	public Draft_Media $media;
+	/** Whether the actor still holds the rights, and may edit. */
+	public bool $may      = true;
+	public bool $may_edit = true;
+	/** What the cover reader and the preview store answer. */
+	public array $cover    = array( 'state' => 'ok', 'bytes' => 'image' );
+	public ?string $staged = 'temp/u7-abcdefabcdef-epub-cover.jpg';
+	public int $releases   = 0;
+
+	public function __construct() {
+		$GLOBALS['draft_user']  = 3;
+		$GLOBALS['draft_bumps'] = 0;
+		$this->review           = new Review_World();
+		$this->db               = $this->review->world->db;
+		foreach ( array( 'status TEXT', 'language_code TEXT', 'content_revision INTEGER DEFAULT 1', 'date_modified TEXT', 'thumbnail_path TEXT', 'og_image_path TEXT', 'extra_data TEXT', 'parent_id INTEGER' ) as $column ) {
+			$this->db->exec( "ALTER TABLE wp_free_library_items ADD COLUMN {$column}" );
+		}
+		$this->db->exec(
+			"DROP TABLE wp_free_library_item_versions; DROP TABLE wp_free_library_source_links;
+			CREATE TABLE wp_free_library_item_versions (id INTEGER PRIMARY KEY, item_id INTEGER, author_id INTEGER, file_type TEXT, source_type TEXT, source_value TEXT, source_hash TEXT, is_encrypted INTEGER, original_filename TEXT, language_code TEXT, variant_label TEXT, version_role TEXT, is_primary INTEGER, timeline_group TEXT, readiness_status TEXT, playback_compatible INTEGER, provider_managed INTEGER, date_created TEXT);
+			CREATE TABLE wp_free_library_source_links (id INTEGER PRIMARY KEY AUTOINCREMENT, link_uuid TEXT UNIQUE, item_id INTEGER, item_version_id INTEGER UNIQUE, source_id INTEGER, source_object_id INTEGER, link_mode TEXT, link_state TEXT, accepted_observation_revision INTEGER, accepted_size_bytes INTEGER, accepted_etag_fingerprint TEXT, accepted_sample_fingerprint TEXT, accepted_full_hash TEXT, revision INTEGER, created_by INTEGER, updated_by INTEGER, created_at TEXT, updated_at TEXT);
+			CREATE TABLE wp_free_library_source_link_events (id INTEGER PRIMARY KEY AUTOINCREMENT, link_id INTEGER, link_revision INTEGER, event_kind TEXT, from_object_id INTEGER, to_object_id INTEGER, evidence_fingerprint TEXT, reason_code TEXT, scan_id INTEGER, actor_id INTEGER, created_at TEXT)"
+		);
+		$report       = array( 'verified' => true, 'phase' => 'verify', 'schema_version' => 13, 'target_schema_version' => 13, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 13, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() );
+		$verify       = static fn(): array => $report;
+		$tick         = 0;
+		$this->store  = new Free_Library_Source_Apply_Store(
+			$this->db,
+			'wp_',
+			$verify,
+			static function () use ( &$tick ): string {
+				return gmdate( 'Y-m-d H:i:s', 1772600000 + ++$tick );
+			}
+		);
+		$this->writer = new Draft_Writer( $this->db );
+		$this->media  = new Draft_Media( $this->db );
+		$this->drafts = new Free_Library_Source_Draft_Service(
+			array(
+				'store'     => $this->store,
+				'writer'    => $this->writer,
+				'media'     => $this->media,
+				'links'     => new Free_Library_Source_Link_Store( $this->db, 'wp_', $verify ),
+				'matcher'   => $this->review->matcher,
+				'covers'    => new class( $this ) {
+					public function __construct( private Draft_World $world ) {}
+					public function read( array $row ): array {
+						return $this->world->cover;
+					}
+				},
+				'may'       => fn( int $actor ): bool => $this->may,
+				'may_edit'  => fn( int $actor, int $item ): bool => $this->may_edit,
+				'preview'   => fn( string $bytes ): ?string => $this->staged,
+				'lock_item' => fn( int $item ): callable => function (): void {
+					++$this->releases;
+				},
+				'announce'  => true,
+			)
+		);
+	}
+
+	/** Put a file and its sample fingerprint, as the analysis leaves them. */
+	public function file( int $id, string $locator, ?string $title = null, array $with = array(), array $metadata = array() ): void {
+		if ( null !== $title ) {
+			$with['metadata'] = $metadata + array(
+				'title'   => $title,
+				'authors' => array( array( 'name' => "Ann O'Author" ) ),
+				'origins' => array( 'title' => 'epub', 'authors' => 'epub' ),
+			);
+		}
+		$this->review->world->file( $id, $locator, $with );
+		$sample = md5( "sample {$id}" );
+		$this->db->exec( "UPDATE wp_free_library_source_object_analyses SET sample_fingerprint = '{$sample}' WHERE source_object_id = {$id}" );
+	}
+
+	/** Accept the row of a title and return its reservation. */
+	public function accept( string $title, string $action = 'accept', int $item_id = 0 ): int {
+		$row = $this->review->row( $title );
+		if ( 'attach' === $action ) {
+			$this->review->editable = array( $item_id );
+			$result                 = $this->review->review->decide( array( 'schema_version' => 1, 'action' => 'attach', 'actor' => DRAFT_ACTOR, 'item_id' => $item_id, 'rows' => array( Review_World::ref( $row ) ) ) );
+		} else {
+			$result = $this->review->decide( $action, array( $row ) );
+		}
+		proposal_store_same( 1, $result['done'] ?? null, "{$title} is accepted" );
+		return (int) $this->column( "SELECT r.id FROM wp_free_library_source_apply_reservations r INNER JOIN wp_free_library_source_proposals p ON p.id = r.proposal_id WHERE p.proposal_uuid = '{$row['proposal_id']}'" )[0];
+	}
+
+	public function take_back( string $title ): void {
+		proposal_store_same( 1, $this->review->decide( 'take_back', array( $this->review->row( $title, 'added' ) ) )['done'], "{$title} is to be taken back" );
+	}
+
+	/**
+	 * Run the apply job as the runner would: a retry is the same job again, at
+	 * most five times; a next slice is a new one.
+	 *
+	 * @return array{outcome:string,slices:int}
+	 */
+	public function job(): array {
+		$queue   = array( Free_Library_Source_Apply_Job_Handler::build_command( '11111111-1111-4111-8111-111111111111', 1 ) );
+		$seconds = 0.0;
+		$handler = new Free_Library_Source_Apply_Job_Handler(
+			new class() {
+				public function read_configuration( array $request ): array {
+					return array( 'state' => 'ok', 'source' => array( 'configuration_generation' => 1 ) );
+				}
+			},
+			$this->store,
+			fn(): object => $this->drafts,
+			static function ( array $command ) use ( &$queue ): array {
+				$queue[] = $command;
+				return array( 'state' => 'ok', 'reason_code' => 'accepted' );
+			},
+			// Five seconds pass between two looks at the clock: a few works to a slice.
+			static function () use ( &$seconds ): float {
+				return $seconds += 5.0;
+			}
+		);
+		$slices  = 0;
+		$outcome = 'none';
+		while ( $queue ) {
+			$command = array_shift( $queue );
+			for ( $attempt = 1; $attempt <= 5; ++$attempt ) {
+				++$slices;
+				$outcome = $handler->handle( array( 'command' => $command ) )['outcome'];
+				if ( 'retry' !== $outcome ) {
+					break;
+				}
+			}
+		}
+		proposal_store_same( 3, get_current_user_id(), 'the job leaves the user as it was' );
+		return array(
+			'outcome' => $outcome,
+			'slices'  => $slices,
+		);
+	}
+
+	/** Progress of every reservation that has a count or a reason. */
+	public function marked(): array {
+		return $this->column( "SELECT reservation_state || ' ' || progress FROM wp_free_library_source_apply_reservations WHERE INSTR( progress, '\"attempts\"' ) > 0 OR INSTR( progress, '\"reason\"' ) > 0 ORDER BY id" );
+	}
+
+	public function column( string $sql ): array {
+		return $this->review->world->column( $sql );
+	}
+
+	/** State, item and progress of a reservation, and the state of its proposal. */
+	public function reservation( int $id ): array {
+		$row = $this->db->db->querySingle( "SELECT r.reservation_state, r.item_id, r.progress, p.proposal_state, p.proposal_kind, p.payload FROM wp_free_library_source_apply_reservations r INNER JOIN wp_free_library_source_proposals p ON p.id = r.proposal_id WHERE r.id = {$id}", true );
+		return array(
+			'state'    => $row['reservation_state'],
+			'item_id'  => (int) $row['item_id'],
+			'progress' => json_decode( $row['progress'], true ),
+			'proposal' => $row['proposal_state'],
+			'kind'     => $row['proposal_kind'],
+			'payload'  => json_decode( $row['payload'], true ),
+		);
+	}
+
+	/** Everything an application writes. */
+	public function written(): array {
+		return array(
+			(int) $this->column( 'SELECT COUNT(*) FROM wp_free_library_items' )[0],
+			(int) $this->column( 'SELECT COUNT(*) FROM wp_free_library_item_versions' )[0],
+			(int) $this->column( 'SELECT COUNT(*) FROM wp_free_library_source_links' )[0],
+			(int) $this->column( 'SELECT COUNT(*) FROM wp_free_library_source_link_events' )[0],
+		);
+	}
+
+	public function run( int $reservation ): array {
+		$outcome = $this->drafts->run( $reservation );
+		proposal_store_same( 3, get_current_user_id(), 'the previous user is restored' );
+		proposal_store_assert( ! $this->db->in_transaction, 'no transaction is left open' );
+		return $outcome;
+	}
+}
+
+// A new work becomes one draft whose versions read the files where they are.
+$world = new Draft_World();
+$world->file(
+	1,
+	'books/a.pdf',
+	'A "Tale"',
+	array(),
+	array()
+);
+$world->file(
+	2,
+	'books/a.epub',
+	'A "Tale"',
+	array(),
+	array(
+		'isbn'        => array( '9780306406157' ),
+		'publisher'   => 'Press',
+		'published'   => '2001',
+		'language'    => 'pl',
+		'description' => 'About it',
+		'series'      => 'Saga',
+		'series_index' => '2',
+		'has_cover'    => true,
+		'origins'     => array_fill_keys( array( 'title', 'authors', 'isbn', 'publisher', 'published', 'language', 'description', 'series', 'series_index' ), 'epub' ),
+	)
+);
+$world->file( 3, 'books/a.djvu', 'A "Tale"' );
+$world->review->scan();
+$id = $world->accept( 'A "Tale"' );
+proposal_store_same( 'done', $world->run( $id )['state'], 'the draft is made' );
+$data = $world->writer->created[0];
+proposal_store_same(
+	array( 'A \"Tale\"', 'About it', 'draft', 'public', 'default', 1, '2001', 'pl', 'Press', 'Saga, 2', '9780306406157', '', 'book', array( array( 'name' => "Ann O'Author" ) ) ),
+	array( $data['title'], $data['description'], $data['status'], $data['visibility'], $data['access_level'], $data['post_to_activity'], $data['date_display'], $data['language_code'], $data['publisher'], $data['container_title'], $data['identifier_1'], $data['identifier_2'], $data['type_slug'], $data['authors'] ),
+	'the draft has the fields of the work, slashed as the writer expects, and no cover'
+);
+proposal_store_assert( ! isset( $data['thumbnail_path'] ), 'no cover is written with the item' );
+$versions = $world->db->db->query( 'SELECT v.*, l.link_uuid, l.source_object_id, l.accepted_sample_fingerprint, l.accepted_size_bytes, l.created_by FROM wp_free_library_item_versions v INNER JOIN wp_free_library_source_links l ON l.item_version_id = v.id ORDER BY v.id' );
+$rows     = array();
+while ( $row = $versions->fetchArray( SQLITE3_ASSOC ) ) {
+	$rows[] = $row;
+}
+proposal_store_same( array( array( 'a.epub', 'epub', 1, 2 ), array( 'a.pdf', 'pdf', 0, 1 ) ), array_map( static fn( array $row ): array => array( $row['original_filename'], $row['file_type'], $row['is_primary'], $row['source_object_id'] ), $rows ), 'EPUB comes before PDF and is the main file; a format the editor does not take is left out' );
+$first = $rows[0];
+proposal_store_same(
+	array( 101, DRAFT_ACTOR, 'source_object', $first['link_uuid'], hash( 'sha256', 'source_object:' . $first['link_uuid'] ), 'pl', 'main', 'original', 'ready', 0, 0, 0, md5( 'sample 2' ), 100, DRAFT_ACTOR ),
+	array( $first['item_id'], $first['author_id'], $first['source_type'], $first['source_value'], $first['source_hash'], $first['language_code'], $first['version_role'], $first['timeline_group'], $first['readiness_status'], $first['is_encrypted'], $first['playback_compatible'], $first['provider_managed'], $first['accepted_sample_fingerprint'], $first['accepted_size_bytes'], $first['created_by'] ),
+	'a version is stored as the editor stores it, linked with the evidence of the analysis'
+);
+$held = $world->reservation( $id );
+proposal_store_same( array( 'applied', 101, 'applied', 'done', 2, array( 1, 2 ) ), array( $held['state'], $held['item_id'], $held['proposal'], $held['progress']['cover'], $held['progress']['content_revision'], $held['progress']['version_ids'] ), 'the reservation and the proposal are applied, the cover attached and the revision it left kept' );
+proposal_store_assert( 1 === $GLOBALS['draft_bumps'], 'caches are told after the commit' );
+list( $item_id, $written, $context ) = $world->writer->covers[0];
+$main = (array) $world->db->db->querySingle( 'SELECT * FROM wp_free_library_item_versions WHERE id = 1', true );
+proposal_store_same( array( 101, 'item_pdf_cover', 1, Free_Library_Item_PDF_Cover_Service::version_source_fingerprint( 101, 1, $main ), $world->staged, 1 ), array( $item_id, $context['operation'], $context['version_id'], $context['source_fingerprint'], $written['thumbnail_path'], $written['expected_revision'] ), 'the cover is attached by the narrow update' );
+proposal_store_same( 'skipped', $world->run( $id )['state'], 'nothing more waits' );
+
+// A failure after any write leaves no item, version or link.
+for ( $after = 0; ; $after++ ) {
+	$world = new Draft_World();
+	$world->file( 1, 'books/a.epub', 'Tale' );
+	$world->file( 2, 'books/a.pdf', 'Tale' );
+	$world->review->scan();
+	$id                    = $world->accept( 'Tale' );
+	$world->db->fail_after = $after;
+	$outcome               = $world->run( $id );
+	$world->db->fail_after = -1;
+	if ( 'done' === $outcome['state'] ) {
+		break;
+	}
+	proposal_store_same( 'retry', $outcome['state'], "a database failure after write {$after} is tried again" );
+	proposal_store_same( array( array( 0, 0, 0, 0 ), 'reserved', 'accepted' ), array( $world->written(), $world->reservation( $id )['state'], $world->reservation( $id )['proposal'] ), "nothing is left after write {$after} fails" );
+	proposal_store_same( 'done', $world->run( $id )['state'], 'the next slice makes the draft' );
+}
+// Two versions of four writes each, the reservation and the proposal.
+proposal_store_assert( 10 === $after, "every write of the transaction was failed in turn ({$after})" );
+
+$world = new Draft_World();
+$world->file( 1, 'books/a.epub', 'Tale' );
+$world->review->scan();
+$id                     = $world->accept( 'Tale' );
+$world->db->fail_commit = true;
+proposal_store_same( 'retry', $world->run( $id )['state'], 'a failed commit is tried again' );
+proposal_store_same( array( 0, 0, 0, 0 ), $world->written(), 'and leaves nothing' );
+foreach ( array( 'an exception' => new RuntimeException( 'x' ), 'a database failure' => new WP_Error( 'item_save_failed', '', array( 'status' => 500 ) ) ) as $label => $answer ) {
+	$world->writer->create_answer = $answer;
+	proposal_store_same( 'retry', $world->run( $id )['state'], "{$label} of the item write is tried again" );
+	proposal_store_same( 'reserved', $world->reservation( $id )['state'], 'the work is not returned' );
+}
+$world->writer->create_answer = new WP_Error( 'rest_invalid', '', array( 'status' => 400 ) );
+proposal_store_same( 'done', $world->run( $id )['state'], 'a refusal settles the work' );
+proposal_store_same( array( 'returned', 'open', array( 'reason' => 'refused' ), array( 0, 0, 0, 0 ) ), array( $world->reservation( $id )['state'], $world->reservation( $id )['proposal'], $world->reservation( $id )['progress'], $world->written() ), 'a refused work goes back to the list' );
+$world->writer->create_answer = null;
+proposal_store_same( $id, $world->accept( 'Tale' ), 'accepted again, it reuses its row' );
+$world->run( $id );
+proposal_store_same( 'applied', $world->reservation( $id )['state'], 'and is made' );
+
+// An item write that ends the transaction is noticed before anything else is written.
+$world = new Draft_World();
+$world->file( 1, 'books/a.epub', 'Tale' );
+$world->review->scan();
+$id                              = $world->accept( 'Tale' );
+$world->writer->ends_transaction = true;
+proposal_store_same( 'retry', $world->run( $id )['state'], 'a transaction that was ended is not committed' );
+proposal_store_same( array( 0, 0, 'reserved', 'accepted' ), array( $world->written()[1], $world->written()[2], $world->reservation( $id )['state'], $world->reservation( $id )['proposal'] ), 'no version, link or state is written after it' );
+
+// Files that changed, or are linked meanwhile, send the work back to be grouped again.
+foreach ( array(
+	'a new revision' => 'UPDATE wp_free_library_source_objects SET observation_revision = 2',
+	'a missing file' => "UPDATE wp_free_library_source_objects SET observation_state = 'missing'",
+	'a linked file'  => "INSERT INTO wp_free_library_source_links (item_version_id, source_object_id) VALUES (900, 1)",
+) as $label => $change ) {
+	$world = new Draft_World();
+	$world->file( 1, 'books/a.epub', 'Tale' );
+	$world->review->scan();
+	$id = $world->accept( 'Tale' );
+	$world->db->exec( 'UPDATE wp_free_library_source_object_analyses SET needs_grouping = 0' );
+	$world->db->exec( $change );
+	$world->run( $id );
+	proposal_store_same( array( 'returned', 'open', 'files_changed', 0, array( 1 ) ), array( $world->reservation( $id )['state'], $world->reservation( $id )['proposal'], $world->reservation( $id )['progress']['reason'], count( $world->writer->created ), $world->column( 'SELECT needs_grouping FROM wp_free_library_source_object_analyses' ) ), "{$label} returns the work and flags its folder" );
+}
+
+// Who may no longer create items gets every work back.
+foreach ( array( 'no right' => false, 'no account' => true ) as $label => $deleted ) {
+	$world = new Draft_World();
+	$world->file( 1, 'books/a.epub', 'Tale' );
+	$world->review->scan();
+	$id         = $world->accept( 'Tale' );
+	$world->may = $deleted;
+	if ( $deleted ) {
+		$world->db->exec( 'UPDATE wp_free_library_source_apply_reservations SET actor_id = 99' );
+	}
+	$world->run( $id );
+	proposal_store_same( array( 'returned', 'actor', 0 ), array( $world->reservation( $id )['state'], $world->reservation( $id )['progress']['reason'], count( $world->writer->created ) ), "{$label}: the work is returned" );
+}
+
+// Only a format the editor takes makes a draft.
+$world = new Draft_World();
+$world->file( 1, 'books/a.djvu', 'Tale' );
+$world->review->scan();
+$id = $world->accept( 'Tale' );
+$world->run( $id );
+proposal_store_same( 'no_usable_file', $world->reservation( $id )['progress']['reason'], 'a work without a usable file is returned' );
+
+// One book in two folders makes one draft.
+$world    = new Draft_World();
+$numbered = array( 'isbn' => array( '9780306406157' ), 'origins' => array( 'title' => 'epub', 'authors' => 'epub', 'isbn' => 'epub' ) );
+$world->file( 1, 'books/a.epub', 'One Copy', array(), $numbered );
+$world->file( 2, 'other/b.pdf', 'Other Copy', array(), $numbered );
+$world->review->scan();
+$one = $world->accept( 'One Copy' );
+$two = $world->accept( 'Other Copy' );
+$world->run( $one );
+$world->run( $two );
+$held = $world->reservation( $two );
+proposal_store_same( array( 1, 'returned', 'known_now', 'open', 'known_work', array( array( 'item_id' => 101, 'reason' => 'isbn' ) ) ), array( count( $world->writer->created ), $held['state'], $held['progress']['reason'], $held['proposal'], $held['kind'], $held['payload']['matches'] ), 'the second is returned as a work the catalogue has' );
+// Accepted by name as a known work, it is made.
+$two = $world->accept( 'Other Copy' );
+$world->run( $two );
+proposal_store_same( 2, count( $world->writer->created ), 'a known work is made when it is named' );
+
+// The person's correction is what is matched and written; a title alone is no match.
+$world = new Draft_World();
+$world->db->exec( "INSERT INTO wp_free_library_items (id, title) VALUES (50, 'Shared Title')" );
+$world->file( 1, 'books/a.epub', 'Before' );
+$world->review->scan();
+$world->review->edit( $world->review->row( 'Before' ), array( 'title' => 'Shared Title', 'item_type' => 'article', 'doi' => '10.1000/x', 'isbn' => '9780306406157' ) );
+$id = $world->accept( 'Shared Title' );
+$world->run( $id );
+proposal_store_same( array( 'applied', 'Shared Title', 'article', '10.1000/x', '9780306406157' ), array( $world->reservation( $id )['state'], $world->writer->created[0]['title'], $world->writer->created[0]['type_slug'], $world->writer->created[0]['identifier_2'], $world->writer->created[0]['identifier_1'] ), 'the corrected fields make the draft' );
+$world = new Draft_World();
+$world->file( 1, 'books/a.epub', 'Paper', array(), array( 'doi' => '10.1000/y', 'origins' => array( 'title' => 'epub', 'authors' => 'epub', 'doi' => 'epub' ) ) );
+$world->review->scan();
+$world->run( $world->accept( 'Paper' ) );
+proposal_store_same( 'article', $world->writer->created[0]['type_slug'], 'a work with a DOI is an article' );
+
+// Attaching adds versions and changes nothing else.
+$world = new Draft_World();
+$world->db->exec( "INSERT INTO wp_free_library_items (id, title, status, language_code, content_revision) VALUES (50, 'Held', 'publish', 'de', 4)" );
+$world->db->exec( "INSERT INTO wp_free_library_item_versions (id, item_id, version_role, is_primary) VALUES (5, 50, 'main', 1)" );
+$world->file( 1, 'books/a.epub', 'Tale' );
+$world->review->scan();
+$id = $world->accept( 'Tale', 'attach', 50 );
+$world->may_edit = false;
+$world->run( $id );
+proposal_store_same( array( 'refused', 1 ), array( $world->reservation( $id )['progress']['reason'], $world->written()[1] ), 'the right to edit is judged again' );
+$world->may_edit = true;
+$id              = $world->accept( 'Tale', 'attach', 50 );
+$world->run( $id );
+$held = $world->reservation( $id );
+proposal_store_same( array( 'applied', 50, 50, 'none', 0, 1 ), array( $held['state'], $held['item_id'], $held['progress']['target_item_id'], $held['progress']['cover'], count( $world->writer->created ), $world->releases - 1 ), 'the files are added to the item under its lock' );
+proposal_store_same( array( 0, 'de' ), array( (int) $world->column( 'SELECT is_primary FROM wp_free_library_item_versions WHERE id = 6' )[0], $world->column( 'SELECT language_code FROM wp_free_library_item_versions WHERE id = 6' )[0] ), 'an item that has a main file keeps it' );
+$world->take_back( 'Tale' );
+$world->media->answer = new WP_Error( 'library_version_in_use', '', array( 'status' => 423 ) );
+proposal_store_same( 'retry', $world->run( $id )['state'], 'a busy file is tried again' );
+$world->media->answer = true;
+$world->run( $id );
+proposal_store_same( array( array( array( 50, array( 6 ) ) ), array(), array( 1, 1, 0, 0 ), 'returned', 'open' ), array( $world->media->deleted, $world->writer->deleted, $world->written(), $world->reservation( $id )['state'], $world->reservation( $id )['proposal'] ), 'taking back removes only the versions that were added' );
+
+$world = new Draft_World();
+$world->db->exec( "INSERT INTO wp_free_library_items (id, title) VALUES (50, 'Held')" );
+$world->file( 1, 'books/a.epub', 'Tale' );
+$world->review->scan();
+$id = $world->accept( 'Tale', 'attach', 50 );
+$world->db->exec( 'DELETE FROM wp_free_library_items' );
+$world->run( $id );
+proposal_store_same( 'refused', $world->reservation( $id )['progress']['reason'], 'an item that is gone takes no files' );
+
+// An untouched draft is deleted; anything else is left alone.
+$made = static function ( array $cover = array( 'state' => 'none' ) ): array {
+	$world        = new Draft_World();
+	$world->cover = $cover;
+	$world->file( 1, 'books/a.epub', 'Tale', array(), array( 'has_cover' => true ) );
+	$world->review->scan();
+	$id = $world->accept( 'Tale' );
+	$world->run( $id );
+	$world->db->exec( 'UPDATE wp_free_library_source_object_analyses SET needs_grouping = 0' );
+	$world->take_back( 'Tale' );
+	return array( $world, $id );
+};
+list( $world, $id ) = $made();
+proposal_store_same( 'done', $world->run( $id )['state'], 'the draft is taken back' );
+proposal_store_same( array( array( 101 ), array( 0, 0, 0, 0 ), 'returned', 'open', array(), array( 1 ) ), array( $world->writer->deleted, $world->written(), $world->reservation( $id )['state'], $world->reservation( $id )['proposal'], $world->reservation( $id )['progress'], $world->column( 'SELECT needs_grouping FROM wp_free_library_source_object_analyses' ) ), 'the draft is deleted, the work open and its folder flagged' );
+proposal_store_same( array( 'skipped', array( 101 ) ), array( $world->run( $id )['state'], $world->writer->deleted ), 'running it twice does nothing' );
+
+foreach ( array(
+	'an edited draft'     => "UPDATE wp_free_library_items SET content_revision = 2, date_modified = '2026-04-01 00:00:00'",
+	'a published item'    => "UPDATE wp_free_library_items SET status = 'publish'",
+	'a file added by hand' => 'INSERT INTO wp_free_library_item_versions (id, item_id) VALUES (77, 101)',
+	'a part under it'     => 'INSERT INTO wp_free_library_items (id, parent_id) VALUES (200, 101)',
+) as $label => $change ) {
+	list( $world, $id ) = $made();
+	$world->db->exec( $change );
+	$world->run( $id );
+	proposal_store_same( array( array(), 'applied', 'applied', 'touched' ), array( $world->writer->deleted, $world->reservation( $id )['state'], $world->reservation( $id )['proposal'], $world->reservation( $id )['progress']['reason'] ), "{$label} is left alone" );
+}
+list( $world, $id ) = $made();
+$world->may_edit = false;
+$world->run( $id );
+proposal_store_same( array( array(), 'touched' ), array( $world->writer->deleted, $world->reservation( $id )['progress']['reason'] ), 'a draft that may not be edited is not deleted' );
+list( $world, $id ) = $made();
+$world->db->exec( "UPDATE wp_free_library_items SET content_revision = 2, extra_data = '{\"cover_derivatives\":{\"status\":\"ready\"}}'" );
+$world->run( $id );
+proposal_store_same( array( 101 ), $world->writer->deleted, 'sizes of the cover made in the background are no edit' );
+list( $world, $id ) = $made();
+$world->db->exec( 'DELETE FROM wp_free_library_items' );
+$world->run( $id );
+proposal_store_same( array( array(), 'returned', 'open' ), array( $world->writer->deleted, $world->reservation( $id )['state'], $world->reservation( $id )['proposal'] ), 'a draft that is gone opens the work again' );
+list( $world, $id ) = $made();
+$world->writer->delete_answer = new WP_Error( 'item_delete_failed', '', array( 'status' => 500 ) );
+proposal_store_same( array( 'retry', 'withdrawing' ), array( $world->run( $id )['state'], $world->reservation( $id )['state'] ), 'a failed deletion is tried again' );
+$world->writer->delete_answer = new WP_Error( 'item_cache_invalidation_failed', '', array( 'status' => 500, 'catalogue_deleted' => true ) );
+$world->run( $id );
+proposal_store_same( 'returned', $world->reservation( $id )['state'], 'an item that is gone despite an error counts as deleted' );
+list( $world, $id ) = $made();
+$world->may = false;
+$world->run( $id );
+proposal_store_same( array( array(), 'applied', 'actor' ), array( $world->writer->deleted, $world->reservation( $id )['state'], $world->reservation( $id )['progress']['reason'] ), 'whoever lost the right takes nothing back' );
+list( $world, $id ) = $made( array( 'state' => 'ok', 'bytes' => 'image' ) );
+$world->run( $id );
+proposal_store_same( array( 101 ), $world->writer->deleted, 'a draft with its cover is still untouched' );
+
+// A cover that fails is left out, and one attached by a run that died is found.
+foreach ( array(
+	'no cover in the file' => static function ( Draft_World $world ): void {
+		$world->cover = array( 'state' => 'none' );
+	},
+	'a refused image'      => static function ( Draft_World $world ): void {
+		$world->staged = null;
+	},
+	'a refused write'      => static function ( Draft_World $world ): void {
+		$world->writer->cover_answer = new WP_Error( 'item_save_failed' );
+	},
+	'an exception'         => static function ( Draft_World $world ): void {
+		$world->writer->cover_answer = new RuntimeException( 'x' );
+	},
+) as $label => $break ) {
+	$world = new Draft_World();
+	$world->file( 1, 'books/a.epub', 'Tale', array(), array( 'has_cover' => true ) );
+	$world->review->scan();
+	$id = $world->accept( 'Tale' );
+	$break( $world );
+	proposal_store_same( 'done', $world->run( $id )['state'], "{$label}: the work is done" );
+	proposal_store_same( array( 'none', 'applied' ), array( $world->reservation( $id )['progress']['cover'], $world->reservation( $id )['state'] ), "{$label}: the draft stands without a cover" );
+}
+$world = new Draft_World();
+$world->file( 1, 'books/a.epub', 'Tale', array(), array( 'has_cover' => true ) );
+$world->review->scan();
+$id = $world->accept( 'Tale' );
+// The six writes of the draft succeed; the record of its cover does not.
+$world->db->fail_after = 6;
+proposal_store_same( 'unfinished', $world->run( $id )['state'], 'the draft is made, the record of its cover fails' );
+$world->db->fail_after = -1;
+proposal_store_same( 'pending', $world->reservation( $id )['progress']['cover'], 'the cover is still pending' );
+$world->run( $id );
+proposal_store_same( array( 1, 'done', 2 ), array( count( $world->writer->covers ), $world->reservation( $id )['progress']['cover'], $world->reservation( $id )['progress']['content_revision'] ), 'the next run records it without attaching again' );
+
+// A work that always fails is given up, and strands none of the others.
+$many = static function ( int $count ): Draft_World {
+	$world = new Draft_World();
+	for ( $i = 1; $i <= $count; $i++ ) {
+		$world->file( $i, "books/{$i}.epub", "Book {$i}" );
+	}
+	$world->review->scan();
+	proposal_store_same( $count, $world->review->decide_all( 'accept', 'all_open', $world->review->list()['up_to_id'] )['done'], 'all are accepted' );
+	return $world;
+};
+$world                    = $many( 31 );
+$world->writer->bad_titles = array( 'Book 1' );
+$ran                       = $world->job();
+proposal_store_same( array( 'complete', 30, 5, array( 'returned {"reason":"failed"}' ) ), array( $ran['outcome'], count( $world->writer->created ), $world->writer->bad_calls, $world->marked() ), 'the good works are made, the bad one is returned after five attempts, the job completes' );
+proposal_store_assert( $ran['slices'] > 5, 'the works took more slices than a job has attempts' );
+proposal_store_same( array( 'open' ), $world->column( "SELECT proposal_state FROM wp_free_library_source_proposals WHERE proposal_state <> 'applied'" ), 'and is open again' );
+
+// Bad works in many slices do not use up the job's attempts.
+$world                     = $many( 36 );
+$world->writer->bad_titles = array_map( static fn( int $i ): string => 'Book ' . ( 3 * $i + 1 ), range( 0, 5 ) );
+$ran                       = $world->job();
+proposal_store_same( array( 'complete', 30, 30, 6 ), array( $ran['outcome'], count( $world->writer->created ), $world->writer->bad_calls, count( $world->marked() ) ), 'every good work is made and every bad one given up' );
+
+// The attempt that gives a work up has moved something.
+$world                     = $many( 1 );
+$world->writer->bad_titles = array( 'Book 1' );
+$id                        = (int) $world->column( 'SELECT id FROM wp_free_library_source_apply_reservations' )[0];
+proposal_store_same( array( 'retry', 'retry', 'retry', 'retry', 'done' ), array_map( static fn(): string => $world->run( $id )['state'], range( 1, 5 ) ), 'the fifth attempt settles the work' );
+
+// Something that throws after the draft is made leaves its cover to the next slice.
+$world = new Draft_World();
+$world->file( 1, 'books/a.epub', 'Tale', array(), array( 'has_cover' => true ) );
+$world->review->scan();
+$id                           = $world->accept( 'Tale' );
+$GLOBALS['draft_bump_throws'] = true;
+$outcome                      = $world->run( $id );
+$GLOBALS['draft_bump_throws'] = false;
+proposal_store_same( array( 'unfinished', 'applied', 'pending' ), array( $outcome['state'], $world->reservation( $id )['state'], $world->reservation( $id )['progress']['cover'] ), 'the draft is there and still waits for its cover' );
+
+// With the database down nothing is counted and the job is not completed.
+$world               = $many( 3 );
+$world->db->fail_all = true;
+$ran                 = $world->job();
+proposal_store_same( array( 'retry', 5, array(), array( 'accepted', 'accepted', 'accepted' ) ), array( $ran['outcome'], $ran['slices'], $world->marked(), $world->review->world->states() ), 'the job backs off with its works as they were' );
+$world->db->fail_all = false;
+proposal_store_same( 'complete', $world->job()['outcome'], 'and makes them once the database is back' );
+
+// A failed work is counted, goes behind those that wait, and starts anew when it succeeds.
+$world                    = $many( 3 );
+$world->writer->bad_titles = array( 'Book 1' );
+$ids                      = array_map( 'intval', $world->column( 'SELECT id FROM wp_free_library_source_apply_reservations ORDER BY id' ) );
+$order                    = static fn(): array => array_column( $world->store->pending( '11111111-1111-4111-8111-111111111111', array(), 10 ), 'id' );
+proposal_store_same( $ids, $order(), 'the oldest first' );
+proposal_store_same( 'retry', $world->run( $ids[0] )['state'], 'the first fails' );
+proposal_store_same( array( array( 'reserved {"attempts":1}' ), array( $ids[1], $ids[2], $ids[0] ) ), array( $world->marked(), $order() ), 'it is counted and now last' );
+$world->writer->bad_titles = array();
+$world->run( $ids[0] );
+proposal_store_same( array(), $world->marked(), 'the count goes with success' );
+
+// A take-back that always fails stays applied, also ahead of works that wait.
+list( $world, $id ) = $made();
+$world->file( 2, 'books/b.epub', 'Other' );
+$world->review->scan();
+$other                        = $world->accept( 'Other' );
+$world->writer->delete_answer = new WP_Error( 'item_delete_failed', '', array( 'status' => 500 ) );
+$world->run( $id );
+proposal_store_same( array( $other, $id ), array_column( $world->store->pending( '11111111-1111-4111-8111-111111111111', array(), 10 ), 'id' ), 'a failed take-back goes behind the work that waits' );
+$ran  = $world->job();
+$held = $world->reservation( $id );
+proposal_store_same( array( 'complete', 5, 'applied', 'applied', 'failed', false, 'applied' ), array( $ran['outcome'], $world->writer->bad_calls, $held['state'], $held['proposal'], $held['progress']['reason'], isset( $held['progress']['attempts'] ), $world->reservation( $other )['state'] ), 'it stays applied with the reason, and the other work is made' );
+$world->take_back( 'Tale' );
+proposal_store_same( array( false, false ), array( isset( $world->reservation( $id )['progress']['reason'] ), isset( $world->reservation( $id )['progress']['attempts'] ) ), 'asked again, it starts anew' );
+
+// A reservation that moved on is left quietly.
+proposal_store_same( 'skipped', $world->run( 4040 )['state'], 'an unknown reservation is skipped' );
+
+echo "PASS: source draft service\n";

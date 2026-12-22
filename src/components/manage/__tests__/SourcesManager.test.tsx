@@ -60,6 +60,8 @@ const source = (changes: Partial<Source> = {}): Source => ({
         new_version: 2,
         duplicate_file: 9,
         deferred: 0,
+        accepted: 0,
+        applied: 0,
         folders_waiting: 0,
     },
     ...changes,
@@ -163,6 +165,16 @@ test('the state of a source is told in a sentence', () => {
     ).toMatch(/ended before/);
     expect(say(activity('grouping'))).toMatch(/Sorting them into works/);
     expect(say({ enabled: false, ...activity('scanning') })).toMatch(/^Paused\./);
+    // Works that were added go on being added in a source that is paused.
+    expect(say({ enabled: false, ...activity('creating', { found: 1200 }) })).toBe(
+        'Adding works: 1,200 left.',
+    );
+    expect(
+        say({
+            ...activity('failed', { reason: 'stalled' }),
+            proposals: { ...source().proposals, accepted: 2 },
+        }),
+    ).toBe('Stopped with 2 works still to add. Scan again to carry on.');
     expect(say({ reachable: false, enabled: false })).toMatch(/cannot be opened/);
 });
 
@@ -176,6 +188,8 @@ test('what a scan found is told once the source is at rest', () => {
         new_version: 0,
         duplicate_file: 0,
         deferred: 3,
+        accepted: 0,
+        applied: 0,
         folders_waiting: 0,
     };
     expect(foundSentence(source({ proposals: { ...none, new_work: 1 } }))).toBe(

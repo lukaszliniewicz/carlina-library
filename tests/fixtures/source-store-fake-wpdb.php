@@ -28,6 +28,18 @@ final class Source_Store_Fake_WPDB {
 	 */
 	public $fail_write = '';
 	/**
+	 * Number of writes still to succeed before one fails, or -1 for none.
+	 *
+	 * @var int
+	 */
+	public $fail_after = -1;
+	/**
+	 * Whether every write fails, as when the database is down.
+	 *
+	 * @var bool
+	 */
+	public $fail_all = false;
+	/**
 	 * Whether the next commit fails.
 	 *
 	 * @var bool
@@ -58,6 +70,12 @@ final class Source_Store_Fake_WPDB {
 	 */
 	public $list_queries = 0;
 	/**
+	 * Id of the last inserted row.
+	 *
+	 * @var int
+	 */
+	public $insert_id = 0;
+	/**
 	 * Number of writes.
 	 *
 	 * @var int
@@ -86,6 +104,7 @@ final class Source_Store_Fake_WPDB {
 			CREATE TABLE wp_free_library_source_proposals (id INTEGER PRIMARY KEY AUTOINCREMENT, proposal_uuid TEXT UNIQUE, source_id INTEGER, proposal_kind TEXT, proposal_state TEXT, revision INTEGER, payload TEXT, payload_fingerprint TEXT, first_scan_id INTEGER, last_scan_id INTEGER, decided_by INTEGER, decided_at TEXT, created_at TEXT, updated_at TEXT);
 			CREATE TABLE wp_free_library_source_proposal_objects (id INTEGER PRIMARY KEY AUTOINCREMENT, proposal_id INTEGER, source_object_id INTEGER, object_role TEXT, created_at TEXT, UNIQUE (proposal_id, source_object_id));
 			CREATE TABLE wp_free_library_source_ignores (id INTEGER PRIMARY KEY AUTOINCREMENT, source_id INTEGER, locator_fingerprint TEXT, actor_id INTEGER, created_at TEXT, UNIQUE (source_id, locator_fingerprint));
+			CREATE TABLE wp_free_library_source_apply_reservations (id INTEGER PRIMARY KEY AUTOINCREMENT, proposal_id INTEGER UNIQUE, proposal_revision INTEGER, creation_key TEXT UNIQUE, reservation_state TEXT, item_id INTEGER, progress TEXT, actor_id INTEGER, revision INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT);
 			CREATE TABLE wp_free_library_source_links (id INTEGER PRIMARY KEY AUTOINCREMENT, item_version_id INTEGER UNIQUE, source_object_id INTEGER, link_state TEXT);
 			CREATE TABLE wp_free_library_item_versions (id INTEGER PRIMARY KEY, item_id INTEGER);
 			CREATE TABLE wp_free_library_items (id INTEGER PRIMARY KEY, title TEXT, identifier_1 TEXT, identifier_2 TEXT);
@@ -204,11 +223,15 @@ final class Source_Store_Fake_WPDB {
 			$this->fail_write = '';
 			return false;
 		}
+		if ( 0 === $this->fail_after-- || $this->fail_all ) {
+			return false;
+		}
 		// MySQL reports no affected row when a value does not change.
 		if ( preg_match( "/^UPDATE wp_free_library_source_objects SET sample_fingerprint = '([0-9a-f]+)' WHERE id = (\\d+)/", $sql, $match ) && $this->db->querySingle( 'SELECT sample_fingerprint FROM wp_free_library_source_objects WHERE id = ' . $match[2] ) === $match[1] ) {
 			return 0;
 		}
 		$this->db->exec( $sql );
+		$this->insert_id = $this->db->lastInsertRowID();
 		++$this->write_count;
 		return $this->db->changes();
 	}

@@ -802,6 +802,8 @@ proposal_store_same(
 		'new_version'     => 1,
 		'duplicate_file'  => 1,
 		'deferred'        => 1,
+		'accepted'        => 1,
+		'applied'         => 0,
 		'folders_waiting' => 1,
 	),
 	$counts( '11111111-1111-4111-8111-111111111111' )['counts'],

@@ -61,6 +61,8 @@ const work = (number: number, changes: Partial<Proposal> = {}): Proposal => ({
     matches: [],
     version_of: null,
     copy_of: null,
+    draft: null,
+    returned: null,
     ...changes,
 });
 
@@ -81,13 +83,22 @@ class Server {
                 in_library: open && each.kind === 'known_work',
                 copies: open && each.kind === 'duplicate_file',
                 check: open && each.needs_check,
-                skipped: !open,
+                skipped: each.state === 'deferred',
+                added: each.draft !== null,
             };
             return kinds[filter] && words.every((word) => each.title.toLowerCase().includes(word));
         });
     }
     private decide(action: string, each: Proposal) {
         each.revision += 1;
+        if (action === 'accept' || action === 'attach') {
+            Object.assign(each, { state: 'accepted', draft: { state: 'creating', item: null } });
+            return;
+        }
+        if (action === 'take_back') {
+            each.draft = { state: 'taking_back', item: null };
+            return;
+        }
         each.state = action === 'restore' ? 'open' : 'deferred';
         each.ignored = action === 'ignore';
     }
@@ -98,7 +109,7 @@ class Server {
             const search = query.get('search') ?? '';
             const found = this.under(query.get('filter')!, search);
             const start = (Number(query.get('page')) - 1) * 50;
-            const names = ['to_review', 'in_library', 'copies', 'check', 'skipped'];
+            const names = ['to_review', 'in_library', 'copies', 'check', 'skipped', 'added'];
             return {
                 data: {
                     total: found.length,
@@ -170,6 +181,8 @@ const sourcesAnswer = (server: Server) => ({
                 new_version: 0,
                 duplicate_file: 0,
                 deferred: server.works.filter((each) => each.state === 'deferred').length,
+                accepted: 0,
+                applied: 0,
                 folders_waiting: 0,
             },
         },
@@ -292,6 +305,8 @@ test('a row tells what is known and what to be careful about', async () => {
     expect(first).toContain('Perhaps in the Library, same ISBN: The Dispossessed');
     expect(first).toContain('Something in the Library has this title: an item you may not open');
     expect(first).toContain('The PDF could not be read in full');
+    expect(first).not.toContain('No author found');
+    expect(second).toContain('No author found');
     expect(second).toContain('Title taken from the file name');
     expect(third).toContain('The same file as b.epub in Disk/Old');
     expect(fourth).toContain('The same file belongs to an item you may not open');
@@ -648,4 +663,129 @@ test('a decision is told in numbers', () => {
     expect(doneSentence('restore', 1, 0)).toBe('1 work put back.');
     expect(doneSentence('skip', 1200, 0)).toBe('1,200 works skipped.');
     expect(doneSentence('skip', 0, 0)).toBe('0 works skipped.');
+});
+
+const made = (number: number, changes: Record<string, unknown> = {}) => ({
+    state: 'made' as const,
+    item: {
+        item_id: number,
+        title: `Item ${number}`,
+        status: 'draft',
+        url: `/item/${number}`,
+        edit_url: `/edit/${number}`,
+        ...changes,
+    },
+});
+
+test('works are added as drafts, and looked at again until they have arrived', async () => {
+    const server = new Server([work(1), work(2), work(3, { kind: 'duplicate_file' })]);
+    await show(server);
+    await tick(`fl-tick-${uuid(1)}`);
+    await press('Add as drafts');
+    expect(sent()[0]!.data).toEqual({ action: 'accept', rows: [{ id: uuid(1), revision: 1 }] });
+    expect(mockConfirm).not.toHaveBeenCalled();
+    expect(said()).toBe('1 work is being added.');
+    expect(titles()).toEqual(['Work 2']);
+
+    jest.useFakeTimers();
+    try {
+        await act(async () => goTo(`/manage?tab=sources&review=${SOURCE}&filter=added`));
+        await act(async () => jest.advanceTimersByTimeAsync(50));
+        expect(host.querySelector('li')?.textContent).toContain('Being added…');
+        Object.assign(server.works[0]!, { state: 'applied', draft: made(7) });
+        await act(async () => jest.advanceTimersByTimeAsync(3100));
+        expect(host.querySelector('li')?.textContent).toContain('Draft: Item 7');
+        expect(host.querySelector('li a')?.getAttribute('href')).toBe('/edit/7');
+        const asked = mockCalls.length;
+        await act(async () => jest.advanceTimersByTimeAsync(9000));
+        expect(mockCalls.length).toBe(asked);
+    } finally {
+        jest.useRealTimers();
+    }
+});
+
+test('a copy is never added, and known works only when they are named', async () => {
+    const many = Array.from({ length: 60 }, (_each, index) =>
+        work(index + 1, { kind: 'known_work' }),
+    );
+    await show(
+        new Server([...many, work(90, { kind: 'duplicate_file' })]),
+        `&review=${SOURCE}&filter=in_library`,
+    );
+    await tick('fl-tick-page');
+    expect(host.textContent).toContain('Add as drafts');
+    await press('Select all 60 in this list');
+    expect(host.textContent).not.toContain('Add as drafts');
+    await act(async () => goTo(`/manage?tab=sources&review=${SOURCE}&filter=copies`));
+    await settle();
+    await tick(`fl-tick-${uuid(90)}`);
+    expect(host.textContent).not.toContain('Add as drafts');
+});
+
+test('adding everything asks first', async () => {
+    const server = new Server(Array.from({ length: 60 }, (_each, index) => work(index + 1)));
+    await show(server);
+    await tick('fl-tick-page');
+    await press('Select all 60 in this list');
+    mockConfirm.mockResolvedValue(false);
+    await press('Add as drafts');
+    expect(sent()).toEqual([]);
+    mockConfirm.mockResolvedValue(true);
+    await press('Add as drafts');
+    expect(sent()[0]!.data.all).toMatchObject({ filter: 'to_review', up_to_id: '60' });
+    expect(said()).toBe('60 works are being added.');
+});
+
+test('the files of a work go to an item it may belong to', async () => {
+    const server = new Server([
+        work(1, {
+            kind: 'known_work',
+            matches: [
+                { item_id: 7, title: 'Seven', url: '/item/7', reason: 'isbn' },
+                { hidden: true, reason: 'title' },
+            ],
+        }),
+    ]);
+    await show(server, `&review=${SOURCE}&filter=in_library`);
+    expect(host.textContent!.split('Add the files to it')).toHaveLength(2);
+    await press('Add the files of Work 1 to Seven');
+    expect(sent()[0]!.data).toEqual({
+        action: 'attach',
+        item_id: 7,
+        rows: [{ id: uuid(1), revision: 1 }],
+    });
+});
+
+test('what was added can be taken back, after a question', async () => {
+    const server = new Server([
+        work(1, { state: 'applied', draft: made(7, { status: 'publish' }) }),
+        work(2, { state: 'applied', draft: made(8), returned: 'touched' }),
+        work(3, { state: 'applied', draft: { state: 'gone', item: null } }),
+        work(4, {
+            state: 'applied',
+            draft: { state: 'made', item: { hidden: true } },
+            returned: 'failed',
+        }),
+        work(5, { returned: 'files_changed' }),
+        work(6, { returned: 'something new' }),
+    ]);
+    await show(server);
+    const lines = () => [...host.querySelectorAll('li')].map((each) => each.textContent);
+    expect(lines()[0]).toContain('Not added: its files have changed since.');
+    expect(lines()[1]).toContain('Not added: the Library did not accept its details.');
+    await act(async () => goTo(`/manage?tab=sources&review=${SOURCE}&filter=added`));
+    await settle();
+    expect(lines()[0]).toContain('In the Library: Item 7');
+    expect(host.querySelector('li a')?.getAttribute('href')).toBe('/item/7');
+    expect(lines()[1]).toContain('Not taken back: somebody has worked on it.');
+    expect(lines()[2]).toContain('Its item has been deleted.');
+    expect(lines()[3]).toContain('an item you may not open');
+    expect(lines()[3]).toContain('Not taken back: it failed several times.');
+    await tick(`fl-tick-${uuid(1)}`);
+    await tick(`fl-tick-${uuid(2)}`);
+    expect(host.textContent).not.toContain('Always ignore');
+    await press('Take back');
+    expect(mockConfirm).toHaveBeenCalledTimes(1);
+    expect(sent()[0]!.data.action).toBe('take_back');
+    expect(said()).toBe('2 works are being taken back.');
 });

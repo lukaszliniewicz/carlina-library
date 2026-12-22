@@ -155,7 +155,7 @@ trait Free_Library_Source_Job {
 			return null;
 		}
 		$payload = $command['payload'];
-		if ( array_keys( $payload ) !== $payload_keys || self::SCHEMA_VERSION !== $payload['schema_version'] || ! self::valid_scan_ref( $payload['scan_id'] ) || ! is_int( $payload['batch_limit'] ) || $payload['batch_limit'] < 1 || $payload['batch_limit'] > 100 ) {
+		if ( array_keys( $payload ) !== $payload_keys || self::SCHEMA_VERSION !== $payload['schema_version'] || ( array_key_exists( 'scan_id', $payload ) && ! self::valid_scan_ref( $payload['scan_id'] ) ) || ! is_int( $payload['batch_limit'] ) || $payload['batch_limit'] < 1 || $payload['batch_limit'] > 100 ) {
 			return null;
 		}
 		$attempt      = $job_envelope['attempt'] ?? 1;

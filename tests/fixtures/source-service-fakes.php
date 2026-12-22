@@ -166,7 +166,7 @@ final class Source_Fake_Proposal_Store {
     public array $counts = array();
 
     public function counts(array $request): array {
-        return array('state' => 'ok', 'reason_code' => 'accepted', 'counts' => ($this->counts[$request['source_uuid']] ?? array()) + array('new_work' => 0, 'known_work' => 0, 'new_version' => 0, 'duplicate_file' => 0, 'deferred' => 0, 'folders_waiting' => 0));
+        return array('state' => 'ok', 'reason_code' => 'accepted', 'counts' => ($this->counts[$request['source_uuid']] ?? array()) + array('new_work' => 0, 'known_work' => 0, 'new_version' => 0, 'duplicate_file' => 0, 'deferred' => 0, 'accepted' => 0, 'applied' => 0, 'folders_waiting' => 0));
     }
 }
 

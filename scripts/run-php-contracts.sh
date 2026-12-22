@@ -182,6 +182,8 @@ php_tests=(
   tests/source-proposal-store.test.php
   tests/source-review-store.test.php
   tests/source-proposals-rest.test.php
+  tests/source-apply-job-handler.test.php
+  tests/source-draft-service.test.php
   tests/source-cover.test.php
   tests/source-regrouping.test.php
   tests/source-folder-store.test.php

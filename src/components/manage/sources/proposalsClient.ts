@@ -8,6 +8,16 @@ export type ItemRef = { item_id: number; title: string; url: string } | { hidden
 type MatchReason = 'isbn' | 'doi' | 'title_author' | 'title';
 export type Match = ItemRef & { reason: MatchReason };
 
+/** What became of a work that was added. */
+export interface Draft {
+    /** `gone`: somebody has deleted the item since. */
+    state: 'creating' | 'made' | 'taking_back' | 'gone';
+    item:
+        | { item_id: number; title: string; status: string; url: string; edit_url: string }
+        | { hidden: true }
+        | null;
+}
+
 export interface ProposalFile {
     name: string;
     format: string;
@@ -31,7 +41,7 @@ export interface Proposal extends ProposalFields {
     id: string;
     /** Sent back with each decision: one about an older state is refused. */
     revision: number;
-    state: 'open' | 'deferred';
+    state: 'open' | 'deferred' | 'accepted' | 'applied';
     kind: 'new_work' | 'known_work' | 'new_version' | 'duplicate_file';
     source: { id: string; label: string };
     /** Within the source; null while the settings of the source cannot be read. */
@@ -46,6 +56,9 @@ export interface Proposal extends ProposalFields {
     matches: Match[];
     version_of: ItemRef | null;
     copy_of: { name: string; folder: string | null; source?: string } | { item: ItemRef } | null;
+    draft: Draft | null;
+    /** Why the server did not add it, or did not take it back, after somebody asked for it. */
+    returned: string | null;
 }
 
 export interface ProposalsPage {
@@ -56,7 +69,7 @@ export interface ProposalsPage {
     up_to_id: string;
 }
 
-export type ProposalAction = 'skip' | 'ignore' | 'restore';
+export type ProposalAction = 'accept' | 'skip' | 'ignore' | 'restore' | 'take_back';
 /** An empty value says that there is none; null takes an earlier correction back. */
 export type ProposalEdits = Partial<{
     [Key in keyof ProposalFields]: ProposalFields[Key] | '' | null;
@@ -128,6 +141,13 @@ export function createProposalsClient(settings: SessionSettings) {
         },
         decide: (action: ProposalAction, rows: Proposal[]) =>
             send('POST', 'source-proposals/decide', isDecided, { action, rows: seen(rows) }),
+        /** Add the files of a work to an item that exists. */
+        attach: (row: Proposal, itemId: number) =>
+            send('POST', 'source-proposals/decide', isDecided, {
+                action: 'attach',
+                item_id: itemId,
+                rows: seen([row]),
+            }),
         /** Everything the list holds, on every page. One request may do a part and say so. */
         decideAll: (action: ProposalAction, { source, filter, q }: ReviewPlace, upToId: string) =>
             send('POST', 'source-proposals/decide', isDecided, {

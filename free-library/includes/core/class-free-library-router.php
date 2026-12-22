@@ -498,8 +498,10 @@ class Free_Library_Router {
 
 			if ( $item_slug ) {
 				$items_table = $db_manager->get_table_name( 'items' );
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The item table identifier is fixed by Free_Library_Database; the route slug is a typed placeholder.
-				$item_query = $wpdb->prepare( "SELECT * FROM {$items_table} WHERE slug = %s AND status = 'publish'", sanitize_title( $item_slug ) );
+				// A draft has a page for whoever may see it, which the policy decides below.
+				$published = '' === $content_language && is_user_logged_in() ? '' : " AND status = 'publish'";
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The item table identifier is fixed by Free_Library_Database, the condition is one of two constants and the route slug is a typed placeholder.
+				$item_query = $wpdb->prepare( "SELECT * FROM {$items_table} WHERE slug = %s{$published}", sanitize_title( $item_slug ) );
 				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The route query is prepared immediately above with the sanitized slug.
 				$item = $wpdb->get_row( $item_query, ARRAY_A );
 				if ( $wpdb->last_error ) {
@@ -560,6 +562,10 @@ class Free_Library_Router {
 						'type' => 'item',
 						'data' => $item,
 					);
+					$entity_found                = true;
+				} elseif ( 'publish' !== $item['status'] ) {
+					// To anybody else a draft is an unknown address.
+					$free_library_current_entity = $missing_item_entity;
 					$entity_found                = true;
 				} else {
 					if ( '' !== $content_language ) {

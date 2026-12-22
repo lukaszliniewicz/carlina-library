@@ -324,4 +324,114 @@ final class Free_Library_Source_Composition {
 			$memory_budget_bytes
 		);
 	}
+
+	/**
+	 * Compose the apply job handler with the supplied enqueue port.
+	 *
+	 * @param callable $enqueue             Callable enqueueing the next durable job command.
+	 * @param int|null $memory_budget_bytes Slice memory budget in bytes.
+	 * @return Free_Library_Durable_Job_Handler
+	 * @throws RuntimeException When the database composition is unavailable.
+	 */
+	public static function apply_handler( callable $enqueue, ?int $memory_budget_bytes = null ): Free_Library_Durable_Job_Handler {
+		if ( ! class_exists( 'Free_Library_Source_Apply_Job_Handler', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-apply-job-handler.php';
+		}
+		$store = self::apply_store();
+		if ( null === $store ) {
+			throw new RuntimeException( 'Source apply composition requires the database port.' );
+		}
+		return new Free_Library_Source_Apply_Job_Handler(
+			self::source_registry(),
+			$store,
+			static function () use ( $store ): Free_Library_Source_Draft_Service {
+				return self::draft_service( $store );
+			},
+			$enqueue,
+			null,
+			null,
+			$memory_budget_bytes
+		);
+	}
+
+	/**
+	 * Compose the protected apply store when the database port is present.
+	 *
+	 * @return Free_Library_Source_Apply_Store|null
+	 */
+	public static function apply_store(): ?Free_Library_Source_Apply_Store {
+		global $wpdb;
+		if ( ! is_object( $wpdb ) || ! isset( $wpdb->prefix ) || ! is_string( $wpdb->prefix ) || '' === $wpdb->prefix ) {
+			return null;
+		}
+		if ( ! class_exists( 'Free_Library_Source_Apply_Store', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-apply-store.php';
+		}
+		if ( ! class_exists( 'Free_Library_Source_Boundary_Migration', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-boundary-migration.php';
+		}
+		return new Free_Library_Source_Apply_Store(
+			$wpdb,
+			$wpdb->prefix,
+			static function (): array {
+				return Free_Library_Source_Boundary_Migration::verify_for_worker();
+			}
+		);
+	}
+
+	/**
+	 * Compose the service that makes and takes back one draft.
+	 *
+	 * @param Free_Library_Source_Apply_Store $store Apply store.
+	 * @return Free_Library_Source_Draft_Service
+	 */
+	private static function draft_service( Free_Library_Source_Apply_Store $store ): Free_Library_Source_Draft_Service {
+		global $wpdb;
+		foreach ( array(
+			'Free_Library_Source_Draft_Service'     => 'services/class-free-library-source-draft-service.php',
+			'Free_Library_Source_Review_Store'      => 'core/class-free-library-source-review-store.php',
+			'Free_Library_Item_Write_Service'       => 'services/class-free-library-item-write-service.php',
+			'Free_Library_Item_PDF_Cover_Service'   => 'services/class-free-library-item-pdf-cover-service.php',
+			'Free_Library_EPUB_Extractor'           => 'services/class-free-library-epub-extractor.php',
+			'Free_Library_Local_Storage'            => 'services/class-free-library-local-storage.php',
+			'Free_Library_Media_Storage_Migration'  => 'services/class-free-library-media-storage-migration.php',
+			'Free_Library_Source_Link_Store'        => 'core/class-free-library-source-link-store.php',
+			'Free_Library_Catalogue_Work_Matcher'   => 'core/class-free-library-catalogue-work-matcher.php',
+		) as $name => $file ) {
+			if ( ! class_exists( $name, false ) ) {
+				require_once dirname( __DIR__ ) . '/' . $file;
+			}
+		}
+		return new Free_Library_Source_Draft_Service(
+			array(
+				'store'     => $store,
+				'writer'    => new Free_Library_Item_Write_Service(),
+				'media'     => new Free_Library_Media_Service(),
+				'links'     => new Free_Library_Source_Link_Store(
+					$wpdb,
+					$wpdb->prefix,
+					static function (): array {
+						return Free_Library_Source_Boundary_Migration::verify_for_worker();
+					}
+				),
+				'matcher'   => new Free_Library_Catalogue_Work_Matcher( $wpdb, $wpdb->prefix ),
+				'covers'    => self::cover_service(),
+				'may'       => static function ( int $actor ): bool {
+					return free_library_user_can_manage_sources( $actor ) && Free_Library_Source_Review_Store::may_create_items( $actor );
+				},
+				'may_edit'  => array( Free_Library_Source_Review_Store::class, 'may_edit_item' ),
+				'preview'   => array( Free_Library_EPUB_Extractor::class, 'store_preview' ),
+				'lock_item' => static function ( int $item_id ): ?callable {
+					if ( true !== Free_Library_Media_Storage_Migration::acquire_item_storage_lock( $item_id ) ) {
+						return null;
+					}
+					return static function () use ( $item_id ): void {
+						Free_Library_Media_Storage_Migration::release_item_storage_lock( $item_id );
+					};
+				},
+				// As the editor sets it on a new item.
+				'announce'  => function_exists( 'bp_activity_add' ) && function_exists( 'bp_core_get_userlink' ),
+			)
+		);
+	}
 }

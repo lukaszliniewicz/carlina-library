@@ -427,6 +427,15 @@ source_link_store_same( 1, $first_event['link_revision'], 'create event records 
 source_link_store_same( null, $first_event['from_object_id'], 'create event has no previous object' );
 source_link_store_same( 100, $first_event['to_object_id'], 'create event names the linked object' );
 source_link_store_same( $fingerprint( array( 'event_kind' => 'created', 'link_uuid' => $created['link']['link_uuid'], 'link_revision' => 1, 'from_object_id' => null, 'to_object_id' => 100, 'evidence' => $create_command['evidence'] ) ), $first_event['evidence_fingerprint'], 'create event fingerprint is the canonical evidence fingerprint' );
+// Inside a caller's transaction create() joins it: it neither starts nor ends one.
+$db->query( 'START TRANSACTION' );
+$starts  = $db->transaction_start_count;
+$joined  = $store->create( array( 'item_id' => 11, 'item_version_id' => 21, 'source_id' => 5, 'source_object_id' => 100, 'link_mode' => 'in_place', 'evidence' => $evidence( 3 ), 'actor' => 7 ) );
+$refused = $store->create( array( 'item_id' => 11, 'item_version_id' => 22, 'source_id' => 6, 'source_object_id' => 100, 'link_mode' => 'in_place', 'evidence' => $evidence( 3 ), 'actor' => 7 ) );
+source_link_store_same( array( 'ok', 'source_mismatch', $starts, true ), array( $joined['state'], $refused['reason_code'], $db->transaction_start_count, $db->in_transaction ), 'a joined create and a joined refusal leave the transaction to the caller' );
+$db->query( 'ROLLBACK AND NO CHAIN NO RELEASE' );
+source_link_store_same( 1, count( $db->events ), 'the caller undoes what create() wrote' );
+
 $writes_after_create = $db->write_count;
 $replayed = $store->create( $create_command );
 source_link_store_same( 'replayed', $replayed['state'], 'identical create is replayed' );

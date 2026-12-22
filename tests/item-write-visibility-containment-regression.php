@@ -1610,7 +1610,7 @@ final class Free_Library_Media_Service {
         }
         return $result;
     }
-	public function resolve_item_folder() { return null; }
+	public function resolve_item_folder() { $GLOBALS['visibility_folder_calls'] = ( $GLOBALS['visibility_folder_calls'] ?? 0 ) + 1; return null; }
 	/**
 	 * Record staging and return one finite cleanup identifier.
 	 *
@@ -7001,3 +7001,14 @@ visibility_containment_assert( 501 === $child_type_only && array( 32, 35 ) === v
 
 echo "Primary-write and author-family recovery controls passed.\n";
 echo "Raw Drive and OG producer refusal controls passed.\n";
+
+// A creation inside the caller's transaction ends nothing and, on request, calls no provider.
+foreach ( array( 'create_item_without_provider_folder' => 0, 'create_item' => 1 ) as $operation => $folder_calls ) {
+	visibility_reset_primary_write_case();
+	$GLOBALS['visibility_folder_calls'] = 0;
+	$db->query( 'START TRANSACTION' );
+	$result = $writer->{$operation}( array( 'title' => 'Inside a transaction', 'status' => 'draft' ) );
+	visibility_containment_assert( 501 === $result && $folder_calls === $GLOBALS['visibility_folder_calls'], "{$operation} with an authorised provider makes {$folder_calls} folder calls." );
+	visibility_containment_assert( array( 'START TRANSACTION' ) === $db->ownership_controls, "{$operation} neither starts, commits nor rolls back inside the caller's transaction." );
+}
+echo "Creation inside a caller's transaction passed.\n";

@@ -27,7 +27,9 @@ const moment = (value: string): string => {
 };
 
 export const isBusy = (source: Source): boolean =>
-    source.enabled && ['scanning', 'analysing', 'grouping'].includes(source.activity.state);
+    // Pausing stops the search for files, not the works that were added.
+    source.activity.state === 'creating' ||
+    (source.enabled && ['scanning', 'analysing', 'grouping'].includes(source.activity.state));
 
 /** Where the files are, as the person who set the site up named it. */
 export const placeName = (alias: string, folder: string | null): string =>
@@ -40,6 +42,12 @@ export function stateSentence(source: Source): string {
         return __(
             'The folder cannot be opened. Check that the disk is connected and that the web server may read it.',
             'free-library',
+        );
+    if (activity.state === 'creating')
+        return sprintf(
+            /* translators: %s: number of works. */
+            __('Adding works: %s left.', 'free-library'),
+            count(activity.found ?? 0),
         );
     if (!source.enabled) return __('Paused. New files are not looked for.', 'free-library');
     if (activity.state === 'scanning')
@@ -61,6 +69,17 @@ export function stateSentence(source: Source): string {
     }
     if (activity.state === 'grouping')
         return __('All files are read. Sorting them into works…', 'free-library');
+    if (activity.state === 'failed' && source.proposals.accepted && !files.waiting)
+        return sprintf(
+            /* translators: %s: number of works. */
+            _n(
+                'Stopped with %s work still to add. Scan again to carry on.',
+                'Stopped with %s works still to add. Scan again to carry on.',
+                source.proposals.accepted,
+                'free-library',
+            ),
+            count(source.proposals.accepted),
+        );
     if (activity.state === 'failed')
         return activity.reason === 'stalled' && files.waiting
             ? sprintf(
