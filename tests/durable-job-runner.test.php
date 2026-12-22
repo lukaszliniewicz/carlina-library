@@ -327,14 +327,14 @@ function durable_job_runner_handler( string $kind ): Free_Library_Durable_Job_Ha
 function durable_job_runner_ready_report(): array {
 	return array(
 		'phase'                 => 'verify',
-		'schema_version'        => 13,
-		'target_schema_version' => 13,
+		'schema_version'        => 14,
+		'target_schema_version' => 14,
 		'status'                => 'verified',
 		'phase_state'           => 'verified',
 		'schema_state'          => 'ready',
 		'marker_state'          => 'valid',
 		'marker_status'         => 'ready',
-		'marker_schema_version' => 13,
+		'marker_schema_version' => 14,
 		'verified'              => true,
 		'writes'                => array( 'tables' => array(), 'options' => array() ),
 		'errors'                => array(),

@@ -319,7 +319,11 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-source-discovery-job-handler.php
 		- ../../free-library/includes/core/class-free-library-source-analysis-job-handler.php
 		- ../../free-library/includes/core/class-free-library-catalogue-work-matcher.php
+		- ../../free-library/includes/core/class-free-library-source-lookup-rules.php
+		- ../../free-library/includes/core/class-free-library-source-lookup-client.php
+		- ../../free-library/includes/core/class-free-library-source-lookup-store.php
 		- ../../free-library/includes/core/class-free-library-source-matching-job-handler.php
+		- ../../free-library/includes/core/class-free-library-source-enrichment-job-handler.php
 		- ../../free-library/includes/core/class-free-library-source-reconciliation-store.php
 		- ../../free-library/includes/core/class-free-library-source-file-presence.php
 		- ../../free-library/includes/core/class-free-library-source-reconciliation-job-handler.php

@@ -29,7 +29,7 @@ final class Free_Library_Source_Object_Analysis_Store {
 	use Free_Library_Source_Store;
 
 	const SCHEMA_VERSION        = 1;
-	const SOURCE_SCHEMA_VERSION = 13;
+	const SOURCE_SCHEMA_VERSION = 14;
 	const ANALYSER_VERSION      = 3;
 	const MAX_COUNT             = 9007199254740991;
 	const MAX_PAGE_SIZE         = 100;

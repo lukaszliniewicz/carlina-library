@@ -75,6 +75,23 @@ Removing the credentials or disconnecting the account in Settings stops these
 calls. Stored Drive or YouTube media references remain on their items until an
 editor removes them.
 
+## Online lookups for a source
+
+**Off by default.** A source manager turns them on for one source, on the
+Sources routes or with `wp free-library sources lookups <source-id> on`. From
+then on a background job asks on its own for the works of that source that wait
+for review, after each scan and when the switch is turned on. Answers are kept,
+so an identifier that was answered is not sent again.
+
+| Service | Host | What starts it | What is sent |
+| --- | --- | --- | --- |
+| DOI resolver | `doi.org`, then the HTTPS host it redirects to (the registration agency, such as Crossref or DataCite) | A work with a DOI | The DOI, the server's IP address, `Carlina-Library/<version>` as the user agent |
+| Open Library | `openlibrary.org` | A work with an ISBN | The ISBN, the server's IP address, `Carlina-Library/<version>` as the user agent |
+| Google Books | `www.googleapis.com/books/v1` | An ISBN Open Library had no answer for, only where an API key is set | The ISBN, the API key, the server's IP address, the same user agent |
+
+No file, file name, title or site address is sent, and no cover is fetched.
+Turning the switch off (`... lookups <source-id> off`) stops the requests.
+
 ## A Nextcloud or WebDAV server you connect
 
 A Nextcloud or other WebDAV server can be a source of the library. **Nothing is

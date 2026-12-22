@@ -491,9 +491,9 @@ function free_library_direct_source_rehearsal_require_failure( array $result, st
 function free_library_direct_source_rehearsal_phase_seed(): void {
 	global $wpdb;
 	$tables = Free_Library_Source_Boundary_Storage::table_names();
-	free_library_direct_source_rehearsal_require( is_array( $tables ) && 29 === count( $tables ), 'Direct-source rehearsal requires the exact twenty-nine-table descriptor.' );
+	free_library_direct_source_rehearsal_require( is_array( $tables ) && 30 === count( $tables ), 'Direct-source rehearsal requires the exact thirty-table descriptor.' );
 	$schema = Free_Library_Source_Boundary_Migration::verify();
-	free_library_direct_source_rehearsal_require( is_array( $schema ) && true === ( $schema['verified'] ?? false ) && 13 === (int) ( $schema['schema_version'] ?? 0 ) && 'ready' === ( $schema['schema_state'] ?? null ), 'Direct-source rehearsal requires verified schema-v13 readiness.' );
+	free_library_direct_source_rehearsal_require( is_array( $schema ) && true === ( $schema['verified'] ?? false ) && 14 === (int) ( $schema['schema_version'] ?? 0 ) && 'ready' === ( $schema['schema_state'] ?? null ), 'Direct-source rehearsal requires verified schema-v14 readiness.' );
 	free_library_direct_source_rehearsal_seed( $wpdb, $tables );
 	$source = free_library_direct_source_rehearsal_new_source( free_library_direct_source_rehearsal_source_uuid() );
 	$admission = free_library_direct_source_rehearsal_admission( free_library_direct_source_rehearsal_source_uuid() );

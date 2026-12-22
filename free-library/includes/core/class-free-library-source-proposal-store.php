@@ -40,7 +40,7 @@ final class Free_Library_Source_Proposal_Store {
 	use Free_Library_Source_Store;
 
 	const SCHEMA_VERSION        = 1;
-	const SOURCE_SCHEMA_VERSION = 13;
+	const SOURCE_SCHEMA_VERSION = 14;
 	const PAYLOAD_SCHEMA        = 1;
 	const MAX_COUNT             = 9007199254740991;
 	const MAX_PAGE_SIZE         = 100;
@@ -311,9 +311,10 @@ final class Free_Library_Source_Proposal_Store {
 	 *
 	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
 	 * @param object                 $matcher Catalogue work matcher.
+	 * @param callable|null          $enrich  Given the source id and works, fills them from lookups, or null when it cannot.
 	 * @return array<string,mixed> With `proposal_ids`, the proposals that came out.
 	 */
-	public function arrange( array $request, object $matcher ): array {
+	public function arrange( array $request, object $matcher, ?callable $enrich = null ): array {
 		if ( ! self::exact_keys( $request, array( 'schema_version', 'action', 'actor', 'rows' ) ) || self::SCHEMA_VERSION !== $request['schema_version'] || ! in_array( $request['action'], array( 'merge', 'split' ), true ) || ! is_array( $request['rows'] ) || count( $request['rows'] ) > self::MAX_MERGED || ! self::valid_positive_input( $request['actor'] ) ) {
 			return self::failure( 'invalid_request' );
 		}
@@ -361,7 +362,7 @@ final class Free_Library_Source_Proposal_Store {
 			return self::failure( 'transient_failure', 'unavailable' );
 		}
 		try {
-			$result = $this->write_arrangement( $tables, (int) $source_id, $fingerprint, $request['action'], $found, $revisions, $matcher, $timestamp );
+			$result = $this->write_arrangement( $tables, (int) $source_id, $fingerprint, $request['action'], $found, $revisions, $matcher, $timestamp, $enrich );
 			if ( isset( $result['failure'] ) ) {
 				return $this->abort( $result['failure']['reason_code'], $result['failure']['state'] );
 			}
@@ -385,9 +386,10 @@ final class Free_Library_Source_Proposal_Store {
 	 * @param array<string,int>    $revisions Revision the person saw, by proposal uuid.
 	 * @param object               $matcher Catalogue work matcher.
 	 * @param string               $timestamp Write time.
+	 * @param callable|null        $enrich Fills works from lookups.
 	 * @return array<string,mixed> With `proposal_ids`, or `failure` to abort.
 	 */
-	private function write_arrangement( array $tables, int $source_id, string $fingerprint, string $action, array $found, array $revisions, object $matcher, string $timestamp ): array {
+	private function write_arrangement( array $tables, int $source_id, string $fingerprint, string $action, array $found, array $revisions, object $matcher, string $timestamp, ?callable $enrich ): array {
 		$unavailable = array( 'failure' => self::failure( 'transient_failure', 'unavailable' ) );
 		$folder      = $this->read_folder( $tables, $source_id, $fingerprint, true );
 		if ( isset( $folder['failure'] ) ) {
@@ -440,6 +442,12 @@ final class Free_Library_Source_Proposal_Store {
 		ksort( $works );
 		if ( count( $works ) !== count( $wanted ) ) {
 			return $unavailable;
+		}
+		if ( null !== $enrich ) {
+			$works = $enrich( $source_id, array_values( $works ) );
+			if ( ! is_array( $works ) ) {
+				return $unavailable;
+			}
 		}
 		$matches = array();
 		foreach ( array_chunk( $works, Free_Library_Catalogue_Work_Matcher::MAX_WORKS ) as $chunk ) {

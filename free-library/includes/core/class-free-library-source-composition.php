@@ -409,6 +409,76 @@ final class Free_Library_Source_Composition {
 			$enqueue,
 			null,
 			null,
+			$memory_budget_bytes,
+			self::lookup_store()
+		);
+	}
+
+	/**
+	 * Compose the store of the lookups when the database port is present.
+	 *
+	 * @return Free_Library_Source_Lookup_Store|null
+	 */
+	public static function lookup_store(): ?Free_Library_Source_Lookup_Store {
+		global $wpdb;
+		if ( ! is_object( $wpdb ) || ! isset( $wpdb->prefix ) || ! is_string( $wpdb->prefix ) || '' === $wpdb->prefix ) {
+			return null;
+		}
+		if ( ! class_exists( 'Free_Library_Source_Lookup_Store', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-lookup-store.php';
+		}
+		return new Free_Library_Source_Lookup_Store( $wpdb, $wpdb->prefix );
+	}
+
+	/**
+	 * Compose the client that asks the services, paced to a request a second each.
+	 *
+	 * @return Free_Library_Source_Lookup_Client
+	 */
+	public static function lookup_client(): Free_Library_Source_Lookup_Client {
+		if ( ! class_exists( 'Free_Library_Source_Lookup_Client', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-lookup-client.php';
+		}
+		if ( ! class_exists( 'Free_Library_Book_Metadata_Service', false ) ) {
+			require_once dirname( __DIR__ ) . '/services/class-free-library-book-metadata-service.php';
+		}
+		return new Free_Library_Source_Lookup_Client(
+			self::http(),
+			new Free_Library_Book_Metadata_Service(),
+			Free_Library_Source_Lookup_Client::pacer(
+				static function (): float {
+					return microtime( true );
+				},
+				static function ( float $seconds ): void {
+					usleep( (int) ceil( $seconds * 1000000 ) );
+				}
+			)
+		);
+	}
+
+	/**
+	 * Compose the enrichment job handler with the supplied enqueue port.
+	 *
+	 * @param callable $enqueue             Callable enqueueing the next durable job command.
+	 * @param int|null $memory_budget_bytes Slice memory budget in bytes.
+	 * @return Free_Library_Durable_Job_Handler
+	 * @throws RuntimeException When the database composition is unavailable.
+	 */
+	public static function enrichment_handler( callable $enqueue, ?int $memory_budget_bytes = null ): Free_Library_Durable_Job_Handler {
+		if ( ! class_exists( 'Free_Library_Source_Enrichment_Job_Handler', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-enrichment-job-handler.php';
+		}
+		$store = self::lookup_store();
+		if ( null === $store ) {
+			throw new RuntimeException( 'Source enrichment composition requires the database port.' );
+		}
+		return new Free_Library_Source_Enrichment_Job_Handler(
+			self::source_registry(),
+			$store,
+			self::lookup_client(),
+			$enqueue,
+			null,
+			null,
 			$memory_budget_bytes
 		);
 	}

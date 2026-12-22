@@ -181,6 +181,20 @@ final class Source_Fake_Job_Store {
     }
 }
 
+final class Source_Fake_Lookup_Store {
+    /** @var array<string,bool> Switch by source. */
+    public array $on = array();
+
+    public function source(string $uuid): ?array {
+        return array('id' => 1, 'lookups' => $this->on[$uuid] ?? false);
+    }
+
+    public function set_lookups(string $uuid, bool $on): bool {
+        $this->on[$uuid] = $on;
+        return true;
+    }
+}
+
 final class Source_Fake_Proposal_Store {
     /** @var array<string,array<string,int>> */
     public array $counts = array();

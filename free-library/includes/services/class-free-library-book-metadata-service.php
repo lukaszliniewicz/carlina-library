@@ -37,6 +37,45 @@ class Free_Library_Book_Metadata_Service {
 	private $provider_deadline;
 
 	/**
+	 * Called before every provider request; a background job paces itself with it.
+	 *
+	 * @var callable|null
+	 */
+	private $pacer;
+
+	/**
+	 * The provider that asked to be left alone, in the last ISBN lookup.
+	 *
+	 * @var array{provider:string,retry_after:string}|null
+	 */
+	private $throttled;
+
+	/**
+	 * Only identity fields are wanted, under a User-Agent that names no site.
+	 *
+	 * @var bool
+	 */
+	private $brief = false;
+
+	/**
+	 * Set what is called before every provider request.
+	 *
+	 * @param callable $pacer Receives the provider key.
+	 */
+	public function set_pacer( callable $pacer ): void {
+		$this->pacer = $pacer;
+	}
+
+	/**
+	 * The provider that answered 429 or 503 in the last ISBN lookup, with its Retry-After.
+	 *
+	 * @return array{provider:string,retry_after:string}|null
+	 */
+	public function throttled(): ?array {
+		return $this->throttled;
+	}
+
+	/**
 	 * Search book catalogues after REST request admission.
 	 *
 	 * @param string $query Query sanitized and bounded by the REST controller.
@@ -122,6 +161,25 @@ class Free_Library_Book_Metadata_Service {
 	}
 
 	/**
+	 * Ask Open Library which book an ISBN names, and no more than that.
+	 *
+	 * One request where that answers, the subtitle apart, under a User-Agent
+	 * that names the software only. Google is asked only when Open Library gave
+	 * nothing and the site has a key.
+	 *
+	 * @param string $isbn ISBN.
+	 * @return array<string, mixed>|WP_Error As lookup_by_isbn().
+	 */
+	public function lookup_identity_by_isbn( $isbn ) {
+		$this->brief = true;
+		try {
+			return $this->lookup_by_isbn( $isbn, 'openlibrary' );
+		} finally {
+			$this->brief = false;
+		}
+	}
+
+	/**
 	 * Fetch and enrich book metadata for an admitted ISBN lookup.
 	 *
 	 * @param string $isbn Sanitized, bounded, non-empty ISBN request value.
@@ -130,6 +188,7 @@ class Free_Library_Book_Metadata_Service {
 	 */
 	public function lookup_by_isbn( $isbn, $source ) {
 		$this->provider_deadline = null;
+		$this->throttled         = null;
 		$clean_isbn = $this->normalize_book_isbn( $isbn, true );
 		if ( is_wp_error( $clean_isbn ) ) {
 			return $clean_isbn;
@@ -173,7 +232,7 @@ class Free_Library_Book_Metadata_Service {
 					break;
 				}
 			}
-			if ( $needs_fallback && null !== $secondary_fetch ) {
+			if ( $needs_fallback && ! $this->brief && null !== $secondary_fetch ) {
 				$fallback_result = call_user_func( $secondary_fetch, $clean_isbn );
 				if ( ! is_wp_error( $fallback_result ) ) {
 					foreach ( $fallback_result as $key => $value ) {
@@ -568,6 +627,19 @@ class Free_Library_Book_Metadata_Service {
 			return $title;
 		}
 		return $title . ': ' . $subtitle;
+	}
+
+	/**
+	 * Title and subtitle apart, for a brief lookup; they stand in for the joined title.
+	 *
+	 * @param array<array-key,mixed> $info Provider record with a title.
+	 * @return array<string,string> Empty unless the lookup is brief.
+	 */
+	private function brief_title( array $info ): array {
+		return $this->brief ? array(
+			'title'    => sanitize_text_field( $info['title'] ),
+			'subtitle' => sanitize_text_field( $info['subtitle'] ?? '' ),
+		) : array();
 	}
 
 	/**
@@ -998,7 +1070,7 @@ class Free_Library_Book_Metadata_Service {
 			}
 		}
 
-		return array(
+		return $this->brief_title( $book_info ) + array(
 			'title'            => $this->compose_book_title( $book_info['title'], $book_info['subtitle'] ?? '' ),
 			'author_names'     => $author_names,
 			'author'           => implode( ', ', $author_names ),
@@ -1123,7 +1195,7 @@ class Free_Library_Book_Metadata_Service {
 				}
 			}
 		}
-		if ( ( '' === $description || '' === $thumbnail_url ) && '' !== $edition_path ) {
+		if ( ! $this->brief && ( '' === $description || '' === $thumbnail_url ) && '' !== $edition_path ) {
 			$edition_data = $this->book_json_get( 'openlibrary', 'https://openlibrary.org' . $edition_path . '.json' );
 			if ( ! is_wp_error( $edition_data ) && ! $this->book_optional_isbn_matches( $edition_data, $isbn ) ) {
 				// A contradicted edition must not become the book's source link.
@@ -1159,7 +1231,7 @@ class Free_Library_Book_Metadata_Service {
 			? 'https://openlibrary.org' . $edition_path
 			: $this->book_isbn_info_link( 'openlibrary', $final_isbn );
 
-		return array(
+		return $this->brief_title( $ol_book_info ) + array(
 			'title'            => $this->compose_book_title( $ol_book_info['title'], $ol_book_info['subtitle'] ?? '' ),
 			'author_names'     => $author_names,
 			'author'           => implode( ', ', $author_names ),
@@ -1205,9 +1277,12 @@ class Free_Library_Book_Metadata_Service {
 			if ( $timeout < 1 ) {
 				return $this->book_provider_error( $provider );
 			}
+			if ( null !== $this->pacer ) {
+				call_user_func( $this->pacer, $provider );
+			}
 			$response = wp_safe_remote_get(
 				$url,
-				array(
+				( $this->brief ? array( 'user-agent' => 'Carlina-Library/' . ( defined( 'FREE_LIBRARY_VERSION' ) ? FREE_LIBRARY_VERSION : '0' ) ) : array() ) + array(
 					// OL occasionally needs more than four seconds to serve an
 					// edition. Give its first attempt room; keep the retry short.
 					'timeout'             => $timeout,
@@ -1228,6 +1303,18 @@ class Free_Library_Book_Metadata_Service {
 
 			$status = (int) wp_remote_retrieve_response_code( $response );
 			if ( 200 !== $status ) {
+				if ( 429 === $status || 503 === $status ) {
+					$retry_after     = function_exists( 'wp_remote_retrieve_header' ) ? wp_remote_retrieve_header( $response, 'retry-after' ) : '';
+					$retry_after     = is_string( $retry_after ) ? $retry_after : '';
+					$this->throttled = array(
+						'provider'    => $provider,
+						'retry_after' => $retry_after,
+					);
+					// A service that names a time is not asked again before it.
+					if ( '' !== $retry_after ) {
+						return $this->book_provider_error( $provider );
+					}
+				}
 				if ( 1 === $attempt && in_array( $status, $transient_statuses, true ) && $this->provider_deadline - $this->provider_now() > 0.2 ) {
 					usleep( 200000 );
 					continue;

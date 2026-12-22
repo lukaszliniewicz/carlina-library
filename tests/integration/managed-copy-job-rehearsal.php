@@ -6,7 +6,7 @@ declare( strict_types=1 );
  * Disposable packaged managed-copy job rehearsal.
  *
  * This fixture is deliberately separate from the source-scan producer and
- * migration fixtures. It composes the real v13 source evidence, review and
+ * migration fixtures. It composes the real v14 source evidence, review and
  * application journals with the real local reader and managed blob store in
  * the pinned Debian application image. No path or provider reference is
  * emitted in its result.
@@ -646,9 +646,9 @@ function free_library_managed_copy_job_rehearsal_assert_reaped( int $pid ): void
 function free_library_managed_copy_job_rehearsal_configuration_negative( string $scenario ): void {
 	global $wpdb;
 	$tables = Free_Library_Source_Boundary_Storage::table_names();
-	free_library_managed_copy_job_rehearsal_require( is_array( $tables ) && 29 === count( $tables ), 'Managed-copy configuration scenario requires all twenty-nine source-schema tables.' );
+	free_library_managed_copy_job_rehearsal_require( is_array( $tables ) && 30 === count( $tables ), 'Managed-copy configuration scenario requires all thirty source-schema tables.' );
 	$schema = Free_Library_Source_Boundary_Migration::verify();
-	free_library_managed_copy_job_rehearsal_require( is_array( $schema ) && true === ( $schema['verified'] ?? false ) && 13 === (int) ( $schema['schema_version'] ?? 0 ) && 'ready' === ( $schema['schema_state'] ?? null ), 'Managed-copy configuration scenario requires exact ready schema-v13 evidence.' );
+	free_library_managed_copy_job_rehearsal_require( is_array( $schema ) && true === ( $schema['verified'] ?? false ) && 14 === (int) ( $schema['schema_version'] ?? 0 ) && 'ready' === ( $schema['schema_state'] ?? null ), 'Managed-copy configuration scenario requires exact ready schema-v14 evidence.' );
 	free_library_managed_copy_job_rehearsal_require( 33 === (int) posix_geteuid() && 33 === (int) posix_getegid(), 'Managed-copy configuration scenario is not running as UID/GID 33.' );
 	$private = @lstat( '/var/lib/free-library-producer' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Finite fixture assertion.
 	free_library_managed_copy_job_rehearsal_require( is_array( $private ) && 33 === (int) ( $private['uid'] ?? -1 ) && 0700 === ( (int) ( $private['mode'] ?? 0 ) & 0777 ), 'Managed-copy configuration scenario private root is unsafe.' );
@@ -687,9 +687,9 @@ function free_library_managed_copy_job_rehearsal_configuration_negative( string 
 function rehearse_managed_copy_job_real_database(): void {
 	global $wpdb;
 	$tables = Free_Library_Source_Boundary_Storage::table_names();
-	free_library_managed_copy_job_rehearsal_require( is_array( $tables ) && 29 === count( $tables ), 'Managed-copy job rehearsal requires all twenty-nine source-schema tables.' );
+	free_library_managed_copy_job_rehearsal_require( is_array( $tables ) && 30 === count( $tables ), 'Managed-copy job rehearsal requires all thirty source-schema tables.' );
 	$schema = Free_Library_Source_Boundary_Migration::verify();
-	free_library_managed_copy_job_rehearsal_require( is_array( $schema ) && true === ( $schema['verified'] ?? false ) && 13 === (int) ( $schema['schema_version'] ?? 0 ) && 'ready' === ( $schema['schema_state'] ?? null ), 'Managed-copy job rehearsal requires exact ready schema-v13 evidence.' );
+	free_library_managed_copy_job_rehearsal_require( is_array( $schema ) && true === ( $schema['verified'] ?? false ) && 14 === (int) ( $schema['schema_version'] ?? 0 ) && 'ready' === ( $schema['schema_state'] ?? null ), 'Managed-copy job rehearsal requires exact ready schema-v14 evidence.' );
 	free_library_managed_copy_job_rehearsal_require( 33 === (int) posix_geteuid() && 33 === (int) posix_getegid(), 'Managed-copy fixture is not running as UID/GID 33.' );
 	$private = @lstat( '/var/lib/free-library-producer' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Finite fixture assertion.
 	free_library_managed_copy_job_rehearsal_require( is_array( $private ) && 33 === (int) ( $private['uid'] ?? -1 ) && 0700 === ( (int) ( $private['mode'] ?? 0 ) & 0777 ), 'Managed-copy private root owner or mode is unsafe.' );

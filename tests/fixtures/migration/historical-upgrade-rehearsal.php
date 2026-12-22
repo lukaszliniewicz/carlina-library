@@ -282,7 +282,7 @@ final class Free_Library_Historical_Upgrade_Rehearsal {
 			return;
 		}
 		if ( 'assert-source-schema-v9-ready' === $phase ) {
-			self::assert_source_boundary_schema( 13 );
+			self::assert_source_boundary_schema( 14 );
 			return;
 		}
 		if ( 'assert-source-schema-v9-ready-populated' === $phase ) {
@@ -565,7 +565,7 @@ final class Free_Library_Historical_Upgrade_Rehearsal {
 		$source_boundary_tables = Free_Library_Source_Boundary_Storage::table_names();
 		self::require( is_array( $source_boundary_tables ), 'post-apply: source-boundary table names are unavailable.' );
 		$scan_rows = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$source_boundary_tables['source_scan_sessions']}" );
-		self::assert_source_boundary_schema( 13, $scan_rows );
+		self::assert_source_boundary_schema( 14, $scan_rows );
 		self::assert_source_schema_long_prefix_portability();
 		WP_CLI::success( 'Synthetic migration postconditions verified.' );
 	}
@@ -1379,8 +1379,8 @@ final class Free_Library_Historical_Upgrade_Rehearsal {
 		// link-model tables and the v13 object-analysis table in one explicit apply. Keep this phase name
 		// as historical v3->v4 evidence while also proving the exact current
 		// boundary and its append-only relations.
-		self::assert_source_boundary_schema( 4, 1, 13 );
-		self::assert_source_boundary_schema( 13, 1 );
+		self::assert_source_boundary_schema( 4, 1, 14 );
+		self::assert_source_boundary_schema( 14, 1 );
 		$object_uuid = '00000000-0000-4000-8000-000000000004';
 		$expected = hash( 'sha256', "free-library/source-scan-entry/v1\0{$object_uuid}" );
 		$row = $wpdb->get_row( "SELECT scan_id, entry_fingerprint, source_object_id, source_object_observation_revision, entry_state, evidence_fingerprint, reason_code, created_at FROM {$tables['source_scan_entries']} ORDER BY id ASC LIMIT 1", ARRAY_A );
@@ -1580,7 +1580,7 @@ final class Free_Library_Historical_Upgrade_Rehearsal {
 		$tables = Free_Library_Source_Boundary_Storage::table_names();
 		self::require( is_array( $tables ), 'assert-source-schema-v6-populated: source-boundary table names are unavailable.' );
 		if ( self::source_table_exists_exact( $tables['source_retention_reviews'] ) ) {
-			self::assert_source_boundary_schema( 13 );
+			self::assert_source_boundary_schema( 14 );
 		} else {
 			self::assert_source_boundary_schema( 6 );
 			foreach ( array( 'source_import_reviews', 'source_import_review_entries' ) as $logical_name ) {
@@ -2092,7 +2092,7 @@ final class Free_Library_Historical_Upgrade_Rehearsal {
 		global $wpdb;
 		$tables = Free_Library_Source_Boundary_Storage::table_names();
 		self::require( is_array( $tables ), 'assert-source-schema-v9-ready-populated: source-boundary table names are unavailable.' );
-		self::assert_source_boundary_schema( 13, 0, null, true, false, true );
+		self::assert_source_boundary_schema( 14, 0, null, true, false, true );
 		self::require( 1 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$tables['source_import_applications']}" ), 'assert-source-schema-v9-ready-populated: v8 application sentinel was not preserved.' );
 		self::require( 0 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$tables['direct_source_delivery_proofs']}" ), 'assert-source-schema-v9-ready-populated: proof table is not empty.' );
 	}
@@ -2101,7 +2101,7 @@ final class Free_Library_Historical_Upgrade_Rehearsal {
 		global $wpdb;
 		$tables = Free_Library_Source_Boundary_Storage::table_names();
 		self::require( is_array( $tables ), 'assert-source-schema-v9-ready-from-v7: source-boundary table names are unavailable.' );
-		self::assert_source_boundary_schema( 13, 0, null, false );
+		self::assert_source_boundary_schema( 14, 0, null, false );
 		self::require( 1 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$tables['source_import_reviews']}" ), 'assert-source-schema-v9-ready-from-v7: v7 review header was not preserved.' );
 		self::require( 1 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$tables['source_import_review_entries']}" ), 'assert-source-schema-v9-ready-from-v7: v7 review entry was not preserved.' );
 	}
@@ -2121,7 +2121,7 @@ final class Free_Library_Historical_Upgrade_Rehearsal {
 		global $wpdb;
 		$tables = Free_Library_Source_Boundary_Storage::table_names();
 		self::require( is_array( $tables ), 'assert-source-schema-v10-ready-populated-retention: source-boundary table names are unavailable.' );
-		self::assert_source_boundary_schema( 13, 0, 13, true, false, false );
+		self::assert_source_boundary_schema( 14, 0, 14, true, false, false );
 		$application = $wpdb->get_row( "SELECT application_uuid, application_fingerprint FROM {$tables['source_import_applications']} ORDER BY id ASC LIMIT 1", ARRAY_A );
 		$proof = $wpdb->get_row( "SELECT binding_uuid, proof_fingerprint FROM {$tables['direct_source_delivery_proofs']} ORDER BY id ASC LIMIT 1", ARRAY_A );
 		self::require( is_array( $application ) && '00000000-0000-4000-8000-000000000008' === (string) ( $application['application_uuid'] ?? '' ) && str_repeat( '1', 64 ) === (string) ( $application['application_fingerprint'] ?? '' ), 'assert-source-schema-v10-ready-populated-retention: v9 application sentinel was not preserved.' );
@@ -2378,11 +2378,11 @@ final class Free_Library_Historical_Upgrade_Rehearsal {
 			self::require( 64 >= strlen( $tables['managed_blob_cleanup_requests'] ) && str_ends_with( $tables['managed_blob_cleanup_requests'], '_free_library_blob_cleanup_requests' ), 'post-apply: v11 cleanup-request physical identifier must remain portable.' );
 			self::require( 0 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$tables['managed_blob_cleanup_requests']}" ), 'post-apply: v11 cleanup-request table must remain empty before its later writer exists.' );
 		}
-		if ( 13 === $version ) {
-			self::require( 29 === count( $tables ) && array_keys( $tables ) === array_keys( $descriptor['tables'] ), 'post-apply: current source-boundary schema must expose exactly twenty-nine canonical v13 tables.' );
+		if ( 14 === $version ) {
+			self::require( 30 === count( $tables ) && array_keys( $tables ) === array_keys( $descriptor['tables'] ), 'post-apply: current source-boundary schema must expose exactly thirty canonical v14 tables.' );
 			self::require( 64 >= strlen( $tables['source_apply_reservations'] ) && str_ends_with( $tables['source_apply_reservations'], '_free_library_source_apply_reservations' ), 'post-apply: v12 reservation physical identifier must remain portable.' );
 			self::require( self::column_exists( $tables['source_objects'], 'provider_file_id' ) && self::column_exists( $tables['source_objects'], 'local_identity' ) && self::column_exists( $tables['source_objects'], 'sample_fingerprint' ) && self::column_exists( $tables['source_scan_sessions'], 'active_source_id' ), 'post-apply: v12 observation columns must exist on source objects and scan sessions.' );
-			foreach ( array( 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores', 'source_object_analyses' ) as $logical_name ) {
+			foreach ( array( 'source_version_links', 'source_link_events', 'source_folders', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_ignores', 'source_object_analyses', 'source_lookups' ) as $logical_name ) {
 				self::require( 0 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$tables[$logical_name]}" ), "post-apply: v12 {$logical_name} must remain empty before its later writer exists." );
 			}
 		}

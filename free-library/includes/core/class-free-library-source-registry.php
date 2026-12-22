@@ -24,7 +24,7 @@ final class Free_Library_Source_Registry {
 	/** Schema version of source-operation result envelopes. */
 	const RESULT_SCHEMA_VERSION = 1;
 	/** Source-boundary schema required by this registry. */
-	const SOURCE_SCHEMA_VERSION = 13;
+	const SOURCE_SCHEMA_VERSION = 14;
 	/** Schema version of immutable configuration records. */
 	const CONFIGURATION_SCHEMA_VERSION = 1;
 	/** Maximum number of sources returned by one bounded list read. */

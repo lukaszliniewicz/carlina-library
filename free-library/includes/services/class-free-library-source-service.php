@@ -1244,6 +1244,7 @@ final class Free_Library_Source_Service {
 					'reachable' => $reachable,
 					'answer'    => $answer,
 					'service'   => $service,
+					'lookups'   => $this->looks_up( $source_id ),
 					'activity'  => $activity,
 					'last_scan' => $last_scan,
 					'files'     => $counted['counts'],
@@ -1252,6 +1253,71 @@ final class Free_Library_Source_Service {
 				),
 			)
 		);
+	}
+
+	/**
+	 * Whether a source looks up missing details.
+	 *
+	 * @param string $source_id Source UUID.
+	 */
+	private function looks_up( string $source_id ): bool {
+		$store = $this->lookup_store();
+		return null !== $store && true === ( $store->source( $source_id )['lookups'] ?? null );
+	}
+
+	/**
+	 * Say whether a source looks up missing details by DOI and ISBN.
+	 *
+	 * Turning it on reads nothing again: the works that are waiting are looked up
+	 * in the background. Turning it off stops the requests.
+	 *
+	 * @param int    $actor     Acting user.
+	 * @param string $source_id Source UUID.
+	 * @param bool   $on        Wanted state.
+	 * @return array<string,mixed>
+	 */
+	public function set_lookups( int $actor, string $source_id, bool $on ): array {
+		if ( $actor < 1 || ! self::valid_uuid( $source_id ) ) {
+			return self::error( 'invalid_request' );
+		}
+		if ( ! $this->may( $actor ) ) {
+			return self::error( 'forbidden' );
+		}
+		$read = $this->read_source( $source_id );
+		if ( 'ok' !== $read['state'] ) {
+			return $read;
+		}
+		if ( ! in_array( $read['source']['source_type'] ?? null, self::TYPES, true ) ) {
+			return self::error( 'unsupported_type' );
+		}
+		$store = $this->lookup_store();
+		if ( null === $store || ! $store->set_lookups( $source_id, $on ) ) {
+			return self::error( 'update_failed', array( 'reason' => 'lookup_store' ) );
+		}
+		// A scan in progress ends in a matching run, which starts the lookups itself.
+		$open = $on && true === $read['source']['enabled'] ? $this->scan_store() : null;
+		$open = null === $open ? null : self::open_sessions( $open, $source_id );
+		if ( null === $open || 'ok' !== $open['state'] || array() !== $open['sessions'] ) {
+			return self::ok();
+		}
+		$history   = $this->history( $source_id, self::HISTORY_LIMIT );
+		$completed = 'ok' === $history['state'] ? self::last_completed( $history['sessions'] ) : null;
+		$job_store = $this->job_store();
+		if ( null === $completed || null === $job_store ) {
+			return self::ok();
+		}
+		require_once dirname( __DIR__ ) . '/core/class-free-library-source-enrichment-job-handler.php';
+		$command = Free_Library_Source_Enrichment_Job_Handler::build_command( $source_id, (int) ( $read['source']['configuration_generation'] ?? 0 ), $completed['scan_ref'], 'run_' . bin2hex( random_bytes( 16 ) ) );
+		if ( null !== $command ) {
+			try {
+				$job_store->enqueue( $command );
+			} catch ( Throwable $exception ) {
+				// The next scan starts the lookups.
+				return self::ok();
+			}
+			$this->wake_runner();
+		}
+		return self::ok();
 	}
 
 	/**
@@ -2099,6 +2165,12 @@ final class Free_Library_Source_Service {
 	private function proposal_store(): ?object {
 		$this->ports['proposal_store'] ??= Free_Library_Source_Composition::proposal_store();
 		return $this->ports['proposal_store'];
+	}
+
+	/** Resolve the lookup store port. */
+	private function lookup_store(): ?object {
+		$this->ports['lookup_store'] ??= Free_Library_Source_Composition::lookup_store();
+		return $this->ports['lookup_store'];
 	}
 
 	/** Resolve the durable job store port. */

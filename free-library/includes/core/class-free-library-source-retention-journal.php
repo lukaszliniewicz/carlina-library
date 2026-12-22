@@ -48,7 +48,7 @@ if ( ! class_exists( 'Free_Library_Source_Retention_Quarantine_Contract', false 
  */
 final class Free_Library_Source_Retention_Journal {
 	const SCHEMA_VERSION        = 1;
-	const SOURCE_SCHEMA_VERSION = 13;
+	const SOURCE_SCHEMA_VERSION = 14;
 	const MAX_IDENTIFIER        = 9007199254740991;
 
 	/**

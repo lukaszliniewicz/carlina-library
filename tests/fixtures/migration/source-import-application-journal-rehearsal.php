@@ -160,9 +160,9 @@ function free_library_source_import_application_rehearsal_binding( string $bindi
 function rehearse_source_import_application_journal(): void {
 	global $wpdb;
 	$tables = Free_Library_Source_Boundary_Storage::table_names();
-	free_library_source_import_application_rehearsal_require( is_array( $tables ) && 29 === count( $tables ), 'Application rehearsal requires all twenty-nine source-schema tables.' );
+	free_library_source_import_application_rehearsal_require( is_array( $tables ) && 30 === count( $tables ), 'Application rehearsal requires all thirty source-schema tables.' );
 	$schema = Free_Library_Source_Boundary_Migration::verify();
-	free_library_source_import_application_rehearsal_require( is_array( $schema ) && true === ( $schema['verified'] ?? false ) && 13 === (int) ( $schema['schema_version'] ?? 0 ) && 'ready' === ( $schema['schema_state'] ?? null ), 'Application rehearsal requires exact ready schema-v13 evidence.' );
+	free_library_source_import_application_rehearsal_require( is_array( $schema ) && true === ( $schema['verified'] ?? false ) && 14 === (int) ( $schema['schema_version'] ?? 0 ) && 'ready' === ( $schema['schema_state'] ?? null ), 'Application rehearsal requires exact ready schema-v14 evidence.' );
 	free_library_source_import_application_rehearsal_require( class_exists( 'Free_Library_Source_Import_Application_Journal' ), 'Prepared application journal is not loaded by the packaged plugin.' );
 
 	$timestamp = '2026-08-28 12:00:00';
@@ -275,7 +275,7 @@ function rehearse_source_import_application_journal(): void {
 	$calls = $store->calls();
 	free_library_source_import_application_rehearsal_require( 0 === ( $calls['put'] ?? -1 ) && 0 === ( $calls['stat'] ?? -1 ) && 0 === ( $calls['open_read'] ?? -1 ) && 0 === ( $calls['request_delete'] ?? -1 ), 'Prepared application journal invoked a blob byte operation.' );
 	free_library_source_import_application_rehearsal_require( $before_apps + 2 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$tables['source_import_applications']}" ), 'Only standalone and linked successful preparations should persist application rows.' ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Validated fixture table name.
-	WP_CLI::log( 'Concrete source-import application journal real-database rehearsal passed (schema-v13 package, standalone/linked authority, exact replay, actor privacy, binding/policy failures, caller transaction rejection, redaction, and zero blob-byte calls).' );
+	WP_CLI::log( 'Concrete source-import application journal real-database rehearsal passed (schema-v14 package, standalone/linked authority, exact replay, actor privacy, binding/policy failures, caller transaction rejection, redaction, and zero blob-byte calls).' );
 }
 
 rehearse_source_import_application_journal();
