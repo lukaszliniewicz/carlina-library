@@ -164,15 +164,16 @@ if ( '--child' === ( $argv[1] ?? '' ) ) {
 
 	function get_sites( $args = array() ) {
 		unset( $args );
-		return array( 1 );
+		return array( 1, 2 );
 	}
 
 	function switch_to_blog( $site_id ) {
-		unset( $site_id );
+		$GLOBALS['uninstall_site'] = $site_id;
 		return true;
 	}
 
 	function restore_current_blog() {
+		$GLOBALS['uninstall_site'] = 1;
 		return true;
 	}
 
@@ -207,7 +208,8 @@ if ( '--child' === ( $argv[1] ?? '' ) ) {
 
 	// Unlike wp_clear_scheduled_hook() without arguments, this removes events that have them.
 	function wp_unschedule_hook( string $hook ) {
-		$GLOBALS['uninstall_cron_cleared'][] = $hook;
+		$GLOBALS['uninstall_cron_cleared'][]                 = $hook;
+		$GLOBALS['uninstall_cron_sites'][ $GLOBALS['uninstall_site'] ?? 1 ] = true;
 		return 1;
 	}
 
@@ -218,6 +220,7 @@ if ( '--child' === ( $argv[1] ?? '' ) ) {
 		'queries'      => $wpdb->queries,
 		'options'      => array_keys( $wpdb->options_rows ),
 		'cron_cleared' => $GLOBALS['uninstall_cron_cleared'],
+		'cron_sites' => array_keys( $GLOBALS['uninstall_cron_sites'] ?? array() ),
 		'uploads_kept' => file_exists( $uploads . '/free-library/2026/01/owned.pdf' ),
 		'private_kept' => file_exists( $private . '/nested/secret.pdf' ),
 		'drops'        => count( preg_grep( '/^DROP TABLE/', $wpdb->queries ) ),
@@ -282,5 +285,6 @@ $multisite_site = uninstall_run_child( 'multisite_site_optin' );
 uninstall_assert( 0 === $multisite_site['drops'], 'multisite: one site opt-in must not wipe the network' );
 $multisite_network = uninstall_run_child( 'multisite_network_optin' );
 uninstall_assert( $multisite_network['drops'] > 0, 'multisite: the network-level opt-in authorises removal' );
+uninstall_assert( array( 1, 2 ) === $multisite_network['cron_sites'], 'multisite: the cron events of every site must be cleared' );
 
 echo "Uninstall retention contract passed.\n";

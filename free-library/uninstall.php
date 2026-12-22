@@ -297,6 +297,8 @@ function free_library_uninstall_site(): void {
 	free_library_uninstall_delete_options();
 	free_library_uninstall_drop_tables();
 	free_library_uninstall_remove_media();
+	// Each site of a network has its own events.
+	free_library_uninstall_clear_cron();
 }
 
 // Removal needs a readable explicit opt-in. When the option API is unavailable
@@ -325,5 +327,4 @@ if ( is_multisite() && function_exists( 'get_sites' ) && function_exists( 'switc
 }
 
 free_library_uninstall_delete_user_meta();
-free_library_uninstall_clear_cron();
 free_library_uninstall_remove_directory( free_library_uninstall_protected_root() );

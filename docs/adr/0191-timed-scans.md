@@ -18,11 +18,14 @@ A source is read again only when somebody asks, so a folder that grows is notice
    alone; a source that is gone loses its event.
 4. **Who may manage sources sets it, and no right is asked again when it runs.** The scan store wants an account, so
    a timed scan is recorded for the source's creator, also where somebody else switched it on.
-5. **Deactivation keeps the events**, which do nothing without a listener. Uninstalling removes them.
+5. **Deactivation keeps the events**, which do nothing without a listener. So does an uninstall that keeps the library's
+   data, since the sources and their other settings stay too. Removing the data removes them, on every site of a network.
 6. **The brake of ADR-0183 holds:** a timed scan that misses many files marks nothing until a person confirms it.
 
 ## Consequences
 
 - A site without visitors or a system cron scans late.
 - A run that finds the sources lock taken is skipped until the next one.
+- WP-Cron plans the next run before it calls the plugin. A change made while it works through its list can therefore
+  leave the old event beside the new one, or after "off". The next change removes both.
 - Restoring a database without its `cron` option loses the settings.

@@ -404,6 +404,10 @@ source_service_assert(null === $event($inner), 'Off removes such an event too.')
 Cron_Fake::$refuse_add = true;
 source_service_assert('update_failed' === $code($timed->set_schedule(6, $inner, 'daily')), 'An event that cannot be added is said.');
 Cron_Fake::$refuse_add = false;
+$before = $event($other);
+Cron_Fake::$refuse_schedule = 'weekly';
+source_service_assert('daily' === $before['schedule'] && 'update_failed' === $code($timed->set_schedule(6, $other, 'weekly')) && $before === $event($other), 'A change that fails leaves what was set before.');
+Cron_Fake::$refuse_schedule = '';
 Cron_Fake::$refuse_remove = true;
 source_service_assert('update_failed' === $code($timed->set_schedule(6, $other, 'off')), 'So is one that cannot be removed.');
 Cron_Fake::$refuse_remove = false;

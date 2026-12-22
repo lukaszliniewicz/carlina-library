@@ -16,6 +16,8 @@ final class Cron_Fake {
     public static array $events = array();
     /** Whether WordPress cannot add an event, or cannot remove one. */
     public static bool $refuse_add = false;
+    /** The one recurrence that WordPress cannot add. */
+    public static string $refuse_schedule = '';
     public static bool $refuse_remove = false;
 
     public static function find(string $hook, array $args): ?array {
@@ -36,7 +38,7 @@ final class Cron_Fake {
 }
 
 function wp_schedule_event(int $timestamp, string $schedule, string $hook, array $args = array()): bool {
-    if (Cron_Fake::$refuse_add) {
+    if (Cron_Fake::$refuse_add || $schedule === Cron_Fake::$refuse_schedule) {
         return false;
     }
     Cron_Fake::$events[] = compact('timestamp', 'schedule', 'hook', 'args');
@@ -45,6 +47,11 @@ function wp_schedule_event(int $timestamp, string $schedule, string $hook, array
 
 function wp_get_schedule(string $hook, array $args = array()): string|false {
     return Cron_Fake::find($hook, $args)['schedule'] ?? false;
+}
+
+function wp_get_scheduled_event(string $hook, array $args = array()): object|false {
+    $event = Cron_Fake::find($hook, $args);
+    return null === $event ? false : (object) $event;
 }
 
 function wp_next_scheduled(string $hook, array $args = array()): int|false {

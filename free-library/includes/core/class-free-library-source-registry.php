@@ -48,6 +48,12 @@ final class Free_Library_Source_Registry {
 	 */
 	private $uuid_factory;
 
+	/** Whether the last read of a source row found that there is none.
+	 *
+	 * @var bool
+	 */
+	private $row_missing = false;
+
 	/** Clock used to produce source timestamps.
 	 *
 	 * @var callable
@@ -207,7 +213,7 @@ final class Free_Library_Source_Registry {
 		}
 		$row = $this->read_source_row( $command['source_id'], false );
 		if ( null === $row ) {
-			return self::failure( 'read', $this->last_error() ? 'unavailable' : 'failed', $this->last_error() ? 'database_unavailable' : 'source_not_found' );
+			return $this->no_row( 'read' );
 		}
 		return self::success( 'read', 'ok', $row );
 	}
@@ -230,7 +236,7 @@ final class Free_Library_Source_Registry {
 		}
 		$row = $this->read_source_row( $command['source_id'], false );
 		if ( null === $row ) {
-			return self::failure( 'read_configuration', $this->last_error() ? 'unavailable' : 'failed', $this->last_error() ? 'database_unavailable' : 'source_not_found' );
+			return $this->no_row( 'read_configuration' );
 		}
 		$configuration = $this->configuration_read( $row );
 		if ( null === $configuration ) {
@@ -667,7 +673,8 @@ final class Free_Library_Source_Registry {
 	 */
 	private function read_source_row( string $source_uuid, bool $for_update ): ?array {
 		global $wpdb;
-		$table = self::source_table();
+		$this->row_missing = false;
+		$table             = self::source_table();
 		if ( null === $table || ! $this->database_available() ) {
 			return null;
 		}
@@ -682,12 +689,27 @@ final class Free_Library_Source_Registry {
 			return null;
 		}
 		if ( $this->last_error() || null === $row ) {
+			$this->row_missing = ! $this->last_error();
 			return null;
 		}
 		if ( is_object( $row ) ) {
 			$row = get_object_vars( $row );
 		}
 		return self::normalize_source_row( $row );
+	}
+
+	/**
+	 * Say why read_source_row() gave nothing. Only a row that is certainly not there is not found, since a caller may
+	 * clean up after such a source.
+	 *
+	 * @param string $operation Operation.
+	 * @return array<string,mixed>
+	 */
+	private function no_row( string $operation ): array {
+		if ( $this->last_error() ) {
+			return self::failure( $operation, 'unavailable', 'database_unavailable' );
+		}
+		return self::failure( $operation, 'failed', $this->row_missing ? 'source_not_found' : 'malformed_state' );
 	}
 
 	/**

@@ -429,6 +429,14 @@ source_registry_assert( 'credential_missing' === $registry->read_credential( $so
 source_registry_assert( 'source_not_found' === $registry->read_credential( '99999999-9999-4999-8999-999999999999', 'webdav_basic' )['reason_code'], 'An unknown source has no credential.' );
 source_registry_assert( array( 'state' => 'unavailable', 'reason_code' => 'not_ready' ) === $unready_registry->read_credential( $source_id, 'webdav_basic' ), 'Without a verified schema nothing is read.' );
 
+// Only a row that is not there is "not found": a caller may clean up after such a source.
+$reason_of = static fn( string $id ): array => array( $registry->read( array( 'actor' => 7, 'schema_version' => 1, 'source_id' => $id ) )['reason_code'], $registry->read_configuration( array( 'schema_version' => 1, 'source_id' => $id ) )['reason_code'] );
+$whole     = $db->sources[ $source_id ];
+source_registry_assert( array( 'source_not_found', 'source_not_found' ) === $reason_of( '99999999-9999-4999-8999-999999999999' ), 'A source that is not there is not found.' );
+$db->sources[ $source_id ]['readiness_state'] = 'unheard of';
+source_registry_assert( array( 'malformed_state', 'malformed_state' ) === $reason_of( $source_id ), 'A row that cannot be read is not taken for a missing one.' );
+$db->sources[ $source_id ] = $whole;
+
 $invalid_read = $registry->read( array( 'actor' => 0, 'schema_version' => 1, 'source_id' => $source_id ) );
 source_registry_assert( 'invalid_command' === $invalid_read['reason_code'], 'Protected reads must require an explicit positive actor.' );
 $read = $registry->read( array( 'actor' => 7, 'schema_version' => 1, 'source_id' => $source_id ) );

@@ -1363,6 +1363,7 @@ final class Free_Library_Source_Service {
 				if ( 'off' !== $every && wp_get_schedule( self::SCAN_HOOK, $args ) === $every ) {
 					return self::ok();
 				}
+				$old  = wp_get_scheduled_event( self::SCAN_HOOK, $args );
 				$done = false !== wp_clear_scheduled_hook( self::SCAN_HOOK, $args );
 				if ( $done && 'off' !== $every ) {
 					// The first run is one interval away, and up to an hour more so that sources do not start together.
@@ -1370,6 +1371,10 @@ final class Free_Library_Source_Service {
 						+ ( 'daily' === $every ? DAY_IN_SECONDS : WEEK_IN_SECONDS )
 						+ hexdec( substr( hash( 'sha256', $source_id ), 0, 6 ) ) % 60 * MINUTE_IN_SECONDS;
 					$done  = true === wp_schedule_event( $first, $every, self::SCAN_HOOK, $args );
+					if ( ! $done && is_object( $old ) && $old->schedule ) {
+						// The change failed, so what was set before stands.
+						wp_schedule_event( $old->timestamp, $old->schedule, self::SCAN_HOOK, $args );
+					}
 				}
 				return $done ? self::ok() : self::error( 'update_failed', array( 'reason' => 'cron' ) );
 			}
