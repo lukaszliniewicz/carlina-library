@@ -134,6 +134,10 @@ function wp_remote_request( $url, $args ) {
 			},
 		)
 	);
+	// As the WordPress transport does: a HEAD answer has no body to wait for.
+	if ( 'HEAD' === $args['method'] ) {
+		curl_setopt( $handle, CURLOPT_NOBODY, true );
+	}
 	if ( null !== $args['body'] ) {
 		curl_setopt( $handle, CURLOPT_POSTFIELDS, $args['body'] );
 	}
@@ -157,13 +161,13 @@ function wp_remote_request( $url, $args ) {
 }
 
 /** Start the test server on a free loopback port; it is stopped when the test ends. */
-function connector_server(): array {
+function connector_server( string $router = 'webdav-test-server.php' ): array {
 	$socket = stream_socket_server( 'tcp://127.0.0.1:0' );
 	$port   = (int) substr( strrchr( (string) stream_socket_get_name( $socket, false ), ':' ), 1 );
 	fclose( $socket );
 	$log     = tempnam( sys_get_temp_dir(), 'cl-server' );
 	$process = proc_open(
-		array( PHP_BINARY, '-n', '-S', '127.0.0.1:' . $port, __DIR__ . '/webdav-test-server.php' ),
+		array( PHP_BINARY, '-n', '-S', '127.0.0.1:' . $port, __DIR__ . '/' . $router ),
 		array(
 			0 => array( 'file', '/dev/null', 'r' ),
 			1 => array( 'file', '/dev/null', 'w' ),

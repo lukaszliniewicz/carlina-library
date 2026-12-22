@@ -14,6 +14,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! interface_exists( 'Free_Library_Source_HTTP_Port' ) ) {
 	require_once __DIR__ . '/interface-free-library-source-http-port.php';
 }
+if ( ! trait_exists( 'Free_Library_Remote_Source_Answers' ) ) {
+	require_once __DIR__ . '/trait-free-library-remote-source-answers.php';
+}
 
 /**
  * Lists folders and reads byte ranges below one root.
@@ -24,6 +27,8 @@ if ( ! interface_exists( 'Free_Library_Source_HTTP_Port' ) ) {
  * the server), changed, unreachable or malformed, some with a finite `reason`.
  */
 final class Free_Library_WebDAV_Client {
+	use Free_Library_Remote_Source_Answers;
+
 	/** Largest listing accepted: some hundreds of thousands of entries. */
 	const MAXIMUM_LISTING_BYTES = 268435456;
 	/** Largest listing of a folder with everything below it, about 10,000 entries, and the seconds it may take. */
@@ -190,7 +195,7 @@ final class Free_Library_WebDAV_Client {
 		}
 		// sabre/dav reads a last byte of 0 as "to the end", so the first byte alone is asked for with the second.
 		$asked = 0 === $offset && 1 === $length ? 2 : $length;
-		$file  = $this->temporary_file();
+		$file  = $this->temporary_file( 'cl-dav' );
 		if ( null === $file ) {
 			return $this->result( 'unreachable', 'temporary_file' );
 		}
@@ -226,50 +231,7 @@ final class Free_Library_WebDAV_Client {
 			if ( ! in_array( strtolower( $answer['headers']['content-encoding'] ?? 'identity' ), array( '', 'identity' ), true ) ) {
 				return $this->result( 'malformed', 'encoded' );
 			}
-			$sent = $answer['headers']['etag'] ?? null;
-			if ( null === $sent ) {
-				return $this->result( 'malformed', 'no_etag' );
-			}
-			if ( null !== $etag && $sent !== $etag ) {
-				return $this->result( 'changed', 'etag' );
-			}
-			if ( ! self::strong( $sent ) ) {
-				return $this->result( 'malformed', 'weak_etag' );
-			}
-			$got = $asked;
-			if ( 1 !== preg_match( '/\Abytes (\d+)-(\d+)\/(\d+|\*)\z/', $answer['headers']['content-range'] ?? '', $range ) || (string) $offset !== $range[1] ) {
-				return $this->result( 'malformed', 'bad_range' );
-			}
-			// A one-byte file answers the two-byte request with its one byte.
-			if ( $asked > $length && '0' === $range[2] && '1' === $range[3] ) {
-				$got = 1;
-			}
-			clearstatcache( true, $file );
-			if ( (string) ( $offset + $got - 1 ) !== $range[2] || filesize( $file ) !== $got ) {
-				return $this->result( 'malformed', 'bad_range' );
-			}
-			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Reads back our own temporary file.
-			$stream = fopen( $file, 'rb' );
-			if ( false === $stream ) {
-				return $this->result( 'unreachable', 'temporary_file' );
-			}
-			$left = $length;
-			while ( $left > 0 ) {
-				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread -- Reads back our own temporary file.
-				$piece = fread( $stream, min( $left, 1048576 ) );
-				if ( false === $piece || '' === $piece ) {
-					break;
-				}
-				$left -= strlen( $piece );
-				$write( $piece );
-			}
-			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Closes the stream opened above.
-			fclose( $stream );
-			return 0 === $left ? array(
-				'state' => 'ok',
-				'bytes' => $length,
-				'etag'  => $sent,
-			) : $this->result( 'unreachable', 'temporary_file' );
+			return $this->deliver_range( $answer, $file, $offset, $length, $asked, $etag, $write );
 		} finally {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Removes our own temporary file.
 			unlink( $file );
@@ -367,7 +329,7 @@ final class Free_Library_WebDAV_Client {
 			return $this->result( 'malformed', 'invalid_path' );
 		}
 		$deep = 'infinity' === $depth;
-		$file = $this->temporary_file();
+		$file = $this->temporary_file( 'cl-dav' );
 		if ( null === $file ) {
 			return $this->result( 'unreachable', 'temporary_file' );
 		}
@@ -638,36 +600,6 @@ final class Free_Library_WebDAV_Client {
 	}
 
 	/**
-	 * A new private file for an answer.
-	 *
-	 * @return string|null
-	 */
-	private function temporary_file(): ?string {
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_tempnam -- wp_tempnam() is only loaded in wp-admin.
-		$file = tempnam( function_exists( 'get_temp_dir' ) ? get_temp_dir() : sys_get_temp_dir(), 'cl-dav' );
-		return false === $file ? null : $file;
-	}
-
-	/**
-	 * Whether an ETag stands for exactly these bytes.
-	 *
-	 * @param string $etag ETag as the server sent it.
-	 */
-	private static function strong( string $etag ): bool {
-		return 1 === preg_match( '/\A"[\x21\x23-\x7e\x80-\xff]*"\z/', $etag );
-	}
-
-	/**
-	 * State for a request that got no answer.
-	 *
-	 * @param array<string,mixed> $answer Failed answer of the port.
-	 * @return array<string,mixed>
-	 */
-	private function transport_failure( array $answer ): array {
-		return $this->result( 'too_large' === $answer['reason'] ? 'malformed' : 'unreachable', $answer['reason'] );
-	}
-
-	/**
 	 * Whether a refused download says something of the file only.
 	 *
 	 * Nextcloud answers 503 both in maintenance and for one file that its storage
@@ -705,27 +637,8 @@ final class Free_Library_WebDAV_Client {
 			return $this->result( 'not_found' );
 		}
 		if ( 429 === $status || 503 === $status ) {
-			// Seconds or a date (RFC 9110, 10.2.3).
-			$after = trim( (string) ( $answer['headers']['retry-after'] ?? '' ) );
-			if ( 1 === preg_match( '/\A\d+\z/', $after ) ) {
-				$seconds = (int) $after;
-			} else {
-				$time    = '' === $after ? false : strtotime( $after );
-				$seconds = false === $time ? self::DEFAULT_RETRY_AFTER : max( 0, $time - time() );
-			}
-			return $this->result( 'busy' ) + array( 'retry_after' => min( $seconds, self::MAXIMUM_RETRY_AFTER ) );
+			return $this->busy( $answer );
 		}
 		return $this->result( $status >= 500 ? 'unreachable' : 'malformed', 'status_' . $status );
-	}
-
-	/**
-	 * Build a finite result.
-	 *
-	 * @param string      $state State.
-	 * @param string|null $reason Optional reason.
-	 * @return array<string,string>
-	 */
-	private function result( string $state, ?string $reason = null ): array {
-		return array( 'state' => $state ) + ( null === $reason ? array() : array( 'reason' => $reason ) );
 	}
 }

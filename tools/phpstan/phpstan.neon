@@ -328,6 +328,9 @@ parameters:
 		- ../../free-library/includes/core/interface-free-library-source-http-port.php
 		- ../../free-library/includes/core/class-free-library-source-http.php
 		- ../../free-library/includes/core/class-free-library-webdav-client.php
+		- ../../free-library/includes/core/trait-free-library-remote-source-answers.php
+		- ../../free-library/includes/core/class-free-library-s3-signer.php
+		- ../../free-library/includes/core/class-free-library-s3-client.php
 		- ../../free-library/includes/core/interface-free-library-source-scan-enumerator.php
 		- ../../free-library/includes/core/interface-free-library-source-files.php
 		- ../../free-library/includes/core/class-free-library-source-scan-session-enumerator.php
