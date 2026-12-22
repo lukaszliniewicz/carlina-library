@@ -12,6 +12,8 @@ final class Source_Registry_Fake_WPDB {
 	public $sources = array();
 	public $configurations = array();
 	public $secrets = array();
+	/** Rows the real configuration and secret stores wrote, by their reference. */
+	public $rows = array();
 	public $in_transaction = false;
 	public $fail_start = false;
 	public $fail_commit = '';
@@ -76,7 +78,7 @@ final class Source_Registry_Fake_WPDB {
 				return false;
 			}
 			$this->transaction_start_count++;
-			$this->snapshot = array( $this->sources, $this->configurations, $this->secrets );
+			$this->snapshot = array( $this->sources, $this->configurations, $this->secrets, $this->rows );
 			$this->in_transaction = true;
 			return 0;
 		}
@@ -96,7 +98,7 @@ final class Source_Registry_Fake_WPDB {
 				return false;
 			}
 			if ( $this->in_transaction && is_array( $this->snapshot ) ) {
-				list( $this->sources, $this->configurations, $this->secrets ) = $this->snapshot;
+				list( $this->sources, $this->configurations, $this->secrets, $this->rows ) = $this->snapshot;
 			}
 			$this->snapshot = null;
 			$this->in_transaction = false;
@@ -109,7 +111,7 @@ final class Source_Registry_Fake_WPDB {
 				return false;
 			}
 			if ( 'rolled_back' === $this->fail_commit ) {
-				list( $this->sources, $this->configurations, $this->secrets ) = $this->snapshot;
+				list( $this->sources, $this->configurations, $this->secrets, $this->rows ) = $this->snapshot;
 				$this->snapshot = null;
 				$this->in_transaction = false;
 				$this->fail_commit = '';
@@ -135,6 +137,12 @@ final class Source_Registry_Fake_WPDB {
 		}
 		$sql = $prepared['query'];
 		$args = $prepared['args'];
+		if ( 1 === preg_match( '/\AINSERT INTO \S+_(?:configurations|secrets) \(([^)]+)\)/', $sql, $found ) ) {
+			$row = array_combine( explode( ', ', $found[1] ), $args );
+			$this->rows[ $args[0] ] = $row;
+			$this->write_count++;
+			return 1;
+		}
 		if ( 0 === strpos( $sql, 'INSERT INTO ' ) ) {
 			$uuid = $args[0];
 			if ( isset( $this->sources[ $uuid ] ) ) {
@@ -203,6 +211,9 @@ final class Source_Registry_Fake_WPDB {
 			return null;
 		}
 		$prepared = $this->prepared[ $query ] ?? null;
+		if ( is_array( $prepared ) && 1 === preg_match( '/\ASELECT (?:configuration|secret)_ref,/', $prepared['query'] ) ) {
+			return $this->rows[ $prepared['args'][0] ] ?? null;
+		}
 		if ( ! is_array( $prepared ) || 0 !== strpos( $prepared['query'], 'SELECT source_uuid' ) ) {
 			$this->last_error = 'unexpected row query';
 			return null;
@@ -704,5 +715,67 @@ $throw_fault_db->in_transaction = false;
 $throw_fault_writes            = $throw_fault_db->write_count;
 $refused_after_throw          = $throw_fault_registry->update( $fault_update( 'Refused after throw', 1, $throw_fault_source ) );
 source_registry_assert( 'unavailable' === $refused_after_throw['state'] && $throw_starts + 1 === $throw_fault_db->transaction_start_count && $throw_fault_writes === $throw_fault_db->write_count, 'After a throwing rollback, a further write is refused without START or a write query.' );
+
+// Through the real composition, so that no type is left without its handler or its kind of credential.
+foreach ( array( 'source-composition', 'source-secret-store', 'source-configuration-handler-registry' ) as $name ) {
+	require_once dirname( __DIR__ ) . "/free-library/includes/core/class-free-library-{$name}.php";
+}
+define( 'CARLINA_LIBRARY_SECRETS_KEY', base64_encode( str_repeat( 'k', 32 ) ) );
+if ( ! class_exists( 'Free_Library_Source_Boundary_Migration', false ) ) {
+	/** The tables are there; only the statements run here. */
+	final class Free_Library_Source_Boundary_Migration {
+		const SCHEMA_VERSION = 14;
+		public static function verify(): array {
+			return array(
+				'status'         => 'verified',
+				'schema_version' => self::SCHEMA_VERSION,
+				'verified'       => true,
+			);
+		}
+	}
+}
+$kept = array(
+	'local_mount' => array( array( 'mount_alias' => 'books' ), null ),
+	'webdav'      => array(
+		array(
+			'root'    => 'https://dav.example/files/',
+			'login'   => 'reader',
+			'service' => 'webdav',
+		),
+		array(
+			'secret_kind' => 'webdav_password',
+			'plaintext'   => 'made-up',
+		),
+	),
+	's3'          => array(
+		array(
+			'endpoint'   => 'https://s3.example',
+			'region'     => 'us-east-1',
+			'bucket'     => 'books',
+			'addressing' => 'path',
+		),
+		array(
+			'secret_kind' => 's3_key',
+			'plaintext'   => 'made-up:made-up',
+		),
+	),
+);
+source_registry_assert( array_keys( $kept ) === Free_Library_Source_Configuration_Handler_Registry::source_types(), 'Every source type is created here.' );
+$GLOBALS['wpdb'] = new Source_Registry_Fake_WPDB();
+$composed        = Free_Library_Source_Composition::source_registry( $ready );
+foreach ( $kept as $type => list( $configuration, $credential ) ) {
+	$made = $composed->create(
+		array(
+			'schema_version' => 1,
+			'actor'          => 7,
+			'source_type'    => $type,
+			'label'          => $type,
+			'enabled'        => true,
+			'configuration'  => $configuration,
+			'credential'     => $credential,
+		)
+	);
+	source_registry_assert( 'ok' === $made['state'], "A {$type} source is created by the composed registry: " . $made['reason_code'] );
+}
 
 echo "Source registry tests passed.\n";

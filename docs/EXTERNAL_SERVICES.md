@@ -111,6 +111,23 @@ when a login starts). A server on a private network must be listed in
 `CARLINA_LIBRARY_ALLOWED_HOSTS` (an array, or hosts with commas between them), and
 storing a credential needs `CARLINA_LIBRARY_SECRETS_KEY`, both in `wp-config.php`.
 
+## S3-compatible storage you connect
+
+A bucket of S3-compatible storage can be a source of the library. **Nothing is
+sent until an administrator connects one**, on the Sources routes or with
+`wp free-library sources add-bucket`.
+
+| Sent to | What starts it | What is sent |
+| --- | --- | --- |
+| The endpoint the administrator types, and no other (for Amazon, the address of the bucket's region), with the bucket in the path or in front of the host | Connecting the bucket, choosing a folder, reading it | The access key and request signatures, never the secret; bucket, folder and file names, byte ranges and change tags, the server's IP address, and `Carlina-Library/<version>` as the user agent. The site's address is not sent |
+
+The Library only reads. Give it a key of its own that may list the bucket and
+read its files, and nothing else. Requests require HTTPS and follow no redirects.
+A server on a private network must be listed in `CARLINA_LIBRARY_ALLOWED_HOSTS`,
+with `<bucket>.<host>` as well where the storage wants the bucket in front of the
+host, and storing a key needs `CARLINA_LIBRARY_SECRETS_KEY`, both in
+`wp-config.php`.
+
 ## Host services, not third parties
 
 - **Mail** goes through `wp_mail`, so it uses whatever mail transport the

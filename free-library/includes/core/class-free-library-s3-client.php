@@ -14,6 +14,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! interface_exists( 'Free_Library_Source_HTTP_Port' ) ) {
 	require_once __DIR__ . '/interface-free-library-source-http-port.php';
 }
+if ( ! interface_exists( 'Free_Library_Remote_Source_Client' ) ) {
+	require_once __DIR__ . '/interface-free-library-remote-source-client.php';
+}
 if ( ! trait_exists( 'Free_Library_Remote_Source_Answers' ) ) {
 	require_once __DIR__ . '/trait-free-library-remote-source-answers.php';
 }
@@ -30,10 +33,11 @@ if ( ! class_exists( 'Free_Library_Local_Mount_Allowlist' ) ) {
  * A path is a key, or the part of keys before a `/`, with no `/` at either end;
  * the empty path is the bucket. Answers are those of the WebDAV client, with
  * three states more: no_bucket, wrong_region (with `region` where the server
- * names it) and clock_wrong. Only a listing that came whole says `not_found`
+ * names it) and clock_wrong. A `refused` whose reason is `path_style` asks for
+ * virtual-hosted addressing. Only a listing that came whole says `not_found`
  * of a key that HEAD did not find.
  */
-final class Free_Library_S3_Client {
+final class Free_Library_S3_Client implements Free_Library_Remote_Source_Client {
 	use Free_Library_Remote_Source_Answers;
 
 	/** Most entries asked for in one page, which is also S3's own limit. */
@@ -123,6 +127,34 @@ final class Free_Library_S3_Client {
 	 * @throws InvalidArgumentException With the name of the first setting that is not valid.
 	 */
 	public function __construct( string $endpoint, string $region, string $bucket, string $addressing, string $access_key, #[\SensitiveParameter] string $secret, Free_Library_Source_HTTP_Port $http, ?callable $clock = null ) {
+		$place = self::place( $endpoint, $region, $bucket, $addressing );
+		if ( 1 !== preg_match( '/\A[A-Za-z0-9._~+=@-]{1,128}\z/', $access_key ) ) {
+			throw new InvalidArgumentException( 'access_key' );
+		}
+		if ( 1 !== preg_match( '/\A[\x21-\x7e]{1,256}\z/', $secret ) ) {
+			throw new InvalidArgumentException( 'secret' );
+		}
+		$this->host       = ( $place['virtual'] ? $bucket . '.' : '' ) . substr( $place['endpoint'], strlen( $place['scheme'] ) + 3 );
+		$this->origin     = $place['scheme'] . '://' . $this->host;
+		$this->base       = $place['virtual'] ? '' : '/' . $bucket;
+		$this->region     = $region;
+		$this->access_key = $access_key;
+		$this->secret     = new SensitiveParameterValue( $secret );
+		$this->http       = $http;
+		$this->clock      = $clock ?? 'time';
+	}
+
+	/**
+	 * Judge where a bucket is, for the client and for a source's configuration alike.
+	 *
+	 * @param string $endpoint   Origin of the server, `https://host` or `https://host:port`.
+	 * @param string $region     Region.
+	 * @param string $bucket     Bucket.
+	 * @param string $addressing `path` or `virtual`.
+	 * @return array{endpoint:string,scheme:string,virtual:bool} The origin written one way, its scheme and the addressing.
+	 * @throws InvalidArgumentException With the name of the first setting that is not valid.
+	 */
+	public static function place( string $endpoint, string $region, string $bucket, string $addressing ): array {
 		// Plain HTTP is for the egress rules to judge.
 		if ( 1 !== preg_match( '~\A(https?)://(\[[0-9a-f:.]+\]|[a-z0-9_-]+(?:\.[a-z0-9_-]+)*)(?::([1-9][0-9]{0,4}))?/?\z~i', $endpoint, $parts ) || (int) ( $parts[3] ?? 0 ) > 65535 ) {
 			throw new InvalidArgumentException( 'endpoint' );
@@ -148,21 +180,12 @@ final class Free_Library_S3_Client {
 		if ( ( ! $virtual && 'path' !== $addressing ) || ( $virtual && ( '[' === $host[0] || false !== filter_var( $host, FILTER_VALIDATE_IP ) || ( 'https' === $scheme && str_contains( $bucket, '.' ) ) ) ) ) {
 			throw new InvalidArgumentException( 'addressing' );
 		}
-		if ( 1 !== preg_match( '/\A[A-Za-z0-9._~+=@-]{1,128}\z/', $access_key ) ) {
-			throw new InvalidArgumentException( 'access_key' );
-		}
-		if ( 1 !== preg_match( '/\A[\x21-\x7e]{1,256}\z/', $secret ) ) {
-			throw new InvalidArgumentException( 'secret' );
-		}
-		$port             = (int) ( $parts[3] ?? 0 );
-		$this->host       = ( $virtual ? $bucket . '.' : '' ) . $host . ( 0 === $port || ( 'https' === $scheme ? 443 : 80 ) === $port ? '' : ':' . $port );
-		$this->origin     = $scheme . '://' . $this->host;
-		$this->base       = $virtual ? '' : '/' . $bucket;
-		$this->region     = $region;
-		$this->access_key = $access_key;
-		$this->secret     = new SensitiveParameterValue( $secret );
-		$this->http       = $http;
-		$this->clock      = $clock ?? 'time';
+		$port = (int) ( $parts[3] ?? 0 );
+		return array(
+			'endpoint' => $scheme . '://' . $host . ( 0 === $port || ( 'https' === $scheme ? 443 : 80 ) === $port ? '' : ':' . $port ),
+			'scheme'   => $scheme,
+			'virtual'  => $virtual,
+		);
 	}
 
 	/**
@@ -178,8 +201,7 @@ final class Free_Library_S3_Client {
 			return $this->result( 'malformed', 'invalid_path' );
 		}
 		if ( '' === $path ) {
-			$page = $this->page( '', false, array(), 1 );
-			return 'ok' === $page['state'] ? $this->found( $this->entry( '', true ) ) : $page;
+			return $this->stat_folder( '' );
 		}
 		$answer = $this->send( 'HEAD', $this->base . '/' . $path, array(), array(), array( 'timeout' => 30 ) );
 		if ( 'answered' !== $answer['state'] ) {
@@ -196,19 +218,47 @@ final class Free_Library_S3_Client {
 			return $this->error_result( $answer, '' );
 		}
 		// HEAD has no body to say why, so a listing is asked: of the folder of that name, or of the key itself.
-		$page = $this->page( 404 === $status ? $path . '/' : $path, false, array(), 1 );
+		if ( 404 === $status ) {
+			return $this->stat_folder( $path );
+		}
+		$page = $this->page( $path, false, array(), 1 );
 		if ( 'ok' !== $page['state'] ) {
 			return $page;
 		}
-		if ( 404 === $status ) {
-			if ( array() !== $page['files'] ) {
-				return $this->found( $this->entry( $path, true ) );
-			}
-			// Cut short before any key, it says neither that the folder is there nor that it is not.
-			return $page['truncated'] ? $this->result( 'malformed', 'truncated' ) : $this->result( 'not_found' );
-		}
 		// An account that may list is refused this one object only.
 		return 403 === $status ? $this->result( 'unreadable', 'access_denied' ) : $this->error_result( $answer, '' );
+	}
+
+	/**
+	 * A file: a key. A folder of the same name is not it, and is not found.
+	 *
+	 * @param string $path Key.
+	 * @return array<string,mixed> `{state: ok, entry}`.
+	 */
+	public function stat_file( string $path ): array {
+		$stat = $this->stat( $path );
+		return 'ok' === $stat['state'] && $stat['entry']['is_folder'] ? $this->result( 'not_found' ) : $stat;
+	}
+
+	/**
+	 * A folder: a prefix that some key lies below, whether or not a key has its name.
+	 *
+	 * @param string $path Folder, empty for the bucket.
+	 * @return array<string,mixed> `{state: ok, entry}`.
+	 */
+	public function stat_folder( string $path ): array {
+		if ( ! $this->valid_path( $path ) ) {
+			return $this->result( 'malformed', 'invalid_path' );
+		}
+		$page = $this->page( '' === $path ? '' : $path . '/', false, array(), 1 );
+		if ( 'ok' !== $page['state'] ) {
+			return $page;
+		}
+		if ( '' === $path || array() !== $page['files'] ) {
+			return $this->found( $this->entry( $path, true ) );
+		}
+		// Cut short before any key, it says neither that the folder is there nor that it is not.
+		return $page['truncated'] ? $this->result( 'malformed', 'truncated' ) : $this->result( 'not_found' );
 	}
 
 	/**
@@ -217,11 +267,12 @@ final class Free_Library_S3_Client {
 	 * An answer other than ok can follow entries already passed: they are true
 	 * but the listing is incomplete. A folder without any key is not there.
 	 *
-	 * @param string   $path Folder.
-	 * @param callable $each Receives `{path, name, is_folder, size, modified_at, etag, file_id, mount_type}`.
-	 * @return array<string,mixed> `{state: ok, entries, odd}`.
+	 * @param string   $path       Folder.
+	 * @param callable $each       Receives `{path, name, is_folder, size, modified_at, etag, file_id, mount_type}`.
+	 * @param int|null $most_pages Stop after this many pages and say `more`; null reads them all.
+	 * @return array<string,mixed> `{state: ok, entries, odd, more?}`.
 	 */
-	public function list_folder( string $path, callable $each ): array {
+	public function list_folder( string $path, callable $each, ?int $most_pages = null ): array {
 		if ( ! $this->valid_path( $path ) ) {
 			return $this->result( 'malformed', 'invalid_path' );
 		}
@@ -291,6 +342,14 @@ final class Free_Library_S3_Client {
 				break;
 			}
 			$token = $page['token'];
+			if ( null !== $most_pages && $pages + 1 >= $most_pages ) {
+				return array(
+					'state'   => 'ok',
+					'entries' => $entries,
+					'odd'     => $odd,
+					'more'    => true,
+				);
+			}
 		}
 		return $this->result( 'malformed', 'endless' );
 	}
@@ -302,12 +361,13 @@ final class Free_Library_S3_Client {
 	 * it stays good however long the caller waits and every page moves it on:
 	 * pages without any key are passed over here, up to a limit.
 	 *
-	 * @param string                    $path Folder.
-	 * @param callable                  $each As for list_folder(); only files are passed.
-	 * @param array<string,string>|null $from `next` of the page before, or null to begin.
+	 * @param string                    $path     Folder.
+	 * @param callable                  $each     As for list_folder(); only files are passed.
+	 * @param array<string,string>|null $from     `next` of the page before, or null to begin.
+	 * @param callable|null             $each_odd Receives each key that cannot be a path, in its place among the others.
 	 * @return array<string,mixed> `{state: ok, entries, odd, next}`. Nothing is passed unless the state is ok.
 	 */
-	public function list_page( string $path, callable $each, ?array $from = null ): array {
+	public function list_page( string $path, callable $each, ?array $from = null, ?callable $each_odd = null ): array {
 		if ( ! $this->valid_path( $path ) ) {
 			return $this->result( 'malformed', 'invalid_path' );
 		}
@@ -350,6 +410,9 @@ final class Free_Library_S3_Client {
 			}
 			if ( ! Free_Library_Local_Mount_Allowlist::valid_locator( $key ) ) {
 				++$odd;
+				if ( null !== $each_odd ) {
+					$each_odd( $key );
+				}
 				continue;
 			}
 			++$entries;
@@ -455,6 +518,11 @@ final class Free_Library_S3_Client {
 			// A folder that cannot be listed only means looking in the next.
 			$below = $this->page( $folder['key'], true, array(), self::PAGE_KEYS );
 			$find( 'ok' === $below['state'] ? $below['files'] : array() );
+		}
+		if ( array() === $files ) {
+			// The books may lie deeper, so the first keys of any depth.
+			$deep = $this->page( '', false, array(), self::PAGE_KEYS );
+			$find( 'ok' === $deep['state'] ? $deep['files'] : array() );
 		}
 
 		$ranges      = null;
@@ -720,6 +788,10 @@ final class Free_Library_S3_Client {
 			return $this->result( 'not_found' );
 		}
 		if ( 401 === $status || 403 === $status ) {
+			// What Alibaba's and Tencent's storage answer to a request with the bucket in the path (ADR-0189).
+			if ( 'SecondLevelDomainForbidden' === $code || 'PathStyleDomainForbidden' === $code ) {
+				return $this->result( 'refused', 'path_style' );
+			}
 			// Archived: there, and not to be read until it is restored.
 			if ( 'InvalidObjectState' === $code ) {
 				return $this->result( 'unreadable', 'archived' );

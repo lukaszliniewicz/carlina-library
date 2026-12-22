@@ -1059,7 +1059,7 @@ final class Free_Library_Source_Import_Review_Journal {
 			|| $this->positive_db( $row['id'] ) !== $id
 			|| ! Free_Library_Source_Analysis_Evidence_Contract::valid_uuid( $row['source_uuid'] )
 			|| ! is_string( $row['source_type'] )
-			|| ! in_array( $row['source_type'], array( 'local_mount', 'webdav' ), true )
+			|| ! in_array( $row['source_type'], array( 'local_mount', 'webdav', 's3' ), true )
 			|| ! in_array( $row['enabled'], array( 0, 1, '0', '1' ), true )
 			|| null === $this->positive_db( $row['configuration_generation'] )
 			|| ! is_string( $row['readiness_state'] )

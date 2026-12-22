@@ -111,7 +111,7 @@ final class Free_Library_Source_Configuration_Handler_Registry {
 	 * @return array<int,string> Ordered source type identifiers.
 	 */
 	public static function source_types(): array {
-		return array( 'local_mount', 'webdav' );
+		return array( 'local_mount', 'webdav', 's3' );
 	}
 
 	/**

@@ -982,7 +982,7 @@ source_boundary_contract_assert(
     'Terminal jobs must remain immutable and source work must recheck the exact configuration generation.'
 );
 source_boundary_contract_assert(
-    array('local_mount', 'webdav') === $schema['finite_values']['source_types']
+    array('local_mount', 'webdav', 's3') === $schema['finite_values']['source_types']
         && array('local_private', 's3', 'wordpress_uploads') === $schema['finite_values']['blob_store_kinds'],
     'Source and managed-store kinds must preserve the external-source versus owned-bytes distinction.'
 );

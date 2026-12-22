@@ -79,7 +79,10 @@ final class Free_Library_Source_Composition {
 		if ( ! class_exists( 'Free_Library_WebDAV_Configuration_Handler', false ) ) {
 			require_once __DIR__ . '/class-free-library-webdav-configuration-handler.php';
 		}
-		$handlers = new Free_Library_Source_Configuration_Handler_Registry( array( new Free_Library_Local_Mount_Configuration_Handler(), new Free_Library_WebDAV_Configuration_Handler() ) );
+		if ( ! class_exists( 'Free_Library_S3_Configuration_Handler', false ) ) {
+			require_once __DIR__ . '/class-free-library-s3-configuration-handler.php';
+		}
+		$handlers = new Free_Library_Source_Configuration_Handler_Registry( array( new Free_Library_Local_Mount_Configuration_Handler(), new Free_Library_WebDAV_Configuration_Handler(), new Free_Library_S3_Configuration_Handler() ) );
 		return new Free_Library_Source_Configuration_Store( $handlers );
 	}
 
@@ -175,38 +178,67 @@ final class Free_Library_Source_Composition {
 			static function (): Free_Library_Source_Roots_Reader {
 				return self::roots_reader();
 			},
-			static function ( string $source_uuid, array $configuration ) use ( &$registry ): array {
+			static function ( string $source_uuid, array $configuration, string $type ) use ( &$registry ): array {
 				$registry = $registry ?? self::source_registry();
-				return self::webdav_client( $source_uuid, $configuration, $registry );
+				return self::remote_client( $type, $source_uuid, $configuration, $registry );
 			},
 			array( self::class, 'note_answer' )
 		);
 	}
 
 	/**
-	 * Compose the client of a WebDAV source.
+	 * Compose the client of a source on another server or in a bucket.
 	 *
+	 * @param string                       $type          `webdav` or `s3`.
 	 * @param string                       $source_uuid   Source UUID.
 	 * @param array<string,mixed>          $configuration Its decoded configuration.
 	 * @param Free_Library_Source_Registry $registry      Registry that holds its credential.
-	 * @return array{client:Free_Library_WebDAV_Client}|array{refusal:string}|array{retry:string} The client, a lasting
+	 * @return array{client:Free_Library_Remote_Source_Client}|array{refusal:string}|array{retry:string} The client, a lasting
 	 *         reason why there is none (`invalid_configuration`, `credential_missing`, `key_unavailable`), or a passing one.
 	 */
-	public static function webdav_client( string $source_uuid, array $configuration, Free_Library_Source_Registry $registry ): array {
-		if ( ! class_exists( 'Free_Library_WebDAV_Configuration_Handler', false ) ) {
-			require_once __DIR__ . '/class-free-library-webdav-configuration-handler.php';
+	public static function remote_client( string $type, string $source_uuid, array $configuration, Free_Library_Source_Registry $registry ): array {
+		foreach ( array(
+			'Free_Library_WebDAV_Configuration_Handler' => 'class-free-library-webdav-configuration-handler.php',
+			'Free_Library_WebDAV_Client'                => 'class-free-library-webdav-client.php',
+			'Free_Library_S3_Configuration_Handler'     => 'class-free-library-s3-configuration-handler.php',
+			'Free_Library_S3_Client'                    => 'class-free-library-s3-client.php',
+		) as $name => $file ) {
+			if ( ! class_exists( $name, false ) ) {
+				require_once __DIR__ . '/' . $file;
+			}
 		}
-		if ( ! class_exists( 'Free_Library_WebDAV_Client', false ) ) {
-			require_once __DIR__ . '/class-free-library-webdav-client.php';
-		}
-		if ( ! Free_Library_WebDAV_Configuration_Handler::valid( $configuration ) ) {
+		$bucket = 's3' === $type;
+		if ( ! ( $bucket ? Free_Library_S3_Configuration_Handler::valid( $configuration ) : Free_Library_WebDAV_Configuration_Handler::valid( $configuration ) ) ) {
 			return array( 'refusal' => 'invalid_configuration' );
 		}
-		$credential = $registry->read_credential( $source_uuid, Free_Library_WebDAV_Configuration_Handler::SECRET_KIND );
+		$credential = $registry->read_credential( $source_uuid, $bucket ? Free_Library_S3_Configuration_Handler::SECRET_KIND : Free_Library_WebDAV_Configuration_Handler::SECRET_KIND );
 		if ( 'ok' !== $credential['state'] ) {
 			return array( 'unavailable' === $credential['state'] ? 'retry' : 'refusal' => $credential['reason_code'] );
 		}
-		return array( 'client' => new Free_Library_WebDAV_Client( $configuration['root'], $configuration['login'], $credential['plaintext'], self::http() ) );
+		if ( ! $bucket ) {
+			return array( 'client' => new Free_Library_WebDAV_Client( $configuration['root'], $configuration['login'], $credential['plaintext'], self::http() ) );
+		}
+		$client = self::bucket_client( $configuration, $credential['plaintext'] );
+		return null === $client ? array( 'refusal' => 'credential_missing' ) : array( 'client' => $client );
+	}
+
+	/**
+	 * The client of a bucket from its configuration and its credential, `<access key>:<secret>`.
+	 *
+	 * @param array<string,mixed> $configuration Valid configuration of a bucket.
+	 * @param string              $credential    Credential.
+	 * @return Free_Library_S3_Client|null Null when the credential is not such a pair.
+	 */
+	public static function bucket_client( array $configuration, #[\SensitiveParameter] string $credential ): ?Free_Library_S3_Client {
+		if ( ! class_exists( 'Free_Library_S3_Client', false ) ) {
+			require_once __DIR__ . '/class-free-library-s3-client.php';
+		}
+		list( $access_key, $secret ) = explode( ':', $credential, 2 ) + array( 1 => '' );
+		try {
+			return new Free_Library_S3_Client( $configuration['endpoint'], $configuration['region'], $configuration['bucket'], $configuration['addressing'], $access_key, $secret, self::http() );
+		} catch ( InvalidArgumentException $exception ) {
+			return null;
+		}
 	}
 
 	/**

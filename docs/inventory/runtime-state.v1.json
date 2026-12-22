@@ -11942,7 +11942,8 @@
         "posture": "server_only_transport_free_declarations",
         "source_types": [
           "local_mount",
-          "webdav"
+          "webdav",
+          "s3"
         ],
         "canonical_json": {
           "path": "free-library/includes/core/class-free-library-source-canonical-json.php",

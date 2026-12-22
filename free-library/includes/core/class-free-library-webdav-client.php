@@ -14,6 +14,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! interface_exists( 'Free_Library_Source_HTTP_Port' ) ) {
 	require_once __DIR__ . '/interface-free-library-source-http-port.php';
 }
+if ( ! interface_exists( 'Free_Library_Remote_Source_Client' ) ) {
+	require_once __DIR__ . '/interface-free-library-remote-source-client.php';
+}
 if ( ! trait_exists( 'Free_Library_Remote_Source_Answers' ) ) {
 	require_once __DIR__ . '/trait-free-library-remote-source-answers.php';
 }
@@ -26,7 +29,7 @@ if ( ! trait_exists( 'Free_Library_Remote_Source_Answers' ) ) {
  * not_found, refused, busy (with `retry_after`), unreadable (this file and not
  * the server), changed, unreachable or malformed, some with a finite `reason`.
  */
-final class Free_Library_WebDAV_Client {
+final class Free_Library_WebDAV_Client implements Free_Library_Remote_Source_Client {
 	use Free_Library_Remote_Source_Answers;
 
 	/** Largest listing accepted: some hundreds of thousands of entries. */
@@ -82,6 +85,26 @@ final class Free_Library_WebDAV_Client {
 	}
 
 	/**
+	 * A file, as the interface asks. The server says itself when the name is a folder.
+	 *
+	 * @param string $path Relative path.
+	 * @return array<string,mixed> As stat().
+	 */
+	public function stat_file( string $path ): array {
+		return $this->stat( $path );
+	}
+
+	/**
+	 * A folder, as the interface asks. The server says itself when the name is a file.
+	 *
+	 * @param string $path Relative path.
+	 * @return array<string,mixed> As stat().
+	 */
+	public function stat_folder( string $path ): array {
+		return $this->stat( $path );
+	}
+
+	/**
 	 * Read the properties of one file or folder.
 	 *
 	 * @param string $path Relative path.
@@ -115,9 +138,10 @@ final class Free_Library_WebDAV_Client {
 	 *
 	 * @param string   $path Folder.
 	 * @param callable $each Receives `{path, name, is_folder, size, modified_at, etag, file_id, mount_type}`.
+	 * @param int|null $most_pages Not used: a folder comes in one answer.
 	 * @return array<string,mixed> `{state: ok, entries, odd}`.
 	 */
-	public function list_folder( string $path, callable $each ): array {
+	public function list_folder( string $path, callable $each, ?int $most_pages = null ): array {
 		return $this->list_to( $path, '1', $each );
 	}
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * A file that stays on a Nextcloud or another WebDAV server (ADR-0185).
+ * A file that stays on another server (ADR-0185).
  *
  * @package FreeLibrary
  */
@@ -14,7 +14,7 @@ require_once __DIR__ . '/interface-free-library-open-file.php';
 /**
  * Send a range of a file as ranges of the source, all of the version that was judged.
  */
-final class Free_Library_Open_WebDAV_File implements Free_Library_Open_File {
+final class Free_Library_Open_Remote_File implements Free_Library_Open_File {
 	/** Largest first piece: the reader waits for it before anything is sent. */
 	const FIRST_BYTES = 1048576;
 	/** Largest later piece. */
@@ -23,7 +23,7 @@ final class Free_Library_Open_WebDAV_File implements Free_Library_Open_File {
 	/**
 	 * Client of the source.
 	 *
-	 * @var Free_Library_WebDAV_Client
+	 * @var Free_Library_Remote_Source_Client
 	 */
 	private $client;
 
@@ -79,13 +79,13 @@ final class Free_Library_Open_WebDAV_File implements Free_Library_Open_File {
 	/**
 	 * Name the version to send without contacting the server.
 	 *
-	 * @param Free_Library_WebDAV_Client $client     Client of the source.
-	 * @param string                     $path       File.
-	 * @param string                     $etag       ETag of the judged version.
-	 * @param int                        $size       Its size.
-	 * @param callable                   $look_again Returns the judgement as the linked-file service makes it: `state`, and `etag`, `locator`, `size` or `retry_after`.
+	 * @param Free_Library_Remote_Source_Client $client     Client of the source.
+	 * @param string                            $path       File.
+	 * @param string                            $etag       ETag of the judged version.
+	 * @param int                               $size       Its size.
+	 * @param callable                          $look_again Returns the judgement as the linked-file service makes it: `state`, and `etag`, `locator`, `size` or `retry_after`.
 	 */
-	public function __construct( Free_Library_WebDAV_Client $client, string $path, string $etag, int $size, callable $look_again ) {
+	public function __construct( Free_Library_Remote_Source_Client $client, string $path, string $etag, int $size, callable $look_again ) {
 		$this->client     = $client;
 		$this->path       = $path;
 		$this->etag       = $etag;
