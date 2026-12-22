@@ -206,13 +206,47 @@ rename($root . '/Holder/inner', $root . '/Holder/away');
 source_service_assert(false === $service->source($inner)['source']['reachable'], 'A folder that has gone is not reachable.');
 rename($root . '/Holder/away', $root . '/Holder/inner');
 
+// Accepted works without a draft yet.
+$kept = array($scans->sessions, $proposals->counts[$inner]);
+$scans->sessions = array();
+$scans->add($inner, 'completed');
+$proposals->counts[$inner] = array('accepted' => 3, 'applied' => 2);
+$jobs->pending = array('source_apply|' . $inner => true);
+source_service_assert($is('creating', 3) === $activity(), 'Accepted works with a job are being created, and found counts what is left.');
+source_service_assert(array(3, 2) === array($service->source($inner)['source']['proposals']['accepted'], $service->source($inner)['source']['proposals']['applied']), 'The entry counts accepted and added works.');
+$jobs->pending = array();
+source_service_assert($is('failed', null, 'stalled') === $activity(), 'Accepted works without a job are stalled.');
+$proposals->counts[$inner] = array('accepted' => 0, 'applied' => 2, 'withdrawing' => 2);
+source_service_assert($is('failed', null, 'stalled') === $activity(), 'So are works to be taken back.');
+$registry->sources[$inner]['source']['enabled'] = false;
+source_service_assert($is('failed', null, 'stalled') === $activity(), 'Pausing does not hide that they wait.');
+$registry->sources[$inner]['source']['enabled'] = true;
+$jobs->pending = array('source_apply|' . $inner => true);
+source_service_assert($is('taking_back', 2) === $activity(), 'With a job they are being taken back.');
+$jobs->pending = array();
+$proposals->counts[$inner] = array('accepted' => 3, 'applied' => 2);
+$queued = static function () use ($jobs, $inner): int {
+    return count(array_filter($jobs->enqueued, static fn(array $command): bool => 'source_apply' === $command['kind'] && $inner === $command['source_id']));
+};
+$before = $queued();
+source_service_assert('ok' === $service->scan(7, $inner)['state'] && $before + 1 === $queued(), 'A scan queues the job of accepted works again.');
+$service->pause(7, $inner);
+source_service_assert($before + 2 === $queued(), 'So does a pause, whose new generation sets the waiting job aside.');
+$service->resume(7, $inner);
+$last = $jobs->enqueued[count($jobs->enqueued) - 1];
+source_service_assert($before + 3 === $queued() && $registry->sources[$inner]['source']['configuration_generation'] === $last['source_configuration_generation'], 'And a resume, for the generation the source now has.');
+source_service_assert('ok' === $service->queue_apply($inner)['state'] && 'ok' === $service->queue_apply($inner)['state'] && $jobs->enqueued[count($jobs->enqueued) - 1]['idempotency_fingerprint'] !== $jobs->enqueued[count($jobs->enqueued) - 2]['idempotency_fingerprint'], 'Each command is a new job, so one that has ended does not stand in its way.');
+source_service_assert('not_found' === $code($service->queue_apply('123e4567-e89b-42d3-a456-999999999999')), 'An unknown source has no job.');
+list($scans->sessions, $proposals->counts[$inner]) = $kept;
+$jobs->pending = array();
+
 // pause and resume.
 $scans->add($inner, 'active');
 $paused = $service->pause(7, $inner);
-source_service_assert('ok' === $paused['state'] && 1 === count($paused['ended']) && false === $registry->sources[$inner]['source']['enabled'] && array('action' => 'preserve') === $registry->updates[0]['configuration_change'], 'pause disables the source and ends its open scan.');
+source_service_assert('ok' === $paused['state'] && 1 === count($paused['ended']) && false === $registry->sources[$inner]['source']['enabled'] && array('action' => 'preserve') === $registry->updates[2]['configuration_change'], 'pause disables the source and ends its open scan.');
 source_service_assert($is('idle') === $activity(), 'A paused source is not at fault.');
 source_service_assert('disabled' === $code($service->scan(7, $inner)), 'A paused source is not scanned.');
-source_service_assert('ok' === $service->resume(7, $inner)['state'] && true === $registry->sources[$inner]['source']['enabled'] && 'ok' === $service->resume(7, $inner)['state'] && 2 === count($registry->updates), 'resume enables it once.');
+source_service_assert('ok' === $service->resume(7, $inner)['state'] && true === $registry->sources[$inner]['source']['enabled'] && 'ok' === $service->resume(7, $inner)['state'] && 4 === count($registry->updates), 'resume enables it once.');
 source_service_assert('ok' === $service->scan(7, $inner)['state'], 'A resumed source is scanned again.');
 source_service_assert(1 === count($service->cancel(7, $inner)['ended']) && array() === $service->cancel(7, $inner)['ended'], 'cancel ends what is open.');
 

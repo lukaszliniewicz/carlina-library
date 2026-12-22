@@ -42,7 +42,8 @@ articles rather than files, to see which of them the library already has, and ne
 
 - An unchanged collection produces no writes, however often it is scanned.
 - Matches are those of the last grouping. A book that joins the catalogue later is noticed when its folder is grouped
-  again, so whatever creates items from a proposal has to look once more before it does.
+  again, so whatever creates items from a proposal has to look once more before it does. An item that is deleted is
+  noticed by the next scan.
 - A moved or renamed file is a new object to the scanner, so edits to a proposal do not follow it.
 - Two copies of a book under different names or in different folders stay two proposals unless their bytes are equal.
 - Counts and filters in the review rest on the kind and state columns. Finding rows by a detail inside the payload reads

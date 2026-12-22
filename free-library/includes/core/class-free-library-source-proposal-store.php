@@ -111,7 +111,8 @@ final class Free_Library_Source_Proposal_Store {
 	 *
 	 * What makes a proposal wrong without a file being analysed is looked for
 	 * here, not flagged at each place that could cause it: a file that is gone
-	 * or ignored, a book without a proposal and a copy whose original is gone.
+	 * or ignored, a book without a proposal, a known work whose item is gone and
+	 * a copy whose original is gone.
 	 * Flagging twice is harmless, so there is no transaction. The request has
 	 * exactly these keys: schema_version and scan_ref.
 	 *
@@ -172,6 +173,7 @@ final class Free_Library_Source_Proposal_Store {
 		$current = "p.source_id = %d AND p.proposal_state IN ( 'open', 'deferred' ) AND {$kept} AND a.source_id = %d";
 		// The original as the payload names it. A quote inside a title is escaped there, so only the key itself matches.
 		$tail  = "SUBSTR( p.payload, INSTR( p.payload, '\"duplicate_of\":{' ) )";
+		$known = "CAST( SUBSTR( p.payload, INSTR( p.payload, '\"matches\":[{\"item_id\":' ) + 22, 20 ) AS UNSIGNED )";
 		$named = "SUBSTR( {$tail}, INSTR( {$tail}, '\"object_uuid\":\"' ) + 15, 36 )";
 		return array(
 			// A member that is gone or ignored.
@@ -183,6 +185,11 @@ final class Free_Library_Source_Proposal_Store {
 			array(
 				"SELECT DISTINCT a.folder_fingerprint FROM {$tables['analyses']} a INNER JOIN {$tables['objects']} o ON o.id = a.source_object_id AND o.observation_revision = a.observation_revision WHERE a.source_id = %d AND a.format IN ( {$formats} ) AND a.analyser_version = %d AND a.state <> 'started' AND o.observation_state = 'available' AND NOT EXISTS (SELECT 1 FROM {$tables['ignores']} i WHERE i.source_id = o.source_id AND i.locator_fingerprint = o.locator_fingerprint) AND NOT EXISTS (SELECT 1 FROM {$tables['links']} l INNER JOIN {$tables['versions']} v ON v.id = l.item_version_id WHERE l.source_object_id = o.id AND v.item_id > 0) AND NOT EXISTS (SELECT 1 FROM {$tables['members']} m INNER JOIN {$tables['proposals']} p ON p.id = m.proposal_id WHERE m.source_object_id = o.id AND m.object_role = 'file' AND p.proposal_state <> 'superseded')",
 				array_merge( array( $source_id ), Free_Library_Source_Work_Grouper::BOOK_FORMATS, array( $version ) ),
+			),
+			// A known work whose item is gone. The first match, the best one, decides.
+			array(
+				"SELECT DISTINCT a.folder_fingerprint {$proposed} WHERE {$current} AND p.proposal_kind = 'known_work' AND NOT EXISTS (SELECT 1 FROM {$tables['items']} i WHERE i.id = {$known})",
+				array( $source_id, $source_id ),
 			),
 			// A copy that no longer has an original.
 			array(
@@ -527,11 +534,11 @@ final class Free_Library_Source_Proposal_Store {
 		}
 		$open   = "COALESCE(SUM(CASE WHEN proposal_state = 'open' AND proposal_kind = %s THEN 1 ELSE 0 END), 0)";
 		$row    = $this->row(
-			"SELECT {$open} AS new_work, {$open} AS known_work, {$open} AS new_version, {$open} AS duplicate_file, COALESCE(SUM(CASE WHEN proposal_state = 'deferred' THEN 1 ELSE 0 END), 0) AS deferred, (SELECT COUNT(DISTINCT folder_fingerprint) FROM {$tables['analyses']} WHERE source_id = %d AND needs_grouping = 1) AS folders_waiting FROM {$tables['proposals']} WHERE source_id = %d",
-			array_merge( self::KINDS, array( $source_id, $source_id ) )
+			"SELECT {$open} AS new_work, {$open} AS known_work, {$open} AS new_version, {$open} AS duplicate_file, COALESCE(SUM(CASE WHEN proposal_state = 'deferred' THEN 1 ELSE 0 END), 0) AS deferred, COALESCE(SUM(CASE WHEN proposal_state = 'accepted' THEN 1 ELSE 0 END), 0) AS accepted, COALESCE(SUM(CASE WHEN proposal_state = 'applied' THEN 1 ELSE 0 END), 0) AS applied, (SELECT COUNT(*) FROM {$tables['reservations']} r INNER JOIN {$tables['proposals']} t ON t.id = r.proposal_id WHERE t.source_id = %d AND r.reservation_state = 'withdrawing') AS withdrawing, (SELECT COUNT(DISTINCT folder_fingerprint) FROM {$tables['analyses']} WHERE source_id = %d AND needs_grouping = 1) AS folders_waiting FROM {$tables['proposals']} WHERE source_id = %d",
+			array_merge( self::KINDS, array( $source_id, $source_id, $source_id ) )
 		);
 		$counts = array();
-		foreach ( array_merge( self::KINDS, array( 'deferred', 'folders_waiting' ) ) as $key ) {
+		foreach ( array_merge( self::KINDS, array( 'deferred', 'accepted', 'applied', 'withdrawing', 'folders_waiting' ) ) as $key ) {
 			$count = is_array( $row ) ? self::count_int( $row[ $key ] ?? null ) : null;
 			if ( null === $count ) {
 				return self::failure( 'transient_failure', 'unavailable' );
@@ -931,15 +938,17 @@ final class Free_Library_Source_Proposal_Store {
 	 */
 	private function tables(): ?array {
 		return 1 === preg_match( '/^[A-Za-z0-9_]+$/D', $this->table_prefix ) ? array(
-			'sources'   => $this->table_prefix . 'catalogue_sources',
-			'objects'   => $this->table_prefix . 'source_objects',
-			'sessions'  => $this->table_prefix . 'source_scan_sessions',
-			'analyses'  => $this->table_prefix . 'source_object_analyses',
-			'proposals' => $this->table_prefix . 'source_proposals',
-			'members'   => $this->table_prefix . 'source_proposal_objects',
-			'ignores'   => $this->table_prefix . 'source_ignores',
-			'links'     => $this->table_prefix . 'source_links',
-			'versions'  => $this->table_prefix . 'item_versions',
+			'sources'      => $this->table_prefix . 'catalogue_sources',
+			'objects'      => $this->table_prefix . 'source_objects',
+			'sessions'     => $this->table_prefix . 'source_scan_sessions',
+			'analyses'     => $this->table_prefix . 'source_object_analyses',
+			'proposals'    => $this->table_prefix . 'source_proposals',
+			'members'      => $this->table_prefix . 'source_proposal_objects',
+			'ignores'      => $this->table_prefix . 'source_ignores',
+			'links'        => $this->table_prefix . 'source_links',
+			'versions'     => $this->table_prefix . 'item_versions',
+			'items'        => $this->table_prefix . 'items',
+			'reservations' => $this->table_prefix . 'source_apply_reservations',
 		) : null;
 	}
 

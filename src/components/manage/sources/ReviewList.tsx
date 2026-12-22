@@ -26,6 +26,9 @@ import { REVIEW_FILTERS, type ReviewPlace } from './reviewPlace';
 import { count, errorSentence } from './sourceWords';
 import { SourcesError } from './sourcesTransport';
 
+/** How often works on their way in or out are looked at again. */
+const MOVING_MS = 3000;
+
 interface Props {
     client: ProposalsClient;
     place: ReviewPlace;
@@ -61,6 +64,8 @@ export function ReviewList({
     const [working, setWorking] = useState(false);
     const [said, setSaid] = useState('');
     const dirty = useRef(false);
+    /** The sentence about works that were on their way when it was said. */
+    const underway = useRef('');
     /** The way back from an emptied page keeps the sentence about what emptied it. */
     const redirected = useRef(false);
     /** Source, filter and search of the page before this one. */
@@ -196,9 +201,14 @@ export function ReviewList({
     const decide = (action: ProposalAction) =>
         work(async () => {
             if (!list) return '';
+            const finish = (done: number, changed: number) => {
+                const sentence = doneSentence(action, done, changed);
+                if (action === 'accept' || action === 'take_back') underway.current = sentence;
+                return sentence;
+            };
             if (!everything) {
                 const answer = await client.decide(action, chosen);
-                return doneSentence(action, answer.done, answer.changed_count);
+                return finish(answer.done, answer.changed_count);
             }
             let done = 0;
             let changed = 0;
@@ -217,7 +227,7 @@ export function ReviewList({
                 more = answer.more && answer.done > 0;
                 if (more) setSaid(doneSentence(action, done, 0));
             }
-            return doneSentence(action, done, changed);
+            return finish(done, changed);
         });
 
     const closeEdit = (id: string) => {
@@ -251,6 +261,60 @@ export function ReviewList({
             setWorking(false);
         }
     };
+
+    /** Works on their way in or out are looked at again until they have arrived. */
+    const moving = rows.some(
+        ({ draft }) => draft?.state === 'creating' || draft?.state === 'taking_back',
+    );
+    useEffect(() => {
+        if (!moving || reading || working || error) return undefined;
+        const timer = window.setTimeout(() => setAttempt((value) => value + 1), MOVING_MS);
+        return () => window.clearTimeout(timer);
+    }, [moving, reading, working, error]);
+    // That they are on their way is no longer true once they have arrived.
+    useEffect(() => {
+        if (!moving) return undefined;
+        return () => setSaid((before) => (before === underway.current ? '' : before));
+    }, [moving]);
+
+    const addAll = async () => {
+        const sure =
+            !everything ||
+            (await confirm({
+                message: sprintf(
+                    /* translators: %s: number of works. */
+                    _n(
+                        'Add %s work as a draft? Only people who look after the Library see it until it is published, and you can take it back.',
+                        'Add %s works as drafts? Only people who look after the Library see them until they are published, and you can take them back.',
+                        number,
+                        'free-library',
+                    ),
+                    count(number),
+                ),
+                confirmLabel: __('Add them', 'free-library'),
+            }));
+        if (sure) await decide('accept');
+    };
+    const takeBack = async () => {
+        const sure = await confirm({
+            message: sprintf(
+                /* translators: %s: number of works. */
+                _n(
+                    'Take back %s work? Its draft is deleted, unless somebody has worked on it. The files stay where they are.',
+                    'Take back %s works? Their drafts are deleted, except those that somebody has worked on. The files stay where they are.',
+                    number,
+                    'free-library',
+                ),
+                count(number),
+            ),
+            confirmLabel: __('Take back', 'free-library'),
+        });
+        if (sure) await decide('take_back');
+    };
+    // A copy is never added, and an item that exists is doubled only by naming the work.
+    const addable = everything
+        ? filter !== 'copies' && filter !== 'in_library'
+        : chosen.some((row) => row.kind !== 'duplicate_file');
 
     const action = (name: ProposalAction, text: string, className: string) => (
         <button
@@ -426,6 +490,16 @@ export function ReviewList({
                                                 setEditing(row.id);
                                             })
                                         }
+                                        onAttach={(_row, itemId) =>
+                                            void work(async () => {
+                                                const answer = await client.attach(row, itemId);
+                                                return doneSentence(
+                                                    'accept',
+                                                    answer.done,
+                                                    answer.changed_count,
+                                                );
+                                            })
+                                        }
                                         onSplit={() =>
                                             void work(async () => {
                                                 await client.split(row);
@@ -456,10 +530,30 @@ export function ReviewList({
                             count(number),
                         )}
                     </p>
-                    {filter === 'skipped' ? (
-                        action('restore', __('Put back', 'free-library'), primaryButtonClass)
-                    ) : (
+                    {filter === 'skipped' &&
+                        action('restore', __('Put back', 'free-library'), primaryButtonClass)}
+                    {filter === 'added' && (
+                        <button
+                            type="button"
+                            className={secondaryButtonClass}
+                            disabled={working}
+                            onClick={() => void takeBack()}
+                        >
+                            {__('Take back', 'free-library')}
+                        </button>
+                    )}
+                    {filter !== 'skipped' && filter !== 'added' && (
                         <>
+                            {addable && (
+                                <button
+                                    type="button"
+                                    className={primaryButtonClass}
+                                    disabled={working}
+                                    onClick={() => void addAll()}
+                                >
+                                    {__('Add as drafts', 'free-library')}
+                                </button>
+                            )}
                             {action('skip', __('Skip', 'free-library'), secondaryButtonClass)}
                             {action(
                                 'ignore',

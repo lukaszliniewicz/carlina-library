@@ -27,7 +27,9 @@ const moment = (value: string): string => {
 };
 
 export const isBusy = (source: Source): boolean =>
-    source.enabled && ['scanning', 'analysing', 'grouping'].includes(source.activity.state);
+    // Pausing stops the search for files, not the works that were added.
+    ['creating', 'taking_back'].includes(source.activity.state) ||
+    (source.enabled && ['scanning', 'analysing', 'grouping'].includes(source.activity.state));
 
 /** Where the files are, as the person who set the site up named it. */
 export const placeName = (alias: string, folder: string | null): string =>
@@ -41,7 +43,25 @@ export function stateSentence(source: Source): string {
             'The folder cannot be opened. Check that the disk is connected and that the web server may read it.',
             'free-library',
         );
-    if (!source.enabled) return __('Paused. New files are not looked for.', 'free-library');
+    if (activity.state === 'creating')
+        return sprintf(
+            /* translators: %s: number of works. */
+            __('Adding works: %s left.', 'free-library'),
+            count(activity.found ?? 0),
+        );
+    if (activity.state === 'taking_back')
+        return sprintf(
+            /* translators: %s: number of works. */
+            __('Taking works back: %s left.', 'free-library'),
+            count(activity.found ?? 0),
+        );
+    if (!source.enabled)
+        return activity.state === 'failed'
+            ? __(
+                  'Paused, with works still on their way. Resume to carry on with them.',
+                  'free-library',
+              )
+            : __('Paused. New files are not looked for.', 'free-library');
     if (activity.state === 'scanning')
         return activity.found
             ? sprintf(
@@ -61,6 +81,28 @@ export function stateSentence(source: Source): string {
     }
     if (activity.state === 'grouping')
         return __('All files are read. Sorting them into works…', 'free-library');
+    if (activity.state === 'failed' && source.proposals.accepted && !files.waiting)
+        return sprintf(
+            /* translators: %s: number of works. */
+            _n(
+                'Stopped with %s work still to add. Scan again to carry on.',
+                'Stopped with %s works still to add. Scan again to carry on.',
+                source.proposals.accepted,
+                'free-library',
+            ),
+            count(source.proposals.accepted),
+        );
+    if (activity.state === 'failed' && source.proposals.withdrawing && !files.waiting)
+        return sprintf(
+            /* translators: %s: number of works. */
+            _n(
+                'Stopped with %s work still to take back. Scan again to carry on.',
+                'Stopped with %s works still to take back. Scan again to carry on.',
+                source.proposals.withdrawing,
+                'free-library',
+            ),
+            count(source.proposals.withdrawing),
+        );
     if (activity.state === 'failed')
         return activity.reason === 'stalled' && files.waiting
             ? sprintf(

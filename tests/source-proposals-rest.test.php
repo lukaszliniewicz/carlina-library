@@ -108,7 +108,16 @@ function user_can( int $user_id, string $capability ): bool {
 	return false;
 }
 function get_option( string $name, mixed $fallback = false ): mixed {
-	return $fallback;
+	return 'free_library_page_id' === $name ? 12 : $fallback;
+}
+function get_permalink( int $page ): string {
+	return 'https://example.test/library/';
+}
+function trailingslashit( string $url ): string {
+	return rtrim( $url, '/' ) . '/';
+}
+function user_trailingslashit( string $url ): string {
+	return $url;
 }
 function free_library_get_item_public_url( object $item ): string {
 	return 'https://example.test/item/' . $item->slug;
@@ -138,6 +147,8 @@ foreach ( array( 'slug TEXT', 'visibility TEXT', 'author_id INTEGER', 'access_le
 }
 $db->exec( "INSERT INTO wp_free_library_items VALUES (8801, 'Secret Diary', '9780306406157', NULL, 'secret-diary-slug', 'private', 99, 'default', '')" );
 $db->exec( "INSERT INTO wp_free_library_items VALUES (8802, 'Open Book', NULL, NULL, 'open-book', 'public', 99, 'default', '')" );
+$db->exec( 'ALTER TABLE wp_free_library_items ADD COLUMN status TEXT' );
+$db->exec( "UPDATE wp_free_library_items SET status = 'publish'" );
 $db->exec( "INSERT INTO wp_free_library_authors VALUES (1, 'Vera Hidden')" );
 $db->exec( "INSERT INTO wp_free_library_item_author_relationships (item_id, author_id, display_name) VALUES (8801, 1, '')" );
 $GLOBALS['wpdb'] = new class( $db ) {
@@ -193,8 +204,11 @@ foreach ( array( '11111111-1111-4111-8111-111111111111' => 'Books', '22222222-22
 	);
 }
 $ready   = true;
+$jobs    = new Source_Fake_Job_Store();
 $service = new Free_Library_Source_Service(
 	array(
+		'job_store'       => $jobs,
+		'wake'            => static function (): void {},
 		'roots_reader'    => new Free_Library_Source_Roots_Reader( array(), array( 'abspath' => ABSPATH ) ),
 		'source_registry' => $registry,
 		'schema_verify'   => static function () use ( &$ready ): array {
@@ -270,7 +284,7 @@ $page     = $call( 'source_manager', 'GET', '/source-proposals', array( 'filter'
 proposal_store_same( 200, $page->status, 'the list is read' );
 proposal_store_same( array( 'total', 'rows', 'counts', 'up_to_id' ), array_keys( $page->data ), 'its shape' );
 $rows = $by_title( $page->data['rows'] );
-proposal_store_same( array( 'id', 'revision', 'state', 'kind', 'source', 'folder', 'title', 'title_from_file_name', 'file_title', 'authors', 'published', 'language', 'isbn', 'doi', 'item_type', 'publisher', 'series', 'edited', 'files', 'cover', 'matches', 'version_of', 'copy_of', 'needs_check', 'ignored' ), array_keys( $rows['Scanned Notes'] ), 'the shape of a row' );
+proposal_store_same( array( 'id', 'revision', 'state', 'kind', 'source', 'folder', 'title', 'title_from_file_name', 'file_title', 'authors', 'published', 'language', 'isbn', 'doi', 'item_type', 'publisher', 'series', 'edited', 'files', 'cover', 'matches', 'version_of', 'copy_of', 'needs_check', 'ignored', 'draft', 'returned' ), array_keys( $rows['Scanned Notes'] ), 'the shape of a row' );
 proposal_store_same( array( array( 'hidden' => true, 'reason' => 'isbn' ) ), $rows['Scanned Notes']['matches'], 'an item the person may not see is only hidden' );
 proposal_store_same( array( array( 'item_id' => 8802, 'title' => 'Open Book', 'url' => 'https://example.test/item/open-book', 'reason' => 'title' ) ), $rows['Open Book']['matches'], 'an item the person may see is named' );
 proposal_store_same( array( 'id' => '11111111-1111-4111-8111-111111111111', 'label' => 'Books' ), $rows['Open Book']['source'], 'the source' );
@@ -368,5 +382,55 @@ proposal_store_same( array( 'new_version', array( 'hidden' => true ), null ), $f
 proposal_store_same( array( 'duplicate_file', null, array( 'item' => array( 'item_id' => 8802, 'title' => 'Open Book', 'url' => 'https://example.test/item/open-book' ) ) ), $found['copy.pdf'], 'a copy of what an item holds' );
 proposal_store_same( array( 'duplicate_file', null, array( 'name' => 'far.pdf', 'folder' => 'elsewhere', 'source' => 'Music' ) ), $found['more.pdf'], 'a copy of another source\'s file' );
 proposal_store_same( 8801, $of( 'administrator' )['book.pdf'][1]['item_id'], 'an editor sees the item of the version' );
+
+// Accepting asks for the right to create items as well as to manage sources.
+$listed = static function ( string $actor, string $filter = 'all_open' ) use ( $call, $by_title ): array {
+	return $by_title( $call( $actor, 'GET', '/source-proposals', array( 'filter' => $filter, 'per_page' => '100' ) )->data['rows'] );
+};
+$open   = $listed( 'administrator' )['Open Book'];
+$decide = static function ( string $actor, string $action, array $row, array $more = array() ) use ( $call, $ref ): WP_REST_Response {
+	return $call( $actor, 'POST', '/source-proposals/decide', $more + array( 'action' => $action, 'rows' => array( $ref( $row ) ) ) );
+};
+$states = static fn(): array => array( $world->states(), $world->column( 'SELECT COUNT(*) FROM wp_free_library_source_apply_reservations' ), count( $jobs->enqueued ) );
+$before = $states();
+foreach ( array( 'accept', 'attach' ) as $action ) {
+	$refused = $decide( 'source_manager', $action, $open, array( 'item_id' => 8802 ) );
+	proposal_store_same( array( 403, 'source_cannot_create' ), array( $refused->status, $refused->data['code'] ), "{$action} without the right to create items" );
+}
+proposal_store_same( array( 403, 'source_cannot_edit' ), array( $decide( 'administrator', 'attach', $open, array( 'item_id' => 4040 ) )->status, $call( 'administrator', 'POST', '/source-proposals/decide', array( 'action' => 'attach', 'item_id' => '4040', 'rows' => array( $ref( $open ) ) ) )->data['code'] ), 'attaching to an item that may not be edited' );
+proposal_store_same( 400, $decide( 'administrator', 'attach', $open )->status, 'attach without an item' );
+proposal_store_same( $before, $states(), 'refusals change and queue nothing' );
+proposal_store_same( array( null, null ), array( $open['draft'], $open['returned'] ), 'an open row has no draft' );
+
+$accepted = $decide( 'administrator', 'accept', $open );
+proposal_store_same( array( 200, 1 ), array( $accepted->status, $accepted->data['done'] ), 'accepted' );
+proposal_store_same( array( 'done', 'changed', 'changed_count', 'more' ), array_keys( $accepted->data ), 'the answer is as for the other actions' );
+proposal_store_same( array( 'source_apply', $books ), array( $jobs->enqueued[0]['kind'] ?? null, $jobs->enqueued[0]['source_id'] ?? null ), 'one job is queued for the source' );
+$row = $listed( 'source_manager', 'added' )['Open Book'];
+proposal_store_same( array( 'accepted', array( 'state' => 'creating', 'item' => null ), 1 ), array( $row['state'], $row['draft'], $call( 'source_manager', 'GET', '/source-proposals' )->data['counts']['added'] ), 'its draft is being made' );
+
+// As the job leaves it.
+$made = static function ( int $item_id, string $state = 'applied', string $progress = '{}' ) use ( $db ): void {
+	$db->exec( "UPDATE wp_free_library_source_proposals SET proposal_state = 'applied' WHERE proposal_state = 'accepted'" );
+	$db->exec( "UPDATE wp_free_library_source_apply_reservations SET reservation_state = '{$state}', item_id = {$item_id}, progress = '{$progress}'" );
+};
+$made( 8802 );
+$item = array( 'item_id' => 8802, 'title' => 'Open Book', 'url' => 'https://example.test/item/open-book', 'status' => 'publish', 'edit_url' => 'https://example.test/library/edit-item/8802' );
+proposal_store_same( array( 'state' => 'made', 'item' => $item ), $listed( 'source_manager', 'added' )['Open Book']['draft'], 'the draft and where to edit it' );
+$made( 8802, 'applied', '{"reason":"touched"}' );
+proposal_store_same( 'touched', $listed( 'source_manager', 'added' )['Open Book']['returned'], 'why it was not taken back' );
+$made( 8802, 'withdrawing' );
+proposal_store_same( 'taking_back', $listed( 'source_manager', 'added' )['Open Book']['draft']['state'], 'being taken back' );
+$made( 8801 );
+proposal_store_same( array( 'state' => 'made', 'item' => array( 'hidden' => true ) ), $listed( 'source_manager', 'added' )['Open Book']['draft'], 'an item the person may not see is only hidden' );
+$made( 4040 );
+proposal_store_same( array( 'state' => 'gone', 'item' => null ), $listed( 'administrator', 'added' )['Open Book']['draft'], 'a draft that was deleted' );
+$made( 8802 );
+$row = $listed( 'administrator', 'added' )['Open Book'];
+proposal_store_same( array( 200, 1 ), array( $decide( 'administrator', 'take_back', $row )->status, count( $jobs->enqueued ) - 1 ), 'taking back queues the job' );
+$json = (string) json_encode( $answers );
+foreach ( array( 'object_uuid', '00000000-0000-4000-8000', 'creation_key', 'version_ids' ) as $never ) {
+	proposal_store_same( false, strpos( $json, $never ), "no answer carries {$never}" );
+}
 
 fwrite( STDOUT, "PASS: source proposals REST routes\n" );

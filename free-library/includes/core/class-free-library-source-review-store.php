@@ -44,9 +44,11 @@ final class Free_Library_Source_Review_Store {
 	const MAX_SEARCH_LENGTH     = 200;
 	const SEARCH_CHUNK          = 500;
 	const DECIDE_SECONDS        = 10;
-	const FILTERS               = array( 'to_review', 'in_library', 'copies', 'check', 'skipped', 'all_open' );
-	const ACTIONS               = array( 'skip', 'ignore', 'restore' );
-	const EDITABLE              = array( 'title', 'authors', 'published', 'language', 'isbn', 'doi', 'item_type' );
+	const FILTERS               = array( 'to_review', 'in_library', 'copies', 'check', 'skipped', 'all_open', 'added' );
+	const ACTIONS               = array( 'skip', 'ignore', 'restore', 'accept', 'attach', 'take_back' );
+	/** Actions that lead to items, and so ask for the right to create them. */
+	const ITEM_ACTIONS = array( 'accept', 'attach', 'take_back' );
+	const EDITABLE     = array( 'title', 'authors', 'published', 'language', 'isbn', 'doi', 'item_type' );
 
 	/**
 	 * Seconds counter that limits one call of decide().
@@ -54,6 +56,20 @@ final class Free_Library_Source_Review_Store {
 	 * @var callable
 	 */
 	private $seconds;
+
+	/**
+	 * Says whether an account may create items.
+	 *
+	 * @var callable
+	 */
+	private $may_create;
+
+	/**
+	 * Says whether an account may edit one item.
+	 *
+	 * @var callable
+	 */
+	private $may_edit;
 
 	/**
 	 * Configure the store.
@@ -64,13 +80,36 @@ final class Free_Library_Source_Review_Store {
 	 * @param mixed         $clock           Returns the UTC time of a write.
 	 * @param callable|null $seconds         Returns a monotonic number of seconds.
 	 * @param callable|null $may             Says whether an account may manage sources; the plugin's own rule by default.
+	 * @param callable|null $may_create      Says whether an account may create items.
+	 * @param callable|null $may_edit        Says whether an account may edit an item.
 	 */
-	public function __construct( object $wpdb, string $table_prefix, $schema_verifier = null, $clock = null, ?callable $seconds = null, ?callable $may = null ) {
+	public function __construct( object $wpdb, string $table_prefix, $schema_verifier = null, $clock = null, ?callable $seconds = null, ?callable $may = null, ?callable $may_create = null, ?callable $may_edit = null ) {
 		$this->set_store_ports( $wpdb, $table_prefix, $schema_verifier, $clock );
-		$this->may     = $may;
-		$this->seconds = $seconds ?? static function (): float {
+		$this->may        = $may;
+		$this->may_create = $may_create ?? array( self::class, 'may_create_items' );
+		$this->may_edit   = $may_edit ?? array( self::class, 'may_edit_item' );
+		$this->seconds    = $seconds ?? static function (): float {
 			return hrtime( true ) / 1e9;
 		};
+	}
+
+	/**
+	 * Whether an account may create items: the rule of the item create route.
+	 *
+	 * @param int $actor Account.
+	 */
+	public static function may_create_items( int $actor ): bool {
+		return (bool) free_library_is_editor_or_admin( $actor );
+	}
+
+	/**
+	 * Whether an account may edit one item, as the item editor's own route judges it.
+	 *
+	 * @param int $actor   Account.
+	 * @param int $item_id Item.
+	 */
+	public static function may_edit_item( int $actor, int $item_id ): bool {
+		return free_library_user_can_edit_item( $item_id, array(), $actor ) && true === free_library_assert_item_library_writable( $item_id );
 	}
 
 	/**
@@ -226,24 +265,38 @@ final class Free_Library_Source_Review_Store {
 	}
 
 	/**
-	 * Skip, ignore or restore proposals. Restoring opens a skipped or ignored one.
+	 * Skip, ignore or restore proposals, or accept them and take them back.
+	 * Restoring opens a skipped or ignored one. `accept` and `attach` leave the
+	 * rest to the apply job, as `take_back` does.
 	 *
 	 * The request has exactly the keys schema_version, action, actor and one of
 	 * `rows` (at most MAX_ROWS, each with proposal_id and revision) or `all`
-	 * (source_id, filter, search and up_to_id). Every chunk is a transaction of
+	 * (source_id, filter, search and up_to_id); `attach` takes rows only, and
+	 * `item_id`. With `all`, `accept` leaves out what the catalogue already has.
+	 * Every chunk is a transaction of
 	 * its own. After DECIDE_SECONDS the answer says `more`, and the same request
 	 * goes on where this one stopped, as what was decided is no longer eligible.
 	 *
 	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
-	 * @return array<string,mixed> With `done`, `changed`, `changed_count` and `more`.
+	 * @return array<string,mixed> With `done`, `changed`, `changed_count`, `more`
+	 *         and `sources`, the uuids of the sources whose apply job has work.
 	 */
 	public function decide( array $request ): array {
-		$all = array_key_exists( 'all', $request );
-		if ( ! self::exact_keys( $request, array( 'schema_version', 'action', 'actor', $all ? 'all' : 'rows' ) ) || self::SCHEMA_VERSION !== $request['schema_version'] || ! in_array( $request['action'], self::ACTIONS, true ) || ! self::valid_positive_input( $request['actor'] ) ) {
+		$all    = array_key_exists( 'all', $request );
+		$attach = 'attach' === ( $request['action'] ?? null );
+		$keys   = array( 'schema_version', 'action', 'actor', $all ? 'all' : 'rows' );
+		if ( ! self::exact_keys( $request, $attach ? array_merge( $keys, array( 'item_id' ) ) : $keys ) || self::SCHEMA_VERSION !== $request['schema_version'] || ! in_array( $request['action'], self::ACTIONS, true ) || ! self::valid_positive_input( $request['actor'] ) || ( $attach && ( $all || ! self::valid_positive_input( $request['item_id'] ) ) ) ) {
 			return self::failure( 'invalid_request' );
 		}
 		if ( ! $this->may( (int) $request['actor'] ) ) {
 			return self::failure( 'forbidden' );
+		}
+		if ( in_array( $request['action'], self::ITEM_ACTIONS, true ) && ! call_user_func( $this->may_create, (int) $request['actor'] ) ) {
+			return self::failure( 'cannot_create' );
+		}
+		$item_id = $attach ? (int) $request['item_id'] : 0;
+		if ( $attach && ! call_user_func( $this->may_edit, (int) $request['actor'], $item_id ) ) {
+			return self::failure( 'cannot_edit' );
 		}
 		$revisions = $all ? array() : self::row_revisions( $request['rows'] );
 		$selection = $all ? $request['all'] : null;
@@ -263,20 +316,24 @@ final class Free_Library_Source_Review_Store {
 		$done    = 0;
 		$changed = array();
 		$more    = false;
+		$sources = array();
 		if ( ! $all ) {
-			$result = $this->decide_chunk( $tables, $action, $revisions, $actor, $timestamp );
+			$result = $this->decide_chunk( $tables, $action, $revisions, $actor, $timestamp, $item_id );
 			if ( isset( $result['failure'] ) ) {
 				return $result['failure'];
 			}
 			$done    = $result['done'];
 			$changed = $result['changed'];
+			$sources = $result['sources'];
 		} else {
 			$source = $this->source_condition( $tables, $selection['source_id'] );
 			if ( isset( $source['failure'] ) ) {
 				return $source['failure'];
 			}
-			$filters                 = self::filters();
-			$eligible                = self::eligible( $action );
+			$filters  = self::filters();
+			$eligible = self::eligible( $tables, $action );
+			// An item that exists is only doubled by naming the row.
+			$eligible               .= 'accept' === $action ? " AND p.proposal_kind <> 'known_work'" : '';
 			$where                   = "{$source[0]} AND p.id <= %d AND {$filters[ $selection['filter'] ]} AND {$eligible}";
 			$args                    = array_merge( $source[1], array( (int) $selection['up_to_id'] ) );
 			$words                   = self::words( $selection['search'] );
@@ -293,6 +350,7 @@ final class Free_Library_Source_Review_Store {
 					: array(
 						'done'    => 0,
 						'changed' => array(),
+						'sources' => array(),
 					);
 				$revisions = array();
 				foreach ( $rows ?? array() as $row ) {
@@ -302,7 +360,7 @@ final class Free_Library_Source_Review_Store {
 					}
 				}
 				if ( $revisions ) {
-					$result = $this->decide_chunk( $tables, $action, $revisions, $actor, $timestamp );
+					$result = $this->decide_chunk( $tables, $action, $revisions, $actor, $timestamp, 0 );
 				}
 				if ( isset( $result['failure'] ) ) {
 					if ( 0 === $done ) {
@@ -314,6 +372,7 @@ final class Free_Library_Source_Review_Store {
 				}
 				$done   += $result['done'];
 				$changed = array_merge( $changed, $result['changed'] );
+				$sources = array_merge( $sources, $result['sources'] );
 				$more    = self::MAX_ROWS === count( $rows ?? array() );
 			} while ( $more && call_user_func( $this->seconds ) < $deadline );
 		}
@@ -328,6 +387,7 @@ final class Free_Library_Source_Review_Store {
 				),
 				'changed_count' => count( $changed ),
 				'more'          => $more,
+				'sources'       => array_values( array_unique( $sources ) ),
 			)
 		);
 	}
@@ -340,18 +400,19 @@ final class Free_Library_Source_Review_Store {
 	 * @param array<string,int>    $revisions Revision the person saw, by proposal uuid.
 	 * @param int                  $actor     Who decides.
 	 * @param string               $timestamp Write time.
-	 * @return array{done:int,changed:list<string>}|array{failure:array<string,mixed>}
+	 * @param int                  $item_id   Item to attach to, or zero.
+	 * @return array{done:int,changed:list<string>,sources:list<string>}|array{failure:array<string,mixed>}
 	 */
-	private function decide_chunk( array $tables, string $action, array $revisions, int $actor, string $timestamp ): array {
+	private function decide_chunk( array $tables, string $action, array $revisions, int $actor, string $timestamp, int $item_id ): array {
 		$unavailable = 'transient_failure';
 		if ( ! $this->begin_transaction() ) {
 			return array( 'failure' => self::failure( $unavailable, 'unavailable' ) );
 		}
 		try {
-			$eligible = self::eligible( $action );
+			$eligible = self::eligible( $tables, $action );
 			$uuids    = array_map( 'strval', array_keys( $revisions ) );
 			$rows     = $this->rows(
-				"SELECT p.id, p.proposal_uuid, p.revision, p.payload, CASE WHEN {$eligible} THEN 1 ELSE 0 END AS eligible FROM {$tables['proposals']} p WHERE p.proposal_uuid IN ( " . self::placeholders( $uuids ) . ' ) ORDER BY p.id ASC FOR UPDATE',
+				"SELECT p.id, p.proposal_uuid, p.source_id, p.revision, p.payload, CASE WHEN {$eligible} THEN 1 ELSE 0 END AS eligible FROM {$tables['proposals']} p WHERE p.proposal_uuid IN ( " . self::placeholders( $uuids ) . ' ) ORDER BY p.id ASC FOR UPDATE',
 				$uuids
 			);
 			if ( null === $rows ) {
@@ -364,7 +425,16 @@ final class Free_Library_Source_Review_Store {
 					unset( $revisions[ $row['proposal_uuid'] ] );
 				}
 			}
-			if ( $taken && ! $this->apply( $tables, $action, $taken, $actor, $timestamp ) ) {
+			$sources = array();
+			$written = true;
+			if ( $taken && in_array( $action, self::ITEM_ACTIONS, true ) ) {
+				$written = $this->reserve( $tables, $action, $taken, $actor, $timestamp, $item_id );
+				$sources = $written ? $this->source_uuids( $tables, array_column( $taken, 'source_id' ) ) : array();
+				$written = $written && null !== $sources;
+			} elseif ( $taken ) {
+				$written = $this->apply( $tables, $action, $taken, $actor, $timestamp );
+			}
+			if ( ! $written ) {
 				return array( 'failure' => $this->abort( $unavailable, 'unavailable' ) );
 			}
 			if ( ! $this->commit() ) {
@@ -373,6 +443,7 @@ final class Free_Library_Source_Review_Store {
 			return array(
 				'done'    => count( $taken ),
 				'changed' => array_map( 'strval', array_keys( $revisions ) ),
+				'sources' => (array) $sources,
 			);
 		} catch ( Throwable $exception ) {
 			return array( 'failure' => $this->abort( $unavailable, 'unavailable' ) );
@@ -448,6 +519,79 @@ final class Free_Library_Source_Review_Store {
 	}
 
 	/**
+	 * Accept, attach or take back locked, eligible proposals: the reservation
+	 * of each says what the apply job is to do. A proposal accepted again
+	 * reuses its row.
+	 *
+	 * @param array<string,string> $tables    Table names.
+	 * @param string               $action    One of ITEM_ACTIONS.
+	 * @param array<int,RawRecord> $rows      Rows by proposal id.
+	 * @param int                  $actor     Who decides.
+	 * @param string               $timestamp Write time.
+	 * @param int                  $item_id   Item to attach to, or zero.
+	 * @return bool False when a write failed.
+	 */
+	private function reserve( array $tables, string $action, array $rows, int $actor, string $timestamp, int $item_id ): bool {
+		$ids  = array_keys( $rows );
+		$held = $this->rows( "SELECT id, proposal_id, progress FROM {$tables['reservations']} WHERE proposal_id IN ( " . implode( ', ', array_fill( 0, count( $ids ), '%d' ) ) . ' ) ORDER BY id ASC FOR UPDATE', $ids );
+		if ( null === $held ) {
+			return false;
+		}
+		$held = array_column( $held, null, 'proposal_id' );
+		foreach ( $rows as $id => $row ) {
+			$revision = (int) $row['revision'] + 1;
+			// A withdrawal keeps the proposal applied until the job is through.
+			$state = 'take_back' === $action ? 'applied' : 'accepted';
+			if ( 1 !== $this->write(
+				"UPDATE {$tables['proposals']} SET proposal_state = %s, revision = %d, decided_by = %d, decided_at = %s, updated_at = %s WHERE id = %d",
+				array( $state, $revision, $actor, $timestamp, $timestamp, $id )
+			) ) {
+				return false;
+			}
+			if ( 'take_back' === $action ) {
+				$progress = json_decode( (string) ( $held[ $id ]['progress'] ?? '' ), true );
+				if ( ! is_array( $progress ) ) {
+					return false;
+				}
+				unset( $progress['reason'], $progress['attempts'] );
+				$written = $this->write(
+					"UPDATE {$tables['reservations']} SET reservation_state = 'withdrawing', actor_id = %d, progress = %s, revision = revision + 1, updated_at = %s WHERE id = %d",
+					array( $actor, (string) json_encode( (object) $progress ), $timestamp, (int) $held[ $id ]['id'] )
+				);
+			} else {
+				$progress = (string) json_encode( (object) ( $item_id ? array( 'target_item_id' => $item_id ) : array() ) );
+				$key      = hash( 'sha256', $row['proposal_uuid'] . "\n" . $revision );
+				$written  = isset( $held[ $id ] )
+					? $this->write(
+						"UPDATE {$tables['reservations']} SET proposal_revision = %d, creation_key = %s, reservation_state = 'reserved', item_id = NULL, progress = %s, actor_id = %d, revision = revision + 1, updated_at = %s WHERE id = %d",
+						array( $revision, $key, $progress, $actor, $timestamp, (int) $held[ $id ]['id'] )
+					)
+					: $this->write(
+						"INSERT INTO {$tables['reservations']} (proposal_id, proposal_revision, creation_key, reservation_state, item_id, progress, actor_id, revision, created_at, updated_at) VALUES (%d, %d, %s, 'reserved', NULL, %s, %d, 1, %s, %s)",
+						array( $id, $revision, $key, $progress, $actor, $timestamp, $timestamp )
+					);
+			}
+			if ( 1 !== $written ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * The uuids of some sources.
+	 *
+	 * @param array<string,string> $tables Table names.
+	 * @param array<int,mixed>     $ids    Source ids.
+	 * @return list<string>|null
+	 */
+	private function source_uuids( array $tables, array $ids ): ?array {
+		$ids  = array_values( array_unique( array_map( 'intval', $ids ) ) );
+		$rows = $this->rows( "SELECT source_uuid FROM {$tables['sources']} WHERE id IN ( " . implode( ', ', array_fill( 0, count( $ids ), '%d' ) ) . ' )', $ids );
+		return null === $rows ? null : array_map( 'strval', array_column( $rows, 'source_uuid' ) );
+	}
+
+	/**
 	 * A page and its counts, straight from the database.
 	 *
 	 * @param array<string,string>             $tables   Table names.
@@ -507,7 +651,7 @@ final class Free_Library_Source_Review_Store {
 		$after                   = 0;
 		do {
 			$rows = $this->rows(
-				self::select_rows( $tables, $flags ) . " WHERE {$source[0]} AND p.proposal_state IN ( 'open', 'deferred' ){$like} AND p.id > %d ORDER BY p.id ASC LIMIT %d",
+				self::select_rows( $tables, $flags ) . " WHERE {$source[0]} AND p.proposal_state IN ( 'open', 'deferred', 'accepted', 'applied' ){$like} AND p.id > %d ORDER BY p.id ASC LIMIT %d",
 				array_merge( $source[1], $patterns, array( $after, self::SEARCH_CHUNK ) )
 			);
 			if ( null === $rows ) {
@@ -550,6 +694,11 @@ final class Free_Library_Source_Review_Store {
 			if ( isset( $payload['duplicate_of']['object_uuid'] ) && null === ( $payload['duplicate_of']['item_id'] ?? null ) ) {
 				$originals[ (string) $payload['duplicate_of']['object_uuid'] ] = null;
 			}
+			$progress = json_decode( (string) ( $row['reservation_progress'] ?? '' ), true );
+			if ( 'returned' === ( $row['reservation_state'] ?? null ) && (int) $row['reserved_revision'] !== (int) $row['revision'] ) {
+				// Why it was not added is said until the work changes.
+				$progress = array();
+			}
 			$rows[] = array(
 				'proposal_id' => (string) $row['proposal_uuid'],
 				'revision'    => (int) $row['revision'],
@@ -557,6 +706,11 @@ final class Free_Library_Source_Review_Store {
 				'kind'        => (string) $row['proposal_kind'],
 				'source_id'   => (string) $row['source_uuid'],
 				'payload'     => $payload,
+				'reservation' => null === ( $row['reservation_state'] ?? null ) ? null : array(
+					'state'    => (string) $row['reservation_state'],
+					'item_id'  => (int) $row['reservation_item_id'],
+					'progress' => is_array( $progress ) ? $progress : array(),
+				),
 			);
 		}
 		if ( $originals ) {
@@ -585,7 +739,7 @@ final class Free_Library_Source_Review_Store {
 	 * @param string               $columns Further columns, each after a comma.
 	 */
 	private static function select_rows( array $tables, string $columns = '' ): string {
-		return "SELECT p.id, p.proposal_uuid, p.revision, p.proposal_state, p.proposal_kind, p.payload, s.source_uuid{$columns} FROM {$tables['proposals']} p INNER JOIN {$tables['sources']} s ON s.id = p.source_id";
+		return "SELECT p.id, p.proposal_uuid, p.revision, p.proposal_state, p.proposal_kind, p.payload, s.source_uuid, r.reservation_state, r.item_id AS reservation_item_id, r.progress AS reservation_progress, r.proposal_revision AS reserved_revision{$columns} FROM {$tables['proposals']} p INNER JOIN {$tables['sources']} s ON s.id = p.source_id LEFT JOIN {$tables['reservations']} r ON r.proposal_id = p.id";
 	}
 
 	/**
@@ -602,20 +756,26 @@ final class Free_Library_Source_Review_Store {
 			'check'      => "{$open} AND INSTR( p.payload, '\"needs_check\":true' ) > 0",
 			'skipped'    => "p.proposal_state = 'deferred'",
 			'all_open'   => $open,
+			'added'      => "p.proposal_state IN ( 'accepted', 'applied' )",
 		);
 	}
 
 	/**
 	 * The proposals p that an action may be taken on.
 	 *
-	 * @param string $action One of ACTIONS.
+	 * @param array<string,string> $tables Table names.
+	 * @param string               $action One of ACTIONS.
 	 */
-	private static function eligible( string $action ): string {
+	private static function eligible( array $tables, string $action ): string {
 		$ignored = "INSTR( p.payload, '" . Free_Library_Source_Proposal_Store::IGNORED . "' )";
 		$rules   = array(
-			'skip'    => "p.proposal_state = 'open'",
-			'ignore'  => "p.proposal_state IN ( 'open', 'deferred' ) AND {$ignored} = 0",
-			'restore' => "p.proposal_state = 'deferred'",
+			'skip'      => "p.proposal_state = 'open'",
+			'ignore'    => "p.proposal_state IN ( 'open', 'deferred' ) AND {$ignored} = 0",
+			'restore'   => "p.proposal_state = 'deferred'",
+			'accept'    => "p.proposal_state = 'open' AND p.proposal_kind IN ( 'new_work', 'new_version', 'known_work' )",
+			'attach'    => "p.proposal_state = 'open' AND p.proposal_kind IN ( 'new_work', 'known_work' )",
+			// One being taken back is not taken again.
+			'take_back' => "p.proposal_state = 'applied' AND EXISTS (SELECT 1 FROM {$tables['reservations']} w WHERE w.proposal_id = p.id AND w.reservation_state = 'applied')",
 		);
 		return $rules[ $action ];
 	}
@@ -835,12 +995,13 @@ final class Free_Library_Source_Review_Store {
 			return array( 'failure' => $failure ?? self::failure( 'rollback_unconfirmed', 'unavailable' ) );
 		}
 		return array(
-			'sources'   => $this->table_prefix . 'catalogue_sources',
-			'objects'   => $this->table_prefix . 'source_objects',
-			'analyses'  => $this->table_prefix . 'source_object_analyses',
-			'proposals' => $this->table_prefix . 'source_proposals',
-			'members'   => $this->table_prefix . 'source_proposal_objects',
-			'ignores'   => $this->table_prefix . 'source_ignores',
+			'sources'      => $this->table_prefix . 'catalogue_sources',
+			'objects'      => $this->table_prefix . 'source_objects',
+			'analyses'     => $this->table_prefix . 'source_object_analyses',
+			'proposals'    => $this->table_prefix . 'source_proposals',
+			'members'      => $this->table_prefix . 'source_proposal_objects',
+			'ignores'      => $this->table_prefix . 'source_ignores',
+			'reservations' => $this->table_prefix . 'source_apply_reservations',
 		);
 	}
 

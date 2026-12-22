@@ -2,7 +2,7 @@
 import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import FauxCover from '../../FauxCover';
-import type { Proposal } from './proposalsClient';
+import type { ItemRef, Proposal } from './proposalsClient';
 import { creditLine, fileLabel, listNames, remarks } from './proposalWords';
 
 interface Props {
@@ -16,16 +16,16 @@ interface Props {
     onTick: (row: Proposal) => void;
     onEdit: (row: Proposal) => void;
     onSplit: (row: Proposal) => void;
+    onAttach: (row: Proposal, itemId: number) => void;
 }
 
 const linkClass =
     'inline-flex min-h-[44px] items-center text-sm font-bold fl-text-link disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0';
 
 export function ProposalRow(props: Props) {
-    const { row, coverUrl, ticked, locked, working, onTick, onEdit, onSplit } = props;
+    const { row, coverUrl, ticked, locked, working, onTick, onEdit, onSplit, onAttach } = props;
     const [failedCover, setFailedCover] = useState('');
     const credit = creditLine(row);
-    const notes = remarks(row);
     const named = (label: string) =>
         sprintf(
             /* translators: 1: an action such as Edit, 2: title of a work. */
@@ -33,6 +33,26 @@ export function ProposalRow(props: Props) {
             label,
             row.title,
         );
+    const notes = remarks(row, (item: ItemRef) =>
+        row.state === 'open' &&
+        ['new_work', 'known_work'].includes(row.kind) &&
+        'item_id' in item ? (
+            <button
+                type="button"
+                className={linkClass}
+                aria-label={sprintf(
+                    /* translators: 1: title of a work, 2: title of an item. */
+                    __('Add the files of %1$s to %2$s', 'free-library'),
+                    row.title,
+                    item.title,
+                )}
+                disabled={working}
+                onClick={() => onAttach(row, item.item_id)}
+            >
+                {__('Add the files to it', 'free-library')}
+            </button>
+        ) : null,
+    );
     return (
         <div className="flex gap-3 sm:gap-4">
             <label

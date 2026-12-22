@@ -498,14 +498,19 @@ class Free_Library_Router {
 
 			if ( $item_slug ) {
 				$items_table = $db_manager->get_table_name( 'items' );
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The item table identifier is fixed by Free_Library_Database; the route slug is a typed placeholder.
-				$item_query = $wpdb->prepare( "SELECT * FROM {$items_table} WHERE slug = %s AND status = 'publish'", sanitize_title( $item_slug ) );
+				// A draft has a page for whoever may edit it. To anybody else it is an unknown address.
+				$published = '' === $content_language && is_user_logged_in() ? '' : " AND status = 'publish'";
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The item table identifier is fixed by Free_Library_Database, the condition is one of two constants and the route slug is a typed placeholder.
+				$item_query = $wpdb->prepare( "SELECT * FROM {$items_table} WHERE slug = %s{$published}", sanitize_title( $item_slug ) );
 				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The route query is prepared immediately above with the sanitized slug.
 				$item = $wpdb->get_row( $item_query, ARRAY_A );
 				if ( $wpdb->last_error ) {
 					$query->set_404();
 					status_header( 404 );
 					return;
+				}
+				if ( $item && 'publish' !== $item['status'] && ! Free_Library_Policy_Service::allows_publication_state( $item, (int) get_current_user_id() ) ) {
+					$item = null;
 				}
 				if ( '' !== $content_language ) {
 					if ( ! isset( Free_Library_Public_Equivalents::listing_urls()[ $content_language ] ) ) {

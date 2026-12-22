@@ -2,7 +2,14 @@
 import type { ReactNode } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { getItemLanguageLabel } from '../../item-view/languagePresentation';
-import type { ItemRef, Match, Proposal, ProposalAction, ProposalFile } from './proposalsClient';
+import type {
+    Draft,
+    ItemRef,
+    Match,
+    Proposal,
+    ProposalAction,
+    ProposalFile,
+} from './proposalsClient';
 import type { ReviewFilter } from './reviewPlace';
 import { count, inLocale } from './sourceWords';
 
@@ -13,6 +20,7 @@ export const filterLabel = (filter: ReviewFilter): string =>
         copies: __('Copies', 'free-library'),
         check: __('Worth a look', 'free-library'),
         skipped: __('Skipped', 'free-library'),
+        added: __('Added', 'free-library'),
     })[filter];
 
 export const listNames = (names: string[]): string =>
@@ -64,9 +72,74 @@ const matchLead = (match: Match): string =>
         title: __('Something in the Library has this title:', 'free-library'),
     })[match.reason];
 
+/** Why something that was asked for did not happen. */
+const returnedSentence = (reason: string): string =>
+    ({
+        failed: __(
+            'Not added: it failed several times. Try again; if it goes on, look in the error log of the site.',
+            'free-library',
+        ),
+        actor: __(
+            'Not added: the person who asked for it may no longer add items.',
+            'free-library',
+        ),
+        files_changed: __(
+            'Not added: its files have changed since. Look at it again after the next scan.',
+            'free-library',
+        ),
+        known_now: __(
+            'Not added: by now the Library seems to have it. Add it all the same if it is another work.',
+            'free-library',
+        ),
+        no_usable_file: __('Not added: the Library can open none of its files.', 'free-library'),
+    })[reason] ??
+    __(
+        'Not added: the Library did not accept its details. Correct them and try again.',
+        'free-library',
+    );
+const keptSentence = (reason: string): string =>
+    ({
+        actor: __(
+            'Not taken back: the person who asked for it may no longer do so.',
+            'free-library',
+        ),
+        failed: __(
+            'Not taken back: it failed several times. Try again; if it goes on, look in the error log of the site.',
+            'free-library',
+        ),
+    })[reason] ??
+    __(
+        'Not taken back: somebody has worked on it. Delete it on its own page if it has to go.',
+        'free-library',
+    );
+
+function draftLine({ state, item }: Draft): ReactNode {
+    if (state === 'creating') return __('Being added…', 'free-library');
+    if (state === 'taking_back') return __('Being taken back…', 'free-library');
+    if (state === 'gone' || !item) return __('Its item has been deleted.', 'free-library');
+    if ('hidden' in item) return <ItemLink item={item} />;
+    const published = item.status === 'publish';
+    return (
+        <>
+            {published ? __('In the Library:', 'free-library') : __('Draft:', 'free-library')}{' '}
+            <ItemLink item={{ ...item, url: (!published && item.edit_url) || item.url }} />
+        </>
+    );
+}
+
 /** What a person should know before deciding, one line each. */
-export function remarks(row: Proposal): { key: string; line: ReactNode }[] {
+export function remarks(
+    row: Proposal,
+    /** What can be done about an item that this work may belong to. */
+    offer?: (item: ItemRef) => ReactNode,
+): { key: string; line: ReactNode }[] {
     const lines: { key: string; line: ReactNode }[] = [];
+    if (row.returned)
+        lines.push({
+            key: 'returned',
+            line: row.draft ? keptSentence(row.returned) : returnedSentence(row.returned),
+        });
+    if (row.draft) return [...lines, { key: 'draft', line: draftLine(row.draft) }];
     if (row.version_of)
         lines.push({
             key: 'version',
@@ -101,9 +174,12 @@ export function remarks(row: Proposal): { key: string; line: ReactNode }[] {
         lines.push({
             key: `match ${index}`,
             line: (
-                <>
-                    {matchLead(match)} <ItemLink item={match} />
-                </>
+                <span className="flex flex-wrap gap-x-4">
+                    <span className="min-w-0">
+                        {matchLead(match)} <ItemLink item={match} />
+                    </span>
+                    {offer?.(match)}
+                </span>
             ),
         }),
     );
@@ -112,6 +188,8 @@ export function remarks(row: Proposal): { key: string; line: ReactNode }[] {
             key: 'title',
             line: __('Title taken from the file name', 'free-library'),
         });
+    if (!row.authors.length && !row.edited.includes('authors'))
+        lines.push({ key: 'authors', line: __('No author found', 'free-library') });
     for (const file of row.files)
         if (file.problem)
             lines.push({
@@ -130,6 +208,22 @@ export function remarks(row: Proposal): { key: string; line: ReactNode }[] {
 export function doneSentence(action: ProposalAction, done: number, changed: number): string {
     const number = count(done);
     const said = {
+        accept: () =>
+            /* translators: %s: number of works. */
+            _n(
+                '%s work is being added. Look under Added to see it arrive.',
+                '%s works are being added. Look under Added to see them arrive.',
+                done,
+                'free-library',
+            ),
+        take_back: () =>
+            /* translators: %s: number of works. */
+            _n(
+                '%s work is being taken back.',
+                '%s works are being taken back.',
+                done,
+                'free-library',
+            ),
         skip: () =>
             /* translators: %s: number of works. */
             _n('%s work skipped.', '%s works skipped.', done, 'free-library'),

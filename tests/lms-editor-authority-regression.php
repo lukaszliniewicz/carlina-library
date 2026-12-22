@@ -212,12 +212,12 @@ final class LMS_Editor_Authority_DB {
         return 0;
     }
 
-    public function get_row( $query ) {
+    public function get_row( $query, $output = 'OBJECT' ) {
         if ( false !== strpos( $query, 'wp_free_library_item_versions' ) ) {
             return $GLOBALS['lms_editor_version'];
         }
         if ( false !== strpos( $query, 'wp_free_library_items' ) ) {
-            return $GLOBALS['lms_editor_item'];
+            return ARRAY_A === $output && null !== $GLOBALS['lms_editor_item'] ? (array) $GLOBALS['lms_editor_item'] : $GLOBALS['lms_editor_item'];
         }
         return null;
     }

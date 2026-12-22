@@ -15,6 +15,7 @@ require_once __DIR__ . '/../free-library/includes/core/class-free-library-source
 require_once __DIR__ . '/../free-library/includes/core/class-free-library-catalogue-work-matcher.php';
 require_once __DIR__ . '/fixtures/source-store-fake-wpdb.php';
 require_once __DIR__ . '/fixtures/source-proposal-world.php';
+require_once __DIR__ . '/fixtures/source-review-world.php';
 
 /**
  * Fail unless the condition holds.
@@ -40,141 +41,6 @@ function proposal_store_same( $expected, $actual, string $message ): void {
 	proposal_store_assert( $expected === $actual, $message . ' (expected ' . var_export( $expected, true ) . ', got ' . var_export( $actual, true ) . ')' );
 }
 
-/** The world of one source, with the review store over it. */
-final class Review_World {
-	public Proposal_Store_World $world;
-	public Free_Library_Source_Review_Store $review;
-	public Free_Library_Catalogue_Work_Matcher $matcher;
-	public float $seconds = 0.0;
-	public float $tick    = 0.0;
-
-	public function __construct() {
-		$this->world   = new Proposal_Store_World();
-		$report        = array(
-			'verified'              => true,
-			'phase'                 => 'verify',
-			'schema_version'        => 13,
-			'target_schema_version' => 13,
-			'status'                => 'verified',
-			'phase_state'           => 'verified',
-			'schema_state'          => 'ready',
-			'marker_state'          => 'valid',
-			'marker_status'         => 'ready',
-			'marker_schema_version' => 13,
-			'writes'                => array(
-				'tables'  => array(),
-				'options' => array(),
-			),
-			'errors'                => array(),
-		);
-		$this->review  = new Free_Library_Source_Review_Store(
-			$this->world->db,
-			'wp_',
-			static fn(): array => $report,
-			static fn(): string => '2026-02-03 04:05:06',
-			function (): float {
-				return $this->seconds += $this->tick;
-			},
-			// Account 5 is a reader.
-			static fn( int $actor ): bool => 5 !== $actor
-		);
-		$this->matcher = new Free_Library_Catalogue_Work_Matcher( $this->world->db, 'wp_' );
-	}
-
-	public function file( int $id, string $locator, ?string $title = null, array $with = array(), array $authors = array( 'Ann Author' ) ): void {
-		if ( null !== $title ) {
-			$with['metadata'] = array(
-				'title'       => $title,
-				'authors'     => array_map( static fn( string $name ): array => array( 'name' => $name ), $authors ),
-				'description' => 'Zebra in the description only',
-				'origins'     => array(
-					'title'       => 'epub',
-					'authors'     => 'epub',
-					'description' => 'epub',
-				),
-			);
-		}
-		$this->world->file( $id, $locator, $with );
-	}
-
-	/** Group, match and save one folder as the job does. */
-	public function scan_folder( string $folder ): array {
-		$loaded = $this->world->load( $folder );
-		if ( 'not_found' === $loaded['reason_code'] ) {
-			return array();
-		}
-		$works   = Free_Library_Source_Work_Grouper::group( $loaded['files'], $loaded['fixed_groups'], $loaded['linked_items'] );
-		$matches = array_merge( ...array_map( array( $this->matcher, 'match' ), array_chunk( $works, Free_Library_Catalogue_Work_Matcher::MAX_WORKS ) ) );
-		$files   = array_column( $loaded['files'], null, 'object_uuid' );
-		$saved   = $this->world->save_works(
-			$loaded,
-			array_map( static fn( array $work, array $found ): array => Free_Library_Source_Work_Payload::build( $loaded['folder'], $files, $work, $found ), $works, $matches ),
-			$folder
-		);
-		proposal_store_same( 'ok', $saved['state'], "folder {$folder} is saved: {$saved['reason_code']}" );
-		return $saved['counts'];
-	}
-
-	/** A matching run: the stale folders are flagged and every flagged one is grouped. */
-	public function scan(): array {
-		$this->world->store->flag_stale_folders( array( 'schema_version' => 1, 'scan_ref' => $this->world->scan ) );
-		$waiting = $this->world->store->folders_to_group( array( 'schema_version' => 1, 'scan_ref' => $this->world->scan, 'after_id' => 0, 'limit' => 100 ) );
-		$totals  = array();
-		foreach ( $waiting['folders'] as $folder ) {
-			$name = $this->world->column( "SELECT o.locator_ref FROM wp_free_library_source_objects o WHERE o.id = {$folder['first_object_id']}" )[0];
-			foreach ( $this->scan_folder( false === strrpos( $name, '/' ) ? '' : substr( $name, 0, strrpos( $name, '/' ) ) ) as $key => $count ) {
-				$totals[ $key ] = ( $totals[ $key ] ?? 0 ) + $count;
-			}
-		}
-		return $totals;
-	}
-
-	public function list( string $filter = 'all_open', string $search = '', int $page = 1, int $per_page = 100, ?string $source = null ): array {
-		$result = $this->review->list_page( array( 'schema_version' => 1, 'source_id' => $source, 'filter' => $filter, 'search' => $search, 'page' => $page, 'per_page' => $per_page ) );
-		proposal_store_same( 'ok', $result['state'], "the list is read: {$result['reason_code']}" );
-		return $result;
-	}
-
-	/** Titles found by a search. */
-	public function titles( string $search ): array {
-		return array_map( static fn( array $row ): string => $row['payload']['edits']['title'] ?? $row['payload']['fields']['title'], $this->list( 'all_open', $search )['rows'] );
-	}
-
-	/** The row whose title or edited title is given. */
-	public function row( string $title, string $filter = 'all_open' ): array {
-		foreach ( $this->list( $filter )['rows'] as $row ) {
-			if ( ( $row['payload']['edits']['title'] ?? $row['payload']['fields']['title'] ) === $title ) {
-				return $row;
-			}
-		}
-		proposal_store_assert( false, "a row titled {$title} under {$filter}" );
-	}
-
-	public static function ref( array $row ): array {
-		return array( 'proposal_id' => $row['proposal_id'], 'revision' => $row['revision'] );
-	}
-
-	public function decide( string $action, array $rows, int $actor = 7 ): array {
-		return $this->review->decide( array( 'schema_version' => 1, 'action' => $action, 'actor' => $actor, 'rows' => array_map( array( self::class, 'ref' ), $rows ) ) );
-	}
-
-	public function decide_all( string $action, string $filter, string $up_to, string $search = '' ): array {
-		return $this->review->decide( array( 'schema_version' => 1, 'action' => $action, 'actor' => 7, 'all' => array( 'source_id' => null, 'filter' => $filter, 'search' => $search, 'up_to_id' => $up_to ) ) );
-	}
-
-	public function edit( array $row, array $edits ): array {
-		return $this->review->edit( array( 'schema_version' => 1, 'proposal_id' => $row['proposal_id'], 'revision' => $row['revision'], 'edits' => $edits, 'actor' => 7 ) );
-	}
-
-	public function arrange( string $action, array $rows, int $actor = 7 ): array {
-		return $this->world->store->arrange( array( 'schema_version' => 1, 'action' => $action, 'actor' => $actor, 'rows' => array_map( array( self::class, 'ref' ), $rows ) ), $this->matcher );
-	}
-
-	public function ignores(): int {
-		return (int) $this->world->column( 'SELECT COUNT(*) FROM wp_free_library_source_ignores' )[0];
-	}
-}
-
 // Every filter counts what paging through it gives, with and without a search.
 $review = new Review_World();
 $review->world->db->exec( "INSERT INTO wp_free_library_items VALUES (50, 'Held Book', NULL, NULL)" );
@@ -192,7 +58,7 @@ $review->file( 11, 'shelf/later.epub', 'Later Story' );
 $review->scan();
 proposal_store_same( 'ok', $review->decide( 'skip', array( $review->row( 'Later Story' ) ) )['state'], 'one is skipped' );
 $counts = $review->list()['counts'];
-proposal_store_same( array( 'to_review' => 8, 'in_library' => 1, 'copies' => 1, 'check' => 2, 'skipped' => 1, 'all_open' => 10 ), $counts, 'the counts of the filters' );
+proposal_store_same( array( 'to_review' => 8, 'in_library' => 1, 'copies' => 1, 'check' => 2, 'skipped' => 1, 'all_open' => 10, 'added' => 0 ), $counts, 'the counts of the filters' );
 foreach ( array( '', 'story', 'shelf', 'ann held' ) as $search ) {
 	$counted = $review->list( 'all_open', $search )['counts'];
 	foreach ( Free_Library_Source_Review_Store::FILTERS as $filter ) {
@@ -327,6 +193,10 @@ proposal_store_same( array( 'ok', 200, true ), array( $result['state'], $result[
 $review->world->db->fail_write = 'IN ( 201, ';
 proposal_store_same( 'transient_failure', $review->decide_all( 'skip', 'all_open', $up_to )['reason_code'], 'a failure before anything was done is one' );
 proposal_store_same( 250, $review->decide_all( 'skip', 'all_open', $up_to )['done'], 'and the rest is done later' );
+$review->decide_all( 'restore', 'skipped', $up_to );
+$review->world->db->fail_write = 'VALUES (201, ';
+$result                        = $review->decide_all( 'accept', 'all_open', $up_to );
+proposal_store_same( array( 200, true, 1 ), array( $result['done'], $result['more'], count( $result['sources'] ) ), 'the job is asked for what was accepted before the failure' );
 
 // A correction that does not fit beside what the files say is refused, and costs nothing of it.
 $review = new Review_World();
@@ -456,5 +326,97 @@ for ( $step = 0; $step < 400; $step++ ) {
 foreach ( $done as $action => $times ) {
 	proposal_store_assert( $times >= 5, "the random walk did {$action} often enough ({$times})" );
 }
+
+// Accepting, attaching and taking back leave the work to the apply job.
+$review = new Review_World();
+$db     = $review->world->db;
+$db->exec( "INSERT INTO wp_free_library_items VALUES (50, 'Held Book', NULL, NULL)" );
+$db->exec( "INSERT INTO wp_free_library_authors VALUES (1, 'Ann Author')" );
+$db->exec( "INSERT INTO wp_free_library_item_author_relationships (item_id, author_id, display_name) VALUES (50, 1, '')" );
+$review->file( 1, 'shelf/one.epub', 'First Story' );
+$review->file( 2, 'shelf/two.epub', 'Second Story' );
+$review->file( 3, 'shelf/held.epub', 'Held Book' );
+$review->file( 4, 'shelf/copy-a.pdf', 'Twice', array( 'hash' => 'same' ) );
+$review->file( 5, 'shelf/copy-b.pdf', 'Twice', array( 'hash' => 'same' ) );
+$review->scan();
+$reservation  = static fn(): array => $review->world->column( "SELECT reservation_state || ' ' || actor_id || ' ' || progress || ' ' || creation_key FROM wp_free_library_source_apply_reservations ORDER BY id" );
+$source       = '11111111-1111-4111-8111-111111111111';
+$known        = $review->row( 'Held Book' );
+$copy         = $review->row( 'Twice', 'copies' );
+$up_to        = $review->list()['up_to_id'];
+
+$review->no_create = array( 7 );
+foreach ( array( 'accept', 'take_back' ) as $action ) {
+	proposal_store_same( 'cannot_create', $review->decide( $action, array( $review->row( 'First Story' ) ) )['reason_code'], "{$action} asks for the right to create items" );
+}
+proposal_store_same( array( 'ok', array() ), array( $review->decide( 'skip', array( $review->row( 'Second Story' ) ) )['state'], $reservation() ), 'skipping asks for no more than before' );
+proposal_store_same( 'ok', $review->decide( 'restore', array( $review->row( 'Second Story', 'skipped' ) ) )['state'], 'it is restored' );
+$review->no_create = array();
+
+$all = $review->decide_all( 'accept', 'all_open', $up_to );
+proposal_store_same( array( 'ok', 3, array( $source ) ), array( $all['state'], $all['done'], $all['sources'] ), 'all accepts the works but the one the catalogue has, and the copy' );
+proposal_store_same( array( 'accepted', 'open' ), array( $review->row( 'First Story', 'added' )['state'], $review->row( 'Held Book' )['state'] ), 'the known work stays open' );
+proposal_store_same( array( 3, 2 ), array( $review->list( 'added' )['counts']['added'], $review->list( 'added' )['counts']['all_open'] ), 'the added filter counts accepted works' );
+proposal_store_same( 1, $review->list( 'added', 'first' )['total'], 'a search finds accepted works' );
+$row = $review->row( 'First Story', 'added' );
+proposal_store_same( array( 'state' => 'reserved', 'item_id' => 0, 'progress' => array() ), $row['reservation'], 'the row says that it is reserved' );
+proposal_store_assert( in_array( 'reserved 7 {} ' . hash( 'sha256', $row['proposal_id'] . "\n" . $row['revision'] ), $reservation(), true ), 'the reservation is keyed by the proposal and its accepted revision' );
+proposal_store_same( 'state_conflict', $review->edit( $row, array( 'title' => 'Late' ) )['reason_code'], 'an accepted work is not edited' );
+
+proposal_store_same( 1, $review->decide( 'accept', array( $known ) )['done'], 'a known work is accepted when it is named' );
+proposal_store_same( 0, $review->decide( 'accept', array( $copy ) )['done'], 'a copy is never accepted' );
+
+// Attach: rows only, to an item that the person may edit.
+$second = $review->row( 'Second Story', 'added' );
+$db->exec( "UPDATE wp_free_library_source_proposals SET proposal_state = 'open' WHERE proposal_uuid = '{$second['proposal_id']}'" );
+$attach = static fn( array $extra ): array => $review->review->decide( $extra + array( 'schema_version' => 1, 'action' => 'attach', 'actor' => 7, 'rows' => array( Review_World::ref( $second ) ) ) );
+$of     = static fn( array $row ): string => $review->world->column( "SELECT r.reservation_state || ' ' || r.actor_id || ' ' || r.progress || ' ' || r.creation_key FROM wp_free_library_source_apply_reservations r INNER JOIN wp_free_library_source_proposals p ON p.id = r.proposal_id WHERE p.proposal_uuid = '{$row['proposal_id']}'" )[0];
+$key    = $of( $second );
+$before = $reservation();
+proposal_store_same( 'invalid_request', $attach( array() )['reason_code'], 'attach names its item' );
+proposal_store_same( 'cannot_edit', $attach( array( 'item_id' => 50 ) )['reason_code'], 'the item must be editable' );
+proposal_store_same( $before, $reservation(), 'a refused decision changes nothing' );
+proposal_store_same( 'invalid_request', $review->review->decide( array( 'schema_version' => 1, 'action' => 'attach', 'actor' => 7, 'item_id' => 50, 'all' => array( 'source_id' => null, 'filter' => 'all_open', 'search' => '', 'up_to_id' => $up_to ) ) )['reason_code'], 'attach takes rows only' );
+$review->editable = array( 50 );
+proposal_store_same( 1, $attach( array( 'item_id' => 50 ) )['done'], 'the work is attached' );
+$held = $reservation();
+proposal_store_same( 3 + 1, count( $held ), 'a proposal accepted again reuses its row' );
+proposal_store_assert( 0 === strpos( $of( $second ), 'reserved 7 {"target_item_id":50} ' ) && substr( $of( $second ), -64 ) !== substr( $key, -64 ), 'the reservation holds the target and a new key' );
+
+// Take back: applied rows only, and only once.
+$first = $review->row( 'First Story', 'added' );
+proposal_store_same( 0, $review->decide( 'take_back', array( $first ) )['done'], 'a work still waiting is not taken back' );
+$db->exec( "UPDATE wp_free_library_source_proposals SET proposal_state = 'applied' WHERE proposal_uuid = '{$first['proposal_id']}'" );
+$db->exec( "UPDATE wp_free_library_source_apply_reservations SET reservation_state = 'applied', item_id = 9, progress = '{\"reason\":\"touched\",\"cover\":\"none\"}' WHERE proposal_id = (SELECT id FROM wp_free_library_source_proposals WHERE proposal_uuid = '{$first['proposal_id']}')" );
+$taken = $review->decide( 'take_back', array( $first ), 8 );
+proposal_store_same( array( 1, array( $source ) ), array( $taken['done'], $taken['sources'] ), 'an applied work is taken back' );
+$row = $review->row( 'First Story', 'added' );
+proposal_store_same( array( 'applied', array( 'state' => 'withdrawing', 'item_id' => 9, 'progress' => array( 'cover' => 'none' ) ) ), array( $row['state'], $row['reservation'] ), 'it stays applied while it is withdrawn, without the old reason' );
+proposal_store_same( 0, strpos( $of( $first ), 'withdrawing 8 ' ), 'it is withdrawn as whoever asked' );
+proposal_store_same( 0, $review->decide( 'take_back', array( $row ) )['done'], 'taking back twice does nothing' );
+
+// Each new decision counts failures from the start.
+$attempts = static fn( array $row, string $state ): string => "UPDATE wp_free_library_source_apply_reservations SET reservation_state = '{$state}', progress = '{\"attempts\":3}' WHERE proposal_id = (SELECT id FROM wp_free_library_source_proposals WHERE proposal_uuid = '{$row['proposal_id']}')";
+$db->exec( $attempts( $first, 'applied' ) );
+proposal_store_same( 1, $review->decide( 'take_back', array( $review->row( 'First Story', 'added' ) ) )['done'], 'taken back again' );
+proposal_store_assert( false === strpos( $of( $first ), 'attempts' ), 'a take-back starts at zero' );
+foreach ( array( 'accept', 'attach' ) as $action ) {
+	$db->exec( "UPDATE wp_free_library_source_proposals SET proposal_state = 'open' WHERE proposal_uuid = '{$second['proposal_id']}'" );
+	$db->exec( $attempts( $second, 'returned' ) );
+	$second = $review->row( 'Second Story' );
+	$review->review->decide( ( 'attach' === $action ? array( 'item_id' => 50 ) : array() ) + array( 'schema_version' => 1, 'action' => $action, 'actor' => 7, 'rows' => array( Review_World::ref( $second ) ) ) );
+	proposal_store_assert( 0 === strpos( $of( $second ), 'reserved ' ) && false === strpos( $of( $second ), 'attempts' ), "{$action} starts at zero" );
+}
+
+// A failed write leaves no decision behind.
+$third = $review->row( 'Held Book', 'added' );
+$db->exec( "UPDATE wp_free_library_source_proposals SET proposal_state = 'open' WHERE proposal_uuid = '{$third['proposal_id']}'" );
+foreach ( array( 0, 1 ) as $after ) {
+	$before         = array( $reservation(), $review->world->states() );
+	$db->fail_after = $after;
+	proposal_store_same( 'unavailable', $review->decide( 'accept', array( $third ) )['state'], 'the decision fails' );
+	proposal_store_same( $before, array( $reservation(), $review->world->states() ), "nothing is kept when write {$after} fails" );
+}
+$db->fail_after = -1;
 
 echo "PASS: source review store\n";

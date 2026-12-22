@@ -39,8 +39,25 @@ final class Free_Library_Source_File_Metadata {
 	const MAX_PDF_TEXT_BYTES = 1048576;
 	/** PDF titles that name a document file, a page range or nothing at all. */
 	const JUNK_TITLE = '/^(?:(?:untitled|sans titre|ohne titel|sin t[ií]tulo|senza titolo|bez tytu[łl]u|без имени|без названия)[\s_-]*[0-9]*|\(?microsoft (?:word|powerpoint|excel) - .*|.*\.(?:pdf|docx?|odt|rtf|tex|dvi|ps|eps|ai|cdr|indd|indb|fm|p65|pmd|pub|qxd|qxp|wpd|pages|pptx?|xlsx?|txt|html?|epub|djvu)\)?|.*[0-9]\.\.[0-9]+)$/iu';
+	/** Languages with a two-letter code, by their three-letter ones (ISO 639-2): a tag has to use the short code. */
+	const SHORT_LANGUAGES =
+		' aar:aa abk:ab afr:af aka:ak alb:sq amh:am ara:ar arg:an arm:hy asm:as ava:av ave:ae aym:ay aze:az bak:ba bam:bm'
+		. ' baq:eu bel:be ben:bn bis:bi bod:bo bos:bs bre:br bul:bg bur:my cat:ca ces:cs cha:ch che:ce chi:zh chu:cu chv:cv'
+		. ' cor:kw cos:co cre:cr cym:cy cze:cs dan:da deu:de div:dv dut:nl dzo:dz ell:el eng:en epo:eo est:et eus:eu ewe:ee'
+		. ' fao:fo fas:fa fij:fj fin:fi fra:fr fre:fr fry:fy ful:ff geo:ka ger:de gla:gd gle:ga glg:gl glv:gv gre:el grn:gn'
+		. ' guj:gu hat:ht hau:ha heb:he her:hz hin:hi hmo:ho hrv:hr hun:hu hye:hy ibo:ig ice:is ido:io iii:ii iku:iu ile:ie'
+		. ' ina:ia ind:id ipk:ik isl:is ita:it jav:jv jpn:ja kal:kl kan:kn kas:ks kat:ka kau:kr kaz:kk khm:km kik:ki kin:rw'
+		. ' kir:ky kom:kv kon:kg kor:ko kua:kj kur:ku lao:lo lat:la lav:lv lim:li lin:ln lit:lt ltz:lb lub:lu lug:lg mac:mk'
+		. ' mah:mh mal:ml mao:mi mar:mr may:ms mkd:mk mlg:mg mlt:mt mon:mn mri:mi msa:ms mya:my nau:na nav:nv nbl:nr nde:nd'
+		. ' ndo:ng nep:ne nld:nl nno:nn nob:nb nor:no nya:ny oci:oc oji:oj ori:or orm:om oss:os pan:pa per:fa pli:pi pol:pl'
+		. ' por:pt pus:ps que:qu roh:rm ron:ro rum:ro run:rn rus:ru sag:sg san:sa sin:si slk:sk slo:sk slv:sl sme:se smo:sm'
+		. ' sna:sn snd:sd som:so sot:st spa:es sqi:sq srd:sc srp:sr ssw:ss sun:su swa:sw swe:sv tah:ty tam:ta tat:tt tel:te'
+		. ' tgk:tg tgl:tl tha:th tib:bo tir:ti ton:to tsn:tn tso:ts tuk:tk tur:tr twi:tw uig:ug ukr:uk urd:ur uzb:uz ven:ve'
+		. ' vie:vi vol:vo wel:cy wln:wa wol:wo xho:xh yid:yi yor:yo zha:za zho:zh zul:zu';
+	/** What programs write where no author is known, Calibre in the language of its user. */
+	const NO_AUTHOR = '/^[<(\[]?(?:unknown|unbekannt|inconnu|desconocido|desconhecido|sconosciuto|onbekend|nieznany|неизвестен|неизвестно)(?: author|er autor)?[>)\]]?$/iu';
 	/** PDF authors that are an account rather than a person: one word with a digit, or a stock name. */
-	const JUNK_AUTHOR = '/^(?:(?=\S*[0-9])\S+|admin(?:istrator)?|user|owner|unknown|author|microsoft office user|windows user)$/iu';
+	const JUNK_AUTHOR = '/^(?:(?=\S*[0-9])\S+|admin(?:istrator)?|user|owner|author|microsoft office user|windows user)$/iu';
 
 	/**
 	 * Attested Poppler tools, kept for the next file of the same request.
@@ -159,7 +176,7 @@ final class Free_Library_Source_File_Metadata {
 		$others  = array();
 		foreach ( $package['authors'] ?? array() as $author ) {
 			$name = self::clean( $author['name'] ?? '', 200 );
-			if ( '' === $name ) {
+			if ( '' === $name || preg_match( self::NO_AUTHOR, $name ) ) {
 				continue;
 			}
 			// Translators and editors are creators too; authors come first.
@@ -170,7 +187,7 @@ final class Free_Library_Source_File_Metadata {
 			}
 		}
 		$metadata = self::put( $metadata, 'authors', array_slice( $authors ? $authors : $others, 0, 50 ), $origin );
-		$metadata = self::put( $metadata, 'language', self::clean( $package['language'] ?? '', 35 ), $origin );
+		$metadata = self::put( $metadata, 'language', self::language( self::clean( $package['language'] ?? '', 35 ) ), $origin );
 		$metadata = self::put( $metadata, 'publisher', self::clean( $package['publisher'] ?? '', 500 ), $origin );
 		$metadata = self::put( $metadata, 'published', self::date( $package['publication_date'] ?? '' ), $origin );
 		$metadata = self::put( $metadata, 'description', self::plain( $package['description'] ?? '' ), $origin );
@@ -249,7 +266,7 @@ final class Free_Library_Source_File_Metadata {
 		$authors = array();
 		foreach ( explode( ';', $fields['Author'] ?? '' ) as $name ) {
 			$name = self::clean( $name, 200 );
-			if ( '' !== $name && count( $authors ) < 50 && ! self::is_leftover( $name ) && ! preg_match( self::JUNK_AUTHOR, $name ) ) {
+			if ( '' !== $name && count( $authors ) < 50 && ! self::is_leftover( $name ) && ! preg_match( self::JUNK_AUTHOR, $name ) && ! preg_match( self::NO_AUTHOR, $name ) ) {
 				$authors[] = array( 'name' => $name );
 			}
 		}
@@ -346,6 +363,20 @@ final class Free_Library_Source_File_Metadata {
 		$metadata[ $field ]            = $value;
 		$metadata['origins'][ $field ] = $origin;
 		return $metadata;
+	}
+
+	/**
+	 * Write a language as the catalogue does: "eng" and "en_US" as "en" and "en-US".
+	 *
+	 * @param string $language Language as the file names it.
+	 * @return string Empty when it names none.
+	 */
+	private static function language( string $language ): string {
+		$tag = free_library_normalize_language_code( $language, 'und' );
+		if ( preg_match( '/^([a-z]{3})(?=-|$)/', $tag, $long ) && preg_match( '/ ' . $long[1] . ':([a-z]{2})/', self::SHORT_LANGUAGES, $short ) ) {
+			$tag = $short[1] . substr( $tag, 3 );
+		}
+		return 'und' === $tag ? '' : $tag;
 	}
 
 	/**

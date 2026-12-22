@@ -307,11 +307,14 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-source-composition.php
 		- ../../free-library/includes/services/class-free-library-source-service.php
 		- ../../free-library/includes/services/class-free-library-source-cover-service.php
+		- ../../free-library/includes/services/class-free-library-source-draft-service.php
 		- ../../free-library/includes/services/class-free-library-linked-file-service.php
 		- ../../free-library/includes/core/class-free-library-source-discovery-job-handler.php
 		- ../../free-library/includes/core/class-free-library-source-analysis-job-handler.php
 		- ../../free-library/includes/core/class-free-library-catalogue-work-matcher.php
 		- ../../free-library/includes/core/class-free-library-source-matching-job-handler.php
+		- ../../free-library/includes/core/class-free-library-source-apply-store.php
+		- ../../free-library/includes/core/class-free-library-source-apply-job-handler.php
 		- ../../free-library/includes/core/trait-free-library-source-job.php
 		- ../../free-library/includes/class-free-library-sources-cli.php
 		- ../../free-library/includes/core/class-free-library-source-link-store.php

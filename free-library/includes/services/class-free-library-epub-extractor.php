@@ -1654,6 +1654,21 @@ final class Free_Library_EPUB_Extractor {
 	}
 
 	/**
+	 * Keep cover bytes as a temporary preview of the current user, as an EPUB
+	 * upload keeps its cover.
+	 *
+	 * @param string $bytes   Image bytes.
+	 * @param mixed  $storage Optional storage driver.
+	 * @return string|null Staged path, or null when the image is refused or cannot be kept.
+	 */
+	public static function store_preview( string $bytes, $storage = null ): ?string {
+		$image    = self::raster_image( $bytes );
+		$warnings = array();
+		$stored   = null === $image ? null : self::store_cover( $bytes, $image, $storage, $warnings );
+		return null === $stored ? null : $stored['path'];
+	}
+
+	/**
 	 * Validate a small, bounded raster cover before it is materialized.
 	 *
 	 * The getimagesizefromstring() call is used only for inexpensive preflight

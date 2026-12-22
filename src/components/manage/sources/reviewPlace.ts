@@ -2,7 +2,14 @@
  * The review list as search parameters on Manage's own address: `&review=<source>` opens
  * it, with `&filter=&q=&page=` for what it shows. Pure, so Manage can clear the keys.
  */
-export const REVIEW_FILTERS = ['to_review', 'in_library', 'copies', 'check', 'skipped'] as const;
+export const REVIEW_FILTERS = [
+    'to_review',
+    'in_library',
+    'copies',
+    'check',
+    'skipped',
+    'added',
+] as const;
 export type ReviewFilter = (typeof REVIEW_FILTERS)[number];
 
 export interface ReviewPlace {

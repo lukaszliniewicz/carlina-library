@@ -1,7 +1,15 @@
 /** The routes for sources: the folders on the server that the Library reads. */
 import { createSend, isRecord, type SessionSettings } from './sourcesTransport';
 
-type ActivityState = 'never_scanned' | 'scanning' | 'analysing' | 'grouping' | 'idle' | 'failed';
+type ActivityState =
+    | 'never_scanned'
+    | 'scanning'
+    | 'analysing'
+    | 'grouping'
+    | 'creating'
+    | 'taking_back'
+    | 'idle'
+    | 'failed';
 
 export interface Source {
     source_id: string;
@@ -15,13 +23,16 @@ export interface Source {
     activity: { state: ActivityState; found: number | null; reason: string | null };
     last_scan: { finished_at: string; files: number; problems: number } | null;
     files: { waiting: number; analysed: number; unsupported: number; failed: number };
-    /** What the scans suggest and nobody has decided yet, by kind. */
+    /** What the scans suggest, by kind, and what became of it. */
     proposals: {
         new_work: number;
         known_work: number;
         new_version: number;
         duplicate_file: number;
         deferred: number;
+        accepted: number;
+        applied: number;
+        withdrawing: number;
         folders_waiting: number;
     };
 }

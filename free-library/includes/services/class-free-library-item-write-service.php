@@ -77,6 +77,13 @@ class Free_Library_Item_Write_Service {
 	 */
 	protected $taxonomy_service;
 
+	/**
+	 * Whether the item being created keeps its files elsewhere.
+	 *
+	 * @var bool
+	 */
+	private $without_provider_folder = false;
+
 	/** Construct the item write service. */
 	public function __construct() {
 		$this->structure_service = new Free_Library_Structure_Service();
@@ -978,6 +985,24 @@ class Free_Library_Item_Write_Service {
 		}
 
 		return $this->save_item_logic( $data, $type_resolution, $internal_context, $allow_secret_links );
+	}
+
+	/**
+	 * Create an item without making its folder at a storage provider.
+	 *
+	 * For an item whose files stay elsewhere and that is created inside the
+	 * caller's transaction, where no outside call may be made.
+	 *
+	 * @param array<string,mixed> $data Raw item input, without a cover.
+	 * @return int|WP_Error
+	 */
+	public function create_item_without_provider_folder( array $data ) {
+		$this->without_provider_folder = true;
+		try {
+			return $this->create_item( $data );
+		} finally {
+			$this->without_provider_folder = false;
+		}
 	}
 
 	/**
@@ -2893,7 +2918,7 @@ class Free_Library_Item_Write_Service {
 			}
 		}
 		// GDrive Logic for Main Item.
-		$gdrive_api        = ! $item_pdf_cover_context && class_exists( 'Free_Library_Google_Drive_API' ) ? Free_Library_Google_Drive_API::instance() : null;
+		$gdrive_api        = ! $item_pdf_cover_context && ! $this->without_provider_folder && class_exists( 'Free_Library_Google_Drive_API' ) ? Free_Library_Google_Drive_API::instance() : null;
 		$item_subfolder_id = null;
 		if ( $gdrive_api && $gdrive_api->is_authorized() ) {
 			$type_term_slug_check = $type_slug_for_folder;

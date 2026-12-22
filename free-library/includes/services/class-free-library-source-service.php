@@ -378,11 +378,64 @@ final class Free_Library_Source_Service {
 		if ( ! $this->may( $actor ) ) {
 			return self::error( 'forbidden' );
 		}
-		return $this->locked(
+		$result = $this->locked(
 			function () use ( $actor, $source_id ): array {
 				return $this->scan_locked( $actor, $source_id );
 			}
 		);
+		if ( 'ok' === $result['state'] ) {
+			$this->requeue_apply( $source_id );
+		}
+		return $result;
+	}
+
+	/**
+	 * Queue the job that makes drafts and takes them back for one source. Call
+	 * it after every decision that gave it work: a job that is ending may no
+	 * longer see it, and one with nothing to do ends at once.
+	 *
+	 * @param string $source_id Source UUID.
+	 * @return array<string,mixed>
+	 */
+	public function queue_apply( string $source_id ): array {
+		$read = self::valid_uuid( $source_id ) ? $this->read_source( $source_id ) : self::error( 'invalid_request' );
+		if ( 'ok' !== $read['state'] ) {
+			return $read;
+		}
+		$job_store = $this->job_store();
+		if ( null === $job_store ) {
+			return self::error( 'job_store_unavailable' );
+		}
+		require_once dirname( __DIR__ ) . '/core/class-free-library-source-apply-job-handler.php';
+		$command = Free_Library_Source_Apply_Job_Handler::build_command( $source_id, (int) ( $read['source']['configuration_generation'] ?? 0 ) );
+		if ( null === $command ) {
+			return self::error( 'command_failed' );
+		}
+		try {
+			$enqueued = $job_store->enqueue( $command );
+		} catch ( Throwable $exception ) {
+			$enqueued = null;
+		}
+		if ( ! is_array( $enqueued ) || 'ok' !== ( $enqueued['state'] ?? null ) || 'accepted' !== ( $enqueued['reason_code'] ?? null ) ) {
+			return self::error( 'enqueue_failed', array( 'reason' => self::reason( $enqueued ) ) );
+		}
+		$this->wake_runner();
+		return self::ok();
+	}
+
+	/**
+	 * Queue the apply job again for a source that has accepted or added works.
+	 *
+	 * A job waiting for another generation of the source is set aside unrun, so
+	 * this follows every pause, resume and scan.
+	 *
+	 * @param string $source_id Source UUID.
+	 */
+	private function requeue_apply( string $source_id ): void {
+		$proposed = $this->proposal_counts( $source_id );
+		if ( 'ok' === $proposed['state'] && ( $proposed['counts']['accepted'] ?? 0 ) + ( $proposed['counts']['applied'] ?? 0 ) > 0 ) {
+			$this->queue_apply( $source_id );
+		}
 	}
 
 	/**
@@ -749,7 +802,7 @@ final class Free_Library_Source_Service {
 			}
 		}
 		$enabled  = true === ( $source['enabled'] ?? null );
-		$activity = $this->activity( $source_id, $enabled, $history['sessions'], (int) $counted['counts']['waiting'], $proposed['counts']['folders_waiting'] > 0 );
+		$activity = $this->activity( $source_id, $enabled, $history['sessions'], (int) $counted['counts']['waiting'], $proposed['counts']['folders_waiting'] > 0, (int) ( $proposed['counts']['accepted'] ?? 0 ), (int) ( $proposed['counts']['withdrawing'] ?? 0 ) );
 		if ( null === $activity ) {
 			return self::error( 'jobs_unreadable' );
 		}
@@ -783,9 +836,11 @@ final class Free_Library_Source_Service {
 	 * @param array<int,array<string,mixed>> $sessions  Latest sessions, newest first.
 	 * @param int                            $waiting   Files waiting for analysis.
 	 * @param bool                           $ungrouped Whether folders wait for grouping.
+	 * @param int                            $accepted  Accepted works without a draft yet.
+	 * @param int                            $leaving   Works still to be taken back.
 	 * @return array{state:string,found:int|null,reason:string|null}|null Null when the jobs cannot be read.
 	 */
-	private function activity( string $source_id, bool $enabled, array $sessions, int $waiting, bool $ungrouped ): ?array {
+	private function activity( string $source_id, bool $enabled, array $sessions, int $waiting, bool $ungrouped, int $accepted, int $leaving ): ?array {
 		$open = array();
 		foreach ( $sessions as $session ) {
 			if ( 'active' === $session['lifecycle_state'] ) {
@@ -823,17 +878,25 @@ final class Free_Library_Source_Service {
 				}
 			}
 		}
+		if ( $accepted + $leaving > 0 ) {
+			$job_store = $this->job_store();
+			$creating  = null === $job_store ? null : self::has_job( $job_store, 'source_apply', $source_id );
+			if ( null === $creating ) {
+				return null;
+			}
+			if ( $creating ) {
+				return $accepted > 0 ? self::doing( 'creating', $accepted ) : self::doing( 'taking_back', $leaving );
+			}
+		}
 		if ( array() === $sessions ) {
 			return self::doing( 'never_scanned' );
 		}
-		// A paused source is not at fault: pausing ends scans and leaves files waiting.
-		if ( $enabled ) {
-			if ( array() === $open && 'failed' === $sessions[0]['lifecycle_state'] ) {
-				return self::doing( 'failed', null, 'scan_stopped' );
-			}
-			if ( array() !== $open || $waiting > 0 ) {
-				return self::doing( 'failed', null, 'stalled' );
-			}
+		if ( $enabled && array() === $open && 'failed' === $sessions[0]['lifecycle_state'] ) {
+			return self::doing( 'failed', null, 'scan_stopped' );
+		}
+		// Pausing ends scans and leaves files waiting, but not the works that were accepted.
+		if ( $accepted + $leaving > 0 || ( $enabled && ( array() !== $open || $waiting > 0 ) ) ) {
+			return self::doing( 'failed', null, 'stalled' );
 		}
 		return self::doing( 'idle' );
 	}
@@ -898,6 +961,8 @@ final class Free_Library_Source_Service {
 		if ( ! is_array( $result ) || ! in_array( $result['state'] ?? null, array( 'ok', 'unchanged' ), true ) ) {
 			return self::error( 'update_failed', array( 'reason' => self::reason( $result ) ) );
 		}
+		// Pausing does not stop drafts from being made.
+		$this->requeue_apply( $source_id );
 		return self::ok();
 	}
 

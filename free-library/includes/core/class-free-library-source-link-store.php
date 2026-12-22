@@ -113,7 +113,9 @@ final class Free_Library_Source_Link_Store {
 	 * Create one link for an item version, or replay an identical existing one.
 	 *
 	 * The command has exactly these keys: item_id, item_version_id, source_id,
-	 * source_object_id, link_mode, evidence and actor.
+	 * source_object_id, link_mode, evidence and actor. Joins the caller's
+	 * transaction when there is one, and then neither commits nor rolls back:
+	 * a caller that gets a failure must roll back.
 	 *
 	 * @param array<array-key,mixed> $command Raw command fields, validated by this operation.
 	 * @return array<string,mixed>
@@ -136,7 +138,8 @@ final class Free_Library_Source_Link_Store {
 			return self::failure( 'rollback_unconfirmed', 'unavailable' );
 		}
 		$link_uuid = $this->new_uuid();
-		if ( null === $link_uuid || ! $this->begin_transaction() ) {
+		$joined    = Free_Library_Transaction_State::is_active( $this->wpdb );
+		if ( null === $link_uuid || null === $joined || ( ! $joined && ! $this->begin_transaction() ) ) {
 			return self::failure( 'transient_failure', 'unavailable' );
 		}
 		try {
@@ -171,6 +174,9 @@ final class Free_Library_Source_Link_Store {
 			$event = $this->event_record( 'created', $created['row'], null, $created['row']['source_object_id'], $validated['evidence'], null, null, $validated['actor'] );
 			if ( null === $event || ! $this->insert_event( $tables, $created['row']['id'], $event, $timestamp ) ) {
 				return $this->abort( 'transient_failure', 'unavailable' );
+			}
+			if ( $joined ) {
+				return self::success( $created['row'] );
 			}
 			$this->commit();
 			if ( $this->rollback_unconfirmed ) {
