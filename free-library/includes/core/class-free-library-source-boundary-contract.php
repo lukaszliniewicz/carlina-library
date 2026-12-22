@@ -839,7 +839,7 @@ final class Free_Library_Source_Boundary_Contract {
 					'source_id'           => 'lowercase_rfc4122_uuid',
 					'fingerprint'         => 'sha256_lower_hex',
 					'lease_token'         => 'sha256_lower_hex',
-					'claim_kinds'         => 'unique_nonempty_finite_subset:4',
+					'claim_kinds'         => 'unique_nonempty_finite_subset:5',
 					'lease_seconds'       => array(
 						'minimum' => 30,
 						'maximum' => 86400,

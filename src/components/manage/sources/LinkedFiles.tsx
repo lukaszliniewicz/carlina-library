@@ -235,9 +235,16 @@ export function LinkedFiles({ client, place, label, addressOf }: Props) {
             {!list && !error && <LoadingStatus label={__('Loading files…', 'free-library')} />}
             {list && !error && !list.rows.length && (
                 <p className="m-0 mt-6 text-sm fl-text-muted">
-                    {page > 1
-                        ? __('Nothing here.', 'free-library')
-                        : __('No file is gone or changed.', 'free-library')}
+                    {page > 1 ? (
+                        <Link
+                            to={addressOf({ ...place, page: 1 })}
+                            className="font-bold fl-text-link"
+                        >
+                            {__('Back to the first page', 'free-library')}
+                        </Link>
+                    ) : (
+                        __('No file is gone or changed.', 'free-library')
+                    )}
                 </p>
             )}
             {list && !error && list.rows.length > 0 && (

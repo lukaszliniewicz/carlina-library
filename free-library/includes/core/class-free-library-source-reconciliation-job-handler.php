@@ -196,7 +196,8 @@ final class Free_Library_Source_Reconciliation_Job_Handler implements Free_Libra
 	 *
 	 * A file whose content is in another file has moved and is marked at once.
 	 * The others are marked at the end of the list, all or none: beyond the
-	 * brake only a person can say that they are gone.
+	 * brake only a person can say that they are gone, and from there on only
+	 * files that may have moved are still looked for.
 	 *
 	 * @param array<string,mixed>               $run      This run.
 	 * @param Free_Library_Source_File_Presence $presence Looks at files.
@@ -226,9 +227,17 @@ final class Free_Library_Source_Reconciliation_Job_Handler implements Free_Libra
 			if ( ! $presence->answers() ) {
 				return null;
 			}
+			$objects = $page['objects'];
+			if ( count( $gone ) > self::brake( $size ) ) {
+				$elsewhere = $this->ask( $this->store, 'moved_to', $run['scan_ref'], array_column( $objects, 'id' ) );
+				if ( 'ok' !== $elsewhere['state'] ) {
+					return $this->refused( $elsewhere );
+				}
+				$objects = array_filter( $objects, static fn( array $object ): bool => in_array( $object['id'], $elsewhere['moved'], true ) );
+			}
 			$seen   = array();
 			$absent = array();
-			foreach ( $page['objects'] as $object ) {
+			foreach ( $objects as $object ) {
 				$found = $presence->look( $object['source_locator'] );
 				if ( 'present' === $found ) {
 					$seen[] = $object['id'];
@@ -257,9 +266,6 @@ final class Free_Library_Source_Reconciliation_Job_Handler implements Free_Libra
 			$written = $this->ask( $this->store, 'mark_absent', $run['scan_ref'], $marked );
 			if ( 'ok' !== $written['state'] ) {
 				return $this->refused( $written );
-			}
-			if ( count( $gone ) > self::brake( $size ) ) {
-				return null;
 			}
 			if ( null === $page['next_after_id'] ) {
 				break;

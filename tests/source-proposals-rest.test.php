@@ -435,7 +435,7 @@ foreach ( array( 'object_uuid', '00000000-0000-4000-8000', 'creation_key', 'vers
 }
 
 // The links of items whose file is gone or changed (ADR-0183), over scripted stores.
-$id     = static fn( int $n ): string => "00000000-0000-4000-9000-00000000000{$n}";
+$id     = static fn( int $n ): string => sprintf( '00000000-0000-4000-9000-%012d', $n );
 $link   = static fn( int $n, array $more = array() ): array => $more + array(
 	'link_uuid'   => $id( $n ),
 	'revision'    => 3,

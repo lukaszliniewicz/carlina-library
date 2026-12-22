@@ -116,6 +116,18 @@ $w->scan();
 $w->reconcile( null );
 model_assert( 10 === $gone( $w ) && 6 === $counts( $w )['unseen'], 'six of the twenty there were are beyond the brake: the ten moved are marked, the six wait' );
 
+// Files that are gone do not hide those that moved after them.
+$w    = $world( 300 );
+$item = $w->link( 'books/255.pdf' );
+mkdir( "{$w->root}/new" );
+for ( $n = 251; $n <= 260; ++$n ) {
+	rename( "{$w->root}/books/{$n}.pdf", "{$w->root}/new/{$n}.pdf" );
+}
+$delete( $w, 1, 250 );
+$w->scan();
+$w->reconcile( null );
+model_assert( 10 === $gone( $w ) && 250 === $counts( $w )['unseen'] && 'current' === $state( $w, $item ) && 1 === count( $w->all( "SELECT id FROM wp_free_library_source_link_events WHERE event_kind = 'repointed'" ) ), 'beyond the brake moves are still followed' );
+
 // Moved files are marked at once, however many, and their links follow.
 $w    = $world( 10 );
 $item = $w->link( 'books/1.pdf' );

@@ -27,9 +27,9 @@ a moved file belongs to, never what a reader is served.
    one with the same name comes first, then the oldest. A file that already belongs to an item is not used. Where there
    is no full hash, nothing is recognised as moved.
 4. **The brake.** Moves left out, up to five files are marked without a question, and up to a fifth of the source where
-   that is more, but never more than 50. Beyond that, or when nothing is left of a source, nothing is marked. The Library then says how
-   many files it did not find, and a person who may manage sources either puts them back and scans again or confirms
-   that they are gone. Confirming looks for every file once more.
+   that is more, but never more than 50. Beyond that, or when nothing is left of a source, only moves are followed and
+   nothing else is marked. The Library then says how many files it did not find, and a person who may manage sources
+   either puts them back and scans again or confirms that they are gone. Confirming looks for every file once more.
 5. A vanished folder has no rule of its own. In a Calibre library every book has a folder, so a question per folder
    would be a question per book, and the brake covers a folder with many.
 6. An absent file is marked missing, and so are its links. Matching then drops its proposal. Nothing else changes: the

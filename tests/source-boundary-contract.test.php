@@ -842,7 +842,7 @@ source_boundary_contract_assert(
         'source_id' => 'lowercase_rfc4122_uuid',
         'fingerprint' => 'sha256_lower_hex',
         'lease_token' => 'sha256_lower_hex',
-        'claim_kinds' => 'unique_nonempty_finite_subset:4',
+        'claim_kinds' => 'unique_nonempty_finite_subset:5',
         'lease_seconds' => array('minimum' => 30, 'maximum' => 86400),
         'retry_delay_seconds' => array('minimum' => 1, 'maximum' => 86400),
         'opaque_id' => array(
