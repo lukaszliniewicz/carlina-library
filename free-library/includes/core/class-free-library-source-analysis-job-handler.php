@@ -314,8 +314,12 @@ final class Free_Library_Source_Analysis_Job_Handler implements Free_Library_Dur
 		if ( ! $context['files']->unchanged( $item['size_bytes'], $item['stat_fingerprint'] ) ) {
 			return self::failed_outcome( 'read_failed' );
 		}
-		if ( null !== $cover && $this->covers->keep( $hash, $cover ) && 'pdf' === $format ) {
-			$extracted['metadata'] = self::with_cover( $extracted['metadata'] ?? array() );
+		if ( null !== $cover ) {
+			$kept = $this->covers->keep( $hash, $cover );
+			// Where nothing can be kept, a PDF of a server folder is drawn when it is asked for.
+			if ( 'pdf' === $format && ( $kept || ! $context['remote'] ) ) {
+				$extracted['metadata'] = self::with_cover( $extracted['metadata'] ?? array() );
+			}
 		}
 		return array(
 			'state'       => $extracted['state'],

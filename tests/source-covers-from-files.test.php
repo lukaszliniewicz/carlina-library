@@ -139,15 +139,25 @@ foreach ( array( 'timeout', 'throw', 'junk' ) as $fault ) {
 	covers_same( $plain, $result(), "a cover that fails ({$fault}) changes nothing" );
 	covers_same( array(), $kept(), "nothing is kept ({$fault})" );
 }
-// Without a kept cover, a PDF of a server folder is drawn when asked, and not kept.
+// Without a kept cover, a PDF of a server folder is drawn when asked, and then kept.
 $fault = '';
 $drawn = 0;
-covers_same( array( 'ok', 1, array() ), array( $read( 'books/a.pdf' )['state'], $drawn, $kept() ), 'drawn on demand' );
+$hash  = hash( 'xxh128', $files['books/a.pdf'] );
+covers_same( array( 'ok', 1, array( $hash ) ), array( $read( 'books/a.pdf' )['state'], $drawn, $kept() ), 'drawn on demand' );
+covers_same( array( 'ok', 1 ), array( $read( 'books/a.pdf' )['state'], $drawn ), 'once' );
+unlink( "{$folder}/{$hash}" );
+
+// Where nothing can be kept, it still has a cover, drawn each time.
+putenv( "FREE_LIBRARY_PRIVATE_MEDIA_DIR={$temp}/tree/books/a.pdf/no-folder" );
+$analyse( $covers );
+$drawn = 0;
+covers_same( array( true, false ), array( $has( 'books/a.pdf' ), $has( 'books/damaged.pdf' ) ), 'without storage' );
+covers_same( array( 'ok', 'ok', 2 ), array( $read( 'books/a.pdf' )['state'], $read( 'books/a.pdf' )['state'], $drawn ), 'drawn each time' );
+putenv( "FREE_LIBRARY_PRIVATE_MEDIA_DIR={$temp}/private" );
 
 // A PDF gets a cover; a second look neither opens the source nor draws.
 $drawn = 0;
 $analyse( $covers );
-$hash = hash( 'xxh128', $files['books/a.pdf'] );
 covers_same( array( true, false, array( $hash ) ), array( $has( 'books/a.pdf' ), $has( 'books/damaged.pdf' ), $kept() ), 'the PDF has a cover, named by its hash' );
 covers_same( $plain['books/damaged.pdf'], $result()['books/damaged.pdf'], 'a damaged PDF is left as it was' );
 covers_same( array( 0700, 0700, 0600 ), array( fileperms( dirname( $folder ) ) & 0777, fileperms( $folder ) & 0777, fileperms( "{$folder}/{$hash}" ) & 0777 ), 'for its owner only' );

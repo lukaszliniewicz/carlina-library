@@ -177,7 +177,13 @@ final class Free_Library_Source_Cover_Service {
 				}
 				$image = $page ? Free_Library_Source_Cover_Store::describe( $this->covers->page( $file['path'] ) ) : self::image( $file['path'], $embedded );
 				// The file was opened again by name, after the proven read.
-				return null !== $image && $files->unchanged( $size, $fingerprint ) ? $image : $none;
+				if ( null === $image || ! $files->unchanged( $size, $fingerprint ) ) {
+					return $none;
+				}
+				if ( $page && null !== $object['full_hash'] ) {
+					$this->covers->keep( (string) $object['full_hash'], $image['bytes'] );
+				}
+				return $image;
 			} finally {
 				$files->release();
 			}

@@ -714,6 +714,18 @@ $inside();
 connector_same( array( 1, 'ok', $picture, 0 ), array( $analysed, $first['state'], $first['bytes'] ?? null, $gets( $requests() ) ), 'The book is fetched once, for its analysis.' );
 connector_same( array(), $leftover(), 'And leaves nothing.' );
 
+// A PDF has a cover only once that is kept, since it is not fetched again to draw it.
+$chain->covers = new Free_Library_Source_Cover_Store( 'wp_', static fn(): string => $picture );
+$has_cover     = static fn( string $file ): bool => ! empty( json_decode( (string) $w->all( "SELECT a.metadata FROM wp_free_library_source_objects o INNER JOIN wp_free_library_source_object_analyses a ON a.source_object_id = o.id WHERE o.locator_ref = '{$file}'" )[0]['metadata'], true )['has_cover'] );
+$pdf           = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 300] >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n";
+$put( 'books/kept.pdf', $pdf );
+connector_same( 'done', $chain->scan(), 'With a PDF: ' . json_encode( $chain->ran ) );
+putenv( "FREE_LIBRARY_PRIVATE_MEDIA_DIR={$book}/no-folder" );
+$put( 'books/not-kept.pdf', $pdf . '%other' );
+connector_same( 'done', $chain->scan(), 'Without storage: ' . json_encode( $chain->ran ) );
+connector_same( array( true, false ), array( $has_cover( 'books/kept.pdf' ), $has_cover( 'books/not-kept.pdf' ) ), 'Only the kept one.' );
+putenv( "FREE_LIBRARY_PRIVATE_MEDIA_DIR={$temp}/private" );
+
 // ---- A folder with more entries than a scan takes. ----
 mkdir( "{$tree}/books/flood" );
 for ( $n = 0; $n <= Free_Library_Source_Scan_Session_Enumerator::MAX_DIRECTORY_ENTRIES; ++$n ) {

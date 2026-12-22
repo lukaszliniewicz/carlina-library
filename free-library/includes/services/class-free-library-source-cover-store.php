@@ -108,7 +108,7 @@ final class Free_Library_Source_Cover_Store {
 	 * @param string      $path   Native path of the proven file.
 	 * @param bool        $remote Whether the source is on another server.
 	 * @param string      $hash   Content hash of the file.
-	 * @return string|null Image bytes for keep(), or null for none.
+	 * @return string|null Bytes of an image that may be given out, or null for none.
 	 */
 	public function make( ?string $format, string $path, bool $remote, string $hash ): ?string {
 		if ( 'pdf' !== $format && ( 'epub' !== $format || ! $remote ) ) {
@@ -122,10 +122,12 @@ final class Free_Library_Source_Cover_Store {
 					return $bytes;
 				}
 				if ( 'pdf' === $format ) {
-					return $this->page( $path );
+					$bytes = $this->page( $path );
+				} else {
+					$bytes = Free_Library_EPUB_Extractor::read_cover( $path )['bytes'] ?? null;
+					$bytes = is_string( $bytes ) && strlen( $bytes ) <= self::MAX_EPUB_BYTES ? $bytes : null;
 				}
-				$bytes = Free_Library_EPUB_Extractor::read_cover( $path )['bytes'] ?? null;
-				return is_string( $bytes ) && strlen( $bytes ) <= self::MAX_EPUB_BYTES ? $bytes : null;
+				return self::describe( $bytes )['bytes'] ?? null;
 			}
 		);
 	}
