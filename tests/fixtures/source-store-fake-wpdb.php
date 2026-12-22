@@ -1,0 +1,284 @@
+<?php
+/**
+ * Shared database double of the folder import stores.
+ *
+ * It runs their prepared statements against an in-memory SQLite database.
+
+ * @package FreeLibrary
+ */
+
+/** A wpdb double backed by SQLite, with the tables the folder import stores read. */
+final class Source_Store_Fake_WPDB {
+	/**
+	 * Error of the last call.
+	 *
+	 * @var string
+	 */
+	public $last_error = '';
+	/**
+	 * SQLite database.
+	 *
+	 * @var SQLite3
+	 */
+	public $db;
+	/**
+	 * Text of the next write to fail.
+	 *
+	 * @var string
+	 */
+	public $fail_write = '';
+	/**
+	 * Whether the next commit fails.
+	 *
+	 * @var bool
+	 */
+	public $fail_commit = false;
+	/**
+	 * Whether rollbacks fail.
+	 *
+	 * @var bool
+	 */
+	public $fail_rollback = false;
+	/**
+	 * Whether a transaction is open.
+	 *
+	 * @var bool
+	 */
+	public $in_transaction = false;
+	/**
+	 * Number of list reads.
+	 *
+	 * @var int
+	 */
+	public $list_queries = 0;
+	/**
+	 * Number of writes.
+	 *
+	 * @var int
+	 */
+	public $write_count = 0;
+	/**
+	 * Prepared statements by token.
+	 *
+	 * @var array<string,string>
+	 */
+	private $prepared = array();
+
+	/**
+	 * Create the tables.
+	 */
+	public function __construct() {
+		$this->db = new SQLite3( ':memory:' );
+		$this->db->enableExceptions( true );
+		$this->db->exec(
+			'CREATE TABLE wp_free_library_catalogue_sources (id INTEGER PRIMARY KEY, source_uuid TEXT, configuration_generation INTEGER);
+			CREATE TABLE wp_free_library_source_scan_sessions (id INTEGER PRIMARY KEY, scan_fingerprint TEXT, source_id INTEGER, source_configuration_generation INTEGER, lifecycle_state TEXT);
+			CREATE TABLE wp_free_library_source_objects (id INTEGER PRIMARY KEY, object_uuid TEXT, source_id INTEGER, locator_ref TEXT, locator_fingerprint TEXT, observation_revision INTEGER, observation_state TEXT, size_bytes INTEGER, etag_fingerprint TEXT, sample_fingerprint TEXT);
+			CREATE TABLE wp_free_library_source_object_analyses (id INTEGER PRIMARY KEY AUTOINCREMENT, source_object_id INTEGER UNIQUE, source_id INTEGER, observation_revision INTEGER, analyser_version INTEGER, state TEXT, reason_code TEXT, attempts INTEGER, scan_id INTEGER, format TEXT, size_bytes INTEGER, sample_fingerprint TEXT, full_hash TEXT, metadata TEXT, metadata_fingerprint TEXT, folder_fingerprint TEXT NOT NULL, needs_grouping INTEGER NOT NULL DEFAULT 1, created_at TEXT, updated_at TEXT);
+			CREATE TABLE wp_free_library_source_proposals (id INTEGER PRIMARY KEY AUTOINCREMENT, proposal_uuid TEXT UNIQUE, source_id INTEGER, proposal_kind TEXT, proposal_state TEXT, revision INTEGER, payload TEXT, payload_fingerprint TEXT, first_scan_id INTEGER, last_scan_id INTEGER, decided_by INTEGER, decided_at TEXT, created_at TEXT, updated_at TEXT);
+			CREATE TABLE wp_free_library_source_proposal_objects (id INTEGER PRIMARY KEY AUTOINCREMENT, proposal_id INTEGER, source_object_id INTEGER, object_role TEXT, created_at TEXT, UNIQUE (proposal_id, source_object_id));
+			CREATE TABLE wp_free_library_source_ignores (id INTEGER PRIMARY KEY AUTOINCREMENT, source_id INTEGER, locator_fingerprint TEXT, actor_id INTEGER, created_at TEXT, UNIQUE (source_id, locator_fingerprint));
+			CREATE TABLE wp_free_library_source_links (id INTEGER PRIMARY KEY AUTOINCREMENT, item_version_id INTEGER UNIQUE, source_object_id INTEGER, link_state TEXT);
+			CREATE TABLE wp_free_library_item_versions (id INTEGER PRIMARY KEY, item_id INTEGER)'
+		);
+	}
+
+	/**
+	 * As wpdb.
+	 *
+	 * @param bool $suppress Ignored.
+	 */
+	public function suppress_errors( $suppress = true ) {
+		return false;
+	}
+
+	/**
+	 * Fill the placeholders and return a token.
+	 *
+	 * @param string           $query Statement.
+	 * @param array<int,mixed> $args Values.
+	 */
+	public function prepare( $query, $args ) {
+		$index                    = 0;
+		$sql                      = preg_replace_callback(
+			'/%[ds]/',
+			static function ( array $found ) use ( $args, &$index ) {
+				$value = $args[ $index++ ];
+				return '%d' === $found[0] ? (string) (int) $value : "'" . SQLite3::escapeString( (string) $value ) . "'";
+			},
+			$query
+		);
+		$token                    = 'prepared_' . count( $this->prepared );
+		$this->prepared[ $token ] = $sql;
+		return $token;
+	}
+
+	/**
+	 * Run a write or a transaction control.
+	 *
+	 * @param string $query Token or control statement.
+	 */
+	public function query( $query ) {
+		if ( 0 === strpos( $query, 'SAVEPOINT ' ) ) {
+			return 0;
+		}
+		if ( 0 === strpos( $query, 'RELEASE SAVEPOINT ' ) ) {
+			if ( $this->in_transaction ) {
+				return 0;
+			}
+			$this->last_error = 'SAVEPOINT does not exist';
+			return false;
+		}
+		if ( 'START TRANSACTION' === $query ) {
+			$this->db->exec( 'BEGIN' );
+			$this->in_transaction = true;
+			return 0;
+		}
+		if ( 'COMMIT AND NO CHAIN NO RELEASE' === $query ) {
+			if ( $this->fail_commit ) {
+				$this->fail_commit = false;
+				$this->last_error  = 'commit failed';
+				return false;
+			}
+			$this->db->exec( 'COMMIT' );
+			$this->in_transaction = false;
+			return 0;
+		}
+		if ( 'ROLLBACK AND NO CHAIN NO RELEASE' === $query ) {
+			if ( $this->fail_rollback ) {
+				$this->last_error = 'rollback failed';
+				return false;
+			}
+			$this->db->exec( 'ROLLBACK' );
+			$this->in_transaction = false;
+			return 0;
+		}
+		$sql = $this->prepared[ $query ];
+		if ( '' !== $this->fail_write && false !== strpos( $sql, $this->fail_write ) ) {
+			$this->fail_write = '';
+			return false;
+		}
+		// MySQL reports no affected row when a value does not change.
+		if ( preg_match( "/^UPDATE wp_free_library_source_objects SET sample_fingerprint = '([0-9a-f]+)' WHERE id = (\\d+)/", $sql, $match ) && $this->db->querySingle( 'SELECT sample_fingerprint FROM wp_free_library_source_objects WHERE id = ' . $match[2] ) === $match[1] ) {
+			return 0;
+		}
+		$this->db->exec( $sql );
+		++$this->write_count;
+		return $this->db->changes();
+	}
+
+	/**
+	 * First row of a read.
+	 *
+	 * @param string $query Token.
+	 * @param string $format Ignored.
+	 */
+	public function get_row( $query, $format = 'ARRAY_A' ) {
+		if ( 'SHOW ERRORS LIMIT 1' === $query ) {
+			$this->last_error = '';
+			return array( 'Code' => 1305 );
+		}
+		$rows = $this->select( $query );
+		return $rows[0] ?? null;
+	}
+
+	/**
+	 * All rows of a read.
+	 *
+	 * @param string $query Token.
+	 * @param string $format Ignored.
+	 */
+	public function get_results( $query, $format = 'ARRAY_A' ) {
+		++$this->list_queries;
+		return $this->select( $query );
+	}
+
+	/**
+	 * Run a prepared read, with every cell as text.
+	 *
+	 * @param string $query Token.
+	 */
+	private function select( string $query ): array {
+		$result = $this->db->query( str_replace( ' FOR UPDATE', '', $this->prepared[ $query ] ) );
+		$rows   = array();
+		while ( true ) {
+			$row = $result->fetchArray( SQLITE3_ASSOC );
+			if ( false === $row ) {
+				return $rows;
+			}
+			$rows[] = array_map(
+				static function ( $value ) {
+					return null === $value ? null : (string) $value;
+				},
+				$row
+			);
+		}
+	}
+
+	/**
+	 * Add a source.
+	 *
+	 * @param int    $id Id.
+	 * @param string $uuid Uuid.
+	 * @param int    $generation Configuration generation.
+	 */
+	public function add_source( int $id = 1, string $uuid = '11111111-1111-4111-8111-111111111111', int $generation = 1 ): void {
+		$this->db->exec( "INSERT INTO wp_free_library_catalogue_sources VALUES ({$id}, '{$uuid}', {$generation})" );
+	}
+
+	/**
+	 * Add a scan and return its reference.
+	 *
+	 * @param int    $id Id.
+	 * @param string $state Lifecycle state.
+	 * @param int    $source Source id.
+	 * @param int    $generation Configuration generation.
+	 */
+	public function add_scan( int $id, string $state = 'completed', int $source = 1, int $generation = 1 ): string {
+		$scan_ref = 'scan_v1_analysis_' . str_pad( (string) $id, 4, '0', STR_PAD_LEFT );
+		$this->db->exec( "INSERT INTO wp_free_library_source_scan_sessions VALUES ({$id}, '" . hash( 'sha256', $scan_ref ) . "', {$source}, {$generation}, '{$state}')" );
+		return $scan_ref;
+	}
+
+	/**
+	 * Add a source object.
+	 *
+	 * @param int    $id Id.
+	 * @param string $locator Path.
+	 * @param int    $revision Observation revision.
+	 * @param string $state Observation state.
+	 * @param int    $source Source id.
+	 */
+	public function add_object( int $id, string $locator, int $revision = 1, string $state = 'available', int $source = 1 ): void {
+		$uuid = sprintf( '00000000-0000-4000-8000-%012d', $id );
+		$this->db->exec( "INSERT INTO wp_free_library_source_objects VALUES ({$id}, '{$uuid}', {$source}, '{$locator}', '" . hash( 'sha256', $locator ) . "', {$revision}, '{$state}', 100, '" . str_repeat( 'e', 64 ) . "', NULL)" );
+	}
+
+	/**
+	 * Run SQL directly.
+	 *
+	 * @param string $sql Statement.
+	 */
+	public function exec( string $sql ): void {
+		$this->db->exec( $sql );
+	}
+
+	/**
+	 * The analysis row of an object.
+	 *
+	 * @param int $object_id Object id.
+	 */
+	public function analysis( int $object_id ): ?array {
+		$row = $this->db->querySingle( "SELECT * FROM wp_free_library_source_object_analyses WHERE source_object_id = {$object_id}", true );
+		return array() === $row ? null : $row;
+	}
+
+	/**
+	 * The sample fingerprint of an object.
+	 *
+	 * @param int $object_id Object id.
+	 */
+	public function object_sample( int $object_id ): ?string {
+		return $this->db->querySingle( "SELECT sample_fingerprint FROM wp_free_library_source_objects WHERE id = {$object_id}" );
+	}
+}

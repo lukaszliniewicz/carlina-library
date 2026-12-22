@@ -193,6 +193,31 @@ final class Free_Library_Source_Composition {
 	}
 
 	/**
+	 * Compose the protected proposal store when the database port is present.
+	 *
+	 * @return Free_Library_Source_Proposal_Store|null
+	 */
+	public static function proposal_store(): ?Free_Library_Source_Proposal_Store {
+		global $wpdb;
+		if ( ! is_object( $wpdb ) || ! isset( $wpdb->prefix ) || ! is_string( $wpdb->prefix ) || '' === $wpdb->prefix ) {
+			return null;
+		}
+		if ( ! class_exists( 'Free_Library_Source_Proposal_Store', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-proposal-store.php';
+		}
+		if ( ! class_exists( 'Free_Library_Source_Boundary_Migration', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-boundary-migration.php';
+		}
+		return new Free_Library_Source_Proposal_Store(
+			$wpdb,
+			$wpdb->prefix,
+			static function (): array {
+				return Free_Library_Source_Boundary_Migration::verify_for_worker();
+			}
+		);
+	}
+
+	/**
 	 * Compose the analysis job handler with the supplied enqueue port.
 	 *
 	 * @param callable $enqueue             Callable enqueueing the next durable job command.

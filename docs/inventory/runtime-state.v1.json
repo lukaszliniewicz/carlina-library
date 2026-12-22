@@ -6713,7 +6713,7 @@
         "free-library/includes/core/class-free-library-source-registry.php",
         "free-library/includes/core/class-free-library-source-scan-store.php",
         "free-library/includes/core/class-free-library-source-link-store.php",
-        "free-library/includes/core/class-free-library-source-object-analysis-store.php",
+        "free-library/includes/core/trait-free-library-source-store.php",
         "free-library/includes/core/class-free-library-source-folder-store.php",
         "free-library/includes/core/class-free-library-source-scan-analysis-store.php",
         "free-library/includes/core/class-free-library-source-scan-spool-store.php",
@@ -11863,6 +11863,39 @@
             "transport_writers": []
           },
           "writer": "transport_free_source_object_analysis_store_only"
+        },
+        "protected_proposals": {
+          "schema_version": 13,
+          "tables": [
+            "source_proposals",
+            "source_proposal_objects"
+          ],
+          "observation_tables": [
+            "source_objects",
+            "source_object_analyses",
+            "source_ignores",
+            "source_links",
+            "item_versions"
+          ],
+          "posture": "transport_free_folder_proposals_boundary",
+          "service": {
+            "path": "free-library/includes/core/class-free-library-source-proposal-store.php",
+            "anchor": "Free_Library_Source_Proposal_Store",
+            "implemented_operations": [
+              "folders_to_group",
+              "load_folder",
+              "save_folder",
+              "counts"
+            ],
+            "analysis_flag_writes": "needs_grouping_cleared_with_the_folders_proposals",
+            "schema_prerequisite": "verified_v13",
+            "transaction": "one_owned_transaction_per_folder_with_read_token_and_revision_cas",
+            "completion": "no_chain_no_release_with_checked_commit",
+            "uncertain_rollback": "refuse_further_transactions_and_report_rollback_unconfirmed",
+            "runtime_instantiation": "lazy_source_composition_only",
+            "transport_writers": []
+          },
+          "writer": "transport_free_source_proposal_store_only"
         },
         "protected_analysis_evidence": {
           "schema_version": 13,

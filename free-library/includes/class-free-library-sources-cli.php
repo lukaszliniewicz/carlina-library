@@ -59,6 +59,13 @@ final class Free_Library_Sources_CLI {
 	private $analysis_store;
 
 	/**
+	 * Optional precomposed proposal store.
+	 *
+	 * @var object|null
+	 */
+	private $proposal_store;
+
+	/**
 	 * Optional clock returning Unix seconds.
 	 *
 	 * @var callable|null
@@ -90,8 +97,9 @@ final class Free_Library_Sources_CLI {
 	 * @param callable|null                         $sleeper         Sleeper override.
 	 * @param callable|null                         $wake            Wake callback override.
 	 * @param object|null                           $analysis_store  Object analysis store override.
+	 * @param object|null                           $proposal_store  Proposal store override.
 	 */
-	public function __construct( ?Free_Library_Source_Roots_Reader $roots_reader = null, ?object $source_registry = null, ?object $scan_store = null, ?object $job_store = null, ?callable $clock = null, ?callable $sleeper = null, ?callable $wake = null, ?object $analysis_store = null ) {
+	public function __construct( ?Free_Library_Source_Roots_Reader $roots_reader = null, ?object $source_registry = null, ?object $scan_store = null, ?object $job_store = null, ?callable $clock = null, ?callable $sleeper = null, ?callable $wake = null, ?object $analysis_store = null, ?object $proposal_store = null ) {
 		$this->roots_reader    = $roots_reader;
 		$this->source_registry = $source_registry;
 		$this->scan_store      = $scan_store;
@@ -100,6 +108,7 @@ final class Free_Library_Sources_CLI {
 		$this->sleeper         = $sleeper;
 		$this->wake            = $wake;
 		$this->analysis_store  = $analysis_store;
+		$this->proposal_store  = $proposal_store;
 	}
 
 	/**
@@ -598,6 +607,26 @@ final class Free_Library_Sources_CLI {
 			WP_CLI::error( 'The analysis counts could not be read (' . $reason . ').' );
 			return;
 		}
+		$proposal_store = $this->proposal_store();
+		if ( null === $proposal_store ) {
+			WP_CLI::error( 'The proposal store could not be composed.' );
+			return;
+		}
+		try {
+			$proposed = $proposal_store->counts(
+				array(
+					'schema_version' => 1,
+					'source_uuid'    => $source_uuid,
+				)
+			);
+		} catch ( Throwable $exception ) {
+			$proposed = null;
+		}
+		if ( ! is_array( $proposed ) || 'ok' !== ( $proposed['state'] ?? null ) || ! is_array( $proposed['counts'] ?? null ) ) {
+			$reason = is_array( $proposed ) && is_string( $proposed['reason_code'] ?? null ) ? $proposed['reason_code'] : 'unavailable';
+			WP_CLI::error( 'The proposal counts could not be read (' . $reason . ').' );
+			return;
+		}
 		WP_CLI::line(
 			(string) wp_json_encode(
 				array(
@@ -605,6 +634,7 @@ final class Free_Library_Sources_CLI {
 					'source_id'      => $source_uuid,
 					'sessions'       => $sessions,
 					'analysis'       => $counted['counts'],
+					'proposals'      => $proposed['counts'],
 				),
 				JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES
 			)
@@ -923,6 +953,21 @@ final class Free_Library_Sources_CLI {
 			require_once __DIR__ . '/core/class-free-library-source-composition.php';
 		}
 		return Free_Library_Source_Composition::analysis_store();
+	}
+
+	/**
+	 * Resolve the proposal store port.
+	 *
+	 * @return object|null
+	 */
+	private function proposal_store(): ?object {
+		if ( null !== $this->proposal_store ) {
+			return $this->proposal_store;
+		}
+		if ( ! class_exists( 'Free_Library_Source_Composition', false ) ) {
+			require_once __DIR__ . '/core/class-free-library-source-composition.php';
+		}
+		return Free_Library_Source_Composition::proposal_store();
 	}
 
 	/**
