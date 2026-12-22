@@ -161,6 +161,8 @@ php_tests=(
   tests/durable-job-runner-trigger.test.php
   tests/source-discovery-handler.test.php
   tests/source-analysis-job-handler.test.php
+  tests/source-reconciliation-job-handler.test.php
+  tests/source-reconciliation-model.test.php
   tests/source-matching-job-handler.test.php
   tests/catalogue-work-matcher.test.php
   tests/sources-cli.test.php

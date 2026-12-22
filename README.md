@@ -293,6 +293,14 @@ nobody has worked on it. The tab uses the REST routes under
 `free-library/v1/sources` and `free-library/v1/source-proposals`; see the
 [API reference](free-library/API_REFERENCE.md).
 
+Each later scan is also compared with what is already in the Library. A moved or
+renamed file is followed to its new place, and a deleted one is marked missing.
+A changed file is accepted for a draft or a private item and held for review on
+a published one; a file that looks like another book is held for either. If a
+scan fails to find many files at once (a disk that is not mounted looks like
+that), nothing is marked until someone confirms it, through the REST
+API or with `wp --user=<account> free-library sources confirm-absent <source-id>`.
+
 ## Licence
 
 Carlina Library is free software, licensed under the

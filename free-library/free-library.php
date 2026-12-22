@@ -203,6 +203,9 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-analysis-job-handler.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-catalogue-work-matcher.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-matching-job-handler.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-reconciliation-store.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-file-presence.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-reconciliation-job-handler.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-apply-store.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-apply-job-handler.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-catalogue-asset-binding-contract.php';
@@ -353,6 +356,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-res
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-highlights-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-sources-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-source-proposals-controller.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-source-links-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-document-resource-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-sitemap-provider.php';
 

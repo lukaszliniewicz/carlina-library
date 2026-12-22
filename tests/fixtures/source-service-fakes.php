@@ -170,6 +170,15 @@ final class Source_Fake_Proposal_Store {
     }
 }
 
+final class Source_Fake_Reconciliation_Store {
+    /** @var array<string,array{gone:int,changed:int,unseen:int}> */
+    public array $links = array();
+
+    public function summary(string $source): array {
+        return array('state' => 'ok', 'reason_code' => 'accepted', 'links' => $this->links[$source] ?? array('gone' => 0, 'changed' => 0, 'unseen' => 0));
+    }
+}
+
 final class Source_Fake_Analysis_Store {
     /** @var array<string,array<string,int>> */
     public array $counts = array();

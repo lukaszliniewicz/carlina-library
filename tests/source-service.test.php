@@ -55,6 +55,7 @@ $scans = new Source_Fake_Scan_Store();
 $jobs = new Source_Fake_Job_Store();
 $analysis = new Source_Fake_Analysis_Store();
 $proposals = new Source_Fake_Proposal_Store();
+$lost = new Source_Fake_Reconciliation_Store();
 $wakes = 0;
 $ports = array(
     'roots_reader' => $roots,
@@ -63,6 +64,7 @@ $ports = array(
     'job_store' => $jobs,
     'analysis_store' => $analysis,
     'proposal_store' => $proposals,
+    'reconciliation_store' => $lost,
     'lock' => $lock,
     'wake' => static function () use (&$wakes): void {
         ++$wakes;
@@ -169,9 +171,9 @@ source_service_assert($is('never_scanned') === $activity(), 'No session is never
 $scans->add($inner, 'completed', array('examined_count' => 2649, 'observed_count' => 2593, 'finding_count' => 56));
 $entry = $service->source($inner)['source'];
 source_service_assert(
-    array('source_id', 'label', 'kind', 'place', 'enabled', 'reachable', 'activity', 'last_scan', 'files', 'proposals') === array_keys($entry)
+    array('source_id', 'label', 'kind', 'place', 'enabled', 'reachable', 'activity', 'last_scan', 'files', 'proposals', 'links') === array_keys($entry)
     && 'local_mount' === $entry['kind'] && array('alias' => 'library', 'folder' => 'Holder/inner') === $entry['place'] && true === $entry['reachable']
-    && array('finished_at' => '2026-12-22T06:15:00Z', 'files' => 2593, 'problems' => 56) === $entry['last_scan'] && $is('idle') === $entry['activity'],
+    && array('scan_ref' => $scans->sessions[0]['scan_ref'], 'finished_at' => '2026-12-22T06:15:00Z', 'files' => 2593, 'problems' => 56) === $entry['last_scan'] && $is('idle') === $entry['activity'],
     'The entry must hold what the screen needs: ' . json_encode($entry)
 );
 source_service_assert(array($entry) === $service->sources()['sources'], 'sources() lists the same entry.');
@@ -264,6 +266,31 @@ source_service_assert('busy' === $code($service->pause(7, $inner)) && true === $
 source_service_assert('busy' === $code($service->resume(7, $inner)), 'A resume waits for the lock.');
 $lock->refuse = false;
 source_service_assert(1 === count($service->cancel(7, $inner)['ended']), 'The scan was left alone.');
+
+// What a scan left: counted on the entry, grouping while a job looks, and confirmed by a person.
+$jobs->pending = array();
+$scans->sessions = array();
+$seen_scan = $scans->add($inner, 'completed', array('observed_count' => 3))['scan_ref'];
+$lost->links[$inner] = array('gone' => 2, 'changed' => 1, 'unseen' => 4);
+$entry = $service->source($inner)['source'];
+source_service_assert(array('gone' => 2, 'changed' => 1, 'unseen' => 4) === $entry['links'] && $seen_scan === $entry['last_scan']['scan_ref'] && 'idle' === $entry['activity']['state'], 'Files that wait for a person neither stall a source nor hide: ' . json_encode($entry));
+source_service_assert($entry['links'] === $service->status($inner)['links'], 'The status counts them too.');
+$jobs->pending = array('source_reconciliation|' . $inner => true);
+$entry = $service->source($inner)['source'];
+source_service_assert(0 === $entry['links']['unseen'] && 2 === $entry['links']['gone'] && $is('grouping') === $entry['activity'], 'While reconciliation waits, nothing is asked of anybody.');
+$jobs->pending = array('source_discovery|' . $inner => true);
+source_service_assert(0 === $service->source($inner)['source']['links']['unseen'], 'Nor while a scan waits.');
+$jobs->pending = array();
+$jobs->enqueued = array();
+source_service_assert('forbidden' === $code($service->confirm_absent(5, $inner, $seen_scan)) && 'scan_changed' === $code($service->confirm_absent(6, $inner, 'scan_v1_fake_older_one')) && array() === $jobs->enqueued, 'Only a source manager confirms, and only the newest completed scan.');
+$open = $scans->add($inner, 'active')['scan_ref'];
+source_service_assert('scanning' === $code($service->confirm_absent(6, $inner, $seen_scan)), 'Nothing is confirmed during a scan.');
+$service->cancel(6, $inner);
+$service->pause(6, $inner);
+source_service_assert('disabled' === $code($service->confirm_absent(6, $inner, $seen_scan)), 'A paused source is not looked at.');
+$service->resume(6, $inner);
+$jobs->enqueued = array();
+source_service_assert('ok' === $service->confirm_absent(6, $inner, $seen_scan)['state'] && 1 === count($jobs->enqueued) && 'source_reconciliation' === $jobs->enqueued[0]['kind'] && 'user_6' === $jobs->enqueued[0]['payload']['confirmed_by'] && $seen_scan === $jobs->enqueued[0]['payload']['scan_id'], 'A confirmation queues a reconciliation in the name of who confirmed.');
 
 // Setup.
 $status = 'not_applied';

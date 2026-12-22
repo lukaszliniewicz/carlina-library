@@ -326,6 +326,89 @@ final class Free_Library_Source_Composition {
 	}
 
 	/**
+	 * Compose the store of reconciliation when the database port is present.
+	 *
+	 * @return Free_Library_Source_Reconciliation_Store|null
+	 */
+	public static function reconciliation_store(): ?Free_Library_Source_Reconciliation_Store {
+		global $wpdb;
+		if ( ! is_object( $wpdb ) || ! isset( $wpdb->prefix ) || ! is_string( $wpdb->prefix ) || '' === $wpdb->prefix ) {
+			return null;
+		}
+		if ( ! class_exists( 'Free_Library_Source_Reconciliation_Store', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-reconciliation-store.php';
+		}
+		if ( ! class_exists( 'Free_Library_Source_Boundary_Migration', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-boundary-migration.php';
+		}
+		return new Free_Library_Source_Reconciliation_Store(
+			$wpdb,
+			$wpdb->prefix,
+			static function (): array {
+				return Free_Library_Source_Boundary_Migration::verify_for_worker();
+			}
+		);
+	}
+
+	/**
+	 * Compose the link store when the database port is present.
+	 *
+	 * @return Free_Library_Source_Link_Store|null
+	 */
+	public static function link_store(): ?Free_Library_Source_Link_Store {
+		global $wpdb;
+		if ( ! is_object( $wpdb ) || ! isset( $wpdb->prefix ) || ! is_string( $wpdb->prefix ) || '' === $wpdb->prefix ) {
+			return null;
+		}
+		if ( ! class_exists( 'Free_Library_Source_Link_Store', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-link-store.php';
+		}
+		if ( ! class_exists( 'Free_Library_Source_Boundary_Migration', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-boundary-migration.php';
+		}
+		return new Free_Library_Source_Link_Store(
+			$wpdb,
+			$wpdb->prefix,
+			static function (): array {
+				return Free_Library_Source_Boundary_Migration::verify_for_worker();
+			}
+		);
+	}
+
+	/**
+	 * Compose the reconciliation job handler with the supplied enqueue port.
+	 *
+	 * @param callable $enqueue             Callable enqueueing the next durable job command.
+	 * @param int|null $memory_budget_bytes Slice memory budget in bytes.
+	 * @return Free_Library_Durable_Job_Handler
+	 * @throws RuntimeException When the database composition is unavailable.
+	 */
+	public static function reconciliation_handler( callable $enqueue, ?int $memory_budget_bytes = null ): Free_Library_Durable_Job_Handler {
+		if ( ! class_exists( 'Free_Library_Source_Reconciliation_Job_Handler', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-reconciliation-job-handler.php';
+		}
+		$store      = self::reconciliation_store();
+		$scan_store = self::scan_store();
+		$link_store = self::link_store();
+		if ( null === $store || null === $scan_store || null === $link_store ) {
+			throw new RuntimeException( 'Source reconciliation composition requires the database port.' );
+		}
+		return new Free_Library_Source_Reconciliation_Job_Handler(
+			static function (): Free_Library_Source_Roots_Reader {
+				return self::roots_reader();
+			},
+			self::source_registry(),
+			$store,
+			$scan_store,
+			$link_store,
+			$enqueue,
+			null,
+			null,
+			$memory_budget_bytes
+		);
+	}
+
+	/**
 	 * Compose the apply job handler with the supplied enqueue port.
 	 *
 	 * @param callable $enqueue             Callable enqueueing the next durable job command.

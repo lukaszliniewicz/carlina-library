@@ -23,6 +23,17 @@ class WP_CLI {
 	}
 
 	/**
+	 * Ask before going on; `--yes` among the arguments answers.
+	 *
+	 * @param string              $question   Question.
+	 * @param array<string,mixed> $assoc_args Named arguments of the command.
+	 * @return void
+	 */
+	public static function confirm( $question, $assoc_args = array() ) {
+		unset( $question, $assoc_args );
+	}
+
+	/**
 	 * Print one success message.
 	 *
 	 * @param string $message Message to write to STDOUT.

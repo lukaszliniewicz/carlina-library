@@ -3669,6 +3669,11 @@ $expected_authorization_route_controllers = array(
 		'path'   => 'free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php',
 		'anchor' => 'Free_Library_REST_Source_Proposals_Controller::register_routes',
 	),
+	array(
+		'class'  => 'Free_Library_REST_Source_Links_Controller',
+		'path'   => 'free-library/includes/rest-api/class-free-library-rest-source-links-controller.php',
+		'anchor' => 'Free_Library_REST_Source_Links_Controller::register_routes',
+	),
 );
 phase0_contract_inventory_assert( $expected_authorization_route_controllers === $authorization_route_ownership['scope']['controllers'], 'REST authorization-route ownership must match the current bounded controller set.' );
 $expected_deferred_rest_controller_classes = array();
@@ -3877,7 +3882,7 @@ $source_runtime_hook_dynamic_expressions = array();
 $source_runtime_hook_records             = phase0_contract_inventory_runtime_hook_records_from_source( $source_runtime_hook_dynamic_expressions );
 $source_runtime_hook_descriptors         = phase0_contract_inventory_runtime_hook_descriptors( $source_runtime_hook_records, 'Source runtime-hook ownership' );
 phase0_contract_inventory_assert( $source_runtime_hook_descriptors === $inventory_runtime_hook_descriptors, 'Exact runtime-hook inventory records must match every scoped source registration.' );
-phase0_contract_inventory_assert( 115 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 115.' );
+phase0_contract_inventory_assert( 116 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 116.' );
 $runtime_hook_counts = array_count_values(
 	array_map(
 		static function ( $record ) {
@@ -3892,9 +3897,9 @@ phase0_contract_inventory_assert(
 		'action'       => 64,
 		'activation'   => 1,
 		'deactivation' => 1,
-		'filter'       => 49,
+		'filter'       => 50,
 	) === $runtime_hook_counts,
-	'First-party runtime-hook registrations must retain exactly 64 actions, 49 filters, one activation hook, and one deactivation hook.'
+	'First-party runtime-hook registrations must retain exactly 64 actions, 50 filters, one activation hook, and one deactivation hook.'
 );
 $processing_memory_hooks = array_values(
 	array_filter(
@@ -6636,6 +6641,28 @@ phase0_contract_inventory_assert(
 					'next_slice'            => 'max_attempts_5_idempotent_payload',
 					'runtime_instantiation' => 'lazy_handler_factory_only',
 				),
+				'reconciliation_store'   => array(
+					'path'                  => 'free-library/includes/core/class-free-library-source-reconciliation-store.php',
+					'anchor'                => 'Free_Library_Source_Reconciliation_Store',
+					'table_writes'          => array( 'source_objects' ),
+					'transaction'           => 'marks_missing_under_the_source_row_lock_while_no_newer_scan_exists',
+					'runtime_instantiation' => 'lazy_handler_factory_source_service_and_rest_only',
+				),
+				'reconciliation_handler' => array(
+					'path'                  => 'free-library/includes/core/class-free-library-source-reconciliation-job-handler.php',
+					'anchor'                => 'Free_Library_Source_Reconciliation_Job_Handler',
+					'job_pair'              => 'source_reconciliation_v1',
+					'budget'                => '15_seconds_or_memory_budget_after_at_least_one_page',
+					'cursor_authority'      => 'the_state_of_the_tables',
+					'next_slice'            => 'max_attempts_5_new_run_id',
+					'files_opened'          => 'none_presence_only',
+					'runtime_instantiation' => 'lazy_handler_factory_only',
+				),
+				'file_presence'          => array(
+					'path'    => 'free-library/includes/core/class-free-library-source-file-presence.php',
+					'anchor'  => 'Free_Library_Source_File_Presence',
+					'posture' => 'present_absent_or_unreachable_following_no_link',
+				),
 				'apply_store'            => array(
 					'path'                  => 'free-library/includes/core/class-free-library-source-apply-store.php',
 					'anchor'                => 'Free_Library_Source_Apply_Store',
@@ -6678,7 +6705,7 @@ phase0_contract_inventory_assert(
 					'runtime_instantiation' => 'lazy_cli_command_and_rest_route_registration_only',
 				),
 				'runtime_instantiation'  => 'lazy_cli_rest_and_runner_trigger_composition_only',
-				'handler_registration'   => 'source_discovery_v1_source_analysis_v1_source_matching_v1_and_source_apply_v1_through_runner_trigger_handler_factories',
+				'handler_registration'   => 'source_discovery_v1_source_analysis_v1_source_matching_v1_source_apply_v1_and_source_reconciliation_v1_through_runner_trigger_handler_factories',
 				'transport_writers'      => array(),
 			),
 			'protected_scan_state'                     => array(
@@ -7418,7 +7445,7 @@ phase0_contract_inventory_assert(
 				'cron_registration'       => 'listener_registered_by_trigger_register_hooks_on_free_library_run_durable_jobs',
 				'cli_registration'        => 'free-library_jobs_work_and_status_through_the_jobs_cli_class',
 				'runtime_instantiation'   => 'lazy_inside_trigger_callback_and_cli_jobs_worker_only_when_source_schema_verified_v13',
-				'handler_registration'    => 'explicit_handler_factory_list_registers_source_discovery_analysis_matching_and_apply',
+				'handler_registration'    => 'explicit_handler_factory_list_registers_source_discovery_analysis_matching_apply_and_reconciliation',
 				'fallback_wake'           => 'ensured_once_before_first_due_claim_at_now_plus_lease_plus_30_never_removed_by_settlement',
 				'scheduling_failure'      => 'failed_arming_claims_nothing_state_unavailable_reason_scheduling_failed_and_failed_replacement_restores_old_timestamp_reporting_when_no_event_pending',
 			),
@@ -7429,7 +7456,7 @@ phase0_contract_inventory_assert(
 				'cron_hook'             => 'free_library_run_durable_jobs',
 				'advisory_lock'         => 'shared_non_blocking_mysql_named_lock_for_tick_and_cli_waiting_60_seconds_held_through_settlement_scoped_to_site_table_prefix_blog_and_database',
 				'composition'           => 'lazy_store_registry_executor_and_runner_only_when_source_schema_verified_v13',
-				'handler_factories'     => 'source_discovery_v1_source_analysis_v1_source_matching_v1_and_source_apply_v1_lazy_factories_with_lazy_enqueue_port',
+				'handler_factories'     => 'source_discovery_v1_source_analysis_v1_source_matching_v1_source_apply_v1_and_source_reconciliation_v1_lazy_factories_with_lazy_enqueue_port',
 				'wake_schedule'         => 'one_event_at_earliest_or_now_or_unavailable_retry_300_moved_earlier_or_restoring_on_failure_never_removed_by_settlement',
 				'runtime_instantiation' => 'static_registration_and_lazy_callback_composition_only',
 			),
@@ -7658,6 +7685,9 @@ $source_registry_bootstrap_files = array(
 	'class-free-library-source-analysis-job-handler.php',
 	'class-free-library-catalogue-work-matcher.php',
 	'class-free-library-source-matching-job-handler.php',
+	'class-free-library-source-reconciliation-store.php',
+	'class-free-library-source-file-presence.php',
+	'class-free-library-source-reconciliation-job-handler.php',
 	'class-free-library-source-apply-store.php',
 	'class-free-library-source-apply-job-handler.php',
 	'class-free-library-catalogue-asset-binding-contract.php',
@@ -7737,6 +7767,9 @@ phase0_contract_inventory_assert_order(
 		'class-free-library-source-analysis-job-handler.php',
 		'class-free-library-catalogue-work-matcher.php',
 		'class-free-library-source-matching-job-handler.php',
+		'class-free-library-source-reconciliation-store.php',
+		'class-free-library-source-file-presence.php',
+		'class-free-library-source-reconciliation-job-handler.php',
 		'class-free-library-source-apply-store.php',
 		'class-free-library-source-apply-job-handler.php',
 		'class-free-library-catalogue-asset-binding-contract.php',
