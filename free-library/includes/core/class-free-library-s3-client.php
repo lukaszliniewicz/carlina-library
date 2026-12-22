@@ -42,6 +42,8 @@ final class Free_Library_S3_Client {
 	const MAXIMUM_PAGE_BYTES = 8388608;
 	/** Most pages of one folder before it counts as endless. */
 	const MAXIMUM_PAGES = 1000;
+	/** Pages without a key that are passed over in search of the next one. */
+	const MAXIMUM_EMPTY_PAGES = 20;
 	/** Longest wait a server can ask for, in seconds. */
 	const MAXIMUM_RETRY_AFTER = 3600;
 	/** Wait when a busy server names none, in seconds. */
@@ -199,7 +201,11 @@ final class Free_Library_S3_Client {
 			return $page;
 		}
 		if ( 404 === $status ) {
-			return array() === $page['files'] && ! $page['truncated'] ? $this->result( 'not_found' ) : $this->found( $this->entry( $path, true ) );
+			if ( array() !== $page['files'] ) {
+				return $this->found( $this->entry( $path, true ) );
+			}
+			// Cut short before any key, it says neither that the folder is there nor that it is not.
+			return $page['truncated'] ? $this->result( 'malformed', 'truncated' ) : $this->result( 'not_found' );
 		}
 		// An account that may list is refused this one object only.
 		return 403 === $status ? $this->result( 'unreadable', 'access_denied' ) : $this->error_result( $answer, '' );
@@ -292,8 +298,9 @@ final class Free_Library_S3_Client {
 	/**
 	 * Pass one page of the files below a folder, at any depth, to a callback.
 	 *
-	 * Asked again with `next` until it is null. `next` is the last key seen
-	 * wherever there is one, so it stays good however long the caller waits.
+	 * Asked again with `next` until it is null. `next` is the last key seen, so
+	 * it stays good however long the caller waits and every page moves it on:
+	 * pages without any key are passed over here, up to a limit.
 	 *
 	 * @param string                    $path Folder.
 	 * @param callable                  $each As for list_folder(); only files are passed.
@@ -306,15 +313,24 @@ final class Free_Library_S3_Client {
 		}
 		$prefix = '' === $path ? '' : $path . '/';
 		$after  = (string) ( $from['after'] ?? '' );
-		$token  = $from['token'] ?? null;
-		if ( null !== $token ) {
+		$query  = '' === $after ? array() : array( 'start-after' => $after );
+		$token  = null;
+		for ( $empty = 0; ; $empty++ ) {
+			$page = $this->page( $prefix, false, $query, self::PAGE_KEYS );
+			if ( 'ok' !== $page['state'] ) {
+				return $page;
+			}
+			if ( array() !== $page['files'] || ! $page['truncated'] ) {
+				break;
+			}
+			if ( null === $page['token'] || $page['token'] === $token ) {
+				return $this->result( 'malformed', 'truncated' );
+			}
+			if ( self::MAXIMUM_EMPTY_PAGES === $empty ) {
+				return $this->result( 'malformed', 'endless' );
+			}
+			$token = $page['token'];
 			$query = array( 'continuation-token' => $token );
-		} else {
-			$query = '' === $after ? array() : array( 'start-after' => $after );
-		}
-		$page = $this->page( $prefix, false, $query, self::PAGE_KEYS );
-		if ( 'ok' !== $page['state'] ) {
-			return $page;
 		}
 		// Judged as a whole first: a key out of order would make `next` skip others.
 		$last = $after;
@@ -323,16 +339,6 @@ final class Free_Library_S3_Client {
 				return $this->result( 'malformed', 'unordered' );
 			}
 			$last = $item['key'];
-		}
-		$next = null;
-		if ( $page['truncated'] ) {
-			if ( array() !== $page['files'] ) {
-				$next = array( 'after' => $last );
-			} elseif ( null !== $page['token'] && $page['token'] !== $token ) {
-				$next = array( 'token' => $page['token'] ) + ( '' === $after ? array() : array( 'after' => $after ) );
-			} else {
-				return $this->result( 'malformed', 'truncated' );
-			}
 		}
 		$entries = 0;
 		$odd     = 0;
@@ -353,7 +359,7 @@ final class Free_Library_S3_Client {
 			'state'   => 'ok',
 			'entries' => $entries,
 			'odd'     => $odd,
-			'next'    => $next,
+			'next'    => $page['truncated'] ? array( 'after' => $last ) : null,
 		);
 	}
 
@@ -423,7 +429,8 @@ final class Free_Library_S3_Client {
 	/**
 	 * Find out what a scan of this bucket can rely on.
 	 *
-	 * `ranges` and `conditional` are null when no file was found to try them on.
+	 * `ranges` and `conditional` are null when there was no file to try them on:
+	 * none was found, or those found are archived.
 	 *
 	 * @return array<string,mixed> `{state: ok, file_ids, folder_etags, mount_types, ranges, conditional}`.
 	 */
@@ -626,6 +633,9 @@ final class Free_Library_S3_Client {
 					$files[] = $fields;
 				} elseif ( 'CommonPrefixes' === $node->localName ) {
 					$prefixes[] = $fields;
+				} elseif ( isset( $top[ $node->localName ] ) ) {
+					// Two answers to one question, such as whether the list goes on.
+					return null;
 				} else {
 					$top[ $node->localName ] = trim( $node->textContent );
 				}
@@ -644,6 +654,10 @@ final class Free_Library_S3_Client {
 		// Without this the end of the list would be a guess.
 		$truncated = $top['IsTruncated'] ?? '';
 		if ( 'true' !== $truncated && 'false' !== $truncated ) {
+			return null;
+		}
+		// More announced than sent. Some servers leave the prefixes out of the count, so fewer says nothing.
+		if ( (int) ( $top['KeyCount'] ?? 0 ) > count( $files ) + count( $prefixes ) ) {
 			return null;
 		}
 		// A server that did not encode says nothing about it.

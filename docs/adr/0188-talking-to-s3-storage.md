@@ -23,7 +23,7 @@ string of bytes. Nothing calls this layer yet; the source type, the scan and the
    is no file.
 4. **Listings** are read whole or not at all, with no document type declaration. The end is only where the server says
    `IsTruncated` false. Below a prefix, `list_page` gives one page and goes on after the last key, so nothing expires
-   between pages; a continuation token is used only for a page that holds no key. Keys that are not in byte order, as
+   between pages; a continuation token is used only to pass over pages that hold no key, 20 at most. Keys that are not in byte order, as
    the protocol has them, are refused: going on after the last one would skip others. One level, for choosing a folder,
    follows tokens.
 5. **Folders** exist while a key lies below them. `stat` of a folder is a HEAD that finds nothing and a listing that

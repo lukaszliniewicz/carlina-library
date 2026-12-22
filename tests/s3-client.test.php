@@ -171,19 +171,22 @@ foreach ( array( $folder( '', $gone )[0], $page( '', null, $gone )[0], $gone->st
 
 // Listing: what must not end early or be taken for the whole.
 foreach ( array(
-	'cut'       => 'truncated',
-	'unsorted'  => 'unordered',
-	'unsaid'    => 'bad_listing',
-	'keyless'   => 'bad_listing',
-	'entity'    => 'bad_listing',
-	'broken'    => 'bad_listing',
-	'html'      => 'bad_listing',
-	'unclosed'  => 'bad_listing',
-	'no-key'    => 'status_404',
-	'other-xml' => 'bad_listing',
-	'outside'   => 'prefix_ignored',
-	'redirect'  => 'status_302',
-	'lost'      => 'status_404',
+	'cut'             => 'truncated',
+	'unsorted'        => 'unordered',
+	'unsaid'          => 'bad_listing',
+	'keyless'         => 'bad_listing',
+	'said-twice'      => 'bad_listing',
+	'fewer-than-said' => 'bad_listing',
+	'none-but-said'   => 'bad_listing',
+	'entity'          => 'bad_listing',
+	'broken'          => 'bad_listing',
+	'html'            => 'bad_listing',
+	'unclosed'        => 'bad_listing',
+	'no-key'          => 'status_404',
+	'other-xml'       => 'bad_listing',
+	'outside'         => 'prefix_ignored',
+	'redirect'        => 'status_302',
+	'lost'            => 'status_404',
 ) as $path => $reason ) {
 	foreach ( array( $page( $path ), $folder( $path ) ) as $answer ) {
 		connector_same( array( 'state' => 'malformed', 'reason' => $reason ), $answer[0], 'Listing ' . $path );
@@ -209,13 +212,24 @@ connector_same( 'unordered', $folder( 'same-page' )[0]['reason'], 'A page that r
 $first = $page( 'same-page' );
 connector_same( array( 'after' => 'same-page/a' ), $first[0]['next'], 'The last key is what the next page starts after.' );
 connector_same( 'unordered', $page( 'same-page', $first[0]['next'] )[0]['reason'], 'A server that does not start there is found out.' );
-connector_same( 'truncated', $page( 'same-token', array( 'token' => 'again' ) )[0]['reason'], 'No key and the same token: nothing to go on from.' );
+$before = substr_count( $logged(), 'prefix=same-token' );
+connector_same( 'truncated', $page( 'same-token' )[0]['reason'], 'No key and the same token: nothing to go on from.' );
+connector_same( 2, substr_count( $logged(), 'prefix=same-token' ) - $before, 'Which is seen at once too.' );
+foreach ( array( 'in-circles', 'endless' ) as $path ) {
+	$before = substr_count( $logged(), 'prefix=' . $path );
+	connector_same( 'endless', $page( $path )[0]['reason'], 'Empty pages that lead nowhere: ' . $path );
+	connector_same( 21, substr_count( $logged(), 'prefix=' . $path ) - $before, 'After twenty of them: ' . $path );
+}
 $first = $page( 'no-token' );
 connector_same( array( 'after' => 'no-token/a' ), $first[0]['next'], 'No token is needed where there is a key.' );
 connector_same( array( 'no-token/b' ), array_column( $page( 'no-token', $first[0]['next'] )[1], 'path' ), 'And the list goes on.' );
-$first = $page( 'token-only' );
-connector_same( array( 'token' => 'go+on=' ), $first[0]['next'], 'An empty page goes on by its token.' );
-connector_same( array( 'token-only/a' ), array_column( $page( 'token-only', $first[0]['next'] )[1], 'path' ), 'With it the list goes on.' );
+foreach ( array( 'token-only', 'late' ) as $path ) {
+	$first = $page( $path );
+	connector_same( array( $path . '/a' ), array_column( $first[1], 'path' ), 'An empty page is passed over by its token: ' . $path );
+	connector_same( null, $first[0]['next'], 'To the end of the list: ' . $path );
+}
+connector_same( array( 'prefixes-not-counted/a', 'prefixes-not-counted/sub' ), array_column( $folder( 'prefixes-not-counted' )[1], 'path' ), 'A server that counts only the files is believed.' );
+connector_same( array( 'state' => 'malformed', 'reason' => 'truncated' ), $client->stat( 'cut' ), 'A list cut short before any key does not make a folder.' );
 connector_same( array( 'unencoded/a+b%20' ), array_column( $page( 'unencoded' )[1], 'path' ), 'Keys are decoded only when the server says it encoded them.' );
 
 // 2,500 keys in three pages.

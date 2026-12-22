@@ -123,6 +123,20 @@ if ( 'GET' === $method && isset( $query['list-type'] ) ) {
 			return $result( $item( $prefix . ( isset( $query['start-after'] ) ? 'b' : 'a' ), 1 ), isset( $query['start-after'] ) ? 'false' : 'true' );
 		case 'token-only':
 			return isset( $query['continuation-token'] ) ? $result( $item( $prefix . 'a', 1 ) ) : $result( '', 'true', 'go+on=' );
+		case 'late':
+			return isset( $query['continuation-token'] ) && 'p3' === $query['continuation-token']
+				? $result( $item( $prefix . 'a', 1 ) )
+				: $result( '', 'true', 'p' . ( (int) substr( $query['continuation-token'] ?? 'p0', 1 ) + 1 ) );
+		case 'in-circles':
+			return $result( '', 'true', 'A' === ( $query['continuation-token'] ?? '' ) ? 'B' : 'A' );
+		case 'said-twice':
+			return $result( '<IsTruncated>true</IsTruncated>' . $item( $prefix . 'a', 1 ) );
+		case 'fewer-than-said':
+			return $result( '<KeyCount>2</KeyCount>' . $item( $prefix . 'a', 1 ) );
+		case 'none-but-said':
+			return $result( '<KeyCount>1</KeyCount>' );
+		case 'prefixes-not-counted':
+			return $result( '<KeyCount>1</KeyCount>' . $item( $prefix . 'a', 1 ) . '<CommonPrefixes><Prefix>' . $prefix . 'sub/</Prefix></CommonPrefixes>' );
 		case 'same-token':
 			return $result( '', 'true', 'again' );
 		case 'endless':
