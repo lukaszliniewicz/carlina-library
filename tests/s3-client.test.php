@@ -178,6 +178,8 @@ foreach ( array(
 	'entity'    => 'bad_listing',
 	'broken'    => 'bad_listing',
 	'html'      => 'bad_listing',
+	'unclosed'  => 'bad_listing',
+	'no-key'    => 'status_404',
 	'other-xml' => 'bad_listing',
 	'outside'   => 'prefix_ignored',
 	'redirect'  => 'status_302',
@@ -198,7 +200,9 @@ connector_same( array( 'state' => 'no_bucket' ), $folder( 'gone' )[0], 'NoSuchBu
 connector_same( 'bad_listing', $page( 'grouped' )[0]['reason'], 'Folders where none were asked for would hide files.' );
 connector_same( 'delimiter_ignored', $folder( 'flat' )[0]['reason'], 'And files of a deeper level where one level was asked for.' );
 connector_same( 'truncated', $folder( 'no-token' )[0]['reason'], 'One level goes on only with a token.' );
+$before = substr_count( $logged(), 'prefix=same-token' );
 connector_same( 'endless', $folder( 'same-token' )[0]['reason'], 'The same token again.' );
+connector_same( 2, substr_count( $logged(), 'prefix=same-token' ) - $before, 'Which ends it at once.' );
 connector_same( 'endless', $folder( 'endless' )[0]['reason'], 'Pages without end.' );
 connector_same( 'unordered', $folder( 'same-page' )[0]['reason'], 'A page that repeats.' );
 $first = $page( 'same-page' );

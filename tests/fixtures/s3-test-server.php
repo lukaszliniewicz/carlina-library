@@ -151,6 +151,11 @@ if ( 'GET' === $method && isset( $query['list-type'] ) ) {
 		case 'broken':
 			echo '<?xml version="1.0"?><ListBucketResult><IsTruncated>false</IsTruncated>' . $item( 'broken/a', 1 ) . '<Contents><Key>bro';
 			return true;
+		case 'unclosed':
+			echo '<?xml version="1.0"?><ListBucketResult><IsTruncated>false</IsTruncated>' . $item( 'unclosed/a', 1 ) . "\n<!-- ";
+			return true;
+		case 'no-key':
+			return s3_error( 404, 'NoSuchKey' );
 		case 'html':
 			echo '<html><body>Sign in</body></html>';
 			return true;
