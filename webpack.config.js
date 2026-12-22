@@ -1,7 +1,6 @@
 const defaultConfig = require('@wordpress/scripts/config/webpack.config');
 const CopyWebpackPlugin = require('copy-webpack-plugin');
 const path = require('path');
-const NeutralizePdfjsBuildPathPlugin = require('./scripts/neutralize-pdfjs-build-path-plugin.cjs');
 
 const pdfjsDistPath = path.dirname(require.resolve('pdfjs-dist/package.json'));
 const pdfjsWasmPath = path.join(pdfjsDistPath, 'wasm');
@@ -17,10 +16,8 @@ module.exports = {
         ...defaultConfig.output,
         path: path.resolve(process.cwd(), 'free-library/build'),
         filename: '[name].js',
-        // wp-scripts hashes lazy chunks with [chunkhash], computed before the pdfjs build-path
-        // plugin rewrites the absolute folder it finds in that chunk, so the ?ver= value, and with
-        // it index.js, changed with the folder a build ran in. [contenthash] is recomputed from
-        // the emitted bytes (optimization.realContentHash), so it depends on content alone.
+        // [contenthash] is recomputed from the emitted bytes (optimization.realContentHash), so the
+        // ?ver= value depends on content alone. wp-scripts would use [chunkhash].
         chunkFilename: '[name].js?ver=[contenthash]',
     },
     module: {
@@ -34,6 +31,11 @@ module.exports = {
                 },
             },
             ...defaultConfig.module.rules,
+            // Last: webpack names modules after the position of their rule, and chunks after the modules.
+            {
+                test: /pdfjs-dist[\\/]build[\\/]pdf\.mjs$/,
+                loader: path.resolve(__dirname, 'scripts', 'pdfjs-build-path-loader.cjs'),
+            },
         ],
     },
     // Catalogue cards, native image pickers and their interaction helpers are
@@ -125,7 +127,6 @@ module.exports = {
                 },
             ],
         }),
-        new NeutralizePdfjsBuildPathPlugin(),
     ],
     // Force React to use the global WordPress variable
     externals: {
