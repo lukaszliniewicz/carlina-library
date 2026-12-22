@@ -64,6 +64,11 @@ if ( 'large' === $name ) {
 	}
 	return true;
 }
+if ( 'gzip' === $name || 'broken-gzip' === $name ) {
+	header( 'Content-Encoding: gzip' );
+	echo 'gzip' === $name ? gzencode( 'hello' ) : substr( gzencode( str_repeat( 'hello', 9999 ) ), 0, 40 ) . 'not gzip';
+	return true;
+}
 if ( 'echo' === $name ) {
 	header( 'Set-Cookie: session=1' );
 	header( 'X-Mixed-Case: yes' );

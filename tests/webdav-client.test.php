@@ -133,6 +133,16 @@ connector_same(
 	'The probe finds a file one folder down and tries it.'
 );
 
+$deaf = new class( $http ) implements Free_Library_Source_HTTP_Port {
+	public function __construct( private Free_Library_Source_HTTP_Port $http ) {}
+	public function request( string $method, string $url, array $options = array() ): array {
+		unset( $options['headers']['If-Match'] );
+		return $this->http->request( $method, $url, $options );
+	}
+};
+$probe = ( new Free_Library_WebDAV_Client( 'http://127.0.0.1:' . $port . '/dav/files/u/', 'u', 'secret', $deaf ) )->probe();
+connector_same( array( true, false ), array( $probe['ranges'], $probe['conditional'] ), 'A server that ignores If-Match conditions nothing.' );
+
 // 20,000 entries in flat memory.
 $count  = 0;
 $memory = static function (): int {

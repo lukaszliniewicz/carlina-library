@@ -185,7 +185,7 @@ final class Free_Library_WebDAV_Client {
 				return $this->transport_failure( $answer );
 			}
 			if ( 412 === $answer['status'] || 416 === $answer['status'] ) {
-				return $this->result( 'changed' );
+				return $this->result( 'changed', 412 === $answer['status'] ? 'precondition' : 'range' );
 			}
 			if ( 200 === $answer['status'] ) {
 				return $this->result( 'malformed', 'range_ignored' );
@@ -198,7 +198,7 @@ final class Free_Library_WebDAV_Client {
 				return $this->result( 'malformed', 'no_etag' );
 			}
 			if ( $sent !== $etag ) {
-				return $this->result( 'changed' );
+				return $this->result( 'changed', 'etag' );
 			}
 			$got = $asked;
 			if ( 1 !== preg_match( '/\Abytes (\d+)-(\d+)\/(\d+|\*)\z/', $answer['headers']['content-range'] ?? '', $range ) || (string) $offset !== $range[1] ) {
@@ -301,8 +301,9 @@ final class Free_Library_WebDAV_Client {
 				}
 			}
 			$ranges = 'ok' === $read['state'];
-			// A server whose GET disagrees with its own PROPFIND tag can condition nothing.
-			$conditional = 'changed' !== $read['state'] && 'changed' === $wrong['state'];
+			// A server that sends the file all the same has not looked at the condition, and one
+			// whose GET disagrees with its own PROPFIND tag can condition nothing.
+			$conditional = 'changed' !== $read['state'] && 'precondition' === ( $wrong['reason'] ?? null );
 			break;
 		}
 

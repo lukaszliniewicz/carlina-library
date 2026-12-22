@@ -194,7 +194,8 @@ final class Free_Library_Source_HTTP implements Free_Library_Source_HTTP_Port {
 			CURLOPT_FOLLOWLOCATION   => false,
 			CURLOPT_SSL_VERIFYPEER   => true,
 			CURLOPT_SSL_VERIFYHOST   => 2,
-			CURLOPT_ENCODING         => 'identity',
+			// Nothing is decoded: after a decoding error WordPress would send the request again.
+			CURLOPT_ENCODING         => null,
 			CURLOPT_NOPROGRESS       => false,
 			CURLOPT_XFERINFOFUNCTION => static function ( $handle ) use ( $inspect, $state ): int {
 				$inspect( $handle );

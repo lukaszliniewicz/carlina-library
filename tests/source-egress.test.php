@@ -28,7 +28,7 @@ connector_same( 0, $lookup, 'A URL that is refused is not looked up.' );
 
 connector_same( 'unresolved', $verdict( 'https://nowhere.example/' ), 'A name without addresses is refused.' );
 
-foreach ( array( '10.0.0.1', '172.16.0.1', '192.168.1.1', '127.0.0.1', '0.0.0.0', '100.64.0.1', '224.0.0.1', '240.0.0.1', '198.18.0.1', '::1', '::', 'fc00::1', 'ff02::1', '::ffff:8.8.8.8', '64:ff9b::808:808', '2002:808:808::1', 'not an address' ) as $address ) {
+foreach ( array( '10.0.0.1', '172.16.0.1', '192.168.1.1', '127.0.0.1', '0.0.0.0', '100.64.0.1', '224.0.0.1', '240.0.0.1', '198.18.0.1', '::1', '::', 'fc00::1', 'fec0::1', 'ff02::1', '::ffff:8.8.8.8', '64:ff9b::808:808', '2002:808:808::1', 'not an address' ) as $address ) {
 	$dns['bad.example'] = array( '93.184.216.34', $address );
 	connector_same( 'private_address', $verdict( 'https://bad.example/' ), 'One such address refuses the name: ' . $address );
 }

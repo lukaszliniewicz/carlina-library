@@ -60,6 +60,11 @@ connector_same( array( 'answered', 200 ), array( $answer['state'], $answer['stat
 clearstatcache();
 connector_same( 0, filesize( $file ), 'Its body is not received.' );
 
+$logged = static fn(): string => (string) file_get_contents( $log );
+$before = strlen( $logged() );
+connector_same( "\x1f\x8b", substr( $http->request( 'GET', $base . 'gzip' )['body'], 0, 2 ), 'A compressed body nobody asked for is passed on as it is.' );
+connector_same( 'not gzip', substr( $http->request( 'GET', $base . 'broken-gzip' )['body'], -8 ), 'A broken one too.' );
+connector_same( 2, substr_count( substr( $logged(), $before ), 'gzip' ), 'And neither is asked for twice.' );
 $answer = $http->request( 'GET', $base . 'echo', array( 'to_file' => $file ) );
 connector_same( array( $file, 'hello' ), array( $answer['file'], file_get_contents( $file ) ), 'The body can go to a file.' );
 
