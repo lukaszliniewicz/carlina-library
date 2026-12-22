@@ -17,12 +17,13 @@ import {
     type Answers,
     type Audience,
     type Kind,
+    type SettledAnswers,
     type SourceKind,
 } from './answers';
 import { inputClass, Option, Options } from './fields';
 
 interface QuestionProps {
-    answers: Answers;
+    answers: SettledAnswers;
     presets: PresetSchema;
     change: (answers: Partial<Answers>) => void;
 }

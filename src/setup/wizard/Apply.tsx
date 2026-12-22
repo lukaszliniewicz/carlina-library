@@ -14,14 +14,14 @@ import {
     audienceWords,
     kindWords,
     roleWords,
-    type Answers,
+    type SettledAnswers,
     type Step,
 } from './answers';
 import { canFinish, CHANGES, type Change, type Progress } from './changes';
 import { stepName } from './stepNames';
 
 interface Props {
-    answers: Answers;
+    answers: SettledAnswers;
     presets: PresetSchema;
     pages: CataloguePageCandidates | null;
     candidates: RoleCapabilityCandidates | null;

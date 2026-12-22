@@ -21,7 +21,8 @@ export interface Answers {
     name: string;
     summary: string;
     sources: SourceKind[];
-    page: PageAnswer;
+    /** Null until somebody chose. */
+    page: PageAnswer | null;
     /** Role by assignment, as the server names them. What nobody chose is not here. */
     roles: Record<string, string>;
 }
@@ -35,7 +36,7 @@ export const noAnswers = (): Answers => ({
     name: '',
     summary: '',
     sources: [],
-    page: { kind: 'create_new' },
+    page: null,
     roles: {},
 });
 
@@ -80,13 +81,24 @@ export const audienceFrom = (catalogue: unknown, access: unknown): Audience | nu
 export const audienceOf = (answers: Answers, presets: PresetSchema): Audience | null =>
     fixedAudience(presetOf(presets, answers.kind)) ?? answers.audience;
 
-/** The answers as this site can carry them out: a role it offers for each assignment, and a page that is there. */
+export interface SettledAnswers extends Answers {
+    page: PageAnswer;
+}
+
+/**
+ * The answers as this site can carry them out: a role it offers for each assignment, and a page that is there. Where
+ * nobody chose, the role the server suggests, and the page that shows the catalogue already.
+ */
 export function settled(
     answers: Answers,
     candidates: RoleCapabilityCandidates | null,
     pages: CataloguePageCandidates | null,
-): Answers {
+): SettledAnswers {
     const { page } = answers;
+    const candidate = pages?.candidates[0];
+    const kept =
+        page?.kind === 'create_new' ||
+        (page && (!pages || pages.candidates.some((each) => each.page_id === page.page_id)));
     return {
         ...answers,
         roles: Object.fromEntries(
@@ -96,12 +108,11 @@ export function settled(
                 return [each.assignment_key, (offered ? chosen : each.suggested_role_slug) ?? ''];
             }),
         ),
-        page:
-            page.kind === 'use_existing' &&
-            pages &&
-            !pages.candidates.some((each) => each.page_id === page.page_id)
-                ? { kind: 'create_new' }
-                : page,
+        page: kept
+            ? page
+            : candidate
+              ? { kind: 'use_existing', page_id: candidate.page_id }
+              : { kind: 'create_new' },
     };
 }
 
@@ -223,7 +234,9 @@ export function readAnswers(): { answers: Answers; step: Step } | null {
                 page:
                     typeof pageId === 'number' && Number.isSafeInteger(pageId) && pageId > 0
                         ? { kind: 'use_existing', page_id: pageId }
-                        : { kind: 'create_new' },
+                        : isRecord(page) && page.kind === 'create_new'
+                          ? { kind: 'create_new' }
+                          : null,
                 roles: isRecord(roles)
                     ? Object.fromEntries(
                           Object.entries(roles).filter(

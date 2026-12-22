@@ -35,6 +35,10 @@ const ROLES = [
     { role_slug: 'editor', role_name: 'Editor' },
     { role_slug: 'subscriber', role_name: 'Subscriber' },
 ];
+const PAGES = [
+    { page_id: 12, title: 'Reading room' },
+    { page_id: 15, title: 'Shelves' },
+];
 const TEMPLATES: Record<string, [string, string][]> = {
     personal_vault: [['owner', 'administrator']],
     private_circle: [
@@ -107,6 +111,8 @@ class Site {
     roles: unknown = 'as they were';
     page: unknown = 'none';
     calls: string[] = [];
+    /** Pages that show the catalogue already. */
+    pages: { page_id: number; title: string }[] = [];
     /** Thrown by the call of this name, once. */
     fail: { call: string; error: Error } | null = null;
     private token = '';
@@ -180,10 +186,7 @@ class Site {
             }),
             getCataloguePageCandidates: async () => ({
                 schema_version: 1,
-                candidates: [
-                    { page_id: 12, title: 'Reading room' },
-                    { page_id: 15, title: 'Shelves' },
-                ],
+                candidates: this.pages,
                 truncated: false,
             }),
             getRoleCapabilityCandidates: async (id) => ({
@@ -634,8 +637,15 @@ test('two groups cannot have one role', async () => {
 });
 
 test('everything is taken back in the reverse order, and can then be applied again with other answers', async () => {
+    site.pages = PAGES;
     await open();
     await answerAll();
+    // The page that shows the catalogue already is taken unless somebody wants a new one.
+    expect(host.textContent).toContain('Reading room');
+    await press('Change: Catalogue page');
+    await pick('Create a new page');
+    await press('Continue');
+    await press('Continue');
     for (const label of APPLY) await press(label);
     expect(buttons().some((each) => each.textContent === 'Change')).toBe(false);
     site.calls = [];
@@ -730,7 +740,34 @@ test('going back to the first library type keeps its roles filled', async () => 
     expect(host.textContent).toContain('Who looks after the catalogue: Editor');
 });
 
+test('a library that was set up before starts from what it is', async () => {
+    site.pages = PAGES;
+    site.state = {
+        ...site.state,
+        revision: 3,
+        installation: {
+            setup_status: 'configured',
+            compatibility_profile: 'neutral',
+            identity: { kind: 'organization', name: 'Before', slug: 'before' },
+        },
+    };
+    site.presentation = { catalogue_name: 'Before', catalogue_summary: 'As it was.' };
+    await open();
+    await pick('For an organisation');
+    for (let left = 6; left > 0; left -= 1) await press('Continue');
+    expect(title()).toBe('Check and apply');
+    expect(host.textContent).toContain(
+        'Anyone can find the books, and people who sign in read them',
+    );
+    expect(host.textContent).toContain('As it was.');
+    // Its own page is kept, and what is right already is not applied again.
+    expect(host.textContent).toContain('Reading room');
+    expect(offered()).toEqual([APPLY[1]]);
+    expect(site.calls).toEqual([]);
+});
+
 test('a page that is gone is not chosen any more', async () => {
+    site.pages = PAGES;
     await open();
     await answerAll();
     await press('Change: Catalogue page');
@@ -739,8 +776,7 @@ test('a page that is gone is not chosen any more', async () => {
     const kept = window.sessionStorage.getItem('free-library-guided-setup')!;
     window.sessionStorage.setItem('free-library-guided-setup', kept.replace('15', '99'));
     await reopen();
-    expect(host.querySelector<HTMLInputElement>('input[type="radio"]')?.checked).toBe(true);
-    expect(host.querySelector('select')).toBeNull();
+    expect(host.querySelector('select')?.value).toBe('12');
 });
 
 test('roles that did not load can be asked for again, without losing an answer', async () => {

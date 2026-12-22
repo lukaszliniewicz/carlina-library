@@ -18,7 +18,14 @@ import {
     type SetupApiClient,
     type SetupState,
 } from '../types';
-import { audienceOf, EXPOSURE, fixedAudience, presetOf, type Answers } from './answers';
+import {
+    audienceOf,
+    EXPOSURE,
+    fixedAudience,
+    presetOf,
+    type Answers,
+    type SettledAnswers,
+} from './answers';
 
 export interface Snapshot {
     state: SetupState;
@@ -196,7 +203,7 @@ export async function applyChange(
     client: SetupApiClient,
     change: Change,
     snapshot: Snapshot,
-    answers: Answers,
+    answers: SettledAnswers,
     presets: PresetSchema,
 ): Promise<Partial<Answers>> {
     const { state, presentation, operation } = snapshot;

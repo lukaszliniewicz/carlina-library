@@ -149,7 +149,15 @@ export function GuidedSetup({
         const [snapshot, presets] = await Promise.all([readSnapshot(client), client.getPresets()]);
         if (!isCurrent()) return;
         setServer({ snapshot, presets });
-        const { operation, presentation } = snapshot;
+        const { operation, presentation, state } = snapshot;
+        // A library that was set up before starts from what it is.
+        if (state.installation.setup_status === 'configured')
+            setAnswers((before) => ({
+                ...before,
+                name: before.name || (presentation.presentation?.catalogue_name ?? ''),
+                summary: before.summary || (presentation.presentation?.catalogue_summary ?? ''),
+                audience: before.audience ?? audienceFrom(catalogueNow, accessNow),
+            }));
         // Begun in another tab or browser: what was applied there is known from the server.
         const began = operation && KINDS.find((kind) => kind === operation.preset_id);
         if (began && progressOf(snapshot, { ...noAnswers(), kind: began }, presets).applied) {
