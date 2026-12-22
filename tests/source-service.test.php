@@ -120,6 +120,8 @@ $by_name = array_column($level['folders'], null, 'name');
 source_service_assert(true === $by_name['Books']['has_children'] && false === $by_name['Music']['has_children'] && true === $by_name['Holder']['has_children'] && null === $by_name['Music']['blocked'], 'has_children must say whether there is a subfolder.');
 source_service_assert(array('reason' => 'contains_source', 'label' => 'Inner books') === $by_name['Holder']['blocked'], 'A folder above a source is blocked.');
 source_service_assert(array('reason' => 'nextcloud_data', 'label' => null) === $by_name['Cloud']['blocked'], 'A Nextcloud data directory is blocked.');
+$cloud = $service->folders('library', 'Cloud');
+source_service_assert(false === $by_name['Cloud']['has_children'] && array() === $cloud['folders'] && 'nextcloud_data' === $cloud['blocked']['reason'], 'And nothing in it is listed.');
 $holder = $service->folders('library', 'Holder');
 source_service_assert('Holder' === $holder['folder'] && null === $holder['parent'] && array('reason' => 'is_source', 'label' => 'Inner books') === $holder['folders'][0]['blocked'] && 'Holder/inner' === $holder['folders'][0]['folder'], 'The source folder itself is blocked as a source.');
 $below = $service->folders('library', 'Holder/inner');
@@ -173,8 +175,19 @@ source_service_assert(
     'The entry must hold what the screen needs: ' . json_encode($entry)
 );
 source_service_assert(array($entry) === $service->sources()['sources'], 'sources() lists the same entry.');
+$kept = $scans->sessions;
+for ($i = 0; $i < 12; ++$i) {
+    $scans->add($inner, 'failed');
+}
+source_service_assert($entry['last_scan'] === $service->source($inner)['source']['last_scan'], 'The last scan that ended is found behind a dozen that failed.');
+$scans->sessions = $kept;
 $analysis->counts[$inner] = array('waiting' => 5, 'analysed' => 1, 'unsupported' => 0, 'failed' => 0);
 source_service_assert($is('failed', null, 'stalled') === $activity(), 'Waiting files without a job are stalled.');
+$analysis->once = $analysis->counts;
+$left = $analysis->counts[$inner];
+$analysis->counts[$inner]['waiting'] = 0;
+source_service_assert($is('idle') === $activity(), 'Files that were read while the state was put together are not stalled.');
+$analysis->counts[$inner] = $left;
 $jobs->pending['source_analysis|' . $inner] = true;
 source_service_assert($is('analysing') === $activity(), 'Waiting files with a job are being analysed.');
 $jobs->pending = array('source_discovery|' . $inner => true);

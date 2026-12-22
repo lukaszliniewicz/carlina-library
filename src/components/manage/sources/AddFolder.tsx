@@ -7,7 +7,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import Icon from '../../Icon';
 import { LoadingStatus } from '../../ui/LoadingStatus';
 import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../../ui/buttonStyles';
-import type { FolderAnswer, SourcesAnswer, SourcesClient } from './sourcesClient';
+import type { FolderAnswer, Source, SourcesAnswer, SourcesClient } from './sourcesClient';
 import { blockedSentence, errorSentence } from './sourceWords';
 
 interface Place {
@@ -18,7 +18,7 @@ interface Place {
 interface Props {
     client: SourcesClient;
     roots: SourcesAnswer['roots'];
-    onAdded: (sourceId: string) => void;
+    onAdded: (source: Source) => void;
     onCancel: () => void;
 }
 
@@ -85,8 +85,7 @@ export function AddFolder({ client, roots, onAdded, onCancel }: Props) {
         setSaving(true);
         setError('');
         try {
-            const source = await client.add(place.alias, place.folder, shownName.trim());
-            onAdded(source.source_id);
+            onAdded(await client.add(place.alias, place.folder, shownName.trim()));
         } catch (reason) {
             setError(errorSentence(reason));
             setSaving(false);

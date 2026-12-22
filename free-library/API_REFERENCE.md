@@ -855,7 +855,8 @@ Server folders the library reads. Answers name a folder by its root alias and ne
 - `POST /sources` takes `{ alias, folder, label }`; leave `folder` out for the whole root. It and the four actions answer with the source.
 - `POST /sources/setup` takes `{ "confirm": true }`, creates or upgrades the source tables and answers like `GET /sources`.
 - `GET /sources/folders?alias=&folder=` answers `{ alias, folder, blocked, parent, folders: [ { name, folder, has_children, blocked } ], more }`, one level, at most 500 folders. `blocked` is `null` or `{ reason, label }` with `reason` `is_source`, `contains_source`, `inside_source` or `nextcloud_data`.
-- Errors carry a `source_` code with status 400, 403, 404, 409 or 503.
+- Pausing starts no further work. A step that is running, a few seconds of reading files, still finishes.
+- Errors carry a `source_` code with status 400, 403, 404, 409 or 503. Someone who is signed out gets `rest_not_logged_in` (401), and someone without the right `rest_forbidden` (403).
 
 ### Bibliography and document resource
 

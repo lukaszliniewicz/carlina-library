@@ -6662,8 +6662,8 @@ msgstr ""
 #: src/components/ItemForm.tsx:753
 #: src/components/ItemView.tsx:209
 #: src/components/manage/AuthorManager.tsx:244
-#: src/components/manage/sources/AddFolder.tsx:234
-#: src/components/manage/SourcesManager.tsx:244
+#: src/components/manage/sources/AddFolder.tsx:233
+#: src/components/manage/SourcesManager.tsx:247
 #: src/components/modals/ArticleSearchModal.tsx:117
 #: src/components/modals/BookSearchModal.tsx:197
 #: src/components/modals/EditItemAuthorNameModal.tsx:108
@@ -7121,7 +7121,7 @@ msgstr ""
 #: src/components/manage/CategoryManager.tsx:171
 #: src/components/manage/CollectionManager.tsx:294
 #: src/components/manage/EditTypeModal.tsx:979
-#: src/components/manage/sources/AddFolder.tsx:288
+#: src/components/manage/sources/AddFolder.tsx:287
 #: src/components/manage/TypeManager.tsx:147
 #: src/components/manage/useModerationQueue.ts:131
 #: src/components/modals/EditAuthorModal.tsx:668
@@ -9564,8 +9564,8 @@ msgid "Skip to content"
 msgstr ""
 
 #: src/components/Manage.tsx:48
-#: src/components/manage/SourcesManager.tsx:274
-#: src/components/manage/SourcesManager.tsx:305
+#: src/components/manage/SourcesManager.tsx:277
+#: src/components/manage/SourcesManager.tsx:308
 msgid "Sources"
 msgstr ""
 
@@ -9626,7 +9626,7 @@ msgstr ""
 
 #: src/components/manage/AuthorManager.tsx:264
 #: src/components/manage/EditTypeModal.tsx:304
-#: src/components/manage/sources/AddFolder.tsx:258
+#: src/components/manage/sources/AddFolder.tsx:257
 #: src/components/manage/TypeManager.tsx:311
 #: src/components/my-library/CreateCollectionDialog.tsx:76
 #: src/components/toc/VersionTocEditor.tsx:473
@@ -12343,50 +12343,50 @@ msgid_plural "Published. %d passages were changed meanwhile and need your decisi
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/AddFolder.tsx:104
-#: src/components/manage/SourcesManager.tsx:315
+#: src/components/manage/sources/AddFolder.tsx:103
+#: src/components/manage/SourcesManager.tsx:318
 msgid "Add a folder"
 msgstr ""
 
-#: src/components/manage/sources/AddFolder.tsx:107
+#: src/components/manage/sources/AddFolder.tsx:106
 msgid "Open the folder that holds your books, with everything below it. The Library reads the files where they are and changes nothing in the folder."
 msgstr ""
 
-#: src/components/manage/sources/AddFolder.tsx:115
+#: src/components/manage/sources/AddFolder.tsx:114
 msgid "Folders above"
 msgstr ""
 
-#: src/components/manage/sources/AddFolder.tsx:124
+#: src/components/manage/sources/AddFolder.tsx:123
 msgid "All folders"
 msgstr ""
 
-#: src/components/manage/sources/AddFolder.tsx:170
+#: src/components/manage/sources/AddFolder.tsx:169
 msgid "Cannot be opened now"
 msgstr ""
 
-#: src/components/manage/sources/AddFolder.tsx:181
+#: src/components/manage/sources/AddFolder.tsx:180
 msgid "Opening the folder…"
 msgstr ""
 
-#: src/components/manage/sources/AddFolder.tsx:186
+#: src/components/manage/sources/AddFolder.tsx:185
 msgid "No folders inside this one."
 msgstr ""
 
-#: src/components/manage/sources/AddFolder.tsx:221
+#: src/components/manage/sources/AddFolder.tsx:220
 msgid "Only the first 500 folders are shown."
 msgstr ""
 
 #. translators: 1: folder name, 2: a sentence with the reason.
-#: src/components/manage/sources/AddFolder.tsx:243
+#: src/components/manage/sources/AddFolder.tsx:242
 #, js-format
 msgid "%1$s cannot be added. %2$s"
 msgstr ""
 
-#: src/components/manage/sources/AddFolder.tsx:279
+#: src/components/manage/sources/AddFolder.tsx:278
 msgid "Adding…"
 msgstr ""
 
-#: src/components/manage/sources/AddFolder.tsx:280
+#: src/components/manage/sources/AddFolder.tsx:279
 msgid "Add this folder and scan it"
 msgstr ""
 
@@ -12586,32 +12586,32 @@ msgstr ""
 msgid "Copy the line"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:216
+#: src/components/manage/SourcesManager.tsx:219
 msgid "This adds the tables that sources need to the database of the site. Nothing that is there now changes."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:220
-#: src/components/manage/SourcesManager.tsx:294
+#: src/components/manage/SourcesManager.tsx:223
+#: src/components/manage/SourcesManager.tsx:297
 msgid "Set up sources"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:248
+#: src/components/manage/SourcesManager.tsx:251
 msgid "Loading sources…"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:265
+#: src/components/manage/SourcesManager.tsx:268
 msgid "A source is a folder of books on this server. The Library reads the files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:278
+#: src/components/manage/SourcesManager.tsx:281
 msgid "The tables for sources cannot be read. Look in the error log of the site."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:293
+#: src/components/manage/SourcesManager.tsx:296
 msgid "Update sources"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:298
+#: src/components/manage/SourcesManager.tsx:301
 msgid "An administrator has to set up sources first."
 msgstr ""
 

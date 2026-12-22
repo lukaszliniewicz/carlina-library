@@ -71,10 +71,10 @@ function SourceRow({
                           )
                         : __('Its settings cannot be read.', 'free-library')}
                 </p>
-                <p role="status" className="m-0 mt-3 text-sm fl-text-text">
-                    {stateSentence(source)}
-                </p>
-                {found && <p className="m-0 mt-1 text-sm fl-text-text">{found}</p>}
+                <div role="status" className="mt-3 text-sm fl-text-text">
+                    <p className="m-0">{stateSentence(source)}</p>
+                    {found && <p className="m-0 mt-1">{found}</p>}
+                </div>
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-2">
                 {source.enabled ? (
@@ -186,23 +186,26 @@ const SourcesManager = () => {
         return () => window.clearInterval(timer);
     }, [watching, load]);
 
+    /** Show a source as the server just described it. A reading on its way would be older. */
+    const put = (source: Source) => {
+        latest.current += 1;
+        setAnswer(
+            (before) =>
+                before && {
+                    ...before,
+                    sources: before.sources.some((each) => each.source_id === source.source_id)
+                        ? before.sources.map((each) =>
+                              each.source_id === source.source_id ? source : each,
+                          )
+                        : [...before.sources, source],
+                },
+        );
+    };
+
     const act = async (sourceId: string, action: SourceAction) => {
         setWorking(sourceId);
         try {
-            const source = await client.act(sourceId, action);
-            latest.current += 1;
-            setAnswer(
-                (before) =>
-                    before && {
-                        ...before,
-                        // A source just added is missing here when reading the list again failed.
-                        sources: before.sources.some((each) => each.source_id === sourceId)
-                            ? before.sources.map((each) =>
-                                  each.source_id === sourceId ? source : each,
-                              )
-                            : [...before.sources, source],
-                    },
-            );
+            put(await client.act(sourceId, action));
         } catch (reason) {
             notify(errorSentence(reason), 'error');
             await load(true);
@@ -252,10 +255,10 @@ const SourcesManager = () => {
                 client={client}
                 roots={answer.roots}
                 onCancel={close}
-                onAdded={async (sourceId) => {
-                    await load(true);
+                onAdded={async (source) => {
+                    put(source);
                     close();
-                    await act(sourceId, 'scan');
+                    await act(source.source_id, 'scan');
                 }}
             />
         );

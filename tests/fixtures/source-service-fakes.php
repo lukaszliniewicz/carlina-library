@@ -173,8 +173,12 @@ final class Source_Fake_Proposal_Store {
 final class Source_Fake_Analysis_Store {
     /** @var array<string,array<string,int>> */
     public array $counts = array();
+    /** Counts of the next answer only, or null. */
+    public ?array $once = null;
 
     public function counts(array $request): array {
-        return array('state' => 'ok', 'reason_code' => 'accepted', 'counts' => $this->counts[$request['source_uuid']] ?? array('waiting' => 0, 'analysed' => 0, 'unsupported' => 0, 'failed' => 0));
+        $counts = $this->once ?? $this->counts;
+        $this->once = null;
+        return array('state' => 'ok', 'reason_code' => 'accepted', 'counts' => $counts[$request['source_uuid']] ?? array('waiting' => 0, 'analysed' => 0, 'unsupported' => 0, 'failed' => 0));
     }
 }

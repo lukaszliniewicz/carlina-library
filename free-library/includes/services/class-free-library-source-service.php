@@ -20,6 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Free_Library_Source_Service {
 	const DEFAULT_BATCH_LIMIT = 100;
 	const STATUS_LIMIT        = 10;
+	const HISTORY_LIMIT       = 100;
 	const OPEN_LIMIT          = 100;
 	const CANCEL_ATTEMPTS     = 3;
 	const LOCK_SECONDS        = 10;
@@ -116,7 +117,8 @@ final class Free_Library_Source_Service {
 		if ( ! $registered['complete'] ) {
 			return self::error( 'sources_unreadable' );
 		}
-		$names = self::entry_names( $before['path'] );
+		// Nextcloud's own data is not even listed.
+		$names = $allowlist->in_nextcloud_data_directory( $alias, $folder ) ? array() : self::entry_names( $before['path'] );
 		if ( null === $names ) {
 			return self::error( 'folder_unresolved', array( 'reason' => 'not_ready' ) );
 		}
@@ -139,11 +141,12 @@ final class Free_Library_Source_Service {
 				break;
 			}
 			$child     = null === $folder ? $name : $folder . '/' . $name;
+			$barred    = self::blocked( $allowlist, $alias, $child, $registered['sources'] );
 			$folders[] = array(
 				'name'         => $name,
 				'folder'       => $child,
-				'has_children' => self::has_subfolder( $allowlist, $alias, $child, $path ),
-				'blocked'      => self::blocked( $allowlist, $alias, $child, $registered['sources'] ),
+				'has_children' => 'nextcloud_data' !== ( $barred['reason'] ?? null ) && self::has_subfolder( $allowlist, $alias, $child, $path ),
+				'blocked'      => $barred,
 			);
 		}
 		$blocked = self::blocked( $allowlist, $alias, $folder, $registered['sources'] );
@@ -687,9 +690,10 @@ final class Free_Library_Source_Service {
 	 *
 	 * @param array<string,mixed>      $source        Redacted source descriptor.
 	 * @param array<string,mixed>|null $configuration Source configuration, or null when unreadable.
+	 * @param bool                     $again         Whether this is the second look at a source that seemed stalled.
 	 * @return array<string,mixed> `source`.
 	 */
-	private function entry( array $source, ?array $configuration ): array {
+	private function entry( array $source, ?array $configuration, bool $again = false ): array {
 		$source_id = (string) $source['source_id'];
 		$history   = $this->history( $source_id );
 		if ( 'ok' !== $history['state'] ) {
@@ -710,7 +714,12 @@ final class Free_Library_Source_Service {
 			$reachable = 'ok' === ( $allowlist->resolve_directory( $place['alias'], $place['folder'] )['state'] ?? null );
 		}
 		$last_scan = null;
-		foreach ( $history['sessions'] as $session ) {
+		$sessions  = $history['sessions'];
+		if ( self::STATUS_LIMIT === count( $sessions ) && ! in_array( 'completed', array_column( $sessions, 'lifecycle_state' ), true ) ) {
+			// Behind a row of scans that were stopped or failed.
+			$sessions = $this->history( $source_id, self::HISTORY_LIMIT )['sessions'] ?? $sessions;
+		}
+		foreach ( $sessions as $session ) {
 			if ( 'completed' === $session['lifecycle_state'] ) {
 				$last_scan = array(
 					'finished_at' => str_replace( ' ', 'T', (string) $session['completed_at'] ) . 'Z',
@@ -724,6 +733,10 @@ final class Free_Library_Source_Service {
 		$activity = $this->activity( $source_id, $enabled, $history['sessions'], (int) $counted['counts']['waiting'], $proposed['counts']['folders_waiting'] > 0 );
 		if ( null === $activity ) {
 			return self::error( 'jobs_unreadable' );
+		}
+		// The last job may have ended between the reads above: only what is still so a second time has stalled.
+		if ( 'stalled' === $activity['reason'] && ! $again ) {
+			return $this->entry( $source, $configuration, true );
 		}
 		return self::ok(
 			array(
@@ -1057,9 +1070,10 @@ final class Free_Library_Source_Service {
 	 * Read the latest sessions of one source.
 	 *
 	 * @param string $source_id Source UUID.
+	 * @param int    $limit     Most sessions.
 	 * @return array<string,mixed> `sessions`, newest first.
 	 */
-	private function history( string $source_id ): array {
+	private function history( string $source_id, int $limit = self::STATUS_LIMIT ): array {
 		$scan_store = $this->scan_store();
 		if ( null === $scan_store ) {
 			return self::error( 'scan_store_unavailable' );
@@ -1069,7 +1083,7 @@ final class Free_Library_Source_Service {
 				array(
 					'schema_version' => 1,
 					'source_uuid'    => $source_id,
-					'limit'          => self::STATUS_LIMIT,
+					'limit'          => $limit,
 				)
 			);
 		} catch ( Throwable $exception ) {
