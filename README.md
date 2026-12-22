@@ -348,6 +348,23 @@ Everything said above about scans, reviews and later changes holds for these
 folders as well. A scan reads each new file once, so the first one of a large
 collection takes time.
 
+### S3-compatible buckets (experimental)
+
+A folder of a bucket (Amazon S3, Backblaze B2, Wasabi, a storage server of your
+own and others that speak the S3 protocol) can be a source in the same way. It
+needs the same key in `wp-config.php`. Make an access key that may only list the
+bucket and read its files. The address is the one your provider names for its S3
+service; the region and how the bucket is addressed are found out, and
+`--region` says the region where that fails. On the command line:
+
+```sh
+wp --user=<administrator> free-library sources add-bucket --address=<address> --bucket=<bucket> --access-key=<key> --secret-file=<file|-> [--region=<region>] [--folder=<path>] --label=<label>
+```
+
+The storage has to send parts of files (byte ranges) and honour `If-Match`.
+Everything said above about scans, reviews and later changes holds here too. The
+Sources tab has no form for a bucket yet.
+
 ## Licence
 
 Carlina Library is free software, licensed under the

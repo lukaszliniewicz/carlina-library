@@ -205,10 +205,12 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/trait-free-library-remote-
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-webdav-client.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-s3-signer.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-s3-client.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-s3-configuration-handler.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/interface-free-library-source-scan-enumerator.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/interface-free-library-source-files.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-local-source-files.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-webdav-scan-enumerator.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-s3-scan-enumerator.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-remote-source-files.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-opener.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-nextcloud-login.php';

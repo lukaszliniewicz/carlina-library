@@ -188,15 +188,18 @@ $elsewhere = static function ( string $type, array $configuration ) use ( $world
 	);
 };
 covers_same( $none, $elsewhere( 'local_mount', array( 'folder' => 'other' ) ), 'a file outside the source folder has none' );
-covers_same( $first, $elsewhere( 'webdav', array() ), 'another server: the kept one is given' );
-rename( "{$folder}/{$hash}", "{$temp}/aside" );
-$touched = 0;
-$drawn   = 0;
-covers_same( array( $none, 0, 0 ), array( $elsewhere( 'webdav', array() ), $touched, $drawn ), 'a PDF on another server is not fetched to draw it' );
-$world->db->exec( "UPDATE wp_free_library_source_object_analyses SET state = 'started'" );
-covers_same( array( $none, 0 ), array( $elsewhere( 'webdav', array() ), $touched ), 'nor while it is being read again' );
-$world->db->exec( "UPDATE wp_free_library_source_object_analyses SET state = 'analysed' WHERE full_hash IS NOT NULL" );
-rename( "{$temp}/aside", "{$folder}/{$hash}" );
+// On a WebDAV server and in a bucket alike.
+foreach ( array( 'webdav', 's3' ) as $remote ) {
+	covers_same( $first, $elsewhere( $remote, array() ), "{$remote}: the kept one is given" );
+	rename( "{$folder}/{$hash}", "{$temp}/aside" );
+	$touched = 0;
+	$drawn   = 0;
+	covers_same( array( $none, 0, 0 ), array( $elsewhere( $remote, array() ), $touched, $drawn ), "{$remote}: a PDF is not fetched to draw it" );
+	$world->db->exec( "UPDATE wp_free_library_source_object_analyses SET state = 'started'" );
+	covers_same( array( $none, 0 ), array( $elsewhere( $remote, array() ), $touched ), "{$remote}: nor while it is being read again" );
+	$world->db->exec( "UPDATE wp_free_library_source_object_analyses SET state = 'analysed' WHERE full_hash IS NOT NULL" );
+	rename( "{$temp}/aside", "{$folder}/{$hash}" );
+}
 
 // Files analysed before covers were made are read again at the next scan.
 $world->db->exec( 'UPDATE wp_free_library_source_object_analyses SET analyser_version = 2' );

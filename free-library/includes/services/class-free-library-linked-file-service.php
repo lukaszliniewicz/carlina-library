@@ -3,7 +3,7 @@
  * Versions whose file stays in its source.
  *
  * A `source_object` version stores the UUID of its source link. This service
- * finds the file through that link, in a folder on this server or on a WebDAV
+ * finds the file through that link, in a folder on this server, in a bucket or on a WebDAV
  * server, decides whether it may be served and opens it. No answer carries a
  * path, a locator or a root alias.
  *
@@ -191,7 +191,7 @@ final class Free_Library_Linked_File_Service {
 			return $unavailable;
 		}
 		$type = $source['source']['source_type'] ?? null;
-		if ( 'webdav' === $type ) {
+		if ( 'webdav' === $type || 's3' === $type ) {
 			return $this->locate_remote( $version, $link, $source, $read['source_uuid'], $locator );
 		}
 		$alias = $source['configuration']['mount_alias'] ?? null;
@@ -254,6 +254,7 @@ final class Free_Library_Linked_File_Service {
 	 */
 	private function locate_remote( object $version, array $link, array $source, string $source_uuid, string $locator ): array {
 		$configuration = $source['configuration'];
+		$type          = (string) $source['source']['source_type'];
 		$memory        = 'free_library_linked_remote_' . substr( hash( 'sha256', $link['link_uuid'] . "\n" . $link['revision'] . "\n" . $source['source']['configuration_generation'] ), 0, 40 );
 		$seen          = get_transient( $memory );
 		if ( ! is_array( $seen ) ) {
@@ -277,8 +278,8 @@ final class Free_Library_Linked_File_Service {
 			'etag'    => $seen['etag'],
 			'locator' => $locator,
 			'key'     => self::content_key( $link, $seen['fingerprint'] ),
-			'open'    => function () use ( $version, $memory, $seen, $source_uuid, $configuration, $locator ): ?Free_Library_Open_File {
-				$client = $this->remote_client( $source_uuid, $configuration );
+			'open'    => function () use ( $version, $memory, $seen, $source_uuid, $type, $configuration, $locator ): ?Free_Library_Open_File {
+				$client = $this->remote_client( $type, $source_uuid, $configuration );
 				if ( null === $client ) {
 					return null;
 				}
@@ -309,7 +310,7 @@ final class Free_Library_Linked_File_Service {
 	 */
 	private function look_at_remote( array $link, array $source, string $source_uuid, string $locator ): array {
 		$unavailable = array( 'state' => 'unavailable' );
-		$client      = $this->remote_client( $source_uuid, $source['configuration'] );
+		$client      = $this->remote_client( (string) $source['source']['source_type'], $source_uuid, $source['configuration'] );
 		if ( null === $client ) {
 			return $unavailable;
 		}
@@ -447,13 +448,14 @@ final class Free_Library_Linked_File_Service {
 	/**
 	 * The client of a source on another server, or null when there is none: no credential or no key.
 	 *
+	 * @param string              $type          `webdav` or `s3`.
 	 * @param string              $source_uuid   Source UUID.
 	 * @param array<string,mixed> $configuration Its configuration.
 	 */
-	private function remote_client( string $source_uuid, array $configuration ): ?Free_Library_Remote_Source_Client {
+	private function remote_client( string $type, string $source_uuid, array $configuration ): ?Free_Library_Remote_Source_Client {
 		$made = isset( $this->ports['remote_client'] )
 			? call_user_func( $this->ports['remote_client'], $source_uuid, $configuration )
-			: Free_Library_Source_Composition::remote_client( $source_uuid, $configuration, $this->source_registry() );
+			: Free_Library_Source_Composition::remote_client( $type, $source_uuid, $configuration, $this->source_registry() );
 		return $made['client'] ?? null;
 	}
 

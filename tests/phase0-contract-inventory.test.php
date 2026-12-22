@@ -6472,7 +6472,7 @@ phase0_contract_inventory_assert(
 		'protected_registry_services' => array(
 			'schema_version'                           => 1,
 			'posture'                                  => 'server_only_transport_free_declarations',
-			'source_types'                             => array( 'local_mount', 'webdav' ),
+			'source_types'                             => array( 'local_mount', 'webdav', 's3' ),
 			'canonical_json'                           => array(
 				'path'   => 'free-library/includes/core/class-free-library-source-canonical-json.php',
 				'anchor' => 'Free_Library_Source_Canonical_JSON',
@@ -7738,10 +7738,12 @@ $source_registry_bootstrap_files = array(
 	'trait-free-library-remote-source-answers.php',
 	'class-free-library-s3-signer.php',
 	'class-free-library-s3-client.php',
+	'class-free-library-s3-configuration-handler.php',
 	'interface-free-library-source-scan-enumerator.php',
 	'interface-free-library-source-files.php',
 	'class-free-library-local-source-files.php',
 	'class-free-library-webdav-scan-enumerator.php',
+	'class-free-library-s3-scan-enumerator.php',
 	'class-free-library-remote-source-files.php',
 	'class-free-library-source-opener.php',
 	'class-free-library-nextcloud-login.php',

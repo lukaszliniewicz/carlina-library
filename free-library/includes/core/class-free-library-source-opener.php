@@ -36,7 +36,7 @@ final class Free_Library_Source_Opener {
 	private $roots_reader;
 
 	/**
-	 * Gives the WebDAV client of a source, as Free_Library_Source_Composition::remote_client() does.
+	 * Gives the client of a source on another server, as Free_Library_Source_Composition::remote_client() does.
 	 *
 	 * @var callable
 	 */
@@ -53,8 +53,8 @@ final class Free_Library_Source_Opener {
 	 * Store the ports; neither is called until a source is opened.
 	 *
 	 * @param callable      $roots_reader  Returns the roots reader.
-	 * @param callable      $remote_client Takes a source UUID and configuration; returns `{client}`, `{refusal}` or `{retry}`.
-	 * @param callable|null $note_answer   Takes a source UUID and an answer of a WebDAV source.
+	 * @param callable      $remote_client Takes a source UUID, configuration and type; returns `{client}`, `{refusal}` or `{retry}`.
+	 * @param callable|null $note_answer   Takes a source UUID and an answer of a source on another server.
 	 */
 	public function __construct( callable $roots_reader, callable $remote_client, ?callable $note_answer = null ) {
 		$this->roots_reader  = $roots_reader;
@@ -77,7 +77,8 @@ final class Free_Library_Source_Opener {
 			case 'local_mount':
 				return $this->server_folder( $uuid, $generation, $configuration );
 			case 'webdav':
-				return $this->remote_folder( $uuid, $generation, $configuration );
+			case 's3':
+				return $this->remote_folder( $source['source_type'], $uuid, $generation, $configuration );
 			default:
 				return array( 'refusal' => 'unsupported_source_type' );
 		}
@@ -129,15 +130,16 @@ final class Free_Library_Source_Opener {
 	}
 
 	/**
-	 * A folder on another server, reached with the source's credential.
+	 * A folder on another server or in a bucket, reached with the source's credential.
 	 *
+	 * @param string                 $type          `webdav` or `s3`.
 	 * @param string                 $uuid          Source UUID.
 	 * @param int                    $generation    Source generation.
 	 * @param array<array-key,mixed> $configuration Configuration.
 	 * @return array{files:Free_Library_Source_Files}|array{refusal:string}|array{retry:string}
 	 */
-	private function remote_folder( string $uuid, int $generation, array $configuration ): array {
-		$made = call_user_func( $this->remote_client, $uuid, $configuration );
+	private function remote_folder( string $type, string $uuid, int $generation, array $configuration ): array {
+		$made = call_user_func( $this->remote_client, $uuid, $configuration, $type );
 		$note = $this->note_answer;
 		if ( ! isset( $made['client'] ) ) {
 			// The password is gone or its key has changed: only connecting again helps, so the screen has to know.

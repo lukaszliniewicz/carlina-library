@@ -1,6 +1,6 @@
 <?php
 /**
- * The files of a folder on another server (ADR-0185).
+ * The files of a folder on another server or in a bucket (ADR-0185, ADR-0189).
  *
  * @package FreeLibrary
  */
@@ -14,6 +14,8 @@ foreach (
 		'Free_Library_WebDAV_Client'          => 'class-free-library-webdav-client.php',
 		'Free_Library_Source_File_Reader'     => 'class-free-library-source-file-reader.php',
 		'Free_Library_WebDAV_Scan_Enumerator' => 'class-free-library-webdav-scan-enumerator.php',
+		'Free_Library_S3_Client'              => 'class-free-library-s3-client.php',
+		'Free_Library_S3_Scan_Enumerator'     => 'class-free-library-s3-scan-enumerator.php',
 		'Free_Library_Local_Mount_Allowlist'  => 'class-free-library-local-mount-allowlist.php',
 	) as $free_library_class => $free_library_file
 ) {
@@ -259,6 +261,9 @@ final class Free_Library_Remote_Source_Files implements Free_Library_Source_File
 	 * @param object $scan_store Scan store.
 	 */
 	public function enumerator( object $scan_store ): Free_Library_Source_Scan_Enumerator {
+		if ( $this->client instanceof Free_Library_S3_Client ) {
+			return new Free_Library_S3_Scan_Enumerator( $this->source_uuid, $this->generation, $this->client, $scan_store, $this->folder );
+		}
 		if ( ! $this->client instanceof Free_Library_WebDAV_Client ) {
 			throw new LogicException( 'No scan for this client.' );
 		}

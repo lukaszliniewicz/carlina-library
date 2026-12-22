@@ -33,7 +33,8 @@ if ( ! class_exists( 'Free_Library_Local_Mount_Allowlist' ) ) {
  * A path is a key, or the part of keys before a `/`, with no `/` at either end;
  * the empty path is the bucket. Answers are those of the WebDAV client, with
  * three states more: no_bucket, wrong_region (with `region` where the server
- * names it) and clock_wrong. Only a listing that came whole says `not_found`
+ * names it) and clock_wrong. A `refused` whose reason is `path_style` asks for
+ * virtual-hosted addressing. Only a listing that came whole says `not_found`
  * of a key that HEAD did not find.
  */
 final class Free_Library_S3_Client implements Free_Library_Remote_Source_Client {
@@ -126,6 +127,34 @@ final class Free_Library_S3_Client implements Free_Library_Remote_Source_Client 
 	 * @throws InvalidArgumentException With the name of the first setting that is not valid.
 	 */
 	public function __construct( string $endpoint, string $region, string $bucket, string $addressing, string $access_key, #[\SensitiveParameter] string $secret, Free_Library_Source_HTTP_Port $http, ?callable $clock = null ) {
+		$place = self::place( $endpoint, $region, $bucket, $addressing );
+		if ( 1 !== preg_match( '/\A[A-Za-z0-9._~+=@-]{1,128}\z/', $access_key ) ) {
+			throw new InvalidArgumentException( 'access_key' );
+		}
+		if ( 1 !== preg_match( '/\A[\x21-\x7e]{1,256}\z/', $secret ) ) {
+			throw new InvalidArgumentException( 'secret' );
+		}
+		$this->host       = ( $place['virtual'] ? $bucket . '.' : '' ) . substr( $place['endpoint'], strlen( $place['scheme'] ) + 3 );
+		$this->origin     = $place['scheme'] . '://' . $this->host;
+		$this->base       = $place['virtual'] ? '' : '/' . $bucket;
+		$this->region     = $region;
+		$this->access_key = $access_key;
+		$this->secret     = new SensitiveParameterValue( $secret );
+		$this->http       = $http;
+		$this->clock      = $clock ?? 'time';
+	}
+
+	/**
+	 * Judge where a bucket is, for the client and for a source's configuration alike.
+	 *
+	 * @param string $endpoint   Origin of the server, `https://host` or `https://host:port`.
+	 * @param string $region     Region.
+	 * @param string $bucket     Bucket.
+	 * @param string $addressing `path` or `virtual`.
+	 * @return array{endpoint:string,scheme:string,virtual:bool} The origin written one way, its scheme and the addressing.
+	 * @throws InvalidArgumentException With the name of the first setting that is not valid.
+	 */
+	public static function place( string $endpoint, string $region, string $bucket, string $addressing ): array {
 		// Plain HTTP is for the egress rules to judge.
 		if ( 1 !== preg_match( '~\A(https?)://(\[[0-9a-f:.]+\]|[a-z0-9_-]+(?:\.[a-z0-9_-]+)*)(?::([1-9][0-9]{0,4}))?/?\z~i', $endpoint, $parts ) || (int) ( $parts[3] ?? 0 ) > 65535 ) {
 			throw new InvalidArgumentException( 'endpoint' );
@@ -151,21 +180,12 @@ final class Free_Library_S3_Client implements Free_Library_Remote_Source_Client 
 		if ( ( ! $virtual && 'path' !== $addressing ) || ( $virtual && ( '[' === $host[0] || false !== filter_var( $host, FILTER_VALIDATE_IP ) || ( 'https' === $scheme && str_contains( $bucket, '.' ) ) ) ) ) {
 			throw new InvalidArgumentException( 'addressing' );
 		}
-		if ( 1 !== preg_match( '/\A[A-Za-z0-9._~+=@-]{1,128}\z/', $access_key ) ) {
-			throw new InvalidArgumentException( 'access_key' );
-		}
-		if ( 1 !== preg_match( '/\A[\x21-\x7e]{1,256}\z/', $secret ) ) {
-			throw new InvalidArgumentException( 'secret' );
-		}
-		$port             = (int) ( $parts[3] ?? 0 );
-		$this->host       = ( $virtual ? $bucket . '.' : '' ) . $host . ( 0 === $port || ( 'https' === $scheme ? 443 : 80 ) === $port ? '' : ':' . $port );
-		$this->origin     = $scheme . '://' . $this->host;
-		$this->base       = $virtual ? '' : '/' . $bucket;
-		$this->region     = $region;
-		$this->access_key = $access_key;
-		$this->secret     = new SensitiveParameterValue( $secret );
-		$this->http       = $http;
-		$this->clock      = $clock ?? 'time';
+		$port = (int) ( $parts[3] ?? 0 );
+		return array(
+			'endpoint' => $scheme . '://' . $host . ( 0 === $port || ( 'https' === $scheme ? 443 : 80 ) === $port ? '' : ':' . $port ),
+			'scheme'   => $scheme,
+			'virtual'  => $virtual,
+		);
 	}
 
 	/**
@@ -234,7 +254,11 @@ final class Free_Library_S3_Client implements Free_Library_Remote_Source_Client 
 		if ( 'ok' !== $page['state'] ) {
 			return $page;
 		}
-		return '' !== $path && array() === $page['files'] && ! $page['truncated'] ? $this->result( 'not_found' ) : $this->found( $this->entry( $path, true ) );
+		if ( '' === $path || array() !== $page['files'] ) {
+			return $this->found( $this->entry( $path, true ) );
+		}
+		// Cut short before any key, it says neither that the folder is there nor that it is not.
+		return $page['truncated'] ? $this->result( 'malformed', 'truncated' ) : $this->result( 'not_found' );
 	}
 
 	/**
@@ -337,12 +361,13 @@ final class Free_Library_S3_Client implements Free_Library_Remote_Source_Client 
 	 * it stays good however long the caller waits and every page moves it on:
 	 * pages without any key are passed over here, up to a limit.
 	 *
-	 * @param string                    $path Folder.
-	 * @param callable                  $each As for list_folder(); only files are passed.
-	 * @param array<string,string>|null $from `next` of the page before, or null to begin.
+	 * @param string                    $path     Folder.
+	 * @param callable                  $each     As for list_folder(); only files are passed.
+	 * @param array<string,string>|null $from     `next` of the page before, or null to begin.
+	 * @param callable|null             $each_odd Receives each key that cannot be a path, in its place among the others.
 	 * @return array<string,mixed> `{state: ok, entries, odd, next}`. Nothing is passed unless the state is ok.
 	 */
-	public function list_page( string $path, callable $each, ?array $from = null ): array {
+	public function list_page( string $path, callable $each, ?array $from = null, ?callable $each_odd = null ): array {
 		if ( ! $this->valid_path( $path ) ) {
 			return $this->result( 'malformed', 'invalid_path' );
 		}
@@ -385,6 +410,9 @@ final class Free_Library_S3_Client implements Free_Library_Remote_Source_Client 
 			}
 			if ( ! Free_Library_Local_Mount_Allowlist::valid_locator( $key ) ) {
 				++$odd;
+				if ( null !== $each_odd ) {
+					$each_odd( $key );
+				}
 				continue;
 			}
 			++$entries;
@@ -755,6 +783,10 @@ final class Free_Library_S3_Client implements Free_Library_Remote_Source_Client 
 			return $this->result( 'not_found' );
 		}
 		if ( 401 === $status || 403 === $status ) {
+			// What Alibaba's and Tencent's storage answer to a request with the bucket in the path (ADR-0189).
+			if ( 'SecondLevelDomainForbidden' === $code || 'PathStyleDomainForbidden' === $code ) {
+				return $this->result( 'refused', 'path_style' );
+			}
 			// Archived: there, and not to be read until it is restored.
 			if ( 'InvalidObjectState' === $code ) {
 				return $this->result( 'unreadable', 'archived' );

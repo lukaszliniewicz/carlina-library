@@ -336,11 +336,13 @@ parameters:
 		- ../../free-library/includes/core/trait-free-library-remote-source-answers.php
 		- ../../free-library/includes/core/class-free-library-s3-signer.php
 		- ../../free-library/includes/core/class-free-library-s3-client.php
+		- ../../free-library/includes/core/class-free-library-s3-configuration-handler.php
 		- ../../free-library/includes/core/interface-free-library-source-scan-enumerator.php
 		- ../../free-library/includes/core/interface-free-library-source-files.php
 		- ../../free-library/includes/core/class-free-library-source-scan-session-enumerator.php
 		- ../../free-library/includes/core/class-free-library-local-source-files.php
 		- ../../free-library/includes/core/class-free-library-webdav-scan-enumerator.php
+		- ../../free-library/includes/core/class-free-library-s3-scan-enumerator.php
 		- ../../free-library/includes/core/class-free-library-remote-source-files.php
 		- ../../free-library/includes/core/class-free-library-source-opener.php
 		- ../../free-library/includes/services/class-free-library-nextcloud-login.php

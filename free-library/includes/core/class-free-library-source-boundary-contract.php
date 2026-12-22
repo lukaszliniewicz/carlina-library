@@ -1102,6 +1102,7 @@ final class Free_Library_Source_Boundary_Contract {
 				'source_types'            => array(
 					'local_mount',
 					'webdav',
+					's3',
 				),
 				'identity_kinds'          => array(
 					'provider_id',
