@@ -138,10 +138,14 @@ final class Free_Library_Source_Opener {
 	 */
 	private function webdav_folder( string $uuid, int $generation, array $configuration ): array {
 		$made = call_user_func( $this->webdav_client, $uuid, $configuration );
+		$note = $this->note_answer;
 		if ( ! isset( $made['client'] ) ) {
+			// The password is gone or its key has changed: only connecting again helps, so the screen has to know.
+			if ( null !== $note && in_array( $made['refusal'] ?? null, array( 'credential_missing', 'key_unavailable' ), true ) ) {
+				$note( $uuid, 'locked' );
+			}
 			return $made;
 		}
-		$note   = $this->note_answer;
 		$report = null === $note ? null : static function ( string $answer ) use ( $note, $uuid ): void {
 			$note( $uuid, $answer );
 		};

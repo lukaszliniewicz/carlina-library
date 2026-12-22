@@ -67,6 +67,8 @@ final class Dav_Fixture {
 	);
 	/** @var array<string,mixed> */
 	public $link;
+	/** @var string */
+	public $locator = 'shelf/a book.pdf';
 	/** @var object */
 	public $item;
 	/** @var bool Whether the source has a usable credential. */
@@ -153,7 +155,7 @@ final class Dav_Fixture {
 		return array(
 			'state'       => 'ok',
 			'link'        => $this->link,
-			'locator'     => 'shelf/a book.pdf',
+			'locator'     => $this->locator,
 			'source_uuid' => '00000000-0000-4000-8000-0000000000bb',
 		);
 	}
@@ -363,11 +365,22 @@ $fixture->put( 30, 'C', '"v3"' );
 connector_same( 503, dav_send( $fixture )[0], 'The range was worked out for the old size.' );
 connector_same( array( 200, linked_webdav_body( 'C', 30 ) ), dav_send( $fixture ), 'The next request has the new one.' );
 
+// A file that moved after it was opened, and whose link follows it, is read at its new place.
+$fixture = new Dav_Fixture();
+$file    = $fixture->service()->open( $fixture->version() )['file'];
+
+$fixture->locator         = 'shelf/moved.pdf';
+$fixture->server['files'] = array( 'shelf/moved.pdf' => $fixture->server['files']['shelf/a book.pdf'] );
+$fixture->write();
+connector_same( null, $file->ready( 0, 26 ), 'Found again.' );
+connector_same( linked_webdav_body( 'A', 26 ), $file->piece(), 'From the new place.' );
+
 // Only other content is a change. What cannot be compared is not available.
 $fixture = new Dav_Fixture();
 $fixture->put( 26, 'A', '"v2"' );
 $fixture->whole = array( 'state' => 'read_failed' );
 connector_same( 503, dav_send( $fixture )[0], 'An unreadable file of a published item.' );
+connector_same( 20, end( $GLOBALS['dav_transient_writes'] )[1], 'It is compared again soon.' );
 $GLOBALS['dav_transients'] = array();
 $fixture->whole            = array( 'state' => 'unreachable' );
 connector_same( 503, dav_send( $fixture )[0], 'A server that went away during the comparison.' );

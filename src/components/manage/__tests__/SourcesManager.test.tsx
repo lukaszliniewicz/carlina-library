@@ -708,6 +708,40 @@ test('leaving gives a connection up when it arrives late, and not while it is ta
     expect(mockCalls).toHaveLength(asked);
 });
 
+test('a connection that a source did not take is given up when the next one is made, or when the person has left', async () => {
+    const lost = cloud({ reachable: false, answer: 'refused' });
+    let made = 0;
+    let arrive: (answer: Answer) => void = () => undefined;
+    const refusal = {
+        status: 409,
+        data: { code: 'source_connection_other_account', message: 'Another account.' },
+    };
+    mockAnswer = ({ path }) => {
+        if (path === 'sources/connections')
+            return { data: { id: `c${++made}`, state: 'connected', server: 'cloud.test' } };
+        return path.endsWith('/reconnect') ? refusal : { data: list({ sources: [lost] }) };
+    };
+    const given = () =>
+        mockCalls.filter(({ method }) => method === 'DELETE').map(({ path }) => path);
+    await show();
+    await press('Connect again: Cloud');
+    await press('Connect');
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe('Another account.');
+    expect(given()).toEqual([]);
+    mockSlow = () => {
+        const call = mockCalls.at(-1)!;
+        return call.path.endsWith('/reconnect')
+            ? new Promise((resolve) => (arrive = resolve))
+            : Promise.resolve(mockAnswer(call));
+    };
+    await press('Connect');
+    expect(given()).toEqual(['sources/connections/c1']);
+    await press('Cancel');
+    expect(given()).toHaveLength(1);
+    await act(async () => arrive(refusal));
+    expect(given()).toEqual(['sources/connections/c1', 'sources/connections/c2']);
+});
+
 test('waiting outlasts a lost answer, and ends when time runs out or the server refuses', async () => {
     jest.useFakeTimers();
     let next: Answer = new Error('network');
@@ -769,29 +803,33 @@ test('a server says itself why its files cannot be reached', () => {
     const say = (changes: Partial<Source>) =>
         stateSentence(cloud({ reachable: false, ...changes }));
     expect(say({ answer: 'refused' })).toMatch(/^cloud\.test no longer lets the Library in/);
+    expect(say({ answer: 'locked' })).toMatch(/can no longer read its password for cloud\.test/);
     expect(say({ answer: 'missing' })).toMatch(/^The folder is no longer on cloud\.test/);
     expect(say({ answer: 'unreachable' })).toMatch(/^cloud\.test did not answer/);
     // While it is asked again, what the last scan met no longer counts.
     expect(say({ answer: 'unreachable', ...activity('scanning') })).toMatch(/^Looking for files/);
 });
 
-test('a source whose server lets nobody in is connected again, and can be scanned meanwhile', async () => {
-    const lost = cloud({ reachable: false, answer: 'refused' });
-    mockAnswer = ({ method, path }) => {
-        if (path === 'sources/connections')
-            return { data: { id: 'c1', state: 'connected', server: 'cloud.test' } };
-        return { data: method === 'POST' ? cloud() : list({ sources: [lost] }) };
-    };
-    await show();
-    expect(button('Scan now: Cloud').disabled).toBe(false);
-    await press('Connect again: Cloud');
-    expect(host.querySelector('h2')?.textContent).toBe('Connect Cloud again');
-    expect(host.textContent).not.toContain('Connect another WebDAV server instead');
-    await press('Connect');
-    expect(mockCalls.slice(-3)).toEqual([
-        { method: 'POST', path: 'sources/connections', data: { url: 'cloud.test' } },
-        { method: 'POST', path: 'sources/cloud/reconnect', data: { connection: 'c1' } },
-        { method: 'POST', path: 'sources/cloud/scan' },
-    ]);
-    expect(host.textContent).not.toContain('Connect again');
-});
+test.each(['refused', 'locked'] as const)(
+    'a source that is %s is connected again',
+    async (answer) => {
+        const lost = cloud({ reachable: false, answer });
+        mockAnswer = ({ method, path }) => {
+            if (path === 'sources/connections')
+                return { data: { id: 'c1', state: 'connected', server: 'cloud.test' } };
+            return { data: method === 'POST' ? cloud() : list({ sources: [lost] }) };
+        };
+        await show();
+        expect(button('Scan now: Cloud').disabled).toBe(false);
+        await press('Connect again: Cloud');
+        expect(host.querySelector('h2')?.textContent).toBe('Connect Cloud again');
+        expect(host.textContent).not.toContain('Connect another WebDAV server instead');
+        await press('Connect');
+        expect(mockCalls.slice(-3)).toEqual([
+            { method: 'POST', path: 'sources/connections', data: { url: 'cloud.test' } },
+            { method: 'POST', path: 'sources/cloud/reconnect', data: { connection: 'c1' } },
+            { method: 'POST', path: 'sources/cloud/scan' },
+        ]);
+        expect(host.textContent).not.toContain('Connect again');
+    },
+);

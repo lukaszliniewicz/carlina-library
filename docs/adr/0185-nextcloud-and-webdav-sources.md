@@ -36,9 +36,12 @@ only over HTTP. The review, the drafts and the links need not know the differenc
    have arrived, so a changed or unreachable file still gets its proper answer.
 9. **Connecting.** An administrator types the address and grants access on the Nextcloud's own page (Login Flow v2), or
    types a login name and an app password for another server. Until the source is added, the connection is kept
-   encrypted for twenty minutes, for that person only. A server without byte ranges or `If-Match` is refused.
-10. **A refused password** is reported on the source, and connecting again replaces it. It must be the same server and
-    account. Files whose fingerprint is the same as before are not read again.
+   encrypted for twenty minutes, for that person only. The source takes it just before it is written, so a connection
+   serves once, and giving it up later withdraws nothing a source uses. A server without byte ranges or `If-Match` is
+   refused. An account that holds no file yet cannot be tested and is accepted.
+10. **A refused password** is reported on the source, and so is one that cannot be read any more because its key
+    changed. Connecting again replaces it. It must be the same server and account. Files whose fingerprint is the same
+    as before are not read again.
 
 ## Consequences
 

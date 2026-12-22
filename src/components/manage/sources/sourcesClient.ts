@@ -26,7 +26,7 @@ export interface Source {
     /** What runs on the other server, or null for a folder on this one. */
     service: 'nextcloud' | 'webdav' | null;
     /** How it answered. */
-    answer: 'ready' | 'missing' | 'refused' | 'unreachable' | null;
+    answer: 'ready' | 'missing' | 'refused' | 'locked' | 'unreachable' | null;
     activity: { state: ActivityState; found: number | null; reason: string | null };
     last_scan: {
         scan_ref: string;

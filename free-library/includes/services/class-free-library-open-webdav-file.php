@@ -83,7 +83,7 @@ final class Free_Library_Open_WebDAV_File implements Free_Library_Open_File {
 	 * @param string                     $path       File.
 	 * @param string                     $etag       ETag of the judged version.
 	 * @param int                        $size       Its size.
-	 * @param callable                   $look_again Returns the judgement as the linked-file service makes it: `state`, and `etag`, `size` or `retry_after`.
+	 * @param callable                   $look_again Returns the judgement as the linked-file service makes it: `state`, and `etag`, `locator`, `size` or `retry_after`.
 	 */
 	public function __construct( Free_Library_WebDAV_Client $client, string $path, string $etag, int $size, callable $look_again ) {
 		$this->client     = $client;
@@ -123,6 +123,7 @@ final class Free_Library_Open_WebDAV_File implements Free_Library_Open_File {
 				return Free_Library_Linked_File_Service::refusal( 'unavailable' );
 			}
 			$this->etag = $found['etag'];
+			$this->path = $found['locator'];
 			$read       = $this->fetch( self::FIRST_BYTES );
 		}
 		return 'ok' === $read['state'] ? null : Free_Library_Linked_File_Service::refusal( 'unavailable', $read['retry_after'] ?? 0 );

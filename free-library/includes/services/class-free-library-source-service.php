@@ -274,7 +274,7 @@ final class Free_Library_Source_Service {
 			return $there;
 		}
 		$result = $this->locked(
-			function () use ( $actor, $held, $folder, $label ): array {
+			function () use ( $actor, $connection, $held, $folder, $label ): array {
 				$configuration = self::webdav_configuration( $held['account'], $folder );
 				$registered    = $this->registered_folders( 'webdav' );
 				foreach ( $registered['sources'] as $source ) {
@@ -285,20 +285,27 @@ final class Free_Library_Source_Service {
 				if ( ! $registered['complete'] ) {
 					return self::error( 'sources_unreadable' );
 				}
-				return $this->register(
+				$taken = $this->connections()->take( $actor, $connection );
+				if ( 'ok' !== $taken['state'] ) {
+					return $taken;
+				}
+				$added = $this->register(
 					$actor,
 					'webdav',
 					$label,
 					$configuration,
 					array(
 						'secret_kind' => Free_Library_WebDAV_Configuration_Handler::SECRET_KIND,
-						'plaintext'   => $held['account']['password'],
+						'plaintext'   => $taken['account']['password'],
 					)
 				);
+				if ( 'ok' !== $added['state'] ) {
+					$this->connections()->give_back( $actor, $connection, $taken['account'] );
+				}
+				return $added;
 			}
 		);
 		if ( 'ok' === $result['state'] ) {
-			$this->connections()->used( $actor, $connection );
 			Free_Library_Source_Composition::note_answer( $result['source_id'], 'ready' );
 		}
 		return $result;
@@ -328,7 +335,6 @@ final class Free_Library_Source_Service {
 		if ( 'ok' !== $result['state'] ) {
 			return $result;
 		}
-		$this->connections()->used( $actor, $connection );
 		Free_Library_Source_Composition::note_answer( $source_id, 'ready' );
 		if ( null !== $replaced ) {
 			$this->connections()->revoke( $replaced['root'], $replaced['login'], $replaced['password'] );
@@ -834,6 +840,10 @@ final class Free_Library_Source_Service {
 		}
 		$kind     = Free_Library_WebDAV_Configuration_Handler::SECRET_KIND;
 		$previous = $this->source_registry()->read_credential( $source_id, $kind );
+		$held     = $this->connections()->take( $actor, $connection );
+		if ( 'ok' !== $held['state'] ) {
+			return $held;
+		}
 		try {
 			$result = $this->source_registry()->update(
 				array(
@@ -859,6 +869,7 @@ final class Free_Library_Source_Service {
 			$result = null;
 		}
 		if ( ! is_array( $result ) || 'ok' !== ( $result['state'] ?? null ) ) {
+			$this->connections()->give_back( $actor, $connection, $held['account'] );
 			return self::error( 'update_failed', array( 'reason' => self::reason( $result ) ) );
 		}
 		// A password typed again must not be withdrawn: it is the new one too.
@@ -1214,7 +1225,7 @@ final class Free_Library_Source_Service {
 		if ( 'webdav' === $type ) {
 			// As the last job found it: a listing asks no server anything.
 			$answer    = null === $place ? null : Free_Library_Source_Composition::last_answer( $source_id );
-			$reachable = null !== $place && ! in_array( $answer, array( 'missing', 'refused', 'unreachable' ), true );
+			$reachable = null !== $place && ! in_array( $answer, array( 'missing', 'refused', 'locked', 'unreachable' ), true );
 			$service   = null === $place ? null : $configuration['service'];
 		} else {
 			$allowlist = Free_Library_Source_Composition::allowlist( $this->roots_reader() );

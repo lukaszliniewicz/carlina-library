@@ -62,7 +62,8 @@ export function ConnectServer({ client, again, onDone, onCancel }: Props) {
         try {
             return await request();
         } catch (reason) {
-            open.current = id;
+            if (left.current) giveUp(id);
+            else open.current = id;
             throw reason;
         }
     };
@@ -73,6 +74,7 @@ export function ConnectServer({ client, again, onDone, onCancel }: Props) {
             giveUp(id);
             return;
         }
+        if (open.current !== id) giveUp(open.current);
         open.current = id;
         if (next.state === 'connected' && again) {
             onDone(await takeUp(next.id, () => client.reconnect(again.source_id, next.id)));

@@ -22,6 +22,8 @@ final class Free_Library_Linked_File_Service {
 	const VERDICT_SECONDS = 86400;
 	/** How long what a WebDAV server said of a file is taken as true; every range is still conditional. */
 	const LOOK_SECONDS = 300;
+	/** The same where the content could not be compared. */
+	const FAILED_LOOK_SECONDS = 20;
 	/** How long a verified source schema is trusted while its marker does not move. */
 	const SCHEMA_SECONDS = 300;
 
@@ -156,7 +158,7 @@ final class Free_Library_Linked_File_Service {
 	 * Follow the link to the file and judge what is there.
 	 *
 	 * @param object $version Version row.
-	 * @return array{state:'ok',size:int,key:string,open:Closure,etag?:string}|array{state:'changed'|'missing'|'unavailable',retry_after?:int}
+	 * @return array{state:'ok',size:int,key:string,open:Closure,etag?:string,locator?:string}|array{state:'changed'|'missing'|'unavailable',retry_after?:int}
 	 */
 	private function locate( object $version ): array {
 		$unavailable = array( 'state' => 'unavailable' );
@@ -248,7 +250,7 @@ final class Free_Library_Linked_File_Service {
 	 * @param array<string,mixed> $source      The registry's answer for the source.
 	 * @param string              $source_uuid Source UUID.
 	 * @param string              $locator     File.
-	 * @return array{state:'ok',size:int,key:string,open:Closure,etag:string}|array{state:'changed'|'missing'|'unavailable',retry_after?:int}
+	 * @return array{state:'ok',size:int,key:string,open:Closure,etag:string,locator:string}|array{state:'changed'|'missing'|'unavailable',retry_after?:int}
 	 */
 	private function locate_webdav( object $version, array $link, array $source, string $source_uuid, string $locator ): array {
 		$configuration = $source['configuration'];
@@ -259,7 +261,8 @@ final class Free_Library_Linked_File_Service {
 			if ( 'unavailable' === $seen['state'] ) {
 				return $seen;
 			}
-			set_transient( $memory, $seen, self::LOOK_SECONDS );
+			// A comparison that failed is tried again soon: the file may only have been locked for a moment.
+			set_transient( $memory, $seen, in_array( $seen['verdict'] ?? 'same', array( 'same', 'different' ), true ) ? self::LOOK_SECONDS : self::FAILED_LOOK_SECONDS );
 		}
 		if ( 'missing' === $seen['state'] ) {
 			return array( 'state' => 'missing' );
@@ -269,11 +272,12 @@ final class Free_Library_Linked_File_Service {
 		}
 
 		return array(
-			'state' => 'ok',
-			'size'  => $seen['size'],
-			'etag'  => $seen['etag'],
-			'key'   => self::content_key( $link, $seen['fingerprint'] ),
-			'open'  => function () use ( $version, $memory, $seen, $source_uuid, $configuration, $locator ): ?Free_Library_Open_File {
+			'state'   => 'ok',
+			'size'    => $seen['size'],
+			'etag'    => $seen['etag'],
+			'locator' => $locator,
+			'key'     => self::content_key( $link, $seen['fingerprint'] ),
+			'open'    => function () use ( $version, $memory, $seen, $source_uuid, $configuration, $locator ): ?Free_Library_Open_File {
 				$client = $this->webdav_client( $source_uuid, $configuration );
 				if ( null === $client ) {
 					return null;

@@ -144,7 +144,7 @@ final class Free_Library_Source_Composition {
 	 * Keep how a source on another server answered a job, so that a screen can say so without asking the server.
 	 *
 	 * @param string $source_uuid Source UUID.
-	 * @param string $answer      Answer of Free_Library_Source_Files::answers().
+	 * @param string $answer      Answer of Free_Library_Source_Files::answers(), or `locked` when its password cannot be read.
 	 */
 	public static function note_answer( string $source_uuid, string $answer ): void {
 		set_transient( self::ANSWER_KEY . $source_uuid, $answer, MONTH_IN_SECONDS );
@@ -154,11 +154,11 @@ final class Free_Library_Source_Composition {
 	 * How a source on another server last answered a job.
 	 *
 	 * @param string $source_uuid Source UUID.
-	 * @return string|null `ready`, `missing`, `refused` or `unreachable`, or null when nothing asked it lately.
+	 * @return string|null `ready`, `missing`, `refused`, `locked` or `unreachable`, or null when nothing asked it lately.
 	 */
 	public static function last_answer( string $source_uuid ): ?string {
 		$answer = get_transient( self::ANSWER_KEY . $source_uuid );
-		return in_array( $answer, array( 'ready', 'missing', 'refused', 'unreachable' ), true ) ? $answer : null;
+		return in_array( $answer, array( 'ready', 'missing', 'refused', 'locked', 'unreachable' ), true ) ? $answer : null;
 	}
 
 	/**

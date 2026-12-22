@@ -317,6 +317,7 @@ model_assert( $now === $links( $w ), 'and nothing is left to do' );
 $w    = $world( 3 );
 $same = $w->link( 'books/1.pdf', array( 'status' => 'publish' ) );
 $new  = $w->link( 'books/2.pdf', array( 'status' => 'publish' ) );
+$was  = $links( $w );
 file_put_contents( "{$w->root}/books/2.pdf", strrev( file_get_contents( "{$w->root}/books/2.pdf" ) ) );
 touch( "{$w->root}/books/1.pdf", 1700000000 );
 touch( "{$w->root}/books/2.pdf", 1700000000 );
@@ -324,6 +325,7 @@ $w->scan();
 $w->db->exec( 'UPDATE wp_free_library_source_object_analyses SET full_hash = NULL' );
 $w->reconcile( null );
 model_assert( array( 'current', 'held' ) === array( $state( $w, $same ), $state( $w, $new ) ), 'other samples hold the file, the same ones do not' );
+model_assert( $was[ $same ] === $links( $w )[ $same ], 'but they do not take the place of the accepted full hash' );
 
 // A file that cannot be opened is held for a draft too, and decided again after the next scan.
 $w     = $world( 3 );

@@ -331,6 +331,20 @@ $opened   = static fn(): Free_Library_Source_Files => $opener->open(
 	array( 'folder' => 'books' )
 )['files'];
 
+// A password that cannot be read is noted, since only a person can help. A passing trouble is not.
+$noted = array();
+foreach ( array( array( 'refusal' => 'key_unavailable' ), array( 'refusal' => 'credential_missing' ), array( 'refusal' => 'invalid_configuration' ), array( 'retry' => 'database_unavailable' ) ) as $answer ) {
+	$locked = new Free_Library_Source_Opener(
+		static fn() => null,
+		static fn(): array => $answer,
+		static function ( string $source, string $said ) use ( &$noted ): void {
+			$noted[] = array( $source, $said );
+		}
+	);
+	connector_same( $answer, $locked->open( array( 'source_id' => MODEL_SOURCE, 'source_type' => 'webdav' ), array() ), 'Passed on.' );
+}
+connector_same( array_fill( 0, 2, array( MODEL_SOURCE, 'locked' ) ), $noted, 'Noted twice.' );
+
 /** The chain of one source: a scan is started as the service starts it, then each job runs as the runner runs it. */
 $chain = new class( $world(), $opener, $opened, $registry ) {
 	public array $queue = array();

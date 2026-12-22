@@ -17,14 +17,20 @@ function __( string $text, string $domain = '' ): string {
 }
 function set_transient( string $key, $value, int $ttl = 0 ): bool {
 	$GLOBALS['transients'][ $key ] = $value;
+	$then                          = $GLOBALS['on_keep'] ?? null;
+	$GLOBALS['on_keep']            = null;
+	if ( null !== $then ) {
+		$then( $key );
+	}
 	return true;
 }
 function get_transient( string $key ) {
 	return $GLOBALS['transients'][ $key ] ?? false;
 }
 function delete_transient( string $key ): bool {
+	$held = isset( $GLOBALS['transients'][ $key ] );
 	unset( $GLOBALS['transients'][ $key ] );
-	return true;
+	return $held;
 }
 function get_temp_dir(): string {
 	return sys_get_temp_dir();
@@ -196,7 +202,7 @@ connector_assert( ! str_contains( $sealed, 'poll-secret-token' ) && ! str_contai
 connector_same( 'expired', $connections->status( 8, $id )['connection']['state'], 'Not theirs to see.' );
 connector_same( 'connection_expired', $code( $connections->account( 8, $plain['id'] ) ), 'Nor to use.' );
 $connections->discard( 8, $plain['id'] );
-$connections->used( 8, $plain['id'] );
+connector_same( 'connection_expired', $code( $connections->take( 8, $plain['id'] ) ), 'Nor to take.' );
 connector_same( 'ok', $connections->account( 7, $plain['id'] )['state'], 'Nor to end.' );
 
 // The grant is handed out once: a busy server must not lose it.
@@ -228,6 +234,30 @@ $id = $connections->start( 7, $origin . '/nc' )['connection']['id'];
 $grant( 'app-pass-two' );
 $connections->discard( 7, $id );
 connector_assert( $revoked( 'app-pass-two' ), 'Withdrawn.' );
+$unrevoked();
+
+// Given up while the server is asked: the grant that arrives then belongs to nobody.
+$id = $connections->start( 7, $origin . '/nc' )['connection']['id'];
+$grant( 'app-pass-two' );
+$GLOBALS['on_keep'] = static function ( string $key ): void {
+	unset( $GLOBALS['transients'][ $key ] );
+};
+connector_same( 'expired', $connections->status( 7, $id )['connection']['state'], 'Not kept again.' );
+connector_assert( $revoked( 'app-pass-two' ) && 'connection_expired' === $code( $connections->account( 7, $id ) ), 'And withdrawn.' );
+$unrevoked();
+
+// Taken once, by one source. Giving it up then withdraws nothing, unless it was put back.
+$id = $connections->start( 7, $origin . '/nc' )['connection']['id'];
+$grant( 'app-pass-two' );
+$connections->status( 7, $id );
+$taken = $connections->take( 7, $id );
+connector_same( array( 'app-pass-two', 'connection_expired' ), array( $taken['account']['password'], $code( $connections->take( 7, $id ) ) ), 'Only once.' );
+$connections->discard( 7, $id );
+connector_assert( ! $revoked( 'app-pass-two' ), 'The source keeps its password.' );
+$connections->give_back( 7, $id, $taken['account'] );
+connector_same( $taken, $connections->account( 7, $id ), 'Put back as it was.' );
+$connections->discard( 7, $id );
+connector_assert( $revoked( 'app-pass-two' ), 'And given up as before.' );
 $unrevoked();
 
 // Twenty minutes.
@@ -352,7 +382,7 @@ connector_same( 'expired', $connections->status( 7, $elsewhere )['connection']['
 
 // Listing asks no server, and says how the last job found it.
 $before = $logged();
-foreach ( array( 'refused' => false, 'missing' => false, 'unreachable' => false, 'ready' => true ) as $answer => $reachable ) {
+foreach ( array( 'refused' => false, 'locked' => false, 'missing' => false, 'unreachable' => false, 'ready' => true ) as $answer => $reachable ) {
 	Free_Library_Source_Composition::note_answer( $source, $answer );
 	$listed = $service->sources()['sources'][0];
 	connector_same( array( $answer, $reachable ), array( $listed['answer'], $listed['reachable'] ), 'Answer ' . $answer );
@@ -404,6 +434,21 @@ connector_same( array( 'app-pass-two', $configuration, 1 ), array( $registry->cr
 connector_assert( $revoked( 'app-pass-one' ) && ! $revoked( 'app-pass-two' ), 'The old password is withdrawn.' );
 connector_assert( ! in_array( 'active', array_column( $scans->sessions, 'lifecycle_state' ), true ), 'A scan of the old password ends.' );
 connector_same( 'expired', $connections->status( 7, $id )['connection']['state'], 'The connection is used up.' );
+
+// A write that fails gives the connection back. A password that cannot be read any more is replaced like another.
+$id = $again();
+$grant( 'app-pass-one' );
+$connections->status( 7, $id );
+$registry->stale = true;
+connector_same( 'source_update_failed', $call( 'POST', "/sources/{$source}/reconnect", array( 'connection' => $id ) )[1]['code'], 'Not written.' );
+$registry->stale = false;
+connector_same( array( 'app-pass-two', 'ok' ), array( $registry->credentials[ $source ], $connections->account( 7, $id )['state'] ), 'Nothing changed, and it can be tried again.' );
+unset( $registry->credentials[ $source ] );
+connector_same( 200, $call( 'POST', "/sources/{$source}/reconnect", array( 'connection' => $id ) )[0], 'Connected without the old password.' );
+connector_same( 'app-pass-one', $registry->credentials[ $source ], 'With the new one.' );
+$unrevoked();
+$call( 'DELETE', '/sources/connections/' . $id );
+connector_assert( ! $revoked( 'app-pass-one' ), 'A screen that never got the answer withdraws nothing.' );
 
 // The command line reads the password from a file, never from an argument.
 $file = $log . '.password';

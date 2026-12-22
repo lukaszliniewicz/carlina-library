@@ -50,6 +50,8 @@ final class Source_Fake_Registry {
     /** @var array<string,array<string,mixed>> */
     public array $sources = array();
     public bool $broken = false;
+    /** Whether an update comes too late. */
+    public bool $stale = false;
     public string $unreadable = '';
     public array $updates = array();
     /** @var array<string,string> Passwords by source. */
@@ -92,7 +94,7 @@ final class Source_Fake_Registry {
     public function update(array $command): array {
         $this->updates[] = $command;
         $entry = &$this->sources[$command['source_id']];
-        if ($command['expected_revision'] !== $entry['revision']) {
+        if ($this->stale || $command['expected_revision'] !== $entry['revision']) {
             return array('state' => 'conflict', 'reason_code' => 'conflict');
         }
         ++$entry['revision'];

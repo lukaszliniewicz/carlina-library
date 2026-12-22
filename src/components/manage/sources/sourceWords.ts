@@ -78,6 +78,15 @@ function awaySentence(source: Source): string {
             __('%s no longer lets the Library in. Connect it again.', 'free-library'),
             server,
         );
+    if (server && source.answer === 'locked')
+        return sprintf(
+            /* translators: %s: address of a server. */
+            __(
+                'The Library can no longer read its password for %s. Connect it again.',
+                'free-library',
+            ),
+            server,
+        );
     if (server && source.answer === 'missing')
         return sprintf(
             /* translators: %s: address of a server. */

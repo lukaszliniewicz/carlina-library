@@ -73,7 +73,10 @@ function SourceRow({
     const found = foundSentence(source);
     const lost = linksSentence(source);
     const unseen = isBusy(source) || !source.reachable ? 0 : source.links.unseen;
-    const reconnect = source.answer === 'refused' && serverOf(source) ? onReconnect : undefined;
+    const reconnect =
+        ['refused', 'locked'].includes(source.answer ?? '') && serverOf(source)
+            ? onReconnect
+            : undefined;
     const waiting = source.proposals.new_work + source.proposals.new_version;
     const anything = Object.entries(source.proposals).some(
         ([kind, number]) => kind !== 'folders_waiting' && number > 0,

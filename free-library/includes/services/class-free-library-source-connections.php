@@ -210,10 +210,12 @@ final class Free_Library_Source_Connections {
 				'service'    => 'nextcloud',
 				'expires_at' => $data['expires_at'],
 			);
+			// Given up while the server was asked: then nobody else has this password.
+			$given_up = ! delete_transient( self::KEY . $id );
 			// Kept before it is tried: a server that is busy just now can be tried again.
-			if ( ! $this->keep( $user, $id, $data ) ) {
+			if ( $given_up || ! $this->keep( $user, $id, $data ) ) {
 				$this->login()->revoke( $data['server'], $data['login'], $data['password'] );
-				return self::error( 'connection_not_kept' );
+				return $given_up ? self::connection( $id, 'expired' ) : self::error( 'connection_not_kept' );
 			}
 		}
 		return 'granted' === $data['state'] ? $this->finish( $user, $id, $data ) : self::view( $id, $data );
@@ -301,10 +303,10 @@ final class Free_Library_Source_Connections {
 	 */
 	public function discard( int $user, string $id ): array {
 		$data = $this->load( $user, $id );
-		if ( null === $data ) {
+		// Taken by a source, or given up already: the password is not this connection's any more.
+		if ( null === $data || ! delete_transient( self::KEY . $id ) ) {
 			return array( 'state' => 'ok' );
 		}
-		delete_transient( self::KEY . $id );
 		if ( 'waiting' === $data['state'] ) {
 			// Access may have been granted and not yet collected.
 			$granted = $this->login()->poll( $data['poll_endpoint'], $data['poll_token'] );
@@ -320,15 +322,33 @@ final class Free_Library_Source_Connections {
 	}
 
 	/**
-	 * Forget a connection that has become a source's credential.
+	 * Take the account of a connection for a source, just before the source is written.
+	 *
+	 * The connection is gone from here on. Nobody can use it a second time, and giving it up, as a screen
+	 * does that never got its answer, no longer withdraws the password that the source has.
 	 *
 	 * @param int    $user Acting user.
 	 * @param string $id   Connection id.
+	 * @return array<string,mixed> As account().
 	 */
-	public function used( int $user, string $id ): void {
-		if ( null !== $this->load( $user, $id ) ) {
-			delete_transient( self::KEY . $id );
-		}
+	public function take( int $user, string $id ): array {
+		$held = $this->account( $user, $id );
+		return 'ok' === $held['state'] && ! delete_transient( self::KEY . $id ) ? self::error( 'connection_expired' ) : $held;
+	}
+
+	/**
+	 * Put back a connection whose source was not written after all.
+	 *
+	 * @param int                 $user    Acting user.
+	 * @param string              $id      Connection id.
+	 * @param array<string,mixed> $account From take().
+	 */
+	public function give_back( int $user, string $id, array $account ): void {
+		$data = array(
+			'state'      => 'connected',
+			'expires_at' => $this->now() + self::LIFETIME,
+		) + $account;
+		$this->keep( $user, $id, $data );
 	}
 
 	/**
