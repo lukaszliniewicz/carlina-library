@@ -189,6 +189,10 @@ final class Draft_World {
 	public int $releases   = 0;
 	/** Whether somebody else holds the lock of the item. */
 	public bool $busy = false;
+	/** A real cover reader, in place of the answers above. */
+	public ?object $reader = null;
+	/** What the preview store was given. */
+	public array $previewed = array();
 	/** Cover files thrown away. */
 	public array $discarded = array();
 
@@ -229,12 +233,15 @@ final class Draft_World {
 				'covers'    => new class( $this ) {
 					public function __construct( private Draft_World $world ) {}
 					public function read( array $row ): array {
-						return $this->world->cover;
+						return $this->world->reader?->read( $row ) ?? $this->world->cover;
 					}
 				},
 				'may'       => fn( int $actor ): bool => $this->may,
 				'may_edit'  => fn( int $actor, int $item ): bool => $this->may_edit,
-				'preview'   => fn( string $bytes ): ?string => $this->staged,
+				'preview'   => function ( string $bytes ): ?string {
+					$this->previewed[] = $bytes;
+					return $this->staged;
+				},
 				'discard'   => function ( array $paths ): void {
 					$this->discarded[] = $paths;
 				},
@@ -742,6 +749,47 @@ $id              = $world->accept( 'Tale' );
 $world->may_edit = false;
 $world->run( $id );
 proposal_store_same( array( 0, 'none', 'applied' ), array( count( $world->writer->covers ), $world->reservation( $id )['progress']['cover'], $world->reservation( $id )['state'] ), 'nobody gives a cover to an item they may not edit' );
+
+// The draft of a PDF gets the first page that analysis kept, through the cover service.
+require_once __DIR__ . '/fixtures/source-cover-storage.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-source-cover-service.php';
+$private = sys_get_temp_dir() . '/fl-draft-covers-' . bin2hex( random_bytes( 6 ) );
+putenv( "FREE_LIBRARY_PRIVATE_MEDIA_DIR={$private}" );
+$hash = str_repeat( 'a', 32 );
+ob_start();
+imagejpeg( imagecreatetruecolor( 20, 30 ) );
+$page  = (string) ob_get_clean();
+$world = new Draft_World();
+$world->file( 1, 'books/a.pdf', 'Scan', array(), array( 'has_cover' => true ) );
+$world->db->exec( "UPDATE wp_free_library_source_object_analyses SET format = 'pdf', full_hash = '{$hash}'" );
+$pages = new Free_Library_Source_Cover_Store( 'wp_' );
+proposal_store_assert( $pages->keep( $hash, $page ), 'the page is kept' );
+$world->reader = new Free_Library_Source_Cover_Service(
+	$world->db,
+	'wp_',
+	new class() {
+		public function read_configuration( array $command ): array {
+			return array(
+				'state'         => 'ok',
+				'source'        => array( 'source_type' => 'webdav' ),
+				'configuration' => array(),
+			);
+		}
+	},
+	new Free_Library_Source_Opener(
+		static fn() => throw new RuntimeException( 'the source stays shut' ),
+		static fn() => throw new RuntimeException( 'the source stays shut' )
+	),
+	$pages
+);
+$world->review->scan();
+$id = $world->accept( 'Scan' );
+proposal_store_same( 'done', $world->run( $id )['state'], 'the draft of a PDF is made' );
+proposal_store_same( array( array( $page ), 'done' ), array( $world->previewed, $world->reservation( $id )['progress']['cover'] ), 'with its first page as cover' );
+unlink( "{$private}/source-covers/wp_/{$hash}" );
+rmdir( "{$private}/source-covers/wp_" );
+rmdir( "{$private}/source-covers" );
+rmdir( $private );
 
 // A work that always fails is given up, and strands none of the others.
 $many = static function ( int $count ): Draft_World {

@@ -226,6 +226,8 @@ grouper_assert_same( array( $image( 'folder.jpg' ) ), $covers( array( 'a.epub', 
 grouper_assert_same( array( $image( 'x.jpg' ) ), $covers( array( 'a.epub', 'x.jpg' ), $inside ), 'Then the only image.' );
 grouper_assert_same( array( array( 'embedded_in' => 'a.epub' ) ), $covers( array( 'a.epub', 'x.jpg', 'y.jpg' ), $inside ), 'Then the cover in the EPUB.' );
 grouper_assert_same( array( null ), $covers( array( 'a.epub', 'x.jpg', 'y.jpg' ) ), 'Else none.' );
+grouper_assert_same( array( array( 'embedded_in' => 'a.pdf' ) ), $covers( array( 'a.pdf' ), array( 'a.pdf' => array( 'has_cover' => true ) ) ), 'A PDF with a cover of its own.' );
+grouper_assert_same( array( array( 'embedded_in' => 'a.epub' ) ), $covers( array( 'a.epub', 'a.pdf' ), $inside + array( 'a.pdf' => array( 'has_cover' => true ) ) ), 'The EPUB of a work goes before its PDF.' );
 grouper_assert_same( array( null, $image( 'b.jpg' ) ), $covers( array( 'a.pdf', 'b.pdf', 'cover.jpg', 'b.jpg' ) ), 'With two works, only an image of the stem.' );
 grouper_assert_same( array( null, null ), $covers( array( 'a.pdf', 'b.pdf', 'x.jpg' ) ), 'The only image belongs to neither.' );
 

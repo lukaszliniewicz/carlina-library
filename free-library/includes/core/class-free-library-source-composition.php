@@ -363,6 +363,7 @@ final class Free_Library_Source_Composition {
 	 * @throws RuntimeException When the database composition is unavailable.
 	 */
 	public static function analysis_handler( callable $enqueue, ?int $memory_budget_bytes = null ): Free_Library_Durable_Job_Handler {
+		global $wpdb;
 		if ( ! class_exists( 'Free_Library_Source_Analysis_Job_Handler', false ) ) {
 			require_once __DIR__ . '/class-free-library-source-analysis-job-handler.php';
 		}
@@ -378,7 +379,8 @@ final class Free_Library_Source_Composition {
 			$enqueue,
 			null,
 			null,
-			$memory_budget_bytes
+			$memory_budget_bytes,
+			new Free_Library_Source_Cover_Store( $wpdb->prefix )
 		);
 	}
 

@@ -1,0 +1,254 @@
+<?php
+/**
+ * Covers made while a file is read (ADR-0186): the real analysis job, store,
+ * cover service and protected storage over a server folder.
+ *
+ * PDF pages are drawn by Poppler where it is installed, otherwise by a
+ * stand-in.
+ *
+ * @package FreeLibrary
+ */
+
+declare(strict_types=1);
+
+require __DIR__ . '/fixtures/source-reconciliation-world.php';
+require __DIR__ . '/fixtures/source-cover-storage.php';
+$includes = dirname( __DIR__ ) . '/free-library/includes/';
+require_once $includes . 'free-library-language-normalization.php';
+require_once $includes . 'core/class-free-library-source-analysis-job-handler.php';
+require_once $includes . 'services/class-free-library-source-cover-service.php';
+
+function model_assert( bool $condition, string $message ): void {
+	if ( ! $condition ) {
+		fwrite( STDERR, "FAIL: {$message}\n" );
+		exit( 1 );
+	}
+}
+function covers_same( mixed $expected, mixed $actual, string $message ): void {
+	model_assert( $expected === $actual, $message . ' (expected ' . var_export( $expected, true ) . ', got ' . var_export( $actual, true ) . ')' );
+}
+
+$temp = sys_get_temp_dir() . '/fl-covers-' . bin2hex( random_bytes( 6 ) );
+mkdir( "{$temp}/tree/books", 0700, true );
+putenv( "FREE_LIBRARY_PRIVATE_MEDIA_DIR={$temp}/private" );
+register_shutdown_function( static fn() => model_clean( $temp ) );
+
+/** A one-page PDF with a rectangle of the given width on it. */
+$pdf = static function ( int $width ): string {
+	$draw    = "0 0 1 rg 20 20 {$width} 100 re f";
+	$objects = array(
+		'<< /Type /Catalog /Pages 2 0 R >>',
+		'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+		'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 300] /Contents 4 0 R >>',
+		'<< /Length ' . strlen( $draw ) . " >>\nstream\n{$draw}\nendstream",
+	);
+	$out     = "%PDF-1.4\n";
+	$offsets = '';
+	foreach ( $objects as $index => $body ) {
+		$offsets .= sprintf( "%010d 00000 n \n", strlen( $out ) );
+		$out     .= ( $index + 1 ) . " 0 obj\n{$body}\nendobj\n";
+	}
+	return $out . "xref\n0 5\n0000000000 65535 f \n{$offsets}trailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n" . strlen( $out ) . "\n%%EOF\n";
+};
+$picture = static function ( int $width ): string {
+	ob_start();
+	imagejpeg( imagecreatetruecolor( $width, 30 ) );
+	return (string) ob_get_clean();
+};
+
+/** Draws a page, counts how often, and fails on request. */
+$drawn = 0;
+$fault = '';
+$draw  = static function ( string $path ) use ( &$drawn, &$fault, $picture ): ?string {
+	++$drawn;
+	if ( 'timeout' === $fault ) {
+		return null;
+	}
+	if ( 'throw' === $fault ) {
+		throw new RuntimeException( "no tool for {$path}" );
+	}
+	if ( 'junk' === $fault ) {
+		return 'not an image';
+	}
+	$poppler = Free_Library_Poppler_PDF_Renderer::prepare( $path, 1 );
+	return null !== $poppler ? $poppler->render_page( 1 ) : $picture( 20 );
+};
+
+$files = array(
+	'books/a.pdf'       => $pdf( 100 ),
+	'books/damaged.pdf' => '%PDF-1.4 and nothing else',
+);
+foreach ( $files as $locator => $content ) {
+	file_put_contents( "{$temp}/tree/{$locator}", $content );
+}
+$world    = new Model_World( "{$temp}/tree" );
+$touched  = 0;
+$opener   = source_local_opener(
+	static function () use ( $temp, &$touched ): Free_Library_Source_Roots_Reader {
+		++$touched;
+		return new Free_Library_Source_Roots_Reader( array( 'books' => "{$temp}/tree" ), array( 'abspath' => ABSPATH ) );
+	}
+);
+$registry = new Model_Registry();
+$covers   = new Free_Library_Source_Cover_Store( 'wp_', $draw );
+$service  = new Free_Library_Source_Cover_Service( $world->db, 'wp_', $registry, $opener, $covers );
+
+/** Scan, forget what the model recorded, and let the real job analyse. */
+$analyse = static function ( ?Free_Library_Source_Cover_Store $keeper ) use ( $world, $opener, $registry ): void {
+	$world->scan();
+	$world->db->exec( 'DELETE FROM wp_free_library_source_object_analyses' );
+	$handler = new Free_Library_Source_Analysis_Job_Handler( $opener, $registry, $world->analyses, static fn(): array => array( 'state' => 'ok', 'reason_code' => 'accepted' ), null, null, null, $keeper );
+	$command = Free_Library_Source_Analysis_Job_Handler::build_command( MODEL_SOURCE, 1, $world->scan, null, 100 );
+	$result  = $handler->handle(
+		array(
+			'command'      => $command,
+			'attempt'      => 1,
+			'max_attempts' => $command['max_attempts'],
+		)
+	);
+	covers_same( 'complete', $result['outcome'], 'analysis runs' );
+};
+$rows    = static fn(): array => array_column( $world->all( 'SELECT o.locator_ref, o.object_uuid, a.state, a.reason_code, a.format, a.full_hash, a.metadata FROM wp_free_library_source_objects o INNER JOIN wp_free_library_source_object_analyses a ON a.source_object_id = o.id' ), null, 'locator_ref' );
+$result  = static fn(): array => array_map( static fn( array $row ): array => array( $row['state'], $row['reason_code'], $row['format'], $row['full_hash'], $row['metadata'] ), $rows() );
+$has     = static fn( string $locator ): bool => ! empty( json_decode( (string) $rows()[ $locator ]['metadata'], true )['has_cover'] );
+$read    = static fn( string $locator, string $source = MODEL_SOURCE ): array => $service->read(
+	array(
+		'source_id' => $source,
+		'payload'   => array( 'cover' => array( 'embedded_in' => $rows()[ $locator ]['object_uuid'] ) ),
+	)
+);
+$folder  = "{$temp}/private/source-covers/wp_";
+$kept    = static fn(): array => array_values( array_map( 'basename', (array) glob( "{$folder}/*" ) ) );
+$none    = array( 'state' => 'none' );
+
+// Without covers, with a timeout, with no tool and with junk drawn, analysis records the same.
+$analyse( null );
+$plain = $result();
+foreach ( array( 'timeout', 'throw', 'junk' ) as $fault ) {
+	$analyse( $covers );
+	covers_same( $plain, $result(), "a cover that fails ({$fault}) changes nothing" );
+	covers_same( array(), $kept(), "nothing is kept ({$fault})" );
+}
+// Without a kept cover, a PDF of a server folder is drawn when asked, and not kept.
+$fault = '';
+$drawn = 0;
+covers_same( array( 'ok', 1, array() ), array( $read( 'books/a.pdf' )['state'], $drawn, $kept() ), 'drawn on demand' );
+
+// A PDF gets a cover; a second look neither opens the source nor draws.
+$drawn = 0;
+$analyse( $covers );
+$hash = hash( 'xxh128', $files['books/a.pdf'] );
+covers_same( array( true, false, array( $hash ) ), array( $has( 'books/a.pdf' ), $has( 'books/damaged.pdf' ), $kept() ), 'the PDF has a cover, named by its hash' );
+covers_same( $plain['books/damaged.pdf'], $result()['books/damaged.pdf'], 'a damaged PDF is left as it was' );
+covers_same( array( 0700, 0700, 0600 ), array( fileperms( dirname( $folder ) ) & 0777, fileperms( $folder ) & 0777, fileperms( "{$folder}/{$hash}" ) & 0777 ), 'for its owner only' );
+$drawn   = 0;
+$touched = 0;
+$first   = $read( 'books/a.pdf' );
+covers_same( array( 'ok', 'image/jpeg', 0, 0 ), array( $first['state'], $first['mime'], $drawn, $touched ), 'kept, the source stays shut' );
+covers_same( $first, $read( 'books/a.pdf' ), 'and the same the second time' );
+covers_same( $none, $read( 'books/a.pdf', '22222222-2222-4222-8222-222222222222' ), 'another source cannot read it' );
+
+// The checks on the source stay in front of the kept cover.
+$elsewhere = static function ( string $type, array $configuration ) use ( $world, $opener, $covers, &$rows ): array {
+	$sources = new class( $type, $configuration ) {
+		public function __construct( private string $type, private array $configuration ) {}
+		public function read_configuration( array $command ): array {
+			return array(
+				'state'         => 'ok',
+				'source'        => array( 'source_type' => $this->type ),
+				'configuration' => $this->configuration,
+			);
+		}
+	};
+	return ( new Free_Library_Source_Cover_Service( $world->db, 'wp_', $sources, $opener, $covers ) )->read(
+		array(
+			'source_id' => MODEL_SOURCE,
+			'payload'   => array( 'cover' => array( 'embedded_in' => $rows()['books/a.pdf']['object_uuid'] ) ),
+		)
+	);
+};
+covers_same( $none, $elsewhere( 'local_mount', array( 'folder' => 'other' ) ), 'a file outside the source folder has none' );
+covers_same( $first, $elsewhere( 'webdav', array() ), 'another server: the kept one is given' );
+rename( "{$folder}/{$hash}", "{$temp}/aside" );
+$touched = 0;
+$drawn   = 0;
+covers_same( array( $none, 0, 0 ), array( $elsewhere( 'webdav', array() ), $touched, $drawn ), 'a PDF on another server is not fetched to draw it' );
+rename( "{$temp}/aside", "{$folder}/{$hash}" );
+
+// Files analysed before covers were made are read again at the next scan.
+$world->db->exec( 'UPDATE wp_free_library_source_object_analyses SET analyser_version = 2' );
+$waiting = $world->analyses->pending(
+	array(
+		'schema_version' => 1,
+		'scan_ref'       => $world->scan,
+		'after_id'       => 0,
+		'limit'          => 100,
+		'pdf_tools'      => false,
+	)
+);
+covers_same( 2, count( $waiting['objects'] ), 'the analyser version was raised' );
+
+// A renamed file keeps its cover.
+rename( "{$temp}/tree/books/a.pdf", "{$temp}/tree/books/renamed.pdf" );
+$drawn = 0;
+$analyse( $covers );
+covers_same( array( true, $first, 0 ), array( $has( 'books/renamed.pdf' ), $read( 'books/renamed.pdf' ), $drawn ), 'found again by the hash' );
+
+// A changed file does not show the old cover, before its analysis or after.
+file_put_contents( "{$temp}/tree/books/renamed.pdf", $pdf( 160 ) . '%changed' );
+$fault = 'timeout';
+// As a scan leaves it before analysis: a later observation than the one analysed.
+$world->db->exec( 'UPDATE wp_free_library_source_objects SET observation_revision = observation_revision + 1' );
+covers_same( $none, $read( 'books/renamed.pdf' ), 'the new observation has no old cover' );
+$analyse( $covers );
+covers_same( array( false, $none ), array( $has( 'books/renamed.pdf' ), $read( 'books/renamed.pdf' ) ), 'nor after its analysis' );
+$fault = '';
+$analyse( $covers );
+covers_same( true, $has( 'books/renamed.pdf' ), 'its own cover' );
+model_assert( $first['bytes'] !== $read( 'books/renamed.pdf' )['bytes'] || null === Free_Library_Poppler_PDF_Renderer::prepare( "{$temp}/tree/books/renamed.pdf", 1 ), 'which shows the new page' );
+
+// A kept file that is not an image is not given out; the source is asked instead.
+$new = (string) $rows()['books/renamed.pdf']['full_hash'];
+file_put_contents( "{$folder}/{$new}", '<html>not an image</html>' );
+covers_same( null, $covers->read( $new ), 'not an image' );
+$fault = 'timeout';
+covers_same( $none, $read( 'books/renamed.pdf' ), 'and nothing else to give' );
+$fault = '';
+covers_same( 'ok', $read( 'books/renamed.pdf' )['state'], 'drawn on demand instead' );
+covers_same( false, $covers->keep( '../escape', $picture( 20 ) ), 'a name that is no hash is refused' );
+covers_same( false, $covers->keep( $new, 'junk' ), 'as are bytes that are no image' );
+
+// The sweep removes only what no row names, and leaves new files alone.
+$covers->keep( $new, $picture( 20 ) );
+$fresh = str_repeat( 'f', 32 );
+$covers->keep( $fresh, $picture( 20 ) );
+file_put_contents( "{$folder}/tmp-left", 'x' );
+$age = static function () use ( $folder, $fresh ): void {
+	foreach ( (array) glob( "{$folder}/*" ) as $file ) {
+		touch( $file, basename( $file ) === $fresh ? time() : time() - 90000 );
+	}
+	clearstatcache();
+};
+$age();
+$world->db->fail_all = true;
+covers_same( 0, $covers->sweep( $world->db ), 'nothing goes while the database does not answer' );
+$world->db->fail_all   = false;
+$world->db->last_error = '';
+covers_same( 2, $covers->sweep( $world->db ), 'the old cover and the left temporary file' );
+$left = $kept();
+sort( $left );
+$want = array( $new, $fresh );
+sort( $want );
+covers_same( $want, $left, 'the named one and the new one stay' );
+
+// A run looks at a few hundred files, and the next one at the rest.
+for ( $n = 0; $n < Free_Library_Source_Cover_Store::SWEEP_FILES + 5; ++$n ) {
+	touch( sprintf( '%s/%032x', $folder, $n ), time() - 90000 );
+}
+$age();
+$first_run = $covers->sweep( $world->db );
+model_assert( $first_run > 0 && $first_run <= Free_Library_Source_Cover_Store::SWEEP_FILES, 'a bounded run' );
+clearstatcache();
+covers_same( Free_Library_Source_Cover_Store::SWEEP_FILES + 5, $first_run + $covers->sweep( $world->db ), 'all gone after two' );
+
+fwrite( STDOUT, "PASS: covers made while a file is read\n" );

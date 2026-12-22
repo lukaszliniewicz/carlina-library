@@ -3882,7 +3882,7 @@ $source_runtime_hook_dynamic_expressions = array();
 $source_runtime_hook_records             = phase0_contract_inventory_runtime_hook_records_from_source( $source_runtime_hook_dynamic_expressions );
 $source_runtime_hook_descriptors         = phase0_contract_inventory_runtime_hook_descriptors( $source_runtime_hook_records, 'Source runtime-hook ownership' );
 phase0_contract_inventory_assert( $source_runtime_hook_descriptors === $inventory_runtime_hook_descriptors, 'Exact runtime-hook inventory records must match every scoped source registration.' );
-phase0_contract_inventory_assert( 120 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 120.' );
+phase0_contract_inventory_assert( 121 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 121.' );
 $runtime_hook_counts = array_count_values(
 	array_map(
 		static function ( $record ) {
@@ -3894,12 +3894,12 @@ $runtime_hook_counts = array_count_values(
 ksort( $runtime_hook_counts );
 phase0_contract_inventory_assert(
 	array(
-		'action'       => 65,
+		'action'       => 66,
 		'activation'   => 1,
 		'deactivation' => 1,
 		'filter'       => 53,
 	) === $runtime_hook_counts,
-	'First-party runtime-hook registrations must retain exactly 65 actions, 53 filters, one activation hook, and one deactivation hook.'
+	'First-party runtime-hook registrations must retain exactly 66 actions, 53 filters, one activation hook, and one deactivation hook.'
 );
 $processing_memory_hooks = array_values(
 	array_filter(
@@ -6803,6 +6803,19 @@ phase0_contract_inventory_assert(
 					'transport_writers'      => array(),
 				),
 				'writer'             => 'transport_free_source_object_analysis_store_only',
+			),
+			'protected_source_covers'                  => array(
+				'storage'   => 'protected_media_root_source_covers_per_table_prefix',
+				'key'       => 'analysis_full_content_hash',
+				'posture'   => 'derived_cache_rebuildable_from_sources_no_table_no_option',
+				'service'   => array(
+					'path'                   => 'free-library/includes/services/class-free-library-source-cover-store.php',
+					'anchor'                 => 'Free_Library_Source_Cover_Store',
+					'implemented_operations' => array( 'make', 'read', 'keep', 'sweep' ),
+					'runtime_instantiation'  => 'analysis_and_cover_service_composition_and_daily_gc',
+					'transport_writers'      => array(),
+				),
+				'writer'    => 'source_analysis_job_only',
 			),
 			'protected_proposals'                      => array(
 				'schema_version'     => 13,

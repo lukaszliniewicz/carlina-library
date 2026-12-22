@@ -263,6 +263,19 @@ final class Source_Store_Fake_WPDB {
 	}
 
 	/**
+	 * First column of a read.
+	 *
+	 * @param string $query Token.
+	 */
+	public function get_col( $query ) {
+		if ( $this->fail_all ) {
+			$this->last_error = 'gone';
+			return array();
+		}
+		return array_map( static fn( array $row ) => reset( $row ), $this->select( $query ) );
+	}
+
+	/**
 	 * Run a prepared read, with every cell as text.
 	 *
 	 * @param string $query Token.

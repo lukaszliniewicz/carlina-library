@@ -526,6 +526,19 @@
       },
       {
         "type": "action",
+        "hook": "free_library_daily_gc",
+        "target": null,
+        "callback": "Free_Library::sweep_source_covers",
+        "priority": 10,
+        "accepted_args": 1,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/free-library.php",
+          "anchor": "Free_Library::__construct"
+        }
+      },
+      {
+        "type": "action",
         "hook": "free_library_finalize_media_deletions",
         "target": null,
         "callback": "Free_Library::handle_pending_media_deletions",
@@ -12328,6 +12341,24 @@
             "transport_writers": []
           },
           "writer": "transport_free_source_object_analysis_store_only"
+        },
+        "protected_source_covers": {
+          "storage": "protected_media_root_source_covers_per_table_prefix",
+          "key": "analysis_full_content_hash",
+          "posture": "derived_cache_rebuildable_from_sources_no_table_no_option",
+          "service": {
+            "path": "free-library/includes/services/class-free-library-source-cover-store.php",
+            "anchor": "Free_Library_Source_Cover_Store",
+            "implemented_operations": [
+              "make",
+              "read",
+              "keep",
+              "sweep"
+            ],
+            "runtime_instantiation": "analysis_and_cover_service_composition_and_daily_gc",
+            "transport_writers": []
+          },
+          "writer": "source_analysis_job_only"
         },
         "protected_proposals": {
           "schema_version": 13,

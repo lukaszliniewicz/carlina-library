@@ -353,6 +353,7 @@ $chain = new class( $world(), $opener, $opened, $registry ) {
 	public array $last  = array();
 	private int $number = 0;
 	public $time        = null;
+	public $covers      = null;
 
 	public function __construct( public Model_World $world, private object $opener, private Closure $opened, private object $registry ) {}
 
@@ -397,7 +398,7 @@ $chain = new class( $world(), $opener, $opened, $registry ) {
 			list( $command, $attempt ) = array_shift( $this->queue );
 			$handler                   = match ( $command['kind'] ) {
 				'source_discovery'      => new Free_Library_Source_Discovery_Job_Handler( $this->opener, $this->registry, $this->world->scans, $enqueue ),
-				'source_analysis'       => new Free_Library_Source_Analysis_Job_Handler( $this->opener, $this->registry, $this->world->analyses, $enqueue ),
+				'source_analysis'       => new Free_Library_Source_Analysis_Job_Handler( $this->opener, $this->registry, $this->world->analyses, $enqueue, null, null, null, $this->covers ),
 				'source_reconciliation' => new Free_Library_Source_Reconciliation_Job_Handler( $this->opener, $this->registry, $this->world->store, $this->world->scans, $this->world->links, $enqueue, $this->time ),
 				'source_matching'       => new Free_Library_Source_Matching_Job_Handler( $this->registry, $proposals, $matcher, $enqueue ),
 			};
@@ -682,6 +683,36 @@ connector_same( array( 'state' => 'unavailable' ), $cover(), 'A busy server.' );
 $faults( array( 'books' => '401' ) );
 connector_same( array( 'state' => 'unavailable' ), $cover(), 'A refused password.' );
 $faults();
+
+// An EPUB's cover is kept while the book is analysed, so showing it fetches nothing.
+require __DIR__ . '/fixtures/source-cover-storage.php';
+putenv( "FREE_LIBRARY_PRIVATE_MEDIA_DIR={$temp}/private" );
+$book = "{$temp}/book.epub";
+$zip  = new ZipArchive();
+$zip->open( $book, ZipArchive::CREATE );
+$zip->addFromString( 'mimetype', 'application/epub+zip' );
+$zip->setCompressionName( 'mimetype', ZipArchive::CM_STORE );
+$zip->addFromString( 'META-INF/container.xml', '<?xml version="1.0"?><container xmlns="urn:oasis:names:tc:opendocument:xmlns:container" version="1.0"><rootfiles><rootfile full-path="package.opf" media-type="application/oebps-package+xml"/></rootfiles></container>' );
+$zip->addFromString( 'package.opf', '<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>T</dc:title></metadata><manifest><item id="c" href="c.png" media-type="image/png" properties="cover-image"/></manifest><spine/></package>' );
+$zip->addFromString( 'c.png', $picture );
+$zip->close();
+$put( 'books/inside.epub', (string) file_get_contents( $book ) );
+$chain->covers = new Free_Library_Source_Cover_Store( 'wp_' );
+$requests();
+connector_same( 'done', $chain->scan(), 'With an EPUB: ' . json_encode( $chain->ran ) );
+$gets     = static fn( array $made ): int => count( preg_grep( '~^GET books/inside\.epub$~', $made ) );
+$covers   = new Free_Library_Source_Cover_Service( $w->db, 'wp_', $registry, $opener );
+$inside   = static fn(): array => $covers->read(
+	array(
+		'source_id' => MODEL_SOURCE,
+		'payload'   => array( 'cover' => array( 'embedded_in' => $w->all( "SELECT object_uuid FROM wp_free_library_source_objects WHERE locator_ref = 'books/inside.epub'" )[0]['object_uuid'] ) ),
+	)
+);
+$analysed = $gets( $requests() );
+$first    = $inside();
+$inside();
+connector_same( array( 1, 'ok', $picture, 0 ), array( $analysed, $first['state'], $first['bytes'] ?? null, $gets( $requests() ) ), 'The book is fetched once, for its analysis.' );
+connector_same( array(), $leftover(), 'And leaves nothing.' );
 
 // ---- A folder with more entries than a scan takes. ----
 mkdir( "{$tree}/books/flood" );

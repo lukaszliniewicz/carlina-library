@@ -309,6 +309,7 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-source-composition.php
 		- ../../free-library/includes/services/class-free-library-source-connections.php
 		- ../../free-library/includes/services/class-free-library-source-service.php
+		- ../../free-library/includes/services/class-free-library-source-cover-store.php
 		- ../../free-library/includes/services/class-free-library-source-cover-service.php
 		- ../../free-library/includes/services/class-free-library-source-draft-service.php
 		- ../../free-library/includes/services/interface-free-library-open-file.php
