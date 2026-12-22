@@ -26,8 +26,11 @@ const secretLabels: Record<SettingsSecret, string> = {
 };
 export default function LibrarySettings({
     onDirtyChange,
+    toSetup = false,
 }: {
     onDirtyChange: (dirty: boolean) => void;
+    /** Open at the setup, where the management page leads somebody new. */
+    toSetup?: boolean;
 }) {
     const runtime = useSettings();
     const {
@@ -50,9 +53,9 @@ export default function LibrarySettings({
     );
     const id = useId();
     const [section, setSection] = useState(
-        callbackFailed || callbackSucceeded ? 'google' : 'general',
+        callbackFailed || callbackSucceeded ? 'google' : toSetup ? 'setup' : 'general',
     );
-    const [setupOpened, setSetupOpened] = useState(false);
+    const [setupOpened, setSetupOpened] = useState(toSetup);
     const [presentationOpened, setPresentationOpened] = useState(false);
     const [presentationDirty, setPresentationDirty] = useState(false);
     const client = useMemo(() => {

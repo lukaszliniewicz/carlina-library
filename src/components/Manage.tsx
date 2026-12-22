@@ -15,6 +15,7 @@ import { SINGLE } from './manage/reviewWording';
 import { REVIEW_KEYS } from './manage/translations/reviewRoute';
 import { SOURCES_KEYS } from './manage/sources/reviewPlace';
 import { useLeaveGuard } from '../hooks/useLeaveGuard';
+import { primaryButtonClass } from './ui/buttonStyles';
 
 const LibrarySettings = lazy(() => import('./manage/LibrarySettings'));
 const TranslationsManager = lazy(() => import('./manage/TranslationsManager'));
@@ -123,14 +124,15 @@ const Manage = () => {
             </div>
         );
 
-    const changeTab = async (tab: string) => {
+    const changeTab = async (tab: string, section?: string) => {
         if (tab === selectedTab) return;
         if (!(await confirmLeave())) return;
         setParams((previous) => {
             const next = new URLSearchParams(previous);
             // A tab's own views do not follow the person to another tab.
-            for (const key of [...REVIEW_KEYS, ...SOURCES_KEYS]) next.delete(key);
+            for (const key of [...REVIEW_KEYS, ...SOURCES_KEYS, 'section']) next.delete(key);
             next.set('tab', tab);
+            if (section) next.set('section', section);
             return next;
         });
     };
@@ -161,6 +163,34 @@ const Manage = () => {
                     </button>
                 )}
             </div>
+
+            {canManageSettings &&
+                settings.installation?.setup_status === 'unconfigured' &&
+                selectedTab !== 'settings' && (
+                    <section
+                        aria-labelledby="fl-setup-card"
+                        className="mb-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-lg border fl-border-border p-6"
+                    >
+                        <div className="min-w-0 flex-1 basis-80">
+                            <h2 id="fl-setup-card" className="m-0 text-xl font-bold fl-text-text">
+                                {__('Set up your library', 'free-library')}
+                            </h2>
+                            <p className="m-0 mt-1 max-w-2xl fl-text-muted">
+                                {__(
+                                    'Seven short questions, from what kind of library this is to who looks after it. Your site stays as it is until you apply the answers at the end.',
+                                    'free-library',
+                                )}
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            className={primaryButtonClass}
+                            onClick={() => void changeTab('settings', 'setup')}
+                        >
+                            {__('Start the setup', 'free-library')}
+                        </button>
+                    </section>
+                )}
 
             {/* Elegant Tab Navigation, left out when there is only the one tab */}
             <div className="border-b fl-border-border mb-8" hidden={tabs.length < 2}>
@@ -230,7 +260,10 @@ const Manage = () => {
                     <Suspense
                         fallback={<LoadingStatus label={__('Loading settings…', 'free-library')} />}
                     >
-                        <LibrarySettings onDirtyChange={setSettingsDirty} />
+                        <LibrarySettings
+                            onDirtyChange={setSettingsDirty}
+                            toSetup={params.get('section') === 'setup'}
+                        />
                     </Suspense>
                 )}
             </div>
