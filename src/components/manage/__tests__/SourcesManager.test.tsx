@@ -3,7 +3,12 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import SourcesManager from '../SourcesManager';
 import type { FolderAnswer, Source, SourcesAnswer } from '../sources/sourcesClient';
-import { blockedSentence, refusedSentence, stateSentence } from '../sources/sourceWords';
+import {
+    blockedSentence,
+    foundSentence,
+    refusedSentence,
+    stateSentence,
+} from '../sources/sourceWords';
 
 interface Call {
     method: string;
@@ -47,6 +52,14 @@ const source = (changes: Partial<Source> = {}): Source => ({
     activity: { state: 'idle', found: null, reason: null },
     last_scan: { finished_at: '2026-12-22T06:15:00Z', files: 2593, problems: 56 },
     files: { waiting: 0, analysed: 2404, unsupported: 128, failed: 5 },
+    proposals: {
+        new_work: 1286,
+        known_work: 113,
+        new_version: 2,
+        duplicate_file: 9,
+        deferred: 0,
+        folders_waiting: 0,
+    },
     ...changes,
 });
 const list = (changes: Partial<SourcesAnswer> = {}): SourcesAnswer => ({
@@ -133,9 +146,42 @@ test('the state of a source is told in a sentence', () => {
             files: { waiting: 1, analysed: 0, unsupported: 0, failed: 0 },
         }),
     ).toBe('Stopped with 1 file still to read. Scan again to carry on.');
-    expect(say(activity('failed', { reason: 'attempts_exhausted' }))).toMatch(/did not finish/);
+    expect(say(activity('failed', { reason: 'attempts_exhausted' }))).toMatch(/ended before/);
+    expect(
+        say({
+            ...activity('failed', { reason: 'stalled' }),
+        }),
+    ).toMatch(/ended before/);
+    expect(say(activity('grouping'))).toMatch(/Sorting them into works/);
     expect(say({ enabled: false, ...activity('scanning') })).toMatch(/^Paused\./);
     expect(say({ reachable: false, enabled: false })).toMatch(/cannot be opened/);
+});
+
+test('what a scan found is told once the source is at rest', () => {
+    expect(foundSentence(source())).toBe(
+        'Found: 1,288 works to add, 113 that the Library may already have, and 9 copies of other files.',
+    );
+    const none = {
+        new_work: 0,
+        known_work: 0,
+        new_version: 0,
+        duplicate_file: 0,
+        deferred: 3,
+        folders_waiting: 0,
+    };
+    expect(foundSentence(source({ proposals: { ...none, new_work: 1 } }))).toBe(
+        'Found: 1 work to add.',
+    );
+    expect(foundSentence(source({ proposals: none }))).toBe('');
+    expect(foundSentence(source(activity('grouping')))).toBe('');
+});
+
+test('reading files can be paused but not stopped', async () => {
+    mockAnswer = () => ({ data: list({ sources: [source(activity('analysing'))] }) });
+    await show();
+    expect([...host.querySelectorAll('li button')].map((each) => each.textContent)).toEqual([
+        'Pause',
+    ]);
 });
 
 test('each reason against a folder has its own sentence', () => {

@@ -26,8 +26,7 @@ const moment = (value: string): string => {
 };
 
 export const isBusy = (source: Source): boolean =>
-    source.enabled &&
-    (source.activity.state === 'scanning' || source.activity.state === 'analysing');
+    source.enabled && ['scanning', 'analysing', 'grouping'].includes(source.activity.state);
 
 /** Where the files are, as the person who set the site up named it. */
 export const placeName = (alias: string, folder: string | null): string =>
@@ -59,8 +58,10 @@ export function stateSentence(source: Source): string {
             count(total),
         );
     }
+    if (activity.state === 'grouping')
+        return __('All files are read. Sorting them into works…', 'free-library');
     if (activity.state === 'failed')
-        return activity.reason === 'stalled'
+        return activity.reason === 'stalled' && files.waiting
             ? sprintf(
                   /* translators: %s: number of files still to be read. */
                   _n(
@@ -72,7 +73,7 @@ export function stateSentence(source: Source): string {
                   count(files.waiting),
               )
             : __(
-                  'The last scan did not finish. Scan again, and if it stops once more, look in the error log of the site.',
+                  'The last scan ended before it had finished. If nobody stopped it, look in the error log of the site.',
                   'free-library',
               );
     if (!lastScan) return __('Not scanned yet.', 'free-library');
@@ -94,6 +95,49 @@ export function stateSentence(source: Source): string {
         _n('%s could not be read.', '%s could not be read.', problems, 'free-library'),
         count(problems),
     )}`;
+}
+
+/** What the scans of a source found, once it is at rest. */
+export function foundSentence(source: Source): string {
+    if (isBusy(source)) return '';
+    const { new_work: fresh, new_version: versions, known_work: known } = source.proposals;
+    const copies = source.proposals.duplicate_file;
+    const parts: string[] = [];
+    if (fresh + versions)
+        parts.push(
+            sprintf(
+                /* translators: %s: number of works. */
+                _n('%s work to add', '%s works to add', fresh + versions, 'free-library'),
+                count(fresh + versions),
+            ),
+        );
+    if (known)
+        parts.push(
+            sprintf(
+                /* translators: %s: number of works. */
+                _n(
+                    '%s that the Library may already have',
+                    '%s that the Library may already have',
+                    known,
+                    'free-library',
+                ),
+                count(known),
+            ),
+        );
+    if (copies)
+        parts.push(
+            sprintf(
+                /* translators: %s: number of files. */
+                _n('%s copy of another file', '%s copies of other files', copies, 'free-library'),
+                count(copies),
+            ),
+        );
+    if (!parts.length) return '';
+    const list = inLocale((tag) =>
+        new Intl.ListFormat(tag, { style: 'long', type: 'conjunction' }).format(parts),
+    );
+    /* translators: %s: a list such as "1,288 works to add and 9 copies of other files". */
+    return sprintf(__('Found: %s.', 'free-library'), list);
 }
 
 /** Why a folder cannot be added. */

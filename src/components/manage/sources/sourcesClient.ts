@@ -4,7 +4,8 @@
  */
 import { libraryRestTransport } from '../../../utils/libraryRestTransport';
 
-export type ActivityState = 'never_scanned' | 'scanning' | 'analysing' | 'idle' | 'failed';
+export type ActivityState =
+    'never_scanned' | 'scanning' | 'analysing' | 'grouping' | 'idle' | 'failed';
 
 export interface Source {
     source_id: string;
@@ -17,6 +18,15 @@ export interface Source {
     activity: { state: ActivityState; found: number | null; reason: string | null };
     last_scan: { finished_at: string; files: number; problems: number } | null;
     files: { waiting: number; analysed: number; unsupported: number; failed: number };
+    /** What the scans suggest and nobody has decided yet, by kind. */
+    proposals: {
+        new_work: number;
+        known_work: number;
+        new_version: number;
+        duplicate_file: number;
+        deferred: number;
+        folders_waiting: number;
+    };
 }
 
 export interface SourcesAnswer {

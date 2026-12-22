@@ -17,6 +17,7 @@ import {
 } from './sources/sourcesClient';
 import {
     errorSentence,
+    foundSentence,
     isBusy,
     placeName,
     refusedSentence,
@@ -38,7 +39,7 @@ function SourceRow({
     working: boolean;
     onAct: (source: Source, action: SourceAction) => void;
 }) {
-    const busy = isBusy(source);
+    const found = foundSentence(source);
     const named = (label: string) =>
         sprintf(
             /* translators: 1: an action such as Scan now, 2: name of the source. */
@@ -71,18 +72,21 @@ function SourceRow({
                 <p role="status" className="mt-2 text-sm fl-text-text">
                     {stateSentence(source)}
                 </p>
+                {found && <p className="text-sm fl-text-text">{found}</p>}
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-2">
                 {source.enabled ? (
                     <>
-                        {busy
-                            ? button('cancel', __('Stop', 'free-library'), secondaryButtonClass)
-                            : button(
-                                  'scan',
-                                  __('Scan now', 'free-library'),
-                                  secondaryButtonClass,
-                                  !source.reachable,
-                              )}
+                        {/* Only the search for files can be stopped; reading them is paused. */}
+                        {source.activity.state === 'scanning' &&
+                            button('cancel', __('Stop', 'free-library'), secondaryButtonClass)}
+                        {!isBusy(source) &&
+                            button(
+                                'scan',
+                                __('Scan now', 'free-library'),
+                                secondaryButtonClass,
+                                !source.reachable,
+                            )}
                         {button('pause', __('Pause', 'free-library'), quietButtonClass)}
                     </>
                 ) : (
