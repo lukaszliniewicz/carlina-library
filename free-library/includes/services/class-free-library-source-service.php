@@ -802,7 +802,7 @@ final class Free_Library_Source_Service {
 			}
 		}
 		$enabled  = true === ( $source['enabled'] ?? null );
-		$activity = $this->activity( $source_id, $enabled, $history['sessions'], (int) $counted['counts']['waiting'], $proposed['counts']['folders_waiting'] > 0, (int) ( $proposed['counts']['accepted'] ?? 0 ) );
+		$activity = $this->activity( $source_id, $enabled, $history['sessions'], (int) $counted['counts']['waiting'], $proposed['counts']['folders_waiting'] > 0, (int) ( $proposed['counts']['accepted'] ?? 0 ), (int) ( $proposed['counts']['withdrawing'] ?? 0 ) );
 		if ( null === $activity ) {
 			return self::error( 'jobs_unreadable' );
 		}
@@ -837,9 +837,10 @@ final class Free_Library_Source_Service {
 	 * @param int                            $waiting   Files waiting for analysis.
 	 * @param bool                           $ungrouped Whether folders wait for grouping.
 	 * @param int                            $accepted  Accepted works without a draft yet.
+	 * @param int                            $leaving   Works still to be taken back.
 	 * @return array{state:string,found:int|null,reason:string|null}|null Null when the jobs cannot be read.
 	 */
-	private function activity( string $source_id, bool $enabled, array $sessions, int $waiting, bool $ungrouped, int $accepted ): ?array {
+	private function activity( string $source_id, bool $enabled, array $sessions, int $waiting, bool $ungrouped, int $accepted, int $leaving ): ?array {
 		$open = array();
 		foreach ( $sessions as $session ) {
 			if ( 'active' === $session['lifecycle_state'] ) {
@@ -877,14 +878,14 @@ final class Free_Library_Source_Service {
 				}
 			}
 		}
-		if ( $accepted > 0 ) {
+		if ( $accepted + $leaving > 0 ) {
 			$job_store = $this->job_store();
 			$creating  = null === $job_store ? null : self::has_job( $job_store, 'source_apply', $source_id );
 			if ( null === $creating ) {
 				return null;
 			}
 			if ( $creating ) {
-				return self::doing( 'creating', $accepted );
+				return $accepted > 0 ? self::doing( 'creating', $accepted ) : self::doing( 'taking_back', $leaving );
 			}
 		}
 		if ( array() === $sessions ) {
@@ -895,7 +896,7 @@ final class Free_Library_Source_Service {
 			if ( array() === $open && 'failed' === $sessions[0]['lifecycle_state'] ) {
 				return self::doing( 'failed', null, 'scan_stopped' );
 			}
-			if ( array() !== $open || $waiting > 0 || $accepted > 0 ) {
+			if ( array() !== $open || $waiting > 0 || $accepted + $leaving > 0 ) {
 				return self::doing( 'failed', null, 'stalled' );
 			}
 		}

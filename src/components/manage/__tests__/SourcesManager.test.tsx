@@ -62,6 +62,7 @@ const source = (changes: Partial<Source> = {}): Source => ({
         deferred: 0,
         accepted: 0,
         applied: 0,
+        withdrawing: 0,
         folders_waiting: 0,
     },
     ...changes,
@@ -175,6 +176,13 @@ test('the state of a source is told in a sentence', () => {
             proposals: { ...source().proposals, accepted: 2 },
         }),
     ).toBe('Stopped with 2 works still to add. Scan again to carry on.');
+    expect(say(activity('taking_back', { found: 7 }))).toBe('Taking works back: 7 left.');
+    expect(
+        say({
+            ...activity('failed', { reason: 'stalled' }),
+            proposals: { ...source().proposals, withdrawing: 1 },
+        }),
+    ).toBe('Stopped with 1 work still to take back. Scan again to carry on.');
     expect(say({ reachable: false, enabled: false })).toMatch(/cannot be opened/);
 });
 
@@ -190,6 +198,7 @@ test('what a scan found is told once the source is at rest', () => {
         deferred: 3,
         accepted: 0,
         applied: 0,
+        withdrawing: 0,
         folders_waiting: 0,
     };
     expect(foundSentence(source({ proposals: { ...none, new_work: 1 } }))).toBe(

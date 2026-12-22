@@ -684,7 +684,7 @@ test('works are added as drafts, and looked at again until they have arrived', a
     await press('Add as drafts');
     expect(sent()[0]!.data).toEqual({ action: 'accept', rows: [{ id: uuid(1), revision: 1 }] });
     expect(mockConfirm).not.toHaveBeenCalled();
-    expect(said()).toBe('1 work is being added.');
+    expect(said()).toBe('1 work is being added. Look under Added to see it arrive.');
     expect(titles()).toEqual(['Work 2']);
 
     jest.useFakeTimers();
@@ -755,7 +755,7 @@ test('adding everything asks first', async () => {
     mockConfirm.mockResolvedValue(true);
     await press('Add as drafts');
     expect(sent()[0]!.data.all).toMatchObject({ filter: 'to_review', up_to_id: '60' });
-    expect(said()).toBe('60 works are being added.');
+    expect(said()).toBe('60 works are being added. Look under Added to see them arrive.');
 });
 
 test('the files of a work go to an item it may belong to', async () => {

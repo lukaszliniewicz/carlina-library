@@ -210,7 +210,12 @@ export function doneSentence(action: ProposalAction, done: number, changed: numb
     const said = {
         accept: () =>
             /* translators: %s: number of works. */
-            _n('%s work is being added.', '%s works are being added.', done, 'free-library'),
+            _n(
+                '%s work is being added. Look under Added to see it arrive.',
+                '%s works are being added. Look under Added to see them arrive.',
+                done,
+                'free-library',
+            ),
         take_back: () =>
             /* translators: %s: number of works. */
             _n(

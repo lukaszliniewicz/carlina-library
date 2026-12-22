@@ -216,6 +216,12 @@ source_service_assert($is('creating', 3) === $activity(), 'Accepted works with a
 source_service_assert(array(3, 2) === array($service->source($inner)['source']['proposals']['accepted'], $service->source($inner)['source']['proposals']['applied']), 'The entry counts accepted and added works.');
 $jobs->pending = array();
 source_service_assert($is('failed', null, 'stalled') === $activity(), 'Accepted works without a job are stalled.');
+$proposals->counts[$inner] = array('accepted' => 0, 'applied' => 2, 'withdrawing' => 2);
+source_service_assert($is('failed', null, 'stalled') === $activity(), 'So are works to be taken back.');
+$jobs->pending = array('source_apply|' . $inner => true);
+source_service_assert($is('taking_back', 2) === $activity(), 'With a job they are being taken back.');
+$jobs->pending = array();
+$proposals->counts[$inner] = array('accepted' => 3, 'applied' => 2);
 $queued = static function () use ($jobs, $inner): int {
     return count(array_filter($jobs->enqueued, static fn(array $command): bool => 'source_apply' === $command['kind'] && $inner === $command['source_id']));
 };

@@ -89,6 +89,8 @@ final class Draft_Writer {
 	public mixed $create_answer = null;
 	public mixed $delete_answer = null;
 	public mixed $cover_answer  = null;
+	/** Whether somebody saves the item right after its cover. */
+	public bool $edited_after_cover = false;
 	/** Titles whose creation always fails, and how many failing calls were made. */
 	public array $bad_titles = array();
 	public int $bad_calls    = 0;
@@ -120,7 +122,7 @@ final class Draft_Writer {
 	}
 
 	public function delete_item( int $id ): mixed {
-		if ( $this->delete_answer instanceof WP_Error && empty( $this->delete_answer->data['catalogue_deleted'] ) ) {
+		if ( false === $this->delete_answer || ( $this->delete_answer instanceof WP_Error && empty( $this->delete_answer->data['catalogue_deleted'] ) ) ) {
 			++$this->bad_calls;
 			return $this->delete_answer;
 		}
@@ -143,6 +145,9 @@ final class Draft_Writer {
 		$this->covers[] = array( $id, $data, $context );
 		$extra          = SQLite3::escapeString( json_encode( $data['extra_data'] ) );
 		$this->db->exec( "UPDATE wp_free_library_items SET thumbnail_path = '{$data['thumbnail_path']}', extra_data = '{$extra}', content_revision = content_revision + 1, date_modified = '2026-03-04 05:06:08' WHERE id = {$id}" );
+		if ( $this->edited_after_cover ) {
+			$this->db->exec( "UPDATE wp_free_library_items SET content_revision = content_revision + 1 WHERE id = {$id}" );
+		}
 		return $id;
 	}
 }
@@ -182,6 +187,8 @@ final class Draft_World {
 	public array $cover    = array( 'state' => 'ok', 'bytes' => 'image' );
 	public ?string $staged = 'temp/u7-abcdefabcdef-epub-cover.jpg';
 	public int $releases   = 0;
+	/** Whether somebody else holds the lock of the item. */
+	public bool $busy = false;
 	/** Cover files thrown away. */
 	public array $discarded = array();
 
@@ -231,7 +238,7 @@ final class Draft_World {
 				'discard'   => function ( array $paths ): void {
 					$this->discarded[] = $paths;
 				},
-				'lock_item' => fn( int $item ): callable => function (): void {
+				'lock_item' => fn( int $item ): ?callable => $this->busy ? null : function (): void {
 					++$this->releases;
 				},
 				'announce'  => true,
@@ -631,9 +638,27 @@ proposal_store_same( array( array(), 'returned', 'open' ), array( $world->writer
 list( $world, $id ) = $made();
 $world->writer->delete_answer = new WP_Error( 'item_delete_failed', '', array( 'status' => 500 ) );
 proposal_store_same( array( 'retry', 'withdrawing' ), array( $world->run( $id )['state'], $world->reservation( $id )['state'] ), 'a failed deletion is tried again' );
+$world->writer->delete_answer = false;
+proposal_store_same( array( 'retry', 'withdrawing' ), array( $world->run( $id )['state'], $world->reservation( $id )['state'] ), 'so is one that was refused without a reason' );
 $world->writer->delete_answer = new WP_Error( 'item_cache_invalidation_failed', '', array( 'status' => 500, 'catalogue_deleted' => true ) );
 $world->run( $id );
 proposal_store_same( 'returned', $world->reservation( $id )['state'], 'an item that is gone despite an error counts as deleted' );
+list( $world, $id ) = $made();
+$world->busy        = true;
+proposal_store_same( array( 'retry', array() ), array( $world->run( $id )['state'], $world->writer->deleted ), 'an item that is being saved is not deleted' );
+$world->busy = false;
+$released    = $world->releases;
+$world->run( $id );
+proposal_store_same( array( array( 101 ), $released + 1 ), array( $world->writer->deleted, $world->releases ), 'it is deleted under its lock' );
+$world                             = new Draft_World();
+$world->writer->edited_after_cover = true;
+$world->file( 1, 'books/a.epub', 'Tale', array(), array( 'has_cover' => true ) );
+$world->review->scan();
+$id = $world->accept( 'Tale' );
+$world->run( $id );
+$world->take_back( 'Tale' );
+$world->run( $id );
+proposal_store_same( array( array(), 'touched' ), array( $world->writer->deleted, $world->reservation( $id )['progress']['reason'] ), 'an edit made right after the cover is seen as one' );
 list( $world, $id ) = $made();
 $world->may = false;
 $world->run( $id );

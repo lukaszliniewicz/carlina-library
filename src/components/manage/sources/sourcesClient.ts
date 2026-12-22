@@ -2,7 +2,14 @@
 import { createSend, isRecord, type SessionSettings } from './sourcesTransport';
 
 type ActivityState =
-    'never_scanned' | 'scanning' | 'analysing' | 'grouping' | 'creating' | 'idle' | 'failed';
+    | 'never_scanned'
+    | 'scanning'
+    | 'analysing'
+    | 'grouping'
+    | 'creating'
+    | 'taking_back'
+    | 'idle'
+    | 'failed';
 
 export interface Source {
     source_id: string;
@@ -25,6 +32,7 @@ export interface Source {
         deferred: number;
         accepted: number;
         applied: number;
+        withdrawing: number;
         folders_waiting: number;
     };
 }

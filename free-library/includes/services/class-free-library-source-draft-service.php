@@ -479,6 +479,28 @@ final class Free_Library_Source_Draft_Service {
 	 * @return array{state:'done'|'skipped'|'retry',reason:string}
 	 */
 	private function withdraw( array $work ): array {
+		// Saving an item takes the same lock, so nobody works on it between the look and the deletion.
+		$release = $work['item_id'] > 0 ? call_user_func( $this->ports['lock_item'], $work['item_id'] ) : null;
+		if ( null === $release && $work['item_id'] > 0 ) {
+			return self::retry( 'item_busy' );
+		}
+		try {
+			return $this->remove( $work );
+		} finally {
+			if ( null !== $release ) {
+				$release();
+			}
+		}
+	}
+
+	/**
+	 * Remove what one work added, under the lock of its item.
+	 *
+	 * @param array<string,mixed> $work Work.
+	 * @phpstan-param Work $work
+	 * @return array{state:'done'|'skipped'|'retry',reason:string}
+	 */
+	private function remove( array $work ): array {
 		$store    = $this->ports['store'];
 		$progress = $work['progress'];
 		$item_id  = $work['item_id'];
@@ -523,7 +545,7 @@ final class Free_Library_Source_Draft_Service {
 		}
 		$deleted = $this->ports['writer']->delete_item( $item_id );
 		// The item can be gone although what follows a deletion failed.
-		if ( is_wp_error( $deleted ) && empty( $deleted->get_error_data()['catalogue_deleted'] ) ) {
+		if ( true !== $deleted && ! ( is_wp_error( $deleted ) && ! empty( $deleted->get_error_data()['catalogue_deleted'] ) ) ) {
 			return $this->not_removed( $work['id'], $deleted );
 		}
 		if ( 'done' === ( $progress['cover'] ?? null ) ) {
@@ -681,7 +703,8 @@ final class Free_Library_Source_Draft_Service {
 			return $this->covered( $work, 'none', null );
 		}
 		$after = $this->ports['store']->item( $item_id );
-		return $this->covered( $work, 'done', $unchanged && is_array( $after ) ? $after : null );
+		// A later revision is somebody else's, and not for the job to vouch for.
+		return $this->covered( $work, 'done', $unchanged && is_array( $after ) && $revision + 1 === (int) $after['content_revision'] ? $after : null );
 	}
 
 	/**

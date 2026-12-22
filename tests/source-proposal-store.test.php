@@ -812,6 +812,7 @@ proposal_store_same(
 		'deferred'        => 1,
 		'accepted'        => 1,
 		'applied'         => 0,
+		'withdrawing'     => 0,
 		'folders_waiting' => 1,
 	),
 	$counts( '11111111-1111-4111-8111-111111111111' )['counts'],
