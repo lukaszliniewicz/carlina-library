@@ -106,6 +106,9 @@ class Free_Library_Settings {
 	 */
 	public function plugin_settings_link( mixed $links, mixed $plugin_file ): mixed {
 		if ( plugin_basename( FREE_LIBRARY_PLUGIN_DIR . 'free-library.php' ) === $plugin_file && current_user_can( 'manage_options' ) ) {
+			if ( 'unconfigured' === Free_Library_Installation_Context::get_public_runtime()['setup_status'] ) {
+				$links[] = '<a href="' . esc_url( add_query_arg( 'section', 'setup', self::frontend_url() ) ) . '">' . esc_html__( 'Set up', 'free-library' ) . '</a>';
+			}
 			$links[] = '<a href="' . esc_url( self::frontend_url() ) . '">' . esc_html__( 'Settings', 'free-library' ) . '</a>';
 		}
 		return $links;

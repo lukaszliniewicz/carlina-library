@@ -19,6 +19,7 @@ const mockConfirm = jest.fn<() => Promise<boolean>>();
 const mockSettings = {
     can_manage_settings: true,
     can_manage_sources: false,
+    settings_url: 'http://localhost/site/?free_library_manage=1&tab=settings',
     // As the page was loaded after the first two changes.
     catalogue_visibility: 'public',
     access_visibility: 'members_only',
@@ -561,7 +562,7 @@ test('every answer is asked for before anything changes, and each change is appl
     expect(title()).toBe('The Reading Room is ready');
     expect(site.operation).toBeNull();
     expect([...host.querySelectorAll('a')].map((each) => each.getAttribute('href'))).toEqual([
-        'http://localhost/?page_id=40',
+        'http://localhost/site/?page_id=40',
     ]);
     expect(window.sessionStorage.length).toBe(0);
 });
@@ -754,7 +755,9 @@ test('the end leads to the books somebody has, or says what the host has to allo
     mockSettings.can_manage_sources = true;
     try {
         await finish();
-        expect(host.querySelector('a')?.getAttribute('href')).toBe('/?tab=sources');
+        expect(host.querySelector('a')?.getAttribute('href')).toBe(
+            'http://localhost/site/?free_library_manage=1&tab=sources',
+        );
     } finally {
         mockSettings.can_manage_sources = false;
     }

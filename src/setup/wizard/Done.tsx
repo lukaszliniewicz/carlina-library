@@ -7,11 +7,12 @@ import { primaryButtonClass, secondaryButtonClass } from '../../components/ui/bu
 import { useSettings } from '../../contexts/SettingsContext';
 import type { Answers, SourceKind } from './answers';
 
-/** The page by its number: WordPress leads on to its address. This screen has the site's own address. */
-const pageAddress = (pageId: number | null): string | null =>
-    pageId === null
-        ? null
-        : `${window.location.origin}${window.location.pathname}?page_id=${pageId}`;
+/** An address on this site with other parameters than it came with. */
+const addressWith = (address: string, params: Record<string, string>): string => {
+    const url = new URL(address, window.location.href);
+    url.search = new URLSearchParams(params).toString();
+    return url.href;
+};
 
 export function Done({
     answers,
@@ -27,12 +28,11 @@ export function Done({
     const [preparing, setPreparing] = useState<SourceKind | null>(null);
     if (preparing === 'folder') return <AllowFolders onCancel={() => setPreparing(null)} />;
     if (preparing) return <AllowServers reason="no_key" onCancel={() => setPreparing(null)} />;
-    const catalogue = pageAddress(pageId);
-    // The Sources tab is part of this page, and asks what has to be asked.
-    const sources = `${window.location.pathname}?${new URLSearchParams({
-        ...Object.fromEntries(new URLSearchParams(window.location.search)),
-        tab: 'sources',
-    }).toString()}`;
+    // The settings are at the front page of the site, where WordPress leads on from a page's number to its address.
+    const home = settings.settings_url;
+    const catalogue =
+        home && pageId !== null ? addressWith(home, { page_id: String(pageId) }) : null;
+    const sources = home && addressWith(home, { free_library_manage: '1', tab: 'sources' });
     const words: Record<SourceKind, string> = {
         folder: __('Choose folders on this server', 'free-library'),
         server: __('Connect your Nextcloud', 'free-library'),
