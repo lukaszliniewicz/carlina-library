@@ -83,6 +83,10 @@ writers and setup forms arrive with their own slices.
 
 ### Confine a source to its folder
 
+A new server folder may not be, contain or lie inside the folder of another
+source, so one file belongs to one source. The locations are compared, since two
+roots can overlap as well.
+
 Locators remain relative to the allowlisted root, so object identity does not
 depend on how a folder is spelled. Every locator of a folder source lies under
 `folder/`. The source's `stat()` and `open_read()` refuse a locator outside

@@ -174,6 +174,15 @@ final class Free_Library_Sources_CLI {
 			'mount_alias' => $alias,
 			'folder'      => $folder,
 		);
+		$overlap       = $this->overlapping_source( $registry, $allowlist, $configuration );
+		if ( null === $overlap ) {
+			WP_CLI::error( 'The registered sources could not be read, so an overlap cannot be ruled out.' );
+			return;
+		}
+		if ( '' !== $overlap ) {
+			WP_CLI::error( 'The folder overlaps the source ' . $overlap . '. A file can belong to one source only.' );
+			return;
+		}
 		try {
 			$result = $registry->create(
 				array(
@@ -672,6 +681,43 @@ final class Free_Library_Sources_CLI {
 			// The queued slice remains available to the CLI worker.
 			return;
 		}
+	}
+
+	/**
+	 * Find a registered server folder that overlaps a new one.
+	 *
+	 * @param object                             $registry      Source registry port.
+	 * @param Free_Library_Local_Mount_Allowlist $allowlist     Allowlist of accepted roots.
+	 * @param array<string,mixed>                $configuration New source configuration.
+	 * @return string|null Source UUID, an empty string for none, or null when the sources cannot be read.
+	 */
+	private function overlapping_source( object $registry, Free_Library_Local_Mount_Allowlist $allowlist, array $configuration ): ?string {
+		try {
+			$listed = $registry->list_sources( array( 'schema_version' => 1 ) );
+			if ( 'ok' !== $listed['state'] ) {
+				return null;
+			}
+			foreach ( $listed['sources'] as $source ) {
+				if ( 'local_mount' !== $source['source_type'] ) {
+					continue;
+				}
+				$read = $registry->read_configuration(
+					array(
+						'schema_version' => 1,
+						'source_id'      => $source['source_id'],
+					)
+				);
+				if ( 'ok' !== $read['state'] ) {
+					return null;
+				}
+				if ( $allowlist->folders_overlap( $configuration, $read['configuration'] ) ) {
+					return $source['source_id'];
+				}
+			}
+		} catch ( Throwable $exception ) {
+			return null;
+		}
+		return '';
 	}
 
 	/**

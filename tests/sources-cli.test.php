@@ -291,9 +291,34 @@ $sourceId = trim(WP_CLI::$lines[0]);
 sources_cli_assert(1 === preg_match('/^[0-9a-f-]{36}$/D', $sourceId), 'add-folder must print the created source id.');
 
 // Whole-root add-folder keeps the canonical alias-only configuration.
-$cli->add_folder(array(), array('alias' => 'library', 'label' => 'Whole root'));
-$wholeRootCommand = $registry->created_commands[1];
-sources_cli_assert(array('mount_alias' => 'library') === $wholeRootCommand['configuration'], 'Whole-root add-folder must keep the alias-only configuration.');
+$wholeRegistry = new Sources_CLI_Test_Registry();
+$wholeCli = new Free_Library_Sources_CLI($roots, $wholeRegistry, $scanStore, $jobStore);
+$wholeCli->add_folder(array(), array('alias' => 'library', 'label' => 'Whole root'));
+sources_cli_assert(array('mount_alias' => 'library') === $wholeRegistry->created_commands[0]['configuration'], 'Whole-root add-folder must keep the alias-only configuration.');
+
+// Two sources may not overlap: the same folder, one inside it, one around it, or one that is gone for now.
+$refuseAdd = static function (Free_Library_Sources_CLI $addCli, ?string $folder): string {
+    WP_CLI::$errors = array();
+    try {
+        $addCli->add_folder(array(), array('alias' => 'library', 'label' => 'Overlap') + (null === $folder ? array() : array('folder' => $folder)));
+    } catch (Sources_CLI_Test_Error $error) {
+        return WP_CLI::$errors[0];
+    }
+    return '';
+};
+sources_cli_assert(mkdir($temp . '/books/shelf', 0700) && mkdir($temp . '/books-new', 0700), 'The overlap fixture folders must be created.');
+foreach (array('books', 'books/shelf', null) as $overlapping) {
+    sources_cli_assert(false !== strpos($refuseAdd($cli, $overlapping), 'overlaps the source ' . $sourceId), 'add-folder must refuse an overlapping folder and name its source.');
+}
+sources_cli_assert(false !== strpos($refuseAdd($wholeCli, 'books'), 'overlaps the source'), 'add-folder must refuse a folder inside a whole-root source.');
+sources_cli_assert(rename($temp . '/books', $temp . '/books-away'), 'The registered folder must be moved away.');
+sources_cli_assert(false !== strpos($refuseAdd($cli, null), 'overlaps the source ' . $sourceId), 'add-folder must refuse a folder around a registered one that is gone for now.');
+sources_cli_assert(rename($temp . '/books-away', $temp . '/books') && rmdir($temp . '/books/shelf'), 'The registered folder must be moved back.');
+sources_cli_assert(1 === count($registry->created_commands), 'A refused overlap must create nothing.');
+
+// A folder beside it is fine, also when its name starts the same way.
+$cli->add_folder(array(), array('alias' => 'library', 'folder' => 'books-new', 'label' => 'New books'));
+sources_cli_assert(2 === count($registry->created_commands), 'add-folder must accept a folder beside another source.');
 
 // A folder with a link component is refused during resolution.
 sources_cli_assert(symlink($temp . '/books', $temp . '/linked-books'), 'The CLI fixture folder symlink must be created.');

@@ -309,6 +309,43 @@ final class Free_Library_Local_Mount_Allowlist {
 	}
 
 	/**
+	 * Report whether two source folders are the same or one lies inside the
+	 * other. Two sources may not overlap, or one file would belong to both.
+	 *
+	 * Roots can overlap too, so locations are compared and not aliases.
+	 *
+	 * @param array<string,mixed> $left  Source configuration: mount_alias and optional folder.
+	 * @param array<string,mixed> $right Source configuration: mount_alias and optional folder.
+	 * @return bool
+	 */
+	public function folders_overlap( array $left, array $right ): bool {
+		$left_path  = $this->folder_location( $left );
+		$right_path = $this->folder_location( $right );
+		return null !== $left_path && null !== $right_path && ( self::contained( $left_path, $right_path ) || self::contained( $right_path, $left_path ) );
+	}
+
+	/**
+	 * Locate a source folder, also when the folder itself is gone for now.
+	 *
+	 * @param array<string,mixed> $configuration Source configuration: mount_alias and optional folder.
+	 * @return string|null Native path, or null when its root is no longer allowed.
+	 */
+	private function folder_location( array $configuration ): ?string {
+		$alias  = $configuration['mount_alias'] ?? null;
+		$folder = $configuration['folder'] ?? null;
+		if ( ! is_string( $alias ) || ! isset( $this->roots[ $alias ] ) || ( null !== $folder && ! self::valid_locator( $folder ) ) ) {
+			return null;
+		}
+		$resolved = $this->resolve_directory( $alias, $folder );
+		if ( 'ok' === $resolved['state'] ) {
+			return $resolved['path'];
+		}
+		$root = $this->probe( $alias );
+		$path = 'ok' === $root['state'] ? $root['root_path'] : $this->roots[ $alias ];
+		return null === $folder ? $path : rtrim( $path, '/' ) . '/' . $folder;
+	}
+
+	/**
 	 * Check whether a value is a valid root-relative locator.
 	 *
 	 * @param mixed $value Candidate locator value to validate.
