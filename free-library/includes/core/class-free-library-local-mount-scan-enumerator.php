@@ -23,6 +23,9 @@ if ( ! class_exists( 'Free_Library_Source_Scan_Session_Enumerator', false ) ) {
  * Enumerate bounded local discovery pages using retained directory/node proofs.
  */
 final class Free_Library_Local_Mount_Scan_Enumerator extends Free_Library_Source_Scan_Session_Enumerator {
+	// Listing a folder on the server again for each page is cheap, so more fit than from another server.
+	const MAX_DIRECTORY_ENTRIES = 131072;
+
 	/**
 	 * Administrator allowlisted local-mount alias.
 	 *
