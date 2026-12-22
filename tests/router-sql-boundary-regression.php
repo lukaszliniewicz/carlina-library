@@ -144,8 +144,10 @@ function get_current_user_id() {
         $GLOBALS['router_boundary_expect_policy_principal'] = false;
     }
 
-    return 0;
+    return empty( $GLOBALS['router_boundary_signed_in'] ) ? 0 : 7;
 }
+function get_userdata( $id ) { return (object) array( 'ID' => (int) $id ); }
+function free_library_user_can_edit_item( $item, $payload = array(), $user_id = null ) { unset( $item, $payload ); return 7 === $user_id && ! empty( $GLOBALS['router_boundary_may_edit'] ); }
 function status_header( $status ) { $GLOBALS['router_boundary_statuses'][] = (int) $status; }
 function nocache_headers() { $GLOBALS['router_boundary_nocache'] = ( $GLOBALS['router_boundary_nocache'] ?? 0 ) + 1; }
 function sanitize_title( $value ) { return strtolower( preg_replace( '/[^a-z0-9]+/i', '-', trim( (string) $value ) ) ); }
@@ -304,6 +306,7 @@ function router_boundary_run_route( $query_vars, $route, $row = null, $error = '
 
 $GLOBALS['wpdb'] = new Router_Boundary_WPDB();
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-policy-service.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-membership-adapter.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-router.php';
 
 $item = array( 'id' => 7, 'slug' => 'safe-item', 'title' => 'Safe item', 'status' => 'publish' );
@@ -361,16 +364,21 @@ foreach ( array( 'owned', 'ambiguous' ) as $projection_kind ) {
     router_boundary_assert( 0 === $GLOBALS['router_boundary_access_checks'] && 0 === $GLOBALS['router_boundary_principal_reads'], 'anonymous-' . $projection_kind . '-item-route-fails-closed-before-standalone-membership' );
 }
 
-// A draft: only looked for when somebody is signed in, and an unknown address to whoever may not see it.
+// A draft: only looked for when somebody is signed in, and an unknown address to whoever may not edit it.
+// Everybody here passes the view policy, which judges visibility and not publication.
 router_boundary_run_route( array( 'free_library_item_slug' => 'draft' ), 'item', null );
 router_boundary_assert( false !== strpos( $GLOBALS['wpdb']->prepare_calls[0]['query'], "status = 'publish'" ), 'an-anonymous-visitor-only-finds-published-items' );
 $GLOBALS['router_boundary_signed_in'] = true;
-$draft = array( 'status' => 'draft' ) + $item;
-router_boundary_run_route( array( 'free_library_item_slug' => 'draft' ), 'item', $draft );
-router_boundary_assert( false === strpos( $GLOBALS['wpdb']->prepare_calls[0]['query'], 'status' ), 'a-signed-in-person-may-find-a-draft' );
-router_boundary_assert( array( 'type' => 'item', 'data' => $draft ) === $GLOBALS['router_boundary_current_entity'] && 1 === $GLOBALS['router_boundary_access_checks'], 'a-draft-has-a-page-for-whoever-may-see-it' );
-router_boundary_run_route( array( 'free_library_item_slug' => 'draft' ), 'item', $draft, '', '', '', '', false );
-router_boundary_assert( array( 'type' => 'view', 'data' => array( 'view' => 'item', 'missing' => true ) ) === $GLOBALS['router_boundary_current_entity'], 'a-draft-is-an-unknown-address-to-anybody-else' );
+$missing = array( 'type' => 'view', 'data' => array( 'view' => 'item', 'missing' => true ) );
+foreach ( array( 'draft', 'pending', 'private', '' ) as $status ) {
+    $draft = array( 'status' => $status ) + $item;
+    $GLOBALS['router_boundary_may_edit'] = false;
+    router_boundary_run_route( array( 'free_library_item_slug' => 'draft' ), 'item', $draft, '', '', '', '', true );
+    router_boundary_assert( $missing === $GLOBALS['router_boundary_current_entity'], 'an-unpublished-item-is-an-unknown-address-to-a-member-' . $status );
+    $GLOBALS['router_boundary_may_edit'] = true;
+    router_boundary_run_route( array( 'free_library_item_slug' => 'draft' ), 'item', $draft, '', '', '', '', true );
+    router_boundary_assert( false === strpos( $GLOBALS['wpdb']->prepare_calls[0]['query'], 'status' ) && array( 'type' => 'item', 'data' => $draft ) === $GLOBALS['router_boundary_current_entity'], 'an-unpublished-item-has-a-page-for-whoever-may-edit-it-' . $status );
+}
 $GLOBALS['router_boundary_signed_in'] = false;
 
 $query = router_boundary_run_route( array( 'free_library_item_slug' => 'missing' ), 'item', null );
