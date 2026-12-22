@@ -298,6 +298,18 @@ $w->scan();
 $w->reconcile( null );
 model_assert( $was === $links( $w )[ $copy ]['accepted_full_hash'] && 'current' === $state( $w, $copy ), 'a change at the source does not touch a copy' );
 
+// Without a full hash of the file as it is now, its samples tell whether it changed.
+$w    = $world( 3 );
+$same = $w->link( 'books/1.pdf', array( 'status' => 'publish' ) );
+$new  = $w->link( 'books/2.pdf', array( 'status' => 'publish' ) );
+file_put_contents( "{$w->root}/books/2.pdf", strrev( file_get_contents( "{$w->root}/books/2.pdf" ) ) );
+touch( "{$w->root}/books/1.pdf", 1700000000 );
+touch( "{$w->root}/books/2.pdf", 1700000000 );
+$w->scan();
+$w->db->exec( 'UPDATE wp_free_library_source_object_analyses SET full_hash = NULL' );
+$w->reconcile( null );
+model_assert( array( 'current', 'held' ) === array( $state( $w, $same ), $state( $w, $new ) ), 'other samples hold the file, the same ones do not' );
+
 // A file that cannot be opened is held for a draft too, and decided again after the next scan.
 $w     = $world( 3 );
 $draft = $w->link( 'books/1.pdf' );

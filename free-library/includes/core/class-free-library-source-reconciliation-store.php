@@ -38,8 +38,8 @@ final class Free_Library_Source_Reconciliation_Store {
 	const SOURCE_SCHEMA_VERSION = 13;
 	const MAX_COUNT             = 9007199254740991;
 	const MAX_PAGE_SIZE         = 100;
-	/** The link store's same_content rule. A file too large for a full hash cannot be compared with one. */
-	const SAME_CONTENT_SQL = 'COALESCE( COALESCE(a.size_bytes, -1) = COALESCE(l.accepted_size_bytes, -1) AND ( ( l.accepted_full_hash IS NOT NULL AND ( a.full_hash IS NULL OR a.full_hash = l.accepted_full_hash ) ) OR ( l.accepted_full_hash IS NULL AND l.accepted_sample_fingerprint IS NOT NULL AND a.sample_fingerprint = l.accepted_sample_fingerprint ) ), 0 )';
+	/** The link store's same_content rule. A file that was too large or too slow for a full hash is told by its samples. */
+	const SAME_CONTENT_SQL = 'COALESCE( COALESCE(a.size_bytes, -1) = COALESCE(l.accepted_size_bytes, -1) AND ( ( l.accepted_full_hash IS NOT NULL AND ( a.full_hash = l.accepted_full_hash OR ( a.full_hash IS NULL AND ( l.accepted_sample_fingerprint IS NULL OR a.sample_fingerprint = l.accepted_sample_fingerprint ) ) ) ) OR ( l.accepted_full_hash IS NULL AND l.accepted_sample_fingerprint IS NOT NULL AND a.sample_fingerprint = l.accepted_sample_fingerprint ) ), 0 )';
 	/** Most links in one page of the list, and in one read. */
 	const MAX_LIST_SIZE = 200;
 	/** The states of the list and the link states behind them. */
