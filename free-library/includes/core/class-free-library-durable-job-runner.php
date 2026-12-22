@@ -199,6 +199,9 @@ final class Free_Library_Durable_Job_Runner {
 					}
 					$fallback_ensured = true;
 				}
+				if ( $this->budget_spent( $started_at ) ) {
+					break;
+				}
 				$claim = $this->store->claim(
 					array(
 						'schema_version'     => self::SCHEMA_VERSION,
@@ -678,8 +681,12 @@ final class Free_Library_Durable_Job_Runner {
 	/**
 	 * Whether the time or memory budget is spent for claiming another batch.
 	 *
+	 * The injected clock and memory ports can change between calls.
+	 *
 	 * @param float $started_at Run start in Unix seconds.
 	 * @return bool Whether no further claim may start.
+	 *
+	 * @phpstan-impure
 	 */
 	private function budget_spent( float $started_at ): bool {
 		$now = $this->now();

@@ -357,6 +357,11 @@ function durable_job_trigger_fixture( bool $schema_ready, bool $acquire_lock, $p
 		static function ( int $timestamp ) use ( &$events, &$scheduled_pending ): bool {
 			$events[] = 'schedule:' . $timestamp;
 			$GLOBALS['durable_job_trigger_ops'][] = 'schedule:' . $timestamp;
+			if ( isset( $GLOBALS['durable_job_trigger_during_schedule'] ) && is_callable( $GLOBALS['durable_job_trigger_during_schedule'] ) ) {
+				$during = $GLOBALS['durable_job_trigger_during_schedule'];
+				unset( $GLOBALS['durable_job_trigger_during_schedule'] );
+				$during( $timestamp );
+			}
 			if ( ( $GLOBALS['durable_job_trigger_schedule_fail'] ?? 0 ) > 0 ) {
 				--$GLOBALS['durable_job_trigger_schedule_fail'];
 				$events[] = 'schedule_failed:' . $timestamp;
@@ -434,6 +439,20 @@ $trigger = durable_job_trigger_fixture( true, false, false, static function ( in
 }, $now_ts, $events, $scheduled_pending );
 $trigger->tick();
 durable_job_trigger_assert( 0 === $composed && array( 'schedule:' . $fallback_ts ) === $events && $fallback_ts === $scheduled_pending, 'A tick with the lock held must re-arm the fallback at or before now plus 330 seconds without composing.' );
+
+// A contender event written between reading and a refused schedule serves.
+$events = array();
+$scheduled_pending = false;
+$contender_ts = $now_ts + 60;
+$trigger = durable_job_trigger_fixture( true, true, false, null, $now_ts, $events, $scheduled_pending );
+$GLOBALS['durable_job_trigger_schedule_fail'] = 1;
+$GLOBALS['durable_job_trigger_during_schedule'] = static function ( int $timestamp ) use ( &$scheduled_pending, $contender_ts ): void {
+	unset( $timestamp );
+	$scheduled_pending = $contender_ts;
+};
+$arm_result = $trigger->arm_fallback();
+durable_job_trigger_assert( true === $arm_result && $contender_ts === $scheduled_pending && array( 'schedule:' . $fallback_ts, 'schedule_failed:' . $fallback_ts ) === $events, 'A refused schedule must succeed when a contender event is pending at or before the wanted time.' );
+$GLOBALS['durable_job_trigger_schedule_fail'] = 0;
 
 // A missing source schema returns without composing or scheduling.
 $events = array();
@@ -647,6 +666,36 @@ try {
 }
 durable_job_trigger_assert( $threw && array( 'acquire', 'compose:20', 'schedule:' . ( $now_ts + Free_Library_Durable_Job_Runner::PENDING_READ_RETRY_SECONDS ), 'release' ) === $events && $now_ts + Free_Library_Durable_Job_Runner::PENDING_READ_RETRY_SECONDS === $scheduled_pending, 'A throwing run before due work must schedule the 300-second retry, release the advisory lock and propagate.' );
 
+// A throwing run whose retry scheduling fails logs the failure and preserves
+// the original exception.
+$events = array();
+$scheduled_pending = false;
+$throwing_fail_store = new Durable_Job_Runner_Trigger_Test_Store();
+$throwing_fail_store->throw_on_recovery = true;
+$trigger = durable_job_trigger_fixture( true, true, false, static function ( int $seconds, callable $ensure_fallback ) use ( $throwing_fail_store ): Free_Library_Durable_Job_Runner {
+	return durable_job_trigger_runner( $throwing_fail_store, $ensure_fallback );
+}, $now_ts, $events, $scheduled_pending );
+$GLOBALS['durable_job_trigger_schedule_fail'] = 1;
+$log_path = tempnam( sys_get_temp_dir(), 'fl-durable-runner-' );
+$previous_log = ini_get( 'error_log' );
+ini_set( 'error_log', $log_path );
+$threw = false;
+$caught = null;
+try {
+	$trigger->tick();
+} catch ( RuntimeException $exception ) {
+	$threw = true;
+	$caught = $exception;
+}
+ini_set( 'error_log', (string) $previous_log );
+$log_text = is_string( $log_path ) ? (string) file_get_contents( $log_path ) : '';
+if ( is_string( $log_path ) ) {
+	unlink( $log_path );
+}
+$retry_fail_ts = $now_ts + Free_Library_Durable_Job_Runner::PENDING_READ_RETRY_SECONDS;
+durable_job_trigger_assert( $threw && $caught instanceof RuntimeException && 'private store failure' === $caught->getMessage() && array( 'acquire', 'compose:20', 'schedule:' . $retry_fail_ts, 'schedule_failed:' . $retry_fail_ts, 'release' ) === $events && false === $scheduled_pending && false !== strpos( $log_text, 'pass was unavailable (exception)' ) && false !== strpos( $log_text, 'could not schedule a continuation event.' ), 'A throwing run whose retry scheduling fails must log the scheduling failure and preserve the original exception.' );
+$GLOBALS['durable_job_trigger_schedule_fail'] = 0;
+
 // A null composition releases the lock and schedules nothing.
 $events = array();
 $scheduled_pending = false;
@@ -778,7 +827,7 @@ try {
 	$threw = true;
 }
 $cli_lock_events = $GLOBALS['durable_job_trigger_cli_events'];
-durable_job_trigger_assert( $threw && 1 === count( WP_CLI::$errors ) && false !== strpos( WP_CLI::$errors[0], 'could not schedule the fallback runner event' ) && array() === WP_CLI::$lines && array( 'schedule:' . $fallback_ts, 'schedule_failed:' . $fallback_ts, 'schedule:' . ( $now_ts + 300 ) ) === $events && $now_ts + 300 === $cli_pending && 2 === count( $cli_lock_events ) && 'release_lock' === $cli_lock_events[1] && ! in_array( 'claim', $GLOBALS['durable_job_trigger_ops'], true ), 'jobs work must exit with an error when the run reports scheduling_failed and release its lock.' );
+durable_job_trigger_assert( $threw && 1 === count( WP_CLI::$errors ) && false !== strpos( WP_CLI::$errors[0], 'could not schedule the fallback runner event' ) && false !== strpos( WP_CLI::$errors[0], '(scheduling_failed)' ) && array() === WP_CLI::$lines && array( 'schedule:' . $fallback_ts, 'schedule_failed:' . $fallback_ts, 'schedule:' . ( $now_ts + 300 ) ) === $events && $now_ts + 300 === $cli_pending && 2 === count( $cli_lock_events ) && 'release_lock' === $cli_lock_events[1] && ! in_array( 'claim', $GLOBALS['durable_job_trigger_ops'], true ), 'jobs work must exit with an error when the run reports scheduling_failed and release its lock.' );
 $GLOBALS['durable_job_trigger_schedule_fail'] = 0;
 
 // jobs work exits with an error when its continuation cannot be scheduled.
@@ -824,6 +873,87 @@ if ( is_string( $log_path ) ) {
 $cli_lock_events = $GLOBALS['durable_job_trigger_cli_events'];
 $wanted_ts = (int) strtotime( '2026-08-25 12:01:00 UTC' );
 durable_job_trigger_assert( $threw && 1 === count( WP_CLI::$errors ) && false !== strpos( WP_CLI::$errors[0], 'could not schedule a continuation event' ) && false !== strpos( $log_text, 'could not schedule a continuation event' ) && array() === WP_CLI::$lines && array( 'schedule:' . $wanted_ts, 'schedule_failed:' . $wanted_ts ) === $events && false === $cli_pending && 2 === count( $cli_lock_events ) && 'release_lock' === $cli_lock_events[1], 'jobs work must exit with an error when its continuation cannot be scheduled and release its lock.' );
+$GLOBALS['durable_job_trigger_schedule_fail'] = 0;
+
+// jobs work prints the reason code of an unavailable run.
+$events = array();
+$cli_pending = false;
+$cli_scheduler = durable_job_trigger_fixture( true, true, false, null, $now_ts, $events, $cli_pending );
+$cli_unavailable_store = new Durable_Job_Runner_Trigger_Test_Store();
+$cli_unavailable_store->pending = array( 'schema_version' => 1, 'state' => 'unavailable', 'available_at' => null, 'reason_code' => 'transient_failure' );
+$cli_unavailable_runner = new Free_Library_Durable_Job_Runner(
+	$cli_unavailable_store,
+	static function ( array $job ): array {
+		return array( 'schema_version' => 1, 'state' => 'failed', 'job_envelope' => null, 'reason_code' => 'invalid_request' );
+	},
+	array( 'blob_cleanup' ),
+	static function () use ( $now_ts ): float {
+		return (float) $now_ts;
+	},
+	array( 'seconds' => 20, 'memory_bytes' => 1000000 ),
+	array( $cli_scheduler, 'arm_fallback' ),
+	static function (): int {
+		return 10;
+	}
+);
+$GLOBALS['durable_job_trigger_cli_events'] = array();
+$cli = new Free_Library_Jobs_CLI( $cli_unavailable_runner, $cli_scheduler );
+WP_CLI::$lines  = array();
+WP_CLI::$errors = array();
+$threw = false;
+try {
+	$cli->work( array(), array() );
+} catch ( Durable_Job_Runner_Trigger_WP_CLI_Error $error ) {
+	$threw = true;
+}
+$cli_lock_events = $GLOBALS['durable_job_trigger_cli_events'];
+durable_job_trigger_assert( $threw && 1 === count( WP_CLI::$errors ) && 'The durable job worker did not complete a run (transient_failure).' === WP_CLI::$errors[0] && array() === WP_CLI::$lines && array( 'schedule:' . ( $now_ts + 300 ) ) === $events && $now_ts + 300 === $cli_pending && 2 === count( $cli_lock_events ) && 'release_lock' === $cli_lock_events[1], 'jobs work must print the reason code of an unavailable run.' );
+
+// jobs work logs a failed retry schedule after a thrown run and preserves the
+// original exception.
+$events = array();
+$cli_pending = false;
+$cli_scheduler = durable_job_trigger_fixture( true, true, false, null, $now_ts, $events, $cli_pending );
+$cli_throw_store = new Durable_Job_Runner_Trigger_Test_Store();
+$cli_throw_store->throw_on_recovery = true;
+$cli_throw_runner = new Free_Library_Durable_Job_Runner(
+	$cli_throw_store,
+	static function ( array $job ): array {
+		return array( 'schema_version' => 1, 'state' => 'failed', 'job_envelope' => null, 'reason_code' => 'invalid_request' );
+	},
+	array( 'blob_cleanup' ),
+	static function () use ( $now_ts ): float {
+		return (float) $now_ts;
+	},
+	array( 'seconds' => 20, 'memory_bytes' => 1000000 ),
+	array( $cli_scheduler, 'arm_fallback' ),
+	static function (): int {
+		return 10;
+	}
+);
+$GLOBALS['durable_job_trigger_schedule_fail'] = 1;
+$GLOBALS['durable_job_trigger_cli_events']     = array();
+$cli = new Free_Library_Jobs_CLI( $cli_throw_runner, $cli_scheduler );
+WP_CLI::$lines  = array();
+WP_CLI::$errors = array();
+$log_path = tempnam( sys_get_temp_dir(), 'fl-durable-runner-' );
+$previous_log = ini_get( 'error_log' );
+ini_set( 'error_log', $log_path );
+$threw = false;
+$caught = null;
+try {
+	$cli->work( array(), array() );
+} catch ( RuntimeException $exception ) {
+	$threw = true;
+	$caught = $exception;
+}
+ini_set( 'error_log', (string) $previous_log );
+$log_text = is_string( $log_path ) ? (string) file_get_contents( $log_path ) : '';
+if ( is_string( $log_path ) ) {
+	unlink( $log_path );
+}
+$cli_lock_events = $GLOBALS['durable_job_trigger_cli_events'];
+durable_job_trigger_assert( $threw && $caught instanceof RuntimeException && 'private store failure' === $caught->getMessage() && array( 'schedule:' . $retry_fail_ts, 'schedule_failed:' . $retry_fail_ts ) === $events && false === $cli_pending && false !== strpos( $log_text, 'pass was unavailable (exception)' ) && false !== strpos( $log_text, 'could not schedule a continuation event.' ) && 2 === count( $cli_lock_events ) && 'release_lock' === $cli_lock_events[1], 'jobs work must log a failed retry schedule after a thrown run and preserve the original exception.' );
 $GLOBALS['durable_job_trigger_schedule_fail'] = 0;
 
 fwrite( STDOUT, "durable job runner trigger and CLI tests passed\n" );

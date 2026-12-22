@@ -56,13 +56,20 @@ several hard-coded lists.
    `scheduling_failed` and the counts so far. An unusable or unavailable claim
    result likewise returns `state: unavailable` with the accumulated counts,
    while a valid empty claim list ends the loop. After a returned run,
-   settlement schedules the earliest remaining time, clamped to now and pulled
-   forward from any later event, and does nothing when no work remains. It
-   never unschedules. A leftover fallback costs at most one idle tick, which
-   finds nothing due, arms nothing and schedules nothing, so the chain ends; a
-   concurrent `wake()` can never be removed. A tick that finds the lock held
-   re-arms the fallback before returning. If `run()` throws, the exception
-   propagates and any fallback armed before the throw stays. Expired
+   settlement schedules the earliest remaining time, clamped to now, and does
+   nothing when no work remains, leaving any pending event alone. Bringing
+   work forward moves a later event: settlement unschedules that event,
+   schedules the earlier replacement, and restores the old timestamp if
+   scheduling fails, though that restore can fail too. A refused schedule
+   succeeds when a pending event now exists at or before the wanted time,
+   because a contender's event serves. An empty settlement removes no event,
+   and a concurrent `wake()` that wrote an event at or before the wanted time
+   is preserved by that event. A leftover fallback costs at most one idle
+   tick, which finds nothing due, arms nothing and schedules nothing, so the
+   chain ends. A tick that finds the lock held re-arms the fallback before
+   returning. If `run()` throws, the trigger schedules the 300-second retry
+   and reports a scheduling failure through `finish_scheduling` before the
+   original exception propagates. Expired
    lease recovery names the claimable kinds, so a lease of a kind without a
    handler stays leased and cannot block registered work. A checkpoint result
    leaves the job leased with a new revision, so the runner continues that job
@@ -118,17 +125,27 @@ several hard-coded lists.
 10. **Payload versions stay claimable until retired.** A kind's registered
     handlers must cover every payload version of that kind that may still be
     queued or leased. A payload version is retired only after all its jobs are
-    finished, cancelled or migrated. Until then the runner reports the claim
-    failure as an unavailable run (decision 4) and the trigger retries after
-    300 seconds. The cron tick logs each unavailable pass with its reason,
-    `jobs work` prints it, and `jobs status` shows the job still queued. A run
-    that throws schedules the same retry before the exception propagates. The
-    store is not changed to skip versions lacking a handler.
+    finished, cancelled or migrated. Until then, an unsupported queued job can
+    fail a claim: the runner reports the claim failure as an unavailable run
+    (decision 4) and the trigger retries after 300 seconds. An expired leased
+    job whose payload version has no handler fails recovery while the row is
+    read, before any claim, so the job stays leased rather than queued. The
+    cron tick logs each unavailable pass with its reason, `jobs work` prints
+    the reason code, and `jobs status` shows counts by kind and state, not
+    individual jobs. A run that throws schedules the same retry before the
+    exception propagates. The store is not changed to skip versions lacking
+    a handler.
 
 ## Consequences
 
 - WP-Cron and WP-CLI share one bounded loop, one result mapping and one set of
   attempt and lease rules.
+- An abrupt process exit, as opposed to a thrown exception, in either of two
+  short windows leaves no runner event: after WordPress consumes the event and
+  before the fallback is armed, and between unscheduling a later event and
+  scheduling its replacement. Queued or leased work then waits for the next
+  `wake()` or a `jobs work` pass. If this shows in practice, an hourly
+  safety-net event is the remedy.
 - The store gains a bounded pending-work read returning the earliest time among
   queued and retry-wait `available_at` and leased `lease_expires_at` for the
   requested kinds, and a bounded status aggregate; both are read-only. A full
@@ -145,12 +162,13 @@ several hard-coded lists.
   time.
 - Claims take one job at a time. Before each claim the runner reads pending
   work and stops when nothing is due; due work ensures one fallback event at
-  `now + 330` seconds before the first claim, which survives a throw and an
-  abrupt process exit. Settlement pulls the event forward to the earliest
-  remaining time and does nothing when no work remains; it never unschedules,
-  so a concurrent `wake()` survives and a leftover fallback costs at most one
-  idle tick. A failed replacement schedules the old timestamp again, and the
-  trigger reports a failure with no event pending at the end.
+  `now + 330` seconds before the first claim. A leftover fallback costs at most
+  one idle tick. Empty settlement does nothing and leaves the pending event
+  alone; settlement that brings work forward unschedules a later event before
+  scheduling its replacement, restores the old timestamp if scheduling fails
+  (the restore can fail too), and treats a refused schedule as success when a
+  contender event is now pending at or before the wanted time. The trigger
+  reports a failure with no event pending at the end.
 - A tick and `jobs work` share one named runner lock held from before
   composition through settlement; `jobs work` waits up to 60 seconds, while a
   tick that finds the lock held re-arms the fallback and returns at once.

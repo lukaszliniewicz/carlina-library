@@ -90,14 +90,15 @@ final class Free_Library_Jobs_CLI {
 			try {
 				$result = $runner->run( array( 'schema_version' => Free_Library_Durable_Job_Runner::SCHEMA_VERSION ) );
 			} catch ( Throwable $exception ) {
-				$scheduler->schedule_retry( 'exception' );
+				$scheduler->finish_scheduling( $scheduler->schedule_retry( 'exception' ) );
 				throw $exception;
 			}
 			$settled       = $scheduler->settle_after_run( $result );
 			$scheduler->finish_scheduling( $settled );
 			$reason        = $result['reason_code'] ?? null;
+			$reason_code   = is_string( $reason ) && 1 === preg_match( '/^[a-z_]{1,64}$/D', $reason ) ? $reason : 'unknown';
 			if ( Free_Library_Durable_Job_Runner::SCHEMA_VERSION !== ( $result['schema_version'] ?? null ) || 'ok' !== ( $result['state'] ?? null ) ) {
-				$message = 'scheduling_failed' === $reason ? 'The durable job worker could not schedule the fallback runner event.' : 'The durable job worker did not complete a run.';
+				$message = 'scheduling_failed' === $reason ? 'The durable job worker could not schedule the fallback runner event (' . $reason_code . ').' : 'The durable job worker did not complete a run (' . $reason_code . ').';
 				WP_CLI::error( $message );
 				return;
 			}

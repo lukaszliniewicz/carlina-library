@@ -137,6 +137,9 @@ final class Durable_Job_Runner_Test_Store implements Free_Library_Durable_Job_St
 	/** @var array<int,array<string,mixed>> */
 	public $pending_sequence = array();
 
+	/** @var callable|null */
+	public $after_pending = null;
+
 	/** @var bool */
 	public $claim_unavailable = false;
 
@@ -233,9 +236,15 @@ final class Durable_Job_Runner_Test_Store implements Free_Library_Durable_Job_St
 			throw new RuntimeException( 'private pending read failure' );
 		}
 		if ( array() !== $this->pending_sequence ) {
-			return array_shift( $this->pending_sequence );
+			$result = array_shift( $this->pending_sequence );
+		} else {
+			$result = $this->pending;
 		}
-		return $this->pending;
+		if ( is_callable( $this->after_pending ) ) {
+			$hook = $this->after_pending;
+			$hook();
+		}
+		return $result;
 	}
 
 	public function counts_by_kind_and_state( array $job_status_request ): array {
@@ -415,6 +424,25 @@ $memory_spent_store = new Durable_Job_Runner_Test_Store();
 $memory_spent_runner = new Free_Library_Durable_Job_Runner( $memory_spent_store, $memory_executor, array( 'blob_cleanup' ), static function (): float { return 1000.0; }, array( 'seconds' => 20, 'memory_bytes' => 1000 ), durable_job_runner_arm_ok(), static function (): int { return 5000; } );
 $memory_spent_result = $memory_spent_runner->run( array( 'schema_version' => 1 ) );
 durable_job_runner_assert( 0 === $memory_spent_result['claimed'] && array() === array_filter( $memory_spent_store->calls, static function ( array $call ): bool { return 'claim' === $call[0]; } ), 'A spent memory budget must prevent the first claim.' );
+
+// A pending read that consumes the remaining budget prevents the claim.
+$pending_budget_store = new Durable_Job_Runner_Test_Store();
+$pending_budget_store->pending = durable_job_runner_due_pending();
+$pending_budget_store->claim_batches = array( array( durable_job_runner_claimed_job( 41 ) ) );
+$pending_budget_now = 1000.0;
+$pending_budget_store->after_pending = static function () use ( &$pending_budget_now ): void {
+	$pending_budget_now = 1025.0;
+};
+$pending_budget_arm_calls = 0;
+$pending_budget_executed = array();
+$pending_budget_executor = static function ( array $job ) use ( &$pending_budget_executed ): array {
+	$pending_budget_executed[] = $job['job_envelope']['job_id'];
+	return durable_job_runner_outcome( 'succeeded' );
+};
+$pending_budget_runner = new Free_Library_Durable_Job_Runner( $pending_budget_store, $pending_budget_executor, array( 'blob_cleanup' ), static function () use ( &$pending_budget_now ): float { return $pending_budget_now; }, array( 'seconds' => 20, 'memory_bytes' => 1000000 ), static function () use ( &$pending_budget_arm_calls ): bool { ++$pending_budget_arm_calls; return true; }, static function (): int { return 10; } );
+$pending_budget_result = $pending_budget_runner->run( array( 'schema_version' => 1 ) );
+$pending_budget_claims = array_values( array_filter( $pending_budget_store->calls, static function ( array $call ): bool { return 'claim' === $call[0]; } ) );
+durable_job_runner_assert( 0 === $pending_budget_result['claimed'] && array() === $pending_budget_executed && array() === $pending_budget_claims && 1 === $pending_budget_arm_calls && true === $pending_budget_result['work_remaining'], 'A pending read that spends the remaining budget must prevent the claim after the fallback arm.' );
 
 // A store read that reports no pending work leaves nothing to claim or arm.
 $idle_store = new Durable_Job_Runner_Test_Store();

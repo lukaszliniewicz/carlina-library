@@ -175,8 +175,9 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 				} catch ( Throwable $exception ) {
 					// WordPress removed this event before calling the tick, so a
 					// run that throws before arming its fallback would leave no
-					// later run: schedule the bounded retry first.
-					$this->schedule_retry( 'exception' );
+					// later run: schedule the bounded retry first and report a
+					// failed schedule before propagating the original exception.
+					$this->finish_scheduling( $this->schedule_retry( 'exception' ) );
 					throw $exception;
 				}
 				if ( Free_Library_Durable_Job_Runner::SCHEMA_VERSION === ( $result['schema_version'] ?? null ) ) {
@@ -235,7 +236,9 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 	 * An unavailable run schedules one 300-second retry; work remaining moves
 	 * the event to its earliest time, clamped to now and pulled forward from
 	 * any later pending event. When no work remains settlement does nothing
-	 * and never unschedules, so a concurrent wake always survives.
+	 * and leaves the pending event alone. Moving a later event forward
+	 * unschedules it first and restores its old timestamp if the replacement
+	 * fails, though that restore can fail too.
 	 *
 	 * @param array<string,mixed> $result Returned run result.
 	 * @return bool Whether every scheduling operation succeeded.
@@ -269,8 +272,10 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 
 	/**
 	 * Schedule the runner event at the wanted time, moving a later pending
-	 * event forward, restoring a later event when the replacement fails, and
-	 * leaving any pending event at or before the wanted time.
+	 * event forward, restoring a later event when the replacement fails,
+	 * leaving any pending event at or before the wanted time, and treating a
+	 * refused schedule as success when a pending event now sits at or before
+	 * the wanted time.
 	 *
 	 * @param int $wanted Wanted UTC Unix timestamp.
 	 * @return bool Whether scheduling succeeded.
@@ -279,13 +284,21 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 		$pending = call_user_func( $this->next_scheduled );
 		$action  = Free_Library_Durable_Job_Runner::schedule_action( $pending, $wanted );
 		if ( 'schedule' === $action ) {
-			return true === call_user_func( $this->schedule, $wanted );
+			if ( true === call_user_func( $this->schedule, $wanted ) ) {
+				return true;
+			}
+			$current = call_user_func( $this->next_scheduled );
+			return is_int( $current ) && $current <= $wanted;
 		}
 		if ( 'reschedule' === $action && is_int( $pending ) ) {
 			if ( true !== call_user_func( $this->unschedule, $pending ) ) {
 				return false;
 			}
 			if ( true === call_user_func( $this->schedule, $wanted ) ) {
+				return true;
+			}
+			$current = call_user_func( $this->next_scheduled );
+			if ( is_int( $current ) && $current <= $wanted ) {
 				return true;
 			}
 			call_user_func( $this->schedule, $pending );
