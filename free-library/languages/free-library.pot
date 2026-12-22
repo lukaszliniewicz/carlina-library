@@ -172,7 +172,7 @@ msgid "The bulk text item workflow has been retired. Use revisioned item relatio
 msgstr ""
 
 #: free-library/includes/class-free-library-settings.php:109
-#: src/components/Manage.tsx:51
+#: src/components/Manage.tsx:53
 #: src/components/manage/LibrarySettings.tsx:382
 #: src/components/MyLibrary.tsx:1106
 msgid "Settings"
@@ -184,7 +184,7 @@ msgid "You do not have permission to manage Free Library settings."
 msgstr ""
 
 #: free-library/includes/class-free-library-settings.php:168
-#: src/components/Manage.tsx:125
+#: src/components/Manage.tsx:142
 #: src/components/ScrollToTop.tsx:76
 msgid "Library Management"
 msgstr ""
@@ -1511,7 +1511,7 @@ msgstr ""
 
 #: free-library/includes/free-library-public-fallback.php:113
 #: src/components/AuthorsList.tsx:59
-#: src/components/Manage.tsx:59
+#: src/components/Manage.tsx:61
 #: src/components/Navigation.tsx:50
 #: src/components/ScrollToTop.tsx:62
 msgid "Authors"
@@ -1521,7 +1521,7 @@ msgstr ""
 #: src/components/CollectionView.tsx:197
 #: src/components/CollectionView.tsx:250
 #: src/components/CollectionView.tsx:252
-#: src/components/Manage.tsx:60
+#: src/components/Manage.tsx:62
 #: src/components/manage/CollectionManager.tsx:444
 #: src/components/Navigation.tsx:44
 #: src/components/PublicCollectionsList.tsx:59
@@ -6661,6 +6661,8 @@ msgstr ""
 #: src/components/ItemForm.tsx:753
 #: src/components/ItemView.tsx:209
 #: src/components/manage/AuthorManager.tsx:244
+#: src/components/manage/sources/AddFolder.tsx:234
+#: src/components/manage/SourcesManager.tsx:233
 #: src/components/modals/ArticleSearchModal.tsx:117
 #: src/components/modals/BookSearchModal.tsx:197
 #: src/components/modals/EditItemAuthorNameModal.tsx:108
@@ -6709,7 +6711,8 @@ msgstr ""
 
 #: src/components/AuthorProfile.tsx:299
 #: src/components/highlights/HighlightManager.tsx:546
-#: src/components/Manage.tsx:196
+#: src/components/Manage.tsx:214
+#: src/components/Manage.tsx:220
 #: src/components/manage/CataloguePresentation.tsx:117
 #: src/components/manage/LibrarySettings.tsx:905
 #: src/index.tsx:698
@@ -7117,6 +7120,7 @@ msgstr ""
 #: src/components/manage/CategoryManager.tsx:171
 #: src/components/manage/CollectionManager.tsx:294
 #: src/components/manage/EditTypeModal.tsx:979
+#: src/components/manage/sources/AddFolder.tsx:288
 #: src/components/manage/TypeManager.tsx:147
 #: src/components/manage/useModerationQueue.ts:131
 #: src/components/modals/EditAuthorModal.tsx:668
@@ -7344,7 +7348,7 @@ msgstr ""
 
 #: src/components/filters/CategoryFilter.tsx:159
 #: src/components/filters/CategoryFilter.tsx:167
-#: src/components/Manage.tsx:58
+#: src/components/Manage.tsx:60
 #: src/components/wizard/TaxonomyStep.tsx:37
 msgid "Categories"
 msgstr ""
@@ -8466,7 +8470,7 @@ msgid "You have unsaved changes. Leave this item and discard your draft?"
 msgstr ""
 
 #: src/components/form/useEditorLeaveGuard.ts:40
-#: src/components/Manage.tsx:83
+#: src/components/Manage.tsx:88
 #: src/components/manage/translations/reviewWords.tsx:93
 #: src/components/toc/VersionTocEditor.tsx:1054
 msgid "Discard changes"
@@ -8617,8 +8621,10 @@ msgstr ""
 
 #. translators: 1: action, 2: item title.
 #. translators: 1: file format (PDF or EPUB), 2: what the format means for reading.
+#. translators: 1: an action such as Scan now, 2: name of the source.
 #: src/components/highlights/HighlightButton.tsx:69
 #: src/components/item-view/ItemReadPanel.tsx:231
+#: src/components/manage/SourcesManager.tsx:46
 #, js-format
 msgid "%1$s: %2$s"
 msgstr ""
@@ -8666,7 +8672,7 @@ msgstr ""
 #: src/components/highlights/HighlightManager.tsx:303
 #: src/components/highlights/HighlightManager.tsx:312
 #: src/components/highlights/HighlightsSection.tsx:221
-#: src/components/Manage.tsx:142
+#: src/components/Manage.tsx:159
 msgid "Manage highlights"
 msgstr ""
 
@@ -8684,7 +8690,7 @@ msgstr ""
 
 #: src/components/highlights/HighlightManager.tsx:375
 #: src/components/highlights/HighlightsSection.tsx:327
-#: src/components/Manage.tsx:214
+#: src/components/Manage.tsx:238
 msgid "Loading highlights…"
 msgstr ""
 
@@ -9556,35 +9562,41 @@ msgstr ""
 msgid "Skip to content"
 msgstr ""
 
-#: src/components/Manage.tsx:56
+#: src/components/Manage.tsx:58
 msgid "Moderation"
 msgstr ""
 
-#: src/components/Manage.tsx:57
+#: src/components/Manage.tsx:59
 msgid "Item Types"
 msgstr ""
 
-#: src/components/Manage.tsx:61
+#: src/components/Manage.tsx:63
 msgid "Quick Filters"
 msgstr ""
 
-#: src/components/Manage.tsx:82
+#: src/components/Manage.tsx:65
+#: src/components/manage/SourcesManager.tsx:263
+#: src/components/manage/SourcesManager.tsx:294
+msgid "Sources"
+msgstr ""
+
+#: src/components/Manage.tsx:87
 msgid "Discard your unsaved settings before changing tabs?"
 msgstr ""
 
-#: src/components/Manage.tsx:101
+#: src/components/Manage.tsx:118
 msgid "You do not have permission to manage this Library."
 msgstr ""
 
-#: src/components/Manage.tsx:129
+#: src/components/Manage.tsx:146
 msgid "Manage your content, structure, and settings from one place."
 msgstr ""
 
-#: src/components/Manage.tsx:151
+#: src/components/Manage.tsx:169
 msgid "Tabs"
 msgstr ""
 
-#: src/components/Manage.tsx:206
+#: src/components/Manage.tsx:230
 #: src/components/manage/LibrarySettings.tsx:124
 msgid "Loading settings…"
 msgstr ""
@@ -9613,6 +9625,7 @@ msgstr ""
 
 #: src/components/manage/AuthorManager.tsx:264
 #: src/components/manage/EditTypeModal.tsx:304
+#: src/components/manage/sources/AddFolder.tsx:258
 #: src/components/manage/TypeManager.tsx:311
 #: src/components/my-library/CreateCollectionDialog.tsx:76
 #: src/components/toc/VersionTocEditor.tsx:473
@@ -12328,6 +12341,274 @@ msgid "Published. %d passage was changed meanwhile and needs your decision."
 msgid_plural "Published. %d passages were changed meanwhile and need your decision."
 msgstr[0] ""
 msgstr[1] ""
+
+#: src/components/manage/sources/AddFolder.tsx:104
+#: src/components/manage/SourcesManager.tsx:304
+msgid "Add a folder"
+msgstr ""
+
+#: src/components/manage/sources/AddFolder.tsx:107
+msgid "Open the folder that holds your books, with everything below it. The Library reads the files where they are and changes nothing in the folder."
+msgstr ""
+
+#: src/components/manage/sources/AddFolder.tsx:115
+msgid "Folders above"
+msgstr ""
+
+#: src/components/manage/sources/AddFolder.tsx:124
+msgid "All folders"
+msgstr ""
+
+#: src/components/manage/sources/AddFolder.tsx:170
+msgid "Cannot be opened now"
+msgstr ""
+
+#: src/components/manage/sources/AddFolder.tsx:181
+msgid "Opening the folder…"
+msgstr ""
+
+#: src/components/manage/sources/AddFolder.tsx:186
+msgid "No folders inside this one."
+msgstr ""
+
+#: src/components/manage/sources/AddFolder.tsx:221
+msgid "Only the first 500 folders are shown."
+msgstr ""
+
+#. translators: 1: folder name, 2: a sentence with the reason.
+#: src/components/manage/sources/AddFolder.tsx:243
+#, js-format
+msgid "%1$s cannot be added. %2$s"
+msgstr ""
+
+#: src/components/manage/sources/AddFolder.tsx:279
+msgid "Adding…"
+msgstr ""
+
+#: src/components/manage/sources/AddFolder.tsx:280
+msgid "Add this folder and scan it"
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:39
+msgid "The folder cannot be opened. Check that the disk is connected and that the web server may read it."
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:43
+msgid "Paused. New files are not looked for."
+msgstr ""
+
+#. translators: %s: number of files found so far.
+#: src/components/manage/sources/sourceWords.ts:48
+#, js-format
+msgid "Looking for files: %s so far."
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:51
+msgid "Looking for files…"
+msgstr ""
+
+#. translators: 1: number of files read, 2: number of all files.
+#: src/components/manage/sources/sourceWords.ts:56
+#, js-format
+msgid "Reading files: %1$s of %2$s."
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:62
+msgid "All files are read. Sorting them into works…"
+msgstr ""
+
+#. translators: %s: number of files still to be read.
+#: src/components/manage/sources/sourceWords.ts:67
+#, js-format
+msgid "Stopped with %s file still to read. Scan again to carry on."
+msgid_plural "Stopped with %s files still to read. Scan again to carry on."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/sources/sourceWords.ts:75
+msgid "The last scan ended before it had finished. If nobody stopped it, look in the error log of the site."
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:79
+msgid "Not scanned yet."
+msgstr ""
+
+#. translators: 1: date and time, 2: number of files.
+#: src/components/manage/sources/sourceWords.ts:82
+#, js-format
+msgid "Last scanned on %1$s: %2$s file."
+msgid_plural "Last scanned on %1$s: %2$s files."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of files.
+#: src/components/manage/sources/sourceWords.ts:95
+#, js-format
+msgid "%s could not be read."
+msgid_plural "%s could not be read."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/sourceWords.ts:110
+#, js-format
+msgid "%s work to add"
+msgid_plural "%s works to add"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/sourceWords.ts:118
+#, js-format
+msgid "%s that the Library may already have"
+msgid_plural "%s that the Library may already have"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of files.
+#: src/components/manage/sources/sourceWords.ts:131
+#, js-format
+msgid "%s copy of another file"
+msgid_plural "%s copies of other files"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: a list such as "1,288 works to add and 9 copies of other files".
+#: src/components/manage/sources/sourceWords.ts:140
+#, js-format
+msgid "Found: %s."
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:146
+msgid "Belongs to Nextcloud, which has to be asked for its files."
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:147
+msgid "Already part of another source."
+msgstr ""
+
+#. translators: %s: name of a source.
+#: src/components/manage/sources/sourceWords.ts:151
+#, js-format
+msgid "Already added as %s."
+msgstr ""
+
+#. translators: %s: name of a source.
+#: src/components/manage/sources/sourceWords.ts:157
+#, js-format
+msgid "Contains %s, which is a source already."
+msgstr ""
+
+#. translators: %s: name of a source.
+#: src/components/manage/sources/sourceWords.ts:162
+#, js-format
+msgid "Already read as part of %s."
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:170
+msgid "CARLINA_LIBRARY_SOURCE_ROOTS has to be a list of folders."
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:172
+msgid "its name may hold only small letters, digits, hyphens and underscores"
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:176
+msgid "its path is not a full path"
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:177
+msgid "it does not exist or cannot be opened"
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:178
+msgid "it belongs to Nextcloud"
+msgstr ""
+
+#. translators: 1: name of a folder in wp-config.php, 2: the reason.
+#: src/components/manage/sources/sourceWords.ts:182
+#, js-format
+msgid "%1$s is left out: %2$s."
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:184
+msgid "it overlaps another folder or a folder of the site"
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:191
+msgid "The site did not answer. Check the connection and try again."
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:192
+msgid "Something went wrong. Try again."
+msgstr ""
+
+#. translators: %s: folder on the server, such as books/fiction.
+#: src/components/manage/SourcesManager.tsx:68
+#, js-format
+msgid "%s on this server"
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:82
+msgid "Stop"
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:86
+msgid "Scan now"
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:90
+msgid "Pause"
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:93
+msgid "Resume"
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:106
+msgid "Copied."
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:109
+msgid "Copying did not work. Select the line and copy it."
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:117
+msgid "First tell the site which folders on the server it may read. Add this line to wp-config.php with the full path of your folder, then load this page again. You can name several folders."
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:126
+msgid "Copy the line"
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:205
+msgid "This adds the tables that sources need to the database of the site. Nothing that is there now changes."
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:209
+#: src/components/manage/SourcesManager.tsx:283
+msgid "Set up sources"
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:237
+msgid "Loading sources…"
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:254
+msgid "A source is a folder of books on this server. The Library reads the files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so."
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:267
+msgid "The tables for sources cannot be read. Look in the error log of the site."
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:282
+msgid "Update sources"
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:287
+msgid "An administrator has to set up sources first."
+msgstr ""
 
 #: src/components/manage/translations/ReviewItem.tsx:537
 msgid "Take this translation off the site? Readers will see the original text until it is published again."

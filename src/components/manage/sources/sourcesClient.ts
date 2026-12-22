@@ -4,8 +4,7 @@
  */
 import { libraryRestTransport } from '../../../utils/libraryRestTransport';
 
-export type ActivityState =
-    'never_scanned' | 'scanning' | 'analysing' | 'grouping' | 'idle' | 'failed';
+type ActivityState = 'never_scanned' | 'scanning' | 'analysing' | 'grouping' | 'idle' | 'failed';
 
 export interface Source {
     source_id: string;
@@ -72,7 +71,8 @@ function isSource(value: unknown): value is Source {
         typeof value.label === 'string' &&
         isRecord(value.place) &&
         isRecord(value.activity) &&
-        isRecord(value.files)
+        isRecord(value.files) &&
+        isRecord(value.proposals)
     );
 }
 

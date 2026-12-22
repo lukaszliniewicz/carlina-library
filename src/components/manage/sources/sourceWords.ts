@@ -14,7 +14,7 @@ function inLocale<T>(format: (tag: string | undefined) => T): T {
     }
 }
 
-export const count = (value: number): string =>
+const count = (value: number): string =>
     inLocale((tag) => new Intl.NumberFormat(tag).format(value));
 
 const moment = (value: string): string => {

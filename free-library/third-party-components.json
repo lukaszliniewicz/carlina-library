@@ -88,8 +88,8 @@
       "license": "Apache-2.0",
       "shipped_paths": [
         "build/pdf.worker.1d04ddfc4bfeb5016e76.js",
-        "build/726-rtl.css",
-        "build/726.css"
+        "build/347-rtl.css",
+        "build/347.css"
       ],
       "license_file": "licenses/pdfjs-dist-Apache-2.0.txt"
     },

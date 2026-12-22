@@ -7,8 +7,8 @@
 ## Context
 
 ADR-0026 lets only `wp free-library source-schema apply --yes` create the source tables, so that no plugin update or
-page view changes an installation that never asked for sources. A Sources screen is now planned for people who add
-server folders, and many of them cannot run WP-CLI.
+page view changes an installation that never asked for sources. The Sources tab in Library Management is for people
+who add server folders, and many of them cannot run WP-CLI.
 
 ## Decision
 
