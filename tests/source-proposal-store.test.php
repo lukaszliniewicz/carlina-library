@@ -762,6 +762,17 @@ $world->db->fail_commit   = true;
 $world->db->fail_rollback = true;
 proposal_store_same( 'rollback_unconfirmed', $world->save()['reason_code'], 'an unconfirmed rollback is reported as such' );
 proposal_store_same( 'rollback_unconfirmed', $world->save()['reason_code'], 'the instance then refuses further writes' );
+$world = new Proposal_Store_World();
+$world->file( 1, 'books/x.epub' );
+$world->db->failures_throw = true;
+$world->db->fail_commit    = true;
+proposal_store_same( 'transient_failure', $world->save()['reason_code'], 'a commit that throws is not reported as success' );
+$unwritten( $world, 'a commit that throws' );
+$world->db->fail_commit   = true;
+$world->db->fail_rollback = true;
+proposal_store_same( 'rollback_unconfirmed', $world->save()['reason_code'], 'a rollback that throws is not confirmed' );
+$world->db->fail_rollback = false;
+proposal_store_same( 'rollback_unconfirmed', $world->save()['reason_code'], 'and the instance refuses further writes too' );
 
 // Counts and readiness.
 $world = new Proposal_Store_World();

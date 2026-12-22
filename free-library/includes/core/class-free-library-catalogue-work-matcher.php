@@ -89,7 +89,12 @@ final class Free_Library_Catalogue_Work_Matcher {
 				$dois[ $doi ][ $index ] = true;
 			}
 		}
-		if ( ! $this->match_identifiers( 'isbn', "UPPER(REPLACE(REPLACE(%s, '-', ''), ' ', ''))", $isbns, $found )
+		// The catalogue keeps an ISBN as it was typed, so its label may stand before the number.
+		$typed = "REPLACE(REPLACE(UPPER(%s), '-', ''), ' ', '')";
+		foreach ( array( 'ISBN13:', 'ISBN10:', 'ISBN:', 'ISBN' ) as $label ) {
+			$typed = "REPLACE({$typed}, '{$label}', '')";
+		}
+		if ( ! $this->match_identifiers( 'isbn', $typed, $isbns, $found )
 			|| ! $this->match_identifiers( 'doi', 'LOWER(%s)', $dois, $found )
 			|| ! $this->match_titles( $works, $found ) ) {
 			return null;

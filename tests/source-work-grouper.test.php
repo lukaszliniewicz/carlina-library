@@ -193,6 +193,20 @@ grouper_assert_same( array( array( 'metadata.opf' ), array() ), $opfs( grouper_g
 grouper_assert_same( array( array(), array() ), $opfs( grouper_group( array( grouper_file( 'a.epub', $one ), grouper_file( 'b.epub', $one ), grouper_file( 'metadata.opf', $one ) ) ) ), 'Two matches are none.' );
 grouper_assert_same( array( array(), array( 'a.opf' ) ), $opfs( grouper_group( array( grouper_file( 'a.epub', $one ), grouper_file( 'a.pdf', $two ), grouper_file( 'a.opf', array( 'title' => 'Second' ) ) ) ) ), 'Of two works with one stem, the matching one.' );
 grouper_assert_same( array(), grouper_group( array( grouper_file( 'metadata.opf', $one ) ) ), 'An OPF alone is no work.' );
+$both = grouper_group(
+	array(
+		grouper_file( 'a.epub', array( 'title' => 'From the book' ) ),
+		grouper_file(
+			'a.opf',
+			array(
+				'title'     => 'From the other OPF',
+				'publisher' => 'Press',
+			)
+		),
+		grouper_file( 'metadata.opf', array( 'title' => 'Corrected' ) ),
+	)
+);
+grouper_assert_same( array( 'Corrected', 'Press' ), array( $both[0]['fields']['title'], $both[0]['fields']['publisher'] ), 'metadata.opf goes before another OPF, which fills what it lacks.' );
 
 // Rule 5: covers.
 $covers = static function ( array $names, array $metadata = array() ): array {

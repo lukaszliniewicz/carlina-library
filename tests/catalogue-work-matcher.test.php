@@ -127,6 +127,11 @@ matcher_same( array( $hit( 4, 'isbn' ) ), $one( $db, $work( 'No such title', arr
 matcher_same( array( $hit( 5, 'isbn' ) ), $one( $db, $work( 'No such title', array(), array( 'isbn' => array( '9791090636071' ) ) ) ), 'A 979 ISBN has no 10 digit form and must still match.' );
 matcher_same( array( $hit( 1, 'isbn' ), $hit( 2, 'isbn' ), $hit( 3, 'isbn' ) ), $one( $db, $work( 'No such title', array(), array( 'isbn' => array( '0-306-40615-2' ) ) ) ), 'A work ISBN in 10 digit form must be compared in both forms.' );
 matcher_same( array(), $one( $db, $work( 'No such title', array(), array( 'isbn' => array( 'not an isbn' ) ) ) ), 'A value that is no ISBN must match nothing.' );
+$db = new Matcher_Fake_WPDB();
+foreach ( array( 'ISBN: 978-0-306-40615-7', 'isbn 9780306406157', 'ISBN-13: 978-0-306-40615-7', 'ISBN-10: 0-306-40615-2', 'ISBN 0306406152' ) as $index => $typed ) {
+	$db->item( $index + 1, "Labelled {$index}", array(), $typed );
+}
+matcher_same( array( 1, 2, 3, 4, 5 ), array_column( $one( $db, $work( 'No such title', array(), array( 'isbn' => array( '9780306406157' ) ) ) ), 'item_id' ), 'A label before the number must not hide an ISBN.' );
 
 // DOIs, in either column and any case.
 $db = new Matcher_Fake_WPDB();
@@ -210,7 +215,7 @@ matcher_same( 4, count( $db->queries ), 'A batch must take one query for ISBNs, 
 matcher_same( null, $matcher( $db )->match( array_merge( $works, array( $work( 'One too many' ) ) ) ), 'More than 200 works must be refused.' );
 
 // Any failing query gives null, not an empty result.
-foreach ( array( 'AS first_identifier, UPPER', 'LOWER(identifier_1)', 'title IN', 'item_author_relationships' ) as $needle ) {
+foreach ( array( 'AS first_identifier, REPLACE', 'LOWER(identifier_1)', 'title IN', 'item_author_relationships' ) as $needle ) {
 	$db->fail = $needle;
 	matcher_same( null, $matcher( $db )->match( $works ), "A failing query ({$needle}) must give null." );
 }

@@ -341,7 +341,17 @@ final class Free_Library_Source_Work_Grouper {
 
 		$file_title = Free_Library_Title_Text::from_file_name( $books[0]['name'] );
 
-		list( $fields, $origins ) = self::fields( array_merge( $work['opfs'], $books ) );
+		// Calibre writes a person's corrections to metadata.opf, so it goes before any other.
+		$calibre = array();
+		$others  = array();
+		foreach ( $work['opfs'] as $opf ) {
+			if ( 'metadata' === self::stem_key( $opf ) ) {
+				$calibre[] = $opf;
+			} else {
+				$others[] = $opf;
+			}
+		}
+		list( $fields, $origins ) = self::fields( array_merge( $calibre, $others, $books ) );
 		if ( ! isset( $fields['title'] ) ) {
 			$fields  = array( 'title' => $file_title ) + $fields;
 			$origins = array( 'title' => 'file_name' ) + $origins;

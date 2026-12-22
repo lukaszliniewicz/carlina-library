@@ -40,6 +40,12 @@ final class Source_Store_Fake_WPDB {
 	 */
 	public $fail_rollback = false;
 	/**
+	 * Whether a failing commit or rollback throws, as mysqli can, instead of returning false.
+	 *
+	 * @var bool
+	 */
+	public $failures_throw = false;
+	/**
 	 * Whether a transaction is open.
 	 *
 	 * @var bool
@@ -120,6 +126,7 @@ final class Source_Store_Fake_WPDB {
 	 * Run a write or a transaction control.
 	 *
 	 * @param string $query Token or control statement.
+	 * @throws RuntimeException When a failure is set to throw.
 	 */
 	public function query( $query ) {
 		if ( 0 === strpos( $query, 'SAVEPOINT ' ) ) {
@@ -140,7 +147,10 @@ final class Source_Store_Fake_WPDB {
 		if ( 'COMMIT AND NO CHAIN NO RELEASE' === $query ) {
 			if ( $this->fail_commit ) {
 				$this->fail_commit = false;
-				$this->last_error  = 'commit failed';
+				if ( $this->failures_throw ) {
+					throw new RuntimeException( 'commit failed' );
+				}
+				$this->last_error = 'commit failed';
 				return false;
 			}
 			$this->db->exec( 'COMMIT' );
@@ -149,6 +159,9 @@ final class Source_Store_Fake_WPDB {
 		}
 		if ( 'ROLLBACK AND NO CHAIN NO RELEASE' === $query ) {
 			if ( $this->fail_rollback ) {
+				if ( $this->failures_throw ) {
+					throw new RuntimeException( 'rollback failed' );
+				}
 				$this->last_error = 'rollback failed';
 				return false;
 			}
