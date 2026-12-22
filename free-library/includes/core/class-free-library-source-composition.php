@@ -1,6 +1,6 @@
 <?php
 /**
- * Lazy production composition for server-folder source discovery.
+ * Lazy production composition for server-folder source discovery and analysis.
  *
  * Every constructor runs only inside an explicit CLI command or durable-job
  * handler factory; normal bootstrap requires this declaration without calling
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Compose the protected source services used by server-folder discovery.
+ * Compose the protected source services used by server-folder discovery and analysis.
  */
 final class Free_Library_Source_Composition {
 	/**
@@ -107,7 +107,7 @@ final class Free_Library_Source_Composition {
 			null,
 			null,
 			static function (): array {
-				return Free_Library_Source_Boundary_Migration::verify();
+				return Free_Library_Source_Boundary_Migration::verify_for_worker();
 			}
 		);
 	}
@@ -132,7 +132,7 @@ final class Free_Library_Source_Composition {
 			$wpdb,
 			$wpdb->prefix,
 			static function (): array {
-				return Free_Library_Source_Boundary_Migration::verify();
+				return Free_Library_Source_Boundary_Migration::verify_for_worker();
 			}
 		);
 	}
@@ -160,6 +160,61 @@ final class Free_Library_Source_Composition {
 			},
 			$registry,
 			$scan_store,
+			$enqueue,
+			null,
+			null,
+			$memory_budget_bytes
+		);
+	}
+
+	/**
+	 * Compose the protected object analysis store when the database port is present.
+	 *
+	 * @return Free_Library_Source_Object_Analysis_Store|null
+	 */
+	public static function analysis_store(): ?Free_Library_Source_Object_Analysis_Store {
+		global $wpdb;
+		if ( ! is_object( $wpdb ) || ! isset( $wpdb->prefix ) || ! is_string( $wpdb->prefix ) || '' === $wpdb->prefix ) {
+			return null;
+		}
+		if ( ! class_exists( 'Free_Library_Source_Object_Analysis_Store', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-object-analysis-store.php';
+		}
+		if ( ! class_exists( 'Free_Library_Source_Boundary_Migration', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-boundary-migration.php';
+		}
+		return new Free_Library_Source_Object_Analysis_Store(
+			$wpdb,
+			$wpdb->prefix,
+			static function (): array {
+				return Free_Library_Source_Boundary_Migration::verify_for_worker();
+			}
+		);
+	}
+
+	/**
+	 * Compose the analysis job handler with the supplied enqueue port.
+	 *
+	 * @param callable $enqueue             Callable enqueueing the next durable job command.
+	 * @param int|null $memory_budget_bytes Slice memory budget in bytes.
+	 * @return Free_Library_Durable_Job_Handler
+	 * @throws RuntimeException When the database composition is unavailable.
+	 */
+	public static function analysis_handler( callable $enqueue, ?int $memory_budget_bytes = null ): Free_Library_Durable_Job_Handler {
+		if ( ! class_exists( 'Free_Library_Source_Analysis_Job_Handler', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-analysis-job-handler.php';
+		}
+		$registry       = self::source_registry();
+		$analysis_store = self::analysis_store();
+		if ( null === $analysis_store ) {
+			throw new RuntimeException( 'Source analysis composition requires the database port.' );
+		}
+		return new Free_Library_Source_Analysis_Job_Handler(
+			static function (): Free_Library_Source_Roots_Reader {
+				return self::roots_reader();
+			},
+			$registry,
+			$analysis_store,
 			$enqueue,
 			null,
 			null,

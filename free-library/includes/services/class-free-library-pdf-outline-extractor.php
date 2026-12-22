@@ -137,9 +137,7 @@ final class Free_Library_PDF_Outline_Extractor {
 	/**
 	 * Resolve the Poppler executables the preview renderer also uses.
 	 *
-	 * The configured pdftoppm binary is exclusive, as for previews; otherwise the
-	 * finite supported paths and PATH are searched. An injected runner keeps the
-	 * bare command names, so its protocol stays exact.
+	 * An injected runner keeps the bare command names, so its protocol stays exact.
 	 *
 	 * @return array{pdfinfo:string,pdftohtml:string}|null Ready tool pair, or null when none exists.
 	 */
@@ -150,6 +148,28 @@ final class Free_Library_PDF_Outline_Extractor {
 				'pdftohtml' => 'pdftohtml',
 			);
 		}
+		$directories = self::poppler_directories();
+		if ( null === $directories ) {
+			return null;
+		}
+		foreach ( $directories as $directory ) {
+			$tools = $this->attest_tools( $directory . '/pdfinfo', $directory . '/pdftohtml' );
+			if ( null !== $tools ) {
+				return $tools;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * List the directories searched for Poppler's tools.
+	 *
+	 * The configured pdftoppm binary is exclusive, as for previews; otherwise the
+	 * finite supported paths and PATH are searched.
+	 *
+	 * @return list<string>|null Absolute directories, or null when the tools are disabled or misconfigured.
+	 */
+	public static function poppler_directories(): ?array {
 		$directories = array();
 		if ( defined( 'FREE_LIBRARY_PDFTOPPM_BINARY' ) ) {
 			$configured = constant( 'FREE_LIBRARY_PDFTOPPM_BINARY' );
@@ -172,43 +192,43 @@ final class Free_Library_PDF_Outline_Extractor {
 				}
 			}
 		}
-		foreach ( array_unique( $directories ) as $directory ) {
-			$tools = $this->attest_tools( $directory . '/pdfinfo', $directory . '/pdftohtml' );
-			if ( null !== $tools ) {
-				return $tools;
-			}
-		}
-		return null;
+		return array_values( array_unique( $directories ) );
 	}
 
 	/**
-	 * Attest an executable Poppler pair before it is ever passed a PDF.
+	 * Attest one Poppler tool before it is ever passed a PDF.
 	 *
-	 * Both tools must identify themselves as Poppler, so an unrelated program
-	 * that happens to be named pdfinfo or pdftohtml is refused.
+	 * It must identify itself as Poppler, so an unrelated program that happens
+	 * to carry the name is refused.
+	 *
+	 * @param string $candidate Candidate tool path.
+	 * @param string $name      Tool name the program must report.
+	 * @param string $flag      Flag that makes the tool report its version.
+	 * @return string|null Real path of the tool, or null.
+	 */
+	public static function attest_tool( string $candidate, string $name, string $flag = '-v' ): ?string {
+		if ( ! is_file( $candidate ) || ! is_executable( $candidate ) ) {
+			return null;
+		}
+		$path = realpath( $candidate );
+		if ( ! is_string( $path ) || ! is_file( $path ) || ! is_executable( $path ) ) {
+			return null;
+		}
+		$version = self::probe( array( $path, $flag ) );
+		return null !== $version && preg_match( '/\b' . preg_quote( $name, '/' ) . '\s+version\s+\d/i', $version ) && false !== stripos( $version, 'poppler' ) ? $path : null;
+	}
+
+	/**
+	 * Attest the Poppler pair used for outlines.
 	 *
 	 * @param string $info_candidate Candidate pdfinfo path.
 	 * @param string $html_candidate Candidate pdftohtml path.
 	 * @return array{pdfinfo:string,pdftohtml:string}|null Ready real paths.
 	 */
 	private function attest_tools( $info_candidate, $html_candidate ) {
-		if ( ! is_file( $info_candidate ) || ! is_executable( $info_candidate ) || ! is_file( $html_candidate ) || ! is_executable( $html_candidate ) ) {
-			return null;
-		}
-		$info = realpath( $info_candidate );
-		$html = realpath( $html_candidate );
-		if ( ! is_string( $info ) || ! is_string( $html ) || ! is_file( $info ) || ! is_file( $html ) || ! is_executable( $info ) || ! is_executable( $html ) ) {
-			return null;
-		}
-		$info_version = $this->probe( array( $info, '-v' ) );
-		if ( null === $info_version || ! preg_match( '/\bpdfinfo\s+version\s+\d/i', $info_version ) || false === stripos( $info_version, 'poppler' ) ) {
-			return null;
-		}
-		$html_help = $this->probe( array( $html, '-h' ) );
-		if ( null === $html_help || ! preg_match( '/\bpdftohtml\s+version\s+\d/i', $html_help ) || false === stripos( $html_help, 'poppler' ) ) {
-			return null;
-		}
-		return array(
+		$info = self::attest_tool( $info_candidate, 'pdfinfo' );
+		$html = null === $info ? null : self::attest_tool( $html_candidate, 'pdftohtml', '-h' );
+		return null === $info || null === $html ? null : array(
 			'pdfinfo'   => $info,
 			'pdftohtml' => $html,
 		);
@@ -220,7 +240,7 @@ final class Free_Library_PDF_Outline_Extractor {
 	 * @param list<string> $arguments Tool and identification flag.
 	 * @return string|null Combined output of a successful command, or null.
 	 */
-	private function probe( $arguments ) {
+	private static function probe( $arguments ) {
 		$result = Free_Library_Bounded_Native_Command::run( $arguments, 5000, 65536, 65536, array( 'PATH' => '/usr/bin:/bin' ) );
 		return is_array( $result ) && 0 === $result['exit_code'] ? $result['stdout'] . $result['stderr'] : null;
 	}

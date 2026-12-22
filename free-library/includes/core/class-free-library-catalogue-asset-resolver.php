@@ -37,7 +37,7 @@ final class Free_Library_Catalogue_Asset_Resolver {
 	/** Result envelope schema version. */
 	const RESULT_SCHEMA_VERSION = 1;
 	/** Required source-boundary schema version. */
-	const SOURCE_SCHEMA_VERSION = 12;
+	const SOURCE_SCHEMA_VERSION = 13;
 
 	/** Optional timestamp provider used for resolver results.
 	 *
@@ -55,7 +55,7 @@ final class Free_Library_Catalogue_Asset_Resolver {
 	 * Set optional providers used by this resolver.
 	 *
 	 * @param callable|null $clock Returns a UTC `Y-m-d H:i:s` timestamp.
-	 * @param callable|null $schema_verifier Read-only source-schema-v12 verification.
+	 * @param callable|null $schema_verifier Read-only source-schema verification.
 	 */
 	public function __construct( $clock = null, $schema_verifier = null ) {
 		$this->clock           = is_callable( $clock ) ? $clock : null;

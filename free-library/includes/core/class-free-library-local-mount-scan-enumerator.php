@@ -732,6 +732,33 @@ final class Free_Library_Local_Mount_Scan_Enumerator {
 		if ( ! self::valid_timestamp( $modified_at ) ) {
 			return null;
 		}
+		$fingerprint = self::stat_fingerprint( $stat );
+		if ( null === $fingerprint ) {
+			return null;
+		}
+		return array(
+			'source_locator'       => $locator,
+			'media_type'           => 'application/octet-stream',
+			'size_bytes'           => $stat['size'],
+			'modified_at'          => $modified_at,
+			'etag_fingerprint'     => $fingerprint,
+			'checksum_algorithm'   => null,
+			'checksum_fingerprint' => null,
+		);
+	}
+
+	/**
+	 * Fingerprint the stat cells that identify one version of a file.
+	 *
+	 * A scan records it, and whoever reads the file later compares it.
+	 *
+	 * @param mixed $stat Native stat result of a regular file.
+	 * @return string|null Lower-case SHA-256, or null when the cells are unusable.
+	 */
+	public static function stat_fingerprint( $stat ): ?string {
+		if ( ! self::valid_file_stat( $stat ) ) {
+			return null;
+		}
 		$encoded = Free_Library_Source_Canonical_JSON::encode(
 			array(
 				'dev'   => $stat['dev'],
@@ -741,18 +768,7 @@ final class Free_Library_Local_Mount_Scan_Enumerator {
 				'mtime' => $stat['mtime'],
 			)
 		);
-		if ( 'accepted' !== ( $encoded['state'] ?? null ) || ! is_string( $encoded['fingerprint'] ?? null ) ) {
-			return null;
-		}
-		return array(
-			'source_locator'       => $locator,
-			'media_type'           => 'application/octet-stream',
-			'size_bytes'           => $stat['size'],
-			'modified_at'          => $modified_at,
-			'etag_fingerprint'     => $encoded['fingerprint'],
-			'checksum_algorithm'   => null,
-			'checksum_fingerprint' => null,
-		);
+		return 'accepted' === ( $encoded['state'] ?? null ) && is_string( $encoded['fingerprint'] ?? null ) ? $encoded['fingerprint'] : null;
 	}
 
 	/**

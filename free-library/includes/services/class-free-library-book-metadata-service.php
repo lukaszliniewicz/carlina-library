@@ -9,6 +9,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( ! class_exists( 'Free_Library_Bibliographic_Identifiers', false ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-bibliographic-identifiers.php';
+}
+
 /**
  * Searches book providers and assembles metadata for the REST controller.
  */
@@ -327,40 +331,10 @@ class Free_Library_Book_Metadata_Service {
 	 */
 	private function normalize_matching_book_isbn( $value ) {
 		$isbn = $this->normalize_book_isbn( $value, false );
-		if ( '' === $isbn || ! $this->book_isbn_checksum_valid( $isbn ) ) {
+		if ( '' === $isbn || ! Free_Library_Bibliographic_Identifiers::valid_isbn( $isbn ) ) {
 			return '';
 		}
 		return $isbn;
-	}
-
-	/**
-	 * Check the ISBN-10 or ISBN-13 checksum of a normalized value.
-	 *
-	 * @param string $isbn Normalized ISBN value.
-	 * @return bool Whether the value has a valid checksum.
-	 */
-	private function book_isbn_checksum_valid( $isbn ) {
-		if ( 10 === strlen( $isbn ) ) {
-			$sum = 0;
-			for ( $index = 0; $index < 10; $index++ ) {
-				$digit = ( 9 === $index && 'X' === $isbn[ $index ] ) ? 10 : (int) $isbn[ $index ];
-				$sum  += ( 10 - $index ) * $digit;
-			}
-			return 0 === ( $sum % 11 );
-		}
-
-		if ( 13 === strlen( $isbn ) ) {
-			if ( ! in_array( substr( $isbn, 0, 3 ), array( '978', '979' ), true ) ) {
-				return false;
-			}
-			$sum = 0;
-			for ( $index = 0; $index < 13; $index++ ) {
-				$sum += (int) $isbn[ $index ] * ( 0 === $index % 2 ? 1 : 3 );
-			}
-			return 0 === ( $sum % 10 );
-		}
-
-		return false;
 	}
 
 	/**
@@ -403,21 +377,6 @@ class Free_Library_Book_Metadata_Service {
 	}
 
 	/**
-	 * Convert a valid ISBN-10 value to its ISBN-13 equivalent.
-	 *
-	 * @param string $isbn10 Valid ISBN-10 value.
-	 * @return string ISBN-13 equivalent.
-	 */
-	private function book_isbn13_from_isbn10( $isbn10 ) {
-		$base = '978' . substr( $isbn10, 0, 9 );
-		$sum  = 0;
-		for ( $index = 0; $index < 12; $index++ ) {
-			$sum += (int) $base[ $index ] * ( 0 === $index % 2 ? 1 : 3 );
-		}
-		return $base . (string) ( ( 10 - ( $sum % 10 ) ) % 10 );
-	}
-
-	/**
 	 * Compare two raw ISBN values after checksum-valid normalization.
 	 *
 	 * @param mixed $requested Requested ISBN value.
@@ -435,10 +394,10 @@ class Free_Library_Book_Metadata_Service {
 		}
 
 		if ( 10 === strlen( $requested ) ) {
-			return $this->book_isbn13_from_isbn10( $requested ) === $candidate;
+			return Free_Library_Bibliographic_Identifiers::isbn10_to_13( $requested ) === $candidate;
 		}
 		if ( 10 === strlen( $candidate ) ) {
-			return $this->book_isbn13_from_isbn10( $candidate ) === $requested;
+			return Free_Library_Bibliographic_Identifiers::isbn10_to_13( $candidate ) === $requested;
 		}
 
 		return false;

@@ -9,6 +9,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( ! class_exists( 'Free_Library_Bibliographic_Identifiers', false ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-bibliographic-identifiers.php';
+}
+
 /**
  * Reads presentation metadata and one safe cover image from a previously
  * validated EPUB archive. Extraction is advisory: callers keep a valid EPUB
@@ -199,6 +203,38 @@ final class Free_Library_EPUB_Extractor {
 		} finally {
 			$zip->close();
 		}
+	}
+
+	/**
+	 * Read a stand-alone OPF package document, such as Calibre's metadata.opf.
+	 *
+	 * @param string $xml Package document, at most MAX_XML_BYTES long.
+	 * @return array{metadata:Metadata,series:string,series_index:string}|null Null when it is not a usable package.
+	 */
+	public static function read_package( $xml ) {
+		$warnings = array();
+		if ( ! class_exists( 'DOMDocument' ) || strlen( $xml ) > self::MAX_XML_BYTES ) {
+			return null;
+		}
+		$opf = self::parse_xml( $xml, $warnings, 'package' );
+		if ( ! $opf || self::OPF_NS !== (string) $opf->documentElement->namespaceURI || 'package' !== strtolower( (string) $opf->documentElement->localName ) ) {
+			return null;
+		}
+		$calibre = array(
+			'calibre:series'       => '',
+			'calibre:series_index' => '',
+		);
+		foreach ( self::elements( $opf ) as $element ) {
+			$name = 'meta' === self::local_name( $element ) ? $element->getAttribute( 'name' ) : '';
+			if ( isset( $calibre[ $name ] ) && '' === $calibre[ $name ] ) {
+				$calibre[ $name ] = self::collapse_whitespace( $element->getAttribute( 'content' ) );
+			}
+		}
+		return array(
+			'metadata'     => self::metadata_from_package( $opf, '', $warnings ),
+			'series'       => $calibre['calibre:series'],
+			'series_index' => $calibre['calibre:series_index'],
+		);
 	}
 
 	/** Return the empty metadata envelope used before package parsing.
@@ -599,7 +635,7 @@ final class Free_Library_EPUB_Extractor {
 		}
 		foreach ( array( 'unique', 'explicit', 'urn', 'bare' ) as $priority ) {
 			foreach ( $isbn_candidates[ $priority ] as $candidate ) {
-				if ( self::valid_isbn( $candidate['canonical'] ) ) {
+				if ( Free_Library_Bibliographic_Identifiers::valid_isbn( $candidate['canonical'] ) ) {
 					$metadata['isbn'] = $candidate['canonical'];
 					break 2;
 				}
@@ -703,30 +739,6 @@ final class Free_Library_EPUB_Extractor {
 	 */
 	private static function looks_like_isbn_candidate( $isbn ) {
 		return (bool) preg_match( '/^(?:\d{9}[\dX]|(?:978|979)\d{10})$/i', (string) $isbn );
-	}
-
-	/** Validate the checksum of an ISBN-10 or ISBN-13 value.
-	 *
-	 * @param string $isbn Normalized candidate.
-	 * @return bool
-	 */
-	private static function valid_isbn( $isbn ) {
-		if ( preg_match( '/^(?:978|979)\d{10}$/', $isbn ) ) {
-			$sum = 0;
-			for ( $i = 0; $i < 12; $i++ ) {
-				$sum += (int) $isbn[ $i ] * ( 0 === $i % 2 ? 1 : 3 );
-			}
-			return ( 10 - ( $sum % 10 ) ) % 10 === (int) $isbn[12];
-		}
-		if ( preg_match( '/^\d{9}[\dX]$/i', $isbn ) ) {
-			$sum = 0;
-			for ( $i = 0; $i < 9; $i++ ) {
-				$sum += ( 10 - $i ) * (int) $isbn[ $i ];
-			}
-			$sum += 'X' === strtoupper( $isbn[9] ) ? 10 : (int) $isbn[9];
-			return 0 === $sum % 11;
-		}
-		return false;
 	}
 
 	/** Build the package manifest keyed by each non-empty item identifier.

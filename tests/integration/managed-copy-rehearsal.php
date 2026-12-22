@@ -368,9 +368,9 @@ function free_library_managed_copy_rehearsal_counts( wpdb $wpdb, array $tables, 
 function rehearse_managed_copy_real_database(): void {
 	global $wpdb;
 	$tables = Free_Library_Source_Boundary_Storage::table_names();
-	free_library_managed_copy_rehearsal_require( is_array( $tables ) && 28 === count( $tables ), 'Managed-copy rehearsal requires all twenty-eight source-schema tables.' );
+	free_library_managed_copy_rehearsal_require( is_array( $tables ) && 29 === count( $tables ), 'Managed-copy rehearsal requires all twenty-nine source-schema tables.' );
 	$schema = Free_Library_Source_Boundary_Migration::verify();
-	free_library_managed_copy_rehearsal_require( is_array( $schema ) && true === ( $schema['verified'] ?? false ) && 12 === (int) ( $schema['schema_version'] ?? 0 ) && 'ready' === ( $schema['schema_state'] ?? null ), 'Managed-copy rehearsal requires exact ready schema-v12 evidence.' );
+	free_library_managed_copy_rehearsal_require( is_array( $schema ) && true === ( $schema['verified'] ?? false ) && 13 === (int) ( $schema['schema_version'] ?? 0 ) && 'ready' === ( $schema['schema_state'] ?? null ), 'Managed-copy rehearsal requires exact ready schema-v13 evidence.' );
 	free_library_managed_copy_rehearsal_require( 33 === (int) posix_geteuid() && 33 === (int) posix_getegid(), 'Managed-copy producer is not running as www-data.' );
 	$private = @lstat( '/var/lib/free-library-producer' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Finite fixture assertion.
 	free_library_managed_copy_rehearsal_require( is_array( $private ) && 33 === (int) ( $private['uid'] ?? -1 ) && 0700 === ( (int) ( $private['mode'] ?? 0 ) & 0777 ), 'Managed-copy private root owner or mode is unsafe.' );

@@ -173,6 +173,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-managed
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-managed-copy-job-child-composer.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-scan-store.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-link-store.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-object-analysis-store.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-folder-store.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-scan-analysis-store.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-local-mount-source-analyzer.php';
@@ -191,7 +192,9 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-secret-store.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-registry.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-composition.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/trait-free-library-source-job.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-discovery-job-handler.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-analysis-job-handler.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-catalogue-asset-binding-contract.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-managed-blob-cleanup-request-contract.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-locked-journal-database.php';
@@ -209,6 +212,8 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-migrati
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-migration-storage.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-router.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-privacy-service.php';
+
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-bibliographic-identifiers.php';
 
 // New Services.
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-taxonomy-service.php';
@@ -263,6 +268,9 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-rea
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-item-pdf-cover-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-version-toc-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-pdf-outline-extractor.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-file-format.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-file-reader.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-file-metadata.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-version-navigation-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-lms-reader-preview-service.php';
 

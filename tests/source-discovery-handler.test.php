@@ -206,7 +206,7 @@ $make_store = static function (Source_Scan_Store_Fake_WPDB $db): Free_Library_So
         $db,
         'wp_',
         static function (): array {
-            return array('verified' => true, 'phase' => 'verify', 'schema_version' => 12, 'target_schema_version' => 12, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 12, 'writes' => array('tables' => array(), 'options' => array()), 'errors' => array());
+            return array('verified' => true, 'phase' => 'verify', 'schema_version' => 13, 'target_schema_version' => 13, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 13, 'writes' => array('tables' => array(), 'options' => array()), 'errors' => array());
         },
         static function () use (&$counter): string {
             ++$counter;
@@ -268,6 +268,8 @@ foreach ($db->objects as $object) {
 sort($seen, SORT_STRING);
 discovery_handler_assert(array('books/a.txt', 'books/b.txt', 'books/nested/c.txt', 'books/nested/d.txt') === $seen, 'Only files under the selected folder must be persisted once.');
 discovery_handler_assert(4 === count($db->entries), 'Every newly seen file must have exactly one entry row.');
+$analysis = Free_Library_Source_Analysis_Job_Handler::build_command($source_uuid, 1, $ref, null, 1);
+discovery_handler_assert(2 === count($jobs) && $analysis === array_values($jobs)[1], 'Completing a scan must enqueue the first analysis slice.');
 
 // A retried first-slice payload continues from the session cursor, not from its stale payload.
 $db_retry = $make_db();
@@ -320,9 +322,38 @@ $noop_handler = discovery_handler_make($roots, $registry, $store, static functio
     return array('schema_version' => 1, 'state' => 'ok', 'job_envelope' => null, 'reason_code' => 'accepted');
 }, discovery_handler_clock(array(0.0)));
 $noop_result = $noop_handler->handle(array('command' => $continuation));
-discovery_handler_assert('complete' === $noop_result['outcome'] && 'accepted' === $noop_result['reason_code'] && 0 === $noop_enqueues, 'A slice for a completed session must return complete and do nothing.');
+discovery_handler_assert('complete' === $noop_result['outcome'] && 'accepted' === $noop_result['reason_code'] && 1 === $noop_enqueues, 'A slice for a completed session must only see to its analysis.');
 discovery_handler_assert($before_noop === $db->sessions, 'A slice for a completed session must not write the session.');
 discovery_handler_assert($reads_before_noop === $registry->reads, 'A slice for a completed session must not read the source configuration.');
+
+// A failed analysis enqueue is a retry, and the retried slice, which finds the session completed, enqueues it.
+foreach (array(
+    'refused' => static fn(): array => array('schema_version' => 1, 'state' => 'unavailable', 'job_envelope' => null, 'reason_code' => 'transient_failure'),
+    'thrown' => static function (): array {
+        throw new RuntimeException('unavailable');
+    },
+) as $label => $failing) {
+    $db_analysis = $make_db();
+    $store_analysis = $make_store($db_analysis);
+    $ref_analysis = 'scan_v1_handler_analysis_' . $label;
+    $create_scan($store_analysis, $ref_analysis);
+    $analysis_command = Free_Library_Source_Discovery_Job_Handler::build_command($source_uuid, 1, $ref_analysis, null, null, 100);
+    $failed_enqueue = discovery_handler_make($roots, $registry, $store_analysis, $failing, discovery_handler_clock(array(0.0)))->handle(array('command' => $analysis_command));
+    discovery_handler_assert('retry' === $failed_enqueue['outcome'] && 'completed' === $store_analysis->inspect_session(array('schema_version' => 1, 'scan_ref' => $ref_analysis))['session']['lifecycle_state'], "A {$label} analysis enqueue must retry a completed scan.");
+    $jobs = array();
+    $again = discovery_handler_make($roots, $registry, $store_analysis, $enqueue, discovery_handler_clock(array(0.0)))->handle(array('command' => $analysis_command));
+    discovery_handler_assert('complete' === $again['outcome'] && array(Free_Library_Source_Analysis_Job_Handler::build_command($source_uuid, 1, $ref_analysis, null, 100)) === array_values($jobs), "The retry after a {$label} enqueue must enqueue the analysis.");
+}
+
+// A failed session is followed by no analysis.
+$db_failed = $make_db();
+$store_failed = $make_store($db_failed);
+$ref_failed = 'scan_v1_handler_failed_session';
+$prepared = $create_scan($store_failed, $ref_failed);
+$store_failed->fail_session(array('schema_version' => 1, 'scan_ref' => $ref_failed, 'expected_revision' => $prepared['session']['revision'], 'expected_cursor_fingerprint' => $prepared['session']['cursor_fingerprint'], 'actor' => 7));
+$jobs = array();
+$failed_session = discovery_handler_make($roots, $registry, $store_failed, $enqueue, discovery_handler_clock(array(0.0)))->handle(array('command' => Free_Library_Source_Discovery_Job_Handler::build_command($source_uuid, 1, $ref_failed, null, null, 100)));
+discovery_handler_assert('complete' === $failed_session['outcome'] && array() === $jobs, 'A failed session must enqueue nothing.');
 
 // A CAS conflict is retried once by reloading the session and continuing.
 $db_conflict = $make_db();
@@ -398,7 +429,9 @@ $ref_memory = 'scan_v1_handler_memory';
 $create_scan($store_memory, $ref_memory);
 $memory_jobs = array();
 $memory_handler = new Free_Library_Source_Discovery_Job_Handler(static fn(): Free_Library_Source_Roots_Reader => $roots, $registry, $store_memory, static function (array $command) use (&$memory_jobs): array {
-    $memory_jobs[$command['idempotency_fingerprint']] = $command;
+    if ('source_discovery' === $command['kind']) {
+        $memory_jobs[$command['idempotency_fingerprint']] = $command;
+    }
     return array('schema_version' => 1, 'state' => 'ok', 'job_envelope' => null, 'reason_code' => 'accepted');
 }, discovery_handler_clock(array(0.0)), static fn(): int => 2, 1);
 $memory_command = Free_Library_Source_Discovery_Job_Handler::build_command($source_uuid, 1, $ref_memory, null, null, 1);

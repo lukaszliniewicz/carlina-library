@@ -186,6 +186,18 @@ if ( ! class_exists( 'WP_Error', false ) ) {
 	}
 }
 
+if ( ! function_exists( 'sanitize_key' ) ) {
+	/**
+	 * Lower-case a key that is already clean.
+	 *
+	 * @param string $key Key.
+	 * @return string
+	 */
+	function sanitize_key( $key ) {
+		return strtolower( (string) $key );
+	}
+}
+
 require_once dirname( __DIR__ ) . '/free-library/includes/class-free-library-cli.php';
 
 /**
@@ -281,6 +293,66 @@ final class Free_Library_Media_Storage_Migration {
 }
 
 /**
+ * Controlled source schema upgrade.
+ */
+final class Free_Library_Source_Boundary_Migration {
+	/**
+	 * Status of the upgrade.
+	 *
+	 * @var string
+	 */
+	public static $status = '';
+
+	/**
+	 * Return the controlled upgrade report.
+	 *
+	 * @param bool $confirmed Operator confirmation.
+	 * @return array<string,mixed> Report.
+	 */
+	public static function apply( $confirmed ) {
+		unset( $confirmed );
+		return array( 'status' => self::$status );
+	}
+}
+
+/**
+ * Controlled background worker trigger.
+ */
+final class Free_Library_Durable_Job_Runner_Trigger {
+	/**
+	 * Number of runner passes booked.
+	 *
+	 * @var int
+	 */
+	public static $booked = 0;
+	/**
+	 * Whether booking works.
+	 *
+	 * @var bool
+	 */
+	public static $works = true;
+
+	/**
+	 * Return the trigger.
+	 *
+	 * @return self
+	 */
+	public static function production() {
+		return new self();
+	}
+
+	/**
+	 * Book a runner pass.
+	 *
+	 * @return bool Whether it was booked.
+	 */
+	public function arm_fallback() {
+		++self::$booked;
+		return self::$works;
+	}
+}
+
+/**
  * Run one command and classify how it finished.
  *
  * @param callable $command Command to run.
@@ -329,6 +401,27 @@ if ( 'warning' !== wp_cli_exit_probe( static fn() => $cli->generate_thumbnails( 
 Free_Library_Media_Storage_Migration::$results = array( 'failed' => array( 'code' ) );
 if ( 'error' !== wp_cli_exit_probe( static fn() => $cli->reconcile_media_storage( array(), array() ) ) ) {
 	fwrite( STDERR, "FAIL: a failed reconciliation must exit non-zero.\n" );
+	exit( 1 );
+}
+
+$apply_schema = static fn() => $cli->source_schema( array( 'apply' ), array( 'yes' => true ) );
+foreach ( array( 'applied', 'already_ready' ) as $schema_status ) {
+	Free_Library_Durable_Job_Runner_Trigger::$booked = 0;
+	Free_Library_Source_Boundary_Migration::$status  = $schema_status;
+	if ( 'success' !== wp_cli_exit_probe( $apply_schema ) || 1 !== Free_Library_Durable_Job_Runner_Trigger::$booked ) {
+		fwrite( STDERR, "FAIL: a ready source schema ({$schema_status}) must book one runner pass.\n" );
+		exit( 1 );
+	}
+}
+Free_Library_Durable_Job_Runner_Trigger::$works = false;
+if ( 'warning' !== wp_cli_exit_probe( $apply_schema ) || array() === WP_CLI::$successes ) {
+	fwrite( STDERR, "FAIL: an upgrade whose runner pass cannot be booked must succeed with a warning.\n" );
+	exit( 1 );
+}
+Free_Library_Durable_Job_Runner_Trigger::$booked = 0;
+Free_Library_Source_Boundary_Migration::$status  = 'repair_required';
+if ( 'error' !== wp_cli_exit_probe( $apply_schema ) || 0 !== Free_Library_Durable_Job_Runner_Trigger::$booked ) {
+	fwrite( STDERR, "FAIL: a failed source schema upgrade must exit non-zero and book nothing.\n" );
 	exit( 1 );
 }
 

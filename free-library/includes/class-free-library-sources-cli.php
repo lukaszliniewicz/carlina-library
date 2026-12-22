@@ -2,8 +2,8 @@
 /**
  * WP-CLI commands for server-folder sources and their scans.
  *
- * `wp free-library sources add-folder|list|scan|status` composes protected
- * source services lazily and refuses every operation until schema 12 is
+ * `wp free-library sources add-folder|list|scan|status|cancel` composes protected
+ * source services lazily and refuses every operation until schema 13 is
  * installed and verified.
  *
  * @package Free_Library
@@ -14,7 +14,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * WP-CLI transport for server-folder source registration and discovery scans.
+ * Server-folder sources: register a folder, scan it and watch the scan and the
+ * analysis of its files that follows.
  */
 final class Free_Library_Sources_CLI {
 	const DEFAULT_BATCH_LIMIT = 100;
@@ -51,6 +52,13 @@ final class Free_Library_Sources_CLI {
 	private $job_store;
 
 	/**
+	 * Optional precomposed object analysis store.
+	 *
+	 * @var object|null
+	 */
+	private $analysis_store;
+
+	/**
 	 * Optional clock returning Unix seconds.
 	 *
 	 * @var callable|null
@@ -81,8 +89,9 @@ final class Free_Library_Sources_CLI {
 	 * @param callable|null                         $clock           Unix-seconds clock override.
 	 * @param callable|null                         $sleeper         Sleeper override.
 	 * @param callable|null                         $wake            Wake callback override.
+	 * @param object|null                           $analysis_store  Object analysis store override.
 	 */
-	public function __construct( ?Free_Library_Source_Roots_Reader $roots_reader = null, ?object $source_registry = null, ?object $scan_store = null, ?object $job_store = null, ?callable $clock = null, ?callable $sleeper = null, ?callable $wake = null ) {
+	public function __construct( ?Free_Library_Source_Roots_Reader $roots_reader = null, ?object $source_registry = null, ?object $scan_store = null, ?object $job_store = null, ?callable $clock = null, ?callable $sleeper = null, ?callable $wake = null, ?object $analysis_store = null ) {
 		$this->roots_reader    = $roots_reader;
 		$this->source_registry = $source_registry;
 		$this->scan_store      = $scan_store;
@@ -90,6 +99,7 @@ final class Free_Library_Sources_CLI {
 		$this->clock           = $clock;
 		$this->sleeper         = $sleeper;
 		$this->wake            = $wake;
+		$this->analysis_store  = $analysis_store;
 	}
 
 	/**
@@ -176,7 +186,7 @@ final class Free_Library_Sources_CLI {
 		);
 		$overlap       = $this->overlapping_source( $registry, $allowlist, $configuration );
 		if ( null === $overlap ) {
-			WP_CLI::error( 'The registered sources could not be read, so an overlap cannot be ruled out.' );
+			WP_CLI::error( 'The registered sources could not all be read, so an overlap cannot be ruled out.' );
 			return;
 		}
 		if ( '' !== $overlap ) {
@@ -292,6 +302,7 @@ final class Free_Library_Sources_CLI {
 	/**
 	 * Start a discovery scan for one source, or join the one in progress. An open
 	 * scan whose background job is gone is ended first, and a new one starts.
+	 * A completed scan is followed by the analysis of the files it found.
 	 *
 	 * ## OPTIONS
 	 *
@@ -502,7 +513,7 @@ final class Free_Library_Sources_CLI {
 	}
 
 	/**
-	 * Print the latest sessions of one source.
+	 * Print the latest sessions of one source and how far its analysis is.
 	 *
 	 * ## OPTIONS
 	 *
@@ -567,12 +578,33 @@ final class Free_Library_Sources_CLI {
 				'completed_at'                    => $session['completed_at'] ?? null,
 			);
 		}
+		$analysis_store = $this->analysis_store();
+		if ( null === $analysis_store ) {
+			WP_CLI::error( 'The analysis store could not be composed.' );
+			return;
+		}
+		try {
+			$counted = $analysis_store->counts(
+				array(
+					'schema_version' => 1,
+					'source_uuid'    => $source_uuid,
+				)
+			);
+		} catch ( Throwable $exception ) {
+			$counted = null;
+		}
+		if ( ! is_array( $counted ) || 'ok' !== ( $counted['state'] ?? null ) || ! is_array( $counted['counts'] ?? null ) ) {
+			$reason = is_array( $counted ) && is_string( $counted['reason_code'] ?? null ) ? $counted['reason_code'] : 'unavailable';
+			WP_CLI::error( 'The analysis counts could not be read (' . $reason . ').' );
+			return;
+		}
 		WP_CLI::line(
 			(string) wp_json_encode(
 				array(
 					'schema_version' => 1,
 					'source_id'      => $source_uuid,
 					'sessions'       => $sessions,
+					'analysis'       => $counted['counts'],
 				),
 				JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES
 			)
@@ -757,6 +789,13 @@ final class Free_Library_Sources_CLI {
 					return $source['source_id'];
 				}
 			}
+			// A full list may leave sources out, and those could overlap too.
+			if ( ! class_exists( 'Free_Library_Source_Registry', false ) ) {
+				require_once __DIR__ . '/core/class-free-library-source-registry.php';
+			}
+			if ( count( $listed['sources'] ) >= Free_Library_Source_Registry::MAX_LIST_SOURCES ) {
+				return null;
+			}
 		} catch ( Throwable $exception ) {
 			return null;
 		}
@@ -801,7 +840,7 @@ final class Free_Library_Sources_CLI {
 	 */
 	private function require_schema(): bool {
 		if ( ! Free_Library_Durable_Job_Runner_Trigger::source_schema_ready() ) {
-			WP_CLI::error( 'The source schema is not ready at version 12. Apply it with wp free-library source-schema apply --yes before using source commands.' );
+			WP_CLI::error( 'The source schema is not ready at version 13. Apply it with wp free-library source-schema apply --yes before using source commands.' );
 			return false;
 		}
 		return true;
@@ -869,6 +908,21 @@ final class Free_Library_Sources_CLI {
 			require_once __DIR__ . '/core/class-free-library-source-composition.php';
 		}
 		return Free_Library_Source_Composition::scan_store();
+	}
+
+	/**
+	 * Resolve the object analysis store port.
+	 *
+	 * @return object|null
+	 */
+	private function analysis_store(): ?object {
+		if ( null !== $this->analysis_store ) {
+			return $this->analysis_store;
+		}
+		if ( ! class_exists( 'Free_Library_Source_Composition', false ) ) {
+			require_once __DIR__ . '/core/class-free-library-source-composition.php';
+		}
+		return Free_Library_Source_Composition::analysis_store();
 	}
 
 	/**

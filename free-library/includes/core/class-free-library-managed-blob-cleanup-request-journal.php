@@ -30,7 +30,7 @@ if ( ! class_exists( 'Free_Library_Managed_Blob_Cleanup_Request_Contract', false
  */
 final class Free_Library_Managed_Blob_Cleanup_Request_Journal extends Free_Library_Locked_Journal_Database {
 	const SCHEMA_VERSION        = 1;
-	const SOURCE_SCHEMA_VERSION = 12;
+	const SOURCE_SCHEMA_VERSION = 13;
 	const MAX_IDENTIFIER        = 9007199254740991;
 
 	/**
@@ -597,7 +597,7 @@ final class Free_Library_Managed_Blob_Cleanup_Request_Journal extends Free_Libra
 	}
 
 	/**
-	 * Check the raw verifier report for the exact v12 readiness evidence.
+	 * Check the raw verifier report for the exact schema readiness evidence.
 	 *
 	 * @return array<string,mixed>|null
 	 */

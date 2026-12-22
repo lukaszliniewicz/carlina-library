@@ -1,6 +1,6 @@
 <?php
 /**
- * Detached schema-v12 managed-blob store for private local bytes.
+ * Detached source-schema managed-blob store for private local bytes.
  *
  * This class is intentionally not composed by plugin bootstrap.  It owns a
  * small, server-only filesystem/database boundary and does not know about
@@ -18,7 +18,7 @@ if ( ! interface_exists( 'Free_Library_Blob_Store' ) ) {
 }
 
 /**
- * Store private local blobs behind the schema-v12 managed-blob boundary.
+ * Store private local blobs behind the source-schema managed-blob boundary.
  */
 final class Free_Library_Local_Private_Blob_Store implements Free_Library_Blob_Store {
 	/**
@@ -28,7 +28,7 @@ final class Free_Library_Local_Private_Blob_Store implements Free_Library_Blob_S
 	/**
 	 * Source schema version required by this blob store.
 	 */
-	const SOURCE_SCHEMA_VERSION = 12;
+	const SOURCE_SCHEMA_VERSION = 13;
 	/**
 	 * Stable store-kind value returned in managed references.
 	 */
@@ -134,7 +134,7 @@ final class Free_Library_Local_Private_Blob_Store implements Free_Library_Blob_S
 	 *
 	 * @param object        $wpdb WordPress-compatible database port.
 	 * @param string        $table_prefix Site prefix, normally `wp_`.
-	 * @param mixed         $schema_verifier Exact read-only source-schema-v12 proof.
+	 * @param mixed         $schema_verifier Exact read-only source-schema proof.
 	 * @param string        $store_id Stable server-only store identity.
 	 * @param string        $label Bounded display label.
 	 * @param string        $private_root Existing private directory.

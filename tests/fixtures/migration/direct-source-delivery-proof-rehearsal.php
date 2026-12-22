@@ -130,14 +130,14 @@ function rehearse_direct_source_delivery_proof(): void {
 	global $wpdb;
 
 	$tables = Free_Library_Source_Boundary_Storage::table_names();
-	free_library_direct_source_proof_rehearsal_require( is_array( $tables ) && 28 === count( $tables ), 'Direct-source proof rehearsal requires the exact twenty-eight-table descriptor.' );
+	free_library_direct_source_proof_rehearsal_require( is_array( $tables ) && 29 === count( $tables ), 'Direct-source proof rehearsal requires the exact twenty-nine-table descriptor.' );
 	$schema = Free_Library_Source_Boundary_Migration::verify();
 	free_library_direct_source_proof_rehearsal_require(
 		is_array( $schema )
 		&& true === ( $schema['verified'] ?? false )
-		&& 12 === (int) ( $schema['schema_version'] ?? 0 )
+		&& 13 === (int) ( $schema['schema_version'] ?? 0 )
 		&& 'ready' === ( $schema['schema_state'] ?? null ),
-		'Direct-source proof rehearsal requires verified schema-v12 readiness.'
+		'Direct-source proof rehearsal requires verified schema-v13 readiness.'
 	);
 
 	$database       = Free_Library_Database::instance();
@@ -356,7 +356,7 @@ function rehearse_direct_source_delivery_proof(): void {
 	free_library_direct_source_proof_rehearsal_require( 'failed' === ( $legacy_direct['state'] ?? null ) && 'not_found' === ( $legacy_direct['reason_code'] ?? null ) && null === ( $legacy_direct['target'] ?? null ), 'Legacy source binding incorrectly gained direct delivery authority.' );
 	free_library_direct_source_proof_rehearsal_require( $proof_count_before + 1 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$tables['direct_source_delivery_proofs']}" ), 'Read-only proof resolution performed a write.' ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Disposable table name comes from the validated descriptor.
 
-	WP_CLI::log( 'Concrete direct-source delivery proof real-database rehearsal passed (v12 $1 readiness, exact admission, caller transaction, immutable replay, drift conflicts, resolver acceptance, legacy compatibility, and zero extra writes).' );
+	WP_CLI::log( 'Concrete direct-source delivery proof real-database rehearsal passed (v13 $1 readiness, exact admission, caller transaction, immutable replay, drift conflicts, resolver acceptance, legacy compatibility, and zero extra writes).' );
 }
 
 rehearse_direct_source_delivery_proof();

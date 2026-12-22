@@ -39,7 +39,7 @@ final class Free_Library_Source_Scan_Store {
 	private const ENDED_SCAN_SQL = "( lifecycle_state = 'completed' OR ( lifecycle_state = 'failed' AND revision > 2 ) )";
 
 	const SCHEMA_VERSION           = 1;
-	const SOURCE_SCHEMA_VERSION    = 12;
+	const SOURCE_SCHEMA_VERSION    = 13;
 	const ENTRY_FINGERPRINT_DOMAIN = 'free-library/source-scan-entry/v1';
 	const FINDING_EVIDENCE_DOMAIN  = 'free-library/source-scan-finding-evidence/v1';
 	const MAX_COUNT                = 9007199254740991;
@@ -1617,7 +1617,8 @@ final class Free_Library_Source_Scan_Store {
 		if ( self::MAX_COUNT <= $current['observation_revision'] ) {
 			return null; }
 		$next_revision = $current['observation_revision'] + 1;
-		$sql           = "UPDATE {$tables['objects']} SET source_configuration_generation = %d, locator_ref = %s, locator_fingerprint = %s, observation_revision = %d, observation_state = 'available', display_name = %s, media_type = NULLIF(%s, ''), size_bytes = NULLIF(%s, ''), modified_at = NULLIF(%s, ''), etag_fingerprint = NULLIF(%s, ''), checksum_algorithm = NULLIF(%s, ''), checksum_fingerprint = NULLIF(%s, ''), last_observed_at = %s, updated_at = %s WHERE id = %d AND observation_revision = %d AND source_configuration_generation = %d";
+		// The stored sample describes the earlier bytes; analysis writes the new one.
+		$sql           = "UPDATE {$tables['objects']} SET source_configuration_generation = %d, locator_ref = %s, locator_fingerprint = %s, observation_revision = %d, observation_state = 'available', display_name = %s, media_type = NULLIF(%s, ''), size_bytes = NULLIF(%s, ''), modified_at = NULLIF(%s, ''), etag_fingerprint = NULLIF(%s, ''), checksum_algorithm = NULLIF(%s, ''), checksum_fingerprint = NULLIF(%s, ''), sample_fingerprint = NULL, last_observed_at = %s, updated_at = %s WHERE id = %d AND observation_revision = %d AND source_configuration_generation = %d";
 		if ( ! $this->write( $sql, array( $session['source_configuration_generation'], $observation['source_locator'], $observation['locator_fingerprint'], $next_revision, $observation['display_name'], null === $observation['media_type'] ? '' : $observation['media_type'], $observation['size_bytes'], null === $observation['modified_at'] ? '' : $observation['modified_at'], null === $observation['etag_fingerprint'] ? '' : $observation['etag_fingerprint'], null === $observation['checksum_algorithm'] ? '' : $observation['checksum_algorithm'], null === $observation['checksum_fingerprint'] ? '' : $observation['checksum_fingerprint'], $timestamp, $timestamp, $current['id'], $current['observation_revision'], $current['source_configuration_generation'] ) ) ) {
 			return null; }
 		$row = $this->row( "SELECT id, object_uuid, source_id, source_configuration_generation, identity_kind, identity_fingerprint, locator_ref, locator_fingerprint, observation_revision, observation_state, display_name, media_type, size_bytes, modified_at, etag_fingerprint, checksum_algorithm, checksum_fingerprint, first_observed_at, last_observed_at, created_at, updated_at FROM {$tables['objects']} WHERE id = %d LIMIT 1 FOR UPDATE", array( $current['id'] ) );

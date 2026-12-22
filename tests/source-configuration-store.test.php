@@ -126,6 +126,7 @@ final class Source_Configuration_Test_WPDB {
 			'source_proposal_objects' => 'wp_free_library_source_proposal_objects',
 			'source_apply_reservations' => 'wp_free_library_source_apply_reservations',
 			'source_ignores' => 'wp_free_library_source_ignores',
+			'source_object_analyses' => 'wp_free_library_source_object_analyses',
 		);
 		$descriptor = Free_Library_Source_Boundary_Storage::schema_descriptor();
 		foreach ( $descriptor['tables'] as $logical => $definition ) {
@@ -198,7 +199,7 @@ final class Source_Configuration_Test_WPDB {
 		$sql = $prepared['query'];
 		if ( false !== stripos( $sql, 'FROM wp_options' ) ) {
 			return array(
-				'option_value' => serialize( array( 'schema_version' => 12, 'target_schema_version' => 12, 'status' => 'ready' ) ),
+				'option_value' => serialize( array( 'schema_version' => 13, 'target_schema_version' => 13, 'status' => 'ready' ) ),
 				'autoload' => 'no',
 			);
 		}

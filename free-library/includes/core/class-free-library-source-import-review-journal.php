@@ -71,7 +71,7 @@ final class Free_Library_Source_Import_Review_Journal {
 		 */
 
 	const SCHEMA_VERSION        = 1;
-	const SOURCE_SCHEMA_VERSION = 12;
+	const SOURCE_SCHEMA_VERSION = 13;
 	const MAX_COUNT             = 9007199254740991;
 
 	/**
@@ -142,7 +142,7 @@ final class Free_Library_Source_Import_Review_Journal {
 	 *
 	 * @param object               $wpdb Database port.
 	 * @param string               $table_prefix Per-site WordPress prefix.
-	 * @param callable|object|null $schema_verifier Exact read-only v12 verifier.
+	 * @param callable|object|null $schema_verifier Exact read-only schema verifier.
 	 * @param callable|null        $uuid_factory Lowercase RFC-4122 UUID v4 factory.
 	 * @param callable|null        $clock UTC SQL datetime factory.
 	 * @throws InvalidArgumentException When a dependency or table prefix fails admission.

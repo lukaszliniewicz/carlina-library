@@ -264,3 +264,5 @@ decision changes.
 - [ADR-0175: Scanned sources: links, identity and reconciliation](0175-scanned-sources-links-and-reconciliation.md): step 1's scanner ties versions to source objects through links of its own instead of the ADR-0048 binding and proof, keeps locator identity with provider ids as evidence, marks nothing missing without a completed scan and never rewrites an item it created.
 
 - [ADR-0176: The durable job runner](0176-durable-job-runner.md): the durable job store becomes step 1's single bounded runner on WP-Cron and WP-CLI, with lazy composition, chained slices instead of lease renewal, a non-blocking tick lock, a WordPress loopback wake and one declared job-kind vocabulary.
+
+- [ADR-0177: Analysing the files of a scanned source](0177-source-file-analysis.md): one analysis row per source object, found waiting by its observation revision, with XXH128 fingerprints, bounded parsing inside the job and a crashing file passed over after two runs.

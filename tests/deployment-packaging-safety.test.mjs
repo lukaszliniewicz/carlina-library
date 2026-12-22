@@ -1437,9 +1437,9 @@ test('packaged migration rehearsal pins and verifies WordPress, PHP, and databas
     assert.match(runner, /for attempt in 1 2 3/);
     assert.match(runner, /down --volumes --remove-orphans --rmi local/);
     for (const fixture of currentSchemaFixtures) {
-        assert.match(fixture, /12 === .*schema_version/s);
-        assert.match(fixture, /28 === count\( \$tables \)/);
-        assert.doesNotMatch(fixture, /requires .*schema-v(?:9|10|11)/i);
+        assert.match(fixture, /13 === .*schema_version/s);
+        assert.match(fixture, /29 === count\( \$tables \)/);
+        assert.doesNotMatch(fixture, /requires .*schema-v(?:9|10|11|12)/i);
     }
     assert.match(browserCompose, /host_ip: 127\.0\.0\.1/);
     assert.match(browserCompose, /published: (["'])0\1/);
