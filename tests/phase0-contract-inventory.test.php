@@ -6216,8 +6216,8 @@ phase0_contract_inventory_assert( 0 === preg_match( '/\\b(?:add_role|remove_role
 phase0_contract_inventory_assert( '' !== $role_capability_source, 'The inventoried setup role-capability boundary must exist.' );
 phase0_contract_inventory_assert( 0 === preg_match( '/\\b(?:add_cap|remove_cap)\\s*\\(/', str_replace( $role_capability_source, '', $production_source ) ), 'Capability writes must remain isolated to the reviewed setup-adoption boundary.' );
 phase0_contract_inventory_assert( false !== strpos( $role_capability_source, '$role->add_cap( $capability, $grant )' ) && false !== strpos( $role_capability_source, '$role->remove_cap( $capability )' ), 'The setup-adoption boundary must retain only its bounded selected-capability add/restore calls.' );
-preg_match_all( "/\\bcurrent_user_can\\s*\\(\\s*'([a-z_]+)'/", $production_source, $capability_matches );
-phase0_contract_inventory_assert( phase0_contract_inventory_sorted_unique( $capability_matches[1] ) === phase0_contract_inventory_sorted_unique( $inventory['capabilities']['known_wordpress_capability_strings'] ), 'Capability inventory must match literal current_user_can checks.' );
+preg_match_all( "/\\b(?:current_user_can\\s*\\(|user_can\\s*\\(\\s*\\$[a-z_]+,)\\s*'([a-z_]+)'/", $production_source, $capability_matches );
+phase0_contract_inventory_assert( phase0_contract_inventory_sorted_unique( $capability_matches[1] ) === phase0_contract_inventory_sorted_unique( $inventory['capabilities']['known_wordpress_capability_strings'] ), 'Capability inventory must match literal capability checks.' );
 
 phase0_contract_inventory_assert( $inventory['storage_and_source_types']['item_and_version_source_types'] === array_values( array_unique( $inventory['storage_and_source_types']['item_and_version_source_types'] ) ), 'Storage/source types must be unique.' );
 phase0_contract_inventory_assert( $inventory['storage_and_source_types']['video_stream_provider_values'] === array( 'youtube', 'original_file' ), 'Stream-provider inventory must preserve the legacy closed vocabulary.' );
