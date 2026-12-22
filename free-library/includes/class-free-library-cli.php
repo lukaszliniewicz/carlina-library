@@ -285,6 +285,11 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			} elseif ( 'apply' === $phase ) {
 				$report         = Free_Library_Source_Boundary_Migration::apply( true );
 				$success_states = array( 'applied', 'already_ready' );
+				// A runner event that fired before the upgrade found no usable
+				// schema and booked no successor; jobs may be waiting for one.
+				if ( in_array( $report['status'] ?? null, $success_states, true ) && ! Free_Library_Durable_Job_Runner_Trigger::production()->arm_fallback() ) {
+					WP_CLI::warning( 'The background worker could not be scheduled. Run `wp free-library jobs work` once.' );
+				}
 			} else {
 				$report         = Free_Library_Source_Boundary_Migration::verify();
 				$success_states = array( 'verified' );
