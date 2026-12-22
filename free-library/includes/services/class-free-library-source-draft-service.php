@@ -398,7 +398,7 @@ final class Free_Library_Source_Draft_Service {
 			'access_level'     => 'default',
 			'post_to_activity' => empty( $this->ports['announce'] ) ? 0 : 1,
 			'date_display'     => $text( 'published' ),
-			'language_code'    => '' === $text( 'language' ) ? 'und' : $text( 'language' ),
+			'language_code'    => free_library_normalize_language_code( $text( 'language' ), 'und' ),
 			'publisher'        => $text( 'publisher' ),
 			'container_title'  => $series,
 			'identifier_1'     => (string) ( $isbn[0] ?? '' ),

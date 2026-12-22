@@ -37,7 +37,7 @@ export function ProposalRow(props: Props) {
         row.state === 'open' && row.kind !== 'duplicate_file' && 'item_id' in item ? (
             <button
                 type="button"
-                className={`${linkClass} ms-3`}
+                className={linkClass}
                 aria-label={sprintf(
                     /* translators: 1: title of a work, 2: title of an item. */
                     __('Add the files of %1$s to %2$s', 'free-library'),

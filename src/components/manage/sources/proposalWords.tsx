@@ -174,10 +174,12 @@ export function remarks(
         lines.push({
             key: `match ${index}`,
             line: (
-                <>
-                    {matchLead(match)} <ItemLink item={match} />
+                <span className="flex flex-wrap gap-x-4">
+                    <span className="min-w-0">
+                        {matchLead(match)} <ItemLink item={match} />
+                    </span>
                     {offer?.(match)}
-                </>
+                </span>
             ),
         }),
     );

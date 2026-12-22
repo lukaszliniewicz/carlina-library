@@ -32,6 +32,7 @@ final class Free_Library_EPUB_Extractor
     }
 }
 
+require_once dirname(__DIR__) . '/free-library/includes/free-library-language-normalization.php';
 require_once dirname(__DIR__) . '/free-library/includes/core/class-free-library-source-analysis-job-handler.php';
 
 /**

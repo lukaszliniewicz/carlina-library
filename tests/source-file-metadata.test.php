@@ -30,6 +30,7 @@ class Free_Library_Local_Storage {
 	}
 }
 
+require_once dirname( __DIR__ ) . '/free-library/includes/free-library-language-normalization.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-source-file-metadata.php';
 
 function metadata_assert_same( $expected, $actual, string $message ): void {
@@ -120,6 +121,9 @@ metadata_assert_same(
 );
 metadata_assert_same( array( 'The Series', '3' ), array( $metadata['series'], $metadata['series_index'] ), 'Calibre series.' );
 metadata_assert_same( array( 'opf' ), array_values( array_unique( $metadata['origins'] ) ), 'Every field names its origin.' );
+foreach ( array( 'eng' => 'en', 'en_US' => 'en-US', 'ger-DE' => 'de-DE', 'deu' => 'de', 'grc' => 'grc', 'Polish' => 'pl', 'und' => null, 'see the title page' => null ) as $given => $tag ) {
+	metadata_assert_same( $tag, $extract( 'opf', $opf( "<dc:title>T</dc:title><dc:language>{$given}</dc:language>" ) )['metadata']['language'] ?? null, "The language {$given} is written as a tag." );
+}
 foreach ( array( '&lt;unknown&gt;', 'Unknown', 'Unknown Author', 'Unbekannt', 'Nieznany' ) as $nobody ) {
 	metadata_assert_same( false, isset( $extract( 'opf', $opf( "<dc:title>T</dc:title><dc:creator>{$nobody}</dc:creator>" ) )['metadata']['authors'] ), "Nobody is named by {$nobody}." );
 }
