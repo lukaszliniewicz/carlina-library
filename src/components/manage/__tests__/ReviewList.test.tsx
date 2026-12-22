@@ -324,8 +324,8 @@ test('a cover address joins a REST address that already has a query', () => {
         rest_url: 'https://library.test/?rest_route=/fl/v1/&site=7',
         rest_nonce: 'a b',
     });
-    const address = new URL(client.coverUrl(work(1)));
-    expect(Object.fromEntries(address.searchParams)).toEqual({
+    const cover = new URL(client.coverUrl(work(1)));
+    expect(Object.fromEntries(cover.searchParams)).toEqual({
         rest_route: `/fl/v1/source-proposals/${uuid(1)}/cover`,
         site: '7',
         revision: '1',
