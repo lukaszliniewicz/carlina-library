@@ -3,9 +3,10 @@
  * BuddyPress 14's profile-field visibility functions, reduced to a fixture.
  *
  * The setting name, the level names and the rules follow
- * bp-xprofile/bp-xprofile-functions.php, including its two surprises: a field
- * whose owner never chose a level is missing from the hidden list, and viewer 0
- * means "whoever is signed in".
+ * bp-xprofile/bp-xprofile-functions.php, including its three surprises: a field
+ * whose owner never chose a level is missing from the hidden list, viewer 0
+ * means "whoever is signed in", and on a profile page the list of all fields
+ * leaves out those hidden from the reader.
  *
  * State lives in $GLOBALS['bp_visibility_fixture']:
  * - fields:    field ID => array( 'name', 'default', 'allow_custom', 'type' )
@@ -13,6 +14,7 @@
  * - signed_in: ID of the signed-in user
  * - friends:   whether owner and viewer are friends
  * - moderator: whether the signed-in user may moderate
+ * - displayed: ID of the member whose profile page is open, 0 elsewhere
  *
  * @package FreeLibrary
  */
@@ -23,6 +25,21 @@ declare(strict_types=1);
 if ( ! function_exists( 'apply_filters' ) ) {
 	function apply_filters( $hook_name, $value, ...$args ) {
 		return $value;
+	}
+}
+if ( ! function_exists( 'add_filter' ) ) {
+	function add_filter( $hook_name, $callback, $priority = 10, $accepted_args = 1 ) {
+		return true;
+	}
+}
+if ( ! function_exists( 'remove_filter' ) ) {
+	function remove_filter( $hook_name, $callback, $priority = 10 ) {
+		return true;
+	}
+}
+if ( ! function_exists( '__return_empty_array' ) ) {
+	function __return_empty_array() {
+		return array();
 	}
 }
 if ( ! function_exists( 'get_current_user_id' ) ) {
@@ -45,6 +62,7 @@ function bp_visibility_fixture_reset( string $field_name, array $state = array()
 		'signed_in' => 0,
 		'friends'   => false,
 		'moderator' => false,
+		'displayed' => 0,
 	);
 }
 
@@ -94,7 +112,9 @@ function xprofile_get_field( $field, $user_id = null, $get_data = true ) {
 
 function bp_xprofile_get_groups( $args = array() ) {
 	$GLOBALS['bp_visibility_fixture']['group_reads'] = ( $GLOBALS['bp_visibility_fixture']['group_reads'] ?? 0 ) + 1;
-	// The first group has no fields, so BuddyPress leaves the property empty.
+	$displayed = (int) ( ( $args['user_id'] ?? 0 ) ?: $GLOBALS['bp_visibility_fixture']['displayed'] );
+	$hidden    = $displayed ? array_map( 'intval', bp_xprofile_get_hidden_fields_for_user( $displayed ) ) : array();
+	$listed    = array_values( array_diff( array_keys( $GLOBALS['bp_visibility_fixture']['fields'] ), $hidden ) );
 	return array(
 		(object) array(
 			'id'     => 1,
@@ -102,7 +122,7 @@ function bp_xprofile_get_groups( $args = array() ) {
 		),
 		(object) array(
 			'id'     => 2,
-			'fields' => array_map( 'xprofile_get_field', array_keys( $GLOBALS['bp_visibility_fixture']['fields'] ) ),
+			'fields' => array_map( 'xprofile_get_field', $listed ),
 		),
 	);
 }

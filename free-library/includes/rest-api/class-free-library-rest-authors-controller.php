@@ -2252,7 +2252,7 @@ class Free_Library_REST_Authors_Controller {
 				return $this->author_profile_read_error();
 			}
 			if ( ! $bp_bio_hidden && empty( $bp_bio ) ) {
-				$bp_bio = get_the_author_meta( 'description', $fields['network_user_id'] );
+				$bp_bio = Free_Library_Creator_Presentation_Adapter::wordpress_biography_is_visible( $fields['network_user_id'] ) ? get_the_author_meta( 'description', $fields['network_user_id'] ) : '';
 			}
 			if ( ! $this->author_read_context_is_current( $wpdb, $read_context ) ) {
 				return $this->author_profile_read_error();

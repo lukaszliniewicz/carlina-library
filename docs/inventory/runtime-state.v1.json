@@ -786,6 +786,19 @@
       },
       {
         "type": "filter",
+        "hook": "bp_xprofile_get_hidden_fields_for_user",
+        "target": null,
+        "callback": "__return_empty_array",
+        "priority": 99999,
+        "accepted_args": 1,
+        "registration_guard": "conditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-creator-presentation-adapter.php",
+          "anchor": "Free_Library_Creator_Presentation_Adapter::wordpress_biography_field_id"
+        }
+      },
+      {
+        "type": "filter",
         "hook": "wp_privacy_personal_data_exporters",
         "target": null,
         "callback": "Free_Library_Privacy_Service::register_exporters",

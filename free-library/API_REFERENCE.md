@@ -1619,15 +1619,17 @@ shows it only to readers who may see that profile field. The public sees it when
 its visibility is "Everyone"; a signed-in reader sees it when BuddyPress would
 show it to them. If BuddyPress cannot answer, the field stays hidden. A hidden
 biography is left out entirely, without falling back to the WordPress user
-description. An empty one that is visible keeps that fallback.
+description.
 
-If the profile has no field with the configured name or number, the WordPress
-description is shown. Where BuddyPress has its own "Biography" field, which edits
-that same text, the field's visibility decides who sees it.
+A visible field that is empty, or a configured field that the profile does not
+have, falls back to the WordPress description. BuddyPress's own "Biography" field
+edits that same text, so on a site that has one its visibility decides who sees
+the description.
 
 Filter `free_library_creator_profile_field_visible` receives the default
 decision, the owner's user ID, the field name and the reader's user ID (`0` for
-the public), and returns whether the field may be shown:
+the public), and returns whether the field may be shown. For the WordPress
+description it receives the number of BuddyPress's "Biography" field:
 
 ```php
 add_filter(
