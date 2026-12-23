@@ -18,7 +18,7 @@ msgstr ""
 msgid "%1$s requires WordPress %3$s or later. This site runs WordPress %2$s, so %1$s is inactive until WordPress is updated."
 msgstr ""
 
-#: free-library/free-library.php:627
+#: free-library/free-library.php:630
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:335
@@ -29,23 +29,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:719
+#: free-library/free-library.php:722
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:720
+#: free-library/free-library.php:723
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:732
+#: free-library/free-library.php:735
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:752
+#: free-library/free-library.php:755
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:768
+#: free-library/free-library.php:771
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -178,7 +178,7 @@ msgstr ""
 #: free-library/includes/class-free-library-settings.php:112
 #: src/components/Manage.tsx:64
 #: src/components/manage/LibrarySettings.tsx:387
-#: src/components/MyLibrary.tsx:1106
+#: src/components/MyLibrary.tsx:1113
 msgid "Settings"
 msgstr ""
 
@@ -225,6 +225,30 @@ msgstr ""
 msgid "YouTube authorization changed during refresh. Please retry."
 msgstr ""
 
+#: free-library/includes/core/class-free-library-app-access.php:64
+msgid "Too many wrong passwords. Try again later."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-app-access.php:84
+msgid "This account is not an approved member."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-app-access.php:159
+msgid "The user name or password is not right."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-app-connection-store.php:34
+msgid "Give the app a name of up to 80 characters."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-app-connection-store.php:41
+msgid "You have connected as many apps as allowed. Remove one first."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-app-connection-store.php:171
+msgid "Reading apps are temporarily unavailable. Please retry."
+msgstr ""
+
 #: free-library/includes/core/class-free-library-author-profile-input.php:35
 #: free-library/includes/services/class-free-library-author-service.php:738
 #: free-library/includes/services/class-free-library-author-service.php:838
@@ -246,7 +270,7 @@ msgstr ""
 
 #: free-library/includes/core/class-free-library-collection-deletion-service.php:324
 #: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1853
-#: src/components/MyLibrary.tsx:2014
+#: src/components/MyLibrary.tsx:2022
 msgid "The collection could not be deleted."
 msgstr ""
 
@@ -486,67 +510,99 @@ msgid "You do not have permission to change this item’s publication settings."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:80
-#: free-library/includes/core/class-free-library-privacy-service.php:120
-#: free-library/includes/core/class-free-library-privacy-service.php:185
-#: free-library/includes/core/class-free-library-privacy-service.php:208
+#: free-library/includes/core/class-free-library-privacy-service.php:125
+#: free-library/includes/core/class-free-library-privacy-service.php:195
+#: free-library/includes/core/class-free-library-privacy-service.php:218
 msgid "Free Library profile and bookmarks"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:84
-#: free-library/includes/core/class-free-library-privacy-service.php:124
-#: free-library/includes/core/class-free-library-privacy-service.php:890
-#: free-library/includes/core/class-free-library-privacy-service.php:1536
+#: free-library/includes/core/class-free-library-privacy-service.php:129
+#: free-library/includes/core/class-free-library-privacy-service.php:980
+#: free-library/includes/core/class-free-library-privacy-service.php:1626
 msgid "Free Library reading progress"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:88
-#: free-library/includes/core/class-free-library-privacy-service.php:128
-#: free-library/includes/core/class-free-library-privacy-service.php:891
-#: free-library/includes/core/class-free-library-privacy-service.php:1606
+#: free-library/includes/core/class-free-library-privacy-service.php:133
+#: free-library/includes/core/class-free-library-privacy-service.php:981
+#: free-library/includes/core/class-free-library-privacy-service.php:1696
 msgid "Free Library reading annotations"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:92
-#: free-library/includes/core/class-free-library-privacy-service.php:132
-#: free-library/includes/core/class-free-library-privacy-service.php:986
+#: free-library/includes/core/class-free-library-privacy-service.php:137
+#: free-library/includes/core/class-free-library-privacy-service.php:1076
 msgid "Free Library shared access grants"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:96
-#: free-library/includes/core/class-free-library-privacy-service.php:136
-#: free-library/includes/core/class-free-library-privacy-service.php:308
+#: free-library/includes/core/class-free-library-privacy-service.php:141
+#: free-library/includes/core/class-free-library-privacy-service.php:398
 msgid "Free Library comments and reviews"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:100
-#: free-library/includes/core/class-free-library-privacy-service.php:140
-#: free-library/includes/core/class-free-library-privacy-service.php:399
+#: free-library/includes/core/class-free-library-privacy-service.php:145
+#: free-library/includes/core/class-free-library-privacy-service.php:489
 msgid "Free Library translation suggestions"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:104
-#: free-library/includes/core/class-free-library-privacy-service.php:144
-#: free-library/includes/core/class-free-library-privacy-service.php:493
+#: free-library/includes/core/class-free-library-privacy-service.php:149
+#: free-library/includes/core/class-free-library-privacy-service.php:583
 #: free-library/includes/core/class-free-library-share-notification-queue.php:33
 msgid "Free Library share notifications"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:189
+#: free-library/includes/core/class-free-library-privacy-service.php:109
+#: free-library/includes/core/class-free-library-privacy-service.php:154
+#: free-library/includes/core/class-free-library-privacy-service.php:301
+msgid "Free Library connected reading apps"
+msgstr ""
+
+#: free-library/includes/core/class-free-library-privacy-service.php:199
 msgid "Profile visibility"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:212
+#: free-library/includes/core/class-free-library-privacy-service.php:222
 msgid "Bookmarked item IDs"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:312
-#: free-library/includes/core/class-free-library-privacy-service.php:403
-#: free-library/includes/core/class-free-library-privacy-service.php:1540
-#: free-library/includes/core/class-free-library-privacy-service.php:1610
+#: free-library/includes/core/class-free-library-privacy-service.php:305
+#: src/components/manage/AuthorManager.tsx:264
+#: src/components/manage/EditTypeModal.tsx:304
+#: src/components/manage/sources/ChooseFolder.tsx:265
+#: src/components/manage/TypeManager.tsx:311
+#: src/components/my-library/CreateCollectionDialog.tsx:76
+#: src/components/toc/VersionTocEditor.tsx:473
+#: src/setup/SetupAssistant.tsx:451
+#: src/setup/wizard/Questions.tsx:174
+#: src/setup/wizard/stepNames.ts:9
+msgid "Name"
+msgstr ""
+
+#: free-library/includes/core/class-free-library-privacy-service.php:309
+#: free-library/includes/core/class-free-library-privacy-service.php:426
+#: free-library/includes/core/class-free-library-privacy-service.php:517
+#: free-library/includes/core/class-free-library-privacy-service.php:591
+#: free-library/includes/core/class-free-library-privacy-service.php:1654
+#: free-library/includes/core/class-free-library-privacy-service.php:1744
+msgid "Created at"
+msgstr ""
+
+#: free-library/includes/core/class-free-library-privacy-service.php:313
+msgid "Last used at"
+msgstr ""
+
+#: free-library/includes/core/class-free-library-privacy-service.php:402
+#: free-library/includes/core/class-free-library-privacy-service.php:493
+#: free-library/includes/core/class-free-library-privacy-service.php:1630
+#: free-library/includes/core/class-free-library-privacy-service.php:1700
 msgid "Item ID"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:316
+#: free-library/includes/core/class-free-library-privacy-service.php:406
 #: src/components/form/RelatedMaterials.tsx:218
 #: src/components/ItemForm.tsx:75
 #: src/components/manage/AuthorManager.tsx:270
@@ -555,39 +611,31 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:320
+#: free-library/includes/core/class-free-library-privacy-service.php:410
 #: src/components/comments/CommentForm.tsx:80
 #: src/components/comments/StarRating.tsx:73
 msgid "Rating"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:324
+#: free-library/includes/core/class-free-library-privacy-service.php:414
 #: src/components/ItemForm.tsx:77
 msgid "Content"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:328
+#: free-library/includes/core/class-free-library-privacy-service.php:418
 msgid "Thread parent ID"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:332
+#: free-library/includes/core/class-free-library-privacy-service.php:422
 #: src/components/manage/AuthorManager.tsx:267
 msgid "Status"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:336
-#: free-library/includes/core/class-free-library-privacy-service.php:427
-#: free-library/includes/core/class-free-library-privacy-service.php:501
-#: free-library/includes/core/class-free-library-privacy-service.php:1564
-#: free-library/includes/core/class-free-library-privacy-service.php:1654
-msgid "Created at"
-msgstr ""
-
-#: free-library/includes/core/class-free-library-privacy-service.php:407
+#: free-library/includes/core/class-free-library-privacy-service.php:497
 msgid "Kind"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:411
+#: free-library/includes/core/class-free-library-privacy-service.php:501
 #: src/components/form/FileFormats.tsx:393
 #: src/components/form/LanguagePicker.tsx:55
 #: src/components/form/RelatedMaterials.tsx:248
@@ -598,12 +646,12 @@ msgstr ""
 msgid "Language"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:415
+#: free-library/includes/core/class-free-library-privacy-service.php:505
 msgid "Suggested text"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:419
-#: free-library/includes/core/class-free-library-privacy-service.php:1634
+#: free-library/includes/core/class-free-library-privacy-service.php:509
+#: free-library/includes/core/class-free-library-privacy-service.php:1724
 #: src/components/my-library/readingLabels.ts:12
 #: src/components/my-library/SavedReadingCard.tsx:295
 #: src/components/reader/EpubNotePopover.tsx:36
@@ -618,105 +666,105 @@ msgstr ""
 msgid "Note"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:423
-#: free-library/includes/core/class-free-library-privacy-service.php:505
+#: free-library/includes/core/class-free-library-privacy-service.php:513
+#: free-library/includes/core/class-free-library-privacy-service.php:595
 msgid "State"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:497
+#: free-library/includes/core/class-free-library-privacy-service.php:587
 msgid "Direction"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:509
+#: free-library/includes/core/class-free-library-privacy-service.php:599
 msgid "Email status"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:513
+#: free-library/includes/core/class-free-library-privacy-service.php:603
 msgid "In-app status"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:517
+#: free-library/includes/core/class-free-library-privacy-service.php:607
 msgid "Push status"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:550
+#: free-library/includes/core/class-free-library-privacy-service.php:640
 msgid "Comments and reviews were anonymised instead of deleted so other members' threads stay intact."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:573
+#: free-library/includes/core/class-free-library-privacy-service.php:663
 msgid "Translation suggestions were anonymised instead of deleted because they belong to an item's translation record."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:600
+#: free-library/includes/core/class-free-library-privacy-service.php:690
 msgid "Share notifications sent by the account were anonymised and notifications addressed to it were deleted."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:996
+#: free-library/includes/core/class-free-library-privacy-service.php:1086
 msgid "Grant ID"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1000
+#: free-library/includes/core/class-free-library-privacy-service.php:1090
 msgid "Entity type"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1004
+#: free-library/includes/core/class-free-library-privacy-service.php:1094
 msgid "Entity ID"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1008
+#: free-library/includes/core/class-free-library-privacy-service.php:1098
 msgid "Date shared"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1255
+#: free-library/includes/core/class-free-library-privacy-service.php:1345
 msgid "Declined when its author erased their personal data."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1544
-#: free-library/includes/core/class-free-library-privacy-service.php:1614
+#: free-library/includes/core/class-free-library-privacy-service.php:1634
+#: free-library/includes/core/class-free-library-privacy-service.php:1704
 msgid "Version ID"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1548
-#: free-library/includes/core/class-free-library-privacy-service.php:1618
+#: free-library/includes/core/class-free-library-privacy-service.php:1638
+#: free-library/includes/core/class-free-library-privacy-service.php:1708
 #: src/components/form/FileFormats.tsx:335
 msgid "Format"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1552
-#: free-library/includes/core/class-free-library-privacy-service.php:1626
+#: free-library/includes/core/class-free-library-privacy-service.php:1642
+#: free-library/includes/core/class-free-library-privacy-service.php:1716
 msgid "Locator JSON"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1556
+#: free-library/includes/core/class-free-library-privacy-service.php:1646
 msgid "Progress percent"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1560
+#: free-library/includes/core/class-free-library-privacy-service.php:1650
 msgid "Last read at"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1568
 #: free-library/includes/core/class-free-library-privacy-service.php:1658
+#: free-library/includes/core/class-free-library-privacy-service.php:1748
 msgid "Updated at"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1622
+#: free-library/includes/core/class-free-library-privacy-service.php:1712
 msgid "Annotation type"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1630
+#: free-library/includes/core/class-free-library-privacy-service.php:1720
 msgid "Selected text"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1638
+#: free-library/includes/core/class-free-library-privacy-service.php:1728
 msgid "Color"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1642
+#: free-library/includes/core/class-free-library-privacy-service.php:1732
 msgid "Citation text"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1646
+#: free-library/includes/core/class-free-library-privacy-service.php:1736
 #: src/components/my-library/SavedReadingCard.tsx:345
 #: src/components/my-library/SavedReadingCard.tsx:364
 #: src/components/reader/readerAnnotationPresentation.ts:148
@@ -725,13 +773,13 @@ msgstr ""
 msgid "Tags"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1650
+#: free-library/includes/core/class-free-library-privacy-service.php:1740
 #: src/components/modals/EditCollectionModal.tsx:156
 #: src/components/my-library/myLibraryLabels.ts:41
 msgid "Visibility"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1867
+#: free-library/includes/core/class-free-library-privacy-service.php:1957
 msgid "Free Library could not complete this privacy request."
 msgstr ""
 
@@ -758,68 +806,68 @@ msgstr ""
 msgid "Editorial selection"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-router.php:852
-#: free-library/includes/core/class-free-library-router.php:2153
+#: free-library/includes/core/class-free-library-router.php:868
+#: free-library/includes/core/class-free-library-router.php:2169
 #: free-library/includes/free-library-public-fallback.php:73
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3122
 #: src/components/item-view/ItemNotFound.tsx:26
 msgid "Item not found"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-router.php:1718
-#: free-library/includes/core/class-free-library-router.php:2398
+#: free-library/includes/core/class-free-library-router.php:1734
+#: free-library/includes/core/class-free-library-router.php:2414
 msgid "Explore public books, articles, reports, recordings, and learning resources on freedom of religion or belief."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-router.php:1764
-#: free-library/includes/core/class-free-library-router.php:2160
+#: free-library/includes/core/class-free-library-router.php:1780
+#: free-library/includes/core/class-free-library-router.php:2176
 msgid "Library authors"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-router.php:1764
-#: free-library/includes/core/class-free-library-router.php:2160
+#: free-library/includes/core/class-free-library-router.php:1780
+#: free-library/includes/core/class-free-library-router.php:2176
 msgid "Library collections"
 msgstr ""
 
 #. translators: 1: entity kind (authors or collections), 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:1768
-#: free-library/includes/core/class-free-library-router.php:2167
-#: free-library/includes/core/class-free-library-router.php:2828
+#: free-library/includes/core/class-free-library-router.php:1784
+#: free-library/includes/core/class-free-library-router.php:2183
+#: free-library/includes/core/class-free-library-router.php:2844
 #, php-format
 msgid "Browse %1$s in the %2$s."
 msgstr ""
 
 #. translators: 1: entity kind (authors or collections), 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:1768
-#: free-library/includes/core/class-free-library-router.php:2167
-#: free-library/includes/core/class-free-library-router.php:2829
+#: free-library/includes/core/class-free-library-router.php:1784
+#: free-library/includes/core/class-free-library-router.php:2183
+#: free-library/includes/core/class-free-library-router.php:2845
 msgid "authors"
 msgstr ""
 
 #. translators: 1: entity kind (authors or collections), 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:1768
-#: free-library/includes/core/class-free-library-router.php:2167
-#: free-library/includes/core/class-free-library-router.php:2829
+#: free-library/includes/core/class-free-library-router.php:1784
+#: free-library/includes/core/class-free-library-router.php:2183
+#: free-library/includes/core/class-free-library-router.php:2845
 msgid "collections"
 msgstr ""
 
 #. translators: 1: author name, 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:2181
-#: free-library/includes/core/class-free-library-router.php:2836
+#: free-library/includes/core/class-free-library-router.php:2197
+#: free-library/includes/core/class-free-library-router.php:2852
 #, php-format
 msgid "Explore works by %1$s in the %2$s."
 msgstr ""
 
 #. translators: 1: collection title, 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:2188
-#: free-library/includes/core/class-free-library-router.php:2844
+#: free-library/includes/core/class-free-library-router.php:2204
+#: free-library/includes/core/class-free-library-router.php:2860
 #, php-format
 msgid "Explore the %1$s collection in the %2$s."
 msgstr ""
 
 #. translators: 1: Library item title, 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:2195
-#: free-library/includes/core/class-free-library-router.php:2852
+#: free-library/includes/core/class-free-library-router.php:2211
+#: free-library/includes/core/class-free-library-router.php:2868
 #, php-format
 msgid "Explore “%1$s” in the %2$s."
 msgstr ""
@@ -1783,7 +1831,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:141
 #: free-library/includes/rest-api/trait-free-library-rest-source-items.php:32
 #: free-library/includes/services/class-free-library-highlight-service.php:572
-#: free-library/includes/services/class-free-library-settings-service.php:421
+#: free-library/includes/services/class-free-library-settings-service.php:422
 msgid "Authentication is required."
 msgstr ""
 
@@ -1976,7 +2024,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1608
 #: src/components/form/CollectionSelector.tsx:68
 #: src/components/manage/CollectionManager.tsx:220
-#: src/components/MyLibrary.tsx:1804
+#: src/components/MyLibrary.tsx:1812
 msgid "The collection was created, but the catalogue refresh is incomplete."
 msgstr ""
 
@@ -1987,7 +2035,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1639
 #: src/components/form/CollectionSelector.tsx:72
 #: src/components/manage/CollectionManager.tsx:224
-#: src/components/MyLibrary.tsx:1808
+#: src/components/MyLibrary.tsx:1816
 msgid "The collection was created, but its details could not be refreshed."
 msgstr ""
 
@@ -2009,13 +2057,13 @@ msgid "Authentication required."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1712
-#: src/components/MyLibrary.tsx:1397
+#: src/components/MyLibrary.tsx:1405
 msgid "Collection members were saved, but the catalogue refresh is incomplete."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1831
 #: src/components/manage/CollectionManager.tsx:326
-#: src/components/MyLibrary.tsx:2000
+#: src/components/MyLibrary.tsx:2008
 msgid "The collection was deleted, but the catalogue refresh is incomplete."
 msgstr ""
 
@@ -2821,6 +2869,22 @@ msgstr ""
 msgid "This protected file is too large for the in-app reader."
 msgstr ""
 
+#: free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php:75
+msgid "Reading apps are not turned on for this library."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php:78
+msgid "Sign in to connect a reading app."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php:81
+msgid "Only approved members can connect reading apps."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php:144
+msgid "There is no such app."
+msgstr ""
+
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:91
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:102
 msgid "Unique identifier for the reading annotation."
@@ -3015,7 +3079,7 @@ msgid "The article lookup could not be completed."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-settings-controller.php:93
-#: free-library/includes/services/class-free-library-settings-service.php:424
+#: free-library/includes/services/class-free-library-settings-service.php:425
 msgid "You are not allowed to manage Library settings."
 msgstr ""
 
@@ -5896,171 +5960,171 @@ msgstr ""
 msgid "The changes could not be confirmed. Reload quick-filter settings before trying again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:116
+#: free-library/includes/services/class-free-library-settings-service.php:117
 msgid "Library settings are temporarily unavailable. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:153
+#: free-library/includes/services/class-free-library-settings-service.php:154
 msgid "These settings are out of date. Reload and try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:186
+#: free-library/includes/services/class-free-library-settings-service.php:187
 msgid "Settings could not be saved completely. Reload and review the current values before retrying."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:205
-#: free-library/includes/services/class-free-library-settings-service.php:211
+#: free-library/includes/services/class-free-library-settings-service.php:206
+#: free-library/includes/services/class-free-library-settings-service.php:212
 msgid "The Google settings action is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:222
-#: free-library/includes/services/class-free-library-settings-service.php:237
-#: free-library/includes/services/class-free-library-settings-service.php:327
-#: free-library/includes/services/class-free-library-settings-service.php:1104
-#: free-library/includes/services/class-free-library-settings-service.php:1113
+#: free-library/includes/services/class-free-library-settings-service.php:223
+#: free-library/includes/services/class-free-library-settings-service.php:238
+#: free-library/includes/services/class-free-library-settings-service.php:328
+#: free-library/includes/services/class-free-library-settings-service.php:1106
+#: free-library/includes/services/class-free-library-settings-service.php:1115
 msgid "Google authorization is not available. Check the provider configuration and try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:244
+#: free-library/includes/services/class-free-library-settings-service.php:245
 msgid "Google credentials could not be migrated safely. Review the current credentials and retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:272
-#: free-library/includes/services/class-free-library-settings-service.php:283
+#: free-library/includes/services/class-free-library-settings-service.php:273
+#: free-library/includes/services/class-free-library-settings-service.php:284
 msgid "Google authorization could not be disconnected safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:291
+#: free-library/includes/services/class-free-library-settings-service.php:292
 msgid "The Google settings action could not be completed safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:308
+#: free-library/includes/services/class-free-library-settings-service.php:309
 msgid "The Google authorization callback is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:334
-#: free-library/includes/services/class-free-library-settings-service.php:338
+#: free-library/includes/services/class-free-library-settings-service.php:335
+#: free-library/includes/services/class-free-library-settings-service.php:339
 msgid "Google authorization could not be completed safely. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:356
+#: free-library/includes/services/class-free-library-settings-service.php:357
 msgid "The encryption-key action is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:362
+#: free-library/includes/services/class-free-library-settings-service.php:363
 msgid "A valid encryption key is not configured."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:395
-#: free-library/includes/services/class-free-library-settings-service.php:401
-#: free-library/includes/services/class-free-library-settings-service.php:408
+#: free-library/includes/services/class-free-library-settings-service.php:396
+#: free-library/includes/services/class-free-library-settings-service.php:402
+#: free-library/includes/services/class-free-library-settings-service.php:409
 msgid "The encryption key could not be generated safely. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:398
-#: free-library/includes/services/class-free-library-settings-service.php:404
+#: free-library/includes/services/class-free-library-settings-service.php:399
+#: free-library/includes/services/class-free-library-settings-service.php:405
 msgid "An existing encryption key is invalid and cannot be replaced."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:473
+#: free-library/includes/services/class-free-library-settings-service.php:474
 msgid "Settings changed while this operation was in progress. Reload and try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:709
-#: free-library/includes/services/class-free-library-settings-service.php:713
-#: free-library/includes/services/class-free-library-settings-service.php:717
+#: free-library/includes/services/class-free-library-settings-service.php:711
+#: free-library/includes/services/class-free-library-settings-service.php:715
+#: free-library/includes/services/class-free-library-settings-service.php:719
 msgid "The settings request is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:728
-#: free-library/includes/services/class-free-library-settings-service.php:823
+#: free-library/includes/services/class-free-library-settings-service.php:730
+#: free-library/includes/services/class-free-library-settings-service.php:825
 msgid "The settings request contains an unknown field."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:732
-#: free-library/includes/services/class-free-library-settings-service.php:774
+#: free-library/includes/services/class-free-library-settings-service.php:734
+#: free-library/includes/services/class-free-library-settings-service.php:776
 msgid "The settings request contains an invalid value."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:777
+#: free-library/includes/services/class-free-library-settings-service.php:779
 msgid "The selected Library page is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:780
+#: free-library/includes/services/class-free-library-settings-service.php:782
 msgid "The direct-upload threshold is out of range."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:785
+#: free-library/includes/services/class-free-library-settings-service.php:787
 msgid "The settings request contains an invalid boolean."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:788
+#: free-library/includes/services/class-free-library-settings-service.php:790
 msgid "The selected visibility is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:791
+#: free-library/includes/services/class-free-library-settings-service.php:793
 msgid "The selected streaming provider is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:794
+#: free-library/includes/services/class-free-library-settings-service.php:796
 msgid "The selected archive provider is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:798
+#: free-library/includes/services/class-free-library-settings-service.php:800
 msgid "Recommendation settings must be an object."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:802
+#: free-library/includes/services/class-free-library-settings-service.php:804
 msgid "Recommendation settings contain an unknown field."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:806
+#: free-library/includes/services/class-free-library-settings-service.php:808
 msgid "Recommendation booleans are invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:809
+#: free-library/includes/services/class-free-library-settings-service.php:811
 msgid "The recommendation label is too long."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:812
+#: free-library/includes/services/class-free-library-settings-service.php:814
 msgid "The recommendation curator name is too long."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:818
+#: free-library/includes/services/class-free-library-settings-service.php:820
 msgid "The encryption MIME type list is too long."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:821
+#: free-library/includes/services/class-free-library-settings-service.php:823
 msgid "The settings request contains an invalid text value."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:840
+#: free-library/includes/services/class-free-library-settings-service.php:842
 msgid "The selected page must be a published WordPress page containing the Library shortcode."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:845
+#: free-library/includes/services/class-free-library-settings-service.php:847
 msgid "The localization migration must be ready before enabling this feature."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:850
+#: free-library/includes/services/class-free-library-settings-service.php:852
 msgid "Encryption requires an existing valid 32-character key."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:937
-#: free-library/includes/services/class-free-library-settings-service.php:948
+#: free-library/includes/services/class-free-library-settings-service.php:939
+#: free-library/includes/services/class-free-library-settings-service.php:950
 msgid "Existing Google authorization could not be cleared safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:978
-#: free-library/includes/services/class-free-library-settings-service.php:1004
+#: free-library/includes/services/class-free-library-settings-service.php:980
+#: free-library/includes/services/class-free-library-settings-service.php:1006
 msgid "Settings could not be saved completely. Reload and try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:1039
+#: free-library/includes/services/class-free-library-settings-service.php:1041
 msgid "Another settings update is in progress. Please retry shortly."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:1041
+#: free-library/includes/services/class-free-library-settings-service.php:1043
 msgid "Settings are temporarily unavailable. Please retry."
 msgstr ""
 
@@ -6866,8 +6930,8 @@ msgstr ""
 #: src/components/manage/CategoryManager.tsx:391
 #: src/components/manage/CollectionManager.tsx:553
 #: src/components/manage/TypeManager.tsx:337
-#: src/components/MyLibrary.tsx:2275
-#: src/components/MyLibrary.tsx:2420
+#: src/components/MyLibrary.tsx:2283
+#: src/components/MyLibrary.tsx:2428
 msgid "Loading..."
 msgstr ""
 
@@ -6921,9 +6985,10 @@ msgstr ""
 #: src/components/modals/ArticleSearchModal.tsx:117
 #: src/components/modals/BookSearchModal.tsx:197
 #: src/components/modals/EditItemAuthorNameModal.tsx:108
+#: src/components/my-library/ReadingAppsTab.tsx:162
 #: src/components/my-library/SavedReadingTab.tsx:149
-#: src/components/MyLibrary.tsx:2455
-#: src/components/MyLibrary.tsx:2521
+#: src/components/MyLibrary.tsx:2463
+#: src/components/MyLibrary.tsx:2529
 #: src/components/PublicCollectionsList.tsx:214
 #: src/components/reader/ReaderPdfEngine.tsx:1570
 #: src/components/reader/ReaderUnavailable.tsx:56
@@ -6971,7 +7036,7 @@ msgstr ""
 #: src/components/Manage.tsx:248
 #: src/components/Manage.tsx:254
 #: src/components/manage/CataloguePresentation.tsx:117
-#: src/components/manage/LibrarySettings.tsx:910
+#: src/components/manage/LibrarySettings.tsx:925
 #: src/index.tsx:699
 #: src/setup/SetupAssistant.tsx:352
 #: src/setup/wizard/GuidedSetup.tsx:264
@@ -7399,10 +7464,11 @@ msgstr ""
 #: src/components/modals/ShareModal.tsx:451
 #: src/components/modals/ShareModal.tsx:464
 #: src/components/my-library/CreateCollectionDialog.tsx:210
+#: src/components/my-library/ReadingAppsTab.tsx:281
 #: src/components/my-library/SavedReadingCard.tsx:265
 #: src/components/my-library/SavedReadingCard.tsx:381
-#: src/components/MyLibrary.tsx:922
-#: src/components/MyLibrary.tsx:1927
+#: src/components/MyLibrary.tsx:924
+#: src/components/MyLibrary.tsx:1935
 #: src/components/reader/ReaderNote.tsx:512
 #: src/components/reader/ReaderNotesPanel.tsx:670
 #: src/contexts/NotificationsContext.tsx:356
@@ -7466,7 +7532,7 @@ msgstr ""
 #: src/components/manage/TypeManager.tsx:146
 #: src/components/manage/TypeManager.tsx:396
 #: src/components/my-library/SavedReadingActions.tsx:69
-#: src/components/MyLibrary.tsx:921
+#: src/components/MyLibrary.tsx:923
 #: src/components/reader/ReaderNotesPanel.tsx:582
 msgid "Delete"
 msgstr ""
@@ -7781,7 +7847,7 @@ msgstr ""
 #: src/components/form/RelatedMaterials.tsx:206
 #: src/components/manage/QuickFiltersManager.tsx:115
 #: src/components/my-library/SavedBooksTab.tsx:296
-#: src/components/MyLibrary.tsx:1926
+#: src/components/MyLibrary.tsx:1934
 #: src/components/translation/TranslationBibliographyPanel.tsx:762
 msgid "Remove"
 msgstr ""
@@ -7877,20 +7943,20 @@ msgstr ""
 
 #: src/components/form/CollectionSelector.tsx:82
 #: src/components/manage/CollectionManager.tsx:233
-#: src/components/MyLibrary.tsx:1817
+#: src/components/MyLibrary.tsx:1825
 msgid "The collection could not be created. Check the details and your permissions before trying again."
 msgstr ""
 
 #: src/components/form/CollectionSelector.tsx:92
 #: src/components/form/CollectionSelector.tsx:193
 #: src/components/manage/CollectionManager.tsx:241
-#: src/components/MyLibrary.tsx:1825
+#: src/components/MyLibrary.tsx:1833
 msgid "Creation could not be confirmed. Review the collection list before starting another."
 msgstr ""
 
 #: src/components/form/CollectionSelector.tsx:101
 #: src/components/manage/CollectionManager.tsx:248
-#: src/components/MyLibrary.tsx:1832
+#: src/components/MyLibrary.tsx:1840
 msgid "The collection list could not be refreshed."
 msgstr ""
 
@@ -8416,7 +8482,7 @@ msgstr ""
 #: src/components/highlights/HighlightManager.tsx:471
 #: src/components/manage/CataloguePresentation.tsx:172
 #: src/components/manage/CategoryEditor.tsx:118
-#: src/components/manage/LibrarySettings.tsx:902
+#: src/components/manage/LibrarySettings.tsx:917
 #: src/components/manage/sources/ProposalEdit.tsx:224
 #: src/components/reader/ReaderNote.tsx:521
 #: src/components/reader/ReaderNotesPanel.tsx:679
@@ -9066,6 +9132,7 @@ msgid "No highlights yet. Search above, or use the Highlight action on an item."
 msgstr ""
 
 #: src/components/highlights/HighlightManager.tsx:600
+#: src/components/my-library/ReadingAppsTab.tsx:237
 #: src/components/my-library/SelectionBar.tsx:57
 #: src/components/my-library/WorkspaceToolbar.tsx:183
 #: src/components/reader/ReaderOverlayPanel.tsx:95
@@ -9481,6 +9548,7 @@ msgstr ""
 #: src/components/modals/CitationModal.tsx:78
 #: src/components/modals/EmbedCollectionModal.tsx:46
 #: src/components/modals/EmbedModal.tsx:22
+#: src/components/my-library/ReadingAppsTab.tsx:39
 #: src/components/my-library/SettingsTab.tsx:113
 msgid "Could not copy to the clipboard."
 msgstr ""
@@ -9531,6 +9599,7 @@ msgstr ""
 #: src/components/modals/EmbedCollectionModal.tsx:45
 #: src/components/modals/EmbedModal.tsx:52
 #: src/components/modals/ShareModal.tsx:407
+#: src/components/my-library/ReadingAppsTab.tsx:37
 #: src/components/my-library/SettingsTab.tsx:110
 msgid "Copied!"
 msgstr ""
@@ -9665,7 +9734,7 @@ msgid "Deleted"
 msgstr ""
 
 #: src/components/ItemCardActions.tsx:170
-#: src/components/MyLibrary.tsx:2375
+#: src/components/MyLibrary.tsx:2383
 msgid "Deleting..."
 msgstr ""
 
@@ -9711,7 +9780,7 @@ msgid "Classify"
 msgstr ""
 
 #: src/components/ItemForm.tsx:476
-#: src/components/MyLibrary.tsx:2440
+#: src/components/MyLibrary.tsx:2448
 msgid "Please log in."
 msgstr ""
 
@@ -9919,18 +9988,6 @@ msgstr ""
 #: src/components/manage/AuthorManager.tsx:255
 #: src/components/modals/AuthorPickerModal.tsx:158
 msgid "No authors found."
-msgstr ""
-
-#: src/components/manage/AuthorManager.tsx:264
-#: src/components/manage/EditTypeModal.tsx:304
-#: src/components/manage/sources/ChooseFolder.tsx:265
-#: src/components/manage/TypeManager.tsx:311
-#: src/components/my-library/CreateCollectionDialog.tsx:76
-#: src/components/toc/VersionTocEditor.tsx:473
-#: src/setup/SetupAssistant.tsx:451
-#: src/setup/wizard/Questions.tsx:174
-#: src/setup/wizard/stepNames.ts:9
-msgid "Name"
 msgstr ""
 
 #: src/components/manage/AuthorManager.tsx:273
@@ -10465,7 +10522,7 @@ msgid "Setup styles could not load. Reload this page to try again."
 msgstr ""
 
 #: src/components/manage/InstallationSetup.tsx:94
-#: src/components/manage/LibrarySettings.tsx:929
+#: src/components/manage/LibrarySettings.tsx:944
 msgid "Loading installation setup…"
 msgstr ""
 
@@ -10539,11 +10596,14 @@ msgstr ""
 
 #: src/components/manage/LibrarySettings.tsx:338
 #: src/components/manage/sources/ConnectServer.tsx:393
+#: src/components/my-library/ReadingAppsTab.tsx:274
 msgid "Connect"
 msgstr ""
 
 #: src/components/manage/LibrarySettings.tsx:347
 #: src/components/manage/useLibrarySettings.ts:228
+#: src/components/my-library/ReadingAppsTab.tsx:131
+#: src/components/my-library/ReadingAppsTab.tsx:342
 msgid "Disconnect"
 msgstr ""
 
@@ -10635,246 +10695,263 @@ msgid "To create or adopt a catalogue page, open Installation setup."
 msgstr ""
 
 #: src/components/manage/LibrarySettings.tsx:478
-msgid "Editorial recommendations"
+#: src/components/MyLibrary.tsx:1108
+msgid "Reading apps"
 msgstr ""
 
 #: src/components/manage/LibrarySettings.tsx:479
+msgid "Members can add this library to an app on their phone, tablet or e-reader, find books there and download them."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:485
+msgid "Let members connect reading apps"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:486
+msgid "Each app gets a password of its own, which opens only the books its owner can read here. Switching this off stops all of them."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:493
+msgid "Editorial recommendations"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:494
 msgid "Configure public attribution for selections made by administrators and authorized curators."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:499
+#: src/components/manage/LibrarySettings.tsx:514
 msgid "Allow editorial selections"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:510
+#: src/components/manage/LibrarySettings.tsx:525
 msgid "Public selection label"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:511
+#: src/components/manage/LibrarySettings.tsx:526
 msgid "Public curator name"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:543
+#: src/components/manage/LibrarySettings.tsx:558
 msgid "Display editorial notes"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:548
+#: src/components/manage/LibrarySettings.tsx:563
 msgid "Translation & profiles"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:549
+#: src/components/manage/LibrarySettings.tsx:564
 msgid "Enable translation features once the installation is ready."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:556
+#: src/components/manage/LibrarySettings.tsx:571
 msgid "Translation features need the localization migration to be applied and verified before they can be enabled."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:564
+#: src/components/manage/LibrarySettings.tsx:579
 msgid "Translation workspace"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:571
+#: src/components/manage/LibrarySettings.tsx:586
 msgid "Localized media variants"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:578
+#: src/components/manage/LibrarySettings.tsx:593
 msgid "BuddyPress biography field"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:579
+#: src/components/manage/LibrarySettings.tsx:594
 msgid "Exact profile field name, such as Bio. Used when BuddyPress is available."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:589
+#: src/components/manage/LibrarySettings.tsx:604
 msgid "Upload & video defaults"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:590
+#: src/components/manage/LibrarySettings.tsx:605
 msgid "Choose where new uploads are stored and how videos play."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:598
+#: src/components/manage/LibrarySettings.tsx:613
 msgid "Video streaming"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:601
+#: src/components/manage/LibrarySettings.tsx:616
 msgid "Original file"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:606
+#: src/components/manage/LibrarySettings.tsx:621
 msgid "Video archive"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:609
+#: src/components/manage/LibrarySettings.tsx:624
 msgid "Local storage"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:614
+#: src/components/manage/LibrarySettings.tsx:629
 msgid "Google Drive upload folder ID"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:618
+#: src/components/manage/LibrarySettings.tsx:633
 msgid "Direct upload threshold (MB)"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:619
+#: src/components/manage/LibrarySettings.tsx:634
 msgid "Larger files upload directly from the browser to Google Drive."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:627
+#: src/components/manage/LibrarySettings.tsx:642
 msgid "Unlisted YouTube videos and shareable Google Drive links are not strictly private."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:634
+#: src/components/manage/LibrarySettings.tsx:649
 msgid "Use Google Drive for all new uploads"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:639
+#: src/components/manage/LibrarySettings.tsx:654
 msgid "Google connections"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:640
+#: src/components/manage/LibrarySettings.tsx:655
 msgid "Save your credentials, then connect each service. Use one shared OAuth web client with the Drive and YouTube APIs enabled."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:647
+#: src/components/manage/LibrarySettings.tsx:662
 msgid "The Google client library is unavailable. Install the complete Library plugin package to connect."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:655
+#: src/components/manage/LibrarySettings.tsx:670
 msgid "Shared OAuth client ID"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:663
+#: src/components/manage/LibrarySettings.tsx:678
 msgid "Authorized redirect URI"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:673
+#: src/components/manage/LibrarySettings.tsx:688
 msgid "Register this exact address in Google Cloud. Existing callback registrations continue to work."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:681
+#: src/components/manage/LibrarySettings.tsx:696
 msgid "Save or discard your changes before managing connections."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:693
+#: src/components/manage/LibrarySettings.tsx:708
 msgid "Legacy service credentials"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:697
+#: src/components/manage/LibrarySettings.tsx:712
 msgid "These remain available as fallbacks when shared credentials are not configured."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:704
+#: src/components/manage/LibrarySettings.tsx:719
 msgid "Drive client ID"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:718
+#: src/components/manage/LibrarySettings.tsx:733
 msgid "Use Drive credentials for both services"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:725
+#: src/components/manage/LibrarySettings.tsx:740
 msgid "YouTube client ID"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:739
+#: src/components/manage/LibrarySettings.tsx:754
 msgid "Use YouTube credentials for both services"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:749
+#: src/components/manage/LibrarySettings.tsx:764
 msgid "Book metadata"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:750
+#: src/components/manage/LibrarySettings.tsx:765
 msgid "An optional Google Books API key enables ISBN lookups."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:759
+#: src/components/manage/LibrarySettings.tsx:774
 msgid "File encryption"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:760
+#: src/components/manage/LibrarySettings.tsx:775
 msgid "Encrypt supported uploads before storing them, both locally and on Google Drive. Videos and subtitles stay unencrypted for streaming."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:767
+#: src/components/manage/LibrarySettings.tsx:782
 msgid "Encrypt supported uploads (local and Google Drive)"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:777
+#: src/components/manage/LibrarySettings.tsx:792
 msgid "Encryption key configured"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:778
+#: src/components/manage/LibrarySettings.tsx:793
 msgid "No encryption key configured"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:781
+#: src/components/manage/LibrarySettings.tsx:796
 msgid "Keep a secure backup of this key. Losing or replacing it makes existing encrypted files unreadable."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:799
+#: src/components/manage/LibrarySettings.tsx:814
 msgid "Show key for backup"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:800
+#: src/components/manage/LibrarySettings.tsx:815
 msgid "Generate encryption key"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:809
+#: src/components/manage/LibrarySettings.tsx:824
 msgid "Encryption key · hides after one minute"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:830
+#: src/components/manage/LibrarySettings.tsx:845
 msgid "Hide key"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:840
+#: src/components/manage/LibrarySettings.tsx:855
 msgid "Encrypted file MIME types"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:853
+#: src/components/manage/LibrarySettings.tsx:868
 msgid "One MIME type per line. Videos and recognized video formats are always excluded."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:860
+#: src/components/manage/LibrarySettings.tsx:875
 msgid "Only new uploads are encrypted. Existing files keep their current storage."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:868
+#: src/components/manage/LibrarySettings.tsx:883
 msgid "PDF covers"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:870
+#: src/components/manage/LibrarySettings.tsx:885
 msgid "Imagick is available for PDF cover generation."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:874
+#: src/components/manage/LibrarySettings.tsx:889
 msgid "Imagick is unavailable. Automatic PDF cover generation is disabled."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:886
+#: src/components/manage/LibrarySettings.tsx:901
 msgid "Working…"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:888
+#: src/components/manage/LibrarySettings.tsx:903
 msgid "You have unsaved changes."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:890
+#: src/components/manage/LibrarySettings.tsx:905
 msgid "You have unsaved catalogue presentation changes."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:894
+#: src/components/manage/LibrarySettings.tsx:909
 msgid "Settings are up to date."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:903
+#: src/components/manage/LibrarySettings.tsx:918
 msgid "Save settings"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:919
+#: src/components/manage/LibrarySettings.tsx:934
 msgid "Save your settings in another section (or reload to discard them), and save the catalogue presentation, before opening installation setup."
 msgstr ""
 
@@ -12799,6 +12876,7 @@ msgid "As your provider gives it, for example s3.eu-central-1.amazonaws.com"
 msgstr ""
 
 #: src/components/manage/sources/ConnectServer.tsx:335
+#: src/components/my-library/ReadingAppsTab.tsx:211
 msgid "User name"
 msgstr ""
 
@@ -13264,7 +13342,7 @@ msgstr ""
 #: src/components/manage/sources/ReviewList.tsx:348
 #: src/components/my-library/SavedBooksTab.tsx:159
 #: src/components/my-library/SubFilterNav.tsx:27
-#: src/components/MyLibrary.tsx:2043
+#: src/components/MyLibrary.tsx:2051
 #: src/components/reader/ReaderNotesPanel.tsx:788
 msgid "Show"
 msgstr ""
@@ -13779,6 +13857,7 @@ msgstr ""
 
 #. translators: After an action on translations that the site refused for an unexpected reason or could not receive.
 #: src/components/manage/translations/reviewWords.tsx:86
+#: src/components/my-library/ReadingAppsTab.tsx:21
 msgid "That did not work. Please try again."
 msgstr ""
 
@@ -14686,7 +14765,7 @@ msgstr ""
 #: src/components/my-library/ReadingExportMenu.tsx:48
 #: src/components/my-library/SavedReadingActions.tsx:66
 #: src/components/my-library/SavedReadingCard.tsx:104
-#: src/components/MyLibrary.tsx:2313
+#: src/components/MyLibrary.tsx:2321
 #: src/components/reader/ReaderNotesPanel.tsx:730
 #: src/components/reader/ReaderSelectionToolbar.tsx:234
 msgid "Copied"
@@ -14722,11 +14801,11 @@ msgstr ""
 #: src/components/my-library/ContinueReadingStrip.tsx:103
 #: src/components/my-library/readingExport.ts:153
 #: src/components/my-library/SavedReadingCard.tsx:86
-#: src/components/MyLibrary.tsx:526
-#: src/components/MyLibrary.tsx:613
-#: src/components/MyLibrary.tsx:635
-#: src/components/MyLibrary.tsx:650
-#: src/components/MyLibrary.tsx:1671
+#: src/components/MyLibrary.tsx:528
+#: src/components/MyLibrary.tsx:615
+#: src/components/MyLibrary.tsx:637
+#: src/components/MyLibrary.tsx:652
+#: src/components/MyLibrary.tsx:1679
 msgid "Untitled resource"
 msgstr ""
 
@@ -14890,7 +14969,7 @@ msgstr ""
 
 #: src/components/modals/EmbedCollectionModal.tsx:133
 #: src/components/my-library/SavedReadingResourceContext.tsx:133
-#: src/components/MyLibrary.tsx:2073
+#: src/components/MyLibrary.tsx:2081
 msgid "All resources"
 msgstr ""
 
@@ -14927,6 +15006,7 @@ msgid "Item embed shortcode"
 msgstr ""
 
 #: src/components/modals/EmbedModal.tsx:52
+#: src/components/my-library/ReadingAppsTab.tsx:64
 #: src/components/my-library/SavedReadingActions.tsx:66
 #: src/components/my-library/SavedReadingCard.tsx:104
 #: src/components/my-library/SettingsTab.tsx:123
@@ -15355,7 +15435,7 @@ msgid "Collection actions"
 msgstr ""
 
 #: src/components/my-library/CollectionCard.tsx:207
-#: src/components/MyLibrary.tsx:1988
+#: src/components/MyLibrary.tsx:1996
 msgid "Delete collection"
 msgstr ""
 
@@ -15524,6 +15604,107 @@ msgstr ""
 
 #: src/components/my-library/myLibraryLabels.ts:33
 msgid "Reader location"
+msgstr ""
+
+#. translators: %s: what is copied, such as "Address" or "Password".
+#: src/components/my-library/ReadingAppsTab.tsx:60
+#, js-format
+msgid "Copy: %s"
+msgstr ""
+
+#. translators: %s: the name a person gave an app, such as "Kobo".
+#: src/components/my-library/ReadingAppsTab.tsx:124
+#, js-format
+msgid "Disconnect %s?"
+msgstr ""
+
+#: src/components/my-library/ReadingAppsTab.tsx:127
+msgid "It can no longer open the library. Books already on the device stay there."
+msgstr ""
+
+#: src/components/my-library/ReadingAppsTab.tsx:166
+msgid "Loading reading apps..."
+msgstr ""
+
+#: src/components/my-library/ReadingAppsTab.tsx:172
+msgid "Find and download books from this library in an app on your phone, tablet or e-reader, such as KOReader, Readest, Librera or Thorium."
+msgstr ""
+
+#: src/components/my-library/ReadingAppsTab.tsx:180
+msgid "This site has no address that apps can use yet. Its administrator needs to choose a library page and turn on readable addresses under Settings > Permalinks."
+msgstr ""
+
+#. translators: %s: the name a person gave an app, such as "Kobo".
+#: src/components/my-library/ReadingAppsTab.tsx:196
+#, js-format
+msgid "Enter this in %s"
+msgstr ""
+
+#: src/components/my-library/ReadingAppsTab.tsx:201
+msgid "Look in the app for \"OPDS\" or \"catalogues\", and add a new one. In KOReader, tap the top of the screen, then the magnifying glass and \"OPDS catalog\", and choose \"Add catalog\" from the menu at the top left."
+msgstr ""
+
+#: src/components/my-library/ReadingAppsTab.tsx:208
+#: src/components/my-library/ReadingAppsTab.tsx:362
+msgid "Address"
+msgstr ""
+
+#: src/components/my-library/ReadingAppsTab.tsx:213
+msgid "Password"
+msgstr ""
+
+#: src/components/my-library/ReadingAppsTab.tsx:219
+msgid "The password is shown only now, and has no spaces. If you lose it, disconnect the app and connect it again."
+msgstr ""
+
+#: src/components/my-library/ReadingAppsTab.tsx:226
+msgid "This site does not use HTTPS, so somebody on the same network could read the password."
+msgstr ""
+
+#: src/components/my-library/ReadingAppsTab.tsx:248
+msgid "What should it be called?"
+msgstr ""
+
+#: src/components/my-library/ReadingAppsTab.tsx:258
+msgid "For example: Kobo, or phone"
+msgstr ""
+
+#: src/components/my-library/ReadingAppsTab.tsx:263
+msgid "The app gets a password of its own. It opens the books you can read here, not your account."
+msgstr ""
+
+#: src/components/my-library/ReadingAppsTab.tsx:295
+msgid "Connect an app"
+msgstr ""
+
+#: src/components/my-library/ReadingAppsTab.tsx:299
+msgid "You have reached the limit. Disconnect an app you no longer use first."
+msgstr ""
+
+#. translators: %s: a date.
+#: src/components/my-library/ReadingAppsTab.tsx:321
+#, js-format
+msgid "Last used on %s"
+msgstr ""
+
+#. translators: %s: a date.
+#: src/components/my-library/ReadingAppsTab.tsx:326
+#, js-format
+msgid "Connected on %s, not used yet"
+msgstr ""
+
+#. translators: %s: the name a person gave an app, such as "Kobo".
+#: src/components/my-library/ReadingAppsTab.tsx:338
+#, js-format
+msgid "Disconnect: %s"
+msgstr ""
+
+#: src/components/my-library/ReadingAppsTab.tsx:352
+msgid "Without a password"
+msgstr ""
+
+#: src/components/my-library/ReadingAppsTab.tsx:355
+msgid "This address shows what a visitor sees. You can give it to anybody."
 msgstr ""
 
 #. translators: %s: PDF page number, in a line such as "Highlight, page 3, 6 December 2026".
@@ -15731,7 +15912,7 @@ msgstr ""
 
 #. translators: %d: the most books one change can add or remove.
 #: src/components/my-library/SavedBooksTab.tsx:303
-#: src/components/MyLibrary.tsx:1421
+#: src/components/MyLibrary.tsx:1429
 #, js-format
 msgid "Select no more than %d books at a time."
 msgstr ""
@@ -15852,7 +16033,7 @@ msgid "Search notes & highlights"
 msgstr ""
 
 #: src/components/my-library/SavedReadingTab.tsx:142
-#: src/components/MyLibrary.tsx:1303
+#: src/components/MyLibrary.tsx:1311
 msgid "Could not load the reading collection filter."
 msgstr ""
 
@@ -15943,7 +16124,7 @@ msgstr ""
 
 #: src/components/my-library/WorkspaceToolbar.tsx:80
 #: src/components/my-library/WorkspaceToolbar.tsx:156
-#: src/components/MyLibrary.tsx:2163
+#: src/components/MyLibrary.tsx:2171
 #: src/components/reader/ReaderNotesPanel.tsx:784
 msgid "Filter"
 msgstr ""
@@ -15959,176 +16140,176 @@ msgstr ""
 msgid "Clear filters"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:444
+#: src/components/MyLibrary.tsx:446
 msgid "My Library could not be refreshed."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:731
+#: src/components/MyLibrary.tsx:733
 msgid "Could not load more saved reading items."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:841
+#: src/components/MyLibrary.tsx:843
 msgid "Could not save all selected reading tags. Please try again."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:845
+#: src/components/MyLibrary.tsx:847
 msgid "Could not save the reading annotation. Please try again."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:910
+#: src/components/MyLibrary.tsx:912
 msgid "Delete from Notes & highlights?"
 msgstr ""
 
 #. translators: %d: number of selected bookmarks, highlights, notes and citations.
-#: src/components/MyLibrary.tsx:913
+#: src/components/MyLibrary.tsx:915
 #, js-format
 msgid "Delete %d selected item? This cannot be undone."
 msgid_plural "Delete %d selected items? This cannot be undone."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/MyLibrary.tsx:940
+#: src/components/MyLibrary.tsx:942
 msgid "Could not delete the saved reading items."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:977
+#: src/components/MyLibrary.tsx:979
 #: src/components/reader/useReaderAnnotationActions.ts:488
 #: src/components/reader/useReaderAnnotationActions.ts:561
 msgid "Undo"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1021
+#: src/components/MyLibrary.tsx:1023
 msgid "Could not delete. It is back in Notes & highlights."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1036
+#: src/components/MyLibrary.tsx:1038
 #: src/components/reader/useReaderAnnotationActions.ts:491
 msgid "Bookmark removed"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1038
+#: src/components/MyLibrary.tsx:1040
 #: src/components/reader/useReaderAnnotationActions.ts:493
 msgid "Highlight deleted"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1040
+#: src/components/MyLibrary.tsx:1042
 #: src/components/reader/useReaderAnnotationActions.ts:495
 msgid "Citation deleted"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1041
+#: src/components/MyLibrary.tsx:1043
 #: src/components/reader/useReaderAnnotationActions.ts:496
 msgid "Note deleted"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1070
+#: src/components/MyLibrary.tsx:1072
 msgid "My Books"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1076
+#: src/components/MyLibrary.tsx:1078
 msgid "Notes & highlights"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1082
+#: src/components/MyLibrary.tsx:1084
 msgid "My Resources"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1088
+#: src/components/MyLibrary.tsx:1090
 msgid "My collections"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1094
+#: src/components/MyLibrary.tsx:1096
 msgid "Shared with Me"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1100
+#: src/components/MyLibrary.tsx:1102
 msgid "Drafts"
 msgstr ""
 
 #. translators: 1: number of items shown, 2: total number of items.
-#: src/components/MyLibrary.tsx:1180
+#: src/components/MyLibrary.tsx:1188
 #, js-format
 msgid "Showing the first %1$d of %2$d."
 msgstr ""
 
 #. translators: %d: number of items shown before the rest.
-#: src/components/MyLibrary.tsx:1186
+#: src/components/MyLibrary.tsx:1194
 #, js-format
 msgid "Showing the first %d."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1207
+#: src/components/MyLibrary.tsx:1215
 msgid "Your profile setting could not be saved. Please try again."
 msgstr ""
 
 #. translators: %d: number of saved books added to the collection.
-#: src/components/MyLibrary.tsx:1383
+#: src/components/MyLibrary.tsx:1391
 #, js-format
 msgid "%d book added to the collection."
 msgid_plural "%d books added to the collection."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/MyLibrary.tsx:1391
+#: src/components/MyLibrary.tsx:1399
 msgid "Selected books were already in this collection."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1405
+#: src/components/MyLibrary.tsx:1413
 msgid "Collection changes could not be confirmed. The library is being refreshed before another attempt."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1476
-#: src/components/MyLibrary.tsx:1644
+#: src/components/MyLibrary.tsx:1484
+#: src/components/MyLibrary.tsx:1652
 msgid "Could not copy the saved reading items. Please try again."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1511
+#: src/components/MyLibrary.tsx:1519
 msgid "Could not download the selected reading items. Please try again."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1679
+#: src/components/MyLibrary.tsx:1687
 msgid "Export limit reached. Narrow the filters and try again."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1680
+#: src/components/MyLibrary.tsx:1688
 msgid "Could not prepare the reading export. Please try again."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1687
-#: src/components/MyLibrary.tsx:2265
+#: src/components/MyLibrary.tsx:1695
+#: src/components/MyLibrary.tsx:2273
 msgid "No saved reading items match these filters."
 msgstr ""
 
 #. translators: %d: number of books added to the new collection.
-#: src/components/MyLibrary.tsx:1864
+#: src/components/MyLibrary.tsx:1872
 #, js-format
 msgid "The collection was created with %d book."
 msgid_plural "The collection was created with %d books."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/MyLibrary.tsx:1878
+#: src/components/MyLibrary.tsx:1886
 msgid "The books were added, but the catalogue refresh is incomplete."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1882
+#: src/components/MyLibrary.tsx:1890
 msgid "The collection was created, but the books could not be added. Add them from My Books."
 msgstr ""
 
 #. translators: %d: number of books to remove from My Books.
-#: src/components/MyLibrary.tsx:1917
+#: src/components/MyLibrary.tsx:1925
 #, js-format
 msgid "Remove %d book from My Books?"
 msgid_plural "Remove %d books from My Books?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/MyLibrary.tsx:1925
+#: src/components/MyLibrary.tsx:1933
 msgid "Your notes and reading places are kept."
 msgstr ""
 
 #. translators: %d: number of books that could not be removed.
-#: src/components/MyLibrary.tsx:1949
+#: src/components/MyLibrary.tsx:1957
 #, js-format
 msgid "%d book could not be removed. The list has been refreshed."
 msgid_plural "%d books could not be removed. The list has been refreshed."
@@ -16136,7 +16317,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of books removed from My Books.
-#: src/components/MyLibrary.tsx:1959
+#: src/components/MyLibrary.tsx:1967
 #, js-format
 msgid "%d book removed from My Books."
 msgid_plural "%d books removed from My Books."
@@ -16144,141 +16325,145 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: collection title.
-#: src/components/MyLibrary.tsx:1981
+#: src/components/MyLibrary.tsx:1989
 #, js-format
 msgid "Delete “%s”?"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1984
+#: src/components/MyLibrary.tsx:1992
 msgid "The books in it and your notes are kept. Only the collection goes, and this cannot be undone."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1989
+#: src/components/MyLibrary.tsx:1997
 msgid "Keep it"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:1999
+#: src/components/MyLibrary.tsx:2007
 msgid "Collection deleted."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2009
+#: src/components/MyLibrary.tsx:2017
 msgid "This collection holds other collections. Move or delete them first."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2015
+#: src/components/MyLibrary.tsx:2023
 msgid "Deletion could not be confirmed. The list has been refreshed."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2069
+#: src/components/MyLibrary.tsx:2077
 msgid "Filter by resource"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2089
+#: src/components/MyLibrary.tsx:2097
 msgid "Filter by collection"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2093
+#: src/components/MyLibrary.tsx:2101
 msgid "All collections"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2102
+#: src/components/MyLibrary.tsx:2110
 msgid "Filter by date"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2119
+#: src/components/MyLibrary.tsx:2127
 msgid "Filter by tag"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2128
+#: src/components/MyLibrary.tsx:2136
 msgid "All tags"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2144
+#: src/components/MyLibrary.tsx:2152
 msgid "Sort saved reading items"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2176
+#: src/components/MyLibrary.tsx:2184
 msgid "Clear all"
 msgstr ""
 
 #. translators: %d: number of saved items the filters show.
-#: src/components/MyLibrary.tsx:2185
+#: src/components/MyLibrary.tsx:2193
 #, js-format
 msgid "Show %d item"
 msgid_plural "Show %d items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/MyLibrary.tsx:2258
+#: src/components/MyLibrary.tsx:2266
 msgid "Loading saved items…"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2276
-#: src/components/MyLibrary.tsx:2421
+#: src/components/MyLibrary.tsx:2284
+#: src/components/MyLibrary.tsx:2429
 msgid "Load more saved items"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2293
+#: src/components/MyLibrary.tsx:2301
 msgid "Selected items"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2311
+#: src/components/MyLibrary.tsx:2319
 msgid "Copying..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2314
+#: src/components/MyLibrary.tsx:2322
 msgid "Copy selected"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2327
+#: src/components/MyLibrary.tsx:2335
 msgid "Preparing..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2328
+#: src/components/MyLibrary.tsx:2336
 msgid "Download selected"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2334
+#: src/components/MyLibrary.tsx:2342
 msgid "Tags to add"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2340
+#: src/components/MyLibrary.tsx:2348
 msgid "Add tags..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2359
+#: src/components/MyLibrary.tsx:2367
 msgid "Tagging..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2360
+#: src/components/MyLibrary.tsx:2368
 #: src/components/reader/ReaderNotesPanel.tsx:544
 msgid "Add tags"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2373
+#: src/components/MyLibrary.tsx:2381
 msgid "Confirming..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2376
+#: src/components/MyLibrary.tsx:2384
 msgid "Delete selected"
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2425
+#: src/components/MyLibrary.tsx:2433
 msgid "More loaded items may appear only if they match the current filters."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2443
+#: src/components/MyLibrary.tsx:2451
 msgid "Loading library..."
 msgstr ""
 
-#: src/components/MyLibrary.tsx:2472
+#: src/components/MyLibrary.tsx:2480
 msgid "User Library"
 msgstr ""
 
 #. translators: %s: comma-separated names of the library sections that could not be loaded.
-#: src/components/MyLibrary.tsx:2507
+#: src/components/MyLibrary.tsx:2515
 #, js-format
 msgid "Some of My Library could not be loaded: %s."
+msgstr ""
+
+#: src/components/MyLibrary.tsx:2740
+msgid "Reading apps are switched off on this site."
 msgstr ""
 
 #: src/components/Navigation.tsx:58
