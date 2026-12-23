@@ -213,6 +213,7 @@ final class Free_Library_Frontend_Assets {
 			'user_id'                       => get_current_user_id(),
 			'catalogue_visibility'          => get_option( 'free_library_catalogue_visibility', 'public' ),
 			'access_visibility'             => get_option( 'free_library_access_visibility', 'public' ),
+			'reading_apps'                  => Free_Library_App_Access::enabled(),
 			'login_url'                     => wp_login_url(),
 			'gdrive_only_uploads'           => get_option( 'free_library_gdrive_only_uploads' ),
 			'gdrive_enabled'                => $management_entry ? ! empty( $management_status['drive']['connected'] ) : ( class_exists( 'Free_Library_Google_Drive_API' ) && Free_Library_Google_Drive_API::instance()->is_authorized() ),

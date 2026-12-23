@@ -74,6 +74,8 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-version
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-lms-adapter.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-lms-authoring-adapter.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-membership-adapter.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-app-connection-store.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-app-access.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-group-adapter.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-directory-adapter.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-creator-presentation-adapter.php';
@@ -366,6 +368,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-res
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-reader-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-media-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-reading-controller.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-reading-apps-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-searches-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-users-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-digest-controller.php';

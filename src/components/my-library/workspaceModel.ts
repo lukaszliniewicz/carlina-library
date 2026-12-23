@@ -1,5 +1,12 @@
 export type MyLibraryTab =
-    'saved' | 'saved-reading' | 'authored' | 'collections' | 'shared' | 'drafts' | 'settings';
+    | 'saved'
+    | 'saved-reading'
+    | 'authored'
+    | 'collections'
+    | 'shared'
+    | 'drafts'
+    | 'reading-apps'
+    | 'settings';
 export type ReadingAnnotationFilter = 'all' | 'bookmark' | 'highlight' | 'note' | 'citation';
 export type ReadingDateFilter = 'all' | 'today' | 'week' | 'month';
 export type SavedBookStatusFilter = 'all' | 'in-progress' | 'annotated' | 'not-started';
@@ -15,6 +22,7 @@ const MY_LIBRARY_TAB_IDS: MyLibraryTab[] = [
     'collections',
     'shared',
     'drafts',
+    'reading-apps',
     'settings',
 ];
 const READING_DATE_FILTER_IDS: ReadingDateFilter[] = ['all', 'today', 'week', 'month'];

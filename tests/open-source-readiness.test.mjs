@@ -11,6 +11,7 @@ import {
     parseZipListing,
     parseZipSummary,
     redactedPathId,
+    withoutTranslationKeys,
 } from '../scripts/open-source-audit-policy.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -78,6 +79,15 @@ test('audit policy catches credential JSON and redacts path-shaped evidence', ()
     assert.equal(hasSensitiveJsonKey({ service: { apiKey: 'ordinary-secret' } }), true);
     assert.equal(hasSensitiveJsonKey({ request: { authorization: 'Bearer value' } }), true);
     assert.equal(hasSensitiveJsonKey({ oauth: { client_id: 'public-identifier' } }), false);
+
+    const language = 'free-library/languages/free-library-pl_PL-free-library-react.json';
+    const catalogue = { locale_data: { messages: { Password: ['Haslo'] } } };
+    const flagged = (path, value) => hasSensitiveJsonKey(withoutTranslationKeys(path, value));
+    assert.equal(flagged(language, catalogue), false);
+    assert.equal(flagged(language, { ...catalogue, password: 'ordinary-secret' }), true);
+    assert.equal(flagged('config/settings.json', catalogue), true);
+    const nested = { locale_data: { messages: { Hello: { password: 'ordinary-secret' } } } };
+    assert.equal(flagged(language, nested), true);
 
     const secretBearingPath = ['credentials-AK', 'IAABCDEFGHIJKLMNOP-production.json'].join('');
     const redacted = redactedPathId('path', secretBearingPath);

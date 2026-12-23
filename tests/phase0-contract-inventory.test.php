@@ -3590,6 +3590,11 @@ $expected_authorization_route_controllers = array(
 		'anchor' => 'Free_Library_REST_Reading_Controller::register_routes',
 	),
 	array(
+		'class'  => 'Free_Library_REST_Reading_Apps_Controller',
+		'path'   => 'free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php',
+		'anchor' => 'Free_Library_REST_Reading_Apps_Controller::register_routes',
+	),
+	array(
 		'class'  => 'Free_Library_REST_Users_Controller',
 		'path'   => 'free-library/includes/rest-api/class-free-library-rest-users-controller.php',
 		'anchor' => 'Free_Library_REST_Users_Controller::register_routes',
@@ -8211,7 +8216,7 @@ phase0_contract_inventory_assert( array() === $migration_records_by_id['deactiva
 
 $canonical_ddl_source = phase0_contract_inventory_source( 'free-library/includes/class-free-library-database.php' );
 $legacy_ddl_source    = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-migration.php' );
-phase0_contract_inventory_assert( 27 === phase0_contract_inventory_literal_create_table_count( $canonical_ddl_source, 'Canonical database DDL' ), 'Canonical Database::create_tables must retain exactly twenty-seven literal CREATE TABLE statements.' );
+phase0_contract_inventory_assert( 28 === phase0_contract_inventory_literal_create_table_count( $canonical_ddl_source, 'Canonical database DDL' ), 'Canonical Database::create_tables must retain exactly twenty-eight literal CREATE TABLE statements.' );
 phase0_contract_inventory_assert( 13 === phase0_contract_inventory_literal_create_table_count( $legacy_ddl_source, 'Legacy migration DDL' ), 'Legacy Migration::create_tables must retain exactly thirteen literal CREATE TABLE statements.' );
 $reading_workspace_schema = phase0_contract_inventory_method_body_text( $canonical_ddl_source, 'ensure_reading_workspace_schema', 'Reading workspace schema ensure' );
 $reading_workspace_status = phase0_contract_inventory_method_body_text( $canonical_ddl_source, 'reading_workspace_schema_status', 'Reading workspace schema status' );
@@ -8232,7 +8237,7 @@ $reading_workspace_cli_source = phase0_contract_inventory_source( 'free-library/
 phase0_contract_inventory_assert( false !== strpos( $reading_workspace_cli_source, '@subcommand reading-workspace-migration' ) && false !== strpos( $reading_workspace_cli_source, 'Free_Library_Reading_Workspace_Migration::apply(' ) && false !== strpos( $reading_workspace_cli_source, "'apply' === \$phase && ! isset( \$assoc_args['yes'] )" ), 'Reading workspace maintenance must remain an explicit --yes WP-CLI command.' );
 $canonical_ddl = $migration_lifecycle['ddl_builders']['canonical_database_service'];
 $legacy_ddl    = $migration_lifecycle['ddl_builders']['legacy_migration_builder'];
-phase0_contract_inventory_assert( 27 === $canonical_ddl['literal_create_table_count'] && 28 === $canonical_ddl['table_mapping_count'], 'Canonical DDL inventory must retain the exact 27/28 statement-to-map split.' );
+phase0_contract_inventory_assert( 28 === $canonical_ddl['literal_create_table_count'] && 29 === $canonical_ddl['table_mapping_count'], 'Canonical DDL inventory must retain the exact 28/29 statement-to-map split.' );
 $canonical_mapping_keys = array_map(
 	static function ( $match ) {
 		return $match[1];

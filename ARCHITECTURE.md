@@ -210,7 +210,9 @@ expiring links are planned.
   sparse command: a field that was not sent keeps its value, and a set (terms, relations) is
   replaced only for the keys supplied.
 - A list is complete or says that it was cut short.
-- WordPress's personal-data export and erasure cover reader data and received grants.
+- WordPress's personal-data export and erasure cover reader data, received grants and connected
+  reading apps (name, when made and last used; never the password hash). Deleting an account
+  removes its app passwords.
 
 **Today and direction.** The review found places that break the last three rules: routes built
 for the whole editor form used for single-field changes, lists cut at a silent limit, and

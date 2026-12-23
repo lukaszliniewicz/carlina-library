@@ -40,6 +40,7 @@ final class Free_Library_Settings_Service {
 		'access_visibility'       => 'free_library_access_visibility',
 		'localization_enabled'    => 'free_library_localization_enabled',
 		'variant_player_enabled'  => 'free_library_variant_player_enabled',
+		'reading_apps_enabled'    => 'free_library_reading_apps_enabled',
 		'video_stream_provider'   => 'free_library_video_stream_provider',
 		'video_archive_provider'  => 'free_library_video_archive_provider',
 		'google_oauth_client_id'  => 'free_library_google_oauth_client_id',
@@ -522,6 +523,7 @@ final class Free_Library_Settings_Service {
 			'access_visibility'       => (string) get_option( 'free_library_access_visibility', 'public' ),
 			'localization_enabled'    => self::truth( get_option( 'free_library_localization_enabled', false ) ),
 			'variant_player_enabled'  => self::truth( get_option( 'free_library_variant_player_enabled', false ) ),
+			'reading_apps_enabled'    => self::truth( get_option( 'free_library_reading_apps_enabled', false ) ),
 			'video_stream_provider'   => (string) get_option( 'free_library_video_stream_provider', 'youtube' ),
 			'video_archive_provider'  => (string) get_option( 'free_library_video_archive_provider', 'google_drive' ),
 			'google_oauth_client_id'  => (string) get_option( 'free_library_google_oauth_client_id', '' ),
@@ -781,7 +783,7 @@ final class Free_Library_Settings_Service {
 			}
 			return $value;
 		}
-		if ( in_array( $key, array( 'localization_enabled', 'variant_player_enabled', 'gdrive_only_uploads', 'encryption_enable' ), true ) ) {
+		if ( in_array( $key, array( 'localization_enabled', 'variant_player_enabled', 'reading_apps_enabled', 'gdrive_only_uploads', 'encryption_enable' ), true ) ) {
 			return is_bool( $value ) ? $value : self::error( 'invalid_settings_field', __( 'The settings request contains an invalid boolean.', 'free-library' ), 400 );
 		}
 		if ( in_array( $key, array( 'catalogue_visibility', 'access_visibility' ), true ) ) {

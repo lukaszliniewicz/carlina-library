@@ -131,6 +131,7 @@ import AuthoredTab from './my-library/AuthoredTab';
 import CollectionsTab from './my-library/CollectionsTab';
 import SharedTab from './my-library/SharedTab';
 import DraftsTab from './my-library/DraftsTab';
+import ReadingAppsTab from './my-library/ReadingAppsTab';
 import SettingsTab from './my-library/SettingsTab';
 import {
     getReadingDateFilterLabel,
@@ -188,6 +189,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
 
     // Determine target user (prop overrides logged in user for viewing others' profiles)
     const targetUserId = userId || (isLoggedIn ? currentUserId : 0);
+    const hasReadingApps = settings.reading_apps === true;
     const isOwner =
         isLoggedIn &&
         Number.isSafeInteger(currentUserId) &&
@@ -1102,6 +1104,11 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
                 count: drafts.length,
             },
             {
+                id: 'reading-apps',
+                label: __('Reading apps', 'free-library'),
+                icon: 'smartphone',
+            },
+            {
                 id: 'settings',
                 label: __('Settings', 'free-library'),
                 icon: 'admin-generic',
@@ -1119,12 +1126,13 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
     );
     const activeWorkspaceTab =
         libraryWorkspaceTabs.find((tab) => tab.id === activeTab) || libraryWorkspaceTabs[0];
-    // Sections that hold nothing stay out of the way.
-    const sidebarTabs = libraryWorkspaceTabs.filter(
-        (tab) =>
-            !['authored', 'shared', 'drafts'].includes(tab.id) ||
-            Boolean(tab.count) ||
-            tab.id === activeTab,
+    // Sections that hold nothing stay out of the way, and so does one the site has switched off.
+    const sidebarTabs = libraryWorkspaceTabs.filter((tab) =>
+        tab.id === 'reading-apps'
+            ? hasReadingApps
+            : !['authored', 'shared', 'drafts'].includes(tab.id) ||
+              Boolean(tab.count) ||
+              tab.id === activeTab,
     );
     const bookmarksById = useMemo(
         () => new Map(bookmarks.map((book) => [book.id, book] as const)),
@@ -2722,6 +2730,19 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
                                 truncatedNotice={renderTruncatedLine('drafts', drafts.length)}
                             />
                         )}
+
+                        {activeTab === 'reading-apps' &&
+                            isOwner &&
+                            (hasReadingApps ? (
+                                <ReadingAppsTab key={settings.user_id} />
+                            ) : (
+                                <p className="fl-text-muted">
+                                    {__(
+                                        'Reading apps are switched off on this site.',
+                                        'free-library',
+                                    )}
+                                </p>
+                            ))}
 
                         {activeTab === 'settings' && isOwner && profileSettings && (
                             <SettingsTab

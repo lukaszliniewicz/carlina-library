@@ -76,6 +76,8 @@ export interface FreeLibrarySettings {
     /** The guided setup works on this site. */
     guided_setup?: boolean;
     can_manage_sources?: boolean;
+    /** Members may connect reading apps (ADR-0192). */
+    reading_apps?: boolean;
     settings_url?: string;
     setup_css_url?: string;
     management_entry?: boolean;

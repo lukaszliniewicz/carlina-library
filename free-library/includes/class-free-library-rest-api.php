@@ -69,6 +69,7 @@ class Free_Library_REST_API {
 			'Free_Library_REST_Reader_Controller',
 			'Free_Library_REST_Media_Controller',
 			'Free_Library_REST_Reading_Controller',
+			'Free_Library_REST_Reading_Apps_Controller',
 			'Free_Library_REST_Searches_Controller',
 			'Free_Library_REST_Users_Controller',
 			'Free_Library_REST_Digest_Controller',
