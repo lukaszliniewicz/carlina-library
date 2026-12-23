@@ -735,6 +735,7 @@ $loaded                      = $world->load();
 proposal_store_same( 'ok', $world->save_works( $loaded, array( $work ) )['state'], 'a payload still too large is cut down' );
 $payload = $world->proposal( 1 )['payload'];
 proposal_store_same( array( array( 'title' => 'x' ), 'books', 1 ), array( $payload['fields'], $payload['folder'], count( $payload['files'] ) ), 'title, files and folder remain' );
+proposal_store_same( true, $payload['needs_check'], 'and somebody has to look at it' );
 proposal_store_same(
 	array(
 		array(

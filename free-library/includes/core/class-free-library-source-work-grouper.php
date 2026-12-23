@@ -426,7 +426,7 @@ final class Free_Library_Source_Work_Grouper {
 	private static function fields( array $sources ): array {
 		$values  = array();
 		$printed = null;
-		// The contributors of a source that names no author: a later one that calls them authors is not believed.
+		// The contributors of the sources that name no author: a later one that calls them authors is not believed.
 		$credited = array();
 		$made    = array_merge( array(), ...array_map( static fn( array $source ): array => $source['metadata']['file_dates'] ?? array(), $sources ) );
 		foreach ( $sources as $source ) {
@@ -441,8 +441,8 @@ final class Free_Library_Source_Work_Grouper {
 					unset( $metadata['authors'] );
 				}
 			}
-			if ( ! $credited && ! isset( $metadata['authors'] ) && ! in_array( 'authors', array_column( $values, 0 ), true ) ) {
-				$credited = $metadata['contributors'] ?? array();
+			if ( ! isset( $metadata['authors'] ) && ! in_array( 'authors', array_column( $values, 0 ), true ) ) {
+				$credited = array_merge( $credited, $metadata['contributors'] ?? array() );
 			}
 			foreach ( self::FIELDS as $field ) {
 				if ( 'published' === $field && 'pdf_text' === ( $metadata['origins'][ $field ] ?? '' ) ) {

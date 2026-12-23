@@ -119,6 +119,7 @@ final class Free_Library_Source_Work_Payload {
 		$work['item_type']      = null;
 		$work['metadata_files'] = array();
 		$work['cover']          = null;
+		$work['needs_check']    = true;
 		return Free_Library_Source_Canonical_JSON::encode( $work );
 	}
 }

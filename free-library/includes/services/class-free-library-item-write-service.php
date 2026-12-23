@@ -2450,13 +2450,14 @@ class Free_Library_Item_Write_Service {
 			$data['og_image_path'] = '';
 		}
 
-		// Tags.
+		// Tags. One called "0" is a tag.
+		$filled = static fn( string $tag ): bool => '' !== $tag;
 		if ( isset( $item_data_raw['tags'] ) ) {
 			$tags         = is_array( $item_data_raw['tags'] ) ? $item_data_raw['tags'] : explode( ',', $item_data_raw['tags'] );
-			$data['tags'] = implode( ', ', array_filter( array_map( 'trim', array_map( 'sanitize_text_field', $tags ) ) ) );
+			$data['tags'] = implode( ', ', array_filter( array_map( 'trim', array_map( 'sanitize_text_field', $tags ) ), $filled ) );
 		} elseif ( isset( $item_data_raw['item_tags'] ) ) {
 			$tags         = explode( ',', $item_data_raw['item_tags'] );
-			$data['tags'] = implode( ', ', array_filter( array_map( 'trim', array_map( 'sanitize_text_field', $tags ) ) ) );
+			$data['tags'] = implode( ', ', array_filter( array_map( 'trim', array_map( 'sanitize_text_field', $tags ) ), $filled ) );
 		}
 
 		if ( $is_staged_thumbnail_path ) {
