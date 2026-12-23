@@ -17921,15 +17921,6 @@ msgstr[2] ""
 msgid "Add them"
 msgstr ""
 
-#. translators: %s: number of works.
-#: src/components/manage/sources/ReviewList.tsx:302
-#, js-format
-msgid "Take back %s work? Its draft is deleted, unless somebody has worked on it. The files stay where they are."
-msgid_plural "Take back %s works? Their drafts are deleted, except those that somebody has worked on. The files stay where they are."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-
 #: src/components/manage/sources/ReviewList.tsx:310
 #: src/components/manage/sources/ReviewList.tsx:542
 msgid "Take back"
@@ -19035,10 +19026,6 @@ msgstr ""
 msgid "The Library can no longer read its key for %s. Connect it again."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:512
-msgid "A source is a folder of books, on this server, in a Nextcloud or in S3 storage. The Library reads the files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so."
-msgstr ""
-
 #: src/setup/wizard/Apply.tsx:96 src/setup/wizard/Questions.tsx:266
 msgid "S3 storage"
 msgstr ""
@@ -19369,4 +19356,316 @@ msgstr ""
 #: src/components/manage/sources/proposalWords.tsx:57
 #, js-format
 msgid "Translated by %s"
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:882
+msgid "The import could not be started as sent. Give it a name, and if that does not help, upload the file again."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:897
+msgid "No file arrived. Choose it again; if that does not help, it may be larger than this server accepts."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:901
+msgid "The file is larger than 10 MB, or than this server accepts. Split it into smaller files."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:905
+msgid "The file could not be stored or read on the server. Try again; if it goes on, check the server’s error log."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:909
+msgid "The Library has no private folder to keep the file in while it reads it. Set FREE_LIBRARY_PRIVATE_MEDIA_DIR in wp-config.php to a folder outside the website that PHP can write to."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:913
+msgid "This is a spreadsheet file. Save it as CSV and upload that."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:917
+msgid "The file could not be read as a list of books. Upload a CSV file that has at least one row."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:921
+msgid "No record has a title. Choose the column with the titles."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:925
+msgid "The file has more than 20,000 works. Split it into smaller files."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:929
+msgid "The file is no longer on the server. Upload it again."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:933
+msgid "Works of this import are in the Library. Take them back first."
+msgstr ""
+
+#. translators: %s: number of a column.
+#: src/components/manage/sources/ImportColumns.tsx:41
+#, js-format
+msgid "Column %s"
+msgstr ""
+
+#. translators: %s: number of columns.
+#: src/components/manage/sources/ImportColumns.tsx:84
+#, js-format
+msgid "%s more column that is not used"
+msgid_plural "%s more columns that are not used"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: src/components/manage/sources/ImportFile.tsx:142
+#: src/components/manage/SourcesManager.tsx:608
+msgid "Import a list of books"
+msgstr ""
+
+#: src/components/manage/sources/ImportFile.tsx:145
+msgid "Choose a CSV file: from a spreadsheet, or as LibraryThing, Goodreads, StoryGraph and Calibre export it. You see what the Library makes of it before anything is added."
+msgstr ""
+
+#: src/components/manage/sources/ImportFile.tsx:171
+msgid "A spreadsheet has to be saved as CSV first, in its “Save as” or “Download” menu."
+msgstr ""
+
+#: src/components/manage/sources/ImportFile.tsx:177
+msgid "Reading the file…"
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/ImportFile.tsx:202
+#, js-format
+msgid "%s work in this file."
+msgid_plural "%s works in this file."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: src/components/manage/sources/ImportFile.tsx:210
+msgid "No work found. Choose the column that holds the titles."
+msgstr ""
+
+#. translators: 1: name of an earlier import, 2: date and time.
+#: src/components/manage/sources/ImportFile.tsx:220
+#, js-format
+msgid "You imported this file before, as %1$s on %2$s. Works that are in the Library by now are marked in the review."
+msgstr ""
+
+#: src/components/manage/sources/ImportFile.tsx:234
+msgid "What each column holds"
+msgstr ""
+
+#: src/components/manage/sources/ImportFile.tsx:238
+msgid "Ratings, reading dates, reviews and private notes are not read."
+msgstr ""
+
+#: src/components/manage/sources/ImportFile.tsx:255
+msgid "The first works will look like this"
+msgstr ""
+
+#: src/components/manage/sources/ImportFile.tsx:266
+msgid "Nothing yet."
+msgstr ""
+
+#: src/components/manage/sources/ImportFile.tsx:273
+msgid "Letters or columns look wrong?"
+msgstr ""
+
+#: src/components/manage/sources/ImportFile.tsx:281
+msgid "Letters are saved as"
+msgstr ""
+
+#: src/components/manage/sources/ImportFile.tsx:308
+msgid "Between the columns"
+msgstr ""
+
+#: src/components/manage/sources/ImportFile.tsx:349
+msgid "The first row names the columns"
+msgstr ""
+
+#: src/components/manage/sources/ImportFile.tsx:365
+msgid "Name of this import"
+msgstr ""
+
+#: src/components/manage/sources/ImportFile.tsx:383
+msgid "Starting…"
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/ImportFile.tsx:386
+#, js-format
+msgid "Send %s work to the review"
+msgid_plural "Send %s works to the review"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/ImportRow.tsx:52
+#, js-format
+msgid "%s work was added to the Library."
+msgid_plural "%s works were added to the Library."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: src/components/manage/sources/ImportRow.tsx:69
+#: src/components/manage/sources/ImportRow.tsx:73
+msgid "Carry on"
+msgstr ""
+
+#: src/components/manage/sources/importWords.ts:8
+msgid "Subtitle"
+msgstr ""
+
+#: src/components/manage/sources/importWords.ts:12
+msgid "Another contributor"
+msgstr ""
+
+#: src/components/manage/sources/importWords.ts:15
+msgid "Place of publication"
+msgstr ""
+
+#: src/components/manage/sources/importWords.ts:17
+msgid "Publisher and year in one"
+msgstr ""
+
+#: src/components/manage/sources/importWords.ts:18
+msgid "Series"
+msgstr ""
+
+#: src/components/manage/sources/importWords.ts:19
+msgid "Number in the series"
+msgstr ""
+
+#: src/components/manage/sources/importWords.ts:20
+msgid "Journal, or the book it is in"
+msgstr ""
+
+#: src/components/manage/sources/importWords.ts:27
+msgid "Kind of work"
+msgstr ""
+
+#: src/components/manage/sources/importWords.ts:30
+msgid "Personal, not read"
+msgstr ""
+
+#: src/components/manage/sources/importWords.ts:31
+msgid "Not used"
+msgstr ""
+
+#: src/components/manage/sources/importWords.ts:37
+msgid "Comma"
+msgstr ""
+
+#: src/components/manage/sources/importWords.ts:38
+msgid "Semicolon"
+msgstr ""
+
+#: src/components/manage/sources/importWords.ts:39
+msgid "Tab"
+msgstr ""
+
+#: src/components/manage/sources/importWords.ts:40
+msgid "Vertical bar"
+msgstr ""
+
+#: src/components/manage/sources/importWords.ts:47
+msgid "Western European (Windows-1252)"
+msgstr ""
+
+#: src/components/manage/sources/importWords.ts:48
+msgid "Central European (Windows-1250)"
+msgstr ""
+
+#: src/components/manage/sources/ProposalEdit.tsx:249
+msgid "Go back to what the list says"
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/ReviewList.tsx:307
+#, js-format
+msgid "Take back %s work? Its draft is deleted, unless somebody has worked on it."
+msgid_plural "Take back %s works? Their drafts are deleted, except those that somebody has worked on."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: src/components/manage/sources/ReviewList.tsx:314
+msgid "The files stay where they are."
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:380
+msgid "Search titles and authors"
+msgstr ""
+
+#: src/components/manage/sources/ReviewList.tsx:385
+msgid "Title or author"
+msgstr ""
+
+#. translators: %s: name of a file.
+#: src/components/manage/sources/sourceWords.ts:44
+#, js-format
+msgid "A list of books: %s"
+msgstr ""
+
+#. translators: 1: number of works read, 2: number of all works.
+#: src/components/manage/sources/sourceWords.ts:162
+#, js-format
+msgid "Reading the list: %1$s of %2$s works."
+msgstr ""
+
+#. translators: 1: number of works read, 2: number of all works.
+#: src/components/manage/sources/sourceWords.ts:169
+#, js-format
+msgid "Stopped after %1$s of %2$s works."
+msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:174
+msgid "Stopped before all chosen works had arrived."
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/sourceWords.ts:177
+#, js-format
+msgid "%s work was read."
+msgid_plural "%s works were read."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#. translators: %s: number of entries in a list of books.
+#: src/components/manage/sources/sourceWords.ts:186
+#, js-format
+msgid "%s entry has no title and is left out."
+msgid_plural "%s entries have no title and are left out."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#. translators: %s: a journal or a book, with volume and pages, such as "Nature 12/3, 45-67".
+#: src/components/manage/sources/WorkDetails.tsx:28
+#, js-format
+msgid "In %s"
+msgstr ""
+
+#. translators: %s: edition of a book, such as "2nd".
+#: src/components/manage/sources/WorkDetails.tsx:37
+#, js-format
+msgid "Edition: %s"
+msgstr ""
+
+#. translators: 1: name of an import, 2: number of works.
+#: src/components/manage/SourcesManager.tsx:397
+#, js-format
+msgid "Discard %1$s? Its %2$s work leaves the review. Nothing in the Library changes."
+msgid_plural "Discard %1$s? Its %2$s works leave the review. Nothing in the Library changes."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: src/components/manage/SourcesManager.tsx:558
+msgid "A source is a folder of books, on this server, in a Nextcloud or in S3 storage, or a list of books in a file. The Library reads files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so."
 msgstr ""
