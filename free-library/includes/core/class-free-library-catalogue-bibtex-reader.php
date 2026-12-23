@@ -440,7 +440,7 @@ final class Free_Library_Catalogue_BibTeX_Reader {
 		$record['tags'] = array_map( 'trim', explode( false === strpos( $keywords, ';' ) ? ',' : ';', $keywords ) );
 
 		foreach ( array( 'isbn', 'tags' ) as $key ) {
-			$record[ $key ] = array_values( array_unique( array_filter( $record[ $key ], 'strlen' ) ) );
+			$record[ $key ] = array_values( array_unique( array_filter( $record[ $key ], static fn( string $value ): bool => '' !== $value ) ) );
 		}
 		$record           = array_filter(
 			$record,
@@ -498,7 +498,7 @@ final class Free_Library_Catalogue_BibTeX_Reader {
 			}
 		}
 		$names[] = self::name( $words );
-		return array_values( array_filter( $names, 'strlen' ) );
+		return array_values( array_filter( $names, static fn( string $name ): bool => '' !== $name ) );
 	}
 
 	/**
