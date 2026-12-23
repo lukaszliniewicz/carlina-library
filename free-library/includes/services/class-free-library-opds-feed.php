@@ -146,7 +146,7 @@ final class Free_Library_OPDS_Feed {
 			$entries = array();
 			foreach ( $authors['rows'] as $author ) {
 				$entries[ 'authors/' . (int) $author->id ] = array(
-					'title' => self::plain( stripslashes( (string) $author->name ) ),
+					'title' => self::plain( (string) $author->name ),
 					'rel'   => 'subsection',
 					'type'  => self::ACQUISITION,
 				);
@@ -179,7 +179,7 @@ final class Free_Library_OPDS_Feed {
 				'orderby'                  => 'date_created',
 				'order'                    => 'desc',
 			);
-			return $this->acquisition( $path, self::plain( stripslashes( $name ) ), array(), $query, $page, $kind );
+			return $this->acquisition( $path, self::plain( $name ), array(), $query, $page, $kind );
 		}
 
 		$groups = 'topics' === $kind ? Free_Library_OPDS_Groups::topics() : Free_Library_OPDS_Groups::collections();

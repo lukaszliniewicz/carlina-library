@@ -119,7 +119,7 @@ final class Free_Library_OPDS_Groups {
 				$own += array_flip( $members[ $collection ] ?? array() );
 			}
 			$listed[ $id ] = array(
-				'title'  => stripslashes( (string) $row->title ),
+				'title'  => (string) $row->title,
 				'parent' => (int) $row->parent_id,
 				// In the order of the visible IDs: newest first, as on the website.
 				'works'  => array_values( array_filter( $visible, static fn( int $work ): bool => isset( $own[ $work ] ) ) ),
