@@ -19487,3 +19487,13 @@ msgstr[0] ""
 #: src/components/manage/SourcesManager.tsx:558
 msgid "A source is a folder of books, on this server, in a Nextcloud or in S3 storage, or a list of books in a file. The Library reads files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so."
 msgstr ""
+
+#: src/components/manage/sources/sourceWords.ts:175
+msgid "Stopped before all works had been taken back."
+msgstr ""
+
+#. translators: %s: pages of a book, such as "310" or "xii, 310".
+#: src/components/manage/sources/WorkDetails.tsx:34
+#, js-format
+msgid "Pages: %s"
+msgstr ""
