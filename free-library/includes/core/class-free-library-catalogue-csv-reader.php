@@ -32,6 +32,8 @@ final class Free_Library_Catalogue_CSV_Reader {
 	const DELIMITERS = array( ',', ';', "\t", '|' );
 	/** Most columns read. */
 	const MAX_COLUMNS = 200;
+	/** Separators in one line beyond which a file is no table. A row of millions of cells would not fit in memory. */
+	const MAX_SEPARATORS = 20000;
 	/** Rows that decide the separator. */
 	const PROBE_ROWS = 200;
 	/** Fields that several columns may fill. */
@@ -80,14 +82,37 @@ final class Free_Library_Catalogue_CSV_Reader {
 	);
 
 	/**
+	 * Whether a line has more separators than any table.
+	 *
+	 * @param string $text Decoded content.
+	 */
+	private static function is_too_wide( string $text ): bool {
+		$length = strlen( $text );
+		for ( $from = 0; $from < $length; $from = $end + 1 ) {
+			$end = $from + strcspn( $text, "\r\n", $from );
+			if ( $end - $from > self::MAX_SEPARATORS ) {
+				foreach ( self::DELIMITERS as $delimiter ) {
+					if ( substr_count( $text, $delimiter, $from, $end - $from ) > self::MAX_SEPARATORS ) {
+						return true;
+					}
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Describe a file, for the user to say what its columns are.
 	 *
 	 * @param string      $text        Decoded content.
 	 * @param string|null $delimiter   One of DELIMITERS; null finds out.
 	 * @param bool|null   $has_heading Whether the first row is headings; null finds out.
-	 * @return array{delimiter:string,has_heading:bool,columns:list<array{heading:string,field:string,samples:list<string>}>,rows:int}|null Null for a file without rows.
+	 * @return array{delimiter:string,has_heading:bool,columns:list<array{heading:string,field:string,samples:list<string>}>,rows:int}|null Null for a file without rows, or with one of far too many cells.
 	 */
 	public static function inspect( string $text, ?string $delimiter = null, ?bool $has_heading = null ): ?array {
+		if ( self::is_too_wide( $text ) ) {
+			return null;
+		}
 		$delimiter ??= self::detect_delimiter( $text );
 		$rows        = self::rows( $text, $delimiter );
 		if ( ! $rows->valid() ) {
@@ -116,7 +141,10 @@ final class Free_Library_Catalogue_CSV_Reader {
 					continue;
 				}
 				if ( count( $samples[ $column ] ?? array() ) < 3 ) {
-					$samples[ $column ][] = (string) preg_replace( '/^(.{120}).+$/su', '$1', $cell );
+					$sample = self::unwrap( $cell, '' );
+					if ( '' !== $sample ) {
+						$samples[ $column ][] = (string) preg_replace( '/^(.{120}).+$/su', '$1', $sample );
+					}
 				}
 				if ( ! $has_heading && false !== ( $isbns[ $column ] ?? null ) ) {
 					$value            = self::unwrap( $cell, 'isbn' );

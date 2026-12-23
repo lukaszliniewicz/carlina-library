@@ -14,7 +14,7 @@ export const fieldLabel = (field: ImportField): string =>
         publisher: __('Publisher', 'free-library'),
         place: __('Place of publication', 'free-library'),
         edition: __('Edition', 'free-library'),
-        publication: __('Publisher, year and binding in one', 'free-library'),
+        publication: __('Publisher and year in one', 'free-library'),
         series: __('Series', 'free-library'),
         series_index: __('Number in the series', 'free-library'),
         container: __('Journal, or the book it is in', 'free-library'),

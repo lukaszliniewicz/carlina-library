@@ -57,7 +57,7 @@ final class Free_Library_Catalogue_File {
 		}
 		$decoded = Free_Library_Catalogue_Text::decode( $bytes, $choices['encoding'] ?? null );
 		if ( null === $decoded ) {
-			return self::error( 'file_unreadable' );
+			return self::error( 'format_unknown' );
 		}
 		$layout = self::layout( $decoded['text'], $choices );
 		if ( null === $layout ) {

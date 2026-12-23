@@ -45,6 +45,20 @@ export function ImportRow({
                 <div role="status" className="mt-3 text-sm fl-text-text">
                     <p className="m-0">{stateSentence(source)}</p>
                     {found && <p className="m-0 mt-1">{found}</p>}
+                    {added > 0 && (
+                        <p className="m-0 mt-1">
+                            {sprintf(
+                                /* translators: %s: number of works. */
+                                _n(
+                                    '%s work was added to the Library.',
+                                    '%s works were added to the Library.',
+                                    added,
+                                    'free-library',
+                                ),
+                                count(added),
+                            )}
+                        </p>
+                    )}
                 </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">

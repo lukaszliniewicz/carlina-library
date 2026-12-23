@@ -52,7 +52,7 @@ $unnamed = Free_Library_Catalogue_File::reading( "Title,Author\nOne,Ann\n", arra
 check( 'ok' === $unnamed['state'] && 0 === $unnamed['records'] && array() === $unnamed['examples'], 'a file without a title column is a reading, not a refusal' );
 $other = Free_Library_Catalogue_File::reading( "Title;Author\nOne;Ann\n", array( 'delimiter' => ',', 'fields' => array( 'title', 'authors' ) ) );
 check( 1 === count( $other['layout']['columns'] ), 'fields chosen for another number of columns are guessed again' );
-foreach ( array( "PK\x03\x04rest" => 'spreadsheet_file', "\xD0\xCF\x11\xE0rest" => 'spreadsheet_file', '' => 'format_unknown', "\x00\x01\x02\x00\x00" => 'file_unreadable' ) as $bytes => $code ) {
+foreach ( array( "PK\x03\x04rest" => 'spreadsheet_file', "\xD0\xCF\x11\xE0rest" => 'spreadsheet_file', '' => 'format_unknown', "\x00\x01\x02\x00\x00" => 'format_unknown', "title\n" . str_repeat( 'a,', 30000 ) => 'format_unknown' ) as $bytes => $code ) {
 	$refused = Free_Library_Catalogue_File::reading( (string) $bytes );
 	check( 'error' === $refused['state'] && $code === $refused['code'], "refused as {$code}" );
 }
@@ -104,6 +104,12 @@ check( 'file_too_large' === $uploads->accept( $file( 'x', 'a.csv', UPLOAD_ERR_IN
 check( 'file_too_large' === $uploads->accept( $file( str_repeat( 'x', Free_Library_Catalogue_File::MAX_BYTES + 1 ) ), 1 )['code'], 'larger than the limit' );
 check( 'file_unreadable' === $uploads->accept( $file( 'x', 'a.csv', UPLOAD_ERR_PARTIAL ), 1 )['code'], 'a partial upload' );
 check( 'format_unknown' === $uploads->accept( $file( '' ), 1 )['code'], 'an empty file' );
+$homeless = new Free_Library_Catalogue_Uploads( new class() {
+	public function protected_folder(): ?string {
+		return null;
+	}
+} );
+check( 'no_private_folder' === $homeless->accept( $file( 'x' ), 1 )['code'], 'a server without the private folder' );
 check( array() === $uploads->waiting(), 'a refused file is not kept' );
 check( 'list.csv' === Free_Library_Catalogue_Uploads::clean_name( "../..\\a/b\\li\x07st.csv" ), 'a name has no path or control characters' );
 
@@ -270,7 +276,16 @@ check( 'ok' === $service->go_on( $source, 1, $settings )['state'] && count( $job
 touch( $root . '/imports/' . $upload, time() - 3 * DAY_IN_SECONDS );
 touch( $root . '/imports/' . $upload . '.json', time() - 3 * DAY_IN_SECONDS );
 $service->sweep();
-check( null !== $uploads->bytes( $upload ), 'the file of an unfinished import stays' );
+check( null !== $uploads->bytes( $upload ), 'the file of an import that a job is at stays' );
+$jobs->pending = array();
+$service->sweep();
+check( null === $uploads->bytes( $upload ), 'that of one that stopped goes after a day' );
+check( 'upload_gone' === $service->go_on( $source, 1, $settings )['code'], 'which then cannot go on' );
+$service->discard( 1, $source );
+$registry->fake->sources = array();
+$upload = $service->upload( 1, $file( books( 150 ) ) )['reading']['upload'];
+$source = $service->create( 1, $upload, 'Stopped', $choices )['source_id'];
+$row();
 $service->discard( 1, $source );
 check( array() === $uploads->waiting(), 'discarding leaves no file' );
 unset( $registry->fake->sources[ $source ] );
@@ -301,6 +316,22 @@ $row();
 file_put_contents( $root . '/imports/' . $upload, "\x00\x01\x02\x00\x00" );
 check( 'fail' === $job()['outcome'], 'an unreadable file fails the job' );
 $source = $broken;
+
+// The lock of the site itself, which every other test here replaces.
+$wpdb = new class() {
+	public string $prefix = 'wp_';
+	public array $asked   = array();
+	public function prepare( string $sql, ...$values ): string {
+		return $sql;
+	}
+	public function get_var( string $sql ): string {
+		$this->asked[] = strtok( $sql, '(' );
+		return '1';
+	}
+};
+$own = new Free_Library_Catalogue_Import_Service( array( 'lock' => null ) + $ports );
+check( 'upload_gone' === $own->create( 1, str_repeat( 'a', 32 ), 'Own lock', $choices )['code'], 'it is composed when none is given' );
+check( array( 'SELECT GET_LOCK', 'SELECT RELEASE_LOCK' ) === $wpdb->asked, 'and released' );
 
 $locks->refuse = true;
 check( 'busy' === $service->discard( 1, $source )['code'], 'without the lock nothing is discarded' );

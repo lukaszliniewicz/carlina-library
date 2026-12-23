@@ -904,6 +904,10 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 				$status  = 500;
 				$message = __( 'The file could not be stored or read on the server. Try again; if it goes on, check the server’s error log.', 'free-library' );
 				break;
+			case 'no_private_folder':
+				$status  = 500;
+				$message = __( 'The Library has no private folder to keep the file in while it reads it. Set FREE_LIBRARY_PRIVATE_MEDIA_DIR in wp-config.php to a folder outside the website that PHP can write to.', 'free-library' );
+				break;
 			case 'spreadsheet_file':
 				$status  = 400;
 				$message = __( 'This is a spreadsheet file. Save it as CSV and upload that.', 'free-library' );

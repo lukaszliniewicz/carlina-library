@@ -340,9 +340,13 @@ scanned one, without a file: it can be corrected, skipped, added as a draft and
 taken back, but not ignored, attached to an item, merged or split. A work that
 the catalogue seems to have is shown as such, and nothing in the catalogue
 changes. An import of which no work was added can be discarded; added works are
-taken back first. The uploaded file is kept outside the web root and deleted
-when it has been read or the import is discarded, or after a day if nobody
-went on with it.
+taken back first.
+
+The uploaded file is kept in the Library's private folder and deleted when it
+has been read or the import is discarded, or after a day if nobody went on with
+it. That folder is `free-library-private` beside the folder of the website. If
+PHP may not write there, name another one outside the website with
+`FREE_LIBRARY_PRIVATE_MEDIA_DIR` in `wp-config.php`.
 
 ### Nextcloud and WebDAV folders (experimental)
 

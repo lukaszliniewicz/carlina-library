@@ -72,7 +72,10 @@ final class Free_Library_Catalogue_Uploads {
 		}
 		$folder = $this->folder( true );
 		$upload = bin2hex( random_bytes( 16 ) );
-		if ( null === $folder || ! call_user_func( $this->move, $file['tmp_name'], $folder . $upload ) ) {
+		if ( null === $folder ) {
+			return self::error( 'no_private_folder' );
+		}
+		if ( ! call_user_func( $this->move, $file['tmp_name'], $folder . $upload ) ) {
 			return self::error( 'file_unreadable' );
 		}
 		// phpcs:disable WordPress.PHP.NoSilencedErrors.Discouraged -- A file that cannot be read is a finite refusal.

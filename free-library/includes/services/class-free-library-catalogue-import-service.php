@@ -239,25 +239,37 @@ final class Free_Library_Catalogue_Import_Service {
 		if ( null === $this->uploads()->bytes( $configuration['file'] ) ) {
 			return self::error( 'upload_gone' );
 		}
-		$job_store = $this->job_store();
-		if ( null === $job_store ) {
-			return self::error( 'job_store_unavailable' );
-		}
-		$pending = $job_store->earliest_pending(
-			array(
-				'schema_version' => 1,
-				'kinds'          => array( 'source_import' ),
-				'source_id'      => $source_id,
-			)
-		);
-		if ( 'ok' !== ( $pending['state'] ?? null ) ) {
+		$at_it = $this->has_job( $source_id );
+		if ( null === $at_it ) {
 			return self::error( 'jobs_unreadable' );
 		}
-		return null === $pending['available_at'] ? $this->queue( $source_id, $generation ) : array( 'state' => 'ok' );
+		return $at_it ? array( 'state' => 'ok' ) : $this->queue( $source_id, $generation );
 	}
 
 	/**
-	 * Delete the files nobody went on with for a day, and those whose import has finished or is gone.
+	 * Whether a job is reading an import, or waits to.
+	 *
+	 * @param string $source_id Source uuid.
+	 * @return bool|null Null when the jobs cannot be read.
+	 */
+	private function has_job( string $source_id ): ?bool {
+		try {
+			$job_store = $this->job_store();
+			$pending   = null === $job_store ? null : $job_store->earliest_pending(
+				array(
+					'schema_version' => 1,
+					'kinds'          => array( 'source_import' ),
+					'source_id'      => $source_id,
+				)
+			);
+		} catch ( Throwable $exception ) {
+			return null;
+		}
+		return 'ok' === ( $pending['state'] ?? null ) ? null !== $pending['available_at'] : null;
+	}
+
+	/**
+	 * Delete the files nobody went on with for a day, stopped imports included, and those whose import has finished or is gone.
 	 *
 	 * Nothing is deleted when the imports cannot all be read.
 	 */
@@ -273,14 +285,16 @@ final class Free_Library_Catalogue_Import_Service {
 		}
 		foreach ( $waiting as $upload => $written ) {
 			$import = $held[ $upload ] ?? null;
-			if ( null === $import ) {
-				if ( $written < time() - Free_Library_Catalogue_Uploads::KEEP_SECONDS ) {
+			$done   = null === $import;
+			if ( null !== $import ) {
+				$read = $this->import_store()->read_count( $import['source_id'] );
+				if ( null !== $read && $read >= $import['configuration']['records'] ) {
 					$this->uploads()->delete( $upload );
+					continue;
 				}
-				continue;
+				$done = false === $this->has_job( $import['source_id'] );
 			}
-			$read = $this->import_store()->read_count( $import['source_id'] );
-			if ( null !== $read && $read >= $import['configuration']['records'] ) {
+			if ( $done && $written < time() - Free_Library_Catalogue_Uploads::KEEP_SECONDS ) {
 				$this->uploads()->delete( $upload );
 			}
 		}

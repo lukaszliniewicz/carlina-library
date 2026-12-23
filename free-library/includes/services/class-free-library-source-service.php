@@ -1737,11 +1737,11 @@ final class Free_Library_Source_Service {
 	}
 
 	/**
-	 * Take the named database lock of this site.
+	 * Take the named database lock of this site. Importing a catalogue file takes it too.
 	 *
 	 * @return callable|null Releases the lock; null when it was not obtained.
 	 */
-	private static function database_lock(): ?callable {
+	public static function database_lock(): ?callable {
 		global $wpdb;
 		if ( ! is_object( $wpdb ) || ! method_exists( $wpdb, 'get_var' ) || ! method_exists( $wpdb, 'prepare' ) ) {
 			return null;

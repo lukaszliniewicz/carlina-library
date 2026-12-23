@@ -169,6 +169,30 @@ afterEach(async () => {
     host.remove();
 });
 
+test('columns of no use are folded away, and stay where they are when one is corrected', async () => {
+    const more = ['Rating', 'Shelf', 'Read', 'Condition'].map((heading) => ({
+        heading,
+        field: 'nothing' as ImportField,
+        samples: [],
+    }));
+    const wide = reading();
+    wide.layout!.columns = [wide.layout!.columns[0]!, ...more];
+    mockAnswer = ({ path }) => ({ data: path === 'sources' ? list() : wide });
+    await show();
+    await press('Import a list of books');
+    await choose();
+    const fold = () =>
+        [...host.querySelectorAll('details')].find((each) =>
+            each.textContent?.includes('4 more columns that are not used'),
+        )!;
+    expect(fold().querySelectorAll('select')).toHaveLength(4);
+    expect(fold().contains(host.querySelector('#fl-import-column-0'))).toBe(false);
+    wide.layout!.columns[2]!.field = 'tags';
+    await set('#fl-import-column-2', 'tags');
+    expect(fold().contains(host.querySelector('#fl-import-column-2'))).toBe(true);
+    expect(host.querySelector<HTMLSelectElement>('#fl-import-column-2')!.value).toBe('tags');
+});
+
 test('a list is uploaded, corrected and sent to the review', async () => {
     await show();
     await press('Import a list of books');
@@ -346,6 +370,7 @@ test('an import with works in the Library, or seen by somebody who may not add s
     const added = imported({ proposals: { ...none, applied: 3 } });
     mockAnswer = () => ({ data: list([added]) });
     await show();
+    expect(host.textContent).toContain('3 works were added to the Library.');
     expect(buttons()).not.toContain('Discard: My books');
     await act(async () => root.unmount());
     root = createRoot(host);

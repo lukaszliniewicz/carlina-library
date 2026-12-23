@@ -188,4 +188,7 @@ foreach ( Free_Library_Catalogue_CSV_Reader::read( $large, ',', true, $fields ) 
 csv_assert_same( array( 20000, 20000, 20000 ), array( $seen['rows'], $count, $record['number'] ), 'All rows.' );
 printf( "Read 20000 rows in %.2f s.\n", microtime( true ) - $started );
 
+$seen = Free_Library_Catalogue_CSV_Reader::inspect( "Title,ISBN\nOne,\"=\"\"\"\"\"\nTwo,\"=\"\"9780306406157\"\"\"\n" );
+csv_assert_same( array( '9780306406157' ), $seen['columns'][1]['samples'], 'Samples are shown without what an export wraps around them.' );
+
 echo "Catalogue CSV reader contract passed.\n";
