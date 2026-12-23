@@ -372,7 +372,7 @@ final class Free_Library_OPDS_Feed {
 				continue;
 			}
 			$all[] = $name;
-			if ( 'author' === ( $person['role'] ?? 'author' ) ) {
+			if ( in_array( $person['role'] ?? 'author', array( 'author', 'corporate_author' ), true ) ) {
 				$authors[] = $name;
 			}
 		}

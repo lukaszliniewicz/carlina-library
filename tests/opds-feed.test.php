@@ -218,6 +218,10 @@ $GLOBALS['opds']['works'] = array(
 					'role'         => 'author',
 				),
 				array(
+					'display_name' => 'The Society',
+					'role'         => 'corporate_author',
+				),
+				array(
 					'display_name' => 'Ed Itor',
 					'role'         => 'editor',
 				),
@@ -386,7 +390,7 @@ opds_assert( ! in_array( 'Course reader', $titles, true ) && ! in_array( 'Elsewh
 
 $entry = '/a:feed/a:entry[1]/';
 opds_assert( array( 'tag:example.test,2026:item:1' ) === opds_values( $xpath, $entry . 'a:id' ), 'entry id' );
-opds_assert( array( 'Ada & Co' ) === opds_values( $xpath, $entry . 'a:author/a:name' ), 'authors' );
+opds_assert( array( 'Ada & Co', 'The Society' ) === opds_values( $xpath, $entry . 'a:author/a:name' ), 'authors' );
 opds_assert( array( 'en' ) === opds_values( $xpath, $entry . 'dc:language' ) && array( '1999' ) === opds_values( $xpath, $entry . 'dc:issued' ) && array( 'Press' ) === opds_values( $xpath, $entry . 'dc:publisher' ), 'details' );
 opds_assert( array( 'urn:isbn:9780306406157', 'urn:doi:10.1000/abc.1' ) === opds_values( $xpath, $entry . 'dc:identifier' ), 'identifiers' );
 opds_assert( array( 'rights', 'peace' ) === opds_values( $xpath, $entry . 'a:category/@term' ), 'categories' );
