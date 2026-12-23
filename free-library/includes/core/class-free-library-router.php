@@ -199,6 +199,22 @@ class Free_Library_Router {
 	}
 
 	/**
+	 * Address of the reading-app feed. Built from the page's slug, as the rewrite
+	 * rules are, so it also holds for a catalogue page below another page.
+	 *
+	 * @return string|null Null without a published catalogue page or pretty permalinks.
+	 */
+	public static function opds_url(): ?string {
+		$page_id = (int) get_option( 'free_library_page_id', 0 );
+		$page    = $page_id > 0 ? get_post( $page_id ) : null;
+		if ( ! $page || 'publish' !== $page->post_status || '' === $page->post_name || '' === (string) get_option( 'permalink_structure' ) ) {
+			return null;
+		}
+		// Sites without URL rewriting have `index.php/` in front of every path.
+		return home_url( '/' . ( $GLOBALS['wp_rewrite']->root ?? '' ) . $page->post_name . '/opds/' );
+	}
+
+	/**
 	 * The rewrite rule that serves the reader below the catalogue page.
 	 *
 	 * @param string $page_slug Catalogue page slug.

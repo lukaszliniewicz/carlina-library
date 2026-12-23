@@ -158,13 +158,15 @@ function register_rest_route( $namespace, $route, $definitions ) {
 	$GLOBALS['routes'][ $namespace . $route ] = $definitions;
 }
 function get_post( $id ) {
-	return 7 === $id ? (object) array( 'ID' => 7, 'post_status' => 'publish' ) : null;
+	return 7 === $id ? (object) array(
+		'ID'          => 7,
+		'post_name'   => 'catalogue',
+		'post_parent' => 3,
+		'post_status' => $GLOBALS['page_status'] ?? 'publish',
+	) : null;
 }
-function get_permalink() {
-	return 'https://library.example.test/catalogue/';
-}
-function trailingslashit( $value ) {
-	return rtrim( $value, '/' ) . '/';
+function home_url( $path ) {
+	return 'https://library.example.test' . $path;
 }
 function wp_is_using_https() {
 	return true;
@@ -173,6 +175,7 @@ function wp_is_using_https() {
 $root = dirname( __DIR__ ) . '/free-library/includes/';
 require_once $root . 'core/class-free-library-app-connection-store.php';
 require_once $root . 'core/class-free-library-app-access.php';
+require_once $root . 'core/class-free-library-router.php';
 require_once $root . 'rest-api/class-free-library-rest-reading-apps-controller.php';
 
 $assertions = 0;
@@ -289,7 +292,13 @@ check( array( 'apps', 'user_name', 'limit', 'addresses', 'encrypted', 'available
 check( array( 'id', 'name', 'created_at', 'last_used_at', 'last_used_for' ) === array_keys( $list->data['apps'][0] ) && 1 === count( $list->data['apps'] ), 'a person sees their own apps, without any secret' );
 check( 1 === preg_match( '/\A\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ\z/', $list->data['apps'][0]['created_at'] ), 'times are ISO 8601 in UTC' );
 check( 'Reader' === $list->data['user_name'] && 20 === $list->data['limit'] && $list->data['available'] && $list->data['encrypted'], 'the list says what to type' );
-check( array( 'catalogue' => 'https://library.example.test/catalogue/opds/', 'public' => 'https://library.example.test/catalogue/opds/public/' ) === $list->data['addresses'], 'both addresses are below the catalogue page' );
+check( array( 'catalogue' => 'https://library.example.test/catalogue/opds/', 'public' => 'https://library.example.test/catalogue/opds/public/' ) === $list->data['addresses'], 'both addresses use the catalogue page\'s slug, as the rewrite rules do' );
+$GLOBALS['wp_rewrite'] = (object) array( 'root' => 'index.php/' );
+check( 'https://library.example.test/index.php/catalogue/opds/' === Free_Library_Router::opds_url(), 'a site without URL rewriting keeps index.php in the address' );
+unset( $GLOBALS['wp_rewrite'] );
+$GLOBALS['page_status'] = 'draft';
+check( null === Free_Library_Router::opds_url(), 'an unpublished catalogue page has no feed' );
+unset( $GLOBALS['page_status'] );
 $GLOBALS['options']['free_library_catalogue_visibility'] = 'members_only';
 check( null === $controller->get_apps()->data['addresses']['public'], 'a members-only catalogue has no public address' );
 foreach ( array( 'permalink_structure' => '', 'free_library_page_id' => 0 ) as $name => $value ) {

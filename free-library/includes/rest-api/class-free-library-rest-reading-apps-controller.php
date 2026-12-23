@@ -154,20 +154,11 @@ final class Free_Library_REST_Reading_Apps_Controller extends WP_REST_Controller
 	 * @return array{catalogue:string|null,public:string|null}
 	 */
 	private static function addresses(): array {
-		$page_id = (int) get_option( 'free_library_page_id', 0 );
-		$page    = $page_id > 0 ? get_post( $page_id ) : null;
-		$link    = $page && 'publish' === $page->post_status && '' !== (string) get_option( 'permalink_structure' ) ? get_permalink( $page ) : false;
-		if ( ! $link ) {
-			return array(
-				'catalogue' => null,
-				'public'    => null,
-			);
-		}
-		$catalogue = trailingslashit( $link ) . 'opds/';
+		$catalogue = Free_Library_Router::opds_url();
 
 		return array(
 			'catalogue' => $catalogue,
-			'public'    => 'public' === get_option( 'free_library_catalogue_visibility', 'public' ) ? $catalogue . 'public/' : null,
+			'public'    => null !== $catalogue && 'public' === get_option( 'free_library_catalogue_visibility', 'public' ) ? $catalogue . 'public/' : null,
 		);
 	}
 
