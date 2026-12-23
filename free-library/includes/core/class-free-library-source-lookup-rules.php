@@ -295,8 +295,8 @@ final class Free_Library_Source_Lookup_Rules {
 		};
 		foreach ( array_map( $read, $first ) as list( $family, $given ) ) {
 			foreach ( array_map( $read, $second ) as list( $other, $other_given ) ) {
-				// As much of both as there is: "J" agrees with "Jane", and "Rob" with "Robert".
-				$length = $spelt_out ? min( mb_strlen( $given ), mb_strlen( $other_given ) ) : 1;
+				// "J" agrees with "Jane"; "Ann" and "Anna" are two people when they have to be the same.
+				$length = $spelt_out && mb_strlen( $given ) > 1 && mb_strlen( $other_given ) > 1 ? null : 1;
 				if ( '' !== $family && $family === $other && ( '' === $given || '' === $other_given || mb_substr( $given, 0, $length ) === mb_substr( $other_given, 0, $length ) ) ) {
 					return true;
 				}

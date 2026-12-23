@@ -429,7 +429,7 @@ msgstr ""
 
 #: free-library/includes/core/class-free-library-item-input.php:92
 #: free-library/includes/core/class-free-library-item-input.php:292
-#: free-library/includes/services/class-free-library-item-write-service.php:3816
+#: free-library/includes/services/class-free-library-item-write-service.php:3817
 msgid "The item reference additions are invalid."
 msgstr ""
 
@@ -1734,7 +1734,7 @@ msgstr ""
 #: free-library/includes/services/class-free-library-author-service.php:147
 #: free-library/includes/services/class-free-library-author-service.php:844
 #: free-library/includes/services/class-free-library-item-write-service.php:293
-#: free-library/includes/services/class-free-library-item-write-service.php:4016
+#: free-library/includes/services/class-free-library-item-write-service.php:4017
 msgid "A valid author identity is required."
 msgstr ""
 
@@ -2705,7 +2705,7 @@ msgstr ""
 #: free-library/includes/services/class-free-library-item-pdf-cover-service.php:128
 #: free-library/includes/services/class-free-library-item-pdf-cover-service.php:320
 #: free-library/includes/services/class-free-library-item-write-service.php:2140
-#: free-library/includes/services/class-free-library-item-write-service.php:2524
+#: free-library/includes/services/class-free-library-item-write-service.php:2525
 msgid "The item was changed by another editor."
 msgstr ""
 
@@ -2798,7 +2798,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-moderation-controller.php:231
 #: free-library/includes/services/class-free-library-item-activity-command.php:185
-#: free-library/includes/services/class-free-library-item-write-service.php:4673
+#: free-library/includes/services/class-free-library-item-write-service.php:4674
 msgid "resource"
 msgstr ""
 
@@ -2807,7 +2807,7 @@ msgstr ""
 #. translators: %1$s: Actor link; %2$s: Library item type.
 #: free-library/includes/rest-api/class-free-library-rest-moderation-controller.php:235
 #: free-library/includes/services/class-free-library-item-activity-command.php:189
-#: free-library/includes/services/class-free-library-item-write-service.php:4678
+#: free-library/includes/services/class-free-library-item-write-service.php:4679
 #, php-format
 msgid "%1$s published a new %2$s recommendation"
 msgstr ""
@@ -2817,7 +2817,7 @@ msgstr ""
 #. translators: %1$s: Actor link; %2$s: Library item type.
 #: free-library/includes/rest-api/class-free-library-rest-moderation-controller.php:238
 #: free-library/includes/services/class-free-library-item-activity-command.php:195
-#: free-library/includes/services/class-free-library-item-write-service.php:4681
+#: free-library/includes/services/class-free-library-item-write-service.php:4682
 #, php-format
 msgid "%1$s published a new %2$s"
 msgstr ""
@@ -4670,7 +4670,7 @@ msgid "Authors must be an array of author objects."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-item-write-service.php:237
-#: free-library/includes/services/class-free-library-item-write-service.php:4053
+#: free-library/includes/services/class-free-library-item-write-service.php:4054
 msgid "A referenced Library author does not exist."
 msgstr ""
 
@@ -4703,18 +4703,18 @@ msgid "The selected parent would create a circular item hierarchy."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-item-write-service.php:513
-#: free-library/includes/services/class-free-library-item-write-service.php:4285
-#: free-library/includes/services/class-free-library-item-write-service.php:4312
+#: free-library/includes/services/class-free-library-item-write-service.php:4286
+#: free-library/includes/services/class-free-library-item-write-service.php:4313
 msgid "The selected translation source does not exist."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-item-write-service.php:516
-#: free-library/includes/services/class-free-library-item-write-service.php:4288
+#: free-library/includes/services/class-free-library-item-write-service.php:4289
 msgid "An item cannot be a translation of itself."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-item-write-service.php:537
-#: free-library/includes/services/class-free-library-item-write-service.php:4330
+#: free-library/includes/services/class-free-library-item-write-service.php:4331
 msgid "The selected translation source is not available to you."
 msgstr ""
 
@@ -4754,7 +4754,7 @@ msgid "The selected cover image could not be copied into item storage."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-item-write-service.php:1308
-#: free-library/includes/services/class-free-library-item-write-service.php:2479
+#: free-library/includes/services/class-free-library-item-write-service.php:2480
 msgid "The cover migration transaction could not be started."
 msgstr ""
 
@@ -4803,155 +4803,155 @@ msgstr ""
 msgid "The unsafe existing cover could not be detached."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:2739
-#: free-library/includes/services/class-free-library-item-write-service.php:2798
+#: free-library/includes/services/class-free-library-item-write-service.php:2740
+#: free-library/includes/services/class-free-library-item-write-service.php:2799
 msgid "The staged cover could not be read from temporary storage."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:2760
+#: free-library/includes/services/class-free-library-item-write-service.php:2761
 msgid "The staged cover could not be secured for private storage."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:2774
+#: free-library/includes/services/class-free-library-item-write-service.php:2775
 msgid "The secured staged cover could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:2782
+#: free-library/includes/services/class-free-library-item-write-service.php:2783
 msgid "The public staged cover could not be removed before private attachment."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:2817
+#: free-library/includes/services/class-free-library-item-write-service.php:2818
 msgid "The staged cover could not be copied into item storage."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:2838
-#: free-library/includes/services/class-free-library-item-write-service.php:2848
-#: free-library/includes/services/class-free-library-item-write-service.php:2859
-#: free-library/includes/services/class-free-library-item-write-service.php:2870
+#: free-library/includes/services/class-free-library-item-write-service.php:2839
+#: free-library/includes/services/class-free-library-item-write-service.php:2849
+#: free-library/includes/services/class-free-library-item-write-service.php:2860
+#: free-library/includes/services/class-free-library-item-write-service.php:2871
 msgid "The generated cover provenance could not be bound safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:2892
+#: free-library/includes/services/class-free-library-item-write-service.php:2893
 msgid "The cover migration could not be committed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:2952
+#: free-library/includes/services/class-free-library-item-write-service.php:2953
 #: free-library/includes/services/class-free-library-media-service.php:205
 #: free-library/includes/services/class-free-library-media-service.php:3227
 msgid "The media version could not be saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3104
+#: free-library/includes/services/class-free-library-item-write-service.php:3105
 msgid "Public activity removal could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3138
-#: free-library/includes/services/class-free-library-item-write-service.php:4902
+#: free-library/includes/services/class-free-library-item-write-service.php:3139
+#: free-library/includes/services/class-free-library-item-write-service.php:4903
 msgid "Public cache invalidation could not be completed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3192
+#: free-library/includes/services/class-free-library-item-write-service.php:3193
 #: free-library/includes/services/class-free-library-media-service.php:3187
 msgid "The item type could not be resolved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3224
+#: free-library/includes/services/class-free-library-item-write-service.php:3225
 msgid "The video attachment changes could not be saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3362
+#: free-library/includes/services/class-free-library-item-write-service.php:3363
 msgid "The parent item dates could not be saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3428
+#: free-library/includes/services/class-free-library-item-write-service.php:3429
 msgid "The controlled Library 1.7 migration must be applied and verified before editing items."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3476
+#: free-library/includes/services/class-free-library-item-write-service.php:3477
 msgid "The item could not be saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3487
+#: free-library/includes/services/class-free-library-item-write-service.php:3488
 msgid "The item relationship tables are not ready for transactional writes."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3490
+#: free-library/includes/services/class-free-library-item-write-service.php:3491
 msgid "The item relationship transaction could not be checked."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3493
+#: free-library/includes/services/class-free-library-item-write-service.php:3494
 msgid "The item relationships could not be committed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3496
+#: free-library/includes/services/class-free-library-item-write-service.php:3497
 msgid "The item relationship changes could not be rolled back."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3499
+#: free-library/includes/services/class-free-library-item-write-service.php:3500
 msgid "The item could not be locked for relationship changes."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3501
+#: free-library/includes/services/class-free-library-item-write-service.php:3502
 msgid "The item relationships could not be saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:3701
+#: free-library/includes/services/class-free-library-item-write-service.php:3702
 msgid "The item references are invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:4754
-#: free-library/includes/services/class-free-library-item-write-service.php:4798
+#: free-library/includes/services/class-free-library-item-write-service.php:4755
+#: free-library/includes/services/class-free-library-item-write-service.php:4799
 msgid "The item deletion transaction could not be started."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:4811
-#: free-library/includes/services/class-free-library-item-write-service.php:5075
-#: free-library/includes/services/class-free-library-item-write-service.php:5103
+#: free-library/includes/services/class-free-library-item-write-service.php:4812
+#: free-library/includes/services/class-free-library-item-write-service.php:5076
+#: free-library/includes/services/class-free-library-item-write-service.php:5104
 msgid "The item hierarchy changed during deletion. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:4822
+#: free-library/includes/services/class-free-library-item-write-service.php:4823
 msgid "The item deletion transaction could not be committed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:4886
+#: free-library/includes/services/class-free-library-item-write-service.php:4887
 msgid "Items were deleted, but public activity removal could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:4953
-#: free-library/includes/services/class-free-library-item-write-service.php:4976
-#: free-library/includes/services/class-free-library-item-write-service.php:4980
-#: free-library/includes/services/class-free-library-item-write-service.php:5097
-#: free-library/includes/services/class-free-library-item-write-service.php:5133
+#: free-library/includes/services/class-free-library-item-write-service.php:4954
+#: free-library/includes/services/class-free-library-item-write-service.php:4977
+#: free-library/includes/services/class-free-library-item-write-service.php:4981
+#: free-library/includes/services/class-free-library-item-write-service.php:5098
+#: free-library/includes/services/class-free-library-item-write-service.php:5134
 msgid "The item hierarchy could not be checked before deletion."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:4959
+#: free-library/includes/services/class-free-library-item-write-service.php:4960
 msgid "The item hierarchy changed during deletion preflight."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:5013
-#: free-library/includes/services/class-free-library-item-write-service.php:5017
+#: free-library/includes/services/class-free-library-item-write-service.php:5014
+#: free-library/includes/services/class-free-library-item-write-service.php:5018
 #: free-library/includes/services/class-free-library-media-service.php:2457
 msgid "The item media could not be checked before deletion."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:5045
-#: free-library/includes/services/class-free-library-item-write-service.php:5051
+#: free-library/includes/services/class-free-library-item-write-service.php:5046
+#: free-library/includes/services/class-free-library-item-write-service.php:5052
 msgid "The item media cleanup result could not be checked."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:5078
+#: free-library/includes/services/class-free-library-item-write-service.php:5079
 msgid "A circular item hierarchy prevented safe deletion."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:5170
+#: free-library/includes/services/class-free-library-item-write-service.php:5171
 msgid "The item row could not be deleted."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-write-service.php:5196
-#: free-library/includes/services/class-free-library-item-write-service.php:5222
-#: free-library/includes/services/class-free-library-item-write-service.php:5261
+#: free-library/includes/services/class-free-library-item-write-service.php:5197
+#: free-library/includes/services/class-free-library-item-write-service.php:5223
+#: free-library/includes/services/class-free-library-item-write-service.php:5262
 msgid "A dependent Library row could not be deleted."
 msgstr ""
 
