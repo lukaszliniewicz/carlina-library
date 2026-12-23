@@ -8,7 +8,7 @@
  * means "whoever is signed in".
  *
  * State lives in $GLOBALS['bp_visibility_fixture']:
- * - fields:    field ID => array( 'name', 'default', 'allow_custom' )
+ * - fields:    field ID => array( 'name', 'default', 'allow_custom', 'type' )
  * - user_meta: user ID => meta key => value
  * - signed_in: ID of the signed-in user
  * - friends:   whether owner and viewer are friends
@@ -38,6 +38,7 @@ function bp_visibility_fixture_reset( string $field_name, array $state = array()
 				'name'         => $field_name,
 				'default'      => 'public',
 				'allow_custom' => 'allowed',
+				'type'         => 'textarea',
 			),
 		),
 		'user_meta' => array(),
@@ -47,8 +48,30 @@ function bp_visibility_fixture_reset( string $field_name, array $state = array()
 	);
 }
 
-function bp_visibility_fixture_choose( int $user_id, string $level ): void {
-	$GLOBALS['bp_visibility_fixture']['user_meta'][ $user_id ]['bp_xprofile_visibility_levels'] = array( 55 => $level );
+function bp_visibility_fixture_choose( int $user_id, string $level, int $field_id = 55 ): void {
+	$GLOBALS['bp_visibility_fixture']['user_meta'][ $user_id ]['bp_xprofile_visibility_levels'] = array( $field_id => $level );
+}
+
+/**
+ * Add BuddyPress's own biography field, which edits the WordPress description.
+ *
+ * @param string $name  Field name.
+ * @param string $level Default visibility.
+ */
+function bp_visibility_fixture_add_wordpress_biography( string $name, string $level ): void {
+	$GLOBALS['bp_visibility_fixture']['fields'][13] = array(
+		'name'         => $name,
+		'default'      => $level,
+		'allow_custom' => 'allowed',
+		'type'         => 'wp-biography',
+	);
+}
+
+/**
+ * Forget the biography field the adapter looked up, as a new request would.
+ */
+function bp_visibility_fixture_new_request(): void {
+	( new ReflectionProperty( 'Free_Library_Creator_Presentation_Adapter', 'wordpress_biography_field_id' ) )->setValue( null, null );
 }
 
 function xprofile_get_field_id_from_name( $field_name ) {
@@ -58,6 +81,30 @@ function xprofile_get_field_id_from_name( $field_name ) {
 		}
 	}
 	return null;
+}
+
+// BuddyPress answers an unknown ID with an empty field, not with null.
+function xprofile_get_field( $field, $user_id = null, $get_data = true ) {
+	$known = isset( $GLOBALS['bp_visibility_fixture']['fields'][ $field ] );
+	return (object) array(
+		'id'   => $known ? (int) $field : null,
+		'type' => $known ? $GLOBALS['bp_visibility_fixture']['fields'][ $field ]['type'] : '',
+	);
+}
+
+function bp_xprofile_get_groups( $args = array() ) {
+	$GLOBALS['bp_visibility_fixture']['group_reads'] = ( $GLOBALS['bp_visibility_fixture']['group_reads'] ?? 0 ) + 1;
+	// The first group has no fields, so BuddyPress leaves the property empty.
+	return array(
+		(object) array(
+			'id'     => 1,
+			'fields' => array(),
+		),
+		(object) array(
+			'id'     => 2,
+			'fields' => array_map( 'xprofile_get_field', array_keys( $GLOBALS['bp_visibility_fixture']['fields'] ) ),
+		),
+	);
 }
 
 function xprofile_get_field_visibility_level( $field_id = 0, $user_id = 0 ) {

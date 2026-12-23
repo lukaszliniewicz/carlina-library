@@ -100,8 +100,32 @@ visibility_assert( true, 'a public field set by its number', '55' );
 bp_visibility_fixture_choose( VISIBILITY_OWNER, 'loggedin' );
 visibility_assert( false, 'a hidden field set by its number', '55' );
 
+// The site has no such field, by name or by number, so the WordPress biography is shown instead. Nothing hides it...
+foreach ( array( 'Missing', '99' ) as $missing ) {
+	foreach ( array( 'the public', 'a member' ) as $reader ) {
+		bp_visibility_fixture_reset( 'Biography', $readers[ $reader ] );
+		bp_visibility_fixture_choose( VISIBILITY_OWNER, 'adminsonly' );
+		bp_visibility_fixture_new_request();
+		visibility_assert( true, "no field {$missing}, read by {$reader}", $missing );
+	}
+	// ...unless BuddyPress's own biography field does: it edits the same text, under whatever name.
+	foreach ( $table as $level => $expected ) {
+		foreach ( array_keys( $readers ) as $index => $reader ) {
+			bp_visibility_fixture_reset( 'Biography', $readers[ $reader ] );
+			bp_visibility_fixture_add_wordpress_biography( 'Bio (required) ', $level );
+			bp_visibility_fixture_new_request();
+			visibility_assert( $expected[ $index ], "no field {$missing}, WordPress biography {$level} by default, read by {$reader}", $missing );
+			bp_visibility_fixture_choose( VISIBILITY_OWNER, 'public' === $level ? 'adminsonly' : 'public', 13 );
+			visibility_assert( 'public' !== $level || $index > 2, "no field {$missing}, WordPress biography {$level} by default and the other way by choice, read by {$reader}", $missing );
+		}
+	}
+	if ( 1 !== $GLOBALS['bp_visibility_fixture']['group_reads'] ) {
+		fwrite( STDERR, "FAIL: BuddyPress's biography field is looked up once per request\n" );
+		exit( 1 );
+	}
+}
+
 // What BuddyPress cannot answer stays hidden.
-visibility_assert( false, 'a field that does not exist', 'Missing' );
 bp_visibility_fixture_reset( 'Biography' );
 $GLOBALS['bp_visibility_fixture']['fields'][55]['default'] = '';
 visibility_assert( false, 'no level at all, public' );

@@ -21,6 +21,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Free_Library_Creator_Presentation_Adapter {
 	/**
+	 * ID of BuddyPress's own biography field once looked up, or 0 when there is none.
+	 *
+	 * @var int|null
+	 */
+	private static $wordpress_biography_field_id = null;
+
+	/**
 	 * Return whether the optional BuddyPress xProfile provider is usable.
 	 *
 	 * This check intentionally owns the legacy presence order. Callers use
@@ -40,6 +47,9 @@ final class Free_Library_Creator_Presentation_Adapter {
 
 	/**
 	 * Return whether a creator's configured profile field may be shown to the current reader.
+	 *
+	 * When the site has no such field, callers show the WordPress biography
+	 * instead, so the answer is about that text.
 	 *
 	 * @param mixed $user_id WordPress user ID of the profile owner.
 	 * @param mixed $field_name Configured xProfile field name or ID.
@@ -74,15 +84,26 @@ final class Free_Library_Creator_Presentation_Adapter {
 	 * public sees public fields only, whatever BuddyPress says: it reads viewer 0
 	 * as "whoever is signed in".
 	 *
+	 * A configured field that does not exist hides nothing by itself. The
+	 * WordPress biography shown in its place follows BuddyPress's biography
+	 * field, which edits the same text, and is public where there is none.
+	 *
 	 * @param int    $owner_id   WordPress user ID of the profile owner.
 	 * @param string $field_name Configured xProfile field name or ID.
 	 * @param int    $viewer_id  Current reader's user ID, or 0 for the public.
 	 * @return bool Whether the field may be shown.
 	 */
 	private static function host_shows_profile_field( $owner_id, $field_name, $viewer_id ) {
-		$field_id = (int) ( is_numeric( $field_name ) ? $field_name : xprofile_get_field_id_from_name( $field_name ) );
-		if ( $owner_id < 1 || $field_id < 1 ) {
+		if ( $owner_id < 1 ) {
 			return false;
+		}
+
+		$field_id = self::existing_field_id( $field_name );
+		if ( $field_id < 1 ) {
+			$field_id = self::wordpress_biography_field_id();
+			if ( $field_id < 1 ) {
+				return true;
+			}
 		}
 
 		$level = (string) xprofile_get_field_visibility_level( $field_id, $owner_id );
@@ -94,6 +115,50 @@ final class Free_Library_Creator_Presentation_Adapter {
 		$hidden_fields = array_map( 'intval', bp_xprofile_get_hidden_fields_for_user( $owner_id, $viewer_id ) );
 
 		return ! in_array( $level, $hidden_levels, true ) && ! in_array( $field_id, $hidden_fields, true );
+	}
+
+	/**
+	 * Return the ID of a profile field given by name or number.
+	 *
+	 * @param string $field_name xProfile field name or ID.
+	 * @return int Field ID, or 0 when the site has no such field.
+	 */
+	private static function existing_field_id( $field_name ) {
+		if ( ! is_numeric( $field_name ) ) {
+			return (int) xprofile_get_field_id_from_name( $field_name );
+		}
+
+		// BuddyPress answers a number it does not know with an empty field.
+		$field = xprofile_get_field( (int) $field_name, null, false );
+
+		return (int) ( $field->id ?? 0 );
+	}
+
+	/**
+	 * Return the ID of the profile field that edits the WordPress biography.
+	 *
+	 * @return int Field ID, or 0 when the site has no such field.
+	 */
+	private static function wordpress_biography_field_id() {
+		if ( null === self::$wordpress_biography_field_id ) {
+			$groups   = bp_xprofile_get_groups(
+				array(
+					'user_id'      => 0,
+					'fetch_fields' => true,
+				)
+			);
+			$field_id = 0;
+			foreach ( $groups as $group ) {
+				foreach ( $group->fields ?? array() as $field ) {
+					if ( 0 === $field_id && 'wp-biography' === $field->type ) {
+						$field_id = (int) $field->id;
+					}
+				}
+			}
+			self::$wordpress_biography_field_id = $field_id;
+		}
+
+		return self::$wordpress_biography_field_id;
 	}
 
 	/**

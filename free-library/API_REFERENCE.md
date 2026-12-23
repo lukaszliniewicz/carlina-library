@@ -1621,6 +1621,10 @@ show it to them. If BuddyPress cannot answer, the field stays hidden. A hidden
 biography is left out entirely, without falling back to the WordPress user
 description. An empty one that is visible keeps that fallback.
 
+If the profile has no field with the configured name or number, the WordPress
+description is shown. Where BuddyPress has its own "Biography" field, which edits
+that same text, the field's visibility decides who sees it.
+
 Filter `free_library_creator_profile_field_visible` receives the default
 decision, the owner's user ID, the field name and the reader's user ID (`0` for
 the public), and returns whether the field may be shown:
