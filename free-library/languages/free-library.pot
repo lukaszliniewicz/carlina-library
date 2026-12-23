@@ -697,8 +697,8 @@ msgstr ""
 #: src/components/reader/ReaderNote.tsx:297
 #: src/components/reader/ReaderNotesPanel.tsx:626
 #: src/components/reader/ReaderSelectionToolbar.tsx:275
-#: src/components/reader/ReaderView.tsx:1426
-#: src/components/reader/ReaderView.tsx:1679
+#: src/components/reader/ReaderView.tsx:1430
+#: src/components/reader/ReaderView.tsx:1683
 msgid "Note"
 msgstr ""
 
@@ -1633,7 +1633,7 @@ msgstr ""
 #: free-library/includes/free-library-public-fallback.php:230
 #: src/components/reader/ReaderEngineControls.tsx:57
 #: src/components/reader/ReaderEngineControls.tsx:221
-#: src/components/reader/ReaderView.tsx:1109
+#: src/components/reader/ReaderView.tsx:1113
 msgid "Previous page"
 msgstr ""
 
@@ -1641,7 +1641,7 @@ msgstr ""
 #: src/components/item-view/ItemOutline.tsx:96
 #: src/components/reader/ReaderEngineControls.tsx:61
 #: src/components/reader/ReaderEngineControls.tsx:229
-#: src/components/reader/ReaderView.tsx:1108
+#: src/components/reader/ReaderView.tsx:1112
 msgid "Next page"
 msgstr ""
 
@@ -2932,6 +2932,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:157
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:239
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:269
+#: free-library/includes/services/class-free-library-reading-sync.php:145
 msgid "Could not load reading progress."
 msgstr ""
 
@@ -7291,7 +7292,7 @@ msgstr ""
 #: src/components/my-library/WorkspaceSidebar.tsx:150
 #: src/components/my-library/WorkspaceSidebar.tsx:180
 #: src/components/Navigation.tsx:30
-#: src/components/reader/ReaderView.tsx:948
+#: src/components/reader/ReaderView.tsx:952
 #: src/components/ScrollToTop.tsx:74
 msgid "My Library"
 msgstr ""
@@ -7329,7 +7330,7 @@ msgstr ""
 #: src/components/manage/sources/ReviewList.tsx:381
 #: src/components/modals/ArticleSearchModal.tsx:98
 #: src/components/modals/BookSearchModal.tsx:165
-#: src/components/reader/ReaderView.tsx:1165
+#: src/components/reader/ReaderView.tsx:1169
 msgid "Search"
 msgstr ""
 
@@ -7373,7 +7374,7 @@ msgstr[1] ""
 #: src/components/manage/CataloguePresentation.tsx:114
 #: src/components/manage/CollectionManager.tsx:548
 #: src/components/manage/LibrarySettings.tsx:135
-#: src/components/reader/ReaderView.tsx:1524
+#: src/components/reader/ReaderView.tsx:1528
 #: src/components/translation/TranslationsAndEditionsPanel.tsx:28
 #: src/setup/AdoptionPanel.tsx:783
 msgid "Retry"
@@ -7471,7 +7472,7 @@ msgstr ""
 #: src/components/reader/ReaderContents.tsx:176
 #: src/components/reader/ReaderNotesPanel.tsx:577
 #: src/components/reader/ReaderSelectionToolbar.tsx:246
-#: src/components/reader/ReaderView.tsx:1436
+#: src/components/reader/ReaderView.tsx:1440
 msgid "Share"
 msgstr ""
 
@@ -9583,12 +9584,12 @@ msgid "Continue reading"
 msgstr ""
 
 #: src/components/item-view/ItemReadPanel.tsx:201
-#: src/components/reader/ReaderView.tsx:1012
+#: src/components/reader/ReaderView.tsx:1016
 msgid "Read the EPUB instead"
 msgstr ""
 
 #: src/components/item-view/ItemReadPanel.tsx:202
-#: src/components/reader/ReaderView.tsx:1011
+#: src/components/reader/ReaderView.tsx:1015
 msgid "Read the PDF instead"
 msgstr ""
 
@@ -9983,7 +9984,7 @@ msgid "Available parts"
 msgstr ""
 
 #: src/components/ItemView.tsx:270
-#: src/components/reader/ReaderView.tsx:1657
+#: src/components/reader/ReaderView.tsx:1661
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:53
 msgid "Contents"
 msgstr ""
@@ -14856,8 +14857,8 @@ msgstr ""
 
 #: src/components/modals/EditCollectionModal.tsx:182
 #: src/components/reader/ReaderDisplayPanel.tsx:388
-#: src/components/reader/ReaderView.tsx:1449
-#: src/components/reader/ReaderView.tsx:1690
+#: src/components/reader/ReaderView.tsx:1453
+#: src/components/reader/ReaderView.tsx:1694
 msgid "Display"
 msgstr ""
 
@@ -15906,7 +15907,7 @@ msgstr ""
 
 #: src/components/my-library/readingLabels.ts:14
 #: src/components/reader/readerAnnotationPresentation.ts:72
-#: src/components/reader/ReaderView.tsx:1180
+#: src/components/reader/ReaderView.tsx:1184
 msgid "Bookmark"
 msgstr ""
 
@@ -16962,29 +16963,29 @@ msgstr ""
 msgid "Page note"
 msgstr ""
 
-#: src/components/reader/readerAppPlace.ts:56
+#: src/components/reader/readerAppPlace.ts:58
 msgid "another device"
 msgstr ""
 
 #. translators: 1: name of a device or app, such as "Kobo". 2: page number.
-#: src/components/reader/readerAppPlace.ts:63
+#: src/components/reader/readerAppPlace.ts:65
 #, js-format
 msgid "On %1$s you stopped at page %2$s."
 msgstr ""
 
 #. translators: 1: name of a device or app, such as "Kobo". 2: chapter title.
-#: src/components/reader/readerAppPlace.ts:75
+#: src/components/reader/readerAppPlace.ts:77
 #, js-format
 msgid "On %1$s you stopped in “%2$s”."
 msgstr ""
 
 #. translators: 1: name of a device or app, such as "Kobo". 2: percentage, such as "43%".
-#: src/components/reader/readerAppPlace.ts:81
+#: src/components/reader/readerAppPlace.ts:83
 #, js-format
 msgid "On %1$s you stopped in another chapter, at %2$s."
 msgstr ""
 
-#: src/components/reader/readerAppPlace.ts:91
+#: src/components/reader/readerAppPlace.ts:93
 msgid "Go there"
 msgstr ""
 
@@ -17053,8 +17054,8 @@ msgstr ""
 
 #: src/components/reader/ReaderDisplayPanel.tsx:466
 #: src/components/reader/ReaderShortcutsDialog.tsx:35
-#: src/components/reader/ReaderView.tsx:1459
-#: src/components/reader/ReaderView.tsx:1464
+#: src/components/reader/ReaderView.tsx:1463
+#: src/components/reader/ReaderView.tsx:1468
 msgid "Full screen"
 msgstr ""
 
@@ -17190,15 +17191,15 @@ msgid "Languages and editions"
 msgstr ""
 
 #: src/components/reader/ReaderMoreMenu.tsx:274
-#: src/components/reader/ReaderView.tsx:1316
-#: src/components/reader/ReaderView.tsx:1317
-#: src/components/reader/ReaderView.tsx:1479
-#: src/components/reader/ReaderView.tsx:1480
+#: src/components/reader/ReaderView.tsx:1320
+#: src/components/reader/ReaderView.tsx:1321
+#: src/components/reader/ReaderView.tsx:1483
+#: src/components/reader/ReaderView.tsx:1484
 msgid "More"
 msgstr ""
 
 #: src/components/reader/ReaderMoreMenu.tsx:285
-#: src/components/reader/ReaderView.tsx:1432
+#: src/components/reader/ReaderView.tsx:1436
 msgid "Share this place"
 msgstr ""
 
@@ -17520,143 +17521,143 @@ msgstr ""
 msgid "p. %s"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:741
+#: src/components/reader/ReaderView.tsx:744
 msgid "Could not save reading progress. It will retry when you reconnect or continue reading."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:824
+#: src/components/reader/ReaderView.tsx:828
 msgid "Could not copy the citation."
 msgstr ""
 
 #. translators: %s: page number.
-#: src/components/reader/ReaderView.tsx:831
+#: src/components/reader/ReaderView.tsx:835
 #, js-format
 msgid "Citation copied with page %s and the book’s address"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:835
+#: src/components/reader/ReaderView.tsx:839
 msgid "Citation copied with the chapter and the book’s address"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:840
+#: src/components/reader/ReaderView.tsx:844
 msgid "Citation copied with the book’s address"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:841
+#: src/components/reader/ReaderView.tsx:845
 msgid "Citation copied"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:856
+#: src/components/reader/ReaderView.tsx:860
 #: src/index.tsx:189
 msgid "Loading reader..."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:861
+#: src/components/reader/ReaderView.tsx:865
 msgid "Reader data was not available."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:945
+#: src/components/reader/ReaderView.tsx:949
 msgid "Back to My Library"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:946
+#: src/components/reader/ReaderView.tsx:950
 msgid "Back to the book page"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:949
+#: src/components/reader/ReaderView.tsx:953
 msgid "Book page"
 msgstr ""
 
 #. translators: %s: another reading copy, such as "PDF · Deutsch".
-#: src/components/reader/ReaderView.tsx:1015
+#: src/components/reader/ReaderView.tsx:1019
 #, js-format
 msgid "Switch to %s"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1034
+#: src/components/reader/ReaderView.tsx:1038
 msgid "Bookmarks are available after course publication"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1036
+#: src/components/reader/ReaderView.tsx:1040
 msgid "Log in to save bookmarks"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1038
+#: src/components/reader/ReaderView.tsx:1042
 msgid "Remove this bookmark (B)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1039
+#: src/components/reader/ReaderView.tsx:1043
 msgid "Bookmark this place (B)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1041
+#: src/components/reader/ReaderView.tsx:1045
 msgid "Saved notes are available after course publication"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1043
+#: src/components/reader/ReaderView.tsx:1047
 msgid "Log in to save notes"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1044
+#: src/components/reader/ReaderView.tsx:1048
 msgid "Add a note here (N)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1130
-#: src/components/reader/ReaderView.tsx:1131
-#: src/components/reader/ReaderView.tsx:1141
+#: src/components/reader/ReaderView.tsx:1134
+#: src/components/reader/ReaderView.tsx:1135
+#: src/components/reader/ReaderView.tsx:1145
 msgid "Back to where you were"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1179
+#: src/components/reader/ReaderView.tsx:1183
 msgid "Bookmarked"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1226
+#: src/components/reader/ReaderView.tsx:1230
 msgid "Document reader"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1239
+#: src/components/reader/ReaderView.tsx:1243
 msgid "Course draft preview. Publish the course to make this version available to learners."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1250
+#: src/components/reader/ReaderView.tsx:1254
 msgid "Tap the centre to show or hide controls."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1353
+#: src/components/reader/ReaderView.tsx:1357
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:64
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:155
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:232
 msgid "Contents and notes"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1354
+#: src/components/reader/ReaderView.tsx:1358
 msgid "Contents and notes (S)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1367
+#: src/components/reader/ReaderView.tsx:1371
 msgid "Switch reading format"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1370
-#: src/components/reader/ReaderView.tsx:1380
+#: src/components/reader/ReaderView.tsx:1374
+#: src/components/reader/ReaderView.tsx:1384
 msgid "Reading format"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1445
+#: src/components/reader/ReaderView.tsx:1449
 msgid "Display: theme, page and text"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1458
-#: src/components/reader/ReaderView.tsx:1463
+#: src/components/reader/ReaderView.tsx:1462
+#: src/components/reader/ReaderView.tsx:1467
 msgid "Exit full screen"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1519
+#: src/components/reader/ReaderView.tsx:1523
 msgid "Could not load the book. Try again to refresh access."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1601
+#: src/components/reader/ReaderView.tsx:1605
 msgid "Reader controls"
 msgstr ""
 
