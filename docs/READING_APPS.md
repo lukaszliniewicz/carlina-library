@@ -31,10 +31,15 @@ The feed has the newest works, all titles by title, and search.
 Add an OPDS catalogue with the full address of your site followed by one of the
 paths above. For the first one, give the user name as well as the password.
 
-- **KOReader:** add it in the OPDS catalogue screen, with user name and password.
-- **Readest:** add it among the OPDS catalogues; it sends the password from the start.
-- **Librera:** add it as an OPDS catalogue; it sends the password when the site asks, which the first address does.
-- **Thorium:** add it as a catalogue feed; it signs in from the site's authentication document.
+- **KOReader:** tap the top of the screen, then the magnifying glass and **OPDS
+  catalog**. The menu at the top left has **Add catalog**.
+- **Readest:** the plus sign in the search bar, then **Online Library** and **Add
+  Catalog**. It accepts any certificate for a new catalogue: turn **Allow
+  Self-Signed Certificate** off when your site has a valid one.
+- **Librera** and **Thorium:** add the address among their catalogues.
+
+KOReader 2026.07.1 and Readest 0.12.26 were tried with this feed: both browse, page,
+search and download with the password.
 
 ## What a feed leaves out
 
