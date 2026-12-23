@@ -44,21 +44,36 @@ export const fileLabel = ({ format, size_bytes: bytes }: ProposalFile): string =
 
 type Credit = Pick<Proposal, 'authors' | 'contributors' | 'published' | 'language'>;
 
-/** The authors, or else the editors, the translators or whoever is named. */
-function people({ authors, contributors }: Credit): string {
-    if (authors.length) return listNames(authors);
-    const named = (role: string) =>
-        contributors.filter((person) => person.role === role).map((person) => person.name);
-    const editors = named('editor');
-    const translators = named('translator');
+/** What the people besides the authors did: the editors, the translators, and whoever else is named. */
+function contributions(contributors: Credit['contributors']): string[] {
+    const named = (has: (role: string) => boolean) =>
+        contributors.filter((person) => has(person.role)).map((person) => person.name);
+    const editors = named((role) => role === 'editor');
+    const translators = named((role) => role === 'translator');
+    const others = named((role) => role !== 'editor' && role !== 'translator');
+    const parts: string[] = [];
     if (editors.length)
         /* translators: %s: names of one or more editors. */
-        return sprintf(__('Edited by %s', 'free-library'), listNames(editors));
+        parts.push(sprintf(__('Edited by %s', 'free-library'), listNames(editors)));
     if (translators.length)
         /* translators: %s: names of one or more translators. */
-        return sprintf(__('Translated by %s', 'free-library'), listNames(translators));
-    return contributors.length ? listNames(contributors.map((person) => person.name)) : '';
+        parts.push(sprintf(__('Translated by %s', 'free-library'), listNames(translators)));
+    if (others.length)
+        /* translators: %s: names of one or more people who worked on a book. */
+        parts.push(sprintf(__('With %s', 'free-library'), listNames(others)));
+    return parts;
 }
+
+/** The authors, or else the editors, the translators or whoever is named. */
+const people = ({ authors, contributors }: Credit): string =>
+    authors.length ? listNames(authors) : (contributions(contributors)[0] ?? '');
+
+/** The people whom the credit line leaves out. */
+export const otherCredits = ({
+    authors,
+    contributors,
+}: Pick<Credit, 'authors' | 'contributors'>): string[] =>
+    contributions(contributors).slice(authors.length ? 0 : 1);
 
 /** Who, when and in which language, as far as it is known. */
 export function creditLine(row: Credit): string {

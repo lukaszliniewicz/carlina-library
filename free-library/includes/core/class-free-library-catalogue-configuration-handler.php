@@ -22,7 +22,8 @@ if ( ! class_exists( 'Free_Library_Catalogue_File', false ) ) {
 /**
  * Accepts exactly `{file, name, size_bytes, sha256, format, encoding, layout, records, left_out}`:
  * everything known about the import. `file` is the name under which the file
- * waits in the protected media root; `name` is only shown.
+ * waits in the protected media root; `name` is only shown. `layout` is null for
+ * a format whose records name their fields themselves.
  */
 final class Free_Library_Catalogue_Configuration_Handler implements Free_Library_Source_Configuration_Handler {
 	const SOURCE_TYPE    = 'catalogue_file';
@@ -76,7 +77,16 @@ final class Free_Library_Catalogue_Configuration_Handler implements Free_Library
 			&& in_array( $candidate['encoding'], Free_Library_Catalogue_File::ENCODINGS, true )
 			&& is_int( $candidate['records'] ) && $candidate['records'] > 0 && $candidate['records'] <= Free_Library_Catalogue_File::MAX_WORKS
 			&& is_int( $candidate['left_out'] ) && $candidate['left_out'] >= 0
-			&& is_array( $layout ) && self::keys( $layout, array( 'delimiter', 'fields', 'has_heading' ) )
+			&& ( 'csv' === $candidate['format'] ? self::valid_layout( $layout ) : null === $layout );
+	}
+
+	/**
+	 * Whether a value is the layout of a CSV file.
+	 *
+	 * @param mixed $layout Candidate.
+	 */
+	private static function valid_layout( $layout ): bool {
+		return is_array( $layout ) && self::keys( $layout, array( 'delimiter', 'fields', 'has_heading' ) )
 			&& in_array( $layout['delimiter'], Free_Library_Catalogue_CSV_Reader::DELIMITERS, true )
 			&& is_bool( $layout['has_heading'] )
 			&& Free_Library_Catalogue_File::valid_fields( $layout['fields'] );

@@ -11,9 +11,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 foreach (
 	array(
-		'Free_Library_Catalogue_Text'       => 'class-free-library-catalogue-text.php',
-		'Free_Library_Catalogue_CSV_Reader' => 'class-free-library-catalogue-csv-reader.php',
-		'Free_Library_Catalogue_Record'     => 'class-free-library-catalogue-record.php',
+		'Free_Library_Catalogue_Text'          => 'class-free-library-catalogue-text.php',
+		'Free_Library_Catalogue_CSV_Reader'    => 'class-free-library-catalogue-csv-reader.php',
+		'Free_Library_Catalogue_RIS_Reader'    => 'class-free-library-catalogue-ris-reader.php',
+		'Free_Library_Catalogue_BibTeX_Reader' => 'class-free-library-catalogue-bibtex-reader.php',
+		'Free_Library_Catalogue_Record'        => 'class-free-library-catalogue-record.php',
 	) as $free_library_class => $free_library_file
 ) {
 	if ( ! class_exists( $free_library_class, false ) ) {
@@ -29,8 +31,8 @@ final class Free_Library_Catalogue_File {
 	/** Largest file and most works. */
 	const MAX_BYTES = 10485760;
 	const MAX_WORKS = 20000;
-	/** Formats that are read. A further reader is added here and in layout() and raw(). */
-	const FORMATS = array( 'csv' );
+	/** Formats that are read. A further reader is added here and in format() and raw(). */
+	const FORMATS = array( 'csv', 'ris', 'bibtex' );
 	/** Encodings a person may choose. */
 	const ENCODINGS = array( 'utf-8', 'utf-16le', 'utf-16be', 'windows-1252', 'windows-1250', 'iso-8859-1' );
 	/** Works shown before a file is imported. */
@@ -42,6 +44,7 @@ final class Free_Library_Catalogue_File {
 	 * Say what the Library makes of a file with some choices. What is not chosen is guessed.
 	 *
 	 * Fields chosen for another number of columns, as after another separator, are guessed again.
+	 * The layout is null for a format whose records name their fields themselves.
 	 *
 	 * @param string              $bytes   Content of the file.
 	 * @param array<string,mixed> $choices Any of CHOICES.
@@ -59,14 +62,15 @@ final class Free_Library_Catalogue_File {
 		if ( null === $decoded ) {
 			return self::error( 'format_unknown' );
 		}
-		$layout = self::layout( $decoded['text'], $choices );
-		if ( null === $layout ) {
+		$format = self::format( $decoded['text'], $choices );
+		$layout = 'csv' === $format ? self::layout( $decoded['text'], $choices ) : null;
+		if ( 'csv' === $format && null === $layout ) {
 			return self::error( 'format_unknown' );
 		}
 		$records  = 0;
 		$left_out = 0;
 		$examples = array();
-		foreach ( self::cleaned( $decoded['text'], $layout ) as $work ) {
+		foreach ( self::cleaned( $decoded['text'], $format, $layout ) as $work ) {
 			if ( null === $work ) {
 				++$left_out;
 				continue;
@@ -83,7 +87,7 @@ final class Free_Library_Catalogue_File {
 		}
 		return array(
 			'state'    => 'ok',
-			'format'   => 'csv',
+			'format'   => $format,
 			'encoding' => $decoded['encoding'],
 			'layout'   => $layout,
 			'records'  => $records,
@@ -108,7 +112,7 @@ final class Free_Library_Catalogue_File {
 		if ( null === $decoded ) {
 			throw new RuntimeException( 'The catalogue file cannot be read in its encoding.' );
 		}
-		foreach ( self::cleaned( $decoded['text'], $configuration['layout'], $after ) as $work ) {
+		foreach ( self::cleaned( $decoded['text'], $configuration['format'], $configuration['layout'], $after ) as $work ) {
 			if ( null !== $work ) {
 				yield $work;
 			}
@@ -118,13 +122,14 @@ final class Free_Library_Catalogue_File {
 	/**
 	 * Every record of a file cleaned, or null for one without a title.
 	 *
-	 * @param string              $text   Decoded content.
-	 * @param array<string,mixed> $layout Layout with delimiter, has_heading and fields or columns.
-	 * @param int                 $after  Number of the last record to pass over.
+	 * @param string                   $text   Decoded content.
+	 * @param string                   $format One of FORMATS.
+	 * @param array<string,mixed>|null $layout Layout of a CSV file, with delimiter, has_heading and fields or columns.
+	 * @param int                      $after  Number of the last record to pass over.
 	 * @return Generator<int,array{number:int,fields:array<string,mixed>,item_type:string,needs_check:bool}|null>
 	 */
-	private static function cleaned( string $text, array $layout, int $after = 0 ): Generator {
-		foreach ( self::raw( $text, $layout ) as $raw ) {
+	private static function cleaned( string $text, string $format, ?array $layout, int $after = 0 ): Generator {
+		foreach ( self::raw( $text, $format, $layout ) as $raw ) {
 			if ( $raw['number'] <= $after ) {
 				continue;
 			}
@@ -136,12 +141,35 @@ final class Free_Library_Catalogue_File {
 	/**
 	 * The raw records of the reader of the file's format.
 	 *
-	 * @param string              $text   Decoded content.
-	 * @param array<string,mixed> $layout Layout.
+	 * @param string                   $text   Decoded content.
+	 * @param string                   $format One of FORMATS.
+	 * @param array<string,mixed>|null $layout Layout of a CSV file.
 	 * @return Generator<int,array<string,mixed>>
 	 */
-	private static function raw( string $text, array $layout ): Generator {
+	private static function raw( string $text, string $format, ?array $layout ): Generator {
+		if ( 'ris' === $format ) {
+			return Free_Library_Catalogue_RIS_Reader::read( $text );
+		}
+		if ( 'bibtex' === $format ) {
+			return Free_Library_Catalogue_BibTeX_Reader::read( $text );
+		}
 		return Free_Library_Catalogue_CSV_Reader::read( $text, $layout['delimiter'], $layout['has_heading'], $layout['fields'] ?? array_column( $layout['columns'], 'field' ) );
+	}
+
+	/**
+	 * What kind of file a text is. One that somebody described as a table is a table.
+	 *
+	 * @param string              $text    Decoded content.
+	 * @param array<string,mixed> $choices Valid choices.
+	 */
+	private static function format( string $text, array $choices ): string {
+		if ( isset( $choices['delimiter'] ) || isset( $choices['has_heading'] ) || isset( $choices['fields'] ) ) {
+			return 'csv';
+		}
+		if ( Free_Library_Catalogue_RIS_Reader::looks_like( $text ) ) {
+			return 'ris';
+		}
+		return Free_Library_Catalogue_BibTeX_Reader::looks_like( $text ) ? 'bibtex' : 'csv';
 	}
 
 	/**

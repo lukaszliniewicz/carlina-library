@@ -322,6 +322,22 @@ file_put_contents( $root . '/imports/' . $upload, "\x00\x01\x02\x00\x00" );
 check( 'fail' === $job()['outcome'], 'an unreadable file fails the job' );
 $source = $broken;
 
+// A format whose records name their fields needs no layout.
+$db->db->exec( 'DELETE FROM wp_free_library_source_proposals' );
+$registry->fake->sources = array();
+foreach ( array( 'ris' => "TY  - BOOK\nTI  - One\nAU  - Roe, Jane\nER  - \nTY  - BOOK\nTI  - Two\nER  - \n", 'bibtex' => "@book{one,\n title = {One},\n author = {Roe, Jane}\n}\n@book{two,\n title = {Two}\n}\n" ) as $format => $content ) {
+	$read = $service->upload( 1, $file( $content, 'refs' ) )['reading'];
+	check( $format === $read['format'] && null === $read['layout'] && 2 === $read['records'] && 'Jane Roe' === $read['examples'][0]['authors'][0]['name'], "{$format} is recognised" );
+	$source = $service->create( 1, $read['upload'], $format, array( 'encoding' => $read['encoding'] ) )['source_id'];
+	$row();
+	check( null === $registry->fake->sources[ $source ]['configuration']['layout'], "{$format} keeps no layout" );
+	check( 'complete' === $job()['outcome'] && 2 === $store->read_count( $source ), "{$format} is imported" );
+	$db->db->exec( 'DELETE FROM wp_free_library_source_proposals' );
+	$registry->fake->sources = array();
+}
+$read = $service->upload( 1, $file( books( 1 ) ) )['reading'];
+check( 'invalid_request' === $service->create( 1, $read['upload'], 'Table', array( 'encoding' => 'utf-8' ) )['code'], 'a table is imported as it was seen only' );
+
 // Asked again after it was read, an upload is still answered with its source.
 $db->db->exec( 'DELETE FROM wp_free_library_source_proposals' );
 $registry->fake->sources = array();

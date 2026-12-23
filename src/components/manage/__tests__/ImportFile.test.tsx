@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import SourcesManager from '../SourcesManager';
 import type { ImportField, Reading, Source, SourcesAnswer } from '../sources/sourcesClient';
 import { stateSentence } from '../sources/sourceWords';
+import { otherCredits } from '../sources/proposalWords';
 import { detailParts } from '../sources/WorkDetails';
 
 interface Call {
@@ -167,6 +168,34 @@ beforeEach(() => {
 afterEach(async () => {
     await act(async () => root.unmount());
     host.remove();
+});
+
+test('a RIS or BibTeX file has no columns to correct', async () => {
+    mockAnswer = ({ path }) => ({
+        data:
+            path === 'sources'
+                ? list()
+                : path === 'sources/imports'
+                  ? imported()
+                  : reading({
+                        name: 'library.ris',
+                        format: 'ris',
+                        layout: null,
+                        records: 2,
+                        left_out: 0,
+                    }),
+    });
+    await show();
+    await press('Import a list of books');
+    await choose('library.ris');
+    expect(host.textContent).toContain('Letters look wrong?');
+    expect(host.querySelectorAll('select')).toHaveLength(1);
+    await press('Send 2 works to the review');
+    expect(asked().at(-1)).toEqual({
+        method: 'POST',
+        path: 'sources/imports',
+        data: { upload: 'abc', label: 'library', encoding: 'utf-8' },
+    });
 });
 
 test('a choice that could not be tried is taken back', async () => {
@@ -433,4 +462,22 @@ test('the details of a work stand in one line, each only where it is known', () 
     ).toEqual(['Old Mill Classics, 4', 'Old Mill, York', 'Edition: 2nd', 'ISBN 9780000000002']);
     expect(detailParts({ series: null, series_index: '4' })).toEqual([]);
     expect(detailParts({ pages: 'xii, 310' })).toEqual(['Pages: xii, 310']);
+});
+
+test('people besides the author are named with what they did', () => {
+    const translator = { name: 'Jane Roe', role: 'translator' } as const;
+    const editor = { name: 'Ann Poe', role: 'editor' } as const;
+    const other = { name: 'Bo Doe', role: 'contributor' } as const;
+    expect(otherCredits({ authors: ['John Doe'], contributors: [translator, other] })).toEqual([
+        'Translated by Jane Roe',
+        'With Bo Doe',
+    ]);
+    // The credit line names the first of them when there is no author.
+    expect(otherCredits({ authors: [], contributors: [translator, editor] })).toEqual([
+        'Translated by Jane Roe',
+    ]);
+    expect(detailParts({ credits: ['Translated by Jane Roe'], isbn: '9780000000002' })).toEqual([
+        'Translated by Jane Roe',
+        'ISBN 9780000000002',
+    ]);
 });

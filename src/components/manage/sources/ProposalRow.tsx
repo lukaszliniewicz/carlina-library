@@ -3,7 +3,7 @@ import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import FauxCover from '../../FauxCover';
 import type { ItemRef, Proposal } from './proposalsClient';
-import { creditLine, fileLabel, listNames, remarks } from './proposalWords';
+import { creditLine, fileLabel, listNames, otherCredits, remarks } from './proposalWords';
 import { WorkDetails } from './WorkDetails';
 
 interface Props {
@@ -122,7 +122,10 @@ export function ProposalRow(props: Props) {
                 )}
                 {/* A scanned work shows its files, and of the rest only what its draft will be filed under. */}
                 <WorkDetails
-                    work={row.imported ? { ...row, isbn: null, doi: null } : { tags: row.tags }}
+                    work={{
+                        ...(row.imported ? { ...row, isbn: null, doi: null } : { tags: row.tags }),
+                        credits: otherCredits(row),
+                    }}
                 />
                 {notes.map(({ key, line }) => (
                     <p key={key} className="m-0 mt-0.5 break-words fl-text-text">
