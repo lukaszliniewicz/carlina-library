@@ -1866,7 +1866,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:658
 #: free-library/includes/rest-api/class-free-library-rest-settings-controller.php:90
 #: free-library/includes/rest-api/class-free-library-rest-setup-controller.php:316
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:590
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:666
 #: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:141
 #: free-library/includes/rest-api/trait-free-library-rest-source-items.php:32
 #: free-library/includes/services/class-free-library-highlight-service.php:572
@@ -3135,7 +3135,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:330
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:719
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:877
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:897
 msgid "The sources could not be read or changed just now. Try again in a moment; if it goes on, check the server’s error log."
 msgstr ""
 
@@ -3146,7 +3146,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:335
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:770
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1002
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1022
 msgid "The source tables are not ready. Set up sources first."
 msgstr ""
 
@@ -3167,8 +3167,8 @@ msgid "This is too much text for one work. Shorten it."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:739
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:593
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:937
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:669
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:957
 #: free-library/includes/rest-api/trait-free-library-rest-source-items.php:35
 msgid "You do not have permission to manage sources."
 msgstr ""
@@ -3201,125 +3201,125 @@ msgstr ""
 msgid "This is saved, but the list could not be read again. Reload the page."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:610
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:686
 msgid "Only an administrator may add or connect sources."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:882
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:902
 msgid "The import could not be started as sent. Give it a name, and if that does not help, upload the file again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:883
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:903
 msgid "The request is incomplete or malformed. Choose a folder and give it a name."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:887
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:907
 msgid "Confirm that the source tables should be created."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:892
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:912
 msgid "The name cannot be used. Give a shorter, plain one."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:897
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:917
 msgid "No file arrived. Choose it again; if that does not help, it may be larger than this server accepts."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:901
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:921
 msgid "The file is larger than 10 MB, or than this server accepts. Split it into smaller files."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:905
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:925
 msgid "The file could not be stored or read on the server. Try again; if it goes on, check the server’s error log."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:909
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:929
 msgid "The Library has no private folder to keep the file in while it reads it. Set FREE_LIBRARY_PRIVATE_MEDIA_DIR in wp-config.php to a folder outside the website that PHP can write to."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:913
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:933
 msgid "This is a spreadsheet file. Save it as CSV and upload that."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:917
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:937
 msgid "The file could not be read as a list of books. Upload a CSV file that has at least one row."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:921
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:941
 msgid "No record has a title. Choose the column with the titles."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:925
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:945
 msgid "The file has more than 20,000 works. Split it into smaller files."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:929
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:949
 msgid "The file is no longer on the server. Upload it again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:933
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:953
 msgid "Works of this import are in the Library. Take them back first."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:941
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:961
 msgid "This source no longer exists. Reload the page."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:945
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:965
 msgid "This root is not configured. Reload the page and choose another."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:949
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:969
 msgid "No source roots are configured. Define CARLINA_LIBRARY_SOURCE_ROOTS in wp-config.php first."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:953
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:973
 msgid "The library may not use this root. Correct it in wp-config.php."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:957
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:977
 msgid "The folder is not reachable. Check that it exists, that the disk is mounted and that the server may read it."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:961
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:981
 msgid "This folder holds Nextcloud’s own data, which can only be read through Nextcloud. Choose another folder."
 msgstr ""
 
 #. translators: %s: name of the source that is in the way.
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:966
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:986
 #, php-format
 msgid "This folder overlaps the source “%s”. Choose a folder outside it."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:970
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:990
 msgid "This source is paused. Resume it first."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:975
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:995
 msgid "This source is not set up in a way that allows this. Reload the page; if it stays, add the folder again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:979
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:999
 msgid "Another change to the sources is under way. Try again in a moment."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:983
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1003
 msgid "This source is being scanned. Wait for the scan to finish."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:987
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1007
 msgid "The source has been scanned since. Reload the page and look again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:991
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1011
 msgid "The scan is still running. Cancel it again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:998
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1018
 msgid "The source changed in the meantime. Reload the page and try again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1005
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1025
 msgid "The source tables could not be set up. Run “wp free-library source-schema preflight” on the server to see why."
 msgstr ""
 
