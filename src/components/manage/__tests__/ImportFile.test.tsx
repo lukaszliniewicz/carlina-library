@@ -169,6 +169,34 @@ afterEach(async () => {
     host.remove();
 });
 
+test('a RIS or BibTeX file has no columns to correct', async () => {
+    mockAnswer = ({ path }) => ({
+        data:
+            path === 'sources'
+                ? list()
+                : path === 'sources/imports'
+                  ? imported()
+                  : reading({
+                        name: 'library.ris',
+                        format: 'ris',
+                        layout: null,
+                        records: 2,
+                        left_out: 0,
+                    }),
+    });
+    await show();
+    await press('Import a list of books');
+    await choose('library.ris');
+    expect(host.textContent).toContain('Letters look wrong?');
+    expect(host.querySelectorAll('select')).toHaveLength(1);
+    await press('Send 2 works to the review');
+    expect(asked().at(-1)).toEqual({
+        method: 'POST',
+        path: 'sources/imports',
+        data: { upload: 'abc', label: 'library', encoding: 'utf-8' },
+    });
+});
+
 test('columns of no use are folded away, and stay where they are when one is corrected', async () => {
     const more = ['Rating', 'Shelf', 'Read', 'Condition'].map((heading) => ({
         heading,

@@ -324,12 +324,14 @@ what the file does not say. See [external services](docs/EXTERNAL_SERVICES.md).
 
 ### Catalogue files (experimental)
 
-A list of books kept elsewhere (a CSV export of Calibre, Goodreads,
-LibraryThing, StoryGraph or a spreadsheet) can be imported on the Sources tab.
+A list of books kept elsewhere can be imported on the Sources tab: a CSV export
+of Calibre, Goodreads, LibraryThing, StoryGraph or a spreadsheet, or a RIS or
+BibTeX file of a reference manager such as Zotero, EndNote, Mendeley or JabRef.
 It needs the import tables only; no folder or key in `wp-config.php`. An
 administrator uploads the file, sees what the Library makes of it (encoding,
 separator, heading row, what each column is, and the first works) and may
-correct that before importing. A spreadsheet has to be saved as CSV first. A
+correct that before importing. In a RIS or BibTeX file the fields have names, so
+only the encoding can be corrected. A spreadsheet has to be saved as CSV first. A
 file may be up to 10 MB, or what the server accepts if that is less, with up to
 20,000 works; records without a title are left out and counted. Ratings, notes,
 reading status and other personal columns are not read.

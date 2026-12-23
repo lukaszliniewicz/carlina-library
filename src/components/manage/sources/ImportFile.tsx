@@ -143,7 +143,7 @@ export function ImportFile({ client, onCancel, onImported }: Props) {
                 </h2>
                 <p className="m-0 mt-2 text-sm fl-text-muted">
                     {__(
-                        'Choose a CSV file: from a spreadsheet, or as LibraryThing, Goodreads, StoryGraph and Calibre export it. You see what the Library makes of it before anything is added.',
+                        'Choose a CSV file, as a spreadsheet, LibraryThing, Goodreads, StoryGraph or Calibre export it, or a RIS or BibTeX file from Zotero, EndNote, Mendeley or JabRef. You see what the Library makes of it before anything is added.',
                         'free-library',
                     )}
                 </p>
@@ -156,7 +156,7 @@ export function ImportFile({ client, onCancel, onImported }: Props) {
                 <input
                     id="fl-import-file"
                     type="file"
-                    accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values"
+                    accept=".csv,.tsv,.txt,.ris,.bib,text/csv,text/tab-separated-values"
                     aria-describedby="fl-import-hint"
                     disabled={busy !== null}
                     className={`${fieldClass} mt-1 block w-full max-w-md`}
@@ -207,10 +207,12 @@ export function ImportFile({ client, onCancel, onImported }: Props) {
                           ),
                           count(records),
                       )
-                    : __(
-                          'No work found. Choose the column that holds the titles.',
-                          'free-library',
-                      )}{' '}
+                    : layout
+                      ? __(
+                            'No work found. Choose the column that holds the titles.',
+                            'free-library',
+                        )
+                      : __('No work found: no entry has a title.', 'free-library')}{' '}
                 {records > 0 && leftOut > 0 && leftOutSentence(leftOut)}
             </p>
             {before && (
@@ -270,7 +272,9 @@ export function ImportFile({ client, onCancel, onImported }: Props) {
 
                     <details className="mt-4 text-sm">
                         <summary className="cursor-pointer font-bold fl-text-link">
-                            {__('Letters or columns look wrong?', 'free-library')}
+                            {layout
+                                ? __('Letters or columns look wrong?', 'free-library')
+                                : __('Letters look wrong?', 'free-library')}
                         </summary>
                         <div className="mt-3 flex flex-wrap gap-4">
                             <div className="flex-1 basis-56">

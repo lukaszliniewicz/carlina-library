@@ -153,11 +153,11 @@ final class Free_Library_Catalogue_Import_Service {
 	 * @param int                 $actor   Acting user.
 	 * @param string              $upload  Upload.
 	 * @param string              $label   Display label.
-	 * @param array<string,mixed> $choices All four choices, as the last reading had them.
+	 * @param array<string,mixed> $choices The choices as the last reading had them: all four for a CSV file, the encoding for others.
 	 * @return array<string,mixed> `source_id`.
 	 */
 	public function create( int $actor, string $upload, string $label, array $choices ): array {
-		if ( '' === trim( $label ) || trim( $label ) !== $label || count( array_filter( $choices, static fn( $choice ): bool => null !== $choice ) ) !== count( Free_Library_Catalogue_File::CHOICES ) || ! Free_Library_Catalogue_File::valid_choices( $choices ) ) {
+		if ( '' === trim( $label ) || trim( $label ) !== $label || ! isset( $choices['encoding'] ) || ! Free_Library_Catalogue_File::valid_choices( $choices ) ) {
 			return self::error( 'invalid_request' );
 		}
 		if ( ! $this->may( $actor ) ) {
@@ -331,10 +331,19 @@ final class Free_Library_Catalogue_Import_Service {
 		if ( 'ok' !== $read['state'] ) {
 			return $read;
 		}
-		$fields = array_column( $read['layout']['columns'], 'field' );
-		// What is imported is what was seen.
-		if ( $fields !== $choices['fields'] ) {
-			return self::error( 'invalid_request' );
+		$layout = null;
+		if ( null !== $read['layout'] ) {
+			$layout = array(
+				'delimiter'   => $read['layout']['delimiter'],
+				'has_heading' => $read['layout']['has_heading'],
+				'fields'      => array_column( $read['layout']['columns'], 'field' ),
+			);
+			// What is imported is what was seen.
+			foreach ( $layout as $choice => $value ) {
+				if ( ( $choices[ $choice ] ?? null ) !== $value ) {
+					return self::error( 'invalid_request' );
+				}
+			}
 		}
 		if ( 0 === $read['records'] ) {
 			return self::error( 'no_works' );
@@ -346,11 +355,7 @@ final class Free_Library_Catalogue_Import_Service {
 			'sha256'     => $note['sha256'],
 			'format'     => $read['format'],
 			'encoding'   => $read['encoding'],
-			'layout'     => array(
-				'delimiter'   => $read['layout']['delimiter'],
-				'has_heading' => $read['layout']['has_heading'],
-				'fields'      => $fields,
-			),
+			'layout'     => $layout,
 			'records'    => $read['records'],
 			'left_out'   => $read['left_out'],
 		);

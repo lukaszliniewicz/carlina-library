@@ -21,7 +21,8 @@ the background and takes them back.
    item. No table changes. Such a proposal belongs to no scan: both of its scan ids are 0.
 2. **Shown before it is read.** The upload answers with what the Library made of the file: its encoding and separator, each
    column with the field it was taken for and a few of its cells, the number of works, and the first works as they would
-   arrive. The person corrects the guesses and sees the result before anything is written. Only then is a source made.
+   arrive. The person corrects the guesses and sees the result before anything is written. Only then is a source made. RIS and
+   BibTeX name their fields themselves: such a file has no columns to correct.
 3. **Read in the background, resumable.** `source_import` is a durable job kind. A batch is matched outside the transaction
    and written in one. One record with a title gives one proposal, in the order of the file, so the number of proposals says where
    to go on, also after a crash, and is the progress the screen shows. The source row is locked and the number checked
