@@ -132,6 +132,7 @@ parameters:
 		- ../../free-library/includes/services/class-free-library-opds-feed.php
 		- ../../free-library/includes/services/class-free-library-opds-groups.php
 		- ../../free-library/includes/services/class-free-library-opds.php
+		- ../../free-library/includes/services/class-free-library-reading-sync.php
 		- ../../free-library/includes/services/class-free-library-item-type-proof.php
 		- ../../free-library/includes/services/class-free-library-lms-caption-provider.php
 		- ../../free-library/includes/services/class-free-library-lms-caption-webvtt.php
@@ -407,6 +408,8 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-membership-adapter.php
 		- ../../free-library/includes/core/class-free-library-app-connection-store.php
 		- ../../free-library/includes/core/class-free-library-app-access.php
+		- ../../free-library/includes/core/class-free-library-document-fingerprints.php
+		- ../../free-library/includes/core/class-free-library-app-positions.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php
 		- ../../free-library/includes/core/class-free-library-comment-events-adapter.php
 		- ../../free-library/includes/core/class-free-library-creator-presentation-adapter.php

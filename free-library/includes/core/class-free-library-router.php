@@ -177,6 +177,7 @@ class Free_Library_Router {
 			$page_slug = get_post_field( 'post_name', $page_id );
 			if ( $page_slug ) {
 				add_rewrite_rule( self::opds_rule( $page_slug ), 'index.php?' . FREE_LIBRARY_PREFIX . '_opds=$matches[1]', 'top' );
+				add_rewrite_rule( self::sync_rule( $page_slug ), 'index.php?' . FREE_LIBRARY_PREFIX . '_sync=$matches[1]', 'top' );
 				add_rewrite_rule( '^' . $page_slug . '/item/([^/]+)/?$', 'index.php?page_id=' . $page_id . '&' . FREE_LIBRARY_PREFIX . '_item_slug=$matches[1]', 'top' );
 				add_rewrite_rule( '^' . $page_slug . '/edit-item/([^/]+)/?$', 'index.php?page_id=' . $page_id . '&' . FREE_LIBRARY_PREFIX . '_view=edit-item', 'top' );
 				add_rewrite_rule( '^' . $page_slug . '/add-item/?$', 'index.php?page_id=' . $page_id . '&' . FREE_LIBRARY_PREFIX . '_view=add-item', 'top' );
@@ -200,19 +201,38 @@ class Free_Library_Router {
 	}
 
 	/**
-	 * Address of the reading-app feed. Built from the page's slug, as the rewrite
-	 * rules are, so it also holds for a catalogue page below another page.
+	 * Address of the reading-app feed.
 	 *
 	 * @return string|null Null without a published catalogue page or pretty permalinks.
 	 */
 	public static function opds_url(): ?string {
+		return self::app_url( 'opds' );
+	}
+
+	/**
+	 * Address of reading-position sync.
+	 *
+	 * @return string|null As opds_url().
+	 */
+	public static function sync_url(): ?string {
+		return self::app_url( 'sync' );
+	}
+
+	/**
+	 * An address for reading apps below the catalogue page. Built from the page's
+	 * slug, as the rewrite rules are, so it also holds for a catalogue page below
+	 * another page.
+	 *
+	 * @param string $tree Path below the page.
+	 */
+	private static function app_url( string $tree ): ?string {
 		$page_id = (int) get_option( 'free_library_page_id', 0 );
 		$page    = $page_id > 0 ? get_post( $page_id ) : null;
 		if ( ! $page || 'publish' !== $page->post_status || '' === $page->post_name || '' === (string) get_option( 'permalink_structure' ) ) {
 			return null;
 		}
 		// Sites without URL rewriting have `index.php/` in front of every path.
-		return home_url( '/' . ( $GLOBALS['wp_rewrite']->root ?? '' ) . $page->post_name . '/opds/' );
+		return home_url( '/' . ( $GLOBALS['wp_rewrite']->root ?? '' ) . $page->post_name . '/' . $tree . '/' );
 	}
 
 	/**
@@ -223,6 +243,16 @@ class Free_Library_Router {
 	 */
 	public static function opds_rule( string $page_slug ): string {
 		return '^' . $page_slug . '/opds(?:/(.*))?$';
+	}
+
+	/**
+	 * The rewrite rule for reading-position sync below the catalogue page.
+	 *
+	 * @param string $page_slug Catalogue page slug.
+	 * @return string
+	 */
+	public static function sync_rule( string $page_slug ): string {
+		return '^' . $page_slug . '/sync(?:/(.*))?$';
 	}
 
 	/**
@@ -349,6 +379,7 @@ class Free_Library_Router {
 	public function add_query_vars( $vars ) {
 		$vars[] = FREE_LIBRARY_PREFIX . '_item_slug';
 		$vars[] = FREE_LIBRARY_PREFIX . '_opds';
+		$vars[] = FREE_LIBRARY_PREFIX . '_sync';
 		$vars[] = FREE_LIBRARY_PREFIX . '_author_slug';
 		$vars[] = FREE_LIBRARY_PREFIX . '_collection_slug';
 		$vars[] = FREE_LIBRARY_PREFIX . '_view';

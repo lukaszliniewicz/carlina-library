@@ -1,8 +1,10 @@
 # Reading apps
 
 The catalogue can be browsed and downloaded from reading apps such as KOReader,
-Readest, Librera and Thorium, over OPDS 1.2. The decisions behind it are in
-[ADR-0192](adr/0192-reading-apps.md).
+Readest, Librera and Thorium, over OPDS 1.2, and KOReader and Readest can keep
+your place in a book. The decisions behind it are in
+[ADR-0192](adr/0192-reading-apps.md) and
+[ADR-0193](adr/0193-reading-position-sync.md).
 
 ## Switching it on
 
@@ -59,6 +61,44 @@ paths above. For the first one, give the user name as well as the password.
 
 KOReader 2026.07.1 and Readest 0.12.26 were tried with this feed: both browse, page,
 search and download with the password.
+
+## Keeping your place
+
+The address is the catalogue page's followed by `/sync`, for example
+`https://your-site.example/library/sync`. Sign in with your user name or email
+and an app password. Accounts cannot be made from the app.
+
+- **KOReader:** open a book, then **Progress sync** in the tools menu. Set the
+  **Custom sync server** to the address and choose **Login**, not Register. Leave
+  **Document matching method** at **Binary**: by file name, the Library cannot
+  tell which of its books you mean. Tick **Automatically keep documents in sync**,
+  or send and fetch your place from the same menu.
+- **Readest:** open a book and its **Settings**, then **Integrations** and
+  **KOReader** under **Reading Sync**. Replace the server address there. When the
+  places differ it asks which one to keep.
+
+Both were tried in the versions above, with each other and with the website's
+reader. Readest sent nothing for one small test book, whose chapters are a single
+page each.
+
+Between two apps your place is passed on exactly, also for books that are not in
+the Library. Up to 5,000 books are kept for each person, the oldest going first.
+
+The Library knows its EPUB and PDF files by their content, which it works out
+after a file has been downloaded or read, and otherwise in the background. Of a
+linked file it reads only a few small parts from the source; one that has changed
+since it was added is first compared as a whole, as for a download. A source that
+cannot be reached is tried again later. A server that does not answer byte ranges
+is left out, as its files cannot be downloaded from the Library either.
+
+- In the website's reader, the place from your app is offered when it is the
+  later one: the page of a PDF, the start of the chapter of an EPUB.
+- To an app, the Library sends a PDF's page, and for an EPUB a chapter only when
+  it lies after the one the app has reached.
+
+Writing notes into a PDF on the device changes the file, which is then treated as
+another book. Only you see your places in the Library; they are in your personal
+data export and are removed with your account.
 
 ## What a feed leaves out
 

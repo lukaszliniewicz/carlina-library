@@ -148,10 +148,10 @@ final class Free_Library_REST_Reading_Apps_Controller extends WP_REST_Controller
 	}
 
 	/**
-	 * Where the catalogue feed lives. Plain permalinks and a missing catalogue
+	 * Where the catalogue feed and position sync live. Plain permalinks and a missing catalogue
 	 * page leave a site without such addresses.
 	 *
-	 * @return array{catalogue:string|null,public:string|null}
+	 * @return array{catalogue:string|null,public:string|null,position:string|null}
 	 */
 	private static function addresses(): array {
 		$catalogue = Free_Library_Router::opds_url();
@@ -159,6 +159,7 @@ final class Free_Library_REST_Reading_Apps_Controller extends WP_REST_Controller
 		return array(
 			'catalogue' => $catalogue,
 			'public'    => null !== $catalogue && 'public' === get_option( 'free_library_catalogue_visibility', 'public' ) ? $catalogue . 'public/' : null,
+			'position'  => Free_Library_Router::sync_url(),
 		);
 	}
 

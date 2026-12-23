@@ -157,12 +157,21 @@ class Free_Library_REST_Reading_Controller {
 			return $this->reading_workspace_database_error( __( 'Could not load reading progress.', 'free-library' ) );
 		}
 
+		// The place a reading app holds, when it is the later one (ADR-0193).
+		$app_position = class_exists( 'Free_Library_App_Positions' )
+			? Free_Library_App_Positions::for_reader( $user_id, (int) $context['item_id'], (int) $context['version_id'], $row ? $row : null )
+			: null;
+
 		if ( ! $row ) {
+			// A client that asks can be told of an app's place where the Library has none.
+			if ( null !== $app_position && ! empty( $params['with_app_position'] ) ) {
+				return $this->private_response( new WP_REST_Response( array( 'app_position' => $app_position ), 200 ) );
+			}
 			// No saved place. WordPress sends an empty body for null data, which clients cannot parse
 			// as JSON, so say "nothing" with 204; api-fetch reads that as null.
 			return $this->private_response( new WP_REST_Response( null, 204 ) );
 		}
-		return $this->private_response( new WP_REST_Response( $this->format_progress( $row ), 200 ) );
+		return $this->private_response( new WP_REST_Response( $this->format_progress( $row ) + array( 'app_position' => $app_position ), 200 ) );
 	}
 
 	/** Lists the current user's reading progress records.

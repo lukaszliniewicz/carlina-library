@@ -23,7 +23,11 @@ const page = (more: Record<string, unknown> = {}) => ({
     apps: [kobo],
     user_name: 'anna',
     limit: 20,
-    addresses: { catalogue: 'https://library.test/library/opds/', public: null },
+    addresses: {
+        catalogue: 'https://library.test/library/opds/',
+        public: null,
+        position: 'https://library.test/library/sync/',
+    },
     encrypted: true,
     available: true,
     ...more,
@@ -100,7 +104,7 @@ test('a new app gets its three entries once, and the password is copied without 
     await press('Done');
     expect(host.textContent).not.toContain('abcd');
     expect(host.ownerDocument.activeElement).toBe(button('Connect an app'));
-    expect(host.querySelectorAll('li')).toHaveLength(2);
+    expect(host.querySelectorAll('[aria-label^="Disconnect: "]')).toHaveLength(2);
 });
 
 test('disconnecting asks first and then takes the app off the list', async () => {
@@ -159,14 +163,29 @@ test('the public address shows only where there is one', async () => {
             addresses: {
                 catalogue: 'https://library.test/library/opds/',
                 public: 'https://library.test/library/opds/public/',
+                position: 'https://library.test/library/sync/',
             },
         }),
     );
     expect(host.textContent).toContain('https://library.test/library/opds/public/');
 });
 
+test('the address for keeping a place shows once an app is connected', async () => {
+    await open();
+    expect(host.textContent).toContain('https://library.test/library/sync/');
+    await act(async () => root.unmount());
+    await open(page({ apps: [] }));
+    expect(host.textContent).not.toContain('https://library.test/library/sync/');
+});
+
 test('a site without such addresses says so and offers no connection', async () => {
-    await open(page({ apps: [], available: false, addresses: { catalogue: null, public: null } }));
+    await open(
+        page({
+            apps: [],
+            available: false,
+            addresses: { catalogue: null, public: null, position: null },
+        }),
+    );
     expect(host.textContent).toContain('no address that apps can use');
     expect(() => button('Connect an app')).toThrow();
 });

@@ -283,3 +283,4 @@ decision changes.
 - [ADR-0190: A guided setup](0190-guided-setup.md): seven questions whose answers are applied through the existing setup stages one by one, with one undo for all of them; what it cannot answer goes to the advanced setup.
 - [ADR-0191: Timed scans](0191-timed-scans.md): one recurring WP-Cron event per source, daily or weekly, is the setting; it does what "Scan now" does, and uninstalling removes it.
 - [ADR-0192: Reading apps](0192-reading-apps.md): off until an administrator turns it on, one password per app that opens only the catalogue feed, its files and the reading position, two addresses, OPDS 1.2, and the site's own rules for what a person sees.
+- [ADR-0193: The reading position, kept in step with reading apps](0193-reading-position-sync.md): KOReader's sync protocol under the catalogue page, places stored as each app sent them, books recognised by content, and an offer in the reader instead of a jump.

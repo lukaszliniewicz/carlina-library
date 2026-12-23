@@ -123,6 +123,41 @@ class Free_Library_REST_Downloads_Controller {
 	}
 
 	/**
+	 * The plain content of an encrypted file the Library holds, within the same
+	 * bound as a download. Checks no rights and sends nothing: for recognising
+	 * the file, never for handing it out.
+	 *
+	 * @param object $version Version row.
+	 * @return string|WP_Error
+	 */
+	public function decrypted_document( $version ) {
+		$maximum = $this->get_max_buffered_download_bytes();
+		if ( 'google_drive' === $version->source_type ) {
+			$api     = Free_Library_Google_Drive_API::instance();
+			$details = $api->is_authorized() ? $api->get_file_details( $version->source_value, 'size' ) : null;
+			$size    = is_object( $details ) && method_exists( $details, 'getSize' ) ? (int) $details->getSize() : 0;
+			if ( $size < 1 || $size > $maximum ) {
+				return new WP_Error( 'file_not_readable', __( 'File is not readable.', 'free-library' ) );
+			}
+			$stream = $this->validate_encrypted_drive_stream_response( $api->open_file_stream( $version->source_value ), $size );
+			if ( is_wp_error( $stream ) ) {
+				return $stream;
+			}
+			$encrypted = $this->read_encrypted_download_stream( $stream, $maximum, $size, true );
+		} else {
+			$path = 'media_library_id' === $version->source_type
+				? get_attached_file( (int) $version->source_value )
+				: ( new Free_Library_Local_Storage( false ) )->get_path( $version->source_value );
+			$size = $path && is_readable( $path ) ? filesize( $path ) : false;
+			if ( false === $size || $size > $maximum ) {
+				return new WP_Error( 'file_not_readable', __( 'File is not readable.', 'free-library' ) );
+			}
+			$encrypted = $this->read_encrypted_download_path( $path, $maximum );
+		}
+		return is_wp_error( $encrypted ) ? $encrypted : free_library_decrypt( $encrypted );
+	}
+
+	/**
 	 * Resolve and stream a requested item, version or retained translation.
 	 *
 	 * @param WP_REST_Request $request Native download request.
@@ -141,6 +176,10 @@ class Free_Library_REST_Downloads_Controller {
 			$filename = 'download';
 		}
 		$content_type = $this->get_version_content_type( $version, $filename );
+		// Recognised for reading apps only once the file has gone out.
+		if ( class_exists( 'Free_Library_Document_Fingerprints' ) ) {
+			Free_Library_Document_Fingerprints::after_delivery( (int) ( $version->id ?? 0 ) );
+		}
 
 		if ( 'local_file' === $version->source_type ) {
 			$storage = new Free_Library_Local_Storage( false );

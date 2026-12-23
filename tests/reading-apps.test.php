@@ -311,7 +311,7 @@ check( array( 'apps', 'user_name', 'limit', 'addresses', 'encrypted', 'available
 check( array( 'id', 'name', 'created_at', 'last_used_at', 'last_used_for' ) === array_keys( $list->data['apps'][0] ) && 1 === count( $list->data['apps'] ), 'a person sees their own apps, without any secret' );
 check( 1 === preg_match( '/\A\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ\z/', $list->data['apps'][0]['created_at'] ), 'times are ISO 8601 in UTC' );
 check( 'Reader' === $list->data['user_name'] && 20 === $list->data['limit'] && $list->data['available'] && $list->data['encrypted'], 'the list says what to type' );
-check( array( 'catalogue' => 'https://library.example.test/catalogue/opds/', 'public' => 'https://library.example.test/catalogue/opds/public/' ) === $list->data['addresses'], 'both addresses use the catalogue page\'s slug, as the rewrite rules do' );
+check( array( 'catalogue' => 'https://library.example.test/catalogue/opds/', 'public' => 'https://library.example.test/catalogue/opds/public/', 'position' => 'https://library.example.test/catalogue/sync/' ) === $list->data['addresses'], 'the addresses use the catalogue page\'s slug, as the rewrite rules do' );
 $GLOBALS['wp_rewrite'] = (object) array( 'root' => 'index.php/' );
 check( 'https://library.example.test/index.php/catalogue/opds/' === Free_Library_Router::opds_url(), 'a site without URL rewriting keeps index.php in the address' );
 unset( $GLOBALS['wp_rewrite'] );
@@ -324,7 +324,7 @@ foreach ( array( 'permalink_structure' => '', 'free_library_page_id' => 0 ) as $
 	$kept                        = $GLOBALS['options'][ $name ];
 	$GLOBALS['options'][ $name ] = $value;
 	$unavailable                 = $controller->get_apps()->data;
-	check( false === $unavailable['available'] && array( 'catalogue' => null, 'public' => null ) === $unavailable['addresses'], "no addresses without {$name}" );
+	check( false === $unavailable['available'] && array( 'catalogue' => null, 'public' => null, 'position' => null ) === $unavailable['addresses'], "no addresses without {$name}" );
 	$GLOBALS['options'][ $name ] = $kept;
 }
 

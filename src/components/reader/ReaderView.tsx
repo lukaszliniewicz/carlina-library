@@ -88,6 +88,7 @@ import { ReaderToast } from '../ui/ReaderToast';
 import { ReaderShortcutsDialog } from './ReaderShortcutsDialog';
 import { readerChapterFor, readerPlaceDetail } from './readerPlace';
 import { isReaderLocationMove } from './readerLocationChange';
+import { appPlaceOffer } from './readerAppPlace';
 import { getReaderNotePlainText } from './ReaderNote';
 import useShareToken, { withShareTokenFragment } from '../../hooks/useShareToken';
 import { TocContributorRole, TocEntry } from '../toc/types';
@@ -234,6 +235,9 @@ const ReaderView = () => {
     });
     const {
         initialProgress,
+        appPlace,
+        appPlaceOffered,
+        clearAppPlace,
         bookmarks,
         selectionAnnotations,
         readingStateError: savedReadingStateError,
@@ -321,6 +325,8 @@ const ReaderView = () => {
         entries: ReaderContentEntry[];
     } | null>(null);
     const [currentLocation, setCurrentLocation] = useState<ReaderLocationState | null>(null);
+    /** Somebody has turned a page since this book was opened. */
+    const [readOn, setReadOn] = useState(false);
     const [pendingLocationNoteLocation, setPendingLocationNoteLocation] =
         useState<ReaderLocationState | null>(null);
     const [pendingTextSelection, setPendingTextSelection] =
@@ -706,6 +712,7 @@ const ReaderView = () => {
     useLayoutEffect(() => {
         lastLocationRef.current = null;
         setCurrentLocation(null);
+        setReadOn(false);
         setPendingLocationNoteLocation(null);
         setHiddenAnnotationIds([]);
         resetToast();
@@ -726,7 +733,9 @@ const ReaderView = () => {
         location: currentLocation,
         enabled: canPersistSession,
         loading: isProgressStateLoading,
-        savedProgressUnavailable: progressReadFailed,
+        // Neither opening the book nor declining the offer may put the older place here over
+        // a reading app's. Turning a page may.
+        savedProgressUnavailable: progressReadFailed || appPlaceOffered,
         readyAt: readingStateReadyAtRef,
         shareToken,
         userId: readerPrincipalId,
@@ -748,6 +757,7 @@ const ReaderView = () => {
             const moved = isReaderLocationMove(lastLocationRef.current, location);
             lastLocationRef.current = location;
             setCurrentLocation(location);
+            if (location.user_initiated) setReadOn(true);
             // A page turn leaves an open annotation popover behind; a same-page
             // update such as printed page labels arriving late does not.
             if (moved) setAnnotationPopover(null);
@@ -883,6 +893,7 @@ const ReaderView = () => {
               updated_at: '',
           }
         : initialProgress;
+    const appOffer = appPlaceOffer(appPlace, currentLocation, contents, readOn, navigateInBook);
     const currentLocator = currentLocation?.locator;
     const pageCount =
         Number(
@@ -1728,7 +1739,7 @@ const ReaderView = () => {
             />
             {bookSearch}
             <ReaderToast
-                toast={toast}
+                toast={toast ?? appOffer}
                 position={
                     isCompactViewport
                         ? annotationPopover !== null ||
@@ -1738,11 +1749,11 @@ const ReaderView = () => {
                           Boolean(pendingTextSelection)
                             ? 'phone-top'
                             : 'phone'
-                        : isReaderFullscreen
+                        : isReaderFullscreen || (!toast && appOffer)
                           ? 'floating'
                           : 'plain'
                 }
-                onDismiss={dismissToast}
+                onDismiss={toast ? dismissToast : clearAppPlace}
             />
             <ReaderSelectionToolbar
                 selection={pendingTextSelection}

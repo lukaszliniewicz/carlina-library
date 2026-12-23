@@ -367,6 +367,40 @@ export default function ReadingAppsTab() {
                 </ul>
             )}
 
+            {state.addresses.position && state.apps.length > 0 && (
+                <section className="grid grid-cols-1 gap-1">
+                    <h3 className="m-0 text-lg font-bold fl-text-text">
+                        {__('Continue where you stopped', 'free-library')}
+                    </h3>
+                    <p className="m-0 text-sm fl-text-muted">
+                        {__(
+                            'KOReader and Readest can pass your place in a book on to your other devices and to the reader here. Give them this address, with the user name and password you use for the catalogue, without spaces.',
+                            'free-library',
+                        )}
+                    </p>
+                    <dl className="m-0">
+                        <Entry
+                            label={__('Address', 'free-library')}
+                            value={state.addresses.position}
+                        />
+                    </dl>
+                    <ul className="m-0 list-disc pl-5 text-sm fl-text-muted">
+                        <li>
+                            {__(
+                                'KOReader: open a book, choose "Progress sync" from the tools menu and enter the address as the custom sync server. Log in, then tick "Automatically keep documents in sync".',
+                                'free-library',
+                            )}
+                        </li>
+                        <li>
+                            {__(
+                                'Readest: open a book and its settings, then "Integrations". Choose "KOReader" under "Reading Sync".',
+                                'free-library',
+                            )}
+                        </li>
+                    </ul>
+                </section>
+            )}
+
             {state.addresses.public && (
                 <section className="grid grid-cols-1 gap-1">
                     <h3 className="m-0 text-lg font-bold fl-text-text">

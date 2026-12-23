@@ -264,6 +264,7 @@ php_tests=(
   tests/opds-catalogue-query.test.php
   tests/opds-feed.test.php
   tests/opds-lists.test.php
+  tests/reading-sync.test.php
   tests/item-read-editable-canonical-media-regression.php
   tests/item-read-content-policy-boundary-regression.php
   tests/item-cover-policy-boundary-regression.php

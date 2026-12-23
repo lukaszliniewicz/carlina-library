@@ -18,7 +18,7 @@ msgstr ""
 msgid "%1$s requires WordPress %3$s or later. This site runs WordPress %2$s, so %1$s is inactive until WordPress is updated."
 msgstr ""
 
-#: free-library/free-library.php:637
+#: free-library/free-library.php:642
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:335
@@ -29,23 +29,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:729
+#: free-library/free-library.php:735
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:730
+#: free-library/free-library.php:736
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:742
+#: free-library/free-library.php:748
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:762
+#: free-library/free-library.php:768
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:778
+#: free-library/free-library.php:784
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -247,6 +247,10 @@ msgstr ""
 
 #: free-library/includes/core/class-free-library-app-connection-store.php:177
 msgid "Reading apps are temporarily unavailable. Please retry."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-app-positions.php:49
+msgid "The reading position could not be saved."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-author-profile-input.php:35
@@ -510,66 +514,72 @@ msgid "You do not have permission to change this item’s publication settings."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:80
-#: free-library/includes/core/class-free-library-privacy-service.php:125
-#: free-library/includes/core/class-free-library-privacy-service.php:195
-#: free-library/includes/core/class-free-library-privacy-service.php:218
+#: free-library/includes/core/class-free-library-privacy-service.php:129
+#: free-library/includes/core/class-free-library-privacy-service.php:203
+#: free-library/includes/core/class-free-library-privacy-service.php:226
 msgid "Free Library profile and bookmarks"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:84
-#: free-library/includes/core/class-free-library-privacy-service.php:129
-#: free-library/includes/core/class-free-library-privacy-service.php:980
-#: free-library/includes/core/class-free-library-privacy-service.php:1626
+#: free-library/includes/core/class-free-library-privacy-service.php:133
+#: free-library/includes/core/class-free-library-privacy-service.php:1065
+#: free-library/includes/core/class-free-library-privacy-service.php:1711
 msgid "Free Library reading progress"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:88
-#: free-library/includes/core/class-free-library-privacy-service.php:133
-#: free-library/includes/core/class-free-library-privacy-service.php:981
-#: free-library/includes/core/class-free-library-privacy-service.php:1696
+#: free-library/includes/core/class-free-library-privacy-service.php:137
+#: free-library/includes/core/class-free-library-privacy-service.php:1066
+#: free-library/includes/core/class-free-library-privacy-service.php:1781
 msgid "Free Library reading annotations"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:92
-#: free-library/includes/core/class-free-library-privacy-service.php:137
-#: free-library/includes/core/class-free-library-privacy-service.php:1076
+#: free-library/includes/core/class-free-library-privacy-service.php:141
+#: free-library/includes/core/class-free-library-privacy-service.php:1161
 msgid "Free Library shared access grants"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:96
-#: free-library/includes/core/class-free-library-privacy-service.php:141
-#: free-library/includes/core/class-free-library-privacy-service.php:398
+#: free-library/includes/core/class-free-library-privacy-service.php:145
+#: free-library/includes/core/class-free-library-privacy-service.php:483
 msgid "Free Library comments and reviews"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:100
-#: free-library/includes/core/class-free-library-privacy-service.php:145
-#: free-library/includes/core/class-free-library-privacy-service.php:489
+#: free-library/includes/core/class-free-library-privacy-service.php:149
+#: free-library/includes/core/class-free-library-privacy-service.php:574
 msgid "Free Library translation suggestions"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:104
-#: free-library/includes/core/class-free-library-privacy-service.php:149
-#: free-library/includes/core/class-free-library-privacy-service.php:583
+#: free-library/includes/core/class-free-library-privacy-service.php:153
+#: free-library/includes/core/class-free-library-privacy-service.php:668
 #: free-library/includes/core/class-free-library-share-notification-queue.php:33
 msgid "Free Library share notifications"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:109
-#: free-library/includes/core/class-free-library-privacy-service.php:154
-#: free-library/includes/core/class-free-library-privacy-service.php:301
+#: free-library/includes/core/class-free-library-privacy-service.php:158
+#: free-library/includes/core/class-free-library-privacy-service.php:309
 msgid "Free Library connected reading apps"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:199
+#: free-library/includes/core/class-free-library-privacy-service.php:113
+#: free-library/includes/core/class-free-library-privacy-service.php:162
+#: free-library/includes/core/class-free-library-privacy-service.php:399
+msgid "Free Library reading positions from reading apps"
+msgstr ""
+
+#: free-library/includes/core/class-free-library-privacy-service.php:207
 msgid "Profile visibility"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:222
+#: free-library/includes/core/class-free-library-privacy-service.php:230
 msgid "Bookmarked item IDs"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:305
+#: free-library/includes/core/class-free-library-privacy-service.php:313
 #: src/components/manage/AuthorManager.tsx:264
 #: src/components/manage/EditTypeModal.tsx:304
 #: src/components/manage/sources/ChooseFolder.tsx:265
@@ -582,27 +592,53 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:309
-#: free-library/includes/core/class-free-library-privacy-service.php:426
-#: free-library/includes/core/class-free-library-privacy-service.php:517
-#: free-library/includes/core/class-free-library-privacy-service.php:591
-#: free-library/includes/core/class-free-library-privacy-service.php:1654
-#: free-library/includes/core/class-free-library-privacy-service.php:1744
+#: free-library/includes/core/class-free-library-privacy-service.php:317
+#: free-library/includes/core/class-free-library-privacy-service.php:511
+#: free-library/includes/core/class-free-library-privacy-service.php:602
+#: free-library/includes/core/class-free-library-privacy-service.php:676
+#: free-library/includes/core/class-free-library-privacy-service.php:1739
+#: free-library/includes/core/class-free-library-privacy-service.php:1829
 msgid "Created at"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:313
+#: free-library/includes/core/class-free-library-privacy-service.php:321
 msgid "Last used at"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:402
-#: free-library/includes/core/class-free-library-privacy-service.php:493
-#: free-library/includes/core/class-free-library-privacy-service.php:1630
-#: free-library/includes/core/class-free-library-privacy-service.php:1700
+#: free-library/includes/core/class-free-library-privacy-service.php:381
+msgid "Document fingerprint"
+msgstr ""
+
+#: free-library/includes/core/class-free-library-privacy-service.php:382
+msgid "Place"
+msgstr ""
+
+#: free-library/includes/core/class-free-library-privacy-service.php:383
+msgid "Share read"
+msgstr ""
+
+#: free-library/includes/core/class-free-library-privacy-service.php:384
+msgid "Device"
+msgstr ""
+
+#: free-library/includes/core/class-free-library-privacy-service.php:385
+msgid "Device ID"
+msgstr ""
+
+#: free-library/includes/core/class-free-library-privacy-service.php:386
+#: free-library/includes/core/class-free-library-privacy-service.php:1743
+#: free-library/includes/core/class-free-library-privacy-service.php:1833
+msgid "Updated at"
+msgstr ""
+
+#: free-library/includes/core/class-free-library-privacy-service.php:487
+#: free-library/includes/core/class-free-library-privacy-service.php:578
+#: free-library/includes/core/class-free-library-privacy-service.php:1715
+#: free-library/includes/core/class-free-library-privacy-service.php:1785
 msgid "Item ID"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:406
+#: free-library/includes/core/class-free-library-privacy-service.php:491
 #: src/components/form/RelatedMaterials.tsx:218
 #: src/components/ItemForm.tsx:75
 #: src/components/manage/AuthorManager.tsx:270
@@ -611,31 +647,31 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:410
+#: free-library/includes/core/class-free-library-privacy-service.php:495
 #: src/components/comments/CommentForm.tsx:80
 #: src/components/comments/StarRating.tsx:73
 msgid "Rating"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:414
+#: free-library/includes/core/class-free-library-privacy-service.php:499
 #: src/components/ItemForm.tsx:77
 msgid "Content"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:418
+#: free-library/includes/core/class-free-library-privacy-service.php:503
 msgid "Thread parent ID"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:422
+#: free-library/includes/core/class-free-library-privacy-service.php:507
 #: src/components/manage/AuthorManager.tsx:267
 msgid "Status"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:497
+#: free-library/includes/core/class-free-library-privacy-service.php:582
 msgid "Kind"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:501
+#: free-library/includes/core/class-free-library-privacy-service.php:586
 #: src/components/form/FileFormats.tsx:393
 #: src/components/form/LanguagePicker.tsx:55
 #: src/components/form/RelatedMaterials.tsx:248
@@ -646,12 +682,12 @@ msgstr ""
 msgid "Language"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:505
+#: free-library/includes/core/class-free-library-privacy-service.php:590
 msgid "Suggested text"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:509
-#: free-library/includes/core/class-free-library-privacy-service.php:1724
+#: free-library/includes/core/class-free-library-privacy-service.php:594
+#: free-library/includes/core/class-free-library-privacy-service.php:1809
 #: src/components/my-library/readingLabels.ts:12
 #: src/components/my-library/SavedReadingCard.tsx:295
 #: src/components/reader/EpubNotePopover.tsx:36
@@ -661,110 +697,105 @@ msgstr ""
 #: src/components/reader/ReaderNote.tsx:297
 #: src/components/reader/ReaderNotesPanel.tsx:626
 #: src/components/reader/ReaderSelectionToolbar.tsx:275
-#: src/components/reader/ReaderView.tsx:1419
-#: src/components/reader/ReaderView.tsx:1672
+#: src/components/reader/ReaderView.tsx:1430
+#: src/components/reader/ReaderView.tsx:1683
 msgid "Note"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:513
-#: free-library/includes/core/class-free-library-privacy-service.php:595
+#: free-library/includes/core/class-free-library-privacy-service.php:598
+#: free-library/includes/core/class-free-library-privacy-service.php:680
 msgid "State"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:587
+#: free-library/includes/core/class-free-library-privacy-service.php:672
 msgid "Direction"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:599
+#: free-library/includes/core/class-free-library-privacy-service.php:684
 msgid "Email status"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:603
+#: free-library/includes/core/class-free-library-privacy-service.php:688
 msgid "In-app status"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:607
+#: free-library/includes/core/class-free-library-privacy-service.php:692
 msgid "Push status"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:640
+#: free-library/includes/core/class-free-library-privacy-service.php:725
 msgid "Comments and reviews were anonymised instead of deleted so other members' threads stay intact."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:663
+#: free-library/includes/core/class-free-library-privacy-service.php:748
 msgid "Translation suggestions were anonymised instead of deleted because they belong to an item's translation record."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:690
+#: free-library/includes/core/class-free-library-privacy-service.php:775
 msgid "Share notifications sent by the account were anonymised and notifications addressed to it were deleted."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1086
+#: free-library/includes/core/class-free-library-privacy-service.php:1171
 msgid "Grant ID"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1090
+#: free-library/includes/core/class-free-library-privacy-service.php:1175
 msgid "Entity type"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1094
+#: free-library/includes/core/class-free-library-privacy-service.php:1179
 msgid "Entity ID"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1098
+#: free-library/includes/core/class-free-library-privacy-service.php:1183
 msgid "Date shared"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1345
+#: free-library/includes/core/class-free-library-privacy-service.php:1430
 msgid "Declined when its author erased their personal data."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1634
-#: free-library/includes/core/class-free-library-privacy-service.php:1704
+#: free-library/includes/core/class-free-library-privacy-service.php:1719
+#: free-library/includes/core/class-free-library-privacy-service.php:1789
 msgid "Version ID"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1638
-#: free-library/includes/core/class-free-library-privacy-service.php:1708
+#: free-library/includes/core/class-free-library-privacy-service.php:1723
+#: free-library/includes/core/class-free-library-privacy-service.php:1793
 #: src/components/form/FileFormats.tsx:335
 msgid "Format"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1642
-#: free-library/includes/core/class-free-library-privacy-service.php:1716
+#: free-library/includes/core/class-free-library-privacy-service.php:1727
+#: free-library/includes/core/class-free-library-privacy-service.php:1801
 msgid "Locator JSON"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1646
+#: free-library/includes/core/class-free-library-privacy-service.php:1731
 msgid "Progress percent"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1650
+#: free-library/includes/core/class-free-library-privacy-service.php:1735
 msgid "Last read at"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1658
-#: free-library/includes/core/class-free-library-privacy-service.php:1748
-msgid "Updated at"
-msgstr ""
-
-#: free-library/includes/core/class-free-library-privacy-service.php:1712
+#: free-library/includes/core/class-free-library-privacy-service.php:1797
 msgid "Annotation type"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1720
+#: free-library/includes/core/class-free-library-privacy-service.php:1805
 msgid "Selected text"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1728
+#: free-library/includes/core/class-free-library-privacy-service.php:1813
 msgid "Color"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1732
+#: free-library/includes/core/class-free-library-privacy-service.php:1817
 msgid "Citation text"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1736
+#: free-library/includes/core/class-free-library-privacy-service.php:1821
 #: src/components/my-library/SavedReadingCard.tsx:345
 #: src/components/my-library/SavedReadingCard.tsx:364
 #: src/components/reader/readerAnnotationPresentation.ts:148
@@ -773,13 +804,13 @@ msgstr ""
 msgid "Tags"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1740
+#: free-library/includes/core/class-free-library-privacy-service.php:1825
 #: src/components/modals/EditCollectionModal.tsx:156
 #: src/components/my-library/myLibraryLabels.ts:41
 msgid "Visibility"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-privacy-service.php:1957
+#: free-library/includes/core/class-free-library-privacy-service.php:2042
 msgid "Free Library could not complete this privacy request."
 msgstr ""
 
@@ -806,68 +837,68 @@ msgstr ""
 msgid "Editorial selection"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-router.php:880
-#: free-library/includes/core/class-free-library-router.php:2181
+#: free-library/includes/core/class-free-library-router.php:911
+#: free-library/includes/core/class-free-library-router.php:2212
 #: free-library/includes/free-library-public-fallback.php:73
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3122
 #: src/components/item-view/ItemNotFound.tsx:26
 msgid "Item not found"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-router.php:1746
-#: free-library/includes/core/class-free-library-router.php:2426
+#: free-library/includes/core/class-free-library-router.php:1777
+#: free-library/includes/core/class-free-library-router.php:2457
 msgid "Explore public books, articles, reports, recordings, and learning resources on freedom of religion or belief."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-router.php:1792
-#: free-library/includes/core/class-free-library-router.php:2188
+#: free-library/includes/core/class-free-library-router.php:1823
+#: free-library/includes/core/class-free-library-router.php:2219
 msgid "Library authors"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-router.php:1792
-#: free-library/includes/core/class-free-library-router.php:2188
+#: free-library/includes/core/class-free-library-router.php:1823
+#: free-library/includes/core/class-free-library-router.php:2219
 msgid "Library collections"
 msgstr ""
 
 #. translators: 1: entity kind (authors or collections), 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:1796
-#: free-library/includes/core/class-free-library-router.php:2195
-#: free-library/includes/core/class-free-library-router.php:2856
+#: free-library/includes/core/class-free-library-router.php:1827
+#: free-library/includes/core/class-free-library-router.php:2226
+#: free-library/includes/core/class-free-library-router.php:2887
 #, php-format
 msgid "Browse %1$s in the %2$s."
 msgstr ""
 
 #. translators: 1: entity kind (authors or collections), 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:1796
-#: free-library/includes/core/class-free-library-router.php:2195
-#: free-library/includes/core/class-free-library-router.php:2857
+#: free-library/includes/core/class-free-library-router.php:1827
+#: free-library/includes/core/class-free-library-router.php:2226
+#: free-library/includes/core/class-free-library-router.php:2888
 msgid "authors"
 msgstr ""
 
 #. translators: 1: entity kind (authors or collections), 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:1796
-#: free-library/includes/core/class-free-library-router.php:2195
-#: free-library/includes/core/class-free-library-router.php:2857
+#: free-library/includes/core/class-free-library-router.php:1827
+#: free-library/includes/core/class-free-library-router.php:2226
+#: free-library/includes/core/class-free-library-router.php:2888
 msgid "collections"
 msgstr ""
 
 #. translators: 1: author name, 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:2209
-#: free-library/includes/core/class-free-library-router.php:2864
+#: free-library/includes/core/class-free-library-router.php:2240
+#: free-library/includes/core/class-free-library-router.php:2895
 #, php-format
 msgid "Explore works by %1$s in the %2$s."
 msgstr ""
 
 #. translators: 1: collection title, 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:2216
-#: free-library/includes/core/class-free-library-router.php:2872
+#: free-library/includes/core/class-free-library-router.php:2247
+#: free-library/includes/core/class-free-library-router.php:2903
 #, php-format
 msgid "Explore the %1$s collection in the %2$s."
 msgstr ""
 
 #. translators: 1: Library item title, 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:2223
-#: free-library/includes/core/class-free-library-router.php:2880
+#: free-library/includes/core/class-free-library-router.php:2254
+#: free-library/includes/core/class-free-library-router.php:2911
 #, php-format
 msgid "Explore “%1$s” in the %2$s."
 msgstr ""
@@ -1226,10 +1257,10 @@ msgstr ""
 #: free-library/includes/core/class-free-library-sharing-service.php:538
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:245
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:255
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:373
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:392
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1050
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1053
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:377
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:396
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1059
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1062
 #: src/components/EmbedItem.tsx:19
 #: src/components/item-view/useItemDetailRead.ts:286
 msgid "Item not found."
@@ -1387,14 +1418,14 @@ msgid "Ed."
 msgstr ""
 
 #: free-library/includes/free-library-first-paint.php:167
-#: src/components/reader/ReaderView.tsx:102
+#: src/components/reader/ReaderView.tsx:103
 #: src/components/toc/VersionTocEditor.tsx:35
 #: src/utils/contributorRoles.ts:6
 msgid "Translator"
 msgstr ""
 
 #: free-library/includes/free-library-first-paint.php:168
-#: src/components/reader/ReaderView.tsx:104
+#: src/components/reader/ReaderView.tsx:105
 #: src/components/toc/VersionTocEditor.tsx:36
 #: src/utils/contributorRoles.ts:8
 msgid "Compiler"
@@ -1402,7 +1433,7 @@ msgstr ""
 
 #. translators: APA citation role label for a contributor to a recording.
 #: free-library/includes/free-library-first-paint.php:169
-#: src/components/reader/ReaderView.tsx:108
+#: src/components/reader/ReaderView.tsx:109
 #: src/components/toc/VersionTocEditor.tsx:37
 #: src/utils/citation.ts:311
 #: src/utils/contributorRoles.ts:9
@@ -1410,7 +1441,7 @@ msgid "Contributor"
 msgstr ""
 
 #: free-library/includes/free-library-first-paint.php:170
-#: src/components/reader/ReaderView.tsx:106
+#: src/components/reader/ReaderView.tsx:107
 #: src/components/toc/VersionTocEditor.tsx:38
 #: src/utils/contributorRoles.ts:10
 msgid "Corporate author"
@@ -1602,7 +1633,7 @@ msgstr ""
 #: free-library/includes/free-library-public-fallback.php:230
 #: src/components/reader/ReaderEngineControls.tsx:57
 #: src/components/reader/ReaderEngineControls.tsx:221
-#: src/components/reader/ReaderView.tsx:1102
+#: src/components/reader/ReaderView.tsx:1113
 msgid "Previous page"
 msgstr ""
 
@@ -1610,7 +1641,7 @@ msgstr ""
 #: src/components/item-view/ItemOutline.tsx:96
 #: src/components/reader/ReaderEngineControls.tsx:61
 #: src/components/reader/ReaderEngineControls.tsx:229
-#: src/components/reader/ReaderView.tsx:1101
+#: src/components/reader/ReaderView.tsx:1112
 msgid "Next page"
 msgstr ""
 
@@ -2271,102 +2302,104 @@ msgstr ""
 msgid "You may not download this file."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:149
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:160
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:580
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:291
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:737
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:752
-#: free-library/includes/services/class-free-library-download-read-context.php:356
-msgid "File not found."
-msgstr ""
-
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:171
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:832
-msgid "Google Drive API is not configured."
-msgstr ""
-
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:185
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:189
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:790
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:843
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:967
-msgid "Google Drive did not return a file size."
-msgstr ""
-
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:207
-msgid "This file source cannot be downloaded."
-msgstr ""
-
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:279
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:317
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:328
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:357
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:382
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:453
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:720
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:756
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:774
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:791
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:810
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:864
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:995
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:140
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:153
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:318
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:356
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:367
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:396
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:421
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:492
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:759
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:760
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:778
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:795
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:814
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:868
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:999
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1003
 #: free-library/includes/services/class-free-library-open-handle.php:67
 msgid "File is not readable."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:338
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:423
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:878
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1231
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1318
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:188
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:199
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:619
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:295
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:741
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:756
+#: free-library/includes/services/class-free-library-download-read-context.php:356
+msgid "File not found."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:210
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:836
+msgid "Google Drive API is not configured."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:224
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:228
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:829
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:847
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:971
+msgid "Google Drive did not return a file size."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:246
+msgid "This file source cannot be downloaded."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:377
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:462
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:917
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1235
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1322
 msgid "Google Drive returned an unexpected content length."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:401
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:867
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1221
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1268
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:440
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:906
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1225
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1272
 msgid "Google Drive returned an invalid streaming response."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:420
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:872
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1226
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:459
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:911
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1230
 msgid "Google Drive returned an unexpected response status."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:437
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:476
 msgid "Encrypted files cannot be streamed by byte range."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:458
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:497
 msgid "This encrypted file is too large to download safely."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:577
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:616
 #: free-library/includes/services/class-free-library-download-read-context.php:347
 #: free-library/includes/services/class-free-library-translation-retirement.php:180
 msgid "The download could not be verified. Please try again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:602
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:641
 msgid "This download link is ambiguous. Open the item and choose its current file."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:887
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1240
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1243
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:926
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1244
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1247
 msgid "Google Drive returned an unexpected byte range."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:1150
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:1189
 #: free-library/includes/rest-api/class-free-library-rest-media-controller.php:202
 msgid "The media could not be delivered."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:1248
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:1287
 msgid "The download could not be prepared. Please try again."
 msgstr ""
 
@@ -2830,48 +2863,48 @@ msgstr ""
 msgid "The protected reader URL could not be created."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:313
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:317
 msgid "This file source cannot be opened in the in-app reader yet."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:329
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:333
 msgid "The reader authority is unavailable."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:337
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:341
 msgid "The reader source changed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:350
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:354
 msgid "Invalid file version."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:361
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:365
 msgid "The reader version could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:364
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1029
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:368
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1038
 msgid "File version not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:370
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:374
 msgid "The reader item could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:396
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:400
 msgid "You do not have permission to read this file."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:741
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:745
 msgid "Invalid file path."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1365
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1369
 msgid "This Google Drive file is too large for the in-app reader."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1366
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1370
 msgid "This protected file is too large for the in-app reader."
 msgstr ""
 
@@ -2897,147 +2930,148 @@ msgid "Unique identifier for the reading annotation."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:157
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:230
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:260
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:239
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:269
+#: free-library/includes/services/class-free-library-reading-sync.php:145
 msgid "Could not load reading progress."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:279
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:288
 msgid "The reading session has changed. Reload the reader before saving progress."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:318
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:324
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:328
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:342
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:426
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:430
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:440
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:327
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:333
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:337
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:351
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:435
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:439
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:449
 msgid "Could not inspect reading progress."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:379
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:464
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:388
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:473
 msgid "Could not update reading progress."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:410
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:484
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:419
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:493
 msgid "Could not save reading progress."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:495
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1145
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:504
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1154
 msgid "Could not load the saved reading progress."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:524
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:717
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:824
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:533
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:726
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:833
 msgid "Invalid annotation type."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:624
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:633
 msgid "Could not count reading annotations."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:659
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:680
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:668
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:689
 msgid "Could not load reading annotations."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:765
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:773
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:778
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:774
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:782
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:787
 msgid "Could not save annotation."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:768
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:777
 msgid "You have reached the limit of 10,000 saved items."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:787
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1177
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:796
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1186
 msgid "Could not load the reading annotation."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:808
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:922
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:817
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:931
 msgid "Annotation not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:815
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:892
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:824
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:901
 msgid "Could not update annotation."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:901
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:910
 msgid "Could not load the updated reading annotation."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:926
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:943
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:935
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:952
 msgid "Could not delete annotation."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:987
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:996
 msgid "Reading progress and annotations require a PDF or EPUB file version."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1007
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1016
 msgid "An item or file version is required."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1026
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1035
 msgid "Could not load the file version."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1033
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1042
 msgid "The file version does not belong to this item."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1047
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1056
 msgid "Could not load the reading item."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1059
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1068
 msgid "You do not have permission to read this item."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1409
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1418
 msgid "Locator must be JSON data."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1413
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1419
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1422
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1428
 msgid "Locator must be valid JSON."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1422
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1431
 msgid "The locator must not exceed 64 KB."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1435
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1444
 msgid "The annotation note must not exceed 20,000 characters."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1436
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1445
 msgid "The selected text must not exceed 20,000 characters."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1437
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1446
 msgid "The citation text must not exceed 4,000 characters."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1625
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1634
 msgid "Could not inspect the collection scope."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1891
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1900
 msgid "The reading session has changed. Reload the reader before changing saved items."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1903
+#: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1912
 msgid "Reading workspace maintenance is required before this operation can continue."
 msgstr ""
 
@@ -6031,6 +6065,10 @@ msgstr ""
 msgid "The changes could not be confirmed. Reload quick-filter settings before trying again."
 msgstr ""
 
+#: free-library/includes/services/class-free-library-reading-sync.php:106
+msgid "Accounts are made on the library's website. Sign in with your user name and an app password from My Library."
+msgstr ""
+
 #: free-library/includes/services/class-free-library-settings-service.php:117
 msgid "Library settings are temporarily unavailable. Please retry."
 msgstr ""
@@ -7254,7 +7292,7 @@ msgstr ""
 #: src/components/my-library/WorkspaceSidebar.tsx:150
 #: src/components/my-library/WorkspaceSidebar.tsx:180
 #: src/components/Navigation.tsx:30
-#: src/components/reader/ReaderView.tsx:941
+#: src/components/reader/ReaderView.tsx:952
 #: src/components/ScrollToTop.tsx:74
 msgid "My Library"
 msgstr ""
@@ -7280,7 +7318,7 @@ msgstr ""
 #: src/components/Browse.tsx:574
 #: src/components/modals/ArticleSearchModal.tsx:82
 #: src/components/modals/BookSearchModal.tsx:103
-#: src/components/reader/ReaderView.tsx:98
+#: src/components/reader/ReaderView.tsx:99
 #: src/components/ScrollToTop.tsx:68
 #: src/components/toc/VersionTocEditor.tsx:33
 #: src/utils/contributorRoles.ts:4
@@ -7292,7 +7330,7 @@ msgstr ""
 #: src/components/manage/sources/ReviewList.tsx:381
 #: src/components/modals/ArticleSearchModal.tsx:98
 #: src/components/modals/BookSearchModal.tsx:165
-#: src/components/reader/ReaderView.tsx:1158
+#: src/components/reader/ReaderView.tsx:1169
 msgid "Search"
 msgstr ""
 
@@ -7336,7 +7374,7 @@ msgstr[1] ""
 #: src/components/manage/CataloguePresentation.tsx:114
 #: src/components/manage/CollectionManager.tsx:548
 #: src/components/manage/LibrarySettings.tsx:135
-#: src/components/reader/ReaderView.tsx:1517
+#: src/components/reader/ReaderView.tsx:1528
 #: src/components/translation/TranslationsAndEditionsPanel.tsx:28
 #: src/setup/AdoptionPanel.tsx:783
 msgid "Retry"
@@ -7434,7 +7472,7 @@ msgstr ""
 #: src/components/reader/ReaderContents.tsx:176
 #: src/components/reader/ReaderNotesPanel.tsx:577
 #: src/components/reader/ReaderSelectionToolbar.tsx:246
-#: src/components/reader/ReaderView.tsx:1429
+#: src/components/reader/ReaderView.tsx:1440
 msgid "Share"
 msgstr ""
 
@@ -9546,12 +9584,12 @@ msgid "Continue reading"
 msgstr ""
 
 #: src/components/item-view/ItemReadPanel.tsx:201
-#: src/components/reader/ReaderView.tsx:1005
+#: src/components/reader/ReaderView.tsx:1016
 msgid "Read the EPUB instead"
 msgstr ""
 
 #: src/components/item-view/ItemReadPanel.tsx:202
-#: src/components/reader/ReaderView.tsx:1004
+#: src/components/reader/ReaderView.tsx:1015
 msgid "Read the PDF instead"
 msgstr ""
 
@@ -9946,7 +9984,7 @@ msgid "Available parts"
 msgstr ""
 
 #: src/components/ItemView.tsx:270
-#: src/components/reader/ReaderView.tsx:1650
+#: src/components/reader/ReaderView.tsx:1661
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:53
 msgid "Contents"
 msgstr ""
@@ -14819,8 +14857,8 @@ msgstr ""
 
 #: src/components/modals/EditCollectionModal.tsx:182
 #: src/components/reader/ReaderDisplayPanel.tsx:388
-#: src/components/reader/ReaderView.tsx:1442
-#: src/components/reader/ReaderView.tsx:1683
+#: src/components/reader/ReaderView.tsx:1453
+#: src/components/reader/ReaderView.tsx:1694
 msgid "Display"
 msgstr ""
 
@@ -15713,6 +15751,7 @@ msgstr ""
 
 #: src/components/my-library/ReadingAppsTab.tsx:219
 #: src/components/my-library/ReadingAppsTab.tsx:383
+#: src/components/my-library/ReadingAppsTab.tsx:417
 msgid "Address"
 msgstr ""
 
@@ -15767,10 +15806,26 @@ msgid "Disconnect: %s"
 msgstr ""
 
 #: src/components/my-library/ReadingAppsTab.tsx:373
-msgid "Without a password"
+msgid "Continue where you stopped"
 msgstr ""
 
 #: src/components/my-library/ReadingAppsTab.tsx:376
+msgid "KOReader and Readest can pass your place in a book on to your other devices and to the reader here. Give them this address, with the user name and password you use for the catalogue, without spaces."
+msgstr ""
+
+#: src/components/my-library/ReadingAppsTab.tsx:389
+msgid "KOReader: open a book, choose \"Progress sync\" from the tools menu and enter the address as the custom sync server. Log in, then tick \"Automatically keep documents in sync\"."
+msgstr ""
+
+#: src/components/my-library/ReadingAppsTab.tsx:395
+msgid "Readest: open a book and its settings, then \"Integrations\". Choose \"KOReader\" under \"Reading Sync\"."
+msgstr ""
+
+#: src/components/my-library/ReadingAppsTab.tsx:407
+msgid "Without a password"
+msgstr ""
+
+#: src/components/my-library/ReadingAppsTab.tsx:410
 msgid "This address shows what a visitor sees. You can give it to anybody."
 msgstr ""
 
@@ -15852,7 +15907,7 @@ msgstr ""
 
 #: src/components/my-library/readingLabels.ts:14
 #: src/components/reader/readerAnnotationPresentation.ts:72
-#: src/components/reader/ReaderView.tsx:1173
+#: src/components/reader/ReaderView.tsx:1184
 msgid "Bookmark"
 msgstr ""
 
@@ -16908,6 +16963,32 @@ msgstr ""
 msgid "Page note"
 msgstr ""
 
+#: src/components/reader/readerAppPlace.ts:58
+msgid "another device"
+msgstr ""
+
+#. translators: 1: name of a device or app, such as "Kobo". 2: page number.
+#: src/components/reader/readerAppPlace.ts:65
+#, js-format
+msgid "On %1$s you stopped at page %2$s."
+msgstr ""
+
+#. translators: 1: name of a device or app, such as "Kobo". 2: chapter title.
+#: src/components/reader/readerAppPlace.ts:77
+#, js-format
+msgid "On %1$s you stopped in “%2$s”."
+msgstr ""
+
+#. translators: 1: name of a device or app, such as "Kobo". 2: percentage, such as "43%".
+#: src/components/reader/readerAppPlace.ts:83
+#, js-format
+msgid "On %1$s you stopped in another chapter, at %2$s."
+msgstr ""
+
+#: src/components/reader/readerAppPlace.ts:93
+msgid "Go there"
+msgstr ""
+
 #. translators: %s: contents entry title.
 #: src/components/reader/ReaderContents.tsx:77
 #, js-format
@@ -16973,8 +17054,8 @@ msgstr ""
 
 #: src/components/reader/ReaderDisplayPanel.tsx:466
 #: src/components/reader/ReaderShortcutsDialog.tsx:35
-#: src/components/reader/ReaderView.tsx:1452
-#: src/components/reader/ReaderView.tsx:1457
+#: src/components/reader/ReaderView.tsx:1463
+#: src/components/reader/ReaderView.tsx:1468
 msgid "Full screen"
 msgstr ""
 
@@ -17110,15 +17191,15 @@ msgid "Languages and editions"
 msgstr ""
 
 #: src/components/reader/ReaderMoreMenu.tsx:274
-#: src/components/reader/ReaderView.tsx:1309
-#: src/components/reader/ReaderView.tsx:1310
-#: src/components/reader/ReaderView.tsx:1472
-#: src/components/reader/ReaderView.tsx:1473
+#: src/components/reader/ReaderView.tsx:1320
+#: src/components/reader/ReaderView.tsx:1321
+#: src/components/reader/ReaderView.tsx:1483
+#: src/components/reader/ReaderView.tsx:1484
 msgid "More"
 msgstr ""
 
 #: src/components/reader/ReaderMoreMenu.tsx:285
-#: src/components/reader/ReaderView.tsx:1425
+#: src/components/reader/ReaderView.tsx:1436
 msgid "Share this place"
 msgstr ""
 
@@ -17270,8 +17351,8 @@ msgstr ""
 
 #: src/components/reader/ReaderPdfEngine.tsx:1228
 #: src/components/reader/ReaderPopover.tsx:273
-#: src/components/ui/ReaderToast.tsx:99
-#: src/components/ui/ReaderToast.tsx:100
+#: src/components/ui/ReaderToast.tsx:102
+#: src/components/ui/ReaderToast.tsx:103
 msgid "Dismiss"
 msgstr ""
 
@@ -17424,7 +17505,7 @@ msgstr ""
 msgid "Go back"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:100
+#: src/components/reader/ReaderView.tsx:101
 #: src/components/toc/VersionTocEditor.tsx:34
 #: src/utils/contributorRoles.ts:5
 msgid "Editor"
@@ -17433,150 +17514,150 @@ msgstr ""
 #. translators: %s: PDF page number.
 #. translators: %s: page number or printed page label, abbreviated as in a book's contents.
 #. translators: %s: page number in an in-text citation, such as "p. 12".
-#: src/components/reader/ReaderView.tsx:159
+#: src/components/reader/ReaderView.tsx:160
 #: src/components/toc/ItemTableOfContents.tsx:52
 #: src/utils/citation.ts:747
 #, js-format
 msgid "p. %s"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:735
+#: src/components/reader/ReaderView.tsx:744
 msgid "Could not save reading progress. It will retry when you reconnect or continue reading."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:818
+#: src/components/reader/ReaderView.tsx:828
 msgid "Could not copy the citation."
 msgstr ""
 
 #. translators: %s: page number.
-#: src/components/reader/ReaderView.tsx:825
+#: src/components/reader/ReaderView.tsx:835
 #, js-format
 msgid "Citation copied with page %s and the book’s address"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:829
+#: src/components/reader/ReaderView.tsx:839
 msgid "Citation copied with the chapter and the book’s address"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:834
+#: src/components/reader/ReaderView.tsx:844
 msgid "Citation copied with the book’s address"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:835
+#: src/components/reader/ReaderView.tsx:845
 msgid "Citation copied"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:850
+#: src/components/reader/ReaderView.tsx:860
 #: src/index.tsx:189
 msgid "Loading reader..."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:855
+#: src/components/reader/ReaderView.tsx:865
 msgid "Reader data was not available."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:938
+#: src/components/reader/ReaderView.tsx:949
 msgid "Back to My Library"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:939
+#: src/components/reader/ReaderView.tsx:950
 msgid "Back to the book page"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:942
+#: src/components/reader/ReaderView.tsx:953
 msgid "Book page"
 msgstr ""
 
 #. translators: %s: another reading copy, such as "PDF · Deutsch".
-#: src/components/reader/ReaderView.tsx:1008
+#: src/components/reader/ReaderView.tsx:1019
 #, js-format
 msgid "Switch to %s"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1027
+#: src/components/reader/ReaderView.tsx:1038
 msgid "Bookmarks are available after course publication"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1029
+#: src/components/reader/ReaderView.tsx:1040
 msgid "Log in to save bookmarks"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1031
+#: src/components/reader/ReaderView.tsx:1042
 msgid "Remove this bookmark (B)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1032
+#: src/components/reader/ReaderView.tsx:1043
 msgid "Bookmark this place (B)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1034
+#: src/components/reader/ReaderView.tsx:1045
 msgid "Saved notes are available after course publication"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1036
+#: src/components/reader/ReaderView.tsx:1047
 msgid "Log in to save notes"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1037
+#: src/components/reader/ReaderView.tsx:1048
 msgid "Add a note here (N)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1123
-#: src/components/reader/ReaderView.tsx:1124
 #: src/components/reader/ReaderView.tsx:1134
+#: src/components/reader/ReaderView.tsx:1135
+#: src/components/reader/ReaderView.tsx:1145
 msgid "Back to where you were"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1172
+#: src/components/reader/ReaderView.tsx:1183
 msgid "Bookmarked"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1219
+#: src/components/reader/ReaderView.tsx:1230
 msgid "Document reader"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1232
+#: src/components/reader/ReaderView.tsx:1243
 msgid "Course draft preview. Publish the course to make this version available to learners."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1243
+#: src/components/reader/ReaderView.tsx:1254
 msgid "Tap the centre to show or hide controls."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1346
+#: src/components/reader/ReaderView.tsx:1357
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:64
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:155
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:232
 msgid "Contents and notes"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1347
+#: src/components/reader/ReaderView.tsx:1358
 msgid "Contents and notes (S)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1360
+#: src/components/reader/ReaderView.tsx:1371
 msgid "Switch reading format"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1363
-#: src/components/reader/ReaderView.tsx:1373
+#: src/components/reader/ReaderView.tsx:1374
+#: src/components/reader/ReaderView.tsx:1384
 msgid "Reading format"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1438
+#: src/components/reader/ReaderView.tsx:1449
 msgid "Display: theme, page and text"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1451
-#: src/components/reader/ReaderView.tsx:1456
+#: src/components/reader/ReaderView.tsx:1462
+#: src/components/reader/ReaderView.tsx:1467
 msgid "Exit full screen"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1512
+#: src/components/reader/ReaderView.tsx:1523
 msgid "Could not load the book. Try again to refresh access."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1594
+#: src/components/reader/ReaderView.tsx:1605
 msgid "Reader controls"
 msgstr ""
 
@@ -17656,15 +17737,15 @@ msgstr ""
 msgid "Unable to open this reader."
 msgstr ""
 
-#: src/components/reader/useReaderSavedState.ts:121
+#: src/components/reader/useReaderSavedState.ts:135
 msgid "Could not load saved reading progress."
 msgstr ""
 
-#: src/components/reader/useReaderSavedState.ts:167
+#: src/components/reader/useReaderSavedState.ts:181
 msgid "This reader has too many saved items to load at once. You can review them in My Library."
 msgstr ""
 
-#: src/components/reader/useReaderSavedState.ts:171
+#: src/components/reader/useReaderSavedState.ts:185
 msgid "Could not load saved annotations."
 msgstr ""
 

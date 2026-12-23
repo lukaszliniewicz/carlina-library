@@ -271,6 +271,10 @@ class Free_Library_REST_Reader_Controller {
 
 		$content_type = $this->get_content_type( $format );
 		$filename     = $this->get_download_filename( $version, $record['item'], $format );
+		// Recognised for reading apps only once the file has gone out.
+		if ( class_exists( 'Free_Library_Document_Fingerprints' ) ) {
+			Free_Library_Document_Fingerprints::after_delivery( (int) $version->id );
+		}
 
 		if ( 'local_file' === $version->source_type ) {
 			$path = $this->get_local_file_path( $version->source_value );

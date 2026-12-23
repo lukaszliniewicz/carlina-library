@@ -109,6 +109,10 @@ class Free_Library_Privacy_Service {
 			'exporter_friendly_name' => __( 'Free Library connected reading apps', 'free-library' ),
 			'callback'               => array( __CLASS__, 'export_reading_apps' ),
 		);
+		$exporters['free-library-reading-positions']   = array(
+			'exporter_friendly_name' => __( 'Free Library reading positions from reading apps', 'free-library' ),
+			'callback'               => array( __CLASS__, 'export_app_positions' ),
+		);
 
 		return $exporters;
 	}
@@ -153,6 +157,10 @@ class Free_Library_Privacy_Service {
 		$erasers['free-library-reading-apps']        = array(
 			'eraser_friendly_name' => __( 'Free Library connected reading apps', 'free-library' ),
 			'callback'             => array( __CLASS__, 'erase_reading_apps' ),
+		);
+		$erasers['free-library-reading-positions']   = array(
+			'eraser_friendly_name' => __( 'Free Library reading positions from reading apps', 'free-library' ),
+			'callback'             => array( __CLASS__, 'erase_app_positions' ),
 		);
 
 		return $erasers;
@@ -332,6 +340,83 @@ class Free_Library_Privacy_Service {
 	 */
 	public static function erase_reading_apps( $email_address, $page ) {
 		return self::erase_workspace_rows( $email_address, $page, 'app_connections' );
+	}
+
+	/**
+	 * Export the reading positions a person's apps have sent.
+	 *
+	 * @param mixed $email_address Request email.
+	 * @param mixed $page Page number.
+	 * @return array<string,mixed>|WP_Error
+	 */
+	public static function export_app_positions( $email_address, $page ) {
+		$page_result = self::normalize_page( $page );
+		if ( is_wp_error( $page_result ) ) {
+			return $page_result;
+		}
+		$user_id = self::resolve_user_id( $email_address );
+		if ( is_wp_error( $user_id ) || 0 === $user_id ) {
+			return is_wp_error( $user_id ) ? $user_id : self::empty_export();
+		}
+		$table = self::owned_table( 'app_positions' );
+		if ( is_wp_error( $table ) ) {
+			return $table;
+		}
+		$rows = self::query_rows(
+			"SELECT id, document, progress, percentage, device, device_id, updated_at FROM {$table} WHERE user_id = %d ORDER BY id ASC LIMIT %d OFFSET %d",
+			array( $user_id, self::PAGE_SIZE, ( $page_result - 1 ) * self::PAGE_SIZE ),
+			self::PAGE_SIZE
+		);
+		if ( is_wp_error( $rows ) ) {
+			return $rows;
+		}
+
+		$data = array();
+		foreach ( $rows as $row ) {
+			if ( ! self::valid_positive_id( $row['id'] ?? null ) ) {
+				return self::privacy_error();
+			}
+			$fields = array();
+			foreach ( array(
+				'document'   => __( 'Document fingerprint', 'free-library' ),
+				'progress'   => __( 'Place', 'free-library' ),
+				'percentage' => __( 'Share read', 'free-library' ),
+				'device'     => __( 'Device', 'free-library' ),
+				'device_id'  => __( 'Device ID', 'free-library' ),
+				'updated_at' => __( 'Updated at', 'free-library' ),
+			) as $column => $label ) {
+				$value = (string) ( $row[ $column ] ?? '' );
+				if ( 'updated_at' === $column ) {
+					$value = gmdate( 'Y-m-d H:i:s', (int) $value );
+				}
+				$fields[] = array(
+					'name'  => $label,
+					'value' => $value,
+				);
+			}
+			$data[] = self::export_item(
+				'free-library-reading-positions',
+				__( 'Free Library reading positions from reading apps', 'free-library' ),
+				'reading-position-' . (int) $row['id'],
+				$fields
+			);
+		}
+
+		return array(
+			'data' => $data,
+			'done' => count( $rows ) < self::PAGE_SIZE,
+		);
+	}
+
+	/**
+	 * Remove the reading positions a person's apps have sent.
+	 *
+	 * @param mixed $email_address Request email.
+	 * @param mixed $page Page number.
+	 * @return array<string,mixed>|WP_Error
+	 */
+	public static function erase_app_positions( $email_address, $page ) {
+		return self::erase_workspace_rows( $email_address, $page, 'app_positions' );
 	}
 
 	/**
@@ -793,7 +878,7 @@ class Free_Library_Privacy_Service {
 		if ( $user_id <= 0 ) {
 			return;
 		}
-		foreach ( array( 'reading_progress', 'reading_annotations', 'app_connections' ) as $workspace ) {
+		foreach ( array( 'reading_progress', 'reading_annotations', 'app_connections', 'app_positions' ) as $workspace ) {
 			while ( true ) {
 				$removed = self::delete_workspace_rows_batch( $user_id, $workspace );
 				if ( is_wp_error( $removed ) || $removed < self::PAGE_SIZE ) {

@@ -101,6 +101,8 @@ class Free_Library_Database {
 			'reading_progress'          => $wpdb->prefix . 'free_library_reading_progress',
 			'reading_annotations'       => $wpdb->prefix . 'free_library_reading_annotations',
 			'app_connections'           => $wpdb->prefix . 'free_library_app_connections',
+			'app_positions'             => $wpdb->prefix . 'free_library_app_positions',
+			'document_fingerprints'     => $wpdb->prefix . 'free_library_document_fingerprints',
 		);
 		return isset( $tables[ $name ] ) ? $tables[ $name ] : null;
 	}
@@ -738,6 +740,7 @@ class Free_Library_Database {
 		$this->create_item_relations_table( $charset_collate );
 		$this->create_reading_workspace_tables( $charset_collate );
 		$this->create_app_connections_table( $charset_collate );
+		$this->create_reading_sync_tables( $charset_collate );
 
 		return $this->ensure_shared_access_unique_index();
 	}
@@ -872,6 +875,42 @@ class Free_Library_Database {
             KEY user_id (user_id)
         ) $charset_collate;";
 		dbDelta( $sql_app_connections );
+	}
+
+	/**
+	 * Places sent by reading apps and the fingerprints that name the Library's
+	 * documents to them (ADR-0193). Times are Unix seconds.
+	 *
+	 * @param string $charset_collate WordPress database charset and collation suffix.
+	 * @return void
+	 */
+	private function create_reading_sync_tables( string $charset_collate ): void {
+		$table_app_positions = $this->get_table_name( 'app_positions' );
+		$sql_app_positions   = "CREATE TABLE $table_app_positions (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            user_id BIGINT(20) UNSIGNED NOT NULL,
+            document CHAR(32) NOT NULL,
+            progress VARCHAR(1000) NOT NULL,
+            percentage DOUBLE NOT NULL,
+            device VARCHAR(100) NOT NULL,
+            device_id VARCHAR(100) NOT NULL,
+            updated_at BIGINT(20) UNSIGNED NOT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY user_document (user_id,document),
+            KEY user_updated (user_id,updated_at)
+        ) $charset_collate;";
+		dbDelta( $sql_app_positions );
+
+		$table_fingerprints = $this->get_table_name( 'document_fingerprints' );
+		$sql_fingerprints   = "CREATE TABLE $table_fingerprints (
+            version_id BIGINT(20) UNSIGNED NOT NULL,
+            fingerprint CHAR(32) DEFAULT NULL,
+            source_hash CHAR(64) NOT NULL,
+            made_at BIGINT(20) UNSIGNED NOT NULL,
+            PRIMARY KEY (version_id),
+            KEY fingerprint (fingerprint)
+        ) $charset_collate;";
+		dbDelta( $sql_fingerprints );
 	}
 
 	/**

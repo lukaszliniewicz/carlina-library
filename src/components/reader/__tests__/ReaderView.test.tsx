@@ -2,6 +2,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import ReaderView from '../ReaderView';
+import type { ReaderLocationState } from '../readerNavigationTypes';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
     true;
@@ -29,11 +30,17 @@ jest.mock('react-router-dom', () => {
         useSearchParams: () => [new URLSearchParams(), jest.fn()],
     };
 });
+let mockMove: (location: ReaderLocationState) => void = () => undefined;
 jest.mock('../ReaderPdfEngine', () => {
     const React = jest.requireActual<typeof import('react')>('react');
     const { ReaderDisplayContext } =
         jest.requireMock<typeof import('../ReaderDisplayPanel')>('../ReaderDisplayPanel');
-    const Engine = () => {
+    const Engine = ({
+        onLocationChange,
+    }: {
+        onLocationChange: (location: ReaderLocationState) => void;
+    }) => {
+        mockMove = onLocationChange;
         const { registerPager } = React.useContext(ReaderDisplayContext);
         React.useEffect(() => {
             registerPager({
@@ -100,7 +107,13 @@ jest.mock('../BookSearch', () => {
             }),
     };
 });
-jest.mock('../../ui/ReaderToast', () => ({ ReaderToast: () => null }));
+let mockToast: { stays?: boolean } | null = null;
+jest.mock('../../ui/ReaderToast', () => ({
+    ReaderToast: ({ toast }: { toast: { stays?: boolean } | null }) => {
+        mockToast = toast;
+        return null;
+    },
+}));
 jest.mock('../../modals/ShareModal', () => ({ __esModule: true, default: () => null }));
 jest.mock('../../../hooks/useShareToken', () => ({
     __esModule: true,
@@ -131,6 +144,9 @@ jest.mock('../useReaderPayload', () => {
 });
 const savedStateSnapshot = (overrides: Record<string, unknown> = {}) => ({
     initialProgress: null,
+    appPlace: null,
+    appPlaceOffered: false,
+    clearAppPlace: jest.fn(),
     bookmarks: [],
     selectionAnnotations: [],
     readingStateError: '',
@@ -325,6 +341,41 @@ test('a failed saved-progress read reaches the progress writer', async () => {
         expect.objectContaining({ savedProgressUnavailable: true }),
     );
     mockSavedState = savedStateSnapshot();
+});
+
+test.each([
+    ['opening the book', { kind: 'page', number: 84, percentage: 0.4, device: 'Kobo' }],
+    ['declining the offer', null],
+])('%s does not save over a reading app’s later place', async (_step, appPlace) => {
+    mockSavedState = savedStateSnapshot({ appPlace, appPlaceOffered: true });
+    await act(async () => root.render(<ReaderView />));
+    expect(mockUseReaderProgress).toHaveBeenLastCalledWith(
+        expect.objectContaining({ savedProgressUnavailable: true }),
+    );
+});
+
+test('the offer waits for an answer until somebody reads on, and never again after that', async () => {
+    mockSavedState = savedStateSnapshot({
+        appPlace: { kind: 'page', number: 84, percentage: 0.4, device: 'Kobo' },
+        appPlaceOffered: true,
+    });
+    await act(async () => root.render(<ReaderView />));
+    const at = (page: number, turned = false): ReaderLocationState => ({
+        key: String(page),
+        format: 'pdf',
+        locator: { format: 'pdf', page },
+        progress_percent: page,
+        label: '',
+        observed_at: Date.now(),
+        ...(turned ? { user_initiated: true } : {}),
+    });
+    act(() => mockMove(at(3)));
+    expect(mockToast?.stays).toBe(true);
+    act(() => mockMove(at(4, true)));
+    expect(mockToast?.stays).toBe(false);
+    // Printed page labels that arrive late describe the same place once more.
+    act(() => mockMove(at(4)));
+    expect(mockToast?.stays).toBe(false);
 });
 
 test('the phone bottom bar offers the engine page field with a full touch target', async () => {

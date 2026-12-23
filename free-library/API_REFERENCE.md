@@ -1648,15 +1648,51 @@ sees only their own apps. Times are ISO 8601 in UTC.
 - `GET /reading-apps` answers `{ apps, user_name, limit, addresses, encrypted,
   available }`. An app is `{ id, name, created_at, last_used_at, last_used_for }`;
   the last two are `null` until it is used, and `last_used_for` is `catalogue` or
-  `position`. `addresses` is `{ catalogue, public }`: `catalogue` asks for the
-  password, `public` never does and is `null` unless the catalogue is public.
-  `available` is `false`, and both addresses `null`, with plain permalinks or
-  without a catalogue page. `encrypted` says whether the site uses HTTPS.
+  `position`. `addresses` is `{ catalogue, public, position }`: `catalogue` asks
+  for the password, `public` never does and is `null` unless the catalogue is
+  public, `position` is the sync address (6.14). `available` is `false`, and all
+  addresses `null`, with plain permalinks or without a catalogue page. `encrypted` says whether the site uses HTTPS.
 - `POST /reading-apps` with `name` (1 to 80 characters) answers 201
   `{ app, password }`. The password is shown in this answer only. 409 once the
   person has 20 apps.
 - `DELETE /reading-apps/{id}` answers 200 `{ deleted: true }`, or 404 for an app
   that is not the caller's. The password stops working at once.
+
+## 6.14 Reading position (`<catalogue>/sync/`)
+
+KOReader's sync protocol, outside the REST API, below the catalogue page. JSON,
+always `private, no-store`, and 404 while reading apps are off. The headers
+`x-auth-user` and `x-auth-key` (the MD5 of an app password, in hex) sign in.
+Wrong passwords are limited as for the feed (429 with `Retry-After`).
+
+| Call | Answer |
+| --- | --- |
+| `GET healthcheck` | 200 `{"state":"OK"}`, no password |
+| `POST users/create` | 402 `{"code":2005,"message"}`: accounts are not made here |
+| `GET users/auth` | 200 `{"authorized":"OK"}`, or 401 `{"code":2001,"message":"Unauthorized"}` |
+| `PUT syncs/progress` | 200 `{document, timestamp}` |
+| `GET syncs/progress/{document}` | 200 `{document, percentage, progress, device, device_id, timestamp}`, or `{}` |
+
+`document` is 32 hexadecimal characters. `progress` is a string of up to 1,000
+characters (a PDF page may be sent as a number), `percentage` 0 to 1, `device`
+is required and `device_id` optional. A bad field answers 403 with code 2004
+(document) or 2003 (the rest), a failed save 502.
+
+When the Library's own reading progress in that file is later than the app's last
+word, `GET` answers with it instead: a PDF's page, or for an EPUB the beginning
+of its chapter (`/body/DocFragment[N]/body`), only when that chapter lies after
+the app's. `device_id` is then `library` and `device` the site's name. The
+person's right to read the work is checked first.
+
+## 6.15 The app's place in the reader (`GET /reader/progress`)
+
+The answer for one work or version also carries `app_position`: `null`, or
+`{ kind: 'page'|'chapter', page | chapter, percentage, device, at }` when the
+place a reading app has sent is later than the saved one and differs from it.
+`chapter` counts the EPUB's spine from 1, `percentage` is 0 to 1 and `at` is ISO
+8601 in UTC. Without a saved place the answer stays 204, unless the request has
+`with_app_position=1` and there is an app's place: then 200
+`{ app_position }`.
 
 ---
 

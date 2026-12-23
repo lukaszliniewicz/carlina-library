@@ -12,7 +12,7 @@ export interface ReadingApps {
     apps: ReadingApp[];
     user_name: string;
     limit: number;
-    addresses: { catalogue: string | null; public: string | null };
+    addresses: { catalogue: string | null; public: string | null; position: string | null };
     /** The site is reached over HTTPS. */
     encrypted: boolean;
     /** The site can have these addresses at all. */
@@ -55,6 +55,7 @@ const isApps = (value: unknown): value is ReadingApps =>
     isRecord(value.addresses) &&
     isAddress(value.addresses.catalogue) &&
     isAddress(value.addresses.public) &&
+    isAddress(value.addresses.position) &&
     typeof value.encrypted === 'boolean' &&
     typeof value.available === 'boolean';
 
