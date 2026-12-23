@@ -229,11 +229,11 @@ msgstr ""
 msgid "Too many wrong passwords. Try again later."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-app-access.php:84
+#: free-library/includes/core/class-free-library-app-access.php:88
 msgid "This account is not an approved member."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-app-access.php:159
+#: free-library/includes/core/class-free-library-app-access.php:163
 msgid "The user name or password is not right."
 msgstr ""
 
@@ -245,7 +245,7 @@ msgstr ""
 msgid "You have connected as many apps as allowed. Remove one first."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-app-connection-store.php:171
+#: free-library/includes/core/class-free-library-app-connection-store.php:175
 msgid "Reading apps are temporarily unavailable. Please retry."
 msgstr ""
 
@@ -6985,7 +6985,7 @@ msgstr ""
 #: src/components/modals/ArticleSearchModal.tsx:117
 #: src/components/modals/BookSearchModal.tsx:197
 #: src/components/modals/EditItemAuthorNameModal.tsx:108
-#: src/components/my-library/ReadingAppsTab.tsx:162
+#: src/components/my-library/ReadingAppsTab.tsx:169
 #: src/components/my-library/SavedReadingTab.tsx:149
 #: src/components/MyLibrary.tsx:2463
 #: src/components/MyLibrary.tsx:2529
@@ -7464,7 +7464,7 @@ msgstr ""
 #: src/components/modals/ShareModal.tsx:451
 #: src/components/modals/ShareModal.tsx:464
 #: src/components/my-library/CreateCollectionDialog.tsx:210
-#: src/components/my-library/ReadingAppsTab.tsx:281
+#: src/components/my-library/ReadingAppsTab.tsx:294
 #: src/components/my-library/SavedReadingCard.tsx:265
 #: src/components/my-library/SavedReadingCard.tsx:381
 #: src/components/MyLibrary.tsx:924
@@ -9132,7 +9132,7 @@ msgid "No highlights yet. Search above, or use the Highlight action on an item."
 msgstr ""
 
 #: src/components/highlights/HighlightManager.tsx:600
-#: src/components/my-library/ReadingAppsTab.tsx:237
+#: src/components/my-library/ReadingAppsTab.tsx:247
 #: src/components/my-library/SelectionBar.tsx:57
 #: src/components/my-library/WorkspaceToolbar.tsx:183
 #: src/components/reader/ReaderOverlayPanel.tsx:95
@@ -10596,14 +10596,14 @@ msgstr ""
 
 #: src/components/manage/LibrarySettings.tsx:338
 #: src/components/manage/sources/ConnectServer.tsx:393
-#: src/components/my-library/ReadingAppsTab.tsx:274
+#: src/components/my-library/ReadingAppsTab.tsx:284
 msgid "Connect"
 msgstr ""
 
 #: src/components/manage/LibrarySettings.tsx:347
 #: src/components/manage/useLibrarySettings.ts:228
-#: src/components/my-library/ReadingAppsTab.tsx:131
-#: src/components/my-library/ReadingAppsTab.tsx:342
+#: src/components/my-library/ReadingAppsTab.tsx:138
+#: src/components/my-library/ReadingAppsTab.tsx:356
 msgid "Disconnect"
 msgstr ""
 
@@ -12876,7 +12876,7 @@ msgid "As your provider gives it, for example s3.eu-central-1.amazonaws.com"
 msgstr ""
 
 #: src/components/manage/sources/ConnectServer.tsx:335
-#: src/components/my-library/ReadingAppsTab.tsx:211
+#: src/components/my-library/ReadingAppsTab.tsx:218
 msgid "User name"
 msgstr ""
 
@@ -15613,97 +15613,97 @@ msgid "Copy: %s"
 msgstr ""
 
 #. translators: %s: the name a person gave an app, such as "Kobo".
-#: src/components/my-library/ReadingAppsTab.tsx:124
+#: src/components/my-library/ReadingAppsTab.tsx:131
 #, js-format
 msgid "Disconnect %s?"
 msgstr ""
 
-#: src/components/my-library/ReadingAppsTab.tsx:127
+#: src/components/my-library/ReadingAppsTab.tsx:134
 msgid "It can no longer open the library. Books already on the device stay there."
 msgstr ""
 
-#: src/components/my-library/ReadingAppsTab.tsx:166
+#: src/components/my-library/ReadingAppsTab.tsx:173
 msgid "Loading reading apps..."
 msgstr ""
 
-#: src/components/my-library/ReadingAppsTab.tsx:172
+#: src/components/my-library/ReadingAppsTab.tsx:179
 msgid "Find and download books from this library in an app on your phone, tablet or e-reader, such as KOReader, Readest, Librera or Thorium."
 msgstr ""
 
-#: src/components/my-library/ReadingAppsTab.tsx:180
+#: src/components/my-library/ReadingAppsTab.tsx:187
 msgid "This site has no address that apps can use yet. Its administrator needs to choose a library page and turn on readable addresses under Settings > Permalinks."
 msgstr ""
 
 #. translators: %s: the name a person gave an app, such as "Kobo".
-#: src/components/my-library/ReadingAppsTab.tsx:196
+#: src/components/my-library/ReadingAppsTab.tsx:203
 #, js-format
 msgid "Enter this in %s"
 msgstr ""
 
-#: src/components/my-library/ReadingAppsTab.tsx:201
+#: src/components/my-library/ReadingAppsTab.tsx:208
 msgid "Look in the app for \"OPDS\" or \"catalogues\", and add a new one. In KOReader, tap the top of the screen, then the magnifying glass and \"OPDS catalog\", and choose \"Add catalog\" from the menu at the top left."
 msgstr ""
 
-#: src/components/my-library/ReadingAppsTab.tsx:208
-#: src/components/my-library/ReadingAppsTab.tsx:362
+#: src/components/my-library/ReadingAppsTab.tsx:215
+#: src/components/my-library/ReadingAppsTab.tsx:376
 msgid "Address"
 msgstr ""
 
-#: src/components/my-library/ReadingAppsTab.tsx:213
+#: src/components/my-library/ReadingAppsTab.tsx:220
 msgid "Password"
 msgstr ""
 
-#: src/components/my-library/ReadingAppsTab.tsx:219
+#: src/components/my-library/ReadingAppsTab.tsx:226
 msgid "The password is shown only now, and has no spaces. If you lose it, disconnect the app and connect it again."
 msgstr ""
 
-#: src/components/my-library/ReadingAppsTab.tsx:226
+#: src/components/my-library/ReadingAppsTab.tsx:233
 msgid "This site does not use HTTPS, so somebody on the same network could read the password."
 msgstr ""
 
-#: src/components/my-library/ReadingAppsTab.tsx:248
+#: src/components/my-library/ReadingAppsTab.tsx:258
 msgid "What should it be called?"
 msgstr ""
 
-#: src/components/my-library/ReadingAppsTab.tsx:258
+#: src/components/my-library/ReadingAppsTab.tsx:268
 msgid "For example: Kobo, or phone"
 msgstr ""
 
-#: src/components/my-library/ReadingAppsTab.tsx:263
+#: src/components/my-library/ReadingAppsTab.tsx:273
 msgid "The app gets a password of its own. It opens the books you can read here, not your account."
 msgstr ""
 
-#: src/components/my-library/ReadingAppsTab.tsx:295
+#: src/components/my-library/ReadingAppsTab.tsx:309
 msgid "Connect an app"
 msgstr ""
 
-#: src/components/my-library/ReadingAppsTab.tsx:299
+#: src/components/my-library/ReadingAppsTab.tsx:313
 msgid "You have reached the limit. Disconnect an app you no longer use first."
 msgstr ""
 
 #. translators: %s: a date.
-#: src/components/my-library/ReadingAppsTab.tsx:321
+#: src/components/my-library/ReadingAppsTab.tsx:335
 #, js-format
 msgid "Last used on %s"
 msgstr ""
 
 #. translators: %s: a date.
-#: src/components/my-library/ReadingAppsTab.tsx:326
+#: src/components/my-library/ReadingAppsTab.tsx:340
 #, js-format
 msgid "Connected on %s, not used yet"
 msgstr ""
 
 #. translators: %s: the name a person gave an app, such as "Kobo".
-#: src/components/my-library/ReadingAppsTab.tsx:338
+#: src/components/my-library/ReadingAppsTab.tsx:352
 #, js-format
 msgid "Disconnect: %s"
 msgstr ""
 
-#: src/components/my-library/ReadingAppsTab.tsx:352
+#: src/components/my-library/ReadingAppsTab.tsx:366
 msgid "Without a password"
 msgstr ""
 
-#: src/components/my-library/ReadingAppsTab.tsx:355
+#: src/components/my-library/ReadingAppsTab.tsx:369
 msgid "This address shows what a visitor sees. You can give it to anybody."
 msgstr ""
 
