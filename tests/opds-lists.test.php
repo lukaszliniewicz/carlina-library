@@ -272,6 +272,22 @@ Free_Library_OPDS_Cover::sweep();
 opds_assert( array() === opds_pictures() && is_file( $pictures . '/index.php' ) && is_file( $folder . '/cover-og.webp' ), 'switched off, every picture goes and nothing else' );
 $GLOBALS['opds']['enabled'] = true;
 
+// A link in place of the folder leads to somebody else's files.
+$foreign = dirname( $folder ) . '/foreign';
+mkdir( $foreign );
+touch( $foreign . '/holiday.jpg', $old );
+rename( $pictures, $pictures . '-real' );
+symlink( $foreign, $pictures );
+clearstatcache();
+Free_Library_OPDS_Cover::sweep();
+opds_member();
+opds_assert( 404 === opds_status( 'cover/1' ) && array( $foreign . '/holiday.jpg' ) === glob( $foreign . '/*' ), 'nothing is deleted or written through a link' );
+unlink( $pictures );
+rename( $pictures . '-real', $pictures );
+unlink( $foreign . '/holiday.jpg' );
+rmdir( $foreign );
+clearstatcache();
+
 foreach ( array( 2, 4, 6, 999 ) as $id ) {
 	opds_member();
 	opds_assert( 404 === opds_status( "cover/{$id}" ), "no cover {$id}: none, a draft, a course, nothing" );
@@ -281,5 +297,14 @@ opds_assert( 200 === opds_status( 'cover/3' ) && 404 === opds_status( 'public/co
 $GLOBALS['opds']['basic'] = null;
 $GLOBALS['opds']['user']  = 1;
 opds_assert( 401 === opds_status( 'cover/1' ), 'a session cookie does not open a cover' );
+
+// A collection whose rights cannot be read is an error, not a missing collection.
+$first = array_key_first( $GLOBALS['opds']['collections'] );
+opds_member();
+opds_assert( 200 === opds_status( 'collections' ), 'collections are listed' );
+$GLOBALS['opds']['collections'][ $first ]->closed = 'unreadable';
+opds_member();
+opds_assert( 500 === opds_status( 'collections' ), 'a failed rights lookup is reported' );
+unset( $GLOBALS['opds']['collections'][ $first ]->closed );
 
 echo "OPDS lists and covers passed.\n";

@@ -144,7 +144,15 @@ final class Free_Library_OPDS_Cover {
 		$left    = $enabled ? self::SWEEP_LIMIT : PHP_INT_MAX;
 		foreach ( $files as $file ) {
 			// The guard files stay.
-			if ( 'jpg' !== $file->getExtension() || ( $enabled && $file->getMTime() >= $unused ) ) {
+			if ( 'jpg' !== $file->getExtension() ) {
+				continue;
+			}
+			try {
+				if ( $enabled && $file->getMTime() >= $unused ) {
+					continue;
+				}
+			} catch ( RuntimeException $moved ) {
+				// A new picture just got its final name.
 				continue;
 			}
 			wp_delete_file( $file->getPathname() );

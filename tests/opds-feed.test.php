@@ -177,12 +177,21 @@ final class Free_Library_Policy_Service {
 		};
 	}
 	public static function decide_collection_metadata_view( $collection ) {
-		return array( 'allowed' => empty( $collection->closed ) );
+		return array(
+			'allowed' => empty( $collection->closed ),
+			'reason'  => array( 'code' => 'unreadable' === ( $collection->closed ?? '' ) ? 'collection_metadata_query_failed' : '' ),
+		);
 	}
 	public static function decide_item_content_download( $item ) {
 		return array( 'allowed' => empty( $item->no_download ) && ( 'members_only' !== $item->access_level || get_current_user_id() > 0 ) );
 	}
 	public static function decide_item_metadata_view( $item ) {
+		if ( ! empty( $item->unreadable ) ) {
+			return array(
+				'allowed' => false,
+				'reason'  => array( 'code' => 'legacy_item_metadata_unavailable' ),
+			);
+		}
 		return array( 'allowed' => 'members_only' !== $item->access_level || get_current_user_id() > 0 );
 	}
 	public static function allows_publication_state( $item, int $principal_id ): bool {
@@ -577,5 +586,13 @@ $GLOBALS['opds']['basic'] = null;
 $GLOBALS['opds']['user']  = 1;
 opds_assert( 401 === opds_get( 'file/10/a.pdf' )['status'], 'a session cookie does not open a file' );
 opds_assert( array() === $GLOBALS['opds']['sent'], 'nothing refused was sent' );
+
+// A grant that cannot be looked up is an error, not a shorter list.
+opds_member();
+opds_assert( 200 === opds_get( 'all' )['status'], 'the list is served' );
+$GLOBALS['opds']['works'][0]['row']->unreadable = true;
+opds_member();
+opds_assert( 500 === opds_get( 'all' )['status'], 'a failed rights lookup is reported' );
+unset( $GLOBALS['opds']['works'][0]['row']->unreadable );
 
 echo "OPDS feed passed.\n";

@@ -355,10 +355,14 @@ class Free_Library_Local_Storage implements Free_Library_Storage_Driver {
 	 *
 	 * @param string $name   Folder name, fixed in the code.
 	 * @param bool   $create Whether to make it when it is missing.
-	 * @return string|null Its path ending in a slash, or null when it is not there.
+	 * @return string|null Its path ending in a slash, or null when it is not there or is a link.
 	 */
 	public function guarded_folder( string $name, bool $create ): ?string {
 		$folder = $this->base_dir . $name . '/';
+		// A link could lead to somebody else's files.
+		if ( is_link( $this->base_dir . $name ) ) {
+			return null;
+		}
 		if ( is_dir( $folder ) ) {
 			return $folder;
 		}

@@ -856,7 +856,7 @@ class Free_Library_Item_Read_Service {
 	 */
 	private function document_file_rows( array $params, string $select, string $join = '', string $tail = '', array $tail_params = array() ): array|WP_Error {
 		global $wpdb;
-		$query = $this->build_catalogue_query( $params, false, true );
+		$query = $this->build_catalogue_query( $params, true, true );
 		if ( ! $query['catalogue_scope']->is_valid() ) {
 			return $this->catalogue_unavailable();
 		}
@@ -1104,7 +1104,7 @@ class Free_Library_Item_Read_Service {
 		$page            = isset( $params['page'] ) ? intval( $params['page'] ) : 1;
 		$page            = max( 1, $page );
 		$offset          = ( $page - 1 ) * $per_page;
-		$query           = $this->build_catalogue_query( $params, (bool) $search_projection, $with_document_file );
+		$query           = $this->build_catalogue_query( $params, $search_projection || $with_document_file, $with_document_file );
 		$catalogue_scope = $query['catalogue_scope'];
 		if ( ! $catalogue_scope->is_valid() ) {
 			return $this->catalogue_unavailable();

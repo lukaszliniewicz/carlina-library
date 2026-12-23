@@ -96,6 +96,19 @@ opds_query_assert( str_contains( $sql, "fv.source_type IN ('local_file','media_l
 opds_query_assert( str_contains( $sql, "fv.readiness_status = 'ready'" ) && str_contains( $sql, 'replaced_by' ) && str_contains( $sql, 'reader_withdrawal_v1' ), 'unready, replaced and withdrawn files do not count' );
 opds_query_assert( str_contains( $sql, "'epub'" ) && ! str_contains( $sql, "'mp3'" ) && str_contains( $sql, "i.status = 'publish'" ) && str_contains( $sql, 'i.is_unlisted = 0' ), 'document formats only, under the catalogue rules' );
 
+// Course works are left out by a lookup of their own. When it fails, there is no list instead of a shorter one.
+$GLOBALS['wpdb']              = new class() extends Item_Read_Policy_DB {
+	// WordPress forgets an error with the next query.
+	public function get_results( $query, $format = null ): array {
+		$this->last_error = '';
+		return parent::get_results( $query, $format );
+	}
+};
+$GLOBALS['wpdb']->read_faults = array( 'SELECT DISTINCT i.id, i.lms_mode' => 'lost' );
+$service                      = new Free_Library_Item_Read_Service();
+opds_query_assert( is_wp_error( $service->get_document_file_items( array() ) ) && is_wp_error( $service->get_document_file_ids( array() ) ), 'a failed lookup of course works is reported' );
+opds_query_assert( ! is_wp_error( $service->get_items( array() ) ), 'the website keeps its own rule' );
+
 // "All titles" sorts a part by the name it is shown under, in the one query.
 $GLOBALS['wpdb'] = new Item_Read_Policy_DB();
 $service         = new Free_Library_Item_Read_Service();

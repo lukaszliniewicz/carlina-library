@@ -386,6 +386,9 @@ final class Free_Library_OPDS_Feed {
 		foreach ( $result['data'] as $work ) {
 			$row   = $result['rows'][ (int) $work['id'] ] ?? null;
 			$files = $row ? $this->files( $row, $work ) : array();
+			if ( is_wp_error( $files ) ) {
+				return $files;
+			}
 			if ( array() !== $files ) {
 				$found[] = array( $work, $row, $files );
 			}
@@ -515,16 +518,19 @@ final class Free_Library_OPDS_Feed {
 	 *
 	 * @param object              $row  Stored item row.
 	 * @param array<string,mixed> $work Read-service response.
-	 * @return list<array<string,mixed>>
+	 * @return list<array<string,mixed>>|WP_Error An error when the rights could not be read.
 	 */
-	private function files( object $row, array $work ): array {
+	private function files( object $row, array $work ): array|WP_Error {
+		global $wpdb;
 		$projection = Free_Library_LMS_Projection_Classifier::classify( $row );
 		if ( in_array( $projection['kind'], array( 'owned', 'ambiguous' ), true ) ) {
 			return array();
 		}
-		if ( empty( Free_Library_Policy_Service::decide_item_metadata_view( $row )['allowed'] )
-			|| empty( Free_Library_Policy_Service::decide_item_content_download( $row )['allowed'] ) ) {
-			return array();
+		$view = Free_Library_Policy_Service::decide_item_metadata_view( $row );
+		if ( empty( $view['allowed'] ) || empty( Free_Library_Policy_Service::decide_item_content_download( $row )['allowed'] ) ) {
+			// A list must not look complete when a grant could not be looked up.
+			$failed = 'legacy_item_metadata_unavailable' === ( $view['reason']['code'] ?? '' ) || ! empty( $wpdb->last_error );
+			return $failed ? new WP_Error( 'db_error', '', array( 'status' => 500 ) ) : array();
 		}
 		return array_values( array_filter( (array) ( $work['versions'] ?? array() ), array( Free_Library_Document_Files::class, 'is_offered' ) ) );
 	}

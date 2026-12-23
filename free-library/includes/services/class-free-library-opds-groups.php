@@ -105,7 +105,11 @@ final class Free_Library_OPDS_Groups {
 
 		$listed = array();
 		foreach ( $rows as $row ) {
-			if ( empty( Free_Library_Policy_Service::decide_collection_metadata_view( $row )['allowed'] ) ) {
+			$decision = Free_Library_Policy_Service::decide_collection_metadata_view( $row );
+			if ( 'collection_metadata_query_failed' === ( $decision['reason']['code'] ?? '' ) ) {
+				return new WP_Error( 'db_error', '', array( 'status' => 500 ) );
+			}
+			if ( empty( $decision['allowed'] ) ) {
 				continue;
 			}
 			$id    = (int) $row->id;
