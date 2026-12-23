@@ -15,6 +15,7 @@
  * - friends:   whether owner and viewer are friends
  * - moderator: whether the signed-in user may moderate
  * - unreadable: whether reading the profile's fields fails
+ * - failing:   whether BuddyPress throws when asked for a field
  * - displayed: ID of the member whose profile page is open, 0 elsewhere
  *
  * @package FreeLibrary
@@ -93,7 +94,14 @@ function bp_visibility_fixture_new_request(): void {
 	( new ReflectionProperty( 'Free_Library_Creator_Presentation_Adapter', 'wordpress_biography_field_id' ) )->setValue( null, null );
 }
 
+function bp_visibility_fixture_fail_if_told(): void {
+	if ( ! empty( $GLOBALS['bp_visibility_fixture']['failing'] ) ) {
+		throw new RuntimeException( 'BuddyPress failed.' );
+	}
+}
+
 function xprofile_get_field_id_from_name( $field_name ) {
+	bp_visibility_fixture_fail_if_told();
 	foreach ( $GLOBALS['bp_visibility_fixture']['fields'] as $field_id => $field ) {
 		if ( $field['name'] === $field_name ) {
 			return $field_id;
@@ -112,6 +120,7 @@ function xprofile_get_field( $field, $user_id = null, $get_data = true ) {
 }
 
 function bp_xprofile_get_groups( $args = array() ) {
+	bp_visibility_fixture_fail_if_told();
 	$GLOBALS['bp_visibility_fixture']['group_reads'] = ( $GLOBALS['bp_visibility_fixture']['group_reads'] ?? 0 ) + 1;
 	$displayed = (int) ( ( $args['user_id'] ?? 0 ) ?: $GLOBALS['bp_visibility_fixture']['displayed'] );
 	$hidden    = $displayed ? array_map( 'intval', bp_xprofile_get_hidden_fields_for_user( $displayed ) ) : array();

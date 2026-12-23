@@ -1690,8 +1690,16 @@ uploads_media_delivery_assert(
 uploads_media_delivery_assert(
 	32 * MB_IN_BYTES === $effective_limit->invoke( null, 128 * MB_IN_BYTES, null, 0 )
 		&& 16 * MB_IN_BYTES === $effective_limit->invoke( null, 16 * MB_IN_BYTES, null, 0 ),
-	'uploads-memory-limit-uses-a-conservative-absolute-cap-for-unlimited-or-invalid-runtime-limits'
+	'uploads-memory-limit-uses-a-conservative-absolute-cap-for-unknown-runtime-limits'
 );
+$buffer_maximum = $controller_ref->getMethod( 'get_max_buffered_download_bytes' );
+$memory_setting = ini_get( 'memory_limit' );
+// phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- The case under test is a process without a limit; restored below.
+ini_set( 'memory_limit', '-1' );
+$unlimited_maximum = $buffer_maximum->invoke( $controller_ref->newInstanceWithoutConstructor() );
+// phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- Restores this process's own setting.
+ini_set( 'memory_limit', $memory_setting );
+uploads_media_delivery_assert( 128 * MB_IN_BYTES === $unlimited_maximum, 'uploads-unlimited-process-gets-the-operator-limit' );
 
 uploads_media_delivery_reset( $root );
 $controller                                = $controller_ref->newInstanceWithoutConstructor();

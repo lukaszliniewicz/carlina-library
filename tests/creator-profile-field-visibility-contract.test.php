@@ -174,22 +174,15 @@ $GLOBALS['bp_visibility_fixture']['fields'][55]['default'] = '';
 visibility_assert( false, 'no level at all, public' );
 $GLOBALS['bp_visibility_fixture']['signed_in'] = VISIBILITY_READER;
 visibility_assert( false, 'no level at all, member' );
-set_error_handler(
-	static function ( int $severity, string $message ): bool {
-		throw new ErrorException( $message, 0, $severity );
-	}
-);
-unset( $GLOBALS['bp_visibility_fixture']['fields'][55]['name'] );
+bp_visibility_fixture_reset( 'Biography', array( 'failing' => true ) );
 visibility_assert( false, 'BuddyPress fails' );
 bp_visibility_fixture_new_request();
-unset( $GLOBALS['bp_visibility_fixture']['fields'][55]['type'] );
 visibility_assert_description( false, 'BuddyPress fails' );
 bp_visibility_fixture_reset( 'Biography', array( 'unreadable' => true ) );
 bp_visibility_fixture_new_request();
 visibility_assert_description( false, 'BuddyPress cannot read its fields' );
 bp_visibility_fixture_reset( 'Biography' );
 visibility_assert_description( true, 'a failed read is not remembered' );
-restore_error_handler();
 
 // The Library's own filter has the last word and receives the whole question.
 bp_visibility_fixture_reset( 'Biography' );

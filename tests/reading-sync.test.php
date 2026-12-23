@@ -399,6 +399,29 @@ $GLOBALS['cron'] = array();
 Free_Library_Document_Fingerprints::run();
 check( fingerprint_of( 4 ) === $known[1024] && array() === $GLOBALS['cron'], 'then it is read, and with nothing left no run is scheduled' );
 
+// A delivery may read what a cron run could not, and does not repeat its own failure on every download.
+function deliver( int $version_id ): void {
+	Free_Library_Document_Fingerprints::after_delivery( $version_id );
+	Free_Library_Document_Fingerprints::after_response();
+}
+add_version( 7, 26, 'pdf', 'late.pdf' );
+Free_Library_Document_Fingerprints::run();
+file_of( 'late.pdf', bytes( 1024 ) );
+deliver( 7 );
+check( fingerprint_of( 7 ) === $known[1024], 'a delivery tries a file that the run has just failed on' );
+unlink( $GLOBALS['dir'] . '/late.pdf' );
+$wpdb->pdo->exec( 'DELETE FROM wp_free_library_document_fingerprints WHERE version_id = 7' );
+deliver( 7 );
+file_of( 'late.pdf', bytes( 1024 ) );
+deliver( 7 );
+check( $known[1024] !== fingerprint_of( 7 ), 'but not one that a delivery has just failed on' );
+$GLOBALS['cron'] = array();
+Free_Library_Document_Fingerprints::run();
+check( $known[1024] !== fingerprint_of( 7 ) && abs( $GLOBALS['cron'][ Free_Library_Document_Fingerprints::HOOK ] - time() - 86400 ) < 5, 'the run waits a day for that one too' );
+$wpdb->pdo->exec( 'UPDATE wp_free_library_document_fingerprints SET made_at = made_at - 86401 WHERE version_id = 7' );
+Free_Library_Document_Fingerprints::run();
+check( fingerprint_of( 7 ) === $known[1024], 'and then reads it' );
+
 for ( $i = 100; $i < 130; $i++ ) {
 	add_version( $i, 30, 'pdf', 'a.pdf' );
 }
