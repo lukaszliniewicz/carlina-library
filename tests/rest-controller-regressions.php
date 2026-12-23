@@ -3774,6 +3774,10 @@ foreach ( [ '/items/bulk-update', '/items/reorder', '/items/settings/quick-filte
 
 $collection_params = $items_controller->get_collection_params();
 rest_controller_regression_assert(
+	array_key_exists( 'type', $collection_params ) && ! isset( $collection_params['type']['sanitize_callback'] ),
+	'The list and facet routes pass a type slug on as it is: text clean-up strips one that is not in Latin letters.'
+);
+rest_controller_regression_assert(
 	isset( $collection_params['orderby'], $collection_params['order'], $collection_params['tags'], $collection_params['is_recommendation'], $collection_params['bp_group_id'] )
 	&& array( 'date_created', 'title', 'author', 'menu_order', 'search_relevance' ) === $collection_params['orderby']['enum']
 	&& array( 'asc', 'desc' ) === $collection_params['order']['enum'],
