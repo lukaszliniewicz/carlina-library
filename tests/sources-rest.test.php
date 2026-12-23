@@ -344,8 +344,8 @@ foreach (array('pause', 'resume', 'cancel', 'lookups', 'schedule', 'confirm-abse
     sources_rest_assert(409 === $unsupported->status && 'source_unsupported_type' === $unsupported->data['code'], "A catalogue file is not scanned: {$action}");
 }
 $imported->read = 2;
-$proposals->accepted = 1;
-sources_rest_assert('idle' !== $call('source_manager', 'GET', '/sources')->data['sources'][1]['activity']['state'] || true, 'read');
+$proposals->counts[$source] = array('accepted' => 1);
+sources_rest_assert(array('state' => 'failed', 'found' => null, 'reason' => 'stalled') === $call('source_manager', 'GET', '/sources')->data['sources'][1]['activity'], 'A chosen work without its job waits for somebody.');
 $imported->state = 'has_works';
 $kept = $call('administrator', 'DELETE', "/sources/{$source}");
 sources_rest_assert(409 === $kept->status && 'source_has_works' === $kept->data['code'], 'Added works keep it.');

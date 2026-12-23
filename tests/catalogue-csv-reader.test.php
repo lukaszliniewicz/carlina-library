@@ -191,4 +191,7 @@ printf( "Read 20000 rows in %.2f s.\n", microtime( true ) - $started );
 $seen = Free_Library_Catalogue_CSV_Reader::inspect( "Title,ISBN\nOne,\"=\"\"\"\"\"\nTwo,\"=\"\"9780306406157\"\"\"\n" );
 csv_assert_same( array( '9780306406157' ), $seen['columns'][1]['samples'], 'Samples are shown without what an export wraps around them.' );
 
+$old = Free_Library_Catalogue_CSV_Reader::inspect( "Title,Note\rOne,\"two\nlines\"\rTwo,x\r" );
+csv_assert_same( array( 2, array( 'One', 'Two' ) ), array( $old['rows'], $old['columns'][0]['samples'] ), 'Lines that end with a carriage return alone, with a line break in a cell.' );
+
 echo "Catalogue CSV reader contract passed.\n";

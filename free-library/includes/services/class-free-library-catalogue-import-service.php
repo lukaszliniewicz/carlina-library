@@ -18,6 +18,9 @@ if ( ! class_exists( 'Free_Library_Catalogue_Uploads', false ) ) {
 if ( ! class_exists( 'Free_Library_Catalogue_Configuration_Handler', false ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-catalogue-configuration-handler.php';
 }
+if ( ! class_exists( 'Free_Library_Source_Registry', false ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-source-registry.php';
+}
 if ( ! class_exists( 'Free_Library_Source_Composition', false ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-source-composition.php';
 }
@@ -139,10 +142,22 @@ final class Free_Library_Catalogue_Import_Service {
 		if ( ! $this->may( $actor ) ) {
 			return self::error( 'forbidden' );
 		}
-		if ( null !== $this->uploads()->mine( $upload, $actor ) ) {
-			$this->uploads()->delete( $upload );
-		}
-		return array( 'state' => 'ok' );
+		return $this->locked(
+			function () use ( $actor, $upload ): array {
+				if ( null === $this->uploads()->mine( $upload, $actor ) ) {
+					return array( 'state' => 'ok' );
+				}
+				$imports = $this->imports();
+				if ( null === $imports ) {
+					return self::error( 'list_unreadable' );
+				}
+				// The sources say whose file it is; the note of one that was imported may not have been written.
+				if ( ! in_array( $upload, array_column( array_column( $imports, 'configuration' ), 'file' ), true ) ) {
+					$this->uploads()->delete( $upload );
+				}
+				return array( 'state' => 'ok' );
+			}
+		);
 	}
 
 	/**
@@ -165,10 +180,6 @@ final class Free_Library_Catalogue_Import_Service {
 		}
 		return $this->locked(
 			function () use ( $actor, $upload, $label, $choices ): array {
-				$note = $this->uploads()->note( $upload );
-				if ( null === $note || $note['user'] !== $actor ) {
-					return self::error( 'upload_gone' );
-				}
 				$imports = $this->imports();
 				if ( null === $imports ) {
 					return self::error( 'list_unreadable' );
@@ -181,8 +192,9 @@ final class Free_Library_Catalogue_Import_Service {
 						);
 					}
 				}
-				$bytes = isset( $note['source'] ) ? null : $this->uploads()->bytes( $upload );
-				if ( null === $bytes ) {
+				$note  = $this->uploads()->mine( $upload, $actor );
+				$bytes = null === $note ? null : $this->uploads()->bytes( $upload );
+				if ( null === $note || null === $bytes ) {
 					return self::error( 'upload_gone' );
 				}
 				return $this->register( $actor, $upload, $note, $label, $bytes, $choices );
@@ -274,30 +286,36 @@ final class Free_Library_Catalogue_Import_Service {
 	 * Nothing is deleted when the imports cannot all be read.
 	 */
 	public function sweep(): void {
-		$waiting = $this->uploads()->waiting();
-		$imports = $waiting ? $this->imports() : null;
-		if ( null === $imports ) {
-			return;
-		}
-		$held = array();
-		foreach ( $imports as $import ) {
-			$held[ $import['configuration']['file'] ] = $import;
-		}
-		foreach ( $waiting as $upload => $written ) {
-			$import = $held[ $upload ] ?? null;
-			$done   = null === $import;
-			if ( null !== $import ) {
-				$read = $this->import_store()->read_count( $import['source_id'] );
-				if ( null !== $read && $read >= $import['configuration']['records'] ) {
-					$this->uploads()->delete( $upload );
-					continue;
+		// Under the lock, so that no source is made of a file while it is deleted.
+		$this->locked(
+			function (): array {
+				$waiting = $this->uploads()->waiting();
+				$imports = $waiting ? $this->imports() : null;
+				if ( null === $imports ) {
+					return array( 'state' => 'ok' );
 				}
-				$done = false === $this->has_job( $import['source_id'] );
+				$held = array();
+				foreach ( $imports as $import ) {
+					$held[ $import['configuration']['file'] ] = $import;
+				}
+				foreach ( $waiting as $upload => $written ) {
+					$import = $held[ $upload ] ?? null;
+					$done   = null === $import;
+					if ( null !== $import ) {
+						$read = $this->import_store()->read_count( $import['source_id'] );
+						if ( null !== $read && $read >= $import['configuration']['records'] ) {
+							$this->uploads()->delete( $upload );
+							continue;
+						}
+						$done = false === $this->has_job( $import['source_id'] );
+					}
+					if ( $done && $written < time() - Free_Library_Catalogue_Uploads::KEEP_SECONDS ) {
+						$this->uploads()->delete( $upload );
+					}
+				}
+				return array( 'state' => 'ok' );
 			}
-			if ( $done && $written < time() - Free_Library_Catalogue_Uploads::KEEP_SECONDS ) {
-				$this->uploads()->delete( $upload );
-			}
-		}
+		);
 	}
 
 	/**
@@ -464,7 +482,8 @@ final class Free_Library_Catalogue_Import_Service {
 		try {
 			$registry = $this->source_registry();
 			$listed   = $registry->list_sources( array( 'schema_version' => 1 ) );
-			if ( 'ok' !== ( $listed['state'] ?? null ) ) {
+			// A full list may leave some out.
+			if ( 'ok' !== ( $listed['state'] ?? null ) || count( $listed['sources'] ) >= Free_Library_Source_Registry::MAX_LIST_SOURCES ) {
 				return null;
 			}
 			$imports = array();

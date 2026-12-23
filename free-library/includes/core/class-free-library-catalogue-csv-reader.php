@@ -534,20 +534,23 @@ final class Free_Library_Catalogue_CSV_Reader {
 	 * @param string $text      Content.
 	 * @param string $delimiter Separator.
 	 * @return Generator<int,list<string>>
+	 * @throws RuntimeException When the server has no room to read it.
 	 */
 	private static function rows( string $text, string $delimiter ): Generator {
-		// Old Macintosh exports end their lines with a carriage return alone.
-		if ( false === strpos( $text, "\n" ) ) {
+		// Old Macintosh exports end their lines with a carriage return alone. A line break in a cell is another matter.
+		if ( substr_count( $text, "\r" ) - substr_count( $text, "\r\n" ) > substr_count( $text, "\n" ) ) {
 			$text = str_replace( "\r", "\n", $text );
 		}
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- A stream in memory and temporary space, to parse from.
 		$stream = fopen( 'php://temp', 'w+b' );
 		if ( false === $stream ) {
-			return;
+			throw new RuntimeException( 'There is no temporary space to read the catalogue file in.' );
 		}
 		try {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- As above.
-			fwrite( $stream, $text );
+			if ( strlen( $text ) !== fwrite( $stream, $text ) ) {
+				throw new RuntimeException( 'There is too little temporary space to read the catalogue file in.' );
+			}
 			rewind( $stream );
 			// No escape character: a quote in a quoted cell is written twice.
 			while ( is_array( $row = fgetcsv( $stream, null, $delimiter, '"', '' ) ) ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition

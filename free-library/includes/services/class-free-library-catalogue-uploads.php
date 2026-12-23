@@ -169,7 +169,7 @@ final class Free_Library_Catalogue_Uploads {
 	 * @param string $upload Name.
 	 */
 	public function delete( string $upload ): void {
-		foreach ( array( '', '.json' ) as $suffix ) {
+		foreach ( array( '', '.json', '.new' ) as $suffix ) {
 			$path = $this->path( $upload, $suffix );
 			if ( null !== $path && is_file( $path ) ) {
 				// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink, WordPress.PHP.NoSilencedErrors.Discouraged -- A file of the Library's own; the daily clean-up tries again.
@@ -187,7 +187,7 @@ final class Free_Library_Catalogue_Uploads {
 		$folder  = $this->folder( false );
 		$waiting = array();
 		foreach ( null === $folder ? array() : (array) scandir( $folder ) as $entry ) {
-			if ( preg_match( '/^([0-9a-f]{32})(?:\.json)?$/D', (string) $entry, $found ) ) {
+			if ( preg_match( '/^([0-9a-f]{32})(?:\.json|\.new)?$/D', (string) $entry, $found ) ) {
 				$time                 = (int) filemtime( $folder . $entry );
 				$waiting[ $found[1] ] = max( $time, $waiting[ $found[1] ] ?? 0 );
 			}
@@ -215,20 +215,26 @@ final class Free_Library_Catalogue_Uploads {
 	 */
 	private function write( string $upload, array $meta ): bool {
 		$path = $this->path( $upload, '.json' );
-		// phpcs:disable WordPress.WP.AlternativeFunctions, WordPress.PHP.NoSilencedErrors.Discouraged -- A local file of the Library's own.
-		if ( null === $path || false === @file_put_contents( $path, (string) json_encode( $meta ) ) ) {
+		$new  = $this->path( $upload, '.new' );
+		$note = (string) json_encode( $meta ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Read by this class only.
+		if ( null === $path || null === $new || '' === $note ) {
 			return false;
 		}
-		@chmod( $path, 0600 );
+		// phpcs:disable WordPress.WP.AlternativeFunctions, WordPress.PHP.NoSilencedErrors.Discouraged -- A local file of the Library's own.
+		// On a full disk the note that is there stays whole.
+		$written = strlen( $note ) === @file_put_contents( $new, $note ) && @chmod( $new, 0600 ) && @rename( $new, $path );
+		if ( ! $written && is_file( $new ) ) {
+			@unlink( $new );
+		}
 		// phpcs:enable WordPress.WP.AlternativeFunctions, WordPress.PHP.NoSilencedErrors.Discouraged
-		return true;
+		return $written;
 	}
 
 	/**
 	 * The path of an upload's file, when the name is one and the folder is there.
 	 *
 	 * @param string $upload Name.
-	 * @param string $suffix Nothing for the file, `.json` for its note.
+	 * @param string $suffix Nothing for the file, `.json` for its note, `.new` for one that is being written.
 	 */
 	private function path( string $upload, string $suffix ): ?string {
 		$folder = 1 === preg_match( '/^[0-9a-f]{32}$/D', $upload ) ? $this->folder( false ) : null;
