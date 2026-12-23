@@ -19338,10 +19338,6 @@ msgstr[1] ""
 msgid "Import a list of books"
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:145
-msgid "Choose a CSV file: from a spreadsheet, or as LibraryThing, Goodreads, StoryGraph and Calibre export it. You see what the Library makes of it before anything is added."
-msgstr ""
-
 #: src/components/manage/sources/ImportFile.tsx:171
 msgid "A spreadsheet has to be saved as CSV first, in its “Save as” or “Download” menu."
 msgstr ""
@@ -19587,4 +19583,22 @@ msgstr ""
 #: src/components/manage/sources/WorkDetails.tsx:34
 #, js-format
 msgid "Pages: %s"
+msgstr ""
+
+#: src/components/manage/sources/ImportFile.tsx:156
+msgid "Choose a CSV file from a spreadsheet, LibraryThing, Goodreads, StoryGraph or Calibre, or a RIS or BibTeX file from Zotero, EndNote, Mendeley or JabRef. You see what the Library makes of it before anything is added."
+msgstr ""
+
+#: src/components/manage/sources/ImportFile.tsx:227
+msgid "No work found: no entry has a title."
+msgstr ""
+
+#: src/components/manage/sources/ImportFile.tsx:289
+msgid "Letters look wrong?"
+msgstr ""
+
+#. translators: %s: names of one or more people who worked on a book.
+#: src/components/manage/sources/proposalWords.tsx:63
+#, js-format
+msgid "With %s"
 msgstr ""
