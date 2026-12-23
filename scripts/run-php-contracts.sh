@@ -168,6 +168,8 @@ php_tests=(
   tests/source-matching-job-handler.test.php
   tests/source-lookups.test.php
   tests/catalogue-work-matcher.test.php
+  tests/catalogue-ris-reader.test.php
+  tests/catalogue-bibtex-reader.test.php
   tests/sources-cli.test.php
   tests/source-service.test.php
   tests/sources-rest.test.php
