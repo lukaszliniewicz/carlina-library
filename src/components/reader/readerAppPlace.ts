@@ -50,6 +50,8 @@ export function appPlaceOffer(
     place: ReaderAppPlace | null,
     location: ReaderLocationState | null,
     contents: readonly ReaderContentEntry[],
+    /** Whether somebody has turned a page since the book was opened. */
+    readOn: boolean,
     go: (locator: unknown) => void,
 ): ReaderToastMessage | null {
     if (!place || !location) return null;
@@ -87,7 +89,7 @@ export function appPlaceOffer(
         id: -1,
         message,
         // Once somebody reads on from here, it goes away like any other message.
-        stays: location.user_initiated !== true,
+        stays: !readOn,
         actions: [{ label: __('Go there', 'free-library'), onClick: () => go(locator) }],
     };
 }

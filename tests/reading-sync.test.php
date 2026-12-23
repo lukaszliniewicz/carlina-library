@@ -49,6 +49,8 @@ final class Test_WPDB {
 	public $prefix     = 'wp_';
 	public $last_error = '';
 	public $insert_id  = 0;
+	/** Part of a query that fails. */
+	public $fault = '';
 	public PDO $pdo;
 
 	public function __construct() {
@@ -86,7 +88,13 @@ final class Test_WPDB {
 		return $sql;
 	}
 	public function query( $sql ) { return $this->pdo->exec( $this->translate( $sql ) ); }
-	public function get_results( $sql, $output = 'OBJECT' ) { return $this->pdo->query( $sql )->fetchAll( 'ARRAY_A' === $output ? PDO::FETCH_ASSOC : PDO::FETCH_OBJ ); }
+	public function get_results( $sql, $output = 'OBJECT' ) {
+		$this->last_error = '' !== $this->fault && str_contains( $sql, $this->fault ) ? 'lost' : '';
+		if ( '' !== $this->last_error ) {
+			return array();
+		}
+		return $this->pdo->query( $sql )->fetchAll( 'ARRAY_A' === $output ? PDO::FETCH_ASSOC : PDO::FETCH_OBJ );
+	}
 	public function get_row( $sql, $output = 'OBJECT' ) { return $this->get_results( $sql, $output )[0] ?? null; }
 	public function esc_like( $text ) { return addcslashes( $text, '_%\\' ); }
 	public function get_var( $sql ) {
@@ -403,6 +411,13 @@ file_of( 'new.pdf', bytes( 500 ) );
 $wpdb->pdo->exec( "UPDATE wp_free_library_item_versions SET source_value = 'new.pdf' WHERE id = 4" );
 Free_Library_Document_Fingerprints::run();
 check( fingerprint_of( 4 ) === $known[500], 'a new file under the same version is noticed' );
+file_of( 'new.pdf', bytes( 1024 ) );
+Free_Library_Document_Fingerprints::ensure( 4 );
+check( fingerprint_of( 4 ) === $known[500], 'a file as old as its fingerprint is not read again' );
+touch( file_of( 'new.pdf', bytes( 1024 ) ), time() + 5 );
+clearstatcache();
+Free_Library_Document_Fingerprints::ensure( 4 );
+check( fingerprint_of( 4 ) === $known[1024], 'a file written over the old one is' );
 $wpdb->pdo->exec( "UPDATE wp_free_library_item_versions SET source_metadata = '{\"pdf_replacement\":{\"replaced_by\":9}}' WHERE id = 4" );
 $wpdb->pdo->exec( 'DELETE FROM wp_free_library_item_versions WHERE id = 3' );
 Free_Library_Document_Fingerprints::run();
@@ -425,6 +440,15 @@ save_progress( 3, 20, 1, 'pdf', array( 'page' => 30 ), 60, 3600 );
 $library = app_gets( $pdf_print );
 check( array( 'document', 'percentage', 'progress', 'device', 'device_id', 'timestamp' ) === array_keys( $library ) && '30' === $library['progress'] && 0.6 === $library['percentage'] && 'Reading & Room' === $library['device'] && 'library' === $library['device_id'] && abs( $library['timestamp'] - time() - 3600 ) < 5, 'a later one is, as a page, under the site name' );
 check( answered( call( 'GET', "syncs/progress/{$pdf_print}", null, 'other' ), 200, '{}' ), 'never to somebody else' );
+foreach ( array( 'SELECT progress, percentage' => 'the app\'s place', 'SELECT p.item_id, p.format' => 'its own' ) as $fault => $which ) {
+	$wpdb->fault = $fault;
+	check( 502 === call( 'GET', "syncs/progress/{$pdf_print}" )[0], "a failed lookup of {$which} is not an answer" );
+}
+$wpdb->fault = '';
+$wpdb->pdo->exec( "UPDATE wp_free_library_item_versions SET source_metadata = '{\"changed\":1}' WHERE id = 1" );
+check( '7' === app_gets( $pdf_print )['progress'] && null === Free_Library_App_Positions::for_item( 3, 20 ), 'a changed file is not taken for the one that was recognised' );
+Free_Library_Document_Fingerprints::ensure( 1 );
+check( '30' === app_gets( $pdf_print )['progress'] && null !== Free_Library_App_Positions::for_item( 3, 20 ), 'until it is recognised again' );
 $GLOBALS['readable'][3][20] = false;
 check( '7' === app_gets( $pdf_print )['progress'], 'nor for a work this person may no longer open' );
 $GLOBALS['readable'][3][20] = true;

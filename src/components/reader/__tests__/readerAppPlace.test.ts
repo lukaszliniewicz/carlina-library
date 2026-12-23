@@ -48,11 +48,10 @@ test.each([
 test('a PDF offers the page and goes there', () => {
     const go = jest.fn();
     const place: ReaderAppPlace = { kind: 'page', number: 84, percentage: 0.42, device: 'Kobo' };
-    const offer = appPlaceOffer(place, at('pdf'), [], go);
+    const offer = appPlaceOffer(place, at('pdf'), [], false, go);
     expect(offer?.message).toBe('On Kobo you stopped at page 84.');
     expect(offer?.stays).toBe(true);
-    const readOn = appPlaceOffer(place, { ...at('pdf'), user_initiated: true }, [], go);
-    expect(readOn?.stays).toBe(false);
+    expect(appPlaceOffer(place, at('pdf'), [], true, go)?.stays).toBe(false);
     offer?.actions?.[0]?.onClick();
     expect(go).toHaveBeenCalledWith({ format: 'pdf', page: 84 });
 });
@@ -61,11 +60,11 @@ test('an EPUB names the chapter, or how far it is', () => {
     const go = jest.fn();
     const place: ReaderAppPlace = { kind: 'chapter', number: 2, percentage: 0.426, device: '' };
     const spine = ['one.xhtml', 'two.xhtml'];
-    const offer = appPlaceOffer(place, at('epub', spine), contents, go);
+    const offer = appPlaceOffer(place, at('epub', spine), contents, false, go);
     expect(offer?.message).toBe('On another device you stopped in “Low tide”.');
     offer?.actions?.[0]?.onClick();
     expect(go).toHaveBeenCalledWith({ format: 'epub', href: 'two.xhtml' });
-    expect(appPlaceOffer(place, at('epub', spine), [], go)?.message).toBe(
+    expect(appPlaceOffer(place, at('epub', spine), [], false, go)?.message).toBe(
         'On another device you stopped in another chapter, at 43%.',
     );
 });
@@ -73,8 +72,8 @@ test('an EPUB names the chapter, or how far it is', () => {
 test('nothing is offered before the book is open, or for a place it does not have', () => {
     const go = jest.fn();
     const place: ReaderAppPlace = { kind: 'chapter', number: 9, percentage: 1, device: 'Kobo' };
-    expect(appPlaceOffer(place, null, [], go)).toBeNull();
-    expect(appPlaceOffer(place, at('epub'), [], go)).toBeNull();
-    expect(appPlaceOffer(place, at('epub', ['one.xhtml']), [], go)).toBeNull();
-    expect(appPlaceOffer(place, at('pdf'), [], go)).toBeNull();
+    expect(appPlaceOffer(place, null, [], false, go)).toBeNull();
+    expect(appPlaceOffer(place, at('epub'), [], false, go)).toBeNull();
+    expect(appPlaceOffer(place, at('epub', ['one.xhtml']), [], false, go)).toBeNull();
+    expect(appPlaceOffer(place, at('pdf'), [], false, go)).toBeNull();
 });

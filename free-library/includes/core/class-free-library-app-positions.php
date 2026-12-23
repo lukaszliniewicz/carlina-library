@@ -83,9 +83,10 @@ final class Free_Library_App_Positions {
 	public static function for_item( int $user_id, int $item_id, int $version_id = 0 ): ?array {
 		global $wpdb;
 		$database = Free_Library_Database::instance();
+		$current  = Free_Library_Document_Fingerprints::current_sql();
 		$sql      = 'SELECT p.progress, p.percentage, p.device, p.device_id, p.updated_at, v.file_type, v.original_filename'
-			. ' FROM %i p INNER JOIN %i f ON f.fingerprint = p.document INNER JOIN %i v ON v.id = f.version_id'
-			. ' WHERE p.user_id = %d AND v.item_id = %d AND (%d = 0 OR v.id = %d) ORDER BY p.updated_at DESC, p.id DESC LIMIT 1';
+			. ' FROM %i p INNER JOIN %i f ON f.fingerprint = p.document INNER JOIN %i v ON v.id = f.version_id' . $current['joins']
+			. ' WHERE p.user_id = %d AND v.item_id = %d AND (%d = 0 OR v.id = %d) AND ' . $current['where'] . ' ORDER BY p.updated_at DESC, p.id DESC LIMIT 1';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- A fixed query with typed placeholders over the plugin's own tables.
 		$row = $wpdb->get_row( $wpdb->prepare( $sql, self::table(), $database->get_table_name( 'document_fingerprints' ), $database->get_table_name( 'item_versions' ), $user_id, $item_id, $version_id, $version_id ), ARRAY_A );
 		return is_array( $row ) ? self::typed( $row ) : null;
@@ -106,9 +107,10 @@ final class Free_Library_App_Positions {
 	public static function library_place( int $user_id, string $document, ?array $app ): ?array {
 		global $wpdb;
 		$database = Free_Library_Database::instance();
+		$current  = Free_Library_Document_Fingerprints::current_sql();
 		$sql      = 'SELECT p.item_id, p.format, p.locator_json, p.progress_percent, p.updated_at, v.source_metadata'
-			. ' FROM %i p INNER JOIN %i f ON f.version_id = p.version_id INNER JOIN %i v ON v.id = p.version_id AND v.item_id = p.item_id'
-			. ' WHERE p.user_id = %d AND f.fingerprint = %s ORDER BY p.updated_at DESC, p.id DESC LIMIT 1';
+			. ' FROM %i p INNER JOIN %i f ON f.version_id = p.version_id INNER JOIN %i v ON v.id = p.version_id AND v.item_id = p.item_id' . $current['joins']
+			. ' WHERE p.user_id = %d AND f.fingerprint = %s AND ' . $current['where'] . ' ORDER BY p.updated_at DESC, p.id DESC LIMIT 1';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- A fixed query with typed placeholders over the plugin's own tables.
 		$row = $wpdb->get_row( $wpdb->prepare( $sql, $database->get_table_name( 'reading_progress' ), $database->get_table_name( 'document_fingerprints' ), $database->get_table_name( 'item_versions' ), $user_id, $document ), ARRAY_A );
 		if ( ! is_array( $row ) || Free_Library_Version_Withdrawal::is_withdrawn( $row ) || ! self::may_open( (int) $row['item_id'], $user_id ) ) {

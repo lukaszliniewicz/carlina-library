@@ -154,7 +154,7 @@ final class Free_Library_Document_Fingerprints {
 	 * Store the fingerprint of one version, if it is missing or stale.
 	 *
 	 * @param int $version_id Version.
-	 * @return bool False when the file was tried and could not be read.
+	 * @return bool False when the file was tried and could not be read, or its fingerprint not stored.
 	 */
 	public static function ensure( int $version_id ): bool {
 		global $wpdb;
@@ -170,7 +170,7 @@ final class Free_Library_Document_Fingerprints {
 				return true;
 			}
 			// An empty fingerprint is a failed read; none at all, a file that is not one to recognise.
-			if ( $version->known_hash === $version->current_hash && ( '' !== $version->fingerprint || (int) $version->made_at > time() - self::RETRY ) ) {
+			if ( $version->known_hash === $version->current_hash && ( '' !== $version->fingerprint || (int) $version->made_at > time() - self::RETRY ) && ! self::rewritten( $version ) ) {
 				return true;
 			}
 			$format = Free_Library_Document_Files::format_of( (string) $version->file_type, (string) $version->original_filename );
@@ -181,11 +181,12 @@ final class Free_Library_Document_Fingerprints {
 				return true;
 			}
 			// Marked as failed first: a run that dies on this file must not start with it again.
-			self::store( $version_id, '', (string) $version->current_hash );
+			if ( ! self::store( $version_id, '', (string) $version->current_hash ) ) {
+				return false;
+			}
 			$fingerprint = self::of_version( $version );
 			if ( '' !== $fingerprint ) {
-				self::store( $version_id, $fingerprint, (string) $version->current_hash );
-				return true;
+				return self::store( $version_id, $fingerprint, (string) $version->current_hash );
 			}
 		} catch ( Throwable $error ) {
 			error_log( 'Free Library: a document could not be recognised: ' . get_class( $error ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Operational failure with no content.
@@ -224,10 +225,15 @@ final class Free_Library_Document_Fingerprints {
 	 * @return string MD5 in hex, or an empty string after a failed read.
 	 */
 	private static function sample( int $size, callable $read ): string {
-		$hash = hash_init( 'md5' );
+		$hash  = hash_init( 'md5' );
+		$until = time() + self::SECONDS;
 		foreach ( self::OFFSETS as $offset ) {
 			if ( $offset >= $size ) {
 				break;
+			}
+			// A source this slow must not hold the run.
+			if ( time() > $until ) {
+				return '';
 			}
 			$length = min( self::SAMPLE, $size - $offset );
 			$bytes  = $read( $offset, $length );
@@ -258,10 +264,35 @@ final class Free_Library_Document_Fingerprints {
 		if ( 'google_drive' === $version->source_type ) {
 			return self::of_drive( (string) $version->source_value );
 		}
-		$path = 'media_library_id' === $version->source_type
-			? get_attached_file( (int) $version->source_value )
-			: ( new Free_Library_Local_Storage( false ) )->get_path( $version->source_value );
-		return $path ? self::of_file( (string) $path ) : '';
+		$path = self::local_path( $version );
+		return '' === $path ? '' : self::of_file( $path );
+	}
+
+	/**
+	 * Where a file on this server lies.
+	 *
+	 * @param object $version Version row.
+	 * @return string Path, or an empty string for a file kept elsewhere.
+	 */
+	private static function local_path( object $version ): string {
+		if ( 'media_library_id' === $version->source_type ) {
+			return (string) get_attached_file( (int) $version->source_value );
+		}
+		return 'local_file' === $version->source_type ? (string) ( new Free_Library_Local_Storage( false ) )->get_path( $version->source_value ) : '';
+	}
+
+	/**
+	 * Whether a recognised file was written again in its place since. The
+	 * database knows nothing of that.
+	 *
+	 * @param object $version Version row with its fingerprint's made_at.
+	 */
+	private static function rewritten( object $version ): bool {
+		if ( empty( $version->fingerprint ) ) {
+			return false;
+		}
+		$path = self::local_path( $version );
+		return '' !== $path && is_file( $path ) && (int) filemtime( $path ) > (int) $version->made_at;
 	}
 
 	/**
@@ -364,6 +395,20 @@ final class Free_Library_Document_Fingerprints {
 	}
 
 	/**
+	 * For a query over fingerprints `f` and versions `v`: only fingerprints made
+	 * from the file as it is now. The rest wait to be made again.
+	 *
+	 * @return array{joins:string,where:string}
+	 */
+	public static function current_sql(): array {
+		$source = self::source_sql();
+		return array(
+			'joins' => $source['joins'],
+			'where' => 'f.source_hash = ' . $source['hash'],
+		);
+	}
+
+	/**
 	 * What the queries add for linked files, where the source tables exist.
 	 *
 	 * @return array{joins:string,hash:string,id:string}
@@ -395,11 +440,12 @@ final class Free_Library_Document_Fingerprints {
 	 * @param int         $version_id  Version.
 	 * @param string|null $fingerprint MD5, empty after a failure, null where there is nothing to recognise.
 	 * @param string      $source_hash What the row was made from.
+	 * @return bool Whether it was written.
 	 */
-	private static function store( int $version_id, ?string $fingerprint, string $source_hash ): void {
+	private static function store( int $version_id, ?string $fingerprint, string $source_hash ): bool {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The plugin's own table.
-		$wpdb->replace(
+		return false !== $wpdb->replace(
 			self::table( 'document_fingerprints' ),
 			array(
 				'version_id'  => $version_id,

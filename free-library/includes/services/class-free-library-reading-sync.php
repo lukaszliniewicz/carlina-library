@@ -133,11 +133,18 @@ final class Free_Library_Reading_Sync {
 	 * @return array{status:int,headers:array<string,string>,body:string}
 	 */
 	private static function get( int $user_id, string $document ): array {
+		global $wpdb;
 		if ( ! self::is_document( $document ) ) {
 			return self::error( 403, 2004, "Field 'document' not provided." );
 		}
-		$app   = Free_Library_App_Positions::find( $user_id, strtolower( $document ) );
-		$place = Free_Library_App_Positions::library_place( $user_id, strtolower( $document ), $app ) ?? $app;
+		$app    = Free_Library_App_Positions::find( $user_id, strtolower( $document ) );
+		$failed = ! empty( $wpdb->last_error );
+		$place  = $failed ? null : Free_Library_App_Positions::library_place( $user_id, strtolower( $document ), $app );
+		// An app must not take a failed lookup for "nowhere yet", nor get the older of two places.
+		if ( $failed || ( null === $place && ! empty( $wpdb->last_error ) ) ) {
+			return self::error( 502, 2000, __( 'Could not load reading progress.', 'free-library' ) );
+		}
+		$place = $place ?? $app;
 		if ( null === $place ) {
 			return self::answer( 200, new stdClass() );
 		}

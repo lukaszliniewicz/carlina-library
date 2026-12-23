@@ -325,6 +325,8 @@ const ReaderView = () => {
         entries: ReaderContentEntry[];
     } | null>(null);
     const [currentLocation, setCurrentLocation] = useState<ReaderLocationState | null>(null);
+    /** Somebody has turned a page since this book was opened. */
+    const [readOn, setReadOn] = useState(false);
     const [pendingLocationNoteLocation, setPendingLocationNoteLocation] =
         useState<ReaderLocationState | null>(null);
     const [pendingTextSelection, setPendingTextSelection] =
@@ -710,6 +712,7 @@ const ReaderView = () => {
     useLayoutEffect(() => {
         lastLocationRef.current = null;
         setCurrentLocation(null);
+        setReadOn(false);
         setPendingLocationNoteLocation(null);
         setHiddenAnnotationIds([]);
         resetToast();
@@ -754,6 +757,7 @@ const ReaderView = () => {
             const moved = isReaderLocationMove(lastLocationRef.current, location);
             lastLocationRef.current = location;
             setCurrentLocation(location);
+            if (location.user_initiated) setReadOn(true);
             // A page turn leaves an open annotation popover behind; a same-page
             // update such as printed page labels arriving late does not.
             if (moved) setAnnotationPopover(null);
@@ -889,7 +893,7 @@ const ReaderView = () => {
               updated_at: '',
           }
         : initialProgress;
-    const appOffer = appPlaceOffer(appPlace, currentLocation, contents, navigateInBook);
+    const appOffer = appPlaceOffer(appPlace, currentLocation, contents, readOn, navigateInBook);
     const currentLocator = currentLocation?.locator;
     const pageCount =
         Number(
