@@ -42,7 +42,7 @@ final class Free_Library_Creator_Presentation_Adapter {
 	 * Return whether a creator's configured profile field may be shown to the current reader.
 	 *
 	 * @param mixed $user_id WordPress user ID of the profile owner.
-	 * @param mixed $field_name Configured xProfile field name.
+	 * @param mixed $field_name Configured xProfile field name or ID.
 	 * @return bool Whether the field may be shown.
 	 */
 	public static function profile_field_is_visible( $user_id, $field_name ) {
@@ -60,7 +60,7 @@ final class Free_Library_Creator_Presentation_Adapter {
 		 *
 		 * @param bool   $visible    BuddyPress's decision; false when it cannot be read.
 		 * @param int    $owner_id   WordPress user ID of the profile owner.
-		 * @param string $field_name Configured xProfile field name.
+		 * @param string $field_name Configured xProfile field name or ID.
 		 * @param int    $viewer_id  Current reader's user ID, or 0 for the public.
 		 */
 		return (bool) apply_filters( 'free_library_creator_profile_field_visible', $visible, $owner_id, $field_name, $viewer_id );
@@ -75,12 +75,12 @@ final class Free_Library_Creator_Presentation_Adapter {
 	 * as "whoever is signed in".
 	 *
 	 * @param int    $owner_id   WordPress user ID of the profile owner.
-	 * @param string $field_name Configured xProfile field name.
+	 * @param string $field_name Configured xProfile field name or ID.
 	 * @param int    $viewer_id  Current reader's user ID, or 0 for the public.
 	 * @return bool Whether the field may be shown.
 	 */
 	private static function host_shows_profile_field( $owner_id, $field_name, $viewer_id ) {
-		$field_id = (int) xprofile_get_field_id_from_name( $field_name );
+		$field_id = (int) ( is_numeric( $field_name ) ? $field_name : xprofile_get_field_id_from_name( $field_name ) );
 		if ( $owner_id < 1 || $field_id < 1 ) {
 			return false;
 		}
@@ -105,7 +105,7 @@ final class Free_Library_Creator_Presentation_Adapter {
 	 * existing fallback and formatting behavior.
 	 *
 	 * @param mixed $user_id WordPress user ID.
-	 * @param mixed $field_name Configured xProfile field name.
+	 * @param mixed $field_name Configured xProfile field name or ID.
 	 * @return mixed Raw host result, or an empty string when unavailable.
 	 */
 	public static function profile_field_value( $user_id, $field_name ) {

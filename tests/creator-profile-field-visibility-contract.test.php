@@ -94,6 +94,12 @@ add_filter( 'bp_xprofile_get_hidden_field_types_for_user', static fn() => array(
 visibility_assert( false, 'the public never sees more than public fields' );
 $GLOBALS['visibility_filters'] = array();
 
+// BuddyPress takes a field's number wherever it takes its name, and so may the setting.
+bp_visibility_fixture_reset( 'Biography' );
+visibility_assert( true, 'a public field set by its number', '55' );
+bp_visibility_fixture_choose( VISIBILITY_OWNER, 'loggedin' );
+visibility_assert( false, 'a hidden field set by its number', '55' );
+
 // What BuddyPress cannot answer stays hidden.
 visibility_assert( false, 'a field that does not exist', 'Missing' );
 bp_visibility_fixture_reset( 'Biography' );
