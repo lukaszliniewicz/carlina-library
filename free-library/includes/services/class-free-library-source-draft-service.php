@@ -405,8 +405,13 @@ final class Free_Library_Source_Draft_Service {
 			'identifier_2'     => strlen( $doi ) > self::MAX_IDENTIFIER_LENGTH ? '' : $doi,
 			'type_slug'        => $type ? $type : ( '' === $doi ? 'book' : 'article' ),
 		);
-		if ( ! empty( $fields['authors'] ) ) {
-			$data['authors'] = array_map( static fn( array $author ): array => array( 'name' => $author['name'] ), $fields['authors'] );
+		$authors = array_map( static fn( array $author ): array => array( 'name' => $author['name'] ), $fields['authors'] ?? array() );
+		$authors = array_merge( $authors, $fields['contributors'] ?? array() );
+		if ( $authors ) {
+			$data['authors'] = $authors;
+		}
+		if ( ! empty( $fields['tags'] ) ) {
+			$data['tags'] = $fields['tags'];
 		}
 		return $data;
 	}

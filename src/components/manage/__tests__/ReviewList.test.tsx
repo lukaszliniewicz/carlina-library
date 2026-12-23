@@ -62,6 +62,8 @@ const work = (number: number, changes: Partial<Proposal> = {}): Proposal => ({
     issue: null,
     pages: null,
     authors: [],
+    contributors: [],
+    tags: [],
     published: null,
     language: null,
     isbn: null,
@@ -369,6 +371,32 @@ test('a work from a list shows its details, and nothing about files', async () =
     await press('Edit: Work 1');
     expect(host.textContent).not.toContain('Use the file name');
     expect(host.textContent).toContain('Go back to what the list says');
+});
+
+test('without an author the credit names the editors, else the translators', async () => {
+    const editor = (name: string) => ({ name, role: 'editor' as const });
+    const translator = { name: 'Tom Turner', role: 'translator' as const };
+    await show(
+        new Server([
+            work(1, { contributors: [translator, editor('Eda Editor'), editor('Ed Two')] }),
+            work(2, { contributors: [translator], tags: ['Peace', 'War'], publisher: 'Old Mill' }),
+            work(3, { contributors: [{ name: 'Ilo Draws', role: 'contributor' }] }),
+            work(4, { authors: ['A. Writer'], contributors: [editor('Eda Editor')] }),
+        ]),
+    );
+    const [first, second, third, fourth] = [...host.querySelectorAll('li')].map(
+        (each) => each.textContent,
+    );
+    expect(first).toContain('Edited by Eda Editor and Ed Two');
+    expect(first).not.toContain('Tom Turner');
+    expect(first).not.toContain('No author found');
+    expect(second).toContain('Translated by Tom Turner');
+    expect(second).toContain('Tags: Peace, War');
+    expect(second).not.toContain('Old Mill');
+    expect(second).toContain('No author found');
+    expect(third).toContain('Ilo Draws');
+    expect(fourth).toContain('A. Writer');
+    expect(fourth).not.toContain('Eda Editor');
 });
 
 test('a cover lies over the drawn one, which stays when the image fails', async () => {

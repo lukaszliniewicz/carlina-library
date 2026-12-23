@@ -1,4 +1,5 @@
 /** The routes for sources: the folders, on this server or another one, that the Library reads. */
+import type { Contributor } from './proposalsClient';
 import { createSend, isRecord, type SessionSettings } from './sourcesTransport';
 
 type ActivityState =
@@ -109,7 +110,7 @@ export interface ImportedWork {
     needs_check: boolean;
     title: string;
     authors?: { name: string }[];
-    contributors?: { name: string; role: string }[];
+    contributors?: Contributor[];
     published?: string;
     language?: string;
     publisher?: string;

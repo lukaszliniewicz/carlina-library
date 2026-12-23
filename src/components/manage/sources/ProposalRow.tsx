@@ -110,9 +110,7 @@ export function ProposalRow(props: Props) {
                         {row.doi && <span>DOI {row.doi}</span>}
                     </p>
                 )}
-                {row.imported ? (
-                    <WorkDetails work={{ ...row, isbn: null, doi: null }} />
-                ) : (
+                {!row.imported && (
                     <p className="m-0 mt-0.5 break-words fl-text-muted">
                         {sprintf(
                             /* translators: 1: files such as "EPUB 1.2 MB and PDF 8.4 MB", 2: folder. */
@@ -122,6 +120,10 @@ export function ProposalRow(props: Props) {
                         )}
                     </p>
                 )}
+                {/* A scanned work shows its files, and of the rest only what its draft will be filed under. */}
+                <WorkDetails
+                    work={row.imported ? { ...row, isbn: null, doi: null } : { tags: row.tags }}
+                />
                 {notes.map(({ key, line }) => (
                     <p key={key} className="m-0 mt-0.5 break-words fl-text-text">
                         {line}

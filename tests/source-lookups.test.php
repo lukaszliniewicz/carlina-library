@@ -500,6 +500,14 @@ $only_authors = array(
 proposal_store_same( 'Zettelkasten notes 2', Free_Library_Source_Lookup_Rules::apply( $only_authors, $found() )['fields']['title'], 'authors alone do not take the title a file name has' );
 $only_authors['fields']['title'] = '9780306406157 ada example';
 proposal_store_same( 'The Art of Examples: A Practical Guide', Free_Library_Source_Lookup_Rules::apply( $only_authors, $found() )['fields']['title'], 'a name of numbers and authors holds no title' );
+$edited                           = $work( 'The Art of Examples', 'opf' );
+$edited['fields']['contributors'] = array( array( 'name' => 'Example, Ada', 'role' => 'editor' ) );
+$edited['fields']['isbn']         = array( LOOKUP_ISBN );
+proposal_store_same( array(), Free_Library_Source_Lookup_Rules::apply( $edited, $found() )['fields']['authors'], 'an editor is not added again as an author' );
+proposal_store_same( array( array( 'name' => 'Carl Other' ) ), Free_Library_Source_Lookup_Rules::apply( $edited, $found( array( 'authors' => array( 'Ada Example', 'Carl Other' ) ) ) )['fields']['authors'], 'the others an answer names are taken' );
+$renamed                           = $work( 'Examples at work', 'opf' );
+$renamed['fields']['contributors'] = $edited['fields']['contributors'];
+proposal_store_same( 'authors', $agrees( $renamed ), 'the editors vouch for an answer, as they did when they passed for authors' );
 proposal_store_same( $named, Free_Library_Source_Lookup_Rules::apply( $named, $found( array( 'title' => 'Another Book', 'subtitle' => '', 'authors' => array( 'Carl Other' ) ) ) ), 'another book changes nothing' );
 
 // The client and doi.org.

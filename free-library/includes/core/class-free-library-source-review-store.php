@@ -873,8 +873,8 @@ final class Free_Library_Source_Review_Store {
 		$texts = array( $data['folder'] ?? '' );
 		foreach ( array( $data['fields'] ?? array(), $data['edits'] ?? array() ) as $fields ) {
 			$texts[] = $fields['title'] ?? '';
-			foreach ( $fields['authors'] ?? array() as $author ) {
-				$texts[] = $author['name'] ?? '';
+			foreach ( array_merge( $fields['authors'] ?? array(), $fields['contributors'] ?? array() ) as $person ) {
+				$texts[] = $person['name'] ?? '';
 			}
 		}
 		foreach ( $data['files'] ?? array() as $file ) {

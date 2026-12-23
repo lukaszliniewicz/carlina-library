@@ -164,6 +164,11 @@ matcher_same( array( $hit( 2, 'title_author' ), $hit( 3, 'title' ) ), $one( $db,
 matcher_same( array( $hit( 1, 'title' ), $hit( 2, 'title' ), $hit( 3, 'title' ), $hit( 4, 'title' ) ), $one( $db, $work( 'Dialogue' ) ), 'A work without authors matches by title alone.' );
 matcher_same( array( $hit( 3, 'title' ) ), $one( $db, $work( 'Dialogue', array( 'Eve Jones' ) ) ), 'Different authors with one title must not match.' );
 
+// A work without authors is known by its contributors.
+$edited = static fn( string $name ): array => $work( 'Dialogue', array(), array( 'contributors' => array( array( 'name' => $name, 'role' => 'editor' ) ) ) );
+matcher_same( array( $hit( 2, 'title_author' ), $hit( 3, 'title' ) ), $one( $db, $edited( 'John Brown' ) ), 'An edited volume matches by its editor.' );
+matcher_same( array( $hit( 3, 'title' ) ), $one( $db, $edited( 'Eve Jones' ) ), 'Another editor, another book.' );
+
 // The last word of the family name decides, however the name is written.
 $db = new Matcher_Fake_WPDB();
 $db->item( 1, 'Names', array( 'Jan van der Berg' ) );
