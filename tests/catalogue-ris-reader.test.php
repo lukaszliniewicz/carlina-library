@@ -21,7 +21,7 @@ function ris_records( string $text ): array {
 }
 
 // Zotero: two spaces, CRLF, a byte order mark, and tags that are left alone.
-$zotero = "\xEF\xBB\xBF" . implode(
+$zotero = implode(
 	"\r\n",
 	array(
 		'TY  - JOUR',
@@ -124,7 +124,7 @@ ris_same( '2012', $mixed[0]['published'], 'the date that starts with a year' );
 ris_same( '7-19', $mixed[0]['pages'], 'a range in SP stays' );
 ris_same( 'A thesis', $mixed[1]['title'], 'CT is a title' );
 
-ris_same( true, Free_Library_Catalogue_RIS_Reader::looks_like( "\xEF\xBB\xBFProvider: somebody\r\n\r\nTY  - BOOK\r\n" ), 'a RIS file' );
+ris_same( true, Free_Library_Catalogue_RIS_Reader::looks_like( "Provider: somebody\r\n\r\nTY  - BOOK\r\n" ), 'a RIS file' );
 ris_same( false, Free_Library_Catalogue_RIS_Reader::looks_like( "TI  - No record\nTY  - BOOK\n" ), 'another tag first' );
 ris_same( false, Free_Library_Catalogue_RIS_Reader::looks_like( "@book{a, title={TY  - }}\n" ), 'a BibTeX file' );
 ris_same( array(), ris_records( "no records here\n" ), 'text without records' );

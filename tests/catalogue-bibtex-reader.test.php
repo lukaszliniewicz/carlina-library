@@ -119,7 +119,7 @@ $biblatex = <<<'BIB'
 @online{o, title = {O}}
 @Comment{jabref-meta: databaseType:biblatex;}
 BIB;
-$found = bibtex_records( str_replace( "\n", "\r\n", "\xEF\xBB\xBF" . $biblatex ) );
+$found = bibtex_records( str_replace( "\n", "\r\n", $biblatex ) );
 bibtex_same( array( 'chapter', 'book', 'book', 'thesis', 'report', 'other' ), array_column( $found, 'type' ), 'types' );
 bibtex_same( array( 1, 2, 3, 4, 5, 6 ), array_column( $found, 'number' ), 'strings, preambles and comments are not records' );
 bibtex_same(

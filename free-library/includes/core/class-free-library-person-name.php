@@ -19,7 +19,8 @@ final class Free_Library_Person_Name {
 	const TITLE_WORDS = ' the a an of and or in on to for with from at is das die ein eine und oder im zur zum les des une et au aux los las un una il lo gli nel w i z na o do od po и в на о с к ';
 
 	/**
-	 * Write "Last, First, 1863-1948" and "Last, First, author" as "First Last".
+	 * Write "Last, First, 1863-1948" and "Last, First, author" as "First Last",
+	 * and "Last, First, Jr." as "First Last Jr.".
 	 *
 	 * A name that is not of that kind, two people in one field included, is returned
 	 * with its dates and roles cut and nothing turned round.
@@ -42,12 +43,21 @@ final class Free_Library_Person_Name {
 		if ( '' !== trim( $bare, ' ,' ) ) {
 			$name = rtrim( $bare, ' ,' );
 		}
-		$parts = explode( ',', $name );
+		$parts  = array_map( 'trim', explode( ',', $name ) );
+		$suffix = '';
+		if ( 3 === count( $parts ) ) {
+			// "King, Jr., Martin Luther" and "King, Martin Luther, Jr."
+			$suffixes = preg_grep( '/^(?:jr|sr|ii|iii|iv)\.?$/i', array_slice( $parts, 1, null, true ) );
+			if ( 1 === count( $suffixes ) ) {
+				$suffix = ' ' . reset( $suffixes );
+				$parts  = array_values( array_diff_key( $parts, $suffixes ) );
+			}
+		}
 		if ( 2 !== count( $parts ) ) {
 			return $name;
 		}
-		list( $last, $first ) = array_map( 'trim', $parts );
-		return self::is_inverted( $last, $first ) ? $first . ' ' . $last : $name;
+		list( $last, $first ) = $parts;
+		return self::is_inverted( $last, $first ) ? $first . ' ' . $last . $suffix : $name;
 	}
 
 	/**

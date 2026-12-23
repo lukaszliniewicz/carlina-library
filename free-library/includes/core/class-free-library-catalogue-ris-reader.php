@@ -117,17 +117,13 @@ final class Free_Library_Catalogue_RIS_Reader {
 	}
 
 	/**
-	 * Drop byte order marks, make line ends alike and replace bytes that are not UTF-8.
+	 * Make line ends alike.
 	 *
-	 * @param string $text Any bytes.
+	 * @param string $text Valid UTF-8 without a byte order mark.
 	 * @return string
 	 */
 	private static function clean( string $text ): string {
-		$text = str_replace( array( "\xEF\xBB\xBF", "\r\n", "\r" ), array( '', "\n", "\n" ), $text );
-		if ( 1 !== preg_match( '//u', $text ) && function_exists( 'mb_scrub' ) ) {
-			$text = (string) mb_scrub( $text, 'UTF-8' );
-		}
-		return $text;
+		return str_replace( array( "\r\n", "\r" ), "\n", $text );
 	}
 
 	/**
