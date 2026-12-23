@@ -27,7 +27,9 @@ final class Free_Library_Source_Work_Payload {
 	 * @return array<string,mixed> Payload without edits, with its kind.
 	 */
 	public static function build( string $folder, array $files, array $work, array $matches ): array {
-		$needs_check = 'file_name' === $work['origins']['title'] || empty( $work['fields']['authors'] );
+		// An edited volume has no author to find.
+		$credited    = ! empty( $work['fields']['authors'] ) || in_array( 'editor', array_column( $work['fields']['contributors'] ?? array(), 'role' ), true );
+		$needs_check = 'file_name' === $work['origins']['title'] || ! $credited;
 		$listed      = array();
 		$duplicates  = array();
 		foreach ( $work['files'] as $file ) {
@@ -117,6 +119,7 @@ final class Free_Library_Source_Work_Payload {
 		$work['item_type']      = null;
 		$work['metadata_files'] = array();
 		$work['cover']          = null;
+		$work['needs_check']    = true;
 		return Free_Library_Source_Canonical_JSON::encode( $work );
 	}
 }

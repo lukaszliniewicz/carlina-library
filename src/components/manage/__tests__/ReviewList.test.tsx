@@ -52,6 +52,8 @@ const work = (number: number, changes: Partial<Proposal> = {}): Proposal => ({
     looked_up: [],
     file_title: `Work ${number}`,
     authors: [],
+    contributors: [],
+    tags: [],
     published: null,
     language: null,
     isbn: null,
@@ -323,6 +325,30 @@ test('a row tells what is known and what to be careful about', async () => {
     expect(fifth).toContain('EPUB 1.2 MB in Books');
     expect(fifth).toContain('The same file as b.epub in Books');
     expect(host.querySelector('a[href="/item/7"]')?.getAttribute('target')).toBe('_blank');
+});
+
+test('without an author the credit names the editors, else the translators', async () => {
+    const editor = (name: string) => ({ name, role: 'editor' as const });
+    const translator = { name: 'Tom Turner', role: 'translator' as const };
+    await show(
+        new Server([
+            work(1, { contributors: [translator, editor('Eda Editor'), editor('Ed Two')] }),
+            work(2, { contributors: [translator] }),
+            work(3, { contributors: [{ name: 'Ilo Draws', role: 'contributor' }] }),
+            work(4, { authors: ['A. Writer'], contributors: [editor('Eda Editor')] }),
+        ]),
+    );
+    const [first, second, third, fourth] = [...host.querySelectorAll('li')].map(
+        (each) => each.textContent,
+    );
+    expect(first).toContain('Edited by Eda Editor and Ed Two');
+    expect(first).not.toContain('Tom Turner');
+    expect(first).not.toContain('No author found');
+    expect(second).toContain('Translated by Tom Turner');
+    expect(second).toContain('No author found');
+    expect(third).toContain('Ilo Draws');
+    expect(fourth).toContain('A. Writer');
+    expect(fourth).not.toContain('Eda Editor');
 });
 
 test('a cover lies over the drawn one, which stays when the image fails', async () => {

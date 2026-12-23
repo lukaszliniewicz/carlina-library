@@ -518,6 +518,8 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 				'title_from_file_name' => ! isset( $edits['title'] ) && 'file_name' === ( $payload['origins']['title'] ?? null ),
 				'file_title'           => $payload['file_title'],
 				'authors'              => array_column( $fields['authors'] ?? array(), 'name' ),
+				'contributors'         => $fields['contributors'] ?? array(),
+				'tags'                 => $fields['tags'] ?? array(),
 				'published'            => $text( 'published' ),
 				'language'             => $text( 'language' ),
 				'isbn'                 => $fields['isbn'][0] ?? null,

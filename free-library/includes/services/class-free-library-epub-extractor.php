@@ -261,7 +261,7 @@ final class Free_Library_EPUB_Extractor {
 	 * Read a stand-alone OPF package document, such as Calibre's metadata.opf.
 	 *
 	 * @param string $xml Package document, at most MAX_XML_BYTES long.
-	 * @return array{metadata:Metadata,series:string,series_index:string}|null Null when it is not a usable package.
+	 * @return array{metadata:Metadata,series:string,series_index:string,subjects:list<string>}|null Null when it is not a usable package.
 	 */
 	public static function read_package( $xml ) {
 		$warnings = array();
@@ -276,7 +276,11 @@ final class Free_Library_EPUB_Extractor {
 			'calibre:series'       => '',
 			'calibre:series_index' => '',
 		);
+		$subjects = array();
 		foreach ( self::elements( $opf ) as $element ) {
+			if ( self::DC_NS === (string) $element->namespaceURI && 'subject' === self::local_name( $element ) ) {
+				$subjects[] = self::text( $element );
+			}
 			$name = 'meta' === self::local_name( $element ) ? $element->getAttribute( 'name' ) : '';
 			if ( isset( $calibre[ $name ] ) && '' === $calibre[ $name ] ) {
 				$calibre[ $name ] = self::collapse_whitespace( $element->getAttribute( 'content' ) );
@@ -286,6 +290,7 @@ final class Free_Library_EPUB_Extractor {
 			'metadata'     => self::metadata_from_package( $opf, '', $warnings ),
 			'series'       => $calibre['calibre:series'],
 			'series_index' => $calibre['calibre:series_index'],
+			'subjects'     => $subjects,
 		);
 	}
 
