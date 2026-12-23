@@ -2310,7 +2310,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:396
 #: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:421
 #: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:492
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:759
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:765
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:760
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:778
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:795
@@ -2324,7 +2324,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:188
 #: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:199
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:619
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:625
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:295
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:741
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:756
@@ -2339,7 +2339,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:224
 #: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:228
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:829
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:835
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:847
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:971
 msgid "Google Drive did not return a file size."
@@ -2351,21 +2351,21 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:377
 #: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:462
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:917
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:923
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1235
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1322
 msgid "Google Drive returned an unexpected content length."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:440
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:906
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:912
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1225
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1272
 msgid "Google Drive returned an invalid streaming response."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:459
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:911
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:917
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1230
 msgid "Google Drive returned an unexpected response status."
 msgstr ""
@@ -2378,28 +2378,28 @@ msgstr ""
 msgid "This encrypted file is too large to download safely."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:616
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:622
 #: free-library/includes/services/class-free-library-download-read-context.php:347
 #: free-library/includes/services/class-free-library-translation-retirement.php:180
 msgid "The download could not be verified. Please try again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:641
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:647
 msgid "This download link is ambiguous. Open the item and choose its current file."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:926
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:932
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1244
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1247
 msgid "Google Drive returned an unexpected byte range."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:1189
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:1195
 #: free-library/includes/rest-api/class-free-library-rest-media-controller.php:202
 msgid "The media could not be delivered."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:1287
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:1293
 msgid "The download could not be prepared. Please try again."
 msgstr ""
 
