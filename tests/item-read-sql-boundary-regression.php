@@ -29,7 +29,7 @@ function free_library_current_user_has_member_access(): bool {
     return (bool) $GLOBALS['item_read_member_access'];
 }
 function free_library_is_editor_or_admin(): bool { return (bool) $GLOBALS['item_read_editor']; }
-function sanitize_text_field( $value ): string { return trim( (string) $value ); }
+function sanitize_text_field( $value ): string { return trim( (string) preg_replace( '/%[a-f0-9]{2}/i', '', (string) $value ) ); }
 function sanitize_key( $value ): string { return preg_replace( '/[^a-z0-9_-]/', '', strtolower( (string) $value ) ); }
 function absint( $value ): int { return abs( (int) $value ); }
 function esc_sql( $value ): string { return addslashes( (string) $value ); }
@@ -963,6 +963,17 @@ foreach (
 		item_read_sql_assert( false !== strpos( $ordered_queries[0], 'LIMIT 100 OFFSET 100' ), 'ordering paginates after sorting' );
 	}
 }
+
+// WordPress percent-encodes a slug that is not in Latin letters.
+$GLOBALS['wpdb'] = new Item_Read_SQL_Test_DB();
+$service->get_items( array( 'content_category' => '%d0%bc%d0%b8%d1%80, history' ) );
+item_read_sql_assert(
+	array() !== array_filter(
+		$GLOBALS['wpdb']->prepared_queries,
+		static fn( array $prepared ): bool => array() === array_diff( array( 'content_category', '%d0%bc%d0%b8%d1%80', 'history' ), $prepared['args'] )
+	),
+	'a category with a non-Latin name filters by its own slug'
+);
 
 $item_read_source = file_get_contents( dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-item-read-service.php' );
 item_read_sql_assert( false !== $item_read_source, 'the item-read service source remains available for the query-boundary contract' );

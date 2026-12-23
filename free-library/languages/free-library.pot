@@ -407,8 +407,8 @@ msgstr ""
 #: free-library/includes/services/class-free-library-bibliography-service.php:393
 #: free-library/includes/services/class-free-library-document-resource-service.php:143
 #: free-library/includes/services/class-free-library-item-command-service.php:650
-#: free-library/includes/services/class-free-library-item-read-service.php:2862
-#: free-library/includes/services/class-free-library-item-read-service.php:2937
+#: free-library/includes/services/class-free-library-item-read-service.php:2863
+#: free-library/includes/services/class-free-library-item-read-service.php:2938
 msgid "You do not have permission to edit this item."
 msgstr ""
 
@@ -418,7 +418,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-users-controller.php:348
 #: free-library/includes/rest-api/class-free-library-rest-users-controller.php:387
 #: free-library/includes/rest-api/class-free-library-rest-users-controller.php:389
-#: free-library/includes/services/class-free-library-item-read-service.php:835
+#: free-library/includes/services/class-free-library-item-read-service.php:836
 #: free-library/includes/services/class-free-library-localization-service.php:3240
 msgid "The catalogue is temporarily unavailable."
 msgstr ""
@@ -2395,7 +2395,7 @@ msgid "Order saved."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:552
-#: free-library/includes/services/class-free-library-item-read-service.php:1493
+#: free-library/includes/services/class-free-library-item-read-service.php:1494
 msgid "Catalogue facets are temporarily unavailable."
 msgstr ""
 
@@ -2478,7 +2478,7 @@ msgstr ""
 #: free-library/includes/services/class-free-library-bibliography-service.php:266
 #: free-library/includes/services/class-free-library-document-resource-service.php:120
 #: free-library/includes/services/class-free-library-document-resource-service.php:1504
-#: free-library/includes/services/class-free-library-item-read-service.php:1871
+#: free-library/includes/services/class-free-library-item-read-service.php:1872
 msgid "The item could not be loaded."
 msgstr ""
 
@@ -2575,7 +2575,7 @@ msgid "Token for secret link access."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2737
-#: free-library/includes/services/class-free-library-item-read-service.php:973
+#: free-library/includes/services/class-free-library-item-read-service.php:974
 msgid "The selected hierarchy projection is invalid."
 msgstr ""
 
@@ -2602,11 +2602,11 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3017
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:388
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:999
-#: free-library/includes/services/class-free-library-item-read-service.php:1875
-#: free-library/includes/services/class-free-library-item-read-service.php:1882
-#: free-library/includes/services/class-free-library-item-read-service.php:1891
-#: free-library/includes/services/class-free-library-item-read-service.php:1898
-#: free-library/includes/services/class-free-library-item-read-service.php:2470
+#: free-library/includes/services/class-free-library-item-read-service.php:1876
+#: free-library/includes/services/class-free-library-item-read-service.php:1883
+#: free-library/includes/services/class-free-library-item-read-service.php:1892
+#: free-library/includes/services/class-free-library-item-read-service.php:1899
+#: free-library/includes/services/class-free-library-item-read-service.php:2471
 #: free-library/includes/services/class-free-library-localization-service.php:270
 #: free-library/includes/services/class-free-library-localization-service.php:467
 #: free-library/includes/services/class-free-library-localization-service.php:781
@@ -2687,8 +2687,8 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:1002
 #: free-library/includes/services/class-free-library-bibliography-service.php:123
 #: free-library/includes/services/class-free-library-document-resource-service.php:137
-#: free-library/includes/services/class-free-library-item-read-service.php:1884
-#: free-library/includes/services/class-free-library-item-read-service.php:1900
+#: free-library/includes/services/class-free-library-item-read-service.php:1885
+#: free-library/includes/services/class-free-library-item-read-service.php:1901
 msgid "You do not have permission to view this item."
 msgstr ""
 
@@ -4514,32 +4514,32 @@ msgstr ""
 msgid "The PDF cover operation could not be completed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:774
+#: free-library/includes/services/class-free-library-item-read-service.php:775
 msgid "The selected search mode is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:785
-#: free-library/includes/services/class-free-library-item-read-service.php:793
-#: free-library/includes/services/class-free-library-item-read-service.php:809
-#: free-library/includes/services/class-free-library-item-read-service.php:817
+#: free-library/includes/services/class-free-library-item-read-service.php:786
+#: free-library/includes/services/class-free-library-item-read-service.php:794
+#: free-library/includes/services/class-free-library-item-read-service.php:810
+#: free-library/includes/services/class-free-library-item-read-service.php:818
 msgid "The selected search fields are invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:848
+#: free-library/includes/services/class-free-library-item-read-service.php:849
 msgid "The contents exceed the limits for a complete response."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:871
+#: free-library/includes/services/class-free-library-item-read-service.php:872
 msgid "The response exceeds the catalogue size limit."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:1929
-#: free-library/includes/services/class-free-library-item-read-service.php:1954
-#: free-library/includes/services/class-free-library-item-read-service.php:1978
+#: free-library/includes/services/class-free-library-item-read-service.php:1930
+#: free-library/includes/services/class-free-library-item-read-service.php:1955
+#: free-library/includes/services/class-free-library-item-read-service.php:1979
 msgid "The item collections could not be loaded."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:2464
+#: free-library/includes/services/class-free-library-item-read-service.php:2465
 msgid "The item could not be loaded for editing."
 msgstr ""
 

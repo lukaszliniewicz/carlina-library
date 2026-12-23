@@ -2780,7 +2780,7 @@ class Free_Library_REST_Items_Controller extends WP_REST_Controller {
 			),
 			'author'                   => array( 'sanitize_callback' => 'sanitize_text_field' ),
 			'submitter'                => array( 'sanitize_callback' => 'absint' ),
-			'type'                     => array( 'sanitize_callback' => 'sanitize_text_field' ),
+			'type'                     => array(), // Slugs: text clean-up would strip one that is not in Latin letters.
 			'include'                  => array(
 				'type'              => 'array',
 				'items'             => array( 'type' => 'integer' ),
