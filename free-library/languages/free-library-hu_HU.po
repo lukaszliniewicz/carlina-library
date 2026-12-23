@@ -19127,10 +19127,6 @@ msgstr ""
 msgid "Without a password"
 msgstr ""
 
-#: src/components/my-library/ReadingAppsTab.tsx:355
-msgid "This address shows what a visitor sees. You can give it to anybody."
-msgstr ""
-
 #: src/components/MyLibrary.tsx:2740
 msgid "Reading apps are switched off on this site."
 msgstr ""
@@ -19273,4 +19269,8 @@ msgstr ""
 
 #: src/components/my-library/ReadingAppsTab.tsx:395
 msgid "Readest: open a book and its settings, then \"Integrations\". Choose \"KOReader\" under \"Reading Sync\"."
+msgstr ""
+
+#: src/components/my-library/ReadingAppsTab.tsx:410
+msgid "This address lists what may be downloaded without signing in. You can give it to anybody."
 msgstr ""
