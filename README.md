@@ -43,6 +43,10 @@ every installation runs the same code and receives the same updates.
 - **Reading in the browser.** EPUB and PDF, with highlights, notes, citations
   and the place you stopped; video and audio with captions. Each reader's
   notes and progress stay private unless they choose to share them.
+- **Your books in a reading app.** Members can browse, search and download from
+  KOReader, Readest and other OPDS apps, with a password of its own for each app,
+  and KOReader and Readest share your place in a book with the reader here. An
+  administrator turns this on.
 - **Access that fits.** A new library publishes nothing until you say so.
   After that, each item or collection can be open to the public, to all
   members, to a group or to one person, and secret links are there when you
@@ -78,8 +82,8 @@ The next steps, roughly in order:
 1. **Getting material in.** Folders on the server, Nextcloud, WebDAV and S3
    storage can be scanned and added as drafts; this is experimental and has to be
    proven on large libraries.
-2. **Reading apps.** An OPDS catalogue for e-reader apps, and reading progress
-   synced with KOReader.
+2. **Moving a catalogue.** Reading apps can use the Library now; importing a
+   catalogue from an export comes next.
 3. **Storage.** One storage layer for local disk, S3 and WebDAV, with file
    management.
 4. **A deeper catalogue.** Author records, contributor roles in search,
@@ -207,7 +211,7 @@ Further reading:
 - [API_REFERENCE.md](free-library/API_REFERENCE.md) on the REST API, with a
   route index, filters and constants
 - [MCP.md](free-library/MCP.md) on the MCP server and its tools
-- [READING_APPS.md](docs/READING_APPS.md) on the catalogue in reading apps (OPDS)
+- [READING_APPS.md](docs/READING_APPS.md) on the catalogue in reading apps (OPDS) and keeping your place in them
 - [SUPPORT_MATRIX.md](docs/SUPPORT_MATRIX.md) on what has been tested
 - [RELEASING.md](docs/RELEASING.md) on how releases are made and verified
 

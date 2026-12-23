@@ -14,6 +14,8 @@ export interface ReaderToastMessage {
     id: number;
     message: string;
     actions?: readonly ReaderToastAction[];
+    /** It waits for an answer instead of going away by itself. */
+    stays?: boolean;
 }
 
 /**
@@ -38,12 +40,13 @@ export const ReaderToast = ({
     const dismissRef = useRef(onDismiss);
     dismissRef.current = onDismiss;
     const id = toast?.id;
+    const stays = toast?.stays === true;
 
     useEffect(() => {
-        if (id === undefined || held) return undefined;
+        if (id === undefined || held || stays) return undefined;
         const timer = setTimeout(() => dismissRef.current(), READER_TOAST_MS);
         return () => clearTimeout(timer);
-    }, [id, held]);
+    }, [id, held, stays]);
 
     useEffect(() => setHeld(false), [id]);
 

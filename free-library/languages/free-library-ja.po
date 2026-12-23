@@ -19114,3 +19114,79 @@ msgstr ""
 #: free-library/includes/services/class-free-library-opds.php:195
 msgid "App password"
 msgstr ""
+
+#: free-library/includes/core/class-free-library-app-positions.php:49
+msgid "The reading position could not be saved."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-privacy-service.php:113
+#: free-library/includes/core/class-free-library-privacy-service.php:162
+#: free-library/includes/core/class-free-library-privacy-service.php:399
+msgid "Free Library reading positions from reading apps"
+msgstr ""
+
+#: free-library/includes/core/class-free-library-privacy-service.php:381
+msgid "Document fingerprint"
+msgstr ""
+
+#: free-library/includes/core/class-free-library-privacy-service.php:382
+msgid "Place"
+msgstr ""
+
+#: free-library/includes/core/class-free-library-privacy-service.php:383
+msgid "Share read"
+msgstr ""
+
+#: free-library/includes/core/class-free-library-privacy-service.php:384
+msgid "Device"
+msgstr ""
+
+#: free-library/includes/core/class-free-library-privacy-service.php:385
+msgid "Device ID"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-reading-sync.php:106
+msgid "Accounts are made on the library's website. Sign in with your user name and an app password from My Library."
+msgstr ""
+
+#: src/components/my-library/ReadingAppsTab.tsx:373
+msgid "Continue where you stopped"
+msgstr ""
+
+#: src/components/reader/readerAppPlace.ts:56
+msgid "another device"
+msgstr ""
+
+#. translators: 1: name of a device or app, such as "Kobo". 2: page number.
+#: src/components/reader/readerAppPlace.ts:63
+#, js-format
+msgid "On %1$s you stopped at page %2$s."
+msgstr ""
+
+#. translators: 1: name of a device or app, such as "Kobo". 2: chapter title.
+#: src/components/reader/readerAppPlace.ts:75
+#, js-format
+msgid "On %1$s you stopped in “%2$s”."
+msgstr ""
+
+#. translators: 1: name of a device or app, such as "Kobo". 2: percentage, such as "43%".
+#: src/components/reader/readerAppPlace.ts:81
+#, js-format
+msgid "On %1$s you stopped in another chapter, at %2$s."
+msgstr ""
+
+#: src/components/reader/readerAppPlace.ts:91
+msgid "Go there"
+msgstr ""
+
+#: src/components/my-library/ReadingAppsTab.tsx:376
+msgid "KOReader and Readest can pass your place in a book on to your other devices and to the reader here. Give them this address, with the user name and password you use for the catalogue, without spaces."
+msgstr ""
+
+#: src/components/my-library/ReadingAppsTab.tsx:389
+msgid "KOReader: open a book, choose \"Progress sync\" from the tools menu and enter the address as the custom sync server. Log in, then tick \"Automatically keep documents in sync\"."
+msgstr ""
+
+#: src/components/my-library/ReadingAppsTab.tsx:395
+msgid "Readest: open a book and its settings, then \"Integrations\". Choose \"KOReader\" under \"Reading Sync\"."
+msgstr ""

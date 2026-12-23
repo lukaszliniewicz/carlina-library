@@ -1851,6 +1851,84 @@
         }
       },
       {
+        "type": "action",
+        "hook": "parse_request",
+        "target": null,
+        "callback": "Free_Library_Reading_Sync::parse_request",
+        "priority": 10,
+        "accepted_args": 1,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/services/class-free-library-reading-sync.php",
+          "anchor": "Free_Library_Reading_Sync::register_hooks"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "free_library_document_fingerprints",
+        "target": null,
+        "callback": "Free_Library_Document_Fingerprints::run",
+        "priority": 10,
+        "accepted_args": 1,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-document-fingerprints.php",
+          "anchor": "Free_Library_Document_Fingerprints::register_hooks"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "free_library_daily_gc",
+        "target": null,
+        "callback": "Free_Library_Document_Fingerprints::schedule",
+        "priority": 10,
+        "accepted_args": 0,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-document-fingerprints.php",
+          "anchor": "Free_Library_Document_Fingerprints::register_hooks"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "add_option_free_library_reading_apps_enabled",
+        "target": null,
+        "callback": "Free_Library_Document_Fingerprints::schedule",
+        "priority": 10,
+        "accepted_args": 0,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-document-fingerprints.php",
+          "anchor": "Free_Library_Document_Fingerprints::register_hooks"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "update_option_free_library_reading_apps_enabled",
+        "target": null,
+        "callback": "Free_Library_Document_Fingerprints::schedule",
+        "priority": 10,
+        "accepted_args": 0,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-document-fingerprints.php",
+          "anchor": "Free_Library_Document_Fingerprints::register_hooks"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "shutdown",
+        "target": null,
+        "callback": "Free_Library_Document_Fingerprints::after_response",
+        "priority": 10,
+        "accepted_args": 1,
+        "registration_guard": "conditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-document-fingerprints.php",
+          "anchor": "Free_Library_Document_Fingerprints::after_delivery"
+        }
+      },
+      {
         "type": "filter",
         "hook": "iarf_site_text_groups",
         "target": null,
@@ -3557,6 +3635,26 @@
         "anchor": "Free_Library_Database"
       },
       "ownership": "Reading app passwords, one row per connected app: the SHA-256 of the MD5 of the password, never the password."
+    },
+    {
+      "key": "app_positions",
+      "suffix": "free_library_app_positions",
+      "status": "database_service_created",
+      "source": {
+        "path": "free-library/includes/class-free-library-database.php",
+        "anchor": "Free_Library_Database"
+      },
+      "ownership": "Reading positions sent by reading apps, one row per person and document; private to the person, exported and erased with the account."
+    },
+    {
+      "key": "document_fingerprints",
+      "suffix": "free_library_document_fingerprints",
+      "status": "database_service_created",
+      "source": {
+        "path": "free-library/includes/class-free-library-database.php",
+        "anchor": "Free_Library_Database"
+      },
+      "ownership": "KOReader fingerprints of stored EPUB and PDF versions, derived from the files and rebuilt when they change."
     }
   ],
   "options": {
@@ -4247,7 +4345,8 @@
       "manage",
       "my-library",
       "prefixed-item",
-      "opds"
+      "opds",
+      "sync"
     ]
   },
   "rest": {
@@ -11245,6 +11344,16 @@
         "path": "free-library/includes/core/class-free-library-share-notification-queue.php",
         "anchor": "Free_Library_Share_Notification_Queue::register_hooks"
       }
+    },
+    {
+      "name": "free_library_document_fingerprints",
+      "schedule": "single event while reading apps are on and a document is missing, stale or waiting a day for another try",
+      "handler": "Free_Library_Document_Fingerprints::run",
+      "runtime_hook_expression": "free_library_document_fingerprints",
+      "source": {
+        "path": "free-library/includes/core/class-free-library-document-fingerprints.php",
+        "anchor": "Free_Library_Document_Fingerprints::register_hooks"
+      }
     }
   ],
   "capabilities": {
@@ -14225,8 +14334,8 @@
           "path": "free-library/includes/class-free-library-database.php",
           "anchor": "Free_Library_Database::create_tables"
         },
-        "literal_create_table_count": 28,
-        "table_mapping_count": 29,
+        "literal_create_table_count": 30,
+        "table_mapping_count": 31,
         "table_mapping_keys": [
           "items",
           "terms",
@@ -14256,7 +14365,9 @@
           "share_notifications",
           "reading_progress",
           "reading_annotations",
-          "app_connections"
+          "app_connections",
+          "app_positions",
+          "document_fingerprints"
         ],
         "literal_ddl_tables": [
           "items",
@@ -14286,7 +14397,9 @@
           "lms_subtitle_revisions",
           "reading_progress",
           "reading_annotations",
-          "app_connections"
+          "app_connections",
+          "app_positions",
+          "document_fingerprints"
         ],
         "omitted_mapping_keys": [],
         "automatic": true,

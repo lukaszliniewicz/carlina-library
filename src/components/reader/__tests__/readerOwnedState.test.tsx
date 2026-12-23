@@ -171,7 +171,9 @@ test('loads exact scoped records with independent progress readiness and opaque 
             'X-Free-Library-Share-Token': 'synthetic-token',
             'X-WP-Nonce': 'synthetic-nonce',
         });
-    expect(pending.progress.options.path).toBe('reader/progress?item_id=7&version_id=8');
+    expect(pending.progress.options.path).toBe(
+        'reader/progress?item_id=7&version_id=8&with_app_position=1',
+    );
     expect(pending.annotations.options.path).toBe(
         'reader/annotations?item_id=7&version_id=8&limit=100&offset=0',
     );
@@ -380,6 +382,22 @@ test('malformed progress is caught before state publication and optional local r
     expect(result.saved.isProgressStateLoading).toBe(false);
     expect(result.saved.isAnnotationsLoading).toBe(true);
     expect(result.saved.readyAt.current).toBe(now);
+});
+
+test('a reading app’s place is kept beside the saved one until it is answered', async () => {
+    mount();
+    await openReader();
+    await finish(next('reader/progress?'), {
+        ...readerProgress(),
+        app_position: { kind: 'page', page: 84, percentage: 0.4, device: 'Kobo', at: '' },
+    });
+    expect(result.saved.initialProgress?.progress_percent).toBe(20);
+    expect(result.saved.appPlace).toMatchObject({ kind: 'page', number: 84, device: 'Kobo' });
+    expect(result.saved.appPlaceOffered).toBe(true);
+    act(() => result.saved.clearAppPlace());
+    expect(result.saved.appPlace).toBeNull();
+    expect(result.saved.appPlaceOffered).toBe(true);
+    expect(result.saved.initialProgress?.progress_percent).toBe(20);
 });
 
 test('a failed progress read is exposed for the writer guard', async () => {

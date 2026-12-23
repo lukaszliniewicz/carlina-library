@@ -88,6 +88,7 @@ import { ReaderToast } from '../ui/ReaderToast';
 import { ReaderShortcutsDialog } from './ReaderShortcutsDialog';
 import { readerChapterFor, readerPlaceDetail } from './readerPlace';
 import { isReaderLocationMove } from './readerLocationChange';
+import { appPlaceOffer } from './readerAppPlace';
 import { getReaderNotePlainText } from './ReaderNote';
 import useShareToken, { withShareTokenFragment } from '../../hooks/useShareToken';
 import { TocContributorRole, TocEntry } from '../toc/types';
@@ -234,6 +235,9 @@ const ReaderView = () => {
     });
     const {
         initialProgress,
+        appPlace,
+        appPlaceOffered,
+        clearAppPlace,
         bookmarks,
         selectionAnnotations,
         readingStateError: savedReadingStateError,
@@ -726,7 +730,9 @@ const ReaderView = () => {
         location: currentLocation,
         enabled: canPersistSession,
         loading: isProgressStateLoading,
-        savedProgressUnavailable: progressReadFailed,
+        // Neither opening the book nor declining the offer may put the older place here over
+        // a reading app's. Turning a page may.
+        savedProgressUnavailable: progressReadFailed || appPlaceOffered,
         readyAt: readingStateReadyAtRef,
         shareToken,
         userId: readerPrincipalId,
@@ -883,6 +889,7 @@ const ReaderView = () => {
               updated_at: '',
           }
         : initialProgress;
+    const appOffer = appPlaceOffer(appPlace, currentLocation, contents, navigateInBook);
     const currentLocator = currentLocation?.locator;
     const pageCount =
         Number(
@@ -1728,7 +1735,7 @@ const ReaderView = () => {
             />
             {bookSearch}
             <ReaderToast
-                toast={toast}
+                toast={toast ?? appOffer}
                 position={
                     isCompactViewport
                         ? annotationPopover !== null ||
@@ -1738,11 +1745,11 @@ const ReaderView = () => {
                           Boolean(pendingTextSelection)
                             ? 'phone-top'
                             : 'phone'
-                        : isReaderFullscreen
+                        : isReaderFullscreen || (!toast && appOffer)
                           ? 'floating'
                           : 'plain'
                 }
-                onDismiss={dismissToast}
+                onDismiss={toast ? dismissToast : clearAppPlace}
             />
             <ReaderSelectionToolbar
                 selection={pendingTextSelection}

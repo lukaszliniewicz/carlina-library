@@ -141,3 +141,10 @@ test.each([
     const others = ['bottom-20', 'bottom-6', 'bottom-[calc(7.25rem+env(safe-area-inset-bottom))]'];
     expect(classes.filter((name) => others.includes(name))).toEqual([expected]);
 });
+
+test('a toast that waits for an answer stays until it gets one', () => {
+    const onDismiss = show({ id: 1, message: 'Offer', stays: true });
+    advance(60000);
+    expect(onDismiss).not.toHaveBeenCalled();
+    expect(card()).not.toBeNull();
+});

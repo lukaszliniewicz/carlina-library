@@ -13,12 +13,17 @@ import {
     type ReaderAnnotation,
 } from './readerAnnotations';
 import { isReaderProgressSessionCurrent } from './readerProgress';
+import { splitAppPlace, type ReaderAppPlace } from './readerAppPlace';
 import type { ReaderLoadOwner, readReaderSession } from './useReaderPayload';
 import type { ReaderPayload } from './readerPayload';
 
 interface Snapshot {
     owner: ReaderLoadOwner | null;
     initialProgress: ReaderProgress | null;
+    /** A reading app's later place, until the reader has answered the offer to go there. */
+    appPlace: ReaderAppPlace | null;
+    /** An app's place was offered in this visit, whatever the answer was. */
+    appPlaceOffered: boolean;
     bookmarks: ReaderAnnotation[];
     selections: ReaderAnnotation[];
     progressLoading: boolean;
@@ -41,6 +46,8 @@ const emptyAnnotations: ReaderAnnotation[] = [];
 const emptySnapshot = (owner: ReaderLoadOwner | null): Snapshot => ({
     owner,
     initialProgress: null,
+    appPlace: null,
+    appPlaceOffered: false,
     bookmarks: [],
     selections: [],
     progressLoading: false,
@@ -95,18 +102,25 @@ export function useReaderSavedState({
         const loadProgress = async () => {
             try {
                 const data = await apiFetch<unknown>({
-                    path: `reader/progress?${query}`,
+                    path: `reader/progress?${query}&with_app_position=1`,
                     headers: { ...shareTokenHeaders(shareToken), 'X-WP-Nonce': nonce },
                     signal: request.signal,
                 });
                 if (!current()) return;
+                const { saved, appPlace } = splitAppPlace(data);
                 const progress = recoverReaderProgress(
                     context,
-                    readReaderProgressResponse(data, context),
+                    readReaderProgressResponse(saved, context),
                 );
                 setSnapshot((previous) =>
                     current() && previous.owner === owner
-                        ? { ...previous, initialProgress: progress, progressReadFailed: false }
+                        ? {
+                              ...previous,
+                              initialProgress: progress,
+                              appPlace,
+                              appPlaceOffered: appPlace !== null,
+                              progressReadFailed: false,
+                          }
                         : previous,
                 );
             } catch {
@@ -227,9 +241,17 @@ export function useReaderSavedState({
         },
         [owner],
     );
+    const clearAppPlace = useCallback(() => {
+        setSnapshot((previous) =>
+            previous.owner === owner ? { ...previous, appPlace: null } : previous,
+        );
+    }, [owner]);
     const visible = snapshot.owner === owner;
     return {
         initialProgress: visible ? snapshot.initialProgress : null,
+        appPlace: visible ? snapshot.appPlace : null,
+        appPlaceOffered: visible && snapshot.appPlaceOffered,
+        clearAppPlace,
         bookmarks: visible ? snapshot.bookmarks : emptyAnnotations,
         selectionAnnotations: visible ? snapshot.selections : emptyAnnotations,
         readingStateError: visible ? snapshot.error : '',

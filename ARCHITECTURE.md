@@ -34,12 +34,13 @@ the decision records, indexed by topic at the end.
 flowchart TB
     App["React application: catalogue, reader, My Library, management"]
     Agents["Agents over MCP"]
-    Apps["Reading apps over OPDS (planned)"]
+    Apps["Reading apps"]
 
     App --> REST["REST routes"]
-    Apps --> REST
+    Apps --> Feed["OPDS feed and position sync, with app passwords"]
     Agents --> MCP["MCP server"]
     REST --> Services["Services and writers"]
+    Feed --> Services
     MCP --> Services
     Jobs["Background work"] --> Services
     Services --> Policy["Access policy"]
@@ -532,7 +533,7 @@ Leaving with your work must be possible. In order of what clients use:
 
 1. catalogue export as versioned JSON, by WP-CLI and an administrator-only route, with secrets
    left out;
-2. an OPDS 1.2 catalogue for reading apps;
+2. an OPDS 1.2 catalogue for reading apps ([guide](docs/READING_APPS.md));
 3. KOReader progress sync;
 4. catalogue import;
 5. later: OPDS 2.0, annotations in the W3C format with EPUB CFI selectors, MARC output, and

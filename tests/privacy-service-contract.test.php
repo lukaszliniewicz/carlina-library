@@ -840,8 +840,8 @@ foreach ( array( 'missing_class', 'throwing_method' ) as $privacy_workspace_case
 privacy_reset();
 $exporters = Free_Library_Privacy_Service::register_exporters( array( 'existing' => array( 'callback' => 'existing' ) ) );
 $erasers = Free_Library_Privacy_Service::register_erasers( array() );
-privacy_assert( array( 'existing', 'free-library-profile', 'free-library-reading-progress', 'free-library-reading-annotations', 'free-library-shared-access', 'free-library-comments', 'free-library-translation-suggestions', 'free-library-share-notifications', 'free-library-reading-apps' ) === array_keys( $exporters ), 'exporters preserve existing entries and register the eight exact Free Library groups' );
-privacy_assert( array( 'free-library-profile', 'free-library-reading-progress', 'free-library-reading-annotations', 'free-library-shared-access', 'free-library-comments', 'free-library-translation-suggestions', 'free-library-share-notifications', 'free-library-reading-apps' ) === array_keys( $erasers ), 'erasers register the eight exact Free Library groups' );
+privacy_assert( array( 'existing', 'free-library-profile', 'free-library-reading-progress', 'free-library-reading-annotations', 'free-library-shared-access', 'free-library-comments', 'free-library-translation-suggestions', 'free-library-share-notifications', 'free-library-reading-apps', 'free-library-reading-positions' ) === array_keys( $exporters ), 'exporters preserve existing entries and register the nine exact Free Library groups' );
+privacy_assert( array( 'free-library-profile', 'free-library-reading-progress', 'free-library-reading-annotations', 'free-library-shared-access', 'free-library-comments', 'free-library-translation-suggestions', 'free-library-share-notifications', 'free-library-reading-apps', 'free-library-reading-positions' ) === array_keys( $erasers ), 'erasers register the nine exact Free Library groups' );
 Free_Library_Privacy_Service::register_hooks();
 privacy_assert( array( 'wp_privacy_personal_data_exporters', 'wp_privacy_personal_data_erasers' ) === array_column( $GLOBALS['privacy_filters'], 0 ), 'privacy hooks register only the two WordPress core filters' );
 privacy_assert( array( array( 'deleted_user', array( 'Free_Library_Privacy_Service', 'delete_reading_rows_for_deleted_user' ), 10, 2 ) ) === $GLOBALS['privacy_actions'], 'privacy hooks register the deleted_user reading-row cleanup' );
@@ -898,7 +898,8 @@ privacy_assert( 0 === (int) $wpdb->share_notifications[0]['sender_id'] && 8 === 
 privacy_assert( array( 504 ) === array_map( 'intval', array_column( $wpdb->shared_access, 'id' ) ), 'deleted_user cleanup removes only the deleted account received grants' );
 privacy_assert( 'DELETE FROM wp_free_library_reading_progress WHERE user_id = %d ORDER BY id ASC LIMIT %d' === $wpdb->query_calls[0]['query'] && array( 7, 100 ) === $wpdb->query_calls[0]['args'] && 'DELETE FROM wp_free_library_reading_annotations WHERE user_id = %d ORDER BY id ASC LIMIT %d' === $wpdb->query_calls[2]['query'], 'deleted_user cleanup reuses the bounded id-ordered batch deletes until each table is empty' );
 privacy_assert( 'DELETE FROM wp_free_library_app_connections WHERE user_id = %d ORDER BY id ASC LIMIT %d' === $wpdb->query_calls[3]['query'] && array( 7, 100 ) === $wpdb->query_calls[3]['args'], 'deleted_user cleanup removes the account reading app passwords' );
-privacy_assert( 9 === count( $wpdb->query_calls ), 'deleted_user cleanup performs one bounded write per table and batch' );
+privacy_assert( 'DELETE FROM wp_free_library_app_positions WHERE user_id = %d ORDER BY id ASC LIMIT %d' === $wpdb->query_calls[4]['query'] && array( 7, 100 ) === $wpdb->query_calls[4]['args'], 'deleted_user cleanup removes the positions the account apps sent' );
+privacy_assert( 10 === count( $wpdb->query_calls ), 'deleted_user cleanup performs one bounded write per table and batch' );
 $queries_before_invalid = count( $wpdb->query_calls );
 Free_Library_Privacy_Service::delete_reading_rows_for_deleted_user( 'not-an-id', 8 );
 Free_Library_Privacy_Service::delete_reading_rows_for_deleted_user( 0 );

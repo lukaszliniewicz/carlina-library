@@ -76,6 +76,8 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-lms-aut
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-membership-adapter.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-app-connection-store.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-app-access.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-document-fingerprints.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-app-positions.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-group-adapter.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-directory-adapter.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-creator-presentation-adapter.php';
@@ -302,6 +304,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-opd
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-opds-cover.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-opds-feed.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-opds.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-reading-sync.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-item-write-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-bibliography-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-document-resource-service.php';
@@ -447,6 +450,8 @@ class Free_Library {
 		Free_Library_Router::instance();
 		Free_Library_Cover_Derivatives::register_hooks();
 		Free_Library_OPDS::register_hooks();
+		Free_Library_Reading_Sync::register_hooks();
+		Free_Library_Document_Fingerprints::register_hooks();
 		Free_Library_Periodical_Cover_Collage::register_hooks();
 		Free_Library_Catalogue_Site_Text::register_hooks();
 
@@ -663,6 +668,7 @@ class Free_Library {
 		wp_clear_scheduled_hook( 'free_library_refresh_google_tokens' );
 		wp_clear_scheduled_hook( 'free_library_process_share_notifications' );
 		wp_clear_scheduled_hook( 'free_library_run_durable_jobs' );
+		wp_clear_scheduled_hook( Free_Library_Document_Fingerprints::HOOK );
 		// The timed scans stay: each event is the setting of a source, and uninstall removes them.
 		flush_rewrite_rules();
 	}
@@ -1613,7 +1619,7 @@ class Free_Library {
 			if ( version_compare( $stored_version, '1.7.13', '<' ) ) {
 				update_option( 'free_library_needs_flush', 'true' );
 			}
-			// 1.7.188 adds the reading-app feed's address.
+			// 1.7.188 adds the reading-app feed's and position sync's addresses.
 			if ( version_compare( $stored_version, '1.7.188', '<' ) ) {
 				update_option( 'free_library_needs_flush', 'true' );
 			}

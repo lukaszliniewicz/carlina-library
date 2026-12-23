@@ -131,6 +131,9 @@ jest.mock('../useReaderPayload', () => {
 });
 const savedStateSnapshot = (overrides: Record<string, unknown> = {}) => ({
     initialProgress: null,
+    appPlace: null,
+    appPlaceOffered: false,
+    clearAppPlace: jest.fn(),
     bookmarks: [],
     selectionAnnotations: [],
     readingStateError: '',
@@ -325,6 +328,17 @@ test('a failed saved-progress read reaches the progress writer', async () => {
         expect.objectContaining({ savedProgressUnavailable: true }),
     );
     mockSavedState = savedStateSnapshot();
+});
+
+test.each([
+    ['opening the book', { kind: 'page', number: 84, percentage: 0.4, device: 'Kobo' }],
+    ['declining the offer', null],
+])('%s does not save over a reading app’s later place', async (_step, appPlace) => {
+    mockSavedState = savedStateSnapshot({ appPlace, appPlaceOffered: true });
+    await act(async () => root.render(<ReaderView />));
+    expect(mockUseReaderProgress).toHaveBeenLastCalledWith(
+        expect.objectContaining({ savedProgressUnavailable: true }),
+    );
 });
 
 test('the phone bottom bar offers the engine page field with a full touch target', async () => {
