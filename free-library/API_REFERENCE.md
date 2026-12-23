@@ -1610,6 +1610,30 @@ a cwebp failure is returned instead of falling back, and a missing cwebp refuses
 WebP generation. A candidate binary is used only after `cwebp -version`
 succeeds.
 
+### Creator profile field visibility
+
+When a creator's biography comes from their BuddyPress profile, the Library
+shows it only to readers who may see that profile field. The public sees it when
+its visibility is "Everyone"; a signed-in reader sees it when BuddyPress would
+show it to them. If BuddyPress cannot answer, the field stays hidden. A hidden
+biography is left out entirely, without falling back to the WordPress user
+description. An empty one that is visible keeps that fallback.
+
+Filter `free_library_creator_profile_field_visible` receives the default
+decision, the owner's user ID, the field name and the reader's user ID (`0` for
+the public), and returns whether the field may be shown:
+
+```php
+add_filter(
+    'free_library_creator_profile_field_visible',
+    function ( $visible, $owner_id, $field_name, $viewer_id ) {
+        return $visible;
+    },
+    10,
+    4
+);
+```
+
 ---
 
 # 7. Configuration & Extending Types (Dynamic Schema)

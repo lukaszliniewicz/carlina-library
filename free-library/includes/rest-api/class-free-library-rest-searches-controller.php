@@ -319,12 +319,19 @@ class Free_Library_REST_Searches_Controller {
 				if ( 'custom' === $author->author_type || $override_bio ) {
 					$bio = wp_trim_words( strip_tags( $author->bio ?? '' ), 20 );
 				} elseif ( 'network' === $author->author_type && ! empty( $author->network_user_id ) ) {
-					$bp_bio = '';
+					$bp_bio        = '';
+					$bp_bio_hidden = false;
 					if ( function_exists( 'bp_get_profile_field_data' ) ) {
 						$bio_field_name = get_option( 'free_library_bp_bio_field_name', 'Bio' );
-						$bp_bio         = Free_Library_Creator_Presentation_Adapter::profile_field_value( $author->network_user_id, $bio_field_name );
+						if ( ! empty( $bio_field_name ) ) {
+							if ( ! Free_Library_Creator_Presentation_Adapter::profile_field_is_visible( $author->network_user_id, $bio_field_name ) ) {
+								$bp_bio_hidden = true;
+							} else {
+								$bp_bio = Free_Library_Creator_Presentation_Adapter::profile_field_value( $author->network_user_id, $bio_field_name );
+							}
+						}
 					}
-					if ( empty( $bp_bio ) ) {
+					if ( ! $bp_bio_hidden && empty( $bp_bio ) ) {
 						$bp_bio = get_the_author_meta( 'description', $author->network_user_id );
 					}
 					$bio = wp_trim_words( strip_tags( $bp_bio ), 20 );

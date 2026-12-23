@@ -1435,6 +1435,9 @@ function get_author_posts_url( $id ) {
 	$GLOBALS['author_events'][] = array( 'get_author_posts_url', (int) $id );
 	return '/author/' . $id;
 }
+require_once __DIR__ . '/fixtures/buddypress-profile-visibility.php';
+bp_visibility_fixture_reset( 'Biography' );
+
 function bp_is_active( $component ) {
 	if ( 'xprofile' === $component ) {
 		( $GLOBALS['author_context_stage_callback'] )( 'profile_component' );
@@ -2574,6 +2577,30 @@ try {
 				unset( $GLOBALS['author_bio_profile_error'], $GLOBALS['author_bio_description_error'] );
 			}
 		}
+	}
+
+	// Hidden profile fields suppress the stored bio and the WordPress fallback.
+	$hidden_saved_events    = $GLOBALS['author_provider_events'];
+	$hidden_saved_principal = $GLOBALS['author_current_user_id'] ?? null;
+	try {
+		$GLOBALS['author_current_user_id']  = 0;
+		bp_visibility_fixture_choose( 42, 'loggedin' );
+		$GLOBALS['author_adapter_bio']      = 'Hidden profile biography';
+		$GLOBALS['author_bio_description']  = 'Fallback biography';
+		$GLOBALS['author_provider_events']  = array();
+		$bio_hidden                         = $avatar_data( $avatar_read( 'view' ), 'view' );
+		author_assert( '' === $bio_hidden['bio'] && 11 === $bio_hidden['id'], 'A hidden profile field prints no stored or fallback author biography' );
+		author_assert( ! in_array( array( 'wp_description', 'description', 42 ), $GLOBALS['author_provider_events'], true ), 'A hidden profile field never requests the WordPress description fallback' );
+		author_assert( ! in_array( array( 'profile_field', 'Biography', 42 ), $GLOBALS['author_provider_events'], true ), 'A hidden profile field skips the configured value provider' );
+	} finally {
+		$GLOBALS['author_provider_events'] = $hidden_saved_events;
+		if ( null === $hidden_saved_principal ) {
+			unset( $GLOBALS['author_current_user_id'] );
+		} else {
+			$GLOBALS['author_current_user_id'] = $hidden_saved_principal;
+		}
+		unset( $GLOBALS['author_bio_description'] );
+		bp_visibility_fixture_reset( 'Biography' );
 	}
 
 	// Explicit edit uses canonical biography, and stored override suppresses providers.

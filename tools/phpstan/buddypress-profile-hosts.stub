@@ -1,0 +1,34 @@
+<?php
+/**
+ * Analysis-only declarations for BuddyPress's profile-field visibility API.
+ *
+ * Signatures follow bp-xprofile/bp-xprofile-functions.php. This file is never
+ * loaded by the plugin or a runtime fallback.
+ */
+
+/**
+ * @param string $field_name
+ * @return int|null
+ */
+function xprofile_get_field_id_from_name( $field_name ) {}
+
+/**
+ * @param int $field_id
+ * @param int $user_id
+ * @return string
+ */
+function xprofile_get_field_visibility_level( $field_id = 0, $user_id = 0 ) {}
+
+/**
+ * @param int $displayed_user_id
+ * @param int $current_user_id
+ * @return array<int, string>
+ */
+function bp_xprofile_get_hidden_field_types_for_user( $displayed_user_id = 0, $current_user_id = 0 ) {}
+
+/**
+ * @param int $displayed_user_id
+ * @param int $current_user_id
+ * @return array<int, int|string>
+ */
+function bp_xprofile_get_hidden_fields_for_user( $displayed_user_id = 0, $current_user_id = 0 ) {}

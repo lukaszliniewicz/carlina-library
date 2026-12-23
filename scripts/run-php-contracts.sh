@@ -118,6 +118,7 @@ php_tests=(
   tests/directory-adapter-contract.test.php
   tests/default-type-seed-ownership-regression.php
   tests/item-creator-presentation-adapter-contract.test.php
+  tests/creator-profile-field-visibility-contract.test.php
   tests/membership-adapter-contract.test.php
   tests/group-adapter-contract.test.php
   tests/item-collection-relationship-boundary-regression.php
