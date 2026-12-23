@@ -23,6 +23,9 @@ if ( ! class_exists( 'Free_Library_Source_Scan_Session_Enumerator', false ) ) {
  * Enumerate bounded local discovery pages using retained directory/node proofs.
  */
 final class Free_Library_Local_Mount_Scan_Enumerator extends Free_Library_Source_Scan_Session_Enumerator {
+	// Listing a folder on the server again for each page is cheap, so more fit than from another server.
+	const MAX_DIRECTORY_ENTRIES = 131072;
+
 	/**
 	 * Administrator allowlisted local-mount alias.
 	 *
@@ -171,6 +174,10 @@ final class Free_Library_Local_Mount_Scan_Enumerator extends Free_Library_Source
 					return self::refusal( 'directory_limit' );
 				}
 				sort( $names, SORT_STRING );
+				// The folders above are kept only while all together are no more than one may be. They are listed again.
+				if ( self::MAX_DIRECTORY_ENTRIES < array_sum( array_map( static fn( array $kept ): int => count( $kept['names'] ), $listings ) ) + count( $names ) ) {
+					$listings = array();
+				}
 				// One listing serves the whole page; the next page lists again.
 				$listings[ $listing_key ] = array(
 					'names'     => $names,

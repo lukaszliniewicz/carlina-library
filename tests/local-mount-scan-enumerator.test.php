@@ -245,8 +245,8 @@ local_enumerator_assert(mkdir($boundRoot, 0700), 'The resource-bound disposable 
 $boundAllowlist = new Free_Library_Local_Mount_Allowlist(array('library' => $boundRoot));
 $directoryLimitStore = new Local_Enumerator_Fake_Scan_Store($scanRef, $sourceUuid, 1, Free_Library_Local_Mount_Scan_Enumerator::initial_cursor());
 $directoryNames = array();
-for ($i = 0; $i <= 16384; ++$i) {
-    $directoryNames[] = 'n' . str_pad((string) $i, 5, '0', STR_PAD_LEFT);
+for ($i = 0; $i <= Free_Library_Local_Mount_Scan_Enumerator::MAX_DIRECTORY_ENTRIES; ++$i) {
+    $directoryNames[] = 'n' . str_pad((string) $i, 6, '0', STR_PAD_LEFT);
 }
 $directoryPosition = 0;
 $directoryLimitEnumerator = new Free_Library_Local_Mount_Scan_Enumerator(
@@ -265,6 +265,33 @@ $directoryLimitEnumerator = new Free_Library_Local_Mount_Scan_Enumerator(
 );
 $directoryLimit = $directoryLimitEnumerator->enumerate_page(array('schema_version' => 1, 'scan_ref' => $scanRef, 'expected_revision' => 1, 'expected_cursor_fingerprint' => $directoryLimitStore->session['cursor_fingerprint'], 'actor' => 7, 'limit' => 1));
 local_enumerator_assert('failed' === $directoryLimit['state'] && 'directory_limit' === $directoryLimit['reason_code'] && 0 === $directoryLimitStore->apply_calls, 'An over-limit directory must make no checkpoint write.');
+
+// A folder above is listed once for a page, unless both listings together would hold too many names.
+local_enumerator_assert(mkdir($boundRoot . '/a', 0700) && false !== file_put_contents($boundRoot . '/a/one', 'x'), 'The nested disposable folder must be created.');
+$rootListings = static function (int $more) use ($boundRoot, $boundAllowlist, $scanRef, $sourceUuid): array {
+    $store = new Local_Enumerator_Fake_Scan_Store($scanRef, $sourceUuid, 1, Free_Library_Local_Mount_Scan_Enumerator::initial_cursor());
+    $names = array_merge(array('a'), array_map(static fn(int $n): string => 'n' . str_pad((string) $n, 6, '0', STR_PAD_LEFT), 0 < $more ? range(1, $more) : array()));
+    $opened = 0;
+    $enumerator = new Free_Library_Local_Mount_Scan_Enumerator($sourceUuid, 1, 'library', $boundAllowlist, $store, array(
+        'opendir' => static function (string $path) use ($boundRoot, $names, &$opened): object {
+            $root = $path === realpath($boundRoot);
+            $opened += $root ? 1 : 0;
+            return new ArrayIterator($root ? $names : array('one'));
+        },
+        'readdir' => static function (object $handle) {
+            $name = $handle->valid() ? $handle->current() : false;
+            $handle->next();
+            return $name;
+        },
+        'closedir' => static function (): void {},
+    ));
+    $result = $enumerator->enumerate_page(array('schema_version' => 1, 'scan_ref' => $scanRef, 'expected_revision' => 1, 'expected_cursor_fingerprint' => $store->session['cursor_fingerprint'], 'actor' => 7, 'limit' => 2));
+    return array($result['state'], count($store->applied[0]['observations']), count($store->applied[0]['findings']), $opened);
+};
+local_enumerator_assert(array('ok', 1, 1, 1) === $rootListings(3), 'The listing of the folder above serves the page.');
+local_enumerator_assert(array('ok', 1, 1, 2) === $rootListings(Free_Library_Local_Mount_Scan_Enumerator::MAX_DIRECTORY_ENTRIES - 1), 'Too many names together: the folder above is listed again, and the page is the same.');
+unlink($boundRoot . '/a/one');
+rmdir($boundRoot . '/a');
 
 $entryLimitStore = new Local_Enumerator_Fake_Scan_Store($scanRef, $sourceUuid, 1, Free_Library_Local_Mount_Scan_Enumerator::initial_cursor());
 $entryLimitName = str_repeat('x', 4097);
@@ -444,7 +471,7 @@ local_enumerator_assert('ok' === $raceResult['state'] && 'vanished' === $raceSto
 
 // The root cursor and the policy fingerprint are stored with each session: a change here refuses open scans.
 local_enumerator_assert(array('schema_version' => 2, 'ordering' => 'bytewise-v1', 'frames' => array(array('directory' => null, 'after_name_b64url' => null))) === Free_Library_Local_Mount_Scan_Enumerator::initial_cursor(), 'Root-only initial cursor must stay unchanged.');
-local_enumerator_assert('af194d7c34c5fdece34c6b518631c60dc7298c53fbbabf6ca94cb9a1b50b502d' === Free_Library_Local_Mount_Scan_Enumerator::traversal_policy_fingerprint(), 'The root traversal policy fingerprint must change only with the policy.');
+local_enumerator_assert('32c1a601bf43771f705b7ac1e8471c9af61cd2f5dd6ad6f71457d2bd84a65c0f' === Free_Library_Local_Mount_Scan_Enumerator::traversal_policy_fingerprint(), 'The root traversal policy fingerprint must change only with the policy.');
 
 $folderTree = sys_get_temp_dir() . '/free-library-local-enumerator-folder-' . bin2hex(random_bytes(8));
 local_enumerator_assert(mkdir($folderTree, 0700), 'The folder enumeration root must be created.');
