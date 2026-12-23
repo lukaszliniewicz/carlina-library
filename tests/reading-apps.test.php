@@ -61,6 +61,7 @@ class Test_Request {
 final class Test_WPDB {
 	public $insert_id  = 0;
 	public $last_error = '';
+	public $broken     = false;
 	public $rows       = array();
 	public $lookups    = 0;
 	public $updates    = 0;
@@ -79,6 +80,10 @@ final class Test_WPDB {
 		return array_values( array_map( array( $this, 'visible' ), array_filter( $this->rows, static fn( $row ) => $row['user_id'] === $owner ) ) );
 	}
 	public function get_row( $prepared ) {
+		if ( $this->broken ) {
+			$this->last_error = 'the server has gone away';
+			return null;
+		}
 		++$this->lookups;
 		foreach ( $this->rows as $row ) {
 			if ( $row['secret_hash'] === $prepared['args'][1] ) {
@@ -257,6 +262,13 @@ check( 429 === status_of( sign_in( 'reader', $password ) ), 'a forwarded address
 foreach ( array_keys( $GLOBALS['transients'] ) as $key ) {
 	check( 1 === preg_match( '/\Afree_library_app_(fail_[0-9a-f]{64}|used_\d+_[a-z]+)\z/', $key ), 'transient names hold no address or user name' );
 }
+$GLOBALS['transients'] = array();
+$wpdb->broken          = true;
+for ( $try = 0; $try < 12; $try++ ) {
+	check( 500 === status_of( sign_in( 'reader@example.test', $password ) ), 'a failed database read is not a wrong password' );
+}
+$wpdb->broken = false;
+check( 200 === status_of( sign_in( 'reader@example.test', $password ) ), 'and it counts towards no limit' );
 $GLOBALS['transients'] = array();
 
 // The Basic header, wherever the server puts it.

@@ -2734,7 +2734,7 @@ const MyLibrary = ({ userId, routeBaseUrl }: MyLibraryProps) => {
                         {activeTab === 'reading-apps' &&
                             isOwner &&
                             (hasReadingApps ? (
-                                <ReadingAppsTab />
+                                <ReadingAppsTab key={settings.user_id} />
                             ) : (
                                 <p className="fl-text-muted">
                                     {__(

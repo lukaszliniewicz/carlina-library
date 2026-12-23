@@ -111,15 +111,19 @@ final class Free_Library_App_Connection_Store {
 	 * The connection a password opens, if any.
 	 *
 	 * @param string $fingerprint Lower-case MD5 of the password.
-	 * @return array<string,mixed>|null
+	 * @return array<string,mixed>|WP_Error|null Null when no connection has this password.
 	 */
-	public static function find_by_fingerprint( string $fingerprint ): ?array {
+	public static function find_by_fingerprint( string $fingerprint ) {
 		global $wpdb;
+		$wpdb->last_error = '';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A withdrawn password must stop working at once.
 		$row = $wpdb->get_row(
 			$wpdb->prepare( 'SELECT id, user_id, name, created_at, last_used_at, last_used_for FROM %i WHERE secret_hash = %s', self::table(), self::hash( $fingerprint ) ),
 			ARRAY_A
 		);
+		if ( ! empty( $wpdb->last_error ) ) {
+			return self::unavailable();
+		}
 		return is_array( $row ) ? $row : null;
 	}
 

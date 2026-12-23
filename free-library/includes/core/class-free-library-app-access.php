@@ -34,7 +34,7 @@ final class Free_Library_App_Access {
 	 * @param string $fingerprint Lower-case MD5 of the password, in hex.
 	 * @param string $purpose     'catalogue' or 'position'.
 	 * @return int|WP_Error User id, or an error whose data holds the status: 401,
-	 *                      403 (no longer an approved member) or 429 (with retry_after).
+	 *                      403 (no longer an approved member), 429 (with retry_after) or 500.
 	 */
 	public static function authenticate( string $login, string $fingerprint, string $purpose ) {
 		if ( ! self::enabled() ) {
@@ -70,6 +70,10 @@ final class Free_Library_App_Access {
 		}
 
 		$row  = 1 === preg_match( '/\A[0-9a-f]{32}\z/', $fingerprint ) ? Free_Library_App_Connection_Store::find_by_fingerprint( $fingerprint ) : null;
+		if ( is_wp_error( $row ) ) {
+			// The database's fault is nobody's wrong password.
+			return $row;
+		}
 		$user = $row ? get_userdata( (int) $row['user_id'] ) : false;
 		if ( ! $row || ! $user || ! in_array( $login, array( strtolower( $user->user_login ), strtolower( $user->user_email ) ), true ) ) {
 			foreach ( array_keys( $limits ) as $key ) {

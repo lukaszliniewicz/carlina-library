@@ -83,6 +83,7 @@ export default function ReadingAppsTab() {
     const [busy, setBusy] = useState(false);
     const [connected, setConnected] = useState<ConnectedApp | null>(null);
     const heading = useRef<HTMLHeadingElement>(null);
+    const opener = useRef<HTMLButtonElement>(null);
 
     const read = useCallback(async () => {
         setFailure('');
@@ -99,6 +100,12 @@ export default function ReadingAppsTab() {
     useEffect(() => {
         if (connected) heading.current?.focus();
     }, [connected]);
+    // Done and Cancel take themselves away; the keyboard goes back to where it started.
+    const closed = useRef(false);
+    useEffect(() => {
+        if (closed.current && !naming && !connected) opener.current?.focus();
+        closed.current = false;
+    }, [connected, naming]);
 
     const connect = async (event: FormEvent) => {
         event.preventDefault();
@@ -232,7 +239,10 @@ export default function ReadingAppsTab() {
                     <button
                         type="button"
                         className={`${primaryButtonClass} justify-self-start`}
-                        onClick={() => setConnected(null)}
+                        onClick={() => {
+                            closed.current = true;
+                            setConnected(null);
+                        }}
                     >
                         {__('Done', 'free-library')}
                     </button>
@@ -276,7 +286,10 @@ export default function ReadingAppsTab() {
                         <button
                             type="button"
                             className={secondaryButtonClass}
-                            onClick={() => setNaming(false)}
+                            onClick={() => {
+                                closed.current = true;
+                                setNaming(false);
+                            }}
                         >
                             {__('Cancel', 'free-library')}
                         </button>
@@ -287,6 +300,7 @@ export default function ReadingAppsTab() {
             {!naming && !connected && state.available && (
                 <div className="grid grid-cols-1 gap-2">
                     <button
+                        ref={opener}
                         type="button"
                         className={`${primaryButtonClass} justify-self-start`}
                         disabled={full || busy}
@@ -348,7 +362,7 @@ export default function ReadingAppsTab() {
 
             {state.addresses.public && (
                 <section className="grid grid-cols-1 gap-1">
-                    <h3 className="m-0 font-bold fl-text-text">
+                    <h3 className="m-0 text-lg font-bold fl-text-text">
                         {__('Without a password', 'free-library')}
                     </h3>
                     <p className="m-0 text-sm fl-text-muted">
