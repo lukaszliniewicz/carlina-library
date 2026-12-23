@@ -482,9 +482,9 @@ class Free_Library_Item_Read_Service {
 				);
 			}
 			// The feed names a part "Whole: part".
-			if ( null !== $whole && 'LIKE' === $operator && in_array( $search_in, array( 'all', 'title' ), true ) ) {
+			if ( null !== $whole && in_array( $search_in, array( 'all', 'title' ), true ) ) {
 				$selected_fields[] = array(
-					'sql'          => "{$whole_alias}.title LIKE %s",
+					'sql'          => "COALESCE({$whole_alias}.title, '') {$operator} %s",
 					'placeholders' => 1,
 				);
 			}

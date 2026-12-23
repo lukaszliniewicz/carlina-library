@@ -593,13 +593,10 @@ final class Free_Library_Catalogue_Discovery_Scope {
 			} else {
 				$whole = $this->visible_parent( $current_user_id, $share_token, $bp_group_ids, $collection_share_ids, $catalogue_visibility );
 			}
-			if ( null === $whole ) {
-				$state->valid = false;
-				return;
-			}
+			// Without knowing which wholes belong to a course, list no part through one. The other works stay.
 			$state->visible_whole = array(
-				'sql'          => implode( ' AND ', $whole['where'] ),
-				'query_params' => $whole['query_params'],
+				'sql'          => null === $whole ? '1 = 0' : implode( ' AND ', $whole['where'] ),
+				'query_params' => null === $whole ? array() : $whole['query_params'],
 			);
 		}
 	}

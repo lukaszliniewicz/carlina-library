@@ -37,6 +37,19 @@ export async function checkReaderEnhancements(page) {
     // closes the panel; close it only if it survived.
     const close = page.getByRole('button', { name: 'Close book search' });
     if (await close.count()) await close.click();
+    // The toolbar has room for the words only on a wide window; the button is there on every one.
+    for (const [width, words] of [
+        [1100, false],
+        [1600, true],
+    ]) {
+        await page.setViewportSize({ width, height: 850 });
+        await page.waitForTimeout(300);
+        assert.equal(
+            await page.getByText('Back to where you were', { exact: true }).isVisible(),
+            words,
+            `the words beside the arrow at ${width}px`,
+        );
+    }
     await page.setViewportSize(viewport);
     await page.waitForTimeout(300);
     await page.getByRole('button', { name: 'Back to where you were' }).click();

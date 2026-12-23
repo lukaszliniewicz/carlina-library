@@ -162,11 +162,21 @@ foreach ( array( $terms, $whole_terms, $topic ) as $query ) {
 }
 opds_query_assert( ! str_contains( $authors, 'fv.item_id = p_author_parent.id' ) && ! str_contains( $chosen, 'p_author_parent' ), 'an author keeps every part, and a chosen work needs no whole' );
 $GLOBALS['wpdb'] = new Item_Read_Policy_DB();
-$service->get_document_file_items( array( 'search_terms' => 'peace' ) );
-opds_query_assert( str_contains( opds_query_catalogue_sql(), " OR p_author_parent.title LIKE '%peace%' OR " ), 'a part is found by the title of its whole' );
+$service->get_document_file_items( array( 'search_terms' => 'peace', 'search_exclude' => 'war' ) );
+$searched = opds_query_catalogue_sql();
+opds_query_assert( str_contains( $searched, " OR COALESCE(p_author_parent.title, '') LIKE '%peace%' OR " ) && str_contains( $searched, " AND COALESCE(p_author_parent.title, '') NOT LIKE '%war%' AND " ), 'a part is found, and left out, by the title of its whole' );
 $GLOBALS['wpdb'] = new Item_Read_Policy_DB();
 $service->get_items( array( 'search_terms' => 'peace' ) );
 opds_query_assert( str_contains( opds_query_catalogue_sql(), "LIKE '%peace%'" ) && ! str_contains( opds_query_catalogue_sql(), 'p_author_parent' ), 'the website searches as before' );
+// Not knowing which items belong to courses costs the parts, not the whole feed.
+$ownership = new ReflectionProperty( Free_Library_Anonymous_Index_Query_Spec::class, 'marker_scan' );
+$known     = $ownership->getValue();
+$ownership->setValue( null, array( 'ready' => false, 'failed' => true, 'linked_ids' => array() ) );
+$GLOBALS['wpdb'] = new Item_Read_Policy_DB();
+$list            = $service->get_document_file_items( array() );
+opds_query_assert( ! is_wp_error( $list ) && str_contains( opds_query_catalogue_sql(), ' LEFT JOIN wp_free_library_items p_author_parent ON 1 = 0 ' ), 'works that stand by themselves stay listed' );
+$ownership->setValue( null, $known );
+
 // A visitor's lists hold what a visitor may download, not all that the catalogue shows.
 $levels = static function ( string $method, string $files, bool $member = false ) use ( $service ): array {
 	$GLOBALS['item_read_policy_state']['options']['free_library_access_visibility'] = $files;
