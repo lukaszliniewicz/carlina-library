@@ -127,6 +127,16 @@ ris_same( 'A thesis', $mixed[1]['title'], 'CT is a title' );
 ris_same( true, Free_Library_Catalogue_RIS_Reader::looks_like( "Provider: somebody\r\n\r\nTY  - BOOK\r\n" ), 'a RIS file' );
 ris_same( false, Free_Library_Catalogue_RIS_Reader::looks_like( "TI  - No record\nTY  - BOOK\n" ), 'another tag first' );
 ris_same( false, Free_Library_Catalogue_RIS_Reader::looks_like( "@book{a, title={TY  - }}\n" ), 'a BibTeX file' );
+ris_same( false, Free_Library_Catalogue_RIS_Reader::looks_like( "Title,Author\nTY  - A Story,Ann\n" ), 'a table whose row begins like a record' );
+ris_same( true, Free_Library_Catalogue_RIS_Reader::looks_like( "TY  - Journal Article\nTI  - A\n" ), 'a type in words' );
+
+// A conference paper names the conference and the proceedings.
+$papers = ris_records( "TY  - CONF\nTI  - Paper\nT2  - Symposium\nC3  - Proceedings\nER  - \nTY  - CPAPER\nTI  - Other\nT2  - Symposium\nER  - \nTY  - JOUR\nTI  - Third\nT2  - Journal\nC3  - Something\nER  - \n" );
+ris_same( array( 'Proceedings', 'Symposium', 'Journal' ), array_column( $papers, 'container' ), 'what each is in' );
+
+// One record cannot fill the memory, and the next is read all the same.
+$heavy = ris_records( "TY  - BOOK\nTI  - Heavy\n" . str_repeat( "KW  - a\n", 500000 ) . "and on\nER  - \nTY  - BOOK\nTI  - Next\nER  - \n" );
+ris_same( array( 'Heavy', 'Next' ), array_column( $heavy, 'title' ), 'a record of half a million keywords' );
 ris_same( array(), ris_records( "no records here\n" ), 'text without records' );
 
 // A very long value on one line and over many lines.

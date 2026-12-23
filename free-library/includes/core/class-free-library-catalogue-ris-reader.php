@@ -46,6 +46,9 @@ final class Free_Library_Catalogue_RIS_Reader {
 	 */
 	const TAGS = ' TY ER TI T1 CT T2 T3 JO JF JA J2 BT AU A1 A2 A3 A4 ED TA PY Y1 Y2 DA PB CY PP ET VL IS SP EP SN DO LA AB N1 N2 KW RN UR L1 L2 L3 L4 ID DB DP M1 M2 M3 C1 C2 C3 C4 C5 C6 C7 C8 CA CN ST AN AD NV OP SE RP U1 U2 U3 U4 U5 ';
 
+	/** Tags kept of one record. A file of nothing but keywords must not fill the memory. */
+	const MAX_VALUES = 10000;
+
 	/**
 	 * Whether a text is a RIS file: its first tag opens a record.
 	 *
@@ -56,7 +59,8 @@ final class Free_Library_Catalogue_RIS_Reader {
 		foreach ( self::lines( self::clean( substr( $text, 0, 65536 ) ) ) as $line ) {
 			$tag = self::tag( $line );
 			if ( null !== $tag ) {
-				return 'TY' === $tag[0];
+				// A row of a table may begin like this too.
+				return 'TY' === $tag[0] && strlen( $tag[1] ) === strcspn( $tag[1], ",;|\t\"" );
 			}
 		}
 		return false;
@@ -107,8 +111,11 @@ final class Free_Library_Catalogue_RIS_Reader {
 				$values = 'TY' === $tag[0] ? array( $tag ) : null;
 				$last   = null === $values ? -1 : 0;
 			} elseif ( null !== $values ) {
-				$values[] = $tag;
-				++$last;
+				$last = -1;
+				if ( count( $values ) < self::MAX_VALUES ) {
+					$last     = count( $values );
+					$values[] = $tag;
+				}
 			}
 		}
 		if ( null !== $values ) {
@@ -186,10 +193,12 @@ final class Free_Library_Catalogue_RIS_Reader {
 		} elseif ( 'report' === $type ) {
 			$record['series'] = self::first( $tags, array( 'T3', 'T2' ) );
 		} else {
-			$record['container'] = self::first(
-				$tags,
-				'article' === $type ? array( 'T2', 'JF', 'JO', 'BT', 'J2' ) : array( 'T2', 'BT', 'JF', 'JO', 'J2' )
-			);
+			$names = 'article' === $type ? array( 'T2', 'JF', 'JO', 'BT', 'J2' ) : array( 'T2', 'BT', 'JF', 'JO', 'J2' );
+			// T2 names the conference, and C3 its proceedings.
+			if ( 'CONF' === $code || 'CPAPER' === $code ) {
+				array_unshift( $names, 'C3' );
+			}
+			$record['container'] = self::first( $tags, $names );
 			$record['series']    = self::first( $tags, array( 'T3' ) );
 		}
 

@@ -289,7 +289,11 @@ final class Free_Library_Source_Lookup_Rules {
 	 */
 	private static function same_person( array $first, array $second, bool $spelt_out = false ): bool {
 		$read = static function ( $name ): array {
-			$words  = self::words( Free_Library_Person_Name::natural( (string) $name ) );
+			$words = self::words( Free_Library_Person_Name::natural( (string) $name ) );
+			// What follows the family name in "John Smith Jr." tells nobody apart from "John Brown Jr.".
+			if ( count( $words ) > 2 && in_array( end( $words ), array( 'jr', 'sr', 'ii', 'iii', 'iv' ), true ) ) {
+				array_pop( $words );
+			}
 			$family = (string) array_pop( $words );
 			return array( $family, $words[0] ?? '' );
 		};

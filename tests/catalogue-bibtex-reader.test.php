@@ -174,12 +174,23 @@ bibtex_same( false, Free_Library_Catalogue_BibTeX_Reader::looks_like( "TY  - BOO
 bibtex_same( false, Free_Library_Catalogue_BibTeX_Reader::looks_like( 'title,author' ), 'a CSV file' );
 
 bibtex_same( true, Free_Library_Catalogue_BibTeX_Reader::looks_like( '@string{p = {Press}} @book{key, title={x}}' ), 'an entry behind a declaration' );
+bibtex_same( true, Free_Library_Catalogue_BibTeX_Reader::looks_like( '@string(p = "Press") @book(key, title=p)' ), 'the same with parentheses' );
 
 // An entry without a key is nobody's parent, and a tie over two letters is left out.
 $loose = bibtex_records( "@book{, title = {Keyless}, publisher = {P}}\n@inbook{a, title = {A}}\n@inbook{b, title = {B}, crossref = {c}}\n@book{c, title = {C}, publisher = {Q}}\n@book{d, title = {\\t{oo} and \\t{a}}}" );
 bibtex_same( null, $loose[1]['publisher'] ?? null, 'nothing is taken from an entry without a key' );
 bibtex_same( 'Q', $loose[2]['publisher'] ?? null, 'a named parent is still used' );
 bibtex_same( 'oo and a', end( $loose )['title'] ?? null, 'a tie over letters' );
+$volumes = bibtex_records( "@incollection{a, title = {A}, crossref = {p}}\n@incollection{b, title = {B}, volume = {7}, crossref = {p}}\n@book{p, title = {Collected Works}, volume = {2}, address = {York}}" );
+bibtex_same( array( '2', '7' ), array( $volumes[0]['volume'] ?? null, $volumes[1]['volume'] ?? null ), 'a chapter takes the volume of its book, unless it has one' );
+bibtex_same( 'York', $volumes[0]['place'] ?? null, 'and the place' );
+$start = microtime( true );
+$many  = '';
+for ( $i = 0; $i < 40000; $i++ ) {
+	$many .= "@string{m{$i} = {Name {$i}}}\n";
+}
+bibtex_same( 'Name 39999', bibtex_records( $many . '@book{k, title = m39999}' )[0]['title'], '40,000 definitions' );
+bibtex_same( true, microtime( true ) - $start < 5, 'definitions are not copied for each other' );
 
 // Nothing runs away, however long or badly closed.
 $long  = str_repeat( 'abcd \\"o -- ', 17000 );

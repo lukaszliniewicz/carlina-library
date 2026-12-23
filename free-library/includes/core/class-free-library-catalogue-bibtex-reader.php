@@ -122,7 +122,7 @@ final class Free_Library_Catalogue_BibTeX_Reader {
 	const FORMATTING = ' t emph textit textbf textsc textsl textrm textsf texttt textup text mbox textsuperscript textsubscript enquote mkbibquote url ';
 
 	/** What a chapter takes from the entry its crossref names. */
-	const INHERITED = array( 'title', 'booktitle', 'editor', 'publisher', 'year', 'month', 'date' );
+	const INHERITED = array( 'title', 'booktitle', 'editor', 'volume', 'publisher', 'address', 'location', 'year', 'month', 'date' );
 
 	/** A value joined from macros stops here, so that macros of macros cannot grow without end. */
 	const VALUE_LIMIT = 1048576;
@@ -135,7 +135,7 @@ final class Free_Library_Catalogue_BibTeX_Reader {
 	 */
 	public static function looks_like( string $text ): bool {
 		$head = self::clean( substr( $text, 0, 65536 ) );
-		return 1 === preg_match( '/(?:^|\})[ \t]*+@(?!(?:comment|string|preamble)(?![A-Za-z]))[A-Za-z]++[ \t]*+[{(]\s*+[^\s,{}()="#@]++[ \t]*+[,\n]/mi', $head );
+		return 1 === preg_match( '/(?:^|[})])[ \t]*+@(?!(?:comment|string|preamble)(?![A-Za-z]))[A-Za-z]++[ \t]*+[{(]\s*+[^\s,{}()="#@]++[ \t]*+[,\n]/mi', $head );
 	}
 
 	/**
@@ -223,7 +223,9 @@ final class Free_Library_Catalogue_BibTeX_Reader {
 			$fields = self::fields( $text, $at, $boundary, $close, $macros );
 			$offset = $at;
 			if ( 'string' === $kind ) {
-				$macros = array_merge( $macros, $fields );
+				foreach ( $fields as $name => $value ) {
+					$macros[ $name ] = $value;
+				}
 				continue;
 			}
 			yield array( $kind, $key, $fields );
