@@ -40,6 +40,8 @@ final class Free_Library_Catalogue_CSV_Reader {
 	const REPEATABLE = array( 'authors', 'isbn', 'tags', 'personal', 'nothing' );
 	/** Fields that hold people. */
 	const PEOPLE = array( 'authors', 'editors', 'translators', 'contributors' );
+	/** Stands for the ampersand of a name while a cell is split at the others. */
+	const AMPERSAND = "\u{E000}";
 
 	/**
 	 * Headings by field, lower case, without accents, spaces and punctuation: the
@@ -312,8 +314,10 @@ final class Free_Library_Catalogue_CSV_Reader {
 		$people = array();
 		// Whoever is left out is nobody to list.
 		$cell = (string) preg_replace( '/,?\s*\b(?:and others|et al\.?)(?=\s*(?:$|[;|\n]))/iu', '', $cell );
+		// Calibre doubles an ampersand that belongs to a name.
+		$cell = str_replace( '&&', self::AMPERSAND, $cell );
 		// "and" as German and French write it too; a closing bracket before a comma also ends a person.
-		foreach ( preg_split( '/\s*(?:[;|\n]|&+|\s(?:and|und|et)\s|(?<=\)),)\s*/u', $cell, -1, PREG_SPLIT_NO_EMPTY ) as $part ) {
+		foreach ( preg_split( '/\s*(?:[;|\n]|&|\s(?:and|und|et)\s|(?<=\)),)\s*/u', $cell, -1, PREG_SPLIT_NO_EMPTY ) as $part ) {
 			$pieces = array( $part );
 			if ( false !== strpos( $part, ',' ) ) {
 				$pieces = preg_split( '/\s*,\s*(?![^()]*\))/u', $part, -1, PREG_SPLIT_NO_EMPTY );
@@ -331,7 +335,7 @@ final class Free_Library_Catalogue_CSV_Reader {
 						$list = $role;
 					}
 				}
-				$people[] = array( $list, $name );
+				$people[] = array( $list, str_replace( self::AMPERSAND, '&', $name ) );
 			}
 		}
 		return $people;

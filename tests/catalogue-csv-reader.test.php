@@ -153,6 +153,7 @@ csv_assert_same( array( 'title', 'nothing' ), array_column( Free_Library_Catalog
 // People in one cell.
 $people = static fn( string $cell ): array => iterator_to_array( Free_Library_Catalogue_CSV_Reader::read( '"' . $cell . '"', ',', false, array( 'authors' ) ), false )[0]['authors'];
 csv_assert_same( array( 'Ann Writer', 'Bo Helper', 'Cy Second', 'Di Third' ), $people( "Ann Writer & Bo Helper|Cy Second\nDi Third and others" ), 'Every separator of names.' );
+csv_assert_same( array( 'Research & Development Institute', 'Bo Helper' ), $people( 'Research && Development Institute & Bo Helper' ), 'A doubled ampersand is part of a name.' );
 csv_assert_same( array( 'Ann Writer', 'Bo Helper' ), $people( 'Ann Writer and Bo Helper; Ann Writer, et al.' ), 'A name is listed once.' );
 csv_assert_same( array( 'Writer, Ann', 'Helper, Bo' ), $people( 'Writer, Ann et Helper, Bo' ), '"et" parts names too.' );
 csv_assert_same( array( 'Institute of Tides, Northern Branch' ), $people( 'Institute of Tides, Northern Branch' ), 'A comma in a name that is no list.' );

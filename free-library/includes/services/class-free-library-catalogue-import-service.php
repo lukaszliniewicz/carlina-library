@@ -95,6 +95,7 @@ final class Free_Library_Catalogue_Import_Service {
 		if ( null === $bytes ) {
 			return self::error( 'upload_gone' );
 		}
+		$this->uploads()->keep( $upload );
 		$read = self::look( $bytes, $choices );
 		if ( 'ok' !== $read['state'] ) {
 			return $read;
@@ -255,7 +256,11 @@ final class Free_Library_Catalogue_Import_Service {
 		if ( null === $at_it ) {
 			return self::error( 'jobs_unreadable' );
 		}
-		return $at_it ? array( 'state' => 'ok' ) : $this->queue( $source_id, $generation );
+		if ( $at_it ) {
+			return array( 'state' => 'ok' );
+		}
+		$this->uploads()->keep( $configuration['file'] );
+		return $this->queue( $source_id, $generation );
 	}
 
 	/**
@@ -467,7 +472,7 @@ final class Free_Library_Catalogue_Import_Service {
 			$read = null;
 		}
 		if ( 'ok' !== ( $read['state'] ?? null ) ) {
-			return self::error( 'source_not_found' === ( $read['reason_code'] ?? null ) ? 'not_found' : 'source_unreadable' );
+			return self::error( in_array( $read['reason_code'] ?? null, array( 'source_not_found', 'invalid_command' ), true ) ? 'not_found' : 'source_unreadable' );
 		}
 		return self::SOURCE_TYPE === $read['source']['source_type'] ? array( 'state' => 'ok' ) + $read : self::error( 'unsupported_type' );
 	}

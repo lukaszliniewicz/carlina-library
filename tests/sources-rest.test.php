@@ -343,8 +343,17 @@ foreach (array('pause', 'resume', 'cancel', 'lookups', 'schedule', 'confirm-abse
     $unsupported = $call('source_manager', 'POST', "/sources/{$source}/{$action}", array('enabled' => true, 'every' => 'daily', 'scan_ref' => 'scan_v1_fake00000000'));
     sources_rest_assert(409 === $unsupported->status && 'source_unsupported_type' === $unsupported->data['code'], "A catalogue file is not scanned: {$action}");
 }
-$imported->read = 2;
+// Its file is swept while a chosen work waits: the work is still made.
+$jobs->pending = array();
 $proposals->counts[$source] = array('accepted' => 1);
+$bytes = file_get_contents($temp_imports . '/imports/' . $upload);
+unlink($temp_imports . '/imports/' . $upload);
+$queued = count($jobs->enqueued);
+$swept = $call('source_manager', 'POST', "/sources/{$source}/scan");
+sources_rest_assert(404 === $swept->status && 'source_upload_gone' === $swept->data['code'] && count($jobs->enqueued) === $queued + 1 && 'source_apply' === end($jobs->enqueued)['kind'], 'Chosen works do not wait for the file: ' . json_encode(array($swept, end($jobs->enqueued))));
+file_put_contents($temp_imports . '/imports/' . $upload, $bytes);
+$jobs->pending = array();
+$imported->read = 2;
 sources_rest_assert(array('state' => 'failed', 'found' => null, 'reason' => 'stalled') === $call('source_manager', 'GET', '/sources')->data['sources'][1]['activity'], 'A chosen work without its job waits for somebody.');
 $imported->state = 'has_works';
 $kept = $call('administrator', 'DELETE', "/sources/{$source}");
@@ -352,6 +361,7 @@ sources_rest_assert(409 === $kept->status && 'source_has_works' === $kept->data[
 $imported->state = 'ok';
 sources_rest_assert(array('deleted' => true) === $call('administrator', 'DELETE', "/sources/{$source}")->data && array() === $uploads->waiting(), 'Discarded, with its file.');
 sources_rest_assert(409 === $call('administrator', 'DELETE', "/sources/{$id}")->status, 'A folder is not discarded.');
+sources_rest_assert(404 === $call('administrator', 'DELETE', '/sources/abc')->status, 'What names no source is not found.');
 sources_rest_assert(array('deleted' => true) === $call('administrator', 'DELETE', "/sources/imports/files/{$upload}")->data, 'A file that is gone is deleted already.');
 exec('rm -rf ' . escapeshellarg($temp_imports));
 

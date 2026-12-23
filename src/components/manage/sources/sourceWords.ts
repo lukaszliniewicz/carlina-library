@@ -153,7 +153,7 @@ function awaySentence(source: Source): string {
 
 /** How far a list of books has been read. */
 function importSentence(
-    { activity }: Source,
+    { activity, proposals }: Source,
     { read, records, left_out: leftOut }: NonNullable<Source['import']>,
 ): string {
     if (activity.state === 'importing')
@@ -171,7 +171,9 @@ function importSentence(
             count(records),
         );
     if (activity.state === 'failed')
-        return __('Stopped before all chosen works had arrived.', 'free-library');
+        return proposals.withdrawing && !proposals.accepted
+            ? __('Stopped before all works had been taken back.', 'free-library')
+            : __('Stopped before all chosen works had arrived.', 'free-library');
     const all = sprintf(
         /* translators: %s: number of works. */
         _n('%s work was read.', '%s works were read.', read, 'free-library'),

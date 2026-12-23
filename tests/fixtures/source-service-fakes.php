@@ -92,6 +92,9 @@ final class Source_Fake_Registry {
         if ($this->down === $command['source_id']) {
             return array('state' => 'unavailable', 'reason_code' => 'database_unavailable');
         }
+        if (1 !== preg_match('/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/D', $command['source_id'])) {
+            return array('state' => 'failed', 'reason_code' => 'invalid_command', 'source' => null);
+        }
         $entry = $this->sources[$command['source_id']] ?? null;
         return null === $entry || $this->unreadable === $command['source_id']
             ? array('state' => 'failed', 'reason_code' => 'source_not_found', 'source' => null)

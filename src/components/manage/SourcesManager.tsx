@@ -409,6 +409,17 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
         setWorking(source.source_id);
         try {
             await client.discard(source.source_id);
+            // It is gone, even if the list cannot be read again now.
+            latest.current += 1;
+            setAnswer(
+                (before) =>
+                    before && {
+                        ...before,
+                        sources: before.sources.filter(
+                            (each) => each.source_id !== source.source_id,
+                        ),
+                    },
+            );
         } catch (reason) {
             notify(errorSentence(reason), 'error');
         } finally {

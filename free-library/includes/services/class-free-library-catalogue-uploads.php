@@ -164,6 +164,19 @@ final class Free_Library_Catalogue_Uploads {
 	}
 
 	/**
+	 * Keep a waiting file for another day, since somebody is going on with it.
+	 *
+	 * @param string $upload Name.
+	 */
+	public function keep( string $upload ): void {
+		$path = $this->path( $upload, '' );
+		if ( null !== $path && is_file( $path ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_touch, WordPress.PHP.NoSilencedErrors.Discouraged -- A file of the Library's own; without it the day only counts from the upload.
+			@touch( $path );
+		}
+	}
+
+	/**
 	 * Delete a file and its note. One that is gone already is fine.
 	 *
 	 * @param string $upload Name.
@@ -179,7 +192,7 @@ final class Free_Library_Catalogue_Uploads {
 	}
 
 	/**
-	 * The files that wait, with when each was last written.
+	 * The files that wait, with when each was last written or gone on with.
 	 *
 	 * @return array<string,int> Time by name.
 	 */

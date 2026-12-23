@@ -569,7 +569,8 @@ final class Free_Library_Source_Service {
 				return $this->scan_locked( $actor, $source_id );
 			}
 		);
-		if ( 'ok' === $result['state'] ) {
+		// The works already chosen of an import do not need its file.
+		if ( 'ok' === $result['state'] || 'upload_gone' === $result['code'] ) {
 			$this->requeue_apply( $source_id );
 		}
 		return $result;

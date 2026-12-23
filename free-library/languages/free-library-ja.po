@@ -19254,6 +19254,10 @@ msgstr[0] ""
 msgid "Import a list of books"
 msgstr ""
 
+#: src/components/manage/sources/ImportFile.tsx:145
+msgid "Choose a CSV file: from a spreadsheet, or as LibraryThing, Goodreads, StoryGraph and Calibre export it. You see what the Library makes of it before anything is added."
+msgstr ""
+
 #: src/components/manage/sources/ImportFile.tsx:171
 msgid "A spreadsheet has to be saved as CSV first, in its “Save as” or “Download” menu."
 msgstr ""
@@ -19484,20 +19488,12 @@ msgstr[0] ""
 msgid "A source is a folder of books, on this server, in a Nextcloud or in S3 storage, or a list of books in a file. The Library reads files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so."
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:222
-msgid "No work found: no entry has a title."
+#: src/components/manage/sources/sourceWords.ts:175
+msgid "Stopped before all works had been taken back."
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:284
-msgid "Letters look wrong?"
-msgstr ""
-
-#: src/components/manage/sources/ImportFile.tsx:156
-msgid "Choose a CSV file from a spreadsheet, LibraryThing, Goodreads, StoryGraph or Calibre, or a RIS or BibTeX file from Zotero, EndNote, Mendeley or JabRef. You see what the Library makes of it before anything is added."
-msgstr ""
-
-#. translators: %s: names of one or more people who worked on a book.
-#: src/components/manage/sources/proposalWords.tsx:63
+#. translators: %s: pages of a book, such as "310" or "xii, 310".
+#: src/components/manage/sources/WorkDetails.tsx:34
 #, js-format
-msgid "With %s"
+msgid "Pages: %s"
 msgstr ""
