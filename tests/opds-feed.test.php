@@ -13,6 +13,7 @@ declare( strict_types=1 );
 
 define( 'ABSPATH', __DIR__ . DIRECTORY_SEPARATOR );
 define( 'FREE_LIBRARY_PREFIX', 'free_library' );
+define( 'DAY_IN_SECONDS', 86400 );
 
 $GLOBALS['opds'] = array(
 	'enabled' => true,
@@ -59,6 +60,9 @@ function is_wp_error( $value ) { return $value instanceof WP_Error; }
 function wp_normalize_path( $path ) { return str_replace( '\\', '/', (string) $path ); }
 function wp_upload_dir( $time = null, $create = true ) { unset( $time, $create ); return array( 'basedir' => $GLOBALS['opds']['uploads'] ); }
 function apply_filters( $hook, $value ) { unset( $hook ); return $value; }
+function wp_mkdir_p( $path ) { return is_dir( $path ) || mkdir( $path, 0700, true ); }
+function wp_salt( $scheme ) { return 'secret of this site, ' . $scheme; }
+function wp_generate_password( $length, $special = true, $extra = false ) { unset( $special, $extra ); return substr( bin2hex( random_bytes( $length ) ), 0, $length ); }
 function add_rewrite_rule( $regex, $query, $position ) { $GLOBALS['opds']['rules'][] = array( $regex, $query, $position ); }
 
 final class WP_Error {

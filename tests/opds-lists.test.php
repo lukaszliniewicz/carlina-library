@@ -51,7 +51,6 @@ function wp_get_image_editor( $path ) {
 }
 function add_filter( $hook, $callback, $priority = 10 ) { unset( $hook, $callback, $priority ); }
 function remove_filter( $hook, $callback, $priority = 10 ) { unset( $hook, $callback, $priority ); }
-function wp_unique_filename( $folder, $name ) { unset( $folder ); return uniqid() . '-' . $name; }
 function wp_delete_file( $path ) { unlink( $path ); }
 
 // A real WebP cover, large and small, where derivatives live.
@@ -60,13 +59,18 @@ mkdir( $folder, 0700, true );
 imagewebp( imagecreatetruecolor( 1600, 800 ), $folder . '/cover-og.webp' );
 imagewebp( imagecreatetruecolor( 200, 100 ), $folder . '/cover-thumb.webp' );
 register_shutdown_function(
-	static function () use ( $folder ): void {
-		array_map( 'unlink', glob( $folder . '/*' ) );
-		for ( $path = $folder; str_starts_with( $path, $GLOBALS['opds']['uploads'] ); $path = dirname( $path ) ) {
-			rmdir( $path );
+	static function (): void {
+		$files = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $GLOBALS['opds']['uploads'], FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST );
+		foreach ( $files as $file ) {
+			$file->isDir() ? rmdir( $file->getPathname() ) : unlink( $file->getPathname() );
 		}
+		rmdir( $GLOBALS['opds']['uploads'] );
 	}
 );
+$pictures = $GLOBALS['opds']['uploads'] . '/free-library/reading-app-covers';
+function opds_pictures(): array {
+	return glob( $GLOBALS['opds']['uploads'] . '/free-library/reading-app-covers/*.jpg' );
+}
 $covers = array(
 	'og_image_path'  => 'free-library/items/a/cover-og.webp',
 	'thumbnail_path' => 'free-library/items/a/cover-thumb.webp',
@@ -216,14 +220,57 @@ $size  = getimagesizefromstring( $large['body'] );
 opds_assert( 200 === $large['status'] && 'image/jpeg' === $large['headers']['Content-Type'] && 'image/jpeg' === $size['mime'] && 1200 === $size[0] && 600 === $size[1], 'a WebP cover arrives as a JPEG of 1,200' );
 $size = getimagesizefromstring( opds_get( 'cover/1/small' )['body'] );
 opds_assert( 200 === $size[0] && 100 === $size[1], 'a picture smaller than 300 is not enlarged' );
-opds_assert( is_file( $folder . '/cover-og-opds-1200.jpg' ) && is_file( $folder . '/cover-thumb-opds-300.jpg' ) && array() === glob( $folder . '/*tmp*' ), 'kept beside the derivatives' );
+$names = array_map( 'basename', opds_pictures() );
+opds_assert( 2 === count( $names ) && 2 === count( preg_grep( '/^[0-9a-f]{64}\.jpg$/', $names ) ), 'kept in a folder of their own, under keyed names' );
+opds_assert( is_file( $pictures . '/index.php' ) && str_contains( (string) file_get_contents( $pictures . '/.htaccess' ), 'Require all denied' ), 'guarded like the upload folder' );
+opds_assert( array( 'cover-og.webp', 'cover-thumb.webp' ) === array_values( array_diff( scandir( $folder ), array( '.', '..' ) ) ), 'nothing beside the source' );
 $again = opds_get( 'cover/1', array( 'if_none_match' => $large['headers']['ETag'] ) );
 opds_assert( 304 === $again['status'] && 2 === OPDS_Test_Editor::$opened, 'made once, and not sent again' );
+
+// A changed cover gets a new file.
 imagewebp( imagecreatetruecolor( 800, 800 ), $folder . '/cover-og.webp' );
 touch( $folder . '/cover-og.webp', time() + 10 );
 clearstatcache();
-opds_assert( 800 === getimagesizefromstring( opds_get( 'cover/1' )['body'] )[0], 'a changed cover is converted again' );
+opds_assert( 800 === getimagesizefromstring( opds_get( 'cover/1' )['body'] )[0] && 3 === count( opds_pictures() ), 'a changed cover is converted again, under another name' );
 opds_assert( '' === opds_get( 'cover/1', array(), 'HEAD' )['body'], 'HEAD' );
+
+// The work was public and is made private: the picture is only behind the rights check.
+opds_member();
+opds_assert( 200 === opds_status( 'public/cover/1' ), 'public while the work is' );
+$GLOBALS['opds']['works'][0]['row']->access_level = 'members_only';
+opds_member();
+opds_assert( 404 === opds_status( 'public/cover/1' ) && 200 === opds_status( 'cover/1' ), 'private with the work' );
+$source  = 'free-library/items/a/cover-og.webp';
+$cover   = implode( '|', array( $source, filemtime( $folder . '/cover-og.webp' ), filesize( $folder . '/cover-og.webp' ), 1200 ) );
+$guesses = array( 'cover-og-opds-1200.jpg', '1.jpg', md5( $source ) . '.jpg', hash( 'sha256', $cover ) . '.jpg' );
+opds_assert( array() === array_intersect( $guesses, array_map( 'basename', opds_pictures() ) ), 'no name can be worked out from the work' );
+opds_assert( is_file( $pictures . '/' . hash_hmac( 'sha256', $cover, wp_salt( 'auth' ) ) . '.jpg' ), 'the name needs the site\'s secret' );
+$GLOBALS['opds']['works'][0]['row']->access_level = 'public';
+
+// Expiry: serving a picture counts as use.
+$old = time() - 40 * DAY_IN_SECONDS;
+array_map( static fn( $file ) => touch( $file, $old ), opds_pictures() );
+clearstatcache();
+opds_member();
+opds_get( 'cover/1' );
+clearstatcache();
+Free_Library_OPDS_Cover::sweep();
+opds_assert( 1 === count( opds_pictures() ) && filemtime( opds_pictures()[0] ) > time() - DAY_IN_SECONDS, 'unused pictures go, the served one stays' );
+for ( $i = 0; $i < 510; $i++ ) {
+	touch( $pictures . '/old' . $i . '.jpg', $old );
+}
+clearstatcache();
+Free_Library_OPDS_Cover::sweep();
+opds_assert( 11 === count( opds_pictures() ), 'a run deletes at most 500' );
+
+// Switched off.
+$GLOBALS['opds']['enabled'] = false;
+for ( $i = 0; $i < 510; $i++ ) {
+	touch( $pictures . '/new' . $i . '.jpg' );
+}
+Free_Library_OPDS_Cover::sweep();
+opds_assert( array() === opds_pictures() && is_file( $pictures . '/index.php' ) && is_file( $folder . '/cover-og.webp' ), 'switched off, every picture goes and nothing else' );
+$GLOBALS['opds']['enabled'] = true;
 
 foreach ( array( 2, 4, 6, 999 ) as $id ) {
 	opds_member();

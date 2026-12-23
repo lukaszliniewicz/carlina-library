@@ -10,8 +10,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Makes a JPEG from the cover the website shows, once, beside that cover, where
- * the other derivatives are kept. Says nothing about who is asking.
+ * Makes a JPEG from the cover the website shows, once, into a folder of its own.
+ * The name is keyed with the site's secret, so it cannot be worked out from the
+ * work: the picture is only reached through the feed, after its rights check.
+ * Says nothing about who is asking.
  */
 final class Free_Library_OPDS_Cover {
 	/**
@@ -21,14 +23,32 @@ final class Free_Library_OPDS_Cover {
 	const SMALL = 300;
 
 	/**
+	 * Folder below the Library's upload folder.
+	 */
+	const FOLDER = 'reading-app-covers';
+
+	/**
+	 * Pictures not served for this many days are deleted, at most this many a run.
+	 */
+	const KEEP_DAYS   = 30;
+	const SWEEP_LIMIT = 500;
+
+	/**
+	 * Join the Library's daily cleanup.
+	 */
+	public static function register_hooks(): void {
+		add_action( 'free_library_daily_gc', array( self::class, 'sweep' ) );
+	}
+
+	/**
 	 * The stored cover to convert: the larger one for the large picture, the
 	 * thumbnail for the small one, either when the other is missing.
 	 *
 	 * @param object $item  Stored item row.
 	 * @param bool   $small Whether the small picture is wanted.
-	 * @return string|null Path of the file, or null when the item has no readable cover.
+	 * @return array{reference:string,path:string}|null Null when the item has no readable cover.
 	 */
-	public static function source( object $item, bool $small ): ?string {
+	public static function source( object $item, bool $small ): ?array {
 		$references = array( (string) ( $item->og_image_path ?? '' ), (string) ( $item->thumbnail_path ?? '' ) );
 		if ( $small ) {
 			$references = array_reverse( $references );
@@ -41,14 +61,17 @@ final class Free_Library_OPDS_Cover {
 			$storage ??= new Free_Library_Local_Storage( false );
 			$path      = (string) $storage->get_path( $reference );
 			if ( '' !== $path && is_file( $path ) ) {
-				return $path;
+				return array(
+					'reference' => $reference,
+					'path'      => $path,
+				);
 			}
 		}
 		return null;
 	}
 
 	/**
-	 * Path of the JPEG, made now if the cover is new or has changed.
+	 * Path of the JPEG, made now if there is none for this cover yet.
 	 *
 	 * @param object $item  Stored item row.
 	 * @param bool   $small Whether the small picture is wanted.
@@ -59,17 +82,23 @@ final class Free_Library_OPDS_Cover {
 		if ( null === $source ) {
 			return null;
 		}
-		$size   = $small ? self::SMALL : self::LARGE;
-		$info   = pathinfo( $source );
-		$folder = $info['dirname'] ?? '';
-		$target = $folder . '/' . $info['filename'] . '-opds-' . $size . '.jpg';
-		// The JPEG carries its source's time: any other time means another cover.
-		$made = (int) filemtime( $source );
-		if ( is_file( $target ) && filemtime( $target ) === $made ) {
+		$folder = ( new Free_Library_Local_Storage() )->guarded_folder( self::FOLDER, true );
+		if ( null === $folder ) {
+			return null;
+		}
+		$size = $small ? self::SMALL : self::LARGE;
+		// A changed cover has another name, so nothing has to be compared.
+		$cover  = implode( '|', array( $source['reference'], (int) filemtime( $source['path'] ), (int) filesize( $source['path'] ), $size ) );
+		$target = $folder . hash_hmac( 'sha256', $cover, wp_salt( 'auth' ) ) . '.jpg';
+		if ( is_file( $target ) ) {
+			// Note that it is in use, at most once a day.
+			if ( filemtime( $target ) < time() - DAY_IN_SECONDS ) {
+				touch( $target ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_touch -- The plugin's own folder.
+			}
 			return $target;
 		}
 
-		$editor = wp_get_image_editor( $source );
+		$editor = wp_get_image_editor( $source['path'] );
 		if ( is_wp_error( $editor ) ) {
 			return null;
 		}
@@ -81,18 +110,41 @@ final class Free_Library_OPDS_Cover {
 		$editor->set_quality( 82 );
 		// A site may map JPEG output to another format; these have to stay JPEG.
 		add_filter( 'image_editor_output_format', '__return_empty_array', 1000 );
-		$saved = $editor->save( $folder . '/' . wp_unique_filename( $folder, 'opds-tmp.jpg' ), 'image/jpeg' );
+		// Written under a random name too, then moved into place whole.
+		$saved = $editor->save( $folder . wp_generate_password( 32, false, false ) . '.jpg', 'image/jpeg' );
 		remove_filter( 'image_editor_output_format', '__return_empty_array', 1000 );
 		if ( is_wp_error( $saved ) ) {
 			return null;
 		}
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Atomic within one storage directory.
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Atomic within one directory.
 		if ( 'image/jpeg' !== $saved['mime-type'] || ! rename( $saved['path'], $target ) ) {
 			wp_delete_file( $saved['path'] );
 			return null;
 		}
-		touch( $target, $made ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_touch -- See above.
-		clearstatcache( true, $target );
 		return $target;
+	}
+
+	/**
+	 * Daily cleanup: delete pictures nobody has asked for in a while, and all of
+	 * them once reading apps are switched off.
+	 */
+	public static function sweep(): void {
+		$folder = ( new Free_Library_Local_Storage( false ) )->guarded_folder( self::FOLDER, false );
+		if ( null === $folder ) {
+			return;
+		}
+		$enabled = Free_Library_App_Access::enabled();
+		$unused  = time() - self::KEEP_DAYS * DAY_IN_SECONDS;
+		$left    = $enabled ? self::SWEEP_LIMIT : PHP_INT_MAX;
+		foreach ( new FilesystemIterator( $folder, FilesystemIterator::SKIP_DOTS ) as $file ) {
+			// The guard files stay.
+			if ( 'jpg' !== $file->getExtension() || ( $enabled && $file->getMTime() >= $unused ) ) {
+				continue;
+			}
+			wp_delete_file( $file->getPathname() );
+			if ( 0 === --$left ) {
+				return;
+			}
+		}
 	}
 }

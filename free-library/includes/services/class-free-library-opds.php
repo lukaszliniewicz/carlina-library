@@ -19,6 +19,7 @@ final class Free_Library_OPDS {
 	 */
 	public static function register_hooks(): void {
 		add_action( 'parse_request', array( self::class, 'parse_request' ) );
+		Free_Library_OPDS_Cover::register_hooks();
 	}
 
 	/**

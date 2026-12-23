@@ -41,7 +41,9 @@ left out.
 
 Works with a cover have it in the feed as a JPEG, whatever the website stores,
 because many apps cannot show WebP. It is made when an app first asks for it and
-kept beside the other sizes of the cover.
+kept in the folder `reading-app-covers` below the Library's upload folder, under a
+name that cannot be guessed. The daily cleanup deletes pictures not used for 30
+days, and all of them once reading apps are switched off.
 
 ## Adding the catalogue to an app
 

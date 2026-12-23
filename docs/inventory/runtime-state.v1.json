@@ -1826,6 +1826,19 @@
       },
       {
         "type": "action",
+        "hook": "free_library_daily_gc",
+        "target": null,
+        "callback": "Free_Library_OPDS_Cover::sweep",
+        "priority": 10,
+        "accepted_args": 1,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/services/class-free-library-opds-cover.php",
+          "anchor": "Free_Library_OPDS_Cover::register_hooks"
+        }
+      },
+      {
+        "type": "action",
         "hook": "parse_request",
         "target": null,
         "callback": "Free_Library_OPDS::parse_request",
