@@ -28,7 +28,13 @@ export function detailParts(work: Details): string[] {
                   __('In %s', 'free-library'),
                   joined([joined([work.container, number], ' '), work.pages]),
               )
-            : '',
+            : work.pages
+              ? sprintf(
+                    /* translators: %s: pages of a book, such as "310" or "xii, 310". */
+                    __('Pages: %s', 'free-library'),
+                    work.pages,
+                )
+              : '',
         joined([work.series, work.series && work.series_index]),
         joined([work.publisher, work.place]),
         work.edition
@@ -55,8 +61,9 @@ export function WorkDetails({ work }: { work: Details }) {
     if (!parts.length) return null;
     return (
         <p className="m-0 mt-0.5 flex flex-wrap gap-x-4 break-words fl-text-muted">
-            {parts.map((part) => (
-                <span key={part} dir="auto" className="min-w-0 break-words">
+            {parts.map((part, index) => (
+                // Two parts may read the same: a series named after its publisher.
+                <span key={`${index} ${part}`} dir="auto" className="min-w-0 break-words">
                     {part}
                 </span>
             ))}

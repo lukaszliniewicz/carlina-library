@@ -326,8 +326,8 @@ final class Free_Library_Sources_CLI {
 			$this->report( $result );
 			return;
 		}
-		// An imported catalogue file has no scan; its import goes on.
-		WP_CLI::line( $result['scan_ref'] ?? 'The import goes on.' );
+		// An imported catalogue file has no scan.
+		WP_CLI::line( $result['scan_ref'] ?? 'A list of books is not scanned. What was unfinished of its import goes on.' );
 	}
 
 	/**

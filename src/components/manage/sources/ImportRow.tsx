@@ -21,7 +21,9 @@ export function ImportRow({
 }) {
     const { proposals } = source;
     const found = foundSentence(source);
-    const added = proposals.accepted + proposals.applied + proposals.withdrawing;
+    // A work that is being taken back is in the Library until its job has run.
+    const added = proposals.applied;
+    const kept = added + proposals.accepted > 0;
     const named = (label: string) =>
         sprintf(
             /* translators: 1: an action such as Scan now, 2: name of the source. */
@@ -97,7 +99,7 @@ export function ImportRow({
                             : __('Review', 'free-library')}
                     </Link>
                 )}
-                {onDiscard && added === 0 && (
+                {onDiscard && !kept && (
                     <button
                         type="button"
                         className={quietButtonClass}

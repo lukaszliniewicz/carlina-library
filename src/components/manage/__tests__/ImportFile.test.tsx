@@ -350,6 +350,10 @@ test('an import tells how far it is and what came of it', () => {
     expect(say(activity('importing', 400))).toBe('Reading the list: 400 of 1,288 works.');
     expect(say({ ...activity('failed'), import: half })).toBe('Stopped after 400 of 1,288 works.');
     expect(say(activity('failed'))).toBe('Stopped before all chosen works had arrived.');
+    const leaving = { proposals: { ...none, applied: 2, withdrawing: 1 } };
+    expect(say({ ...activity('failed'), ...leaving })).toBe(
+        'Stopped before all works had been taken back.',
+    );
     expect(say({})).toBe('1,288 works were read. 12 entries have no title and are left out.');
     expect(say(activity('creating', 30))).toBe('Adding works: 30 left.');
 });
@@ -376,11 +380,29 @@ test('a stopped import goes on, and one is discarded only while nothing of it wa
     expect(host.querySelector('#fl-source-list')).toBeNull();
 });
 
+test('a discarded import leaves the list even when the list cannot be read again', async () => {
+    mockAnswer = () => ({ data: list([imported()]) });
+    await show();
+    mockAnswer = ({ path }) =>
+        path === 'sources'
+            ? { status: 503, data: { code: 'source_list_unreadable', message: 'Try again.' } }
+            : { data: { deleted: true } };
+    await press('Discard: My books');
+    expect(host.querySelector('#fl-source-list')).toBeNull();
+});
+
 test('an import with works in the Library, or seen by somebody who may not add sources, stays', async () => {
-    const added = imported({ proposals: { ...none, applied: 3 } });
+    // One of the three is being taken back, and two more are on their way.
+    const added = imported({ proposals: { ...none, applied: 3, withdrawing: 1, accepted: 2 } });
     mockAnswer = () => ({ data: list([added]) });
     await show();
     expect(host.textContent).toContain('3 works were added to the Library.');
+    expect(buttons()).not.toContain('Discard: My books');
+    await act(async () => root.unmount());
+    root = createRoot(host);
+    mockAnswer = () => ({ data: list([imported({ proposals: { ...none, accepted: 1 } })]) });
+    await show();
+    expect(host.textContent).not.toContain('added to the Library');
     expect(buttons()).not.toContain('Discard: My books');
     await act(async () => root.unmount());
     root = createRoot(host);
@@ -410,4 +432,5 @@ test('the details of a work stand in one line, each only where it is known', () 
         }),
     ).toEqual(['Old Mill Classics, 4', 'Old Mill, York', 'Edition: 2nd', 'ISBN 9780000000002']);
     expect(detailParts({ series: null, series_index: '4' })).toEqual([]);
+    expect(detailParts({ pages: 'xii, 310' })).toEqual(['Pages: xii, 310']);
 });
