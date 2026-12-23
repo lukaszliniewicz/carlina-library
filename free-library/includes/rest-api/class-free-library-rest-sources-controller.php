@@ -21,6 +21,29 @@ require_once dirname( __DIR__ ) . '/services/class-free-library-catalogue-import
  */
 class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 
+	/** How a catalogue file is to be read; what is left out is found out. */
+	private const READING_ARGS = array(
+		'encoding'    => array( 'type' => 'string' ),
+		'delimiter'   => array( 'type' => 'string' ),
+		'has_heading' => array( 'type' => 'boolean' ),
+		'fields'      => array(
+			'type'  => 'array',
+			'items' => array( 'type' => 'string' ),
+		),
+	);
+
+	/** What else an import needs. */
+	private const IMPORT_ARGS = array(
+		'upload' => array(
+			'type'     => 'string',
+			'required' => true,
+		),
+		'label'  => array(
+			'type'     => 'string',
+			'required' => true,
+		),
+	);
+
 	/**
 	 * REST API namespace.
 	 *
@@ -92,7 +115,60 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 			)
 		);
 
-		$this->register_import_routes();
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/imports',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'create_import' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+					'args'                => self::IMPORT_ARGS + self::READING_ARGS,
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/imports/files',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'upload_file' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/imports/files/(?P<upload>[0-9a-f]{32})',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'read_upload' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+					'args'                => self::READING_ARGS,
+				),
+				array(
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => array( $this, 'delete_upload' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<uuid>[0-9a-f-]+)',
+			array(
+				array(
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => array( $this, 'delete_import' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+				),
+			)
+		);
 
 		register_rest_route(
 			$this->namespace,
@@ -648,62 +724,6 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 	private function entry( string $source_id ) {
 		$result = $this->service->source( $source_id );
 		return 'ok' === $result['state'] ? new WP_REST_Response( $result['source'], 200 ) : $this->refusal( $result );
-	}
-
-	/**
-	 * Register the routes of catalogue files. They all need what adding a source needs.
-	 *
-	 * @return void
-	 */
-	private function register_import_routes(): void {
-		$choices = array(
-			'encoding'    => array( 'type' => 'string' ),
-			'delimiter'   => array( 'type' => 'string' ),
-			'has_heading' => array( 'type' => 'boolean' ),
-			'fields'      => array(
-				'type'  => 'array',
-				'items' => array( 'type' => 'string' ),
-			),
-		);
-		$text    = array(
-			'type'     => 'string',
-			'required' => true,
-		);
-		$routes  = array(
-			'/imports/files'                        => array( array( WP_REST_Server::CREATABLE, 'upload_file', array() ) ),
-			'/imports/files/(?P<upload>[0-9a-f]{32})' => array(
-				array( WP_REST_Server::CREATABLE, 'read_upload', $choices ),
-				array( WP_REST_Server::DELETABLE, 'delete_upload', array() ),
-			),
-			'/imports'                              => array(
-				array(
-					WP_REST_Server::CREATABLE,
-					'create_import',
-					array(
-						'upload' => $text,
-						'label'  => $text,
-					) + $choices,
-				),
-			),
-			'/(?P<uuid>[0-9a-f-]+)'                  => array( array( WP_REST_Server::DELETABLE, 'delete_import', array() ) ),
-		);
-		foreach ( $routes as $route => $endpoints ) {
-			register_rest_route(
-				$this->namespace,
-				'/' . $this->rest_base . $route,
-				array_map(
-					function ( array $endpoint ): array {
-						return array(
-							'methods'             => $endpoint[0],
-							'callback'            => array( $this, $endpoint[1] ),
-							'permission_callback' => array( $this, 'add_permissions_check' ),
-							'args'                => $endpoint[2],
-						);
-					},
-					$endpoints
-				)
-			);
-		}
 	}
 
 	/**
