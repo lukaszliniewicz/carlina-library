@@ -36,7 +36,8 @@ test('structured Library discovery searches canonical attribution and taxonomy s
     assert.match(service, /EXISTS \(SELECT 1 FROM \{\$rel_table\}/);
     assert.match(service, /count_total/);
     assert.doesNotMatch(service, /SQL_CALC_FOUND_ROWS/);
-    assert.match(service, /\$join_position < \$where_position/);
+    // The count reads the list's own tables and joins, before any order or limit is added.
+    assert.match(service, /'SELECT COUNT\(DISTINCT i\.id\)' \. substr\( \$query\['sql'\]/);
     assert.match(service, /'search_relevance'\s*===\s*\$orderby/);
 });
 

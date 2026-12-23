@@ -24,13 +24,15 @@ may do. KOReader's sync could not use either: it sends only the MD5 of the passw
    may connect up to 20 apps in My Library. Off again, the addresses do not exist and the passwords are kept.
 5. **Two addresses.** `<catalogue>/opds/` always asks for the password, because some apps send it only when asked and
    others stay a visitor when a page opens without. `<catalogue>/opds/public/` never asks, ignores credentials and
-   cookies, and shows what a visitor sees. It exists only where the catalogue is public.
+   cookies, and lists what a visitor may download. It exists only where the catalogue is public.
 6. **OPDS 1.2, always.** Some apps prefer 2.0 when a server offers it; one format is enough for all of them.
 7. **The site's own rules decide.** The feed reads the catalogue through the service the website uses, as the person the
    password belongs to, and each file is decided again when it is fetched. Left out: works without a file this person
    may download, files at outside addresses (the app might send the password there), and material that belongs to a
    course. A part of a larger work is listed by itself, under the title of the whole and its own, because it is the part
-   that has the file.
+   that has the file. A part whose type the website's catalogue hides is listed only where the whole has no file, as the
+   issues of a periodical, and only to someone who sees the whole in the catalogue. Such a whole stands for its parts in
+   topics, collections and saved works too.
 8. **Wrong passwords are limited** to 10 in ten minutes for a user name from one address, and 60 for the address alone.
    A user name is never locked for everybody, or a stranger could shut a member out.
 

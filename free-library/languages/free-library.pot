@@ -411,8 +411,8 @@ msgstr ""
 #: free-library/includes/services/class-free-library-bibliography-service.php:393
 #: free-library/includes/services/class-free-library-document-resource-service.php:143
 #: free-library/includes/services/class-free-library-item-command-service.php:650
-#: free-library/includes/services/class-free-library-item-read-service.php:3000
-#: free-library/includes/services/class-free-library-item-read-service.php:3075
+#: free-library/includes/services/class-free-library-item-read-service.php:3083
+#: free-library/includes/services/class-free-library-item-read-service.php:3158
 msgid "You do not have permission to edit this item."
 msgstr ""
 
@@ -422,7 +422,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-users-controller.php:348
 #: free-library/includes/rest-api/class-free-library-rest-users-controller.php:387
 #: free-library/includes/rest-api/class-free-library-rest-users-controller.php:389
-#: free-library/includes/services/class-free-library-item-read-service.php:959
+#: free-library/includes/services/class-free-library-item-read-service.php:1047
 #: free-library/includes/services/class-free-library-localization-service.php:3240
 msgid "The catalogue is temporarily unavailable."
 msgstr ""
@@ -697,8 +697,8 @@ msgstr ""
 #: src/components/reader/ReaderNote.tsx:297
 #: src/components/reader/ReaderNotesPanel.tsx:626
 #: src/components/reader/ReaderSelectionToolbar.tsx:275
-#: src/components/reader/ReaderView.tsx:1430
-#: src/components/reader/ReaderView.tsx:1683
+#: src/components/reader/ReaderView.tsx:1435
+#: src/components/reader/ReaderView.tsx:1688
 msgid "Note"
 msgstr ""
 
@@ -2434,7 +2434,7 @@ msgid "Order saved."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:552
-#: free-library/includes/services/class-free-library-item-read-service.php:1631
+#: free-library/includes/services/class-free-library-item-read-service.php:1714
 msgid "Catalogue facets are temporarily unavailable."
 msgstr ""
 
@@ -2517,7 +2517,7 @@ msgstr ""
 #: free-library/includes/services/class-free-library-bibliography-service.php:266
 #: free-library/includes/services/class-free-library-document-resource-service.php:120
 #: free-library/includes/services/class-free-library-document-resource-service.php:1504
-#: free-library/includes/services/class-free-library-item-read-service.php:2009
+#: free-library/includes/services/class-free-library-item-read-service.php:2092
 msgid "The item could not be loaded."
 msgstr ""
 
@@ -2614,7 +2614,7 @@ msgid "Token for secret link access."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2737
-#: free-library/includes/services/class-free-library-item-read-service.php:1098
+#: free-library/includes/services/class-free-library-item-read-service.php:1186
 msgid "The selected hierarchy projection is invalid."
 msgstr ""
 
@@ -2641,11 +2641,11 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3017
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:388
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:999
-#: free-library/includes/services/class-free-library-item-read-service.php:2013
-#: free-library/includes/services/class-free-library-item-read-service.php:2020
-#: free-library/includes/services/class-free-library-item-read-service.php:2029
-#: free-library/includes/services/class-free-library-item-read-service.php:2036
-#: free-library/includes/services/class-free-library-item-read-service.php:2608
+#: free-library/includes/services/class-free-library-item-read-service.php:2096
+#: free-library/includes/services/class-free-library-item-read-service.php:2103
+#: free-library/includes/services/class-free-library-item-read-service.php:2112
+#: free-library/includes/services/class-free-library-item-read-service.php:2119
+#: free-library/includes/services/class-free-library-item-read-service.php:2691
 #: free-library/includes/services/class-free-library-localization-service.php:270
 #: free-library/includes/services/class-free-library-localization-service.php:467
 #: free-library/includes/services/class-free-library-localization-service.php:781
@@ -2726,8 +2726,8 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:1002
 #: free-library/includes/services/class-free-library-bibliography-service.php:123
 #: free-library/includes/services/class-free-library-document-resource-service.php:137
-#: free-library/includes/services/class-free-library-item-read-service.php:2022
-#: free-library/includes/services/class-free-library-item-read-service.php:2038
+#: free-library/includes/services/class-free-library-item-read-service.php:2105
+#: free-library/includes/services/class-free-library-item-read-service.php:2121
 msgid "You do not have permission to view this item."
 msgstr ""
 
@@ -4554,32 +4554,32 @@ msgstr ""
 msgid "The PDF cover operation could not be completed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:898
+#: free-library/includes/services/class-free-library-item-read-service.php:986
 msgid "The selected search mode is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:909
-#: free-library/includes/services/class-free-library-item-read-service.php:917
-#: free-library/includes/services/class-free-library-item-read-service.php:933
-#: free-library/includes/services/class-free-library-item-read-service.php:941
+#: free-library/includes/services/class-free-library-item-read-service.php:997
+#: free-library/includes/services/class-free-library-item-read-service.php:1005
+#: free-library/includes/services/class-free-library-item-read-service.php:1021
+#: free-library/includes/services/class-free-library-item-read-service.php:1029
 msgid "The selected search fields are invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:972
+#: free-library/includes/services/class-free-library-item-read-service.php:1060
 msgid "The contents exceed the limits for a complete response."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:995
+#: free-library/includes/services/class-free-library-item-read-service.php:1083
 msgid "The response exceeds the catalogue size limit."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:2067
-#: free-library/includes/services/class-free-library-item-read-service.php:2092
-#: free-library/includes/services/class-free-library-item-read-service.php:2116
+#: free-library/includes/services/class-free-library-item-read-service.php:2150
+#: free-library/includes/services/class-free-library-item-read-service.php:2175
+#: free-library/includes/services/class-free-library-item-read-service.php:2199
 msgid "The item collections could not be loaded."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:2602
+#: free-library/includes/services/class-free-library-item-read-service.php:2685
 msgid "The item could not be loaded for editing."
 msgstr ""
 
@@ -7330,7 +7330,7 @@ msgstr ""
 #: src/components/manage/sources/ReviewList.tsx:381
 #: src/components/modals/ArticleSearchModal.tsx:98
 #: src/components/modals/BookSearchModal.tsx:165
-#: src/components/reader/ReaderView.tsx:1169
+#: src/components/reader/ReaderView.tsx:1174
 msgid "Search"
 msgstr ""
 
@@ -7374,7 +7374,7 @@ msgstr[1] ""
 #: src/components/manage/CataloguePresentation.tsx:114
 #: src/components/manage/CollectionManager.tsx:548
 #: src/components/manage/LibrarySettings.tsx:135
-#: src/components/reader/ReaderView.tsx:1528
+#: src/components/reader/ReaderView.tsx:1533
 #: src/components/translation/TranslationsAndEditionsPanel.tsx:28
 #: src/setup/AdoptionPanel.tsx:783
 msgid "Retry"
@@ -7472,7 +7472,7 @@ msgstr ""
 #: src/components/reader/ReaderContents.tsx:176
 #: src/components/reader/ReaderNotesPanel.tsx:577
 #: src/components/reader/ReaderSelectionToolbar.tsx:246
-#: src/components/reader/ReaderView.tsx:1440
+#: src/components/reader/ReaderView.tsx:1445
 msgid "Share"
 msgstr ""
 
@@ -9984,7 +9984,7 @@ msgid "Available parts"
 msgstr ""
 
 #: src/components/ItemView.tsx:270
-#: src/components/reader/ReaderView.tsx:1661
+#: src/components/reader/ReaderView.tsx:1666
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:53
 msgid "Contents"
 msgstr ""
@@ -14857,8 +14857,8 @@ msgstr ""
 
 #: src/components/modals/EditCollectionModal.tsx:182
 #: src/components/reader/ReaderDisplayPanel.tsx:388
-#: src/components/reader/ReaderView.tsx:1453
-#: src/components/reader/ReaderView.tsx:1694
+#: src/components/reader/ReaderView.tsx:1458
+#: src/components/reader/ReaderView.tsx:1699
 msgid "Display"
 msgstr ""
 
@@ -15826,7 +15826,7 @@ msgid "Without a password"
 msgstr ""
 
 #: src/components/my-library/ReadingAppsTab.tsx:410
-msgid "This address shows what a visitor sees. You can give it to anybody."
+msgid "This address lists what may be downloaded without signing in. You can give it to anybody."
 msgstr ""
 
 #. translators: %s: PDF page number, in a line such as "Highlight, page 3, 6 December 2026".
@@ -15907,7 +15907,7 @@ msgstr ""
 
 #: src/components/my-library/readingLabels.ts:14
 #: src/components/reader/readerAnnotationPresentation.ts:72
-#: src/components/reader/ReaderView.tsx:1184
+#: src/components/reader/ReaderView.tsx:1189
 msgid "Bookmark"
 msgstr ""
 
@@ -17054,8 +17054,8 @@ msgstr ""
 
 #: src/components/reader/ReaderDisplayPanel.tsx:466
 #: src/components/reader/ReaderShortcutsDialog.tsx:35
-#: src/components/reader/ReaderView.tsx:1463
 #: src/components/reader/ReaderView.tsx:1468
+#: src/components/reader/ReaderView.tsx:1473
 msgid "Full screen"
 msgstr ""
 
@@ -17191,15 +17191,15 @@ msgid "Languages and editions"
 msgstr ""
 
 #: src/components/reader/ReaderMoreMenu.tsx:274
-#: src/components/reader/ReaderView.tsx:1320
-#: src/components/reader/ReaderView.tsx:1321
-#: src/components/reader/ReaderView.tsx:1483
-#: src/components/reader/ReaderView.tsx:1484
+#: src/components/reader/ReaderView.tsx:1325
+#: src/components/reader/ReaderView.tsx:1326
+#: src/components/reader/ReaderView.tsx:1488
+#: src/components/reader/ReaderView.tsx:1489
 msgid "More"
 msgstr ""
 
 #: src/components/reader/ReaderMoreMenu.tsx:285
-#: src/components/reader/ReaderView.tsx:1436
+#: src/components/reader/ReaderView.tsx:1441
 msgid "Share this place"
 msgstr ""
 
@@ -17604,60 +17604,60 @@ msgstr ""
 
 #: src/components/reader/ReaderView.tsx:1134
 #: src/components/reader/ReaderView.tsx:1135
-#: src/components/reader/ReaderView.tsx:1145
+#: src/components/reader/ReaderView.tsx:1148
 msgid "Back to where you were"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1183
+#: src/components/reader/ReaderView.tsx:1188
 msgid "Bookmarked"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1230
+#: src/components/reader/ReaderView.tsx:1235
 msgid "Document reader"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1243
+#: src/components/reader/ReaderView.tsx:1248
 msgid "Course draft preview. Publish the course to make this version available to learners."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1254
+#: src/components/reader/ReaderView.tsx:1259
 msgid "Tap the centre to show or hide controls."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1357
+#: src/components/reader/ReaderView.tsx:1362
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:64
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:155
 #: src/components/reader/ReaderWorkspaceSidebar.tsx:232
 msgid "Contents and notes"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1358
+#: src/components/reader/ReaderView.tsx:1363
 msgid "Contents and notes (S)"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1371
+#: src/components/reader/ReaderView.tsx:1376
 msgid "Switch reading format"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1374
-#: src/components/reader/ReaderView.tsx:1384
+#: src/components/reader/ReaderView.tsx:1379
+#: src/components/reader/ReaderView.tsx:1389
 msgid "Reading format"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1449
+#: src/components/reader/ReaderView.tsx:1454
 msgid "Display: theme, page and text"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1462
 #: src/components/reader/ReaderView.tsx:1467
+#: src/components/reader/ReaderView.tsx:1472
 msgid "Exit full screen"
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1523
+#: src/components/reader/ReaderView.tsx:1528
 msgid "Could not load the book. Try again to refresh access."
 msgstr ""
 
-#: src/components/reader/ReaderView.tsx:1605
+#: src/components/reader/ReaderView.tsx:1610
 msgid "Reader controls"
 msgstr ""
 

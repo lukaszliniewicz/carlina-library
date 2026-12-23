@@ -1142,7 +1142,12 @@ const ReaderView = () => {
                 }}
             >
                 <Icon name={Undo2} className="h-4 w-4" />
-                {labeled && <span>{__('Back to where you were', 'free-library')}</span>}
+                {/* Below this width the text would push the book's title out and lie under the format menu. */}
+                {labeled && (
+                    <span className="hidden 2xl:inline">
+                        {__('Back to where you were', 'free-library')}
+                    </span>
+                )}
             </button>
         );
     const bookSearch = (

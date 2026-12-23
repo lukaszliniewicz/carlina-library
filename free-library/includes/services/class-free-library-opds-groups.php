@@ -84,7 +84,7 @@ final class Free_Library_OPDS_Groups {
 		$tree   = $wpdb->get_results( "SELECT id, parent_id FROM {$collections}" );
 		$failed = $failed || ! empty( $wpdb->last_error );
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The table identifiers are fixed by Free_Library_Database.
-		$held = $wpdb->get_results( "SELECT r.collection_id, r.item_id FROM {$relations} r INNER JOIN {$items} i ON i.id = r.item_id WHERE i.status = 'publish' AND i.parent_id = 0" );
+		$held = $wpdb->get_results( "SELECT r.collection_id, r.item_id FROM {$relations} r INNER JOIN {$items} i ON i.id = r.item_id WHERE i.status = 'publish' AND i.parent_id = 0 ORDER BY i.date_created DESC, i.id DESC" );
 		if ( ! is_array( $rows ) || ! is_array( $tree ) || ! is_array( $held ) || $failed || ! empty( $wpdb->last_error ) ) {
 			return new WP_Error( 'db_error', '', array( 'status' => 500 ) );
 		}
@@ -97,10 +97,9 @@ final class Free_Library_OPDS_Groups {
 		foreach ( $held as $row ) {
 			$members[ (int) $row->collection_id ][] = (int) $row->item_id;
 		}
-		$ids     = array_values( array_unique( array_merge( array(), ...array_values( $members ) ) ) );
-		$visible = $ids ? ( new Free_Library_Item_Read_Service() )->get_document_file_ids( array( 'include' => $ids ) ) : array();
-		if ( is_wp_error( $visible ) ) {
-			return $visible;
+		$choice = ( new Free_Library_Item_Read_Service() )->get_document_file_choice( array_map( static fn( object $row ): int => (int) $row->item_id, $held ) );
+		if ( is_wp_error( $choice ) ) {
+			return $choice;
 		}
 
 		$listed = array();
@@ -130,8 +129,8 @@ final class Free_Library_OPDS_Groups {
 			$listed[ $id ] = array(
 				'title'  => (string) $row->title,
 				'parent' => (int) $row->parent_id,
-				// In the order of the visible IDs: newest first, as on the website.
-				'works'  => array_values( array_filter( $visible, static fn( int $work ): bool => isset( $own[ $work ] ) ) ),
+				// Newest first, as on the website, with the parts of a work in its place.
+				'works'  => array_merge( array(), ...array_values( array_intersect_key( $choice, $own ) ) ),
 			);
 		}
 		return self::prune( $listed, static fn( array $collection ): bool => array() !== $collection['works'] );
@@ -148,8 +147,9 @@ final class Free_Library_OPDS_Groups {
 		if ( is_wp_error( $saved ) || array() === $saved ) {
 			return $saved;
 		}
-		$visible = ( new Free_Library_Item_Read_Service() )->get_document_file_ids( array( 'include' => $saved ) );
-		return is_wp_error( $visible ) ? $visible : array_values( array_intersect( array_reverse( $saved ), $visible ) );
+		$choice = ( new Free_Library_Item_Read_Service() )->get_document_file_choice( array_reverse( $saved ) );
+		// A part can be saved beside its whole.
+		return is_wp_error( $choice ) ? $choice : array_values( array_unique( array_merge( array(), ...array_values( $choice ) ) ) );
 	}
 
 	/**

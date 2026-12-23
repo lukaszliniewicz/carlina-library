@@ -21,10 +21,10 @@ the clear, as the login does.
 
 Both sit below the catalogue page. If that page's slug is `library`:
 
-| Address                 | Who sees what                                                                                                |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `/library/opds/`        | Asks for your user name or email and an app password, and shows what you may download on the website         |
-| `/library/opds/public/` | Never asks, ignores passwords and cookies, and shows what a visitor gets. Only where the catalogue is public |
+| Address                 | Who sees what                                                                                                        |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `/library/opds/`        | Asks for your user name or email and an app password, and shows what you may download on the website                 |
+| `/library/opds/public/` | Never asks, ignores passwords and cookies, and shows what a visitor may download. Only where the catalogue is public |
 
 ## What is in the feed
 
@@ -40,6 +40,11 @@ left out.
   the order of its page on the website.
 - **All titles:** by title. A part of a larger work stands under the title of the
   whole, followed by its own.
+
+A periodical, or any other work without a file of its own, is not listed itself:
+its issues or parts are, in all of these lists. One that is saved in My Library or
+kept in a collection stands for all its parts, in their order on the website. Search
+finds them by the title of the whole as well as their own.
 
 Works with a cover have it in the feed as a JPEG, whatever the website stores,
 because many apps cannot show WebP. It is made when an app first asks for it and
@@ -106,12 +111,13 @@ data export and are removed with your account.
   subtitles are not documents here);
 - files at outside addresses, because an app might send your password there;
 - material that belongs to a course;
-- parts whose type is hidden from the catalogue.
+- parts whose type is hidden from the catalogue, such as the chapters of a book
+  that has a file of its own. They are still listed under their authors.
 
-A page holds thirty works at most and can hold fewer, because what you may not
-download and course material are removed after the page is read. For the same
-reason an author, topic, collection or shelf that holds nothing else leads to an
-empty page.
+A page holds thirty works at most and can hold fewer, because course material and
+the rare work you see but may not download are removed after the page is read. For
+the same reason an author, topic, collection or shelf that holds nothing else leads
+to an empty page.
 
 ## If downloads fail
 

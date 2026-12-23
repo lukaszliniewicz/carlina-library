@@ -130,6 +130,20 @@ final class Free_Library_Item_Read_Service {
 		usort( $ids, static fn( $left, $right ) => $right <=> $left ); // Newer works have higher IDs here.
 		return $limit ? array_slice( $ids, 0, $limit ) : $ids;
 	}
+	public function get_document_file_choice( array $chosen ) {
+		$listed = $this->get_document_file_ids( array( 'include' => $chosen ) );
+		$choice = array();
+		foreach ( array_unique( $chosen ) as $id ) {
+			$works = in_array( $id, $listed, true ) ? array( $id ) : array();
+			foreach ( $works ? array() : self::visible( array() ) as $work ) {
+				if ( (int) ( $work['row']->parent_id ?? 0 ) === $id ) {
+					$works[] = (int) $work['row']->id;
+				}
+			}
+			$choice[ $id ] = $works;
+		}
+		return array_filter( $choice );
+	}
 	public function get_document_file_authors( int $page, int $per_page ) {
 		$rows = array();
 		foreach ( $GLOBALS['opds']['authors'] as $id => $name ) {
@@ -242,6 +256,8 @@ final class OPDS_Test_DB {
 				);
 			}
 		}
+		opds_assert( str_ends_with( $query, 'ORDER BY i.date_created DESC, i.id DESC' ), 'what collections hold is read newest first' );
+		usort( $held, static fn( $left, $right ) => $right->item_id <=> $left->item_id );
 		return $held;
 	}
 	public function get_row( $query ) {
