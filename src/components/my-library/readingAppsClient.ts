@@ -25,7 +25,14 @@ export interface ConnectedApp {
 }
 
 /** A refusal; the server's sentence is already in the person's language. */
-export class ReadingAppsError extends Error {}
+export class ReadingAppsError extends Error {
+    constructor(
+        message = '',
+        readonly code = '',
+    ) {
+        super(message);
+    }
+}
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -77,15 +84,23 @@ export function readingAppsClient(settings: { rest_url: string; rest_nonce: stri
             throw new ReadingAppsError();
         }
         if (response.ok && admit(response.data)) return response.data;
+        const refusal = !response.ok && isRecord(response.data) ? response.data : {};
         throw new ReadingAppsError(
-            !response.ok && isRecord(response.data) && typeof response.data.message === 'string'
-                ? response.data.message
-                : '',
+            typeof refusal.message === 'string' ? refusal.message : '',
+            typeof refusal.code === 'string' ? refusal.code : '',
         );
     };
     return {
         read: () => send('GET', 'reading-apps', isApps),
         connect: (name: string) => send('POST', 'reading-apps', isConnected, { name }),
-        disconnect: (id: number) => send('DELETE', `reading-apps/${id}`, isDone),
+        disconnect: async (id: number) => {
+            try {
+                await send('DELETE', `reading-apps/${id}`, isDone);
+            } catch (error) {
+                // Already gone, for example because the first answer was lost on the way.
+                if (!(error instanceof ReadingAppsError && error.code === 'reading_app_not_found'))
+                    throw error;
+            }
+        },
     };
 }

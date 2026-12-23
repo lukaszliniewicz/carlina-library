@@ -112,6 +112,32 @@ test('disconnecting asks first and then takes the app off the list', async () =>
     expect(mockTransport).toHaveBeenCalledTimes(1);
     await press('Disconnect: Kobo');
     expect(host.querySelectorAll('li')).toHaveLength(0);
+    expect(host.ownerDocument.activeElement).toBe(button('Connect an app'));
+});
+
+test('an app that is already gone counts as disconnected', async () => {
+    answers['DELETE reading-apps/3'] = {
+        ok: false,
+        data: { code: 'reading_app_not_found', message: 'There is no such app.' },
+    };
+    await open();
+    await press('Disconnect: Kobo');
+    expect(host.querySelectorAll('li')).toHaveLength(0);
+    expect(mockNotify).not.toHaveBeenCalled();
+});
+
+test('at the limit the keyboard goes to the list instead', async () => {
+    answers['POST reading-apps'] = {
+        ok: true,
+        data: { app: { ...kobo, id: 4, name: 'Phone' }, password: 'abcdefgh23456789' },
+    };
+    await open(page({ limit: 2 }));
+    await press('Connect an app');
+    await type('Phone');
+    await press('Connect');
+    await press('Done');
+    expect(button('Connect an app').disabled).toBe(true);
+    expect(host.ownerDocument.activeElement).toBe(button('Disconnect: Kobo'));
 });
 
 test('a refusal is said in the words of the server and nothing is lost', async () => {

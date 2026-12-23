@@ -455,6 +455,11 @@ class Privacy_Test_WPDB {
 			);
 			return $before - count( $this->share_notifications );
 		}
+		if ( false !== strpos( $prepared['query'], 'free_library_app_connections' ) ) {
+			$owned                 = array_slice( array_filter( $this->app_connections, static fn( $row ) => (int) $row['user_id'] === (int) $prepared['args'][0] ), 0, (int) $prepared['args'][1], true );
+			$this->app_connections = array_values( array_diff_key( $this->app_connections, $owned ) );
+			return count( $owned );
+		}
 		$user_id = (int) $prepared['args'][0];
 		$limit = (int) $prepared['args'][1];
 		$is_shared_access = false !== strpos( $prepared['query'], 'shared_access' );
@@ -880,7 +885,12 @@ $wpdb->shared_access = array(
 	privacy_shared_access_row( 503, 7 ),
 	privacy_shared_access_row( 504, 8 ),
 );
+$wpdb->app_connections = array(
+	array( 'id' => 1, 'user_id' => 7, 'name' => 'Mine' ),
+	array( 'id' => 2, 'user_id' => 8, 'name' => 'Theirs' ),
+);
 Free_Library_Privacy_Service::delete_reading_rows_for_deleted_user( 7, 8 );
+privacy_assert( array( 'Theirs' ) === array_column( $wpdb->app_connections, 'name' ), 'deleted_user cleanup leaves the app passwords of others' );
 privacy_assert( 1 === count( $wpdb->progress ) && 8 === (int) $wpdb->progress[0]['user_id'] && 1 === count( $wpdb->annotations ) && 8 === (int) $wpdb->annotations[0]['user_id'], 'deleted_user cleanup removes only the deleted account reading rows in both tables' );
 privacy_assert( 0 === (int) $wpdb->comments[0]['user_id'] && '' === $wpdb->comments[0]['content'] && 'removed' === $wpdb->comments[0]['status'] && 'Theirs' === $wpdb->comments[1]['content'], 'deleted_user cleanup turns only the deleted account comments into removed placeholders' );
 privacy_assert( 0 === (int) $wpdb->suggestions[0]['suggested_by'] && '' === $wpdb->suggestions[0]['text'] && 'declined' === $wpdb->suggestions[0]['state'] && '' !== (string) $wpdb->suggestions[0]['decided_note'] && 'Theirs' === $wpdb->suggestions[1]['text'], 'deleted_user cleanup declines open suggestions of the deleted account and keeps other members rows' );
@@ -1254,6 +1264,7 @@ privacy_assert( 1 === substr_count( $privacy_source, "SET user_id = 0, content =
 privacy_reset();
 $wpdb->app_connections = array(
 	array( 'id' => 1, 'user_id' => 7, 'name' => 'Kitchen e-reader', 'created_at' => '2026-12-01 10:00:00', 'last_used_at' => null ),
+	array( 'id' => 2, 'user_id' => 8, 'name' => 'Theirs', 'created_at' => '2026-12-01 10:00:00', 'last_used_at' => null ),
 );
 $apps      = Free_Library_Privacy_Service::export_reading_apps( 'reader@example.test', 1 );
 $apps_data = is_wp_error( $apps ) ? array() : array_column( $apps['data'][0]['data'] ?? array(), 'value' );
@@ -1261,5 +1272,6 @@ privacy_assert( array( 'Kitchen e-reader', '2026-12-01 10:00:00', '' ) === $apps
 privacy_assert( false === strpos( $wpdb->get_results_calls[0]['query'], 'secret_hash' ), 'reading apps export never reads the password hash' );
 $erased_apps = Free_Library_Privacy_Service::erase_reading_apps( 'reader@example.test', 1 );
 privacy_assert( ! is_wp_error( $erased_apps ) && true === $erased_apps['done'] && 'DELETE FROM wp_free_library_app_connections WHERE user_id = %d ORDER BY id ASC LIMIT %d' === $wpdb->query_calls[0]['query'] && array( 7, 100 ) === $wpdb->query_calls[0]['args'], 'reading app passwords are erased for their owner only' );
+privacy_assert( array( 'Theirs' ) === array_column( $wpdb->app_connections, 'name' ), 'and are gone from the table' );
 
 echo 'Privacy service contract tests passed (' . (int) $GLOBALS['privacy_assertions'] . " assertions).\n";

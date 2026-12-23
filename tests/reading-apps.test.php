@@ -102,6 +102,9 @@ final class Test_WPDB {
 	}
 	public function update( $table, $data, $where ) {
 		unset( $table );
+		if ( $this->broken ) {
+			return false;
+		}
 		++$this->updates;
 		$this->rows[ $where['id'] ] = array_merge( $this->rows[ $where['id'] ], $data );
 		return 1;
@@ -217,6 +220,10 @@ check( 400 === status_of( Free_Library_App_Connection_Store::create( 3, str_repe
 check( md5( 'abcdefgh' ) === Free_Library_App_Access::fingerprint( 'ABCD-efgh ' ), 'spaces, hyphens and case do not change a fingerprint' );
 
 // Signing in.
+$wpdb->broken = true;
+Free_Library_App_Connection_Store::touch( $wpdb->rows[1], 'catalogue' );
+$wpdb->broken = false;
+check( array() === $GLOBALS['transients'], 'a last use that could not be written is tried again next time' );
 check( 3 === sign_in( 'reader', $password ), 'the login name works without regard to case' );
 check( 3 === sign_in( 'READER@example.test', strtoupper( chunk_split( $password, 4, ' ' ) ) ), 'the e-mail address works too' );
 check( 1 === $wpdb->updates && 'catalogue' === $wpdb->rows[1]['last_used_for'] && null !== $wpdb->rows[1]['last_used_at'], 'last use is written once in ten minutes' );

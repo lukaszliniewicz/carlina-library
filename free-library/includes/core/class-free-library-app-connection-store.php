@@ -141,10 +141,8 @@ final class Free_Library_App_Connection_Store {
 		if ( get_transient( $key ) ) {
 			return;
 		}
-		// Apps ask often, so spare the table a write on every request.
-		set_transient( $key, 1, self::TOUCH_INTERVAL );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The plugin's own table.
-		$wpdb->update(
+		$noted = $wpdb->update(
 			self::table(),
 			array(
 				'last_used_at'  => gmdate( 'Y-m-d H:i:s' ),
@@ -154,6 +152,10 @@ final class Free_Library_App_Connection_Store {
 			array( '%s', '%s' ),
 			array( '%d' )
 		);
+		if ( false !== $noted ) {
+			// Apps ask often, so spare the table a write on every request.
+			set_transient( $key, 1, self::TOUCH_INTERVAL );
+		}
 	}
 
 	/**

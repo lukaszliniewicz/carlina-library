@@ -46,13 +46,17 @@ export const hasSensitiveJsonKey = (value) => {
 
 /**
  * A compiled language file keys its translations by the English text, so a field
- * label such as "Password" is a key there. Everything else in the file still counts.
+ * label such as "Password" is a key there. What those keys lead to, and everything
+ * else in the file, still counts.
  */
 export const withoutTranslationKeys = (path, value) =>
     /^free-library\/languages\/[^/]+\.json$/.test(path) && value?.locale_data?.messages
         ? {
               ...value,
-              locale_data: { ...value.locale_data, messages: null },
+              locale_data: {
+                  ...value.locale_data,
+                  messages: Object.values(value.locale_data.messages),
+              },
           }
         : value;
 

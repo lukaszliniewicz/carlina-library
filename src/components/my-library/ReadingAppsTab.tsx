@@ -84,6 +84,7 @@ export default function ReadingAppsTab() {
     const [connected, setConnected] = useState<ConnectedApp | null>(null);
     const heading = useRef<HTMLHeadingElement>(null);
     const opener = useRef<HTMLButtonElement>(null);
+    const list = useRef<HTMLUListElement>(null);
 
     const read = useCallback(async () => {
         setFailure('');
@@ -100,12 +101,14 @@ export default function ReadingAppsTab() {
     useEffect(() => {
         if (connected) heading.current?.focus();
     }, [connected]);
-    // Done and Cancel take themselves away; the keyboard goes back to where it started.
+    // Done, Cancel and Disconnect take themselves away; the keyboard goes back to where it started.
     const closed = useRef(false);
     useEffect(() => {
-        if (closed.current && !naming && !connected) opener.current?.focus();
+        if (!closed.current || busy) return;
         closed.current = false;
-    }, [connected, naming]);
+        const start = opener.current?.disabled === false && opener.current;
+        (start || list.current?.querySelector('button'))?.focus();
+    }, [busy, connected, naming, state]);
 
     const connect = async (event: FormEvent) => {
         event.preventDefault();
@@ -142,6 +145,7 @@ export default function ReadingAppsTab() {
         setBusy(true);
         try {
             await client.disconnect(app.id);
+            closed.current = true;
             setState(
                 (before) =>
                     before && {
@@ -320,7 +324,10 @@ export default function ReadingAppsTab() {
             )}
 
             {state.apps.length > 0 && (
-                <ul className="m-0 list-none rounded-xl border fl-border-border fl-bg-surface p-0">
+                <ul
+                    ref={list}
+                    className="m-0 list-none rounded-xl border fl-border-border fl-bg-surface p-0"
+                >
                     {state.apps.map((app) => (
                         <li
                             key={app.id}
