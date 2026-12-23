@@ -20,6 +20,10 @@ final class Free_Library_Document_Fingerprints {
 	const SECONDS = 20;
 	// A file that could not be read is left alone this long, in seconds.
 	const RETRY = 86400;
+	// The two marks of a failed read. A delivery may read what a cron run could
+	// not, so it passes over the run's mark and leaves only its own alone.
+	const FAILED          = '';
+	const FAILED_DELIVERY = '-';
 	// KOReader's util.partialMD5: up to twelve samples of 1,024 bytes.
 	const OFFSETS = array( 0, 1024, 4096, 16384, 65536, 262144, 1048576, 4194304, 16777216, 67108864, 268435456, 1073741824 );
 	const SAMPLE  = 1024;
@@ -110,7 +114,7 @@ final class Free_Library_Document_Fingerprints {
 			return;
 		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The plugin's own table.
-		$failed = $wpdb->get_var( $wpdb->prepare( "SELECT MIN(made_at) FROM %i WHERE fingerprint = ''", self::table( 'document_fingerprints' ) ) );
+		$failed = $wpdb->get_var( $wpdb->prepare( 'SELECT MIN(made_at) FROM %i WHERE fingerprint IN (%s, %s)', self::table( 'document_fingerprints' ), self::FAILED, self::FAILED_DELIVERY ) );
 		if ( null !== $failed ) {
 			self::schedule( max( time() + 60, (int) $failed + self::RETRY ) );
 		}
@@ -146,17 +150,18 @@ final class Free_Library_Document_Fingerprints {
 			fastcgi_finish_request();
 		}
 		foreach ( $delivered as $version_id ) {
-			self::ensure( $version_id );
+			self::ensure( $version_id, true );
 		}
 	}
 
 	/**
 	 * Store the fingerprint of one version, if it is missing or stale.
 	 *
-	 * @param int $version_id Version.
+	 * @param int  $version_id Version.
+	 * @param bool $delivery   Whether the file has just been sent.
 	 * @return bool False when the file was tried and could not be read, or its fingerprint not stored.
 	 */
-	public static function ensure( int $version_id ): bool {
+	public static function ensure( int $version_id, bool $delivery = false ): bool {
 		global $wpdb;
 		if ( ! Free_Library_App_Access::enabled() ) {
 			return true;
@@ -169,8 +174,11 @@ final class Free_Library_Document_Fingerprints {
 			if ( ! is_object( $version ) ) {
 				return true;
 			}
-			// An empty fingerprint is a failed read; none at all, a file that is not one to recognise.
-			if ( $version->known_hash === $version->current_hash && ( '' !== $version->fingerprint || (int) $version->made_at > time() - self::RETRY ) && ! self::rewritten( $version ) ) {
+			// No fingerprint at all is a file that is not one to recognise.
+			$left = self::FAILED_DELIVERY === $version->fingerprint || ( ! $delivery && self::FAILED === $version->fingerprint )
+				? (int) $version->made_at > time() - self::RETRY
+				: self::FAILED !== $version->fingerprint;
+			if ( $version->known_hash === $version->current_hash && $left && ! self::rewritten( $version ) ) {
 				return true;
 			}
 			$format = Free_Library_Document_Files::format_of( (string) $version->file_type, (string) $version->original_filename );
@@ -181,7 +189,7 @@ final class Free_Library_Document_Fingerprints {
 				return true;
 			}
 			// Marked as failed first: a run that dies on this file must not start with it again.
-			if ( ! self::store( $version_id, '', (string) $version->current_hash ) ) {
+			if ( ! self::store( $version_id, $delivery ? self::FAILED_DELIVERY : self::FAILED, (string) $version->current_hash ) ) {
 				return false;
 			}
 			$fingerprint = self::of_version( $version );
@@ -288,7 +296,7 @@ final class Free_Library_Document_Fingerprints {
 	 * @param object $version Version row with its fingerprint's made_at.
 	 */
 	private static function rewritten( object $version ): bool {
-		if ( empty( $version->fingerprint ) ) {
+		if ( empty( $version->fingerprint ) || self::FAILED_DELIVERY === $version->fingerprint ) {
 			return false;
 		}
 		$path = self::local_path( $version );
@@ -376,14 +384,14 @@ final class Free_Library_Document_Fingerprints {
 		$format = Free_Library_Document_Files::sql_format_predicate( 'v' );
 		$sql    = 'SELECT v.id, ' . $source['id'] . ' AS source_id FROM %i v LEFT JOIN %i f ON f.version_id = v.id' . $source['joins']
 			. ' WHERE v.item_id > 0 AND v.source_type IN (%s, %s, %s, %s) AND ' . $format['sql']
-			. ' AND (f.version_id IS NULL OR f.source_hash <> ' . $source['hash'] . " OR (f.fingerprint = '' AND f.made_at <= %d))"
+			. ' AND (f.version_id IS NULL OR f.source_hash <> ' . $source['hash'] . ' OR (f.fingerprint IN (%s, %s) AND f.made_at <= %d))'
 			. ( array() === $except ? '' : ' AND COALESCE(' . $source['id'] . ', 0) NOT IN (' . implode( ',', array_fill( 0, count( $except ), '%d' ) ) . ')' )
 			. ' ORDER BY v.id LIMIT 1';
 		$values = array_merge(
 			array( self::table( 'item_versions' ), self::table( 'document_fingerprints' ) ),
 			self::SOURCE_TYPES,
 			$format['query_params'],
-			array( time() - self::RETRY ),
+			array( self::FAILED, self::FAILED_DELIVERY, time() - self::RETRY ),
 			$except
 		);
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Fixed clauses and typed placeholders over the plugin's own tables.
@@ -438,7 +446,7 @@ final class Free_Library_Document_Fingerprints {
 	 * Write one version's row.
 	 *
 	 * @param int         $version_id  Version.
-	 * @param string|null $fingerprint MD5, empty after a failure, null where there is nothing to recognise.
+	 * @param string|null $fingerprint MD5, a failure mark, or null where there is nothing to recognise.
 	 * @param string      $source_hash What the row was made from.
 	 * @return bool Whether it was written.
 	 */

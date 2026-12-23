@@ -1631,8 +1631,12 @@ class Free_Library {
 				update_option( 'free_library_needs_flush', 'true' );
 			}
 			// 1.7.188 adds the reading-app feed's and position sync's addresses.
-			if ( version_compare( $stored_version, '1.7.188', '<' ) ) {
-				update_option( 'free_library_needs_flush', 'true' );
+			// The version advances only once the flush is sure to follow, for
+			// this and any earlier step, or the addresses would stay unknown.
+			if ( version_compare( $stored_version, '1.7.188', '<' ) && ! $this->request_rewrite_flush() ) {
+				update_option( 'free_library_upgrade_retry_after', time() + 5 * MINUTE_IN_SECONDS, false );
+				error_log( 'Free Library upgrade: the rewrite flush could not be noted; retrying after a short backoff.' );
+				return;
 			}
 			// Update the stored version to the current version.
 			update_option( 'free_library_version', FREE_LIBRARY_VERSION );
@@ -1640,6 +1644,17 @@ class Free_Library {
 		} finally {
 			delete_option( $upgrade_lock );
 		}
+	}
+
+	/**
+	 * Note that the rewrite rules are to be flushed by the next `init`.
+	 *
+	 * @return bool Whether the note is stored.
+	 */
+	private function request_rewrite_flush(): bool {
+		update_option( 'free_library_needs_flush', 'true' );
+		// update_option() also answers false when the value is there already.
+		return 'true' === get_option( 'free_library_needs_flush' );
 	}
 }
 
