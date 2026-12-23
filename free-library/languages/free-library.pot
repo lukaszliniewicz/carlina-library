@@ -7617,8 +7617,8 @@ msgstr ""
 #: src/components/manage/sources/ChooseFolder.tsx:295
 #: src/components/manage/sources/ConnectServer.tsx:271
 #: src/components/manage/sources/ConnectServer.tsx:400
-#: src/components/manage/sources/ImportFile.tsx:181
-#: src/components/manage/sources/ImportFile.tsx:401
+#: src/components/manage/sources/ImportFile.tsx:187
+#: src/components/manage/sources/ImportFile.tsx:408
 #: src/components/manage/sources/ProposalEdit.tsx:234
 #: src/components/manage/TypeManager.tsx:147
 #: src/components/manage/useModerationQueue.ts:131
@@ -8337,7 +8337,7 @@ msgstr ""
 #: src/components/form/FileFormats.tsx:242
 #: src/components/form/FileFormats.tsx:536
 #: src/components/form/FileFormats.tsx:540
-#: src/components/manage/sources/ImportFile.tsx:154
+#: src/components/manage/sources/ImportFile.tsx:160
 msgid "File"
 msgstr ""
 
@@ -13102,83 +13102,83 @@ msgid_plural "%s more columns that are not used"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/ImportFile.tsx:142
+#: src/components/manage/sources/ImportFile.tsx:148
 #: src/components/manage/SourcesManager.tsx:608
 msgid "Import a list of books"
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:145
+#: src/components/manage/sources/ImportFile.tsx:151
 msgid "Choose a CSV file: from a spreadsheet, or as LibraryThing, Goodreads, StoryGraph and Calibre export it. You see what the Library makes of it before anything is added."
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:171
+#: src/components/manage/sources/ImportFile.tsx:177
 msgid "A spreadsheet has to be saved as CSV first, in its “Save as” or “Download” menu."
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:177
+#: src/components/manage/sources/ImportFile.tsx:183
 msgid "Reading the file…"
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/ImportFile.tsx:202
+#: src/components/manage/sources/ImportFile.tsx:209
 #, js-format
 msgid "%s work in this file."
 msgid_plural "%s works in this file."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/ImportFile.tsx:210
+#: src/components/manage/sources/ImportFile.tsx:217
 msgid "No work found. Choose the column that holds the titles."
 msgstr ""
 
 #. translators: 1: name of an earlier import, 2: date and time.
-#: src/components/manage/sources/ImportFile.tsx:220
+#: src/components/manage/sources/ImportFile.tsx:227
 #, js-format
 msgid "You imported this file before, as %1$s on %2$s. Works that are in the Library by now are marked in the review."
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:234
+#: src/components/manage/sources/ImportFile.tsx:241
 msgid "What each column holds"
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:238
+#: src/components/manage/sources/ImportFile.tsx:245
 msgid "Ratings, reading dates, reviews and private notes are not read."
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:255
+#: src/components/manage/sources/ImportFile.tsx:262
 msgid "The first works will look like this"
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:266
+#: src/components/manage/sources/ImportFile.tsx:273
 msgid "Nothing yet."
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:273
+#: src/components/manage/sources/ImportFile.tsx:280
 msgid "Letters or columns look wrong?"
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:281
+#: src/components/manage/sources/ImportFile.tsx:288
 msgid "Letters are saved as"
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:308
+#: src/components/manage/sources/ImportFile.tsx:315
 msgid "Between the columns"
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:349
+#: src/components/manage/sources/ImportFile.tsx:356
 msgid "The first row names the columns"
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:365
+#: src/components/manage/sources/ImportFile.tsx:372
 msgid "Name of this import"
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:383
+#: src/components/manage/sources/ImportFile.tsx:390
 msgid "Starting…"
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/ImportFile.tsx:386
+#: src/components/manage/sources/ImportFile.tsx:393
 #, js-format
 msgid "Send %s work to the review"
 msgid_plural "Send %s works to the review"
