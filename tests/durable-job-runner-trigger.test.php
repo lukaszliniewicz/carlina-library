@@ -787,9 +787,9 @@ $GLOBALS['durable_job_trigger_wp_schedules']   = array();
 $GLOBALS['durable_job_trigger_wp_unschedules'] = array();
 $GLOBALS['durable_job_trigger_wp_spawns']      = 0;
 $GLOBALS['durable_job_trigger_cli_events']     = array();
-// Production handler factories register discovery, analysis, matching, apply and reconciliation even with no roots configured.
+// Production handler factories register discovery, analysis, matching, apply, reconciliation and import even with no roots configured.
 $handler_factories = Free_Library_Durable_Job_Runner_Trigger::handler_factories( static fn( array $command ): array => array( 'command' => $command ) );
-durable_job_trigger_assert( 6 === count( $handler_factories ) && array_filter( $handler_factories, 'is_callable' ) === $handler_factories, 'Production handler factories must include the discovery, analysis, matching, apply, reconciliation and enrichment handlers.' );
+durable_job_trigger_assert( 7 === count( $handler_factories ) && array_filter( $handler_factories, 'is_callable' ) === $handler_factories, 'Production handler factories must include the discovery, analysis, matching, apply, reconciliation, enrichment and import handlers.' );
 $discovery_handler = $handler_factories[0]();
 durable_job_trigger_assert( $discovery_handler instanceof Free_Library_Durable_Job_Handler && 'source_discovery' === $discovery_handler->job_kind() && 1 === $discovery_handler->schema_version(), 'The discovery factory must produce the source_discovery v1 handler with no roots defined.' );
 $discovery_registry = new Free_Library_Durable_Job_Handler_Registry( array( $discovery_handler ) );

@@ -128,7 +128,7 @@ export function ProposalEdit({ row: given, saving, error, onSave, onClose, onDir
                         value={draft.title}
                         onChange={set('title')}
                     />
-                    {row.file_title && row.file_title !== draft.title && (
+                    {!row.imported && row.file_title && row.file_title !== draft.title && (
                         <button
                             type="button"
                             className="mt-1 text-start text-sm font-bold fl-text-link"
@@ -207,13 +207,15 @@ export function ProposalEdit({ row: given, saving, error, onSave, onClose, onDir
                     </SelectField>
                 </div>
             </fieldset>
-            <p className="m-0 text-sm break-words fl-text-muted sm:col-span-2">
-                {row.files.map((file) => (
-                    <span key={file.name} className="block">
-                        {file.name}
-                    </span>
-                ))}
-            </p>
+            {row.files.length > 0 && (
+                <p className="m-0 text-sm break-words fl-text-muted sm:col-span-2">
+                    {row.files.map((file) => (
+                        <span key={file.name} className="block">
+                            {file.name}
+                        </span>
+                    ))}
+                </p>
+            )}
             {error && (
                 <p role="alert" className="m-0 text-sm fl-text-danger sm:col-span-2">
                     {error}
@@ -243,7 +245,9 @@ export function ProposalEdit({ row: given, saving, error, onSave, onClose, onDir
                             )
                         }
                     >
-                        {__('Go back to what the files say', 'free-library')}
+                        {row.imported
+                            ? __('Go back to what the list says', 'free-library')
+                            : __('Go back to what the files say', 'free-library')}
                     </button>
                 )}
             </div>

@@ -255,6 +255,7 @@ final class Free_Library_Source_Registry {
 			'source'         => self::source_projection( $row ),
 			'configuration'  => $payload,
 			'created_by'     => $row['created_by'],
+			'created_at'     => $row['created_at'],
 		);
 	}
 
@@ -1113,10 +1114,10 @@ final class Free_Library_Source_Registry {
 	/** Checks for one supported source type identifier.
 	 *
 	 * @param mixed $value Candidate source type.
-	 * @return bool Whether the value is `local_mount`, `webdav` or `s3`.
+	 * @return bool Whether the value is `local_mount`, `webdav`, `s3` or `catalogue_file`.
 	 */
 	private static function valid_source_type( $value ): bool {
-		return is_string( $value ) && in_array( $value, array( 'local_mount', 'webdav', 's3' ), true );
+		return is_string( $value ) && in_array( $value, array( 'local_mount', 'webdav', 's3', 'catalogue_file' ), true );
 	}
 
 	/** Checks the lowercase UUID format used by source records.

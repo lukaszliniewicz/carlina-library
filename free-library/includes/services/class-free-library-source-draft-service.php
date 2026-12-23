@@ -253,11 +253,13 @@ final class Free_Library_Source_Draft_Service {
 		if ( null === $files ) {
 			return array( 'retry' => 'read_failed' );
 		}
-		if ( array() === $files || ! self::as_accepted( $files, $payload['files'] ?? array() ) ) {
+		// A work of a catalogue file came without files. A scanned one whose files are gone did not.
+		$fileless = array() === $files && isset( $payload['record'] ) && array() === ( $payload['files'] ?? array() );
+		if ( ! $fileless && ( array() === $files || ! self::as_accepted( $files, $payload['files'] ?? array() ) ) ) {
 			return array( 'return' => 'files_changed' );
 		}
 		$usable = self::usable( $files, $payload['files'] ?? array() );
-		if ( array() === $usable ) {
+		if ( ! $fileless && array() === $usable ) {
 			return array( 'return' => 'no_usable_file' );
 		}
 		$fields = array_merge( $payload['fields'], $payload['edits'] ?? array() );
@@ -388,6 +390,10 @@ final class Free_Library_Source_Draft_Service {
 		if ( '' !== $series && '' !== $text( 'series_index' ) ) {
 			$series .= ', ' . $text( 'series_index' );
 		}
+		// For an article that larger work is its periodical or book.
+		if ( 'article' === $type && '' !== $text( 'container' ) ) {
+			$series = $text( 'container' );
+		}
 		$data = array(
 			// The writer unslashes, as for a request.
 			'title'            => wp_slash( $text( 'title' ) ),
@@ -405,6 +411,25 @@ final class Free_Library_Source_Draft_Service {
 			'identifier_2'     => strlen( $doi ) > self::MAX_IDENTIFIER_LENGTH ? '' : $doi,
 			'type_slug'        => $type ? $type : ( '' === $doi ? 'book' : 'article' ),
 		);
+		foreach ( array(
+			'part_detail_1' => 'volume',
+			'part_detail_2' => 'issue',
+			'extent'        => 'pages',
+		) as $column => $key ) {
+			if ( '' !== $text( $key ) ) {
+				$data[ $column ] = mb_substr( $text( $key ), 0, self::MAX_IDENTIFIER_LENGTH, 'UTF-8' );
+			}
+		}
+		$extra = array_filter(
+			array(
+				'edition'              => $text( 'edition' ),
+				'place_of_publication' => $text( 'place' ),
+			),
+			static fn( string $value ): bool => '' !== $value
+		);
+		if ( $extra ) {
+			$data['extra_data'] = $extra;
+		}
 		$authors = array_map( static fn( array $author ): array => array( 'name' => $author['name'] ), $fields['authors'] ?? array() );
 		$authors = array_merge( $authors, $fields['contributors'] ?? array() );
 		if ( $authors ) {

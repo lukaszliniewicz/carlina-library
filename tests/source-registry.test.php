@@ -759,6 +759,24 @@ $kept = array(
 			'plaintext'   => 'made-up:made-up',
 		),
 	),
+	'catalogue_file' => array(
+		array(
+			'file'       => str_repeat( 'a', 32 ),
+			'name'       => 'books.csv',
+			'size_bytes' => 10,
+			'sha256'     => str_repeat( 'b', 64 ),
+			'format'     => 'csv',
+			'encoding'   => 'utf-8',
+			'layout'     => array(
+				'delimiter'   => ',',
+				'has_heading' => true,
+				'fields'      => array( 'title' ),
+			),
+			'records'    => 1,
+			'left_out'   => 0,
+		),
+		null,
+	),
 );
 source_registry_assert( array_keys( $kept ) === Free_Library_Source_Configuration_Handler_Registry::source_types(), 'Every source type is created here.' );
 $GLOBALS['wpdb'] = new Source_Registry_Fake_WPDB();

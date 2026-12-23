@@ -539,6 +539,19 @@
       },
       {
         "type": "action",
+        "hook": "free_library_daily_gc",
+        "target": null,
+        "callback": "Free_Library::sweep_catalogue_files",
+        "priority": 10,
+        "accepted_args": 1,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/free-library.php",
+          "anchor": "Free_Library::__construct"
+        }
+      },
+      {
+        "type": "action",
         "hook": "free_library_finalize_media_deletions",
         "target": null,
         "callback": "Free_Library::handle_pending_media_deletions",
@@ -6524,6 +6537,61 @@
           "route_template": "/sources",
           "method": "WP_REST_Server::CREATABLE",
           "callback": "create_source",
+          "permission_callback": "add_permissions_check",
+          "controller": "Free_Library_REST_Sources_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-sources-controller.php",
+            "anchor": "Free_Library_REST_Sources_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/sources/imports",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "create_import",
+          "permission_callback": "add_permissions_check",
+          "controller": "Free_Library_REST_Sources_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-sources-controller.php",
+            "anchor": "Free_Library_REST_Sources_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/sources/imports/files",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "upload_file",
+          "permission_callback": "add_permissions_check",
+          "controller": "Free_Library_REST_Sources_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-sources-controller.php",
+            "anchor": "Free_Library_REST_Sources_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/sources/imports/files/(?P<upload>[0-9a-f]{32})",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "read_upload",
+          "permission_callback": "add_permissions_check",
+          "controller": "Free_Library_REST_Sources_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-sources-controller.php",
+            "anchor": "Free_Library_REST_Sources_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/sources/imports/files/(?P<upload>[0-9a-f]{32})",
+          "method": "WP_REST_Server::DELETABLE",
+          "callback": "delete_upload",
+          "permission_callback": "add_permissions_check",
+          "controller": "Free_Library_REST_Sources_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-sources-controller.php",
+            "anchor": "Free_Library_REST_Sources_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/sources/(?P<uuid>[0-9a-f-]+)",
+          "method": "WP_REST_Server::DELETABLE",
+          "callback": "delete_import",
           "permission_callback": "add_permissions_check",
           "controller": "Free_Library_REST_Sources_Controller",
           "source": {

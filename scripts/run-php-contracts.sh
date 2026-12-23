@@ -194,6 +194,10 @@ php_tests=(
   tests/linked-file-service.test.php
   tests/linked-file-webdav.test.php
   tests/source-file-metadata.test.php
+  tests/catalogue-text.test.php
+  tests/catalogue-csv-reader.test.php
+  tests/catalogue-record.test.php
+  tests/catalogue-import.test.php
   tests/source-work-grouper.test.php
   tests/source-object-analysis-store.test.php
   tests/source-proposal-store.test.php

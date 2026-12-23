@@ -51,6 +51,16 @@ const work = (number: number, changes: Partial<Proposal> = {}): Proposal => ({
     title_from_file_name: false,
     looked_up: [],
     file_title: `Work ${number}`,
+    imported: false,
+    publisher: null,
+    place: null,
+    edition: null,
+    series: null,
+    series_index: null,
+    container: null,
+    volume: null,
+    issue: null,
+    pages: null,
     authors: [],
     contributors: [],
     tags: [],
@@ -77,6 +87,8 @@ class Server {
     works: Proposal[];
     /** How many works one request about "all of them" gets through. */
     pace = 200;
+    /** Whether the works come from a list of books in a file. */
+    list = false;
     constructor(works: Proposal[]) {
         this.works = works;
     }
@@ -195,6 +207,9 @@ const sourcesAnswer = (server: Server) => ({
                 folders_waiting: 0,
             },
             links: { gone: 0, changed: 0, unseen: 0 },
+            import: server.list
+                ? { name: 'books.csv', format: 'csv', records: 2, read: 2, left_out: 0 }
+                : null,
         },
     ],
 });
@@ -327,13 +342,44 @@ test('a row tells what is known and what to be careful about', async () => {
     expect(host.querySelector('a[href="/item/7"]')?.getAttribute('target')).toBe('_blank');
 });
 
+test('a work from a list shows its details, and nothing about files', async () => {
+    const listed = { imported: true, files: [], folder: '', file_title: 'As it was written' };
+    const server = new Server([
+        work(1, {
+            ...listed,
+            isbn: '9780000000002',
+            publisher: 'Old Mill',
+            place: 'York',
+            series: 'Old Mill Classics',
+            series_index: '4',
+            edited: ['authors'],
+        }),
+        work(2, listed),
+    ]);
+    server.list = true;
+    await show(server);
+    const row = host.querySelector('ul li')!.textContent;
+    expect(row).toContain('ISBN 9780000000002');
+    expect(row).toContain('Old Mill, York');
+    expect(row).toContain('Old Mill Classics, 4');
+    expect(row!.match(/ISBN/g)).toHaveLength(1);
+    expect(host.textContent).not.toContain('Copies');
+
+    await tick('fl-tick-page');
+    const offered = [...host.querySelectorAll('[role="region"] button')].map(named);
+    expect(offered).toEqual(['Add as drafts', 'Skip', 'Clear']);
+    await press('Edit: Work 1');
+    expect(host.textContent).not.toContain('Use the file name');
+    expect(host.textContent).toContain('Go back to what the list says');
+});
+
 test('without an author the credit names the editors, else the translators', async () => {
     const editor = (name: string) => ({ name, role: 'editor' as const });
     const translator = { name: 'Tom Turner', role: 'translator' as const };
     await show(
         new Server([
             work(1, { contributors: [translator, editor('Eda Editor'), editor('Ed Two')] }),
-            work(2, { contributors: [translator] }),
+            work(2, { contributors: [translator], tags: ['Peace', 'War'], publisher: 'Old Mill' }),
             work(3, { contributors: [{ name: 'Ilo Draws', role: 'contributor' }] }),
             work(4, { authors: ['A. Writer'], contributors: [editor('Eda Editor')] }),
         ]),
@@ -345,6 +391,8 @@ test('without an author the credit names the editors, else the translators', asy
     expect(first).not.toContain('Tom Turner');
     expect(first).not.toContain('No author found');
     expect(second).toContain('Translated by Tom Turner');
+    expect(second).toContain('Tags: Peace, War');
+    expect(second).not.toContain('Old Mill');
     expect(second).toContain('No author found');
     expect(third).toContain('Ilo Draws');
     expect(fourth).toContain('A. Writer');

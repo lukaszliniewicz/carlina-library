@@ -13,12 +13,36 @@ if ( ! class_exists( 'Free_Library_Source_Service' ) ) {
 	require_once dirname( __DIR__ ) . '/services/class-free-library-source-service.php';
 }
 require_once dirname( __DIR__ ) . '/services/class-free-library-source-connections.php';
+require_once dirname( __DIR__ ) . '/services/class-free-library-catalogue-import-service.php';
 
 /**
  * Thin transport over the source service and the connections. Answers name
  * server folders by root alias and never carry a server path, a password or a token.
  */
 class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
+
+	/** How a catalogue file is to be read; what is left out is found out. */
+	private const READING_ARGS = array(
+		'encoding'    => array( 'type' => 'string' ),
+		'delimiter'   => array( 'type' => 'string' ),
+		'has_heading' => array( 'type' => 'boolean' ),
+		'fields'      => array(
+			'type'  => 'array',
+			'items' => array( 'type' => 'string' ),
+		),
+	);
+
+	/** What else an import needs. */
+	private const IMPORT_ARGS = array(
+		'upload' => array(
+			'type'     => 'string',
+			'required' => true,
+		),
+		'label'  => array(
+			'type'     => 'string',
+			'required' => true,
+		),
+	);
 
 	/**
 	 * REST API namespace.
@@ -48,15 +72,24 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 	private $connections;
 
 	/**
+	 * The rules of importing a catalogue file.
+	 *
+	 * @var Free_Library_Catalogue_Import_Service
+	 */
+	private $imports;
+
+	/**
 	 * Initialize the configured namespace, the service and the connections.
 	 *
 	 * @param Free_Library_Source_Service|null     $service     Precomposed service.
 	 * @param Free_Library_Source_Connections|null $connections Precomposed connections, the same the service uses.
+	 * @param Free_Library_Catalogue_Import_Service|null $imports Precomposed import rules.
 	 */
-	public function __construct( ?Free_Library_Source_Service $service = null, ?Free_Library_Source_Connections $connections = null ) {
+	public function __construct( ?Free_Library_Source_Service $service = null, ?Free_Library_Source_Connections $connections = null, ?Free_Library_Catalogue_Import_Service $imports = null ) {
 		$this->namespace   = Free_Library_REST_API::instance()->get_namespace();
 		$this->connections = $connections ?? new Free_Library_Source_Connections();
 		$this->service     = $service ?? new Free_Library_Source_Service( array( 'connections' => $this->connections ) );
+		$this->imports     = $imports ?? new Free_Library_Catalogue_Import_Service();
 	}
 
 	/**
@@ -77,6 +110,61 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 				array(
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'create_source' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/imports',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'create_import' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+					'args'                => self::IMPORT_ARGS + self::READING_ARGS,
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/imports/files',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'upload_file' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/imports/files/(?P<upload>[0-9a-f]{32})',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'read_upload' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+					'args'                => self::READING_ARGS,
+				),
+				array(
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => array( $this, 'delete_upload' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<uuid>[0-9a-f-]+)',
+			array(
+				array(
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => array( $this, 'delete_import' ),
 					'permission_callback' => array( $this, 'add_permissions_check' ),
 				),
 			)
@@ -639,6 +727,122 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 	}
 
 	/**
+	 * Take a catalogue file and say what the Library makes of it.
+	 *
+	 * @param WP_REST_Request $request Multipart request with `file`.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function upload_file( $request ) {
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		$files = $request->get_file_params();
+		return $this->reading( $this->imports->upload( (int) get_current_user_id(), $files['file'] ?? null ), 201 );
+	}
+
+	/**
+	 * Read a waiting file with other choices.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function read_upload( $request ) {
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		return $this->reading( $this->imports->reading( (int) get_current_user_id(), (string) $request['upload'], self::choices( $request ) ), 200 );
+	}
+
+	/**
+	 * Delete a waiting file.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function delete_upload( $request ) {
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		return $this->deleted( $this->imports->delete_upload( (int) get_current_user_id(), (string) $request['upload'] ) );
+	}
+
+	/**
+	 * Import a waiting file.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function create_import( $request ) {
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		$result = $this->imports->create( (int) get_current_user_id(), (string) $request['upload'], trim( (string) $request['label'] ), self::choices( $request ) );
+		if ( 'ok' !== $result['state'] ) {
+			return $this->refusal( 'invalid_request' === $result['code'] ? array( 'reason' => 'import' ) + $result : $result );
+		}
+		$entry = $this->entry( $result['source_id'] );
+		if ( $entry instanceof WP_REST_Response ) {
+			$entry->set_status( 201 );
+		}
+		return $entry;
+	}
+
+	/**
+	 * Discard an import of which no work was added.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function delete_import( $request ) {
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		return $this->deleted( $this->imports->discard( (int) get_current_user_id(), (string) $request['uuid'] ) );
+	}
+
+	/**
+	 * The choices a request sends about a file.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return array<string,mixed>
+	 */
+	private static function choices( $request ): array {
+		$choices = array();
+		foreach ( Free_Library_Catalogue_File::CHOICES as $choice ) {
+			if ( null !== $request[ $choice ] ) {
+				$choices[ $choice ] = $request[ $choice ];
+			}
+		}
+		return $choices;
+	}
+
+	/**
+	 * Answer with a reading.
+	 *
+	 * @param array<string,mixed> $result Envelope of the import rules.
+	 * @param int                 $status HTTP status.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function reading( array $result, int $status ) {
+		return 'ok' === $result['state'] ? new WP_REST_Response( $result['reading'], $status ) : $this->refusal( $result );
+	}
+
+	/**
+	 * Answer that something is gone.
+	 *
+	 * @param array<string,mixed> $result Envelope of the import rules.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function deleted( array $result ) {
+		return 'ok' === $result['state'] ? new WP_REST_Response( array( 'deleted' => true ), 200 ) : $this->refusal( $result );
+	}
+
+	/**
 	 * Build the answer of GET sources. Without ready tables it has empty lists.
 	 *
 	 * @return WP_REST_Response|WP_Error
@@ -694,7 +898,9 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 		switch ( $code ) {
 			case 'invalid_request':
 				$status  = 400;
-				$message = __( 'The request is incomplete or malformed. Choose a folder and give it a name.', 'free-library' );
+				$message = 'import' === $reason
+					? __( 'The import could not be started as sent. Give it a name, and if that does not help, upload the file again.', 'free-library' )
+					: __( 'The request is incomplete or malformed. Choose a folder and give it a name.', 'free-library' );
 				break;
 			case 'confirmation_required':
 				$status  = 400;
@@ -705,6 +911,46 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 					$status  = 400;
 					$message = __( 'The name cannot be used. Give a shorter, plain one.', 'free-library' );
 				}
+				break;
+			case 'file_missing':
+				$status  = 400;
+				$message = __( 'No file arrived. Choose it again; if that does not help, it may be larger than this server accepts.', 'free-library' );
+				break;
+			case 'file_too_large':
+				$status  = 413;
+				$message = __( 'The file is larger than 10 MB, or than this server accepts. Split it into smaller files.', 'free-library' );
+				break;
+			case 'file_unreadable':
+				$status  = 500;
+				$message = __( 'The file could not be stored or read on the server. Try again; if it goes on, check the server’s error log.', 'free-library' );
+				break;
+			case 'no_private_folder':
+				$status  = 500;
+				$message = __( 'The Library has no private folder to keep the file in while it reads it. Set FREE_LIBRARY_PRIVATE_MEDIA_DIR in wp-config.php to a folder outside the website that PHP can write to.', 'free-library' );
+				break;
+			case 'spreadsheet_file':
+				$status  = 400;
+				$message = __( 'This is a spreadsheet file. Save it as CSV and upload that.', 'free-library' );
+				break;
+			case 'format_unknown':
+				$status  = 400;
+				$message = __( 'The file could not be read as a list of books. Upload a CSV file that has at least one row.', 'free-library' );
+				break;
+			case 'no_works':
+				$status  = 400;
+				$message = __( 'No record has a title. Choose the column with the titles.', 'free-library' );
+				break;
+			case 'too_many_works':
+				$status  = 400;
+				$message = __( 'The file has more than 20,000 works. Split it into smaller files.', 'free-library' );
+				break;
+			case 'upload_gone':
+				$status  = 404;
+				$message = __( 'The file is no longer on the server. Upload it again.', 'free-library' );
+				break;
+			case 'has_works':
+				$status  = 409;
+				$message = __( 'Works of this import are in the Library. Take them back first.', 'free-library' );
 				break;
 			case 'forbidden':
 				$status  = 403;

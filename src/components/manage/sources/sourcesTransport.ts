@@ -24,7 +24,7 @@ export function createSend(settings: SessionSettings) {
         method: 'GET' | 'POST' | 'DELETE',
         path: string,
         admit: (value: unknown) => value is T,
-        data?: Record<string, unknown>,
+        data?: Record<string, unknown> | FormData,
     ): Promise<T> {
         let response: Awaited<ReturnType<typeof libraryRestTransport>>;
         try {

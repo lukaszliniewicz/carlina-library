@@ -351,6 +351,10 @@ final class Free_Library_Source_Proposal_Store {
 		}
 		$places = array();
 		foreach ( $found as $row ) {
+			// A work of a catalogue file has no files to merge or split.
+			if ( 0 === (int) $row['first_scan_id'] ) {
+				return self::failure( 'not_possible', 'conflict' );
+			}
 			$payload = json_decode( (string) $row['payload'], true );
 			$places[ $row['source_id'] . '/' . hash( 'sha256', (string) ( $payload['folder'] ?? '' ) ) ] = true;
 		}

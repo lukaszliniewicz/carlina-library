@@ -328,6 +328,7 @@ final class Free_Library_Source_Boundary_Contract {
 				'job_payload.source_matching.batch_limit'  => 100,
 				'job_payload.source_enrichment.batch_limit' => 100,
 				'job_payload.source_apply.batch_limit'     => 100,
+				'job_payload.source_import.batch_limit'    => 100,
 				'job_payload.source_reconciliation.batch_limit' => 100,
 				'enforcement'                              => 'reject_out_of_range_never_clamp',
 			),
@@ -725,6 +726,13 @@ final class Free_Library_Source_Boundary_Contract {
 							'batch_limit'    => 'bounded_positive_int:100',
 						),
 					),
+					'source_import'         => array(
+						1 => array(
+							'schema_version' => 'literal:1',
+							'run_id'         => 'opaque_id',
+							'batch_limit'    => 'bounded_positive_int:100',
+						),
+					),
 					'source_reconciliation' => array(
 						1 => array(
 							'schema_version' => 'literal:1',
@@ -802,6 +810,7 @@ final class Free_Library_Source_Boundary_Contract {
 						'source_matching',
 						'source_enrichment',
 						'source_apply',
+						'source_import',
 						'source_reconciliation',
 						'source_observation',
 						'blob_import',
@@ -1103,6 +1112,7 @@ final class Free_Library_Source_Boundary_Contract {
 					'local_mount',
 					'webdav',
 					's3',
+					'catalogue_file',
 				),
 				'identity_kinds'          => array(
 					'provider_id',
@@ -1166,6 +1176,7 @@ final class Free_Library_Source_Boundary_Contract {
 					'source_matching',
 					'source_enrichment',
 					'source_apply',
+					'source_import',
 					'source_reconciliation',
 					'source_observation',
 					'blob_import',

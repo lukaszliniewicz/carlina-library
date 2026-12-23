@@ -326,7 +326,8 @@ final class Free_Library_Sources_CLI {
 			$this->report( $result );
 			return;
 		}
-		WP_CLI::line( $result['scan_ref'] );
+		// An imported catalogue file has no scan.
+		WP_CLI::line( $result['scan_ref'] ?? 'A list of books is not scanned. What was unfinished of its import goes on.' );
 	}
 
 	/**
@@ -594,7 +595,8 @@ final class Free_Library_Sources_CLI {
 			'list_unreadable'            => 'The source list could not be read (' . $reason . ').',
 			'not_found'                  => 'The source could not be read (' . $reason . ').',
 			'source_unreadable'          => 'The source could not be read (' . $reason . ').',
-			'unsupported_type'           => 'Sources of this type cannot be scanned yet.',
+			'unsupported_type'           => 'Sources of this type cannot do that.',
+			'upload_gone'                => 'The file of this import is no longer there. Upload it again.',
 			'invalid_request'            => 'The folder or label is invalid.',
 			'disabled'                   => 'The source is disabled.',
 			'invalid_configuration'      => 'The source configuration is invalid.',
