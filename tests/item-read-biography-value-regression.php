@@ -276,6 +276,17 @@ try {
 		);
 	}
 
+	// The profile has no field with the configured name: the WordPress biography shows, as its own field allows.
+	foreach ( array( 'public' => true, 'loggedin' => false ) as $level => $shown ) {
+		$service = biography_read_reset( false );
+		bp_visibility_fixture_reset( 'Another field' );
+		bp_visibility_fixture_add_wordpress_biography( 'Bio (required) ', $level );
+		bp_visibility_fixture_new_request();
+		$author = $service->get_item( 2 )['authors_full'][0];
+		item_read_policy_assert( $shown === in_array( array( 'description', 'description', 42 ), $GLOBALS['biography_read_events'], true ) && $shown === ( '' !== $author['bio'] ), "a configured field that does not exist: the WordPress biography is read and shown only where its own field is public ({$level})" );
+	}
+	bp_visibility_fixture_new_request();
+
 	foreach ( array( 'format', 'get_item', 'get_items' ) as $entrypoint ) {
 		$service = biography_read_reset( '' );
 		$result  = match ( $entrypoint ) {

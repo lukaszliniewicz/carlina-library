@@ -13,6 +13,22 @@
 function xprofile_get_field_id_from_name( $field_name ) {}
 
 /**
+ * An unknown ID gives a field whose ID is null.
+ *
+ * @param int $field
+ * @param int|null $user_id
+ * @param bool $get_data
+ * @return object{id: int|null, type: string}|null
+ */
+function xprofile_get_field( $field, $user_id = null, $get_data = true ) {}
+
+/**
+ * @param array<string, mixed> $args
+ * @return array<int, object{id: int, fields?: array<int, object{id: int|null, type: string}>}>
+ */
+function bp_xprofile_get_groups( $args = array() ) {}
+
+/**
  * @param int $field_id
  * @param int $user_id
  * @return string

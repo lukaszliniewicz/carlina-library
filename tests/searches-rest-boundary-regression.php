@@ -789,6 +789,17 @@ try {
 	$fallback_bio_search = $searches->search_authors( new Searches_REST_Boundary_Request( array( 'term' => 'Bounded' ) ) );
 	searches_rest_assert( $fallback_bio_search instanceof WP_REST_Response && 'Fallback search biography' === $fallback_bio_search->get_data()[0]['bio'], 'Author search keeps the WordPress description fallback for a visible empty profile field.' );
 	searches_rest_assert( array( array( 'field' => 'Bio', 'user_id' => 23 ) ) === $GLOBALS['searches_rest_profile_calls'] && array( array( 'description', 23 ) ) === $GLOBALS['searches_rest_description_calls'], 'Author search reads the configured field and requests the fallback once for a visible empty value.' );
+
+	// The profile has no field with the configured name: the WordPress biography shows, as its own field allows.
+	foreach ( array( 'public' => 'Fallback search biography', 'adminsonly' => '' ) as $level => $expected_bio ) {
+		bp_visibility_fixture_reset( 'Another field' );
+		bp_visibility_fixture_add_wordpress_biography( 'Bio (required) ', $level );
+		bp_visibility_fixture_new_request();
+		$unnamed_bio_search = $searches->search_authors( new Searches_REST_Boundary_Request( array( 'term' => 'Bounded' ) ) );
+		searches_rest_assert( $unnamed_bio_search instanceof WP_REST_Response && $expected_bio === $unnamed_bio_search->get_data()[0]['bio'], "Author search shows the WordPress biography for a configured field that does not exist, where its own field is {$level}." );
+	}
+	bp_visibility_fixture_new_request();
+	bp_visibility_fixture_reset( 'Bio' );
 } finally {
 	unset(
 		$GLOBALS['searches_rest_profile_value'],

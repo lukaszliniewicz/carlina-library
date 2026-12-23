@@ -332,7 +332,7 @@ class Free_Library_REST_Searches_Controller {
 						}
 					}
 					if ( ! $bp_bio_hidden && empty( $bp_bio ) ) {
-						$bp_bio = get_the_author_meta( 'description', $author->network_user_id );
+						$bp_bio = Free_Library_Creator_Presentation_Adapter::wordpress_biography_is_visible( $author->network_user_id ) ? get_the_author_meta( 'description', $author->network_user_id ) : '';
 					}
 					$bio = wp_trim_words( strip_tags( $bp_bio ), 20 );
 				}

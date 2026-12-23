@@ -2592,6 +2592,17 @@ try {
 		author_assert( '' === $bio_hidden['bio'] && 11 === $bio_hidden['id'], 'A hidden profile field prints no stored or fallback author biography' );
 		author_assert( ! in_array( array( 'wp_description', 'description', 42 ), $GLOBALS['author_provider_events'], true ), 'A hidden profile field never requests the WordPress description fallback' );
 		author_assert( ! in_array( array( 'profile_field', 'Biography', 42 ), $GLOBALS['author_provider_events'], true ), 'A hidden profile field skips the configured value provider' );
+
+		// The profile has no field with the configured name: the WordPress biography shows, as its own field allows.
+		$GLOBALS['author_adapter_bio'] = false;
+		foreach ( array( 'public' => true, 'loggedin' => false ) as $level => $shown ) {
+			bp_visibility_fixture_reset( 'Another field' );
+			bp_visibility_fixture_add_wordpress_biography( 'Bio (required) ', $level );
+			bp_visibility_fixture_new_request();
+			$bio_unnamed = $avatar_data( $avatar_read( 'view' ), 'view' );
+			author_assert( str_contains( $bio_unnamed['bio'], 'Fallback biography' ) === $shown, "An author page shows the WordPress biography for a configured field that does not exist, where its own field is {$level}" );
+		}
+		bp_visibility_fixture_new_request();
 	} finally {
 		$GLOBALS['author_provider_events'] = $hidden_saved_events;
 		if ( null === $hidden_saved_principal ) {

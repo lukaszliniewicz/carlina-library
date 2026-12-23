@@ -4411,7 +4411,8 @@ class Free_Library_Item_Read_Service {
 				}
 				// Fallback to WP User description.
 				if ( ! $bp_bio_hidden && empty( $bp_bio ) ) {
-					$bp_bio = get_the_author_meta( 'description', $network_user_id );
+					$bp_bio_hidden = ! Free_Library_Creator_Presentation_Adapter::wordpress_biography_is_visible( $network_user_id );
+					$bp_bio        = $bp_bio_hidden ? '' : get_the_author_meta( 'description', $network_user_id );
 				}
 
 				if ( $bp_bio_hidden ) {
