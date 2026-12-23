@@ -513,9 +513,15 @@ class Free_Library_REST_Downloads_Controller {
 	private function get_max_buffered_download_bytes() {
 		$operator_limit = max( 1, (int) apply_filters( 'free_library_max_buffered_download_bytes', 128 * MB_IN_BYTES ) );
 
+		$memory_limit = trim( (string) ini_get( 'memory_limit' ) );
+		// Without a memory limit, as is usual under WP-CLI, only the operator's applies.
+		if ( '-1' === $memory_limit ) {
+			return $operator_limit;
+		}
+
 		return self::effective_buffered_download_limit(
 			$operator_limit,
-			self::parse_memory_limit_bytes( ini_get( 'memory_limit' ) ),
+			self::parse_memory_limit_bytes( $memory_limit ),
 			memory_get_usage( true )
 		);
 	}

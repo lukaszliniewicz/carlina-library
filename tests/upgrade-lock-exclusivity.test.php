@@ -143,6 +143,21 @@ function get_option( $name, $default = false ) {
 }
 
 /**
+ * Write the fake option, as WordPress answers: false for a failed or unchanged write.
+ *
+ * @param string $name  Option name.
+ * @param mixed  $value New value.
+ * @return bool Whether the row changed.
+ */
+function update_option( $name, $value ) {
+	if ( empty( $GLOBALS['upgrade_lock_test_writes'] ) || get_option( $name ) === $value ) {
+		return false;
+	}
+	$GLOBALS['upgrade_lock_test_wpdb']->rows[ $name ] = $value;
+	return true;
+}
+
+/**
  * Ignore option-cache invalidation in this fixture.
  *
  * @param string $key   Cache key.
@@ -172,5 +187,13 @@ upgrade_lock_assert( $second === ( $GLOBALS['upgrade_lock_test_wpdb']->rows['fre
 
 $queries = implode( "\n", $GLOBALS['upgrade_lock_test_wpdb']->queries );
 upgrade_lock_assert( false !== strpos( $queries, "INSERT IGNORE INTO wp_options (option_name, option_value, autoload) VALUES ('free_library_upgrade_lock'" ), 'The lock must be created with one INSERT IGNORE.' );
+
+// The stored version advances only past a stored flush note.
+$flush = new ReflectionMethod( Free_Library::class, 'request_rewrite_flush' );
+$flush->setAccessible( true );
+upgrade_lock_assert( false === $flush->invoke( $library ), 'A flush note that was not written must be reported.' );
+$GLOBALS['upgrade_lock_test_writes'] = true;
+upgrade_lock_assert( true === $flush->invoke( $library ), 'A written flush note must count.' );
+upgrade_lock_assert( true === $flush->invoke( $library ), 'So must one that was there already, although nothing changes.' );
 
 echo "Upgrade lock exclusivity passed.\n";
