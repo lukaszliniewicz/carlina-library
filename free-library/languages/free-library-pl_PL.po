@@ -19218,3 +19218,67 @@ msgstr ""
 #: src/components/MyLibrary.tsx:2740
 msgid "Reading apps are switched off on this site."
 msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:120
+msgid "You may not download this file."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:43
+msgid "New"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:44
+msgid "The latest additions"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:53
+msgid "My books"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:54
+msgid "What you have saved"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:60
+msgid "By author"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:65
+msgid "Topics"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:66
+msgid "By subject"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:72
+msgid "Put together by readers and editors"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:77
+msgid "All titles"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:78
+msgid "Everything, from A to Z"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:197
+msgid "Works in this topic"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:197
+msgid "Works in this collection"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:304
+msgid "Search the catalogue"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds.php:194
+msgid "User name or email"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds.php:195
+msgid "App password"
+msgstr ""

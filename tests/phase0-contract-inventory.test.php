@@ -3887,7 +3887,7 @@ $source_runtime_hook_dynamic_expressions = array();
 $source_runtime_hook_records             = phase0_contract_inventory_runtime_hook_records_from_source( $source_runtime_hook_dynamic_expressions );
 $source_runtime_hook_descriptors         = phase0_contract_inventory_runtime_hook_descriptors( $source_runtime_hook_records, 'Source runtime-hook ownership' );
 phase0_contract_inventory_assert( $source_runtime_hook_descriptors === $inventory_runtime_hook_descriptors, 'Exact runtime-hook inventory records must match every scoped source registration.' );
-phase0_contract_inventory_assert( 122 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 122.' );
+phase0_contract_inventory_assert( 125 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 125.' );
 $runtime_hook_counts = array_count_values(
 	array_map(
 		static function ( $record ) {
@@ -3899,12 +3899,12 @@ $runtime_hook_counts = array_count_values(
 ksort( $runtime_hook_counts );
 phase0_contract_inventory_assert(
 	array(
-		'action'       => 67,
+		'action'       => 69,
 		'activation'   => 1,
 		'deactivation' => 1,
-		'filter'       => 53,
+		'filter'       => 54,
 	) === $runtime_hook_counts,
-	'First-party runtime-hook registrations must retain exactly 67 actions, 53 filters, one activation hook, and one deactivation hook.'
+	'First-party runtime-hook registrations must retain exactly 69 actions, 54 filters, one activation hook, and one deactivation hook.'
 );
 $processing_memory_hooks = array_values(
 	array_filter(
@@ -8314,7 +8314,7 @@ phase0_contract_inventory_assert( array( 'Cover_Derivatives::clear_scheduled_job
 
 $upgrade = phase0_contract_inventory_method_body_text( $bootstrap_source, 'upgrade_check', 'Upgrade check' );
 phase0_contract_inventory_assert( false !== strpos( $upgrade, 'if(version_compare($stored_version,\'1.7.0\',\'<\')){update_option(\'free_library_localization_migration_pending\',\'yes\');add_option(\'free_library_localization_enabled\',false);add_option(\'free_library_variant_player_enabled\',false);return;}' ), 'Upgrade check must retain the pre-1.7 early return and disabled feature flags.' );
-phase0_contract_inventory_assert_order( $upgrade, array( '$this->ensure_cron_schedules();', '$stored_version=get_option(\'free_library_version\',\'0.0.0\');', 'if(version_compare($stored_version,\'1.7.0\',\'<\'))', 'if(!version_compare($stored_version,FREE_LIBRARY_VERSION,\'<\')){return;}', 'if(!$this->acquire_upgrade_lock($upgrade_lock,$lock_value)){return;}', 'if(!Free_Library_Migration::run()){', 'if(version_compare($stored_version,\'1.7.178\',\'<\')){if(!Free_Library_Privacy_Service::retire_reader_depth_meta()){', 'if(version_compare($stored_version,\'1.7.13\',\'<\')){update_option(\'free_library_needs_flush\',\'true\');}', 'update_option(\'free_library_version\',FREE_LIBRARY_VERSION);', 'delete_option($upgrade_lock);' ), 'Upgrade current order' );
+phase0_contract_inventory_assert_order( $upgrade, array( '$this->ensure_cron_schedules();', '$stored_version=get_option(\'free_library_version\',\'0.0.0\');', 'if(version_compare($stored_version,\'1.7.0\',\'<\'))', 'if(!version_compare($stored_version,FREE_LIBRARY_VERSION,\'<\')){return;}', 'if(!$this->acquire_upgrade_lock($upgrade_lock,$lock_value)){return;}', 'if(!Free_Library_Migration::run()){', 'if(version_compare($stored_version,\'1.7.178\',\'<\')){if(!Free_Library_Privacy_Service::retire_reader_depth_meta()){', 'if(version_compare($stored_version,\'1.7.13\',\'<\')){update_option(\'free_library_needs_flush\',\'true\');}', 'if(version_compare($stored_version,\'1.7.188\',\'<\')){update_option(\'free_library_needs_flush\',\'true\');}', 'update_option(\'free_library_version\',FREE_LIBRARY_VERSION);', 'delete_option($upgrade_lock);' ), 'Upgrade current order' );
 phase0_contract_inventory_assert( 1 === substr_count( $upgrade, 'Free_Library_Migration::run()' ) && false === strpos( $upgrade, 'Free_Library_Migration::seed_default_types()' ), 'Upgrade check must invoke the current canonical migration once without the retired type-seed caller.' );
 $historical_methods                                      = array( 'upgrade_to_1_1_0', 'upgrade_to_1_0_1', 'upgrade_to_1_0_3', 'upgrade_to_1_0_4', 'upgrade_to_1_2_1', 'upgrade_to_1_3_0' );
 list( $historical_definitions, $historical_invocations ) = phase0_contract_inventory_named_method_stats( $historical_methods );
@@ -8328,7 +8328,7 @@ $historical_empty_effects = array(
 );
 phase0_contract_inventory_assert( $historical_empty_effects === $migration_records_by_id['historical_upgrade_methods']['reads'] && $historical_empty_effects === $migration_records_by_id['historical_upgrade_methods']['writes'] && false === $migration_records_by_id['historical_upgrade_methods']['automatic'], 'Retired historical upgrade inventory must claim no automatic execution or runtime effects.' );
 phase0_contract_inventory_assert( 'Free_Library::upgrade_check' === $migration_records_by_id['historical_upgrade_methods']['source']['anchor'] && 'none; private methods and unreachable callers retired' === $migration_records_by_id['historical_upgrade_methods']['trigger'], 'Retired historical upgrade inventory must point to the surviving gate and declare no invocation trigger.' );
-phase0_contract_inventory_assert( array( 'ensure cron schedules', 'read stored version default 0.0.0', 'stored<1.7.0: pending=yes, add feature flags false, return', 'stored<current: Migration::run with preserve_existing default and failure return', 'stored<1.7.178: reader contents-depth retirement and failure return', 'stored<1.7.13: needs_flush=true', 'write version=current' ) === $migration_records_by_id['upgrade_check']['exact_order'], 'Upgrade-check inventory must retain only the reachable current lifecycle order.' );
+phase0_contract_inventory_assert( array( 'ensure cron schedules', 'read stored version default 0.0.0', 'stored<1.7.0: pending=yes, add feature flags false, return', 'stored<current: Migration::run with preserve_existing default and failure return', 'stored<1.7.178: reader contents-depth retirement and failure return', 'stored<1.7.13: needs_flush=true', 'stored<1.7.188: needs_flush=true', 'write version=current' ) === $migration_records_by_id['upgrade_check']['exact_order'], 'Upgrade-check inventory must retain only the reachable current lifecycle order.' );
 $historical_upgrade_conflicts = array_values(
 	array_filter(
 		$migration_lifecycle['scope']['known_conflicts'],

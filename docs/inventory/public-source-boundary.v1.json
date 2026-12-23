@@ -117,6 +117,12 @@
             "classification": "public"
         },
         {
+            "id": "reading-apps-documents",
+            "match": "docs/READING_APPS.md",
+            "match_type": "exact",
+            "classification": "public"
+        },
+        {
             "id": "phase-zero-closure",
             "match": "docs/PHASE0_CLOSURE.md",
             "match_type": "exact",

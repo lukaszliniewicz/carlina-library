@@ -597,7 +597,7 @@ function wp_unslash( $value ) {
 }
 
 function wp_check_filetype( $filename ) {
-	return array( 'type' => preg_match( '/\.pdf$/i', (string) $filename ) ? 'application/pdf' : 'application/octet-stream' );
+	return array( 'type' => preg_match( '/\.pdf$/i', (string) $filename ) ? 'application/pdf' : false );
 }
 
 function get_allowed_mime_types() {
@@ -979,6 +979,7 @@ function uploads_media_delivery_remove_tree( $path ) {
 }
 
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-policy-service.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-document-files.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/rest-api/class-free-library-rest-uploads-controller.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/rest-api/class-free-library-rest-media-controller.php';
 require_once __DIR__ . '/fixtures/linked-file-fixture.php';
@@ -1027,6 +1028,7 @@ if ( '--delivery' === ( $argv[1] ?? '' ) ) {
 	$range        = (string) ( $argv[6] ?? '' );
 	$buffer_limit = (int) ( $argv[7] ?? 0 );
 	$buffer_mode  = (string) ( $argv[8] ?? '' );
+	$reading_app  = (string) ( $argv[9] ?? '' );
 	uploads_media_delivery_reset( $root );
 	uploads_media_delivery_output_buffers( $buffer_mode );
 	$GLOBALS['uploads_media_delivery_buffer_limit'] = $buffer_limit;
@@ -1138,16 +1140,23 @@ if ( '--delivery' === ( $argv[1] ?? '' ) ) {
 			echo '|status:' . (int) $GLOBALS['uploads_media_delivery_status'];
 		}
 	);
-	$response = $delivery_controller->download_encrypted_file(
-		new Uploads_Media_Delivery_Request(
-			array(
-				'type' => 'version',
-				'id'   => 91,
-			),
-			array(),
-			$method
-		)
+	$delivery_request = new Uploads_Media_Delivery_Request(
+		array(
+			'type' => 'version',
+			'id'   => 91,
+		),
+		array(),
+		$method
 	);
+	if ( '' !== $reading_app ) {
+		// 'allowed': the current user may download. 'cookie': only a browser session says so.
+		$GLOBALS['uploads_media_delivery_policy_allowed'] = 'allowed' === $reading_app;
+		$GLOBALS['uploads_media_delivery_cookie_user']    = 'cookie' === $reading_app ? 42 : 0;
+		$GLOBALS['uploads_media_delivery_current_user']   = 0;
+		$response = $delivery_controller->deliver_to_reading_app( $delivery_request );
+	} else {
+		$response = $delivery_controller->download_encrypted_file( $delivery_request );
+	}
 	if ( is_wp_error( $response ) ) {
 		echo 'error:' . $response->get_error_code() . ':' . (int) ( $response->get_error_data()['status'] ?? 0 );
 	}
@@ -1242,6 +1251,11 @@ uploads_media_delivery_assert( uploads_media_delivery_binary_fixture() . '|statu
 uploads_media_delivery_assert( 'error:download_buffer_limit:413|status:0' === uploads_media_delivery_run_child( array( '--delivery', $root, 'media_library_id', '1', 'GET', '', '15' ) ), 'uploads-media-library-encrypted-oversize-fails-before-buffering' );
 uploads_media_delivery_assert( 'media-secret|status:200' === uploads_media_delivery_run_child( array( '--delivery', $root, 'media_library_id', '1', 'GET', '', '16' ) ), 'uploads-media-library-encrypted-exact-buffer-boundary-delivers' );
 uploads_media_delivery_assert( 'error:encrypted_range_unsupported:415|status:0' === uploads_media_delivery_run_child( array( '--delivery', $root, 'media_library_id', '1', 'HEAD', '' ) ), 'uploads-media-library-encrypted-head-is-rejected-without-decryption' );
+// A reading app: the session cookie counts for nothing, and an encrypted file is sent whole.
+uploads_media_delivery_assert( 'local-secret|status:200' === uploads_media_delivery_run_child( array( '--delivery', $root, 'local_file', '1', 'GET', 'bytes=2-4', '0', '', 'allowed' ) ), 'reading-app-encrypted-range-is-ignored' );
+uploads_media_delivery_assert( '|status:200' === uploads_media_delivery_run_child( array( '--delivery', $root, 'local_file', '1', 'HEAD', '', '0', '', 'allowed' ) ), 'reading-app-encrypted-head' );
+uploads_media_delivery_assert( 'cal|status:206' === uploads_media_delivery_run_child( array( '--delivery', $root, 'local_file', '0', 'GET', 'bytes=2-4', '0', '', 'allowed' ) ), 'reading-app-unencrypted-range' );
+uploads_media_delivery_assert( 'error:download_forbidden:403|status:0' === uploads_media_delivery_run_child( array( '--delivery', $root, 'local_file', '0', 'GET', '', '0', '', 'cookie' ) ), 'reading-app-ignores-the-browser-session' );
 uploads_media_delivery_assert( 'error:decrypt_failed:500|status:0' === uploads_media_delivery_run_child( array( '--delivery', $root, 'media-decrypt-error', '1', 'GET', '' ) ), 'uploads-media-library-encrypted-decryption-errors-propagate' );
 uploads_media_delivery_assert( 'ive|status:206' === uploads_media_delivery_run_child( array( '--delivery', $root, 'google_drive', '0', 'GET', 'bytes=2-4' ) ), 'uploads-drive-unencrypted-range-delivery-validates-provider-response' );
 uploads_media_delivery_assert( 'Synthetic host prefixerror:media_output_buffer_unavailable:500|status:500' === uploads_media_delivery_run_child( array( '--delivery', $root, 'google_drive', '0', 'HEAD', '', '0', 'retained-buffer' ) ), 'uploads-drive-output-buffer-refusal-stops-head' );
@@ -1772,6 +1786,11 @@ uploads_media_delivery_assert(
 	'uploads-vtt-delivery-retains-forced-charset'
 );
 $mime_normalizer    = $controller_ref->getMethod( 'normalize_download_content_type' );
+$version_type       = $controller_ref->getMethod( 'get_version_content_type' );
+foreach ( array( 'epub' => 'application/epub+zip', 'azw3' => 'application/vnd.amazon.mobi8-ebook', 'cbz' => 'application/vnd.comicbook+zip', 'fb2' => 'application/octet-stream', 'bin' => 'application/octet-stream' ) as $book_format => $book_type ) {
+	$served_type = $mime_normalizer->invoke( $controller, $version_type->invoke( $controller, (object) array( 'file_type' => $book_format ), 'book.' . $book_format ) );
+	uploads_media_delivery_assert( $book_type === $served_type, 'uploads-e-book-content-type-' . $book_format );
+}
 $unsafe_header_type = $mime_normalizer->invoke( $controller, "application/pdf\r\nX-Injected: yes", 'application/pdf' );
 uploads_media_delivery_assert(
 	false === strpos( $unsafe_header_type, "\r" ) && false === strpos( $unsafe_header_type, "\n" ),

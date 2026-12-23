@@ -207,6 +207,7 @@ Further reading:
 - [API_REFERENCE.md](free-library/API_REFERENCE.md) on the REST API, with a
   route index, filters and constants
 - [MCP.md](free-library/MCP.md) on the MCP server and its tools
+- [READING_APPS.md](docs/READING_APPS.md) on the catalogue in reading apps (OPDS)
 - [SUPPORT_MATRIX.md](docs/SUPPORT_MATRIX.md) on what has been tested
 - [RELEASING.md](docs/RELEASING.md) on how releases are made and verified
 

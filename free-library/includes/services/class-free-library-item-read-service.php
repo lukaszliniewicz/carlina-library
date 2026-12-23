@@ -360,7 +360,7 @@ class Free_Library_Item_Read_Service {
 	 * @param bool                   $strict_external_authority Whether an LMS candidate-read failure invalidates the scope.
 	 * @return array{sql:string,where:array<int,string>,query_params:array<int,mixed>,catalogue_scope:Free_Library_Catalogue_Discovery_Scope,variant_enabled:bool|null} Query fragments, request-local scope and optional observed variant state.
 	 */
-	private function build_catalogue_query( $params, $strict_external_authority = false ) {
+	private function build_catalogue_query( $params, $strict_external_authority = false, bool $with_document_file = false ) {
 		global $wpdb;
 		$db_manager            = Free_Library_Database::instance();
 		$items_table           = $db_manager->get_table_name( 'items' );
@@ -370,7 +370,14 @@ class Free_Library_Item_Read_Service {
 		$authors_table         = $db_manager->get_table_name( 'authors' );
 
 		$variant_enabled = null;
-		$catalogue_scope = Free_Library_Policy_Service::begin_catalogue_discovery( (array) $params );
+		$params          = (array) $params;
+		// Parts of larger works are listed when files are asked for, as the file
+		// belongs to the part. Always overwritten, so no request can set it.
+		$params['include_parts'] = $with_document_file;
+		// The author list wants the works an author's page would show, without
+		// naming an author. Overwritten likewise.
+		$params['attributed_works'] = $with_document_file && ! empty( $params['attributed_works'] );
+		$catalogue_scope            = Free_Library_Policy_Service::begin_catalogue_discovery( $params );
 		if ( ! $catalogue_scope->is_valid() ) {
 			return array(
 				'sql'             => "SELECT DISTINCT i.* FROM {$items_table} i",
@@ -724,6 +731,27 @@ class Free_Library_Item_Read_Service {
 			}
 		}
 
+		if ( $with_document_file ) {
+			$versions_table_for_files = $db_manager->get_table_name( 'item_versions' );
+			$format                   = Free_Library_Document_Files::sql_format_predicate( 'fv' );
+			$where[]                  = "EXISTS (
+                SELECT 1 FROM {$versions_table_for_files} fv
+                WHERE fv.item_id = i.id
+                  AND fv.version_role IN ('" . implode( "','", Free_Library_Document_Files::ROLES ) . "')
+                  AND fv.source_type IN ('" . implode( "','", Free_Library_Document_Files::SOURCE_TYPES ) . "')
+                  AND " . $format['sql'] . '
+                  AND ' . $this->ready_language_version_predicate_sql( 'fv' ) . '
+            )';
+			array_push( $query_params, ...$format['query_params'] );
+
+			// A topic of the feed, by ID: a slug that sanitising changes would
+			// drop the category filter altogether.
+			if ( ! empty( $params['topic_id'] ) ) {
+				$where[]        = "EXISTS (SELECT 1 FROM {$rel_table} tr_topic WHERE tr_topic.item_id = i.id AND tr_topic.term_id = %d)";
+				$query_params[] = (int) $params['topic_id'];
+			}
+		}
+
 		$authority_predicates = $catalogue_scope->apply_external_authority( $sql, $where, $query_params, $strict_external_authority );
 		$where                = $authority_predicates['where'];
 		$query_params         = $authority_predicates['query_params'];
@@ -745,6 +773,101 @@ class Free_Library_Item_Read_Service {
 	 */
 	public function get_items( $params ) {
 		return $this->catalogue_items( $params, false );
+	}
+
+	/**
+	 * Read the catalogue's works that have a document file, parts of larger works included.
+	 *
+	 * For the reading-app feed. No request parameter selects this filter.
+	 *
+	 * @param array<string,mixed> $params Catalogue filters, order and pagination.
+	 * @return array<string,mixed>|WP_Error As get_items(), with `rows`: the stored item rows keyed by ID.
+	 */
+	public function get_document_file_items( array $params ) {
+		return $this->catalogue_items( $params, false, true );
+	}
+
+	/**
+	 * IDs of every work get_document_file_items() would list for these filters,
+	 * newest first. For the feed's groups and hand-ordered lists.
+	 *
+	 * @param array<string,mixed> $params Catalogue filters.
+	 * @param int                 $limit  Stop after this many; 0 for all.
+	 * @return list<int>|WP_Error
+	 */
+	public function get_document_file_ids( array $params, int $limit = 0 ): array|WP_Error {
+		$rows = $this->document_file_rows(
+			$params,
+			'SELECT DISTINCT i.id, i.date_created',
+			'',
+			' ORDER BY i.date_created DESC, i.id DESC' . ( $limit > 0 ? ' LIMIT %d' : '' ),
+			$limit > 0 ? array( $limit ) : array()
+		);
+		return is_wp_error( $rows ) ? $rows : array_map( static fn( $row ) => (int) $row->id, $rows );
+	}
+
+	/**
+	 * One page of the authors who have such a work, by name.
+	 *
+	 * @param int $page     Page number.
+	 * @param int $per_page Authors on a page.
+	 * @return array{rows:list<object>,pages:int}|WP_Error Rows with `id` and `name`.
+	 */
+	public function get_document_file_authors( int $page, int $per_page ): array|WP_Error {
+		$db      = Free_Library_Database::instance();
+		$join    = ' INNER JOIN ' . $db->get_table_name( 'item_author_relationships' ) . ' iar_list ON iar_list.item_id = i.id
+			INNER JOIN ' . $db->get_table_name( 'authors' ) . ' a_list ON a_list.id = iar_list.author_id';
+		$params  = array( 'attributed_works' => true );
+		$authors = $this->document_file_rows( $params, 'SELECT DISTINCT a_list.id, a_list.name', $join, ' ORDER BY a_list.name ASC, a_list.id ASC LIMIT %d OFFSET %d', array( $per_page, ( max( 1, $page ) - 1 ) * $per_page ) );
+		if ( is_wp_error( $authors ) ) {
+			return $authors;
+		}
+		$total = $this->document_file_rows( $params, 'SELECT COUNT(DISTINCT a_list.id) AS total', $join );
+		if ( is_wp_error( $total ) ) {
+			return $total;
+		}
+		return array(
+			'rows'  => $authors,
+			'pages' => (int) ceil( (int) ( $total[0]->total ?? 0 ) / $per_page ),
+		);
+	}
+
+	/**
+	 * IDs of the terms that have such a work.
+	 *
+	 * @return list<int>|WP_Error
+	 */
+	public function get_document_file_term_ids(): array|WP_Error {
+		$rel  = Free_Library_Database::instance()->get_table_name( 'term_relationships' );
+		$rows = $this->document_file_rows( array(), 'SELECT DISTINCT tr_list.term_id', " INNER JOIN {$rel} tr_list ON tr_list.item_id = i.id" );
+		return is_wp_error( $rows ) ? $rows : array_map( static fn( $row ) => (int) $row->term_id, $rows );
+	}
+
+	/**
+	 * Select something else over the document-file catalogue query, so that the
+	 * same rules decide what belongs to a list of the feed.
+	 *
+	 * @param array<string,mixed> $params      Catalogue filters.
+	 * @param string              $select      SELECT clause, fixed in the code.
+	 * @param string              $join        Further joins, fixed in the code.
+	 * @param string              $tail        Order and limit, fixed in the code.
+	 * @param list<int>           $tail_params Values for the tail.
+	 * @return list<object>|WP_Error
+	 */
+	private function document_file_rows( array $params, string $select, string $join = '', string $tail = '', array $tail_params = array() ): array|WP_Error {
+		global $wpdb;
+		$query = $this->build_catalogue_query( $params, true, true );
+		if ( ! $query['catalogue_scope']->is_valid() ) {
+			return $this->catalogue_unavailable();
+		}
+		$sql    = $select . substr( $query['sql'], strlen( 'SELECT DISTINCT i.*' ) ) . $join . ' WHERE ' . implode( ' AND ', $query['where'] ) . $tail;
+		$values = array_merge( $query['query_params'], $tail_params );
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The statement is assembled from fixed fragments; all caller values are passed through the prepare argument list.
+		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $values ) );
+		if ( ! is_array( $rows ) || ! empty( $wpdb->last_error ) ) {
+			return $this->catalogue_unavailable();
+		}
+		return $rows;
 	}
 
 	/**
@@ -960,9 +1083,10 @@ class Free_Library_Item_Read_Service {
 	 *
 	 * @param mixed $params Raw catalogue parameters, cast to an open parameter array here.
 	 * @param bool  $search_projection Whether to return the bounded search metadata projection.
+	 * @param bool  $with_document_file Whether to keep only works with a document file, and return their stored rows.
 	 * @return array{data:list<array<string,mixed>>,total:int,pages:int,_lms_authority:mixed}|WP_Error Catalogue projections and counts, or a validation/availability error.
 	 */
-	private function catalogue_items( $params, $search_projection ) {
+	private function catalogue_items( $params, $search_projection, bool $with_document_file = false ) {
 		global $wpdb;
 		$db_manager  = Free_Library_Database::instance();
 		$items_table = $db_manager->get_table_name( 'items' );
@@ -980,7 +1104,7 @@ class Free_Library_Item_Read_Service {
 		$page            = isset( $params['page'] ) ? intval( $params['page'] ) : 1;
 		$page            = max( 1, $page );
 		$offset          = ( $page - 1 ) * $per_page;
-		$query           = $this->build_catalogue_query( $params, (bool) $search_projection );
+		$query           = $this->build_catalogue_query( $params, $search_projection || $with_document_file, $with_document_file );
 		$catalogue_scope = $query['catalogue_scope'];
 		if ( ! $catalogue_scope->is_valid() ) {
 			return $this->catalogue_unavailable();
@@ -990,6 +1114,7 @@ class Free_Library_Item_Read_Service {
 		$query_params = $query['query_params'];
 
 		// Sorting.
+		$shown_title     = '';
 		$orderby         = isset( $params['orderby'] ) ? sanitize_key( $params['orderby'] ) : 'date_created';
 		$order           = isset( $params['order'] ) ? strtoupper( sanitize_key( $params['order'] ) ) : 'DESC';
 		$order_direction = 'ASC' === $order ? 'ASC' : 'DESC';
@@ -1020,6 +1145,12 @@ class Free_Library_Item_Read_Service {
 			$sql .= " ORDER BY i.menu_order {$order_direction}, i.id {$order_direction}";
 		} elseif ( 'date_created' === $orderby && empty( $params['author'] ) ) {
 			$sql .= " ORDER BY i.date_created {$order_direction}, i.id {$order_direction}";
+		} elseif ( 'title' === $orderby && $with_document_file ) {
+			// The feed names a part "Whole: part", so it has to stand there too.
+			// The expression is selected because DISTINCT orders by nothing else.
+			$shown_title = ', COALESCE((SELECT CASE WHEN p_shown.title = \'\' OR LOCATE(p_shown.title, i.title) = 1 THEN i.title'
+				. " ELSE CONCAT(p_shown.title, ': ', i.title) END FROM {$items_table} p_shown WHERE p_shown.id = i.parent_id), i.title) AS shown_title";
+			$sql        .= " ORDER BY shown_title {$order_direction}, i.id {$order_direction}";
 		} else {
 			$order_col = 'i.date_created';
 			if ( 'title' === $orderby ) {
@@ -1036,8 +1167,10 @@ class Free_Library_Item_Read_Service {
 		$query_params[] = $per_page;
 		$query_params[] = $offset;
 
+		// Only the page selects the shown title: the count below reads its joins from $sql.
+		$page_sql = substr_replace( $sql, $shown_title, strlen( 'SELECT DISTINCT i.*' ), 0 );
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The statement is assembled from fixed fragments; all caller values are passed through the prepare argument list.
-		$items = $wpdb->get_results( $wpdb->prepare( $sql, $query_params ) );
+		$items = $wpdb->get_results( $wpdb->prepare( $page_sql, $query_params ) );
 		if ( ! is_array( $items ) || ! empty( $wpdb->last_error ) ) {
 			return $this->catalogue_unavailable();
 		}
@@ -1116,12 +1249,16 @@ class Free_Library_Item_Read_Service {
 			$total_items = count( $data );
 		}
 
-		return array(
+		$result = array(
 			'data'           => $data,
 			'total'          => (int) $total_items,
 			'pages'          => (int) ceil( $total_items / $per_page ),
 			'_lms_authority' => $catalogue_scope->authority_metadata(),
 		);
+		if ( $with_document_file ) {
+			$result['rows'] = array_column( $items, null, 'id' );
+		}
+		return $result;
 	}
 
 	/**

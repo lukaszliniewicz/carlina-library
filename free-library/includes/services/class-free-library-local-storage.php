@@ -351,14 +351,38 @@ class Free_Library_Local_Storage implements Free_Library_Storage_Driver {
 	}
 
 	/**
-	 * Adds security files to prevent directory listing and script execution.
+	 * A folder of the Library's own below its upload folder, guarded like it.
 	 *
-	 * @return void No value is returned.
+	 * @param string $name   Folder name, fixed in the code.
+	 * @param bool   $create Whether to make it when it is missing.
+	 * @return string|null Its path ending in a slash, or null when it is not there or is a link.
 	 */
-	private function secure_directory() {
+	public function guarded_folder( string $name, bool $create ): ?string {
+		$folder = $this->base_dir . $name . '/';
+		// A link could lead to somebody else's files.
+		if ( is_link( $this->base_dir . $name ) ) {
+			return null;
+		}
+		if ( is_dir( $folder ) ) {
+			return $folder;
+		}
+		if ( ! $create || ! wp_mkdir_p( $folder ) ) {
+			return null;
+		}
+		$this->secure_directory( $folder );
+		return $folder;
+	}
+
+	/**
+	 * Put the guard files into a folder.
+	 *
+	 * @param string $folder Path ending in a slash; the upload folder when empty.
+	 */
+	private function secure_directory( string $folder = '' ): void {
+		$folder = '' === $folder ? $this->base_dir : $folder;
 		// 1. Silence is golden
-		if ( ! file_exists( $this->base_dir . 'index.php' ) ) {
-			file_put_contents( $this->base_dir . 'index.php', '<?php // Silence is golden' );
+		if ( ! file_exists( $folder . 'index.php' ) ) {
+			file_put_contents( $folder . 'index.php', '<?php // Silence is golden' );
 		}
 
 		// 2. Prevent PHP execution: Apache 2.4 first, with the 2.2 fallback.
@@ -366,7 +390,7 @@ class Free_Library_Local_Storage implements Free_Library_Storage_Driver {
 		$rules .= "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n";
 		$rules .= "<IfModule !mod_authz_core.c>\nOrder Deny,Allow\nDeny from all\n</IfModule>\n";
 		$rules .= '</FilesMatch>';
-		$guard   = $this->base_dir . '.htaccess';
+		$guard   = $folder . '.htaccess';
 		$current = file_exists( $guard ) ? (string) file_get_contents( $guard ) : '';
 		$legacy  = "<FilesMatch \"\\.(php|php5|phtml|phar|pl|py|cgi|asp|aspx)$\">\nOrder Deny,Allow\nDeny from all\n</FilesMatch>";
 		// Refresh only our own legacy guard; an operator's custom rules stay.
