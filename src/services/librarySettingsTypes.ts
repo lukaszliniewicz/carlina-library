@@ -3,6 +3,7 @@ export interface LibrarySettingsValues {
     // Reads preserve legacy spellings; writes validate changed values on the server.
     catalogue_visibility: string;
     access_visibility: string;
+    reading_apps_enabled: boolean;
     localization_enabled: boolean;
     variant_player_enabled: boolean;
     video_stream_provider: string;

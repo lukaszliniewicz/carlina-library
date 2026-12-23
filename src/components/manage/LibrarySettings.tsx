@@ -475,6 +475,21 @@ export default function LibrarySettings({
                             </>,
                         )}
                         {card(
+                            __('Reading apps', 'free-library'),
+                            __(
+                                'Members can add this library to an app on their phone, tablet or e-reader, find books there and download them.',
+                                'free-library',
+                            ),
+                            toggle(
+                                'reading_apps_enabled',
+                                __('Let members connect reading apps', 'free-library'),
+                                __(
+                                    'Each app gets a password of its own, which opens only the books its owner can read here. Switching this off stops all of them.',
+                                    'free-library',
+                                ),
+                            ),
+                        )}
+                        {card(
                             __('Editorial recommendations', 'free-library'),
                             __(
                                 'Configure public attribution for selections made by administrators and authorized curators.',
