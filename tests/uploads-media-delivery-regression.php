@@ -597,7 +597,7 @@ function wp_unslash( $value ) {
 }
 
 function wp_check_filetype( $filename ) {
-	return array( 'type' => preg_match( '/\.pdf$/i', (string) $filename ) ? 'application/pdf' : 'application/octet-stream' );
+	return array( 'type' => preg_match( '/\.pdf$/i', (string) $filename ) ? 'application/pdf' : false );
 }
 
 function get_allowed_mime_types() {
@@ -979,6 +979,7 @@ function uploads_media_delivery_remove_tree( $path ) {
 }
 
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-policy-service.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-document-files.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/rest-api/class-free-library-rest-uploads-controller.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/rest-api/class-free-library-rest-media-controller.php';
 require_once __DIR__ . '/fixtures/linked-file-fixture.php';
@@ -1785,6 +1786,11 @@ uploads_media_delivery_assert(
 	'uploads-vtt-delivery-retains-forced-charset'
 );
 $mime_normalizer    = $controller_ref->getMethod( 'normalize_download_content_type' );
+$version_type       = $controller_ref->getMethod( 'get_version_content_type' );
+foreach ( array( 'epub' => 'application/epub+zip', 'azw3' => 'application/vnd.amazon.mobi8-ebook', 'cbz' => 'application/vnd.comicbook+zip', 'fb2' => 'application/octet-stream', 'bin' => 'application/octet-stream' ) as $book_format => $book_type ) {
+	$served_type = $mime_normalizer->invoke( $controller, $version_type->invoke( $controller, (object) array( 'file_type' => $book_format ), 'book.' . $book_format ) );
+	uploads_media_delivery_assert( $book_type === $served_type, 'uploads-e-book-content-type-' . $book_format );
+}
 $unsafe_header_type = $mime_normalizer->invoke( $controller, "application/pdf\r\nX-Injected: yes", 'application/pdf' );
 uploads_media_delivery_assert(
 	false === strpos( $unsafe_header_type, "\r" ) && false === strpos( $unsafe_header_type, "\n" ),

@@ -29,6 +29,7 @@ final class Free_Library_OPDS {
 	public static function parse_request( $wp ): void {
 		$page_id = (int) get_option( 'free_library_page_id', 0 );
 		$slug    = $page_id ? (string) get_post_field( 'post_name', $page_id ) : '';
+		$base    = Free_Library_Router::opds_url();
 		if ( '' === $slug || ! is_object( $wp ) || Free_Library_Router::opds_rule( $slug ) !== ( $wp->matched_rule ?? '' ) ) {
 			return;
 		}
@@ -36,9 +37,8 @@ final class Free_Library_OPDS {
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 			define( 'DONOTCACHEPAGE', true );
 		}
-		$base = trailingslashit( (string) get_permalink( $page_id ) ) . 'opds/';
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only feed; a reading app has no nonce to send.
-		$response = ( new self() )->respond(
+		$response = null === $base ? null : ( new self() )->respond(
 			$base,
 			(string) ( $wp->query_vars[ FREE_LIBRARY_PREFIX . '_opds' ] ?? '' ),
 			isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : 'get',

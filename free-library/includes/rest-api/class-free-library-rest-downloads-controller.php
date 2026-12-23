@@ -966,7 +966,12 @@ class Free_Library_REST_Downloads_Controller {
 			return 'video/mp4';
 		}
 		$filetype = wp_check_filetype( $filename );
-		return ! empty( $filetype['type'] ) ? $filetype['type'] : 'application/octet-stream';
+		if ( ! empty( $filetype['type'] ) ) {
+			return $filetype['type'];
+		}
+		// WordPress knows no e-book types.
+		$format = Free_Library_Document_Files::format_of( $declared, $filename );
+		return null === $format ? 'application/octet-stream' : Free_Library_Document_Files::MEDIA_TYPES[ $format ];
 	}
 
 	/**
@@ -1005,6 +1010,12 @@ class Free_Library_REST_Downloads_Controller {
 			'application/msword',
 			'application/ogg',
 			'application/rtf',
+			// FictionBook is XML, which a browser may render, so it stays a plain binary.
+			'application/vnd.amazon.mobi8-ebook',
+			'application/vnd.comicbook+zip',
+			'application/vnd.comicbook-rar',
+			'application/x-mobipocket-ebook',
+			'image/vnd.djvu',
 			'application/vnd.ms-powerpoint',
 			'application/vnd.oasis.opendocument.text',
 			'application/vnd.openxmlformats-officedocument.presentationml.presentation',
