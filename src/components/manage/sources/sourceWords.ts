@@ -29,7 +29,7 @@ export const moment = (value: string): string => {
 
 export const isBusy = (source: Source): boolean =>
     // Pausing stops the search for files, not the works that were added.
-    ['creating', 'taking_back'].includes(source.activity.state) ||
+    ['importing', 'creating', 'taking_back'].includes(source.activity.state) ||
     (source.enabled && ['scanning', 'analysing', 'grouping'].includes(source.activity.state));
 
 /** Where the files are, as the person who set the site up named it. */
@@ -37,7 +37,13 @@ const placeName = (alias: string, folder: string | null): string =>
     folder ? `${alias}/${folder}` : alias;
 
 /** Where the files of a source are. */
-export function placeSentence({ place }: Source): string {
+export function placeSentence({ place, import: list }: Source): string {
+    if (list)
+        return sprintf(
+            /* translators: %s: name of a file. */
+            __('A list of books: %s', 'free-library'),
+            list.name,
+        );
     if (!place) return __('Its settings cannot be read.', 'free-library');
     if ('alias' in place)
         return sprintf(
@@ -145,6 +151,47 @@ function awaySentence(source: Source): string {
     );
 }
 
+/** How far a list of books has been read. */
+function importSentence(
+    { activity }: Source,
+    { read, records, left_out: leftOut }: NonNullable<Source['import']>,
+): string {
+    if (activity.state === 'importing')
+        return sprintf(
+            /* translators: 1: number of works read, 2: number of all works. */
+            __('Reading the list: %1$s of %2$s works.', 'free-library'),
+            count(activity.found ?? read),
+            count(records),
+        );
+    if (activity.state === 'failed' && read < records)
+        return sprintf(
+            /* translators: 1: number of works read, 2: number of all works. */
+            __('Stopped after %1$s of %2$s works.', 'free-library'),
+            count(read),
+            count(records),
+        );
+    if (activity.state === 'failed')
+        return __('Stopped before all chosen works had arrived.', 'free-library');
+    const all = sprintf(
+        /* translators: %s: number of works. */
+        _n('%s work was read.', '%s works were read.', read, 'free-library'),
+        count(read),
+    );
+    return leftOut ? `${all} ${leftOutSentence(leftOut)}` : all;
+}
+
+export const leftOutSentence = (number: number): string =>
+    sprintf(
+        /* translators: %s: number of entries in a list of books. */
+        _n(
+            '%s entry has no title and is left out.',
+            '%s entries have no title and are left out.',
+            number,
+            'free-library',
+        ),
+        count(number),
+    );
+
 /** The state of a source, as one or two sentences. */
 export function stateSentence(source: Source): string {
     const { activity, files, last_scan: lastScan } = source;
@@ -161,6 +208,7 @@ export function stateSentence(source: Source): string {
             __('Taking works back: %s left.', 'free-library'),
             count(activity.found ?? 0),
         );
+    if (source.import) return importSentence(source, source.import);
     if (!source.enabled)
         return activity.state === 'failed'
             ? __(

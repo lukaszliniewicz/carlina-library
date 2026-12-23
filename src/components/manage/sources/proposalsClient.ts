@@ -50,6 +50,17 @@ export interface Proposal extends ProposalFields {
     /** Fields whose value an online lookup gave and nobody corrected. */
     looked_up: string[];
     file_title: string;
+    /** From a list of books: a work without files. */
+    imported: boolean;
+    publisher: string | null;
+    place: string | null;
+    edition: string | null;
+    series: string | null;
+    series_index: string | null;
+    container: string | null;
+    volume: string | null;
+    issue: string | null;
+    pages: string | null;
     edited: (keyof ProposalFields)[];
     files: ProposalFile[];
     cover: boolean;

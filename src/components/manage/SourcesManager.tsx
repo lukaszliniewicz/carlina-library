@@ -1,6 +1,7 @@
 /**
  * The Sources tab in Library Management: the folders that the Library reads, on this
- * server and on others, what each scan found, and adding another one.
+ * server and on others, what each scan found, the lists of books that were imported, and
+ * adding another one.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import type { MutableRefObject, ReactNode } from 'react';
@@ -13,6 +14,8 @@ import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../u
 import SelectField from '../ui/SelectField';
 import { ChooseFolder } from './sources/ChooseFolder';
 import { ConnectServer } from './sources/ConnectServer';
+import { ImportFile } from './sources/ImportFile';
+import { ImportRow } from './sources/ImportRow';
 import { LinkedFiles } from './sources/LinkedFiles';
 import { createLinksClient } from './sources/linksClient';
 import { AllowFolders, AllowServers } from './sources/PrepareSite';
@@ -291,7 +294,9 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
     const reviewing = reviewed !== undefined;
     const [error, setError] = useState('');
     /** What is being added, or the source whose server is being connected again. */
-    const [adding, setAdding] = useState<'folder' | 'nextcloud' | 's3' | Source | null>(null);
+    const [adding, setAdding] = useState<'list' | 'folder' | 'nextcloud' | 's3' | Source | null>(
+        null,
+    );
     /** The source, or "setup", whose action has not been answered yet. */
     const [working, setWorking] = useState<string | null>(null);
     const addButtons = useRef<HTMLDivElement>(null);
@@ -384,6 +389,35 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
     const schedule = (source: Source, every: Every) =>
         change(source.source_id, () => client.schedule(source.source_id, every));
 
+    const discard = async (source: Source) => {
+        const works = source.import?.read ?? 0;
+        const agreed = await confirm({
+            message: sprintf(
+                /* translators: 1: name of an import, 2: number of works. */
+                _n(
+                    'Discard %1$s? Its %2$s work leaves the review. Nothing in the Library changes.',
+                    'Discard %1$s? Its %2$s works leave the review. Nothing in the Library changes.',
+                    works,
+                    'free-library',
+                ),
+                source.label,
+                count(works),
+            ),
+            confirmLabel: __('Discard', 'free-library'),
+        });
+        if (!agreed) return;
+        setWorking(source.source_id);
+        try {
+            await client.discard(source.source_id);
+        } catch (reason) {
+            notify(errorSentence(reason), 'error');
+        } finally {
+            await load(true);
+            setWorking(null);
+            addButtons.current?.querySelector<HTMLElement>('button')?.focus();
+        }
+    };
+
     const confirmGone = async (source: Source) => {
         const scan = source.last_scan?.scan_ref;
         if (!scan) return;
@@ -466,10 +500,22 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                 client={proposals}
                 place={place}
                 label={reviewed.label}
+                imported={Boolean(reviewed.import)}
                 addressOf={addressOf}
                 go={go}
                 leaveGuard={leaveGuard}
                 onDirtyChange={onDirtyChange}
+            />
+        );
+    if (adding === 'list')
+        return (
+            <ImportFile
+                client={client}
+                onCancel={close}
+                onImported={(source) => {
+                    put(source);
+                    close();
+                }}
             />
         );
     if (adding === 'folder')
@@ -510,7 +556,7 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
     const intro = (
         <p className="m-0 max-w-2xl text-sm fl-text-muted">
             {__(
-                'A source is a folder of books, on this server, in a Nextcloud or in S3 storage. The Library reads the files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so.',
+                'A source is a folder of books, on this server, in a Nextcloud or in S3 storage, or a list of books in a file. The Library reads files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so.',
                 'free-library',
             )}
         </p>
@@ -559,6 +605,7 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                                 ['folder', __('Add a folder', 'free-library')],
                                 ['nextcloud', __('Connect a Nextcloud', 'free-library')],
                                 ['s3', __('Connect S3 storage', 'free-library')],
+                                ['list', __('Import a list of books', 'free-library')],
                             ] as const
                         ).map(([what, label]) => (
                             <button
@@ -579,30 +626,46 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                     ref={list}
                     className="m-0 mt-6 list-none divide-y divide-fl-border-border border-y p-0 fl-border-border"
                 >
-                    {answer.sources.map((source) => (
-                        <SourceRow
-                            key={source.source_id}
-                            source={source}
-                            reviewAddress={addressOf({
-                                source: source.source_id,
-                                filter: 'to_review',
-                                q: '',
-                                page: 1,
-                            })}
-                            filesAddress={addressOf({
-                                source: source.source_id,
-                                filter: 'files',
-                                q: '',
-                                page: 1,
-                            })}
-                            working={working !== null}
-                            onAct={(each, action) => void act(each.source_id, action)}
-                            onGone={(each) => void confirmGone(each)}
-                            onReconnect={answer.can_add ? setAdding : undefined}
-                            onLookUp={(each, enabled) => void lookUp(each, enabled)}
-                            onSchedule={(each, every) => void schedule(each, every)}
-                        />
-                    ))}
+                    {answer.sources.map((source) => {
+                        const reviewAddress = addressOf({
+                            source: source.source_id,
+                            filter: 'to_review',
+                            q: '',
+                            page: 1,
+                        });
+                        if (source.import)
+                            return (
+                                <ImportRow
+                                    key={source.source_id}
+                                    source={source}
+                                    working={working !== null}
+                                    reviewAddress={reviewAddress}
+                                    onGoOn={(each) => void act(each.source_id, 'scan')}
+                                    onDiscard={
+                                        answer.can_add ? (each) => void discard(each) : undefined
+                                    }
+                                />
+                            );
+                        return (
+                            <SourceRow
+                                key={source.source_id}
+                                source={source}
+                                reviewAddress={reviewAddress}
+                                filesAddress={addressOf({
+                                    source: source.source_id,
+                                    filter: 'files',
+                                    q: '',
+                                    page: 1,
+                                })}
+                                working={working !== null}
+                                onAct={(each, action) => void act(each.source_id, action)}
+                                onGone={(each) => void confirmGone(each)}
+                                onReconnect={answer.can_add ? setAdding : undefined}
+                                onLookUp={(each, enabled) => void lookUp(each, enabled)}
+                                onSchedule={(each, every) => void schedule(each, every)}
+                            />
+                        );
+                    })}
                 </ul>
             )}
             {answer.can_add && (
