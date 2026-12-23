@@ -80,9 +80,18 @@ foreach ( $table as $level => $expected ) {
 }
 
 // Another plugin hides the field through BuddyPress's own filter.
-bp_visibility_fixture_reset( 'Biography', $readers['a member'] );
 add_filter( 'bp_xprofile_get_hidden_fields_for_user', static fn( $hidden ) => array_merge( $hidden, array( '55' ) ) );
-visibility_assert( false, 'hidden by a BuddyPress filter' );
+foreach ( array( 'the public', 'a member' ) as $reader ) {
+	bp_visibility_fixture_reset( 'Biography', $readers[ $reader ] );
+	visibility_assert( false, "hidden by a BuddyPress filter, read by {$reader}" );
+}
+$GLOBALS['visibility_filters'] = array();
+
+// A request that WordPress treats as signed out, while BuddyPress still knows who sent it.
+bp_visibility_fixture_reset( 'Biography', array( 'signed_in' => 0, 'moderator' => true ) );
+bp_visibility_fixture_choose( VISIBILITY_OWNER, 'loggedin' );
+add_filter( 'bp_xprofile_get_hidden_field_types_for_user', static fn() => array() );
+visibility_assert( false, 'the public never sees more than public fields' );
 $GLOBALS['visibility_filters'] = array();
 
 // What BuddyPress cannot answer stays hidden.

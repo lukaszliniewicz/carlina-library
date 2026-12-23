@@ -71,12 +71,13 @@ function xprofile_get_field_visibility_level( $field_id = 0, $user_id = 0 ) {
 
 function bp_xprofile_get_hidden_field_types_for_user( $displayed_user_id = 0, $current_user_id = 0 ) {
 	if ( ! $current_user_id ) {
-		return array( 'friends', 'loggedin', 'adminsonly' );
+		$levels = array( 'friends', 'loggedin', 'adminsonly' );
+	} elseif ( $displayed_user_id === $current_user_id || $GLOBALS['bp_visibility_fixture']['moderator'] ) {
+		$levels = array();
+	} else {
+		$levels = $GLOBALS['bp_visibility_fixture']['friends'] ? array( 'adminsonly' ) : array( 'friends', 'adminsonly' );
 	}
-	if ( $displayed_user_id === $current_user_id || $GLOBALS['bp_visibility_fixture']['moderator'] ) {
-		return array();
-	}
-	return $GLOBALS['bp_visibility_fixture']['friends'] ? array( 'adminsonly' ) : array( 'friends', 'adminsonly' );
+	return apply_filters( 'bp_xprofile_get_hidden_field_types_for_user', $levels, $displayed_user_id, $current_user_id );
 }
 
 function bp_xprofile_get_hidden_fields_for_user( $displayed_user_id = 0, $current_user_id = 0 ) {

@@ -3,7 +3,7 @@
  * Narrow compatibility adapter for optional bibliographic creator
  * presentation supplied by BuddyPress.
  *
- * Loading this class is intentionally passive. It reads no options, sanitizes
+ * Loading this class is intentionally passive. It reads no options, sanitises
  * no profile data, and writes no WordPress state. It forwards the optional
  * host calls and decides whether the configured profile field may be shown to
  * the current reader. The item-read service owns the configured field name
@@ -70,9 +70,9 @@ final class Free_Library_Creator_Presentation_Adapter {
 	 * Ask BuddyPress whether one profile field is visible to a reader.
 	 *
 	 * BuddyPress's list of hidden fields leaves out a field whose owner never
-	 * chose a level, so the field's effective level is checked as well. For the
-	 * public only the level counts: BuddyPress reads viewer 0 as "whoever is
-	 * signed in".
+	 * chose a level, so the field's effective level is checked as well. The
+	 * public sees public fields only, whatever BuddyPress says: it reads viewer 0
+	 * as "whoever is signed in".
 	 *
 	 * @param int    $owner_id   WordPress user ID of the profile owner.
 	 * @param string $field_name Configured xProfile field name.
@@ -86,8 +86,8 @@ final class Free_Library_Creator_Presentation_Adapter {
 		}
 
 		$level = (string) xprofile_get_field_visibility_level( $field_id, $owner_id );
-		if ( $viewer_id < 1 || '' === $level ) {
-			return 'public' === $level;
+		if ( '' === $level || ( $viewer_id < 1 && 'public' !== $level ) ) {
+			return false;
 		}
 
 		$hidden_levels = bp_xprofile_get_hidden_field_types_for_user( $owner_id, $viewer_id );
