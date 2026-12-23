@@ -5037,70 +5037,70 @@ msgstr ""
 msgid "The protected Free Library media root is not writable at %s. Grant PHP write access or point FREE_LIBRARY_PRIVATE_MEDIA_DIR (constant or environment variable) or the free_library_private_media_root filter elsewhere."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:482
+#: free-library/includes/services/class-free-library-local-storage.php:486
 msgid "The storage path is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:491
+#: free-library/includes/services/class-free-library-local-storage.php:495
 msgid "The storage path is empty."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:494
-#: free-library/includes/services/class-free-library-local-storage.php:1064
-#: free-library/includes/services/class-free-library-local-storage.php:1102
+#: free-library/includes/services/class-free-library-local-storage.php:498
+#: free-library/includes/services/class-free-library-local-storage.php:1068
+#: free-library/includes/services/class-free-library-local-storage.php:1106
 msgid "The storage path is outside the configured root."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:500
+#: free-library/includes/services/class-free-library-local-storage.php:504
 msgid "The storage path contains an invalid segment."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:643
-#: free-library/includes/services/class-free-library-local-storage.php:661
+#: free-library/includes/services/class-free-library-local-storage.php:647
+#: free-library/includes/services/class-free-library-local-storage.php:665
 msgid "File is missing."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:672
+#: free-library/includes/services/class-free-library-local-storage.php:676
 msgid "File type not allowed for security reasons."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:690
-#: free-library/includes/services/class-free-library-local-storage.php:701
-#: free-library/includes/services/class-free-library-local-storage.php:912
+#: free-library/includes/services/class-free-library-local-storage.php:694
+#: free-library/includes/services/class-free-library-local-storage.php:705
+#: free-library/includes/services/class-free-library-local-storage.php:916
 msgid "The destination is outside the configured storage root."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:695
+#: free-library/includes/services/class-free-library-local-storage.php:699
 msgid "Could not create directory"
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:795
-#: free-library/includes/services/class-free-library-local-storage.php:925
-#: free-library/includes/services/class-free-library-local-storage.php:939
+#: free-library/includes/services/class-free-library-local-storage.php:799
+#: free-library/includes/services/class-free-library-local-storage.php:929
+#: free-library/includes/services/class-free-library-local-storage.php:943
 msgid "Could not save file to local storage"
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:808
+#: free-library/includes/services/class-free-library-local-storage.php:812
 msgid "The uploaded copy could not be removed safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:983
+#: free-library/includes/services/class-free-library-local-storage.php:987
 msgid "The local storage reference is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:991
+#: free-library/includes/services/class-free-library-local-storage.php:995
 msgid "The local storage reference could not be resolved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:998
+#: free-library/includes/services/class-free-library-local-storage.php:1002
 msgid "The existing local storage target could not be resolved safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1001
+#: free-library/includes/services/class-free-library-local-storage.php:1005
 msgid "The local storage target is not a file."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1004
+#: free-library/includes/services/class-free-library-local-storage.php:1008
 msgid "The local file could not be deleted."
 msgstr ""
 
