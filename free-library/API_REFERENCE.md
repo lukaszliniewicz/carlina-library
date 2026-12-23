@@ -1629,7 +1629,9 @@ the description.
 Filter `free_library_creator_profile_field_visible` receives the default
 decision, the owner's user ID, the field name and the reader's user ID (`0` for
 the public), and returns whether the field may be shown. For the WordPress
-description it receives the number of BuddyPress's "Biography" field:
+description it receives the number of BuddyPress's "Biography" field, as text
+(`'13'`, say). It is not asked about that description when BuddyPress has no
+such field or no profiles, or cannot list its fields.
 
 ```php
 add_filter(
