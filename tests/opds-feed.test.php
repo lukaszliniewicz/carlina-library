@@ -131,17 +131,18 @@ final class Free_Library_Item_Read_Service {
 		return $limit ? array_slice( $ids, 0, $limit ) : $ids;
 	}
 	public function get_document_file_choice( array $chosen ) {
-		$parts = array();
-		foreach ( self::visible( array() ) as $work ) {
-			if ( in_array( (int) ( $work['row']->parent_id ?? 0 ), $chosen, true ) ) {
-				$parts[ (int) ( $work['row']->parent_id ?? 0 ) ][] = (int) $work['row']->id;
-			}
-		}
 		$listed = $this->get_document_file_ids( array( 'include' => $chosen ) );
-		return array(
-			'listed' => $listed,
-			'parts'  => array_diff_key( $parts, array_flip( $listed ) ),
-		);
+		$choice = array();
+		foreach ( array_unique( $chosen ) as $id ) {
+			$works = in_array( $id, $listed, true ) ? array( $id ) : array();
+			foreach ( $works ? array() : self::visible( array() ) as $work ) {
+				if ( (int) ( $work['row']->parent_id ?? 0 ) === $id ) {
+					$works[] = (int) $work['row']->id;
+				}
+			}
+			$choice[ $id ] = $works;
+		}
+		return array_filter( $choice );
 	}
 	public function get_document_file_authors( int $page, int $per_page ) {
 		$rows = array();
@@ -255,6 +256,8 @@ final class OPDS_Test_DB {
 				);
 			}
 		}
+		opds_assert( str_ends_with( $query, 'ORDER BY i.date_created DESC, i.id DESC' ), 'what collections hold is read newest first' );
+		usort( $held, static fn( $left, $right ) => $right->item_id <=> $left->item_id );
 		return $held;
 	}
 	public function get_row( $query ) {

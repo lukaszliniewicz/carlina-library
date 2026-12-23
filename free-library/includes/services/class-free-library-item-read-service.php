@@ -377,12 +377,9 @@ class Free_Library_Item_Read_Service {
 		// The author list wants the works an author's page would show, without
 		// naming an author. Overwritten likewise.
 		$params['attributed_works'] = $with_document_file && ! empty( $params['attributed_works'] );
-		// A part whose type the catalogue hides, such as an issue of a periodical,
-		// stands in for a whole without a file of its own. Overwritten likewise.
-		$params['hidden_parts_where'] = $with_document_file && empty( $params['include'] )
-			? $this->document_file_predicate( Free_Library_Catalogue_Discovery_Scope::PARENT_ALIAS, 'NOT ' )
-			: null;
-		$catalogue_scope              = Free_Library_Policy_Service::begin_catalogue_discovery( $params );
+		// Other lists of the feed look at the whole of a part too. Overwritten likewise.
+		$params['with_whole'] = $with_document_file && empty( $params['include'] );
+		$catalogue_scope      = Free_Library_Policy_Service::begin_catalogue_discovery( $params );
 		if ( ! $catalogue_scope->is_valid() ) {
 			return array(
 				'sql'             => "SELECT DISTINCT i.* FROM {$items_table} i",
@@ -398,6 +395,12 @@ class Free_Library_Item_Read_Service {
 		$initial_predicates = $catalogue_scope->initial_predicates();
 		$where              = $initial_predicates['where'];
 		$query_params       = $initial_predicates['query_params'];
+		$whole_alias        = Free_Library_Catalogue_Discovery_Scope::WHOLE_ALIAS;
+		$whole              = $catalogue_scope->visible_whole();
+		if ( null !== $whole ) {
+			$sql .= " LEFT JOIN {$items_table} {$whole_alias} ON {$whole['sql']}";
+			array_unshift( $query_params, ...$whole['query_params'] );
+		}
 
 		// Search. Structured terms use AND semantics across phrases/keywords,
 		// while each term may match title, description, attribution, tags,
@@ -461,8 +464,8 @@ class Free_Library_Item_Read_Service {
 			$authors_table,
 			$rel_table,
 			$terms_table,
-			$items_table,
-			$with_document_file
+			$whole,
+			$whole_alias
 		) {
 			$selected_fields = array();
 			if ( 'all' === $search_in || 'title' === $search_in ) {
@@ -477,10 +480,10 @@ class Free_Library_Item_Read_Service {
 					'placeholders' => 1,
 				);
 			}
-			// The feed names a part "Whole: part". A hidden whole must not be found out this way.
-			if ( $with_document_file && 'LIKE' === $operator && in_array( $search_in, array( 'all', 'title' ), true ) ) {
+			// The feed names a part "Whole: part".
+			if ( null !== $whole && 'LIKE' === $operator && in_array( $search_in, array( 'all', 'title' ), true ) ) {
 				$selected_fields[] = array(
-					'sql'          => "EXISTS (SELECT 1 FROM {$items_table} p_search WHERE p_search.id = i.parent_id AND p_search.status = 'publish' AND p_search.is_unlisted = 0 AND p_search.visibility = 'public' AND p_search.title LIKE %s)",
+					'sql'          => "{$whole_alias}.title LIKE %s",
 					'placeholders' => 1,
 				);
 			}
@@ -684,9 +687,21 @@ class Free_Library_Item_Read_Service {
 			}
 		}
 
-		$type_visibility = $catalogue_scope->append_type_visibility( $sql, $where, $has_type_filter );
+		// Of the parts whose type the catalogue hides, the feed lists those that
+		// stand in for a whole without a file of its own: a periodical's issues.
+		$stand_in        = null === $whole ? null : $this->document_file_predicate( $whole_alias );
+		$type_visibility = $catalogue_scope->append_type_visibility(
+			$sql,
+			$where,
+			$has_type_filter,
+			null === $stand_in ? null : array(
+				'sql'          => "({$whole_alias}.id IS NOT NULL AND NOT {$stand_in['sql']})",
+				'query_params' => $stand_in['query_params'],
+			)
+		);
 		$sql             = $type_visibility['sql'];
 		$where           = $type_visibility['where'];
+		array_push( $query_params, ...$type_visibility['query_params'] );
 
 		// Tag filter.
 		if ( ! empty( $params['tags'] ) ) {
@@ -753,13 +768,13 @@ class Free_Library_Item_Read_Service {
 			// A topic of the feed, by ID: a slug that sanitising changes would
 			// drop the category filter altogether. A part has the topics of its whole too.
 			if ( ! empty( $params['topic_id'] ) ) {
-				$where[] = "(EXISTS (SELECT 1 FROM {$rel_table} tr_topic WHERE tr_topic.item_id = i.id AND tr_topic.term_id = %d)"
-					. " OR EXISTS (SELECT 1 FROM {$rel_table} tr_topic WHERE tr_topic.item_id = i.parent_id AND tr_topic.term_id = %d))";
-				array_push( $query_params, (int) $params['topic_id'], (int) $params['topic_id'] );
+				$of_whole = null === $whole ? '' : " OR EXISTS (SELECT 1 FROM {$rel_table} tr_whole_topic WHERE tr_whole_topic.item_id = {$whole_alias}.id AND tr_whole_topic.term_id = %d)";
+				$where[]  = "(EXISTS (SELECT 1 FROM {$rel_table} tr_topic WHERE tr_topic.item_id = i.id AND tr_topic.term_id = %d){$of_whole})";
+				array_push( $query_params, ...array_fill( 0, '' === $of_whole ? 1 : 2, (int) $params['topic_id'] ) );
 			}
-			if ( ! empty( $params['parts_of'] ) ) {
-				$where[] = 'i.parent_id IN (' . implode( ',', array_fill( 0, count( $params['parts_of'] ), '%d' ) ) . ')';
-				array_push( $query_params, ...$params['parts_of'] );
+			if ( null !== $stand_in && ! empty( $params['parts_of'] ) ) {
+				$where[] = "{$whole_alias}.id IN (" . implode( ',', array_fill( 0, count( $params['parts_of'] ), '%d' ) ) . ") AND NOT {$stand_in['sql']}";
+				array_push( $query_params, ...$params['parts_of'], ...$stand_in['query_params'] );
 			}
 		}
 
@@ -780,14 +795,13 @@ class Free_Library_Item_Read_Service {
 	 * The condition that an item has a document file of its own.
 	 *
 	 * @param string $item_alias Item-table alias.
-	 * @param string $negation   'NOT ' for the opposite.
 	 * @return array{sql:string,query_params:array<int,mixed>}
 	 */
-	private function document_file_predicate( string $item_alias, string $negation = '' ): array {
+	private function document_file_predicate( string $item_alias ): array {
 		$versions = Free_Library_Database::instance()->get_table_name( 'item_versions' );
 		$format   = Free_Library_Document_Files::sql_format_predicate( 'fv' );
 		return array(
-			'sql'          => "{$negation}EXISTS (
+			'sql'          => "EXISTS (
                 SELECT 1 FROM {$versions} fv
                 WHERE fv.item_id = {$item_alias}.id
                   AND fv.version_role IN ('" . implode( "','", Free_Library_Document_Files::ROLES ) . "')
@@ -842,17 +856,21 @@ class Free_Library_Item_Read_Service {
 
 	/**
 	 * What to list for works chosen one by one: a work itself, or its parts in
-	 * their order when it is not listed because the files belong to them.
+	 * their order where it has no file and they do.
 	 *
-	 * @param list<int> $chosen Item IDs.
-	 * @return array{listed:list<int>,parts:array<int,list<int>>}|WP_Error The chosen works that are listed, newest first, and for the others their parts by whole.
+	 * @param list<int> $chosen Item IDs, in the order to keep.
+	 * @return array<int,list<int>>|WP_Error By chosen ID; one with nothing to list is left out.
 	 */
 	public function get_document_file_choice( array $chosen ): array|WP_Error {
+		$chosen = array_values( array_unique( $chosen ) );
 		$listed = $chosen ? $this->get_document_file_ids( array( 'include' => $chosen ) ) : array();
 		if ( is_wp_error( $listed ) ) {
 			return $listed;
 		}
-		$parts  = array();
+		$choice = array();
+		foreach ( $listed as $id ) {
+			$choice[ $id ] = array( $id );
+		}
 		$others = array_values( array_diff( $chosen, $listed ) );
 		$rows   = $others
 			? $this->document_file_rows( array( 'parts_of' => $others ), 'SELECT DISTINCT i.id, i.parent_id, i.menu_order', '', ' ORDER BY i.menu_order ASC, i.id ASC' )
@@ -861,12 +879,9 @@ class Free_Library_Item_Read_Service {
 			return $rows;
 		}
 		foreach ( $rows as $row ) {
-			$parts[ (int) $row->parent_id ][] = (int) $row->id;
+			$choice[ (int) $row->parent_id ][] = (int) $row->id;
 		}
-		return array(
-			'listed' => $listed,
-			'parts'  => $parts,
-		);
+		return array_intersect_key( array_replace( array_fill_keys( $chosen, array() ), $choice ), $choice );
 	}
 
 	/**
@@ -903,8 +918,8 @@ class Free_Library_Item_Read_Service {
 	public function get_document_file_term_ids(): array|WP_Error {
 		$rel = Free_Library_Database::instance()->get_table_name( 'term_relationships' );
 		$ids = array();
-		foreach ( array( 'i.id', 'i.parent_id' ) as $item ) {
-			$rows = $this->document_file_rows( array(), 'SELECT DISTINCT tr_list.term_id', " INNER JOIN {$rel} tr_list ON tr_list.item_id = {$item}" );
+		foreach ( array( 'i', Free_Library_Catalogue_Discovery_Scope::WHOLE_ALIAS ) as $item ) {
+			$rows = $this->document_file_rows( array(), 'SELECT DISTINCT tr_list.term_id', " INNER JOIN {$rel} tr_list ON tr_list.item_id = {$item}.id" );
 			if ( is_wp_error( $rows ) ) {
 				return $rows;
 			}
@@ -1297,14 +1312,9 @@ class Free_Library_Item_Read_Service {
 
 		$count_total = ! array_key_exists( 'count_total', $params ) || rest_sanitize_boolean( $params['count_total'] );
 		if ( $count_total ) {
-			// Count joins are copied from the SELECT before WHERE; ORDER/LIMIT
+			// Tables and joins are those of the SELECT; ORDER/LIMIT
 			// never enter this statement and therefore cannot skew totals.
-			$where_position     = strpos( $sql, ' WHERE ' );
-			$join_position      = strpos( $sql, ' JOIN ' );
-			$count_joins        = false !== $join_position && false !== $where_position && $join_position < $where_position
-				? substr( $sql, $join_position, $where_position - $join_position )
-				: '';
-			$count_sql          = "SELECT COUNT(DISTINCT i.id) FROM {$items_table} i{$count_joins}";
+			$count_sql          = 'SELECT COUNT(DISTINCT i.id)' . substr( $query['sql'], strlen( 'SELECT DISTINCT i.*' ) );
 			$count_sql         .= ' WHERE ' . implode( ' AND ', $where );
 			$count_query_params = array_slice( $query_params, 0, -2 );
 			if ( empty( $count_query_params ) ) {

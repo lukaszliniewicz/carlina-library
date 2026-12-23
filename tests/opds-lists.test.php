@@ -204,7 +204,7 @@ $GLOBALS['opds']['works'][]               = opds_work( 53, 'Chapter', array(), a
 $GLOBALS['opds']['collections'][3]->holds = array( 50, 1, 2 );
 $saved                                    = $GLOBALS['opds']['saved'];
 $GLOBALS['opds']['saved'][2]              = array( 1, 50, 2, 52 );
-opds_assert( array( 'Beta', 'Alpha', 'Issue 1', 'Issue 2' ) === opds_titles( 'collections/4' ), 'a periodical in a collection stands for its issues, a work with a file for itself' );
+opds_assert( array( 'Issue 1', 'Issue 2', 'Beta', 'Alpha' ) === opds_titles( 'collections/4' ), 'a periodical in a collection stands for its issues, a work with a file for itself' );
 opds_assert( array( 'Issue 2', 'Beta', 'Issue 1', 'Alpha' ) === opds_titles( 'shelf' ), 'a saved one too, and no issue twice' );
 $GLOBALS['opds']['works']                 = $works;
 $GLOBALS['opds']['collections'][3]->holds = array( 1, 2, 5 );

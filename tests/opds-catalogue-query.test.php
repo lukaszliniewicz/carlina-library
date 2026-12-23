@@ -121,18 +121,15 @@ $service->get_document_file_items(
 );
 $titled = implode( "\n", $GLOBALS['wpdb']->queries );
 opds_query_assert( str_contains( $titled, "CONCAT(p_shown.title, ': ', i.title)" ) && str_contains( $titled, 'ORDER BY shown_title ASC, i.id ASC' ), 'a part is sorted as "Whole: part"' );
-opds_query_assert( 1 === preg_match( '/SELECT COUNT\(DISTINCT i\.id\) FROM wp_free_library_items i JOIN .+ WHERE /s', $titled ) && ! preg_match( '/SELECT COUNT[^\n]*p_shown/', $titled ), 'the count keeps the joins and leaves the title out' );
+opds_query_assert( 1 === preg_match( '/SELECT COUNT\(DISTINCT i\.id\) FROM wp_free_library_items i LEFT JOIN wp_free_library_items p_author_parent ON .+ INNER JOIN .+ WHERE /s', $titled ) && ! preg_match( '/SELECT COUNT[^\n]*p_shown/', $titled ), 'the count keeps the joins and leaves the title out' );
 $GLOBALS['wpdb'] = new Item_Read_Policy_DB();
 $service->get_items(
 	array(
 		'orderby'          => 'title',
-		'attributed_works'   => '1',
-		'hidden_parts_where' => array(
-			'sql'          => '1 = 1',
-			'query_params' => array(),
-		),
-		'topic_id'           => '3',
-		'parts_of'           => array( 1 ),
+		'attributed_works' => '1',
+		'with_whole'       => '1',
+		'topic_id'         => '3',
+		'parts_of'         => array( 1 ),
 	)
 );
 $public_sql = implode( "\n", $GLOBALS['wpdb']->queries );
@@ -151,27 +148,28 @@ foreach ( array( $authors, $count, $terms, $whole_terms, $chosen, $topic ) as $q
 opds_query_assert( str_starts_with( $authors, 'SELECT DISTINCT a_list.id, a_list.name FROM' ) && str_contains( $authors, 'p_author_parent' ) && str_ends_with( $authors, 'ORDER BY a_list.name ASC, a_list.id ASC LIMIT 30 OFFSET 30' ), 'authors by name, paged, as their pages attribute works' );
 opds_query_assert( str_starts_with( $count, 'SELECT COUNT(DISTINCT a_list.id) AS total FROM' ), 'authors are counted over the same works' );
 opds_query_assert( str_starts_with( $terms, 'SELECT DISTINCT tr_list.term_id FROM' ) && str_contains( $terms, 'show_in_catalogue = 1' ), 'topics come from catalogued works' );
-opds_query_assert( str_contains( $terms, 'tr_list.item_id = i.id' ) && str_contains( $whole_terms, 'tr_list.item_id = i.parent_id' ), 'and from the wholes of listed parts' );
-opds_query_assert( str_contains( $topic, 'tr_topic.item_id = i.id AND tr_topic.term_id = 3' ) && str_contains( $topic, 'tr_topic.item_id = i.parent_id AND tr_topic.term_id = 3' ) && str_ends_with( $topic, 'LIMIT 1' ), 'a topic is chosen by ID, for parts by their whole too' );
+opds_query_assert( str_contains( $terms, 'tr_list.item_id = i.id' ) && str_contains( $whole_terms, 'tr_list.item_id = p_author_parent.id' ), 'and from the wholes of listed parts' );
+opds_query_assert( str_contains( $topic, 'tr_topic.item_id = i.id AND tr_topic.term_id = 3' ) && str_contains( $topic, 'tr_whole_topic.item_id = p_author_parent.id AND tr_whole_topic.term_id = 3' ) && str_ends_with( $topic, 'LIMIT 1' ), 'a topic is chosen by ID, for parts by their whole too' );
 
-// A part of a type the catalogue hides, such as an issue of a periodical, is listed for a visible whole without a file.
-$whole = '/i\.parent_id > 0\s+AND EXISTS.+t_author_child\.is_subsidiary = 1.+p_author_parent\.status = \'publish\'.+p_author_parent\.is_unlisted = 0.+p_author_parent\.visibility = \'public\'.+t_author_parent\.show_in_catalogue = 1.+NOT EXISTS \(\s+SELECT 1 FROM wp_free_library_item_versions fv\s+WHERE fv\.item_id = p_author_parent\.id/s';
+// The whole of a part counts only if this person would find it in the catalogue.
+$whole = '/ LEFT JOIN wp_free_library_items p_author_parent ON p_author_parent\.id = i\.parent_id AND p_author_parent\.parent_id = 0 AND p_author_parent\.status = \'publish\''
+	. ' AND p_author_parent\.is_unlisted = 0 AND \(p_author_parent\.visibility = \'public\'\) AND COALESCE\(p_author_parent\.access_level, \'\'\) IN .+t_author_parent\.show_in_catalogue = 1/s';
+// A part of a type the catalogue hides, such as an issue of a periodical, is listed where such a whole has no file.
+$issues = '/ OR \(p_author_parent\.id IS NOT NULL AND NOT EXISTS \(\s+SELECT 1 FROM wp_free_library_item_versions fv\s+WHERE fv\.item_id = p_author_parent\.id/';
 foreach ( array( $terms, $whole_terms, $topic ) as $query ) {
-	opds_query_assert( 1 === preg_match( $whole, $query ) && str_contains( $query, 't_shown_part.show_in_catalogue = 1' ), 'issues are listed through their periodical' );
+	opds_query_assert( 1 === preg_match( $whole, $query ) && 1 === preg_match( $issues, $query ), 'issues are listed through their periodical' );
 }
 opds_query_assert( ! str_contains( $authors, 'fv.item_id = p_author_parent.id' ) && ! str_contains( $chosen, 'p_author_parent' ), 'an author keeps every part, and a chosen work needs no whole' );
 $GLOBALS['wpdb'] = new Item_Read_Policy_DB();
-$service->get_document_file_items(
-	array( 'search_terms' => 'peace' )
-);
-opds_query_assert( str_contains( opds_query_catalogue_sql(), "p_search.is_unlisted = 0 AND p_search.visibility = 'public' AND p_search.title LIKE '%peace%'" ), 'a part is found by the title of a public whole' );
+$service->get_document_file_items( array( 'search_terms' => 'peace' ) );
+opds_query_assert( str_contains( opds_query_catalogue_sql(), " OR p_author_parent.title LIKE '%peace%' OR " ), 'a part is found by the title of its whole' );
 $GLOBALS['wpdb'] = new Item_Read_Policy_DB();
 $service->get_items( array( 'search_terms' => 'peace' ) );
-opds_query_assert( str_contains( opds_query_catalogue_sql(), "LIKE '%peace%'" ) && ! str_contains( opds_query_catalogue_sql(), 'p_search' ), 'the website searches as before' );
+opds_query_assert( str_contains( opds_query_catalogue_sql(), "LIKE '%peace%'" ) && ! str_contains( opds_query_catalogue_sql(), 'p_author_parent' ), 'the website searches as before' );
 $GLOBALS['wpdb'] = new Item_Read_Policy_DB();
 $service->get_document_file_choice( array( 7, 8 ) );
 $choice = array_values( array_filter( $GLOBALS['wpdb']->queries, static fn( $query ) => str_contains( $query, 'item_versions fv' ) && ! str_starts_with( $query, 'SELECT DISTINCT i.id, i.lms_mode' ) ) );
-opds_query_assert( 2 === count( $choice ) && str_contains( $choice[1], 'i.parent_id IN (7,8)' ) && 1 === preg_match( $whole, $choice[1] ) && str_ends_with( $choice[1], 'ORDER BY i.menu_order ASC, i.id ASC' ), 'chosen works without a file are looked up by their parts' );
+opds_query_assert( 2 === count( $choice ) && str_contains( $choice[0], 'i.id IN (7,8)' ) && 1 === preg_match( '/p_author_parent\.id IN \(7,8\) AND NOT EXISTS \(\s+SELECT 1 FROM wp_free_library_item_versions fv\s+WHERE fv\.item_id = p_author_parent\.id/', $choice[1] ) && str_ends_with( $choice[1], 'ORDER BY i.menu_order ASC, i.id ASC' ), 'chosen works without a file are looked up by their parts' );
 
 $formats = array(
 	array( 'pdf', 'a.pdf', 'pdf' ),
