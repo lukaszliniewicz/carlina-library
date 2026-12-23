@@ -32,6 +32,10 @@ final class Free_Library_OPDS {
 		if ( '' === $slug || ! is_object( $wp ) || Free_Library_Router::opds_rule( $slug ) !== ( $wp->matched_rule ?? '' ) ) {
 			return;
 		}
+		// A page cache keyed by the address alone would hand one person's feed to another.
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true );
+		}
 		$base = trailingslashit( (string) get_permalink( $page_id ) ) . 'opds/';
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only feed; a reading app has no nonce to send.
 		$response = ( new self() )->respond(
