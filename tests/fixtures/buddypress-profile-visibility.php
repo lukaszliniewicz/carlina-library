@@ -14,6 +14,7 @@
  * - signed_in: ID of the signed-in user
  * - friends:   whether owner and viewer are friends
  * - moderator: whether the signed-in user may moderate
+ * - unreadable: whether reading the profile's fields fails
  * - displayed: ID of the member whose profile page is open, 0 elsewhere
  *
  * @package FreeLibrary
@@ -114,6 +115,9 @@ function bp_xprofile_get_groups( $args = array() ) {
 	$GLOBALS['bp_visibility_fixture']['group_reads'] = ( $GLOBALS['bp_visibility_fixture']['group_reads'] ?? 0 ) + 1;
 	$displayed = (int) ( ( $args['user_id'] ?? 0 ) ?: $GLOBALS['bp_visibility_fixture']['displayed'] );
 	$hidden    = $displayed ? array_map( 'intval', bp_xprofile_get_hidden_fields_for_user( $displayed ) ) : array();
+	if ( ! empty( $GLOBALS['bp_visibility_fixture']['unreadable'] ) ) {
+		return array();
+	}
 	$listed    = array_values( array_diff( array_keys( $GLOBALS['bp_visibility_fixture']['fields'] ), $hidden ) );
 	return array(
 		(object) array(

@@ -54,7 +54,7 @@ final class Free_Library_Creator_Presentation_Adapter {
 	 */
 	public static function profile_field_is_visible( $user_id, $field_name ) {
 		$owner_id   = (int) $user_id;
-		$field_name = is_string( $field_name ) ? $field_name : '';
+		$field_name = is_scalar( $field_name ) ? (string) $field_name : '';
 		$viewer_id  = (int) get_current_user_id();
 		try {
 			$visible = self::host_shows_profile_field( $owner_id, $field_name, $viewer_id );
@@ -113,7 +113,7 @@ final class Free_Library_Creator_Presentation_Adapter {
 	 * @return bool Whether the field may be shown.
 	 */
 	private static function host_shows_profile_field( $owner_id, $field_name, $viewer_id ) {
-		if ( $owner_id < 1 ) {
+		if ( $owner_id < 1 || '' === $field_name ) {
 			return false;
 		}
 
@@ -157,6 +157,7 @@ final class Free_Library_Creator_Presentation_Adapter {
 	 * the reader, so nothing counts as hidden while this looks for the field.
 	 *
 	 * @return int Field ID, or 0 when the site has no such field.
+	 * @throws RuntimeException When BuddyPress could not read its fields.
 	 */
 	private static function wordpress_biography_field_id() {
 		if ( null === self::$wordpress_biography_field_id ) {
@@ -172,15 +173,17 @@ final class Free_Library_Creator_Presentation_Adapter {
 				remove_filter( 'bp_xprofile_get_hidden_fields_for_user', '__return_empty_array', 99999 );
 			}
 
-			$field_id = 0;
+			$types = array();
 			foreach ( $groups as $group ) {
 				foreach ( $group->fields ?? array() as $field ) {
-					if ( 0 === $field_id && 'wp-biography' === $field->type ) {
-						$field_id = (int) $field->id;
-					}
+					$types[ (int) $field->id ] = $field->type;
 				}
 			}
-			self::$wordpress_biography_field_id = $field_id;
+			// Every profile has the member's name, so an empty list is a failed read.
+			if ( array() === $types ) {
+				throw new RuntimeException( 'BuddyPress returned no profile fields.' );
+			}
+			self::$wordpress_biography_field_id = (int) array_search( 'wp-biography', $types, true );
 		}
 
 		return self::$wordpress_biography_field_id;
