@@ -211,7 +211,7 @@ abstract class Free_Library_Source_Scan_Session_Enumerator implements Free_Libra
 			'cursor_schema_version'      => self::CURSOR_SCHEMA_VERSION,
 			'ordering'                   => 'bytewise-v1',
 			'max_page_entries'           => self::MAX_PAGE_SIZE,
-			'max_directory_entries'      => self::MAX_DIRECTORY_ENTRIES,
+			'max_directory_entries'      => static::MAX_DIRECTORY_ENTRIES,
 			'max_directory_visits'       => self::MAX_DIRECTORY_VISITS,
 			'max_cursor_frames'          => self::MAX_CURSOR_FRAMES,
 			'max_after_name_bytes'       => self::MAX_AFTER_NAME_BYTES,

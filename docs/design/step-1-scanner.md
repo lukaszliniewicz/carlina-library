@@ -72,7 +72,7 @@ Out of this step: writing to Nextcloud or S3, extracting archives, deleting orig
 | `source_objects`, identity by source and locator | built, unused | used unchanged; the provider file id is stored as an indexed attribute |
 | Scan sessions and entries | built, unused | used, with three changes (below) |
 | Local mount enumerator, allowlist | built, unused; roots injected at composition (ADR-0031) | used; roots read from `wp-config.php` at composition |
-| Ready-spool enumerator, find + SQLite producer | built (E1 helper) | needed for flat folders over 16,384 entries; E1 decides the default |
+| Ready-spool enumerator, find + SQLite producer | built (E1 helper) | not used: experiment E1 showed that a plain listing serves flat folders of 100,000 files; part of the disposition |
 | Source analyser | type and blinded hash only | extended with fingerprints and metadata extraction |
 | EPUB extractor | live (item editor) | reused inside analysis |
 | Durable job store and executor | built, no loop; four kinds | the one runner (E6): a loop, chained slices, three more kinds |
@@ -359,7 +359,7 @@ entities.
 10. **The disposition** of what step 1 does not use (the ADR-0048 stack, the private blob store, the review,
     application and retention journals): kept, set aside or removed; removal needs the maintainer's word.
 
-E1 runs alongside steps 4 to 6 and decides whether a compiled helper earns its place.
+E1 was measured in December 2026 and needs no compiled helper; its numbers are in the plan.
 
 ## Tests
 

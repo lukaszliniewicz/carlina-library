@@ -12086,7 +12086,7 @@
             "anchor": "Free_Library_Local_Mount_Scan_Enumerator",
             "traversal": "bounded_bytewise_depth_first_cursor_v2",
             "page_entries": "1_to_100",
-            "directory_entry_limit": 16384,
+            "directory_entry_limit": 131072,
             "directory_visit_limit": 32,
             "cursor_frame_limit": 64,
             "output": "transport_free_observations_and_non_reversible_findings",
