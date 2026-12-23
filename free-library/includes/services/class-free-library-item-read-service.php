@@ -641,7 +641,8 @@ class Free_Library_Item_Read_Service {
 				$alias   = 'tr' . $i;
 				$alias_t = 't' . $i;
 
-				$term_slugs = array_map( 'trim', explode( ',', sanitize_text_field( $params[ $tax_slug ] ) ) );
+				// Bound as values below. Text clean-up would strip a slug that is not in Latin letters, such as %d0%bc%d0%b8%d1%80.
+				$term_slugs = is_scalar( $params[ $tax_slug ] ) ? array_map( 'trim', explode( ',', (string) $params[ $tax_slug ] ) ) : array();
 				$term_slugs = array_filter( $term_slugs );
 				if ( empty( $term_slugs ) ) {
 					continue;
