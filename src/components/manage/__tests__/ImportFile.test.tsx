@@ -169,6 +169,16 @@ afterEach(async () => {
     host.remove();
 });
 
+test('a choice that could not be tried is taken back', async () => {
+    await show();
+    await press('Import a list of books');
+    await choose();
+    mockAnswer = () => ({ status: 503, data: { code: 'source_busy', message: 'Try again.' } });
+    await set('#fl-import-column-1', 'authors');
+    expect(host.textContent).toContain('Try again.');
+    expect(host.querySelector<HTMLSelectElement>('#fl-import-column-1')!.value).toBe('nothing');
+});
+
 test('columns of no use are folded away, and stay where they are when one is corrected', async () => {
     const more = ['Rating', 'Shelf', 'Read', 'Condition'].map((heading) => ({
         heading,

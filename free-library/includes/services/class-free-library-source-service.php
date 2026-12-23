@@ -1300,9 +1300,10 @@ final class Free_Library_Source_Service {
 	 *
 	 * @param array<string,mixed>      $source        Redacted source descriptor.
 	 * @param array<string,mixed>|null $configuration Source configuration, or null when unreadable.
+	 * @param bool                     $again         Whether this is the second look.
 	 * @return array<string,mixed> `source`.
 	 */
-	private function import_entry( array $source, ?array $configuration ): array {
+	private function import_entry( array $source, ?array $configuration, bool $again = false ): array {
 		$source_id = (string) $source['source_id'];
 		$proposed  = $this->proposal_counts( $source_id );
 		if ( 'ok' !== $proposed['state'] ) {
@@ -1323,7 +1324,10 @@ final class Free_Library_Source_Service {
 					return self::error( 'jobs_unreadable' );
 				}
 				// The last job may have ended between the two reads: only what is still missing then has stopped.
-				$read = $running ? $read : (int) $store->read_count( $source_id );
+				$read = $running ? $read : $store->read_count( $source_id );
+				if ( null === $read ) {
+					return self::error( 'proposals_unreadable' );
+				}
 				if ( $running ) {
 					$activity = self::doing( 'importing', $read );
 				} elseif ( $read < $configuration['records'] ) {
@@ -1348,6 +1352,10 @@ final class Free_Library_Source_Service {
 			// Without a scan there is nothing that was never scanned: the drafts wait for their job.
 			if ( 'never_scanned' === $activity['state'] ) {
 				$activity = self::doing( 'failed', null, 'stalled' );
+			}
+			// As for a scanned source: only what is still so a second time has stalled.
+			if ( 'stalled' === $activity['reason'] && ! $again ) {
+				return $this->import_entry( $source, $configuration, true );
 			}
 		}
 		return self::ok(

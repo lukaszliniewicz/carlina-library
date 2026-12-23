@@ -317,6 +317,23 @@ file_put_contents( $root . '/imports/' . $upload, "\x00\x01\x02\x00\x00" );
 check( 'fail' === $job()['outcome'], 'an unreadable file fails the job' );
 $source = $broken;
 
+// Asked again after it was read, an upload is still answered with its source.
+$db->db->exec( 'DELETE FROM wp_free_library_source_proposals' );
+$registry->fake->sources = array();
+$upload = $service->upload( 1, $file( books( 2 ) ) )['reading']['upload'];
+$source = $service->create( 1, $upload, 'Twice', $choices )['source_id'];
+$row();
+check( 'complete' === $job()['outcome'] && null === $uploads->note( $upload ), 'read, and its file is gone' );
+check( $source === $service->create( 1, $upload, 'Twice', $choices )['source_id'] && 1 === count( $registry->fake->sources ), 'no second source is made' );
+// The note that says so may be missing: the source decides.
+$registry->fake->sources = array();
+$upload = $service->upload( 1, $file( books( 2 ) ) )['reading']['upload'];
+$note   = $uploads->note( $upload );
+$service->create( 1, $upload, 'Unmarked', $choices );
+file_put_contents( $root . '/imports/' . $upload . '.json', json_encode( $note ) );
+check( 'ok' === $service->delete_upload( 1, $upload )['state'] && null !== $uploads->bytes( $upload ), 'the file of a source is not deleted as an upload' );
+$source = $broken;
+
 // The lock of the site itself, which every other test here replaces.
 $wpdb = new class() {
 	public string $prefix = 'wp_';

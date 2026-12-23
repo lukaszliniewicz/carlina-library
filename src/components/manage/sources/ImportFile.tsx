@@ -64,11 +64,13 @@ interface Props {
 
 export function ImportFile({ client, onCancel, onImported }: Props) {
     const [reading, setReading] = useState<Reading | null>(null);
-    const [busy, setBusy] = useState<'file' | 'again' | 'import' | null>(null);
+    const [busy, setBusy] = useState<'file' | 'columns' | 'again' | 'import' | null>(null);
     const [error, setError] = useState('');
     const [label, setLabel] = useState('');
     const heading = useRef<HTMLHeadingElement>(null);
     const latest = useRef(0);
+    /** What the works on the screen were read with. */
+    const confirmed = useRef<Reading | null>(null);
     const upload = reading?.upload;
 
     useEffect(() => heading.current?.focus(), [upload]);
@@ -79,23 +81,27 @@ export function ImportFile({ client, onCancel, onImported }: Props) {
         [],
     );
 
-    const read = async (kind: 'file' | 'again', ask: () => Promise<Reading>) => {
+    const read = async (kind: 'file' | 'columns' | 'again', ask: () => Promise<Reading>) => {
         const turn = ++latest.current;
         setBusy(kind);
         setError('');
         try {
             const next = await ask();
             if (turn !== latest.current) return;
+            confirmed.current = next;
             setReading(next);
             if (kind === 'file') setLabel(nameOf(next.name));
         } catch (reason) {
-            if (turn === latest.current) setError(errorSentence(reason));
+            if (turn !== latest.current) return;
+            // A choice that could not be tried is taken back: nothing is sent that was not seen.
+            setReading(confirmed.current);
+            setError(errorSentence(reason));
         } finally {
             if (turn === latest.current) setBusy(null);
         }
     };
-    const again = (choices: ImportChoices) => {
-        if (reading) void read('again', () => client.readAgain(reading.upload, choices));
+    const again = (choices: ImportChoices, kind: 'columns' | 'again' = 'again') => {
+        if (reading) void read(kind, () => client.readAgain(reading.upload, choices));
     };
     const setField = (index: number, field: ImportField) => {
         if (!reading?.layout) return;
@@ -105,7 +111,7 @@ export function ImportFile({ client, onCancel, onImported }: Props) {
         const changed = { ...reading, layout: { ...reading.layout, columns } };
         // The choice shows at once; the works follow when the file has been read again.
         setReading(changed);
-        again(choicesOf(changed));
+        again(choicesOf(changed), 'columns');
     };
     const leave = () => {
         // Forgotten after a day in any case.
@@ -184,6 +190,7 @@ export function ImportFile({ client, onCancel, onImported }: Props) {
         );
 
     const { layout, before, records, left_out: leftOut, examples } = reading;
+    const isReadingAgain = busy === 'columns' || busy === 'again';
     const personal = layout?.columns.some(({ field }) => field === 'personal');
     return (
         <section aria-labelledby="fl-import">
@@ -244,7 +251,7 @@ export function ImportFile({ client, onCancel, onImported }: Props) {
                         <ImportColumns
                             key={`${upload} ${layout.delimiter} ${layout.has_heading}`}
                             columns={layout.columns}
-                            disabled={busy === 'import'}
+                            disabled={busy === 'again' || busy === 'import'}
                             onChange={setField}
                         />
                     </div>
@@ -255,8 +262,8 @@ export function ImportFile({ client, onCancel, onImported }: Props) {
                         {__('The first works will look like this', 'free-library')}
                     </h3>
                     <ul
-                        aria-busy={busy === 'again'}
-                        className={`m-0 mt-3 list-none divide-y divide-fl-border-border border-y p-0 fl-border-border ${busy === 'again' ? 'opacity-60' : ''}`}
+                        aria-busy={isReadingAgain}
+                        className={`m-0 mt-3 list-none divide-y divide-fl-border-border border-y p-0 fl-border-border ${isReadingAgain ? 'opacity-60' : ''}`}
                     >
                         {examples.map((work, index) => (
                             <Example key={`${index} ${work.title}`} work={work} />
