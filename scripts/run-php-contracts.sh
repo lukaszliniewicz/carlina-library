@@ -261,6 +261,8 @@ php_tests=(
   tests/item-read-enrichment-failure-regression.php
   tests/item-read-recursive-media-projection-regression.php
   tests/item-read-source-locator.test.php
+  tests/opds-catalogue-query.test.php
+  tests/opds-feed.test.php
   tests/item-read-editable-canonical-media-regression.php
   tests/item-read-content-policy-boundary-regression.php
   tests/item-cover-policy-boundary-regression.php

@@ -423,6 +423,7 @@ final class Free_Library_Catalogue_Discovery_Scope {
 			$state->query_params[] = (int) $params['parent_id'];
 		} elseif (
 			empty( $params['include'] )
+			&& empty( $params['include_parts'] )
 			&& ! $has_search
 			&& empty( $params['type'] )
 			&& empty( $params['author'] )

@@ -81,6 +81,14 @@ class Free_Library_REST_Downloads_Controller {
 	protected $download_head = false;
 
 	/**
+	 * Whether a reading app is being served: the browser session does not count,
+	 * and an encrypted file is sent whole.
+	 *
+	 * @var bool
+	 */
+	protected $reading_app = false;
+
+	/**
 	 * Initialize the current REST namespace.
 	 */
 	public function __construct() {
@@ -94,6 +102,23 @@ class Free_Library_REST_Downloads_Controller {
 	 * @return WP_Error Delivery refusal; successful streaming or redirect exits.
 	 */
 	public function download_encrypted_file( $request ) {
+		return $this->deliver_file_download( $request );
+	}
+
+	/**
+	 * Check and deliver one file for a reading app, as the current user.
+	 *
+	 * The person is the one the app's password named (nobody, for the public
+	 * feed), so a session cookie sent along changes nothing.
+	 *
+	 * @param WP_REST_Request $request Download request with `type` and `id`.
+	 * @return WP_Error Delivery refusal; successful streaming exits.
+	 */
+	public function deliver_to_reading_app( $request ) {
+		$this->reading_app = true;
+		if ( ! $this->check_download_permissions( $request ) ) {
+			return new WP_Error( 'download_forbidden', __( 'You may not download this file.', 'free-library' ), array( 'status' => 403 ) );
+		}
 		return $this->deliver_file_download( $request );
 	}
 
@@ -407,7 +432,8 @@ class Free_Library_REST_Downloads_Controller {
 	 * @return WP_Error|null Range refusal or no error for supported requests.
 	 */
 	private function encrypted_download_range_error() {
-		if ( isset( $_SERVER['HTTP_RANGE'] ) || $this->download_head ) {
+		// Reading apps cannot be told to ask again without a range, so theirs is ignored.
+		if ( ! $this->reading_app && ( isset( $_SERVER['HTTP_RANGE'] ) || $this->download_head ) ) {
 			return new WP_Error( 'encrypted_range_unsupported', __( 'Encrypted files cannot be streamed by byte range.', 'free-library' ), array( 'status' => 415 ) );
 		}
 
@@ -1144,7 +1170,8 @@ class Free_Library_REST_Downloads_Controller {
 	 * @return int|null The member's user ID, or null.
 	 */
 	private function browser_session_principal( $request ): ?int {
-		if ( 0 !== get_current_user_id()
+		if ( $this->reading_app
+			|| 0 !== get_current_user_id()
 			|| ! function_exists( 'wp_validate_auth_cookie' )
 			|| ! in_array( strtoupper( (string) $request->get_method() ), array( 'GET', 'HEAD' ), true ) ) {
 			return null;

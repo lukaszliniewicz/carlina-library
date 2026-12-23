@@ -1812,6 +1812,19 @@
         }
       },
       {
+        "type": "action",
+        "hook": "parse_request",
+        "target": null,
+        "callback": "Free_Library_OPDS::parse_request",
+        "priority": 10,
+        "accepted_args": 1,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/services/class-free-library-opds.php",
+          "anchor": "Free_Library_OPDS::register_hooks"
+        }
+      },
+      {
         "type": "filter",
         "hook": "iarf_site_text_groups",
         "target": null,
@@ -4207,7 +4220,8 @@
       "recommendations",
       "manage",
       "my-library",
-      "prefixed-item"
+      "prefixed-item",
+      "opds"
     ]
   },
   "rest": {
@@ -14432,6 +14446,7 @@
           "stored<current: Migration::run with preserve_existing default and failure return",
           "stored<1.7.178: reader contents-depth retirement and failure return",
           "stored<1.7.13: needs_flush=true",
+          "stored<1.7.188: needs_flush=true",
           "write version=current"
         ],
         "reads": {

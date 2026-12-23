@@ -360,7 +360,7 @@ class Free_Library_Item_Read_Service {
 	 * @param bool                   $strict_external_authority Whether an LMS candidate-read failure invalidates the scope.
 	 * @return array{sql:string,where:array<int,string>,query_params:array<int,mixed>,catalogue_scope:Free_Library_Catalogue_Discovery_Scope,variant_enabled:bool|null} Query fragments, request-local scope and optional observed variant state.
 	 */
-	private function build_catalogue_query( $params, $strict_external_authority = false ) {
+	private function build_catalogue_query( $params, $strict_external_authority = false, bool $with_document_file = false ) {
 		global $wpdb;
 		$db_manager            = Free_Library_Database::instance();
 		$items_table           = $db_manager->get_table_name( 'items' );
@@ -370,7 +370,11 @@ class Free_Library_Item_Read_Service {
 		$authors_table         = $db_manager->get_table_name( 'authors' );
 
 		$variant_enabled = null;
-		$catalogue_scope = Free_Library_Policy_Service::begin_catalogue_discovery( (array) $params );
+		$params          = (array) $params;
+		// Parts of larger works are listed when files are asked for, as the file
+		// belongs to the part. Always overwritten, so no request can set it.
+		$params['include_parts'] = $with_document_file;
+		$catalogue_scope         = Free_Library_Policy_Service::begin_catalogue_discovery( $params );
 		if ( ! $catalogue_scope->is_valid() ) {
 			return array(
 				'sql'             => "SELECT DISTINCT i.* FROM {$items_table} i",
@@ -724,6 +728,20 @@ class Free_Library_Item_Read_Service {
 			}
 		}
 
+		if ( $with_document_file ) {
+			$versions_table_for_files = $db_manager->get_table_name( 'item_versions' );
+			$format                   = Free_Library_Document_Files::sql_format_predicate( 'fv' );
+			$where[]                  = "EXISTS (
+                SELECT 1 FROM {$versions_table_for_files} fv
+                WHERE fv.item_id = i.id
+                  AND fv.version_role IN ('" . implode( "','", Free_Library_Document_Files::ROLES ) . "')
+                  AND fv.source_type IN ('" . implode( "','", Free_Library_Document_Files::SOURCE_TYPES ) . "')
+                  AND " . $format['sql'] . '
+                  AND ' . $this->ready_language_version_predicate_sql( 'fv' ) . '
+            )';
+			array_push( $query_params, ...$format['query_params'] );
+		}
+
 		$authority_predicates = $catalogue_scope->apply_external_authority( $sql, $where, $query_params, $strict_external_authority );
 		$where                = $authority_predicates['where'];
 		$query_params         = $authority_predicates['query_params'];
@@ -745,6 +763,18 @@ class Free_Library_Item_Read_Service {
 	 */
 	public function get_items( $params ) {
 		return $this->catalogue_items( $params, false );
+	}
+
+	/**
+	 * Read the catalogue's works that have a document file, parts of larger works included.
+	 *
+	 * For the reading-app feed. No request parameter selects this filter.
+	 *
+	 * @param array<string,mixed> $params Catalogue filters, order and pagination.
+	 * @return array<string,mixed>|WP_Error As get_items(), with `rows`: the stored item rows keyed by ID.
+	 */
+	public function get_document_file_items( array $params ) {
+		return $this->catalogue_items( $params, false, true );
 	}
 
 	/**
@@ -960,9 +990,10 @@ class Free_Library_Item_Read_Service {
 	 *
 	 * @param mixed $params Raw catalogue parameters, cast to an open parameter array here.
 	 * @param bool  $search_projection Whether to return the bounded search metadata projection.
+	 * @param bool  $with_document_file Whether to keep only works with a document file, and return their stored rows.
 	 * @return array{data:list<array<string,mixed>>,total:int,pages:int,_lms_authority:mixed}|WP_Error Catalogue projections and counts, or a validation/availability error.
 	 */
-	private function catalogue_items( $params, $search_projection ) {
+	private function catalogue_items( $params, $search_projection, bool $with_document_file = false ) {
 		global $wpdb;
 		$db_manager  = Free_Library_Database::instance();
 		$items_table = $db_manager->get_table_name( 'items' );
@@ -980,7 +1011,7 @@ class Free_Library_Item_Read_Service {
 		$page            = isset( $params['page'] ) ? intval( $params['page'] ) : 1;
 		$page            = max( 1, $page );
 		$offset          = ( $page - 1 ) * $per_page;
-		$query           = $this->build_catalogue_query( $params, (bool) $search_projection );
+		$query           = $this->build_catalogue_query( $params, (bool) $search_projection, $with_document_file );
 		$catalogue_scope = $query['catalogue_scope'];
 		if ( ! $catalogue_scope->is_valid() ) {
 			return $this->catalogue_unavailable();
@@ -1116,12 +1147,16 @@ class Free_Library_Item_Read_Service {
 			$total_items = count( $data );
 		}
 
-		return array(
+		$result = array(
 			'data'           => $data,
 			'total'          => (int) $total_items,
 			'pages'          => (int) ceil( $total_items / $per_page ),
 			'_lms_authority' => $catalogue_scope->authority_metadata(),
 		);
+		if ( $with_document_file ) {
+			$result['rows'] = array_column( $items, null, 'id' );
+		}
+		return $result;
 	}
 
 	/**
