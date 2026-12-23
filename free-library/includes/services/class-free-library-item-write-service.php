@@ -2453,10 +2453,10 @@ class Free_Library_Item_Write_Service {
 		// Tags.
 		if ( isset( $item_data_raw['tags'] ) ) {
 			$tags         = is_array( $item_data_raw['tags'] ) ? $item_data_raw['tags'] : explode( ',', $item_data_raw['tags'] );
-			$data['tags'] = implode( ', ', array_filter( array_map( 'trim', array_map( 'sanitize_text_field', $tags ) ) ) );
+			$data['tags'] = implode( ', ', array_filter( array_map( 'trim', array_map( 'sanitize_text_field', $tags ) ), 'strlen' ) );
 		} elseif ( isset( $item_data_raw['item_tags'] ) ) {
 			$tags         = explode( ',', $item_data_raw['item_tags'] );
-			$data['tags'] = implode( ', ', array_filter( array_map( 'trim', array_map( 'sanitize_text_field', $tags ) ) ) );
+			$data['tags'] = implode( ', ', array_filter( array_map( 'trim', array_map( 'sanitize_text_field', $tags ) ), 'strlen' ) );
 		}
 
 		if ( $is_staged_thumbnail_path ) {

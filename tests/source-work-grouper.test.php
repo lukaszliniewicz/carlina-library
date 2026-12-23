@@ -418,6 +418,14 @@ $work = grouper_group(
 grouper_assert_same( array( array( array( 'name' => 'Ann Author' ) ), array( array( 'name' => 'Ann Author', 'role' => 'editor' ) ) ), array( $work['fields']['authors'], $work['fields']['contributors'] ), 'The first source that has any; an author who also edits stays both.' );
 $work = grouper_group( array( grouper_file( 'Winter Light - Eda Editor.pdf' ), grouper_file( 'metadata.opf', array( 'contributors' => $editor ) ) ) )[0];
 grouper_assert_same( array( 'Winter Light', false ), array( $work['fields']['title'], isset( $work['fields']['authors'] ) ), 'Nor is the editor an author because the file is named so.' );
+$work = grouper_group(
+	array(
+		grouper_file( 'a.pdf', array( 'authors' => array( array( 'name' => 'Tara Translator' ), array( 'name' => 'Ann Author' ) ) ) ),
+		grouper_file( 'a.epub', array( 'contributors' => array( array( 'name' => 'Tara Translator', 'role' => 'translator' ) ) ) ),
+		grouper_file( 'metadata.opf', array( 'title' => 'Essays', 'contributors' => $editor ) ),
+	)
+)[0];
+grouper_assert_same( array( array( array( 'name' => 'Ann Author' ) ), $editor ), array( $work['fields']['authors'], $work['fields']['contributors'] ), 'The contributors of every source without an author are remembered.' );
 
 // Scale.
 $files = array();
