@@ -293,9 +293,8 @@ counts the resulting proposals: new works, works the catalogue seems to have,
 new files for an item, and copies. `cancel` ends an open scan. A scan never
 changes the files and adds nothing to the catalogue.
 
-Once `CARLINA_LIBRARY_SOURCE_ROOTS` or `CARLINA_LIBRARY_SECRETS_KEY` (see below)
-is defined, Library Management has a Sources tab for the same work: an administrator creates the tables there and
-adds a folder, and whoever may manage sources can scan, stop, pause and resume.
+Library Management has a Sources tab for the same work, for whoever may manage
+sources: an administrator creates the tables there and adds a folder, and whoever may manage sources can scan, stop, pause and resume.
 There the works that a scan found are also reviewed: a person corrects them,
 skips them, puts files together, and adds works to the Library as drafts, one or
 all at once. A draft reads its files from the folder, is seen only by people who
@@ -322,6 +321,28 @@ turns it on there or with
 `wp --user=<account> free-library sources lookups <source-id> on`: the DOI or
 ISBN of a waiting work goes to `doi.org` or Open Library, and the answer fills
 what the file does not say. See [external services](docs/EXTERNAL_SERVICES.md).
+
+### Catalogue files (experimental)
+
+A list of books kept elsewhere (a CSV export of Calibre, Goodreads,
+LibraryThing, StoryGraph or a spreadsheet) can be imported on the Sources tab.
+It needs the import tables only; no folder or key in `wp-config.php`. An
+administrator uploads the file, sees what the Library makes of it (encoding,
+separator, heading row, what each column is, and the first works) and may
+correct that before importing. A spreadsheet has to be saved as CSV first. A
+file may be up to 10 MB, or what the server accepts if that is less, with up to
+20,000 works; records without a title are left out and counted. Ratings, notes,
+reading status and other personal columns are not read.
+
+The file is read in the background, in the same jobs as a scan, so it needs
+WP-Cron or `wp free-library jobs work`. Each work then waits for review like a
+scanned one, without a file: it can be corrected, skipped, added as a draft and
+taken back, but not ignored, attached to an item, merged or split. A work that
+the catalogue seems to have is shown as such, and nothing in the catalogue
+changes. An import of which no work was added can be discarded; added works are
+taken back first. The uploaded file is kept outside the web root and deleted
+when it has been read or the import is discarded, or after a day if nobody
+went on with it.
 
 ### Nextcloud and WebDAV folders (experimental)
 
