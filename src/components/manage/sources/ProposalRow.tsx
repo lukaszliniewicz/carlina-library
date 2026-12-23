@@ -4,6 +4,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import FauxCover from '../../FauxCover';
 import type { ItemRef, Proposal } from './proposalsClient';
 import { creditLine, fileLabel, listNames, remarks } from './proposalWords';
+import { WorkDetails } from './WorkDetails';
 
 interface Props {
     row: Proposal;
@@ -35,6 +36,7 @@ export function ProposalRow(props: Props) {
         );
     const notes = remarks(row, (item: ItemRef) =>
         row.state === 'open' &&
+        !row.imported &&
         ['new_work', 'known_work'].includes(row.kind) &&
         'item_id' in item ? (
             <button
@@ -108,14 +110,20 @@ export function ProposalRow(props: Props) {
                         {row.doi && <span>DOI {row.doi}</span>}
                     </p>
                 )}
-                <p className="m-0 mt-0.5 break-words fl-text-muted">
-                    {sprintf(
-                        /* translators: 1: files such as "EPUB 1.2 MB and PDF 8.4 MB", 2: folder. */
-                        __('%1$s in %2$s', 'free-library'),
-                        listNames(row.files.map(fileLabel)),
-                        row.folder || row.source.label,
-                    )}
-                </p>
+                {!row.imported && (
+                    <p className="m-0 mt-0.5 break-words fl-text-muted">
+                        {sprintf(
+                            /* translators: 1: files such as "EPUB 1.2 MB and PDF 8.4 MB", 2: folder. */
+                            __('%1$s in %2$s', 'free-library'),
+                            listNames(row.files.map(fileLabel)),
+                            row.folder || row.source.label,
+                        )}
+                    </p>
+                )}
+                {/* A scanned work shows its files, and of the rest only what its draft will be filed under. */}
+                <WorkDetails
+                    work={row.imported ? { ...row, isbn: null, doi: null } : { tags: row.tags }}
+                />
                 {notes.map(({ key, line }) => (
                     <p key={key} className="m-0 mt-0.5 break-words fl-text-text">
                         {line}

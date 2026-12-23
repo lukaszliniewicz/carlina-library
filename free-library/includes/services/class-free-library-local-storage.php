@@ -374,6 +374,29 @@ class Free_Library_Local_Storage implements Free_Library_Storage_Driver {
 	}
 
 	/**
+	 * A folder of the Library's own in the protected media root, which the web server does not serve.
+	 *
+	 * @param string $name   Folder names, fixed in the code, separated by slashes.
+	 * @param bool   $create Whether to make it when it is missing.
+	 * @return string|null Its path ending in a slash, or null when there is no such folder to use.
+	 */
+	public function protected_folder( string $name, bool $create ): ?string {
+		$ready = $create ? $this->ensure_protected_root() : $this->validate_protected_root( false );
+		if ( is_wp_error( $ready ) ) {
+			return null;
+		}
+		$folder = $this->protected_dir;
+		foreach ( explode( '/', $name ) as $level ) {
+			$folder .= '/' . $level;
+			// A link could lead to somebody else's files.
+			if ( is_link( $folder ) || ( ! is_dir( $folder ) && ( ! $create || ! $this->make_private_directory( $folder ) ) ) ) {
+				return null;
+			}
+		}
+		return $folder . '/';
+	}
+
+	/**
 	 * Put the guard files into a folder.
 	 *
 	 * @param string $folder Path ending in a slash; the upload folder when empty.

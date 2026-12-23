@@ -155,7 +155,9 @@ final class Free_Library_Source_Lookup_Rules {
 			}
 		}
 
-		if ( self::ORIGIN === ( $origins['authors'] ?? null ) || ! self::same_person( array_column( $fields['authors'] ?? array(), 'name' ), $record['authors'] ?? array() ) ) {
+		// A lookup lists the editors of an edited volume as its authors.
+		$people = empty( $fields['authors'] ) ? ( $fields['contributors'] ?? array() ) : $fields['authors'];
+		if ( self::ORIGIN === ( $origins['authors'] ?? null ) || ! self::same_person( array_column( $people, 'name' ), $record['authors'] ?? array() ) ) {
 			return null;
 		}
 		// A file that names itself something else entirely is another book by the same person.
@@ -187,7 +189,10 @@ final class Free_Library_Source_Lookup_Rules {
 			$values['title'] = $title;
 		}
 		if ( empty( $fields['authors'] ) || 'file_name' === ( $origins['authors'] ?? null ) ) {
-			$values['authors'] = array_map( static fn( string $name ): array => array( 'name' => $name ), $record['authors'] ?? array() );
+			// Someone the file names as editor or translator is not added again as an author.
+			$contributors      = array_column( $fields['contributors'] ?? array(), 'name' );
+			$authors           = array_values( array_filter( $record['authors'] ?? array(), static fn( string $name ): bool => ! self::same_person( array( $name ), $contributors, true ) ) );
+			$values['authors'] = array_map( static fn( string $name ): array => array( 'name' => $name ), $authors );
 		}
 		foreach ( array( 'published', 'language', 'publisher' ) as $field ) {
 			if ( empty( $fields[ $field ] ) ) {
@@ -215,7 +220,7 @@ final class Free_Library_Source_Lookup_Rules {
 	 */
 	private static function names_a_title( array $work ): bool {
 		$names = array();
-		foreach ( $work['fields']['authors'] ?? array() as $author ) {
+		foreach ( array_merge( $work['fields']['authors'] ?? array(), $work['fields']['contributors'] ?? array() ) as $author ) {
 			$names = array_merge( $names, self::words( (string) $author['name'] ) );
 		}
 		foreach ( self::words( (string) ( $work['fields']['title'] ?? '' ) ) as $word ) {
@@ -278,18 +283,21 @@ final class Free_Library_Source_Lookup_Rules {
 	/**
 	 * Whether one person is in both lists: the same family name, and no other first initial.
 	 *
-	 * @param array<int,mixed> $first  Names.
-	 * @param array<int,mixed> $second Names.
+	 * @param array<int,mixed> $first     Names.
+	 * @param array<int,mixed> $second    Names.
+	 * @param bool             $spelt_out Whether two given names that are written out have to be the same too.
 	 */
-	private static function same_person( array $first, array $second ): bool {
+	private static function same_person( array $first, array $second, bool $spelt_out = false ): bool {
 		$read = static function ( $name ): array {
 			$words  = self::words( Free_Library_Person_Name::natural( (string) $name ) );
 			$family = (string) array_pop( $words );
-			return array( $family, $words ? mb_substr( $words[0], 0, 1 ) : '' );
+			return array( $family, $words[0] ?? '' );
 		};
-		foreach ( array_map( $read, $first ) as list( $family, $initial ) ) {
-			foreach ( array_map( $read, $second ) as list( $other, $other_initial ) ) {
-				if ( '' !== $family && $family === $other && ( '' === $initial || '' === $other_initial || $initial === $other_initial ) ) {
+		foreach ( array_map( $read, $first ) as list( $family, $given ) ) {
+			foreach ( array_map( $read, $second ) as list( $other, $other_given ) ) {
+				// As much of both as there is: "J" agrees with "Jane", and "Rob" with "Robert".
+				$length = $spelt_out ? min( mb_strlen( $given ), mb_strlen( $other_given ) ) : 1;
+				if ( '' !== $family && $family === $other && ( '' === $given || '' === $other_given || mb_substr( $given, 0, $length ) === mb_substr( $other_given, 0, $length ) ) ) {
 					return true;
 				}
 			}

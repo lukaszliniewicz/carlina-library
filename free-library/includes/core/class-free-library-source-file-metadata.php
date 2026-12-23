@@ -42,6 +42,14 @@ final class Free_Library_Source_File_Metadata {
 	const PDF_TEXT_PAGES = 8;
 	/** Most text taken from a PDF. */
 	const MAX_PDF_TEXT_BYTES = 1048576;
+	/** Most tags kept from a stand-alone OPF, and the longest one. */
+	const MAX_TAGS       = 50;
+	const MAX_TAG_LENGTH = 100;
+	/** Roles a creator may have beside author, by MARC relator code. */
+	const CONTRIBUTOR_ROLES = array(
+		'trl' => 'translator',
+		'edt' => 'editor',
+	);
 	/** Titles that name a document file, a page range or nothing at all. */
 	const JUNK_TITLE = '/^(?:(?:untitled|sans titre|ohne titel|sin t[ií]tulo|senza titolo|bez tytu[łl]u|без имени|без названия)[\s_-]*[0-9]*|\(?microsoft (?:word|powerpoint|excel) - .*|.*\.(?:pdf|docx?|odt|rtf|tex|dvi|ps|eps|ai|cdr|indd|indb|fm|p65|pmd|pub|qxd|qxp|wpd|pages|pptx?|xlsx?|txt|html?|epub|djvu)\)?|.*[0-9]\.\.[0-9]+)$/iu';
 	/** Languages with a two-letter code, by their three-letter ones (ISO 639-2): a tag has to use the short code. */
@@ -157,6 +165,8 @@ final class Free_Library_Source_File_Metadata {
 			return self::result( 'failed', 'invalid_file' );
 		}
 		$metadata = self::from_package( $package['metadata'], 'opf' );
+		// Only here: the subjects inside an EPUB are mostly a shop's categories.
+		$metadata = self::put( $metadata, 'tags', self::tags( $package['subjects'] ), 'opf' );
 		$metadata = self::put( $metadata, 'series', self::clean( $package['series'], 500 ), 'opf' );
 		if ( isset( $metadata['series'] ) && preg_match( '/^[0-9]{1,6}(?:\.[0-9]{1,4})?$/D', $package['series_index'] ) ) {
 			// Calibre writes whole numbers as "3.0".
@@ -177,21 +187,26 @@ final class Free_Library_Source_File_Metadata {
 		$metadata = array();
 		$metadata = self::put( $metadata, 'title', self::title( self::clean( $package['title'] ?? '', 500 ) ), $origin );
 
-		$authors = array();
-		$others  = array();
+		$authors      = array();
+		$contributors = array();
 		foreach ( $package['authors'] ?? array() as $author ) {
 			$name = Free_Library_Person_Name::natural( self::clean( $author['name'] ?? '', 200 ) );
 			if ( '' === $name || preg_match( self::NO_AUTHOR, $name ) ) {
 				continue;
 			}
-			// Translators and editors are creators too; authors come first.
-			if ( in_array( $author['role'] ?? '', array( '', 'aut' ), true ) ) {
+			// A creator is also a translator or an editor, which is not to be taken for an author.
+			$role = strtolower( $author['role'] ?? '' );
+			if ( '' === $role || 'aut' === $role ) {
 				$authors[] = array( 'name' => $name );
 			} else {
-				$others[] = array( 'name' => $name );
+				$contributors[] = array(
+					'name' => $name,
+					'role' => self::CONTRIBUTOR_ROLES[ $role ] ?? 'contributor',
+				);
 			}
 		}
-		$metadata = self::put( $metadata, 'authors', array_slice( $authors ? $authors : $others, 0, 50 ), $origin );
+		$metadata = self::put( $metadata, 'authors', array_slice( $authors, 0, 50 ), $origin );
+		$metadata = self::put( $metadata, 'contributors', array_slice( $contributors, 0, 50 ), $origin );
 		$metadata = self::put( $metadata, 'language', self::language( self::clean( $package['language'] ?? '', 35 ) ), $origin );
 		$metadata = self::put( $metadata, 'publisher', self::clean( $package['publisher'] ?? '', 500 ), $origin );
 		$metadata = self::put( $metadata, 'published', self::date( $package['publication_date'] ?? '' ), $origin );
@@ -425,7 +440,7 @@ final class Free_Library_Source_File_Metadata {
 	 * @param string $language Language as the file names it.
 	 * @return string Empty when it names none.
 	 */
-	private static function language( string $language ): string {
+	public static function language( string $language ): string {
 		$tag = free_library_normalize_language_code( $language, 'und' );
 		if ( preg_match( '/^([a-z]{3})(?=-|$)/', $tag, $long ) && preg_match( '/ ' . $long[1] . ':([a-z]{2})/', self::SHORT_LANGUAGES, $short ) ) {
 			$tag = $short[1] . substr( $tag, 3 );
@@ -475,12 +490,29 @@ final class Free_Library_Source_File_Metadata {
 	}
 
 	/**
+	 * Make tags of subjects. The catalogue keeps them as one text with commas between.
+	 *
+	 * @param list<string> $subjects Untrusted subjects.
+	 * @return list<string> Each once, whatever its case.
+	 */
+	private static function tags( array $subjects ): array {
+		$tags = array();
+		foreach ( $subjects as $subject ) {
+			$tag = self::clean( str_replace( ',', ' ', $subject ), self::MAX_TAG_LENGTH );
+			if ( '' !== $tag ) {
+				$tags[ mb_strtolower( $tag, 'UTF-8' ) ] ??= $tag;
+			}
+		}
+		return array_values( array_slice( $tags, 0, self::MAX_TAGS ) );
+	}
+
+	/**
 	 * Reduce a description to plain text.
 	 *
 	 * @param mixed $value Untrusted value, possibly HTML.
 	 * @return string
 	 */
-	private static function plain( $value ): string {
+	public static function plain( $value ): string {
 		if ( ! is_string( $value ) ) {
 			return '';
 		}
@@ -498,7 +530,7 @@ final class Free_Library_Source_File_Metadata {
 	 * @return array<string,mixed>
 	 */
 	private static function bounded( array $metadata ): array {
-		foreach ( array( 'identifiers', 'description', 'authors' ) as $field ) {
+		foreach ( array( 'identifiers', 'tags', 'description', 'contributors', 'authors' ) as $field ) {
 			if ( 'accepted' === Free_Library_Source_Canonical_JSON::encode( $metadata )['state'] ) {
 				break;
 			}

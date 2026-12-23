@@ -42,10 +42,28 @@ function size(bytes: number): string {
 export const fileLabel = ({ format, size_bytes: bytes }: ProposalFile): string =>
     `${format.toUpperCase()} ${size(bytes)}`;
 
+type Credit = Pick<Proposal, 'authors' | 'contributors' | 'published' | 'language'>;
+
+/** The authors, or else the editors, the translators or whoever is named. */
+function people({ authors, contributors }: Credit): string {
+    if (authors.length) return listNames(authors);
+    const named = (role: string) =>
+        contributors.filter((person) => person.role === role).map((person) => person.name);
+    const editors = named('editor');
+    const translators = named('translator');
+    if (editors.length)
+        /* translators: %s: names of one or more editors. */
+        return sprintf(__('Edited by %s', 'free-library'), listNames(editors));
+    if (translators.length)
+        /* translators: %s: names of one or more translators. */
+        return sprintf(__('Translated by %s', 'free-library'), listNames(translators));
+    return contributors.length ? listNames(contributors.map((person) => person.name)) : '';
+}
+
 /** Who, when and in which language, as far as it is known. */
-export function creditLine(row: Proposal): string {
+export function creditLine(row: Credit): string {
     return [
-        row.authors.length ? listNames(row.authors) : '',
+        people(row),
         // The year says enough here; a date that does not begin with one is shown as it was typed.
         row.published?.replace(/^(\d{4})-.*/, '$1') ?? '',
         row.language ? getItemLanguageLabel(row.language) : '',
@@ -215,7 +233,8 @@ export function remarks(
                 row.looked_up.map(detailName).join(', '),
             ),
         });
-    if (!row.authors.length && !row.edited.includes('authors'))
+    const hasEditor = row.contributors.some((person) => person.role === 'editor');
+    if (!row.authors.length && !hasEditor && !row.edited.includes('authors'))
         lines.push({ key: 'authors', line: __('No author found', 'free-library') });
     for (const file of row.files)
         if (file.problem)

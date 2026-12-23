@@ -539,6 +539,19 @@
       },
       {
         "type": "action",
+        "hook": "free_library_daily_gc",
+        "target": null,
+        "callback": "Free_Library::sweep_catalogue_files",
+        "priority": 10,
+        "accepted_args": 1,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/free-library.php",
+          "anchor": "Free_Library::__construct"
+        }
+      },
+      {
+        "type": "action",
         "hook": "free_library_finalize_media_deletions",
         "target": null,
         "callback": "Free_Library::handle_pending_media_deletions",

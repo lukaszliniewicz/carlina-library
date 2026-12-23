@@ -35,6 +35,8 @@ interface Props {
     place: ReviewPlace;
     /** The name of the source. */
     label: string;
+    /** Whether the works come from a list and so have no files. */
+    imported?: boolean;
     /** An address within this tab, for links. */
     addressOf: (place: ReviewPlace | null) => string;
     go: (place: ReviewPlace) => void;
@@ -46,6 +48,7 @@ export function ReviewList({
     client,
     place,
     label,
+    imported = false,
     addressOf,
     go,
     leaveGuard,
@@ -154,6 +157,7 @@ export function ReviewList({
     const wholePage = rows.length > 0 && chosen.length === rows.length;
     const number = everything ? total : chosen.length;
     const oneFolder =
+        !imported &&
         !everything &&
         chosen.length > 1 &&
         chosen.every(
@@ -298,16 +302,16 @@ export function ReviewList({
     };
     const takeBack = async () => {
         const sure = await confirm({
-            message: sprintf(
+            message: `${sprintf(
                 /* translators: %s: number of works. */
                 _n(
-                    'Take back %s work? Its draft is deleted, unless somebody has worked on it. The files stay where they are.',
-                    'Take back %s works? Their drafts are deleted, except those that somebody has worked on. The files stay where they are.',
+                    'Take back %s work? Its draft is deleted, unless somebody has worked on it.',
+                    'Take back %s works? Their drafts are deleted, except those that somebody has worked on.',
                     number,
                     'free-library',
                 ),
                 count(number),
-            ),
+            )}${imported ? '' : ` ${__('The files stay where they are.', 'free-library')}`}`,
             confirmLabel: __('Take back', 'free-library'),
         });
         if (sure) await decide('take_back');
@@ -348,7 +352,7 @@ export function ReviewList({
                     aria-label={__('Show', 'free-library')}
                     className="flex flex-wrap gap-2"
                 >
-                    {REVIEW_FILTERS.map((each) => (
+                    {REVIEW_FILTERS.filter((each) => !imported || each !== 'copies').map((each) => (
                         <FilterChip
                             key={each}
                             pressed={filter === each}
@@ -371,8 +375,16 @@ export function ReviewList({
                         type="search"
                         maxLength={100}
                         value={search}
-                        aria-label={__('Search titles, authors and files', 'free-library')}
-                        placeholder={__('Title, author or file', 'free-library')}
+                        aria-label={
+                            imported
+                                ? __('Search titles and authors', 'free-library')
+                                : __('Search titles, authors and files', 'free-library')
+                        }
+                        placeholder={
+                            imported
+                                ? __('Title or author', 'free-library')
+                                : __('Title, author or file', 'free-library')
+                        }
                         shellClassName="min-w-0 flex-1"
                         inputClassName="rounded-md border px-3 py-2 text-sm fl-border-control-border fl-bg-surface fl-text-text"
                         onChange={(event) => setSearch(event.target.value)}
@@ -556,11 +568,12 @@ export function ReviewList({
                                 </button>
                             )}
                             {action('skip', __('Skip', 'free-library'), secondaryButtonClass)}
-                            {action(
-                                'ignore',
-                                __('Always ignore', 'free-library'),
-                                secondaryButtonClass,
-                            )}
+                            {!imported &&
+                                action(
+                                    'ignore',
+                                    __('Always ignore', 'free-library'),
+                                    secondaryButtonClass,
+                                )}
                         </>
                     )}
                     {oneFolder && (

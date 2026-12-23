@@ -64,6 +64,9 @@ final class Free_Library_Source_Composition {
 		if ( ! class_exists( 'Free_Library_Local_Mount_Configuration_Handler', false ) ) {
 			require_once __DIR__ . '/class-free-library-local-mount-configuration-handler.php';
 		}
+		if ( ! class_exists( 'Free_Library_Catalogue_Configuration_Handler', false ) ) {
+			require_once __DIR__ . '/class-free-library-catalogue-configuration-handler.php';
+		}
 		if ( ! class_exists( 'Free_Library_Source_Configuration_Handler_Registry', false ) ) {
 			require_once __DIR__ . '/class-free-library-source-configuration-handler-registry.php';
 		}
@@ -82,7 +85,7 @@ final class Free_Library_Source_Composition {
 		if ( ! class_exists( 'Free_Library_S3_Configuration_Handler', false ) ) {
 			require_once __DIR__ . '/class-free-library-s3-configuration-handler.php';
 		}
-		$handlers = new Free_Library_Source_Configuration_Handler_Registry( array( new Free_Library_Local_Mount_Configuration_Handler(), new Free_Library_WebDAV_Configuration_Handler(), new Free_Library_S3_Configuration_Handler() ) );
+		$handlers = new Free_Library_Source_Configuration_Handler_Registry( array( new Free_Library_Local_Mount_Configuration_Handler(), new Free_Library_WebDAV_Configuration_Handler(), new Free_Library_S3_Configuration_Handler(), new Free_Library_Catalogue_Configuration_Handler() ) );
 		return new Free_Library_Source_Configuration_Store( $handlers );
 	}
 
@@ -623,6 +626,66 @@ final class Free_Library_Source_Composition {
 			null,
 			null,
 			$memory_budget_bytes
+		);
+	}
+
+	/**
+	 * Compose the import job handler with the supplied enqueue port.
+	 *
+	 * @param callable $enqueue             Callable enqueueing the next durable job command.
+	 * @param int|null $memory_budget_bytes Slice memory budget in bytes.
+	 * @return Free_Library_Durable_Job_Handler
+	 * @throws RuntimeException When the database composition is unavailable.
+	 */
+	public static function import_handler( callable $enqueue, ?int $memory_budget_bytes = null ): Free_Library_Durable_Job_Handler {
+		global $wpdb;
+		if ( ! class_exists( 'Free_Library_Catalogue_Import_Job_Handler', false ) ) {
+			require_once __DIR__ . '/class-free-library-catalogue-import-job-handler.php';
+		}
+		if ( ! class_exists( 'Free_Library_Catalogue_Uploads', false ) ) {
+			require_once dirname( __DIR__ ) . '/services/class-free-library-catalogue-uploads.php';
+		}
+		if ( ! class_exists( 'Free_Library_Catalogue_Work_Matcher', false ) ) {
+			require_once __DIR__ . '/class-free-library-catalogue-work-matcher.php';
+		}
+		$store = self::import_store();
+		if ( null === $store ) {
+			throw new RuntimeException( 'Catalogue import composition requires the database port.' );
+		}
+		return new Free_Library_Catalogue_Import_Job_Handler(
+			self::source_registry(),
+			$store,
+			new Free_Library_Catalogue_Uploads(),
+			new Free_Library_Catalogue_Work_Matcher( $wpdb, $wpdb->prefix ),
+			$enqueue,
+			null,
+			null,
+			$memory_budget_bytes
+		);
+	}
+
+	/**
+	 * Compose the store of imported proposals when the database port is present.
+	 *
+	 * @return Free_Library_Catalogue_Import_Store|null
+	 */
+	public static function import_store(): ?Free_Library_Catalogue_Import_Store {
+		global $wpdb;
+		if ( ! is_object( $wpdb ) || ! isset( $wpdb->prefix ) || ! is_string( $wpdb->prefix ) || '' === $wpdb->prefix ) {
+			return null;
+		}
+		if ( ! class_exists( 'Free_Library_Catalogue_Import_Store', false ) ) {
+			require_once __DIR__ . '/class-free-library-catalogue-import-store.php';
+		}
+		if ( ! class_exists( 'Free_Library_Source_Boundary_Migration', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-boundary-migration.php';
+		}
+		return new Free_Library_Catalogue_Import_Store(
+			$wpdb,
+			$wpdb->prefix,
+			static function (): array {
+				return Free_Library_Source_Boundary_Migration::verify_for_worker();
+			}
 		);
 	}
 

@@ -1,8 +1,10 @@
 /** The routes for sources: the folders, on this server or another one, that the Library reads. */
+import type { Contributor } from './proposalsClient';
 import { createSend, isRecord, type SessionSettings } from './sourcesTransport';
 
 type ActivityState =
     | 'never_scanned'
+    | 'importing'
     | 'scanning'
     | 'analysing'
     | 'grouping'
@@ -60,6 +62,97 @@ export interface Source {
     /** How often it is scanned without anybody asking. */
     every: Every;
     next_scan: string | null;
+    /** For a list of books in a file, how far it has been read; null for folders. */
+    import: {
+        name: string;
+        format: string;
+        /** Works in the file, and how many of them are in the review by now. */
+        records: number;
+        read: number;
+        /** Entries without a title. */
+        left_out: number;
+    } | null;
+}
+
+/** What a column of a list of books can hold. */
+export const IMPORT_FIELDS = [
+    'title',
+    'subtitle',
+    'authors',
+    'editors',
+    'translators',
+    'contributors',
+    'published',
+    'publisher',
+    'place',
+    'edition',
+    'publication',
+    'series',
+    'series_index',
+    'container',
+    'volume',
+    'issue',
+    'pages',
+    'language',
+    'isbn',
+    'doi',
+    'type',
+    'tags',
+    'description',
+    'personal',
+    'nothing',
+] as const;
+export type ImportField = (typeof IMPORT_FIELDS)[number];
+
+/** A work of a list as it would arrive in the review. */
+export interface ImportedWork {
+    item_type: 'book' | 'article';
+    needs_check: boolean;
+    title: string;
+    authors?: { name: string }[];
+    contributors?: Contributor[];
+    published?: string;
+    language?: string;
+    publisher?: string;
+    place?: string;
+    edition?: string;
+    series?: string;
+    series_index?: string;
+    container?: string;
+    volume?: string;
+    issue?: string;
+    pages?: string;
+    isbn?: string[];
+    doi?: string;
+    tags?: string[];
+}
+
+/** What the Library made of an uploaded list. Nothing has been added yet. */
+export interface Reading {
+    upload: string;
+    name: string;
+    size_bytes: number;
+    /** An earlier import of the same file. */
+    before: { source_id: string; label: string; added_at: string } | null;
+    format: string;
+    encoding: string;
+    /** Null for a format that names its fields itself. */
+    layout: {
+        delimiter: string;
+        has_heading: boolean;
+        columns: { heading: string; field: ImportField; samples: string[] }[];
+    } | null;
+    records: number;
+    left_out: number;
+    examples: ImportedWork[];
+}
+
+/** What a person said about the file. The rest is guessed. */
+export interface ImportChoices {
+    encoding?: string;
+    delimiter?: string;
+    has_heading?: boolean;
+    fields?: ImportField[];
 }
 
 export interface SourcesAnswer {
@@ -145,6 +238,18 @@ function isConnection(value: unknown): value is Connection {
     return isRecord(value) && typeof value.id === 'string' && typeof value.state === 'string';
 }
 
+function isReading(value: unknown): value is Reading {
+    return (
+        isRecord(value) &&
+        typeof value.upload === 'string' &&
+        typeof value.records === 'number' &&
+        typeof value.left_out === 'number' &&
+        (value.layout === null ||
+            (isRecord(value.layout) && Array.isArray(value.layout.columns))) &&
+        Array.isArray(value.examples)
+    );
+}
+
 export type SourceAction = 'scan' | 'cancel' | 'pause' | 'resume';
 
 export function createSourcesClient(settings: SessionSettings) {
@@ -187,6 +292,19 @@ export function createSourcesClient(settings: SessionSettings) {
             send('POST', `sources/${sourceId}/lookups`, isSource, { enabled }),
         schedule: (sourceId: string, every: Every) =>
             send('POST', `sources/${sourceId}/schedule`, isSource, { every }),
+        /** Upload a list of books. It is only looked at, and forgotten after a day. */
+        readFile: (file: File) => {
+            const form = new FormData();
+            form.append('file', file);
+            return send('POST', 'sources/imports/files', isReading, form);
+        },
+        readAgain: (upload: string, choices: ImportChoices) =>
+            send('POST', `sources/imports/files/${upload}`, isReading, { ...choices }),
+        forgetFile: (upload: string) => send('DELETE', `sources/imports/files/${upload}`, isRecord),
+        importFile: (upload: string, label: string, choices: ImportChoices) =>
+            send('POST', 'sources/imports', isSource, { upload, label, ...choices }),
+        /** Drop an import of which nothing has been added. */
+        discard: (sourceId: string) => send('DELETE', `sources/${sourceId}`, isRecord),
         /** Say that the files the named scan did not find are gone. */
         confirmAbsent: (sourceId: string, scanRef: string) =>
             send('POST', `sources/${sourceId}/confirm-absent`, isSource, { scan_ref: scanRef }),

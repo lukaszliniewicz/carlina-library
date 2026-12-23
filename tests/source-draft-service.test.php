@@ -571,6 +571,38 @@ $world->review->scan();
 $world->run( $world->accept( 'Entry' ) );
 proposal_store_same( array( 'article', '' ), array( $world->writer->created[0]['type_slug'], $world->writer->created[0]['identifier_2'] ), 'a DOI that does not fit is left out, and still makes an article' );
 
+// Contributors follow the authors with their role, tags go along, and an edited volume needs no look.
+$world = new Draft_World();
+$world->file(
+	1,
+	'books/a.epub',
+	'Essays',
+	array(),
+	array(
+		'authors'      => array(),
+		'contributors' => array( array( 'name' => 'Eda Editor', 'role' => 'editor' ) ),
+		'tags'         => array( 'Peace', 'War' ),
+		'origins'      => array( 'title' => 'opf', 'authors' => 'opf', 'contributors' => 'opf', 'tags' => 'opf' ),
+	)
+);
+$world->file(
+	2,
+	'books/b.epub',
+	'Tale',
+	array(),
+	array(
+		'contributors' => array( array( 'name' => 'Tom Turner', 'role' => 'translator' ) ),
+		'origins'      => array( 'title' => 'opf', 'authors' => 'opf', 'contributors' => 'opf' ),
+	)
+);
+$world->file( 3, 'books/c.epub', 'Rendered', array(), array( 'authors' => array(), 'contributors' => array( array( 'name' => 'Tom Turner', 'role' => 'translator' ) ), 'origins' => array( 'title' => 'opf', 'authors' => 'opf', 'contributors' => 'opf' ) ) );
+$world->review->scan();
+proposal_store_same( array( false, false, true ), array_map( static fn( string $title ): bool => $world->review->row( $title )['payload']['needs_check'], array( 'Essays', 'Tale', 'Rendered' ) ), 'an editor stands for the missing author, a translator does not' );
+$world->run( $world->accept( 'Essays' ) );
+$world->run( $world->accept( 'Tale' ) );
+proposal_store_same( array( array( array( 'name' => 'Eda Editor', 'role' => 'editor' ) ), array( 'Peace', 'War' ) ), array( $world->writer->created[0]['authors'], $world->writer->created[0]['tags'] ), 'an editor is credited as one, and the tags are written' );
+proposal_store_same( array( array( array( 'name' => "Ann O'Author" ), array( 'name' => 'Tom Turner', 'role' => 'translator' ) ), false ), array( $world->writer->created[1]['authors'], isset( $world->writer->created[1]['tags'] ) ), 'contributors come after the authors' );
+
 // Attaching adds versions and changes nothing else.
 $world = new Draft_World();
 $world->db->exec( "INSERT INTO wp_free_library_items (id, title, status, language_code, content_revision) VALUES (50, 'Held', 'publish', 'de', 4)" );
@@ -869,5 +901,68 @@ proposal_store_same( array( false, false ), array( isset( $world->reservation( $
 
 // A reservation that moved on is left quietly.
 proposal_store_same( 'skipped', $world->run( 4040 )['state'], 'an unknown reservation is skipped' );
+
+// A work of a catalogue file becomes a draft without a file.
+require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-catalogue-import-store.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-catalogue-import-job-handler.php';
+
+$world         = new Draft_World();
+$csv           = "Type,Title,Author,Editor,Series,Volume,Issue,Pages,Publication,Edition,Place\n"
+	. "article,An Article,Ann Example,,Old Series,12,3,\"" . str_repeat( '1', 60 ) . "\",The Journal,,\n"
+	. "book,A Series Book,Ann Example,,Saga,,,,,Second,London\n"
+	. "book,An Edited Volume,,Eda Editor,,4,,,,,\n";
+$configuration = array(
+	'file'       => str_repeat( 'a', 32 ),
+	'name'       => 'books.csv',
+	'size_bytes' => strlen( $csv ),
+	'sha256'     => hash( 'sha256', $csv ),
+	'format'     => 'csv',
+	'encoding'   => 'utf-8',
+	'layout'     => array(
+		'delimiter'   => ',',
+		'has_heading' => true,
+		'fields'      => array( 'type', 'title', 'authors', 'editors', 'series', 'volume', 'issue', 'pages', 'container', 'edition', 'place' ),
+	),
+	'records'    => 3,
+	'left_out'   => 0,
+);
+$report        = array( 'verified' => true, 'phase' => 'verify', 'schema_version' => 14, 'target_schema_version' => 14, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 14, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() );
+$import        = new Free_Library_Catalogue_Import_Job_Handler(
+	new class( $configuration ) {
+		public function __construct( private array $configuration ) {}
+		public function read_configuration( array $request ): array {
+			return array( 'state' => 'ok', 'reason_code' => 'accepted', 'source' => array( 'configuration_generation' => 1, 'enabled' => true ), 'configuration' => $this->configuration );
+		}
+	},
+	new Free_Library_Catalogue_Import_Store( $world->db, 'wp_', static fn(): array => $report ),
+	new class( $csv ) {
+		public function __construct( private string $csv ) {}
+		public function bytes( string $upload ): ?string {
+			return $this->csv;
+		}
+		public function delete( string $upload ): void {}
+	},
+	$world->review->matcher,
+	static fn(): array => array()
+);
+proposal_store_same( 'complete', $import->handle( array( 'command' => Free_Library_Catalogue_Import_Job_Handler::build_command( '11111111-1111-4111-8111-111111111111', 1 ) ) )['outcome'], 'the file is imported' );
+foreach ( array( 'ignore', 'attach' ) as $action ) {
+	$world->review->editable = array( 50 );
+	$refused                 = $world->review->review->decide( array( 'schema_version' => 1, 'action' => $action, 'actor' => DRAFT_ACTOR, 'rows' => array( Review_World::ref( $world->review->row( 'An Article' ) ) ) ) + ( 'attach' === $action ? array( 'item_id' => 50 ) : array() ) );
+	proposal_store_same( 0, $refused['done'] ?? null, "a work without files is not taken to {$action}" );
+}
+proposal_store_same( 0, $world->review->decide_all( 'ignore', 'all_open', $world->review->list()['up_to_id'] )['done'] ?? null, 'nor under all' );
+proposal_store_same( 'not_possible', $world->review->arrange( 'merge', array( $world->review->row( 'An Article' ), $world->review->row( 'A Series Book' ) ) )['reason_code'], 'and not merged' );
+foreach ( array( 'An Article', 'A Series Book', 'An Edited Volume' ) as $title ) {
+	proposal_store_same( 'done', $world->run( $world->accept( $title ) )['state'], "{$title}: the draft is made" );
+}
+list( $article, $book, $volume ) = $world->writer->created;
+proposal_store_same( array( 'article', 'The Journal', '12', '3', str_repeat( '1', 50 ) ), array( $article['type_slug'], $article['container_title'], $article['part_detail_1'], $article['part_detail_2'], $article['extent'] ), 'an article names its periodical, volume, issue and pages, each in room for it' );
+proposal_store_same( array( 'book', 'Saga', array( 'edition' => 'Second', 'place_of_publication' => 'London' ), false ), array( $book['type_slug'], $book['container_title'], $book['extra_data'], isset( $book['part_detail_1'] ) ), 'a book names its series, edition and place' );
+proposal_store_same( array( array( array( 'name' => 'Eda Editor', 'role' => 'editor' ) ), '4', false ), array( $volume['authors'], $volume['part_detail_1'], isset( $volume['extra_data'] ) ), 'an edited volume is credited to its editor' );
+proposal_store_same( array( 3, 0 ), array( $world->written()[0], $world->written()[1] ), 'three items and no version' );
+$world->take_back( 'An Article' );
+$taken = (int) $world->column( "SELECT r.id FROM wp_free_library_source_apply_reservations r INNER JOIN wp_free_library_source_proposals p ON p.id = r.proposal_id WHERE r.reservation_state <> 'applied' LIMIT 1" )[0];
+proposal_store_same( array( 'done', 1 ), array( $world->run( $taken )['state'], count( $world->writer->deleted ) ), 'an untouched draft is deleted when it is taken back' );
 
 echo "PASS: source draft service\n";

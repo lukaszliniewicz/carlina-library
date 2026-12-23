@@ -28,7 +28,7 @@ final class Free_Library_EPUB_Extractor
         if (!preg_match('#<dc:title>([^<]*)</dc:title>#', $xml, $match)) {
             return null;
         }
-        return array('metadata' => array('title' => $match[1]), 'series' => '', 'series_index' => '');
+        return array('metadata' => array('title' => $match[1]), 'series' => '', 'series_index' => '', 'subjects' => array());
     }
 }
 

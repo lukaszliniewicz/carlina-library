@@ -189,7 +189,10 @@ final class Free_Library_Catalogue_Work_Matcher {
 		foreach ( $candidates as $item_id => $indexes ) {
 			foreach ( array_keys( $indexes ) as $index ) {
 				$theirs = $item_families[ $item_id ] ?? array();
-				$ours   = self::families( array_column( $works[ $index ]['fields']['authors'] ?? array(), 'name' ) );
+				// The items' names are of every role, so an edited volume is known by its editors.
+				$fields = $works[ $index ]['fields'];
+				$people = empty( $fields['authors'] ) ? ( $fields['contributors'] ?? array() ) : $fields['authors'];
+				$ours   = self::families( array_column( $people, 'name' ) );
 				if ( ! $theirs || ! $ours ) {
 					self::add( $found, $index, $item_id, 'title' );
 				} elseif ( array_intersect( $ours, $theirs ) ) {

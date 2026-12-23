@@ -768,12 +768,14 @@ final class Free_Library_Source_Review_Store {
 	 */
 	private static function eligible( array $tables, string $action ): string {
 		$ignored = "INSTR( p.payload, '" . Free_Library_Source_Proposal_Store::IGNORED . "' )";
+		// The works of a catalogue file belong to no scan and have no files to ignore or attach.
+		$scanned = 'p.first_scan_id > 0';
 		$rules   = array(
 			'skip'      => "p.proposal_state = 'open'",
-			'ignore'    => "p.proposal_state IN ( 'open', 'deferred' ) AND {$ignored} = 0",
+			'ignore'    => "p.proposal_state IN ( 'open', 'deferred' ) AND {$ignored} = 0 AND {$scanned}",
 			'restore'   => "p.proposal_state = 'deferred'",
 			'accept'    => "p.proposal_state = 'open' AND p.proposal_kind IN ( 'new_work', 'new_version', 'known_work' )",
-			'attach'    => "p.proposal_state = 'open' AND p.proposal_kind IN ( 'new_work', 'known_work' )",
+			'attach'    => "p.proposal_state = 'open' AND p.proposal_kind IN ( 'new_work', 'known_work' ) AND {$scanned}",
 			// One being taken back is not taken again.
 			'take_back' => "p.proposal_state = 'applied' AND EXISTS (SELECT 1 FROM {$tables['reservations']} w WHERE w.proposal_id = p.id AND w.reservation_state = 'applied')",
 		);
@@ -873,8 +875,8 @@ final class Free_Library_Source_Review_Store {
 		$texts = array( $data['folder'] ?? '' );
 		foreach ( array( $data['fields'] ?? array(), $data['edits'] ?? array() ) as $fields ) {
 			$texts[] = $fields['title'] ?? '';
-			foreach ( $fields['authors'] ?? array() as $author ) {
-				$texts[] = $author['name'] ?? '';
+			foreach ( array_merge( $fields['authors'] ?? array(), $fields['contributors'] ?? array() ) as $person ) {
+				$texts[] = $person['name'] ?? '';
 			}
 		}
 		foreach ( $data['files'] ?? array() as $file ) {

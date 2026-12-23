@@ -484,6 +484,7 @@ class Free_Library {
 		// Daily Garbage Collection.
 		add_action( 'free_library_daily_gc', array( $this, 'run_garbage_collection' ) );
 		add_action( 'free_library_daily_gc', array( $this, 'sweep_source_covers' ) );
+		add_action( 'free_library_daily_gc', array( $this, 'sweep_catalogue_files' ) );
 		add_action( 'free_library_finalize_media_deletions', array( $this, 'handle_pending_media_deletions' ) );
 		add_action( 'free_library_retry_external_media_cleanup', array( $this, 'retry_external_media_cleanup' ) );
 		add_action( 'free_library_refresh_google_tokens', array( $this, 'handle_google_token_refresh' ) );
@@ -1298,6 +1299,16 @@ class Free_Library {
 	public function sweep_source_covers(): void {
 		global $wpdb;
 		( new Free_Library_Source_Cover_Store( $wpdb->prefix ) )->sweep( $wpdb );
+	}
+
+	/**
+	 * Delete uploaded catalogue files that nobody went on with, or whose import has finished or is gone.
+	 *
+	 * @return void
+	 */
+	public function sweep_catalogue_files(): void {
+		require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-catalogue-import-service.php';
+		( new Free_Library_Catalogue_Import_Service() )->sweep();
 	}
 
 	/**

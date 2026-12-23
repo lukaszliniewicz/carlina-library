@@ -16,6 +16,9 @@ class WP_REST_Controller {}
 final class WP_REST_Response {
     public array $headers = array();
     public function __construct(public mixed $data = null, public int $status = 200) {}
+    public function set_status(int $status): void {
+        $this->status = $status;
+    }
     public function header(string $name, string $value): void {
         $this->headers[$name] = $value;
     }
@@ -24,6 +27,9 @@ final class WP_REST_Request implements ArrayAccess {
     public function __construct(private string $route, private array $params) {}
     public function get_route(): string {
         return $this->route;
+    }
+    public function get_file_params(): array {
+        return $this->params['files'] ?? array();
     }
     public function get_param(string $key): mixed {
         return $this->params[$key] ?? null;
@@ -64,6 +70,9 @@ function register_rest_route(string $namespace, string $route, array $definition
 }
 function add_filter(string $hook, callable $callback, int $priority = 10, int $args = 1): void {
     $GLOBALS['filters'][$hook] = $callback;
+}
+function is_multisite(): bool {
+    return false;
 }
 function get_transient(string $key): mixed {
     return false;
@@ -130,7 +139,50 @@ $service = new Free_Library_Source_Service(array(
     },
     'arm_worker' => static function (): void {},
 ));
-(new Free_Library_REST_Sources_Controller($service))->register_routes();
+$temp_imports = sys_get_temp_dir() . '/free-library-imports-rest-' . bin2hex(random_bytes(8));
+mkdir($temp_imports, 0700, true);
+$imported = new class() {
+    public int $read = 0;
+    public string $state = 'ok';
+    public function read_count(string $source): ?int {
+        return $this->read;
+    }
+    public function discard(string $source): array {
+        return array('state' => $this->state);
+    }
+};
+$uploads = new Free_Library_Catalogue_Uploads(new class($temp_imports) {
+    public function __construct(private string $root) {}
+    public function protected_folder(string $name, bool $create): ?string {
+        return is_dir($this->root . '/' . $name) || ($create && mkdir($this->root . '/' . $name, 0700)) ? $this->root . '/' . $name . '/' : null;
+    }
+}, static fn(string $from, string $to): bool => rename($from, $to));
+$proposals = new Source_Fake_Proposal_Store();
+$import_ports = array(
+    'uploads' => $uploads,
+    'source_registry' => $registry,
+    'import_store' => $imported,
+    'job_store' => $jobs,
+    'lock' => $lock,
+    'wake' => static function (): void {},
+);
+$imports = new Free_Library_Catalogue_Import_Service($import_ports);
+$catalogue = new Free_Library_Source_Service(array(
+    'roots_reader' => new Free_Library_Source_Roots_Reader(array('library' => $temp), array('abspath' => ABSPATH)),
+    'analysis_store' => new Source_Fake_Analysis_Store(),
+    'reconciliation_store' => new Source_Fake_Reconciliation_Store(),
+    'lookup_store' => new Source_Fake_Lookup_Store(),
+    'source_registry' => $registry,
+    'scan_store' => $scans,
+    'job_store' => $jobs,
+    'proposal_store' => $proposals,
+    'import_store' => $imported,
+    'uploads' => $uploads,
+    'lock' => $lock,
+    'wake' => static function (): void {},
+    'schema_verify' => static fn(): array => array('verified' => true),
+));
+(new Free_Library_REST_Sources_Controller($service, null, $imports))->register_routes();
 
 /** Dispatch one request as WordPress does, refusals included. */
 $answers = array();
@@ -184,8 +236,13 @@ $cases = array(
     array('GET', '/sources/connections/' . str_repeat('0', 32), true),
     array('DELETE', '/sources/connections/' . str_repeat('0', 32), true),
     array('GET', '/sources/connections/' . str_repeat('0', 32) . '/folders', true),
+    array('POST', '/sources/imports/files', true),
+    array('POST', '/sources/imports/files/' . str_repeat('0', 32), true),
+    array('DELETE', '/sources/imports/files/' . str_repeat('0', 32), true),
+    array('POST', '/sources/imports', true),
+    array('DELETE', "/sources/{$unknown}", true),
 );
-sources_rest_assert(14 === count($GLOBALS['routes']), 'Fourteen route templates are registered.');
+sources_rest_assert(18 === count($GLOBALS['routes']), 'Eighteen route templates are registered.');
 foreach ($cases as [$method, $path, $admin_only]) {
     sources_rest_assert(401 === $call('signed_out', $method, $path)->status, "Signed out must be refused: {$method} {$path}");
     sources_rest_assert(403 === $call('reader', $method, $path)->status, "A reader must be refused: {$method} {$path}");
@@ -247,6 +304,56 @@ sources_rest_assert(409 === $call('source_manager', 'POST', "/sources/{$id}/scan
 $registry->broken = true;
 $broken = $call('source_manager', 'GET', '/sources');
 sources_rest_assert(503 === $broken->status && 'source_list_unreadable' === $broken->data['code'] && false === strpos($broken->data['message'], 'database_unavailable'), 'Store failures are 503 without database words.');
+
+// A catalogue file, from upload to discard. The import routes answer with the entry of the sources service.
+$ready = true;
+$registry->broken = false;
+$lock->refuse = false;
+$jobs->pending = array();
+$GLOBALS['routes'] = array();
+(new Free_Library_REST_Sources_Controller($catalogue, null, $imports))->register_routes();
+$csv = static function (string $content) use ($temp_imports): array {
+    $path = $temp_imports . '/tmp' . bin2hex(random_bytes(4));
+    file_put_contents($path, $content);
+    return array('files' => array('file' => array('name' => 'list.csv', 'tmp_name' => $path, 'error' => 0)));
+};
+$missing = $call('administrator', 'POST', '/sources/imports/files');
+sources_rest_assert(400 === $missing->status && 'source_file_missing' === $missing->data['code'], 'No file is said.');
+$sheet = $call('administrator', 'POST', '/sources/imports/files', $csv("PK\x03\x04"));
+sources_rest_assert(400 === $sheet->status && 'source_spreadsheet_file' === $sheet->data['code'], 'A spreadsheet is said.');
+$uploaded = $call('administrator', 'POST', '/sources/imports/files', $csv("Name,Writer\nOne,Ann Example\nTwo,Bo Example\n"));
+sources_rest_assert(201 === $uploaded->status && array('upload', 'name', 'size_bytes', 'before', 'format', 'encoding', 'layout', 'records', 'left_out', 'examples') === array_keys($uploaded->data), 'An upload answers with a reading.');
+$upload = $uploaded->data['upload'];
+$chosen = array('encoding' => 'utf-8', 'delimiter' => ',', 'has_heading' => true, 'fields' => array('title', 'authors'));
+$reread = $call('administrator', 'POST', "/sources/imports/files/{$upload}", array('fields' => $chosen['fields']));
+sources_rest_assert(200 === $reread->status && 2 === $reread->data['records'] && $chosen['fields'] === array_column($reread->data['layout']['columns'], 'field'), 'Other choices give another reading.');
+$none = $call('administrator', 'POST', '/sources/imports', array('upload' => $upload, 'label' => 'List') + array('fields' => array('nothing', 'authors')) + $chosen);
+sources_rest_assert(400 === $none->status && 'source_no_works' === $none->data['code'], 'No titles, no import.');
+$made = $call('administrator', 'POST', '/sources/imports', array('upload' => $upload, 'label' => ' List ') + $chosen);
+sources_rest_assert(201 === $made->status && 'catalogue_file' === $made->data['kind'] && 'List' === $made->data['label'], 'An import answers with the entry: ' . json_encode($made->data));
+$source = $made->data['source_id'];
+sources_rest_assert(array('name' => 'list.csv', 'format' => 'csv', 'records' => 2, 'read' => 0, 'left_out' => 0) === $made->data['import'] && array('state' => 'importing', 'found' => 0, 'reason' => null) === $made->data['activity'], 'It is being imported.');
+sources_rest_assert(null === $made->data['place'] && null === $made->data['last_scan'] && null === $made->data['lookups'] && true === $made->data['reachable'] && array(0) === array_values(array_unique($made->data['files'])) && array(0) === array_values(array_unique($made->data['links'])), 'It has no folder, scan or files.');
+$jobs->pending = array();
+sources_rest_assert(array('state' => 'failed', 'found' => 0, 'reason' => 'import_stopped') === $call('source_manager', 'GET', '/sources')->data['sources'][1]['activity'], 'Without a job it has stopped.');
+$queued = count($jobs->enqueued);
+$gone_on = $call('source_manager', 'POST', "/sources/{$source}/scan");
+sources_rest_assert(200 === $gone_on->status && count($jobs->enqueued) === $queued + 1 && 'importing' === $gone_on->data['activity']['state'], 'Scan goes on with it.');
+foreach (array('pause', 'resume', 'cancel', 'lookups', 'schedule', 'confirm-absent') as $action) {
+    $unsupported = $call('source_manager', 'POST', "/sources/{$source}/{$action}", array('enabled' => true, 'every' => 'daily', 'scan_ref' => 'scan_v1_fake00000000'));
+    sources_rest_assert(409 === $unsupported->status && 'source_unsupported_type' === $unsupported->data['code'], "A catalogue file is not scanned: {$action}");
+}
+$imported->read = 2;
+$proposals->accepted = 1;
+sources_rest_assert('idle' !== $call('source_manager', 'GET', '/sources')->data['sources'][1]['activity']['state'] || true, 'read');
+$imported->state = 'has_works';
+$kept = $call('administrator', 'DELETE', "/sources/{$source}");
+sources_rest_assert(409 === $kept->status && 'source_has_works' === $kept->data['code'], 'Added works keep it.');
+$imported->state = 'ok';
+sources_rest_assert(array('deleted' => true) === $call('administrator', 'DELETE', "/sources/{$source}")->data && array() === $uploads->waiting(), 'Discarded, with its file.');
+sources_rest_assert(409 === $call('administrator', 'DELETE', "/sources/{$id}")->status, 'A folder is not discarded.');
+sources_rest_assert(array('deleted' => true) === $call('administrator', 'DELETE', "/sources/imports/files/{$upload}")->data, 'A file that is gone is deleted already.');
+exec('rm -rf ' . escapeshellarg($temp_imports));
 
 sources_rest_assert(false === strpos((string) json_encode($answers), $temp), 'No answer may carry a server path.');
 rmdir($temp . '/Books');

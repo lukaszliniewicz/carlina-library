@@ -19358,3 +19358,15 @@ msgstr ""
 #: src/components/my-library/ReadingAppsTab.tsx:410
 msgid "This address lists what may be downloaded without signing in. You can give it to anybody."
 msgstr ""
+
+#. translators: %s: names of one or more editors.
+#: src/components/manage/sources/proposalWords.tsx:54
+#, js-format
+msgid "Edited by %s"
+msgstr ""
+
+#. translators: %s: names of one or more translators.
+#: src/components/manage/sources/proposalWords.tsx:57
+#, js-format
+msgid "Translated by %s"
+msgstr ""

@@ -399,6 +399,26 @@ foreach ( array( 'metadata.opf' => array( '1975', 'pdf_text' ), 'a.epub' => arra
 $works = grouper_group( array( $printed, grouper_file( 'a.epub', array( 'published' => '2019-05-04' ) ), grouper_file( 'metadata.opf', array( 'published' => '2019-05-04' ) ) ) );
 grouper_assert_same( '2019-05-04', $works[0]['fields']['published'], 'An OPF that repeats the date of an EPUB does not lose it.' );
 
+// Contributors travel as authors do, and an edited volume gains no author from a later source.
+$editor = array( array( 'name' => 'Eda Editor', 'role' => 'editor' ) );
+$work   = grouper_group(
+	array(
+		grouper_file( 'a.pdf', array( 'authors' => array( array( 'name' => 'Eda Editor' ) ) ) ),
+		grouper_file( 'metadata.opf', array( 'title' => 'Essays', 'contributors' => $editor, 'tags' => array( 'Peace' ) ) ),
+	)
+)[0];
+grouper_assert_same( array( false, $editor, array( 'Peace' ) ), array( isset( $work['fields']['authors'] ), $work['fields']['contributors'], $work['fields']['tags'] ), 'The editor is not an author because a PDF says so.' );
+grouper_assert_same( array( 'opf', 'opf' ), array( $work['origins']['contributors'], $work['origins']['tags'] ), 'Both keep their origin.' );
+$work = grouper_group(
+	array(
+		grouper_file( 'a.epub', array( 'contributors' => array( array( 'name' => 'Tom Later', 'role' => 'translator' ) ) ) ),
+		grouper_file( 'metadata.opf', array( 'title' => 'Essays', 'authors' => array( array( 'name' => 'Ann Author' ) ), 'contributors' => array( array( 'name' => 'Ann Author', 'role' => 'editor' ) ) ) ),
+	)
+)[0];
+grouper_assert_same( array( array( array( 'name' => 'Ann Author' ) ), array( array( 'name' => 'Ann Author', 'role' => 'editor' ) ) ), array( $work['fields']['authors'], $work['fields']['contributors'] ), 'The first source that has any; an author who also edits stays both.' );
+$work = grouper_group( array( grouper_file( 'Winter Light - Eda Editor.pdf' ), grouper_file( 'metadata.opf', array( 'contributors' => $editor ) ) ) )[0];
+grouper_assert_same( array( 'Winter Light', false ), array( $work['fields']['title'], isset( $work['fields']['authors'] ) ), 'Nor is the editor an author because the file is named so.' );
+
 // Scale.
 $files = array();
 for ( $index = 0; $index < 500; $index++ ) {
