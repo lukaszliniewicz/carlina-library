@@ -18,7 +18,7 @@ msgstr ""
 msgid "%1$s requires WordPress %3$s or later. This site runs WordPress %2$s, so %1$s is inactive until WordPress is updated."
 msgstr ""
 
-#: free-library/free-library.php:630
+#: free-library/free-library.php:637
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:335
@@ -29,23 +29,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:722
+#: free-library/free-library.php:729
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:723
+#: free-library/free-library.php:730
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:735
+#: free-library/free-library.php:742
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:755
+#: free-library/free-library.php:762
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:771
+#: free-library/free-library.php:778
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -407,8 +407,8 @@ msgstr ""
 #: free-library/includes/services/class-free-library-bibliography-service.php:393
 #: free-library/includes/services/class-free-library-document-resource-service.php:143
 #: free-library/includes/services/class-free-library-item-command-service.php:650
-#: free-library/includes/services/class-free-library-item-read-service.php:2863
-#: free-library/includes/services/class-free-library-item-read-service.php:2938
+#: free-library/includes/services/class-free-library-item-read-service.php:3000
+#: free-library/includes/services/class-free-library-item-read-service.php:3075
 msgid "You do not have permission to edit this item."
 msgstr ""
 
@@ -418,7 +418,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-users-controller.php:348
 #: free-library/includes/rest-api/class-free-library-rest-users-controller.php:387
 #: free-library/includes/rest-api/class-free-library-rest-users-controller.php:389
-#: free-library/includes/services/class-free-library-item-read-service.php:836
+#: free-library/includes/services/class-free-library-item-read-service.php:959
 #: free-library/includes/services/class-free-library-localization-service.php:3240
 msgid "The catalogue is temporarily unavailable."
 msgstr ""
@@ -806,68 +806,68 @@ msgstr ""
 msgid "Editorial selection"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-router.php:868
-#: free-library/includes/core/class-free-library-router.php:2169
+#: free-library/includes/core/class-free-library-router.php:880
+#: free-library/includes/core/class-free-library-router.php:2181
 #: free-library/includes/free-library-public-fallback.php:73
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3122
 #: src/components/item-view/ItemNotFound.tsx:26
 msgid "Item not found"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-router.php:1734
-#: free-library/includes/core/class-free-library-router.php:2414
+#: free-library/includes/core/class-free-library-router.php:1746
+#: free-library/includes/core/class-free-library-router.php:2426
 msgid "Explore public books, articles, reports, recordings, and learning resources on freedom of religion or belief."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-router.php:1780
-#: free-library/includes/core/class-free-library-router.php:2176
+#: free-library/includes/core/class-free-library-router.php:1792
+#: free-library/includes/core/class-free-library-router.php:2188
 msgid "Library authors"
 msgstr ""
 
-#: free-library/includes/core/class-free-library-router.php:1780
-#: free-library/includes/core/class-free-library-router.php:2176
+#: free-library/includes/core/class-free-library-router.php:1792
+#: free-library/includes/core/class-free-library-router.php:2188
 msgid "Library collections"
 msgstr ""
 
 #. translators: 1: entity kind (authors or collections), 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:1784
-#: free-library/includes/core/class-free-library-router.php:2183
-#: free-library/includes/core/class-free-library-router.php:2844
+#: free-library/includes/core/class-free-library-router.php:1796
+#: free-library/includes/core/class-free-library-router.php:2195
+#: free-library/includes/core/class-free-library-router.php:2856
 #, php-format
 msgid "Browse %1$s in the %2$s."
 msgstr ""
 
 #. translators: 1: entity kind (authors or collections), 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:1784
-#: free-library/includes/core/class-free-library-router.php:2183
-#: free-library/includes/core/class-free-library-router.php:2845
+#: free-library/includes/core/class-free-library-router.php:1796
+#: free-library/includes/core/class-free-library-router.php:2195
+#: free-library/includes/core/class-free-library-router.php:2857
 msgid "authors"
 msgstr ""
 
 #. translators: 1: entity kind (authors or collections), 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:1784
-#: free-library/includes/core/class-free-library-router.php:2183
-#: free-library/includes/core/class-free-library-router.php:2845
+#: free-library/includes/core/class-free-library-router.php:1796
+#: free-library/includes/core/class-free-library-router.php:2195
+#: free-library/includes/core/class-free-library-router.php:2857
 msgid "collections"
 msgstr ""
 
 #. translators: 1: author name, 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:2197
-#: free-library/includes/core/class-free-library-router.php:2852
+#: free-library/includes/core/class-free-library-router.php:2209
+#: free-library/includes/core/class-free-library-router.php:2864
 #, php-format
 msgid "Explore works by %1$s in the %2$s."
 msgstr ""
 
 #. translators: 1: collection title, 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:2204
-#: free-library/includes/core/class-free-library-router.php:2860
+#: free-library/includes/core/class-free-library-router.php:2216
+#: free-library/includes/core/class-free-library-router.php:2872
 #, php-format
 msgid "Explore the %1$s collection in the %2$s."
 msgstr ""
 
 #. translators: 1: Library item title, 2: Library name.
-#: free-library/includes/core/class-free-library-router.php:2211
-#: free-library/includes/core/class-free-library-router.php:2868
+#: free-library/includes/core/class-free-library-router.php:2223
+#: free-library/includes/core/class-free-library-router.php:2880
 #, php-format
 msgid "Explore “%1$s” in the %2$s."
 msgstr ""
@@ -1566,6 +1566,7 @@ msgid "Free Library caches anonymous catalogue reads in the WordPress object cac
 msgstr ""
 
 #: free-library/includes/free-library-public-fallback.php:113
+#: free-library/includes/services/class-free-library-opds-feed.php:59
 #: src/components/AuthorsList.tsx:59
 #: src/components/Manage.tsx:72
 #: src/components/Navigation.tsx:50
@@ -1574,6 +1575,7 @@ msgid "Authors"
 msgstr ""
 
 #: free-library/includes/free-library-public-fallback.php:125
+#: free-library/includes/services/class-free-library-opds-feed.php:71
 #: src/components/CollectionView.tsx:197
 #: src/components/CollectionView.tsx:250
 #: src/components/CollectionView.tsx:252
@@ -2265,9 +2267,13 @@ msgstr ""
 msgid "Each version ID must be a positive integer."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:124
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:135
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:554
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:120
+msgid "You may not download this file."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:149
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:160
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:580
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:291
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:737
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:752
@@ -2275,30 +2281,30 @@ msgstr ""
 msgid "File not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:146
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:171
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:832
 msgid "Google Drive API is not configured."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:160
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:164
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:764
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:185
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:189
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:790
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:843
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:967
 msgid "Google Drive did not return a file size."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:182
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:207
 msgid "This file source cannot be downloaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:254
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:292
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:303
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:332
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:279
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:317
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:328
 #: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:357
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:427
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:694
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:382
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:453
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:720
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:756
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:774
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:791
@@ -2310,57 +2316,57 @@ msgstr ""
 msgid "File is not readable."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:313
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:398
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:852
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:338
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:423
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:878
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1231
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1318
 msgid "Google Drive returned an unexpected content length."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:376
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:841
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:401
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:867
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1221
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1268
 msgid "Google Drive returned an invalid streaming response."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:395
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:846
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:420
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:872
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1226
 msgid "Google Drive returned an unexpected response status."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:411
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:437
 msgid "Encrypted files cannot be streamed by byte range."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:432
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:458
 msgid "This encrypted file is too large to download safely."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:551
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:577
 #: free-library/includes/services/class-free-library-download-read-context.php:347
 #: free-library/includes/services/class-free-library-translation-retirement.php:180
 msgid "The download could not be verified. Please try again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:576
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:602
 msgid "This download link is ambiguous. Open the item and choose its current file."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:861
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:887
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1240
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1243
 msgid "Google Drive returned an unexpected byte range."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:1113
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:1150
 #: free-library/includes/rest-api/class-free-library-rest-media-controller.php:202
 msgid "The media could not be delivered."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:1210
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:1248
 msgid "The download could not be prepared. Please try again."
 msgstr ""
 
@@ -2395,7 +2401,7 @@ msgid "Order saved."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:552
-#: free-library/includes/services/class-free-library-item-read-service.php:1494
+#: free-library/includes/services/class-free-library-item-read-service.php:1631
 msgid "Catalogue facets are temporarily unavailable."
 msgstr ""
 
@@ -2478,7 +2484,7 @@ msgstr ""
 #: free-library/includes/services/class-free-library-bibliography-service.php:266
 #: free-library/includes/services/class-free-library-document-resource-service.php:120
 #: free-library/includes/services/class-free-library-document-resource-service.php:1504
-#: free-library/includes/services/class-free-library-item-read-service.php:1872
+#: free-library/includes/services/class-free-library-item-read-service.php:2009
 msgid "The item could not be loaded."
 msgstr ""
 
@@ -2575,7 +2581,7 @@ msgid "Token for secret link access."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2737
-#: free-library/includes/services/class-free-library-item-read-service.php:974
+#: free-library/includes/services/class-free-library-item-read-service.php:1098
 msgid "The selected hierarchy projection is invalid."
 msgstr ""
 
@@ -2602,11 +2608,11 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3017
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:388
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:999
-#: free-library/includes/services/class-free-library-item-read-service.php:1876
-#: free-library/includes/services/class-free-library-item-read-service.php:1883
-#: free-library/includes/services/class-free-library-item-read-service.php:1892
-#: free-library/includes/services/class-free-library-item-read-service.php:1899
-#: free-library/includes/services/class-free-library-item-read-service.php:2471
+#: free-library/includes/services/class-free-library-item-read-service.php:2013
+#: free-library/includes/services/class-free-library-item-read-service.php:2020
+#: free-library/includes/services/class-free-library-item-read-service.php:2029
+#: free-library/includes/services/class-free-library-item-read-service.php:2036
+#: free-library/includes/services/class-free-library-item-read-service.php:2608
 #: free-library/includes/services/class-free-library-localization-service.php:270
 #: free-library/includes/services/class-free-library-localization-service.php:467
 #: free-library/includes/services/class-free-library-localization-service.php:781
@@ -2687,8 +2693,8 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:1002
 #: free-library/includes/services/class-free-library-bibliography-service.php:123
 #: free-library/includes/services/class-free-library-document-resource-service.php:137
-#: free-library/includes/services/class-free-library-item-read-service.php:1885
-#: free-library/includes/services/class-free-library-item-read-service.php:1901
+#: free-library/includes/services/class-free-library-item-read-service.php:2022
+#: free-library/includes/services/class-free-library-item-read-service.php:2038
 msgid "You do not have permission to view this item."
 msgstr ""
 
@@ -4514,32 +4520,32 @@ msgstr ""
 msgid "The PDF cover operation could not be completed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:775
+#: free-library/includes/services/class-free-library-item-read-service.php:898
 msgid "The selected search mode is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:786
-#: free-library/includes/services/class-free-library-item-read-service.php:794
-#: free-library/includes/services/class-free-library-item-read-service.php:810
-#: free-library/includes/services/class-free-library-item-read-service.php:818
+#: free-library/includes/services/class-free-library-item-read-service.php:909
+#: free-library/includes/services/class-free-library-item-read-service.php:917
+#: free-library/includes/services/class-free-library-item-read-service.php:933
+#: free-library/includes/services/class-free-library-item-read-service.php:941
 msgid "The selected search fields are invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:849
+#: free-library/includes/services/class-free-library-item-read-service.php:972
 msgid "The contents exceed the limits for a complete response."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:872
+#: free-library/includes/services/class-free-library-item-read-service.php:995
 msgid "The response exceeds the catalogue size limit."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:1930
-#: free-library/includes/services/class-free-library-item-read-service.php:1955
-#: free-library/includes/services/class-free-library-item-read-service.php:1979
+#: free-library/includes/services/class-free-library-item-read-service.php:2067
+#: free-library/includes/services/class-free-library-item-read-service.php:2092
+#: free-library/includes/services/class-free-library-item-read-service.php:2116
 msgid "The item collections could not be loaded."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-item-read-service.php:2465
+#: free-library/includes/services/class-free-library-item-read-service.php:2602
 msgid "The item could not be loaded for editing."
 msgstr ""
 
@@ -5031,70 +5037,70 @@ msgstr ""
 msgid "The protected Free Library media root is not writable at %s. Grant PHP write access or point FREE_LIBRARY_PRIVATE_MEDIA_DIR (constant or environment variable) or the free_library_private_media_root filter elsewhere."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:462
+#: free-library/includes/services/class-free-library-local-storage.php:482
 msgid "The storage path is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:471
+#: free-library/includes/services/class-free-library-local-storage.php:491
 msgid "The storage path is empty."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:474
-#: free-library/includes/services/class-free-library-local-storage.php:1044
-#: free-library/includes/services/class-free-library-local-storage.php:1082
+#: free-library/includes/services/class-free-library-local-storage.php:494
+#: free-library/includes/services/class-free-library-local-storage.php:1064
+#: free-library/includes/services/class-free-library-local-storage.php:1102
 msgid "The storage path is outside the configured root."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:480
+#: free-library/includes/services/class-free-library-local-storage.php:500
 msgid "The storage path contains an invalid segment."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:623
-#: free-library/includes/services/class-free-library-local-storage.php:641
+#: free-library/includes/services/class-free-library-local-storage.php:643
+#: free-library/includes/services/class-free-library-local-storage.php:661
 msgid "File is missing."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:652
+#: free-library/includes/services/class-free-library-local-storage.php:672
 msgid "File type not allowed for security reasons."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:670
-#: free-library/includes/services/class-free-library-local-storage.php:681
-#: free-library/includes/services/class-free-library-local-storage.php:892
+#: free-library/includes/services/class-free-library-local-storage.php:690
+#: free-library/includes/services/class-free-library-local-storage.php:701
+#: free-library/includes/services/class-free-library-local-storage.php:912
 msgid "The destination is outside the configured storage root."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:675
+#: free-library/includes/services/class-free-library-local-storage.php:695
 msgid "Could not create directory"
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:775
-#: free-library/includes/services/class-free-library-local-storage.php:905
-#: free-library/includes/services/class-free-library-local-storage.php:919
+#: free-library/includes/services/class-free-library-local-storage.php:795
+#: free-library/includes/services/class-free-library-local-storage.php:925
+#: free-library/includes/services/class-free-library-local-storage.php:939
 msgid "Could not save file to local storage"
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:788
+#: free-library/includes/services/class-free-library-local-storage.php:808
 msgid "The uploaded copy could not be removed safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:963
+#: free-library/includes/services/class-free-library-local-storage.php:983
 msgid "The local storage reference is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:971
+#: free-library/includes/services/class-free-library-local-storage.php:991
 msgid "The local storage reference could not be resolved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:978
+#: free-library/includes/services/class-free-library-local-storage.php:998
 msgid "The existing local storage target could not be resolved safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:981
+#: free-library/includes/services/class-free-library-local-storage.php:1001
 msgid "The local storage target is not a file."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:984
+#: free-library/includes/services/class-free-library-local-storage.php:1004
 msgid "The local file could not be deleted."
 msgstr ""
 
@@ -5919,6 +5925,71 @@ msgstr ""
 #: src/components/form/ItemLocalizationPanel.tsx:23
 #: src/components/toc/VersionTocEditor.tsx:61
 msgid "Draft"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:43
+msgid "New"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:44
+msgid "The latest additions"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:53
+msgid "My books"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:54
+msgid "What you have saved"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:60
+msgid "By author"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:65
+msgid "Topics"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:66
+msgid "By subject"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:72
+msgid "Put together by readers and editors"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:77
+msgid "All titles"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:78
+msgid "Everything, from A to Z"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:197
+msgid "Works in this topic"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:197
+msgid "Works in this collection"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:293
+#: src/components/highlights/HighlightManager.tsx:533
+msgid "Search results"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds-feed.php:304
+msgid "Search the catalogue"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds.php:194
+msgid "User name or email"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-opds.php:195
+msgid "App password"
 msgstr ""
 
 #: free-library/includes/services/class-free-library-quick-filter-service.php:123
@@ -9102,10 +9173,6 @@ msgstr ""
 
 #: src/components/highlights/HighlightManager.tsx:522
 msgid "No matching items. Try another title or author."
-msgstr ""
-
-#: src/components/highlights/HighlightManager.tsx:533
-msgid "Search results"
 msgstr ""
 
 #: src/components/highlights/HighlightManager.tsx:547
