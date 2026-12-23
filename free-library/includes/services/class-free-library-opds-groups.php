@@ -97,10 +97,9 @@ final class Free_Library_OPDS_Groups {
 		foreach ( $held as $row ) {
 			$members[ (int) $row->collection_id ][] = (int) $row->item_id;
 		}
-		$ids     = array_values( array_unique( array_merge( array(), ...array_values( $members ) ) ) );
-		$visible = $ids ? ( new Free_Library_Item_Read_Service() )->get_document_file_ids( array( 'include' => $ids ) ) : array();
-		if ( is_wp_error( $visible ) ) {
-			return $visible;
+		$choice = ( new Free_Library_Item_Read_Service() )->get_document_file_choice( array_values( array_unique( array_merge( array(), ...array_values( $members ) ) ) ) );
+		if ( is_wp_error( $choice ) ) {
+			return $choice;
 		}
 
 		$listed = array();
@@ -130,8 +129,11 @@ final class Free_Library_OPDS_Groups {
 			$listed[ $id ] = array(
 				'title'  => (string) $row->title,
 				'parent' => (int) $row->parent_id,
-				// In the order of the visible IDs: newest first, as on the website.
-				'works'  => array_values( array_filter( $visible, static fn( int $work ): bool => isset( $own[ $work ] ) ) ),
+				// Newest first, as on the website, then the parts of works without a file of their own.
+				'works'  => array_merge(
+					array_values( array_filter( $choice['listed'], static fn( int $work ): bool => isset( $own[ $work ] ) ) ),
+					...array_values( array_intersect_key( $choice['parts'], $own ) )
+				),
 			);
 		}
 		return self::prune( $listed, static fn( array $collection ): bool => array() !== $collection['works'] );
@@ -148,8 +150,16 @@ final class Free_Library_OPDS_Groups {
 		if ( is_wp_error( $saved ) || array() === $saved ) {
 			return $saved;
 		}
-		$visible = ( new Free_Library_Item_Read_Service() )->get_document_file_ids( array( 'include' => $saved ) );
-		return is_wp_error( $visible ) ? $visible : array_values( array_intersect( array_reverse( $saved ), $visible ) );
+		$choice = ( new Free_Library_Item_Read_Service() )->get_document_file_choice( $saved );
+		if ( is_wp_error( $choice ) ) {
+			return $choice;
+		}
+		$works = array();
+		foreach ( array_reverse( $saved ) as $work ) {
+			array_push( $works, ...( in_array( $work, $choice['listed'], true ) ? array( $work ) : $choice['parts'][ $work ] ?? array() ) );
+		}
+		// A part can be saved beside its whole.
+		return array_values( array_unique( $works ) );
 	}
 
 	/**

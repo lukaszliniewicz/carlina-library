@@ -377,7 +377,12 @@ class Free_Library_Item_Read_Service {
 		// The author list wants the works an author's page would show, without
 		// naming an author. Overwritten likewise.
 		$params['attributed_works'] = $with_document_file && ! empty( $params['attributed_works'] );
-		$catalogue_scope            = Free_Library_Policy_Service::begin_catalogue_discovery( $params );
+		// A part whose type the catalogue hides, such as an issue of a periodical,
+		// stands in for a whole without a file of its own. Overwritten likewise.
+		$params['hidden_parts_where'] = $with_document_file && empty( $params['include'] )
+			? $this->document_file_predicate( Free_Library_Catalogue_Discovery_Scope::PARENT_ALIAS, 'NOT ' )
+			: null;
+		$catalogue_scope              = Free_Library_Policy_Service::begin_catalogue_discovery( $params );
 		if ( ! $catalogue_scope->is_valid() ) {
 			return array(
 				'sql'             => "SELECT DISTINCT i.* FROM {$items_table} i",
@@ -455,7 +460,9 @@ class Free_Library_Item_Read_Service {
 			$item_author_rel_table,
 			$authors_table,
 			$rel_table,
-			$terms_table
+			$terms_table,
+			$items_table,
+			$with_document_file
 		) {
 			$selected_fields = array();
 			if ( 'all' === $search_in || 'title' === $search_in ) {
@@ -467,6 +474,13 @@ class Free_Library_Item_Read_Service {
 			if ( 'all' === $search_in || 'description' === $search_in ) {
 				$selected_fields[] = array(
 					'sql'          => "COALESCE(i.description, '') {$operator} %s",
+					'placeholders' => 1,
+				);
+			}
+			// The feed names a part "Whole: part". A hidden whole must not be found out this way.
+			if ( $with_document_file && 'LIKE' === $operator && in_array( $search_in, array( 'all', 'title' ), true ) ) {
+				$selected_fields[] = array(
+					'sql'          => "EXISTS (SELECT 1 FROM {$items_table} p_search WHERE p_search.id = i.parent_id AND p_search.status = 'publish' AND p_search.is_unlisted = 0 AND p_search.visibility = 'public' AND p_search.title LIKE %s)",
 					'placeholders' => 1,
 				);
 			}
@@ -732,23 +746,20 @@ class Free_Library_Item_Read_Service {
 		}
 
 		if ( $with_document_file ) {
-			$versions_table_for_files = $db_manager->get_table_name( 'item_versions' );
-			$format                   = Free_Library_Document_Files::sql_format_predicate( 'fv' );
-			$where[]                  = "EXISTS (
-                SELECT 1 FROM {$versions_table_for_files} fv
-                WHERE fv.item_id = i.id
-                  AND fv.version_role IN ('" . implode( "','", Free_Library_Document_Files::ROLES ) . "')
-                  AND fv.source_type IN ('" . implode( "','", Free_Library_Document_Files::SOURCE_TYPES ) . "')
-                  AND " . $format['sql'] . '
-                  AND ' . $this->ready_language_version_predicate_sql( 'fv' ) . '
-            )';
-			array_push( $query_params, ...$format['query_params'] );
+			$has_file = $this->document_file_predicate( 'i' );
+			$where[]  = $has_file['sql'];
+			array_push( $query_params, ...$has_file['query_params'] );
 
 			// A topic of the feed, by ID: a slug that sanitising changes would
-			// drop the category filter altogether.
+			// drop the category filter altogether. A part has the topics of its whole too.
 			if ( ! empty( $params['topic_id'] ) ) {
-				$where[]        = "EXISTS (SELECT 1 FROM {$rel_table} tr_topic WHERE tr_topic.item_id = i.id AND tr_topic.term_id = %d)";
-				$query_params[] = (int) $params['topic_id'];
+				$where[] = "(EXISTS (SELECT 1 FROM {$rel_table} tr_topic WHERE tr_topic.item_id = i.id AND tr_topic.term_id = %d)"
+					. " OR EXISTS (SELECT 1 FROM {$rel_table} tr_topic WHERE tr_topic.item_id = i.parent_id AND tr_topic.term_id = %d))";
+				array_push( $query_params, (int) $params['topic_id'], (int) $params['topic_id'] );
+			}
+			if ( ! empty( $params['parts_of'] ) ) {
+				$where[] = 'i.parent_id IN (' . implode( ',', array_fill( 0, count( $params['parts_of'] ), '%d' ) ) . ')';
+				array_push( $query_params, ...$params['parts_of'] );
 			}
 		}
 
@@ -762,6 +773,29 @@ class Free_Library_Item_Read_Service {
 			'query_params'    => $query_params,
 			'catalogue_scope' => $catalogue_scope,
 			'variant_enabled' => $variant_enabled,
+		);
+	}
+
+	/**
+	 * The condition that an item has a document file of its own.
+	 *
+	 * @param string $item_alias Item-table alias.
+	 * @param string $negation   'NOT ' for the opposite.
+	 * @return array{sql:string,query_params:array<int,mixed>}
+	 */
+	private function document_file_predicate( string $item_alias, string $negation = '' ): array {
+		$versions = Free_Library_Database::instance()->get_table_name( 'item_versions' );
+		$format   = Free_Library_Document_Files::sql_format_predicate( 'fv' );
+		return array(
+			'sql'          => "{$negation}EXISTS (
+                SELECT 1 FROM {$versions} fv
+                WHERE fv.item_id = {$item_alias}.id
+                  AND fv.version_role IN ('" . implode( "','", Free_Library_Document_Files::ROLES ) . "')
+                  AND fv.source_type IN ('" . implode( "','", Free_Library_Document_Files::SOURCE_TYPES ) . "')
+                  AND " . $format['sql'] . '
+                  AND ' . $this->ready_language_version_predicate_sql( 'fv' ) . '
+            )',
+			'query_params' => $format['query_params'],
 		);
 	}
 
@@ -807,6 +841,35 @@ class Free_Library_Item_Read_Service {
 	}
 
 	/**
+	 * What to list for works chosen one by one: a work itself, or its parts in
+	 * their order when it is not listed because the files belong to them.
+	 *
+	 * @param list<int> $chosen Item IDs.
+	 * @return array{listed:list<int>,parts:array<int,list<int>>}|WP_Error The chosen works that are listed, newest first, and for the others their parts by whole.
+	 */
+	public function get_document_file_choice( array $chosen ): array|WP_Error {
+		$listed = $chosen ? $this->get_document_file_ids( array( 'include' => $chosen ) ) : array();
+		if ( is_wp_error( $listed ) ) {
+			return $listed;
+		}
+		$parts  = array();
+		$others = array_values( array_diff( $chosen, $listed ) );
+		$rows   = $others
+			? $this->document_file_rows( array( 'parts_of' => $others ), 'SELECT DISTINCT i.id, i.parent_id, i.menu_order', '', ' ORDER BY i.menu_order ASC, i.id ASC' )
+			: array();
+		if ( is_wp_error( $rows ) ) {
+			return $rows;
+		}
+		foreach ( $rows as $row ) {
+			$parts[ (int) $row->parent_id ][] = (int) $row->id;
+		}
+		return array(
+			'listed' => $listed,
+			'parts'  => $parts,
+		);
+	}
+
+	/**
 	 * One page of the authors who have such a work, by name.
 	 *
 	 * @param int $page     Page number.
@@ -833,14 +896,23 @@ class Free_Library_Item_Read_Service {
 	}
 
 	/**
-	 * IDs of the terms that have such a work.
+	 * IDs of the terms that have such a work, or the whole of one.
 	 *
 	 * @return list<int>|WP_Error
 	 */
 	public function get_document_file_term_ids(): array|WP_Error {
-		$rel  = Free_Library_Database::instance()->get_table_name( 'term_relationships' );
-		$rows = $this->document_file_rows( array(), 'SELECT DISTINCT tr_list.term_id', " INNER JOIN {$rel} tr_list ON tr_list.item_id = i.id" );
-		return is_wp_error( $rows ) ? $rows : array_map( static fn( $row ) => (int) $row->term_id, $rows );
+		$rel = Free_Library_Database::instance()->get_table_name( 'term_relationships' );
+		$ids = array();
+		foreach ( array( 'i.id', 'i.parent_id' ) as $item ) {
+			$rows = $this->document_file_rows( array(), 'SELECT DISTINCT tr_list.term_id', " INNER JOIN {$rel} tr_list ON tr_list.item_id = {$item}" );
+			if ( is_wp_error( $rows ) ) {
+				return $rows;
+			}
+			foreach ( $rows as $row ) {
+				$ids[ (int) $row->term_id ] = (int) $row->term_id;
+			}
+		}
+		return array_values( $ids );
 	}
 
 	/**

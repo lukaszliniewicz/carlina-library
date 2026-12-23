@@ -197,6 +197,19 @@ opds_assert( array( 'Work 200', 'Epsilon', 'Beta', 'Alpha' ) === opds_values( $x
 $GLOBALS['opds']['works']                   = $works;
 $GLOBALS['opds']['collections'][3]->holds   = array( 1, 2, 5 );
 
+// A periodical (50) has no file, its issues have.
+$GLOBALS['opds']['works'][]               = opds_work( 51, 'Issue 1', array(), array( 'parent_id' => 50 ) );
+$GLOBALS['opds']['works'][]               = opds_work( 52, 'Issue 2', array(), array( 'parent_id' => 50 ) );
+$GLOBALS['opds']['works'][]               = opds_work( 53, 'Chapter', array(), array( 'parent_id' => 2 ) );
+$GLOBALS['opds']['collections'][3]->holds = array( 50, 1, 2 );
+$saved                                    = $GLOBALS['opds']['saved'];
+$GLOBALS['opds']['saved'][2]              = array( 1, 50, 2, 52 );
+opds_assert( array( 'Beta', 'Alpha', 'Issue 1', 'Issue 2' ) === opds_titles( 'collections/4' ), 'a periodical in a collection stands for its issues, a work with a file for itself' );
+opds_assert( array( 'Issue 2', 'Beta', 'Issue 1', 'Alpha' ) === opds_titles( 'shelf' ), 'a saved one too, and no issue twice' );
+$GLOBALS['opds']['works']                 = $works;
+$GLOBALS['opds']['collections'][3]->holds = array( 1, 2, 5 );
+$GLOBALS['opds']['saved']                 = $saved;
+
 // My books.
 opds_assert( array( 'Epsilon', 'Alpha' ) === opds_titles( 'shelf' ), 'saved works, last saved first, without drafts and gone ones' );
 $GLOBALS['opds']['saved'][2] = array();

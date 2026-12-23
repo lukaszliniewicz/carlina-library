@@ -130,6 +130,19 @@ final class Free_Library_Item_Read_Service {
 		usort( $ids, static fn( $left, $right ) => $right <=> $left ); // Newer works have higher IDs here.
 		return $limit ? array_slice( $ids, 0, $limit ) : $ids;
 	}
+	public function get_document_file_choice( array $chosen ) {
+		$parts = array();
+		foreach ( self::visible( array() ) as $work ) {
+			if ( in_array( (int) ( $work['row']->parent_id ?? 0 ), $chosen, true ) ) {
+				$parts[ (int) ( $work['row']->parent_id ?? 0 ) ][] = (int) $work['row']->id;
+			}
+		}
+		$listed = $this->get_document_file_ids( array( 'include' => $chosen ) );
+		return array(
+			'listed' => $listed,
+			'parts'  => array_diff_key( $parts, array_flip( $listed ) ),
+		);
+	}
 	public function get_document_file_authors( int $page, int $per_page ) {
 		$rows = array();
 		foreach ( $GLOBALS['opds']['authors'] as $id => $name ) {

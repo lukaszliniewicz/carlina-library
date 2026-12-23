@@ -61,6 +61,12 @@ final class Free_Library_Catalogue_Discovery_State {
 	 */
 	public $explicit_item_selection;
 	/**
+	 * Whether parts of a type the catalogue hides are listed through their whole.
+	 *
+	 * @var bool
+	 */
+	public $hidden_parts = false;
+	/**
 	 * Whether classification encountered LMS-owned candidates.
 	 *
 	 * @var bool
@@ -104,6 +110,9 @@ final class Free_Library_Catalogue_Discovery_State {
  * cache, hook, log, or persistence payload.
  */
 final class Free_Library_Catalogue_Discovery_Scope {
+	/** The parent of a listed part, in the conditions on it. */
+	public const PARENT_ALIAS = 'p_author_parent';
+
 	/**
 	 * Mutable sidecars keyed by their opaque scope objects.
 	 *
@@ -131,6 +140,8 @@ final class Free_Library_Catalogue_Discovery_Scope {
 			$author_attribution_scope,
 			! empty( $params['include'] )
 		);
+		// Catalogue listings of the reading-app feed; parts whose type the catalogue hides come in through their whole.
+		self::$states[ $this ]->hidden_parts = ! $editor && ! $author_attribution_scope && ! empty( $params['hidden_parts_where'] );
 		$this->compile_discoverability_predicates( $params );
 	}
 
@@ -203,7 +214,7 @@ final class Free_Library_Catalogue_Discovery_Scope {
 		// a batch of direct item reads, not public-catalogue discovery. Missing
 		// or catalogue-hidden type tags must not hide otherwise authorized
 		// items. Visibility, publication and LMS predicates still apply.
-		if ( ! $state->editor && ! $has_type_filter && ! $state->author_attribution_scope && ! $state->explicit_item_selection ) {
+		if ( ! $state->editor && ! $has_type_filter && ! $state->author_attribution_scope && ! $state->explicit_item_selection && ! $state->hidden_parts ) {
 			$db_manager  = Free_Library_Database::instance();
 			$rel_table   = $db_manager->get_table_name( 'term_relationships' );
 			$terms_table = $db_manager->get_table_name( 'terms' );
@@ -532,7 +543,7 @@ final class Free_Library_Catalogue_Discovery_Scope {
 			}
 		}
 
-		if ( $state->author_attribution_scope ) {
+		if ( $state->author_attribution_scope || $state->hidden_parts ) {
 			if ( $state->editor ) {
 				$state->where[] = $this->build_editor_author_attribution_predicate();
 			} else {
@@ -541,13 +552,17 @@ final class Free_Library_Catalogue_Discovery_Scope {
 					$share_token,
 					$bp_group_ids,
 					$collection_share_ids,
-					$catalogue_visibility
+					$catalogue_visibility,
+					$state->hidden_parts ? $params['hidden_parts_where'] : null
 				);
 				if ( ! is_array( $attribution ) ) {
 					$state->valid = false;
 					return;
 				}
-				$state->where[] = $attribution['sql'];
+				// A listing also keeps every work whose own type the catalogue shows, as append_type_visibility() would.
+				$state->where[] = $state->hidden_parts
+					? '(' . $this->build_type_predicate( 'i', 'tr_shown_part', 't_shown_part', true, true ) . ' OR ' . $attribution['sql'] . ')'
+					: $attribution['sql'];
 				array_push( $state->query_params, ...$attribution['query_params'] );
 			}
 		}
@@ -563,7 +578,7 @@ final class Free_Library_Catalogue_Discovery_Scope {
 	 * @return string
 	 */
 	private function build_editor_author_attribution_predicate() {
-		$parent_alias = 'p_author_parent';
+		$parent_alias = self::PARENT_ALIAS;
 		return $this->build_author_attribution_relation(
 			array(
 				"{$parent_alias}.id = i.parent_id",
@@ -644,6 +659,8 @@ final class Free_Library_Catalogue_Discovery_Scope {
 	 * @param array<int,int> $bp_group_ids Current principal's group IDs.
 	 * @param array<int,int> $collection_share_ids Collection-token scope IDs.
 	 * @param string         $catalogue_visibility Global catalogue visibility.
+	 * @param array|null     $also A further condition on the parent.
+	 * @phpstan-param array{sql:string,query_params:array<int,mixed>}|null $also
 	 * @return array{sql:string,query_params:array<int,mixed>}|null
 	 */
 	private function build_author_attribution_predicate(
@@ -651,13 +668,14 @@ final class Free_Library_Catalogue_Discovery_Scope {
 		$share_token,
 		array $bp_group_ids,
 		array $collection_share_ids,
-		$catalogue_visibility
+		$catalogue_visibility,
+		?array $also = null
 	) {
 		$db_manager     = Free_Library_Database::instance();
 		$shared_access  = $db_manager->get_table_name( 'shared_access' );
 		$collection_rel = $db_manager->get_table_name( 'collection_relationships' );
 		$collections    = $db_manager->get_table_name( 'collections' );
-		$parent_alias   = 'p_author_parent';
+		$parent_alias   = self::PARENT_ALIAS;
 		$visibility     = array( "{$parent_alias}.visibility = 'public'" );
 		$params         = array();
 
@@ -762,6 +780,10 @@ final class Free_Library_Catalogue_Discovery_Scope {
 			false,
 			true
 		);
+		if ( null !== $also ) {
+			$parent_where[] = $also['sql'];
+			array_push( $params, ...$also['query_params'] );
+		}
 
 		return array(
 			'sql'          => $this->build_author_attribution_relation( $parent_where ),
@@ -778,7 +800,7 @@ final class Free_Library_Catalogue_Discovery_Scope {
 	private function build_author_attribution_relation( array $parent_where ) {
 		$db_manager   = Free_Library_Database::instance();
 		$items        = $db_manager->get_table_name( 'items' );
-		$parent_alias = 'p_author_parent';
+		$parent_alias = self::PARENT_ALIAS;
 		$direct       = $this->build_type_predicate(
 			'i',
 			'tr_author_direct',
