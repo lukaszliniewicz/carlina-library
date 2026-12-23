@@ -181,9 +181,9 @@ $loose = bibtex_records( "@book{, title = {Keyless}, publisher = {P}}\n@inbook{a
 bibtex_same( null, $loose[1]['publisher'] ?? null, 'nothing is taken from an entry without a key' );
 bibtex_same( 'Q', $loose[2]['publisher'] ?? null, 'a named parent is still used' );
 bibtex_same( 'oo and a', end( $loose )['title'] ?? null, 'a tie over letters' );
-$volumes = bibtex_records( "@incollection{a, title = {A}, crossref = {p}}\n@incollection{b, title = {B}, volume = {7}, crossref = {p}}\n@book{p, title = {Collected Works}, volume = {2}, address = {York}}" );
+$volumes = bibtex_records( "@incollection{a, title = {A}, crossref = {p}}\n@incollection{b, title = {B}, volume = {7}, location = {Leeds}, crossref = {p}}\n@book{p, title = {Collected Works}, volume = {2}, address = {York}}" );
 bibtex_same( array( '2', '7' ), array( $volumes[0]['volume'] ?? null, $volumes[1]['volume'] ?? null ), 'a chapter takes the volume of its book, unless it has one' );
-bibtex_same( 'York', $volumes[0]['place'] ?? null, 'and the place' );
+bibtex_same( array( 'York', 'Leeds' ), array( $volumes[0]['place'] ?? null, $volumes[1]['place'] ?? null ), 'and the place' );
 $start = microtime( true );
 $many  = '';
 for ( $i = 0; $i < 40000; $i++ ) {

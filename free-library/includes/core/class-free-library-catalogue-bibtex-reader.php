@@ -169,6 +169,10 @@ final class Free_Library_Catalogue_BibTeX_Reader {
 				if ( isset( $fields['year'] ) || isset( $fields['date'] ) ) {
 					unset( $parent['year'], $parent['month'], $parent['date'] );
 				}
+				// The place has two names as well.
+				if ( isset( $fields['address'] ) || isset( $fields['location'] ) ) {
+					unset( $parent['address'], $parent['location'] );
+				}
 				$fields += $parent;
 			}
 			yield self::record( $kind, $type, $fields, ++$number );
