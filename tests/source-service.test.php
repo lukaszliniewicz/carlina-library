@@ -171,7 +171,8 @@ source_service_assert($is('never_scanned') === $activity(), 'No session is never
 $scans->add($inner, 'completed', array('examined_count' => 2649, 'observed_count' => 2593, 'finding_count' => 56));
 $entry = $service->source($inner)['source'];
 source_service_assert(
-    array('source_id', 'label', 'kind', 'place', 'enabled', 'reachable', 'answer', 'service', 'lookups', 'activity', 'last_scan', 'files', 'proposals', 'links', 'every', 'next_scan') === array_keys($entry)
+    array('source_id', 'label', 'kind', 'place', 'enabled', 'reachable', 'answer', 'service', 'lookups', 'activity', 'last_scan', 'files', 'proposals', 'links', 'import', 'every', 'next_scan') === array_keys($entry)
+    && null === $entry['import']
     && 'local_mount' === $entry['kind'] && 'ready' === $entry['answer'] && null === $entry['service'] && array('alias' => 'library', 'folder' => 'Holder/inner') === $entry['place'] && true === $entry['reachable']
     && array('scan_ref' => $scans->sessions[0]['scan_ref'], 'finished_at' => '2026-12-22T06:15:00Z', 'files' => 2593, 'problems' => 56) === $entry['last_scan'] && $is('idle') === $entry['activity'],
     'The entry must hold what the screen needs: ' . json_encode($entry)

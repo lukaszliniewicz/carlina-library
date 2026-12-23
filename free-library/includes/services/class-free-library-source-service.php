@@ -31,6 +31,8 @@ final class Free_Library_Source_Service {
 	const SCAN_HOOK = 'free_library_scan_source';
 	/** The kinds of source these rules know. */
 	const TYPES = array( 'local_mount', 'webdav', 's3' );
+	/** An imported catalogue file: a source that is listed, but that has nothing to scan. */
+	const CATALOGUE = 'catalogue_file';
 	/** Why a folder is blocked, by how it lies to a source. */
 	const BLOCKED = array(
 		'same'     => 'is_source',
@@ -63,7 +65,7 @@ final class Free_Library_Source_Service {
 				return null !== $port;
 			}
 		);
-		foreach ( array( 'class-free-library-source-roots-reader.php', 'class-free-library-local-mount-allowlist.php', 'class-free-library-source-composition.php', 'class-free-library-webdav-configuration-handler.php', 'class-free-library-s3-configuration-handler.php' ) as $file ) {
+		foreach ( array( 'class-free-library-source-roots-reader.php', 'class-free-library-local-mount-allowlist.php', 'class-free-library-source-composition.php', 'class-free-library-webdav-configuration-handler.php', 'class-free-library-s3-configuration-handler.php', 'class-free-library-catalogue-configuration-handler.php' ) as $file ) {
 			require_once dirname( __DIR__ ) . '/core/' . $file;
 		}
 	}
@@ -383,7 +385,12 @@ final class Free_Library_Source_Service {
 			}
 			$readiness = is_array( $source['readiness'] ?? null ) ? $source['readiness'] : array();
 			$place     = array();
-			if ( 'local_mount' === ( $source['source_type'] ?? null ) ) {
+			if ( self::CATALOGUE === ( $source['source_type'] ?? null ) ) {
+				$readiness = array(
+					'state'       => 'ready',
+					'reason_code' => null,
+				);
+			} elseif ( 'local_mount' === ( $source['source_type'] ?? null ) ) {
 				$readiness = self::live_readiness( $registry, $allowlist, $source );
 			} elseif ( in_array( $source['source_type'] ?? null, array( 'webdav', 's3' ), true ) ) {
 				$read      = $this->read_source( (string) $source['source_id'] );
@@ -426,7 +433,7 @@ final class Free_Library_Source_Service {
 		}
 		$entries = array();
 		foreach ( $listed['sources'] as $source ) {
-			if ( ! in_array( $source['source_type'] ?? null, self::TYPES, true ) ) {
+			if ( ! self::listed( $source ) ) {
 				continue;
 			}
 			$read  = $this->read_source( (string) $source['source_id'] );
@@ -453,7 +460,7 @@ final class Free_Library_Source_Service {
 		if ( 'ok' !== $read['state'] ) {
 			return $read;
 		}
-		if ( ! in_array( $read['source']['source_type'] ?? null, self::TYPES, true ) ) {
+		if ( ! self::listed( $read['source'] ) ) {
 			return self::error( 'unsupported_type' );
 		}
 		return $this->entry( $read['source'], $read['configuration'] );
@@ -653,6 +660,10 @@ final class Free_Library_Source_Service {
 		}
 		if ( ! $this->may( $actor ) ) {
 			return self::error( 'forbidden' );
+		}
+		$read = $this->read_source( $source_id );
+		if ( self::CATALOGUE === ( $read['source']['source_type'] ?? null ) ) {
+			return self::error( 'unsupported_type' );
 		}
 		$scan_store = $this->scan_store();
 		if ( null === $scan_store ) {
@@ -923,6 +934,9 @@ final class Free_Library_Source_Service {
 			return $read;
 		}
 		$source = $read['source'];
+		if ( self::CATALOGUE === ( $source['source_type'] ?? null ) ) {
+			return $this->catalogue_imports()->go_on( $source_id, (int) $source['configuration_generation'], $read['configuration'] );
+		}
 		if ( ! in_array( $source['source_type'] ?? null, self::TYPES, true ) ) {
 			return self::error( 'unsupported_type' );
 		}
@@ -1192,6 +1206,9 @@ final class Free_Library_Source_Service {
 	 * @return array<string,mixed> `source`.
 	 */
 	private function entry( array $source, ?array $configuration, bool $again = false ): array {
+		if ( self::CATALOGUE === ( $source['source_type'] ?? null ) ) {
+			return $this->import_entry( $source, $configuration );
+		}
 		$source_id = (string) $source['source_id'];
 		$history   = $this->history( $source_id );
 		if ( 'ok' !== $history['state'] ) {
@@ -1272,9 +1289,111 @@ final class Free_Library_Source_Service {
 					'files'     => $counted['counts'],
 					'proposals' => $proposed['counts'],
 					'links'     => $links,
+					'import'    => null,
 				) + $this->schedule_of( $source_id ),
 			)
 		);
+	}
+
+	/**
+	 * Build the entry of an imported catalogue file. How far the import is, is the number of its proposals.
+	 *
+	 * @param array<string,mixed>      $source        Redacted source descriptor.
+	 * @param array<string,mixed>|null $configuration Source configuration, or null when unreadable.
+	 * @return array<string,mixed> `source`.
+	 */
+	private function import_entry( array $source, ?array $configuration ): array {
+		$source_id = (string) $source['source_id'];
+		$proposed  = $this->proposal_counts( $source_id );
+		if ( 'ok' !== $proposed['state'] ) {
+			return $proposed;
+		}
+		$store = $this->import_store();
+		$read  = null === $store ? null : $store->read_count( $source_id );
+		if ( null === $read ) {
+			return self::error( 'proposals_unreadable' );
+		}
+		$import   = null;
+		$activity = self::doing( 'idle' );
+		if ( null !== $configuration && Free_Library_Catalogue_Configuration_Handler::valid( $configuration ) ) {
+			if ( $read < $configuration['records'] ) {
+				$job_store = $this->job_store();
+				$running   = null === $job_store ? null : self::has_job( $job_store, 'source_import', $source_id );
+				if ( null === $running ) {
+					return self::error( 'jobs_unreadable' );
+				}
+				// The last job may have ended between the two reads: only what is still missing then has stopped.
+				$read = $running ? $read : (int) $store->read_count( $source_id );
+				if ( $running ) {
+					$activity = self::doing( 'importing', $read );
+				} elseif ( $read < $configuration['records'] ) {
+					$activity = self::doing( 'failed', $read, 'import_stopped' );
+				}
+			}
+			$import = array(
+				'name'     => $configuration['name'],
+				'format'   => $configuration['format'],
+				'records'  => $configuration['records'],
+				'read'     => $read,
+				'left_out' => $configuration['left_out'],
+			);
+		}
+		$accepted = (int) ( $proposed['counts']['accepted'] ?? 0 );
+		$leaving  = (int) ( $proposed['counts']['withdrawing'] ?? 0 );
+		if ( 'idle' === $activity['state'] && $accepted + $leaving > 0 ) {
+			$activity = $this->activity( $source_id, true, array(), 0, false, $accepted, $leaving, 0 );
+			if ( null === $activity ) {
+				return self::error( 'jobs_unreadable' );
+			}
+			// Without a scan there is nothing that was never scanned: the drafts wait for their job.
+			if ( 'never_scanned' === $activity['state'] ) {
+				$activity = self::doing( 'failed', null, 'stalled' );
+			}
+		}
+		return self::ok(
+			array(
+				'source' => array(
+					'source_id' => $source_id,
+					'label'     => $source['label'],
+					'kind'      => self::CATALOGUE,
+					'place'     => null,
+					'enabled'   => true === ( $source['enabled'] ?? null ),
+					'reachable' => true,
+					'answer'    => null,
+					'service'   => null,
+					'lookups'   => null,
+					'activity'  => $activity,
+					'last_scan' => null,
+					'files'     => array_fill_keys( array( 'waiting', 'analysed', 'unsupported', 'failed' ), 0 ),
+					'proposals' => $proposed['counts'],
+					'links'     => array_fill_keys( array( 'gone', 'changed', 'unseen' ), 0 ),
+					'import'    => $import,
+				) + $this->schedule_of( $source_id ),
+			)
+		);
+	}
+
+	/**
+	 * Whether the rules list a source: one that is scanned, or an imported catalogue file.
+	 *
+	 * @param array<string,mixed> $source Source descriptor.
+	 */
+	private static function listed( array $source ): bool {
+		return in_array( $source['source_type'] ?? null, array_merge( self::TYPES, array( self::CATALOGUE ) ), true );
+	}
+
+	/** The import rules, with the ports of these rules. */
+	private function catalogue_imports(): Free_Library_Catalogue_Import_Service {
+		if ( ! class_exists( 'Free_Library_Catalogue_Import_Service', false ) ) {
+			require_once __DIR__ . '/class-free-library-catalogue-import-service.php';
+		}
+		return new Free_Library_Catalogue_Import_Service( $this->ports );
+	}
+
+	/** Resolve the import store port. */
+	private function import_store(): ?object {
+		$this->ports['import_store'] ??= Free_Library_Source_Composition::import_store();
+		return $this->ports['import_store'];
 	}
 
 	/**

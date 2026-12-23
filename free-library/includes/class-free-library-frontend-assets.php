@@ -198,7 +198,7 @@ final class Free_Library_Frontend_Assets {
 			'setup_offered'                 => current_user_can( 'manage_options' ) && Free_Library_Installation_Context::is_setup_offered(),
 			'guided_setup'                  => current_user_can( 'manage_options' ) && Free_Library_Installation_Context::is_guided_setup_available(),
 			// Only sites that name source folders, or have a key for other servers, see the tab.
-			'can_manage_sources'            => ( defined( 'CARLINA_LIBRARY_SOURCE_ROOTS' ) || defined( 'CARLINA_LIBRARY_SECRETS_KEY' ) ) && free_library_user_can_manage_sources(),
+			'can_manage_sources'            => free_library_user_can_manage_sources(),
 			'recommendation_settings'       => Free_Library_Recommendations::settings(),
 			'can_curate_recommendations'    => Free_Library_Recommendations::can_curate(),
 			'highlight_settings'            => class_exists( 'Free_Library_Highlight_Service' ) ? Free_Library_Highlight_Service::get_bootstrap_settings() : array(

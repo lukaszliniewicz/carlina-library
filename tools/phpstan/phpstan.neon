@@ -364,6 +364,12 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-catalogue-text.php
 		- ../../free-library/includes/core/class-free-library-catalogue-csv-reader.php
 		- ../../free-library/includes/core/class-free-library-catalogue-record.php
+		- ../../free-library/includes/core/class-free-library-catalogue-file.php
+		- ../../free-library/includes/core/class-free-library-catalogue-configuration-handler.php
+		- ../../free-library/includes/core/class-free-library-catalogue-import-store.php
+		- ../../free-library/includes/core/class-free-library-catalogue-import-job-handler.php
+		- ../../free-library/includes/services/class-free-library-catalogue-uploads.php
+		- ../../free-library/includes/services/class-free-library-catalogue-import-service.php
 		- ../../free-library/includes/core/class-free-library-source-work-grouper.php
 		- ../../free-library/includes/core/trait-free-library-source-store.php
 		- ../../free-library/includes/core/class-free-library-source-object-analysis-store.php
