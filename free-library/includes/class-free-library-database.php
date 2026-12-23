@@ -100,6 +100,7 @@ class Free_Library_Database {
 			'share_notifications'       => $wpdb->prefix . 'free_library_share_notifications',
 			'reading_progress'          => $wpdb->prefix . 'free_library_reading_progress',
 			'reading_annotations'       => $wpdb->prefix . 'free_library_reading_annotations',
+			'app_connections'           => $wpdb->prefix . 'free_library_app_connections',
 		);
 		return isset( $tables[ $name ] ) ? $tables[ $name ] : null;
 	}
@@ -736,6 +737,7 @@ class Free_Library_Database {
 
 		$this->create_item_relations_table( $charset_collate );
 		$this->create_reading_workspace_tables( $charset_collate );
+		$this->create_app_connections_table( $charset_collate );
 
 		return $this->ensure_shared_access_unique_index();
 	}
@@ -847,6 +849,29 @@ class Free_Library_Database {
             KEY created_at (created_at)
         ) $charset_collate;";
 		dbDelta( $sql_reading_annotations );
+	}
+
+	/**
+	 * Passwords of connected reading apps (ADR-0192). Times are UTC.
+	 *
+	 * @param string $charset_collate WordPress database charset and collation suffix.
+	 * @return void
+	 */
+	private function create_app_connections_table( string $charset_collate ): void {
+		$table_app_connections = $this->get_table_name( 'app_connections' );
+		$sql_app_connections   = "CREATE TABLE $table_app_connections (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            user_id BIGINT(20) UNSIGNED NOT NULL,
+            name VARCHAR(80) NOT NULL,
+            secret_hash CHAR(64) NOT NULL,
+            created_at DATETIME NOT NULL,
+            last_used_at DATETIME DEFAULT NULL,
+            last_used_for VARCHAR(20) DEFAULT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY secret_hash (secret_hash),
+            KEY user_id (user_id)
+        ) $charset_collate;";
+		dbDelta( $sql_app_connections );
 	}
 
 	/**

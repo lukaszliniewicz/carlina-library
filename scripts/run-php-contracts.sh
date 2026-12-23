@@ -33,6 +33,7 @@ php_tests=(
   tests/youtube-alias-retirement-contract.test.php
   tests/translation-retirement.test.php
   tests/translation-retirement-cli-stages.test.php
+  tests/reading-apps.test.php
   tests/activity-boundary-regression.php
   tests/transaction-state.test.php
   tests/upgrade-lock-exclusivity.test.php

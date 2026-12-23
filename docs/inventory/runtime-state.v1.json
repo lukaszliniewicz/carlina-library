@@ -3508,6 +3508,16 @@
         "anchor": "Free_Library_Database"
       },
       "ownership": "One durable notification event per exact named shared_access grant incarnation; channels, attempts and leases only, without content or bearer credentials."
+    },
+    {
+      "key": "app_connections",
+      "suffix": "free_library_app_connections",
+      "status": "database_service_created",
+      "source": {
+        "path": "free-library/includes/class-free-library-database.php",
+        "anchor": "Free_Library_Database"
+      },
+      "ownership": "Reading app passwords, one row per connected app: the SHA-256 of the MD5 of the password, never the password."
     }
   ],
   "options": {
@@ -3806,6 +3816,17 @@
       "source": {
         "path": "free-library/includes/free-library-helpers.php",
         "anchor": "free_library_localization_migration_ready"
+      }
+    },
+    "free_library_reading_apps_enabled": {
+      "domain": "behavioral_configuration",
+      "type": "boolean",
+      "sensitivity": "behavioral",
+      "public_exposure": "public_runtime",
+      "legacy_default": false,
+      "source": {
+        "path": "free-library/includes/services/class-free-library-settings-service.php",
+        "anchor": "Free_Library_Settings_Service::values"
       }
     },
     "free_library_remove_data_on_uninstall": {
@@ -4411,6 +4432,11 @@
             "class": "Free_Library_REST_Reading_Controller",
             "path": "free-library/includes/rest-api/class-free-library-rest-reading-controller.php",
             "anchor": "Free_Library_REST_Reading_Controller::register_routes"
+          },
+          {
+            "class": "Free_Library_REST_Reading_Apps_Controller",
+            "path": "free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php",
+            "anchor": "Free_Library_REST_Reading_Apps_Controller::register_routes"
           },
           {
             "class": "Free_Library_REST_Users_Controller",
@@ -5240,6 +5266,39 @@
           "source": {
             "path": "free-library/includes/rest-api/class-free-library-rest-reading-controller.php",
             "anchor": "Free_Library_REST_Reading_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/reading-apps",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "get_apps",
+          "permission_callback": "permissions_check",
+          "controller": "Free_Library_REST_Reading_Apps_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php",
+            "anchor": "Free_Library_REST_Reading_Apps_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/reading-apps",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "create_app",
+          "permission_callback": "permissions_check",
+          "controller": "Free_Library_REST_Reading_Apps_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php",
+            "anchor": "Free_Library_REST_Reading_Apps_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/reading-apps/(?P<id>[\\d]+)",
+          "method": "WP_REST_Server::DELETABLE",
+          "callback": "delete_app",
+          "permission_callback": "permissions_check",
+          "controller": "Free_Library_REST_Reading_Apps_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php",
+            "anchor": "Free_Library_REST_Reading_Apps_Controller::register_routes"
           }
         },
         {
@@ -6665,6 +6724,10 @@
       {
         "class": "Free_Library_REST_Reading_Controller",
         "path": "free-library/includes/rest-api/class-free-library-rest-reading-controller.php"
+      },
+      {
+        "class": "Free_Library_REST_Reading_Apps_Controller",
+        "path": "free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php"
       },
       {
         "class": "Free_Library_REST_Searches_Controller",
@@ -14122,8 +14185,8 @@
           "path": "free-library/includes/class-free-library-database.php",
           "anchor": "Free_Library_Database::create_tables"
         },
-        "literal_create_table_count": 27,
-        "table_mapping_count": 28,
+        "literal_create_table_count": 28,
+        "table_mapping_count": 29,
         "table_mapping_keys": [
           "items",
           "terms",
@@ -14152,7 +14215,8 @@
           "shared_access",
           "share_notifications",
           "reading_progress",
-          "reading_annotations"
+          "reading_annotations",
+          "app_connections"
         ],
         "literal_ddl_tables": [
           "items",
@@ -14181,7 +14245,8 @@
           "lms_projection_revisions",
           "lms_subtitle_revisions",
           "reading_progress",
-          "reading_annotations"
+          "reading_annotations",
+          "app_connections"
         ],
         "omitted_mapping_keys": [],
         "automatic": true,

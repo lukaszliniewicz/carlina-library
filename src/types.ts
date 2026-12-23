@@ -87,6 +87,7 @@ export interface FreeLibrarySettings {
     is_editor_or_admin?: boolean;
     user_id: number;
     access_visibility: 'public' | 'members_only';
+    reading_apps?: boolean;
     library_page_url: string;
     login_url: string;
     gdrive_only_uploads: string; // '1' or ''

@@ -399,6 +399,9 @@ parameters:
 		- ../../free-library/includes/services/class-free-library-category-write-service.php
 		- ../../free-library/includes/services/class-free-library-item-order-service.php
 		- ../../free-library/includes/core/class-free-library-membership-adapter.php
+		- ../../free-library/includes/core/class-free-library-app-connection-store.php
+		- ../../free-library/includes/core/class-free-library-app-access.php
+		- ../../free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php
 		- ../../free-library/includes/core/class-free-library-comment-events-adapter.php
 		- ../../free-library/includes/core/class-free-library-creator-presentation-adapter.php
 		- ../../free-library/includes/core/class-free-library-directory-adapter.php

@@ -508,6 +508,23 @@ settings_test_assert( settings_test_error( $retired, 'invalid_settings_field' ),
 settings_test_assert( 24 === get_option( 'free_library_items_per_page' ), 'a stored items_per_page option is left untouched' );
 settings_test_assert( ! array_key_exists( 'items_per_page', $snapshot['values'] ), 'the retired items_per_page field is absent from the settings snapshot' );
 
+settings_test_assert( false === $snapshot['values']['reading_apps_enabled'], 'reading apps are off until an administrator turns them on' );
+$invalid = Free_Library_Settings_Service::update(
+	array(
+		'expected_revision' => $snapshot['revision'],
+		'changes'           => array( 'reading_apps_enabled' => 'yes' ),
+	)
+);
+settings_test_assert( settings_test_error( $invalid, 'invalid_settings_field' ), 'the reading apps switch takes a boolean only' );
+$switched = Free_Library_Settings_Service::update(
+	array(
+		'expected_revision' => $snapshot['revision'],
+		'changes'           => array( 'reading_apps_enabled' => true ),
+	)
+);
+settings_test_assert( is_array( $switched ) && true === $switched['values']['reading_apps_enabled'] && true === (bool) get_option( 'free_library_reading_apps_enabled' ), 'an administrator can turn reading apps on' );
+$snapshot = Free_Library_Settings_Service::read();
+
 $revision = $snapshot['revision'];
 $invalid  = Free_Library_Settings_Service::update(
 	array(

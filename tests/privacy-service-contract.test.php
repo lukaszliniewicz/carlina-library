@@ -248,6 +248,7 @@ class Privacy_Test_WPDB {
 	public $resource_tokens = array();
 	public $prepare_calls = array();
 	public $get_results_calls = array();
+	public $app_connections = array();
 	public $usermeta_reads = 0;
 	public $query_calls = array();
 	public $get_results_mode = 'normal';
@@ -284,6 +285,9 @@ class Privacy_Test_WPDB {
 				}
 			}
 			return $rows;
+		}
+		if ( false !== strpos( $prepared['query'], 'free_library_app_connections' ) ) {
+			return privacy_slice_owned( $this->app_connections, 'user_id', (int) $prepared['args'][0], (int) $prepared['args'][1], (int) $prepared['args'][2] );
 		}
 		if ( false !== strpos( $prepared['query'], 'free_library_comments' ) ) {
 			return privacy_slice_owned( $this->comments, 'user_id', (int) $prepared['args'][0], (int) $prepared['args'][1], (int) ( $prepared['args'][2] ?? 0 ) );
@@ -508,6 +512,7 @@ function privacy_reset() {
 	$wpdb->last_error = '';
 	$wpdb->progress = array();
 	$wpdb->annotations = array();
+	$wpdb->app_connections = array();
 	$wpdb->shared_access = array();
 	$wpdb->comments = array();
 	$wpdb->suggestions = array();
@@ -830,8 +835,8 @@ foreach ( array( 'missing_class', 'throwing_method' ) as $privacy_workspace_case
 privacy_reset();
 $exporters = Free_Library_Privacy_Service::register_exporters( array( 'existing' => array( 'callback' => 'existing' ) ) );
 $erasers = Free_Library_Privacy_Service::register_erasers( array() );
-privacy_assert( array( 'existing', 'free-library-profile', 'free-library-reading-progress', 'free-library-reading-annotations', 'free-library-shared-access', 'free-library-comments', 'free-library-translation-suggestions', 'free-library-share-notifications' ) === array_keys( $exporters ), 'exporters preserve existing entries and register the seven exact Free Library groups' );
-privacy_assert( array( 'free-library-profile', 'free-library-reading-progress', 'free-library-reading-annotations', 'free-library-shared-access', 'free-library-comments', 'free-library-translation-suggestions', 'free-library-share-notifications' ) === array_keys( $erasers ), 'erasers register the seven exact Free Library groups' );
+privacy_assert( array( 'existing', 'free-library-profile', 'free-library-reading-progress', 'free-library-reading-annotations', 'free-library-shared-access', 'free-library-comments', 'free-library-translation-suggestions', 'free-library-share-notifications', 'free-library-reading-apps' ) === array_keys( $exporters ), 'exporters preserve existing entries and register the eight exact Free Library groups' );
+privacy_assert( array( 'free-library-profile', 'free-library-reading-progress', 'free-library-reading-annotations', 'free-library-shared-access', 'free-library-comments', 'free-library-translation-suggestions', 'free-library-share-notifications', 'free-library-reading-apps' ) === array_keys( $erasers ), 'erasers register the eight exact Free Library groups' );
 Free_Library_Privacy_Service::register_hooks();
 privacy_assert( array( 'wp_privacy_personal_data_exporters', 'wp_privacy_personal_data_erasers' ) === array_column( $GLOBALS['privacy_filters'], 0 ), 'privacy hooks register only the two WordPress core filters' );
 privacy_assert( array( array( 'deleted_user', array( 'Free_Library_Privacy_Service', 'delete_reading_rows_for_deleted_user' ), 10, 2 ) ) === $GLOBALS['privacy_actions'], 'privacy hooks register the deleted_user reading-row cleanup' );
@@ -882,7 +887,8 @@ privacy_assert( 0 === (int) $wpdb->suggestions[0]['suggested_by'] && '' === $wpd
 privacy_assert( 0 === (int) $wpdb->share_notifications[0]['sender_id'] && 8 === (int) $wpdb->share_notifications[1]['sender_id'] && ! in_array( 503, array_column( $wpdb->share_notifications, 'id' ), true ), 'deleted_user cleanup anonymises sent share notifications and removes the outbox rows of deleted grants' );
 privacy_assert( array( 504 ) === array_map( 'intval', array_column( $wpdb->shared_access, 'id' ) ), 'deleted_user cleanup removes only the deleted account received grants' );
 privacy_assert( 'DELETE FROM wp_free_library_reading_progress WHERE user_id = %d ORDER BY id ASC LIMIT %d' === $wpdb->query_calls[0]['query'] && array( 7, 100 ) === $wpdb->query_calls[0]['args'] && 'DELETE FROM wp_free_library_reading_annotations WHERE user_id = %d ORDER BY id ASC LIMIT %d' === $wpdb->query_calls[2]['query'], 'deleted_user cleanup reuses the bounded id-ordered batch deletes until each table is empty' );
-privacy_assert( 8 === count( $wpdb->query_calls ), 'deleted_user cleanup performs one bounded write per table and batch' );
+privacy_assert( 'DELETE FROM wp_free_library_app_connections WHERE user_id = %d ORDER BY id ASC LIMIT %d' === $wpdb->query_calls[3]['query'] && array( 7, 100 ) === $wpdb->query_calls[3]['args'], 'deleted_user cleanup removes the account reading app passwords' );
+privacy_assert( 9 === count( $wpdb->query_calls ), 'deleted_user cleanup performs one bounded write per table and batch' );
 $queries_before_invalid = count( $wpdb->query_calls );
 Free_Library_Privacy_Service::delete_reading_rows_for_deleted_user( 'not-an-id', 8 );
 Free_Library_Privacy_Service::delete_reading_rows_for_deleted_user( 0 );
@@ -1244,5 +1250,16 @@ $shared_access_source = false !== $shared_access_start && false !== $shared_acce
 $source_without_profile_token = false === $privacy_source ? '' : str_replace( '_free_library_profile_sharing_token', '', $privacy_source );
 privacy_assert( false !== $privacy_source && false === strpos( $privacy_source, 'Free_Library_LMS_' ) && false === strpos( $privacy_source, 'Free_Library_BP_' ) && false === strpos( $privacy_source, 'source_value' ) && false === strpos( $source_without_profile_token, 'sharing_token' ) && false !== strpos( $privacy_source, 'shared_access' ) && false === strpos( $shared_access_source, 'sharing_token' ) && false === strpos( $shared_access_source, 'Free_Library_Database::instance()->get_table_name( \'items\'' ) && false === strpos( $shared_access_source, 'Free_Library_Database::instance()->get_table_name( \'collections\'' ) && false === strpos( $privacy_source, 'MAX_LONG_TEXT' ) && false === strpos( $privacy_source, 'MAX_PROGRESS_TEXT' ) && 1 === Free_Library_Privacy_Service::PROGRESS_PAGE_SIZE && 1 === Free_Library_Privacy_Service::ANNOTATION_PAGE_SIZE, 'privacy service source permits only direct Library personal rows while excluding resource tokens, LMS, BuddyPress, provider values, and unbounded workspace guards' );
 privacy_assert( 1 === substr_count( $privacy_source, "SET user_id = 0, content = '', rating = 0" ) && 1 === substr_count( $privacy_source, "SET suggested_by = 0, text = '', note = ''" ) && 1 === substr_count( $privacy_source, 'SET sender_id = 0' ), 'the new erasers anonymise personal columns instead of deleting rows another member references' );
+
+privacy_reset();
+$wpdb->app_connections = array(
+	array( 'id' => 1, 'user_id' => 7, 'name' => 'Kitchen e-reader', 'created_at' => '2026-12-01 10:00:00', 'last_used_at' => null ),
+);
+$apps      = Free_Library_Privacy_Service::export_reading_apps( 'reader@example.test', 1 );
+$apps_data = is_wp_error( $apps ) ? array() : array_column( $apps['data'][0]['data'] ?? array(), 'value' );
+privacy_assert( array( 'Kitchen e-reader', '2026-12-01 10:00:00', '' ) === $apps_data && true === $apps['done'], 'reading apps export name, when made and last used' );
+privacy_assert( false === strpos( $wpdb->get_results_calls[0]['query'], 'secret_hash' ), 'reading apps export never reads the password hash' );
+$erased_apps = Free_Library_Privacy_Service::erase_reading_apps( 'reader@example.test', 1 );
+privacy_assert( ! is_wp_error( $erased_apps ) && true === $erased_apps['done'] && 'DELETE FROM wp_free_library_app_connections WHERE user_id = %d ORDER BY id ASC LIMIT %d' === $wpdb->query_calls[0]['query'] && array( 7, 100 ) === $wpdb->query_calls[0]['args'], 'reading app passwords are erased for their owner only' );
 
 echo 'Privacy service contract tests passed (' . (int) $GLOBALS['privacy_assertions'] . " assertions).\n";

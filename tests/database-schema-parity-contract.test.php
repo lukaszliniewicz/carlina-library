@@ -187,6 +187,7 @@ foreach ( array(
 	'wp_free_library_items'          => array( 'publisher', 'container_title', 'identifier_1', 'identifier_2', 'part_detail_1', 'part_detail_2', 'extent', 'lms_mode', 'extra_data' ),
 	'wp_free_library_terms'          => array( 'logical_archetype', 'type_config' ),
 	'wp_free_library_item_versions'  => array( 'author_id', 'date_created' ),
+	'wp_free_library_app_connections' => array( 'id', 'user_id', 'name', 'secret_hash', 'created_at', 'last_used_at', 'last_used_for' ),
 ) as $table => $required_columns ) {
 	if ( ! isset( $canonical[ $table ] ) ) {
 		$failures[] = "canonical schema omits table {$table}";
@@ -196,6 +197,9 @@ foreach ( array(
 		$failures[] = "canonical table {$table} omits required column {$column}";
 	}
 }
+if ( ! in_array( 'UNIQUE KEY secret_hash (secret_hash)', $canonical['wp_free_library_app_connections']['keys'] ?? array(), true ) ) {
+	$failures[] = 'reading app password hashes must be unique';
+}
 if ( ! isset( $canonical['wp_free_library_items'] ) || ! in_array( 'KEY catalogue_listing (status, parent_id, is_unlisted, date_created)', $canonical['wp_free_library_items']['keys'], true ) ) {
 	$failures[] = 'canonical items table omits its catalogue_listing index';
 }
@@ -204,6 +208,9 @@ if ( ! isset( $canonical['wp_free_library_item_versions'] ) || ! in_array( 'KEY 
 }
 if ( ! isset( $canonical['wp_free_library_authors'] ) || ! in_array( 'KEY network_user_id (network_user_id)', $canonical['wp_free_library_authors']['keys'], true ) ) {
 	$failures[] = 'canonical authors table omits its network_user_id index';
+}
+if ( ! in_array( 'UNIQUE KEY secret_hash (secret_hash)', $canonical['wp_free_library_app_connections']['keys'] ?? array(), true ) ) {
+	$failures[] = 'reading app password hashes must be unique';
 }
 if ( ! isset( $canonical['wp_free_library_items'] ) || ! in_array( 'KEY translation_group_id (translation_group_id)', $canonical['wp_free_library_items']['keys'], true ) ) {
 	$failures[] = 'canonical items table omits its translation_group_id index';

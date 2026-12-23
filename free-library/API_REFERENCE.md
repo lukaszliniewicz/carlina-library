@@ -757,6 +757,8 @@ registration: `EDITABLE` is `POST, PUT, PATCH`.
 | `GET, POST, PUT, PATCH` | `/reader/progress` | Signed-in users |
 | `GET, POST` | `/reader/annotations` | Signed-in users |
 | `POST, PUT, PATCH, DELETE` | `/reader/annotations/{id}` | Signed-in users |
+| `GET, POST` | `/reading-apps` | Approved members, while reading apps are on |
+| `DELETE` | `/reading-apps/{id}` | Approved members, their own apps |
 
 ### User profile and bookmarks
 
@@ -1633,6 +1635,28 @@ add_filter(
     4
 );
 ```
+
+## 6.13 Reading apps (`/reading-apps`)
+
+A password for each reading app a member connects. It opens the catalogue feed
+and the reading position, and no other route of the site recognises it. An
+administrator turns the feature on with `reading_apps_enabled` in `/settings`
+(off by default); while it is off every route here answers 404
+`reading_apps_off`. All require a signed-in approved member, and each person
+sees only their own apps. Times are ISO 8601 in UTC.
+
+- `GET /reading-apps` answers `{ apps, user_name, limit, addresses, encrypted,
+  available }`. An app is `{ id, name, created_at, last_used_at, last_used_for }`;
+  the last two are `null` until it is used, and `last_used_for` is `catalogue` or
+  `position`. `addresses` is `{ catalogue, public }`: `catalogue` asks for the
+  password, `public` never does and is `null` unless the catalogue is public.
+  `available` is `false`, and both addresses `null`, with plain permalinks or
+  without a catalogue page. `encrypted` says whether the site uses HTTPS.
+- `POST /reading-apps` with `name` (1 to 80 characters) answers 201
+  `{ app, password }`. The password is shown in this answer only. 409 once the
+  person has 20 apps.
+- `DELETE /reading-apps/{id}` answers 200 `{ deleted: true }`, or 404 for an app
+  that is not the caller's. The password stops working at once.
 
 ---
 

@@ -105,6 +105,11 @@ class Free_Library_Privacy_Service {
 			'callback'               => array( __CLASS__, 'export_share_notifications' ),
 		);
 
+		$exporters['free-library-reading-apps']        = array(
+			'exporter_friendly_name' => __( 'Free Library connected reading apps', 'free-library' ),
+			'callback'               => array( __CLASS__, 'export_reading_apps' ),
+		);
+
 		return $exporters;
 	}
 
@@ -143,6 +148,11 @@ class Free_Library_Privacy_Service {
 		$erasers['free-library-share-notifications'] = array(
 			'eraser_friendly_name' => __( 'Free Library share notifications', 'free-library' ),
 			'callback'             => array( __CLASS__, 'erase_share_notifications' ),
+		);
+
+		$erasers['free-library-reading-apps']        = array(
+			'eraser_friendly_name' => __( 'Free Library connected reading apps', 'free-library' ),
+			'callback'             => array( __CLASS__, 'erase_reading_apps' ),
 		);
 
 		return $erasers;
@@ -242,6 +252,86 @@ class Free_Library_Privacy_Service {
 	 */
 	public static function export_annotations( $email_address, $page ) {
 		return self::export_workspace_rows( $email_address, $page, 'reading_annotations' );
+	}
+
+	/**
+	 * Export the reading apps a person has connected, never their password hashes.
+	 *
+	 * @param mixed $email_address Request email.
+	 * @param mixed $page Page number.
+	 * @return array<string,mixed>|WP_Error
+	 */
+	public static function export_reading_apps( $email_address, $page ) {
+		$page_result = self::normalize_page( $page );
+		if ( is_wp_error( $page_result ) ) {
+			return $page_result;
+		}
+		$user_id = self::resolve_user_id( $email_address );
+		if ( is_wp_error( $user_id ) || 0 === $user_id ) {
+			return is_wp_error( $user_id ) ? $user_id : self::empty_export();
+		}
+		$table = self::owned_table( 'app_connections' );
+		if ( is_wp_error( $table ) ) {
+			return $table;
+		}
+		$rows = self::query_rows(
+			"SELECT id, name, created_at, last_used_at FROM {$table} WHERE user_id = %d ORDER BY id ASC LIMIT %d OFFSET %d",
+			array( $user_id, self::PAGE_SIZE, ( $page_result - 1 ) * self::PAGE_SIZE ),
+			self::PAGE_SIZE
+		);
+		if ( is_wp_error( $rows ) ) {
+			return $rows;
+		}
+
+		$data = array();
+		foreach ( $rows as $row ) {
+			$name      = self::bounded_string( $row['name'] ?? null, null, false );
+			$created   = self::bounded_string( $row['created_at'] ?? null, 32, false );
+			$last_used = self::bounded_string( $row['last_used_at'] ?? null, 32, true );
+			foreach ( array( $name, $created, $last_used ) as $value ) {
+				if ( is_wp_error( $value ) ) {
+					return $value;
+				}
+			}
+			if ( ! self::valid_positive_id( $row['id'] ?? null ) ) {
+				return self::privacy_error();
+			}
+			$data[] = self::export_item(
+				'free-library-reading-apps',
+				__( 'Free Library connected reading apps', 'free-library' ),
+				'reading-app-' . (int) $row['id'],
+				array(
+					array(
+						'name'  => __( 'Name', 'free-library' ),
+						'value' => $name,
+					),
+					array(
+						'name'  => __( 'Created at', 'free-library' ),
+						'value' => $created,
+					),
+					array(
+						'name'  => __( 'Last used at', 'free-library' ),
+						'value' => $last_used,
+					),
+				)
+			);
+		}
+
+		return array(
+			'data' => $data,
+			'done' => count( $rows ) < self::PAGE_SIZE,
+		);
+	}
+
+	/**
+	 * Remove a person's reading app passwords, which stop working at once.
+	 *
+	 * @param mixed $email_address Request email.
+	 * @param mixed $page Page number.
+	 * @return array<string,mixed>|WP_Error
+	 */
+	public static function erase_reading_apps( $email_address, $page ) {
+		return self::erase_workspace_rows( $email_address, $page, 'app_connections' );
 	}
 
 	/**
@@ -703,7 +793,7 @@ class Free_Library_Privacy_Service {
 		if ( $user_id <= 0 ) {
 			return;
 		}
-		foreach ( array( 'reading_progress', 'reading_annotations' ) as $workspace ) {
+		foreach ( array( 'reading_progress', 'reading_annotations', 'app_connections' ) as $workspace ) {
 			while ( true ) {
 				$removed = self::delete_workspace_rows_batch( $user_id, $workspace );
 				if ( is_wp_error( $removed ) || $removed < self::PAGE_SIZE ) {
