@@ -1,7 +1,9 @@
-/** What is known of a work besides its title and its people, in one line. */
+/** What is known of a work besides its title and its main people, in one line. */
 import { __, sprintf } from '@wordpress/i18n';
 
 export interface Details {
+    /** People besides those already named, such as "Translated by Jane Roe". */
+    credits?: string[];
     isbn?: string | null;
     doi?: string | null;
     publisher?: string | null;
@@ -22,6 +24,7 @@ const joined = (parts: (string | null | undefined)[], by = ', ') => parts.filter
 export function detailParts(work: Details): string[] {
     const number = joined([work.volume, work.issue], '/');
     return [
+        ...(work.credits ?? []),
         work.container
             ? sprintf(
                   /* translators: %s: a journal or a book, with volume and pages, such as "Nature 12/3, 45-67". */

@@ -17,7 +17,7 @@ import {
 } from './sourcesClient';
 import { fieldClass, ImportColumns } from './ImportColumns';
 import { DELIMITERS, delimiterLabel, ENCODINGS, encodingLabel } from './importWords';
-import { creditLine } from './proposalWords';
+import { creditLine, otherCredits } from './proposalWords';
 import { count, errorSentence, leftOutSentence, moment } from './sourceWords';
 import { WorkDetails } from './WorkDetails';
 
@@ -35,9 +35,12 @@ const nameOf = (file: string) => file.replace(/\.[^.]+$/, '');
 
 /** One of the first works, as it would stand in the review. */
 function Example({ work }: { work: ImportedWork }) {
-    const credit = creditLine({
+    const people = {
         authors: (work.authors ?? []).map(({ name }) => name),
         contributors: work.contributors ?? [],
+    };
+    const credit = creditLine({
+        ...people,
         published: work.published ?? null,
         language: work.language ?? null,
     });
@@ -51,7 +54,9 @@ function Example({ work }: { work: ImportedWork }) {
                     {credit}
                 </p>
             ) : null}
-            <WorkDetails work={{ ...work, isbn: work.isbn?.[0] ?? null }} />
+            <WorkDetails
+                work={{ ...work, isbn: work.isbn?.[0] ?? null, credits: otherCredits(people) }}
+            />
         </li>
     );
 }
@@ -149,7 +154,7 @@ export function ImportFile({ client, onCancel, onImported }: Props) {
                 </h2>
                 <p className="m-0 mt-2 text-sm fl-text-muted">
                     {__(
-                        'Choose a CSV file, as a spreadsheet, LibraryThing, Goodreads, StoryGraph or Calibre export it, or a RIS or BibTeX file from Zotero, EndNote, Mendeley or JabRef. You see what the Library makes of it before anything is added.',
+                        'Choose a CSV file from a spreadsheet, LibraryThing, Goodreads, StoryGraph or Calibre, or a RIS or BibTeX file from Zotero, EndNote, Mendeley or JabRef. You see what the Library makes of it before anything is added.',
                         'free-library',
                     )}
                 </p>

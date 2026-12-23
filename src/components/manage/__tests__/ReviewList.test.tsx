@@ -373,7 +373,7 @@ test('a work from a list shows its details, and nothing about files', async () =
     expect(host.textContent).toContain('Go back to what the list says');
 });
 
-test('without an author the credit names the editors, else the translators', async () => {
+test('the credit names the authors, else the editors or translators, and the others follow', async () => {
     const editor = (name: string) => ({ name, role: 'editor' as const });
     const translator = { name: 'Tom Turner', role: 'translator' as const };
     await show(
@@ -388,7 +388,7 @@ test('without an author the credit names the editors, else the translators', asy
         (each) => each.textContent,
     );
     expect(first).toContain('Edited by Eda Editor and Ed Two');
-    expect(first).not.toContain('Tom Turner');
+    expect(first).toContain('Translated by Tom Turner');
     expect(first).not.toContain('No author found');
     expect(second).toContain('Translated by Tom Turner');
     expect(second).toContain('Tags: Peace, War');
@@ -396,7 +396,7 @@ test('without an author the credit names the editors, else the translators', asy
     expect(second).toContain('No author found');
     expect(third).toContain('Ilo Draws');
     expect(fourth).toContain('A. Writer');
-    expect(fourth).not.toContain('Eda Editor');
+    expect(fourth).toContain('Edited by Eda Editor');
 });
 
 test('a cover lies over the drawn one, which stays when the image fails', async () => {
