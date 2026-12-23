@@ -527,6 +527,15 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 				'item_type'            => array_key_exists( 'item_type', $edits ) ? $text( 'item_type' ) : $payload['item_type'],
 				'publisher'            => $text( 'publisher' ),
 				'series'               => $text( 'series' ),
+				'series_index'         => $text( 'series_index' ),
+				'container'            => $text( 'container' ),
+				'volume'               => $text( 'volume' ),
+				'issue'                => $text( 'issue' ),
+				'pages'                => $text( 'pages' ),
+				'edition'              => $text( 'edition' ),
+				'place'                => $text( 'place' ),
+				// Only the work of a catalogue file has a record number.
+				'imported'             => isset( $payload['record'] ),
 				'edited'               => array_keys( $edits ),
 				// Which values an online lookup gave, so that the screen can say so.
 				'looked_up'            => array_values( array_diff( array_keys( $payload['origins'] ?? array(), 'lookup', true ), array_keys( $edits ) ) ),

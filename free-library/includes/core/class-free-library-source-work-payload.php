@@ -51,7 +51,7 @@ final class Free_Library_Source_Work_Payload {
 
 		// Only a work of nothing but copies is a duplicate; a copy that is in the catalogue says the most.
 		$duplicate_of = null;
-		if ( count( $duplicates ) === count( $listed ) ) {
+		if ( $listed && count( $duplicates ) === count( $listed ) ) {
 			$duplicate_of = $duplicates[0];
 			foreach ( $duplicates as $duplicate ) {
 				if ( null !== $duplicate['item_id'] ) {
