@@ -3,7 +3,8 @@
  * The reading-app feed: addresses, sign-in, lists, entries and files.
  *
  * The access, read and policy services are doubles with their real names; the
- * feed, XML writer, file rules, classifier and download read context are real.
+ * feed, XML writer, file rules, classifier, download read context, covers and
+ * local storage are real. The lists test reuses these doubles.
  *
  * @package FreeLibraryTests
  */
@@ -28,6 +29,12 @@ $GLOBALS['opds'] = array(
 	'files'   => array(),
 	'sent'    => array(),
 	'rules'   => array(),
+	// For the lists test.
+	'authors'     => array(),
+	'terms'       => array(),
+	'collections' => array(),
+	'saved'       => array(),
+	'uploads'     => sys_get_temp_dir() . '/opds-uploads-' . getmypid(),
 );
 
 function __( $text, $domain = null ) { unset( $domain ); return $text; }
@@ -49,6 +56,9 @@ function wp_set_current_user( $id ) { $GLOBALS['opds']['user'] = (int) $id; }
 function get_current_user_id() { return $GLOBALS['opds']['user']; }
 function switch_to_user_locale( $id ) { $GLOBALS['opds']['locale'] = (int) $id; }
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
+function wp_normalize_path( $path ) { return str_replace( '\\', '/', (string) $path ); }
+function wp_upload_dir( $time = null, $create = true ) { unset( $time, $create ); return array( 'basedir' => $GLOBALS['opds']['uploads'] ); }
+function apply_filters( $hook, $value ) { unset( $hook ); return $value; }
 function add_rewrite_rule( $regex, $query, $position ) { $GLOBALS['opds']['rules'][] = array( $regex, $query, $position ); }
 
 final class WP_Error {
@@ -85,22 +95,86 @@ final class Free_Library_App_Access {
 
 /** Lists what the current user may see, as the real service does. */
 final class Free_Library_Item_Read_Service {
+	private static function visible( array $params ): array {
+		return array_values(
+			array_filter(
+				$GLOBALS['opds']['works'],
+				static function ( $work ) use ( $params ) {
+					$row  = $work['row'];
+					$data = $work['data'];
+					return 'publish' === $row->status
+						&& ( 'members_only' !== $row->access_level || get_current_user_id() > 0 )
+						&& ( ! isset( $params['include'] ) || in_array( (int) $row->id, $params['include'], true ) )
+						&& ( ! isset( $params['bibliographic_author_ids'] ) || array_intersect( $params['bibliographic_author_ids'], $data['author_ids'] ?? array() ) )
+						&& ( ! isset( $params['topic_id'] ) || in_array( $params['topic_id'], $data['term_ids'] ?? array(), true ) );
+				}
+			)
+		);
+	}
 	public function get_document_file_items( array $params ) {
 		$GLOBALS['opds']['queries'][] = $params + array( 'user' => get_current_user_id() );
-		$works                        = array_filter(
-			$GLOBALS['opds']['works'],
-			static fn( $work ) => 'members_only' !== $work['row']->access_level || get_current_user_id() > 0
-		);
+		$works                        = self::visible( $params );
 		return array(
-			'data'  => array_values( array_column( $works, 'data' ) ),
+			'data'  => array_column( $works, 'data' ),
 			'rows'  => array_column( array_column( $works, 'row' ), null, 'id' ),
 			'pages' => $GLOBALS['opds']['pages'],
 			'total' => count( $works ),
 		);
 	}
+	public function get_document_file_ids( array $params, int $limit = 0 ) {
+		$ids = array_map( static fn( $work ) => (int) $work['row']->id, self::visible( $params ) );
+		usort( $ids, static fn( $left, $right ) => $right <=> $left ); // Newer works have higher IDs here.
+		return $limit ? array_slice( $ids, 0, $limit ) : $ids;
+	}
+	public function get_document_file_authors( int $page, int $per_page ) {
+		$rows = array();
+		foreach ( $GLOBALS['opds']['authors'] as $id => $name ) {
+			if ( self::visible( array( 'bibliographic_author_ids' => array( $id ) ) ) ) {
+				$rows[] = (object) array(
+					'id'   => (string) $id,
+					'name' => $name,
+				);
+			}
+		}
+		return array(
+			'rows'  => array_slice( $rows, ( $page - 1 ) * $per_page, $per_page ),
+			'pages' => (int) ceil( count( $rows ) / $per_page ),
+		);
+	}
+	public function get_document_file_term_ids() {
+		return array_values( array_unique( array_merge( array(), ...array_map( static fn( $work ) => $work['data']['term_ids'] ?? array(), self::visible( array() ) ) ) ) );
+	}
+}
+
+final class Free_Library_Taxonomy_Service {
+	public function get_public_terms_result( string $taxonomy ): array {
+		return array(
+			'terms'        => 'content_category' === $taxonomy ? array_map( static fn( $term ) => (object) $term, $GLOBALS['opds']['terms'] ) : array(),
+			'query_failed' => false,
+		);
+	}
+}
+
+final class Free_Library_Bookmark_Service {
+	public static function read_ids( int $user_id ) {
+		return $GLOBALS['opds']['saved'][ $user_id ] ?? array();
+	}
 }
 
 final class Free_Library_Policy_Service {
+	public static function begin_collection_discovery() {
+		return new class() {
+			public function initial_predicates(): array {
+				return array(
+					'where'        => array( "(c.visibility = 'public' OR c.author_id = %d)" ),
+					'query_params' => array( get_current_user_id() ),
+				);
+			}
+		};
+	}
+	public static function decide_collection_metadata_view( $collection ) {
+		return array( 'allowed' => empty( $collection->closed ) );
+	}
 	public static function decide_item_content_download( $item ) {
 		return array( 'allowed' => empty( $item->no_download ) && ( 'members_only' !== $item->access_level || get_current_user_id() > 0 ) );
 	}
@@ -131,7 +205,32 @@ final class OPDS_Test_DB {
 	public function prepare( $query, ...$args ) {
 		return json_encode( array( $query, $args ) );
 	}
-	public function get_var( $query ) { unset( $query ); return 'readiness_status'; }
+	public function get_var( $query ) {
+		if ( ! str_contains( $query, 'wp_authors' ) ) {
+			return 'readiness_status';
+		}
+		$args = json_decode( $query, true )[1];
+		return $GLOBALS['opds']['authors'][ end( $args ) ] ?? null;
+	}
+	public function get_results( $query ) {
+		$collections = $GLOBALS['opds']['collections'];
+		if ( str_contains( $query, 'SELECT c.*' ) ) {
+			return array_values( array_filter( $collections, static fn( $row ) => 'public' === $row->visibility || get_current_user_id() === $row->author_id ) );
+		}
+		if ( str_starts_with( $query, 'SELECT id, parent_id' ) ) {
+			return array_values( $collections );
+		}
+		$held = array();
+		foreach ( $collections as $row ) {
+			foreach ( $row->holds as $item ) {
+				$held[] = (object) array(
+					'collection_id' => $row->id,
+					'item_id'       => $item,
+				);
+			}
+		}
+		return $held;
+	}
 	public function get_row( $query ) {
 		list( $sql, $args ) = json_decode( $query, true );
 		$id                 = (int) end( $args );
@@ -158,7 +257,10 @@ require_once $opds_root . 'core/class-free-library-document-files.php';
 require_once $opds_root . 'core/class-free-library-bibliographic-identifiers.php';
 require_once $opds_root . 'core/class-free-library-router.php';
 require_once $opds_root . 'services/class-free-library-download-read-context.php';
+require_once $opds_root . 'services/class-free-library-local-storage.php';
 require_once $opds_root . 'services/class-free-library-opds-xml.php';
+require_once $opds_root . 'services/class-free-library-opds-groups.php';
+require_once $opds_root . 'services/class-free-library-opds-cover.php';
 require_once $opds_root . 'services/class-free-library-opds-feed.php';
 require_once $opds_root . 'services/class-free-library-opds.php';
 
@@ -304,6 +406,10 @@ function opds_values( DOMXPath $xpath, string $query ): array {
 
 $base = 'https://example.test/library/opds/';
 
+if ( ! empty( $GLOBALS['opds_fixture_only'] ) ) {
+	return;
+}
+
 // The rewrite rule.
 $rule = '#' . Free_Library_Router::opds_rule( 'library' ) . '#';
 foreach ( array( 'library/opds', 'library/opds/', 'library/opds/file/12/a.epub', 'library/opds/public/new' ) as $path ) {
@@ -355,8 +461,9 @@ opds_assert( 2 === $GLOBALS['opds']['user'] && 2 === $GLOBALS['opds']['locale'],
 opds_assert( 'noindex' === $response['headers']['X-Robots-Tag'] && 'Authorization' === $response['headers']['Vary'] && 'private, no-cache' === $response['headers']['Cache-Control'], 'member headers' );
 opds_assert( str_contains( $response['headers']['Content-Type'], 'kind=navigation' ), 'navigation type' );
 $xpath = opds_xml( $response );
-opds_assert( array( 'New', 'All titles' ) === opds_values( $xpath, '/a:feed/a:entry/a:title' ), 'two lists' );
+opds_assert( array( 'New', 'All titles' ) === opds_values( $xpath, '/a:feed/a:entry/a:title' ), 'only the lists that hold something' );
 opds_assert( array( $base . 'new', $base . 'all' ) === opds_values( $xpath, '/a:feed/a:entry/a:link[contains(@type,"kind=acquisition")]/@href' ), 'lists are linked' );
+opds_assert( array( 'The latest additions', 'Everything, from A to Z' ) === opds_values( $xpath, '/a:feed/a:entry/a:content' ), 'each list says what it is' );
 opds_assert( array( $base ) === opds_values( $xpath, '/a:feed/a:link[@rel="self"]/@href' ) && array( $base ) === opds_values( $xpath, '/a:feed/a:link[@rel="start"]/@href' ), 'self and start' );
 opds_assert( array( $base . 'search.xml' ) === opds_values( $xpath, '/a:feed/a:link[@rel="search"]/@href' ), 'search' );
 
@@ -421,7 +528,7 @@ opds_assert( 'fish & chips' === $GLOBALS['opds']['queries'][0]['search'], 'searc
 opds_assert( array( $base . 'search?q=fish%20%26%20chips&page=2' ) === opds_values( $xpath, '/a:feed/a:link[@rel="next"]/@href' ), 'search pages keep the words' );
 $GLOBALS['opds']['queries'] = array();
 opds_assert( 0 === opds_xml( opds_get( 'search' ) )->query( '//a:entry' )->length && array() === $GLOBALS['opds']['queries'], 'an empty search lists nothing' );
-opds_assert( null === opds_get( 'authors' ) && null === opds_get( 'file/x/a.pdf' ), 'other addresses do not exist' );
+opds_assert( null === opds_get( 'series' ) && null === opds_get( 'authors/x' ) && null === opds_get( 'file/x/a.pdf' ), 'other addresses do not exist' );
 
 // Public tree: always a visitor, whatever is sent.
 opds_member();

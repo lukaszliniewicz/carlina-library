@@ -24,7 +24,24 @@ Both sit below the catalogue page. If that page's slug is `library`:
 | `/library/opds/`        | Asks for your user name or email and an app password, and shows what you may download on the website         |
 | `/library/opds/public/` | Never asks, ignores passwords and cookies, and shows what a visitor gets. Only where the catalogue is public |
 
-The feed has the newest works, all titles by title, and search.
+## What is in the feed
+
+Besides search, the first page offers these lists. One that would be empty is
+left out.
+
+- **New:** the newest works first.
+- **My books:** what you have saved in My Library, the last saved first. Not in
+  the public tree.
+- **Authors:** by name, with everything of theirs that you may see.
+- **Topics:** the content categories, sub-topics inside their parent.
+- **Collections:** those the website shows you, subcollections inside, each in
+  the order of its page on the website.
+- **All titles:** by title. A part of a larger work stands under the title of the
+  whole, followed by its own.
+
+Works with a cover have it in the feed as a JPEG, whatever the website stores,
+because many apps cannot show WebP. It is made when an app first asks for it and
+kept beside the other sizes of the cover.
 
 ## Adding the catalogue to an app
 
@@ -50,12 +67,14 @@ search and download with the password.
 - parts whose type is hidden from the catalogue.
 
 A page holds thirty works at most and can hold fewer, because what you may not
-download is removed after the page is read. There are no covers and no lists by
-author, topic, collection or shelf yet.
+download and course material are removed after the page is read. For the same
+reason an author, topic, collection or shelf that holds nothing else leads to an
+empty page.
 
 ## If downloads fail
 
 File addresses end in the format, such as `.pdf` or `.epub`, because some apps
 read the type from it. A web server rule that serves such endings only from disk
 will answer 404 before WordPress is asked; let requests below the `opds` path
-reach WordPress. Encrypted files are always sent whole.
+reach WordPress. Cover addresses have no such ending for this reason. Encrypted
+files are always sent whole.

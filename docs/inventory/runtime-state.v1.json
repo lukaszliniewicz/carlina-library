@@ -1812,6 +1812,19 @@
         }
       },
       {
+        "type": "filter",
+        "hook": "image_editor_output_format",
+        "target": null,
+        "callback": "__return_empty_array",
+        "priority": 1000,
+        "accepted_args": 1,
+        "registration_guard": "conditional",
+        "source": {
+          "path": "free-library/includes/services/class-free-library-opds-cover.php",
+          "anchor": "Free_Library_OPDS_Cover::jpeg"
+        }
+      },
+      {
         "type": "action",
         "hook": "parse_request",
         "target": null,

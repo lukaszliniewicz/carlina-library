@@ -14,6 +14,30 @@ unset( $GLOBALS['item_read_policy_fixture_only'] );
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-version-withdrawal.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-document-files.php';
 
+if ( ! function_exists( 'esc_sql' ) ) {
+	/**
+	 * As WordPress escapes a fixed word.
+	 *
+	 * @param string $value Word.
+	 * @return string
+	 */
+	function esc_sql( $value ) {
+		return addslashes( (string) $value );
+	}
+}
+
+if ( ! function_exists( 'absint' ) ) {
+	/**
+	 * As WordPress does it.
+	 *
+	 * @param mixed $value Number.
+	 * @return int
+	 */
+	function absint( $value ) {
+		return abs( (int) $value );
+	}
+}
+
 /**
  * Stop at the first broken promise.
  *
@@ -71,6 +95,44 @@ opds_query_assert( str_contains( $sql, "fv.version_role IN ('main','translated_d
 opds_query_assert( str_contains( $sql, "fv.source_type IN ('local_file','media_library_id','google_drive','source_object')" ), 'outside addresses do not count' );
 opds_query_assert( str_contains( $sql, "fv.readiness_status = 'ready'" ) && str_contains( $sql, 'replaced_by' ) && str_contains( $sql, 'reader_withdrawal_v1' ), 'unready, replaced and withdrawn files do not count' );
 opds_query_assert( str_contains( $sql, "'epub'" ) && ! str_contains( $sql, "'mp3'" ) && str_contains( $sql, "i.status = 'publish'" ) && str_contains( $sql, 'i.is_unlisted = 0' ), 'document formats only, under the catalogue rules' );
+
+// "All titles" sorts a part by the name it is shown under, in the one query.
+$GLOBALS['wpdb'] = new Item_Read_Policy_DB();
+$service         = new Free_Library_Item_Read_Service();
+$service->get_document_file_items(
+	array(
+		'orderby' => 'title',
+		'order'   => 'asc',
+	)
+);
+$titled = implode( "\n", $GLOBALS['wpdb']->queries );
+opds_query_assert( str_contains( $titled, "CONCAT(p_shown.title, ': ', i.title)" ) && str_contains( $titled, 'ORDER BY shown_title ASC, i.id ASC' ), 'a part is sorted as "Whole: part"' );
+opds_query_assert( 1 === preg_match( '/SELECT COUNT\(DISTINCT i\.id\) FROM wp_free_library_items i JOIN .+ WHERE /s', $titled ) && ! preg_match( '/SELECT COUNT[^\n]*p_shown/', $titled ), 'the count keeps the joins and leaves the title out' );
+$GLOBALS['wpdb'] = new Item_Read_Policy_DB();
+$service->get_items(
+	array(
+		'orderby'          => 'title',
+		'attributed_works' => '1',
+		'topic_id'         => '3',
+	)
+);
+$public_sql = implode( "\n", $GLOBALS['wpdb']->queries );
+opds_query_assert( ! str_contains( $public_sql, 'shown_title' ) && str_contains( $public_sql, 'i.parent_id = 0' ) && ! str_contains( $public_sql, 'p_author_parent' ) && ! str_contains( $public_sql, 'tr_topic' ), 'none of it can be asked for over REST' );
+
+// The groups are read over the same catalogue query, so the same rules decide.
+$GLOBALS['wpdb'] = new Item_Read_Policy_DB();
+$service->get_document_file_authors( 2, 30 );
+$service->get_document_file_term_ids();
+$service->get_document_file_ids( array( 'include' => array( 5, 6 ) ) );
+$service->get_document_file_ids( array( 'topic_id' => 3 ), 1 );
+list( $authors, $count, $terms, $chosen, $topic ) = array_values( array_filter( $GLOBALS['wpdb']->queries, static fn( $query ) => str_contains( $query, 'item_versions fv' ) && ! str_starts_with( $query, 'SELECT DISTINCT i.id, i.lms_mode' ) ) );
+foreach ( array( $authors, $count, $terms, $chosen, $topic ) as $query ) {
+	opds_query_assert( str_contains( $query, "i.status = 'publish'" ) && str_contains( $query, 'i.is_unlisted = 0' ) !== str_contains( $query, 'i.id IN (5,6)' ) && str_contains( $query, "i.visibility = 'public'" ), 'publication, listing and visibility rules apply to every group' );
+}
+opds_query_assert( str_starts_with( $authors, 'SELECT DISTINCT a_list.id, a_list.name FROM' ) && str_contains( $authors, 'p_author_parent' ) && str_ends_with( $authors, 'ORDER BY a_list.name ASC, a_list.id ASC LIMIT 30 OFFSET 30' ), 'authors by name, paged, as their pages attribute works' );
+opds_query_assert( str_starts_with( $count, 'SELECT COUNT(DISTINCT a_list.id) AS total FROM' ), 'authors are counted over the same works' );
+opds_query_assert( str_starts_with( $terms, 'SELECT DISTINCT tr_list.term_id FROM' ) && str_contains( $terms, 'show_in_catalogue = 1' ), 'topics come from catalogued works' );
+opds_query_assert( str_contains( $topic, 'tr_topic.term_id = 3' ) && str_ends_with( $topic, 'LIMIT 1' ), 'a topic is chosen by ID' );
 
 $formats = array(
 	array( 'pdf', 'a.pdf', 'pdf' ),

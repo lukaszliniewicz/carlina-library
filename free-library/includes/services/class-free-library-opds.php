@@ -118,20 +118,26 @@ final class Free_Library_OPDS {
 			return self::file( (int) $file[1], $method, $headers );
 		}
 
-		$type = Free_Library_OPDS_Feed::ACQUISITION;
+		if ( 1 === preg_match( '#^cover/([1-9][0-9]*)(/small)?$#', $path, $cover ) ) {
+			return self::cover( (int) $cover[1], isset( $cover[2] ), $method, $headers, $request['if_none_match'] );
+		}
+
 		if ( '' === $path ) {
-			$type = Free_Library_OPDS_Feed::NAVIGATION;
-			$xml  = $feed->root();
+			$xml = $feed->root();
 		} elseif ( 'search' === $path ) {
 			$xml = $feed->search( $request['q'], (int) $request['page'] );
 		} elseif ( isset( Free_Library_OPDS_Feed::lists()[ $path ] ) ) {
 			$xml = $feed->listing( $path, (int) $request['page'] );
+		} elseif ( 1 === preg_match( '#^(authors|topics|collections)/([1-9][0-9]*)(/works)?$#', $path, $group ) ) {
+			$xml = $feed->group( $group[1], (int) $group[2], isset( $group[3] ), (int) $request['page'] );
 		} else {
 			return null;
 		}
 		if ( is_wp_error( $xml ) ) {
 			return self::refusal( (int) ( $xml->get_error_data()['status'] ?? 500 ), $headers );
 		}
+		// A group is one kind of feed or the other; its own link says which.
+		$type = 1 === preg_match( '#<link rel="self" [^>]*kind=navigation#', $xml ) ? Free_Library_OPDS_Feed::NAVIGATION : Free_Library_OPDS_Feed::ACQUISITION;
 		return self::cacheable( $method, $headers, $type, $xml, $request['if_none_match'] );
 	}
 
@@ -217,10 +223,7 @@ final class Free_Library_OPDS {
 		if ( is_wp_error( $item ) ) {
 			return self::refusal( (int) ( $item->get_error_data()['status'] ?? 500 ), $headers );
 		}
-		$projection = Free_Library_LMS_Projection_Classifier::classify( $item );
-		if ( in_array( $projection['kind'], array( 'owned', 'ambiguous' ), true )
-			|| ! Free_Library_Policy_Service::allows_publication_state( $item, get_current_user_id() )
-			|| empty( Free_Library_Policy_Service::decide_item_metadata_view( $item )['allowed'] ) ) {
+		if ( ! self::may_know( $item ) ) {
 			return self::refusal( 404, $headers );
 		}
 		if ( empty( Free_Library_Policy_Service::decide_item_content_download( $item )['allowed'] ) ) {
@@ -238,6 +241,48 @@ final class Free_Library_OPDS {
 		self::send_headers( array_diff_key( $headers, array( 'Cache-Control' => '' ) ) );
 		$refused = ( new Free_Library_REST_Downloads_Controller() )->deliver_to_reading_app( $download );
 		return self::refusal( (int) ( $refused->get_error_data()['status'] ?? 500 ), $headers );
+	}
+
+	/**
+	 * A cover as JPEG, for someone the website would show it to.
+	 *
+	 * @param int                  $item_id       Item from the address.
+	 * @param bool                 $small         Whether the thumbnail is asked for.
+	 * @param string               $method        GET or HEAD.
+	 * @param array<string,string> $headers       Headers every answer carries.
+	 * @param string               $if_none_match The app's tags.
+	 * @return array{status:int,headers:array<string,string>,body:string}
+	 */
+	private static function cover( int $item_id, bool $small, string $method, array $headers, string $if_none_match ): array {
+		$context = Free_Library_Download_Read_Context::capture();
+		$item    = is_wp_error( $context ) ? $context : $context->read_item( $item_id );
+		if ( is_wp_error( $item ) ) {
+			return self::refusal( (int) ( $item->get_error_data()['status'] ?? 500 ), $headers );
+		}
+		if ( ! self::may_know( $item ) ) {
+			return self::refusal( 404, $headers );
+		}
+		$path = Free_Library_OPDS_Cover::jpeg( (object) $item, $small );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A small local file.
+		$picture = null === $path ? false : file_get_contents( $path );
+		if ( false === $picture ) {
+			return self::refusal( 404, $headers );
+		}
+		return self::cacheable( $method, $headers, 'image/jpeg', $picture, $if_none_match );
+	}
+
+	/**
+	 * Whether the current user may know that a work exists. A course's material
+	 * is not part of the feed.
+	 *
+	 * @param object $item Stored item row.
+	 * @return bool
+	 */
+	private static function may_know( object $item ): bool {
+		$projection = Free_Library_LMS_Projection_Classifier::classify( $item );
+		return ! in_array( $projection['kind'], array( 'owned', 'ambiguous' ), true )
+			&& Free_Library_Policy_Service::allows_publication_state( $item, get_current_user_id() )
+			&& ! empty( Free_Library_Policy_Service::decide_item_metadata_view( $item )['allowed'] );
 	}
 
 	/**
@@ -286,7 +331,7 @@ final class Free_Library_OPDS {
 	 * @return array{status:int,headers:array<string,string>,body:string}
 	 */
 	private static function answer( string $method, int $status, array $headers, string $type, string $body ): array {
-		$headers['Content-Type']   = $type . '; charset=UTF-8';
+		$headers['Content-Type']   = str_starts_with( $type, 'image/' ) ? $type : $type . '; charset=UTF-8';
 		$headers['Content-Length'] = (string) strlen( $body );
 		return array(
 			'status'  => $status,

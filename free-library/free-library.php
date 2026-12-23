@@ -298,6 +298,8 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-net
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-document-files.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-item-read-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-opds-xml.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-opds-groups.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-opds-cover.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-opds-feed.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-opds.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-item-write-service.php';

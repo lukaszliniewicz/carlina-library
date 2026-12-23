@@ -123,7 +123,8 @@ final class Free_Library_Catalogue_Discovery_Scope {
 		$has_member_access        = free_library_current_user_has_member_access();
 		$editor                   = free_library_is_editor_or_admin();
 		$author_attribution_scope = ! empty( $params['author'] )
-			|| array_key_exists( 'bibliographic_author_ids', $params );
+			|| array_key_exists( 'bibliographic_author_ids', $params )
+			|| ! empty( $params['attributed_works'] );
 		self::$states[ $this ]    = new Free_Library_Catalogue_Discovery_State(
 			$editor,
 			$has_member_access,

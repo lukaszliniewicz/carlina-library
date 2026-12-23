@@ -73,7 +73,9 @@ parameters:
 		- ../../free-library/includes/services/class-free-library-item-read-service.php
 		- ../../free-library/includes/core/class-free-library-document-files.php
 		- ../../free-library/includes/services/class-free-library-opds-xml.php
+		- ../../free-library/includes/services/class-free-library-opds-cover.php
 		- ../../free-library/includes/services/class-free-library-opds-feed.php
+		- ../../free-library/includes/services/class-free-library-opds-groups.php
 		- ../../free-library/includes/services/class-free-library-opds.php
 		- ../../free-library/includes/services/class-free-library-item-type-proof.php
 		- ../../free-library/includes/services/class-free-library-lms-caption-provider.php
