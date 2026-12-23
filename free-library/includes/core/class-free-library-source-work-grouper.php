@@ -35,7 +35,7 @@ final class Free_Library_Source_Work_Grouper {
 	/** What the name of a publisher holds, as a pattern: without it, what follows a hyphen may be part of the title, as in "Austria-Hungary". */
 	const PUBLISHERS = '(?i:press)|Pub(?:s|lish\w*|lications?)?|Books|Verlag|Universit\p{L}+|Univ|[ÉE]ditions?|Edizioni|Ediciones|Editora|Editorial|Wydawnictwo|House|Group|Company|Inc|Ltd|LLC|GmbH|Media|Productions|Digital|Academic|Banarsidass|Bloomsbury|Brill|Cengage|Continuum|Dover|Elsevier|Fischer|Gruyter|Harper\p{L}*|Harrassowitz|Macmillan|McGraw|Morrow|Norton|Palgrave|Pearson|Peeters|Penguin|Putnam|Random|Reclam|Routledge|Rowman|S(?:age|AGE)|Shambhala|Simon|Springer|Suhrkamp|Tarcher\p{L}*|Tauris|Vintage|Wiley|WILEY';
 	/** Fields taken from the files' metadata. */
-	const FIELDS = array( 'title', 'authors', 'language', 'publisher', 'published', 'description', 'isbn', 'doi', 'series', 'series_index' );
+	const FIELDS = array( 'title', 'authors', 'contributors', 'language', 'publisher', 'published', 'description', 'isbn', 'doi', 'series', 'series_index', 'tags' );
 
 	/**
 	 * Group the files of one folder.
@@ -356,7 +356,16 @@ final class Free_Library_Source_Work_Grouper {
 		}
 		list( $fields, $origins ) = self::fields( array_merge( $calibre, $others, $books ) );
 		if ( ! isset( $fields['title'] ) ) {
-			foreach ( self::from_name( $file_title, $fields['authors'] ?? array() ) as $field => $value ) {
+			$known = array_merge( $fields['authors'] ?? array(), $fields['contributors'] ?? array() );
+			$found = self::from_name( $file_title, $known );
+			if ( isset( $found['authors'] ) ) {
+				// Calibre names a file after the editor where there is no author.
+				$found['authors'] = self::without( $found['authors'], $fields['contributors'] ?? array() );
+				if ( ! $found['authors'] ) {
+					unset( $found['authors'] );
+				}
+			}
+			foreach ( $found as $field => $value ) {
 				if ( ! isset( $fields[ $field ] ) ) {
 					$fields[ $field ]  = $value;
 					$origins[ $field ] = 'file_name';
@@ -417,12 +426,23 @@ final class Free_Library_Source_Work_Grouper {
 	private static function fields( array $sources ): array {
 		$values  = array();
 		$printed = null;
+		// The contributors of the sources that name no author: a later one that calls them authors is not believed.
+		$credited = array();
 		$made    = array_merge( array(), ...array_map( static fn( array $source ): array => $source['metadata']['file_dates'] ?? array(), $sources ) );
 		foreach ( $sources as $source ) {
 			$metadata = $source['metadata'] ?? array();
 			$isbns    = self::isbns( $metadata );
 			if ( $isbns ) {
 				$values[] = array( 'isbn', $isbns, $metadata['origins']['isbn'] ?? $metadata['origins']['doi'] );
+			}
+			if ( $credited && isset( $metadata['authors'] ) ) {
+				$metadata['authors'] = self::without( $metadata['authors'], $credited );
+				if ( ! $metadata['authors'] ) {
+					unset( $metadata['authors'] );
+				}
+			}
+			if ( ! isset( $metadata['authors'] ) && ! in_array( 'authors', array_column( $values, 0 ), true ) ) {
+				$credited = array_merge( $credited, $metadata['contributors'] ?? array() );
 			}
 			foreach ( self::FIELDS as $field ) {
 				if ( 'published' === $field && 'pdf_text' === ( $metadata['origins'][ $field ] ?? '' ) ) {
@@ -472,6 +492,18 @@ final class Free_Library_Source_Work_Grouper {
 			}
 		}
 		return array( $fields, array_replace( array_intersect_key( array_flip( self::FIELDS ), $fields ), $origins ) );
+	}
+
+	/**
+	 * The authors who are not among some contributors.
+	 *
+	 * @param list<array{name:string}> $authors      Authors.
+	 * @param list<array{name:string}> $contributors Contributors.
+	 * @return list<array{name:string}>
+	 */
+	private static function without( array $authors, array $contributors ): array {
+		$names = array_map( static fn( array $person ): string => Free_Library_Title_Text::comparable( $person['name'] ), $contributors );
+		return array_values( array_filter( $authors, static fn( array $author ): bool => ! in_array( Free_Library_Title_Text::comparable( $author['name'] ), $names, true ) ) );
 	}
 
 	/**

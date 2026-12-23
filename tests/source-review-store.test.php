@@ -150,6 +150,13 @@ proposal_store_assert( ! isset( $review->row( 'Unwanted' )['payload']['ignored']
 $counted = $review->scan();
 proposal_store_same( array( 0, 0, 3 ), array( $counted['created'], $counted['superseded'], $counted['unchanged'] ), 'the next scan finds it as it was' );
 
+// An editor is searched for as an author is.
+$review = new Review_World();
+$review->file( 1, 'f/a.epub', 'Essays', array(), array() );
+$review->world->file( 2, 'f/b.epub', array( 'metadata' => array( 'title' => 'Gathered', 'contributors' => array( array( 'name' => 'Eda Editor', 'role' => 'editor' ) ), 'origins' => array( 'title' => 'opf', 'contributors' => 'opf' ) ) ) );
+$review->scan();
+proposal_store_same( array( 'Gathered' ), $review->titles( 'eda editor' ), 'search by an editor' );
+
 // Search: wildcards, quotes, backslashes, case and accents, and only what a person sees.
 $review = new Review_World();
 foreach ( array( '100% Sure', '100 Sure', 'snake_case', 'snakeXcase', 'The "Best" One', 'back\\slash', 'Łódź Żółta', 'Война и мир', 'Help! Me' ) as $i => $name ) {

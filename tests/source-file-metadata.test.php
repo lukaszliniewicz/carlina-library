@@ -89,7 +89,8 @@ $result = $extract( 'opf', $full );
 metadata_assert_same( array( 'analysed', null ), array( $result['state'], $result['reason_code'] ), 'An OPF is analysed.' );
 $metadata = $result['metadata'];
 metadata_assert_same( 'A Title', $metadata['title'], 'Title, single-spaced.' );
-metadata_assert_same( array( array( 'name' => 'Ann Author' ) ), $metadata['authors'], 'Only authors when there are any.' );
+metadata_assert_same( array( array( 'name' => 'Ann Author' ) ), $metadata['authors'], 'Authors are the authors alone.' );
+metadata_assert_same( array( array( 'name' => 'Translator', 'role' => 'translator' ) ), $metadata['contributors'], 'A translator is a contributor.' );
 metadata_assert_same( array( 'en', 'Press' ), array( $metadata['language'], $metadata['publisher'] ), 'Language and publisher.' );
 metadata_assert_same( '2001-05-06', $metadata['published'], 'Only the day of a date is kept.' );
 foreach (
@@ -141,6 +142,26 @@ metadata_assert_same( $failed( 'invalid_file' ), $extract( 'opf', $opf( '<dc:tit
 metadata_assert_same( $failed( 'invalid_file' ), $extract( 'opf', mb_convert_encoding( str_replace( 'utf-8', 'UTF-16', $opf( '<dc:title>&x;</dc:title>', $entity ) ), 'UTF-16', 'UTF-8' ) ), 'So is one hidden in UTF-16.' );
 metadata_assert_same( $failed( 'invalid_file' ), $extract( 'opf', '<package><broken' ), 'Malformed XML.' );
 metadata_assert_same( $failed( 'invalid_file' ), $extract( 'opf', '' ), 'An empty OPF.' );
+
+// An edited volume as Calibre writes it: no author, and the subjects are the person's tags.
+$edited = $extract(
+	'opf',
+	$opf(
+		'<dc:title>Gathered Essays</dc:title><dc:creator opf:file-as="Editor, Eda" opf:role="edt">Eda Editor</dc:creator>'
+		. '<dc:creator opf:role="ill">Ilo Draws</dc:creator><dc:contributor opf:role="bkp">calibre</dc:contributor>'
+		. '<dc:subject>History</dc:subject><dc:subject> history </dc:subject><dc:subject>Peace, war</dc:subject>'
+		. '<dc:subject>  </dc:subject><dc:subject>' . str_repeat( 'x', 130 ) . '</dc:subject>'
+	)
+)['metadata'];
+metadata_assert_same( false, isset( $edited['authors'] ), 'An edited volume has no author.' );
+metadata_assert_same( array( array( 'name' => 'Eda Editor', 'role' => 'editor' ), array( 'name' => 'Ilo Draws', 'role' => 'contributor' ) ), $edited['contributors'], 'Editors, and whoever else made it.' );
+metadata_assert_same( array( 'History', 'Peace war', str_repeat( 'x', 100 ) ), $edited['tags'], 'Tags: once whatever the case, without commas, bounded.' );
+metadata_assert_same( 'opf', $edited['origins']['tags'], 'Tags name their origin.' );
+$many = '';
+for ( $index = 0; $index < 60; $index++ ) {
+	$many .= "<dc:subject>Tag {$index}</dc:subject>";
+}
+metadata_assert_same( 50, count( $extract( 'opf', $opf( $many ) )['metadata']['tags'] ), 'At most 50 tags.' );
 
 // Oversized and odd strings stay bounded and valid.
 $authors = '';
@@ -464,6 +485,7 @@ metadata_assert_same( array( '9780306406157' ), $result['metadata']['isbn'], 'EP
 metadata_assert_same( 0, Free_Library_Local_Storage::$constructed, 'The plugin storage is never asked for.' );
 metadata_assert_same( $before, $previews(), 'No temporary cover is written.' );
 $result = $extract( 'epub', $epub( $full ) );
+metadata_assert_same( false, isset( $extract( 'epub', $epub( str_replace( '</dc:title>', '</dc:title><dc:subject>Fiction / Shop</dc:subject>', $full ) ) )['metadata']['tags'] ), 'The subjects inside an EPUB are not tags.' );
 metadata_assert_same( false, $result['metadata']['has_cover'], 'An EPUB without a cover.' );
 metadata_assert_same( $failed( 'invalid_file' ), $extract( 'epub', substr( $epub( $package ), 0, 100 ) ), 'A truncated EPUB.' );
 metadata_assert_same( $failed( 'invalid_file' ), $extract( 'epub', 'PK' ), 'Not a ZIP.' );
