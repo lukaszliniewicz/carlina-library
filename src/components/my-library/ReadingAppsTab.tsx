@@ -199,7 +199,7 @@ export default function ReadingAppsTab() {
                     </h3>
                     <p className="m-0 text-sm fl-text-muted">
                         {__(
-                            'Look in the app for "OPDS" or "catalogues", and add a new one. In KOReader, tap the top of the screen, then the magnifying glass, "OPDS catalog" and the plus sign.',
+                            'Look in the app for "OPDS" or "catalogues", and add a new one. In KOReader, tap the top of the screen, then the magnifying glass and "OPDS catalog", and choose "Add catalog" from the menu at the top left.',
                             'free-library',
                         )}
                     </p>
