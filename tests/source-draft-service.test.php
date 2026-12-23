@@ -571,6 +571,38 @@ $world->review->scan();
 $world->run( $world->accept( 'Entry' ) );
 proposal_store_same( array( 'article', '' ), array( $world->writer->created[0]['type_slug'], $world->writer->created[0]['identifier_2'] ), 'a DOI that does not fit is left out, and still makes an article' );
 
+// Contributors follow the authors with their role, tags go along, and an edited volume needs no look.
+$world = new Draft_World();
+$world->file(
+	1,
+	'books/a.epub',
+	'Essays',
+	array(),
+	array(
+		'authors'      => array(),
+		'contributors' => array( array( 'name' => 'Eda Editor', 'role' => 'editor' ) ),
+		'tags'         => array( 'Peace', 'War' ),
+		'origins'      => array( 'title' => 'opf', 'authors' => 'opf', 'contributors' => 'opf', 'tags' => 'opf' ),
+	)
+);
+$world->file(
+	2,
+	'books/b.epub',
+	'Tale',
+	array(),
+	array(
+		'contributors' => array( array( 'name' => 'Tom Turner', 'role' => 'translator' ) ),
+		'origins'      => array( 'title' => 'opf', 'authors' => 'opf', 'contributors' => 'opf' ),
+	)
+);
+$world->file( 3, 'books/c.epub', 'Rendered', array(), array( 'authors' => array(), 'contributors' => array( array( 'name' => 'Tom Turner', 'role' => 'translator' ) ), 'origins' => array( 'title' => 'opf', 'authors' => 'opf', 'contributors' => 'opf' ) ) );
+$world->review->scan();
+proposal_store_same( array( false, false, true ), array_map( static fn( string $title ): bool => $world->review->row( $title )['payload']['needs_check'], array( 'Essays', 'Tale', 'Rendered' ) ), 'an editor stands for the missing author, a translator does not' );
+$world->run( $world->accept( 'Essays' ) );
+$world->run( $world->accept( 'Tale' ) );
+proposal_store_same( array( array( array( 'name' => 'Eda Editor', 'role' => 'editor' ) ), array( 'Peace', 'War' ) ), array( $world->writer->created[0]['authors'], $world->writer->created[0]['tags'] ), 'an editor is credited as one, and the tags are written' );
+proposal_store_same( array( array( array( 'name' => "Ann O'Author" ), array( 'name' => 'Tom Turner', 'role' => 'translator' ) ), false ), array( $world->writer->created[1]['authors'], isset( $world->writer->created[1]['tags'] ) ), 'contributors come after the authors' );
+
 // Attaching adds versions and changes nothing else.
 $world = new Draft_World();
 $world->db->exec( "INSERT INTO wp_free_library_items (id, title, status, language_code, content_revision) VALUES (50, 'Held', 'publish', 'de', 4)" );

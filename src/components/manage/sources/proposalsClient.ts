@@ -37,7 +37,14 @@ export interface ProposalFields {
     item_type: 'book' | 'article' | null;
 }
 
+export interface Contributor {
+    name: string;
+    role: 'editor' | 'translator' | 'contributor';
+}
+
 export interface Proposal extends ProposalFields {
+    contributors: Contributor[];
+    tags: string[];
     id: string;
     /** Sent back with each decision: one about an older state is refused. */
     revision: number;
@@ -93,6 +100,8 @@ function isProposal(value: unknown): value is Proposal {
         typeof value.title === 'string' &&
         (value.folder === null || typeof value.folder === 'string') &&
         Array.isArray(value.authors) &&
+        Array.isArray(value.contributors) &&
+        Array.isArray(value.tags) &&
         Array.isArray(value.files) &&
         Array.isArray(value.matches) &&
         Array.isArray(value.edited)

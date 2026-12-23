@@ -155,7 +155,9 @@ final class Free_Library_Source_Lookup_Rules {
 			}
 		}
 
-		if ( self::ORIGIN === ( $origins['authors'] ?? null ) || ! self::same_person( array_column( $fields['authors'] ?? array(), 'name' ), $record['authors'] ?? array() ) ) {
+		// A lookup lists the editors of an edited volume as its authors.
+		$people = empty( $fields['authors'] ) ? ( $fields['contributors'] ?? array() ) : $fields['authors'];
+		if ( self::ORIGIN === ( $origins['authors'] ?? null ) || ! self::same_person( array_column( $people, 'name' ), $record['authors'] ?? array() ) ) {
 			return null;
 		}
 		// A file that names itself something else entirely is another book by the same person.
@@ -187,7 +189,10 @@ final class Free_Library_Source_Lookup_Rules {
 			$values['title'] = $title;
 		}
 		if ( empty( $fields['authors'] ) || 'file_name' === ( $origins['authors'] ?? null ) ) {
-			$values['authors'] = array_map( static fn( string $name ): array => array( 'name' => $name ), $record['authors'] ?? array() );
+			// Someone the file names as editor or translator is not added again as an author.
+			$contributors      = array_column( $fields['contributors'] ?? array(), 'name' );
+			$authors           = array_values( array_filter( $record['authors'] ?? array(), static fn( string $name ): bool => ! self::same_person( array( $name ), $contributors ) ) );
+			$values['authors'] = array_map( static fn( string $name ): array => array( 'name' => $name ), $authors );
 		}
 		foreach ( array( 'published', 'language', 'publisher' ) as $field ) {
 			if ( empty( $fields[ $field ] ) ) {
@@ -215,7 +220,7 @@ final class Free_Library_Source_Lookup_Rules {
 	 */
 	private static function names_a_title( array $work ): bool {
 		$names = array();
-		foreach ( $work['fields']['authors'] ?? array() as $author ) {
+		foreach ( array_merge( $work['fields']['authors'] ?? array(), $work['fields']['contributors'] ?? array() ) as $author ) {
 			$names = array_merge( $names, self::words( (string) $author['name'] ) );
 		}
 		foreach ( self::words( (string) ( $work['fields']['title'] ?? '' ) ) as $word ) {

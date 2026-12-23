@@ -29,6 +29,10 @@ articles rather than files, to see which of them the library already has, and ne
    Where the title is one, a trailing "(Year)", with or without "-Publisher" before it, gives the year, and a name of the
    form "Author - Title" or "Title - Author" gives the author. A side is the author when the files state that person, or
    when it alone reads as one or more full names. When both or neither do, the name stays whole.
+   Translators, editors and other creators are contributors and never authors; a work without authors is matched by
+   their family names. Tags are the subjects of a stand-alone OPF only, as those inside an EPUB are mostly a shop's
+   categories. Where the file that names the contributors names no author, a later one that calls one of them the author
+   is not believed.
 4. **Proposals are rows a person decides on.** A proposal is `new_work`, `known_work` (the catalogue has a match),
    `new_version` (a file beside one that already belongs to an item) or `duplicate_file` (every file has the content of
    another). A later run updates an open proposal in place and leaves a person's edits alone, opens a deferred one again
