@@ -21,10 +21,10 @@ the clear, as the login does.
 
 Both sit below the catalogue page. If that page's slug is `library`:
 
-| Address                 | Who sees what                                                                                                |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `/library/opds/`        | Asks for your user name or email and an app password, and shows what you may download on the website         |
-| `/library/opds/public/` | Never asks, ignores passwords and cookies, and shows what a visitor gets. Only where the catalogue is public |
+| Address                 | Who sees what                                                                                                        |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `/library/opds/`        | Asks for your user name or email and an app password, and shows what you may download on the website                 |
+| `/library/opds/public/` | Never asks, ignores passwords and cookies, and shows what a visitor may download. Only where the catalogue is public |
 
 ## What is in the feed
 
@@ -114,10 +114,10 @@ data export and are removed with your account.
 - parts whose type is hidden from the catalogue, such as the chapters of a book
   that has a file of its own. They are still listed under their authors.
 
-A page holds thirty works at most and can hold fewer, because what you may not
-download and course material are removed after the page is read. For the same
-reason an author, topic, collection or shelf that holds nothing else leads to an
-empty page.
+A page holds thirty works at most and can hold fewer, because course material and
+the rare work you see but may not download are removed after the page is read. For
+the same reason an author, topic, collection or shelf that holds nothing else leads
+to an empty page.
 
 ## If downloads fail
 

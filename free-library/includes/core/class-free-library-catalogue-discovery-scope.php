@@ -558,6 +558,11 @@ final class Free_Library_Catalogue_Discovery_Scope {
 				if ( ! empty( $collection_share_ids ) ) {
 					array_push( $state->query_params, ...$collection_share_ids );
 				}
+				// A list of files leaves out what a visitor finds but may not download. The policy still decides about each file.
+				if ( ! empty( $params['downloadable'] ) ) {
+					$by_default     = 'public' === $catalogue_visibility && 'public' === get_option( 'free_library_access_visibility', 'public' );
+					$state->where[] = "COALESCE(i.access_level, '') IN (" . ( $by_default ? "'default', '', 'public'" : "'public'" ) . ')';
+				}
 			}
 		}
 

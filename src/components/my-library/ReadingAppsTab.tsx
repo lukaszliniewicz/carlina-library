@@ -408,7 +408,7 @@ export default function ReadingAppsTab() {
                     </h3>
                     <p className="m-0 text-sm fl-text-muted">
                         {__(
-                            'This address shows what a visitor sees. You can give it to anybody.',
+                            'This address lists what may be downloaded without signing in. You can give it to anybody.',
                             'free-library',
                         )}
                     </p>

@@ -128,6 +128,7 @@ $service->get_items(
 		'orderby'          => 'title',
 		'attributed_works' => '1',
 		'with_whole'       => '1',
+		'downloadable'     => '1',
 		'topic_id'         => '3',
 		'parts_of'         => array( 1 ),
 	)
@@ -166,6 +167,22 @@ opds_query_assert( str_contains( opds_query_catalogue_sql(), " OR p_author_paren
 $GLOBALS['wpdb'] = new Item_Read_Policy_DB();
 $service->get_items( array( 'search_terms' => 'peace' ) );
 opds_query_assert( str_contains( opds_query_catalogue_sql(), "LIKE '%peace%'" ) && ! str_contains( opds_query_catalogue_sql(), 'p_author_parent' ), 'the website searches as before' );
+// A visitor's lists hold what a visitor may download, not all that the catalogue shows.
+$levels = static function ( string $method, string $files, bool $member = false ) use ( $service ): array {
+	$GLOBALS['item_read_policy_state']['options']['free_library_access_visibility'] = $files;
+	$GLOBALS['item_read_policy_state']['member_access']                            = $member;
+	$GLOBALS['wpdb'] = new Item_Read_Policy_DB();
+	$service->$method( array() );
+	preg_match_all( '/ AND \(?COALESCE\(i\.access_level, \'\'\) IN \(([^)]*)\)/', opds_query_catalogue_sql(), $found );
+	return $found[1];
+};
+$shown = "'default', '', 'public', 'public_view_private_access'";
+opds_query_assert( array( $shown, "'default', '', 'public'" ) === $levels( 'get_document_file_items', 'public' ), 'with public files, a visitor gets all but what is only shown' );
+opds_query_assert( array( $shown, "'public'" ) === $levels( 'get_document_file_items', 'members_only' ), 'with files for members, only what is public by itself' );
+opds_query_assert( array() === $levels( 'get_document_file_items', 'members_only', true ) && array( $shown ) === $levels( 'get_items', 'members_only' ), 'members, and the website\'s own lists, are not narrowed' );
+$GLOBALS['item_read_policy_state']['member_access'] = false;
+unset( $GLOBALS['item_read_policy_state']['options']['free_library_access_visibility'] );
+
 $GLOBALS['wpdb'] = new Item_Read_Policy_DB();
 $service->get_document_file_choice( array( 7, 8 ) );
 $choice = array_values( array_filter( $GLOBALS['wpdb']->queries, static fn( $query ) => str_contains( $query, 'item_versions fv' ) && ! str_starts_with( $query, 'SELECT DISTINCT i.id, i.lms_mode' ) ) );

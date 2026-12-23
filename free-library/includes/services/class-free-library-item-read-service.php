@@ -378,8 +378,9 @@ class Free_Library_Item_Read_Service {
 		// naming an author. Overwritten likewise.
 		$params['attributed_works'] = $with_document_file && ! empty( $params['attributed_works'] );
 		// Other lists of the feed look at the whole of a part too. Overwritten likewise.
-		$params['with_whole'] = $with_document_file && empty( $params['include'] );
-		$catalogue_scope      = Free_Library_Policy_Service::begin_catalogue_discovery( $params );
+		$params['with_whole']   = $with_document_file && empty( $params['include'] );
+		$params['downloadable'] = $with_document_file;
+		$catalogue_scope        = Free_Library_Policy_Service::begin_catalogue_discovery( $params );
 		if ( ! $catalogue_scope->is_valid() ) {
 			return array(
 				'sql'             => "SELECT DISTINCT i.* FROM {$items_table} i",
