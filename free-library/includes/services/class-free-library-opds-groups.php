@@ -31,6 +31,9 @@ final class Free_Library_OPDS_Groups {
 		$table = Free_Library_Database::instance()->get_table_name( 'authors' );
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The table identifier is fixed by Free_Library_Database.
 		$name = $wpdb->get_var( $wpdb->prepare( "SELECT name FROM {$table} WHERE id = %d", $id ) );
+		if ( ! empty( $wpdb->last_error ) ) {
+			return new WP_Error( 'db_error', '', array( 'status' => 500 ) );
+		}
 		return is_string( $name ) && '' !== $name ? $name : null;
 	}
 
@@ -75,12 +78,14 @@ final class Free_Library_OPDS_Groups {
 		$scope       = Free_Library_Policy_Service::begin_collection_discovery()->initial_predicates();
 		$sql         = "SELECT c.* FROM {$collections} c WHERE " . ( $scope['where'] ? implode( ' AND ', $scope['where'] ) : '1 = 1' ) . ' ORDER BY c.title ASC, c.id ASC';
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Fixed identifiers and policy-owned predicates; values are prepared.
-		$rows = $wpdb->get_results( $scope['query_params'] ? $wpdb->prepare( $sql, $scope['query_params'] ) : $sql );
+		$rows   = $wpdb->get_results( $scope['query_params'] ? $wpdb->prepare( $sql, $scope['query_params'] ) : $sql );
+		$failed = ! empty( $wpdb->last_error );
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The table identifier is fixed by Free_Library_Database.
-		$tree = $wpdb->get_results( "SELECT id, parent_id FROM {$collections}" );
+		$tree   = $wpdb->get_results( "SELECT id, parent_id FROM {$collections}" );
+		$failed = $failed || ! empty( $wpdb->last_error );
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- The table identifiers are fixed by Free_Library_Database.
 		$held = $wpdb->get_results( "SELECT r.collection_id, r.item_id FROM {$relations} r INNER JOIN {$items} i ON i.id = r.item_id WHERE i.status = 'publish' AND i.parent_id = 0" );
-		if ( ! is_array( $rows ) || ! is_array( $tree ) || ! is_array( $held ) || ! empty( $wpdb->last_error ) ) {
+		if ( ! is_array( $rows ) || ! is_array( $tree ) || ! is_array( $held ) || $failed || ! empty( $wpdb->last_error ) ) {
 			return new WP_Error( 'db_error', '', array( 'status' => 500 ) );
 		}
 

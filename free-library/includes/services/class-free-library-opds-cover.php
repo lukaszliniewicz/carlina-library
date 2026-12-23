@@ -133,10 +133,16 @@ final class Free_Library_OPDS_Cover {
 		if ( null === $folder ) {
 			return;
 		}
+		try {
+			$files = new FilesystemIterator( $folder, FilesystemIterator::SKIP_DOTS );
+		} catch ( UnexpectedValueException $unreadable ) {
+			// The rest of the daily cleanup must still run.
+			return;
+		}
 		$enabled = Free_Library_App_Access::enabled();
 		$unused  = time() - self::KEEP_DAYS * DAY_IN_SECONDS;
 		$left    = $enabled ? self::SWEEP_LIMIT : PHP_INT_MAX;
-		foreach ( new FilesystemIterator( $folder, FilesystemIterator::SKIP_DOTS ) as $file ) {
+		foreach ( $files as $file ) {
 			// The guard files stay.
 			if ( 'jpg' !== $file->getExtension() || ( $enabled && $file->getMTime() >= $unused ) ) {
 				continue;
