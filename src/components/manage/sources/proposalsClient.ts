@@ -37,7 +37,7 @@ export interface ProposalFields {
     item_type: 'book' | 'article' | null;
 }
 
-export interface Contributor {
+interface Contributor {
     name: string;
     role: 'editor' | 'translator' | 'contributor';
 }
