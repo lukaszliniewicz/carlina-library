@@ -7618,7 +7618,7 @@ msgstr ""
 #: src/components/manage/sources/ConnectServer.tsx:271
 #: src/components/manage/sources/ConnectServer.tsx:400
 #: src/components/manage/sources/ImportFile.tsx:187
-#: src/components/manage/sources/ImportFile.tsx:408
+#: src/components/manage/sources/ImportFile.tsx:412
 #: src/components/manage/sources/ProposalEdit.tsx:234
 #: src/components/manage/TypeManager.tsx:147
 #: src/components/manage/useModerationQueue.ts:131
@@ -13108,7 +13108,7 @@ msgid "Import a list of books"
 msgstr ""
 
 #: src/components/manage/sources/ImportFile.tsx:151
-msgid "Choose a CSV file: from a spreadsheet, or as LibraryThing, Goodreads, StoryGraph and Calibre export it. You see what the Library makes of it before anything is added."
+msgid "Choose a CSV file, as a spreadsheet, LibraryThing, Goodreads, StoryGraph or Calibre export it, or a RIS or BibTeX file from Zotero, EndNote, Mendeley or JabRef. You see what the Library makes of it before anything is added."
 msgstr ""
 
 #: src/components/manage/sources/ImportFile.tsx:177
@@ -13127,58 +13127,66 @@ msgid_plural "%s works in this file."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/ImportFile.tsx:217
+#: src/components/manage/sources/ImportFile.tsx:218
 msgid "No work found. Choose the column that holds the titles."
 msgstr ""
 
+#: src/components/manage/sources/ImportFile.tsx:222
+msgid "No work found: no entry has a title."
+msgstr ""
+
 #. translators: 1: name of an earlier import, 2: date and time.
-#: src/components/manage/sources/ImportFile.tsx:227
+#: src/components/manage/sources/ImportFile.tsx:229
 #, js-format
 msgid "You imported this file before, as %1$s on %2$s. Works that are in the Library by now are marked in the review."
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:241
+#: src/components/manage/sources/ImportFile.tsx:243
 msgid "What each column holds"
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:245
+#: src/components/manage/sources/ImportFile.tsx:247
 msgid "Ratings, reading dates, reviews and private notes are not read."
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:262
+#: src/components/manage/sources/ImportFile.tsx:264
 msgid "The first works will look like this"
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:273
+#: src/components/manage/sources/ImportFile.tsx:275
 msgid "Nothing yet."
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:280
+#: src/components/manage/sources/ImportFile.tsx:283
 msgid "Letters or columns look wrong?"
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:288
+#: src/components/manage/sources/ImportFile.tsx:284
+msgid "Letters look wrong?"
+msgstr ""
+
+#: src/components/manage/sources/ImportFile.tsx:292
 msgid "Letters are saved as"
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:315
+#: src/components/manage/sources/ImportFile.tsx:319
 msgid "Between the columns"
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:356
+#: src/components/manage/sources/ImportFile.tsx:360
 msgid "The first row names the columns"
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:372
+#: src/components/manage/sources/ImportFile.tsx:376
 msgid "Name of this import"
 msgstr ""
 
-#: src/components/manage/sources/ImportFile.tsx:390
+#: src/components/manage/sources/ImportFile.tsx:394
 msgid "Starting…"
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/ImportFile.tsx:393
+#: src/components/manage/sources/ImportFile.tsx:397
 #, js-format
 msgid "Send %s work to the review"
 msgid_plural "Send %s works to the review"
