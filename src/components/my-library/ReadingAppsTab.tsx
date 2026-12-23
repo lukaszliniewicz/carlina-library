@@ -152,9 +152,13 @@ export default function ReadingAppsTab() {
 
     if (failure)
         return (
-            <div className={`${card} max-w-2xl space-y-3`} role="alert">
+            <div className={`${card} max-w-2xl grid grid-cols-1 gap-3`} role="alert">
                 <p className="m-0">{failure}</p>
-                <button type="button" className={secondaryButtonClass} onClick={() => void read()}>
+                <button
+                    type="button"
+                    className={`${secondaryButtonClass} justify-self-start`}
+                    onClick={() => void read()}
+                >
                     {__('Try again', 'free-library')}
                 </button>
             </div>
@@ -163,18 +167,13 @@ export default function ReadingAppsTab() {
 
     const full = state.apps.length >= state.limit;
     return (
-        <div className="max-w-2xl space-y-6">
-            <div className="space-y-2">
-                <h3 className="m-0 text-xl font-bold fl-text-text">
-                    {__('Reading apps', 'free-library')}
-                </h3>
-                <p className="m-0 fl-text-muted">
-                    {__(
-                        'Find and download books from this library in an app on your phone, tablet or e-reader, such as KOReader, Readest, Librera or Thorium.',
-                        'free-library',
-                    )}
-                </p>
-            </div>
+        <div className="max-w-2xl grid grid-cols-1 gap-6">
+            <p className="m-0 fl-text-muted">
+                {__(
+                    'Find and download books from this library in an app on your phone, tablet or e-reader, such as KOReader, Readest, Librera or Thorium.',
+                    'free-library',
+                )}
+            </p>
 
             {!state.available && (
                 <p className="m-0 rounded-lg fl-bg-warning-surface p-4 fl-text-warning">
@@ -186,8 +185,8 @@ export default function ReadingAppsTab() {
             )}
 
             {connected && state.addresses.catalogue && (
-                <section className={`${card} space-y-4`}>
-                    <h4
+                <section className={`${card} grid grid-cols-1 gap-4`}>
+                    <h3
                         ref={heading}
                         tabIndex={-1}
                         className="m-0 text-lg font-bold fl-text-text focus:outline-none"
@@ -197,7 +196,7 @@ export default function ReadingAppsTab() {
                             __('Enter this in %s', 'free-library'),
                             connected.app.name,
                         )}
-                    </h4>
+                    </h3>
                     <p className="m-0 text-sm fl-text-muted">
                         {__(
                             'Look in the app for "OPDS" or "catalogues", and add a new one. In KOReader, tap the top of the screen, then the magnifying glass, "OPDS catalog" and the plus sign.',
@@ -232,7 +231,7 @@ export default function ReadingAppsTab() {
                     )}
                     <button
                         type="button"
-                        className={primaryButtonClass}
+                        className={`${primaryButtonClass} justify-self-start`}
                         onClick={() => setConnected(null)}
                     >
                         {__('Done', 'free-library')}
@@ -241,7 +240,10 @@ export default function ReadingAppsTab() {
             )}
 
             {naming && (
-                <form className={`${card} space-y-4`} onSubmit={(event) => void connect(event)}>
+                <form
+                    className={`${card} grid grid-cols-1 gap-4`}
+                    onSubmit={(event) => void connect(event)}
+                >
                     <label htmlFor={`${id}-name`} className="block font-bold fl-text-text">
                         {__('What should it be called?', 'free-library')}
                         <input
@@ -283,10 +285,10 @@ export default function ReadingAppsTab() {
             )}
 
             {!naming && !connected && state.available && (
-                <div className="space-y-2">
+                <div className="grid grid-cols-1 gap-2">
                     <button
                         type="button"
-                        className={primaryButtonClass}
+                        className={`${primaryButtonClass} justify-self-start`}
                         disabled={full || busy}
                         onClick={() => setNaming(true)}
                     >
@@ -345,10 +347,10 @@ export default function ReadingAppsTab() {
             )}
 
             {state.addresses.public && (
-                <section className="space-y-1">
-                    <h4 className="m-0 font-bold fl-text-text">
+                <section className="grid grid-cols-1 gap-1">
+                    <h3 className="m-0 font-bold fl-text-text">
                         {__('Without a password', 'free-library')}
-                    </h4>
+                    </h3>
                     <p className="m-0 text-sm fl-text-muted">
                         {__(
                             'This address shows what a visitor sees. You can give it to anybody.',
