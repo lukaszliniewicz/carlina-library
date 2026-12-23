@@ -425,7 +425,7 @@ final class Free_Library_Source_File_Metadata {
 	 * @param string $language Language as the file names it.
 	 * @return string Empty when it names none.
 	 */
-	private static function language( string $language ): string {
+	public static function language( string $language ): string {
 		$tag = free_library_normalize_language_code( $language, 'und' );
 		if ( preg_match( '/^([a-z]{3})(?=-|$)/', $tag, $long ) && preg_match( '/ ' . $long[1] . ':([a-z]{2})/', self::SHORT_LANGUAGES, $short ) ) {
 			$tag = $short[1] . substr( $tag, 3 );
@@ -480,7 +480,7 @@ final class Free_Library_Source_File_Metadata {
 	 * @param mixed $value Untrusted value, possibly HTML.
 	 * @return string
 	 */
-	private static function plain( $value ): string {
+	public static function plain( $value ): string {
 		if ( ! is_string( $value ) ) {
 			return '';
 		}
