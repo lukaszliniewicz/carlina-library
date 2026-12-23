@@ -76,6 +76,7 @@ const source = (changes: Partial<Source> = {}): Source => ({
     lookups: false,
     every: 'off',
     next_scan: null,
+    import: null,
     ...changes,
 });
 const list = (changes: Partial<SourcesAnswer> = {}): SourcesAnswer => ({

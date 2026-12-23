@@ -42,8 +42,10 @@ function size(bytes: number): string {
 export const fileLabel = ({ format, size_bytes: bytes }: ProposalFile): string =>
     `${format.toUpperCase()} ${size(bytes)}`;
 
+type Credit = Pick<Proposal, 'authors' | 'contributors' | 'published' | 'language'>;
+
 /** The authors, or else the editors, the translators or whoever is named. */
-function people({ authors, contributors }: Proposal): string {
+function people({ authors, contributors }: Credit): string {
     if (authors.length) return listNames(authors);
     const named = (role: string) =>
         contributors.filter((person) => person.role === role).map((person) => person.name);
@@ -59,7 +61,7 @@ function people({ authors, contributors }: Proposal): string {
 }
 
 /** Who, when and in which language, as far as it is known. */
-export function creditLine(row: Proposal): string {
+export function creditLine(row: Credit): string {
     return [
         people(row),
         // The year says enough here; a date that does not begin with one is shown as it was typed.
