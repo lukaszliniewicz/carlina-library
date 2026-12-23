@@ -99,7 +99,7 @@ test('a new app gets its three entries once, and the password is copied without 
     expect(written).toEqual(['abcdefgh23456789']);
     await press('Done');
     expect(host.textContent).not.toContain('abcd');
-    expect(document.activeElement).toBe(button('Connect an app'));
+    expect(host.ownerDocument.activeElement).toBe(button('Connect an app'));
     expect(host.querySelectorAll('li')).toHaveLength(2);
 });
 

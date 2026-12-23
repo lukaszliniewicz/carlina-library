@@ -58,7 +58,9 @@ const budgets = {
     // measured 5,002,253 raw / 1,370,411 gzip.
     // Source folders: the review list, linked files and connecting a server, all in Manage's lazy
     // chunks; measured 5,113,457 raw / 1,401,936 gzip.
-    total: { raw: 5_165_000, gzip: 1_416_000 },
+    // Reading apps: the page in My Library, a lazy chunk of its own, and the setting; measured
+    // 5,171,876 raw / 1,417,298 gzip.
+    total: { raw: 5_210_000, gzip: 1_428_000 },
 };
 
 const measured = (path) => {
