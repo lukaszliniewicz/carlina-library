@@ -173,6 +173,14 @@ bibtex_same( true, Free_Library_Catalogue_BibTeX_Reader::looks_like( "@book(key,
 bibtex_same( false, Free_Library_Catalogue_BibTeX_Reader::looks_like( "TY  - BOOK\nAB  - write to me@example{dot}org\n" ), 'a RIS file' );
 bibtex_same( false, Free_Library_Catalogue_BibTeX_Reader::looks_like( 'title,author' ), 'a CSV file' );
 
+bibtex_same( true, Free_Library_Catalogue_BibTeX_Reader::looks_like( '@string{p = {Press}} @book{key, title={x}}' ), 'an entry behind a declaration' );
+
+// An entry without a key is nobody's parent, and a tie over two letters is left out.
+$loose = bibtex_records( "@book{, title = {Keyless}, publisher = {P}}\n@inbook{a, title = {A}}\n@inbook{b, title = {B}, crossref = {c}}\n@book{c, title = {C}, publisher = {Q}}\n@book{d, title = {\\t{oo} and \\t{a}}}" );
+bibtex_same( null, $loose[1]['publisher'] ?? null, 'nothing is taken from an entry without a key' );
+bibtex_same( 'Q', $loose[2]['publisher'] ?? null, 'a named parent is still used' );
+bibtex_same( 'oo and a', end( $loose )['title'] ?? null, 'a tie over letters' );
+
 // Nothing runs away, however long or badly closed.
 $long  = str_repeat( 'abcd \\"o -- ', 17000 );
 $start = microtime( true );

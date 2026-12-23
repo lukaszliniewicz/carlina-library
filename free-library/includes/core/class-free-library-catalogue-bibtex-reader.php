@@ -119,7 +119,7 @@ final class Free_Library_Catalogue_BibTeX_Reader {
 	);
 
 	/** Commands that only set the shape of the letters in their braces. */
-	const FORMATTING = ' emph textit textbf textsc textsl textrm textsf texttt textup text mbox textsuperscript textsubscript enquote mkbibquote url ';
+	const FORMATTING = ' t emph textit textbf textsc textsl textrm textsf texttt textup text mbox textsuperscript textsubscript enquote mkbibquote url ';
 
 	/** What a chapter takes from the entry its crossref names. */
 	const INHERITED = array( 'title', 'booktitle', 'editor', 'publisher', 'year', 'month', 'date' );
@@ -135,7 +135,7 @@ final class Free_Library_Catalogue_BibTeX_Reader {
 	 */
 	public static function looks_like( string $text ): bool {
 		$head = self::clean( substr( $text, 0, 65536 ) );
-		return 1 === preg_match( '/^[ \t]*+@(?!(?:comment|string|preamble)(?![A-Za-z]))[A-Za-z]++[ \t]*+[{(]\s*+[^\s,{}()="#@]++[ \t]*+[,\n]/mi', $head );
+		return 1 === preg_match( '/(?:^|\})[ \t]*+@(?!(?:comment|string|preamble)(?![A-Za-z]))[A-Za-z]++[ \t]*+[{(]\s*+[^\s,{}()="#@]++[ \t]*+[,\n]/mi', $head );
 	}
 
 	/**
@@ -157,8 +157,10 @@ final class Free_Library_Catalogue_BibTeX_Reader {
 		foreach ( self::entries( $text ) as $entry ) {
 			list( $kind, , $fields ) = $entry;
 			$type                    = self::TYPES[ $kind ] ?? 'other';
-			$parent                  = $parents[ strtolower( trim( $fields['crossref'] ?? '' ) ) ] ?? null;
-			if ( null !== $parent ) {
+			$crossref                = strtolower( trim( $fields['crossref'] ?? '' ) );
+			$parent                  = $parents[ $crossref ] ?? null;
+			// An entry without a key is nobody's parent.
+			if ( '' !== $crossref && null !== $parent ) {
 				if ( 'chapter' === $type ) {
 					$fields += array( 'booktitle' => $parent['booktitle'] ?? $parent['title'] ?? '' );
 				}
@@ -631,7 +633,7 @@ final class Free_Library_Catalogue_BibTeX_Reader {
 		$kept     = array();
 		$accented = false;
 		$result   = preg_replace_callback(
-			'/\\\\(?:([`\'^"=.~])|([uvHcdbkrt])(?![a-zA-Z]))[ \t\n]*+(?:\{[ \t]*+(\\\\[ij](?![a-zA-Z])|\p{L})[ \t]*+\}|(\\\\[ij](?![a-zA-Z])|\p{L}))'
+			'/\\\\(?:([`\'^"=.~])|([uvHcdbkr])(?![a-zA-Z]))[ \t\n]*+(?:\{[ \t]*+(\\\\[ij](?![a-zA-Z])|\p{L})[ \t]*+\}|(\\\\[ij](?![a-zA-Z])|\p{L}))'
 				. '|\$\\\\(?:text)?backslash\$'
 				. '|\\\\([a-zA-Z]++)(\*?+)(\{|[ \t\n]*+)'
 				. '|\\\\(.)'
