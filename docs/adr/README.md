@@ -282,3 +282,4 @@ decision changes.
 - [ADR-0189: A folder of a bucket as a source](0189-buckets-as-sources.md): one `s3` source type, a scan over the flat list of keys that goes on after the last one, one reader shared with WebDAV, and a connection that finds the region and addressing from what was pasted.
 - [ADR-0190: A guided setup](0190-guided-setup.md): seven questions whose answers are applied through the existing setup stages one by one, with one undo for all of them; what it cannot answer goes to the advanced setup.
 - [ADR-0191: Timed scans](0191-timed-scans.md): one recurring WP-Cron event per source, daily or weekly, is the setting; it does what "Scan now" does, and uninstalling removes it.
+- [ADR-0192: Reading apps](0192-reading-apps.md): off until an administrator turns it on, one password per app that opens only the catalogue feed, its files and the reading position, two addresses, OPDS 1.2, and the site's own rules for what a person sees.

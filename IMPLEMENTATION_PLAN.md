@@ -125,7 +125,7 @@ test that proves it. Findings are cited by their register code, LIB-R-nnn.
 | R. Remediation | The review's hot fix, its high and medium findings and its open-source blockers are fixed, with the tests that stop them coming back | Done: 1.7.183, 18 December 2026 |
 | O. Public release | Carlina Library is public on GitHub, with CI, automated review and an installable release | Done: 1.7.186, 20 December 2026; the guided setup followed in 1.7.187 |
 | 1. Getting material in | Folder import with draft items, then Nextcloud and S3-compatible storage read-only; the maintainer's own private research library works end to end | Released in 1.7.187 as experimental; not yet accepted |
-| 2. Reading apps | OPDS 1.2, KOReader progress sync and catalogue import | Later |
+| 2. Reading apps | OPDS 1.2 and KOReader progress sync, with a password for each app ([ADR-0192](docs/adr/0192-reading-apps.md)); catalogue import follows as its own piece, with a richer export first | In progress |
 | 3. Storage and files | One storage interface; S3 and writable WebDAV; file management | Later |
 | 4. Catalogue depth | Author authority, contribution kinds and search, provenance, periodical workflow, Library Doctor | Later |
 | 5. Derived editions through agents | Audio, scan-to-EPUB and translated editions attached safely, with lineage and a player | Later |
