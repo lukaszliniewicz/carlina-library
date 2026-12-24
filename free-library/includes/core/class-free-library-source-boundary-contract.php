@@ -330,6 +330,7 @@ final class Free_Library_Source_Boundary_Contract {
 				'job_payload.source_apply.batch_limit'     => 100,
 				'job_payload.source_import.batch_limit'    => 100,
 				'job_payload.source_reconciliation.batch_limit' => 100,
+				'job_payload.source_removal.batch_limit'   => 100,
 				'enforcement'                              => 'reject_out_of_range_never_clamp',
 			),
 			'envelopes'              => array(
@@ -742,6 +743,13 @@ final class Free_Library_Source_Boundary_Contract {
 							'batch_limit'    => 'bounded_positive_int:100',
 						),
 					),
+					'source_removal'        => array(
+						1 => array(
+							'schema_version' => 'literal:1',
+							'run_id'         => 'opaque_id',
+							'batch_limit'    => 'bounded_positive_int:100',
+						),
+					),
 					'source_observation'    => array(
 						1 => array(
 							'schema_version'   => 'literal:1',
@@ -817,6 +825,7 @@ final class Free_Library_Source_Boundary_Contract {
 					),
 					'forbidden_for'                        => array(
 						'blob_cleanup',
+						'source_removal',
 					),
 					'persistence'                          => 'resolve_uuid_to_numeric_relation_and_reproject_uuid',
 					'enqueue_guard'                        => 'exact_current_source_configuration_generation',
@@ -1178,6 +1187,7 @@ final class Free_Library_Source_Boundary_Contract {
 					'source_apply',
 					'source_import',
 					'source_reconciliation',
+					'source_removal',
 					'source_observation',
 					'blob_import',
 					'blob_cleanup',

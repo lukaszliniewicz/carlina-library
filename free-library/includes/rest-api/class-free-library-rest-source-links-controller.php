@@ -162,6 +162,9 @@ class Free_Library_REST_Source_Links_Controller extends WP_REST_Controller {
 		if ( 'ok' !== $read['state'] ) {
 			return $this->refusal( $read );
 		}
+		if ( $this->service()->any_removing( array_column( $read['rows'], 'source_uuid' ) ) ) {
+			return $this->refusal( array( 'reason_code' => 'being_removed' ) );
+		}
 		$links  = array_column( $read['rows'], null, 'link_uuid' );
 		$actor  = (int) get_current_user_id();
 		$done   = 0;
@@ -331,6 +334,9 @@ class Free_Library_REST_Source_Links_Controller extends WP_REST_Controller {
 		if ( 'invalid_request' === $code ) {
 			$status  = 400;
 			$message = __( 'The request is incomplete or a value in it is not valid. Check what you typed.', 'free-library' );
+		} elseif ( 'being_removed' === $code ) {
+			$status  = 409;
+			$message = __( 'This source is being removed.', 'free-library' );
 		} elseif ( 'not_ready' === $code ) {
 			$message = __( 'The source tables are not ready. Set up sources first.', 'free-library' );
 		}

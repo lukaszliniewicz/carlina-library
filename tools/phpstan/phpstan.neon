@@ -332,6 +332,8 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-source-reconciliation-job-handler.php
 		- ../../free-library/includes/core/class-free-library-source-apply-store.php
 		- ../../free-library/includes/core/class-free-library-source-apply-job-handler.php
+		- ../../free-library/includes/core/class-free-library-source-removal-store.php
+		- ../../free-library/includes/core/class-free-library-source-removal-job-handler.php
 		- ../../free-library/includes/core/trait-free-library-source-job.php
 		- ../../free-library/includes/class-free-library-sources-cli.php
 		- ../../free-library/includes/core/class-free-library-source-link-store.php

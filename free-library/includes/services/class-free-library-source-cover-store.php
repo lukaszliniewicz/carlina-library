@@ -196,6 +196,24 @@ final class Free_Library_Source_Cover_Store {
 	}
 
 	/**
+	 * Remove the kept cover of a content hash, if there is one.
+	 *
+	 * @param string $hash Content hash.
+	 */
+	public function forget( string $hash ): void {
+		self::quietly(
+			function () use ( $hash ): void {
+				$reference = $this->reference( $hash );
+				$path      = null === $reference ? '' : self::storage()->get_path( $reference );
+				if ( '' !== $path && is_file( $path ) ) {
+					// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- A cover of our own.
+					unlink( $path );
+				}
+			}
+		);
+	}
+
+	/**
 	 * Remove covers that no analysis names any more.
 	 *
 	 * A run looks at the files longest unchecked and marks those it keeps, so

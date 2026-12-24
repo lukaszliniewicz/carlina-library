@@ -97,7 +97,7 @@ final class Source_Store_Fake_WPDB {
 		// LIKE as the site's collation reads it: neither case nor accents count.
 		$this->db->createFunction( 'like', array( self::class, 'like' ), 3 );
 		$this->db->exec(
-			'CREATE TABLE wp_free_library_catalogue_sources (id INTEGER PRIMARY KEY, source_uuid TEXT, configuration_generation INTEGER, lookups INTEGER NOT NULL DEFAULT 0);
+			'CREATE TABLE wp_free_library_catalogue_sources (id INTEGER PRIMARY KEY, source_uuid TEXT, configuration_generation INTEGER, lookups INTEGER NOT NULL DEFAULT 0, source_type TEXT NOT NULL DEFAULT \'local_mount\', enabled INTEGER NOT NULL DEFAULT 1, readiness_state TEXT NOT NULL DEFAULT \'ready\', readiness_code TEXT, configuration_ref TEXT, revision INTEGER NOT NULL DEFAULT 1, updated_by INTEGER, updated_at TEXT);
 			CREATE TABLE wp_free_library_source_lookups (id INTEGER PRIMARY KEY AUTOINCREMENT, identifier_kind TEXT, identifier TEXT, state TEXT, record TEXT, provider TEXT, attempts INTEGER, looked_up_at TEXT, try_again_at TEXT, UNIQUE (identifier_kind, identifier));
 			CREATE TABLE wp_free_library_source_scan_sessions (id INTEGER PRIMARY KEY, scan_fingerprint TEXT, source_id INTEGER, source_configuration_generation INTEGER, lifecycle_state TEXT);
 			CREATE TABLE wp_free_library_source_objects (id INTEGER PRIMARY KEY, object_uuid TEXT, source_id INTEGER, locator_ref TEXT, locator_fingerprint TEXT, observation_revision INTEGER, observation_state TEXT, size_bytes INTEGER, etag_fingerprint TEXT, sample_fingerprint TEXT);

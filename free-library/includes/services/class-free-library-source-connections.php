@@ -445,12 +445,11 @@ final class Free_Library_Source_Connections {
 	 * @param string $root     Files root of the account.
 	 * @param string $login    Login name.
 	 * @param string $password App password.
+	 * @return bool Whether the server confirmed it.
 	 */
-	public function revoke( string $root, string $login, #[\SensitiveParameter] string $password ): void {
+	public function revoke( string $root, string $login, #[\SensitiveParameter] string $password ): bool {
 		$server = strstr( $root, '/remote.php/dav/', true );
-		if ( false !== $server ) {
-			$this->login()->revoke( $server, $login, $password );
-		}
+		return false !== $server && 'ok' === ( $this->login()->revoke( $server, $login, $password )['state'] ?? null );
 	}
 
 	/**

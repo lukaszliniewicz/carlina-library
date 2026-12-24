@@ -180,7 +180,7 @@ final class Source_Fake_Job_Store {
     public array $enqueued = array();
 
     public function earliest_pending(array $request): array {
-        $pending = isset($this->pending[$request['kinds'][0] . '|' . $request['source_id']]);
+        $pending = isset($this->pending[$request['kinds'][0] . '|' . ($request['source_id'] ?? '')]);
         return array('state' => 'ok', 'reason_code' => 'accepted', 'available_at' => $pending ? '2026-12-22 06:00:00' : null);
     }
 
@@ -233,5 +233,30 @@ final class Source_Fake_Analysis_Store {
         $counts = $this->once ?? $this->counts;
         $this->once = null;
         return array('state' => 'ok', 'reason_code' => 'accepted', 'counts' => $counts[$request['source_uuid']] ?? array('waiting' => 0, 'analysed' => 0, 'unsupported' => 0, 'failed' => 0));
+    }
+}
+
+
+/** The removal store as the service sees it: the mark lands on the fake registry. */
+final class Source_Fake_Removal_Store {
+    public array $counts = array('waiting' => 40, 'drafts' => 25, 'published' => 12, 'others' => 3);
+    /** What the next mark answers. */
+    public string $mark = 'ok';
+    public array $marked = array();
+
+    public function __construct(private Source_Fake_Registry $registry) {}
+
+    public function counts(string $source, bool $import): ?array {
+        return $import ? array_merge($this->counts, array('drafts' => 0)) : $this->counts;
+    }
+
+    public function mark(string $source, int $actor): string {
+        if ('ok' === $this->mark) {
+            $this->marked[] = array($source, $actor);
+            $this->registry->sources[$source]['source']['enabled'] = false;
+            $this->registry->sources[$source]['source']['readiness'] = array('state' => 'quarantined');
+            unset($this->registry->credentials[$source]);
+        }
+        return $this->mark;
     }
 }

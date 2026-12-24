@@ -143,12 +143,8 @@ $temp_imports = sys_get_temp_dir() . '/free-library-imports-rest-' . bin2hex(ran
 mkdir($temp_imports, 0700, true);
 $imported = new class() {
     public int $read = 0;
-    public string $state = 'ok';
     public function read_count(string $source): ?int {
         return $this->read;
-    }
-    public function discard(string $source): array {
-        return array('state' => $this->state);
     }
 };
 $uploads = new Free_Library_Catalogue_Uploads(new class($temp_imports) {
@@ -178,6 +174,7 @@ $catalogue = new Free_Library_Source_Service(array(
     'proposal_store' => $proposals,
     'import_store' => $imported,
     'uploads' => $uploads,
+    'removal_store' => $removals = new Source_Fake_Removal_Store($registry),
     'lock' => $lock,
     'wake' => static function (): void {},
     'schema_verify' => static fn(): array => array('verified' => true),
@@ -241,8 +238,9 @@ $cases = array(
     array('DELETE', '/sources/imports/files/' . str_repeat('0', 32), true),
     array('POST', '/sources/imports', true),
     array('DELETE', "/sources/{$unknown}", true),
+    array('GET', "/sources/{$unknown}/removal", true),
 );
-sources_rest_assert(18 === count($GLOBALS['routes']), 'Eighteen route templates are registered.');
+sources_rest_assert(19 === count($GLOBALS['routes']), 'Nineteen route templates are registered.');
 foreach ($cases as [$method, $path, $admin_only]) {
     sources_rest_assert(401 === $call('signed_out', $method, $path)->status, "Signed out must be refused: {$method} {$path}");
     sources_rest_assert(403 === $call('reader', $method, $path)->status, "A reader must be refused: {$method} {$path}");
@@ -355,13 +353,16 @@ file_put_contents($temp_imports . '/imports/' . $upload, $bytes);
 $jobs->pending = array();
 $imported->read = 2;
 sources_rest_assert(array('state' => 'failed', 'found' => null, 'reason' => 'stalled') === $call('source_manager', 'GET', '/sources')->data['sources'][1]['activity'], 'A chosen work without its job waits for somebody.');
-$imported->state = 'has_works';
-$kept = $call('administrator', 'DELETE', "/sources/{$source}");
-sources_rest_assert(409 === $kept->status && 'source_has_works' === $kept->data['code'], 'Added works keep it.');
-$imported->state = 'ok';
-sources_rest_assert(array('deleted' => true) === $call('administrator', 'DELETE', "/sources/{$source}")->data && array() === $uploads->waiting(), 'Discarded, with its file.');
-sources_rest_assert(409 === $call('administrator', 'DELETE', "/sources/{$id}")->status, 'A folder is not discarded.');
-sources_rest_assert(404 === $call('administrator', 'DELETE', '/sources/abc')->status, 'What names no source is not found.');
+$numbers = $call('administrator', 'GET', "/sources/{$source}/removal");
+sources_rest_assert(200 === $numbers->status && array('waiting' => 40, 'drafts' => 0, 'published' => 12, 'others' => 3) === $numbers->data, 'What removing takes and leaves: ' . json_encode($numbers));
+sources_rest_assert(400 === $call('administrator', 'DELETE', "/sources/{$source}")->status && 400 === $call('administrator', 'DELETE', "/sources/{$source}", array('stay' => 'all'))->status, 'The number seen is needed.');
+$changed = $call('administrator', 'DELETE', "/sources/{$source}", array('stay' => '14'));
+sources_rest_assert(409 === $changed->status && 'source_removal_changed' === $changed->data['code'] && array() === $removals->marked, 'Another number now.');
+$gone = $call('administrator', 'DELETE', "/sources/{$source}", array('stay' => '15'));
+sources_rest_assert(200 === $gone->status && null === $gone->data['app_password'] && 'removing' === $gone->data['source']['activity']['state'] && array() === $uploads->waiting(), 'Removing starts, and the file goes: ' . json_encode($gone));
+$kept = $call('source_manager', 'POST', "/sources/{$source}/scan");
+sources_rest_assert(409 === $kept->status && 'source_being_removed' === $kept->data['code'], 'A source that is being removed is not scanned.');
+sources_rest_assert(400 === $call('administrator', 'DELETE', '/sources/abc')->status, 'What names no source is refused.');
 sources_rest_assert(array('deleted' => true) === $call('administrator', 'DELETE', "/sources/imports/files/{$upload}")->data, 'A file that is gone is deleted already.');
 exec('rm -rf ' . escapeshellarg($temp_imports));
 

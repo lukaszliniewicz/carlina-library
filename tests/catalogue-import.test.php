@@ -1,7 +1,7 @@
 <?php
 /**
  * Contract coverage for importing a catalogue file: the reading, the upload,
- * the stored works, the job that reads them, discarding and the clean-up.
+ * the stored works, the job that reads them and the clean-up.
  *
  * @package FreeLibrary
  */
@@ -254,17 +254,22 @@ check( 0 === $first['first_scan_id'] && 0 === $first['last_scan_id'] && 'open' =
 check( '' === $first['data']['folder'] && '' === $first['data']['file_title'] && array() === $first['data']['files'] && 'catalogue' === $first['data']['origins']['title'] && false === $first['data']['needs_check'] && null === $first['data']['duplicate_of'], 'and has no files' );
 check( 'known_work' === $proposals[1]['proposal_kind'], 'a match by title and author is already in the library' );
 
-// Discarding, going on and the clean-up.
+// Going on, removal and the clean-up.
 check( array( 'state' => 'ok' ) === $service->go_on( $source, 1, $registry->fake->sources[ $source ]['configuration'] ), 'going on with a finished import does nothing' );
-$db->db->exec( "UPDATE wp_free_library_source_proposals SET proposal_state = 'accepted' WHERE id = 1" );
-check( 'has_works' === $service->discard( 1, $source )['code'] && 250 === $count(), 'accepted works keep the import' );
-$db->db->exec( "UPDATE wp_free_library_source_proposals SET proposal_state = 'deferred' WHERE id = 1" );
-check( 'forbidden' === $service->discard( 5, $source )['code'], 'discarding needs the right' );
-check( 'ok' === $service->discard( 1, $source )['state'] && 0 === $count() && 0 === (int) $db->db->querySingle( 'SELECT COUNT(*) FROM wp_free_library_catalogue_sources' ), 'discarding deletes the proposals and the source' );
+$db->exec( "UPDATE wp_free_library_catalogue_sources SET readiness_state = 'quarantined'" );
+check( array( 'state' => 'gone' ) === $store->append( $source, 250, array() ) && 250 === $count(), 'nothing is appended to a source that is being removed' );
+// As the removal job leaves it.
+$removed = static function () use ( $db, $registry, $uploads ): void {
+	foreach ( $registry->fake->sources as $entry ) {
+		$uploads->delete( $entry['configuration']['file'] );
+	}
+	$db->exec( 'DELETE FROM wp_free_library_source_proposals; DELETE FROM wp_free_library_catalogue_sources' );
+	$registry->fake->sources = array();
+};
+$removed();
 check( array( 'state' => 'gone' ) === $store->append( $source, 0, array() ), 'nothing is appended to a source that is gone' );
-$registry->fake->sources = array();
 
-// An import that stopped, and one discarded while its job waits.
+// An import that stopped, and one removed while its job waits.
 $upload = $service->upload( 1, $file( books( 150 ) ) )['reading']['upload'];
 $source = $service->create( 1, $upload, 'Stopped', $choices )['source_id'];
 $row();
@@ -281,16 +286,13 @@ $jobs->pending = array();
 $service->sweep();
 check( null === $uploads->bytes( $upload ), 'that of one that stopped goes after a day' );
 check( 'upload_gone' === $service->go_on( $source, 1, $settings )['code'], 'which then cannot go on' );
-$service->discard( 1, $source );
-$registry->fake->sources = array();
+$removed();
 $upload = $service->upload( 1, $file( books( 150 ) ) )['reading']['upload'];
 $source = $service->create( 1, $upload, 'Stopped', $choices )['source_id'];
 $row();
-$service->discard( 1, $source );
-check( array() === $uploads->waiting(), 'discarding leaves no file' );
-unset( $registry->fake->sources[ $source ] );
+$removed();
 $runner = new Free_Library_Catalogue_Import_Job_Handler( $registry, $store, $uploads, $matcher, static fn(): array => array() );
-check( 'complete' === $runner->handle( array( 'command' => Free_Library_Catalogue_Import_Job_Handler::build_command( $source, 1 ) ) )['outcome'], 'the job of a discarded import ends' );
+check( 'complete' === $runner->handle( array( 'command' => Free_Library_Catalogue_Import_Job_Handler::build_command( $source, 1 ) ) )['outcome'], 'the job of a removed import ends' );
 
 $old    = $service->upload( 1, $file( books( 1 ) ) )['reading']['upload'];
 $recent = $service->upload( 1, $file( books( 2 ) ) )['reading']['upload'];
@@ -372,7 +374,7 @@ check( 'upload_gone' === $own->create( 1, str_repeat( 'a', 32 ), 'Own lock', $ch
 check( array( 'SELECT GET_LOCK', 'SELECT RELEASE_LOCK' ) === $wpdb->asked, 'and released' );
 
 $locks->refuse = true;
-check( 'busy' === $service->discard( 1, $source )['code'], 'without the lock nothing is discarded' );
+check( 'busy' === $service->create( 1, $upload, 'Books', $choices )['code'], 'without the lock nothing is imported' );
 
 exec( 'rm -rf ' . escapeshellarg( $root ) );
 echo "Catalogue import contract passed.\n";
