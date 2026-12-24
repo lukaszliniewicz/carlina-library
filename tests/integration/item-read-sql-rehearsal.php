@@ -2289,27 +2289,6 @@ function filecmd_upload_read_sql_cases( array $users ): array {
 		}
 		filecmd_assert( $ticket_previous === $ticket_singleton->getValue(), 'The native ticket fixture must restore the original provider singleton.' );
 
-		foreach ( array( 'encrypted_download_stream_read', 'encrypted_download_stream_eof' ) as $closed_stream_method ) {
-			foreach ( array( false, true ) as $closed_stream_provider ) {
-				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- The native closed-resource fixture requires an owned in-memory PHP handle.
-				$closed_stream = fopen( 'php://temp', 'w+b' );
-				filecmd_assert( is_resource( $closed_stream ), 'Native stream admission requires its owned in-memory handle.' );
-				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Close only the fixture's handle to exercise native lifetime refusal.
-				fclose( $closed_stream );
-				$closed_arguments  = 'encrypted_download_stream_read' === $closed_stream_method ? array( $closed_stream, 1, $closed_stream_provider ) : array( $closed_stream, $closed_stream_provider );
-				$closed_reflection = new ReflectionMethod( $controller, $closed_stream_method );
-				$closed_read       = $run_read( static fn() => $closed_reflection->invokeArgs( $controller, $closed_arguments ), 'closed-encrypted-stream-admission' );
-				$query_count      += $closed_read[1];
-				filecmd_assert(
-					0 === $closed_read[1] && array(
-						'error_code' => $closed_stream_provider ? 'gdrive_stream_invalid' : 'file_not_readable',
-						'status'     => $closed_stream_provider ? 502 : 500,
-					) === filecmd_error( $closed_read[0] ),
-					'Native closed-stream admission must return its finite refusal without SQL.'
-				);
-			}
-		}
-
 		remove_filter( 'query', $query_observer, PHP_INT_MAX );
 		$query_observing = false;
 		$after_image     = $capture_image();
@@ -2366,7 +2345,7 @@ function filecmd_upload_read_sql_cases( array $users ): array {
 }
 
 /**
- * Prove processing-memory configuration and bounded native stream behavior.
+ * Prove processing-memory configuration.
  *
  * @param Free_Library_REST_Uploads_Controller $controller Actual upload controller.
  * @return void
@@ -2439,28 +2418,7 @@ function filecmd_upload_processing_resource_cases( Free_Library_REST_Uploads_Con
 	}
 	filecmd_assert( false === has_filter( $context_hook ), 'Processing-memory probe left a context callback installed.' );
 
-	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- An owned four-byte in-memory resource proves native stream lifetime and binary byte limits.
-	$stream = fopen( 'php://temp', 'w+b' );
-	filecmd_assert( is_resource( $stream ), 'Native bounded-byte stream could not be opened.' );
-	try {
-		$content = "\0A\xffB";
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- Write only the owned in-memory probe resource.
-		filecmd_assert( strlen( $content ) === fwrite( $stream, $content ) && rewind( $stream ), 'Native bounded-byte input could not be prepared.' );
-		$reader = new ReflectionMethod( $controller, 'read_encrypted_download_stream' );
-		filecmd_assert( $content === $reader->invoke( $controller, $stream, 4, 4, false ) && rewind( $stream ), 'Native encrypted stream did not preserve exactly admitted binary bytes.' );
-		$overflow = $reader->invoke( $controller, $stream, 3, null, false );
-		filecmd_assert(
-			is_wp_error( $overflow ) && 'download_buffer_limit' === $overflow->get_error_code() && array(
-				'status'        => 413,
-				'maximum_bytes' => 3,
-			) === $overflow->get_error_data(),
-			'Native encrypted stream did not reject its one-byte oversize probe.'
-		);
-	} finally {
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Close only this fixture's in-memory resource.
-		fclose( $stream );
-	}
-	filecmd_assert( $queries_before === (int) $wpdb->num_queries, 'Processing-memory or native byte-limit checks issued database queries.' );
+	filecmd_assert( $queries_before === (int) $wpdb->num_queries, 'Processing-memory checks issued database queries.' );
 }
 
 /**

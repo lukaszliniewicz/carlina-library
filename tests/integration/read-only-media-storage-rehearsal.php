@@ -227,8 +227,8 @@ function editorial_rehearsal_read_only_media_storage( array $users ): array {
 				'media_storage:missing_cover_changed'
 			);
 		}
-		$reader = new Free_Library_REST_Reader_Controller();
-		$method = new ReflectionMethod( $reader, 'get_local_file_path' );
+		$reader = new Free_Library_Stored_File( true );
+		$method = new ReflectionMethod( $reader, 'server_path' );
 		foreach ( array(
 			array( 'reader-missing.bin', 'file_not_found', 404 ),
 			array( 'protected-local://reader-missing.bin', 'file_not_found', 404 ),

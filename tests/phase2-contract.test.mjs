@@ -1189,11 +1189,19 @@ test('Free Library never encrypts new video archives and audits legacy records',
         uploads,
         /free_library_should_encrypt\(\s*\$mime_type\s*,\s*\$file_size\s*,\s*\$file\[\s*'name'\s*\]\s*\)/,
     );
+    // Encrypted files are decrypted whole; the rest are streamed, Drive included.
     assert.match(
         downloads,
-        /0\s*===\s*\(int\)\s*\$version->is_encrypted[\s\S]*stream_download_drive/,
+        /1\s*===\s*\(int\)\s*\$version->is_encrypted[\s\S]*stream_encrypted_download[\s\S]*stream_download_file/,
     );
-    assert.match(downloads, /open_file_stream/);
+    const driveFile = fs.readFileSync(
+        path.join(
+            repoRoot,
+            'free-library/includes/services/class-free-library-open-drive-file.php',
+        ),
+        'utf8',
+    );
+    assert.match(driveFile, /open_file_stream/);
     assert.match(cli, /function audit_video_storage/);
     assert.match(migrationNotes, /Do not replace encrypted Drive videos in place/);
     const storageMigration = fs.readFileSync(

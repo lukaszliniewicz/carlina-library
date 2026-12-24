@@ -282,6 +282,8 @@ REQUIRED_ENTRIES=(
 	'free-library/includes/core/class-free-library-source-removal-job-handler.php'
 	'free-library/includes/services/interface-free-library-open-file.php'
 	'free-library/includes/services/class-free-library-open-handle.php'
+	'free-library/includes/services/class-free-library-open-drive-file.php'
+	'free-library/includes/services/class-free-library-stored-file.php'
 	'free-library/includes/services/class-free-library-open-remote-file.php'
 	'free-library/includes/services/class-free-library-linked-file-service.php'
 	'free-library/includes/core/class-free-library-person-name.php'

@@ -178,6 +178,8 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-sou
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-source-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/interface-free-library-open-file.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-open-handle.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-open-drive-file.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-stored-file.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-open-remote-file.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-linked-file-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/trait-free-library-source-job.php';

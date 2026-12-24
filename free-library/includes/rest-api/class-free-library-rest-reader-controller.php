@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once dirname( __DIR__ ) . '/services/class-free-library-open-handle.php';
+require_once dirname( __DIR__ ) . '/services/class-free-library-stored-file.php';
 
 /** Authorized reader metadata and file-delivery endpoints. */
 class Free_Library_REST_Reader_Controller {
@@ -25,11 +25,6 @@ class Free_Library_REST_Reader_Controller {
 	 * @var string
 	 */
 	protected $rest_base = 'reader';
-
-	/**
-	 * Seconds an unencrypted Drive file's size is remembered between range requests.
-	 */
-	const DRIVE_SIZE_TTL = 300;
 
 	/**
 	 * Built on first use.
@@ -276,45 +271,24 @@ class Free_Library_REST_Reader_Controller {
 			Free_Library_Document_Fingerprints::after_delivery( (int) $version->id );
 		}
 
-		if ( 'local_file' === $version->source_type ) {
-			$path = $this->get_local_file_path( $version->source_value );
-			if ( is_wp_error( $path ) ) {
-				return $path;
-			}
-
-			if ( 1 === (int) $version->is_encrypted ) {
-				return $this->stream_decrypted_file( $path, $content_type, $filename );
-			}
-
-			return $this->stream_local_file( $path, $content_type, $filename );
+		if ( ! in_array( $version->source_type, array( 'local_file', 'media_library_id', 'google_drive', 'source_object' ), true ) ) {
+			return new WP_Error( 'unsupported_reader_source', __( 'This file source cannot be opened in the in-app reader yet.', 'free-library' ), array( 'status' => 415 ) );
 		}
 
-		if ( 'media_library_id' === $version->source_type ) {
-			$path = get_attached_file( (int) $version->source_value );
-			if ( empty( $path ) || ! file_exists( $path ) || ! is_file( $path ) ) {
-				return new WP_Error( 'file_not_found', __( 'File not found.', 'free-library' ), array( 'status' => 404 ) );
-			}
-
-			if ( 1 === (int) $version->is_encrypted ) {
-				return $this->stream_decrypted_file( $path, $content_type, $filename );
-			}
-
-			return $this->stream_local_file( $path, $content_type, $filename );
+		if ( 'source_object' !== $version->source_type && 1 === (int) $version->is_encrypted ) {
+			return $this->stream_decrypted_file( $version, $content_type, $filename );
 		}
 
-		if ( 'google_drive' === $version->source_type ) {
-			return $this->stream_google_drive_file( $version, $content_type, $filename );
-		}
-
-		if ( 'source_object' === $version->source_type ) {
-			$opened = $this->linked_files()->open( $version );
-			if ( 'ok' !== $opened['state'] ) {
-				return Free_Library_Linked_File_Service::refusal( $opened['state'], $opened['retry_after'] );
+		$file = ( new Free_Library_Stored_File( true, $this->linked_files ) )->open( $version );
+		if ( is_wp_error( $file ) ) {
+			// A file of this server that was found and then would not open ends the request as a page.
+			if ( 'file_not_readable' === $file->get_error_code() && 500 === ( $file->get_error_data()['status'] ?? 0 ) ) {
+				wp_die( esc_html__( 'File is not readable.', 'free-library' ), 500 );
 			}
-			return $this->stream_open_file( $opened['file'], $content_type, $filename );
+			return $file;
 		}
 
-		return new WP_Error( 'unsupported_reader_source', __( 'This file source cannot be opened in the in-app reader yet.', 'free-library' ), array( 'status' => 415 ) );
+		return $this->stream_open_file( $file, $content_type, $filename );
 	}
 
 	/**
@@ -531,7 +505,7 @@ class Free_Library_REST_Reader_Controller {
 	private function reader_source_path( $version ) {
 		$path = null;
 		if ( 'local_file' === $version->source_type ) {
-			$path = $this->get_local_file_path( (string) $version->source_value );
+			$path = ( new Free_Library_Stored_File( true ) )->server_path( (string) $version->source_value );
 		} elseif ( 'media_library_id' === $version->source_type ) {
 			$path = get_attached_file( (int) $version->source_value );
 		}
@@ -730,280 +704,27 @@ class Free_Library_REST_Reader_Controller {
 	}
 
 	/**
-	 * Resolve existing reader bytes without initializing either storage root.
-	 *
-	 * @param string $relative_path Existing stored local reference.
-	 * @return string|WP_Error Canonical readable path or the existing refusal.
-	 */
-	private function get_local_file_path( $relative_path ) {
-		if ( Free_Library_Local_Storage::is_protected_reference( $relative_path ) ) {
-			$path = ( new Free_Library_Local_Storage( false ) )->get_path( $relative_path );
-			return $path ? $path : new WP_Error( 'file_not_found', __( 'File not found.', 'free-library' ), array( 'status' => 404 ) );
-		}
-
-		if ( empty( $relative_path ) || strpos( $relative_path, '..' ) !== false ) {
-			return new WP_Error( 'invalid_file_path', __( 'Invalid file path.', 'free-library' ), array( 'status' => 400 ) );
-		}
-
-		$upload_dir    = wp_upload_dir( null, false );
-		$base_dir      = trailingslashit( wp_normalize_path( $upload_dir['basedir'] ) );
-		$relative_path = ltrim( wp_normalize_path( $relative_path ), '/' );
-		$path          = wp_normalize_path( $base_dir . $relative_path );
-		$real_path     = realpath( $path );
-		$real_base     = realpath( $base_dir );
-
-		if ( ! $real_path || ! $real_base || strpos( wp_normalize_path( $real_path ), trailingslashit( wp_normalize_path( $real_base ) ) ) !== 0 ) {
-			return new WP_Error( 'file_not_found', __( 'File not found.', 'free-library' ), array( 'status' => 404 ) );
-		}
-
-		if ( ! is_file( $real_path ) || ! is_readable( $real_path ) ) {
-			return new WP_Error( 'file_not_readable', __( 'File is not readable.', 'free-library' ), array( 'status' => 404 ) );
-		}
-
-		return $real_path;
-	}
-
-	/**
-	 * Decrypt a protected local file and stream its contents.
-	 *
-	 * @param string $path         Local file path.
-	 * @param string $content_type Response content type.
-	 * @param string $filename     Response filename.
-	 * @return WP_Error Error returned when the file cannot be streamed.
-	 */
-	private function stream_decrypted_file( $path, $content_type, $filename ) {
-		$maximum = max( 1, (int) apply_filters( 'free_library_max_buffered_reader_bytes', 128 * MB_IN_BYTES ) );
-		$handle  = @fopen( $path, 'rb' );
-		if ( ! $handle ) {
-			return new WP_Error( 'file_not_readable', __( 'File is not readable.', 'free-library' ), array( 'status' => 500 ) );
-		}
-
-		$stat = fstat( $handle );
-		$size = is_array( $stat ) ? (int) $stat['size'] : false;
-		if ( false === $size || $size < 0 || $size > $maximum || ! $this->reader_buffer_memory_available( $size ) ) {
-			fclose( $handle );
-			return $this->reader_buffer_limit_error( $maximum, false );
-		}
-
-		// Bound the allocation by the checked object size, then reject a size
-		// change observed on the same open file before decryption.
-		$encrypted_content = stream_get_contents( $handle, $size );
-		$after_stat        = fstat( $handle );
-		fclose( $handle );
-		$after_size = is_array( $after_stat ) ? (int) $after_stat['size'] : false;
-		if ( false === $encrypted_content || strlen( $encrypted_content ) !== $size || $after_size !== $size ) {
-			return new WP_Error( 'file_not_readable', __( 'File is not readable.', 'free-library' ), array( 'status' => 500 ) );
-		}
-		if ( ! $this->reader_buffer_memory_available( $size, true ) ) {
-			return $this->reader_buffer_limit_error( $maximum, false );
-		}
-
-		// FLG1 authenticates the complete object before the first byte is sent;
-		// legacy CBC remains a compatibility read without a tag. Never decrypt a range.
-		/**
-		 * Keep delivery admission separate from the optional helper declaration.
-		 *
-		 * @var mixed $content
-		 */
-		$content = free_library_decrypt( $encrypted_content );
-		unset( $encrypted_content );
-		if ( is_wp_error( $content ) ) {
-			return $content;
-		}
-		if ( ! is_string( $content ) ) {
-			return new WP_Error( 'file_not_readable', __( 'File is not readable.', 'free-library' ), array( 'status' => 500 ) );
-		}
-		if ( strlen( $content ) > $maximum ) {
-			return $this->reader_buffer_limit_error( $maximum, false );
-		}
-
-		$this->stream_inline_content( $content, $content_type, $filename );
-	}
-
-	/**
-	 * Stream a Google Drive version using the authorized provider.
+	 * Decrypt a protected file and stream its contents.
 	 *
 	 * @param object $version      Version row.
 	 * @param string $content_type Response content type.
 	 * @param string $filename     Response filename.
 	 * @return WP_Error Error returned when the file cannot be streamed.
 	 */
-	private function stream_google_drive_file( $version, $content_type, $filename ) {
-		@set_time_limit( 0 );
-
-		$gdrive_api = Free_Library_Google_Drive_API::instance();
-		if ( ! $gdrive_api->is_authorized() ) {
-			return new WP_Error( 'gdrive_not_configured', __( 'Google Drive API is not configured.', 'free-library' ), array( 'status' => 500 ) );
+	private function stream_decrypted_file( $version, $content_type, $filename ) {
+		$stored  = new Free_Library_Stored_File( true );
+		$refused = $stored->unreachable( $version );
+		if ( null !== $refused ) {
+			return $refused;
+		}
+		$maximum = max( 1, (int) apply_filters( 'free_library_max_buffered_reader_bytes', 128 * MB_IN_BYTES ) );
+		// FLG1 authenticates the complete object before the first byte is sent. Never decrypt a range.
+		$content = $stored->contents( $version, $maximum, $this->reader_buffer_memory_available( ... ) );
+		if ( is_wp_error( $content ) ) {
+			return $content;
 		}
 
-		if ( 1 === (int) $version->is_encrypted ) {
-			$maximum = max( 1, (int) apply_filters( 'free_library_max_buffered_reader_bytes', 128 * MB_IN_BYTES ) );
-			$details = $gdrive_api->get_file_details( $version->source_value, 'size' );
-			if ( is_wp_error( $details ) ) {
-				return $details;
-			}
-			$size = is_object( $details ) && method_exists( $details, 'getSize' ) ? (int) $details->getSize() : 0;
-			if ( $size < 1 ) {
-				return new WP_Error( 'gdrive_size_unavailable', __( 'Google Drive did not return a file size.', 'free-library' ), array( 'status' => 502 ) );
-			}
-			if ( $size > $maximum || ! $this->reader_buffer_memory_available( $size ) ) {
-				return $this->reader_buffer_limit_error( $maximum, true );
-			}
-
-			$content = $this->read_drive_encrypted_content( $gdrive_api, $version->source_value, $size, $maximum );
-			if ( is_wp_error( $content ) ) {
-				return $content;
-			}
-
-			/**
-			 * Keep delivery admission separate from the optional helper declaration.
-			 *
-			 * @var mixed $content
-			 */
-			$content = free_library_decrypt( $content );
-			if ( is_wp_error( $content ) ) {
-				return $content;
-			}
-			if ( ! is_string( $content ) ) {
-				return new WP_Error( 'gdrive_download_failed', __( 'File is not readable.', 'free-library' ), array( 'status' => 502 ) );
-			}
-			if ( strlen( $content ) > $maximum ) {
-				return $this->reader_buffer_limit_error( $maximum, true );
-			}
-
-			$this->stream_inline_content( $content, $content_type, $filename );
-		}
-
-		$size = $this->reader_drive_file_size( $gdrive_api, $version->source_value );
-		if ( is_wp_error( $size ) ) {
-			return $size;
-		}
-
-		$range_header = isset( $_SERVER['HTTP_RANGE'] ) && is_string( $_SERVER['HTTP_RANGE'] )
-			? sanitize_text_field( wp_unslash( $_SERVER['HTTP_RANGE'] ) )
-			: '';
-		$range        = $this->parse_reader_range( $range_header, $size );
-		if ( 416 === $range['status'] ) {
-			$this->send_reader_range_error( $content_type, $filename, $size );
-		}
-
-		$length   = $range['end'] - $range['start'] + 1;
-		$download = $gdrive_api->open_file_stream(
-			$version->source_value,
-			206 === $range['status'] ? $range['start'] : null,
-			206 === $range['status'] ? $range['end'] : null
-		);
-		$valid    = $this->validate_drive_stream_response( $download, $range, $size );
-		if ( is_wp_error( $valid ) ) {
-			// A replaced Drive file may no longer match the remembered size.
-			delete_transient( $this->reader_drive_size_key( $version->source_value ) );
-			$this->close_drive_stream( $download );
-			return $valid;
-		}
-
-		if ( ! $this->prepare_binary_response_headers( $content_type, $filename ) ) {
-			$this->close_drive_stream( $download );
-			exit;
-		}
-		status_header( $range['status'] );
-		header( 'Accept-Ranges: bytes' );
-		header( 'Content-Length: ' . $length );
-		if ( 206 === $range['status'] ) {
-			header( 'Content-Range: bytes ' . $range['start'] . '-' . $range['end'] . '/' . $size );
-		}
-
-		$body           = $download['stream'];
-		$remaining      = $length;
-		$client_aborted = false;
-		try {
-			while ( $remaining > 0 && ! $this->reader_stream_eof( $body ) ) {
-				if ( connection_aborted() ) {
-					$client_aborted = true;
-					break;
-				}
-				@set_time_limit( 60 );
-				$read_length = min( 1024 * 1024, $remaining );
-				$chunk       = $body->read( $read_length );
-				if ( ! is_string( $chunk ) || '' === $chunk ) {
-					break;
-				}
-				if ( strlen( $chunk ) > $read_length ) {
-					break;
-				}
-				$remaining -= strlen( $chunk );
-                // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- These authenticated reader bytes must remain byte-exact; the response is private, no-store, and nosniff.
-				echo $chunk;
-				flush();
-			}
-			if ( $remaining > 0 && ! $client_aborted ) {
-				error_log( 'Free Library: Google Drive reader stream ended before the advertised content length.' );
-			}
-		} catch ( Throwable $error ) {
-			unset( $error );
-			error_log( 'Free Library: Google Drive reader stream ended unexpectedly.' );
-		}
-		$this->close_drive_stream( $download );
-		exit;
-	}
-
-	/**
-	 * Read an unencrypted Drive file's size, remembered for five minutes so a
-	 * reader loading by range does not cost one extra provider call per range.
-	 *
-	 * @param Free_Library_Google_Drive_API $gdrive_api Authorized Drive API instance.
-	 * @param mixed                         $file_id    Stored provider file ID.
-	 * @return int|WP_Error Positive byte size or the provider refusal.
-	 */
-	private function reader_drive_file_size( $gdrive_api, $file_id ) {
-		$key    = $this->reader_drive_size_key( $file_id );
-		$cached = get_transient( $key );
-		// The options table returns the stored integer as a decimal string.
-		if ( ( is_int( $cached ) && $cached > 0 ) || ( is_string( $cached ) && preg_match( '/^[1-9][0-9]{0,17}$/D', $cached ) ) ) {
-			return (int) $cached;
-		}
-
-		$details = $gdrive_api->get_file_details( $file_id, 'size' );
-		if ( is_wp_error( $details ) ) {
-			return $details;
-		}
-		$size = is_object( $details ) && method_exists( $details, 'getSize' ) ? (int) $details->getSize() : 0;
-		if ( $size < 1 ) {
-			return new WP_Error( 'gdrive_size_unavailable', __( 'Google Drive did not return a file size.', 'free-library' ), array( 'status' => 502 ) );
-		}
-		set_transient( $key, $size, self::DRIVE_SIZE_TTL );
-
-		return $size;
-	}
-
-	/**
-	 * Name the remembered Drive size by a digest, never the provider ID.
-	 *
-	 * @param mixed $file_id Stored provider file ID.
-	 * @return string Transient name.
-	 */
-	private function reader_drive_size_key( $file_id ) {
-		return 'free_library_drive_size_' . substr( hash( 'sha256', (string) $file_id ), 0, 32 );
-	}
-
-	/**
-	 * Stream a local file or return a refusal.
-	 *
-	 * @param string $path         Local file path.
-	 * @param string $content_type Response content type.
-	 * @param string $filename     Response filename.
-	 * @return WP_Error Error returned when the file cannot be streamed.
-	 */
-	private function stream_local_file( $path, $content_type, $filename ) {
-		$file_size = filesize( $path );
-		if ( false === $file_size ) {
-			wp_die( esc_html__( 'File is not readable.', 'free-library' ), 500 );
-		}
-		$handle = fopen( $path, 'rb' );
-		if ( ! $handle ) {
-			wp_die( esc_html__( 'File is not readable.', 'free-library' ), 500 );
-		}
-
-		return $this->stream_open_file( new Free_Library_Open_Handle( $handle, (int) $file_size ), $content_type, $filename );
+		$this->stream_inline_content( $content, $content_type, $filename );
 	}
 
 	/**
@@ -1206,176 +927,6 @@ class Free_Library_REST_Reader_Controller {
 		header( 'Content-Length: 0' );
 		header( 'Content-Range: bytes */' . (int) $size );
 		exit;
-	}
-
-	/**
-	 * Validate the provider response against the requested range.
-	 *
-	 * @param mixed                               $response Provider response.
-	 * @param array{start:int,end:int,status:int} $range Requested range.
-	 * @param int                                 $size    Complete representation length.
-	 * @return true|WP_Error True when the response matches, or an error.
-	 */
-	private function validate_drive_stream_response( $response, $range, $size ) {
-		if ( is_wp_error( $response ) ) {
-			return $response;
-		}
-		if ( ! is_array( $response ) || ! isset( $response['stream'] ) || ! is_object( $response['stream'] )
-			|| ! method_exists( $response['stream'], 'read' ) || ! method_exists( $response['stream'], 'eof' ) ) {
-			return new WP_Error( 'gdrive_stream_invalid', __( 'Google Drive returned an invalid streaming response.', 'free-library' ), array( 'status' => 502 ) );
-		}
-
-		$expected_status = (int) $range['status'];
-		if ( (int) ( $response['status'] ?? 0 ) !== $expected_status ) {
-			return new WP_Error( 'gdrive_stream_status_mismatch', __( 'Google Drive returned an unexpected response status.', 'free-library' ), array( 'status' => 502 ) );
-		}
-
-		$expected_length = (int) $range['end'] - (int) $range['start'] + 1;
-		if ( (int) ( $response['content_length'] ?? -1 ) !== $expected_length ) {
-			return new WP_Error( 'gdrive_stream_length_mismatch', __( 'Google Drive returned an unexpected content length.', 'free-library' ), array( 'status' => 502 ) );
-		}
-
-		$provider_range = trim( (string) ( $response['content_range'] ?? '' ) );
-		if ( 206 === $expected_status ) {
-			if ( ! preg_match( '/^bytes\s+(\d+)-(\d+)\/(\d+)$/i', $provider_range, $matches )
-				|| (int) $matches[1] !== (int) $range['start']
-				|| (int) $matches[2] !== (int) $range['end']
-				|| (int) $matches[3] !== (int) $size ) {
-				return new WP_Error( 'gdrive_content_range_mismatch', __( 'Google Drive returned an unexpected byte range.', 'free-library' ), array( 'status' => 502 ) );
-			}
-		} elseif ( '' !== $provider_range ) {
-			return new WP_Error( 'gdrive_content_range_mismatch', __( 'Google Drive returned an unexpected byte range.', 'free-library' ), array( 'status' => 502 ) );
-		}
-
-		return true;
-	}
-
-	/**
-	 * Read a complete encrypted Drive object within the supplied limits.
-	 *
-	 * @param Free_Library_Google_Drive_API $gdrive_api Authorized Drive API instance.
-	 * @param mixed                         $file_id    Stored provider file ID.
-	 * @param int                           $size        Advertised object size.
-	 * @param int                           $maximum     Maximum buffered object size.
-	 * @return string|WP_Error Encrypted object bytes or an error.
-	 */
-	private function read_drive_encrypted_content( $gdrive_api, $file_id, $size, $maximum ) {
-		$range = array(
-			'start'  => 0,
-			'end'    => (int) $size - 1,
-			'status' => 200,
-		);
-		try {
-			$download = $gdrive_api->open_file_stream( $file_id );
-		} catch ( Throwable $error ) {
-			unset( $error );
-			return new WP_Error( 'gdrive_stream_invalid', __( 'Google Drive returned an invalid streaming response.', 'free-library' ), array( 'status' => 502 ) );
-		}
-		$valid = $this->validate_drive_stream_response( $download, $range, $size );
-		if ( is_wp_error( $valid ) ) {
-			$this->close_drive_stream( $download );
-			return $valid;
-		}
-
-		$body      = $download['stream'];
-		$content   = '';
-		$remaining = (int) $size;
-		$failed    = false;
-		try {
-			while ( $remaining > 0 ) {
-				if ( $this->reader_stream_eof( $body ) ) {
-					$failed = true;
-					break;
-				}
-				@set_time_limit( 60 );
-				$read_length = min( 1024 * 1024, $remaining );
-				$chunk       = $body->read( $read_length );
-				if ( ! is_string( $chunk ) || '' === $chunk ) {
-					$failed = true;
-					break;
-				}
-				$chunk_size = strlen( $chunk );
-				if ( $chunk_size > $read_length ) {
-					$failed = true;
-					break;
-				}
-				$content   .= $chunk;
-				$remaining -= $chunk_size;
-			}
-
-			// The advertised size is only a bound, not proof that the stream
-			// ended there. Probe at most one byte when EOF is still unknown.
-			if ( ! $failed && 0 === $remaining && ! $this->reader_stream_eof( $body ) ) {
-				$extra = $body->read( 1 );
-				if ( ! is_string( $extra ) || '' !== $extra || ! $this->reader_stream_eof( $body ) ) {
-					$failed = true;
-				}
-			}
-		} catch ( Throwable $error ) {
-			unset( $error );
-			$failed = true;
-		} finally {
-			$this->close_drive_stream( $download );
-		}
-
-		if ( $failed || 0 !== $remaining || strlen( $content ) !== (int) $size ) {
-			return new WP_Error( 'gdrive_stream_length_mismatch', __( 'Google Drive returned an unexpected content length.', 'free-library' ), array( 'status' => 502 ) );
-		}
-		if ( strlen( $content ) > (int) $maximum || ! $this->reader_buffer_memory_available( (int) $size, true ) ) {
-			return $this->reader_buffer_limit_error( $maximum, true );
-		}
-
-		return $content;
-	}
-
-	/**
-	 * Reads the mutable provider stream EOF state.
-	 *
-	 * The state may change between calls as reads advance the provider stream.
-	 *
-	 * @param mixed $stream Provider stream object.
-	 * @return mixed Raw provider EOF value.
-	 * @phpstan-impure
-	 */
-	private function reader_stream_eof( $stream ) {
-		return $stream->eof();
-	}
-
-	/**
-	 * Close a provider stream when the response exposes a close method.
-	 *
-	 * @param mixed $response Provider response.
-	 * @return void
-	 */
-	private function close_drive_stream( $response ) {
-		if ( is_array( $response ) && isset( $response['stream'] ) && is_object( $response['stream'] ) && method_exists( $response['stream'], 'close' ) ) {
-			try {
-				$response['stream']->close();
-			} catch ( Throwable $error ) {
-				unset( $error );
-			}
-		}
-	}
-
-	/**
-	 * Build the existing reader buffer limit error.
-	 *
-	 * @param int  $maximum     Maximum buffered object size.
-	 * @param bool $google_drive Whether the source is Google Drive.
-	 * @return WP_Error Reader buffer limit error.
-	 */
-	private function reader_buffer_limit_error( $maximum, $google_drive ) {
-		$message = $google_drive
-			? __( 'This Google Drive file is too large for the in-app reader.', 'free-library' )
-			: __( 'This protected file is too large for the in-app reader.', 'free-library' );
-		return new WP_Error(
-			'reader_buffer_limit',
-			$message,
-			array(
-				'status'        => 413,
-				'maximum_bytes' => (int) $maximum,
-			)
-		);
 	}
 
 	/**

@@ -8983,7 +8983,6 @@
       "source": {
         "path": "free-library/includes/rest-api/class-free-library-rest-reader-controller.php",
         "anchors": [
-          "reader_stream_eof",
           "reader_disposition_provider_available",
           "stream_decrypted_file",
           "get_available_reader_versions"
