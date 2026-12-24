@@ -18,7 +18,7 @@ msgstr ""
 msgid "%1$s requires WordPress %3$s or later. This site runs WordPress %2$s, so %1$s is inactive until WordPress is updated."
 msgstr ""
 
-#: free-library/free-library.php:643
+#: free-library/free-library.php:644
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:335
@@ -29,23 +29,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:736
+#: free-library/free-library.php:737
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:737
+#: free-library/free-library.php:738
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:749
+#: free-library/free-library.php:750
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:769
+#: free-library/free-library.php:770
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:785
+#: free-library/free-library.php:786
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -4199,61 +4199,61 @@ msgstr ""
 msgid "The EPUB package container is missing."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:149
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:150
 msgid "The provider cleanup entry cannot be acknowledged as a committed replacement."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:346
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:347
 msgid "The provider cleanup mode is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:367
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:368
 msgid "The provider object already has a different cleanup intent; no media reference was changed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:370
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:371
 msgid "The deferred provider cleanup queue is full; no media reference was changed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:413
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:424
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:440
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:515
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:613
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:631
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:634
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:414
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:425
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:441
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:516
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:614
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:632
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:635
 msgid "Provider references could not be verified; cleanup was deferred."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:736
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:737
 msgid "The deferred provider cleanup queue could not be read."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:749
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:776
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:788
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:750
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:777
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:789
 msgid "The deferred provider cleanup queue is malformed and was not changed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:791
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:792
 msgid "The deferred provider cleanup queue contains duplicate asset identities and was not changed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:824
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:825
 msgid "The deferred provider cleanup queue could not be saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:827
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:828
 msgid "The deferred provider cleanup queue could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:845
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:850
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:854
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:846
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:851
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:855
 msgid "The provider cleanup reference is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:904
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:905
 msgid "The deferred provider cleanup queue is busy. Please retry."
 msgstr ""
 
@@ -5130,8 +5130,8 @@ msgid "The storage path is empty."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-local-storage.php:521
-#: free-library/includes/services/class-free-library-local-storage.php:1091
-#: free-library/includes/services/class-free-library-local-storage.php:1129
+#: free-library/includes/services/class-free-library-local-storage.php:1128
+#: free-library/includes/services/class-free-library-local-storage.php:1166
 msgid "The storage path is outside the configured root."
 msgstr ""
 
@@ -5139,52 +5139,52 @@ msgstr ""
 msgid "The storage path contains an invalid segment."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:670
-#: free-library/includes/services/class-free-library-local-storage.php:688
+#: free-library/includes/services/class-free-library-local-storage.php:707
+#: free-library/includes/services/class-free-library-local-storage.php:725
 msgid "File is missing."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:699
+#: free-library/includes/services/class-free-library-local-storage.php:736
 msgid "File type not allowed for security reasons."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:717
-#: free-library/includes/services/class-free-library-local-storage.php:728
-#: free-library/includes/services/class-free-library-local-storage.php:939
+#: free-library/includes/services/class-free-library-local-storage.php:754
+#: free-library/includes/services/class-free-library-local-storage.php:765
+#: free-library/includes/services/class-free-library-local-storage.php:976
 msgid "The destination is outside the configured storage root."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:722
+#: free-library/includes/services/class-free-library-local-storage.php:759
 msgid "Could not create directory"
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:822
-#: free-library/includes/services/class-free-library-local-storage.php:952
-#: free-library/includes/services/class-free-library-local-storage.php:966
+#: free-library/includes/services/class-free-library-local-storage.php:859
+#: free-library/includes/services/class-free-library-local-storage.php:989
+#: free-library/includes/services/class-free-library-local-storage.php:1003
 msgid "Could not save file to local storage"
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:835
+#: free-library/includes/services/class-free-library-local-storage.php:872
 msgid "The uploaded copy could not be removed safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1010
+#: free-library/includes/services/class-free-library-local-storage.php:1047
 msgid "The local storage reference is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1018
+#: free-library/includes/services/class-free-library-local-storage.php:1055
 msgid "The local storage reference could not be resolved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1025
+#: free-library/includes/services/class-free-library-local-storage.php:1062
 msgid "The existing local storage target could not be resolved safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1028
+#: free-library/includes/services/class-free-library-local-storage.php:1065
 msgid "The local storage target is not a file."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1031
+#: free-library/includes/services/class-free-library-local-storage.php:1068
 msgid "The local file could not be deleted."
 msgstr ""
 
