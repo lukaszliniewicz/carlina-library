@@ -1,6 +1,6 @@
 # ADR-0054: Persist a managed-blob cleanup request only after an exact all-reference audit
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0196
 - **Date:** 2026-08-31
 - **Plan:** P3-06e
 - **Depends on:** ADR-0025, ADR-0026, ADR-0028, ADR-0032, ADR-0047, ADR-0049, ADR-0050, ADR-0051

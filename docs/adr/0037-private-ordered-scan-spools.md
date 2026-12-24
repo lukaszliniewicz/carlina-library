@@ -1,6 +1,6 @@
 # ADR-0037: Scale flat-directory scans through private ordered spools
 
-- **Status:** Accepted
+- **Status:** Superseded in part by ADR-0196
 - **Date:** 2026-08-25
 - **Plan:** P3-04c.3
 - **Implementation:** P3-04c.3a through P3-04c.3d complete locally; runtime

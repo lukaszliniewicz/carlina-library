@@ -138,23 +138,10 @@ php_tests=(
   tests/installation-context-contract.test.php
   tests/installation-lifecycle-contract.test.php
   tests/source-boundary-contract.test.php
-  tests/ordered-spool-producer-contract.test.php
-  tests/private-sqlite-spool-state.test.php
-  tests/gnu-find-listing-runner.test.php
-  tests/linux-sqlite-find-producer.test.php
   tests/local-mount-configuration-allowlist.test.php
-  tests/local-mount-ready-spool-scan-enumerator.test.php
   tests/local-mount-scan-enumerator.test.php
   tests/local-mount-source.test.php
   tests/source-roots-reader.test.php
-  tests/direct-source-admission-contract.test.php
-  tests/direct-source-registry.test.php
-  tests/direct-source-delivery-proof-contract.test.php
-  tests/direct-source-delivery-proof-store.test.php
-  tests/local-mount-direct-delivery-service.test.php
-  tests/source-import-direct-probe-authority-contract.test.php
-  tests/local-private-blob-store.test.php
-  tests/local-private-delivery-service.test.php
   tests/durable-job-handler-registry.test.php
   tests/durable-job-database-store.test.php
   tests/durable-job-execution-contract.test.php
@@ -162,7 +149,6 @@ php_tests=(
   tests/durable-job-runner.test.php
   tests/durable-job-runner-trigger.test.php
   tests/source-discovery-handler.test.php
-  tests/source-analysis-job-handler.test.php
   tests/source-reconciliation-job-handler.test.php
   tests/source-reconciliation-model.test.php
   tests/source-matching-job-handler.test.php
@@ -175,12 +161,6 @@ php_tests=(
   tests/sources-rest.test.php
   tests/source-connections.test.php
   tests/source-bucket-connections.test.php
-  tests/supervised-php-child-protocol.test.php
-  tests/supervised-php-child-runner.test.php
-  tests/managed-copy-job-contract.test.php
-  tests/managed-copy-supervised-job-handler.test.php
-  tests/managed-copy-job-child.test.php
-  tests/managed-copy-job-child-composer.test.php
   tests/source-scan-store.test.php
   tests/source-link-store.test.php
   tests/source-secret-key.test.php
@@ -210,42 +190,11 @@ php_tests=(
   tests/source-cover.test.php
   tests/source-covers-from-files.test.php
   tests/source-regrouping.test.php
-  tests/source-folder-store.test.php
-  tests/source-scan-analysis-store.test.php
-  tests/local-mount-source-analyzer.test.php
-  tests/local-mount-import-reader.test.php
-  tests/source-import-review-contract.test.php
-  tests/source-import-review-journal-contract.test.php
-  tests/source-import-review-journal.test.php
-  tests/source-import-review-authority.test.php
-  tests/source-import-application-contract.test.php
-  tests/direct-source-import-application-execution-contract.test.php
-  tests/source-import-application-reconciliation-contract.test.php
-  tests/catalogue-import-policy-contract.test.php
-  tests/catalogue-import-policy-service.test.php
-  tests/catalogue-asset-binding-resolver.test.php
-  tests/blob-store-registry.test.php
-  tests/source-import-application-journal-contract.test.php
-  tests/source-import-application-journal.test.php
-  tests/direct-source-import-application-composer.test.php
-  tests/source-import-managed-copy-handler.test.php
-  tests/source-import-managed-copy-reconciler.test.php
-  tests/source-scan-spool-store.test.php
   tests/source-boundary-migration-regression.php
   tests/source-configuration-store.test.php
   tests/source-secret-boundary-regression.php
   tests/source-secret-native-primitive-regression.php
   tests/source-registry.test.php
-  tests/catalogue-asset-binding-contract.test.php
-  tests/source-retention-review-contract.test.php
-  tests/source-retention-local-stat-contract.test.php
-  tests/source-retention-quarantine-contract.test.php
-  tests/source-retention-journal-contract.test.php
-  tests/source-retention-journal.test.php
-  tests/source-retention-local-stat-composer.test.php
-  tests/source-retention-quarantine-composer.test.php
-  tests/managed-blob-cleanup-request-contract.test.php
-  tests/managed-blob-cleanup-request-journal.test.php
   tests/setup-state-contract.test.php
   tests/public-presentation-contract.test.php
   tests/catalogue-site-text.test.php
@@ -423,7 +372,6 @@ php_tests=(
   tests/google-authorization-shared-contract.test.php
   tests/database-schema-parity-contract.test.php
   tests/item-file-service-decomposition-contract.test.php
-  tests/locked-journal-database-contract.test.php
   tests/uploads-controller-decomposition-contract.test.php
   tests/input-helpers.test.php
   tests/db-result.test.php

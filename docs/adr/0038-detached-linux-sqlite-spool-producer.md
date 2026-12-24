@@ -1,6 +1,6 @@
 # ADR-0038: Produce scalable local spools through GNU find and private SQLite
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0196
 - **Date:** 2026-08-26
 - **Plan:** P3-04c.3c
 - **Supplements:** ADR-0025, ADR-0029, ADR-0031, ADR-0033, ADR-0034,

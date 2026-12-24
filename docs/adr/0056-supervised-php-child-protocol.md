@@ -1,6 +1,6 @@
 # ADR-0056: Bound source-byte handler work to one supervised PHP child protocol
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0196
 - **Date:** 2026-08-31
 - **Plan:** P3-07b
 - **Depends on:** ADR-0025, ADR-0028, ADR-0029, ADR-0030, ADR-0039, ADR-0043, ADR-0047, ADR-0055

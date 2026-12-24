@@ -1,6 +1,6 @@
 # ADR-0058: Compose managed copy only inside one fixed supervised child
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0196
 - **Date:** 2026-09-01
 - **Plan:** P3-07d
 - **Depends on:** ADR-0027, ADR-0031, ADR-0032, ADR-0047, ADR-0055, ADR-0056, ADR-0057

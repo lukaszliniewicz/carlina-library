@@ -1,6 +1,6 @@
 # ADR-0052: Derive source-retention facts before persisting immutable evidence
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0196
 - **Date:** 2026-08-29
 - **Plan:** P3-06c
 - **Depends on:** ADR-0027, ADR-0031, ADR-0048, ADR-0050, ADR-0051

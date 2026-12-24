@@ -19,12 +19,6 @@ function free_library_source_registry_rehearsal_require( bool $condition, string
 	}
 }
 
-function free_library_source_registry_rehearsal_binding_fingerprint( array $binding ): string {
-	$encoded = Free_Library_Source_Canonical_JSON::encode( $binding );
-	free_library_source_registry_rehearsal_require( 'accepted' === $encoded['state'], 'Disposable binding fields were not canonical.' );
-	return $encoded['fingerprint'];
-}
-
 final class Free_Library_Source_Registry_Rehearsal_Handler implements Free_Library_Source_Configuration_Handler {
 	public function source_type(): string {
 		return 'local_mount';
@@ -452,7 +446,7 @@ free_library_source_registry_rehearsal_require( 'revoked' === $secret_state, 'Co
 $source_ready = $wpdb->query( $wpdb->prepare( "UPDATE {$tables['catalogue_sources']} SET readiness_state = 'ready', readiness_code = NULL WHERE source_uuid = %s", $source_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Disposable test-only table comes from the validated descriptor.
 free_library_source_registry_rehearsal_require( 1 === $source_ready, 'Could not stage disposable positive source readiness.' );
 $source_row = $wpdb->get_row( $wpdb->prepare( "SELECT id, source_type, configuration_ref, configuration_generation FROM {$tables['catalogue_sources']} WHERE source_uuid = %s", $source_id ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Disposable test-only table comes from the validated descriptor.
-free_library_source_registry_rehearsal_require( is_array( $source_row ) && 0 < (int) $source_row['id'] && 0 < (int) $source_row['configuration_generation'], 'Disposable resolver source row is unavailable.' );
+free_library_source_registry_rehearsal_require( is_array( $source_row ) && 0 < (int) $source_row['id'] && 0 < (int) $source_row['configuration_generation'], 'Disposable source row is unavailable.' );
 
 $source_generation = (int) $source_row['configuration_generation'];
 $scan_object_counter = 0;
@@ -842,43 +836,7 @@ free_library_source_registry_rehearsal_require( 1 === $source_generation_drifted
 $source_generation_restored_for_scan = $wpdb->query( $wpdb->prepare( "UPDATE {$tables['catalogue_sources']} SET configuration_generation = %d WHERE source_uuid = %s", $source_generation, $source_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Disposable test-only table comes from the validated descriptor.
 free_library_source_registry_rehearsal_require( 1 === $source_generation_restored_for_scan, 'Could not restore source generation after scan review rehearsal.' );
 
-$database = Free_Library_Database::instance();
-$items_table = $database->get_table_name( 'items' );
-$versions_table = $database->get_table_name( 'item_versions' );
-free_library_source_registry_rehearsal_require( is_string( $items_table ) && is_string( $versions_table ), 'Legacy catalogue table names are unavailable.' );
 $timestamp = '2026-08-25 14:30:00';
-$item_inserted = $wpdb->insert(
-	$items_table,
-	array(
-		'title' => 'Disposable resolver item',
-		'slug' => 'disposable-resolver-item',
-		'author_id' => 1,
-		'status' => 'publish',
-		'date_created' => $timestamp,
-		'date_modified' => $timestamp,
-	)
-);
-free_library_source_registry_rehearsal_require( 1 === $item_inserted, 'Could not create disposable resolver item.' );
-$item_id = (int) $wpdb->insert_id;
-$version_ids = array();
-foreach ( array( 'source-object', 'managed-blob' ) as $variant ) {
-	$version_inserted = $wpdb->insert(
-		$versions_table,
-		array(
-			'item_id' => $item_id,
-			'author_id' => 1,
-			'file_type' => 'pdf',
-			'source_type' => 'local_file',
-			'source_value' => 'legacy-placeholder-' . $variant,
-			'variant_label' => $variant,
-			'readiness_status' => 'processing',
-			'date_created' => $timestamp,
-		)
-	);
-	free_library_source_registry_rehearsal_require( 1 === $version_inserted, 'Could not create disposable resolver item version.' );
-	$version_ids[] = (int) $wpdb->insert_id;
-}
-
 $source_object_id = '55555555-5555-4555-8555-555555555555';
 $blob_id = '66666666-6666-4666-8666-666666666666';
 $object_inserted = $wpdb->insert(
@@ -893,7 +851,7 @@ $object_inserted = $wpdb->insert(
 		'locator_fingerprint' => hash( 'sha256', 'disposable-source-locator' ),
 		'observation_revision' => 1,
 		'observation_state' => 'available',
-		'display_name' => 'Disposable resolver source object.pdf',
+		'display_name' => 'Disposable source object.pdf',
 		'media_type' => 'application/pdf',
 		'size_bytes' => 128,
 		'first_observed_at' => $timestamp,
@@ -925,86 +883,6 @@ $blob_inserted = $wpdb->insert(
 	)
 );
 free_library_source_registry_rehearsal_require( 1 === $blob_inserted, 'Could not create disposable managed blob.' );
-
-$source_binding_id = '77777777-7777-4777-8777-777777777777';
-$blob_binding_id = '88888888-8888-4888-8888-888888888888';
-$source_binding = array(
-	'schema_version' => 1,
-	'binding_id' => $source_binding_id,
-	'binding_revision' => 1,
-	'item_id' => $item_id,
-	'item_version_id' => $version_ids[0],
-	'asset_kind' => 'source_object',
-	'source_object_id' => $source_object_id,
-	'managed_blob_id' => null,
-	'source_configuration_generation' => $source_generation,
-	'state' => 'active',
-);
-$blob_binding = array(
-	'schema_version' => 1,
-	'binding_id' => $blob_binding_id,
-	'binding_revision' => 1,
-	'item_id' => $item_id,
-	'item_version_id' => $version_ids[1],
-	'asset_kind' => 'managed_blob',
-	'source_object_id' => null,
-	'managed_blob_id' => $blob_id,
-	'source_configuration_generation' => null,
-	'state' => 'active',
-);
-foreach ( array( $source_binding, $blob_binding ) as $binding ) {
-	$binding_inserted = $wpdb->insert(
-		$tables['catalogue_asset_bindings'],
-		array(
-			'binding_uuid' => $binding['binding_id'],
-			'item_id' => $binding['item_id'],
-			'item_version_id' => $binding['item_version_id'],
-			'asset_kind' => $binding['asset_kind'],
-			'source_object_uuid' => $binding['source_object_id'],
-			'managed_blob_uuid' => $binding['managed_blob_id'],
-			'source_configuration_generation' => $binding['source_configuration_generation'],
-			'binding_revision' => $binding['binding_revision'],
-			'binding_fingerprint' => free_library_source_registry_rehearsal_binding_fingerprint( $binding ),
-			'state' => $binding['state'],
-			'created_by' => 1,
-			'updated_by' => 1,
-			'created_at' => $timestamp,
-			'updated_at' => $timestamp,
-		)
-	);
-	free_library_source_registry_rehearsal_require( 1 === $binding_inserted, 'Could not create disposable catalogue asset binding.' );
-}
-
-$resolver = new Free_Library_Catalogue_Asset_Resolver( static function (): string { return '2026-08-25 14:31:00'; } );
-$source_ref = array(
-	'schema_version' => 1,
-	'binding_id' => $source_binding_id,
-	'binding_revision' => 1,
-	'binding_fingerprint' => free_library_source_registry_rehearsal_binding_fingerprint( $source_binding ),
-);
-$blob_ref = array(
-	'schema_version' => 1,
-	'binding_id' => $blob_binding_id,
-	'binding_revision' => 1,
-	'binding_fingerprint' => free_library_source_registry_rehearsal_binding_fingerprint( $blob_binding ),
-);
-$source_resolution = $resolver->resolve( $source_ref );
-free_library_source_registry_rehearsal_require( 'ok' === $source_resolution['state'] && $source_id === $source_resolution['binding']['asset_ref']['source_id'] && $source_generation === $source_resolution['binding']['asset_ref']['source_configuration_generation'], 'Concrete source-object binding resolution failed.' );
-free_library_source_registry_rehearsal_require( false === strpos( wp_json_encode( $source_resolution ), 'cfg_v1_' ) && false === strpos( wp_json_encode( $source_resolution ), 'second_library' ), 'Concrete source resolution exposed protected configuration.' );
-$blob_resolution = $resolver->resolve( $blob_ref );
-free_library_source_registry_rehearsal_require( 'ok' === $blob_resolution['state'] && $blob_id === $blob_resolution['binding']['asset_ref']['blob_id'], 'Concrete managed-blob binding resolution failed.' );
-
-$generation_drifted = $wpdb->query( $wpdb->prepare( "UPDATE {$tables['source_objects']} SET source_configuration_generation = %d WHERE object_uuid = %s", $source_generation + 1, $source_object_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Disposable test-only table comes from the validated descriptor.
-free_library_source_registry_rehearsal_require( 1 === $generation_drifted, 'Could not stage disposable generation drift.' );
-$drift_resolution = $resolver->resolve( $source_ref );
-free_library_source_registry_rehearsal_require( 'conflict' === $drift_resolution['state'] && 'stale_generation' === $drift_resolution['reason_code'], 'Concrete source-generation drift did not fail closed.' );
-$generation_restored = $wpdb->query( $wpdb->prepare( "UPDATE {$tables['source_objects']} SET source_configuration_generation = %d WHERE object_uuid = %s", $source_generation, $source_object_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Disposable test-only table comes from the validated descriptor.
-free_library_source_registry_rehearsal_require( 1 === $generation_restored, 'Could not restore disposable source generation.' );
-
-$blob_deleting = $wpdb->query( $wpdb->prepare( "UPDATE {$tables['managed_blobs']} SET lifecycle_state = 'deleting' WHERE blob_uuid = %s", $blob_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Disposable test-only table comes from the validated descriptor.
-free_library_source_registry_rehearsal_require( 1 === $blob_deleting, 'Could not stage disposable blob deletion.' );
-$deleting_resolution = $resolver->resolve( $blob_ref );
-free_library_source_registry_rehearsal_require( 'failed' === $deleting_resolution['state'] && 'permanent_failure' === $deleting_resolution['reason_code'], 'Concrete deleting blob did not fail closed.' );
 
 $job_kinds = array_keys( Free_Library_Source_Boundary_Contract::get_schema()['job_contract']['payload_schemas'] );
 $job_handlers = array();
@@ -1275,4 +1153,4 @@ $stale_command = free_library_durable_job_rehearsal_command( 'source_discovery',
 $stale_job = $job_store->enqueue( $stale_command );
 free_library_source_registry_rehearsal_require( 'failed' === $stale_job['state'] && 'stale_generation' === $stale_job['reason_code'] && $jobs_before + 9 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$tables['durable_jobs']}" ), 'Concrete stale-generation enqueue did not fail without a row.' ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Disposable test-only table comes from the validated descriptor.
 
-fwrite( STDOUT, "Concrete source-registry, asset-resolution, and complete durable-job store composition rehearsal passed.\n" );
+fwrite( STDOUT, "Concrete source-registry and complete durable-job store composition rehearsal passed.\n" );

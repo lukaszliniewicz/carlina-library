@@ -1,6 +1,6 @@
 # ADR-0057: Key supervised managed-copy jobs by reviewed application authority
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0196
 - **Date:** 2026-08-31
 - **Plan:** P3-07c
 - **Depends on:** ADR-0028, ADR-0029, ADR-0030, ADR-0047, ADR-0055, ADR-0056

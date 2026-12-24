@@ -67,7 +67,6 @@
         "tailwind.config.js": "253bafebb4b261c05a0fba14eb7ff2912f7ad5b3dbfc0607ff7f5490f8432492",
         "tests/catalogue-facets-browser.mjs": "c60df26dd0f4f0a86728c1d7ab8595d019be9f3e1d0f7919ed3756c83685d0bd",
         "tests/catalogue-ssr-parity-contract.test.mjs": "bae8768cc7f447182e9949130697f8684215b0fdf2b169bf77501a5f96cb37c7",
-        "tests/integration/managed-copy-rehearsal.compose.yml": "0be3006a3ff3c42e4a00bd0346c5dd13bb4c62dc36bfa775b34dd0ff1e6cfe89",
         "tests/integration/migration-rehearsal.browser.compose.yml": "0319289e3adf45ea913685fc2e5f03aae39624701d2d6c2b7cf5e052ad098ac5",
         "tests/integration/migration-rehearsal.mariadb.compose.yml": "4d9d082037bba009973ae81d8fa2b6be40f74a29d8949a998fb3f657cbc49d7f",
         "tests/integration/migration-rehearsal.wp69.compose.yml": "e99acf5f9e484476daba8e1c1522eacb989a530bdd93242210c7eeb86185b3d4",

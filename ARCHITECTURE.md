@@ -314,12 +314,10 @@ adds them as drafts that read their files in place (ADR-0175 to ADR-0189). Detai
 do not give can be looked up by DOI or ISBN, where a source has that switched on (ADR-0187).
 
 **The import machinery.** In August and September 2026 the foundations of a source and import
-system were built: a source registry with secrets kept outside ordinary settings,
-allowlisted local folders, scans that resume, analysis and review records, a journalled
-application step, source-loss and retention records, a durable job store and a supervised child
-process. Sources use the registry, the allowlist, the scans and the job store; the rest is
-declared and never run. All of it ships labelled experimental. Its decisions keep their value as
-constraints for whatever is switched on:
+system were built. Sources use its source registry, with secrets kept outside ordinary settings,
+the allowlist of local folders, the scans that resume and the durable job store; the rest was never
+run and is removed (ADR-0196). The tables made for it stay in the schema. All of it ships labelled
+experimental. Its decisions keep their value as constraints for whatever is switched on:
 
 - Only folders an administrator has allowed, with containment checked on the real path. The
   browser never picks from the server's file system.
@@ -332,9 +330,8 @@ constraints for whatever is switched on:
 - PHP cannot interrupt a call stuck on a network mount. Source files are read in the worker or
   the request all the same, within limits on their size; ADR-0177 says why not in a child
   process, and what a stuck worker costs.
-- Before any source writer or worker is registered, the source registry, the analysis store and
-  the journals must be shown to behave correctly when a commit or a rollback fails or throws.
-  Their tests cover both since December 2026: a rollback that returns false or throws blocks the
+- Before any source writer or worker is registered, its stores must be shown to behave correctly
+  when a commit or a rollback fails or throws: a rollback that returns false or throws blocks the
   instance instead of passing for a clean one.
 
 Every source is reconciled after each scan (ADR-0183): files that are gone are marked,
@@ -344,9 +341,12 @@ credential is encrypted with a key that only `wp-config.php` holds.
 
 A source can be scanned by itself every day or week (ADR-0191).
 
-**Direction.** What removing a source does to the items made from it. A readable source is never
-treated as writable; writing to a Nextcloud or a bucket and trashing an original there are
-separate, later capabilities.
+A source can be removed (ADR-0195). Its password, its scans, its works in the review and the
+drafts that nobody has edited go with it; other items stay without their file. A background job
+does this in steps that can be repeated, and files at the source are never touched.
+
+**Direction.** A readable source is never treated as writable; writing to a Nextcloud or a
+bucket and trashing an original there are separate, later capabilities.
 
 ## Background work
 
@@ -591,6 +591,7 @@ belongs in this document or the plan.
 | Import machinery: application and recovery | 0047 to 0049 |
 | Import machinery: source loss, retention, clean-up requests | 0050 to 0054 |
 | Import machinery: execution and the supervised child | 0055 to 0058 |
+| Import machinery: what was removed | 0196 |
 | Tables of contents; multipart books | 0059, 0066 |
 | Editorial and file commands; file trash | 0061, 0067, 0070 |
 | Recommendations | 0060 |

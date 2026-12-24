@@ -4,7 +4,8 @@
 **Date:** 2026-12-20\
 **Supersedes in part:** ADR-0048 (for scanned sources, its binding, proof and direct delivery)\
 **Depends on:** ADR-0012, ADR-0025, ADR-0026, ADR-0031, ADR-0055\
-**Amended by:** ADR-0182 (decision 5: one transaction per work takes the place of the creation key)
+**Amended by:** ADR-0182 (decision 5: one transaction per work takes the place of the creation key)\
+**Amended by:** ADR-0196 (decision 4: the folder store is removed, so folders are not pruned)
 
 ## Context
 

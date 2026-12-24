@@ -1,6 +1,6 @@
 # ADR-0045: Append the reviewed-import journal schema before adding its writer
 
-- **Status:** Accepted
+- **Status:** Accepted; the journal it was made for is removed (ADR-0196), the tables stay
 - **Date:** 2026-08-26
 - **Plan:** P3-05b.1
 - **Depends on:** ADR-0026, ADR-0027, ADR-0033, ADR-0035, ADR-0037,

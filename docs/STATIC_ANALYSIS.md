@@ -18,7 +18,7 @@ establish provider readiness, deployment or complete WordPress-style compliance.
 | Unused code          | Knip 6.39.0                                                                                                       | Reviewed framework entries and actual consumers; no blanket directory ignore.                                                                                        |
 | Formatting           | Prettier 3.9.9; exact frozen hashes in `.format-policy.json`                                                      | Format changed owned exceptions and remove them from the manifest; never replace a changed unformatted hash.                                                         |
 | PHP syntax           | `php -l` / registered PHP contract runner                                                                         | First-party runtime and registered fixtures; syntax is separate from typing and behavior.                                                                            |
-| PHPStan              | 2.3.1, WordPress stubs 7.1.0, extension 2.0.4; no baseline; 768 MiB                                               | 409 level-5 paths, 409 level-6 paths; union 409 production files. Generated asset declarations are excluded. Bootstrap/scan symbols alone are not analyzed coverage. |
+| PHPStan              | 2.3.1, WordPress stubs 7.1.0, extension 2.0.4; no baseline; 768 MiB                                               | 348 level-5 paths, 348 level-6 paths; union 348 production files. Generated asset declarations are excluded. Bootstrap/scan symbols alone are not analyzed coverage. |
 | WordPress security   | WPCS 3.4.1 / PHPCS 3.13.6 / installer 1.2.1                                                                       | Exact includes-only security manifest; the broader runtime snapshot below has separate scope.                                                                        |
 | Full WordPress style | `--standard=WordPress` on owned runtime files                                                                     | Resolve mechanical errors and individually adjudicate intentional native/query/stream findings. No repository-wide fixer mixed with semantic changes.                |
 | Dependencies         | Locked production npm/Composer audits and reviewed install-script inventory                                       | Production findings and upstream-constrained development advisories retain distinct applicability.                                                                   |
@@ -113,14 +113,12 @@ not a new allowance or suppression:
 
 | Sites | Owner / finding | Retained reason |
 | --- | --- | --- |
-| 30 | Private SQLite spool (29), Linux producer (1): PDO | Required native SQLite interface under the private spool contract. |
 | 25 | EPUB extractor (22), validator (3): property spelling | DOM and ZipArchive expose these exact native property names. |
-| 20 | Empty native catches | The exact owner groups and completion limits are recorded below. |
+| 14 | Empty native catches | The exact owner groups and completion limits are recorded below. |
 | 7 | Three discovery state/owner pairs (6), plugin entrypoint (1) | Internal state stays beside its opaque owner; the installed plugin entrypoint retains its identity. |
-| 4 | Enumerator (2), source analyzer (1), blob streaming (1): loop sizes | Native array counts and byte lengths retain the existing bounded conditions; these are constant-time operations. |
+| 2 | Enumerator (2): loop sizes | Native array counts retain the existing bounded conditions; these are constant-time operations. |
 | 2 | Setup page: full-array comparisons | Preserve the existing structural preflight operands and short-circuit admission. |
 | 1 | Privacy: exception tag | The truthful Throwable contract conflicts with the exact-name/count sniff. |
-| 1 | Fixed child: display_errors | Errors are disabled before bootstrap to protect the finite child protocol. |
 
 The 14 auto-fixable comparison warnings retain existing input semantics: item
 input/writer, structure and item-create form flags; Core integer versus wpdb
@@ -128,15 +126,7 @@ numeric-string comment ownership; and equivalent option representations that do
 not require a rewrite flush. Tightening admission is a behavior change. The type
 registry likewise retains its reviewed auxiliary-membership comparison.
 
-The spool keeps its reviewed direct filesystem, checked-fetch and native JSON
-operations. These findings grant no broader storage or deletion authority.
-
-The direct/private delivery `close_unexpected_handle` sites retain native `fclose`
-for rejected resources. The GNU runner `drain_stream` retains its checked NUL-
-position assignment while parsing a bounded changing buffer. These three findings
-remain visible under their existing resource and framing contracts.
-
-The 20 retained catch sites have these specific outcomes:
+The 14 retained catch sites have these specific outcomes:
 
 | Sites | Owner | Result / limit |
 | --- | --- | --- |
@@ -145,17 +135,17 @@ The 20 retained catch sites have these specific outcomes:
 | 3 | Configuration store (1), secret store (2) | Exact row readback remains separate from the caller's transaction completion. |
 | 3 | Source migration | Two marker readbacks and best-effort lock release preserve redacted outcomes. |
 | 3 | Private PDF import | Salt fallback, staged compensation and lock release retain their established finite failures. |
-| 9 | Registry (3), analysis (1), review (1), application (2), retention (1), cleanup request (1) | Original-driver, idle and committed-postimage qualification remains required before production writers or workers are registered. Local tracking and same-transaction readback do not prove completion. |
+| 3 | Source registry | Original-driver, idle and committed-postimage qualification remains required. Local tracking and same-transaction readback do not prove completion. |
 
 Source-secret Base64URL encoding remains required envelope representation with
 bounded canonical decoding. Its two obfuscation warnings stay visible. Native
 transaction failure qualification is an explicit P3 gate in the inventory; style
 and declaration checks do not complete it.
 
-Canonical JSON `encode` and child-protocol `encode_inner` retain native JSON for
-exact key/byte order, numeric/UTF-8 behavior, fingerprints, flags and finite
-failures. Their alternative-function warnings remain visible; these pure codecs
-do not add a WordPress helper dependency.
+Canonical JSON `encode` retains native JSON for exact key/byte order,
+numeric/UTF-8 behavior, fingerprints, flags and finite failures. Its
+alternative-function warnings remain visible; this pure codec does not add a
+WordPress helper dependency.
 
 Reader REST retains its reviewed current-state queries, native stream/resource
 operations and failure logging. Media capabilities retain their JSON fallback

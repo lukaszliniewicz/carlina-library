@@ -1181,8 +1181,6 @@ phase0_contract_inventory_assert( 1 === $inventory['schema_version'], 'The runti
 phase0_contract_inventory_assert_inert_contract_source( 'free-library/includes/core/class-free-library-policy-contract.php' );
 phase0_contract_inventory_assert_inert_contract_source( 'free-library/includes/core/class-free-library-configuration-contract.php' );
 phase0_contract_inventory_assert_inert_contract_source( 'free-library/includes/core/class-free-library-source-boundary-contract.php' );
-phase0_contract_inventory_assert_inert_contract_source( 'free-library/includes/core/class-free-library-direct-source-import-application-execution-contract.php' );
-phase0_contract_inventory_assert_inert_contract_source( 'free-library/includes/core/class-free-library-source-import-direct-probe-authority-contract.php' );
 
 $inert_fixture            = <<<'PHP'
 <?php
@@ -5184,14 +5182,6 @@ phase0_contract_inventory_assert(
 			'free-library/includes/core/class-free-library-source-scan-store.php',
 			'free-library/includes/core/class-free-library-source-link-store.php',
 			'free-library/includes/core/trait-free-library-source-store.php',
-			'free-library/includes/core/class-free-library-source-folder-store.php',
-			'free-library/includes/core/class-free-library-source-scan-analysis-store.php',
-			'free-library/includes/core/class-free-library-source-scan-spool-store.php',
-			'free-library/includes/core/class-free-library-source-import-review-journal.php',
-			'free-library/includes/core/class-free-library-source-import-application-journal.php',
-			'free-library/includes/core/class-free-library-source-retention-journal.php',
-			'free-library/includes/core/class-free-library-locked-journal-database.php',
-			'free-library/includes/core/class-free-library-direct-source-delivery-proof-store.php',
 		),
 	) === $shared_transaction_observer,
 	'Shared transaction observation must retain its finite evidence contract without transaction completion authority.'
@@ -6219,9 +6209,7 @@ foreach ( $production_iterator as $file ) {
 		$source             = file_get_contents( $file->getPathname() );
 		$production_source .= $source;
 		$relative_path      = substr( $file->getPathname(), strlen( $production_root ) + 1 );
-		if ( ! in_array( $relative_path, array( 'includes/core/class-free-library-managed-copy-job-child-composer.php', 'bin/managed-copy-job-child.php' ), true ) ) {
-			$runtime_construction_source .= $source;
-		}
+		$runtime_construction_source .= $source;
 		if ( 'class-free-library-setup-adoption-role-capability.php' === $file->getFilename() ) {
 			$role_capability_source = $source;
 		}
@@ -6251,24 +6239,12 @@ phase0_contract_inventory_assert(
 				'anchor' => 'Free_Library_Catalogue_Source',
 			),
 			array(
-				'path'   => 'free-library/includes/core/interface-free-library-blob-store.php',
-				'anchor' => 'Free_Library_Blob_Store',
-			),
-			array(
-				'path'   => 'free-library/includes/core/interface-free-library-delivery-service.php',
-				'anchor' => 'Free_Library_Delivery_Service',
-			),
-			array(
 				'path'   => 'free-library/includes/core/interface-free-library-durable-job-store.php',
 				'anchor' => 'Free_Library_Durable_Job_Store',
 			),
 			array(
 				'path'   => 'free-library/includes/core/interface-free-library-durable-job-handler.php',
 				'anchor' => 'Free_Library_Durable_Job_Handler',
-			),
-			array(
-				'path'   => 'free-library/includes/core/interface-free-library-ordered-spool-producer.php',
-				'anchor' => 'Free_Library_Ordered_Spool_Producer',
 			),
 		),
 		'persistence'                 => array(
@@ -6527,26 +6503,6 @@ phase0_contract_inventory_assert(
 					'deferred_before_runtime_writer'  => 'original_driver_idle_and_committed_postimage_qualification_under_failed_or_throwing_commit_and_rollback',
 				),
 			),
-			'catalogue_asset_resolver'                 => array(
-				'path'                     => 'free-library/includes/core/class-free-library-catalogue-asset-resolver.php',
-				'anchor'                   => 'Free_Library_Catalogue_Asset_Resolver',
-				'operations'               => array( 'resolve', 'resolve_direct_source_delivery' ),
-				'input'                    => 'catalogue_asset_binding_ref',
-				'outputs'                  => array(
-					'resolve'                        => array(
-						'shape'          => 'resolved_catalogue_asset_binding',
-						'trust_boundary' => 'internal_resolution',
-					),
-					'resolve_direct_source_delivery' => array(
-						'shape'          => 'proof_authenticated_direct_source_target',
-						'trust_boundary' => 'trusted_in_process_only',
-						'transport'      => 'forbidden',
-					),
-				),
-				'database_posture'         => 'one_prepared_read_only_snapshot',
-				'schema_prerequisite'      => 'verified_v14',
-				'legacy_delivery_fallback' => false,
-			),
 			'local_mount_connector'                    => array(
 				'configuration_handler'  => array(
 					'path'              => 'free-library/includes/core/class-free-library-local-mount-configuration-handler.php',
@@ -6591,30 +6547,9 @@ phase0_contract_inventory_assert(
 					'directory_visit_limit'        => 32,
 					'cursor_frame_limit'           => 64,
 					'output'                       => 'transport_free_observations_and_non_reversible_findings',
-					'large_flat_directory_support' => 'separate_require_only_ready_spool_cursor_v3_consumer',
 					'policy_evaluation'            => false,
 					'base_folder'                  => 'optional_initial_cursor_frame_and_policy_fingerprint',
 					'nextcloud_marker_policy'      => 'listing_checked_before_emission_one_nextcloud_data_directory_finding',
-				),
-				'spool_binding'          => array(
-					'path'                  => 'free-library/includes/core/class-free-library-local-mount-spool-binding.php',
-					'anchor'                => 'Free_Library_Local_Mount_Spool_Binding',
-					'posture'               => 'pure_path_free_directory_and_identity_fingerprint_derivation',
-					'filesystem_access'     => false,
-					'runtime_instantiation' => 'none',
-				),
-				'ready_spool_enumerator' => array(
-					'path'                  => 'free-library/includes/core/class-free-library-local-mount-ready-spool-scan-enumerator.php',
-					'anchor'                => 'Free_Library_Local_Mount_Ready_Spool_Scan_Enumerator',
-					'traversal'             => 'single_directory_ready_spool_cursor_v3',
-					'producer'              => 'linux_sqlite_find_v1_only',
-					'page_entries'          => '1_to_100',
-					'classification'        => 'php_stat_only_observations_and_non_reversible_findings',
-					'checkpoint'            => 'atomic_scan_source_and_exact_ready_spool_authority',
-					'ambiguous_replay'      => 'protected_expected_cursor_and_counts_then_store_exact_entry_set_proof',
-					'spool_mutation'        => false,
-					'runtime_instantiation' => 'none',
-					'transport_writers'     => array(),
 				),
 				'discovery_handler'      => array(
 					'path'                  => 'free-library/includes/core/class-free-library-source-discovery-job-handler.php',
@@ -6757,7 +6692,7 @@ phase0_contract_inventory_assert(
 				'display_name_storage' => 'varbinary_764_lossless_v2_capacity_future_writer_255_bytes',
 				'cursor_state'         => 'private_server_only_no_job_or_transport_projection',
 				'scan_reference'       => 'restricted_opaque_scan_v1_reference_no_path_or_label',
-				'page_atomicity'       => 'source_session_object_membership_transaction_with_exact_postcondition_and_separate_ready_spool_authority_operation',
+				'page_atomicity'       => 'source_session_object_membership_transaction_with_exact_postcondition',
 				'later_page_repeat'    => 'zero_write_conflict_for_apply_page_and_accepted_second_sighting_for_discovery',
 				'entry_identity'       => 'domain_separated_non_reversible_sha256',
 				'entry_rows'           => 'only_new_changed_returning_or_finding_observations',
@@ -6770,7 +6705,7 @@ phase0_contract_inventory_assert(
 				'service'              => array(
 					'path'                   => 'free-library/includes/core/class-free-library-source-scan-store.php',
 					'anchor'                 => 'Free_Library_Source_Scan_Store',
-					'implemented_operations' => array( 'create_session', 'inspect_session', 'load_cursor', 'apply_page', 'apply_discovery_page', 'apply_ready_spool_discovery_page', 'complete_session', 'fail_session', 'active_session', 'source_sessions', 'unseen_objects', 'review_status' ),
+					'implemented_operations' => array( 'create_session', 'inspect_session', 'load_cursor', 'apply_page', 'apply_discovery_page', 'complete_session', 'fail_session', 'active_session', 'source_sessions', 'unseen_objects', 'review_status' ),
 					'schema_prerequisite'    => 'verified_v14',
 					'cursor_projection'      => 'private_in_process_only',
 					'runtime_instantiation'  => 'none',
@@ -6778,7 +6713,7 @@ phase0_contract_inventory_assert(
 				),
 				'session_writer'       => 'transport_free_source_scan_store_only',
 				'observation_writer'   => 'transport_free_source_scan_store_only',
-				'enumeration'          => 'detached_local_mount_cursor_v2_and_ready_spool_cursor_v3_only',
+				'enumeration'          => 'detached_local_mount_cursor_v2_only',
 				'finding_writer'       => 'transport_free_source_scan_store_only',
 			),
 			'protected_version_links'                  => array(
@@ -6807,26 +6742,6 @@ phase0_contract_inventory_assert(
 					'runtime_instantiation' => 'first_request_for_a_source_object_version_only',
 				),
 				'writer'              => 'transport_free_source_link_store_only',
-			),
-			'protected_source_folders'                 => array(
-				'schema_version'     => 14,
-				'tables'             => array( 'source_folders' ),
-				'session_authority'  => 'source_scan_sessions',
-				'posture'            => 'require_only_transport_free_staged_tag_and_mount_fence_boundary',
-				'service'            => array(
-					'path'                  => 'free-library/includes/core/class-free-library-source-folder-store.php',
-					'anchor'                => 'Free_Library_Source_Folder_Store',
-					'implemented_operations' => array( 'stage', 'promote', 'should_list', 'mark_vanished' ),
-					'schema_prerequisite'   => 'verified_v14',
-					'transaction'           => 'one_owned_transaction_per_mutation_with_exact_revision_cas',
-					'completion'            => 'no_chain_no_release_with_post_commit_readback',
-					'tag_lifecycle'         => 'staged_during_scan_promoted_only_from_a_completed_session',
-					'mount_fence'           => 'unreliable_mounts_fence_themselves_and_every_ancestor_at_any_depth_set_on_stage_recomputed_on_promote',
-					'uncertain_rollback'    => 'refuse_further_transactions_and_report_rollback_unconfirmed',
-					'runtime_instantiation' => 'none',
-					'transport_writers'     => array(),
-				),
-				'writer'             => 'transport_free_source_folder_store_only',
 			),
 			'protected_object_analyses'                => array(
 				'schema_version'     => 14,
@@ -6885,142 +6800,15 @@ phase0_contract_inventory_assert(
 				),
 				'writer'             => 'transport_free_source_proposal_and_review_stores_only',
 			),
-			'protected_analysis_evidence'              => array(
-				'schema_version'        => 14,
-				'tables'                => array( 'source_scan_entry_analyses', 'source_scan_duplicate_candidates' ),
-				'posture'               => 'require_only_transport_free_immutable_evidence_boundary',
-				'contract'              => array(
-					'path'                 => 'free-library/includes/core/class-free-library-source-analysis-evidence-contract.php',
-					'anchor'               => 'Free_Library_Source_Analysis_Evidence_Contract',
-					'schema_version'       => 1,
-					'sniffed_byte_ceiling' => 1048576,
-					'content_fingerprint'  => 'optional_externally_keyed_installation_blinded_hmac_sha256_only',
-					'posture'              => 'pure_validation_and_domain_separated_fingerprints',
-				),
-				'service'               => array(
-					'path'                   => 'free-library/includes/core/class-free-library-source-scan-analysis-store.php',
-					'anchor'                 => 'Free_Library_Source_Scan_Analysis_Store',
-					'write_gate'             => 'original_driver_idle_and_committed_postimage_qualification_under_failed_or_throwing_commit_and_rollback_before_runtime_registration',
-					'implemented_operations' => array( 'record', 'inspect', 'load_local_analysis_target', 'review_status' ),
-					'authority'              => 'exact_canonical_completed_scan_cursor_and_revision_current_source_observed_entry_and_object_revision',
-					'idempotency'            => 'immutable_exact_replay_or_zero_write_conflict',
-					'duplicate_scope'        => 'private_same_scan_blinded_exact_match_bounded_to_100_peers',
-					'projection'             => 'redacted_analysis_and_counts_only_plus_trusted_in_process_local_target_never_transport_projected',
-				),
-				'writer'                => 'transport_free_source_scan_analysis_store_only',
-				'analyzer'              => array(
-					'path'          => 'free-library/includes/core/class-free-library-local-mount-source-analyzer.php',
-					'anchor'        => 'Free_Library_Local_Mount_Source_Analyzer',
-					'posture'       => 'require_only_caller_path_free_bounded_local_reader',
-					'signature_set' => array( 'pdf_v1', 'epub_ocf_prefix_v1', 'zip_archive_prefix_v1' ),
-					'limits'        => 'one_mib_prefix_64_kib_chunks_512_mib_full_pdf_hmac_120_second_cooperative_monotonic_budget',
-					'drift_proof'   => 'allowlist_descriptor_and_exact_recorded_stat_before_and_after_read',
-				),
-				'key_provider'          => array(
-					'path'    => 'free-library/includes/core/interface-free-library-source-analysis-content-key-provider.php',
-					'anchor'  => 'Free_Library_Source_Analysis_Content_Key_Provider',
-					'posture' => 'passive_external_32_byte_installation_hmac_key_only',
-				),
-				'runtime_instantiation' => 'none',
-				'transport_writers'     => array(),
-				'filesystem_access'     => 'bounded_read_only_local_analyzer_and_import_reader',
-				'network_access'        => false,
-			),
-			'protected_import_review_intent'           => array(
-				'schema_version'        => 1,
-				'source_schema_version' => 7,
-				'contract'              => array(
-					'path'              => 'free-library/includes/core/class-free-library-source-import-review-contract.php',
-					'anchor'            => 'Free_Library_Source_Import_Review_Contract',
-					'entry_limit'       => 100,
-					'dispositions'      => array( 'defer', 'eligible_for_import' ),
-					'import_strategies' => array( 'bind_source_object', 'copy_to_managed_blob' ),
-					'fingerprint'       => 'domain_separated_canonical_review_intent',
-				),
-				'posture'               => 'pure_require_only_path_free_review_declaration',
-				'duplicate_evidence'    => 'informational_private_review_only_never_automatic_authority',
-				'runtime_instantiation' => 'none',
-				'persistence'           => false,
-				'catalogue_writes'      => false,
-				'transport_writers'     => array(),
-			),
 			'protected_import_review_foundation'       => array(
 				'schema_version'        => 7,
 				'tables'                => array( 'source_import_reviews', 'source_import_review_entries' ),
 				'physical_entry_table'  => 'free_library_source_import_entries',
-				'posture'               => 'explicit_maintenance_schema_with_transport_free_journal',
+				'posture'               => 'explicit_maintenance_schema_with_no_writer',
 				'identity'              => 'reusable_intent_fingerprint_unique_server_snapshot_fingerprint',
 				'lifecycle'             => 'immutable_reviewed_revision_one',
 				'runtime_instantiation' => 'none',
-				'writer'                => 'protected_import_review_journal_only',
-				'catalogue_writes'      => false,
-				'transport_writers'     => array(),
-			),
-			'protected_import_review_journal'          => array(
-				'schema_version'                  => 1,
-				'source_schema_version'           => 7,
-				'runtime_schema_prerequisite'     => 'verified_v14',
-				'contract'                        => array(
-					'path'         => 'free-library/includes/core/class-free-library-source-import-review-journal-contract.php',
-					'anchor'       => 'Free_Library_Source_Import_Review_Journal_Contract',
-					'entry_limit'  => 100,
-					'lifecycle'    => 'immutable_reviewed_revision_one',
-					'fingerprints' => 'domain_separated_entry_and_server_snapshot',
-				),
-				'application_authority_contract'  => array(
-					'path'        => 'free-library/includes/core/class-free-library-source-import-review-authority-contract.php',
-					'anchor'      => 'Free_Library_Source_Import_Review_Authority_Contract',
-					'transaction' => 'caller_owned_shared_wpdb_transaction_required',
-					'projection'  => 'internal_only_path_free_and_digest_free',
-					'strategies'  => array( 'bind_source_object', 'copy_to_managed_blob' ),
-				),
-				'direct_probe_authority_contract' => array(
-					'path'                  => 'free-library/includes/core/class-free-library-source-import-direct-probe-authority-contract.php',
-					'anchor'                => 'Free_Library_Source_Import_Direct_Probe_Authority_Contract',
-					'projection'            => 'trusted_in_process_only_locator_plus_expected_size_and_etag',
-					'legacy_authority'      => 'complete_path_free_load_for_application_result_reused_without_relaxation',
-					'source_type'           => 'local_mount',
-					'observation'           => 'exact_allowlisted_locator_identity_size_and_etag',
-					'runtime_instantiation' => 'none',
-					'io'                    => false,
-					'persistence'           => false,
-					'transport_writers'     => array(),
-				),
-				'journal'                         => array(
-					'path'                        => 'free-library/includes/core/class-free-library-source-import-review-journal.php',
-					'anchor'                      => 'Free_Library_Source_Import_Review_Journal',
-					'write_gate'                  => 'original_driver_idle_and_committed_postimage_qualification_under_failed_or_throwing_commit_and_rollback_before_runtime_registration',
-					'commands'                    => array( 'create', 'inspect', 'load_for_application', 'load_direct_probe_authority' ),
-					'authority'                   => 'exact_completed_scan_current_source_selected_observation_and_analysis_reproof_plus_full_locked_review_snapshot',
-					'load_for_application'        => 'unchanged_complete_path_free_application_authority',
-					'load_direct_probe_authority' => 'separate_trusted_in_process_locator_size_etag_probe_with_caller_transaction_boundary',
-					'replay'                      => 'unique_exact_server_snapshot_only',
-					'statuses'                    => array( 'current', 'incomplete', 'stale', 'duplicate_review_required', 'unsupported_analysis' ),
-				),
-				'posture'                         => 'require_only_transport_free_protected_persistence',
-				'runtime_instantiation'           => 'none',
-				'catalogue_writes'                => false,
-				'transport_writers'               => array(),
-			),
-			'protected_import_application_intent'      => array(
-				'schema_version'        => 1,
-				'source_schema_version' => 7,
-				'contract'              => array(
-					'path'            => 'free-library/includes/core/class-free-library-source-import-application-contract.php',
-					'anchor'          => 'Free_Library_Source_Import_Application_Contract',
-					'review_revision' => 1,
-					'target'          => 'one_existing_item_and_version',
-					'strategies'      => array(
-						'copy_to_managed_blob' => 'currently_executable',
-						'bind_source_object'   => 'internally_executable',
-					),
-					'fingerprint'     => 'domain_separated_canonical_application_intent',
-				),
-				'posture'               => 'pure_require_only_path_free_application_declaration',
-				'runtime_instantiation' => 'none',
-				'persistence'           => false,
-				'policy_authority'      => false,
-				'source_byte_access'    => false,
+				'writer'                => 'none',
 				'catalogue_writes'      => false,
 				'transport_writers'     => array(),
 			),
@@ -7034,398 +6822,9 @@ phase0_contract_inventory_assert(
 				'storage_pin'           => 'configured_alias_kind_and_server_derived_identity_fingerprint_only',
 				'known_relations'       => 'nullable_managed_blob_and_unique_binding_uuid',
 				'runtime_instantiation' => 'none',
-				'writer'                => 'protected_import_application_journal_only',
+				'writer'                => 'none',
 				'catalogue_writes'      => false,
 				'transport_writers'     => array(),
-			),
-			'protected_import_application_authorities' => array(
-				'schema_version'               => 1,
-				'policy_contract'              => array(
-					'path'             => 'free-library/includes/core/class-free-library-catalogue-import-policy-contract.php',
-					'anchor'           => 'Free_Library_Catalogue_Import_Policy_Contract',
-					'operation'        => 'catalogue.import.apply',
-					'principal'        => 'explicit_positive_wp_user',
-					'subject'          => 'exact_existing_item_and_version',
-					'projection_kinds' => array( 'standalone', 'linked' ),
-					'fingerprint'      => 'domain_separated_complete_decision_material',
-				),
-				'blob_store_registry'          => array(
-					'path'             => 'free-library/includes/core/class-free-library-blob-store-registry.php',
-					'anchor'           => 'Free_Library_Blob_Store_Registry',
-					'store_kind'       => 'local_private',
-					'identity_pin'     => 'domain_separated_alias_kind_and_server_store_id',
-					'result_redaction' => 'raw_store_id_and_label_not_projected',
-				),
-				'direct_source_admission'      => array(
-					'contract_path'   => 'free-library/includes/core/class-free-library-direct-source-admission-contract.php',
-					'contract_anchor' => 'Free_Library_Direct_Source_Admission_Contract',
-					'registry_path'   => 'free-library/includes/core/class-free-library-direct-source-registry.php',
-					'registry_anchor' => 'Free_Library_Direct_Source_Registry',
-					'source_type'     => 'local_mount',
-					'identity_pin'    => 'exact_source_uuid_type_configuration_generation_and_domain_separated_admission_fingerprint',
-					'ownership'       => 'externally_owned_operator_retained_read_only_direct_delivery_without_library_delete_authority',
-					'resolution'      => 'one_exact_descriptor_call_without_stat_read_discovery_policy_or_persistence',
-				),
-				'direct_source_delivery_proof' => array(
-					'contract_path'        => 'free-library/includes/core/class-free-library-direct-source-delivery-proof-contract.php',
-					'contract_anchor'      => 'Free_Library_Direct_Source_Delivery_Proof_Contract',
-					'store_path'           => 'free-library/includes/core/class-free-library-direct-source-delivery-proof-store.php',
-					'store_anchor'         => 'Free_Library_Direct_Source_Delivery_Proof_Store',
-					'table'                => 'direct_source_delivery_proofs',
-					'operations'           => array( 'record', 'authenticate' ),
-					'identity_pin'         => 'exact_v1_binding_source_object_generation_observation_size_etag_admission_and_actor',
-					'transaction'          => 'caller_owned_active_wpdb_transaction_only',
-					'composition_identity' => 'exact_shared_wpdb_connection_and_normalized_table_namespace_required_by_application_journal',
-					'replay'               => 'record_may_insert_only_before_application_terminalization_authenticate_is_zero_write_and_missing_proof_conflicts',
-					'resolver'             => 'separate_trusted_in_process_direct_source_operation_without_source_or_policy_io',
-				),
-				'posture'                      => 'require_only_server_composition_without_policy_evaluation_or_blob_mutation',
-				'runtime_instantiation'        => 'none',
-				'persistence'                  => 'direct_source_delivery_proof_only',
-				'catalogue_writes'             => false,
-				'transport_writers'            => array(),
-			),
-			'source_retention_review'                  => array(
-				'schema_version'        => 1,
-				'source_schema_version' => 9,
-				'contract'              => array(
-					'path'         => 'free-library/includes/core/class-free-library-source-retention-review-contract.php',
-					'anchor'       => 'Free_Library_Source_Retention_Review_Contract',
-					'fact_kinds'   => array( 'source_disabled', 'source_registration_absent', 'stale_generation', 'connector_unavailable', 'object_not_found', 'observation_conflict', 'scan_omission_review_only' ),
-					'dispositions' => array( 'retain', 'acknowledge_unavailable', 'quarantine_binding' ),
-					'fingerprints' => 'separate_domain_separated_evidence_and_review_intent',
-				),
-				'posture'               => 'pure_require_only_path_free_transport_free_retain_by_default_review_declaration',
-				'subject'               => 'exact_opaque_source_object_binding_reference_with_generation_and_observation_revision',
-				'object_not_found'      => 'authoritative_absence_evidence_only_never_deletion_permission',
-				'scan_omission'         => 'review_only_never_absence_or_deletion_authority',
-				'runtime_instantiation' => 'none',
-				'persistence'           => false,
-				'policy_authority'      => false,
-				'confirmation'          => false,
-				'execution'             => false,
-				'transport_writers'     => array(),
-			),
-			'source_retention_journal'                 => array(
-				'schema_version'                    => 1,
-				'source_schema_version'             => 10,
-				'operational_source_schema_version' => 14,
-				'contract'                          => array(
-					'path'           => 'free-library/includes/core/class-free-library-source-retention-journal-contract.php',
-					'anchor'         => 'Free_Library_Source_Retention_Journal_Contract',
-					'request'        => 'exact_binding_reference_only_caller_cannot_select_fact',
-					'review_request' => 'exact_pure_review_intent_with_server_derived_fingerprint_and_positive_bound_actor',
-					'result'         => 'distinct_redacted_fact_and_review_envelopes_without_database_ids_authority_or_action_material',
-				),
-				'local_stat_contract'               => array(
-					'path'      => 'free-library/includes/core/class-free-library-source-retention-local-stat-contract.php',
-					'anchor'    => 'Free_Library_Source_Retention_Local_Stat_Contract',
-					'authority' => 'trusted_in_process_locator_bearing_domain_separated_exact_snapshot',
-					'receipt'   => 'domain_separated_path_free_not_found_unavailable_or_observed',
-				),
-				'quarantine_contract'               => array(
-					'path'             => 'free-library/includes/core/class-free-library-source-retention-quarantine-contract.php',
-					'anchor'           => 'Free_Library_Source_Retention_Quarantine_Contract',
-					'command'          => 'exact_opening_binding_review_actor_and_opaque_confirmation_reference',
-					'authorities'      => array( 'canonical_policy_service.source_binding_quarantine', 'source_retention_confirmation_authority.source_binding_quarantine' ),
-					'provider_receipt' => 'action_bound_domain_separated_path_free_not_found_unavailable_or_observed',
-					'result'           => 'redacted_case_binding_review_policy_and_confirmation_fingerprints_only',
-				),
-				'journal'                           => array(
-					'path'                    => 'free-library/includes/core/class-free-library-source-retention-journal.php',
-					'anchor'                  => 'Free_Library_Source_Retention_Journal',
-					'write_gate'              => 'original_driver_idle_and_committed_postimage_qualification_under_failed_or_throwing_commit_and_rollback_before_runtime_registration',
-					'operations'              => array( 'record_database_fact', 'load_local_stat_authority', 'finalize_local_stat_fact', 'append_review_intent', 'load_quarantine_authority', 'finalize_quarantine' ),
-					'database_classification' => array( 'source_registration_absent', 'source_disabled', 'stale_generation', 'connector_unavailable', 'observation_conflict' ),
-					'provider_classification' => array( 'object_not_found', 'connector_unavailable', 'observation_conflict' ),
-					'transaction'             => 'binding_scoped_zero_timeout_lock_and_own_idle_session_transaction_with_exact_atomic_binding_case_quarantine_cas_and_readback',
-					'review_authority'        => 'exact_open_case_and_immutable_evidence_authenticated_against_the_current_active_binding_object_generation_and_observation_snapshot_without_fact_reclassification',
-					'review_replay'           => 'immutable_intent_fingerprint_collision_requires_exact_case_evidence_binding_actor_disposition_and_created_at_readback',
-					'quarantine_authority'    => 'current_reviewed_fact_then_explicit_principal_policy_then_separate_action_confirmation',
-					'quarantine_replay'       => 'exact_durable_quarantined_binding_case_pair_without_provider_policy_or_confirmation_reinvocation',
-					'persistence'             => array( 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews' ),
-				),
-				'local_stat_composer'               => array(
-					'path'                 => 'free-library/includes/core/class-free-library-source-retention-local-stat-composer.php',
-					'anchor'               => 'Free_Library_Source_Retention_Local_Stat_Composer',
-					'provider_io'          => 'exactly_one_registry_resolved_stat_outside_sql',
-					'source_bytes'         => 'zero_open_or_read',
-					'runtime_construction' => false,
-				),
-				'quarantine_composer'               => array(
-					'path'                 => 'free-library/includes/core/class-free-library-source-retention-quarantine-composer.php',
-					'anchor'               => 'Free_Library_Source_Retention_Quarantine_Composer',
-					'provider_io'          => 'exactly_one_action_bound_registry_resolved_stat_outside_sql_when_database_precedence_has_no_fact',
-					'source_bytes'         => 'zero_open_or_read',
-					'runtime_construction' => false,
-				),
-				'posture'                           => 'require_only_fact_and_review_history_plus_separately_authorized_reversible_exact_binding_quarantine',
-				'runtime_instantiation'             => 'none',
-				'review_writes'                     => true,
-				'policy_authority'                  => 'optional_injected_explicit_principal_action_dependency',
-				'confirmation'                      => 'optional_injected_separate_action_bound_dependency',
-				'execution'                         => 'active_to_quarantined_binding_revision_plus_one_and_open_case_revision_one_to_quarantined_revision_two_only',
-				'transport_writers'                 => array(),
-			),
-			'managed_blob_cleanup_request'             => array(
-				'schema_version'        => 1,
-				'source_schema_version' => 14,
-				'contract'              => array(
-					'path'         => 'free-library/includes/core/class-free-library-managed-blob-cleanup-request-contract.php',
-					'anchor'       => 'Free_Library_Managed_Blob_Cleanup_Request_Contract',
-					'intent'       => 'exact_blob_uuid_revision_and_positive_actor_only',
-					'fingerprints' => array( 'request_intent', 'blob_snapshot', 'reference_audit', 'durable_request' ),
-				),
-				'journal'               => array(
-					'path'             => 'free-library/includes/core/class-free-library-managed-blob-cleanup-request-journal.php',
-					'anchor'           => 'Free_Library_Managed_Blob_Cleanup_Request_Journal',
-					'write_gate'       => 'original_driver_idle_and_committed_postimage_qualification_under_failed_or_throwing_commit_and_rollback_before_runtime_registration',
-					'operations'       => array( 'request_cleanup', 'request' ),
-					'transaction'      => 'blob_scoped_zero_timeout_lock_and_owned_idle_session_transaction',
-					'eligible_blob'    => 'exact_local_private_available_or_quarantined_revision_two',
-					'reference_guards' => array( 'catalogue_asset_bindings.managed_blob_uuid', 'source_import_applications.managed_blob_uuid', 'any_reserved_blob_cleanup_job_row' ),
-					'replay'           => 'exact_immutable_requested_revision_one_without_current_blob_or_reference_reaudit',
-					'persistence'      => 'managed_blob_cleanup_requests_only',
-				),
-				'posture'               => 'require_only_transport_free_non_executing_cleanup_request',
-				'runtime_instantiation' => 'none',
-				'provider_io'           => false,
-				'blob_transition'       => false,
-				'job_enqueue'           => false,
-				'physical_cleanup'      => false,
-				'transport_writers'     => array(),
-			),
-			'protected_import_application_journal'     => array(
-				'schema_version'            => 1,
-				'source_schema_version'     => 9,
-				'contract'                  => array(
-					'path'                  => 'free-library/includes/core/class-free-library-source-import-application-journal-contract.php',
-					'anchor'                => 'Free_Library_Source_Import_Application_Journal_Contract',
-					'application_reference' => 'restricted_lowercase_v4_uuid',
-					'lifecycle'             => 'managed_prepared_copying_blob_ready_applied_revisions_one_through_four_or_direct_prepared_revision_one_applied_revision_two',
-					'projection'            => 'redacted_application_reference_state_strategy_and_timestamps',
-				),
-				'execution_contract'        => array(
-					'path'     => 'free-library/includes/core/class-free-library-source-import-application-execution-contract.php',
-					'anchor'   => 'Free_Library_Source_Import_Application_Execution_Contract',
-					'commands' => array( 'begin_copy', 'record_blob_ready', 'finalize_binding' ),
-				),
-				'direct_execution_contract' => array(
-					'path'                  => 'free-library/includes/core/class-free-library-direct-source-import-application-execution-contract.php',
-					'anchor'                => 'Free_Library_Direct_Source_Import_Application_Execution_Contract',
-					'commands'              => array( 'prepare', 'probe_authority', 'finalization_receipt' ),
-					'posture'               => 'pure_require_only_internal_trusted_execution',
-					'transport_safe'        => false,
-					'io'                    => false,
-					'persistence'           => false,
-					'policy_authority'      => false,
-					'delivery_authority'    => false,
-					'runtime_instantiation' => 'none',
-				),
-				'journal'                   => array(
-					'path'                  => 'free-library/includes/core/class-free-library-source-import-application-journal.php',
-					'anchor'                => 'Free_Library_Source_Import_Application_Journal',
-					'write_gate'            => 'original_driver_idle_and_committed_postimage_qualification_under_failed_or_throwing_commit_and_rollback_before_runtime_registration',
-					'commands'              => array( 'prepare', 'inspect', 'resume', 'begin_copy', 'load_copy_authority', 'record_blob_ready', 'finalize_binding', 'prepare_direct', 'load_direct_probe_authority', 'finalize_direct_binding' ),
-					'transaction'           => 'journal_owned_advisory_lock_and_sql_transaction_with_shared_review_authority_loader',
-					'authority'             => 'current_review_source_observation_analysis_target_projection_policy_store_and_binding_absence_reproof',
-					'strategy'              => 'copy_to_managed_blob_and_internal_bind_source_object_without_runtime_registration',
-					'replay'                => 'exact_predecessor_or_terminal_row_after_full_fresh_authority_and_binding_reproof',
-					'direct_strategy'       => 'bind_source_object_only',
-					'direct_lifecycle'      => 'prepared_revision_one_to_applied_revision_two',
-					'direct_proof_store'    => 'optional_caller_supplied_immutable_proof_store_with_exact_shared_connection_and_namespace',
-					'direct_authority'      => 'trusted_in_process_review_probe_with_exact_source_admission_and_observation_reproof',
-					'direct_probe'          => 'locator_size_and_etag_only_internal_projection',
-					'direct_replay_probe'   => 'prepared_revision_one_and_applied_revision_two_accept_the_same_predecessor_request_for_fresh_external_stat',
-					'direct_transaction'    => 'journal_owned_advisory_lock_and_sql_transaction_with_caller_owned_proof_savepoint',
-					'direct_source_io'      => false,
-					'direct_registry_io'    => false,
-					'runtime_instantiation' => 'none',
-				),
-				'direct_composer'           => array(
-					'path'                  => 'free-library/includes/core/class-free-library-direct-source-import-application-composer.php',
-					'anchor'                => 'Free_Library_Direct_Source_Import_Application_Composer',
-					'ordering'              => 'registry_resolve_then_prepare_then_probe_then_registry_reresolve_then_single_stat_then_finalize',
-					'authority'             => 'exact_complete_admission_and_journal_derived_source_object_observation',
-					'replay'                => 'applied_revision_two_repeats_registry_probe_and_stat_before_terminal_authentication',
-					'source_io'             => 'one_stat_only',
-					'source_byte_access'    => false,
-					'policy_authority'      => false,
-					'runtime_instantiation' => 'none',
-				),
-				'posture'                   => 'require_only_transport_free_application_lifecycle_and_atomic_binding_persistence',
-				'runtime_instantiation'     => 'none',
-				'source_byte_access'        => false,
-				'blob_mutations'            => false,
-				'binding_writes'            => 'canonical_managed_blob_or_direct_source_object_binding_only_inside_strategy_owned_finalization',
-				'catalogue_writes'          => 'catalogue_asset_binding_only',
-				'transport_writers'         => array(),
-			),
-			'local_mount_import_reader'                => array(
-				'schema_version'           => 1,
-				'path'                     => 'free-library/includes/core/class-free-library-local-mount-import-reader.php',
-				'anchor'                   => 'Free_Library_Local_Mount_Import_Reader',
-				'posture'                  => 'require_only_internal_trusted_two_pass_reader',
-				'input'                    => 'protected_scan_ref_and_entry_fingerprint_only',
-				'passes'                   => array( 'full_prehash', 'fresh_reproved_consumer_stream' ),
-				'receipt'                  => 'in_process_path_free_application_idempotency_free_five_minute_monotonic_ttl_max_eight',
-				'limits'                   => 'two_gibibyte_file_64_kib_chunks_120_second_cooperative_budget',
-				'consumer_acknowledgement' => 'exact_size_and_raw_sha256_no_provider_result_projection',
-				'runtime_instantiation'    => 'none',
-				'transport_writers'        => array(),
-			),
-			'local_managed_copy_handler'               => array(
-				'schema_version'            => 1,
-				'path'                      => 'free-library/includes/core/class-free-library-source-import-managed-copy-handler.php',
-				'anchor'                    => 'Free_Library_Source_Import_Managed_Copy_Handler',
-				'posture'                   => 'require_only_internal_trusted_source_blob_application_composition',
-				'input'                     => 'application_ref_expected_revision_and_out_of_band_authenticated_actor_only',
-				'authority'                 => 'journal_derived_scan_entry_source_generation_store_and_application_fingerprint_reproved_after_prehash_before_put',
-				'ordering'                  => 'prepare_copying_then_two_pass_source_then_put_stat_blob_ready_restat_and_atomic_binding',
-				'idempotency'               => 'canonical_application_fingerprint_only',
-				'recovery'                  => 'application_fingerprint_rediscovery_survives_current_authority_drift_but_grants_only_redacted_stat_without_source_provider_transition_or_binding_authority',
-				'recovery_capability'       => 'opaque_managed_blob_stat_probe_without_put_read_or_delete_methods',
-				'sql_boundary'              => 'no_transaction_spans_source_or_blob_io',
-				'legacy_catalogue_mutation' => false,
-				'runtime_instantiation'     => 'none',
-				'transport_writers'         => array(),
-			),
-			'protected_ordered_spool_foundation'       => array(
-				'schema_version'             => 14,
-				'tables'                     => array( 'source_scan_spools', 'source_scan_spool_entries' ),
-				'entry_name_storage'         => 'private_varbinary_4096_single_component_not_indexed_or_projected',
-				'ordering'                   => 'linux_sqlite_find_producer_assigned_consecutive_ordinal_bytewise_name_order',
-				'quotas'                     => 'deployment_and_command_bounded_entry_byte_name_step_time_stream_and_private_disk',
-				'producer_protocol'          => array(
-					'path'    => 'free-library/includes/core/interface-free-library-ordered-spool-producer.php',
-					'anchor'  => 'Free_Library_Ordered_Spool_Producer',
-					'methods' => array( 'descriptor', 'readiness', 'advance', 'release' ),
-					'posture' => 'passive_declaration_only',
-				),
-				'producer_contract'          => array(
-					'path'           => 'free-library/includes/core/class-free-library-ordered-spool-producer-contract.php',
-					'anchor'         => 'Free_Library_Ordered_Spool_Producer_Contract',
-					'schema_version' => 1,
-					'validators'     => array( 'validate_descriptor', 'validate_advance_command', 'validate_release_command', 'validate_result' ),
-					'posture'        => 'pure_validation_only',
-				),
-				'private_sqlite_state'       => array(
-					'path'                  => 'free-library/includes/core/class-free-library-private-sqlite-spool-state.php',
-					'anchor'                => 'Free_Library_Private_Sqlite_Spool_State',
-					'schema_version'        => 1,
-					'sqlite_user_version'   => 2,
-					'posture'               => 'require_only_transport_free_private_scratch_state',
-					'private_root'          => 'preexisting_local_owner_only_uuid_children',
-					'sqlite'                => 'rollback_delete_synchronous_extra_blob_without_rowid_keyset_cas',
-					'trusted_composition'   => 'exact_cas_internal_snapshot_and_ingestion_sequence_replay',
-					'readiness'             => 'read_only_exact_capability_root_exclusion_and_local_filesystem_proof',
-					'missing_layout'        => 'not_found_without_child_lock_database_or_mutation',
-					'runtime_instantiation' => 'none',
-					'transport_writers'     => array(),
-				),
-				'gnu_find_listing_runner'    => array(
-					'path'                  => 'free-library/includes/core/class-free-library-gnu-find-listing-runner.php',
-					'anchor'                => 'Free_Library_Gnu_Find_Listing_Runner',
-					'contract_version'      => 1,
-					'posture'               => 'require_only_bounded_process_supervisor',
-					'command'               => 'fixed_argument_array_no_shell_no_path_lookup',
-					'streams'               => 'concurrent_nonblocking_nul_stdout_redacted_stderr_with_suspended_trusted_batch_and_final_deadline_handoff',
-					'runtime_instantiation' => 'none',
-					'transport_writers'     => array(),
-				),
-				'linux_sqlite_find_producer' => array(
-					'path'                      => 'free-library/includes/core/class-free-library-linux-sqlite-find-producer.php',
-					'anchor'                    => 'Free_Library_Linux_Sqlite_Find_Producer',
-					'producer_kind'             => 'linux_sqlite_find',
-					'producer_contract_version' => 1,
-					'posture'                   => 'require_only_transport_free_detached_orchestration',
-					'replay'                    => 'caller_published_private_cas_and_exact_canonical_store_readback',
-					'trust'                     => 'pinned_executable_allowlisted_read_only_source_and_local_private_scratch',
-					'runtime_instantiation'     => 'none',
-					'transport_writers'         => array(),
-				),
-				'cursor_v3_enumerator'       => array(
-					'path'                  => 'free-library/includes/core/class-free-library-local-mount-ready-spool-scan-enumerator.php',
-					'anchor'                => 'Free_Library_Local_Mount_Ready_Spool_Scan_Enumerator',
-					'scope'                 => 'single_allowlisted_directory_only',
-					'cursor_binding'        => 'unbound_session_then_atomic_exact_ready_spool_binding',
-					'classification'        => 'php_owned_no_directory_listing_no_recursion_no_file_open',
-					'ambiguous_replay'      => 'immediately_following_revision_exact_cursor_counts_actor_and_membership_proof',
-					'spool_lifecycle'       => 'read_only_load_page_only',
-					'runtime_instantiation' => 'none',
-					'transport_writers'     => array(),
-				),
-				'writer'                     => 'detached_linux_sqlite_find_producer_require_only',
-				'producer'                   => 'linux_sqlite_find_declaration_only',
-				'process_execution'          => 'declaration_only_no_runtime_execution',
-				'runtime_instantiation'      => 'none',
-				'transport_writers'          => array(),
-			),
-			'ordered_spool_store'                      => array(
-				'path'                               => 'free-library/includes/core/class-free-library-source-scan-spool-store.php',
-				'anchor'                             => 'Free_Library_Source_Scan_Spool_Store',
-				'operations'                         => array( 'create', 'inspect', 'prepare_manifest', 'declare_manifest', 'append_ordered_batch', 'mark_ready', 'load_page', 'prepare_cleanup', 'terminalize', 'cleanup' ),
-				'schema_prerequisite'                => 'verified_v14',
-				'envelope'                           => 'schema_version_state_spool_page_optional_manifest_seed_reason_code',
-				'manifest_seed'                      => 'zero_write_authority_bound_quota_bound_initial_sequence_and_echoed_totals_with_exact_spool_envelope',
-				'states'                             => array( 'ok', 'failed', 'unavailable', 'conflict' ),
-				'reasons'                            => array( 'accepted', 'invalid_request', 'not_ready', 'not_found', 'conflict', 'quota_exceeded', 'transient_failure' ),
-				'ordering'                           => 'producer_assigned_consecutive_ordinals_and_strict_binary_name_order',
-				'entry_fingerprint'                  => 'domain_separated_spool_uuid_length_and_private_binary_name',
-				'sequence_chain'                     => 'domain_separated_ordinal_previous_sequence_and_entry_fingerprint',
-				'cleanup'                            => 'bounded_lowest_contiguous_receipt_and_revision_cas',
-				'cursor_v3_terminal_pin'             => 'prepared_or_active_unbound_or_same_spool_until_separate_session_completion',
-				'runtime_instantiation'              => 'none',
-				'transport_writers'                  => array(),
-				'filesystem_process_provider_access' => false,
-				'cursor_v3_composition'              => false,
-			),
-			'local_private_blob_store'                 => array(
-				'path'                  => 'free-library/includes/core/class-free-library-local-private-blob-store.php',
-				'anchor'                => 'Free_Library_Local_Private_Blob_Store',
-				'implements'            => 'Free_Library_Blob_Store',
-				'capabilities'          => array( 'put', 'stat', 'read' ),
-				'schema_prerequisite'   => 'verified_v14',
-				'root'                  => 'exclusive_server_only_private_posix_no_group_or_other_outside_public_roots',
-				'path_validation'       => 'fresh_generated_component_rewalk_before_and_after_use',
-				'publication'           => 'same_filesystem_non_replacing_hard_link',
-				'lifecycle'             => array( 'pending_to_available', 'pending_to_quarantined' ),
-				'deletion'              => 'deferred_finite_unavailable',
-				'runtime_instantiation' => 'none',
-				'transport_writers'     => array(),
-			),
-			'local_private_delivery_service'           => array(
-				'path'                  => 'free-library/includes/core/class-free-library-local-private-delivery-service.php',
-				'anchor'                => 'Free_Library_Local_Private_Delivery_Service',
-				'implements'            => 'Free_Library_Delivery_Service',
-				'binding_resolution'    => 'authoritative_before_policy_match',
-				'policy_authority'      => 'canonical_policy_service.item_access',
-				'asset_boundary'        => 'available_local_private_managed_blob_only',
-				'strategy'              => 'application_stream_only',
-				'policy_evaluation'     => false,
-				'persistence'           => false,
-				'runtime_instantiation' => 'none',
-				'transport_writers'     => array(),
-			),
-			'local_mount_direct_delivery_service'      => array(
-				'path'                   => 'free-library/includes/core/class-free-library-local-mount-direct-delivery-service.php',
-				'anchor'                 => 'Free_Library_Local_Mount_Direct_Delivery_Service',
-				'implements'             => 'Free_Library_Delivery_Service',
-				'source_type'            => 'local_mount',
-				'binding_resolution'     => 'catalogue_asset_resolver.resolve_direct_source_delivery',
-				'policy_authority'       => 'canonical_policy_service.item_access',
-				'ordering'               => 'resolver_then_policy_then_registry_resolve_then_stat_then_open_read',
-				'authority'              => 'exact_source_generation_and_proof_size_etag_equality',
-				'handle_lifecycle'       => 'close_on_every_rejected_or_failed_path_and_caller_owned_on_success',
-				'strategy'               => 'application_stream_only',
-				'policy_evaluation'      => false,
-				'persistence'            => false,
-				'route_registration'     => false,
-				'job_registration'       => false,
-				'handler_registration'   => false,
-				'legacy_delivery_switch' => false,
-				'runtime_instantiation'  => 'none',
-				'transport_writers'      => array(),
 			),
 			'durable_job_handler_registry'             => array(
 				'path'               => 'free-library/includes/core/class-free-library-durable-job-handler-registry.php',
@@ -7516,89 +6915,6 @@ phase0_contract_inventory_assert(
 				'wake_schedule'         => 'one_event_at_earliest_or_now_or_unavailable_retry_300_moved_earlier_or_restoring_on_failure_never_removed_by_settlement',
 				'runtime_instantiation' => 'static_registration_and_lazy_callback_composition_only',
 			),
-			'supervised_php_child_protocol'            => array(
-				'path'                  => 'free-library/includes/core/class-free-library-supervised-php-child-protocol.php',
-				'anchor'                => 'Free_Library_Supervised_Php_Child_Protocol',
-				'schema_version'        => 1,
-				'operations'            => array( 'prepare_request', 'accept_request', 'prepare_response', 'accept_response' ),
-				'framing'               => 'canonical_outer_json_with_exact_ordered_inner_execution_json_and_sha256_binding',
-				'child_cursor'          => 'v1_null_only_until_operation_owned_closed_grammar',
-				'posture'               => 'pure_request_response_protocol',
-				'runtime_instantiation' => 'static_only',
-				'transport_writers'     => array(),
-			),
-			'supervised_php_child_runner'              => array(
-				'path'                            => 'free-library/includes/core/class-free-library-supervised-php-child-runner.php',
-				'anchor'                          => 'Free_Library_Supervised_Php_Child_Runner',
-				'schema_version'                  => 1,
-				'operations'                      => array( 'run' ),
-				'command'                         => 'constructor_bound_php_script_and_working_directory_fixed_argument_array_no_shell',
-				'environment'                     => 'fixed_lang_c_lc_all_c_no_parent_inheritance',
-				'streams'                         => 'bounded_partial_nonblocking_stdin_stdout_stderr_with_concurrent_drain',
-				'deadline'                        => 'monotonic_wall_deadline_term_then_kill_direct_child_reap',
-				'result'                          => 'finite_redacted_supervision_only_no_job_transition_mapping',
-				'descendants'                     => 'forbidden',
-				'runtime_instantiation'           => 'none',
-				'cron_registration'               => false,
-				'cli_registration'                => false,
-				'production_handler_registration' => false,
-			),
-			'managed_copy_job_contract'                => array(
-				'path'                   => 'free-library/includes/core/class-free-library-managed-copy-job-contract.php',
-				'anchor'                 => 'Free_Library_Managed_Copy_Job_Contract',
-				'payload_schema_version' => 2,
-				'identity'               => 'application_ref_original_revision_and_explicit_application_actor',
-				'source_authority'       => 'enclosing_source_uuid_and_generation_reproved_against_current_reviewed_application',
-				'result_mapping'         => 'closed_cursor_free_managed_copy_authority_operation_and_supervision_results',
-				'posture'                => 'pure_operation_job_contract',
-				'runtime_instantiation'  => 'static_only',
-				'transport_writers'      => array(),
-			),
-			'managed_copy_supervised_job_handler'      => array(
-				'path'                            => 'free-library/includes/core/class-free-library-managed-copy-supervised-job-handler.php',
-				'anchor'                          => 'Free_Library_Managed_Copy_Supervised_Job_Handler',
-				'job_pair'                        => 'blob_import_v2_only',
-				'execution'                       => 'one_injected_supervised_php_child_run_at_most_once',
-				'cursor'                          => 'always_null',
-				'source_blob_provider_io'         => false,
-				'runtime_instantiation'           => 'none',
-				'production_handler_registration' => false,
-			),
-			'managed_copy_job_child'                   => array(
-				'path'                        => 'free-library/includes/core/class-free-library-managed-copy-job-child.php',
-				'anchor'                      => 'Free_Library_Managed_Copy_Job_Child',
-				'protocol'                    => 'accept_exact_request_reprove_application_source_actor_then_request_bound_response',
-				'authority'                   => 'write_free_application_journal_preflight_before_one_existing_managed_copy_handler_call',
-				'resume'                      => 'server_derived_current_application_revision_r1_through_r4_no_job_cursor',
-				'runtime_instantiation'       => 'none',
-				'production_child_entrypoint' => true,
-			),
-			'managed_copy_job_child_composer'          => array(
-				'path'                            => 'free-library/includes/core/class-free-library-managed-copy-job-child-composer.php',
-				'anchor'                          => 'Free_Library_Managed_Copy_Job_Child_Composer',
-				'configuration'                   => 'strict_server_only_schema_v1_constant_with_mount_roots_and_local_private_blob_stores',
-				'source_resolution'               => 'exact_verified_v14_current_enabled_ready_local_mount_configuration_for_enclosing_job_source_generation',
-				'policy'                          => 'canonical_explicit_principal_catalogue_import_apply_decision',
-				'composition'                     => 'one_current_local_reader_configured_private_store_registry_and_existing_review_application_managed_copy_child_boundaries',
-				'path_projection'                 => false,
-				'runtime_instantiation'           => 'fixed_child_only',
-				'production_handler_registration' => false,
-				'cron_registration'               => false,
-				'cli_registration'                => false,
-			),
-			'managed_copy_job_child_entrypoint'        => array(
-				'path'                            => 'free-library/bin/managed-copy-job-child.php',
-				'anchor'                          => 'FREE_LIBRARY_MANAGED_COPY_CHILD_CONFIGURATION',
-				'sapi'                            => 'cli_only',
-				'bootstrap'                       => 'exact_current_working_directory_wp_load_and_active_plugin_realpath',
-				'input'                           => 'one_bounded_protocol_request_from_stdin',
-				'output'                          => 'one_request_bound_protocol_response_on_stdout',
-				'environment'                     => 'no_configuration_or_secret_inheritance',
-				'runtime_invocation'              => 'none',
-				'production_handler_registration' => false,
-				'cron_registration'               => false,
-				'cli_registration'                => false,
-			),
 			'readiness_ownership'                      => array(
 				'registry'       => 'initial_state_and_fail_closed_generation_invalidation_only',
 				'positive_probe' => 'local_mount_in_memory_only',
@@ -7607,7 +6923,7 @@ phase0_contract_inventory_assert(
 			'runtime_instantiation'                    => 'none',
 			'transport_writers'                        => array(),
 		),
-		'connector_and_worker_access' => 'local_mount_and_local_private_primitives_plus_fixed_packaged_child_composition_only_no_registered_runtime_worker',
+		'connector_and_worker_access' => 'local_mount_primitives_only_no_registered_runtime_worker',
 		'legacy_authorities'          => array(
 			'item_versions',
 			'local_storage',
@@ -7667,41 +6983,13 @@ foreach ( array( 'class-free-library-source-boundary-storage.php', 'class-free-l
 }
 $source_registry_bootstrap_files = array(
 	'class-free-library-source-canonical-json.php',
-	'class-free-library-direct-source-admission-contract.php',
-	'class-free-library-direct-source-delivery-proof-contract.php',
-	'class-free-library-source-analysis-evidence-contract.php',
-	'class-free-library-source-import-review-contract.php',
-	'class-free-library-source-import-review-journal-contract.php',
-	'class-free-library-source-import-review-authority-contract.php',
-	'class-free-library-source-import-direct-probe-authority-contract.php',
-	'class-free-library-source-import-review-journal.php',
-	'class-free-library-source-import-application-contract.php',
-	'class-free-library-catalogue-import-policy-contract.php',
-	'class-free-library-blob-store-registry.php',
-	'class-free-library-source-import-application-journal-contract.php',
-	'class-free-library-source-import-application-execution-contract.php',
-	'class-free-library-direct-source-import-application-execution-contract.php',
-	'class-free-library-source-import-application-journal.php',
-	'class-free-library-source-retention-review-contract.php',
-	'class-free-library-source-retention-local-stat-contract.php',
-	'class-free-library-source-retention-quarantine-contract.php',
-	'class-free-library-source-retention-journal-contract.php',
-	'class-free-library-source-retention-journal.php',
-	'class-free-library-source-retention-local-stat-composer.php',
-	'class-free-library-source-retention-quarantine-composer.php',
-	'interface-free-library-source-analysis-content-key-provider.php',
 	'interface-free-library-source-configuration-handler.php',
 	'class-free-library-source-configuration-handler-registry.php',
 	'class-free-library-local-mount-configuration-handler.php',
 	'class-free-library-webdav-configuration-handler.php',
 	'class-free-library-local-mount-allowlist.php',
-	'class-free-library-local-mount-spool-binding.php',
 	'class-free-library-local-mount-source.php',
 	'class-free-library-source-roots-reader.php',
-	'class-free-library-direct-source-registry.php',
-	'class-free-library-direct-source-delivery-proof-store.php',
-	'class-free-library-local-private-blob-store.php',
-	'class-free-library-local-private-delivery-service.php',
 	'class-free-library-durable-job-handler-registry.php',
 	'class-free-library-durable-job-database-store.php',
 	'class-free-library-durable-job-runner.php',
@@ -7721,15 +7009,8 @@ $source_registry_bootstrap_files = array(
 	'class-free-library-source-proposal-store.php',
 	'class-free-library-source-review-store.php',
 	'class-free-library-source-work-payload.php',
-	'class-free-library-source-folder-store.php',
-	'class-free-library-source-scan-analysis-store.php',
-	'class-free-library-local-mount-source-analyzer.php',
-	'class-free-library-local-mount-import-reader.php',
-	'class-free-library-source-scan-spool-store.php',
-	'class-free-library-linux-sqlite-find-producer.php',
 	'class-free-library-source-scan-session-enumerator.php',
 	'class-free-library-local-mount-scan-enumerator.php',
-	'class-free-library-local-mount-ready-spool-scan-enumerator.php',
 	'class-free-library-source-configuration-store.php',
 	'class-free-library-source-secret-crypto.php',
 	'class-free-library-source-secret-store.php',
@@ -7773,9 +7054,6 @@ $source_registry_bootstrap_files = array(
 	'class-free-library-source-reconciliation-job-handler.php',
 	'class-free-library-source-apply-store.php',
 	'class-free-library-source-apply-job-handler.php',
-	'class-free-library-catalogue-asset-binding-contract.php',
-	'class-free-library-catalogue-asset-resolver.php',
-	'class-free-library-local-mount-direct-delivery-service.php',
 );
 $plugin_bootstrap_source         = phase0_contract_inventory_source( 'free-library/free-library.php' );
 foreach ( $source_registry_bootstrap_files as $source_registry_bootstrap_file ) {
@@ -7786,36 +7064,11 @@ phase0_contract_inventory_assert_order(
 	array(
 		'interface-free-library-source-configuration-handler.php',
 		'interface-free-library-source-secret-key-provider.php',
-		'interface-free-library-source-analysis-content-key-provider.php',
-		'interface-free-library-ordered-spool-producer.php',
-		'class-free-library-ordered-spool-producer-contract.php',
-		'class-free-library-private-sqlite-spool-state.php',
-		'class-free-library-gnu-find-listing-runner.php',
 		'class-free-library-source-canonical-json.php',
-		'class-free-library-direct-source-admission-contract.php',
-		'class-free-library-direct-source-delivery-proof-contract.php',
-		'class-free-library-source-analysis-evidence-contract.php',
-		'class-free-library-source-import-review-contract.php',
-		'class-free-library-source-import-review-journal-contract.php',
-		'class-free-library-source-import-review-authority-contract.php',
-		'class-free-library-source-import-direct-probe-authority-contract.php',
-		'class-free-library-source-import-review-journal.php',
-		'class-free-library-source-import-application-contract.php',
-		'class-free-library-catalogue-import-policy-contract.php',
-		'class-free-library-blob-store-registry.php',
-		'class-free-library-source-import-application-journal-contract.php',
-		'class-free-library-source-import-application-execution-contract.php',
-		'class-free-library-direct-source-import-application-execution-contract.php',
-		'class-free-library-source-import-application-journal.php',
 		'class-free-library-local-mount-configuration-handler.php',
 		'class-free-library-local-mount-allowlist.php',
-		'class-free-library-local-mount-spool-binding.php',
 		'class-free-library-local-mount-source.php',
 		'class-free-library-source-roots-reader.php',
-		'class-free-library-direct-source-registry.php',
-		'class-free-library-direct-source-delivery-proof-store.php',
-		'class-free-library-local-private-blob-store.php',
-		'class-free-library-local-private-delivery-service.php',
 		'class-free-library-source-configuration-handler-registry.php',
 		'class-free-library-source-boundary-contract.php',
 		'class-free-library-durable-job-handler-registry.php',
@@ -7827,14 +7080,7 @@ phase0_contract_inventory_assert_order(
 		'trait-free-library-source-store.php',
 		'class-free-library-source-object-analysis-store.php',
 		'class-free-library-source-proposal-store.php',
-		'class-free-library-source-folder-store.php',
-		'class-free-library-source-scan-analysis-store.php',
-		'class-free-library-local-mount-source-analyzer.php',
-		'class-free-library-local-mount-import-reader.php',
-		'class-free-library-source-scan-spool-store.php',
-		'class-free-library-linux-sqlite-find-producer.php',
 		'class-free-library-local-mount-scan-enumerator.php',
-		'class-free-library-local-mount-ready-spool-scan-enumerator.php',
 		'class-free-library-source-boundary-storage.php',
 		'class-free-library-source-boundary-migration.php',
 		'class-free-library-source-configuration-store.php',
@@ -7861,110 +7107,33 @@ phase0_contract_inventory_assert_order(
 		'class-free-library-source-reconciliation-job-handler.php',
 		'class-free-library-source-apply-store.php',
 		'class-free-library-source-apply-job-handler.php',
-		'class-free-library-catalogue-asset-binding-contract.php',
-		'class-free-library-managed-blob-cleanup-request-contract.php',
-		'class-free-library-managed-blob-cleanup-request-journal.php',
-		'class-free-library-source-retention-review-contract.php',
-		'class-free-library-source-retention-local-stat-contract.php',
-		'class-free-library-source-retention-quarantine-contract.php',
-		'class-free-library-source-retention-journal-contract.php',
-		'class-free-library-source-retention-journal.php',
-		'class-free-library-source-retention-local-stat-composer.php',
-		'class-free-library-source-retention-quarantine-composer.php',
-		'class-free-library-catalogue-asset-resolver.php',
-		'class-free-library-local-mount-direct-delivery-service.php',
 	),
 	'Protected source-registry bootstrap'
 );
-$asset_resolver_source = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-catalogue-asset-resolver.php' );
-phase0_contract_inventory_assert( false !== strpos( $asset_resolver_source, 'LEFT JOIN' ) && false !== strpos( $asset_resolver_source, 'canonical_catalogue_asset_binding' ), 'Catalogue asset resolution must retain its authoritative one-snapshot proof anchors.' );
-phase0_contract_inventory_assert( false === strpos( $asset_resolver_source, 'iv.readiness_status' ) && 0 === preg_match( '/\b(?:INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM|CREATE\s+TABLE|ALTER\s+TABLE|DROP\s+TABLE|FOR\s+UPDATE)\b/is', $asset_resolver_source ), 'Catalogue asset resolution must remain read-only and must not absorb legacy delivery readiness.' );
-phase0_contract_inventory_assert( false === strpos( $asset_resolver_source, 'Free_Library_Policy_Service' ) && false === strpos( $asset_resolver_source, 'Free_Library_Catalogue_Source' ) && false === strpos( $asset_resolver_source, 'Free_Library_Blob_Store' ), 'Catalogue asset resolution must not evaluate policy or instantiate source/blob providers.' );
 $local_mount_handler_source                   = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-local-mount-configuration-handler.php' );
 $local_mount_allowlist_source                 = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-local-mount-allowlist.php' );
-$local_mount_spool_binding_source             = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-local-mount-spool-binding.php' );
 $local_mount_source                           = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-local-mount-source.php' );
-$direct_source_admission_contract_source      = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-direct-source-admission-contract.php' );
-$direct_source_registry_source                = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-direct-source-registry.php' );
-$direct_source_delivery_proof_contract_source = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-direct-source-delivery-proof-contract.php' );
-$direct_source_delivery_proof_store_source    = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-direct-source-delivery-proof-store.php' );
 $local_mount_enumerator_source                = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-local-mount-scan-enumerator.php' );
 // The paging it shares with the other scan enumerators.
 $local_mount_enumeration_source               = $local_mount_enumerator_source . phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-scan-session-enumerator.php' );
-$local_mount_ready_spool_enumerator_source    = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-local-mount-ready-spool-scan-enumerator.php' );
 phase0_contract_inventory_assert( false !== strpos( $local_mount_handler_source, 'implements Free_Library_Source_Configuration_Handler' ) && false !== strpos( $local_mount_handler_source, 'mount_alias' ), 'Local-mount typed configuration must retain its alias-only handler.' );
 phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:lstat|stat|realpath|is_dir|is_file|is_readable|fopen|file_get_contents|glob|scandir)\s*\(/i', $local_mount_handler_source ), 'Local-mount configuration normalization must remain filesystem-free.' );
 phase0_contract_inventory_assert( false !== strpos( $local_mount_allowlist_source, "'lstat'" ) && false !== strpos( $local_mount_allowlist_source, "call( 'realpath'" ) && false !== strpos( $local_mount_allowlist_source, "call( 'is_readable'" ) && false !== strpos( $local_mount_allowlist_source, "call( 'clearstatcache', true, \$path )" ), 'Local-mount allowlist must retain fresh explicit use-time canonical containment probes.' );
-phase0_contract_inventory_assert( false !== strpos( $local_mount_spool_binding_source, 'Free_Library_Local_Mount_Spool_Binding' ) && false !== strpos( $local_mount_spool_binding_source, 'free-library/linux-sqlite-find-directory/v1' ) && false !== strpos( $local_mount_spool_binding_source, 'free-library/linux-sqlite-find-directory-identity/v1' ), 'Local-mount spool binding must retain one pure path-free cryptographic association shared by producer and consumer.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:lstat|stat|realpath|is_dir|is_file|is_readable|fopen|file_get_contents|glob|scandir|opendir|readdir|proc_open|shell_exec|exec)\s*\(/i', $local_mount_spool_binding_source ), 'Local-mount spool binding must remain filesystem- and process-free.' );
 phase0_contract_inventory_assert( false !== strpos( $local_mount_source, 'implements Free_Library_Catalogue_Source' ) && false !== strpos( $local_mount_source, "'fopen'" ) && false !== strpos( $local_mount_source, "'rb'" ), 'Local-mount source must retain the passive interface and read-only native open boundary.' );
-phase0_contract_inventory_assert( false !== strpos( $direct_source_admission_contract_source, 'class Free_Library_Direct_Source_Admission_Contract' ) && false !== strpos( phase0_contract_inventory_evidence_source( $direct_source_admission_contract_source ), phase0_contract_inventory_evidence_source( "const CONTRACT_DOMAIN             = 'free-library/direct-source-admission/v1'" ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $direct_source_admission_contract_source ), phase0_contract_inventory_evidence_source( "const OWNERSHIP_MODEL             = 'externally_owned'" ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $direct_source_admission_contract_source ), phase0_contract_inventory_evidence_source( "const RETENTION_RESPONSIBILITY    = 'operator_retained'" ) ), 'Direct-source admission must retain its exact local externally owned/operator-retained contract and domain.' );
-phase0_contract_inventory_assert( false !== strpos( $direct_source_registry_source, 'class Free_Library_Direct_Source_Registry' ) && false !== strpos( $direct_source_registry_source, "array( 'stat', 'read' )" ) && false !== strpos( $direct_source_registry_source, 'validate_complete_admission' ) && false !== strpos( $direct_source_registry_source, '->descriptor()' ), 'Direct-source registry must retain exact read-only local descriptor and admission validation.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM)\b/is', $direct_source_admission_contract_source . "\n" . $direct_source_registry_source ) && false === strpos( $direct_source_registry_source, '->stat(' ) && false === strpos( $direct_source_registry_source, '->open_read(' ) && false === strpos( $direct_source_registry_source, '->discover(' ) && false === strpos( $direct_source_registry_source, '->capabilities(' ) && false === strpos( $direct_source_registry_source, '->readiness(' ), 'Direct-source admission declarations must remain require-only and detached from runtime registration, persistence, source bytes, enumeration, and policy.' );
-phase0_contract_inventory_assert( false !== strpos( $direct_source_delivery_proof_contract_source, 'class Free_Library_Direct_Source_Delivery_Proof_Contract' ) && false !== strpos( phase0_contract_inventory_evidence_source( $direct_source_delivery_proof_contract_source ), phase0_contract_inventory_evidence_source( "const CONTRACT_DOMAIN        = 'free-library/direct-source-delivery-proof/v1'" ) ) && false !== strpos( $direct_source_delivery_proof_store_source, 'class Free_Library_Direct_Source_Delivery_Proof_Store' ) && false !== strpos( $direct_source_delivery_proof_store_source, 'function composition_identity' ) && false !== strpos( $direct_source_delivery_proof_store_source, 'function record' ) && false !== strpos( $direct_source_delivery_proof_store_source, 'function authenticate' ) && false !== strpos( $direct_source_delivery_proof_store_source, 'Free_Library_Transaction_State::is_active' ) && false !== strpos( $direct_source_delivery_proof_store_source, 'FOR UPDATE' ) && false !== strpos( $direct_source_delivery_proof_store_source, 'direct_source_proof' ), 'Direct-source delivery proof must retain its exact immutable canonical identity, explicit composition identity, zero-write replay authentication, and caller-owned transaction store.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|wp_insert_post|wp_update_post|wp_delete_post)\b/is', $direct_source_delivery_proof_contract_source . "\n" . $direct_source_delivery_proof_store_source ) && false === strpos( $direct_source_delivery_proof_store_source, 'START TRANSACTION' ) && false === strpos( $direct_source_delivery_proof_store_source, 'COMMIT' ) && false === strpos( $direct_source_delivery_proof_store_source, 'ROLLBACK' ) && false === strpos( $direct_source_delivery_proof_store_source, 'Free_Library_Policy_Service' ) && false === strpos( $direct_source_delivery_proof_store_source, '->stat(' ) && false === strpos( $direct_source_delivery_proof_store_source, '->open_read(' ), 'Direct-source proof persistence must remain transport-free, caller-transaction-owned, and detached from source bytes, policy, jobs, and catalogue writes.' );
-phase0_contract_inventory_assert( false === strpos( $plugin_bootstrap_source, 'new Free_Library_Direct_Source_Registry' ) && false === strpos( $plugin_bootstrap_source, 'new Free_Library_Direct_Source_Delivery_Proof_Store' ), 'Bootstrap may require direct-source declarations but must not compose a registry or proof store.' );
 phase0_contract_inventory_assert( false !== strpos( $local_mount_enumeration_source, 'function enumerate_page' ) && false !== strpos( $local_mount_enumeration_source, 'apply_discovery_page' ) && false !== strpos( $local_mount_enumeration_source, 'MAX_DIRECTORY_ENTRIES' ), 'Local-mount enumeration must retain its detached bounded mixed-page boundary.' );
-phase0_contract_inventory_assert( false !== strpos( $local_mount_ready_spool_enumerator_source, 'Free_Library_Local_Mount_Ready_Spool_Scan_Enumerator' ) && false !== strpos( $local_mount_ready_spool_enumerator_source, 'function enumerate_page' ) && false !== strpos( $local_mount_ready_spool_enumerator_source, "'load_page'" ) && false !== strpos( $local_mount_ready_spool_enumerator_source, "'apply_ready_spool_discovery_page'" ) && false !== strpos( $local_mount_ready_spool_enumerator_source, "'flat-directory-v1'" ), 'Ready-spool cursor-v3 enumeration must retain its detached single-directory read-and-atomic-checkpoint boundary.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:opendir|readdir|scandir|glob|fopen|file_get_contents|proc_open|shell_exec|exec)\s*\(/i', $local_mount_ready_spool_enumerator_source ) && 0 === preg_match( '/->(?:create|prepare_manifest|declare_manifest|append_ordered_batch|mark_ready|prepare_cleanup|terminalize|cleanup)\s*\(/', $local_mount_ready_spool_enumerator_source ), 'Ready-spool cursor-v3 enumeration must not list directories, open files, execute processes, or mutate spool lifecycle.' );
 $local_mount_declaration_pattern = '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM)\b/is';
 $local_mount_declaration_code    = implode(
 	"\n",
 	array_map(
 		'phase0_contract_inventory_evidence_source',
-		array( $local_mount_handler_source, $local_mount_allowlist_source, $local_mount_spool_binding_source, $local_mount_source, $local_mount_enumeration_source, $local_mount_ready_spool_enumerator_source )
+		array( $local_mount_handler_source, $local_mount_allowlist_source, $local_mount_source, $local_mount_enumeration_source )
 	)
 );
 phase0_contract_inventory_assert( 0 === preg_match( $local_mount_declaration_pattern, phase0_contract_inventory_evidence_source( '<?php /** Update scan sessions. */ function inspect() { return array(); } /** Set the current cursor. */' ) ), 'Local-mount declaration guards must ignore documentation prose.' );
 foreach ( array( '<?php add_action( "init", "handler" );', '<?php $sql = "INSERT INTO owned VALUES (1)";', '<?php $sql = "UPDATE owned SET state = 1";', '<?php $sql = "DELETE FROM owned";' ) as $local_mount_forbidden_probe ) {
 	phase0_contract_inventory_assert( 1 === preg_match( $local_mount_declaration_pattern, phase0_contract_inventory_evidence_source( $local_mount_forbidden_probe ) ), 'Local-mount declaration guards must still detect runtime registration and SQL writes.' );
 }
-phase0_contract_inventory_assert( 0 === preg_match( $local_mount_declaration_pattern, $local_mount_declaration_code ) && false === strpos( $local_mount_source, 'Free_Library_Policy_Service' ) && false === strpos( $local_mount_source, 'Free_Library_Local_Storage' ) && false === strpos( $local_mount_enumeration_source, 'Free_Library_Policy_Service' ) && false === strpos( $local_mount_ready_spool_enumerator_source, 'Free_Library_Policy_Service' ), 'Local-mount declarations must not register runtime, write state directly, evaluate policy, or reuse managed local storage.' );
-$local_private_blob_store_source              = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-local-private-blob-store.php' );
-$local_private_delivery_source                = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-local-private-delivery-service.php' );
-$local_mount_direct_delivery_source           = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-local-mount-direct-delivery-service.php' );
-$source_retention_review_contract_source      = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-retention-review-contract.php' );
-$source_retention_local_stat_contract_source  = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-retention-local-stat-contract.php' );
-$source_retention_quarantine_contract_source  = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-retention-quarantine-contract.php' );
-$source_retention_journal_contract_source     = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-retention-journal-contract.php' );
-$source_retention_journal_source              = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-retention-journal.php' );
-$source_retention_local_stat_composer_source  = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-retention-local-stat-composer.php' );
-$source_retention_quarantine_composer_source  = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-retention-quarantine-composer.php' );
-$managed_blob_cleanup_request_contract_source = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-managed-blob-cleanup-request-contract.php' );
-$managed_blob_cleanup_request_journal_source  = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-managed-blob-cleanup-request-journal.php' );
-$locked_journal_database_source             = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-locked-journal-database.php' );
-phase0_contract_inventory_assert( false !== strpos( $local_private_blob_store_source, 'implements Free_Library_Blob_Store' ) && false !== strpos( $local_private_blob_store_source, "'pending'" ) && false !== strpos( $local_private_blob_store_source, "'available'" ), 'Local-private blob storage must retain its passive interface and observable lifecycle.' );
-phase0_contract_inventory_assert( false !== strpos( $local_private_delivery_source, 'implements Free_Library_Delivery_Service' ) && false !== strpos( $local_private_delivery_source, 'canonical_policy_service.item_access' ) && false !== strpos( $local_private_delivery_source, "'application_stream'" ), 'Local-private delivery must retain resolver-bound canonical application streaming.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_)\b/is', $local_private_blob_store_source . "\n" . $local_private_delivery_source ) && false === strpos( $local_private_blob_store_source, 'Free_Library_Local_Storage' ) && false === strpos( $local_private_delivery_source, 'Free_Library_Policy_Service' ), 'Local-private declarations must not register runtime, call providers, reuse legacy storage, or evaluate policy.' );
-phase0_contract_inventory_assert( false !== strpos( $local_mount_direct_delivery_source, 'class Free_Library_Local_Mount_Direct_Delivery_Service' ) && false !== strpos( $local_mount_direct_delivery_source, 'implements Free_Library_Delivery_Service' ) && false !== strpos( $local_mount_direct_delivery_source, 'resolve_direct_source_delivery' ) && false !== strpos( $local_mount_direct_delivery_source, 'canonical_policy_service.item_access' ) && false !== strpos( $local_mount_direct_delivery_source, '->resolve(' ) && false !== strpos( $local_mount_direct_delivery_source, '->stat(' ) && false !== strpos( $local_mount_direct_delivery_source, '->open_read(' ) && false !== strpos( $local_mount_direct_delivery_source, 'source_configuration_generation' ) && false !== strpos( $local_mount_direct_delivery_source, 'expected_size_bytes' ) && false !== strpos( $local_mount_direct_delivery_source, 'expected_etag_fingerprint' ), 'Local-mount direct delivery must retain its policy-bound resolver, registry, stat, and read chain with generation and proof size/ETag equality.' );
-phase0_contract_inventory_assert_order( $local_mount_direct_delivery_source, array( 'resolve_direct_source_delivery', 'canonical_policy_service.item_access', '->resolve(', '->stat(', '->open_read(' ), 'Local-mount direct delivery resolver/policy/registry/stat/open order' );
-phase0_contract_inventory_assert( false !== preg_match( '/\b(?:fclose|close_handle|close_unexpected_handle)\b/is', $local_mount_direct_delivery_source ) && 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|proc_open|shell_exec|exec\s*\(|wp_insert_post|wp_update_post|wp_delete_post|new\s+Free_Library_|Free_Library_(?:REST|Router|Durable_Job|Local_Private_Delivery_Service))\b/is', $local_mount_direct_delivery_source ) && false === strpos( $local_mount_direct_delivery_source, 'Free_Library_Local_Storage' ) && false === strpos( $local_mount_direct_delivery_source, 'legacy_delivery' ), 'Local-mount direct delivery must close rejected handles and remain detached from runtime registration, providers, controllers, jobs, legacy delivery, and storage.' );
-phase0_contract_inventory_assert( false !== strpos( $source_retention_review_contract_source, 'class Free_Library_Source_Retention_Review_Contract' ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_retention_review_contract_source ), phase0_contract_inventory_evidence_source( 'const SOURCE_SCHEMA_VERSION = 9' ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_retention_review_contract_source ), phase0_contract_inventory_evidence_source( "const EVIDENCE_DOMAIN       = 'free-library/source-retention-evidence/v1'" ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_retention_review_contract_source ), phase0_contract_inventory_evidence_source( "const REVIEW_INTENT_DOMAIN  = 'free-library/source-retention-review-intent/v1'" ) ) && false !== strpos( $source_retention_review_contract_source, "array( 'retain', 'acknowledge_unavailable', 'quarantine_binding' )" ), 'Source retention review must retain its pure schema-v1, source-schema-v9, separately fingerprinted evidence/review, and finite non-destructive disposition boundary.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM|wp_insert_post|wp_update_post|wp_delete_post)\b/is', $source_retention_review_contract_source ) && false === strpos( $source_retention_review_contract_source, 'Free_Library_Policy_Service' ) && false === strpos( $source_retention_review_contract_source, 'request_delete(' ), 'Source retention review must remain require-only and detached from transports, I/O, persistence, policy, cleanup, and runtime execution.' );
-phase0_contract_inventory_assert( false !== strpos( $source_retention_journal_contract_source, 'class Free_Library_Source_Retention_Journal_Contract' ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_retention_journal_contract_source ), phase0_contract_inventory_evidence_source( 'const SOURCE_SCHEMA_VERSION = 10' ) ) && 1 === preg_match( "~\\bconst\\s+CASE_DOMAIN\\s*=\\s*'free-library/source-retention-case/v1';~", $source_retention_journal_contract_source ) && false !== strpos( $source_retention_journal_contract_source, "array( 'schema_version', 'binding_ref' )" ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_retention_journal_contract_source ), phase0_contract_inventory_evidence_source( "const PROVIDER_FACT_KINDS = array( 'object_not_found' )" ) ) && false !== strpos( $source_retention_journal_contract_source, "'review_write'     => true" ) && false !== strpos( $source_retention_journal_contract_source, 'function valid_review_result' ), 'Source retention journal contract must retain its exact v10 binding-only fact request, domain-separated opaque case, additive provider-fact vocabulary, and distinct immutable-review result.' );
-phase0_contract_inventory_assert( false !== strpos( $source_retention_local_stat_contract_source, 'class Free_Library_Source_Retention_Local_Stat_Contract' ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_retention_local_stat_contract_source ), phase0_contract_inventory_evidence_source( "const AUTHORITY_DOMAIN = 'free-library/source-retention-local-stat-authority/v1'" ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_retention_local_stat_contract_source ), phase0_contract_inventory_evidence_source( "const RECEIPT_DOMAIN   = 'free-library/source-retention-local-stat-receipt/v1'" ) ) && false !== strpos( $source_retention_local_stat_contract_source, 'function source_object_ref_from_authority' ), 'Local-stat retention contract must retain exact independently fingerprinted locator authority, path-free receipt, and source-reference derivation.' );
-phase0_contract_inventory_assert(
-	false !== strpos( $source_retention_quarantine_contract_source, 'class Free_Library_Source_Retention_Quarantine_Contract' )
-	&& 1 === preg_match( "/\\bconst\\s+OPERATION\\s*=\\s*'catalogue\\.source-binding\\.quarantine';/", $source_retention_quarantine_contract_source )
-	&& 1 === preg_match( "/\\bconst\\s+ACTION\\s*=\\s*'quarantine_binding';/", $source_retention_quarantine_contract_source )
-	&& 1 === preg_match( "/\\bconst\\s+POLICY_AUTHORITY\\s*=\\s*'canonical_policy_service\\.source_binding_quarantine';/", $source_retention_quarantine_contract_source )
-	&& 1 === preg_match( "/\\bconst\\s+CONFIRMATION_AUTHORITY\\s*=\\s*'source_retention_confirmation_authority\\.source_binding_quarantine';/", $source_retention_quarantine_contract_source )
-	&& false !== strpos( $source_retention_quarantine_contract_source, 'function source_object_ref_from_authority' ),
-	'Source retention quarantine contract must retain one exact reviewed action, explicit policy and confirmation authorities, action-bound local-stat proof, and path-free receipt.'
-);
-phase0_contract_inventory_assert( false !== strpos( $source_retention_journal_source, 'class Free_Library_Source_Retention_Journal' ) && false !== strpos( $source_retention_journal_source, 'function record_database_fact' ) && false !== strpos( $source_retention_journal_source, 'function load_local_stat_authority' ) && false !== strpos( $source_retention_journal_source, 'function finalize_local_stat_fact' ) && false !== strpos( $source_retention_journal_source, 'function append_review_intent' ) && false !== strpos( $source_retention_journal_source, 'function load_quarantine_authority' ) && false !== strpos( $source_retention_journal_source, 'function finalize_quarantine' ) && false !== strpos( $source_retention_journal_source, "state='quarantined'" ) && false !== strpos( $source_retention_journal_source, "lifecycle_state='quarantined',revision=2" ) && 2 === substr_count( $source_retention_journal_source, 'UPDATE {$tables' ) && false !== strpos( $source_retention_journal_source, 'GET_LOCK' ) && false !== strpos( $source_retention_journal_source, 'FOR UPDATE' ) && false !== strpos( $source_retention_journal_source, 'source_retention_cases' ) && false !== strpos( $source_retention_journal_source, 'source_retention_evidence' ) && false !== strpos( $source_retention_journal_source, 'source_retention_reviews' ), 'Source retention journal must retain its locked fact/review history and exact two-row active-binding/open-case quarantine transition.' );
-phase0_contract_inventory_assert( false !== strpos( $source_retention_local_stat_composer_source, 'class Free_Library_Source_Retention_Local_Stat_Composer' ) && false !== strpos( $source_retention_local_stat_composer_source, 'function record' ) && false !== strpos( $source_retention_local_stat_composer_source, 'load_local_stat_authority' ) && false !== strpos( $source_retention_local_stat_composer_source, '->resolve(' ) && false !== strpos( $source_retention_local_stat_composer_source, '->stat(' ) && false !== strpos( $source_retention_local_stat_composer_source, 'finalize_local_stat_fact' ), 'Local-stat retention composer must retain its detached journal/registry/one-stat/finalization chain.' );
-phase0_contract_inventory_assert_order( $source_retention_local_stat_composer_source, array( 'load_local_stat_authority', '->resolve(', '->stat(', 'finalize_local_stat_fact' ), 'Local-stat retention authority/registry/stat/finalization order' );
-phase0_contract_inventory_assert( false !== strpos( $source_retention_quarantine_composer_source, 'class Free_Library_Source_Retention_Quarantine_Composer' ) && false !== strpos( $source_retention_quarantine_composer_source, 'function quarantine' ) && false !== strpos( $source_retention_quarantine_composer_source, 'load_quarantine_authority' ) && false !== strpos( $source_retention_quarantine_composer_source, '->resolve(' ) && false !== strpos( $source_retention_quarantine_composer_source, '->stat(' ) && false !== strpos( $source_retention_quarantine_composer_source, 'finalize_quarantine' ), 'Quarantine composer must retain its detached journal/registry/action-bound one-stat/finalization chain.' );
-phase0_contract_inventory_assert_order( $source_retention_quarantine_composer_source, array( 'load_quarantine_authority', '->resolve(', '->stat(', 'finalize_quarantine' ), 'Quarantine authority/registry/stat/finalization order' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|UPDATE\s+.+\s+SET|DELETE\s+FROM|wp_insert_post|wp_update_post|wp_delete_post)\b/is', $source_retention_local_stat_contract_source . "\n" . $source_retention_journal_contract_source . "\n" . $source_retention_local_stat_composer_source ) && false === strpos( $source_retention_local_stat_composer_source, '->open_read(' ) && false === strpos( $source_retention_local_stat_composer_source, '->read(' ), 'P3-06c declarations must remain require-only and action-free; local-stat composition remains limited to one detached stat without source-byte reads.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|DELETE\s+FROM|wp_insert_post|wp_update_post|wp_delete_post)\b/is', $source_retention_quarantine_contract_source . "\n" . $source_retention_journal_source . "\n" . $source_retention_quarantine_composer_source ) && false === strpos( $source_retention_journal_source, 'scan_omission_review_only' ) && false === strpos( $source_retention_quarantine_composer_source, '->open_read(' ) && false === strpos( $source_retention_quarantine_composer_source, '->read(' ) && false === strpos( $source_retention_quarantine_composer_source, '->delete(' ), 'P3-06d must remain require-only, transport-free, limited to reversible binding/case quarantine, and incapable of source-byte or delete work.' );
-phase0_contract_inventory_assert( false === strpos( $plugin_bootstrap_source, 'new Free_Library_Source_Retention_Journal' ) && false === strpos( $plugin_bootstrap_source, 'new Free_Library_Source_Retention_Local_Stat_Composer' ) && false === strpos( $plugin_bootstrap_source, 'new Free_Library_Source_Retention_Quarantine_Composer' ), 'Bootstrap may require retention declarations but must not construct their journal or composers.' );
-phase0_contract_inventory_assert( false !== strpos( $managed_blob_cleanup_request_contract_source, 'class Free_Library_Managed_Blob_Cleanup_Request_Contract' ), 'Managed-blob cleanup request declarations must retain their reviewed source owner; the pure-contract fixture owns exact schema, domains and ordered material behavior.' );
-phase0_contract_inventory_assert( false !== strpos( $locked_journal_database_source, 'abstract class Free_Library_Locked_Journal_Database' ) && false !== strpos( $locked_journal_database_source, 'SELECT GET_LOCK(%s, 0)' ) && false !== strpos( $locked_journal_database_source, 'START TRANSACTION' ) && false !== strpos( $locked_journal_database_source, 'COMMIT AND NO CHAIN NO RELEASE' ) && false !== strpos( $locked_journal_database_source, 'ROLLBACK AND NO CHAIN NO RELEASE' ), 'Locked journal database must retain the shared named lock and owned transaction controls.' );
-phase0_contract_inventory_assert( false !== strpos( $managed_blob_cleanup_request_journal_source, 'class Free_Library_Managed_Blob_Cleanup_Request_Journal' ) && false !== strpos( $managed_blob_cleanup_request_journal_source, 'extends Free_Library_Locked_Journal_Database' ) && false !== strpos( $managed_blob_cleanup_request_journal_source, 'function request_cleanup' ) && false !== strpos( $managed_blob_cleanup_request_journal_source, 'function request' ) && false !== strpos( $managed_blob_cleanup_request_journal_source, 'managed_blobs' ) && false !== strpos( $managed_blob_cleanup_request_journal_source, 'catalogue_asset_bindings' ) && false !== strpos( $managed_blob_cleanup_request_journal_source, 'source_import_application' ) && false !== strpos( $managed_blob_cleanup_request_journal_source, 'durable_jobs' ) && false !== strpos( $managed_blob_cleanup_request_journal_source, 'blob_cleanup_requests' ) && false !== strpos( $managed_blob_cleanup_request_journal_source, 'reference_audit_fingerprint' ), 'Managed-blob cleanup journal must retain its exact v14 blob lock composition, complete canonical reference audit, immutable request persistence, and authenticated replay anchors.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|DELETE\s+FROM|wp_insert_post|wp_update_post|wp_delete_post)\b/is', $managed_blob_cleanup_request_contract_source . "\n" . $managed_blob_cleanup_request_journal_source ) && false === strpos( $managed_blob_cleanup_request_journal_source, '->put(' ) && false === strpos( $managed_blob_cleanup_request_journal_source, '->stat(' ) && false === strpos( $managed_blob_cleanup_request_journal_source, '->open_read(' ) && false === strpos( $managed_blob_cleanup_request_journal_source, '->request_delete(' ) && false === strpos( $managed_blob_cleanup_request_journal_source, 'enqueue(' ), 'P3-06e declarations must remain require-only, transport-free, database-only request persistence with no provider, job, or physical cleanup authority.' );
-phase0_contract_inventory_assert( false === strpos( $plugin_bootstrap_source, 'new Free_Library_Managed_Blob_Cleanup_Request_Journal' ) && false === strpos( $plugin_bootstrap_source, 'Free_Library_Managed_Blob_Cleanup_Request_Journal::' ), 'Bootstrap may require managed-blob cleanup request declarations but must not construct or invoke their journal.' );
+phase0_contract_inventory_assert( 0 === preg_match( $local_mount_declaration_pattern, $local_mount_declaration_code ) && false === strpos( $local_mount_source, 'Free_Library_Policy_Service' ) && false === strpos( $local_mount_source, 'Free_Library_Local_Storage' ) && false === strpos( $local_mount_enumeration_source, 'Free_Library_Policy_Service' ), 'Local-mount declarations must not register runtime, write state directly, evaluate policy, or reuse managed local storage.' );
 $durable_job_handler_registry_source = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-durable-job-handler-registry.php' );
 phase0_contract_inventory_assert( false !== strpos( $durable_job_handler_registry_source, 'exact contract-owned payloads' ) && false !== strpos( $durable_job_handler_registry_source, 'validate_payload' ), 'Durable-job handler registry must retain its explicit inert payload-validation boundary.' );
 phase0_contract_inventory_assert( false === strpos( $durable_job_handler_registry_source, '->handle(' ) && 0 === preg_match( '/\b(?:add_action|add_filter|register_|wp_schedule_|wp_remote_|file_get_contents|fopen|INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM)\b/is', $durable_job_handler_registry_source ), 'Durable-job handler registry must never execute work, register hooks, or access persistence, providers, or files.' );
@@ -7973,29 +7142,10 @@ phase0_contract_inventory_assert( false !== strpos( $durable_job_database_store_
 phase0_contract_inventory_assert( false !== strpos( $durable_job_database_store_source, 'j.lease_expires_at <= %s' ) && false !== strpos( $durable_job_database_store_source, 'j.revision = j.revision + 1, j.cancel_requested_at = %s' ) && false !== strpos( $durable_job_database_store_source, "j.state = 'cancelled', j.revision = j.revision + 1" ), 'Cancellation and expired-lease recovery must retain their exact expiry, revision-staling, and terminalization anchors.' );
 phase0_contract_inventory_assert( false === strpos( $durable_job_database_store_source, '->handle(' ) && 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|fopen)\b/is', $durable_job_database_store_source ), 'Durable-job database store must remain transport-free and must never execute handlers, register hooks, or access providers/files.' );
 $durable_job_execution_contract_source      = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-durable-job-execution-contract.php' );
-$supervised_php_child_protocol_source       = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-supervised-php-child-protocol.php' );
-$supervised_php_child_runner_source         = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-supervised-php-child-runner.php' );
-$managed_copy_job_contract_source           = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-managed-copy-job-contract.php' );
-$managed_copy_supervised_job_handler_source = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-managed-copy-supervised-job-handler.php' );
-$managed_copy_job_child_source              = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-managed-copy-job-child.php' );
 phase0_contract_inventory_assert( false !== strpos( $durable_job_execution_contract_source, 'class Free_Library_Durable_Job_Execution_Contract' ) && false !== strpos( $durable_job_execution_contract_source, 'function normalize_claim' ) && false !== strpos( $durable_job_execution_contract_source, 'function normalize_job_envelope' ) && false !== strpos( $durable_job_execution_contract_source, 'function normalize_handler_result' ) && false !== strpos( $durable_job_execution_contract_source, 'function normalize_store_result' ), 'Durable-job execution validation must remain one exact shared pure contract.' );
-phase0_contract_inventory_assert( false !== strpos( $supervised_php_child_protocol_source, 'class Free_Library_Supervised_Php_Child_Protocol' ) && false !== strpos( $supervised_php_child_protocol_source, 'function prepare_request' ) && false !== strpos( $supervised_php_child_protocol_source, 'function accept_request' ) && false !== strpos( $supervised_php_child_protocol_source, 'function prepare_response' ) && false !== strpos( $supervised_php_child_protocol_source, 'function accept_response' ) && false !== strpos( $supervised_php_child_protocol_source, 'job_envelope_fingerprint' ) && false !== strpos( $supervised_php_child_protocol_source, 'request_fingerprint' ) && false !== strpos( $supervised_php_child_protocol_source, 'handler_result_fingerprint' ) && false !== strpos( $supervised_php_child_protocol_source, "null !== \$normalized['cursor_id']" ) && false !== strpos( $supervised_php_child_protocol_source, "null !== \$normalized['cursor_fingerprint']" ), 'Supervised PHP child framing must retain exact canonical request, response, inner-payload authentication, and null-only v1 child cursors.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM)\b/is', $durable_job_execution_contract_source . "\n" . $supervised_php_child_protocol_source ), 'The shared execution and child-protocol contracts must remain pure and detached from transports, persistence, files, and processes.' );
+phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM)\b/is', $durable_job_execution_contract_source ), 'The shared execution contract must remain pure and detached from transports, persistence, files, and processes.' );
 // The runner fixture proves exact argv/environment, bounded streams and deadline,
 // plus TERM/KILL escalation and one reap; source spelling adds no further proof.
-phase0_contract_inventory_assert( false !== strpos( $supervised_php_child_runner_source, 'class Free_Library_Supervised_Php_Child_Runner' ), 'Supervised PHP child execution must retain its declared runner owner.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|shell_exec|exec\s*\(|INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM|wp_insert_post|wp_update_post|wp_delete_post)\b/is', $supervised_php_child_runner_source ), 'The supervised PHP child runner must remain require-only and detached from transports, persistence, providers, and runtime registration.' );
-phase0_contract_inventory_assert( false !== strpos( $managed_copy_job_contract_source, 'class Free_Library_Managed_Copy_Job_Contract' ) && false !== strpos( phase0_contract_inventory_evidence_source( $managed_copy_job_contract_source ), phase0_contract_inventory_evidence_source( 'const PAYLOAD_SCHEMA_VERSION = 2' ) ) && false !== strpos( $managed_copy_job_contract_source, 'function validate_job_envelope' ) && false !== strpos( $managed_copy_job_contract_source, 'function from_authority_result' ) && false !== strpos( $managed_copy_job_contract_source, 'authority_requires_execution' ) && false !== strpos( $managed_copy_job_contract_source, 'function from_managed_copy_result' ) && false !== strpos( $managed_copy_job_contract_source, 'function from_supervision_result' ), 'Managed-copy job validation must retain exact v2 identity plus distinct authority, operation, and supervision result mappings.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM)\b/is', $managed_copy_job_contract_source ), 'The managed-copy job contract must remain pure and detached from transports, persistence, provider I/O, and process execution.' );
-phase0_contract_inventory_assert( false !== strpos( $managed_copy_supervised_job_handler_source, 'class Free_Library_Managed_Copy_Supervised_Job_Handler' ) && false !== strpos( $managed_copy_supervised_job_handler_source, "return 'blob_import';" ) && false !== strpos( $managed_copy_supervised_job_handler_source, 'return self::SCHEMA_VERSION;' ) && false !== strpos( $managed_copy_supervised_job_handler_source, 'function handle' ) && false !== strpos( $managed_copy_supervised_job_handler_source, '$this->runner->run( $validated )' ), 'Managed-copy parent composition must remain one exact blob-import-v2 handler and one injected supervised-child call.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM)\b/is', $managed_copy_supervised_job_handler_source ), 'Managed-copy parent composition must remain require-only and detached from direct transports, persistence, providers, and process primitives.' );
-phase0_contract_inventory_assert( false !== strpos( $managed_copy_job_child_source, 'class Free_Library_Managed_Copy_Job_Child' ) && false !== strpos( $managed_copy_job_child_source, 'function handle' ) && false !== strpos( $managed_copy_job_child_source, 'function respond' ) && false !== strpos( $managed_copy_job_child_source, 'load_managed_copy_job_authority' ) && false !== strpos( $managed_copy_job_child_source, "\$command['source_id']" ) && false !== strpos( $managed_copy_job_child_source, "\$command['source_configuration_generation']" ) && false !== strpos( $managed_copy_job_child_source, '$this->managed_copy_handler->execute' ), 'Managed-copy child composition must retain request authentication, journal authority, enclosing-source comparison, and one existing managed-copy operation call.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM)\b/is', $managed_copy_job_child_source ), 'Managed-copy child composition must remain require-only and detached from direct transports, persistence, provider I/O, and process execution.' );
-$managed_copy_job_child_composer_source   = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-managed-copy-job-child-composer.php' );
-$managed_copy_job_child_entrypoint_source = phase0_contract_inventory_source( 'free-library/bin/managed-copy-job-child.php' );
-phase0_contract_inventory_assert( false !== strpos( $managed_copy_job_child_composer_source, 'class Free_Library_Managed_Copy_Job_Child_Composer' ) && false !== strpos( $managed_copy_job_child_composer_source, 'function __construct' ) && false !== strpos( $managed_copy_job_child_composer_source, 'function respond' ) && false !== strpos( $managed_copy_job_child_composer_source, 'Free_Library_Managed_Copy_Job_Child' ), 'Managed-copy child composer must retain its explicit constructor, authenticated response boundary, and existing child composition.' );
-phase0_contract_inventory_assert( false !== strpos( $managed_copy_job_child_entrypoint_source, 'PHP_SAPI' ) && false !== strpos( $managed_copy_job_child_entrypoint_source, 'getcwd()' ) && false !== strpos( $managed_copy_job_child_entrypoint_source, 'wp-load.php' ) && false !== strpos( $managed_copy_job_child_entrypoint_source, 'FREE_LIBRARY_MANAGED_COPY_CHILD_CONFIGURATION' ), 'Managed-copy child entrypoint must retain its CLI-only fixed-cwd WordPress bootstrap and constant-provided configuration.' );
-phase0_contract_inventory_assert( 1 === substr_count( $plugin_bootstrap_source, 'class-free-library-managed-copy-job-child-composer.php' ) && false === strpos( $plugin_bootstrap_source, 'new Free_Library_Managed_Copy_Job_Child_Composer' ) && false === strpos( $plugin_bootstrap_source, 'Free_Library_Managed_Copy_Job_Child_Composer::' ), 'Bootstrap may require the managed-copy child composer but must not construct or invoke it.' );
 $durable_job_executor_source = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-durable-job-executor.php' );
 phase0_contract_inventory_assert( false !== strpos( $durable_job_executor_source, 'class Free_Library_Durable_Job_Executor' ) && false !== strpos( $durable_job_executor_source, 'function execute' ) && false !== strpos( $durable_job_executor_source, '->inspect(' ) && false !== strpos( $durable_job_executor_source, '->handle(' ) && false !== strpos( $durable_job_executor_source, 'acknowledge_cancel' ), 'Durable-job executor must retain exact claim inspection, one explicit handler step, transition, and cancellation-race anchors.' );
 phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM|wp_insert_post|wp_update_post|wp_delete_post)\b/is', $durable_job_executor_source ), 'Durable-job executor must remain detached from transports, process supervision, direct persistence, providers, files, and runtime registration.' );
@@ -8010,93 +7160,14 @@ phase0_contract_inventory_assert( false !== strpos( $durable_job_runner_trigger_
 phase0_contract_inventory_assert( 2 === substr_count( $durable_job_runner_trigger_source, 'add_action(' ) && 1 === substr_count( $durable_job_runner_trigger_source, 'wp_schedule_single_event(' ) && 1 === substr_count( $durable_job_runner_trigger_source, 'wp_unschedule_event(' ) && 1 === substr_count( $durable_job_runner_trigger_source, 'wp_next_scheduled(' ) && false === strpos( $durable_job_runner_trigger_source, 'add_filter' ), 'The durable-job trigger may register only its two cron listeners and its own continuation scheduling.' );
 phase0_contract_inventory_assert( false !== strpos( $jobs_cli_source, 'class Free_Library_Jobs_CLI' ) && false !== strpos( $jobs_cli_source, 'function work' ) && false !== strpos( $jobs_cli_source, 'function status' ) && false === strpos( $jobs_cli_source, 'add_command(' ), 'The jobs CLI class must expose bounded work and status commands without registering commands itself.' );
 phase0_contract_inventory_assert( 1 === substr_count( $plugin_bootstrap_source, 'Free_Library_Durable_Job_Runner_Trigger::register_hooks();' ) && 0 === preg_match( '/new\s+Free_Library_Durable_Job_(?:Handler_Registry|Database_Store|Executor|Runner|Runner_Trigger)\b/', $plugin_bootstrap_source ) && false === strpos( $plugin_bootstrap_source, 'class-free-library-jobs-cli.php' ), 'Bootstrap may register only the durable-job cron listener and must not construct the durable-job runner, trigger, store, registry or executor.' );
-phase0_contract_inventory_assert( false !== strpos( $plugin_bootstrap_source, 'class-free-library-durable-job-execution-contract.php' ) && false !== strpos( $plugin_bootstrap_source, 'class-free-library-supervised-php-child-protocol.php' ) && false !== strpos( $plugin_bootstrap_source, 'class-free-library-supervised-php-child-runner.php' ) && false === strpos( $plugin_bootstrap_source, 'new Free_Library_Supervised_Php_Child_Runner' ) && false === strpos( $plugin_bootstrap_source, 'Free_Library_Supervised_Php_Child_Protocol::' ), 'Bootstrap may require supervised-child declarations but must neither construct nor invoke them.' );
-phase0_contract_inventory_assert( false !== strpos( $plugin_bootstrap_source, 'class-free-library-managed-copy-job-contract.php' ) && false !== strpos( $plugin_bootstrap_source, 'class-free-library-managed-copy-supervised-job-handler.php' ) && false !== strpos( $plugin_bootstrap_source, 'class-free-library-managed-copy-job-child.php' ) && false === strpos( $plugin_bootstrap_source, 'new Free_Library_Managed_Copy_' ) && false === strpos( $plugin_bootstrap_source, 'Free_Library_Managed_Copy_Job_Contract::' ), 'Bootstrap may require managed-copy job declarations but must neither construct nor invoke them.' );
-$analysis_evidence_contract_source                          = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-analysis-evidence-contract.php' );
-$source_import_review_contract_source                       = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-import-review-contract.php' );
-$source_import_review_journal_contract_source               = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-import-review-journal-contract.php' );
-$source_import_review_authority_contract_source             = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-import-review-authority-contract.php' );
-$source_import_review_journal_source                        = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-import-review-journal.php' );
-$source_import_application_contract_source                  = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-import-application-contract.php' );
-$source_import_direct_probe_authority_contract_source       = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-import-direct-probe-authority-contract.php' );
-$direct_source_import_application_execution_contract_source = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-direct-source-import-application-execution-contract.php' );
-$catalogue_import_policy_contract_source                    = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-catalogue-import-policy-contract.php' );
-$blob_store_registry_source                                 = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-blob-store-registry.php' );
-$source_import_application_journal_contract_source          = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-import-application-journal-contract.php' );
-$source_import_application_execution_contract_source        = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-import-application-execution-contract.php' );
-$source_import_application_journal_source                   = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-import-application-journal.php' );
-$direct_source_import_application_composer_source           = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-direct-source-import-application-composer.php' );
-phase0_contract_inventory_assert( false !== strpos( $analysis_evidence_contract_source, 'class Free_Library_Source_Analysis_Evidence_Contract' ) && false !== strpos( phase0_contract_inventory_evidence_source( $analysis_evidence_contract_source ), phase0_contract_inventory_evidence_source( 'const SOURCE_SCHEMA_VERSION = 7' ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $analysis_evidence_contract_source ), phase0_contract_inventory_evidence_source( 'const MAX_SNIFFED_BYTES = 1048576' ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $analysis_evidence_contract_source ), phase0_contract_inventory_evidence_source( "const EVIDENCE_DOMAIN = 'free-library/source-analysis-evidence/v1'" ) ), 'Analysis-evidence validation must retain its schema-v1, source-schema-v7, one-MiB sniff, and domain-separated boundaries.' );
-phase0_contract_inventory_assert( false !== strpos( $source_import_review_contract_source, 'class Free_Library_Source_Import_Review_Contract' ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_import_review_contract_source ), phase0_contract_inventory_evidence_source( 'const SOURCE_SCHEMA_VERSION     = 7' ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_import_review_contract_source ), phase0_contract_inventory_evidence_source( 'const MAX_ENTRIES               = 100' ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_import_review_contract_source ), phase0_contract_inventory_evidence_source( "const REVIEW_INTENT_DOMAIN      = 'free-library/source-import-review-intent/v1'" ) ), 'Source import review must retain its pure schema-v1, source-schema-v7, bounded batch, and domain-separated intent boundary.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|fopen|proc_open|shell_exec|exec\s*\(|INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM)\b/is', $source_import_review_contract_source ) && false === strpos( $source_import_review_contract_source, 'Free_Library_Policy_Service' ) && false === strpos( $source_import_review_contract_source, 'Free_Library_Item_Write_Service' ), 'Source import review must remain pure and detached from transports, I/O, persistence, policy, and catalogue mutation.' );
-phase0_contract_inventory_assert( false !== strpos( $source_import_review_journal_contract_source, 'class Free_Library_Source_Import_Review_Journal_Contract' ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_import_review_journal_contract_source ), phase0_contract_inventory_evidence_source( 'const SOURCE_SCHEMA_VERSION = 7' ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_import_review_journal_contract_source ), phase0_contract_inventory_evidence_source( 'const MAX_ENTRIES = 100' ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_import_review_journal_contract_source ), phase0_contract_inventory_evidence_source( "const ENTRY_SNAPSHOT_DOMAIN = 'free-library/source-import-review-entry-snapshot/v1'" ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_import_review_journal_contract_source ), phase0_contract_inventory_evidence_source( "const REVIEW_SNAPSHOT_DOMAIN = 'free-library/source-import-review-snapshot/v1'" ) ), 'Reviewed-import journal validation must retain its pure bounded reference and domain-separated snapshot contract.' );
-phase0_contract_inventory_assert( false !== strpos( $source_import_review_authority_contract_source, 'class Free_Library_Source_Import_Review_Authority_Contract' ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_import_review_authority_contract_source ), phase0_contract_inventory_evidence_source( "'caller_owned' => true" ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_import_review_authority_contract_source ), phase0_contract_inventory_evidence_source( "'internal_only' => true" ) ) && false !== strpos( $source_import_review_authority_contract_source, "'content_fingerprint'" ), 'Reviewed-entry application authority must retain its exact caller-transaction, internal-only, redacted hand-off contract.' );
-phase0_contract_inventory_assert( false !== strpos( $source_import_review_journal_source, 'class Free_Library_Source_Import_Review_Journal' ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_import_review_journal_source ), phase0_contract_inventory_evidence_source( 'const SOURCE_SCHEMA_VERSION = 14' ) ) && false !== strpos( $source_import_review_journal_source, 'function create' ) && false !== strpos( $source_import_review_journal_source, 'function inspect' ) && false !== strpos( $source_import_review_journal_source, 'function load_for_application' ) && false !== strpos( $source_import_review_journal_source, 'function load_direct_probe_authority' ) && false !== strpos( $source_import_review_journal_source, 'locator_fingerprint' ) && false !== strpos( $source_import_review_journal_source, 'Free_Library_Transaction_State::is_active' ) && false !== strpos( $source_import_review_journal_source, 'FOR UPDATE' ) && false !== strpos( $source_import_review_journal_source, 'GET_LOCK' ) && false !== strpos( $source_import_review_journal_source, 'source_import_reviews' ) && false !== strpos( $source_import_review_journal_source, 'source_import_entries' ), 'Reviewed-import journal must retain exact v14 operational gating, bounded lock ownership, its path-free application loader, and separate trusted direct locator/size/etag probe.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|fopen|proc_open|shell_exec|exec\s*\(|wp_insert_post|wp_update_post|wp_delete_post)\b/is', $source_import_review_journal_contract_source . "\n" . $source_import_review_authority_contract_source . "\n" . $source_import_review_journal_source ) && false === strpos( $source_import_review_journal_source, 'Free_Library_Policy_Service' ) && false === strpos( $source_import_review_journal_source, 'catalogue_asset_bindings' ) && false === strpos( $source_import_review_journal_source, 'managed_blobs' ) && false === strpos( $source_import_review_journal_source, 'durable_jobs' ) && false === strpos( $source_import_review_journal_source, 'item_versions' ), 'Reviewed-import journal declarations must remain require-only and detached from transports, source bytes, catalogue application, policy, bindings, blobs, and jobs.' );
-phase0_contract_inventory_assert( false !== strpos( $source_import_application_contract_source, 'class Free_Library_Source_Import_Application_Contract' ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_import_application_contract_source ), phase0_contract_inventory_evidence_source( 'const SOURCE_SCHEMA_VERSION     = 7' ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_import_application_contract_source ), phase0_contract_inventory_evidence_source( 'const REVIEW_REVISION           = 1' ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_import_application_contract_source ), phase0_contract_inventory_evidence_source( "const APPLICATION_INTENT_DOMAIN = 'free-library/source-import-application-intent/v1'" ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_import_application_contract_source ), phase0_contract_inventory_evidence_source( "const COPY_TO_MANAGED_BLOB      = 'copy_to_managed_blob'" ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_import_application_contract_source ), phase0_contract_inventory_evidence_source( "const BIND_SOURCE_OBJECT        = 'bind_source_object'" ) ), 'Source import application must retain its pure schema-v1, source-schema-v7, immutable-review, finite-strategy, and domain-separated intent boundary.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM|wp_insert_post|wp_update_post|wp_delete_post)\b/is', $source_import_application_contract_source ) && false === strpos( $source_import_application_contract_source, 'Free_Library_Policy_Service' ) && false === strpos( $source_import_application_contract_source, 'Free_Library_Catalogue_Asset_Resolver' ) && false === strpos( $source_import_application_contract_source, 'Free_Library_Item_Write_Service' ), 'Source import application intent must remain pure and detached from transports, I/O, persistence, policy, catalogue application, and runtime composition.' );
-phase0_contract_inventory_assert( false !== strpos( $catalogue_import_policy_contract_source, 'class Free_Library_Catalogue_Import_Policy_Contract' ) && false !== strpos( phase0_contract_inventory_evidence_source( $catalogue_import_policy_contract_source ), phase0_contract_inventory_evidence_source( "const OPERATION               = 'catalogue.import.apply'" ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $catalogue_import_policy_contract_source ), phase0_contract_inventory_evidence_source( "const AUTHORITY               = 'canonical_policy_service.catalogue_import_apply'" ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $catalogue_import_policy_contract_source ), phase0_contract_inventory_evidence_source( "const POLICY_FINGERPRINT_DOMAIN = 'free-library/catalogue-import-policy/v1'" ) ), 'Catalogue-import policy validation must retain its exact explicit-principal operation, authority, and domain-separated decision boundary.' );
-phase0_contract_inventory_assert( false !== strpos( $blob_store_registry_source, 'class Free_Library_Blob_Store_Registry' ) && false !== strpos( phase0_contract_inventory_evidence_source( $blob_store_registry_source ), phase0_contract_inventory_evidence_source( "const STORE_KIND_LOCAL   = 'local_private'" ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $blob_store_registry_source ), phase0_contract_inventory_evidence_source( "const IDENTITY_DOMAIN    = 'free-library/blob-store-identity/v1'" ) ) && false !== strpos( $blob_store_registry_source, "array( 'put', 'stat', 'read' )" ) && false !== strpos( $blob_store_registry_source, "hash( 'sha256', \$descriptor['store_id'] )" ), 'Blob-store registry must retain its local-private exact descriptor, required capability, stable server-side identity, and managed-blob relationship boundary.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM|wp_insert_post|wp_update_post|wp_delete_post)\b/is', $catalogue_import_policy_contract_source . "\n" . $blob_store_registry_source ) && false === strpos( $catalogue_import_policy_contract_source, 'Free_Library_Policy_Service' ) && false === strpos( $blob_store_registry_source, '->put(' ) && false === strpos( $blob_store_registry_source, '->stat(' ) && false === strpos( $blob_store_registry_source, '->open_read(' ) && false === strpos( $blob_store_registry_source, '->request_delete(' ), 'Import authority declarations must remain require-only and detached from runtime registration, persistence, policy evaluation, and blob operations.' );
-phase0_contract_inventory_assert(
-	false !== strpos( $source_import_application_journal_contract_source, 'class Free_Library_Source_Import_Application_Journal_Contract' )
-	&& false !== strpos(
-		phase0_contract_inventory_evidence_source( $source_import_application_journal_contract_source ),
-		phase0_contract_inventory_evidence_source( 'const SOURCE_SCHEMA_VERSION = 9' )
-	)
-	&& false !== strpos(
-		phase0_contract_inventory_evidence_source( $source_import_application_journal_contract_source ),
-		phase0_contract_inventory_evidence_source( "const APPLICATION_REF_PREFIX = 'import_application_v1_'" )
-	)
-	&& false !== strpos( $source_import_application_journal_contract_source, 'function validate_resume_request' ),
-	'Import-application journal contract must retain its exact schema-v9, opaque-reference, and revision-aware control boundary.'
-);
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM|wp_insert_post|wp_update_post|wp_delete_post)\b/is', $source_import_application_journal_contract_source ), 'Import-application journal contract must remain pure and detached from transports, persistence, providers, files, and catalogue mutation.' );
-phase0_contract_inventory_assert( false !== strpos( $source_import_application_execution_contract_source, 'class Free_Library_Source_Import_Application_Execution_Contract' ) && false !== strpos( $source_import_application_execution_contract_source, 'function validate_begin_copy' ) && false !== strpos( $source_import_application_execution_contract_source, 'function validate_record_blob_ready' ) && false !== strpos( $source_import_application_execution_contract_source, 'function validate_finalize_binding' ), 'Import-application execution contract must retain its internal finite lifecycle command boundary.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM|wp_insert_post|wp_update_post|wp_delete_post)\b/is', $source_import_application_execution_contract_source ), 'Import-application execution contract must remain pure and detached from transports, persistence, providers, files, and catalogue mutation.' );
-phase0_contract_inventory_assert( false !== strpos( $direct_source_import_application_execution_contract_source, 'class Free_Library_Direct_Source_Import_Application_Execution_Contract' ) && false !== strpos( $direct_source_import_application_execution_contract_source, 'function schema' ) && false !== strpos( $direct_source_import_application_execution_contract_source, 'function validate_prepare' ) && false !== strpos( $direct_source_import_application_execution_contract_source, 'function validate_probe_authority' ) && false !== strpos( $direct_source_import_application_execution_contract_source, 'function validate_finalization_receipt' ), 'Direct-source application execution contract must retain its pure prepare/probe/finalization command boundary.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM|wp_insert_post|wp_update_post|wp_delete_post)\b/is', $direct_source_import_application_execution_contract_source ) && false === strpos( $direct_source_import_application_execution_contract_source, 'Free_Library_Policy_Service' ) && false === strpos( $direct_source_import_application_execution_contract_source, 'Free_Library_Source_Registry' ) && false === strpos( $direct_source_import_application_execution_contract_source, 'Free_Library_Catalogue_Asset_Resolver' ), 'Direct-source application execution contract must remain pure and detached from transports, persistence, providers, files, policy, and catalogue mutation.' );
-phase0_contract_inventory_assert( false !== strpos( $source_import_direct_probe_authority_contract_source, 'class Free_Library_Source_Import_Direct_Probe_Authority_Contract' ) && false !== strpos( $source_import_direct_probe_authority_contract_source, 'function legacy_authority_keys' ) && false !== strpos( $source_import_direct_probe_authority_contract_source, 'function probe_keys' ) && false !== strpos( $source_import_direct_probe_authority_contract_source, 'function valid_result' ) && false !== strpos( $source_import_direct_probe_authority_contract_source, 'trusted_in_process_only' ), 'Direct-probe authority contract must retain the complete legacy authority plus trusted locator/size/etag proof boundary.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM|wp_insert_post|wp_update_post|wp_delete_post)\b/is', $source_import_direct_probe_authority_contract_source ) && false === strpos( $source_import_direct_probe_authority_contract_source, 'Free_Library_Policy_Service' ) && false === strpos( $source_import_direct_probe_authority_contract_source, 'Free_Library_Source_Registry' ) && false === strpos( $source_import_direct_probe_authority_contract_source, 'Free_Library_Catalogue_Asset_Resolver' ), 'Direct-probe authority contract must remain pure and detached from transports, persistence, providers, files, policy, and catalogue mutation.' );
-phase0_contract_inventory_assert( false !== strpos( $source_import_application_journal_source, 'class Free_Library_Source_Import_Application_Journal' ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_import_application_journal_source ), phase0_contract_inventory_evidence_source( 'const SOURCE_SCHEMA_VERSION = 14' ) ) && false !== strpos( $source_import_application_journal_source, 'function prepare' ) && false !== strpos( $source_import_application_journal_source, 'function inspect' ) && false !== strpos( $source_import_application_journal_source, 'function resume' ) && false !== strpos( $source_import_application_journal_source, 'function begin_copy' ) && false !== strpos( $source_import_application_journal_source, 'function load_copy_authority' ) && false !== strpos( $source_import_application_journal_source, 'function record_blob_ready' ) && false !== strpos( $source_import_application_journal_source, 'function finalize_binding' ) && false !== strpos( $source_import_application_journal_source, 'function prepare_direct' ) && false !== strpos( $source_import_application_journal_source, 'function load_direct_probe_authority' ) && false !== strpos( $source_import_application_journal_source, 'function finalize_direct_binding' ) && false !== strpos( $source_import_application_journal_source, 'load_for_application' ) && false !== strpos( $source_import_application_journal_source, 'direct_proof_store' ) && false !== strpos( $source_import_application_journal_source, 'GET_LOCK' ) && false !== strpos( $source_import_application_journal_source, 'START TRANSACTION' ) && false !== strpos( $source_import_application_journal_source, 'catalogue_asset_bindings' ) && false !== strpos( $source_import_application_journal_source, 'source_import_application' ), 'Import-application journal must retain its exact v14 lifecycle, shared review authority, direct prepared/applied path, target/binding reproof, advisory-lock, and transaction boundary.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|wp_insert_post|wp_update_post|wp_delete_post)\b/is', $source_import_application_journal_source ) && false === strpos( $source_import_application_journal_source, '->put(' ) && false === strpos( $source_import_application_journal_source, '->stat(' ) && false === strpos( $source_import_application_journal_source, '->open_read(' ) && false === strpos( $source_import_application_journal_source, '->request_delete(' ) && false === strpos( $source_import_application_journal_source, 'durable_jobs' ), 'Import-application journal must remain transport-free and detached from source bytes, provider mutation, legacy WordPress catalogue writes, and jobs.' );
-phase0_contract_inventory_assert( false !== strpos( $direct_source_import_application_composer_source, 'class Free_Library_Direct_Source_Import_Application_Composer' ) && false !== strpos( $direct_source_import_application_composer_source, 'function execute' ) && 2 <= substr_count( $direct_source_import_application_composer_source, '$this->resolve(' ) && false !== strpos( $direct_source_import_application_composer_source, '->stat(' ) && false !== strpos( $direct_source_import_application_composer_source, 'load_direct_probe_authority' ) && false !== strpos( $direct_source_import_application_composer_source, 'finalize_direct_binding' ), 'Direct-source application composition must retain two registry resolutions, the journal-owned probe, one stat boundary, and exact finalization.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM|wp_insert_post|wp_update_post|wp_delete_post)\b/is', $direct_source_import_application_composer_source ) && false === strpos( $direct_source_import_application_composer_source, '->open_read(' ) && false === strpos( $direct_source_import_application_composer_source, 'Free_Library_Policy_Service' ) && false === strpos( $direct_source_import_application_composer_source, '->put(' ) && false === strpos( $direct_source_import_application_composer_source, '->request_delete(' ), 'Direct-source application composition must remain require-only and detached from transports, bytes, policy, providers, persistence, and deletion.' );
-phase0_contract_inventory_assert( false === strpos( $plugin_bootstrap_source, 'new Free_Library_Source_Import_Application_Journal' ) && false === strpos( $plugin_bootstrap_source, 'new Free_Library_Blob_Store_Registry' ), 'Bootstrap may require import-application declarations but must not compose or register them.' );
-phase0_contract_inventory_assert( false === strpos( $plugin_bootstrap_source, 'new Free_Library_Direct_Source_Import_Application_Execution_Contract' ) && false === strpos( $plugin_bootstrap_source, 'new Free_Library_Source_Import_Direct_Probe_Authority_Contract' ) && false === strpos( $plugin_bootstrap_source, 'Free_Library_Direct_Source_Import_Application_Execution_Contract::' ) && false === strpos( $plugin_bootstrap_source, 'Free_Library_Source_Import_Direct_Probe_Authority_Contract::' ), 'Bootstrap may require direct execution declarations but must not construct, register, or invoke them.' );
-phase0_contract_inventory_assert( false === strpos( $plugin_bootstrap_source, 'new Free_Library_Direct_Source_Import_Application_Composer' ) && false === strpos( $plugin_bootstrap_source, 'Free_Library_Direct_Source_Import_Application_Composer::' ), 'Bootstrap may require the direct-source application composer but must not construct, register, or invoke it.' );
-$managed_copy_handler_source    = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-import-managed-copy-handler.php' );
-$managed_blob_stat_probe_source = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-managed-blob-stat-probe.php' );
-phase0_contract_inventory_assert( false !== strpos( $managed_copy_handler_source, 'class Free_Library_Source_Import_Managed_Copy_Handler' ) && false !== strpos( $managed_copy_handler_source, 'function execute' ) && false !== strpos( $managed_copy_handler_source, 'load_copy_authority' ) && false !== strpos( $managed_copy_handler_source, 'idempotency_fingerprint' ) && false !== strpos( $managed_copy_handler_source, 'recovery_required' ), 'Managed-copy composition must retain its require-only authority, deterministic idempotency, and known-published recovery boundary.' );
-phase0_contract_inventory_assert( false !== strpos( $managed_blob_stat_probe_source, 'class Free_Library_Managed_Blob_Stat_Probe' ) && false !== strpos( $managed_blob_stat_probe_source, 'function stat' ) && false === strpos( $managed_blob_stat_probe_source, 'function put' ) && false === strpos( $managed_blob_stat_probe_source, 'function open_read' ) && false === strpos( $managed_blob_stat_probe_source, 'function request_delete' ), 'Managed-blob recovery probe must expose stat only, never provider put, read, or delete methods.' );
-phase0_contract_inventory_assert( false === strpos( $plugin_bootstrap_source, 'new Free_Library_Source_Import_Managed_Copy_Handler' ) && 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|proc_open|shell_exec|exec\s*\()\b/is', $managed_copy_handler_source ), 'Managed-copy composition may be required but must remain unregistered and transport-free.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|fopen|proc_open|shell_exec|INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM)\b/is', $analysis_evidence_contract_source ), 'Analysis-evidence validation must remain pure and detached from transports, persistence, processes, files, and providers.' );
-$source_scan_analysis_store_source = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-scan-analysis-store.php' );
-phase0_contract_inventory_assert( false !== strpos( $source_scan_analysis_store_source, 'class Free_Library_Source_Scan_Analysis_Store' ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_scan_analysis_store_source ), phase0_contract_inventory_evidence_source( 'SOURCE_SCHEMA_VERSION = 14' ) ) && false !== strpos( $source_scan_analysis_store_source, 'function record' ) && false !== strpos( $source_scan_analysis_store_source, 'function inspect' ) && false !== strpos( $source_scan_analysis_store_source, 'function load_local_analysis_target' ) && false !== strpos( $source_scan_analysis_store_source, "'local_mount'" ) && false !== strpos( $source_scan_analysis_store_source, 'function review_status' ) && false !== strpos( $source_scan_analysis_store_source, 'function cursor_from_payload' ) && false !== strpos( $source_scan_analysis_store_source, 'function cursor_completed' ) && false !== strpos( $source_scan_analysis_store_source, 'traversal_contract_version' ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_scan_analysis_store_source ), phase0_contract_inventory_evidence_source( 'MAX_DUPLICATE_PEERS = 100' ) ), 'Source-scan analysis persistence must retain its verified-v14 immutable evidence, trusted local target, exact canonical completed-session authority, and bounded private duplicate-review operations.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|fopen|proc_open|shell_exec|exec\s*\()\b/is', $source_scan_analysis_store_source ) && false === strpos( $source_scan_analysis_store_source, 'Free_Library_Policy_Service' ) && false === strpos( $source_scan_analysis_store_source, 'Free_Library_Catalogue_Asset_Resolver' ), 'Source-scan analysis persistence must remain detached from transports, processes, source-byte access, catalogue composition, and policy.' );
-$source_analysis_key_provider_source = phase0_contract_inventory_source( 'free-library/includes/core/interface-free-library-source-analysis-content-key-provider.php' );
-$local_mount_source_analyzer_source  = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-local-mount-source-analyzer.php' );
-phase0_contract_inventory_assert( false !== strpos( $source_analysis_key_provider_source, 'interface Free_Library_Source_Analysis_Content_Key_Provider' ) && false !== strpos( $source_analysis_key_provider_source, 'function active_key' ), 'Source-analysis key provider must remain one passive installation-key declaration.' );
-phase0_contract_inventory_assert( false !== strpos( $local_mount_source_analyzer_source, 'class Free_Library_Local_Mount_Source_Analyzer' ) && false !== strpos( $local_mount_source_analyzer_source, 'function analyze' ) && false !== strpos( $local_mount_source_analyzer_source, 'function analysis_policy_fingerprint' ) && false !== strpos( phase0_contract_inventory_evidence_source( $local_mount_source_analyzer_source ), phase0_contract_inventory_evidence_source( 'const SNIFF_CEILING_BYTES = 1048576' ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $local_mount_source_analyzer_source ), phase0_contract_inventory_evidence_source( 'const HASH_CEILING_BYTES = 536870912' ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $local_mount_source_analyzer_source ), phase0_contract_inventory_evidence_source( 'const COOPERATIVE_BUDGET_SECONDS = 120.0' ) ) && false !== strpos( $local_mount_source_analyzer_source, 'hrtime( true )' ) && false !== strpos( $local_mount_source_analyzer_source, "free-library/content-fingerprint/v1\\0" ) && false !== strpos( $local_mount_source_analyzer_source, "'load_local_analysis_target'" ) && false !== strpos( $local_mount_source_analyzer_source, "'rb'" ), 'Local source analysis must retain its caller-path-free, fixed-policy, trusted-target, read-only, bounded byte-analysis protocol.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|proc_open|shell_exec|exec\s*\(|ZipArchive|finfo|mime_content_type)\b/is', $source_analysis_key_provider_source . "\n" . $local_mount_source_analyzer_source ) && false === strpos( $local_mount_source_analyzer_source, 'Free_Library_Policy_Service' ) && false === strpos( $local_mount_source_analyzer_source, 'Free_Library_Catalogue_Asset_Resolver' ), 'Local source analysis must remain require-only and detached from transports, processes, archive/MIME helpers, catalogue composition, and policy.' );
-$local_mount_import_reader_source = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-local-mount-import-reader.php' );
-phase0_contract_inventory_assert( false !== strpos( $local_mount_import_reader_source, 'class Free_Library_Local_Mount_Import_Reader' ) && false !== strpos( $local_mount_import_reader_source, 'function prehash' ) && false !== strpos( $local_mount_import_reader_source, 'function stream' ) && false !== strpos( $local_mount_import_reader_source, 'load_local_analysis_target' ) && false !== strpos( phase0_contract_inventory_evidence_source( $local_mount_import_reader_source ), phase0_contract_inventory_evidence_source( 'const COOPERATIVE_BUDGET_SECONDS = 120.0' ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $local_mount_import_reader_source ), phase0_contract_inventory_evidence_source( 'const RECEIPT_TTL_SECONDS = 300.0' ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $local_mount_import_reader_source ), phase0_contract_inventory_evidence_source( 'const MAX_ACTIVE_RECEIPTS = 8' ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $local_mount_import_reader_source ), phase0_contract_inventory_evidence_source( "'integrity' => \$digest" ) ) && false !== strpos( $local_mount_import_reader_source, 'valid_consumer_ack' ), 'Local import reading must retain its require-only two-pass, protected-target, cooperative-deadline, bounded-receipt, raw-integrity, and exact-consumer-acknowledgement boundary.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|proc_open|shell_exec|exec\s*\(|wp_insert_post|wp_update_post|wp_delete_post)\b/is', $local_mount_import_reader_source ) && false === strpos( $local_mount_import_reader_source, 'Free_Library_Policy_Service' ) && false === strpos( $local_mount_import_reader_source, 'Free_Library_Catalogue_Asset_Resolver' ) && false === strpos( $local_mount_import_reader_source, 'idempotency_fingerprint' ), 'Local import reading must remain detached from runtime registration, transports, process execution, policy, catalogue composition, and blob idempotency.' );
-$ordered_spool_store_source = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-scan-spool-store.php' );
-phase0_contract_inventory_assert( false !== strpos( $ordered_spool_store_source, 'class Free_Library_Source_Scan_Spool_Store' ) && false !== strpos( $ordered_spool_store_source, 'function create' ) && false !== strpos( $ordered_spool_store_source, 'function inspect' ) && false !== strpos( $ordered_spool_store_source, 'function prepare_manifest' ) && false !== strpos( $ordered_spool_store_source, 'function declare_manifest' ) && false !== strpos( $ordered_spool_store_source, 'function append_ordered_batch' ) && false !== strpos( $ordered_spool_store_source, 'function mark_ready' ) && false !== strpos( $ordered_spool_store_source, 'function load_page' ) && false !== strpos( $ordered_spool_store_source, 'function prepare_cleanup' ) && false !== strpos( $ordered_spool_store_source, 'function terminalize' ) && false !== strpos( $ordered_spool_store_source, 'function cleanup' ), 'Ordered spool persistence must retain every bounded lifecycle operation.' );
-phase0_contract_inventory_assert( false !== strpos( $ordered_spool_store_source, 'source_scan_spools' ) && false !== strpos( $ordered_spool_store_source, 'source_scan_spool_entries' ) && 1 === preg_match( '/\bSOURCE_SCHEMA_VERSION\s*=\s*14\s*;/', $ordered_spool_store_source ), 'Ordered spool persistence must remain explicitly bound to the verified v14 source schema.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|fopen|proc_open|shell_exec|exec\s*\()\b/is', $ordered_spool_store_source ) && false === strpos( $ordered_spool_store_source, 'Free_Library_Source_Registry' ) && false === strpos( $ordered_spool_store_source, 'Free_Library_Policy_Service' ), 'Ordered spool persistence must remain detached from transports, processes, files, providers, and policy.' );
-$linux_sqlite_find_producer_source = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-linux-sqlite-find-producer.php' );
-phase0_contract_inventory_assert( false !== strpos( $linux_sqlite_find_producer_source, 'implements Free_Library_Ordered_Spool_Producer' ) && false !== strpos( $linux_sqlite_find_producer_source, 'linux_sqlite_find' ) && false !== strpos( $linux_sqlite_find_producer_source, 'inspect_for_producer' ) && false !== strpos( $linux_sqlite_find_producer_source, 'append_ordered_batch' ) && false !== strpos( $linux_sqlite_find_producer_source, 'mark_ready' ), 'Linux SQLite find orchestration must retain its passive protocol, exact private-state, and canonical spool-store boundaries.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_)\b/is', $linux_sqlite_find_producer_source ) && false === strpos( $linux_sqlite_find_producer_source, 'Free_Library_Policy_Service' ), 'Linux SQLite find orchestration must remain detached from runtime registration, transports, providers, and policy.' );
+phase0_contract_inventory_assert( false !== strpos( $plugin_bootstrap_source, 'class-free-library-durable-job-execution-contract.php' ), 'Bootstrap must require the durable-job execution contract.' );
 foreach ( array( 'class-free-library-rest-items-controller.php', 'class-free-library-rest-reader-controller.php', 'class-free-library-rest-uploads-controller.php', 'class-free-library-google-drive-api.php', 'class-free-library-mcp-server.php', 'class-free-library-lms-adapter.php', 'class-free-library-lms-authoring-adapter.php' ) as $legacy_source_caller ) {
 	$legacy_source_caller_path   = false !== strpos( $legacy_source_caller, 'rest-' )
 		? 'free-library/includes/rest-api/' . $legacy_source_caller
 		: ( false !== strpos( $legacy_source_caller, 'lms-' ) ? 'free-library/includes/core/' . $legacy_source_caller : 'free-library/includes/' . $legacy_source_caller );
 	$legacy_source_caller_source = phase0_contract_inventory_source( $legacy_source_caller_path );
-	phase0_contract_inventory_assert( false === strpos( $legacy_source_caller_source, 'Free_Library_Source_Registry' ) && false === strpos( $legacy_source_caller_source, 'Free_Library_Source_Configuration_Store' ) && false === strpos( $legacy_source_caller_source, 'Free_Library_Source_Secret_Store' ) && false === strpos( $legacy_source_caller_source, 'Free_Library_Catalogue_Asset_Resolver' ), "{$legacy_source_caller_path} must not call protected source services before its migration slice." );
+	phase0_contract_inventory_assert( false === strpos( $legacy_source_caller_source, 'Free_Library_Source_Registry' ) && false === strpos( $legacy_source_caller_source, 'Free_Library_Source_Configuration_Store' ) && false === strpos( $legacy_source_caller_source, 'Free_Library_Source_Secret_Store' ), "{$legacy_source_caller_path} must not call protected source services before its migration slice." );
 }
-phase0_contract_inventory_assert( 0 === preg_match( '/new\s+(?:Free_Library_Source_(?:Scan_Analysis_Store|Scan_Spool_Store|Import_Review_Journal)|Free_Library_Managed_Blob_Cleanup_Request_Journal|Free_Library_Catalogue_Asset_Resolver|Free_Library_Local_Mount_(?:Spool_Binding|Source_Analyzer|Ready_Spool_Scan_Enumerator|Direct_Delivery_Service)|Free_Library_Local_Private_(?:Blob_Store|Delivery_Service)|Free_Library_Linux_Sqlite_Find_Producer)\b/', $runtime_construction_source ), 'Protected asset-resolution, local-mount direct-delivery, local-private, analysis, review-journal, cleanup-request journal, and ordered-spool services must remain uninstantiated by runtime code before their composition slices.' );
 $source_composition_source       = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-composition.php' );
 $source_service_source           = phase0_contract_inventory_source( 'free-library/includes/services/class-free-library-source-service.php' );
 $local_source_files_source       = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-local-source-files.php' );

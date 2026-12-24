@@ -1,6 +1,6 @@
 # ADR-0039: Execute the Linux spool producer through local private state
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0196
 - **Date:** 2026-08-26
 - **Plan:** P3-04c.3c.2
 - **Supplements:** ADR-0038

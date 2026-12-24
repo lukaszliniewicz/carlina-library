@@ -1,6 +1,6 @@
 # ADR-0040: Consume a ready ordered spool through an atomic flat-directory cursor
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0196
 - **Date:** 2026-08-26
 - **Plan:** P3-04c.3d
 - **Supplements:** ADR-0036, ADR-0037, ADR-0039
