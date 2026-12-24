@@ -113,8 +113,11 @@ final class Free_Library_Document_Fingerprints {
 			self::schedule( time() + self::SOURCE_PAUSE );
 			return;
 		}
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The plugin's own table.
-		$failed = $wpdb->get_var( $wpdb->prepare( 'SELECT MIN(made_at) FROM %i WHERE fingerprint IN (%s, %s)', self::table( 'document_fingerprints' ), self::FAILED, self::FAILED_DELIVERY ) );
+		$source = self::source_sql();
+		// A failure for a file that can no longer be read is not tried again, so it asks for no run.
+		$sql = 'SELECT MIN(f.made_at) FROM %i f INNER JOIN %i v ON v.id = f.version_id' . $source['joins'] . ' WHERE f.fingerprint IN (%s, %s) AND ' . $source['readable'];
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Fixed clauses and typed placeholders over the plugin's own tables.
+		$failed = $wpdb->get_var( $wpdb->prepare( $sql, self::table( 'document_fingerprints' ), self::table( 'item_versions' ), self::FAILED, self::FAILED_DELIVERY ) );
 		if ( null !== $failed ) {
 			self::schedule( max( time() + 60, (int) $failed + self::RETRY ) );
 		}
@@ -168,10 +171,11 @@ final class Free_Library_Document_Fingerprints {
 		}
 		try {
 			$source = self::source_sql();
-			$sql    = 'SELECT v.*, ' . $source['hash'] . ' AS current_hash, f.source_hash AS known_hash, f.fingerprint, f.made_at FROM %i v LEFT JOIN %i f ON f.version_id = v.id' . $source['joins'] . ' WHERE v.id = %d';
+			$sql    = 'SELECT v.*, ' . $source['readable'] . ' AS readable, ' . $source['hash'] . ' AS current_hash, f.source_hash AS known_hash, f.fingerprint, f.made_at FROM %i v LEFT JOIN %i f ON f.version_id = v.id' . $source['joins'] . ' WHERE v.id = %d';
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Fixed clauses and typed placeholders over the plugin's own tables.
 			$version = $wpdb->get_row( $wpdb->prepare( $sql, self::table( 'item_versions' ), self::table( 'document_fingerprints' ), $version_id ) );
-			if ( ! is_object( $version ) ) {
+			// A file whose source was removed keeps what was made of it.
+			if ( ! is_object( $version ) || ! $version->readable ) {
 				return true;
 			}
 			// No fingerprint at all is a file that is not one to recognise.
@@ -383,7 +387,7 @@ final class Free_Library_Document_Fingerprints {
 		$source = self::source_sql();
 		$format = Free_Library_Document_Files::sql_format_predicate( 'v' );
 		$sql    = 'SELECT v.id, ' . $source['id'] . ' AS source_id FROM %i v LEFT JOIN %i f ON f.version_id = v.id' . $source['joins']
-			. ' WHERE v.item_id > 0 AND v.source_type IN (%s, %s, %s, %s) AND ' . $format['sql']
+			. ' WHERE v.item_id > 0 AND v.source_type IN (%s, %s, %s, %s) AND ' . $source['readable'] . ' AND ' . $format['sql']
 			. ' AND (f.version_id IS NULL OR f.source_hash <> ' . $source['hash'] . ' OR (f.fingerprint IN (%s, %s) AND f.made_at <= %d))'
 			. ( array() === $except ? '' : ' AND COALESCE(' . $source['id'] . ', 0) NOT IN (' . implode( ',', array_fill( 0, count( $except ), '%d' ) ) . ')' )
 			. ' ORDER BY v.id LIMIT 1';
@@ -404,7 +408,9 @@ final class Free_Library_Document_Fingerprints {
 
 	/**
 	 * For a query over fingerprints `f` and versions `v`: only fingerprints made
-	 * from the file as it is now. The rest wait to be made again.
+	 * from the file as it is now. The rest wait to be made again. A file whose
+	 * source was removed cannot be made again, and an app may still hold it, so
+	 * its fingerprint stands.
 	 *
 	 * @return array{joins:string,where:string}
 	 */
@@ -412,14 +418,14 @@ final class Free_Library_Document_Fingerprints {
 		$source = self::source_sql();
 		return array(
 			'joins' => $source['joins'],
-			'where' => 'f.source_hash = ' . $source['hash'],
+			'where' => '( f.source_hash = ' . $source['hash'] . ' OR NOT ' . $source['readable'] . ' )',
 		);
 	}
 
 	/**
 	 * What the queries add for linked files, where the source tables exist.
 	 *
-	 * @return array{joins:string,hash:string,id:string}
+	 * @return array{joins:string,hash:string,id:string,readable:string} `readable` is false for a linked file without a link.
 	 */
 	private static function source_sql(): array {
 		global $wpdb;
@@ -429,16 +435,18 @@ final class Free_Library_Document_Fingerprints {
 			&& null !== $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $links ) ) );
 		if ( ! $linked ) {
 			return array(
-				'joins' => '',
-				'hash'  => 'SHA2(CONCAT_WS(\'|\', ' . self::VERSION_STATE . '), 256)',
-				'id'    => '0',
+				'joins'    => '',
+				'hash'     => 'SHA2(CONCAT_WS(\'|\', ' . self::VERSION_STATE . '), 256)',
+				'id'       => '0',
+				'readable' => '1 = 1',
 			);
 		}
 		// Joined by number: the two tables' collations need not agree.
 		return array(
-			'joins' => $wpdb->prepare( " LEFT JOIN %i l ON v.source_type = 'source_object' AND l.item_version_id = v.id LEFT JOIN %i o ON o.id = l.source_object_id", $links, $wpdb->prefix . 'free_library_source_objects' ),
-			'hash'  => 'SHA2(CONCAT_WS(\'|\', ' . self::VERSION_STATE . ', ' . self::LINK_STATE . '), 256)',
-			'id'    => 'l.source_id',
+			'joins'    => $wpdb->prepare( " LEFT JOIN %i l ON v.source_type = 'source_object' AND l.item_version_id = v.id LEFT JOIN %i o ON o.id = l.source_object_id", $links, $wpdb->prefix . 'free_library_source_objects' ),
+			'hash'     => 'SHA2(CONCAT_WS(\'|\', ' . self::VERSION_STATE . ', ' . self::LINK_STATE . '), 256)',
+			'id'       => 'l.source_id',
+			'readable' => "( v.source_type <> 'source_object' OR l.item_version_id IS NOT NULL )",
 		);
 	}
 

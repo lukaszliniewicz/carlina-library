@@ -35,6 +35,8 @@ final class Linked_Fixture {
 	public $item;
 	/** @var int Times the link was read. */
 	public $link_reads = 0;
+	/** @var bool Whether an unknown link cannot be read at all. */
+	public $unreadable = false;
 
 	public function __construct( string $content = "%PDF-1.7 accepted content\n" ) {
 		$this->base = realpath( sys_get_temp_dir() ) . '/fl-linked-' . bin2hex( random_bytes( 6 ) );
@@ -123,7 +125,10 @@ final class Linked_Fixture {
 				'locator'     => $this->locator,
 				'source_uuid' => '00000000-0000-4000-8000-0000000000bb',
 			)
-			: array( 'state' => 'failed' );
+			: array(
+				'state'       => $this->unreadable ? 'unavailable' : 'failed',
+				'reason_code' => $this->unreadable ? 'transient_failure' : 'not_found',
+			);
 	}
 
 	public function read_configuration( array $command ): array {
