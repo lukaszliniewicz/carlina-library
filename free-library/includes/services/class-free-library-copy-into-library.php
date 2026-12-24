@@ -257,8 +257,10 @@ final class Free_Library_Copy_Into_Library {
 				return self::failed( 'unavailable' );
 			}
 			while ( $have < $size ) {
-				// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Some hosts forbid it.
-				@set_time_limit( 120 );
+				if ( function_exists( 'set_time_limit' ) ) {
+					// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Some hosts forbid it.
+					@set_time_limit( 120 );
+				}
 				$piece = $file->piece();
 				if ( '' === $piece ) {
 					break;
@@ -330,8 +332,10 @@ final class Free_Library_Copy_Into_Library {
 	 * @phpstan-return CopyOutcome
 	 */
 	private function keep( object $version, array $link, string $partial, string $provider, int $actor ): array {
-		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Some hosts forbid it.
-		@set_time_limit( 300 );
+		if ( function_exists( 'set_time_limit' ) ) {
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Some hosts forbid it.
+			@set_time_limit( 300 );
+		}
 		$name = (string) $version->original_filename;
 		if ( '' === $name ) {
 			$name = 'file-' . $version->id;
