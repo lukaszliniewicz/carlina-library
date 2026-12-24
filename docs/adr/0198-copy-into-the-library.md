@@ -33,6 +33,9 @@ the same one, because readers' notes, places and tables of contents hang on it.
 
 ## Consequences
 
+- A run goes on when whoever started it loses the right to manage sources, as a scan does. Any administrator can stop it.
+- In Google Drive, private means that the Library shares the file with nobody. Whoever may see the upload folder in Drive can see
+  the copies in it, as with every private upload.
 - Files are stored twice as long as the source has them. That is the purpose, and the Files tab shows how much it takes.
 - A source that is removed and added again knows nothing of the copies. Its files are then compared with the catalogue by their
   details, as those of any new source.

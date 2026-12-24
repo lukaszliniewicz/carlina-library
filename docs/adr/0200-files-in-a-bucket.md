@@ -39,7 +39,7 @@ knows a stored file by its `source_type`, so a further type would have to be tau
 
 - An upload that is under way while the bucket is changed is refused after it is written. One that is saved in the instant between
   that check and the new settings names a file that the new bucket does not have; it is listed as missing and nothing is deleted.
-- Changing an item's visibility moves no file in the bucket.
+- Changing an item's visibility moves no file in the bucket. A person may move files to and from it (ADR-0201).
 
 - A server without conditional writes has a short moment in which two writers of one name can overwrite each other. The Library
   writes under names it has just found free, on one site, so this needs something else writing to the same folder.

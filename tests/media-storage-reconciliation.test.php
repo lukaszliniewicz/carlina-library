@@ -455,6 +455,8 @@ final class Storage_Reconciliation_Test_DB {
 	 * @param mixed ...$args Synthetic arguments.
 	 * @return mixed Synthetic result.
 	 */
+	public $prefix = 'wp_';
+
 	public function prepare( $query, ...$args ) {
 		foreach ( $args as $arg ) {
 			$query = preg_replace_callback(
@@ -499,6 +501,9 @@ final class Storage_Reconciliation_Test_DB {
 			++$this->releases;
 			$this->held = false;
 			return '1'; }
+		if ( preg_match( '/^SELECT source_metadata FROM \S+ WHERE id = (\d+)/', $query, $match ) ) {
+			return $this->versions[ (int) $match[1] ]['source_metadata'];
+		}
 		return null;
 	}
 	/**
@@ -1045,6 +1050,35 @@ $before           = array( $db->items, $db->versions );
 $report           = Free_Library_Media_Storage_Migration::reconcile_item( 1, false, false, true );
 sr_assert( is_array( $report ) && 1 === $report['failed'] && 0 === $report['migrated'] && 0 === $GLOBALS['sr_copies'] && 0 === $GLOBALS['sr_queues'] && 0 === $db->writes && array( $db->items, $db->versions ) === $before, 'false download acknowledgement cannot import, bind or queue' );
 sr_assert( 1 === count( $GLOBALS['sr_files'] ) && ! file_exists( $GLOBALS['sr_files'][0] ) && ! $db->held, 'false download cleans only its allocated temporary file and releases advisory lock' );
+sr_cleanup();
+
+// A move on the server is noted on the version, so that what was chosen in the file still holds.
+if ( true ) {
+	/** The fingerprint as far as a move changes it, and no table of contents to read. */
+	class Free_Library_Version_TOC_Service {
+		public function source_fingerprint( $version ) {
+			$version = (array) $version;
+			return hash( 'sha256', $version['source_type'] . '|' . $version['source_value'] );
+		}
+		public function readiness() {
+			return array( 'ready' => false );
+		}
+	}
+}
+if ( ! function_exists( 'wp_json_encode' ) ) {
+	function wp_json_encode( $value, $flags = 0 ) {
+		return json_encode( $value, $flags );
+	}
+}
+require_once __DIR__ . '/../free-library/includes/services/class-free-library-version-toc-rebind.php';
+$db = sr_reset();
+sr_source();
+$db->versions[10] = sr_version_row( 10 );
+$before           = ( new Free_Library_Version_TOC_Service() )->source_fingerprint( $db->versions[10] );
+$report           = Free_Library_Media_Storage_Migration::reconcile_item( 1, false );
+$noted            = json_decode( $db->versions[10]['source_metadata'], true );
+sr_assert( sr_ok( $report ) && array( $before ) === ( $noted['former_fingerprints']['was'] ?? null ), 'the moved version remembers its former fingerprint' );
+sr_assert( ( new Free_Library_Version_TOC_Service() )->source_fingerprint( $db->versions[10] ) === $noted['former_fingerprints']['now'] && array_key_exists( 'opaque', $noted ), 'for the present one, beside what it held' );
 sr_cleanup();
 
 $db        = sr_reset();

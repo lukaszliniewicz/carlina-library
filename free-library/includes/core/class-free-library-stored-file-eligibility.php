@@ -87,6 +87,9 @@ final class Free_Library_Stored_File_Eligibility {
 				'leaving' => 'going',
 			)[ $row['state'] ] ?? 'not_there';
 		}
+		if ( ! empty( $row['moving_to'] ) ) {
+			return 'moving';
+		}
 		if ( 'server' === $row['storage'] ) {
 			if ( is_multisite() && Free_Library_Local_Storage::is_protected_reference( (string) $row['file_key'] ) ) {
 				return 'shared_folder';
@@ -163,6 +166,26 @@ final class Free_Library_Stored_File_Eligibility {
 			'trash_kept'     => __( 'The file trash is still keeping it.', 'free-library' ),
 			'unknown'        => __( 'It is no longer in the list.', 'free-library' ),
 			'changed_since'  => __( 'It changed while you were choosing it.', 'free-library' ),
+			'moving'              => __( 'It is being moved.', 'free-library' ),
+			'move_media'          => __( 'It is in the Media Library, which WordPress looks after.', 'free-library' ),
+			'move_unused'         => __( 'Nothing uses it, so there is nothing to move it for.', 'free-library' ),
+			'move_other_use'      => __( 'Something other than the file of a version uses it, such as a cover, a subtitle or a course.', 'free-library' ),
+			'move_there'          => __( 'It is already there.', 'free-library' ),
+			'move_not_there'      => __( 'It is not where it was, so there is nothing to move.', 'free-library' ),
+			'move_missing'        => __( 'The file is no longer where it was.', 'free-library' ),
+			'move_unavailable'    => __( 'Its storage did not give the file. Try again when it answers.', 'free-library' ),
+			'move_changed'        => __( 'It changed while it was being moved. Try again.', 'free-library' ),
+			'move_not_whole'      => __( 'The copy did not match the file.', 'free-library' ),
+			'move_no_space'       => __( 'There is not enough free space on the disk.', 'free-library' ),
+			'move_too_large'      => __( 'The file is too large to encrypt with the memory this server allows.', 'free-library' ),
+			'move_unreadable'     => __( 'The encrypted file could not be decrypted with the memory and the key this server has.', 'free-library' ),
+			'move_type'           => __( 'The Library does not store files of this type.', 'free-library' ),
+			'move_storage_failed' => __( 'The copy could not be stored. Check the storage settings and the server’s error log.', 'free-library' ),
+			'move_interrupted'    => __( 'Storing the copy stopped unexpectedly each time. It may be too large for the time this server allows.', 'free-library' ),
+			'move_unknown'        => __( 'The database did not say whether the change was made. Look for stored files again to see where the file is.', 'free-library' ),
+			'move_private_drive'  => __( 'A private item cannot keep a plain file in Google Drive.', 'free-library' ),
+			'move_no_drive'       => __( 'Google Drive is not connected.', 'free-library' ),
+			'move_no_bucket'      => __( 'The bucket cannot be used. Check the storage settings.', 'free-library' ),
 		);
 		return $reasons[ $code ] ?? $code;
 	}

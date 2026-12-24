@@ -698,8 +698,10 @@ final class Free_Library_Sources_CLI {
 		}
 		if ( $stop ) {
 			WP_CLI::line( 'No run goes on.' );
+		} elseif ( 'copying' === $copying['state'] ) {
+			WP_CLI::line( 'The files are being copied in the background.' );
 		} else {
-			WP_CLI::line( 'copying' === $copying['state'] ? 'The files are being copied in the background.' : 'There is nothing to copy.' );
+			WP_CLI::line( $copying['reason'] ?? 'There is nothing to copy.' );
 		}
 	}
 

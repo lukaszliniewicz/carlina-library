@@ -39,7 +39,11 @@ copy_check( $copied === $w->copier()->copy( 1, 7, 2000.0 ), 'a file is copied in
 $after = $w->version( 1 );
 copy_check( 'local_file' === $after['source_type'] && 'protected-local://copy-1' === $after['source_value'], 'the version names the stored file' );
 copy_check( hash( 'sha256', 'local_file:protected-local://copy-1' ) === $after['source_hash'] && '1' === $after['provider_managed'] && '0' === $after['is_encrypted'], 'with its hash, encryption and ownership' );
-foreach ( array( 'id', 'item_id', 'original_filename', 'version_role', 'language_code', 'file_type', 'source_metadata', 'readiness_status' ) as $kept ) {
+$remembered = json_decode( (string) $after['source_metadata'], true );
+copy_check( array( $old ) === $remembered['former_fingerprints']['was'] && ( new Free_Library_Version_TOC_Service() )->source_fingerprint( $after ) === $remembered['former_fingerprints']['now'], 'the version remembers the fingerprint it had' );
+unset( $remembered['former_fingerprints'] );
+copy_check( (array) json_decode( (string) $before['source_metadata'], true ) === $remembered, 'and the rest of what it knew' );
+foreach ( array( 'id', 'item_id', 'original_filename', 'version_role', 'language_code', 'file_type', 'readiness_status' ) as $kept ) {
 	copy_check( $before[ $kept ] === $after[ $kept ], "{$kept} is kept" );
 }
 copy_check( $content === $w->files_kept->kept['protected-local://copy-1']['content'] && true === $w->files_kept->kept['protected-local://copy-1']['private'], 'the whole file is stored, for the Library alone' );
@@ -246,9 +250,27 @@ $w->files_kept->after_put = static function () use ( $w ): void {
 };
 copy_check( $copied === $w->copier()->copy( 1, 7, 2000.0 ) && 1 === count( $w->files_kept->kept ), 'a commit whose answer was lost keeps the file the version names' );
 
+// When the way back fails too, nobody knows what the database holds.
+$w = new Copy_World();
+$w->source();
+$w->file( 1 );
+$w->files_kept->after_put = static function () use ( $w ): void {
+	$w->db->fail          = 'UPDATE wp_free_library_item_versions';
+	$w->db->fail_rollback = true;
+};
+copy_check( 'failed' === $w->copier()->copy( 1, 7, 2000.0 )['state'] && 1 === count( $w->files_kept->kept ), 'a way back that failed keeps the stored file' );
+
 // Working files older than two days are swept.
+$w = new Copy_World();
+$w->source();
+$w->file( 1 );
+$w->copier()->copy( 1, 7, 2000.0 );
 touch( $w->base . '/copying/9-old.part', 1000 - Free_Library_Copy_Into_Library::STALE_SECONDS - 10 );
 touch( $w->base . '/copying/9-new.part', 1000 - 60 );
+$w->locked = true;
+$w->copier()->sweep();
+copy_check( 2 === count( $w->partials() ), 'one that is being copied is not swept' );
+$w->locked = false;
 $w->copier()->sweep();
 copy_check( array( '9-new.part' ) === $w->partials(), 'old working files are swept, newer ones stay' );
 

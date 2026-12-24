@@ -2,8 +2,11 @@
 /**
  * Keeping the tables of contents of a version whose identity changes while its content does not.
  *
- * A table of contents names what it was made from. A renamed file, or one that
- * was copied into the Library, is the same content under another name.
+ * A table of contents names what it was made from. A renamed file, one that was
+ * copied into the Library or one that was moved is the same content under
+ * another name. What was chosen in it elsewhere names it too, so the version
+ * remembers the names it had (`former_fingerprints` in its metadata), and an
+ * outline that was read out of the file is kept under the new name too.
  *
  * @package FreeLibrary
  */
@@ -20,7 +23,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Free_Library_Version_TOC_Rebind {
 	/**
-	 * Rebind only matching, content-verified TOC fingerprints in the caller's transaction.
+	 * Rebind only matching, content-verified TOC fingerprints in the caller's transaction,
+	 * and note the former fingerprint on the version. A caller that writes
+	 * `source_metadata` itself does so before this, never after.
 	 *
 	 * @param object              $version Raw locked version row as it is now.
 	 * @param array<string,mixed> $changes Columns as they will be.
@@ -34,7 +39,17 @@ final class Free_Library_Version_TOC_Rebind {
 				'reason'  => 'toc_unavailable',
 			);
 		}
-		$toc = new Free_Library_Version_TOC_Service();
+		$toc             = new Free_Library_Version_TOC_Service();
+		$old_fingerprint = $toc->source_fingerprint( $version );
+		$new_fingerprint = $toc->source_fingerprint( $changes + (array) $version );
+		if ( ! hash_equals( (string) $old_fingerprint, (string) $new_fingerprint ) ) {
+			// Whether there is a table of contents or not.
+			$remembered = self::remember( (int) $version->id, (string) $old_fingerprint, (string) $new_fingerprint );
+			if ( is_wp_error( $remembered ) ) {
+				return $remembered;
+			}
+			self::keep_outline( $toc, $version, $changes );
+		}
 		try {
 			$readiness = $toc->readiness();
 		} catch ( Throwable $error ) {
@@ -49,8 +64,6 @@ final class Free_Library_Version_TOC_Rebind {
 				'reason'  => 'toc_unavailable',
 			);
 		}
-		$old_fingerprint = $toc->source_fingerprint( $version );
-		$new_fingerprint = $toc->source_fingerprint( $changes + (array) $version );
 		if ( hash_equals( (string) $old_fingerprint, (string) $new_fingerprint ) ) {
 			return array(
 				'rebound' => false,
@@ -161,6 +174,69 @@ final class Free_Library_Version_TOC_Rebind {
 			'rebound' => true,
 			'scopes'  => $rebound,
 		);
+	}
+
+	/**
+	 * Copy the cached outline of a version to the name it will have. Should the
+	 * transaction be undone, the copy stands under a name no version has.
+	 *
+	 * @param object              $toc     Table of contents service.
+	 * @param object              $version Version as it was.
+	 * @param array<string,mixed> $changes Columns as they will be.
+	 */
+	private static function keep_outline( object $toc, object $version, array $changes ): void {
+		if ( ! method_exists( $toc, 'navigation_cache_key' ) || ! function_exists( 'add_option' ) ) {
+			return;
+		}
+		$outline = get_option( $toc->navigation_cache_key( $version ), null );
+		if ( null === $outline ) {
+			return;
+		}
+		// Adds only: what stands under the new name stays.
+		add_option( $toc->navigation_cache_key( (object) ( $changes + (array) $version ) ), $outline, '', false );
+	}
+
+	/**
+	 * Note on a version which fingerprints it had, newest last. The row is read
+	 * again under the lock, so that nothing just written to it is lost.
+	 *
+	 * @param int    $version_id Version.
+	 * @param string $old        Fingerprint it had.
+	 * @param string $current    Fingerprint it has now.
+	 * @return true|WP_Error
+	 */
+	private static function remember( int $version_id, string $old, string $current ) {
+		global $wpdb;
+		$table = $wpdb->prefix . 'free_library_item_versions';
+		try {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Locked read of the caller's transaction, on the canonical table.
+			$raw = $wpdb->get_var( $wpdb->prepare( "SELECT source_metadata FROM {$table} WHERE id = %d FOR UPDATE", $version_id ) );
+			if ( ! empty( $wpdb->last_error ) ) {
+				return self::failure( 'item_file_database_unavailable' );
+			}
+			$metadata = '' === (string) $raw ? new stdClass() : json_decode( (string) $raw );
+			// What cannot be read as fields, or holds something else under the name, is left alone.
+			if ( ! $metadata instanceof stdClass ) {
+				return true;
+			}
+			$entry = $metadata->former_fingerprints ?? null;
+			if ( null !== $entry && ! ( $entry instanceof stdClass && is_string( $entry->now ?? null ) && is_array( $entry->was ?? null ) ) ) {
+				return true;
+			}
+			$was   = null !== $entry && $entry->now === $old ? $entry->was : array();
+			$was[] = $old;
+			$was   = array_slice( array_values( array_unique( array_diff( array_filter( $was, 'is_string' ), array( $current ) ) ) ), -10 );
+
+			$metadata->former_fingerprints = (object) array(
+				'now' => $current,
+				'was' => $was,
+			);
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Part of the caller's transaction.
+			$written = $wpdb->update( $table, array( 'source_metadata' => wp_json_encode( $metadata, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) ), array( 'id' => $version_id ) );
+			return false === $written || ! empty( $wpdb->last_error ) ? self::failure( 'item_file_toc_rebind_failed' ) : true;
+		} catch ( Throwable $error ) {
+			return self::failure( 'item_file_database_unavailable' );
+		}
 	}
 
 	/**

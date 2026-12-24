@@ -41,6 +41,7 @@ class Google_Service_Drive_DriveFile {
 class WP_REST_Server {
 	const READABLE  = 'GET';
 	const CREATABLE = 'POST';
+	const DELETABLE = 'DELETE';
 }
 class WP_REST_Response {
 	public $headers = array();
@@ -126,8 +127,12 @@ final class Test_WPDB {
 		if ( 'SELECT CONNECTION_ID()' === $sql ) {
 			return (string) $this->connection;
 		}
-		$value = $this->pdo->query( $sql )->fetchColumn();
+		$value = $this->pdo->query( $this->translate( $sql ) )->fetchColumn();
 		return false === $value ? null : $value;
+	}
+	public function update( $table, $data, $where ) {
+		$pairs = fn( array $values ) => array_map( fn( $column, $value ) => "{$column} = " . $this->pdo->quote( (string) $value ), array_keys( $values ), $values );
+		return $this->query( "UPDATE {$table} SET " . implode( ', ', $pairs( $data ) ) . ' WHERE ' . implode( ' AND ', $pairs( $where ) ) );
 	}
 	public function esc_like( $text ) { return addcslashes( $text, '_%\\' ); }
 }
@@ -277,6 +282,7 @@ foreach ( array(
 	'core/class-free-library-stored-file-eligibility.php',
 	'core/class-free-library-stored-file-search.php',
 	'core/class-free-library-stored-files-deletion.php',
+	'core/class-free-library-stored-files-moving.php',
 	'services/class-free-library-stored-files.php',
 	'rest-api/class-free-library-rest-stored-files-controller.php',
 ) as $file ) {
@@ -385,9 +391,9 @@ function library(): Test_Drive {
 	$GLOBALS['cron']    = array();
 	$pdo                = $GLOBALS['wpdb']->pdo;
 	create_tables();
-	$pdo->exec( 'CREATE TABLE wp_free_library_items (id INTEGER PRIMARY KEY, title TEXT, description TEXT, thumbnail_path TEXT, og_image_path TEXT, extra_data TEXT)' );
+	$pdo->exec( 'CREATE TABLE wp_free_library_items (id INTEGER PRIMARY KEY, title TEXT, description TEXT, thumbnail_path TEXT, og_image_path TEXT, extra_data TEXT, visibility TEXT DEFAULT \'public\')' );
 	$pdo->exec( 'CREATE TABLE wp_free_library_authors (id INTEGER PRIMARY KEY, name TEXT, slug TEXT, photo_path TEXT, og_photo_path TEXT, photo_id TEXT)' );
-	$pdo->exec( 'CREATE TABLE wp_free_library_item_versions (id INTEGER PRIMARY KEY, item_id INTEGER, source_type TEXT, source_value TEXT, readiness_status TEXT, source_metadata TEXT)' );
+	$pdo->exec( 'CREATE TABLE wp_free_library_item_versions (id INTEGER PRIMARY KEY, item_id INTEGER, source_type TEXT, source_value TEXT, readiness_status TEXT, source_metadata TEXT, version_role TEXT DEFAULT \'main\', file_type TEXT DEFAULT \'pdf\', original_filename TEXT DEFAULT \'\', is_encrypted INTEGER DEFAULT 0, source_hash TEXT DEFAULT \'\', provider_managed INTEGER DEFAULT 0)' );
 	$pdo->exec( 'CREATE TABLE wp_free_library_lms_projection_revisions (id INTEGER PRIMARY KEY, lms_course_id INTEGER, lms_revision_id INTEGER, root_item_id INTEGER, projection_state TEXT, payload TEXT)' );
 	$pdo->exec( 'CREATE TABLE wp_free_library_lms_subtitle_revisions (id INTEGER PRIMARY KEY, item_id INTEGER, predecessor_version_id INTEGER, successor_version_id INTEGER, revision_key TEXT)' );
 

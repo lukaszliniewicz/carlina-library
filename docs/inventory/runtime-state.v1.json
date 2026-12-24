@@ -2073,6 +2073,32 @@
         }
       },
       {
+        "type": "action",
+        "hook": "free_library_stored_files_moving",
+        "target": null,
+        "callback": "Free_Library_Stored_Files_Moving::cron",
+        "priority": 10,
+        "accepted_args": 0,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-stored-files-moving.php",
+          "anchor": "Free_Library_Stored_Files_Moving::register_hooks"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "free_library_daily_gc",
+        "target": null,
+        "callback": "Free_Library_Stored_Files_Moving::daily",
+        "priority": 10,
+        "accepted_args": 0,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-stored-files-moving.php",
+          "anchor": "Free_Library_Stored_Files_Moving::register_hooks"
+        }
+      },
+      {
         "type": "filter",
         "hook": "iarf_site_text_groups",
         "target": null,
@@ -7120,6 +7146,28 @@
           }
         },
         {
+          "route_template": "/stored-files/move",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "move_files",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Stored_Files_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php",
+            "anchor": "Free_Library_REST_Stored_Files_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/stored-files/move",
+          "method": "WP_REST_Server::DELETABLE",
+          "callback": "stop_moving",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Stored_Files_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php",
+            "anchor": "Free_Library_REST_Stored_Files_Controller::register_routes"
+          }
+        },
+        {
           "route_template": "/stored-files/aside",
           "method": "WP_REST_Server::CREATABLE",
           "callback": "set_aside",
@@ -11786,6 +11834,16 @@
       "source": {
         "path": "free-library/includes/core/class-free-library-stored-files-deletion.php",
         "anchor": "Free_Library_Stored_Files_Deletion::register_hooks"
+      }
+    },
+    {
+      "name": "free_library_stored_files_moving",
+      "schedule": "single event while files that a person asked to move wait; asked for again by the daily cleanup, never started by it",
+      "handler": "Free_Library_Stored_Files_Moving::cron",
+      "runtime_hook_expression": "free_library_stored_files_moving",
+      "source": {
+        "path": "free-library/includes/core/class-free-library-stored-files-moving.php",
+        "anchor": "Free_Library_Stored_Files_Moving::register_hooks"
       }
     }
   ],

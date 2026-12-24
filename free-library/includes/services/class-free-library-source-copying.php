@@ -52,10 +52,14 @@ final class Free_Library_Source_Copying {
 		if ( null === $run ) {
 			return null;
 		}
-		$totals = $this->totals( $source_uuid );
-		$state  = null === $totals ? null : $this->state( $run );
-		if ( null === $state ) {
+		// The state first: numbers from before it could say that something is left of a run that has ended.
+		$state  = $this->state( $source_uuid, $run );
+		$totals = null === $state ? null : $this->totals( $source_uuid );
+		if ( null === $state || null === $totals ) {
 			return false;
+		}
+		if ( 'idle' === $state[0] ) {
+			return null;
 		}
 		// A run that ended has nothing to say once nothing is left.
 		if ( 'stopped' === $state[0] && 0 === $totals['files'] ) {
@@ -75,9 +79,9 @@ final class Free_Library_Source_Copying {
 	 * @return array<string,mixed>|null Null when it cannot be read.
 	 */
 	public function overview( string $source_uuid ): ?array {
-		$totals = $this->totals( $source_uuid );
 		$run    = $this->runs()->get( $source_uuid );
-		$state  = null === $run ? array( 'idle', null ) : $this->state( $run );
+		$state  = null === $run ? array( 'idle', null ) : $this->state( $source_uuid, $run );
+		$totals = $this->totals( $source_uuid );
 		$failed = array();
 		if ( null !== $run && null !== $totals ) {
 			$source = $this->store()->source( $source_uuid );
@@ -121,7 +125,7 @@ final class Free_Library_Source_Copying {
 	 */
 	public function start( string $source_uuid, int $actor ): string {
 		$run   = $this->runs()->get( $source_uuid );
-		$state = null === $run ? null : $this->state( $run );
+		$state = null === $run ? null : $this->state( $source_uuid, $run );
 		if ( 'copying' === ( $state[0] ?? null ) ) {
 			return 'ok';
 		}
@@ -185,12 +189,13 @@ final class Free_Library_Source_Copying {
 
 	/**
 	 * The state of a run on record, and why it ended early. A run that says it
-	 * goes on without a job to do it has stopped.
+	 * goes on without a job to do it has stopped, unless it has just ended.
 	 *
-	 * @param array<string,mixed> $run Record.
-	 * @return array{'copying'|'stopped',string|null}|null Null when the jobs cannot be read.
+	 * @param string              $source_uuid Source uuid.
+	 * @param array<string,mixed> $run         Record.
+	 * @return array{'copying'|'stopped'|'idle',string|null}|null Null when the jobs cannot be read.
 	 */
-	private function state( array $run ): ?array {
+	private function state( string $source_uuid, array $run ): ?array {
 		$reason = $run['reason'];
 		if ( 'copying' === $run['state'] ) {
 			$jobs = $this->job_store();
@@ -210,7 +215,12 @@ final class Free_Library_Source_Copying {
 			if ( null !== $pending['available_at'] ) {
 				return array( 'copying', null );
 			}
-			$reason = 'interrupted';
+			// The run may have ended since its record was read.
+			$now = $this->runs()->now( $source_uuid );
+			if ( null === $now ) {
+				return array( 'idle', null );
+			}
+			$reason = 'copying' === $now['state'] ? 'interrupted' : $now['reason'];
 		}
 		return array( 'stopped', null === $reason ? null : Free_Library_Copy_Into_Library::sentence( $reason ) );
 	}

@@ -291,3 +291,4 @@ decision changes.
 - [ADR-0198: Copying the files of a source into the Library](0198-copy-into-the-library.md): the version stays and its file changes place, the link stays as a copy, only items that somebody looks after, in slices and checked.
 - [ADR-0199: Deleting stored files for good](0199-deleting-stored-files.md): who may be deleted, the search of the database, the claim under a lock, Drive's bin, and what survives an interruption.
 - [ADR-0200: Files in a bucket](0200-files-in-a-bucket.md): private files of the Library at another address, one private bucket for a site, nothing overwritten, uploads through the server, no encryption of the Library's own.
+- [ADR-0201: Moving stored files](0201-moving-stored-files.md): copied, checked and switched for every version at once, only versions' files, nothing deleted, and chosen chapter starts keep working.

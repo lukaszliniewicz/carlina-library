@@ -293,7 +293,9 @@ final class Free_Library_File_Store {
 				return self::encryption_error();
 			}
 
-			require_once ABSPATH . 'wp-admin/includes/file.php';
+			if ( ! function_exists( 'wp_tempnam' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+			}
 			$temp_file = wp_tempnam( $file_name );
 			if ( '' === $temp_file ) {
 				return self::encryption_error();

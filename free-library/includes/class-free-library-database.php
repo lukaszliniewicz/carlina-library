@@ -906,6 +906,8 @@ class Free_Library_Database {
             is_aside TINYINT(1) NOT NULL DEFAULT 0,
             going_by BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
             going_at DATETIME DEFAULT NULL,
+            moving_to VARCHAR(20) NOT NULL DEFAULT '',
+            moving_by BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
             frozen TINYINT(1) NOT NULL DEFAULT 0,
             gone_at DATETIME DEFAULT NULL,
             reason VARCHAR(20) NOT NULL DEFAULT '',

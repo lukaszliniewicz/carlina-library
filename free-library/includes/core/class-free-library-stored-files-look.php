@@ -27,7 +27,7 @@ final class Free_Library_Stored_Files_Look {
 	// Seconds before a pass that failed is tried again.
 	const RETRY = 300;
 	// Folders the Library clears itself.
-	const WORKING = array( 'temp', 'reading-app-covers', 'imports', 'source-covers', 'copying' );
+	const WORKING = array( 'temp', 'reading-app-covers', 'imports', 'source-covers', 'copying', 'moving' );
 	// Roles that are a use; `trash` has a standing of its own.
 	const LIVE         = array( 'file', 'cover', 'photo', 'subtitle_archive', 'course', 'earlier_cover', 'other' );
 	const GUARDS       = array( 'index.php', 'index.html', 'web.config' );

@@ -67,10 +67,17 @@ final class Free_Library_Copy_Into_Library {
 		$folder = $this->folder( false );
 		$files  = null === $folder ? array() : glob( $folder . '*.part' );
 		foreach ( is_array( $files ) ? $files : array() as $file ) {
+			// A copy that goes on after a long while has not added to its file yet, but it holds the lock.
+			$release = $this->lock( (int) basename( $file ) );
+			if ( null === $release ) {
+				continue;
+			}
+			clearstatcache( true, $file );
 			$changed = filemtime( $file );
 			if ( false !== $changed && $changed < $this->now() - self::STALE_SECONDS ) {
 				wp_delete_file( $file );
 			}
+			$release();
 		}
 	}
 
