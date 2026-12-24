@@ -7418,7 +7418,6 @@
         "free-library/includes/core/class-free-library-source-scan-store.php",
         "free-library/includes/core/class-free-library-source-link-store.php",
         "free-library/includes/core/trait-free-library-source-store.php",
-        "free-library/includes/core/class-free-library-source-folder-store.php",
         "free-library/includes/core/class-free-library-source-scan-analysis-store.php",
         "free-library/includes/core/class-free-library-source-scan-spool-store.php",
         "free-library/includes/core/class-free-library-source-import-review-journal.php",
@@ -12660,33 +12659,6 @@
             "runtime_instantiation": "first_request_for_a_source_object_version_only"
           },
           "writer": "transport_free_source_link_store_only"
-        },
-        "protected_source_folders": {
-          "schema_version": 14,
-          "tables": [
-            "source_folders"
-          ],
-          "session_authority": "source_scan_sessions",
-          "posture": "require_only_transport_free_staged_tag_and_mount_fence_boundary",
-          "service": {
-            "path": "free-library/includes/core/class-free-library-source-folder-store.php",
-            "anchor": "Free_Library_Source_Folder_Store",
-            "implemented_operations": [
-              "stage",
-              "promote",
-              "should_list",
-              "mark_vanished"
-            ],
-            "schema_prerequisite": "verified_v14",
-            "transaction": "one_owned_transaction_per_mutation_with_exact_revision_cas",
-            "completion": "no_chain_no_release_with_post_commit_readback",
-            "tag_lifecycle": "staged_during_scan_promoted_only_from_a_completed_session",
-            "mount_fence": "unreliable_mounts_fence_themselves_and_every_ancestor_at_any_depth_set_on_stage_recomputed_on_promote",
-            "uncertain_rollback": "refuse_further_transactions_and_report_rollback_unconfirmed",
-            "runtime_instantiation": "none",
-            "transport_writers": []
-          },
-          "writer": "transport_free_source_folder_store_only"
         },
         "protected_object_analyses": {
           "schema_version": 14,

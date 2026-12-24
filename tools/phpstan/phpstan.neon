@@ -378,7 +378,6 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-source-proposal-store.php
 		- ../../free-library/includes/core/class-free-library-source-review-store.php
 		- ../../free-library/includes/core/class-free-library-source-work-payload.php
-		- ../../free-library/includes/core/class-free-library-source-folder-store.php
 		- ../../free-library/includes/core/class-free-library-source-scan-analysis-store.php
 		- ../../free-library/includes/core/class-free-library-source-configuration-handler-registry.php
 		- ../../free-library/includes/core/class-free-library-source-configuration-store.php

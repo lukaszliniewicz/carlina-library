@@ -339,7 +339,6 @@ REQUIRED_ENTRIES=(
 	'free-library/includes/core/class-free-library-source-review-store.php'
 	'free-library/includes/core/class-free-library-source-work-payload.php'
 	'free-library/includes/core/trait-free-library-source-store.php'
-	'free-library/includes/core/class-free-library-source-folder-store.php'
 	'free-library/includes/core/class-free-library-source-scan-analysis-store.php'
 	'free-library/includes/core/class-free-library-local-mount-source-analyzer.php'
 	'free-library/includes/core/class-free-library-local-mount-import-reader.php'
