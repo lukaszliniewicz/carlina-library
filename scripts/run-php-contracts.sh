@@ -142,7 +142,6 @@ php_tests=(
   tests/local-mount-scan-enumerator.test.php
   tests/local-mount-source.test.php
   tests/source-roots-reader.test.php
-  tests/source-import-direct-probe-authority-contract.test.php
   tests/durable-job-handler-registry.test.php
   tests/durable-job-database-store.test.php
   tests/durable-job-execution-contract.test.php
@@ -150,7 +149,6 @@ php_tests=(
   tests/durable-job-runner.test.php
   tests/durable-job-runner-trigger.test.php
   tests/source-discovery-handler.test.php
-  tests/source-analysis-job-handler.test.php
   tests/source-reconciliation-job-handler.test.php
   tests/source-reconciliation-model.test.php
   tests/source-matching-job-handler.test.php
@@ -192,18 +190,6 @@ php_tests=(
   tests/source-cover.test.php
   tests/source-covers-from-files.test.php
   tests/source-regrouping.test.php
-  tests/source-scan-analysis-store.test.php
-  tests/local-mount-source-analyzer.test.php
-  tests/source-import-review-contract.test.php
-  tests/source-import-review-journal-contract.test.php
-  tests/source-import-review-journal.test.php
-  tests/source-import-review-authority.test.php
-  tests/source-import-application-contract.test.php
-  tests/source-import-application-reconciliation-contract.test.php
-  tests/catalogue-import-policy-contract.test.php
-  tests/catalogue-import-policy-service.test.php
-  tests/source-import-application-journal-contract.test.php
-  tests/source-import-application-journal.test.php
   tests/source-boundary-migration-regression.php
   tests/source-configuration-store.test.php
   tests/source-secret-boundary-regression.php

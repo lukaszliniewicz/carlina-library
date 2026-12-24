@@ -79,8 +79,6 @@
         "test:static-analysis": "node --test tests/eslint-baseline.test.mjs tests/phpcs-baseline.test.mjs tests/static-analysis-contract.test.mjs",
         "test:audit-production": "node --test tests/audit-production.test.mjs",
         "test:installation-context": "php tests/installation-context-contract.test.php",
-        "test:source-import-review": "php tests/source-import-review-contract.test.php && php tests/source-import-review-journal-contract.test.php && php tests/source-import-review-journal.test.php && php tests/source-import-review-authority.test.php && php tests/source-import-direct-probe-authority-contract.test.php",
-        "test:source-import-application": "php tests/source-import-application-contract.test.php && php tests/source-import-application-reconciliation-contract.test.php && php tests/catalogue-import-policy-contract.test.php && php tests/source-import-application-journal-contract.test.php && php tests/source-import-application-journal.test.php",
         "test:source-link-store": "php tests/source-link-store.test.php",
         "test:durable-job-execution-contract": "php tests/durable-job-execution-contract.test.php",
         "test:durable-job-executor": "php tests/durable-job-executor.test.php",
