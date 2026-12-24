@@ -9,7 +9,7 @@ const NewTab = () => <span className="sr-only"> {__('(opens in a new tab)', 'fre
 function Use({ use }: { use: FileUse }) {
     const title = use.title || ownerLabel(use.owner);
     const role = roleLabel(use.role);
-    const address = use.url ?? use.edit_url;
+    const address = use.url || use.edit_url;
     return (
         <li className="m-0">
             {address ? (

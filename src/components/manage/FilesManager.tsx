@@ -176,18 +176,25 @@ export default function FilesManager() {
     useEffect(() => {
         if (!looking) return undefined;
         let busy = false;
+        let live = true;
         const timer = window.setInterval(() => {
             if (busy || document.visibilityState !== 'visible') return;
             busy = true;
             // A look goes on without this page, so a question that failed is asked again.
             client
                 .summary()
-                .then(setSummary, () => undefined)
+                .then(
+                    (answer) => live && setSummary(answer),
+                    () => undefined,
+                )
                 .finally(() => {
                     busy = false;
                 });
         }, REFRESH_MS);
-        return () => window.clearInterval(timer);
+        return () => {
+            live = false;
+            window.clearInterval(timer);
+        };
     }, [client, looking]);
 
     const go = useCallback(

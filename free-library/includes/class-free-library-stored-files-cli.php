@@ -40,7 +40,12 @@ final class Free_Library_Stored_Files_CLI {
 		}
 		$look = new Free_Library_Stored_Files_Look();
 		if ( isset( $assoc_args['start'] ) || null === Free_Library_Stored_Files_Look::state() ) {
-			$look->request();
+			try {
+				$look->request();
+			} catch ( RuntimeException $error ) {
+				WP_CLI::error( $error->getMessage() );
+				return;
+			}
 		}
 		for ( $waited = 0; $waited < self::WAITS; ) {
 			$outcome = $look->pass();

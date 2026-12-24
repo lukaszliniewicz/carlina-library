@@ -74,6 +74,7 @@ final class Test_WPDB {
 		);
 	}
 	private function translate( string $sql ): string {
+		$sql = 'START TRANSACTION' === $sql ? 'BEGIN' : $sql;
 		$sql = preg_replace_callback(
 			'/ ON DUPLICATE KEY UPDATE (.+)$/sD',
 			static fn( $found ) => ' ON CONFLICT DO UPDATE SET ' . preg_replace( '/VALUES\((\w+)\)/', 'excluded.$1', $found[1] ),
@@ -126,6 +127,8 @@ final class Test_Drive {
 	public $page_size = 2;
 	public $listed    = array();
 	public $asked     = array();
+	/** Folders of the Library that are gone, or in the bin when true. */
+	public $away      = array();
 
 	public function is_authorized() { return $this->connected; }
 	public function list_folder_contents( array $folders, string $page_token = '' ) {
@@ -146,7 +149,13 @@ final class Test_Drive {
 		);
 	}
 	public function get_file_details( $id, $fields, &$not_found = null ) {
-		unset( $fields );
+		if ( 'id,trashed' === $fields ) {
+			$not_found = ! $this->fail && false === ( $this->away[ $id ] ?? null );
+			return $this->fail || $not_found ? new WP_Error( 'get_details_failed' ) : new class( isset( $this->away[ $id ] ) ) {
+				public function __construct( private bool $trashed ) {}
+				public function getTrashed() { return $this->trashed; }
+			};
+		}
 		$this->asked[] = $id;
 		$not_found     = ! $this->fail && ! isset( $this->files[ $id ] );
 		if ( $this->fail || $not_found ) {
@@ -167,7 +176,14 @@ final class Test_Drive {
 function __( $text ) { return $text; }
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
 function get_option( $name, $fallback = false ) { return $GLOBALS['options'][ $name ] ?? $fallback; }
-function update_option( $name, $value ) { $GLOBALS['options'][ $name ] = $value; return true; }
+function update_option( $name, $value ) {
+	if ( $GLOBALS['stuck'] ?? false ) {
+		return false;
+	}
+	$changed                     = ( $GLOBALS['options'][ $name ] ?? null ) !== $value;
+	$GLOBALS['options'][ $name ] = $value;
+	return $changed;
+}
 function wp_cache_delete() { return true; }
 function add_action() {}
 function add_filter() {}
@@ -641,7 +657,35 @@ if ( ! function_exists( 'posix_geteuid' ) || 0 !== posix_geteuid() ) {
 	same( 'unused present', stands( 'kept.pdf' ), 'Its files keep what the last look said.' );
 	same( 'used present', stands( 'book.pdf' ), 'And nothing on the server is called missing.' );
 	public_file( 'items/1_book/book.pdf', 100 );
+
+	$media = $GLOBALS['dir'] . '/wp/uploads/2026';
+	chmod( $media, 0 );
+	look( $drive );
+	chmod( $media, 0700 );
+	same( 'used present', stands( 'portrait.jpg' ), 'An attachment in a folder that may not be opened is not called missing.' );
+	rename( $media, $media . '-away' );
+	look( $drive );
+	rename( $media . '-away', $media );
+	same( 'used missing', stands( 'portrait.jpg' ), 'One whose folder is gone is.' );
+	look( $drive );
 }
+
+foreach ( array( 'gone' => false, 'in the bin' => true ) as $how => $binned ) {
+	$left        = $drive->files;
+	$drive->away = array( ROOT_FOLDER => $binned );
+	$drive->files = array_filter( $drive->files, static fn( array $file ) => ! in_array( $file['parent'], array( ROOT_FOLDER, SUB_FOLDER ), true ) );
+	look( $drive );
+	same( array( 'google_drive drive_folder' ), problems(), "A Drive folder that is {$how} is a problem." );
+	same( 'unused present', stands( 'native' ), 'Not an empty one: its files are kept.' );
+	$drive->away  = array();
+	$drive->files = $left;
+	look( $drive );
+}
+$GLOBALS['options']['free_library_google_drive_folder_id'] = '';
+look( $drive );
+same( array( 'google_drive drive_folder' ), problems(), 'So is one that is not set any more.' );
+same( 'unused present', stands( 'native' ), 'Its files are kept too.' );
+$GLOBALS['options']['free_library_google_drive_folder_id'] = ROOT_FOLDER;
 
 $drive->connected = false;
 $before           = select( "SELECT COUNT(*) AS files FROM wp_free_library_stored_files WHERE storage = 'google_drive'" );
@@ -679,6 +723,28 @@ same( 'busy', ( new Free_Library_Stored_Files_Look( $drive ) )->pass(), 'Two pas
 $GLOBALS['wpdb']->locked = false;
 same( 'done', ( new Free_Library_Stored_Files_Look( $drive ) )->pass(), 'The interrupted look is finished.' );
 
+( new Free_Library_Stored_Files_Look( $drive ) )->request();
+$GLOBALS['wpdb']->pdo->exec( "UPDATE wp_free_library_item_versions SET readiness_status = 'trashed' WHERE id = 10" );
+$GLOBALS['wpdb']->fault = 'SET standing = CASE';
+same( 'failed', ( new Free_Library_Stored_Files_Look( $drive ) )->pass(), 'The last step fails.' );
+$GLOBALS['wpdb']->fault = '';
+same( 2, count( records()['server free-library/items/1_book/book.pdf']['uses'] ), 'The last step is undone as a whole: the earlier use is still there beside the new one.' );
+same( 'used present', stands( 'book.pdf' ), 'And the standing with it.' );
+same( 'done', ( new Free_Library_Stored_Files_Look( $drive ) )->pass(), 'The next pass ends the look.' );
+same( 'trash present', stands( 'book.pdf' ), 'Then both change.' );
+
+$GLOBALS['stuck'] = true;
+$refused          = false;
+try {
+	( new Free_Library_Stored_Files_Look( $drive ) )->request();
+} catch ( RuntimeException $error ) {
+	$refused = true;
+}
+check( $refused, 'A look that could not be stored is not said to have started.' );
+Free_Library_Stored_Files_Look::daily();
+$GLOBALS['stuck'] = false;
+same( 'done', Free_Library_Stored_Files_Look::state()['phase'], 'And the daily cleanup goes on without it.' );
+
 for ( $id = 100; $id < 250; $id++ ) {
 	version( $id, 1, 'google_drive', 'elsewhere' . str_pad( (string) $id, 15, '0' ) );
 }
@@ -688,10 +754,29 @@ same( 'more', ( new Free_Library_Stored_Files_Look( $drive ) )->pass(), 'Too man
 same( Free_Library_Stored_Files_Look::QUESTIONS, count( $drive->asked ), 'A hundred questions a pass.' );
 same( 'done', ( new Free_Library_Stored_Files_Look( $drive ) )->pass(), 'The next one finishes.' );
 same( 153, count( $drive->asked ), 'Each is asked once.' );
+( new Free_Library_Stored_Files_Look( $drive ) )->request();
+while ( 'check' !== Free_Library_Stored_Files_Look::state()['phase'] ) {
+	( new Free_Library_Stored_Files_Look( $drive ) )->pass( 0 );
+}
+$drive->asked = array();
+while ( ! $drive->asked ) {
+	( new Free_Library_Stored_Files_Look( $drive ) )->pass( 0 );
+}
+same( 1, count( $drive->asked ), 'A pass whose time is up asks no further question.' );
+
+$drive = library();
+$drive->files[ drive_id( 'encoded' ) ] = array( 'name' => 'encoded' ) + $drive->files[ drive_id( 'native' ) ];
+$drive->files[ drive_id( 'plainly' ) ] = array( 'name' => 'plainly' ) + $drive->files[ drive_id( 'native' ) ];
+row( 'items', array( 'id' => 4, 'title' => 'Links', 'description' => '<a href="https://drive.google.com/uc?export=view&amp;id=' . drive_id( 'encoded' ) . '">one</a> https://drive.google.com/uc?export=view&id=' . drive_id( 'plainly' ) ) );
+look( $drive );
+same( array( 'used present', 'used present' ), array( stands( 'encoded' ), stands( 'plainly' ) ), 'An address counts with its ampersand as HTML writes it, and without.' );
 
 $GLOBALS['multisite'] = true;
 $drive                = library();
+private_file( 'items/9_theirs/theirs.pdf' );
+row( 'items', array( 'id' => 5, 'title' => 'Curious', 'description' => 'protected-local://items/9_theirs/theirs.pdf' ) );
 look( $drive );
+same( 'no record', stands( 'theirs.pdf' ), 'Nor does a text on one site say what lies in it.' );
 same( 'used present', stands( 'secret.pdf' ), 'On a network a protected file in use is still checked.' );
 same( 'no record', stands( 'list.zip' ), 'The protected folder, which other sites share, is not searched.' );
 $GLOBALS['multisite'] = false;
@@ -748,6 +833,7 @@ $found = $get( array( 'q' => 'RIVERS' ) )->data;
 check( in_array( 'cover.jpg', array_column( $found['rows'], 'name' ), true ) && ! in_array( 'secret.pdf', array_column( $found['rows'], 'name' ), true ), 'A search finds the files of an item by its title.' );
 same( 1, $get( array( 'q' => 'in text' ) )->data['total'], 'By name.' );
 same( 0, $get( array( 'q' => '100%' ) )->data['total'], 'A percent sign is only itself.' );
+same( 200, $get( array( 'q' => str_repeat( '文', 100 ) ) )->status, 'A search has a hundred characters in any script.' );
 
 $og = $get( array( 'q' => 'og.webp' ) )->data['rows'][0];
 same( array( 'items/1_book', null, 'public', 'present', 'used', 2 ), array( $og['folder'], $og['drive_url'], $og['visibility'], $og['state'], $og['standing'], $og['uses_total'] ), 'The row of a file.' );
@@ -780,6 +866,7 @@ foreach ( array(
 	array( 'page' => '1.5' ),
 	array( 'per_page' => 101 ),
 	array( 'q' => array( 'x' ) ),
+	array( 'q' => str_repeat( 'x', 101 ) ),
 ) as $params ) {
 	same( 400, $get( $params )->get_error_data()['status'], 'Refused: ' . json_encode( $params ) );
 }

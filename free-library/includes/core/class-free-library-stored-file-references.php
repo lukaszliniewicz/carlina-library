@@ -157,6 +157,8 @@ final class Free_Library_Stored_File_References {
 	 */
 	private function read_within( string $text, array $path ): bool {
 		$before = count( $this->found );
+		// In HTML the address of a Drive file has &amp; between its parameters.
+		$text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		if ( preg_match_all( '~protected-local://[^\s"\'<>)\\\\]+~', $text, $matches ) ) {
 			foreach ( $matches[0] as $reference ) {
 				$this->add_server( rtrim( $reference, '.,;:' ), $path );

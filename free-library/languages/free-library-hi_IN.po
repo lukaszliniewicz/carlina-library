@@ -20059,3 +20059,7 @@ msgstr ""
 #: src/components/manage/FilesManager.tsx:369
 msgid "Nothing here matches."
 msgstr ""
+
+#: free-library/includes/services/class-free-library-stored-files.php:327
+msgid "A folder where the Library keeps files in Google Drive is not set, was not found or is in the bin. Its files are shown as they were before."
+msgstr ""

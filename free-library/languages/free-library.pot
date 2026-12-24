@@ -118,17 +118,17 @@ msgstr ""
 msgid "Google Drive authorization changed during refresh. Please retry."
 msgstr ""
 
-#: free-library/includes/class-free-library-google-drive-api.php:189
 #: free-library/includes/class-free-library-google-drive-api.php:198
+#: free-library/includes/class-free-library-google-drive-api.php:207
 msgid "The download destination could not be opened."
 msgstr ""
 
-#: free-library/includes/class-free-library-google-drive-api.php:193
-#: free-library/includes/class-free-library-google-drive-api.php:207
-#: free-library/includes/class-free-library-google-drive-api.php:213
+#: free-library/includes/class-free-library-google-drive-api.php:202
 #: free-library/includes/class-free-library-google-drive-api.php:216
-#: free-library/includes/class-free-library-google-drive-api.php:220
+#: free-library/includes/class-free-library-google-drive-api.php:222
 #: free-library/includes/class-free-library-google-drive-api.php:225
+#: free-library/includes/class-free-library-google-drive-api.php:229
+#: free-library/includes/class-free-library-google-drive-api.php:234
 #: free-library/includes/services/class-free-library-media-storage-migration.php:400
 msgid "The file could not be downloaded."
 msgstr ""
@@ -611,7 +611,7 @@ msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:382
 #: src/components/manage/FilesManager.tsx:58
-#: src/components/manage/FilesManager.tsx:320
+#: src/components/manage/FilesManager.tsx:327
 msgid "Place"
 msgstr ""
 
@@ -3073,7 +3073,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:390
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:754
-#: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:219
+#: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:223
 msgid "The request is incomplete or a value in it is not valid. Check what you typed."
 msgstr ""
 
@@ -3266,7 +3266,7 @@ msgstr ""
 msgid "You do not have permission to see the stored files."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:224
+#: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:228
 msgid "The list of stored files could not be read just now. Try again in a moment; if it goes on, check the server’s error log."
 msgstr ""
 
@@ -6448,6 +6448,10 @@ msgid "Google Drive did not answer. Its files are shown as they were before."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-stored-files.php:327
+msgid "A folder where the Library keeps files in Google Drive is not set, was not found or is in the bin. Its files are shown as they were before."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-stored-files.php:328
 msgid "Google Drive is not connected, so the files kept there could not be checked."
 msgstr ""
 
@@ -7146,7 +7150,7 @@ msgstr ""
 #: src/components/ItemForm.tsx:753
 #: src/components/ItemView.tsx:209
 #: src/components/manage/AuthorManager.tsx:244
-#: src/components/manage/FilesManager.tsx:230
+#: src/components/manage/FilesManager.tsx:237
 #: src/components/manage/sources/ChooseFolder.tsx:241
 #: src/components/manage/sources/LinkedFiles.tsx:252
 #: src/components/manage/sources/RemoveSource.tsx:298
@@ -7390,7 +7394,7 @@ msgstr ""
 
 #: src/components/Browse.tsx:585
 #: src/components/item-view/ItemNotFound.tsx:57
-#: src/components/manage/FilesManager.tsx:311
+#: src/components/manage/FilesManager.tsx:318
 #: src/components/manage/sources/ReviewList.tsx:393
 #: src/components/modals/ArticleSearchModal.tsx:98
 #: src/components/modals/BookSearchModal.tsx:165
@@ -8340,7 +8344,7 @@ msgstr ""
 #: src/components/form/FileFormats.tsx:223
 #: src/components/Manage.tsx:59
 #: src/components/manage/FilesManager.tsx:59
-#: src/components/manage/FilesManager.tsx:241
+#: src/components/manage/FilesManager.tsx:248
 msgid "Files"
 msgstr ""
 
@@ -10955,25 +10959,25 @@ msgid_plural "%s more files are read from sources. They stay there and are not l
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/FilesManager.tsx:234
-#: src/components/manage/FilesManager.tsx:356
+#: src/components/manage/FilesManager.tsx:241
+#: src/components/manage/FilesManager.tsx:363
 #: src/components/manage/sources/LinkedFiles.tsx:256
 msgid "Loading files…"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:243
+#: src/components/manage/FilesManager.tsx:250
 msgid "Every file that the Library keeps on this server, in Google Drive or in the media library, and what uses it. Nothing is changed or deleted here."
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:256
+#: src/components/manage/FilesManager.tsx:263
 msgid "Look through the files"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:257
+#: src/components/manage/FilesManager.tsx:264
 msgid "Look again"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:278
+#: src/components/manage/FilesManager.tsx:285
 #: src/components/manage/sources/ReviewList.tsx:352
 #: src/components/my-library/SavedBooksTab.tsx:159
 #: src/components/my-library/SubFilterNav.tsx:27
@@ -10982,23 +10986,23 @@ msgstr ""
 msgid "Show"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:304
+#: src/components/manage/FilesManager.tsx:311
 msgid "Search files and titles"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:305
+#: src/components/manage/FilesManager.tsx:312
 msgid "File or title"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:326
+#: src/components/manage/FilesManager.tsx:333
 msgid "Every place"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:337
+#: src/components/manage/FilesManager.tsx:344
 msgid "Order"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:369
+#: src/components/manage/FilesManager.tsx:376
 msgid "Nothing here matches."
 msgstr ""
 

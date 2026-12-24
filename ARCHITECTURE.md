@@ -280,8 +280,8 @@ export the key for backup; it cannot be replaced.
 Administrators see every stored file in Library Management's Files tab: where it is, its size,
 who may see it and what uses it (ADR-0197). A background look finds them, every day and on
 request. It walks the storages, reads the catalogue for whatever names a file, and says what is
-used, not used, missing or in the trash. It changes no file, and a storage that cannot be read
-changes nothing in the list.
+used, not used, missing or in the trash. It changes no file, and the files of a storage that cannot
+be read stay in the list as they were last seen.
 
 **Direction** (ADR-0197): one interface with server and Drive storage behind it and no change in
 behaviour; copying the files of a source into the Library; deleting for good, by a person; then

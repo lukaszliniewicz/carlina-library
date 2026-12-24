@@ -160,6 +160,28 @@ final class Free_Library_Stored_Files_Table {
 		}
 	}
 
+	/**
+	 * Make several changes that others see at once, or none of them.
+	 *
+	 * @param callable():void $changes Changes.
+	 * @throws Throwable What the changes threw, after they were undone.
+	 */
+	public static function together( callable $changes ): void {
+		global $wpdb;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A transaction is never cached.
+		$wpdb->query( 'START TRANSACTION' );
+		try {
+			$changes();
+			if ( false === $wpdb->query( 'COMMIT' ) ) {
+				throw new RuntimeException( 'The database could not be written.' );
+			}
+		} catch ( Throwable $error ) {
+			$wpdb->query( 'ROLLBACK' );
+			throw $error;
+		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+	}
+
 	/** Whether the last statement left an error behind. */
 	private static function failed(): bool {
 		global $wpdb;

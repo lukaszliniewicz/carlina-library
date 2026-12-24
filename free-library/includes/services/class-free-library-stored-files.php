@@ -199,7 +199,7 @@ final class Free_Library_Stored_Files {
 				'name'        => '' === (string) $row['name'] ? (string) $row['file_key'] : (string) $row['name'],
 				'place'       => self::place( $row ),
 				'folder'      => '' === (string) $row['folder'] ? null : (string) $row['folder'],
-				'drive_url'   => 'google_drive' === $row['storage'] ? 'https://drive.google.com/file/d/' . rawurlencode( (string) $row['file_key'] ) . '/view' : null,
+				'drive_url'   => 'google_drive' === $row['storage'] ? Free_Library_Google_Drive_API::page_address( (string) $row['file_key'] ) : null,
 				'size'        => null === $row['size_bytes'] ? null : (int) $row['size_bytes'],
 				'modified_at' => self::iso( $row['modified_at'] ),
 				'visibility'  => '' === (string) $row['visibility'] ? null : (string) $row['visibility'],
@@ -324,6 +324,7 @@ final class Free_Library_Stored_Files {
 			'root_unavailable'    => __( 'A folder where the Library keeps files on the server is missing or cannot be used. Its files are shown as they were before.', 'free-library' ),
 			'name'                => __( 'A file on the server was left out, because its name is not valid text.', 'free-library' ),
 			'drive_failed'        => __( 'Google Drive did not answer. Its files are shown as they were before.', 'free-library' ),
+			'drive_folder'        => __( 'A folder where the Library keeps files in Google Drive is not set, was not found or is in the bin. Its files are shown as they were before.', 'free-library' ),
 			'drive_not_connected' => __( 'Google Drive is not connected, so the files kept there could not be checked.', 'free-library' ),
 		);
 		return $reasons[ $code ] ?? $code;
