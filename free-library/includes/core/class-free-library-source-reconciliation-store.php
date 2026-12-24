@@ -378,6 +378,68 @@ final class Free_Library_Source_Reconciliation_Store {
 	}
 
 	/**
+	 * One page of the versions whose source was removed, by item title, and their number.
+	 *
+	 * @param int $page     Page, from 1.
+	 * @param int $per_page Most versions.
+	 * @return array<string,mixed> With `total` and `rows`: link_uuid (the link the version had), version_id, item_id and file.
+	 */
+	public function unlinked_page( int $page, int $per_page ): array {
+		if ( $page < 1 || $page > 1000000 || $per_page < 1 || $per_page > self::MAX_LIST_SIZE ) {
+			return self::failure( 'invalid_request' );
+		}
+		$failure = $this->schema_ready();
+		if ( null !== $failure ) {
+			return $failure;
+		}
+		$count = $this->row( 'SELECT COUNT(*) AS total ' . $this->unlinked_from(), array() );
+		$rows  = $this->rows( 'SELECT v.id, v.item_id, v.source_value, v.original_filename ' . $this->unlinked_from() . ' ORDER BY i.title ASC, v.id ASC LIMIT %d OFFSET %d', array( $per_page, ( $page - 1 ) * $per_page ) );
+		$total = is_array( $count ) ? self::count_int( $count['total'] ?? null ) : null;
+		if ( null === $total || null === $rows ) {
+			return self::failure( 'transient_failure', 'unavailable' );
+		}
+		return self::success(
+			array(
+				'total' => $total,
+				'rows'  => array_map(
+					static function ( array $row ): array {
+						return array(
+							'link_uuid'  => (string) $row['source_value'],
+							'version_id' => (int) $row['id'],
+							'item_id'    => (int) $row['item_id'],
+							'file'       => (string) $row['original_filename'],
+						);
+					},
+					$rows
+				),
+			)
+		);
+	}
+
+	/**
+	 * How many items have a file whose source was removed.
+	 *
+	 * @return array<string,mixed> With `items`.
+	 */
+	public function unlinked_items(): array {
+		$failure = $this->schema_ready();
+		if ( null !== $failure ) {
+			return $failure;
+		}
+		$row   = $this->row( 'SELECT COUNT(DISTINCT v.item_id) AS items ' . $this->unlinked_from(), array() );
+		$items = is_array( $row ) ? self::count_int( $row['items'] ?? null ) : null;
+		return null === $items ? self::failure( 'transient_failure', 'unavailable' ) : self::success( array( 'items' => $items ) );
+	}
+
+	/**
+	 * The versions that read a file in a source and have no link, with their items.
+	 * Files in the trash or on their way out do not count, nor do staged ones, which have no item.
+	 */
+	private function unlinked_from(): string {
+		return "FROM {$this->table_prefix}item_versions v INNER JOIN {$this->table_prefix}items i ON i.id = v.item_id WHERE v.source_type = 'source_object' AND v.readiness_status NOT IN ( 'trashed', 'pending_delete' ) AND NOT EXISTS (SELECT 1 FROM {$this->table_prefix}source_links l WHERE l.item_version_id = v.id)";
+	}
+
+	/**
 	 * Some links with their item and file. A link that is no more is left out.
 	 *
 	 * @param array<array-key,mixed> $link_uuids At most MAX_LIST_SIZE link uuids.

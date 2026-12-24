@@ -35,6 +35,9 @@ function wp_set_current_user( int $user ): void {
 function get_userdata( int $user ): object|false {
 	return 99 === $user ? false : (object) array( 'ID' => $user );
 }
+function get_option( string $name, mixed $fallback = false ): mixed {
+	return 'free_library_source_boundary_schema' === $name ? array( 'ready' ) : $fallback;
+}
 function current_time( string $type ): string {
 	return '2026-03-04 05:06:07';
 }
@@ -62,6 +65,7 @@ require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-li
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-source-apply-job-handler.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-local-storage.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-item-pdf-cover-service.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-source-reconciliation-store.php';
 require_once __DIR__ . '/fixtures/source-store-fake-wpdb.php';
 require_once __DIR__ . '/fixtures/source-proposal-world.php';
 require_once __DIR__ . '/fixtures/source-review-world.php';
@@ -634,6 +638,82 @@ $id = $world->accept( 'Tale', 'attach', 50 );
 $world->db->exec( 'DELETE FROM wp_free_library_items' );
 $world->run( $id );
 proposal_store_same( 'refused', $world->reservation( $id )['progress']['reason'], 'an item that is gone takes no files' );
+
+// A file of an item whose source was removed takes its old place again.
+const OLD_LINK = '00000000-0000-4000-8000-0000000000';
+$removed       = static function ( array $versions ): Draft_World {
+	$world = new Draft_World();
+	$world->db->exec( "INSERT INTO wp_free_library_items (id, title, status, language_code, content_revision) VALUES (50, 'Held', 'publish', 'de', 4)" );
+	foreach ( $versions as $id => list( $type, $name, $role, $state ) ) {
+		$old = OLD_LINK . sprintf( '%02d', $id );
+		$world->db->exec( "INSERT INTO wp_free_library_item_versions (id, item_id, file_type, source_type, source_value, source_hash, original_filename, version_role, is_primary, readiness_status) VALUES ({$id}, 50, '{$type}', 'source_object', '{$old}', 'hash {$id}', '{$name}', '{$role}', 0, '{$state}')" );
+	}
+	return $world;
+};
+$cells         = static function ( Draft_World $world, int $id ): array {
+	return array_values( $world->db->db->querySingle( "SELECT source_value, source_hash, original_filename, is_primary, variant_label FROM wp_free_library_item_versions WHERE id = {$id}", true ) );
+};
+$attach        = static function ( Draft_World $world, array $files ): int {
+	foreach ( $files as $index => $file ) {
+		$world->file( $index + 1, "books/{$file}", 'Tale' );
+	}
+	$world->review->scan();
+	return $world->accept( 'Tale', 'attach', 50 );
+};
+
+$world = $removed(
+	array(
+		5 => array( 'EPUB', 'other.epub', 'main', 'ready' ),
+		6 => array( 'epub', 'a.epub', 'main', 'ready' ),
+		7 => array( 'pdf', 'a.pdf', 'translated_document', 'ready' ),
+		8 => array( 'pdf', 'a.pdf', 'main', 'trashed' ),
+	)
+);
+$id    = $attach( $world, array( 'a.epub', 'a.pdf' ) );
+for ( $after = 0; ; $after++ ) {
+	$world->db->fail_after = $after;
+	$outcome               = $world->run( $id );
+	$world->db->fail_after = -1;
+	if ( 'done' === $outcome['state'] ) {
+		break;
+	}
+	proposal_store_same( array( 4, 0, 'hash 6' ), array( $world->written()[1], $world->written()[2], $cells( $world, 6 )[1] ), "a failure after write {$after} leaves the item as it was" );
+	$world->db->exec( "UPDATE wp_free_library_source_apply_reservations SET progress = json_remove(progress, '$.attempts')" );
+}
+$held = $world->reservation( $id );
+$link = $world->column( 'SELECT link_uuid FROM wp_free_library_source_links WHERE item_version_id = 6' )[0];
+proposal_store_same( array( $link, hash( 'sha256', 'source_object:' . $link ), 'a.epub', 0, null ), $cells( $world, 6 ), 'the version of the same name and format gets the new link, and keeps its place' );
+proposal_store_same( array( 6 ), array_column( $held['progress']['taken'], 'id' ), 'the record says which was taken over' );
+proposal_store_same( array( 1, 5, 2 ), array( count( $held['progress']['version_ids'] ), $world->written()[1], $world->written()[2] ), 'a format whose old versions are trashed or not main is added' );
+
+$lost = new Free_Library_Source_Reconciliation_Store(
+	$world->db,
+	'wp_',
+	static fn(): array => array( 'verified' => true, 'phase' => 'verify', 'schema_version' => 14, 'target_schema_version' => 14, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 14, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() )
+);
+$page = $lost->unlinked_page( 1, 10 );
+proposal_store_same( array( 2, array( 5, 7 ), OLD_LINK . '05', 'other.epub' ), array( $page['total'], array_column( $page['rows'], 'version_id' ), $page['rows'][0]['link_uuid'], $page['rows'][0]['file'] ), 'versions without a link are listed, but none in the trash' );
+proposal_store_same( array( 1, array( 7 ) ), array( $lost->unlinked_items()['items'], array_column( $lost->unlinked_page( 2, 1 )['rows'], 'version_id' ) ), 'items are counted once, and the list has pages' );
+
+$world->take_back( 'Tale' );
+$world->db->fail_write = 'SET source_value';
+proposal_store_same( 'retry', $world->run( $id )['state'], 'a link that cannot be given back is tried again' );
+proposal_store_same( $link, $world->column( 'SELECT link_uuid FROM wp_free_library_source_links WHERE item_version_id = 6' )[0], 'and nothing of the step is left' );
+proposal_store_same( 'done', $world->run( $id )['state'], 'the next run finishes' );
+proposal_store_same( array( OLD_LINK . '06', 'hash 6', 'a.epub', 0, null ), $cells( $world, 6 ), 'the version is as it was' );
+proposal_store_same( array( 4, 0, 'returned', 'open' ), array( $world->written()[1], $world->written()[2], $world->reservation( $id )['state'], $world->reservation( $id )['proposal'] ), 'it stays; the added version and both links are gone' );
+
+// A file of another name takes what is left of its format.
+$world = $removed( array( 5 => array( 'epub', 'z.epub', 'main', 'ready' ) ) );
+$id    = $attach( $world, array( 'a.epub' ) );
+$world->run( $id );
+proposal_store_same( array( 'a.epub', array( 5 ), array() ), array( $cells( $world, 5 )[2], array_column( $world->reservation( $id )['progress']['taken'], 'id' ), $world->reservation( $id )['progress']['version_ids'] ), 'nothing is added' );
+
+// A version that has been given something else since is not taken back.
+$world->db->exec( "UPDATE wp_free_library_item_versions SET source_value = 'elsewhere' WHERE id = 5" );
+$world->take_back( 'Tale' );
+$world->run( $id );
+proposal_store_same( array( 'elsewhere', 1, 'returned' ), array( $cells( $world, 5 )[0], $world->written()[1], $world->reservation( $id )['state'] ), 'only what is as the job left it is undone' );
 
 // An untouched draft is deleted; anything else is left alone.
 $made = static function ( array $cover = array( 'state' => 'none' ) ): array {

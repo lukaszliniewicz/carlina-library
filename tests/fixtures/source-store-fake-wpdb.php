@@ -282,7 +282,8 @@ final class Source_Store_Fake_WPDB {
 	 * @param string $query Token.
 	 */
 	private function select( string $query ): array {
-		$result = $this->db->query( str_replace( ' FOR UPDATE', '', $this->prepared[ $query ] ) );
+		$sql    = preg_replace( "/^SHOW TABLES LIKE ('.*')$/", "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE $1 ESCAPE '\\'", $this->prepared[ $query ] );
+		$result = $this->db->query( str_replace( ' FOR UPDATE', '', $sql ) );
 		$rows   = array();
 		while ( true ) {
 			$row = $result->fetchArray( SQLITE3_ASSOC );
