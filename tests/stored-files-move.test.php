@@ -562,6 +562,17 @@ $time = 0;
 $mover( $drive, $slow )->pass( 25 );
 $mover( $drive )->stop();
 same( array(), $partials(), 'Or stopping itself.' );
+$mover( $drive )->request( array( $file ), 'server', 1 );
+$time                          = 0;
+$GLOBALS['wpdb']->on_statement = static function ( $sql ) use ( &$time ): void {
+	if ( $time > 20 ) {
+		$GLOBALS['wpdb']->on_statement = null;
+		$GLOBALS['wpdb']->pdo->exec( "UPDATE wp_free_library_stored_files SET moving_to = ''" );
+	}
+};
+same( 'done', $mover( $drive, $slow )->pass( 25 ), 'Stopped during a pass.' );
+same( array(), $partials(), 'Then the pass clears up.' );
+$GLOBALS['wpdb']->on_statement = null;
 
 // The file changes while it is received.
 list( $drive ) = $world();
