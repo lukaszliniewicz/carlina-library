@@ -4027,39 +4027,39 @@ msgstr ""
 msgid "Could not load the comments."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-copy-into-library.php:84
+#: free-library/includes/services/class-free-library-copy-into-library.php:91
 msgid "The file has changed at its source and waits for review."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-copy-into-library.php:85
+#: free-library/includes/services/class-free-library-copy-into-library.php:92
 msgid "The file is no longer at its source."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-copy-into-library.php:86
+#: free-library/includes/services/class-free-library-copy-into-library.php:93
 msgid "The source did not give the file. Try again when it answers."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-copy-into-library.php:87
+#: free-library/includes/services/class-free-library-copy-into-library.php:94
 msgid "There is not enough free space on the disk."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-copy-into-library.php:88
+#: free-library/includes/services/class-free-library-copy-into-library.php:95
 msgid "The Library does not store files of this type."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-copy-into-library.php:89
+#: free-library/includes/services/class-free-library-copy-into-library.php:96
 msgid "The file is too large to encrypt with the memory this server allows."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-copy-into-library.php:90
+#: free-library/includes/services/class-free-library-copy-into-library.php:97
 msgid "The copy did not match the file at the source."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-copy-into-library.php:91
+#: free-library/includes/services/class-free-library-copy-into-library.php:98
 msgid "The copy could not be stored. Check the storage settings and the server’s error log."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-copy-into-library.php:92
+#: free-library/includes/services/class-free-library-copy-into-library.php:99
 msgid "The copying stopped unexpectedly. Start it again."
 msgstr ""
 
@@ -7202,7 +7202,7 @@ msgstr ""
 #: src/components/form/ItemLocalizationPanel.tsx:95
 #: src/components/item-view/ItemReadPanel.tsx:275
 #: src/components/item-view/VideoPlayer.tsx:251
-#: src/components/ItemForm.tsx:769
+#: src/components/ItemForm.tsx:765
 #: src/components/ItemView.tsx:209
 #: src/components/manage/AuthorManager.tsx:244
 #: src/components/manage/FilesManager.tsx:237
@@ -7345,7 +7345,7 @@ msgstr ""
 
 #: src/components/AuthorsList.tsx:210
 #: src/components/Browse.tsx:826
-#: src/components/ItemForm.tsx:1032
+#: src/components/ItemForm.tsx:1028
 #: src/components/manage/ModerationQueue.tsx:235
 #: src/components/manage/sources/Pages.tsx:36
 #: src/components/modals/ArticleSearchModal.tsx:237
@@ -7678,7 +7678,7 @@ msgstr ""
 #: src/components/form/RichTextEditor.tsx:56
 #: src/components/form/useItemSave.ts:386
 #: src/components/ItemCardActions.tsx:132
-#: src/components/ItemForm.tsx:1009
+#: src/components/ItemForm.tsx:1005
 #: src/components/manage/AuthorManager.tsx:202
 #: src/components/manage/CategoryEditor.tsx:110
 #: src/components/manage/CategoryManager.tsx:171
@@ -7720,7 +7720,7 @@ msgid "Processing..."
 msgstr ""
 
 #: src/components/comments/CommentForm.tsx:125
-#: src/components/ItemForm.tsx:1060
+#: src/components/ItemForm.tsx:1056
 msgid "Update"
 msgstr ""
 
@@ -8768,7 +8768,7 @@ msgid "Approve"
 msgstr ""
 
 #: src/components/form/ItemLocalizationPanel.tsx:352
-#: src/components/ItemForm.tsx:1061
+#: src/components/ItemForm.tsx:1057
 msgid "Publish"
 msgstr ""
 
@@ -9130,7 +9130,7 @@ msgstr ""
 
 #: src/components/form/useItemSave.ts:44
 #: src/components/form/useItemSave.ts:362
-#: src/components/ItemForm.tsx:747
+#: src/components/ItemForm.tsx:743
 #: src/components/translation/TranslationBibliographyPanel.tsx:263
 msgid "Your sign-in changed. Reopen the editor before saving."
 msgstr ""
@@ -10041,8 +10041,8 @@ msgid "Embed"
 msgstr ""
 
 #: src/components/ItemCardActions.tsx:622
-#: src/components/ItemForm.tsx:742
-#: src/components/ItemForm.tsx:781
+#: src/components/ItemForm.tsx:738
+#: src/components/ItemForm.tsx:777
 #: src/components/ScrollToTop.tsx:80
 msgid "Edit Item"
 msgstr ""
@@ -10056,47 +10056,47 @@ msgstr ""
 msgid "Please log in."
 msgstr ""
 
-#: src/components/ItemForm.tsx:679
+#: src/components/ItemForm.tsx:675
 msgid "Book details added. The cover could not be imported, so your current cover is unchanged."
 msgstr ""
 
-#: src/components/ItemForm.tsx:738
+#: src/components/ItemForm.tsx:734
 msgid "Item editor"
 msgstr ""
 
-#: src/components/ItemForm.tsx:743
-#: src/components/ItemForm.tsx:782
+#: src/components/ItemForm.tsx:739
+#: src/components/ItemForm.tsx:778
 #: src/components/ScrollToTop.tsx:78
 msgid "Add New Item"
 msgstr ""
 
-#: src/components/ItemForm.tsx:752
+#: src/components/ItemForm.tsx:748
 msgid "Could not load the item editor. Please try again."
 msgstr ""
 
-#: src/components/ItemForm.tsx:753
+#: src/components/ItemForm.tsx:749
 msgid "Loading item editor…"
 msgstr ""
 
-#: src/components/ItemForm.tsx:768
+#: src/components/ItemForm.tsx:764
 #: src/components/translation/TranslationBibliographyPanel.tsx:270
 msgid "Reopen editor"
 msgstr ""
 
-#: src/components/ItemForm.tsx:791
+#: src/components/ItemForm.tsx:787
 msgid "AI Auto-Fill"
 msgstr ""
 
-#: src/components/ItemForm.tsx:812
+#: src/components/ItemForm.tsx:808
 msgid "Another editor changed this item. Your draft has been kept here. Open the latest version in a new tab to compare your changes before continuing."
 msgstr ""
 
-#: src/components/ItemForm.tsx:823
+#: src/components/ItemForm.tsx:819
 #: src/components/translation/TranslationBibliographyPanel.tsx:643
 msgid "Open latest version in a new tab"
 msgstr ""
 
-#: src/components/ItemForm.tsx:1010
+#: src/components/ItemForm.tsx:1006
 #: src/components/manage/sources/CopyFiles.tsx:236
 #: src/components/manage/sources/PrepareSite.tsx:41
 #: src/components/modals/AIModeModal.tsx:294
@@ -10104,8 +10104,8 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-#: src/components/ItemForm.tsx:1021
-#: src/components/ItemForm.tsx:1058
+#: src/components/ItemForm.tsx:1017
+#: src/components/ItemForm.tsx:1054
 #: src/components/manage/EditTypeModal.tsx:988
 #: src/components/manage/QuickFiltersManager.tsx:138
 #: src/components/modals/EditAuthorModal.tsx:682
@@ -10117,19 +10117,19 @@ msgstr ""
 msgid "Saving..."
 msgstr ""
 
-#: src/components/ItemForm.tsx:1022
+#: src/components/ItemForm.tsx:1018
 #: src/components/manage/EditTypeModal.tsx:989
 #: src/components/modals/EditAuthorModal.tsx:683
 #: src/components/modals/EditCollectionModal.tsx:355
 msgid "Save Changes"
 msgstr ""
 
-#: src/components/ItemForm.tsx:1044
+#: src/components/ItemForm.tsx:1040
 msgid "Save Draft"
 msgstr ""
 
-#: src/components/ItemForm.tsx:1071
-#: src/components/ItemForm.tsx:1074
+#: src/components/ItemForm.tsx:1067
+#: src/components/ItemForm.tsx:1070
 msgid "Advanced options"
 msgstr ""
 
