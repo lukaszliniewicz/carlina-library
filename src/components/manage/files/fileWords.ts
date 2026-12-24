@@ -136,10 +136,16 @@ export const ownerLabel = (owner: FileUse['owner']): string =>
     })[owner];
 
 /** Why a file is not simply there and used, or nothing. */
-export function stateNote({ state, standing }: StoredFile): string {
+export function stateNote({ state }: StoredFile): string {
     if (state === 'missing') return __('This file is gone.', 'free-library');
     if (state === 'binned')
         return __('This file is in the bin of Google Drive, which empties itself.', 'free-library');
-    if (standing === 'new') return __('Too new to say whether it is used.', 'free-library');
     return '';
+}
+
+/** What stands in the place of a file's uses when it has none. */
+export function unusedNote({ standing, uses }: StoredFile): string {
+    if (uses.length > 0) return '';
+    if (standing === 'new') return __('Too new to say whether it is used.', 'free-library');
+    return standing === 'unused' ? __('Nothing uses it.', 'free-library') : '';
 }

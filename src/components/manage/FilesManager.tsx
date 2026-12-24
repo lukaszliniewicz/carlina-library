@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import { useSearchParams } from 'react-router-dom';
-import { __, _n, sprintf } from '@wordpress/i18n';
+import { __, _n, _x, sprintf } from '@wordpress/i18n';
 import { useSettings } from '../../contexts/SettingsContext';
 import { useNotifications } from '../../contexts/NotificationsContext';
 import FilterChip from '../ui/FilterChip';
@@ -46,7 +46,7 @@ function Totals({ places, linked }: FilesSummary) {
     const files = places.reduce((sum, place) => sum + place.files, 0);
     const bytes = places.reduce((sum, place) => sum + place.bytes, 0);
     const unsized = places.reduce((sum, place) => sum + place.unsized, 0);
-    const cell = 'py-2 ps-6 text-end tabular-nums';
+    const cell = 'whitespace-nowrap py-2 ps-4 text-end tabular-nums sm:ps-6';
     return (
         <div className="mt-6 max-w-xl text-sm fl-text-text">
             <table className="w-full border-collapse">
@@ -67,7 +67,11 @@ function Totals({ places, linked }: FilesSummary) {
                                 {placeLabel(place.place)}
                             </th>
                             <td className={cell}>{filesNumber(place.files)}</td>
-                            <td className={cell}>{size(place.bytes)}</td>
+                            <td className={cell}>
+                                {place.files > 0 && place.unsized === place.files
+                                    ? _x('not known', 'size of files', 'free-library')
+                                    : size(place.bytes)}
+                            </td>
                         </tr>
                     ))}
                     {places.length > 1 && (
@@ -355,7 +359,12 @@ export default function FilesManager() {
                         <div aria-busy={waiting} className={waiting ? 'opacity-60' : undefined}>
                             <p role="status" className="m-0 mt-4 text-sm fl-text-muted">
                                 {files.total
-                                    ? `${filesNumber(files.total)}, ${size(files.bytes)}`
+                                    ? [
+                                          filesNumber(files.total),
+                                          files.bytes > 0 && size(files.bytes),
+                                      ]
+                                          .filter(Boolean)
+                                          .join(', ')
                                     : q || place
                                       ? __('Nothing here matches.', 'free-library')
                                       : emptySentence(list)}
@@ -367,7 +376,7 @@ export default function FilesManager() {
                                 className="m-0 mt-2 list-none p-0"
                             >
                                 {files.rows.map((file) => (
-                                    <FileRow key={file.id} file={file} />
+                                    <FileRow key={file.id} file={file} among={list} />
                                 ))}
                             </ul>
                             <Pages page={page} pages={pages} addressOf={addressOf} />

@@ -1,8 +1,8 @@
 /** One stored file: its name and size, what uses it, and where it is. */
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { count, size } from '../sources/sourceWords';
-import type { FileUse, StoredFile } from './filesClient';
-import { day, ownerLabel, placeLabel, roleLabel, stateNote } from './fileWords';
+import type { FileList, FileUse, StoredFile } from './filesClient';
+import { day, ownerLabel, placeLabel, roleLabel, stateNote, unusedNote } from './fileWords';
 
 const NewTab = () => <span className="sr-only"> {__('(opens in a new tab)', 'free-library')}</span>;
 
@@ -30,8 +30,10 @@ function Use({ use }: { use: FileUse }) {
     );
 }
 
-export function FileRow({ file }: { file: StoredFile }) {
+/** The list of unused files says once, above, that nothing uses them. */
+export function FileRow({ file, among }: { file: StoredFile; among: FileList }) {
     const note = stateNote(file);
+    const unused = among === 'unused' ? '' : unusedNote(file);
     const more = file.uses_total - file.uses.length;
     const where = [
         placeLabel(file.place),
@@ -64,6 +66,7 @@ export function FileRow({ file }: { file: StoredFile }) {
                 </span>
             </div>
             {note && <p className="m-0 mt-1 fl-text-danger">{note}</p>}
+            {unused && <p className="m-0 mt-1 fl-text-text">{unused}</p>}
             {file.uses.length > 0 && (
                 <ul
                     className="m-0 mt-1 flex list-none flex-wrap gap-x-5 gap-y-1 p-0 fl-text-text"

@@ -43,7 +43,8 @@ const summary = (
     },
     places: [
         { place: 'server_public', files: 2, bytes: 1_500_000, unsized: 0 },
-        { place: 'google_drive', files: 1, bytes: 2_500_000_000, unsized: 1 },
+        { place: 'google_drive', files: 2, bytes: 2_500_000_000, unsized: 1 },
+        { place: 'media_library', files: 1, bytes: 0, unsized: 1 },
     ],
     lists: {
         used: { files: 2, bytes: 1_500_000 },
@@ -180,10 +181,11 @@ test('the totals name each place, what is not known and what is read from source
     );
     expect(rows).toEqual([
         ['On the server, open folder', '2 files', '1.5 MB'],
-        ['Google Drive', '1 file', '2.5 GB'],
-        ['Together', '3 files', '2.5 GB'],
+        ['Google Drive', '2 files', '2.5 GB'],
+        ['Media library of the site', '1 file', 'not known'],
+        ['Together', '5 files', '2.5 GB'],
     ]);
-    expect(host.textContent).toContain('The size of 1 file is not known and not counted.');
+    expect(host.textContent).toContain('The sizes of 2 files are not known and not counted.');
     expect(host.textContent).toContain('4 more files are read from sources.');
 });
 
@@ -225,6 +227,16 @@ test('a row says what uses the file, where it is and what is wrong with it', asy
     expect(second?.textContent).toContain('This file is gone.');
     expect(second?.textContent).toContain('size unknown');
     expect(second?.textContent).toContain('anyone with the link can open it');
+});
+
+test('a file that nothing uses says so, except in the list of such files', async () => {
+    const alone = file({ uses_total: 0, uses: [], standing: 'unused' });
+    mockAnswer = answers(summary(), page([alone, { ...alone, id: 2, standing: 'new' }]));
+    await show();
+    expect(host.textContent).toContain('Nothing uses it.');
+    expect(host.textContent).toContain('Too new to say whether it is used.');
+    await press('Not used 1');
+    expect(host.textContent).not.toContain('Nothing uses it.');
 });
 
 test('list, place, order and search stand in the address and start at the first page', async () => {
