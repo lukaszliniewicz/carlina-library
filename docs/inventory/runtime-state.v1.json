@@ -11930,10 +11930,6 @@
           "anchor": "Free_Library_Catalogue_Source"
         },
         {
-          "path": "free-library/includes/core/interface-free-library-blob-store.php",
-          "anchor": "Free_Library_Blob_Store"
-        },
-        {
           "path": "free-library/includes/core/interface-free-library-durable-job-store.php",
           "anchor": "Free_Library_Durable_Job_Store"
         },
@@ -12904,13 +12900,6 @@
             ],
             "fingerprint": "domain_separated_complete_decision_material"
           },
-          "blob_store_registry": {
-            "path": "free-library/includes/core/class-free-library-blob-store-registry.php",
-            "anchor": "Free_Library_Blob_Store_Registry",
-            "store_kind": "local_private",
-            "identity_pin": "domain_separated_alias_kind_and_server_store_id",
-            "result_redaction": "raw_store_id_and_label_not_projected"
-          },
           "posture": "require_only_server_composition_without_policy_evaluation_or_blob_mutation",
           "runtime_instantiation": "none",
           "persistence": "direct_source_delivery_proof_only",
@@ -12973,72 +12962,6 @@
           "blob_mutations": false,
           "binding_writes": "canonical_managed_blob_or_direct_source_object_binding_only_inside_strategy_owned_finalization",
           "catalogue_writes": "catalogue_asset_binding_only",
-          "transport_writers": []
-        },
-        "local_mount_import_reader": {
-          "schema_version": 1,
-          "path": "free-library/includes/core/class-free-library-local-mount-import-reader.php",
-          "anchor": "Free_Library_Local_Mount_Import_Reader",
-          "posture": "require_only_internal_trusted_two_pass_reader",
-          "input": "protected_scan_ref_and_entry_fingerprint_only",
-          "passes": [
-            "full_prehash",
-            "fresh_reproved_consumer_stream"
-          ],
-          "receipt": "in_process_path_free_application_idempotency_free_five_minute_monotonic_ttl_max_eight",
-          "limits": "two_gibibyte_file_64_kib_chunks_120_second_cooperative_budget",
-          "consumer_acknowledgement": "exact_size_and_raw_sha256_no_provider_result_projection",
-          "runtime_instantiation": "none",
-          "transport_writers": []
-        },
-        "local_managed_copy_handler": {
-          "schema_version": 1,
-          "path": "free-library/includes/core/class-free-library-source-import-managed-copy-handler.php",
-          "anchor": "Free_Library_Source_Import_Managed_Copy_Handler",
-          "posture": "require_only_internal_trusted_source_blob_application_composition",
-          "input": "application_ref_expected_revision_and_out_of_band_authenticated_actor_only",
-          "authority": "journal_derived_scan_entry_source_generation_store_and_application_fingerprint_reproved_after_prehash_before_put",
-          "ordering": "prepare_copying_then_two_pass_source_then_put_stat_blob_ready_restat_and_atomic_binding",
-          "idempotency": "canonical_application_fingerprint_only",
-          "recovery": "application_fingerprint_rediscovery_survives_current_authority_drift_but_grants_only_redacted_stat_without_source_provider_transition_or_binding_authority",
-          "recovery_capability": "opaque_managed_blob_stat_probe_without_put_read_or_delete_methods",
-          "sql_boundary": "no_transaction_spans_source_or_blob_io",
-          "legacy_catalogue_mutation": false,
-          "runtime_instantiation": "none",
-          "transport_writers": []
-        },
-        "local_private_blob_store": {
-          "path": "free-library/includes/core/class-free-library-local-private-blob-store.php",
-          "anchor": "Free_Library_Local_Private_Blob_Store",
-          "implements": "Free_Library_Blob_Store",
-          "capabilities": [
-            "put",
-            "stat",
-            "read"
-          ],
-          "schema_prerequisite": "verified_v14",
-          "root": "exclusive_server_only_private_posix_no_group_or_other_outside_public_roots",
-          "path_validation": "fresh_generated_component_rewalk_before_and_after_use",
-          "publication": "same_filesystem_non_replacing_hard_link",
-          "lifecycle": [
-            "pending_to_available",
-            "pending_to_quarantined"
-          ],
-          "deletion": "deferred_finite_unavailable",
-          "runtime_instantiation": "none",
-          "transport_writers": []
-        },
-        "local_private_delivery_service": {
-          "path": "free-library/includes/core/class-free-library-local-private-delivery-service.php",
-          "anchor": "Free_Library_Local_Private_Delivery_Service",
-          "implements": "Free_Library_Delivery_Service",
-          "binding_resolution": "authoritative_before_policy_match",
-          "policy_authority": "canonical_policy_service.item_access",
-          "asset_boundary": "available_local_private_managed_blob_only",
-          "strategy": "application_stream_only",
-          "policy_evaluation": false,
-          "persistence": false,
-          "runtime_instantiation": "none",
           "transport_writers": []
         },
         "durable_job_handler_registry": {
@@ -13180,96 +13103,6 @@
           "handler_factories": "source_discovery_v1_source_analysis_v1_source_matching_v1_source_apply_v1_source_reconciliation_v1_and_source_enrichment_v1_lazy_factories_with_lazy_enqueue_port",
           "wake_schedule": "one_event_at_earliest_or_now_or_unavailable_retry_300_moved_earlier_or_restoring_on_failure_never_removed_by_settlement",
           "runtime_instantiation": "static_registration_and_lazy_callback_composition_only"
-        },
-        "supervised_php_child_protocol": {
-          "path": "free-library/includes/core/class-free-library-supervised-php-child-protocol.php",
-          "anchor": "Free_Library_Supervised_Php_Child_Protocol",
-          "schema_version": 1,
-          "operations": [
-            "prepare_request",
-            "accept_request",
-            "prepare_response",
-            "accept_response"
-          ],
-          "framing": "canonical_outer_json_with_exact_ordered_inner_execution_json_and_sha256_binding",
-          "child_cursor": "v1_null_only_until_operation_owned_closed_grammar",
-          "posture": "pure_request_response_protocol",
-          "runtime_instantiation": "static_only",
-          "transport_writers": []
-        },
-        "supervised_php_child_runner": {
-          "path": "free-library/includes/core/class-free-library-supervised-php-child-runner.php",
-          "anchor": "Free_Library_Supervised_Php_Child_Runner",
-          "schema_version": 1,
-          "operations": [
-            "run"
-          ],
-          "command": "constructor_bound_php_script_and_working_directory_fixed_argument_array_no_shell",
-          "environment": "fixed_lang_c_lc_all_c_no_parent_inheritance",
-          "streams": "bounded_partial_nonblocking_stdin_stdout_stderr_with_concurrent_drain",
-          "deadline": "monotonic_wall_deadline_term_then_kill_direct_child_reap",
-          "result": "finite_redacted_supervision_only_no_job_transition_mapping",
-          "descendants": "forbidden",
-          "runtime_instantiation": "none",
-          "cron_registration": false,
-          "cli_registration": false,
-          "production_handler_registration": false
-        },
-        "managed_copy_job_contract": {
-          "path": "free-library/includes/core/class-free-library-managed-copy-job-contract.php",
-          "anchor": "Free_Library_Managed_Copy_Job_Contract",
-          "payload_schema_version": 2,
-          "identity": "application_ref_original_revision_and_explicit_application_actor",
-          "source_authority": "enclosing_source_uuid_and_generation_reproved_against_current_reviewed_application",
-          "result_mapping": "closed_cursor_free_managed_copy_authority_operation_and_supervision_results",
-          "posture": "pure_operation_job_contract",
-          "runtime_instantiation": "static_only",
-          "transport_writers": []
-        },
-        "managed_copy_supervised_job_handler": {
-          "path": "free-library/includes/core/class-free-library-managed-copy-supervised-job-handler.php",
-          "anchor": "Free_Library_Managed_Copy_Supervised_Job_Handler",
-          "job_pair": "blob_import_v2_only",
-          "execution": "one_injected_supervised_php_child_run_at_most_once",
-          "cursor": "always_null",
-          "source_blob_provider_io": false,
-          "runtime_instantiation": "none",
-          "production_handler_registration": false
-        },
-        "managed_copy_job_child": {
-          "path": "free-library/includes/core/class-free-library-managed-copy-job-child.php",
-          "anchor": "Free_Library_Managed_Copy_Job_Child",
-          "protocol": "accept_exact_request_reprove_application_source_actor_then_request_bound_response",
-          "authority": "write_free_application_journal_preflight_before_one_existing_managed_copy_handler_call",
-          "resume": "server_derived_current_application_revision_r1_through_r4_no_job_cursor",
-          "runtime_instantiation": "none",
-          "production_child_entrypoint": true
-        },
-        "managed_copy_job_child_composer": {
-          "path": "free-library/includes/core/class-free-library-managed-copy-job-child-composer.php",
-          "anchor": "Free_Library_Managed_Copy_Job_Child_Composer",
-          "configuration": "strict_server_only_schema_v1_constant_with_mount_roots_and_local_private_blob_stores",
-          "source_resolution": "exact_verified_v14_current_enabled_ready_local_mount_configuration_for_enclosing_job_source_generation",
-          "policy": "canonical_explicit_principal_catalogue_import_apply_decision",
-          "composition": "one_current_local_reader_configured_private_store_registry_and_existing_review_application_managed_copy_child_boundaries",
-          "path_projection": false,
-          "runtime_instantiation": "fixed_child_only",
-          "production_handler_registration": false,
-          "cron_registration": false,
-          "cli_registration": false
-        },
-        "managed_copy_job_child_entrypoint": {
-          "path": "free-library/bin/managed-copy-job-child.php",
-          "anchor": "FREE_LIBRARY_MANAGED_COPY_CHILD_CONFIGURATION",
-          "sapi": "cli_only",
-          "bootstrap": "exact_current_working_directory_wp_load_and_active_plugin_realpath",
-          "input": "one_bounded_protocol_request_from_stdin",
-          "output": "one_request_bound_protocol_response_on_stdout",
-          "environment": "no_configuration_or_secret_inheritance",
-          "runtime_invocation": "none",
-          "production_handler_registration": false,
-          "cron_registration": false,
-          "cli_registration": false
         },
         "readiness_ownership": {
           "registry": "initial_state_and_fail_closed_generation_invalidation_only",

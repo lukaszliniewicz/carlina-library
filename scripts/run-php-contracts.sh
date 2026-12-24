@@ -143,8 +143,6 @@ php_tests=(
   tests/local-mount-source.test.php
   tests/source-roots-reader.test.php
   tests/source-import-direct-probe-authority-contract.test.php
-  tests/local-private-blob-store.test.php
-  tests/local-private-delivery-service.test.php
   tests/durable-job-handler-registry.test.php
   tests/durable-job-database-store.test.php
   tests/durable-job-execution-contract.test.php
@@ -165,12 +163,6 @@ php_tests=(
   tests/sources-rest.test.php
   tests/source-connections.test.php
   tests/source-bucket-connections.test.php
-  tests/supervised-php-child-protocol.test.php
-  tests/supervised-php-child-runner.test.php
-  tests/managed-copy-job-contract.test.php
-  tests/managed-copy-supervised-job-handler.test.php
-  tests/managed-copy-job-child.test.php
-  tests/managed-copy-job-child-composer.test.php
   tests/source-scan-store.test.php
   tests/source-link-store.test.php
   tests/source-secret-key.test.php
@@ -202,7 +194,6 @@ php_tests=(
   tests/source-regrouping.test.php
   tests/source-scan-analysis-store.test.php
   tests/local-mount-source-analyzer.test.php
-  tests/local-mount-import-reader.test.php
   tests/source-import-review-contract.test.php
   tests/source-import-review-journal-contract.test.php
   tests/source-import-review-journal.test.php
@@ -211,11 +202,8 @@ php_tests=(
   tests/source-import-application-reconciliation-contract.test.php
   tests/catalogue-import-policy-contract.test.php
   tests/catalogue-import-policy-service.test.php
-  tests/blob-store-registry.test.php
   tests/source-import-application-journal-contract.test.php
   tests/source-import-application-journal.test.php
-  tests/source-import-managed-copy-handler.test.php
-  tests/source-import-managed-copy-reconciler.test.php
   tests/source-boundary-migration-regression.php
   tests/source-configuration-store.test.php
   tests/source-secret-boundary-regression.php
