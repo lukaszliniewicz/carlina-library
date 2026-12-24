@@ -612,7 +612,8 @@ class Free_Library_Local_Storage implements Free_Library_Storage_Driver {
 	 *
 	 * A staged version can still reference a temporary preview, so callers
 	 * pass every retained storage-relative path and only unreferenced files
-	 * older than a day are removed.
+	 * older than a week are removed: a form with a chosen preview may stay
+	 * open for days before it is saved.
 	 *
 	 * @param array<array-key,mixed> $retained_relative_paths Storage-relative temp paths still referenced.
 	 * @return void No value is returned.
@@ -634,7 +635,7 @@ class Free_Library_Local_Storage implements Free_Library_Storage_Driver {
 		$files = glob( $temp_dir . '*' );
 		$now   = time();
 		foreach ( $files as $file ) {
-			if ( ! is_file( $file ) || ( $now - filemtime( $file ) < 86400 ) ) { // 24 hours
+			if ( ! is_file( $file ) || ( $now - filemtime( $file ) < 7 * 86400 ) ) {
 				continue;
 			}
 			if ( isset( $retained[ 'temp/' . basename( $file ) ] ) ) {
@@ -667,11 +668,12 @@ class Free_Library_Local_Storage implements Free_Library_Storage_Driver {
 					return false;
 				}
 				foreach ( $texts as $text ) {
-					preg_match_all( '#temp\\\\?/([^"/\s]+)#', (string) $text, $found );
+					preg_match_all( '#temp\\\\?/([^"/\s?\#]+)#', (string) $text, $found );
 					foreach ( $found[1] as $file ) {
 						// JSON may also write a letter as its number.
-						$plain  = json_decode( '"' . $file . '"' );
-						$used[] = 'temp/' . ( is_string( $plain ) ? $plain : $file );
+						$plain = json_decode( '"' . $file . '"' );
+						$plain = is_string( $plain ) ? $plain : $file;
+						array_push( $used, 'temp/' . $plain, 'temp/' . rawurldecode( $plain ) );
 					}
 				}
 			}
