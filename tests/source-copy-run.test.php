@@ -67,7 +67,13 @@ final class Copy_Jobs {
 		);
 	}
 
+	/** Called while the jobs are asked for. */
+	public ?Closure $meanwhile = null;
+
 	public function earliest_pending( array $request ): array {
+		if ( null !== $this->meanwhile ) {
+			( $this->meanwhile )();
+		}
 		copy_check( array( 'source_copy' ) === $request['kinds'], 'only copy jobs are asked for' );
 		return $this->down ? array( 'state' => 'unavailable' ) : array(
 			'state'        => 'ok',
@@ -265,6 +271,18 @@ $r->jobs->down = false;
 $r->w->db->fail = 'FROM wp_free_library_source_links';
 copy_check( 'retry' === $r->slice(), 'a slice that cannot read asks again' );
 copy_check( 'fail' === $r->handler()->handle( array( 'command' => array( 'kind' => 'source_removal' ) ) )['outcome'], 'another job is refused' );
+
+// The records are read before the jobs, so a run may end in between.
+foreach ( array( 'field', 'overview' ) as $question ) {
+	$ends = new Copy_Run( 1 );
+	$ends->copying->start( Copy_World::SOURCE, 7 );
+	$ends->jobs->meanwhile = static function () use ( $ends ): void {
+		$ends->jobs->meanwhile = null;
+		$ends->run_all();
+	};
+	$answer = $ends->$question();
+	copy_check( 'field' === $question ? null === $answer : array( 'idle', 0, null ) === array( $answer['state'], $answer['files'], $answer['reason'] ), "a run that ends while it is asked about has not stopped unexpectedly ({$question})" );
+}
 
 // No job, no run.
 $r             = new Copy_Run();

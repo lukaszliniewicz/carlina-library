@@ -171,8 +171,8 @@ final class Free_Library_Source_Copy_Store {
 	 *
 	 * The caller holds the storage lock of the item. `changed` means that the
 	 * version or the link is no longer what was copied; `unknown` that the
-	 * commit failed and it cannot be told whether it happened, so that the
-	 * stored file must be kept.
+	 * commit or the way back failed and it cannot be told what the database
+	 * holds, so that the stored file must be kept.
 	 *
 	 * @param array<string,mixed> $link   The link as it was when the file was copied.
 	 * @param array<string,mixed> $stored Where the copy is, as the file store answers.
@@ -231,8 +231,7 @@ final class Free_Library_Source_Copy_Store {
 			}
 			$written = $this->write( "UPDATE {$tables['versions']} SET " . implode( ', ', $set ) . ' WHERE id = %d', array_merge( array_values( $changes ), array( $version_id ) ) );
 			if ( 1 !== $written || is_wp_error( Free_Library_Version_TOC_Rebind::locked( (object) $row, $changes ) ) ) {
-				$this->rollback();
-				return 'failed';
+				return $this->rollback() ? 'failed' : 'unknown';
 			}
 			if ( $this->commit() ) {
 				return 'ok';
@@ -243,8 +242,7 @@ final class Free_Library_Source_Copy_Store {
 			}
 			return (string) $now['source_value'] === $stored['source_value'] ? 'ok' : 'failed';
 		} catch ( Throwable $exception ) {
-			$this->rollback();
-			return 'failed';
+			return $this->rollback() ? 'failed' : 'unknown';
 		}
 	}
 
