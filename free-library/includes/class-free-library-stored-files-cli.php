@@ -130,7 +130,11 @@ final class Free_Library_Stored_Files_CLI {
 			}
 			$places = array();
 			foreach ( $chosen['rows'] as $row ) {
-				$place            = 'google_drive' === $row['storage'] ? 'Google Drive (into its bin)' : 'the server, ' . $row['visibility'];
+				$place = 'server, ' . $row['visibility'];
+				$place = array(
+					'google_drive' => 'Google Drive (into its bin)',
+					'bucket'       => 'the bucket (which has no bin)',
+				)[ $row['storage'] ] ?? 'the ' . $place;
 				$places[ $place ] = ( $places[ $place ] ?? 0 ) + 1;
 			}
 			$where = array();

@@ -983,8 +983,11 @@ final class Free_Library_S3_Client implements Free_Library_Remote_Source_Client 
 
 	/** An upload of many parts may take longer than a request is given. */
 	private function more_time(): void {
-		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Some hosts forbid it; a long upload must not run out of time.
-		@set_time_limit( 900 );
+		// A host may have disabled the function, and calling it then is an Error that @ does not hold back.
+		if ( function_exists( 'set_time_limit' ) ) {
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- A long upload must not run out of time.
+			@set_time_limit( 900 );
+		}
 	}
 
 	/**

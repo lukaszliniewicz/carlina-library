@@ -795,7 +795,7 @@ final class Free_Library_LMS_Source_Subtitle_Revision {
 		$this->demand( null !== $version, 'lms_source_subtitle_revision_not_found', 404 );
 		$this->demand( ( $version['id'] ?? null ) === (string) $this->identity['expected_version_id'] && ( $version['item_id'] ?? null ) === (string) $this->identity['item_id'], 'lms_source_subtitle_revision_item_mismatch', 409 );
 		$this->demand( ( $version['readiness_status'] ?? null ) === 'ready' && ( $version['source_hash'] ?? null ) === $this->identity['expected_source_hash'], 'lms_source_subtitle_revision_conflict', 409 );
-		$this->demand( ( $version['version_role'] ?? null ) === 'subtitle' && ( $version['source_type'] ?? null ) === 'local_file' && ( $version['file_type'] ?? null ) === 'text/vtt' && is_string( $version['original_filename'] ?? null ) && preg_match( '/\.vtt$/iD', $version['original_filename'] ) === 1 && is_string( $version['source_value'] ?? null ) && Free_Library_Local_Storage::is_protected_reference( $version['source_value'] ) && ! str_contains( $version['source_value'], '..' ) && ( $version['is_encrypted'] ?? null ) === '0' && ( $version['playback_compatible'] ?? null ) === '1' && in_array( $version['is_primary'] ?? null, array( '0', '1' ), true ) && in_array( $version['provider_managed'] ?? null, array( '0', '1' ), true ), 'lms_source_subtitle_revision_not_canonical', 409 );
+		$this->demand( ( $version['version_role'] ?? null ) === 'subtitle' && ( $version['source_type'] ?? null ) === 'local_file' && ( $version['file_type'] ?? null ) === 'text/vtt' && is_string( $version['original_filename'] ?? null ) && preg_match( '/\.vtt$/iD', $version['original_filename'] ) === 1 && is_string( $version['source_value'] ?? null ) && Free_Library_Local_Storage::in_protected_folder( $version['source_value'] ) && ! str_contains( $version['source_value'], '..' ) && ( $version['is_encrypted'] ?? null ) === '0' && ( $version['playback_compatible'] ?? null ) === '1' && in_array( $version['is_primary'] ?? null, array( '0', '1' ), true ) && in_array( $version['provider_managed'] ?? null, array( '0', '1' ), true ), 'lms_source_subtitle_revision_not_canonical', 409 );
 		$this->demand( ( $version['language_code'] ?? null ) === $this->identity['language_code'] && ( $version['timeline_group'] ?? null ) === $this->identity['timeline_group'], 'lms_source_subtitle_revision_identity_mismatch', 409 );
 		$this->demand( array_key_exists( 'source_version_id', $version ) && ( null === $version['source_version_id'] || $this->identifier( $version['source_version_id'] ) >= 0 ), 'lms_source_subtitle_revision_not_canonical', 409 );
 	}
@@ -871,7 +871,7 @@ final class Free_Library_LMS_Source_Subtitle_Revision {
 					'private'
 				)
 			);
-			$this->demand( is_string( $reference ) && Free_Library_Local_Storage::is_protected_reference( $reference ) && ! str_contains( $reference, '..' ), 'lms_source_subtitle_revision_file_write_failed', 500 );
+			$this->demand( is_string( $reference ) && Free_Library_Local_Storage::in_protected_folder( $reference ) && ! str_contains( $reference, '..' ), 'lms_source_subtitle_revision_file_write_failed', 500 );
 			$reference_prefix = Free_Library_Local_Storage::PROTECTED_SCHEME . $folder;
 			$this->demand( str_starts_with( $reference, $reference_prefix ), 'lms_source_subtitle_revision_file_write_failed', 500 );
 			$basename = substr( $reference, strlen( $reference_prefix ) );

@@ -276,8 +276,51 @@ final class Free_Library_Document_Fingerprints {
 		if ( 'google_drive' === $version->source_type ) {
 			return self::of_drive( (string) $version->source_value );
 		}
+		if ( 'local_file' === $version->source_type && str_starts_with( (string) $version->source_value, 'bucket://' ) ) {
+			return self::of_bucket( (string) $version->source_value );
+		}
 		$path = self::local_path( $version );
 		return '' === $path ? '' : self::of_file( $path );
+	}
+
+	/**
+	 * Sample a file in the bucket by byte ranges, without fetching the whole of it.
+	 *
+	 * @param string $reference Reference.
+	 */
+	private static function of_bucket( string $reference ): string {
+		$file = ( new Free_Library_Bucket_Storage() )->open( $reference );
+		if ( is_wp_error( $file ) ) {
+			return '';
+		}
+		try {
+			return self::sample( $file->size(), static fn( int $offset, int $length ) => self::range_of( $file, $offset, $length ) );
+		} finally {
+			$file->close();
+		}
+	}
+
+	/**
+	 * A range of an open file.
+	 *
+	 * @param Free_Library_Open_File $file   File.
+	 * @param int                    $offset First byte.
+	 * @param int                    $length Number of bytes.
+	 * @return string|false
+	 */
+	private static function range_of( Free_Library_Open_File $file, int $offset, int $length ) {
+		if ( null !== $file->ready( $offset, $length ) ) {
+			return false;
+		}
+		$bytes = '';
+		while ( strlen( $bytes ) < $length ) {
+			$piece = $file->piece();
+			if ( '' === $piece ) {
+				break;
+			}
+			$bytes .= $piece;
+		}
+		return $bytes;
 	}
 
 	/**
@@ -320,23 +363,7 @@ final class Free_Library_Document_Fingerprints {
 		}
 		$file = $opened['file'];
 		try {
-			return self::sample(
-				$opened['size'],
-				static function ( int $offset, int $length ) use ( $file ) {
-					if ( null !== $file->ready( $offset, $length ) ) {
-						return false;
-					}
-					$bytes = '';
-					while ( strlen( $bytes ) < $length ) {
-						$piece = $file->piece();
-						if ( '' === $piece ) {
-							break;
-						}
-						$bytes .= $piece;
-					}
-					return $bytes;
-				}
-			);
+			return self::sample( $opened['size'], static fn( int $offset, int $length ) => self::range_of( $file, $offset, $length ) );
 		} finally {
 			$file->close();
 		}

@@ -69,6 +69,9 @@ class Free_Library_Local_Storage implements Free_Library_Storage_Driver {
 
 	const PROTECTED_SCHEME = 'protected-local://';
 
+	/** Start of a reference to a file in the bucket (Free_Library_Bucket_Storage::SCHEME). */
+	const BUCKET_SCHEME = 'bucket://';
+
 	/**
 	 * Public upload root path.
 	 *
@@ -226,13 +229,44 @@ class Free_Library_Local_Storage implements Free_Library_Storage_Driver {
 	}
 
 	/**
-	 * Check whether a raw reference uses the protected-storage scheme.
+	 * Whether a file is private, so that only the Library may hand it out: it
+	 * lies in the protected folder, or in the bucket (ADR-0200). Whoever needs a
+	 * place on this disk asks in_protected_folder().
 	 *
-	 * @param mixed $reference Raw storage reference to check.
-	 * @return bool Whether the protected-storage scheme is present.
+	 * @param mixed $reference Raw storage reference.
+	 * @return bool
 	 */
 	public static function is_protected_reference( $reference ) {
+		return self::in_protected_folder( $reference ) || self::is_bucket_reference( $reference );
+	}
+
+	/**
+	 * Whether a reference leads into the protected folder of this server.
+	 *
+	 * @param mixed $reference Raw storage reference.
+	 */
+	public static function in_protected_folder( $reference ): bool {
 		return is_string( $reference ) && 0 === strpos( $reference, self::PROTECTED_SCHEME );
+	}
+
+	/**
+	 * Whether a reference names a file in the bucket, which has no path here.
+	 *
+	 * @param mixed $reference Raw storage reference.
+	 */
+	public static function is_bucket_reference( $reference ): bool {
+		return is_string( $reference ) && 0 === strpos( $reference, self::BUCKET_SCHEME );
+	}
+
+	/**
+	 * Whether a file of this name and content is one the Library stores.
+	 *
+	 * @param string $name          File name.
+	 * @param string $path          Readable file.
+	 * @param string $declared_mime Media type it is said to be.
+	 */
+	public function accepts( string $name, string $path, string $declared_mime = '' ): bool {
+		return $this->is_allowed_file( sanitize_file_name( $name ), $path, strtolower( trim( $declared_mime ) ) );
 	}
 
 	/**
@@ -1045,7 +1079,8 @@ class Free_Library_Local_Storage implements Free_Library_Storage_Driver {
 	 */
 	public function delete_file( $relative_path ) {
 		// Resolve and validate the configured public or protected root before deletion.
-		if ( ! is_string( $relative_path ) || '' === trim( $relative_path ) || false !== strpos( $relative_path, '..' ) ) {
+		// A file in the bucket is not here; answering that it is gone would be untrue.
+		if ( ! is_string( $relative_path ) || '' === trim( $relative_path ) || false !== strpos( $relative_path, '..' ) || self::is_bucket_reference( $relative_path ) ) {
 			return new WP_Error( 'invalid_storage_reference', __( 'The local storage reference is invalid.', 'free-library' ) );
 		}
 
@@ -1084,7 +1119,7 @@ class Free_Library_Local_Storage implements Free_Library_Storage_Driver {
 			return '';
 		}
 
-		$base           = self::is_protected_reference( $reference ) ? $this->protected_dir : $this->base_dir;
+		$base           = self::in_protected_folder( $reference ) ? $this->protected_dir : $this->base_dir;
 		$real_base      = realpath( $base );
 		$real_candidate = realpath( $candidate );
 		if ( ! $real_base || ! $real_candidate || 0 !== strpos( wp_normalize_path( $real_candidate ), trailingslashit( wp_normalize_path( $real_base ) ) ) ) {
@@ -1101,11 +1136,11 @@ class Free_Library_Local_Storage implements Free_Library_Storage_Driver {
 	 * @return string|WP_Error Candidate path, empty string, or finite validation failure.
 	 */
 	public function get_readable_path( $reference ) {
-		if ( ! is_string( $reference ) || '' === $reference || false !== strpos( $reference, '..' ) ) {
+		if ( ! is_string( $reference ) || '' === $reference || false !== strpos( $reference, '..' ) || self::is_bucket_reference( $reference ) ) {
 			return '';
 		}
 
-		if ( self::is_protected_reference( $reference ) ) {
+		if ( self::in_protected_folder( $reference ) ) {
 			$ready = $this->validate_protected_root( false );
 			if ( is_wp_error( $ready ) ) {
 				return $ready;
@@ -1139,11 +1174,11 @@ class Free_Library_Local_Storage implements Free_Library_Storage_Driver {
 	 * @return string|WP_Error Writable candidate path, empty string, or finite failure.
 	 */
 	public function get_writable_path( $reference ) {
-		if ( ! is_string( $reference ) || '' === $reference || false !== strpos( $reference, '..' ) ) {
+		if ( ! is_string( $reference ) || '' === $reference || false !== strpos( $reference, '..' ) || self::is_bucket_reference( $reference ) ) {
 			return '';
 		}
 
-		if ( self::is_protected_reference( $reference ) ) {
+		if ( self::in_protected_folder( $reference ) ) {
 			$ready = $this->ensure_protected_root();
 			if ( is_wp_error( $ready ) ) {
 				return $ready;

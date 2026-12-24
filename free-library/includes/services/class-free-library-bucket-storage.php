@@ -71,6 +71,16 @@ final class Free_Library_Bucket_Storage {
 	}
 
 	/**
+	 * Why nothing can be stored in or read from a bucket, without asking it.
+	 *
+	 * @return string Code, or nothing when a bucket is set and its secret opens.
+	 */
+	public function unusable(): string {
+		$open = $this->open_bucket();
+		return 'ok' === $open['state'] ? '' : $open['code'];
+	}
+
+	/**
 	 * The settings without the secret.
 	 *
 	 * @return array{address:string,region:string,bucket:string,folder:string,addressing:string,access_key:string}|null Null when no bucket is set.
@@ -146,6 +156,11 @@ final class Free_Library_Bucket_Storage {
 			return $failed;
 		}
 
+		// Asked again: the trial takes a while, and an upload may have been saved meanwhile.
+		if ( is_array( $present ) && array( $present['address'] ?? null, $present['bucket'] ?? null, $present['folder'] ?? null ) !== array( $given['address'], $given['bucket'], $given['folder'] ) && $files_there() ) {
+			return self::error( 'bucket_in_use' );
+		}
+
 		$sealed = $this->crypto()->encrypt( $secret, ...self::binding( $given ) );
 		if ( 'ok' !== $sealed['status'] ) {
 			return self::error( 'bucket_not_kept' );
@@ -192,7 +207,8 @@ final class Free_Library_Bucket_Storage {
 		if ( null === $wanted ) {
 			return self::error( 'bucket_reference_invalid' );
 		}
-		$open = $this->open_bucket();
+		$place = $this->place();
+		$open  = $this->open_bucket();
 		if ( 'ok' !== $open['state'] ) {
 			return $open;
 		}
@@ -231,6 +247,11 @@ final class Free_Library_Bucket_Storage {
 			}
 			$found = $client->stat_file( $key );
 			if ( 'ok' === $found['state'] && $found['entry']['size'] === $size ) {
+				// The bucket was changed during the upload: the reference would name a file in another one.
+				if ( $this->place() !== $place ) {
+					$client->delete_file( $key );
+					return self::error( 'bucket_changed' );
+				}
 				return array(
 					'state'     => 'ok',
 					'reference' => self::SCHEME . $relative,
@@ -273,6 +294,99 @@ final class Free_Library_Bucket_Storage {
 			// Bound to the version it opened with: a changed file is not taken up.
 			static fn(): array => array( 'state' => 'unavailable' )
 		);
+	}
+
+	/**
+	 * Some bytes of one file, fewer where it ends before.
+	 *
+	 * @param string $reference Reference.
+	 * @param int    $offset    First byte.
+	 * @param int    $length    Most bytes.
+	 * @return string|WP_Error The bytes, or why not as open() says it.
+	 */
+	public function read( string $reference, int $offset, int $length ) {
+		$file = $this->open( $reference );
+		if ( is_wp_error( $file ) ) {
+			return $file;
+		}
+		try {
+			$length  = max( 0, min( $length, $file->size() - $offset ) );
+			$refused = $file->ready( $offset, $length );
+			if ( null !== $refused ) {
+				return $refused;
+			}
+			$bytes = '';
+			for ( $read = 0; $read < $length; $read += strlen( $piece ) ) {
+				$piece = $file->piece();
+				if ( '' === $piece ) {
+					return Free_Library_Linked_File_Service::refusal( 'unavailable' );
+				}
+				$bytes .= $piece;
+			}
+			return $bytes;
+		} finally {
+			$file->close();
+		}
+	}
+
+	/**
+	 * Write the whole of one file to a file on the server, piece by piece.
+	 *
+	 * @param string $reference Reference.
+	 * @param string $path      File to write over.
+	 * @param int    $maximum   Largest size taken.
+	 * @return int|WP_Error Bytes written; `download_too_large` (413), or why not as open() says it.
+	 */
+	public function download( string $reference, string $path, int $maximum = PHP_INT_MAX ) {
+		$file = $this->open( $reference );
+		if ( is_wp_error( $file ) ) {
+			return $file;
+		}
+		$handle = false;
+		try {
+			$size = $file->size();
+			if ( $size > $maximum ) {
+				return new WP_Error(
+					'download_too_large',
+					__( 'This file is too large.', 'free-library' ),
+					array(
+						'status'        => 413,
+						'maximum_bytes' => $maximum,
+					)
+				);
+			}
+			$refused = $file->ready( 0, $size );
+			if ( null !== $refused ) {
+				return $refused;
+			}
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- A temporary file of the caller; the refusal is returned.
+			$handle  = @fopen( $path, 'wb' );
+			$written = 0;
+			while ( false !== $handle && $written < $size ) {
+				$piece = $file->piece();
+				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- Streams a file that may not fit in memory.
+				if ( '' === $piece || strlen( $piece ) !== fwrite( $handle, $piece ) ) {
+					break;
+				}
+				$written += strlen( $piece );
+			}
+			return $written === $size && false !== $handle ? $written : Free_Library_Linked_File_Service::refusal( 'unavailable' );
+		} finally {
+			if ( false !== $handle ) {
+				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Close the written file.
+				fclose( $handle );
+			}
+			$file->close();
+		}
+	}
+
+	/** The place that references name, as the database has it now. */
+	private function place(): string {
+		if ( function_exists( 'wp_cache_delete' ) ) {
+			wp_cache_delete( 'free_library_bucket_storage', 'options' );
+		}
+		$settings = $this->public_settings();
+		return null === $settings ? '' : implode( "\n", array( $settings['address'], $settings['bucket'], $settings['folder'] ) );
 	}
 
 	/**

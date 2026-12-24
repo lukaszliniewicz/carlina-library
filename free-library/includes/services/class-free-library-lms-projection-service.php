@@ -5275,28 +5275,53 @@ class Free_Library_LMS_Projection_Service {
 		if ( 1 !== preg_match( '/^[a-f0-9]{64}$/', $expected ) ) {
 			return new WP_Error( 'library_projection_deferred_delivery_unavailable', 'A deferred subtitle has no valid source digest.', array( 'status' => 409 ) );
 		}
+		$reference = (string) ( $version['source_value'] ?? '' );
+		if ( str_starts_with( $reference, 'bucket://' ) ) {
+			$content = ( new Free_Library_Bucket_Storage() )->read( $reference, 0, self::CAPTION_SUBTITLE_BYTE_LIMIT + 1 );
+			if ( is_wp_error( $content ) ) {
+				return 'library_file_missing' === $content->get_error_code()
+					? new WP_Error( 'library_projection_deferred_delivery_unavailable', 'The canonical local subtitle file is missing or unreadable.', array( 'status' => 409 ) )
+					: new WP_Error( 'library_projection_deferred_delivery_unavailable', 'The canonical subtitle store is unavailable for physical verification.', array( 'status' => 503 ) );
+			}
+		} else {
+			$content = $this->read_deferred_local_vtt( $reference );
+			if ( is_wp_error( $content ) ) {
+				return $content;
+			}
+		}
+		if ( ! is_string( $content ) || '' === $content || strlen( $content ) > self::CAPTION_SUBTITLE_BYTE_LIMIT ) {
+			return new WP_Error( 'library_projection_caption_not_vtt', 'The canonical subtitle is not a UTF-8 WebVTT file.', array( 'status' => 409 ) );
+		}
+		if ( ! hash_equals( $expected, hash( 'sha256', $content ) ) ) {
+			return new WP_Error( 'library_projection_caption_source_changed', 'The canonical local subtitle bytes do not match the staged digest.', array( 'status' => 409 ) );
+		}
+		$without_bom = preg_replace( '/^\xEF\xBB\xBF/', '', $content );
+		if ( ! preg_match( '//u', $content ) || ! is_string( $without_bom ) || 0 !== strpos( ltrim( $without_bom ), 'WEBVTT' ) ) {
+			return new WP_Error( 'library_projection_caption_not_vtt', 'The canonical subtitle is not a UTF-8 WebVTT file.', array( 'status' => 409 ) );
+		}
+		return true;
+	}
+
+	/**
+	 * The first bytes of a canonical subtitle on this server.
+	 *
+	 * @param string $reference Stored reference.
+	 * @return string|false|WP_Error
+	 */
+	private function read_deferred_local_vtt( string $reference ) {
 		$storage = $this->local_storage();
 		if ( ! $storage || ! method_exists( $storage, 'get_path' ) ) {
 			return new WP_Error( 'library_projection_deferred_delivery_unavailable', 'The canonical subtitle store is unavailable for physical verification.', array( 'status' => 503 ) );
 		}
 		try {
-			$path = $storage->get_path( (string) ( $version['source_value'] ?? '' ) ); } catch ( Throwable $error ) {
-			return new WP_Error( 'library_projection_caption_source_unavailable', 'The canonical WebVTT source is unavailable.', array( 'status' => 409 ) ); }
-			if ( ! is_string( $path ) || '' === $path || ! is_file( $path ) || ! is_readable( $path ) ) {
-				return new WP_Error( 'library_projection_deferred_delivery_unavailable', 'The canonical local subtitle file is missing or unreadable.', array( 'status' => 409 ) );
-			}
-			$content = @file_get_contents( $path, false, null, 0, self::CAPTION_SUBTITLE_BYTE_LIMIT + 1 );
-			if ( ! is_string( $content ) || '' === $content || strlen( $content ) > self::CAPTION_SUBTITLE_BYTE_LIMIT ) {
-				return new WP_Error( 'library_projection_caption_not_vtt', 'The canonical subtitle is not a UTF-8 WebVTT file.', array( 'status' => 409 ) );
-			}
-			if ( ! hash_equals( $expected, hash( 'sha256', $content ) ) ) {
-				return new WP_Error( 'library_projection_caption_source_changed', 'The canonical local subtitle bytes do not match the staged digest.', array( 'status' => 409 ) );
-			}
-			$without_bom = preg_replace( '/^\xEF\xBB\xBF/', '', $content );
-			if ( ! preg_match( '//u', $content ) || ! is_string( $without_bom ) || 0 !== strpos( ltrim( $without_bom ), 'WEBVTT' ) ) {
-				return new WP_Error( 'library_projection_caption_not_vtt', 'The canonical subtitle is not a UTF-8 WebVTT file.', array( 'status' => 409 ) );
-			}
-			return true;
+			$path = $storage->get_path( $reference );
+		} catch ( Throwable $error ) {
+			return new WP_Error( 'library_projection_caption_source_unavailable', 'The canonical WebVTT source is unavailable.', array( 'status' => 409 ) );
+		}
+		if ( ! is_string( $path ) || '' === $path || ! is_file( $path ) || ! is_readable( $path ) ) {
+			return new WP_Error( 'library_projection_deferred_delivery_unavailable', 'The canonical local subtitle file is missing or unreadable.', array( 'status' => 409 ) );
+		}
+		return @file_get_contents( $path, false, null, 0, self::CAPTION_SUBTITLE_BYTE_LIMIT + 1 );
 	}
 
 	/**

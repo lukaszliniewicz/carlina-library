@@ -529,6 +529,11 @@ class Free_Library_REST_Reader_Controller {
 		if ( 'source_object' === ( $version->source_type ?? '' ) ) {
 			return $this->linked_state( $version )['size'];
 		}
+		// Asked of the bucket; unknown while it cannot be reached.
+		if ( 'local_file' === ( $version->source_type ?? '' ) && str_starts_with( (string) ( $version->source_value ?? '' ), 'bucket://' ) ) {
+			$found = ( new Free_Library_Bucket_Storage() )->stat( (string) $version->source_value );
+			return 'ok' === $found['state'] ? (int) $found['size'] : null;
+		}
 		$path = $this->reader_source_path( $version );
 		if ( null === $path ) {
 			return null;

@@ -38,14 +38,23 @@ final class Free_Library_Stored_File {
 	private $linked_files;
 
 	/**
+	 * Bucket storage; built on first use.
+	 *
+	 * @var Free_Library_Bucket_Storage|null
+	 */
+	private $bucket;
+
+	/**
 	 * Serve one of the two routes.
 	 *
 	 * @param bool                                  $reader       Whether the in-app reader is served.
 	 * @param Free_Library_Linked_File_Service|null $linked_files Service for files that stay in their source.
+	 * @param Free_Library_Bucket_Storage|null      $bucket       Bucket storage.
 	 */
-	public function __construct( bool $reader = false, $linked_files = null ) {
+	public function __construct( bool $reader = false, $linked_files = null, $bucket = null ) {
 		$this->reader       = $reader;
 		$this->linked_files = $linked_files;
+		$this->bucket       = $bucket;
 	}
 
 	/**
@@ -60,6 +69,9 @@ final class Free_Library_Stored_File {
 		}
 		if ( 'source_object' === $version->source_type ) {
 			return $this->open_linked( $version );
+		}
+		if ( self::in_bucket( $version ) ) {
+			return $this->bucket()->open( (string) $version->source_value );
 		}
 		$path = $this->path( $version );
 		if ( is_wp_error( $path ) ) {
@@ -76,6 +88,10 @@ final class Free_Library_Stored_File {
 	 * @param object $version Version row.
 	 */
 	public function unreachable( object $version ): ?WP_Error {
+		// Whether a bucket answers is found out by reading.
+		if ( self::in_bucket( $version ) ) {
+			return null;
+		}
 		$found = 'google_drive' === $version->source_type ? $this->drive() : $this->path( $version );
 		return is_wp_error( $found ) ? $found : null;
 	}
@@ -89,10 +105,14 @@ final class Free_Library_Stored_File {
 	 * @return string|WP_Error
 	 */
 	public function contents( object $version, int $maximum, ?callable $fits = null ) {
-		$drive     = 'google_drive' === $version->source_type;
-		$encrypted = $drive
-			? $this->drive_bytes( (string) $version->source_value, $maximum, $fits )
-			: $this->path_bytes( $version, $maximum, $fits );
+		$drive = 'google_drive' === $version->source_type;
+		if ( $drive ) {
+			$encrypted = $this->drive_bytes( (string) $version->source_value, $maximum, $fits );
+		} elseif ( self::in_bucket( $version ) ) {
+			$encrypted = $this->bucket_bytes( (string) $version->source_value, $maximum, $fits );
+		} else {
+			$encrypted = $this->path_bytes( $version, $maximum, $fits );
+		}
 		if ( is_wp_error( $encrypted ) ) {
 			return $encrypted;
 		}
@@ -332,6 +352,48 @@ final class Free_Library_Stored_File {
 			return $this->too_large( $maximum, true );
 		}
 		return null === $fits || $fits( $size, true ) ? $bytes : $this->too_large( $maximum, true );
+	}
+
+	/**
+	 * Whether a version's file is in the bucket.
+	 *
+	 * @param object $version Version row.
+	 */
+	private static function in_bucket( object $version ): bool {
+		return 'local_file' === $version->source_type && str_starts_with( (string) $version->source_value, 'bucket://' );
+	}
+
+	/** The bucket storage. */
+	private function bucket(): Free_Library_Bucket_Storage {
+		if ( null === $this->bucket ) {
+			$this->bucket = new Free_Library_Bucket_Storage();
+		}
+		return $this->bucket;
+	}
+
+	/**
+	 * All bytes of a file in the bucket.
+	 *
+	 * @param string        $reference Reference.
+	 * @param int           $maximum   Largest file that may be held in memory.
+	 * @param callable|null $fits      Whether there is memory for a size.
+	 * @return string|WP_Error
+	 */
+	private function bucket_bytes( string $reference, int $maximum, ?callable $fits ) {
+		$file = $this->bucket()->open( $reference );
+		if ( is_wp_error( $file ) ) {
+			return $file;
+		}
+		$size = $file->size();
+		$file->close();
+		if ( $size > $maximum || ( null !== $fits && ! $fits( $size, false ) ) ) {
+			return $this->too_large( $maximum, false );
+		}
+		$bytes = $this->bucket()->read( $reference, 0, $size );
+		if ( is_wp_error( $bytes ) ) {
+			return $bytes;
+		}
+		return strlen( $bytes ) === $size && ( null === $fits || $fits( $size, true ) ) ? $bytes : $this->too_large( $maximum, false );
 	}
 
 	/**
