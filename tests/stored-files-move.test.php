@@ -251,6 +251,15 @@ $read = static function ( Kept_Drive $drive, array $version ): string {
 	}
 	return $version['is_encrypted'] ? free_library_decrypt( $bytes ) : $bytes;
 };
+/** Passes until what may pass by itself has had its tries. */
+$settle = static function ( Kept_Drive $drive ) use ( &$mover ): int {
+	$busy = 0;
+	while ( 'busy' === $mover( $drive )->pass() ) {
+		++$busy;
+		check( $busy < Free_Library_Stored_Files_Moving::TRIES, 'It is not tried for ever.' );
+	}
+	return $busy;
+};
 $partials = static fn(): array => glob( $GLOBALS['dir'] . '/private/moving/*' );
 
 // ------------------------------------------------------------ Every pair of places.
@@ -446,7 +455,7 @@ foreach ( array( 'made', 'lost', 'unreadable' ) as $case ) {
 			throw new RuntimeException( 'the answer was lost' );
 		}
 	};
-	$mover( $drive )->pass();
+	$settle( $drive );
 	$GLOBALS['wpdb']->on_statement = null;
 	$GLOBALS['wpdb']->fault        = '';
 	same(
@@ -464,9 +473,9 @@ foreach ( array( 'made', 'lost', 'unreadable' ) as $case ) {
 
 list( $drive ) = $world();
 $file          = $place( $drive, 'server_public' );
-$attempt       = static function ( string $to ) use ( $mover, &$drive, &$file, $kept, $version_row, $record ): array {
+$attempt       = static function ( string $to ) use ( $mover, $settle, &$drive, &$file, $kept, $version_row, $record ): array {
 	$mover( $drive )->request( array( $file ), $to, 1 );
-	$mover( $drive )->pass();
+	$settle( $drive );
 	return array( $kept(), $record( $file )['moving_to'] );
 };
 $drive->broken = 'put';
@@ -482,9 +491,12 @@ list( $drive ) = $world();
 $file          = $place( $drive, 'bucket' );
 $fault( array( 'fail' => array( 'method' => 'HEAD', 'status' => 403, 'code' => 'AccessDenied' ) ) );
 $mover( $drive )->request( array( $file ), 'server', 1 );
-$mover( $drive )->pass();
+same( 2, $settle( $drive ), 'It is tried three times.' );
 same( array( $sentence( 'move_unavailable' ) ), $kept(), 'A bucket that does not answer.' );
+$mover( $drive )->request( array( $file ), 'server', 1 );
+same( array( 'busy', array() ), array( $mover( $drive )->pass(), $kept() ), 'A short outage loses nothing.' );
 $fault();
+same( array( 'done', 1 ), array( $mover( $drive )->pass(), Free_Library_Stored_Files_Moving::progress()['moved'] ), 'It goes on when the bucket answers.' );
 list( $drive ) = $world();
 $file          = $place( $drive, 'google_drive' );
 $drive->broken = 'stream';
@@ -532,6 +544,25 @@ while ( 'more' === $mover( $drive, $slow )->pass( 25 ) && $passes < 20 ) {
 }
 same( array( 1, array(), CONTENT ), array( Free_Library_Stored_Files_Moving::progress()['moved'], $partials(), $read( $drive, $version_row( 1 ) ) ), 'It went on where it stopped.' );
 
+// Stopped halfway, nothing of the file is left lying about.
+list( $drive ) = $world();
+$file          = $place( $drive, 'google_drive' );
+$mover( $drive )->request( array( $file ), 'server', 1 );
+$time = 0;
+$mover( $drive, $slow )->pass( 25 );
+check( 1 === count( $partials() ), 'Half a file.' );
+$GLOBALS['wpdb']->locked = true;
+$mover( $drive )->stop();
+check( 1 === count( $partials() ), 'A pass under way keeps its file.' );
+$GLOBALS['wpdb']->locked = false;
+Free_Library_Stored_Files_Moving::daily();
+same( array(), $partials(), 'The daily cleanup takes it.' );
+$mover( $drive )->request( array( $file ), 'server', 1 );
+$time = 0;
+$mover( $drive, $slow )->pass( 25 );
+$mover( $drive )->stop();
+same( array(), $partials(), 'Or stopping itself.' );
+
 // The file changes while it is received.
 list( $drive ) = $world();
 $file          = $place( $drive, 'google_drive' );
@@ -558,12 +589,13 @@ foreach ( array(
 ) as $case => $params ) {
 	same( 400, $rest->move_files( new Test_Request( $params ) )->get_error_data()['status'], $case );
 }
+Free_Library_Stored_Files_Table::save_files( array( Free_Library_Stored_Files_Table::file( 'server', 'free-library/old/cover.jpg', array( 'name' => 'cover.jpg', 'visibility' => 'public', 'standing' => 'unused' ) ) ), array( 'standing' ) );
 $answer = $rest->move_files( new Test_Request( array( 'place' => 'server_public', 'to' => 'bucket' ) ) );
 same( array( 202, 1, array(), 1 ), array( $answer->status, $answer->data['accepted'], $answer->data['refused'], $answer->data['summary']['moving']['moved'] ), 'A whole place, and a first pass.' );
 $rows   = array_column( ( new Free_Library_Stored_Files() )->page( array( 'list' => 'all', 'place' => '', 'q' => '', 'sort' => 'size', 'order' => 'desc', 'page' => 1, 'per_page' => 50 ) )['rows'], 'moved', 'id' );
 same( array( $file ), array_keys( array_filter( $rows ) ), 'The old row says that it was moved, and no other.' );
 $all = ( new Free_Library_Stored_Files() )->page( array( 'list' => 'all', 'place' => '', 'q' => '', 'sort' => 'size', 'order' => 'desc', 'page' => 1, 'per_page' => 50 ) )['rows'];
-same( array( null, null ), array_column( $all, 'kept' ), 'A moved file is not one that stayed.' );
+same( array( null, null, null ), array_column( $all, 'kept' ), 'A moved file is not one that stayed.' );
 $answer = $rest->stop_moving( new Test_Request() );
 same( array( 200, 'idle' ), array( $answer->status, $answer->data['moving']['state'] ), 'Stopped.' );
 $GLOBALS['can'] = false;

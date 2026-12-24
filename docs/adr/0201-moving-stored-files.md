@@ -32,7 +32,8 @@ tables of contents, chosen chapter starts and caches name the file by.
    from outside understand the old ones, and an outline read out of the file is kept under the new one. The same holds for a rename,
    a copy from a source and the storage migration.
 7. **One file at a time,** in passes of 20 seconds by WP-Cron, under the lock of the look and the deletion, and not while a look is
-   under way. A file from a slow storage goes on where the last pass stopped. A file that waits to be moved may not be deleted.
+   under way. A file from a slow storage goes on where the last pass stopped. When a storage does not answer or the records change,
+   the file is tried three times, a minute apart, before it is let go. A file that waits to be moved may not be deleted.
 
 ## Consequences
 
