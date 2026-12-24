@@ -322,6 +322,14 @@ turns it on there or with
 ISBN of a waiting work goes to `doi.org` or Open Library, and the answer fills
 what the file does not say. See [external services](docs/EXTERNAL_SERVICES.md).
 
+An administrator can remove a source on the Sources tab or with
+`wp --user=<administrator> free-library sources remove <source-id>`, after seeing in
+numbers what goes and what stays. The files stay where they are. The source goes
+with its password, its scans, its works in the review and the drafts that nobody
+has edited. Published and private items and edited drafts stay without
+their files, and have a list of their own below the sources. If the same folder
+is added again, the review offers its files for them.
+
 ### Catalogue files (experimental)
 
 A list of books kept elsewhere can be imported on the Sources tab: a CSV export
@@ -341,8 +349,8 @@ WP-Cron or `wp free-library jobs work`. Each work then waits for review like a
 scanned one, without a file: it can be corrected, skipped, added as a draft and
 taken back, but not ignored, attached to an item, merged or split. A work that
 the catalogue seems to have is shown as such, and nothing in the catalogue
-changes. An import of which no work was added can be discarded; added works are
-taken back first.
+changes. An import can be removed like any source; the works that were added
+stay as they are.
 
 The uploaded file is kept in the Library's private folder and deleted when it
 has been read or the import is discarded, or after a day if nobody went on with
