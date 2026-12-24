@@ -652,6 +652,12 @@ class Item_Read_Policy_DB {
 	public $references = array();
 	public $siblings = array();
 	public $versions = array();
+	/**
+	 * Link rows of linked versions.
+	 *
+	 * @var list<array<string,mixed>>
+	 */
+	public $links = array();
 
 	/**
 	 * Ordered contributor rows for the editable projection.
@@ -732,6 +738,9 @@ class Item_Read_Policy_DB {
 				$this->last_error = $diagnostic;
 				return array();
 			}
+		}
+		if ( str_starts_with( $query, 'SELECT item_version_id, link_state FROM wp_free_library_source_links ' ) ) {
+			return $this->links;
 		}
 		if ( str_starts_with( $query, 'SELECT DISTINCT i.* FROM wp_free_library_items i' ) ) {
 			return $this->catalogue_roots;

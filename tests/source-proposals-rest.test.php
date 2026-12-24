@@ -475,6 +475,23 @@ $lost   = new class() {
 	public array $rows   = array();
 	public array $asked  = array();
 	public string $state = 'ok';
+	public array $unlinked_asked = array();
+	public function unlinked_page( int $page, int $per_page ): array {
+		$this->unlinked_asked = array( $page, $per_page );
+		return array(
+			'state'       => $this->state,
+			'reason_code' => 'ok' === $this->state ? 'accepted' : 'invalid_request',
+			'total'       => 3,
+			'rows'        => array(
+				array(
+					'link_uuid'  => '00000000-0000-4000-9000-000000000009',
+					'version_id' => 49,
+					'item_id'    => 8802,
+					'file'       => 'old.pdf',
+				),
+			),
+		);
+	}
 	public function list_page( array $request ): array {
 		$this->asked[] = $request;
 		return array(
@@ -567,7 +584,44 @@ proposal_store_same(
 	'a changed file'
 );
 proposal_store_same( array( 'gone', '', array( 'hidden' => true ), null, false ), array( $gone['state'], $gone['folder'], $gone['item'], $gone['doubt'], $gone['may_accept'] ), 'a gone file of an item the person may not see' );
+// The files whose source was removed are a list of their own, all of them gone.
+$asked       = count( $lost->asked );
+$removed     = $call( 'source_manager', 'GET', '/source-links', array( 'source' => 'removed', 'state' => '', 'per_page' => '10' ) );
+proposal_store_same(
+	array(
+		'total'  => 3,
+		'rows'   => array(
+			array(
+				'id'         => $id( 9 ),
+				'revision'   => 0,
+				'state'      => 'gone',
+				'source'     => array(
+					'id'    => 'removed',
+					'label' => '',
+				),
+				'folder'     => '',
+				'file'       => 'old.pdf',
+				'item'       => $item,
+				'version_id' => 49,
+				'since'      => '',
+				'doubt'      => null,
+				'may_accept' => false,
+			),
+		),
+		'counts' => array(
+			'gone'    => 3,
+			'changed' => 0,
+		),
+	),
+	$removed->data,
+	'a file whose source was removed'
+);
+proposal_store_same( array( array( 1, 10 ), $asked ), array( $lost->unlinked_asked, count( $lost->asked ) ), 'asked of the versions, not of the links' );
+$changed = $call( 'source_manager', 'GET', '/source-links', array( 'source' => 'removed', 'state' => 'changed' ) )->data;
+proposal_store_same( array( 0, array(), 3 ), array( $changed['total'], $changed['rows'], $changed['counts']['gone'] ), 'none of them is changed' );
+proposal_store_same( 400, $call( 'source_manager', 'GET', '/source-links', array( 'source' => 'removed', 'state' => 'lost' ) )->status, 'a state that is none' );
 $lost->state = 'failed';
+proposal_store_same( 400, $call( 'source_manager', 'GET', '/source-links', array( 'source' => 'removed' ) )->status, 'what the store refuses is refused here too' );
 proposal_store_same( 400, $call( 'source_manager', 'GET', '/source-links', array( 'per_page' => '9999' ) )->status, 'what the store refuses is refused' );
 $lost->state = 'ok';
 

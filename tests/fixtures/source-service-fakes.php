@@ -217,6 +217,12 @@ final class Source_Fake_Proposal_Store {
 final class Source_Fake_Reconciliation_Store {
     /** @var array<string,array{gone:int,changed:int,unseen:int}> */
     public array $links = array();
+    /** Items that have a file whose source was removed, or -1 when they cannot be counted. */
+    public int $unlinked = 0;
+
+    public function unlinked_items(): array {
+        return $this->unlinked < 0 ? array('state' => 'unavailable', 'reason_code' => 'transient_failure') : array('state' => 'ok', 'reason_code' => 'accepted', 'items' => $this->unlinked);
+    }
 
     public function summary(string $source): array {
         return array('state' => 'ok', 'reason_code' => 'accepted', 'links' => $this->links[$source] ?? array('gone' => 0, 'changed' => 0, 'unseen' => 0));

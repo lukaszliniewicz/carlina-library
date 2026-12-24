@@ -122,6 +122,9 @@ class Free_Library_REST_Source_Links_Controller extends WP_REST_Controller {
 		}
 		$source = $request->get_param( 'source' );
 		$state  = $request->get_param( 'state' );
+		if ( 'removed' === $source ) {
+			return $this->removed( $request, (string) $state );
+		}
 		$result = $this->store()->list_page(
 			array(
 				'source_uuid' => '' === $source ? null : $source,
@@ -138,6 +141,57 @@ class Free_Library_REST_Source_Links_Controller extends WP_REST_Controller {
 				'total'  => $result['total'],
 				'rows'   => $this->shown( $result['rows'] ),
 				'counts' => $result['counts'],
+			),
+			200
+		);
+	}
+
+	/**
+	 * One page of the files whose source was removed. All of them are gone.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @param string          $state   State asked for, or an empty string.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function removed( $request, string $state ) {
+		if ( ! in_array( $state, array( '', 'gone', 'changed' ), true ) ) {
+			return $this->refusal( array( 'reason_code' => 'invalid_request' ) );
+		}
+		$result = $this->store()->unlinked_page(
+			self::number( $request->get_param( 'page' ) ?? 1 ),
+			self::number( $request->get_param( 'per_page' ) ?? self::PER_PAGE )
+		);
+		if ( 'ok' !== $result['state'] ) {
+			return $this->refusal( $result );
+		}
+		$rows = array();
+		foreach ( 'changed' === $state ? array() : $result['rows'] as $version ) {
+			$rows[] = array(
+				'id'          => $version['link_uuid'],
+				'revision'    => 0,
+				'state'       => 'gone',
+				'source'      => array(
+					'id'    => 'removed',
+					'label' => '',
+				),
+				'folder'      => '',
+				'file'        => $version['file'],
+				'item'        => $this->seen_to_edit( $version['item_id'] ) ?? array( 'hidden' => true ),
+				'version_id'  => $version['version_id'],
+				// Nothing records when the source went.
+				'since'       => '',
+				'doubt'       => null,
+				'may_accept'  => false,
+			);
+		}
+		return new WP_REST_Response(
+			array(
+				'total'  => 'changed' === $state ? 0 : $result['total'],
+				'rows'   => $rows,
+				'counts' => array(
+					'gone'    => $result['total'],
+					'changed' => 0,
+				),
 			),
 			200
 		);

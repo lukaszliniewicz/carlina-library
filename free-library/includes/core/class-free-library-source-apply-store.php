@@ -180,6 +180,21 @@ final class Free_Library_Source_Apply_Store {
 	}
 
 	/**
+	 * The versions of an item that read a file in a source and have no link any more.
+	 *
+	 * @param int $item_id Item.
+	 * @return list<int>|null
+	 */
+	public function unlinked( int $item_id ): ?array {
+		$tables = $this->tables();
+		if ( null === $tables ) {
+			return null;
+		}
+		$rows = $this->rows( "SELECT v.id FROM {$this->table_prefix}item_versions v WHERE v.item_id = %d AND v.source_type = 'source_object' AND NOT EXISTS (SELECT 1 FROM {$tables['links']} l WHERE l.item_version_id = v.id) ORDER BY v.id ASC", array( $item_id ) );
+		return null === $rows ? null : array_values( array_map( 'intval', array_column( $rows, 'id' ) ) );
+	}
+
+	/**
 	 * How many items name this one as their parent.
 	 *
 	 * @param int $item_id Item.
@@ -214,6 +229,21 @@ final class Free_Library_Source_Apply_Store {
 		return 1 === $this->write(
 			"UPDATE {$this->table_prefix}item_versions SET source_value = %s, source_hash = %s WHERE id = %d",
 			array( $link_uuid, hash( 'sha256', 'source_object:' . $link_uuid ), $version_id )
+		);
+	}
+
+	/**
+	 * Say which file a version that was already there reads: its stored link and the file's name, nothing else.
+	 *
+	 * @param int    $version_id  Version.
+	 * @param string $link_uuid   Stored link value.
+	 * @param string $source_hash Stored hash of it, or an empty string for none.
+	 * @param string $name        File name.
+	 */
+	public function set_version_file( int $version_id, string $link_uuid, string $source_hash, string $name ): bool {
+		return 1 === $this->write(
+			"UPDATE {$this->table_prefix}item_versions SET source_value = %s, source_hash = NULLIF(%s, ''), original_filename = %s WHERE id = %d",
+			array( $link_uuid, $source_hash, $name, $version_id )
 		);
 	}
 

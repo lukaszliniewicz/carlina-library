@@ -323,9 +323,17 @@ final class Free_Library_Source_Draft_Service {
 		foreach ( $existing as $version ) {
 			$has_main = $has_main || ( 'main' === $version['version_role'] && ! empty( $version['is_primary'] ) );
 		}
-		$added = array();
-		foreach ( $usable as $file ) {
-			$version_id = $store->add_version(
+		// A file of an item whose source was removed takes its old place, and is not added beside it.
+		$unlinked = $target > 0 ? $store->unlinked( $target ) : array();
+		if ( null === $unlinked ) {
+			return array( 'retry' => 'read_failed' );
+		}
+		$places = self::places( $usable, $existing, $unlinked );
+		$added  = array();
+		$taken  = array();
+		foreach ( $usable as $index => $file ) {
+			$old        = $places[ $index ] ?? null;
+			$version_id = null !== $old ? (int) $old['id'] : $store->add_version(
 				array(
 					'item_id'           => (int) $item_id,
 					'author_id'         => $work['actor'],
@@ -350,11 +358,29 @@ final class Free_Library_Source_Draft_Service {
 					'actor'            => $work['actor'],
 				)
 			);
-			if ( 'ok' !== ( $link['state'] ?? null ) || ! $store->set_version_link( $version_id, $link['link']['link_uuid'] ) ) {
+			if ( 'ok' !== ( $link['state'] ?? null ) ) {
 				return array( 'retry' => 'link_write_failed' );
 			}
-			$has_main = true;
-			$added[]  = $version_id;
+			$uuid = $link['link']['link_uuid'];
+			if ( null === $old ) {
+				if ( ! $store->set_version_link( $version_id, $uuid ) ) {
+					return array( 'retry' => 'link_write_failed' );
+				}
+				$has_main = true;
+				$added[]  = $version_id;
+				continue;
+			}
+			if ( ! $store->set_version_file( $version_id, $uuid, hash( 'sha256', 'source_object:' . $uuid ), $file['name'] ) ) {
+				return array( 'retry' => 'link_write_failed' );
+			}
+			// What the version had, for taking this back.
+			$taken[] = array(
+				'id'    => $version_id,
+				'link'  => $uuid,
+				'value' => (string) $old['source_value'],
+				'hash'  => (string) $old['source_hash'],
+				'name'  => (string) $old['original_filename'],
+			);
 		}
 
 		$progress = array(
@@ -365,6 +391,9 @@ final class Free_Library_Source_Draft_Service {
 		);
 		if ( $target > 0 ) {
 			$progress['target_item_id'] = $target;
+		}
+		if ( $taken ) {
+			$progress['taken'] = $taken;
 		}
 		if ( ! $store->save_reservation( $work['id'], 'applied', (int) $item_id, $progress ) || ! $store->save_proposal( $work['proposal']['id'], 'applied' ) ) {
 			return array( 'retry' => 'state_write_failed' );
@@ -495,6 +524,36 @@ final class Free_Library_Source_Draft_Service {
 	}
 
 	/**
+	 * Which files of a work take over which versions without a link: a main file of
+	 * the same format, one with the same name first. No version is taken twice.
+	 *
+	 * @param list<array{name:string,file_type:string}> $files    Files to attach.
+	 * @param list<array<array-key,mixed>>              $versions Versions of the item.
+	 * @param list<int>                                 $unlinked Those without a link.
+	 * @return array<int,array<array-key,mixed>> Version by the index of its file.
+	 */
+	private static function places( array $files, array $versions, array $unlinked ): array {
+		$free   = array_filter(
+			$versions,
+			static function ( array $version ) use ( $unlinked ): bool {
+				return 'main' === $version['version_role'] && 'ready' === $version['readiness_status'] && in_array( (int) $version['id'], $unlinked, true );
+			}
+		);
+		$places = array();
+		foreach ( array( true, false ) as $by_name ) {
+			foreach ( $files as $index => $file ) {
+				foreach ( $free as $key => $version ) {
+					if ( ! isset( $places[ $index ] ) && 0 === strcasecmp( $file['file_type'], (string) $version['file_type'] ) && ( ! $by_name || $file['name'] === $version['original_filename'] ) ) {
+						$places[ $index ] = $version;
+						unset( $free[ $key ] );
+					}
+				}
+			}
+		}
+		return $places;
+	}
+
+	/**
 	 * Return a work to the list with a reason, in a transaction of its own.
 	 *
 	 * @param int                                 $reservation_id Reservation.
@@ -569,18 +628,34 @@ final class Free_Library_Source_Draft_Service {
 
 		if ( isset( $progress['target_item_id'] ) ) {
 			$mine = array_values( array_intersect( $added, $present ) );
-			if ( array() === $mine ) {
+			// A version that was taken over is given back only while it still reads what this work gave it.
+			$values = array_column( $versions, 'source_value', 'id' );
+			$taken  = array_values(
+				array_filter(
+					$progress['taken'] ?? array(),
+					static function ( array $old ) use ( $values ): bool {
+						return ( $values[ $old['id'] ] ?? null ) === $old['link'];
+					}
+				)
+			);
+			if ( array() === $mine && array() === $taken ) {
 				return $this->reopen( $work['id'] );
 			}
 			if ( ! $may ) {
 				return $this->leave( $work['id'], 'touched' );
 			}
-			$removed = $this->ports['media']->delete_versions( $mine, $item_id );
-			if ( true !== $removed ) {
-				return $this->not_removed( $work['id'], $removed );
+			if ( $mine ) {
+				$removed = $this->ports['media']->delete_versions( $mine, $item_id );
+				if ( true !== $removed ) {
+					return $this->not_removed( $work['id'], $removed );
+				}
+				free_library_bump_public_cache_version();
 			}
-			free_library_bump_public_cache_version();
-			return $this->reopen( $work['id'] );
+			$outcome = $this->reopen( $work['id'], 0, $taken );
+			if ( $taken && 'done' === $outcome['state'] ) {
+				free_library_bump_public_cache_version();
+			}
+			return $outcome;
 		}
 
 		$children = $store->children( $item_id );
@@ -654,16 +729,25 @@ final class Free_Library_Source_Draft_Service {
 	/**
 	 * Open a taken-back proposal again.
 	 *
-	 * @param int $reservation_id Reservation.
-	 * @param int $gone           Item that is deleted, or zero when it stays.
+	 * @param int                        $reservation_id Reservation.
+	 * @param int                        $gone           Item that is deleted, or zero when it stays.
+	 * @param list<array<string,mixed>>  $taken          Taken-over versions that lose their link again and stay.
 	 * @return array{state:'done'|'skipped'|'retry',reason:string}
 	 */
-	private function reopen( int $reservation_id, int $gone = 0 ): array {
+	private function reopen( int $reservation_id, int $gone = 0, array $taken = array() ): array {
 		return $this->settle(
 			$reservation_id,
 			'withdrawing',
-			function ( array $work ) use ( $gone ): bool {
+			function ( array $work ) use ( $gone, $taken ): bool {
 				$store = $this->ports['store'];
+				if ( $taken && ! $this->ports['links']->remove_for_versions( array_column( $taken, 'id' ) ) ) {
+					return false;
+				}
+				foreach ( $taken as $old ) {
+					if ( ! $store->set_version_file( (int) $old['id'], $old['value'], $old['hash'], $old['name'] ) ) {
+						return false;
+					}
+				}
 				return $store->save_reservation( $work['id'], 'returned', 0, array() )
 					&& $store->save_proposal( $work['proposal']['id'], 'open' )
 					&& $store->regroup( $work['proposal']['id'] )

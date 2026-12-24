@@ -166,6 +166,10 @@ final class Free_Library_Linked_File_Service {
 			return $unavailable;
 		}
 		$read = $this->link_store()->read_location( array( 'link_uuid' => (string) ( $version->source_value ?? '' ) ) );
+		// No link: the source of the file was removed. A link that cannot be read says nothing of the file.
+		if ( 'not_found' === ( $read['reason_code'] ?? null ) ) {
+			return array( 'state' => 'missing' );
+		}
 		if ( 'ok' !== ( $read['state'] ?? null ) || (int) ( $version->id ?? 0 ) !== (int) $read['link']['item_version_id'] ) {
 			return $unavailable;
 		}
