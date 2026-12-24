@@ -86,8 +86,8 @@ final class Free_Library_Stored_File_Uses {
 				$use['look']                                = $look;
 				$uses[]                                     = array( $found['storage'], $found['key'], $use );
 				$keys[ $found['storage'] ][ $found['key'] ] = true;
-				// The sites of a network share the private folder: a text here says nothing about whose file it names.
-				$foreign = 'other' === $found['role'] && is_multisite() && Free_Library_Local_Storage::is_protected_reference( $found['key'] );
+				// The sites of a network share the private folder. Only the file of a version is surely this site's own; anything else may name another's.
+				$foreign = 'file' !== $found['role'] && is_multisite() && Free_Library_Local_Storage::is_protected_reference( $found['key'] );
 				if ( ! $found['known_only'] && ! $foreign ) {
 					$create[ $found['storage'] . "\n" . $found['key'] ] = self::unseen( $found['storage'], $found['key'] );
 				}

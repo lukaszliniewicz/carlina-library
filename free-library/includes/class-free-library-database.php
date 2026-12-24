@@ -910,7 +910,7 @@ class Free_Library_Database {
             UNIQUE KEY storage_key (storage, key_hash),
             KEY listed (is_folder, standing, state, size_bytes),
             KEY seen_look (seen_look)
-        ) $charset_collate;";
+        ) ENGINE=InnoDB $charset_collate;";
 		dbDelta( $sql_files );
 
 		$table_uses = $this->get_table_name( 'stored_file_uses' );
@@ -924,7 +924,7 @@ class Free_Library_Database {
             look BIGINT(20) UNSIGNED NOT NULL,
             PRIMARY KEY (id),
             UNIQUE KEY file_use (file_id, owner_type, owner_id, version_id, role)
-        ) $charset_collate;";
+        ) ENGINE=InnoDB $charset_collate;";
 		dbDelta( $sql_uses );
 	}
 

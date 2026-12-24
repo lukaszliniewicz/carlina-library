@@ -164,12 +164,15 @@ final class Free_Library_Stored_Files_Table {
 	 * Make several changes that others see at once, or none of them.
 	 *
 	 * @param callable():void $changes Changes.
+	 * @throws RuntimeException When the changes could not be made as one.
 	 * @throws Throwable What the changes threw, after they were undone.
 	 */
 	public static function together( callable $changes ): void {
 		global $wpdb;
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A transaction is never cached.
-		$wpdb->query( 'START TRANSACTION' );
+		if ( false === $wpdb->query( 'START TRANSACTION' ) ) {
+			throw new RuntimeException( 'The database could not be written.' );
+		}
 		try {
 			$changes();
 			if ( false === $wpdb->query( 'COMMIT' ) ) {
