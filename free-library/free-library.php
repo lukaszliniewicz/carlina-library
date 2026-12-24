@@ -187,6 +187,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-ope
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-stored-file.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-open-remote-file.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-linked-file-service.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-bucket-storage.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/trait-free-library-source-job.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-discovery-job-handler.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-analysis-job-handler.php';

@@ -4,7 +4,8 @@
  *
  * It checks each signature against the request line as it arrived. The bucket
  * `books` is the client's test bed; `tree` (also as `tree.` before the host) and
- * `linked` are the buckets of the source tests, in s3-tree-server.php.
+ * `linked` are the buckets of the source tests, in s3-tree-server.php. `store` and
+ * `public-store` can be written to, in s3-store-server.php.
  */
 
 const S3_REGION  = 'eu-test-1';
@@ -29,6 +30,12 @@ function s3_error( int $status, string $code, string $extra = '' ): bool {
 	header( 'Content-Type: application/xml' );
 	// Real servers quote the request here, key id and all.
 	echo '<?xml version="1.0" encoding="UTF-8"?><Error><Code>' . $code . '</Code><Message>' . htmlspecialchars( $_SERVER['HTTP_AUTHORIZATION'] ?? '' ) . '</Message>' . $extra . '</Error>';
+	return true;
+}
+
+// What a writable bucket says to a request without a signature.
+if ( 1 === preg_match( '~\A/(?:public-)?store/~', $raw_path ) && ! isset( $_SERVER['HTTP_AUTHORIZATION'] ) && 'GET' === $method ) {
+	require __DIR__ . '/s3-store-server.php';
 	return true;
 }
 
@@ -68,6 +75,10 @@ $parts = explode( '/', substr( $raw_path, 1 ), 2 );
 $virtual = str_starts_with( (string) $_SERVER['HTTP_HOST'], 'tree.' ) && 'tree' !== $parts[0];
 if ( $virtual || 'tree' === $parts[0] || 'linked' === $parts[0] ) {
 	require __DIR__ . '/s3-tree-server.php';
+	return true;
+}
+if ( 'store' === $parts[0] || 'public-store' === $parts[0] ) {
+	require __DIR__ . '/s3-store-server.php';
 	return true;
 }
 if ( 'books' !== $parts[0] ) {

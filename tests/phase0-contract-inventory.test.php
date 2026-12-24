@@ -7046,6 +7046,7 @@ $source_registry_bootstrap_files = array(
 	'class-free-library-open-handle.php',
 	'class-free-library-open-remote-file.php',
 	'class-free-library-linked-file-service.php',
+	'class-free-library-bucket-storage.php',
 	'trait-free-library-source-job.php',
 	'class-free-library-source-discovery-job-handler.php',
 	'class-free-library-source-analysis-job-handler.php',

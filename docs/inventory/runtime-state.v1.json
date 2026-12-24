@@ -3793,6 +3793,17 @@
         "anchor": "Free_Library_Settings_Service::values"
       }
     },
+    "free_library_bucket_storage": {
+      "domain": "secrets",
+      "type": "array",
+      "sensitivity": "server_only_secret",
+      "public_exposure": "none",
+      "legacy_default": "redacted",
+      "source": {
+        "path": "free-library/includes/services/class-free-library-bucket-storage.php",
+        "anchor": "Free_Library_Bucket_Storage"
+      }
+    },
     "free_library_bp_bio_field_name": {
       "domain": "behavioral_configuration",
       "type": "string",
