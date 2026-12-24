@@ -358,6 +358,13 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-app-connection-store.php
 		- ../../free-library/includes/core/class-free-library-app-access.php
 		- ../../free-library/includes/core/class-free-library-document-fingerprints.php
+		- ../../free-library/includes/core/class-free-library-stored-files-table.php
+		- ../../free-library/includes/core/class-free-library-stored-file-references.php
+		- ../../free-library/includes/core/class-free-library-stored-file-uses.php
+		- ../../free-library/includes/core/class-free-library-stored-files-look.php
+		- ../../free-library/includes/services/class-free-library-stored-files.php
+		- ../../free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php
+		- ../../free-library/includes/class-free-library-stored-files-cli.php
 		- ../../free-library/includes/core/class-free-library-app-positions.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php
 		- ../../free-library/includes/core/class-free-library-comment-events-adapter.php

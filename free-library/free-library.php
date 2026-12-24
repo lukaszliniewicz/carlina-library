@@ -78,6 +78,11 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-app-con
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-app-access.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-document-fingerprints.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-app-positions.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-stored-files-table.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-stored-file-references.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-stored-file-uses.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-stored-files-look.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-stored-files.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-group-adapter.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-directory-adapter.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-creator-presentation-adapter.php';
@@ -341,6 +346,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-res
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-sources-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-source-proposals-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-source-links-controller.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-stored-files-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-document-resource-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-sitemap-provider.php';
 
@@ -396,6 +402,7 @@ class Free_Library {
 		Free_Library_OPDS::register_hooks();
 		Free_Library_Reading_Sync::register_hooks();
 		Free_Library_Document_Fingerprints::register_hooks();
+		Free_Library_Stored_Files_Look::register_hooks();
 		Free_Library_Periodical_Cover_Collage::register_hooks();
 		Free_Library_Catalogue_Site_Text::register_hooks();
 
@@ -615,6 +622,7 @@ class Free_Library {
 		wp_clear_scheduled_hook( 'free_library_process_share_notifications' );
 		wp_clear_scheduled_hook( 'free_library_run_durable_jobs' );
 		wp_clear_scheduled_hook( Free_Library_Document_Fingerprints::HOOK );
+		wp_clear_scheduled_hook( Free_Library_Stored_Files_Look::HOOK );
 		// The timed scans stay: each event is the setting of a source, and uninstall removes them.
 		flush_rewrite_rules();
 	}

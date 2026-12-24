@@ -1116,4 +1116,6 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	WP_CLI::add_command( 'free-library jobs', 'Free_Library_Jobs_CLI' );
 	require_once __DIR__ . '/class-free-library-sources-cli.php';
 	WP_CLI::add_command( 'free-library sources', 'Free_Library_Sources_CLI' );
+	require_once __DIR__ . '/class-free-library-stored-files-cli.php';
+	WP_CLI::add_command( 'free-library files', 'Free_Library_Stored_Files_CLI' );
 }
