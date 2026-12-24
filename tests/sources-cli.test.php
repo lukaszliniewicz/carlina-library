@@ -291,6 +291,10 @@ $lock = static fn(): callable => static function (): void {};
 $lostStore = new class() {
     public array $links = array('gone' => 0, 'changed' => 0, 'unseen' => 0);
 
+    public function unlinked_items(): array {
+        return array('state' => 'ok', 'reason_code' => 'accepted', 'items' => 0);
+    }
+
     public function summary(string $source): array {
         return array('state' => 'ok', 'reason_code' => 'accepted', 'links' => $this->links);
     }

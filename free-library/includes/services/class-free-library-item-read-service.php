@@ -2652,6 +2652,44 @@ class Free_Library_Item_Read_Service {
 	}
 
 	/**
+	 * What the links say of the linked versions among some, in one query.
+	 *
+	 * @param wpdb                   $wpdb     Database.
+	 * @param array<array-key,mixed> $versions Version rows.
+	 * @return array<int,string>|null `there`, `gone` or `changed` by version id; a version without a link is
+	 *         left out. Null when the links cannot be read.
+	 */
+	private function linked_file_states( $wpdb, array $versions ): ?array {
+		$ids = array();
+		foreach ( $versions as $version ) {
+			if ( is_array( $version ) && 'source_object' === ( $version['source_type'] ?? null ) ) {
+				$ids[] = (int) $version['id'];
+			}
+		}
+		if ( array() === $ids ) {
+			return array();
+		}
+		$links = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT item_version_id, link_state FROM %i WHERE item_version_id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Only generated integer placeholders.
+				array_merge( array( $wpdb->prefix . 'free_library_source_links' ), $ids )
+			),
+			ARRAY_A
+		);
+		if ( ! is_array( $links ) || ! empty( $wpdb->last_error ) ) {
+			return null;
+		}
+		$states = array();
+		foreach ( $links as $link ) {
+			$states[ (int) $link['item_version_id'] ] = array(
+				'current' => 'there',
+				'held'    => 'changed',
+			)[ $link['link_state'] ] ?? 'gone';
+		}
+		return $states;
+	}
+
+	/**
 	 * Build the existing edit projection; the caller must authorize edit access first.
 	 *
 	 * @param mixed                               $id Raw item selector passed to WordPress's integer placeholder.
@@ -2923,6 +2961,14 @@ class Free_Library_Item_Read_Service {
 			if ( null !== $context_error ) {
 				return $context_error;
 			}
+			$file_states   = $this->linked_file_states( $wpdb, $versions_raw );
+			$context_error = $context->guard();
+			if ( null !== $context_error ) {
+				return $context_error;
+			}
+			if ( null === $file_states ) {
+				return $this->catalogue_unavailable();
+			}
 			foreach ( $versions_raw as $ver ) {
 				// Trashed files are managed through the explicit trash/restore commands.
 				if ( 'trashed' === ( $ver['readiness_status'] ?? '' ) ) {
@@ -2937,6 +2983,8 @@ class Free_Library_Item_Read_Service {
 					}
 				} elseif ( 'google_drive' === $ver['source_type'] && ! empty( $ver['is_encrypted'] ) ) {
 					$ver['source_media_filename'] = $ver['original_filename'];
+				} elseif ( 'source_object' === $ver['source_type'] ) {
+					$ver['file_state'] = $file_states[ (int) $ver['id'] ] ?? 'gone';
 				}
 				$item_data['versions'][] = $ver;
 			}
@@ -3408,6 +3456,14 @@ class Free_Library_Item_Read_Service {
 		if ( ! is_array( $all_versions ) || ! empty( $wpdb->last_error ) ) {
 			return $this->catalogue_unavailable();
 		}
+		$file_states   = $this->linked_file_states( $wpdb, $all_versions );
+		$context_error = $context->guard();
+		if ( null !== $context_error ) {
+			return $context_error;
+		}
+		if ( null === $file_states ) {
+			return $this->catalogue_unavailable();
+		}
 		$versions_by_item = array();
 		foreach ( $all_versions as $version_row ) {
 			if ( ! is_array( $version_row ) || ! isset( $version_row['item_id'] ) || ! is_numeric( $version_row['item_id'] ) || (int) $version_row['item_id'] < 1 ) {
@@ -3507,6 +3563,8 @@ class Free_Library_Item_Read_Service {
 					}
 				} elseif ( 'google_drive' === $ver['source_type'] && ! empty( $ver['is_encrypted'] ) ) {
 					$ver['source_media_filename'] = $ver['original_filename'];
+				} elseif ( 'source_object' === $ver['source_type'] ) {
+					$ver['file_state'] = $file_states[ (int) $ver['id'] ] ?? 'gone';
 				}
 			}
 			unset( $ver );

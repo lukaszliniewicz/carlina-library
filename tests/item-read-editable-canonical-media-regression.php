@@ -1465,6 +1465,32 @@ item_read_editable_canonical_media_assert(
 	'editor media context still lists withdrawn versions with their marker so they can be offered again'
 );
 
+// Linked versions say in the edit context whether their file is there.
+$linked_versions = array();
+foreach ( array( 907, 908, 909 ) as $linked_id ) {
+	$linked_versions[] = item_read_editable_canonical_media_version( $linked_id, 91, array( 'source_type' => 'source_object', 'file_type' => 'pdf' ) );
+}
+$linked_versions[] = item_read_editable_canonical_media_version( 910, 91 );
+$GLOBALS['wpdb']->versions = $linked_versions;
+$GLOBALS['wpdb']->links    = array(
+	array( 'item_version_id' => '907', 'link_state' => 'current' ),
+	array( 'item_version_id' => '908', 'link_state' => 'held' ),
+);
+$queries_before            = count( $GLOBALS['wpdb']->queries );
+$linked_context            = item_read_policy_with_edit_access( static fn() => $root_service->get_item_media_context_for_edit( 91 ) );
+item_read_editable_canonical_media_assert(
+	is_array( $linked_context )
+		&& array( 907 => 'there', 908 => 'changed', 909 => 'gone' ) === array_column( $linked_context['versions'], 'file_state', 'id' )
+		&& 1 === count( preg_grep( '/source_links/', array_slice( $GLOBALS['wpdb']->queries, $queries_before ) ) ),
+	'editor context says of each linked version whether its file is there, with one query'
+);
+$GLOBALS['wpdb']->read_faults = array( 'source_links' => 'gone away' );
+$unreadable_links            = item_read_policy_with_edit_access( static fn() => $root_service->get_item_media_context_for_edit( 91 ) );
+item_read_editable_canonical_media_assert( is_wp_error( $unreadable_links ), 'links that cannot be read do not make every file look gone' );
+$GLOBALS['wpdb']->read_faults = array();
+$GLOBALS['wpdb']->last_error  = '';
+$GLOBALS['wpdb']->versions   = $withdrawn_versions_before;
+
 foreach ( array( 'missing', 'null', 'empty', 'normalized' ) as $role_case ) {
 	$role_version = item_read_editable_canonical_media_version( 903, 91 );
 	if ( 'missing' === $role_case ) {

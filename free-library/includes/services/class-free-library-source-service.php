@@ -413,10 +413,16 @@ final class Free_Library_Source_Service {
 				),
 			) + $place + $this->schedule_of( (string) ( $source['source_id'] ?? '' ) );
 		}
+		$this->ports['reconciliation_store'] ??= Free_Library_Source_Composition::reconciliation_store();
+		$without                               = null === $this->ports['reconciliation_store'] ? null : $this->ports['reconciliation_store']->unlinked_items();
+		if ( 'ok' !== ( $without['state'] ?? null ) ) {
+			return self::error( 'link_store_unavailable' );
+		}
 		return self::ok(
 			array(
-				'roots'   => $roots,
-				'sources' => $sources,
+				'roots'          => $roots,
+				'sources'        => $sources,
+				'without_source' => $without['items'],
 			)
 		);
 	}
