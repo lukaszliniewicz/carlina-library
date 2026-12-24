@@ -364,9 +364,12 @@ final class Free_Library_Source_Service {
 		if ( ! $this->may( $actor, true ) ) {
 			return self::error( 'forbidden' );
 		}
-		$read = $this->read_live( $source_id );
+		$read = $this->read_known( $source_id );
 		if ( 'ok' !== $read['state'] ) {
 			return $read;
+		}
+		if ( self::removing( $read['source'] ) ) {
+			return self::error( 'being_removed' );
 		}
 		return self::listed( $read['source'] ) ? $this->removal_counts( $source_id, (string) $read['source']['source_type'] ) : self::error( 'unsupported_type' );
 	}
@@ -546,7 +549,7 @@ final class Free_Library_Source_Service {
 		if ( ! self::valid_uuid( $source_id ) ) {
 			return self::error( 'invalid_request' );
 		}
-		$read = $this->read_source( $source_id );
+		$read = $this->read_known( $source_id );
 		if ( 'ok' !== $read['state'] ) {
 			return $read;
 		}
@@ -869,7 +872,7 @@ final class Free_Library_Source_Service {
 	 * @return array<string,mixed>
 	 */
 	private function remove_locked( int $actor, string $source_id, ?int $stay, array &$left ): array {
-		$read = $this->read_source( $source_id );
+		$read = $this->read_known( $source_id );
 		if ( 'ok' !== $read['state'] ) {
 			return $read;
 		}
@@ -916,13 +919,16 @@ final class Free_Library_Source_Service {
 	/**
 	 * The app password a source has on a Nextcloud, when it is to be withdrawn.
 	 *
-	 * @param string              $source_id     Source UUID.
-	 * @param array<string,mixed> $source        Source descriptor.
-	 * @param array<string,mixed> $configuration Its configuration.
+	 * @param string                   $source_id     Source UUID.
+	 * @param array<string,mixed>      $source        Source descriptor.
+	 * @param array<string,mixed>|null $configuration Its configuration, or null when it is damaged.
 	 * @return array{account?:array{root:string,login:string,password:string},password?:string} Neither when there is none, or
 	 *         another source uses it; `password` is `left` when that cannot be told.
 	 */
-	private function app_password( string $source_id, array $source, array $configuration ): array {
+	private function app_password( string $source_id, array $source, ?array $configuration ): array {
+		if ( 'webdav' === $source['source_type'] && null === $configuration ) {
+			return array( 'password' => 'left' );
+		}
 		if ( 'webdav' !== $source['source_type'] || 'nextcloud' !== ( $configuration['service'] ?? null ) ) {
 			return array();
 		}
@@ -1003,6 +1009,29 @@ final class Free_Library_Source_Service {
 	 */
 	private static function removing( array $source ): bool {
 		return 'quarantined' === ( $source['readiness']['state'] ?? null );
+	}
+
+	/**
+	 * Read a source that is to be shown or removed. One with damaged settings is still a source, and comes without them.
+	 *
+	 * @param string $source_id Source UUID.
+	 * @return array<string,mixed> As read_source(), with `configuration` null when it cannot be read.
+	 */
+	private function read_known( string $source_id ): array {
+		$read = $this->read_source( $source_id );
+		if ( 'source_unreadable' === ( $read['code'] ?? null ) ) {
+			foreach ( self::list_registry( $this->source_registry() )['sources'] ?? array() as $source ) {
+				if ( $source_id === $source['source_id'] ) {
+					return self::ok(
+						array(
+							'source'        => $source,
+							'configuration' => null,
+						)
+					);
+				}
+			}
+		}
+		return $read;
 	}
 
 	/**

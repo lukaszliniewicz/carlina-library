@@ -104,7 +104,8 @@ final class Free_Library_Source_Removal_Store {
 				"UPDATE {$tables['sources']} SET enabled = 0, readiness_state = 'quarantined', readiness_code = 'quarantined', configuration_generation = %d, revision = revision + 1, updated_by = %d, updated_at = %s WHERE id = %d",
 				array( $generation, $actor, $timestamp, (int) $source['id'] )
 			);
-			$marked     = $marked && 1 === $this->write(
+			// Damaged settings do not keep a source from being removed.
+			$marked = $marked && null !== $this->write(
 				"UPDATE {$tables['configurations']} SET configuration_generation = %d WHERE source_uuid = %s AND configuration_ref = %s",
 				array( $generation, $source_uuid, (string) $source['configuration_ref'] )
 			);

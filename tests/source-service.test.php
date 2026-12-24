@@ -540,6 +540,16 @@ $asked = count($nextcloud->asked);
 $plain = $account('Plain', 'cy', 'dav-pass', 'webdav');
 source_service_assert(null === $removing->remove(7, $plain, 15)['app_password'] && $asked === count($nextcloud->asked), 'A WebDAV password is only forgotten.');
 
+// Settings that cannot be read do not keep a source.
+$broken = $account('Broken', 'ed', 'broken-pass');
+$registry->down = $broken;
+source_service_assert('source_unreadable' === $code($removing->pause(7, $broken)) && array('state' => 'ok') + $removals->counts === $removing->removal(7, $broken), 'A source with damaged settings can be asked about.');
+$asked = count($nextcloud->asked);
+$removed = $removing->remove(7, $broken, 15);
+source_service_assert('ok' === $removed['state'] && 'removing' === $removed['source']['activity']['state'] && null === $removed['source']['place'] && 'left' === $removed['app_password'] && $asked === count($nextcloud->asked), 'And be removed: ' . json_encode($removed));
+source_service_assert('being_removed' === $code($removing->removal(7, $broken)), 'Once.');
+$registry->down = '';
+
 // The runner may finish a small source as soon as it is woken, so the entry is read before.
 $quick = $account('Quick', 'di', 'quick-pass');
 $finishing = new Free_Library_Source_Service(array(

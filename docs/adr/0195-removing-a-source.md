@@ -26,7 +26,8 @@ may read their files from it, so removing one must not empty a public catalogue 
 4. **The request marks, a job removes.** The mark ends scans, sets aside waiting jobs and forgets the password at once. The
    `source_removal` job belongs to no source, since its own is gone when it ends. It deletes in small steps and keeps no
    list: what is done is no longer there, so every step can be repeated. A removal that stopped shows as stopped and
-   can go on. Nothing takes the mark back.
+   can go on. Nothing takes the mark back. A source whose own settings are damaged can be removed too; the person is then
+   told to withdraw its app password themselves.
 5. **Untouched drafts are taken back by the rules of ADR-0182**, one by one, so that there is one definition of a draft that
    nobody has edited.
 6. **A version whose link is gone is a file that is gone.** The version keeps its row, its type and the number of its link,
