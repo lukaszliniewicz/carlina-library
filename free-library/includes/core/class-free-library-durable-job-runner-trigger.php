@@ -478,18 +478,23 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 	}
 
 	/**
-	 * Compute the run memory budget from the current PHP memory limit.
+	 * Compute the memory a run may reach, from the PHP memory limit and what is in use already.
 	 *
-	 * Half of memory_limit is allowed when it is a positive byte limit; an
-	 * unlimited or unreadable limit uses 128 MiB.
+	 * A site with many plugins can use well over 128 MiB before the first job, so
+	 * the budget counts from there: half of what the limit leaves, or 128 MiB more
+	 * where PHP has no limit, as under WP-CLI. A budget counted from zero was spent
+	 * at once on such a site, and no job was ever taken.
 	 *
-	 * @return int Memory budget in bytes.
+	 * @param string|null $memory_limit PHP memory limit; the current one when null.
+	 * @param int|null    $used         Bytes in use; the current ones when null.
+	 * @return int Memory budget in bytes, as total use of the process.
 	 */
-	public static function memory_budget_bytes(): int {
-		$raw = (string) ini_get( 'memory_limit' );
-		$raw = trim( $raw );
+	public static function memory_budget_bytes( ?string $memory_limit = null, ?int $used = null ): int {
+		$raw       = trim( $memory_limit ?? (string) ini_get( 'memory_limit' ) );
+		$used      = $used ?? memory_get_usage( true );
+		$unlimited = $used + Free_Library_Durable_Job_Runner::DEFAULT_MEMORY_BYTES;
 		if ( '' === $raw || '-1' === $raw || 1 !== preg_match( '/^([0-9]+)\s*([kKmMgG])?$/', $raw, $matches ) ) {
-			return Free_Library_Durable_Job_Runner::DEFAULT_MEMORY_BYTES;
+			return $unlimited;
 		}
 		$bytes = (int) $matches[1];
 		$unit  = strtolower( $matches[2] ?? '' );
@@ -501,9 +506,9 @@ final class Free_Library_Durable_Job_Runner_Trigger {
 			$bytes *= 1024;
 		}
 		if ( $bytes < 2 ) {
-			return Free_Library_Durable_Job_Runner::DEFAULT_MEMORY_BYTES;
+			return $unlimited;
 		}
-		return intdiv( $bytes, 2 );
+		return $used + intdiv( max( 0, $bytes - $used ), 2 );
 	}
 
 	/**
