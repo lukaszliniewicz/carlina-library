@@ -393,7 +393,11 @@ final class Free_Library_Stored_File {
 		if ( is_wp_error( $bytes ) ) {
 			return $bytes;
 		}
-		return strlen( $bytes ) === $size && ( null === $fits || $fits( $size, true ) ) ? $bytes : $this->too_large( $maximum, false );
+		// Another length than was said: the file changed, or the bucket stopped.
+		if ( strlen( $bytes ) !== $size ) {
+			return Free_Library_Linked_File_Service::refusal( 'unavailable' );
+		}
+		return null === $fits || $fits( $size, true ) ? $bytes : $this->too_large( $maximum, false );
 	}
 
 	/**

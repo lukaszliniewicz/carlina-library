@@ -262,7 +262,7 @@ final class Free_Library_Upload_Storage {
 			'bucket_list_failed'        => __( 'This key may not list the files of the bucket. Allow it to list the bucket and to read, write and delete its files.', 'free-library' ),
 			'bucket_write_failed'       => __( 'The Library could not write a trial file into the bucket. Check that the key may write there.', 'free-library' ),
 			'bucket_read_failed'        => __( 'The Library could not read back its trial file. Check that the key may read the files of the bucket.', 'free-library' ),
-			'bucket_range_failed'       => __( 'This storage cannot send parts of a file, or does not check whether a file has changed, so the library cannot use it.', 'free-library' ),
+			'bucket_range_failed'       => __( 'This storage cannot send parts of a file, or does not check whether a file has changed, so the Library cannot use it.', 'free-library' ),
 			'bucket_delete_failed'      => __( 'The Library could not delete its trial file. Check that the key may delete files.', 'free-library' ),
 			'bucket_public'             => __( 'This bucket hands its files to anyone who asks. Make it private, then connect it again.', 'free-library' ),
 			'bucket_strangers_unknown'  => __( 'The Library could not find out whether the bucket is private. Try again; if it goes on, check the bucket’s settings.', 'free-library' ),
