@@ -18,7 +18,7 @@ msgstr ""
 msgid "%1$s requires WordPress %3$s or later. This site runs WordPress %2$s, so %1$s is inactive until WordPress is updated."
 msgstr ""
 
-#: free-library/free-library.php:595
+#: free-library/free-library.php:597
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:335
@@ -29,23 +29,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:689
+#: free-library/free-library.php:691
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:690
+#: free-library/free-library.php:692
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:702
+#: free-library/free-library.php:704
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:722
+#: free-library/free-library.php:724
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:738
+#: free-library/free-library.php:740
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -1259,10 +1259,10 @@ msgid "The sharing could not be updated."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-sharing-service.php:538
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:245
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:255
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:377
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:396
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:240
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:250
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:351
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:370
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1059
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1062
 #: src/components/EmbedItem.tsx:19
@@ -2311,104 +2311,37 @@ msgstr ""
 msgid "You may not download this file."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:140
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:153
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:318
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:356
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:367
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:396
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:421
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:492
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:765
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:760
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:778
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:795
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:814
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:868
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:999
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1003
-#: free-library/includes/services/class-free-library-open-handle.php:67
-msgid "File is not readable."
-msgstr ""
-
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:188
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:199
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:625
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:295
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:741
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:756
-#: free-library/includes/services/class-free-library-download-read-context.php:356
-msgid "File not found."
-msgstr ""
-
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:210
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:836
-msgid "Google Drive API is not configured."
-msgstr ""
-
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:224
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:228
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:835
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:847
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:971
-msgid "Google Drive did not return a file size."
-msgstr ""
-
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:246
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:174
 msgid "This file source cannot be downloaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:377
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:462
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:923
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1235
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1322
-msgid "Google Drive returned an unexpected content length."
-msgstr ""
-
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:440
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:912
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1225
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1272
-msgid "Google Drive returned an invalid streaming response."
-msgstr ""
-
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:459
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:917
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1230
-msgid "Google Drive returned an unexpected response status."
-msgstr ""
-
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:476
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:207
 msgid "Encrypted files cannot be streamed by byte range."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:497
-msgid "This encrypted file is too large to download safely."
-msgstr ""
-
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:622
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:327
 #: free-library/includes/services/class-free-library-download-read-context.php:347
 #: free-library/includes/services/class-free-library-translation-retirement.php:180
 msgid "The download could not be verified. Please try again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:647
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:330
+#: free-library/includes/services/class-free-library-download-read-context.php:356
+#: free-library/includes/services/class-free-library-stored-file.php:124
+#: free-library/includes/services/class-free-library-stored-file.php:162
+msgid "File not found."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:352
 msgid "This download link is ambiguous. Open the item and choose its current file."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:932
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1244
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1247
-msgid "Google Drive returned an unexpected byte range."
-msgstr ""
-
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:1195
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:734
 #: free-library/includes/rest-api/class-free-library-rest-media-controller.php:202
 msgid "The media could not be delivered."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:1293
+#: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:832
 msgid "The download could not be prepared. Please try again."
 msgstr ""
 
@@ -2842,79 +2775,75 @@ msgstr ""
 msgid "Quick-filter settings are temporarily unavailable."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:69
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:64
 msgid "The file version to read."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:95
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:90
 msgid "The file version to stream."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:115
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:110
 msgid "The working reader context is invalid."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:118
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:113
 msgid "The working reader requires authentication."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:121
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:116
 msgid "The working reader is unavailable."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:150
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:269
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:145
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:264
 msgid "This file type is not supported by the in-app reader."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:165
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:160
 #: free-library/includes/services/class-free-library-lms-reader-preview-service.php:73
 msgid "The protected reader URL could not be created."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:317
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:275
 msgid "This file source cannot be opened in the in-app reader yet."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:333
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:286
+#: free-library/includes/services/class-free-library-open-handle.php:67
+#: free-library/includes/services/class-free-library-stored-file.php:111
+#: free-library/includes/services/class-free-library-stored-file.php:144
+#: free-library/includes/services/class-free-library-stored-file.php:359
+msgid "File is not readable."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:307
 msgid "The reader authority is unavailable."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:341
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:315
 msgid "The reader source changed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:354
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:328
 msgid "Invalid file version."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:365
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:339
 msgid "The reader version could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:368
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:342
 #: free-library/includes/rest-api/class-free-library-rest-reading-controller.php:1038
 msgid "File version not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:374
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:348
 msgid "The reader item could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:400
+#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:374
 msgid "You do not have permission to read this file."
-msgstr ""
-
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:745
-msgid "Invalid file path."
-msgstr ""
-
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1369
-msgid "This Google Drive file is too large for the in-app reader."
-msgstr ""
-
-#: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:1370
-msgid "This protected file is too large for the in-app reader."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php:75
@@ -6094,6 +6023,23 @@ msgstr ""
 msgid "App password"
 msgstr ""
 
+#: free-library/includes/services/class-free-library-open-drive-file.php:177
+#: free-library/includes/services/class-free-library-open-drive-file.php:240
+msgid "Google Drive returned an unexpected content length."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-open-drive-file.php:236
+msgid "Google Drive returned an unexpected response status."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-open-drive-file.php:252
+msgid "Google Drive returned an unexpected byte range."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-open-drive-file.php:315
+msgid "Google Drive returned an invalid streaming response."
+msgstr ""
+
 #: free-library/includes/services/class-free-library-quick-filter-service.php:123
 #: src/hooks/useQuickFilterSettings.ts:198
 msgid "Quick-filter settings were saved, but the catalogue refresh could not be confirmed."
@@ -6459,6 +6405,30 @@ msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:501
 msgid "The key that protects the stored password or key is missing or has changed. Restore CARLINA_LIBRARY_SECRETS_KEY in wp-config.php, or connect the source again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-stored-file.php:131
+msgid "Invalid file path."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-stored-file.php:172
+msgid "Google Drive API is not configured."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-stored-file.php:189
+msgid "Google Drive did not return a file size."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-stored-file.php:349
+msgid "This encrypted file is too large to download safely."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-stored-file.php:352
+msgid "This Google Drive file is too large for the in-app reader."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-stored-file.php:353
+msgid "This protected file is too large for the in-app reader."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-stored-files.php:323
