@@ -4,9 +4,10 @@
  */
 import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import type { FormEvent, InputHTMLAttributes } from 'react';
+import type { FormEvent } from 'react';
 import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../../ui/buttonStyles';
 import { ChooseFolder } from './ChooseFolder';
+import { Field } from './Field';
 import type { Connection, Source, SourcesClient } from './sourcesClient';
 import { accountOf, addressOf, bucketOf, errorSentence } from './sourceWords';
 
@@ -15,9 +16,6 @@ const ASK_MS = 3000;
 
 /** Answers after which the Library asks again. */
 const PASSING = ['offline', 'source_connection_no_answer', 'source_connection_busy'];
-
-const inputClass =
-    'mt-1 block w-full max-w-md rounded-md border px-3 py-2 fl-border-control-border fl-bg-surface fl-text-text';
 
 type Kind = NonNullable<Source['service']>;
 
@@ -29,46 +27,6 @@ interface Props {
     again?: Source;
     onDone: (source: Source) => void;
     onCancel: () => void;
-}
-
-/** One line of the form. */
-function Field({
-    name,
-    label,
-    help,
-    onChange,
-    ...input
-}: {
-    name: string;
-    label: string;
-    help?: string;
-    onChange: (value: string) => void;
-} & Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange'>) {
-    const id = `fl-connect-${name}`;
-    return (
-        <div>
-            <label htmlFor={id} className="block text-sm font-bold fl-text-text">
-                {label}
-            </label>
-            <input
-                id={id}
-                type="text"
-                autoCapitalize="none"
-                autoComplete="off"
-                autoCorrect="off"
-                spellCheck={false}
-                aria-describedby={help && `${id}-help`}
-                onChange={(event) => onChange(event.target.value)}
-                className={inputClass}
-                {...input}
-            />
-            {help && (
-                <p id={`${id}-help`} className="m-0 mt-1 text-sm fl-text-muted">
-                    {help}
-                </p>
-            )}
-        </div>
-    );
 }
 
 const kindTitle = (kind: Kind): string =>

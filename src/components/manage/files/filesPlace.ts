@@ -13,11 +13,25 @@ export const FILE_LISTS: FileList[] = [
 ];
 /** Lists that most libraries have nothing in: they are offered when they hold something. */
 export const SOMETIMES: FileList[] = ['working', 'aside', 'deleted'];
-const PLACES: Place[] = ['server_public', 'server_private', 'google_drive', 'media_library'];
+const PLACES: Place[] = [
+    'server_public',
+    'server_private',
+    'google_drive',
+    'bucket',
+    'media_library',
+];
 export const SORTS: Sort[] = ['size', 'date', 'name'];
 
 /** What this tab adds to the keys that the Translations tab has too. */
-export const FILES_KEYS = ['list', 'place', 'sort'];
+export const FILES_KEYS = ['list', 'place', 'sort', 'storage'];
+
+/** The page on which a person chooses where new files are stored: `&storage=1`. */
+export const storageParams = (before: URLSearchParams, open: boolean): URLSearchParams => {
+    const next = new URLSearchParams(before);
+    if (open) next.set('storage', '1');
+    else next.delete('storage');
+    return next;
+};
 
 const known = <T extends string>(values: T[], value: string | null): T | undefined =>
     values.find((each) => each === value);

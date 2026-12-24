@@ -1,8 +1,9 @@
 /** The routes for the Files tab: the numbers, one page of a list, a new look, and deleting. */
 import { createSend, isRecord, type SessionSettings } from '../sources/sourcesTransport';
 
-export type Place = 'server_public' | 'server_private' | 'google_drive' | 'media_library';
-type Storage = 'server' | 'google_drive' | 'media_library';
+export type Place =
+    'server_public' | 'server_private' | 'google_drive' | 'bucket' | 'media_library';
+type Storage = 'server' | 'google_drive' | 'bucket' | 'media_library';
 export type FileList =
     'all' | 'used' | 'unused' | 'trash' | 'missing' | 'working' | 'aside' | 'deleted';
 export type Sort = 'size' | 'name' | 'date';

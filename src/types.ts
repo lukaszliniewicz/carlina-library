@@ -93,6 +93,8 @@ export interface FreeLibrarySettings {
     library_page_url: string;
     login_url: string;
     gdrive_only_uploads: string; // '1' or ''
+    /** Where the files of new uploads are stored. */
+    upload_storage?: 'server' | 'google_drive' | 'bucket';
     gdrive_enabled: boolean; // Server snapshot of local Drive authorization state
     youtube_enabled: boolean;
     video_stream_provider: 'youtube' | 'original_file';

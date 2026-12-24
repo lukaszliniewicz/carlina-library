@@ -20,6 +20,7 @@ const mockSettings: FreeLibrarySettings = {
     library_page_url: 'https://library.example.invalid/library/',
     login_url: '/wp-login.php',
     gdrive_only_uploads: '',
+    upload_storage: 'server' as 'server' | 'google_drive' | 'bucket',
     gdrive_enabled: true,
     youtube_enabled: true,
     video_stream_provider: 'youtube' as const,
@@ -138,6 +139,7 @@ beforeEach(() => {
     mockSettings.rest_url = 'https://library.example.invalid/wp-json/free-library/v1/';
     session();
     mockSettings.gdrive_enabled = true;
+    mockSettings.upload_storage = 'server';
     mockSettings.video_archive_provider = 'local';
     requests.length = 0;
     transports.length = 0;
@@ -203,6 +205,21 @@ test('ordinary local upload sends the captured multipart principal/nonce and res
     await act(async () => xhr().complete(ack));
     expect(await first).toEqual(ack);
     expect(view.latest()).toMatchObject({ isUploading: false, progress: 100, error: null });
+});
+
+test('a large file for the bucket goes through this site, not to Google Drive', async () => {
+    const large = new File(['x'.repeat(200)], 'large.pdf', { type: 'application/pdf' });
+    mockSettings.upload_storage = 'bucket';
+    const view = mountHook(useSmartUpload);
+    let result: Promise<unknown> = Promise.resolve();
+    act(() => {
+        result = caught(view.latest().upload(large));
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+    const body = xhr().send.mock.calls[0]?.[0];
+    expect(body instanceof FormData && body.get('storage_provider')).toBe('auto');
+    await act(async () => xhr().complete(ack));
+    expect(await result).toEqual(ack);
 });
 
 test('local upload progress follows the bytes as they are sent', async () => {

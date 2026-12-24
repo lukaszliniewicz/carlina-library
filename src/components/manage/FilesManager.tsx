@@ -4,7 +4,7 @@
  * can be deleted for good (ADR-0199), always by a person and after one question.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from '@wordpress/element';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { __, _n, _x, sprintf } from '@wordpress/i18n';
 import { useSettings } from '../../contexts/SettingsContext';
 import { useNotifications } from '../../contexts/NotificationsContext';
@@ -31,7 +31,14 @@ import {
     type Sort,
     type StoredFile,
 } from './files/filesClient';
-import { FILE_LISTS, filesParams, readFilesQuery, SOMETIMES, SORTS } from './files/filesPlace';
+import {
+    FILE_LISTS,
+    filesParams,
+    readFilesQuery,
+    SOMETIMES,
+    SORTS,
+    storageParams,
+} from './files/filesPlace';
 import {
     deletionSentence,
     emptySentence,
@@ -43,6 +50,8 @@ import {
     placeLabel,
     sortLabel,
 } from './files/fileWords';
+import { createStorageClient, type Destination } from './files/storageClient';
+import { destinationSentence, WhereFilesGo } from './files/WhereFilesGo';
 
 const REFRESH_MS = 4000;
 const NONE: Chosen = new Map();
@@ -151,6 +160,13 @@ export default function FilesManager() {
     const client = useMemo(
         () => createFilesClient({ rest_url: url, rest_nonce: nonce }),
         [url, nonce],
+    );
+    const places = useMemo(
+        () => createStorageClient({ rest_url: url, rest_nonce: nonce }),
+        [url, nonce],
+    );
+    const [destination, setDestination] = useState<Destination>(
+        settings.upload_storage ?? 'server',
     );
     const [summary, setSummary] = useState<FilesSummary | null>(null);
     const [files, setFiles] = useState<(FilesPage & { at: string }) | null>(null);
@@ -294,6 +310,18 @@ export default function FilesManager() {
             </button>
         </p>
     );
+    if (params.has('storage'))
+        return (
+            <WhereFilesGo
+                client={places}
+                bucketFiles={`?${filesParams(params, { list: 'all', place: 'bucket', q: '', sort: 'size', page: 1 }).toString()}`}
+                onChosen={setDestination}
+                onClose={() => {
+                    setParams((before) => storageParams(before, false));
+                    setAttempt((value) => value + 1);
+                }}
+            />
+        );
     if (!summary) return failed || <LoadingStatus label={__('Loading files…', 'free-library')} />;
 
     if (question)
@@ -326,7 +354,7 @@ export default function FilesManager() {
         <section aria-label={__('Files', 'free-library')}>
             <p className="m-0 max-w-2xl text-sm fl-text-muted">
                 {__(
-                    'Every file that the Library keeps on this server, in Google Drive or in the media library, and what uses it. Nothing is deleted unless you delete it here.',
+                    'Every file that the Library keeps, where it is stored and what uses it. Nothing is deleted unless you delete it here.',
                     'free-library',
                 )}
             </p>
@@ -353,6 +381,16 @@ export default function FilesManager() {
                     {reason}
                 </p>
             ))}
+
+            <p className="m-0 mt-4 text-sm fl-text-text">
+                {destinationSentence(destination)}{' '}
+                <Link
+                    to={`?${storageParams(params, true).toString()}`}
+                    className="inline-flex min-h-[44px] items-center font-bold fl-text-link sm:min-h-0"
+                >
+                    {_x('Change', 'where new files are stored', 'free-library')}
+                </Link>
+            </p>
 
             {refused && <Deletion deletion={summary.deletion} refused={refused} />}
 

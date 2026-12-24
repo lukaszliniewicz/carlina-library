@@ -13,7 +13,8 @@ const bytesOf = (files: StoredFile[]) => files.reduce((sum, file) => sum + (file
 /** What happens to the files, place by place. */
 function facts(files: StoredFile[]): string[] {
     const drive = files.filter((file) => file.place === 'google_drive');
-    const server = files.filter((file) => file.place !== 'google_drive');
+    const bucket = files.filter((file) => file.place === 'bucket');
+    const server = files.filter(({ place }) => place !== 'google_drive' && place !== 'bucket');
     const trash = files.filter((file) => file.standing === 'trash');
     const said: string[] = [];
     if (server.length)
@@ -28,6 +29,20 @@ function facts(files: StoredFile[]): string[] {
                 ),
                 count(server.length),
                 size(bytesOf(server)),
+            ),
+        );
+    if (bucket.length)
+        said.push(
+            sprintf(
+                /* translators: 1: number of files, 2: their size, as in "3 MB". */
+                _n(
+                    '%1$s file in the S3 bucket, %2$s, is deleted at once and cannot be brought back.',
+                    '%1$s files in the S3 bucket, %2$s, are deleted at once and cannot be brought back.',
+                    bucket.length,
+                    'free-library',
+                ),
+                count(bucket.length),
+                size(bytesOf(bucket)),
             ),
         );
     if (drive.length)

@@ -8,6 +8,7 @@ export const placeLabel = (place: Place): string =>
         server_public: __('On the server, open folder', 'free-library'),
         server_private: __('On the server, private folder', 'free-library'),
         google_drive: __('Google Drive', 'free-library'),
+        bucket: __('S3 bucket', 'free-library'),
         media_library: __('Media library of the site', 'free-library'),
     })[place];
 
