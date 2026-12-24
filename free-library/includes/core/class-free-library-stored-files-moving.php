@@ -260,6 +260,11 @@ final class Free_Library_Stored_Files_Moving {
 			wp_clear_scheduled_hook( self::HOOK );
 			self::schedule( time() + Free_Library_Stored_Files_Deletion::RETRY );
 			$outcome = $this->advance( $this->now() + $seconds );
+			if ( 0 === self::waiting() ) {
+				// Stopped during this pass, perhaps, with a file half done.
+				$this->clear( 0, '' );
+				$outcome = 'done';
+			}
 		} catch ( Throwable $error ) {
 			error_log( 'Free Library: the moving of stored files stopped: ' . get_class( $error ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Operational failure with no content.
 			$outcome = 'failed';
