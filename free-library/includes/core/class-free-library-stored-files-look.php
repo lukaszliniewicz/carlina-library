@@ -31,6 +31,8 @@ final class Free_Library_Stored_Files_Look {
 	// Roles that are a use; `trash` has a standing of its own.
 	const LIVE         = array( 'file', 'cover', 'photo', 'subtitle_archive', 'course', 'earlier_cover', 'other' );
 	const GUARDS       = array( 'index.php', 'index.html', 'web.config' );
+	// Clean-up reasons under which only files that the Library had just made were queued.
+	const MADE         = array( 'auxiliary_cover_upload', 'subtitle_archive_canonical', 'subtitle_archive_original' );
 	const DRIVE_FOLDER = 'application/vnd.google-apps.folder';
 	const SERVER_KEYS  = array( 'free-library/', 'protected-local://' );
 
@@ -744,7 +746,10 @@ final class Free_Library_Stored_Files_Look {
 			$read[] = 'google_drive';
 		}
 		$marks = implode( ',', array_fill( 0, count( $read ), '%s' ) );
-		Free_Library_Stored_Files_Table::write( "DELETE FROM %i WHERE seen_look < %d AND storage IN ({$marks}) AND id NOT IN (SELECT file_id FROM %i)", $files, $look, ...array_merge( $read, array( $uses ) ) );
+		// A file made while the look ran was not walked: who made it is kept for a day.
+		$day = gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS );
+		Free_Library_Stored_Files_Table::write( "DELETE FROM %i WHERE seen_look < %d AND storage IN ({$marks}) AND id NOT IN (SELECT file_id FROM %i) AND (origin = '' OR first_seen_at < %s)", $files, $look, ...array_merge( $read, array( $uses, $day ) ) );
+		$this->note_proven_origins();
 
 		$working = array();
 		$args    = array( 'server' );
@@ -753,7 +758,6 @@ final class Free_Library_Stored_Files_Look {
 			array_push( $args, $folder, $folder . '/%' );
 		}
 		$live = implode( ',', array_fill( 0, count( self::LIVE ), '%s' ) );
-		$day  = gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS );
 		Free_Library_Stored_Files_Table::write(
 			'UPDATE %i SET standing = CASE'
 			. ' WHEN storage = %s AND (' . implode( ' OR ', $working ) . ") THEN 'working'"
@@ -765,6 +769,25 @@ final class Free_Library_Stored_Files_Look {
 			$files,
 			...array_merge( $args, array( $uses ), self::LIVE, array( $uses, 'trash', $day, $day ) )
 		);
+	}
+
+	/**
+	 * Take over what the clean-up queue proves about files of before: who made
+	 * them is noted since ADR-0199. A replaced original proves nothing, as it may
+	 * have been somebody's own file.
+	 */
+	private function note_proven_origins(): void {
+		$queue = get_option( Free_Library_External_Media_Cleanup::QUEUE_OPTION, array() );
+		$made  = array();
+		foreach ( is_array( $queue ) ? $queue : array() as $key => $entry ) {
+			if ( is_array( $entry ) && 'google_drive' === ( $entry['provider'] ?? '' ) && in_array( $entry['reason'] ?? '', self::MADE, true ) ) {
+				$made[] = hash( 'sha256', (string) ( $entry['source_value'] ?? $key ) );
+			}
+		}
+		foreach ( array_chunk( $made, Free_Library_Stored_Files_Table::CHUNK ) as $hashes ) {
+			$marks = implode( ',', array_fill( 0, count( $hashes ), '%s' ) );
+			Free_Library_Stored_Files_Table::write( "UPDATE %i SET origin = 'library' WHERE storage = 'google_drive' AND origin = '' AND key_hash IN ({$marks})", Free_Library_Stored_Files_Table::name( 'stored_files' ), ...$hashes );
+		}
 	}
 
 	/**

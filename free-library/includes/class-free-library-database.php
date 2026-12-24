@@ -902,6 +902,7 @@ class Free_Library_Database {
             modified_at DATETIME DEFAULT NULL,
             state VARCHAR(10) NOT NULL DEFAULT 'present',
             standing VARCHAR(10) NOT NULL DEFAULT 'new',
+            origin VARCHAR(10) NOT NULL DEFAULT '',
             seen_look BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
             listed_look BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
             first_seen_at DATETIME NOT NULL,

@@ -206,6 +206,10 @@ class Free_Library_GDrive_Adoption_Service {
 					}
 					return $capacity;
 				}
+				// Somebody else's file: the Library must never delete it (ADR-0199). One it made earlier stays its own.
+				if ( class_exists( 'Free_Library_Stored_Files_Table' ) ) {
+					Free_Library_Stored_Files_Table::note_origin( 'google_drive', (string) $gdrive_id, 'adopted' );
+				}
 				$staged_row = $staging->insert( $version_data );
 				if ( null === $staged_row ) {
 					return call_user_func( $this->callbacks['gdrive_adoption_error'], 'gdrive_adoption_unavailable', 503 );

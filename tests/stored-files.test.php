@@ -32,6 +32,9 @@ class WP_Error {
 	public function get_error_data() { return $this->data; }
 }
 class WP_REST_Controller {}
+class Google_Service_Drive_DriveFile {
+	public function __construct( public array $fields = array() ) {}
+}
 class WP_REST_Server {
 	const READABLE  = 'GET';
 	const CREATABLE = 'POST';
@@ -59,6 +62,7 @@ final class Test_WPDB {
 	public function __construct() {
 		$this->pdo = new PDO( 'sqlite::memory:', null, null, array( PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_STRINGIFY_FETCHES => true ) );
 	}
+	public function suppress_errors( $suppress = true ) { return false; }
 	public function prepare( $query, ...$args ) {
 		return preg_replace_callback(
 			'/%[dsi]/',
@@ -108,6 +112,7 @@ final class Free_Library_REST_API {
 	public function get_namespace() { return 'free-library/v1'; }
 }
 final class Free_Library_External_Media_Cleanup {
+	const QUEUE_OPTION = 'free_library_external_media_cleanup_queue';
 	public static function scoped_lock_name( string $name ): string { return $name . '_test'; }
 }
 final class Free_Library_LMS_Authoring_Adapter {
@@ -782,6 +787,76 @@ same( 'no record', stands( 'theirs.pdf' ), 'Nor does a text on one site say what
 same( 'used present', stands( 'secret.pdf' ), 'On a network a protected file in use is still checked.' );
 same( 'no record', stands( 'list.zip' ), 'The protected folder, which other sites share, is not searched.' );
 $GLOBALS['multisite'] = false;
+
+// ------------------------------------------------------------ Who made a file.
+
+/** `origin` of the file with this key. */
+function origin( string $name ): ?string {
+	$rows = select( 'SELECT origin FROM wp_free_library_stored_files WHERE file_key = ' . $GLOBALS['wpdb']->pdo->quote( drive_id( $name ) ) );
+	return $rows ? $rows[0]['origin'] : null;
+}
+$drive = library();
+Free_Library_Stored_Files_Table::note_origin( 'google_drive', drive_id( 'native' ), 'library' );
+Free_Library_Stored_Files_Table::note_origin( 'google_drive', drive_id( 'native' ), 'adopted' );
+Free_Library_Stored_Files_Table::note_origin( 'google_drive', drive_id( 'forgotten' ), 'adopted' );
+Free_Library_Stored_Files_Table::note_origin( 'google_drive', drive_id( 'forgotten' ), 'library' );
+Free_Library_Stored_Files_Table::note_origin( 'google_drive', drive_id( 'unwalked' ), 'library' );
+same( array( 'library', 'adopted' ), array( origin( 'native' ), origin( 'forgotten' ) ), 'The first note stands.' );
+$GLOBALS['options']['free_library_external_media_cleanup_queue'] = array(
+	drive_id( 'raw' )       => array( 'provider' => 'google_drive', 'source_value' => drive_id( 'raw' ), 'reason' => 'subtitle_archive_original' ),
+	drive_id( 'canonical' ) => array( 'provider' => 'google_drive', 'source_value' => drive_id( 'canonical' ), 'reason' => 'subtitle_archive_canonical' ),
+	drive_id( 'linked' )    => array( 'provider' => 'google_drive', 'source_value' => drive_id( 'linked' ), 'reason' => 'auxiliary_cover_upload' ),
+	drive_id( 'document' )  => array( 'provider' => 'google_drive', 'source_value' => drive_id( 'document' ), 'reason' => 'gdrive_processing_replaced_source' ),
+	drive_id( 'forgotten' ) => array( 'provider' => 'google_drive', 'source_value' => drive_id( 'forgotten' ), 'reason' => 'subtitle_archive_original' ),
+	drive_id( 'shared' )    => time(),
+);
+look( $drive );
+same( array( 'library', 'library', 'library', '', 'adopted', '' ), array( origin( 'raw' ), origin( 'canonical' ), origin( 'linked' ), origin( 'document' ), origin( 'forgotten' ), origin( 'shared' ) ), 'The queue proves what the Library made, and a replaced original nothing.' );
+same( 'library', origin( 'native' ), 'A look keeps who made a file.' );
+same( 'library', origin( 'unwalked' ), 'A file made while a look runs keeps its note.' );
+$GLOBALS['wpdb']->pdo->exec( "UPDATE wp_free_library_stored_files SET first_seen_at = '2000-01-01 00:00:00'" );
+look( $drive );
+same( null, origin( 'unwalked' ), 'One that stays nowhere to be found is forgotten.' );
+same( 'library', origin( 'native' ), 'A second look keeps the note.' );
+
+$GLOBALS['wpdb']->fault = 'stored_files';
+Free_Library_Stored_Files_Table::note_origin( 'google_drive', drive_id( 'lost' ), 'library' );
+$GLOBALS['wpdb']->fault = '';
+same( array( null, '' ), array( origin( 'lost' ), $GLOBALS['wpdb']->last_error ), 'A note that cannot be written fails nobody and leaves no error behind.' );
+
+// Every way the Library makes a file notes it.
+$made = new class() {
+	public $files;
+	public function __construct() {
+		$this->files = $this;
+	}
+	public function generateIds() {
+		return new class() {
+			public function getIds() { return array( drive_id( 'reserved' ) ); }
+		};
+	}
+	public function create() {
+		return new class() {
+			public function getId() { return drive_id( 'reserved' ); }
+		};
+	}
+};
+function wp_remote_request() { return new WP_Error( 'offline' ); }
+function wp_remote_retrieve_response_code() { return 500; }
+$GLOBALS['wpdb']     = new Test_WPDB();
+create_tables();
+$api                 = ( new ReflectionClass( Test_Drive_API::class ) )->newInstanceWithoutConstructor();
+$api->service        = $made;
+$placeholder         = new ReflectionMethod( Free_Library_Google_Drive_API::class, 'create_private_archive_placeholder' );
+$GLOBALS['options']['free_library_subtitle_archive_folder_id'] = SUBTITLE_FOLDER;
+$placeholder->invoke( $api, $made, null, 'x.vtt', 'text/vtt', SUBTITLE_FOLDER, 'subtitle' );
+same( 'library', origin( 'reserved' ), 'A private placeholder, even one that then cannot be restricted.' );
+$drive_source = file_get_contents( $root . 'class-free-library-google-drive-api.php' );
+same( 4, substr_count( $drive_source, 'self::note_made(' ), 'Upload, placeholder and both browser uploads note what they make; folders are not noted.' );
+
+$adoption = file_get_contents( $root . 'services/class-free-library-gdrive-adoption-service.php' );
+$noted    = strpos( $adoption, "note_origin( 'google_drive', (string) \$gdrive_id, 'adopted' )" );
+check( false !== $noted && $noted < strpos( $adoption, '$staging->insert( $version_data )' ), 'An adopted file is noted before its version row is written.' );
 
 // ------------------------------------------------------------ The routes.
 

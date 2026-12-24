@@ -29,6 +29,7 @@ final class Free_Library_Stored_Files_Table {
 		'modified_at'   => '%s',
 		'state'         => '%s',
 		'standing'      => '%s',
+		'origin'        => '%s',
 		'seen_look'     => '%d',
 		'listed_look'   => '%d',
 		'first_seen_at' => '%s',
@@ -76,6 +77,8 @@ final class Free_Library_Stored_Files_Table {
 				'state'         => 'present',
 				// Until the look is finished nobody can say whether anything uses it.
 				'standing'      => 'new',
+				// Who made the file; empty is not known (ADR-0199).
+				'origin'        => '',
 				'seen_look'     => 0,
 				'listed_look'   => 0,
 				'first_seen_at' => gmdate( 'Y-m-d H:i:s' ),
@@ -95,6 +98,37 @@ final class Free_Library_Stored_Files_Table {
 	 */
 	public static function save_files( array $rows, array $renew = array() ): void {
 		self::upsert( self::name( 'stored_files' ), self::FILE, $rows, $renew ? $renew : array( 'key_hash' ) );
+	}
+
+	/**
+	 * Note who made a file, where nobody has been noted yet. The caller has just
+	 * made or taken on the file, so a failure here must not fail it: the file
+	 * then stays of unknown origin, and the Library never deletes such a file in
+	 * Google Drive (ADR-0199).
+	 *
+	 * @param string $storage Storage.
+	 * @param string $key     Key.
+	 * @param string $origin  `library` or `adopted`.
+	 */
+	public static function note_origin( string $storage, string $key, string $origin ): void {
+		global $wpdb;
+		if ( '' === $key ) {
+			return;
+		}
+		try {
+			// wpdb's own report of an error would carry the file's name into the log.
+			$quiet = $wpdb->suppress_errors( true );
+			try {
+				self::save_files( array( self::file( $storage, $key, array( 'origin' => $origin ) ) ) );
+				self::write( "UPDATE %i SET origin = %s WHERE storage = %s AND key_hash = %s AND origin = ''", self::name( 'stored_files' ), $origin, $storage, hash( 'sha256', $key ) );
+			} finally {
+				$wpdb->suppress_errors( $quiet );
+				// The caller may check the connection for errors of its own.
+				$wpdb->last_error = '';
+			}
+		} catch ( Throwable $error ) {
+			error_log( 'Free Library: who made a stored file could not be noted.' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Operational failure with no content.
+		}
 	}
 
 	/**
