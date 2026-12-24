@@ -141,6 +141,7 @@ final class Free_Library_Configuration_Contract {
 				'protected_admin',
 				'legacy_writer_owned'
 			),
+			'free_library_upload_storage'                 => self::descriptor( 'behavioral_configuration', 'string', '', array( '', 'server', 'google_drive', 'bucket' ), 'legacy_upload_runtime', 'settings_service', 'behavioral', 'public_runtime', 'legacy_default_read_through' ),
 			'free_library_variant_player_enabled'         => self::descriptor( 'behavioral_configuration', 'boolean', false, array( false, true ), 'legacy_variant_runtime', 'settings_service', 'behavioral', 'public_runtime', 'legacy_default_read_through' ),
 			'free_library_version'                        => self::descriptor( 'operational_state', 'version', '0.0.0', null, 'legacy_lifecycle', 'legacy_lifecycle', 'operational', 'none', 'legacy_upgrade_state' ),
 			'free_library_video_archive_provider'         => self::descriptor( 'behavioral_configuration', 'string', 'google_drive', array( 'google_drive', 'local' ), 'legacy_media_runtime', 'settings_service', 'behavioral', 'public_runtime', 'legacy_default_read_through' ),

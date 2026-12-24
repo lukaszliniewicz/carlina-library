@@ -11,7 +11,9 @@ declare( strict_types=1 );
 
 $GLOBALS['dir'] = sys_get_temp_dir() . '/stored-files-' . bin2hex( random_bytes( 6 ) );
 mkdir( $GLOBALS['dir'] . '/wp', 0700, true );
-define( 'ABSPATH', $GLOBALS['dir'] . '/wp/' );
+if ( ! defined( 'ABSPATH' ) ) {
+	define( 'ABSPATH', $GLOBALS['dir'] . '/wp/' );
+}
 define( 'ARRAY_A', 'ARRAY_A' );
 define( 'DAY_IN_SECONDS', 86400 );
 
@@ -24,11 +26,13 @@ $GLOBALS['can']       = true;
 $GLOBALS['held']     = array();
 $GLOBALS['attached'] = array();
 
-class WP_Error {
-	public function __construct( private $code = '', private $message = '', private $data = array() ) {}
-	public function get_error_code() { return $this->code; }
-	public function get_error_message() { return $this->message; }
-	public function get_error_data() { return $this->data; }
+if ( ! class_exists( 'WP_Error', false ) ) {
+	class WP_Error {
+		public function __construct( private $code = '', private $message = '', private $data = array() ) {}
+		public function get_error_code() { return $this->code; }
+		public function get_error_message() { return $this->message; }
+		public function get_error_data() { return $this->data; }
+	}
 }
 class WP_REST_Controller {}
 class Google_Service_Drive_DriveFile {
@@ -203,7 +207,6 @@ class Test_Drive {
 }
 
 function __( $text ) { return $text; }
-function is_wp_error( $value ) { return $value instanceof WP_Error; }
 function get_option( $name, $fallback = false ) { return $GLOBALS['options'][ $name ] ?? $fallback; }
 function update_option( $name, $value ) {
 	if ( $GLOBALS['stuck'] ?? false ) {
@@ -218,10 +221,9 @@ function wp_clear_scheduled_hook( $hook ) { unset( $GLOBALS['cron'][ $hook ] ); 
 function get_current_user_id() { return $GLOBALS['user']; }
 function get_userdata( $id ) { return 1 === $id ? (object) array( 'display_name' => 'Ada Admin' ) : false; }
 function current_time() { return gmdate( 'Y-m-d H:i:s' ); }
-function add_action() {}
-function add_filter() {}
 function register_rest_route( $space, $route ) { $GLOBALS['routes'][] = $space . $route; }
-function apply_filters( $hook, $value ) {
+/** What the site's filters say in these tests. */
+function filtered( string $hook, $value ) {
 	if ( isset( $GLOBALS['filtered'][ $hook ] ) ) {
 		return $GLOBALS['filtered'][ $hook ];
 	}
@@ -229,6 +231,12 @@ function apply_filters( $hook, $value ) {
 		'free_library_private_media_root' => $GLOBALS['dir'] . '/private',
 		'free_library_document_root'      => $GLOBALS['dir'] . '/wp',
 	)[ $hook ] ?? $value;
+}
+if ( ! function_exists( 'apply_filters' ) ) {
+	function is_wp_error( $value ) { return $value instanceof WP_Error; }
+	function add_action() {}
+	function add_filter() {}
+	function apply_filters( $hook, $value ) { return filtered( $hook, $value ); }
 }
 function wp_upload_dir() {
 	return array( 'basedir' => $GLOBALS['dir'] . '/wp/uploads', 'baseurl' => 'https://library.example/wp-content/uploads' );

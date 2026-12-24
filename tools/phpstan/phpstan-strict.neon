@@ -282,6 +282,8 @@ parameters:
 		- ../../free-library/includes/services/class-free-library-open-remote-file.php
 		- ../../free-library/includes/services/class-free-library-linked-file-service.php
 		- ../../free-library/includes/services/class-free-library-bucket-storage.php
+		- ../../free-library/includes/services/class-free-library-upload-storage.php
+		- ../../free-library/includes/rest-api/class-free-library-rest-storage-controller.php
 		- ../../free-library/includes/core/class-free-library-source-discovery-job-handler.php
 		- ../../free-library/includes/core/class-free-library-source-analysis-job-handler.php
 		- ../../free-library/includes/core/class-free-library-catalogue-work-matcher.php

@@ -169,6 +169,7 @@ php_tests=(
   tests/webdav-client.test.php
   tests/s3-client.test.php
   tests/bucket-storage.test.php
+  tests/bucket-files.test.php
   tests/source-webdav-scan.test.php
   tests/source-s3-scan.test.php
   tests/webdav-configuration.test.php
