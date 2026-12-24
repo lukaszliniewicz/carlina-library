@@ -32,7 +32,7 @@ final class Free_Library_Source_Copy_Job_Handler implements Free_Library_Durable
 	/** Times a source that does not answer is tried. */
 	const SOURCE_TRIES               = 5;
 	const BUSY_DELAY_SECONDS         = 300;
-	const BATCH_LIMIT                = 100;
+	const BATCH_LIMIT                = 50;
 	const SLICE_BUDGET_SECONDS       = 15.0;
 	const RETRY_DELAY_SECONDS        = 5;
 	const DEFAULT_MEMORY_BYTES       = 134217728;
@@ -121,6 +121,7 @@ final class Free_Library_Source_Copy_Job_Handler implements Free_Library_Durable
 		if ( null === $started_at ) {
 			return $this->retry_result( 'clock_unavailable' );
 		}
+		$ahead = array();
 		while ( true ) {
 			$next = $this->ports['runs']->next();
 			if ( null === $next ) {
@@ -137,11 +138,15 @@ final class Free_Library_Source_Copy_Job_Handler implements Free_Library_Durable
 				}
 				continue;
 			}
-			$version = $this->ports['store']->next_file( $source['id'], $run['since'] );
-			if ( null === $version ) {
+			// The files found at once; each is looked at again before it is copied.
+			if ( empty( $ahead[ $run['run'] ] ) ) {
+				$ahead = array( $run['run'] => $this->ports['store']->next_files( $source['id'], $run['since'], self::BATCH_LIMIT ) );
+			}
+			if ( null === $ahead[ $run['run'] ] ) {
 				return $this->retry_result( 'read_failed' );
 			}
-			if ( 0 === $version ) {
+			$version = array_shift( $ahead[ $run['run'] ] );
+			if ( null === $version ) {
 				if ( ! $this->finish( $source_uuid, $source['id'], $run['run'] ) ) {
 					return $this->retry_result( 'write_failed' );
 				}

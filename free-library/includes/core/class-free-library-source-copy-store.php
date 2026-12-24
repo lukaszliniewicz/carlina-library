@@ -94,26 +94,26 @@ final class Free_Library_Source_Copy_Store {
 	}
 
 	/**
-	 * The next file of a run: one that is not held and has not failed since the run began.
+	 * The next files of a run: those that are not held and have not failed since the run began.
+	 *
+	 * Finding the drafts to leave out reads every work that was added, so a run asks for several files at once.
 	 *
 	 * @param int $source_id Source.
 	 * @param int $since     Last event before the run.
-	 * @return int|null The version, 0 when none is left, null when it cannot be read.
+	 * @param int $limit     Most to answer.
+	 * @return list<int>|null Versions, or null when they cannot be read.
 	 */
-	public function next_file( int $source_id, int $since ): ?int {
+	public function next_files( int $source_id, int $since, int $limit ): ?array {
 		$tables = $this->tables();
 		$drafts = $this->untouched( $source_id );
 		if ( null === $tables || null === $drafts ) {
 			return null;
 		}
-		$row = $this->row(
-			"SELECT v.id {$this->linked( $tables )}" . self::without( $drafts ) . " AND l.link_state <> 'held' AND NOT EXISTS (SELECT 1 FROM {$tables['events']} e WHERE e.link_id = l.id AND e.event_kind = 'copy_failed' AND e.id > %d) ORDER BY l.id ASC LIMIT 1",
-			array_merge( array( $source_id ), $drafts, array( $since ) )
+		$rows = $this->rows(
+			"SELECT v.id {$this->linked( $tables )}" . self::without( $drafts ) . " AND l.link_state <> 'held' AND NOT EXISTS (SELECT 1 FROM {$tables['events']} e WHERE e.link_id = l.id AND e.event_kind = 'copy_failed' AND e.id > %d) ORDER BY l.id ASC LIMIT %d",
+			array_merge( array( $source_id ), $drafts, array( $since, $limit ) )
 		);
-		if ( ! is_array( $row ) ) {
-			return null === $row ? 0 : null;
-		}
-		return (int) $row['id'];
+		return null === $rows ? null : array_map( 'intval', array_column( $rows, 'id' ) );
 	}
 
 	/**
@@ -190,9 +190,9 @@ final class Free_Library_Source_Copy_Store {
 			$found = $this->row( "SELECT item_id FROM {$tables['versions']} WHERE id = %d LIMIT 1", array( $version_id ) );
 			$item  = is_array( $found ) ? $this->row( "SELECT id, visibility FROM {$tables['items']} WHERE id = %d LIMIT 1 FOR UPDATE", array( (int) $found['item_id'] ) ) : $found;
 			$row   = is_array( $item ) ? $this->row( "SELECT * FROM {$tables['versions']} WHERE id = %d LIMIT 1 FOR UPDATE", array( $version_id ) ) : $item;
-			if ( ! is_array( $row ) || ! is_array( $item ) ) {
+			if ( ! is_array( $row ) ) {
 				$this->rollback();
-				return false === $row || false === $item ? 'failed' : 'changed';
+				return false === $row ? 'failed' : 'changed';
 			}
 			$drive   = 'google_drive' === $stored['source_type'];
 			$exposed = 'private' === $item['visibility'] && $drive && ! $stored['is_encrypted'];

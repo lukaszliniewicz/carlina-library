@@ -146,11 +146,8 @@ final class Free_Library_Source_Copying {
 		}
 		$jobs    = $this->job_store();
 		$command = Free_Library_Source_Copy_Job_Handler::build_command();
-		if ( null === $jobs || null === $command ) {
-			return 'failed';
-		}
 		try {
-			$queued = $jobs->enqueue( $command );
+			$queued = null === $jobs || null === $command ? null : $jobs->enqueue( $command );
 		} catch ( Throwable $exception ) {
 			$queued = null;
 		}
