@@ -940,7 +940,7 @@ final class Free_Library_Source_Service {
 		$registered = $this->registered_folders( 'webdav' );
 		$unsure     = ! $registered['complete'];
 		foreach ( $registered['sources'] as $other ) {
-			if ( $source_id === $other['source_id'] || ( $other['configuration']['root'] ?? null ) !== $configuration['root'] || ( $other['configuration']['login'] ?? null ) !== $configuration['login'] ) {
+			if ( $source_id === $other['source_id'] ) {
 				continue;
 			}
 			$theirs = $this->source_registry()->read_credential( $other['source_id'], $kind );

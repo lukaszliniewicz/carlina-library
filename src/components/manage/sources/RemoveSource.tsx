@@ -190,7 +190,10 @@ export function RemoveSource({
             }
             setWorking(false);
             // Somebody published or added something meanwhile: the numbers are read again and asked about anew.
-            if (code === 'source_removal_changed') await read();
+            if (code === 'source_removal_changed') {
+                setRemoval(null);
+                await read();
+            }
             setError(errorSentence(reason));
         }
     };

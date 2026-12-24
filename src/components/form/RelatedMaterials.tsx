@@ -423,7 +423,7 @@ const RelatedMaterials = ({
                                         />
                                     ) : material.source_type === 'source_object' ? (
                                         <p className="text-sm fl-text-muted">
-                                            {material.versions?.some((version) => version.file_gone)
+                                            {selectEditorMain(material.versions || [])?.file_gone
                                                 ? __(
                                                       'The file is gone. Remove this material, or add it again with another file.',
                                                       'free-library',

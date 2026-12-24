@@ -576,7 +576,8 @@ final class Free_Library_Sources_CLI {
 	/**
 	 * Remove one source. Its files stay where they are, and so do the items that
 	 * are published, private or edited; their files read as gone. Drafts nobody
-	 * has edited go. The work is done in the background.
+	 * has edited go, except those of an imported catalogue file, which all stay.
+	 * The work is done in the background.
 	 *
 	 * ## OPTIONS
 	 *

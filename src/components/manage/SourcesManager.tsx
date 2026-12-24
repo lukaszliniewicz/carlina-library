@@ -280,9 +280,18 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                 source={removing}
                 onCancel={close}
                 onRemoved={(source) => {
-                    if (source) put(source);
-                    close();
-                    if (!source) void load(true);
+                    if (source) {
+                        put(source);
+                        close();
+                        return;
+                    }
+                    // Its row goes too, so the focus moves to what stays.
+                    setRemoving(null);
+                    void load(true).then(() =>
+                        window.requestAnimationFrame(() =>
+                            addButtons.current?.querySelector<HTMLElement>('[data-add]')?.focus(),
+                        ),
+                    );
                 }}
             />
         );

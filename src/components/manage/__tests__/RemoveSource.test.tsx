@@ -284,6 +284,33 @@ test('a source that somebody else removed meanwhile is simply gone', async () =>
     await press('Remove this source');
     expect(host.querySelector('#fl-source-one')).toBeNull();
     expect(host.querySelector('#fl-remove-source')).toBeNull();
+    // What had the focus is gone, so with the next frame it is at the first way to add a source.
+    await act(async () => {
+        await new Promise((next) => window.requestAnimationFrame(next));
+    });
+    expect(host.ownerDocument.activeElement?.hasAttribute('data-add')).toBe(true);
+});
+
+test('old numbers are not sent again when the new ones cannot be read', async () => {
+    let known = true;
+    mockAnswer = ({ method, path }) => {
+        if (method === 'DELETE') {
+            known = false;
+            return { status: 409, data: { code: 'source_removal_changed', message: 'Changed.' } };
+        }
+        if (!path.endsWith('/removal')) return { data: list([source()]) };
+        return known
+            ? { data: removal({ published: 1 }) }
+            : { status: 503, data: { code: 'source_sources_unreadable', message: 'Not now.' } };
+    };
+    await show();
+    await press('Remove: Fiction shelf');
+    await type('Fiction shelf');
+    await press('Remove this source');
+    expect(button('Remove this source')?.disabled).toBe(true);
+    known = true;
+    await press('Try again');
+    expect(button('Remove this source')?.disabled).toBe(false);
 });
 
 test('a source on its way out offers nothing else, is watched, and says when it is gone', async () => {
