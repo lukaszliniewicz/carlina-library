@@ -8,7 +8,9 @@ right to submit it and agree that it is licensed under GPL-2.0-or-later.
 ## Getting set up
 
 You need Node.js 22.22.2 or later in the 22 series, 24.15 or later in the
-24 series, or 26 or later; PHP 8.2 or later; and Composer.
+24 series, or 26 or later; PHP 8.2 or later, with its `php-cgi` program for one
+of the PHP tests (set `PHP_CGI` to its path if it does not lie beside `php`); and
+Composer.
 
 ```sh
 npm ci

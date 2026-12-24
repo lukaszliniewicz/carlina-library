@@ -489,7 +489,9 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 		if ( is_wp_error( $schema_error ) ) {
 			return $schema_error;
 		}
-		@set_time_limit( 0 );
+		if ( function_exists( 'set_time_limit' ) ) {
+			@set_time_limit( 0 );
+		}
 		$this->raise_processing_memory_limit();
 
 		$params            = $request->get_params();
@@ -818,7 +820,9 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 		if ( ! $staging->is_current() ) {
 			return new WP_Error( 'library_version_save_failed', 'The uploaded file could not be claimed as a canonical Library version.', array( 'status' => 500 ) );
 		}
-		@set_time_limit( 300 );
+		if ( function_exists( 'set_time_limit' ) ) {
+			@set_time_limit( 300 );
+		}
 		$this->raise_processing_memory_limit();
 
 		$files = $request->get_file_params();
@@ -1841,8 +1845,10 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 	 * @return WP_REST_Response|WP_Error Preview response or refusal.
 	 */
 	public function generate_previews( $request ) {
-		// Increase memory/time for image processing.
-		@set_time_limit( 300 );
+		if ( function_exists( 'set_time_limit' ) ) {
+			// Increase memory/time for image processing.
+			@set_time_limit( 300 );
+		}
 		$this->raise_processing_memory_limit();
 
 		$params         = $request->get_params();

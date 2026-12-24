@@ -210,7 +210,9 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 			$response = $service->files->get( $file_id, array( 'alt' => 'media' ) );
 			$body     = $response->getBody();
 			while ( ! self::stream_at_end( $body ) ) {
-				@set_time_limit( 60 );
+				if ( function_exists( 'set_time_limit' ) ) {
+					@set_time_limit( 60 );
+				}
 				$chunk = $body->read( 1024 * 1024 );
 				if ( ! is_string( $chunk ) ) {
 					return new WP_Error( 'download_failed', __( 'The file could not be downloaded.', 'free-library' ) );
@@ -344,7 +346,9 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 
 			$total = 0;
 			while ( ! self::stream_at_end( $body ) ) {
-				@set_time_limit( 60 );
+				if ( function_exists( 'set_time_limit' ) ) {
+					@set_time_limit( 60 );
+				}
 				$remaining = $maximum_bytes - $total;
 				try {
 					$chunk = $body->read( min( 1024 * 1024, $remaining + 1 ) );
@@ -661,7 +665,9 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 			$status = false;
 			$handle = fopen( $file_path, 'rb' );
 			while ( ! $status && ! feof( $handle ) ) {
-				@set_time_limit( 60 ); // Reset timeout for each chunk.
+				if ( function_exists( 'set_time_limit' ) ) {
+					@set_time_limit( 60 ); // Reset timeout for each chunk.
+				}
 				$chunk  = fread( $handle, $chunk_size );
 				$status = $media->nextChunk( $chunk );
 			}
