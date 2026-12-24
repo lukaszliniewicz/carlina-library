@@ -228,8 +228,10 @@ final class Free_Library_Stored_Files_Table {
 			throw new RuntimeException( 'The database could not be written.' );
 		}
 		try {
+			$connection = $wpdb->get_var( 'SELECT CONNECTION_ID()' );
 			$changes();
-			if ( false === $wpdb->query( 'COMMIT' ) ) {
+			// WordPress connects again without a word, and the transaction and its locks are gone.
+			if ( null === $connection || $wpdb->get_var( 'SELECT CONNECTION_ID()' ) !== $connection || false === $wpdb->query( 'COMMIT' ) ) {
 				throw new RuntimeException( 'The database could not be written.' );
 			}
 		} catch ( Throwable $error ) {

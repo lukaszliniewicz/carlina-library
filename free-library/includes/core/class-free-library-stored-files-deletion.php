@@ -35,6 +35,8 @@ class Free_Library_Stored_Files_Deletion {
 	// Seconds before a pass that failed, or waits, is tried again.
 	const RETRY = 300;
 	const WAIT  = 60;
+	// How long a file whose removal was interrupted waits for its storage to answer.
+	const STUCK = DAY_IN_SECONDS;
 
 	/**
 	 * Local storage.
@@ -167,6 +169,10 @@ class Free_Library_Stored_Files_Deletion {
 			/* translators: %s: name of a database table. */
 			return sprintf( __( 'Something else names it, in the database table %s.', 'free-library' ), $table );
 		}
+		if ( 'search_failed' === $reason && '' !== $table ) {
+			/* translators: %s: name of a database table. */
+			return sprintf( __( 'The database table %s could not be read, so nothing was deleted.', 'free-library' ), $table );
+		}
 		$reasons = array(
 			'in_use'         => __( 'Something uses it.', 'free-library' ),
 			'search_failed'  => __( 'The database could not be searched in full, so nothing was deleted.', 'free-library' ),
@@ -241,9 +247,14 @@ class Free_Library_Stored_Files_Deletion {
 		$drive_failed = false;
 		foreach ( Free_Library_Stored_Files_Table::rows( 'SELECT * FROM %i WHERE state = %s ORDER BY id', Free_Library_Stored_Files_Table::name( 'stored_files' ), 'leaving' ) as $row ) {
 			$outcome = $this->locked( $row, array( $this, 'resume' ) );
-			if ( 'unknown' === $outcome ) {
+			if ( 'unknown' === $outcome && (string) $row['going_at'] > gmdate( 'Y-m-d H:i:s', time() - self::STUCK ) ) {
 				// Whether it is still there cannot be told now: its record waits.
 				return 'failed';
+			}
+			if ( 'unknown' === $outcome ) {
+				// Its storage may be gone for good. The next look says what is true once it can be read.
+				$outcome = 'google_drive' === $row['storage'] ? 'drive_failed' : 'server_refused';
+				$this->keep( array( (int) $row['id'] ), 'leaving', $outcome );
 			}
 			$drive_failed = $drive_failed || 'drive_failed' === $outcome;
 		}
@@ -263,6 +274,7 @@ class Free_Library_Stored_Files_Deletion {
 			$state = array(
 				'phase'   => 'search',
 				'ids'     => $ids,
+				'common'  => self::common( $ids ),
 				'tables'  => null,
 				'table'   => 0,
 				'after'   => null,
@@ -290,6 +302,32 @@ class Free_Library_Stored_Files_Deletion {
 	}
 
 	/**
+	 * Which of these files have a name that another file on the server has too,
+	 * such as `cover.jpg`. A mention of it may be one of the other file.
+	 *
+	 * @param list<int> $ids Files.
+	 * @return list<int>
+	 */
+	private static function common( array $ids ): array {
+		$files = Free_Library_Stored_Files_Table::name( 'stored_files' );
+		$named = array();
+		$count = array();
+		$after = 0;
+		do {
+			$rows = Free_Library_Stored_Files_Table::rows( "SELECT id, file_key FROM %i WHERE storage = 'server' AND is_folder = 0 AND id > %d ORDER BY id LIMIT 5000", $files, $after );
+			foreach ( $rows as $row ) {
+				$after          = (int) $row['id'];
+				$name           = mb_strtolower( basename( (string) $row['file_key'] ), 'UTF-8' );
+				$count[ $name ] = ( $count[ $name ] ?? 0 ) + 1;
+				if ( in_array( $after, $ids, true ) ) {
+					$named[ $after ] = $name;
+				}
+			}
+		} while ( 5000 === count( $rows ) );
+		return array_keys( array_filter( $named, static fn( string $name ): bool => $count[ $name ] > 1 ) );
+	}
+
+	/**
 	 * Go on searching the database for the names of the files of this run.
 	 *
 	 * @param int $until When to end.
@@ -298,15 +336,18 @@ class Free_Library_Stored_Files_Deletion {
 		$words = array();
 		foreach ( $this->rows() as $row ) {
 			// A Drive file is named by its id, a server file by the last part of its reference.
-			$parts   = explode( '/', (string) $row['file_key'] );
-			$lookups = Free_Library_Stored_File_Search::lookups( (string) end( $parts ) );
-			if ( ! $lookups ) {
+			$parts  = explode( '/', (string) $row['file_key'] );
+			$name   = (string) array_pop( $parts );
+			$common = in_array( (int) $row['id'], $this->state['common'], true );
+			$wanted = Free_Library_Stored_File_Search::wanted( (int) $row['id'], $name, $common ? (string) end( $parts ) : '' );
+			if ( ! $wanted ) {
 				$this->keep( array( (int) $row['id'] ), 'going', 'unsearchable' );
 			}
-			foreach ( $lookups as $word ) {
-				$words[ $word ][] = (int) $row['id'];
+			foreach ( $wanted as $word => $file ) {
+				$words[ $word ][] = $file;
 			}
 		}
+		$table = '';
 		try {
 			if ( null === $this->state['tables'] ) {
 				$this->state['tables'] = Free_Library_Stored_File_Search::tables();
@@ -317,8 +358,8 @@ class Free_Library_Stored_Files_Deletion {
 				$read  = Free_Library_Stored_File_Search::chunk( $table, $this->state['after'], $words );
 				if ( $read['found'] ) {
 					$this->keep( $read['found'], 'going', 'named_elsewhere', $table );
-					foreach ( $words as $word => $ids ) {
-						$words[ $word ] = array_diff( $ids, $read['found'] );
+					foreach ( $words as $word => $files ) {
+						$words[ $word ] = array_values( array_filter( $files, static fn( array $file ): bool => ! in_array( $file['id'], $read['found'], true ) ) );
 					}
 					$words = array_filter( $words );
 				}
@@ -333,7 +374,7 @@ class Free_Library_Stored_Files_Deletion {
 			}
 		} catch ( RuntimeException $error ) {
 			// Not read in full is not searched: nothing goes.
-			$this->abandon( 'search_failed' );
+			$this->abandon( 'search_failed', $table );
 			return;
 		}
 		$this->state['phase'] = 'delete';
@@ -699,11 +740,12 @@ class Free_Library_Stored_Files_Deletion {
 	 * it began is left to the next run.
 	 *
 	 * @param string $reason Reason code.
+	 * @param string $table  Table it is about.
 	 */
-	private function abandon( string $reason ): void {
+	private function abandon( string $reason, string $table = '' ): void {
 		$ids = array_map( 'intval', array_column( $this->rows(), 'id' ) );
 		if ( $ids ) {
-			$this->keep( $ids, 'going', $reason );
+			$this->keep( $ids, 'going', $reason, $table );
 		}
 		$this->finish();
 	}
@@ -715,6 +757,7 @@ class Free_Library_Stored_Files_Deletion {
 			self::tally( $this->state['ids'] ),
 			array(
 				'phase'  => 'done',
+				'common' => array(),
 				'tables' => null,
 				'after'  => null,
 			)

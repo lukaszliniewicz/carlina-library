@@ -109,6 +109,9 @@ function site( bool $ours = true ): Bin_Drive {
 	$pdo->exec( 'CREATE TABLE wp_posts (ID INTEGER PRIMARY KEY, post_content LONGTEXT)' );
 	$pdo->exec( 'CREATE TABLE wp_pairs (a VARCHAR(20), b INTEGER, note TEXT, PRIMARY KEY (a, b))' );
 	$pdo->exec( 'CREATE TABLE wp_lines (line TEXT)' );
+	$pdo->exec( "CREATE TABLE wp_kinds (kind enum, b INTEGER, note TEXT, PRIMARY KEY (kind, b))" );
+	$pdo->exec( 'CREATE TABLE wp_free_library_source_objects (id INTEGER PRIMARY KEY, object_path TEXT)' );
+	$pdo->exec( 'CREATE TABLE wp_wfu_log (id INTEGER PRIMARY KEY, filepath TEXT)' );
 	$pdo->exec( 'CREATE TABLE wp_wffilemods (id INTEGER PRIMARY KEY, path TEXT)' );
 	$pdo->exec( 'CREATE TABLE wp_actionscheduler_actions (id INTEGER PRIMARY KEY, args TEXT)' );
 	$pdo->exec( 'CREATE TABLE wp_free_library_durable_jobs (id INTEGER PRIMARY KEY, payload TEXT)' );
@@ -129,8 +132,10 @@ function insert( string $table, array $data ): void {
 	$pdo->exec( "INSERT INTO {$table} (" . implode( ',', array_keys( $data ) ) . ') VALUES (' . implode( ',', $values ) . ')' );
 }
 /** The record of the file with this name. */
+/** The record of a file by its name, or by its path when the name is not enough. */
 function record( string $name ): array {
-	$found = select( 'SELECT * FROM wp_free_library_stored_files WHERE is_folder = 0 AND name = ' . $GLOBALS['wpdb']->pdo->quote( $name ) );
+	$which = str_contains( $name, '/' ) ? 'file_key = ' . $GLOBALS['wpdb']->pdo->quote( 'free-library/' . $name ) : 'name = ' . $GLOBALS['wpdb']->pdo->quote( $name );
+	$found = select( 'SELECT * FROM wp_free_library_stored_files WHERE is_folder = 0 AND ' . $which );
 	return $found ? $found[0] : array();
 }
 function ids_of( string ...$names ): array {
@@ -298,22 +303,34 @@ foreach ( array(
 	'in serialised data'       => static fn() => $put_option( 'widget', serialize( array( 'file' => 'free-library/items/2_x/orphan.pdf' ) ) ),
 	'beside another script'    => static fn() => insert( 'wp_posts', array( 'post_content' => 'ファイルorphan.pdfです' ) ),
 	'after three chunks'       => static function (): void {
-		for ( $i = 0; $i < 450; $i++ ) {
+		for ( $i = 0; $i < 2 * Free_Library_Stored_File_Search::CHUNK + 50; $i++ ) {
 			insert( 'wp_posts', array( 'post_content' => 'nothing to see ' . $i ) );
 		}
 		insert( 'wp_posts', array( 'post_content' => 'orphan.pdf' ) );
 	},
 	'under a key of two parts' => static function (): void {
-		for ( $i = 0; $i < 420; $i++ ) {
+		for ( $i = 0; $i < 2 * Free_Library_Stored_File_Search::CHUNK + 20; $i++ ) {
 			insert( 'wp_pairs', array( 'a' => 'k' . ( $i % 3 ), 'b' => $i, 'note' => 'nothing to see' ) );
 		}
 		insert( 'wp_pairs', array( 'a' => 'z', 'b' => 1, 'note' => 'orphan.pdf' ) );
 	},
 	'in a table without a key' => static function (): void {
-		for ( $i = 0; $i < 420; $i++ ) {
+		for ( $i = 0; $i < 2 * Free_Library_Stored_File_Search::CHUNK + 20; $i++ ) {
 			insert( 'wp_lines', array( 'line' => 'nothing to see' ) );
 		}
 		insert( 'wp_lines', array( 'line' => 'orphan.pdf' ) );
+	},
+	'under a key with an ENUM'  => static function (): void {
+		for ( $i = 0; $i < Free_Library_Stored_File_Search::CHUNK + 20; $i++ ) {
+			insert( 'wp_kinds', array( 'kind' => 'z', 'b' => $i, 'note' => 'nothing to see' ) );
+		}
+		insert( 'wp_kinds', array( 'kind' => 'a', 'b' => 1, 'note' => 'orphan.pdf' ) );
+	},
+	'behind some large texts'  => static function (): void {
+		for ( $i = 0; $i < 5; $i++ ) {
+			insert( 'wp_posts', array( 'post_content' => str_repeat( 'long ', intdiv( Free_Library_Stored_File_Search::BYTES, 8 ) ) ) );
+		}
+		insert( 'wp_posts', array( 'post_content' => 'orphan.pdf' ) );
 	},
 	'deep in a long text'      => static fn() => insert( 'wp_posts', array( 'post_content' => str_repeat( 'word ', 52427 ) . 'x/orphan.pdf ' . str_repeat( 'word ', 90000 ) ) ),
 ) as $how => $write ) {
@@ -335,6 +352,40 @@ look( $drive );
 ask( 'forgotten', 'holiday photo two.jpg' );
 run( $drive );
 same( array( 'present named_elsewhere wp_posts', 'present named_elsewhere wp_posts' ), array( after( 'forgotten' ), after( 'holiday photo two.jpg' ) ), 'A Drive id, and a name with spaces.' );
+
+// A name that several files have: a mention with the folder of another one is of that one.
+foreach ( array(
+	'gone'                             => array( '/items/3_y/cover.jpg', '{"src":"https:\/\/x.example\/items\/3_y\/cover.jpg"}', 'items%2F3_y%2Fcover.jpg', '/items/3_y/cover.jpg /items/3_y/cover.jpg?v=2', 'discover.jpg' ),
+	'present named_elsewhere wp_posts' => array( 'cover.jpg', '"file":"cover.jpg"', '/items/3_y/cover.jpg and /items/2_X/Cover.jpg', '{"src":"https:\/\/x.example\/items\/2_x\/cover.jpg"}', 'items%2F2_x%2Fcover.jpg', 'items%252F2_x%252Fcover.jpg', '…/cover.jpg', '.../cover.jpg', '//cover.jpg' ),
+) as $outcome => $texts ) {
+	foreach ( $texts as $text ) {
+		$drive = site();
+		public_file( 'items/2_x/cover.jpg' );
+		public_file( 'items/3_y/cover.jpg' );
+		look( $drive );
+		insert( 'wp_posts', array( 'post_content' => $text ) );
+		delete_and_run( $drive, 'items/2_x/cover.jpg' );
+		same( $outcome, after( 'items/2_x/cover.jpg' ), "A common name in: {$text}" );
+	}
+}
+$drive = site();
+public_file( 'items/a b/cover.jpg' );
+public_file( 'items/3_y/cover.jpg' );
+look( $drive );
+insert( 'wp_posts', array( 'post_content' => '/items/3_y/cover.jpg' ) );
+delete_and_run( $drive, 'items/a b/cover.jpg' );
+same( 'present named_elsewhere wp_posts', after( 'items/a b/cover.jpg' ), 'A folder with a space cannot be told from the text before it.' );
+$drive = site();
+insert( 'wp_posts', array( 'post_content' => '/elsewhere/orphan.pdf' ) );
+delete_and_run( $drive, 'orphan.pdf' );
+same( 'present named_elsewhere wp_posts', after( 'orphan.pdf' ), 'A name that one file has is a mention in any folder.' );
+
+$drive = site();
+insert( 'wp_free_library_source_objects', array( 'object_path' => 'orphan.pdf' ) );
+insert( 'wp_wfu_log', array( 'filepath' => 'nothing' ) );
+delete_and_run( $drive, 'orphan.pdf' );
+same( 'gone', after( 'orphan.pdf' ), 'The name of a file in a source is no mention.' );
+check( in_array( 'wp_wfu_log', Free_Library_Stored_File_Search::tables(), true ), 'Only the tables of Wordfence are left out, not all that begin like them.' );
 
 $drive = site();
 $put_option( '_transient_x', 'orphan.pdf' );
@@ -372,7 +423,7 @@ foreach ( array( 'information_schema', 'pragma_table_info(\'wp_posts\')', 'FROM 
 	$GLOBALS['wpdb']->on_statement = null;
 	$GLOBALS['wpdb']->fault        = '';
 	foreach ( THREE as $name ) {
-		same( 'present search_failed', after( $name ), "A table that cannot be read ({$fault}) keeps {$name}." );
+		same( 'present search_failed' . ( 'information_schema' === $fault ? '' : ' wp_posts' ), after( $name ), "A table that cannot be read ({$fault}) keeps {$name}." );
 		check( there( $drive, $name ), 'And it is there.' );
 	}
 }
@@ -553,6 +604,33 @@ foreach ( array( 'a new file under its name' => 'changed', 'a use of the file' =
 	same( "present {$reason}", after( 'orphan.pdf' ), "Meanwhile {$what}: it is not removed." );
 	check( there( $drive, 'orphan.pdf' ), 'It is there.' );
 }
+
+// A storage that never answers again does not hold everything up for ever.
+$drive = site();
+ask( 'forgotten' );
+$GLOBALS['wpdb']->pdo->exec( "UPDATE wp_free_library_stored_files SET state = 'leaving' WHERE name = 'forgotten'" );
+$drive->connected = false;
+$drive->fail      = true;
+$drive->bin_fails = true;
+ini_set( 'error_log', $GLOBALS['dir'] . '/errors.log' );
+same( 'failed', ( new Free_Library_Stored_Files_Deletion( $drive ) )->pass(), 'Drive cannot say whether the file is there.' );
+same( 'leaving', after( 'forgotten' ), 'Its record waits.' );
+$GLOBALS['wpdb']->pdo->exec( "UPDATE wp_free_library_stored_files SET going_at = '2020-01-01 00:00:00' WHERE name = 'forgotten'" );
+same( 'done', ( new Free_Library_Stored_Files_Deletion( $drive ) )->pass(), 'After a day nothing waits for it.' );
+same( 'present drive_failed', after( 'forgotten' ), 'It counts as not deleted until a look says more.' );
+
+// WordPress connects again by itself, and then the locks are gone.
+$drive = site();
+insert( 'wp_lines', array( 'line' => 'nothing to see' ) );
+ask( 'orphan.pdf' );
+Held_Deletion::$after = static function (): void {
+	++$GLOBALS['wpdb']->connection;
+};
+same( 'failed', ( new Held_Deletion( $drive ) )->pass(), 'The connection was lost between the reading and the claim.' );
+Held_Deletion::$after = null;
+check( there( $drive, 'orphan.pdf' ), 'Nothing is removed without the lock.' );
+run( $drive );
+same( 'gone', after( 'orphan.pdf' ), 'The next pass removes it.' );
 
 // Every statement in turn: the process dies there, or the database fails there.
 foreach ( array( 'dies', 'fails' ) as $how ) {

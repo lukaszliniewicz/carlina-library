@@ -61,6 +61,8 @@ final class Test_WPDB {
 	/** Called with each statement and its number, from one; it may throw. */
 	public $on_statement = null;
 	public $statements   = 0;
+	/** Another number is another connection, on which the transaction is gone. */
+	public $connection   = 1;
 	public $users        = 'wp_users';
 	public $usermeta     = 'wp_usermeta';
 	public $options      = 'wp_options';
@@ -116,6 +118,9 @@ final class Test_WPDB {
 		}
 		if ( str_starts_with( $sql, 'SELECT RELEASE_LOCK' ) ) {
 			return '1';
+		}
+		if ( 'SELECT CONNECTION_ID()' === $sql ) {
+			return (string) $this->connection;
 		}
 		$value = $this->pdo->query( $sql )->fetchColumn();
 		return false === $value ? null : $value;
