@@ -331,6 +331,7 @@ php_tests=(
   tests/policy-optional-integrations.test.php
   tests/production-fixture-sanitizer-contract.test.php
   tests/reader-delivery-regression.php
+  tests/stored-file-delivery.test.php
   tests/reader-citation-projection.test.php
   tests/reading-workspace-migration-regression.php
   tests/reading-workspace-regression.php

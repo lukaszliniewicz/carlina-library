@@ -1189,11 +1189,19 @@ test('Free Library never encrypts new video archives and audits legacy records',
         uploads,
         /free_library_should_encrypt\(\s*\$mime_type\s*,\s*\$file_size\s*,\s*\$file\[\s*'name'\s*\]\s*\)/,
     );
+    // Encrypted files are decrypted whole; the rest are streamed, Drive included.
     assert.match(
         downloads,
-        /0\s*===\s*\(int\)\s*\$version->is_encrypted[\s\S]*stream_download_drive/,
+        /1\s*===\s*\(int\)\s*\$version->is_encrypted[\s\S]*stream_encrypted_download[\s\S]*stream_download_file/,
     );
-    assert.match(downloads, /open_file_stream/);
+    const driveFile = fs.readFileSync(
+        path.join(
+            repoRoot,
+            'free-library/includes/services/class-free-library-open-drive-file.php',
+        ),
+        'utf8',
+    );
+    assert.match(driveFile, /open_file_stream/);
     assert.match(cli, /function audit_video_storage/);
     assert.match(migrationNotes, /Do not replace encrypted Drive videos in place/);
     const storageMigration = fs.readFileSync(
@@ -1473,4 +1481,30 @@ test('Free Library stages EPUBs early, preserves upload identity, and only fills
     );
     assert.match(extractor, /DEFAULT_MAX_COVER_PIXELS = 12000000/);
     assert.match(extractor, /imagecreatefromstring/);
+});
+
+test('PHP code does without set_time_limit where a host has switched it off', () => {
+    // Since PHP 8 a function that is switched off does not exist, and calling it throws in spite of the `@`.
+    const root = path.join(repoRoot, 'free-library');
+    const files = fs
+        .readdirSync(root, { recursive: true })
+        .map(String)
+        .filter((name) => name.endsWith('.php') && !/(^|[\\/])(vendor|build)[\\/]/.test(name));
+    const calls = files.flatMap((name) => {
+        const lines = fs.readFileSync(path.join(root, name), 'utf8').split('\n');
+        return lines
+            .map((line, index) => ({ line, before: lines.slice(Math.max(0, index - 2), index) }))
+            .filter(({ line }) => /^\s*@?set_time_limit\(/.test(line))
+            .map(({ before }) => ({
+                name,
+                guarded: before.some((each) =>
+                    each.includes("function_exists( 'set_time_limit' )"),
+                ),
+            }));
+    });
+    assert.ok(calls.length > 5);
+    assert.deepEqual(
+        calls.filter(({ guarded }) => !guarded),
+        [],
+    );
 });

@@ -3279,7 +3279,7 @@ phase0_contract_inventory_assert(
 $reader_effects = $inventory['rest']['reader_delivery_stream_effects'] ?? null;
 phase0_contract_inventory_assert(
 	is_array( $reader_effects )
-	&& array( 'reader_stream_eof', 'reader_disposition_provider_available', 'stream_decrypted_file', 'get_available_reader_versions' ) === $reader_effects['source']['anchors']
+	&& array( 'reader_disposition_provider_available', 'stream_decrypted_file', 'get_available_reader_versions' ) === $reader_effects['source']['anchors']
 	&& 'impure_provider_state_requeried_with_raw_truthiness_and_existing_extra_byte_short_read_close_guards' === $reader_effects['eof']
 	&& 'native_fstat_success_size_field_false_failure_and_same_handle_postread_proof_preserved' === $reader_effects['stat']
 	&& 'native_usort_dense_list_without_redundant_key_normalization' === $reader_effects['choices']

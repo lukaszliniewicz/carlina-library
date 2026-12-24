@@ -183,6 +183,8 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-sou
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-source-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/interface-free-library-open-file.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-open-handle.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-open-drive-file.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-stored-file.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-open-remote-file.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-linked-file-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/trait-free-library-source-job.php';
@@ -798,7 +800,9 @@ class Free_Library {
 	 * @return void
 	 */
 	public function handle_subtitle_sync_cron( mixed $item_id, mixed $retry_count = 0 ): void {
-		@set_time_limit( 300 );
+		if ( function_exists( 'set_time_limit' ) ) {
+			@set_time_limit( 300 );
+		}
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 
 		if ( ! $this->allows_legacy_subtitle_sync( $item_id ) ) {

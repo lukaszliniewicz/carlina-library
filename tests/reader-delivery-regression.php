@@ -864,6 +864,10 @@ if ( in_array( ( $argv[1] ?? '' ), array( '--stream-local', '--stream-inline-loc
 		echo 'Synthetic inner prefix';
 		$drive_fault = '';
 	}
+    if ( 'head' === $drive_fault ) {
+        $_SERVER['REQUEST_METHOD'] = 'HEAD';
+        $drive_fault               = '';
+    }
     $decrypt_failure = 'decrypt_failure' === $drive_fault;
     if ( $decrypt_failure ) {
         $drive_fault = '';
@@ -1490,6 +1494,9 @@ reader_delivery_assert( 0 === $drive_invalid_stream[0] && false !== strpos( $dri
 $drive_unsatisfiable = reader_delivery_run_stream_child( $drive_fixture, 'bytes=999999999-', 'drive' );
 reader_delivery_assert( 0 === $drive_unsatisfiable[0] && '|drive_reads:0|drive_max_read:0|drive_last_read:0|drive_closed:0|drive_requested:full|drive_opens:0|drive_downloads:0|decrypt_calls:0|status:416' === $drive_unsatisfiable[1], 'reader-drive-unsatisfiable-range-returns-416-without-opening-provider-stream' );
 
+$drive_head = reader_delivery_run_stream_child( $drive_fixture, 'bytes=14-20', 'drive', 'head' );
+reader_delivery_assert( 0 === $drive_head[0] && '|drive_reads:0|drive_max_read:0|drive_last_read:0|drive_closed:0|drive_requested:full|drive_opens:0|drive_downloads:0|decrypt_calls:0|status:206' === $drive_head[1], 'reader-drive-head-reads-nothing-from-drive' );
+
 $encrypted_drive_success = reader_delivery_run_stream_child( $inline_fixture, '', 'drive-encrypted' );
 reader_delivery_assert_drive_stream_result(
     $encrypted_drive_success,
@@ -1661,10 +1668,10 @@ foreach ( $reader_size_cases as $size_label => $size_case ) {
 // per five minutes, under a name that does not carry the provider ID.
 reader_delivery_reset();
 $GLOBALS['reader_delivery_drive_fixture'] = $drive_fixture;
-$drive_size_reader = new ReflectionMethod( $controller, 'reader_drive_file_size' );
-$drive_size_api    = Free_Library_Google_Drive_API::instance();
-$first_drive_size  = $drive_size_reader->invoke( $controller, $drive_size_api, 'provider-fixture-id' );
-$second_drive_size = $drive_size_reader->invoke( $controller, $drive_size_api, 'provider-fixture-id' );
+$GLOBALS['reader_delivery_drive_authorized'] = true;
+$drive_size_of     = static fn(): int => ( new Free_Library_Stored_File( true ) )->open( (object) array( 'source_type' => 'google_drive', 'source_value' => 'provider-fixture-id' ) )->size();
+$first_drive_size  = $drive_size_of();
+$second_drive_size = $drive_size_of();
 $drive_size_write  = $GLOBALS['reader_delivery_transient_writes'][0] ?? array( '', null, 0 );
 reader_delivery_assert( strlen( $drive_content ) === $first_drive_size && $first_drive_size === $second_drive_size && 1 === $GLOBALS['reader_delivery_drive_details_calls'], 'reader-drive-size-is-remembered-between-range-requests' );
 reader_delivery_assert( 1 === count( $GLOBALS['reader_delivery_transient_writes'] ) && 300 === $drive_size_write[2] && 1 === preg_match( '/^free_library_drive_size_[a-f0-9]{32}$/D', $drive_size_write[0] ), 'reader-drive-size-is-remembered-for-five-minutes-under-a-digest-name' );
@@ -1683,7 +1690,7 @@ $GLOBALS['reader_delivery_drive_fixture']    = $drive_fixture;
 $GLOBALS['reader_delivery_drive_authorized'] = true;
 $GLOBALS['reader_delivery_drive_fault']      = 'content_range';
 $_SERVER['HTTP_RANGE']                       = 'bytes=14-20';
-$drive_size_reader->invoke( $controller, Free_Library_Google_Drive_API::instance(), 'provider-fixture-id' );
+$drive_size_of();
 $stale_drive_size = $controller->stream_reader_asset( new Reader_Delivery_Request( array( 'id' => 111 ), array( 'media_cap' => Free_Library_Media_Capability::issue( reader_delivery_item(), 'reader', 'version', 111 ) ) ) );
 reader_delivery_assert( reader_delivery_error_is( $stale_drive_size, 'gdrive_content_range_mismatch', 502 ) && array() === $GLOBALS['reader_delivery_transients'], 'reader-drive-range-mismatch-forgets-the-remembered-size' );
 

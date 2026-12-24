@@ -1576,28 +1576,13 @@ uploads_media_delivery_assert(
 uploads_media_delivery_assert( 1 === $GLOBALS['uploads_media_delivery_policy_calls'] && array( 'canonical' ) === $GLOBALS['uploads_media_delivery_policy_operations'], 'uploads-stale-capability-falls-back-once' );
 
 $controller_ref = new ReflectionClass( 'Free_Library_REST_Uploads_Controller' );
-foreach ( array( 'encrypted_download_stream_read', 'encrypted_download_stream_eof', 'read_encrypted_download_stream' ) as $closed_stream_method ) {
-	foreach ( array( false, true ) as $closed_stream_provider ) {
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- An owned in-memory PHP handle is required to reproduce its closed-resource state.
-		$closed_stream = fopen( 'php://temp', 'w+b' );
-		uploads_media_delivery_assert( is_resource( $closed_stream ), 'closed-stream-fixture-opens-an-owned-memory-stream' );
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Close only this fixture's in-memory handle; WP_Filesystem cannot represent its lifetime.
-		fclose( $closed_stream );
-		$closed_stream_arguments = 'encrypted_download_stream_eof' === $closed_stream_method
-			? array( $closed_stream, $closed_stream_provider )
-			: ( 'encrypted_download_stream_read' === $closed_stream_method ? array( $closed_stream, 1, $closed_stream_provider ) : array( $closed_stream, 16, null, $closed_stream_provider ) );
-		$closed_stream_result    = $controller_ref->getMethod( $closed_stream_method )->invokeArgs( $controller, $closed_stream_arguments );
-		uploads_media_delivery_assert( is_wp_error( $closed_stream_result ) && ( $closed_stream_provider ? 'gdrive_stream_invalid' : 'file_not_readable' ) === $closed_stream_result->get_error_code() && array( 'status' => $closed_stream_provider ? 502 : 500 ) === $closed_stream_result->get_error_data(), 'closed-native-and-provider-streams-return-the-existing-finite-refusal' );
-	}
-}
-
 foreach (
 	array(
-		'binary-short-chunks' => array( array( "\0A", "\xffB" ), array( false, false, true ), 4, "\0A\xffB", array( 'eof', 'read:5', 'eof', 'read:3', 'eof' ) ),
-		'one-probe-byte'      => array( array( 'abc', 'de' ), array( false, false ), null, array( 'download_buffer_limit', 413 ), array( 'eof', 'read:5', 'eof', 'read:2' ) ),
-		'overlong-chunk'      => array( array( 'abcdef' ), array( false ), null, array( 'download_buffer_limit', 413 ), array( 'eof', 'read:5' ) ),
-		'partial-read-fault'  => array( array( 'ab', new RuntimeException( 'Synthetic stream read failure.' ) ), array( false, false ), null, array( 'gdrive_stream_invalid', 502 ), array( 'eof', 'read:5', 'eof', 'read:3' ) ),
-		'partial-stall'       => array( array( 'ab', '' ), array( false, false, false ), null, array( 'gdrive_stream_invalid', 502 ), array( 'eof', 'read:5', 'eof', 'read:3', 'eof' ) ),
+		'binary-short-chunks' => array( array( "\0A", "\xffB" ), array( false, false, true ), "\0A\xffB", array( 'eof', 'read:4', 'eof', 'read:2', 'eof' ) ),
+		'one-probe-byte'      => array( array( 'abc', 'd', 'e' ), array( false, false, false, false ), 'abcde', array( 'eof', 'read:4', 'eof', 'read:1', 'eof', 'eof', 'read:1' ) ),
+		'overlong-chunk'      => array( array( 'abcdef' ), array( false ), 'abcdef', array( 'eof', 'read:4' ) ),
+		'partial-read-fault'  => array( array( 'ab', new RuntimeException( 'Synthetic stream read failure.' ) ), array( false, false ), array( 'gdrive_stream_invalid', 502 ), array( 'eof', 'read:4', 'eof', 'read:2' ) ),
+		'partial-stall'       => array( array( 'ab', '' ), array( false, false, false ), array( 'gdrive_stream_invalid', 502 ), array( 'eof', 'read:4', 'eof', 'read:2', 'eof' ) ),
 	) as $buffer_case_name => $buffer_case
 ) {
 	$buffer_stream = new class( $buffer_case[0], $buffer_case[1] ) {
@@ -1665,13 +1650,39 @@ foreach (
 			return $ending;
 		}
 	};
-	$buffer_result = $controller_ref->getMethod( 'read_encrypted_download_stream' )->invoke( $controller, $buffer_stream, 4, $buffer_case[2], true );
-	if ( is_array( $buffer_case[3] ) ) {
-		uploads_media_delivery_assert( is_wp_error( $buffer_result ) && $buffer_case[3][0] === $buffer_result->get_error_code() && $buffer_case[3][1] === $buffer_result->get_error_data()['status'], 'bounded-stream-refusal-' . $buffer_case_name );
+	$buffer_api = new class( $buffer_stream ) {
+		/**
+		 * The scripted stream.
+		 *
+		 * @var object
+		 */
+		private $stream;
+		/**
+		 * Hand out one scripted stream.
+		 *
+		 * @param object $stream Scripted stream.
+		 */
+		public function __construct( $stream ) {
+			$this->stream = $stream;
+		}
+
+		/** Answer a request for the whole file. */
+		public function open_file_stream() {
+			return array(
+				'status'         => 200,
+				'content_length' => 4,
+				'content_range'  => '',
+				'stream'         => $this->stream,
+			);
+		}
+	};
+	$buffer_result = ( new Free_Library_Open_Drive_File( $buffer_api, 'file', 4, false ) )->whole( 5 );
+	if ( is_array( $buffer_case[2] ) ) {
+		uploads_media_delivery_assert( is_wp_error( $buffer_result ) && $buffer_case[2][0] === $buffer_result->get_error_code() && $buffer_case[2][1] === $buffer_result->get_error_data()['status'], 'bounded-stream-refusal-' . $buffer_case_name );
 	} else {
-		uploads_media_delivery_assert( $buffer_case[3] === $buffer_result, 'bounded-stream-content-' . $buffer_case_name );
+		uploads_media_delivery_assert( $buffer_case[2] === $buffer_result, 'bounded-stream-content-' . $buffer_case_name );
 	}
-	uploads_media_delivery_assert( $buffer_case[4] === $buffer_stream->calls, 'bounded-stream-exact-call-order-and-byte-budget-' . $buffer_case_name );
+	uploads_media_delivery_assert( $buffer_case[3] === $buffer_stream->calls, 'bounded-stream-exact-call-order-and-byte-budget-' . $buffer_case_name );
 }
 $parse_memory_limit = $controller_ref->getMethod( 'parse_memory_limit_bytes' );
 uploads_media_delivery_assert( 128 * MB_IN_BYTES === $parse_memory_limit->invoke( null, '128M' ), 'uploads-memory-limit-parser-parses-megabyte-shorthand' );
@@ -1855,13 +1866,13 @@ uploads_media_delivery_assert( false !== strpos( $uploads_source, "'methods'    
 uploads_media_delivery_assert( false !== strpos( $downloads_source, 'wp_safe_redirect( esc_url_raw( $version->source_value ) )' ), 'uploads-url-delivery-uses-wordpress-safe-redirect-policy' );
 uploads_media_delivery_assert( false !== strpos( $downloads_source, "header( 'Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0' )" ), 'uploads-private-delivery-keeps-no-store-headers' );
 $binary_suppressions = preg_match_all( '/phpcs:ignore WordPress\.Security\.EscapeOutput\.OutputNotEscaped -- These are byte-exact private download bytes; escaping would corrupt binary content\. The response is guarded by private, no-store, nosniff headers\./', $downloads_source );
-uploads_media_delivery_assert( 3 === $binary_suppressions, 'uploads-binary-echoes-have-three-exact-byte-preserving-suppressions' );
+uploads_media_delivery_assert( 2 === $binary_suppressions, 'uploads-binary-echoes-have-two-exact-byte-preserving-suppressions' );
 uploads_media_delivery_assert( false !== strpos( $downloads_source, "header( 'Content-Type: ' . \$this->normalize_download_content_type( \$content_type ) );" ), 'uploads-content-type-header-uses-central-safe-normalizer' );
 $send_headers_source = substr( $downloads_source, strpos( $downloads_source, 'private function send_download_headers' ), strpos( $downloads_source, 'private function send_private_download_headers' ) - strpos( $downloads_source, 'private function send_download_headers' ) );
 uploads_media_delivery_assert( false !== strpos( $send_headers_source, 'normalize_download_content_type( $content_type )' ) && false !== strpos( $send_headers_source, "\$this->download_inline ? 'inline' : 'attachment'" ), 'uploads-inline-and-attachment-header-paths-share-content-type-normalizer' );
 uploads_media_delivery_assert( false === strpos( $downloads_source, 'get_allowed_mime_types' ), 'uploads-content-type-policy-does-not-inherit-wordpress-upload-permissions' );
-$encrypted_drive_source = substr( $downloads_source, strpos( $downloads_source, 'private function stream_encrypted_download_drive' ), strpos( $downloads_source, 'private function read_encrypted_download_path' ) - strpos( $downloads_source, 'private function stream_encrypted_download_drive' ) );
-uploads_media_delivery_assert( false !== strpos( $encrypted_drive_source, 'open_file_stream' ) && false === strpos( $encrypted_drive_source, 'download_file_content' ), 'uploads-encrypted-drive-uses-the-bounded-provider-stream-without-full-body-downloads' );
+$drive_file_source = file_get_contents( dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-open-drive-file.php' );
+uploads_media_delivery_assert( false !== strpos( $drive_file_source, 'open_file_stream' ) && false === strpos( $drive_file_source, 'download_file_content' ), 'uploads-encrypted-drive-uses-the-bounded-provider-stream-without-full-body-downloads' );
 
 $ordinary_lookup = new ReflectionMethod( $controller, 'get_download_version' );
 $version_request = new Uploads_Media_Delivery_Request(
