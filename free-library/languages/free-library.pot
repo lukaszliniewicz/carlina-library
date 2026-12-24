@@ -18,7 +18,7 @@ msgstr ""
 msgid "%1$s requires WordPress %3$s or later. This site runs WordPress %2$s, so %1$s is inactive until WordPress is updated."
 msgstr ""
 
-#: free-library/free-library.php:646
+#: free-library/free-library.php:588
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:335
@@ -29,23 +29,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:739
+#: free-library/free-library.php:681
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:740
+#: free-library/free-library.php:682
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:752
+#: free-library/free-library.php:694
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:772
+#: free-library/free-library.php:714
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:788
+#: free-library/free-library.php:730
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -100,16 +100,16 @@ msgstr ""
 msgid "The YouTube conversion plan could not be safely created."
 msgstr ""
 
-#: free-library/includes/class-free-library-cli.php:946
+#: free-library/includes/class-free-library-cli.php:945
 msgid "The catalogue export could not be completed safely."
 msgstr ""
 
-#: free-library/includes/class-free-library-cli.php:978
+#: free-library/includes/class-free-library-cli.php:977
 msgid "Only an administrator may export the catalogue."
 msgstr ""
 
 #. translators: %s: size of the written export file, for example "12 KB".
-#: free-library/includes/class-free-library-cli.php:1052
+#: free-library/includes/class-free-library-cli.php:1051
 #, php-format
 msgid "Catalogue export written to the private output file (%s)."
 msgstr ""
@@ -509,7 +509,7 @@ msgstr ""
 msgid "The localization record backfill could not complete."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-policy-service.php:201
+#: free-library/includes/core/class-free-library-policy-service.php:135
 msgid "You do not have permission to change this item’s publication settings."
 msgstr ""
 
@@ -7146,7 +7146,7 @@ msgstr ""
 #: src/components/manage/AuthorManager.tsx:244
 #: src/components/manage/sources/ChooseFolder.tsx:241
 #: src/components/manage/sources/LinkedFiles.tsx:252
-#: src/components/manage/sources/RemoveSource.tsx:292
+#: src/components/manage/sources/RemoveSource.tsx:298
 #: src/components/manage/sources/ReviewList.tsx:414
 #: src/components/manage/SourcesManager.tsx:262
 #: src/components/modals/ArticleSearchModal.tsx:117
@@ -7624,7 +7624,7 @@ msgstr ""
 #: src/components/manage/sources/ImportFile.tsx:192
 #: src/components/manage/sources/ImportFile.tsx:417
 #: src/components/manage/sources/ProposalEdit.tsx:234
-#: src/components/manage/sources/RemoveSource.tsx:313
+#: src/components/manage/sources/RemoveSource.tsx:319
 #: src/components/manage/TypeManager.tsx:147
 #: src/components/manage/useModerationQueue.ts:131
 #: src/components/modals/EditAuthorModal.tsx:668
@@ -9157,7 +9157,7 @@ msgstr ""
 #: src/components/item-view/ItemReadPanel.tsx:231
 #: src/components/manage/sources/ImportRow.tsx:29
 #: src/components/manage/sources/ProposalRow.tsx:33
-#: src/components/manage/sources/RemoveSource.tsx:358
+#: src/components/manage/sources/RemoveSource.tsx:364
 #: src/components/manage/sources/SourceRow.tsx:71
 #: src/setup/wizard/Apply.tsx:83
 #, js-format
@@ -10103,8 +10103,8 @@ msgid "Skip to content"
 msgstr ""
 
 #: src/components/Manage.tsx:53
-#: src/components/manage/SourcesManager.tsx:368
-#: src/components/manage/SourcesManager.tsx:399
+#: src/components/manage/SourcesManager.tsx:377
+#: src/components/manage/SourcesManager.tsx:408
 msgid "Sources"
 msgstr ""
 
@@ -12979,8 +12979,8 @@ msgid "Copy the line"
 msgstr ""
 
 #: src/components/manage/sources/ConnectServer.tsx:76
-#: src/components/manage/SourcesManager.tsx:350
-#: src/components/manage/SourcesManager.tsx:407
+#: src/components/manage/SourcesManager.tsx:359
+#: src/components/manage/SourcesManager.tsx:416
 msgid "Connect a Nextcloud"
 msgstr ""
 
@@ -12989,8 +12989,8 @@ msgid "Connect a WebDAV server"
 msgstr ""
 
 #: src/components/manage/sources/ConnectServer.tsx:78
-#: src/components/manage/SourcesManager.tsx:349
-#: src/components/manage/SourcesManager.tsx:408
+#: src/components/manage/SourcesManager.tsx:358
+#: src/components/manage/SourcesManager.tsx:417
 #: src/setup/wizard/Done.tsx:32
 msgid "Connect S3 storage"
 msgstr ""
@@ -13121,7 +13121,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/components/manage/sources/ImportFile.tsx:153
-#: src/components/manage/SourcesManager.tsx:409
+#: src/components/manage/SourcesManager.tsx:418
 msgid "Import a list of books"
 msgstr ""
 
@@ -13221,8 +13221,8 @@ msgstr[1] ""
 
 #: src/components/manage/sources/ImportRow.tsx:70
 #: src/components/manage/sources/ImportRow.tsx:74
-#: src/components/manage/sources/RemoveSource.tsx:359
 #: src/components/manage/sources/RemoveSource.tsx:365
+#: src/components/manage/sources/RemoveSource.tsx:371
 msgid "Carry on"
 msgstr ""
 
@@ -13437,8 +13437,8 @@ msgid "Page %1$s of %2$s"
 msgstr ""
 
 #: src/components/manage/sources/PrepareSite.tsx:49
-#: src/components/manage/SourcesManager.tsx:327
-#: src/components/manage/SourcesManager.tsx:406
+#: src/components/manage/SourcesManager.tsx:336
+#: src/components/manage/SourcesManager.tsx:415
 msgid "Add a folder"
 msgstr ""
 
@@ -13738,23 +13738,23 @@ msgstr[1] ""
 #. translators: %s: address of a Nextcloud.
 #: src/components/manage/sources/RemoveSource.tsx:18
 #, js-format
-msgid "The app password that %s gave the Library is withdrawn."
+msgid "The app password that %s gave the Library is withdrawn, unless another source uses it."
 msgstr ""
 
 #. translators: %s: address of S3 storage.
-#: src/components/manage/sources/RemoveSource.tsx:24
+#: src/components/manage/sources/RemoveSource.tsx:27
 #, js-format
 msgid "The Library forgets its key for %s."
 msgstr ""
 
 #. translators: %s: address of a server.
-#: src/components/manage/sources/RemoveSource.tsx:29
+#: src/components/manage/sources/RemoveSource.tsx:32
 #, js-format
 msgid "The Library forgets its password for %s."
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/RemoveSource.tsx:41
+#: src/components/manage/sources/RemoveSource.tsx:44
 #, js-format
 msgid "%s work that has not been added leaves the review."
 msgid_plural "%s works that have not been added leave the review."
@@ -13762,7 +13762,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/RemoveSource.tsx:56
+#: src/components/manage/sources/RemoveSource.tsx:59
 #, js-format
 msgid "%s work that was added stays as it is. It can no longer be taken back from the review."
 msgid_plural "%s works that were added stay as they are. They can no longer be taken back from the review."
@@ -13770,7 +13770,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of drafts.
-#: src/components/manage/sources/RemoveSource.tsx:71
+#: src/components/manage/sources/RemoveSource.tsx:74
 #, js-format
 msgid "%s draft from here that nobody has edited is deleted."
 msgid_plural "%s drafts from here that nobody has edited are deleted."
@@ -13778,7 +13778,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of items.
-#: src/components/manage/sources/RemoveSource.tsx:84
+#: src/components/manage/sources/RemoveSource.tsx:87
 #, js-format
 msgid "%s published item reads its file from here. It stays in the Library, without the file."
 msgid_plural "%s published items read their files from here. They stay in the Library, without their files."
@@ -13786,64 +13786,64 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of items that are private, or drafts somebody has edited.
-#: src/components/manage/sources/RemoveSource.tsx:97
+#: src/components/manage/sources/RemoveSource.tsx:100
 #, js-format
 msgid "%s private item or edited draft reads its file from here. It stays, without the file."
 msgid_plural "%s private items or edited drafts read their files from here. They stay, without their files."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/sources/RemoveSource.tsx:163
+#: src/components/manage/sources/RemoveSource.tsx:169
 msgid "This is not the name of the source."
 msgstr ""
 
 #. translators: %s: address of a Nextcloud.
-#: src/components/manage/sources/RemoveSource.tsx:176
+#: src/components/manage/sources/RemoveSource.tsx:182
 #, js-format
 msgid "%s did not confirm that the app password is withdrawn. Delete it there, in the security settings of the account."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/RemoveSource.tsx:212
+#: src/components/manage/sources/RemoveSource.tsx:218
 #, js-format
 msgid "Remove %s?"
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:219
+#: src/components/manage/sources/RemoveSource.tsx:225
 msgid "The list leaves the sources. Nothing in the catalogue changes."
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:223
+#: src/components/manage/sources/RemoveSource.tsx:229
 msgid "The Library stops reading this source and forgets what it found there. The files stay where they are."
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:229
+#: src/components/manage/sources/RemoveSource.tsx:235
 msgid "Looking at what came from here…"
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:240
+#: src/components/manage/sources/RemoveSource.tsx:246
 msgid "If you add the same folder again later, the review offers its files for the items that stayed."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/RemoveSource.tsx:261
+#: src/components/manage/sources/RemoveSource.tsx:267
 #, js-format
 msgid "To confirm, type the name of the source: %s"
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:304
+#: src/components/manage/sources/RemoveSource.tsx:310
 msgid "Remove this list"
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:305
+#: src/components/manage/sources/RemoveSource.tsx:311
 msgid "Remove this source"
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:345
+#: src/components/manage/sources/RemoveSource.tsx:351
 msgid "Stopped before everything was removed."
 msgstr ""
 
-#: src/components/manage/sources/RemoveSource.tsx:346
+#: src/components/manage/sources/RemoveSource.tsx:352
 msgid "Being removed. This goes on when you leave the page."
 msgstr ""
 
@@ -14291,8 +14291,8 @@ msgstr[1] ""
 #. translators: %s: number of items.
 #: src/components/manage/sources/sourceWords.ts:383
 #, js-format
-msgid "%s item in the Library has no file any more, because its source was removed."
-msgid_plural "%s items in the Library have no file any more, because their source was removed."
+msgid "%s item in the Library lost a file when its source was removed."
+msgid_plural "%s items in the Library lost a file when their source was removed."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -14433,7 +14433,7 @@ msgid "This adds the tables that sources need to the database of the site. Nothi
 msgstr ""
 
 #: src/components/manage/SourcesManager.tsx:224
-#: src/components/manage/SourcesManager.tsx:388
+#: src/components/manage/SourcesManager.tsx:397
 msgid "Set up sources"
 msgstr ""
 
@@ -14441,23 +14441,23 @@ msgstr ""
 msgid "Loading sources…"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:359
+#: src/components/manage/SourcesManager.tsx:368
 msgid "A source is a folder of books, on this server, in a Nextcloud or in S3 storage, or a list of books in a file. The Library reads files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:372
+#: src/components/manage/SourcesManager.tsx:381
 msgid "The tables for sources cannot be read. Look in the error log of the site."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:387
+#: src/components/manage/SourcesManager.tsx:396
 msgid "Update sources"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:392
+#: src/components/manage/SourcesManager.tsx:401
 msgid "An administrator has to set up sources first."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:489
+#: src/components/manage/SourcesManager.tsx:498
 msgid "See these items"
 msgstr ""
 

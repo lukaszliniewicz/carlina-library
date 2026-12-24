@@ -19523,12 +19523,6 @@ msgstr ""
 msgid "No item is without its file."
 msgstr ""
 
-#. translators: %s: address of a Nextcloud.
-#: src/components/manage/sources/RemoveSource.tsx:18
-#, js-format
-msgid "The app password that %s gave the Library is withdrawn."
-msgstr ""
-
 #. translators: %s: address of S3 storage.
 #: src/components/manage/sources/RemoveSource.tsx:24
 #, js-format
@@ -19630,13 +19624,6 @@ msgstr ""
 msgid "Being removed. This goes on when you leave the page."
 msgstr ""
 
-#. translators: %s: number of items.
-#: src/components/manage/sources/sourceWords.ts:383
-#, js-format
-msgid "%s item in the Library has no file any more, because its source was removed."
-msgid_plural "%s items in the Library have no file any more, because their source was removed."
-msgstr[0] ""
-
 #. translators: %s: name of a source.
 #: src/components/manage/SourcesManager.tsx:149
 #, js-format
@@ -19654,3 +19641,16 @@ msgstr ""
 #: src/components/manage/sources/LinkedFiles.tsx:230
 msgid "Readers can no longer open these files. Add another file to an item, or remove the old one. If you add the same folder as a source again, the review offers its files for these items."
 msgstr ""
+
+#. translators: %s: address of a Nextcloud.
+#: src/components/manage/sources/RemoveSource.tsx:18
+#, js-format
+msgid "The app password that %s gave the Library is withdrawn, unless another source uses it."
+msgstr ""
+
+#. translators: %s: number of items.
+#: src/components/manage/sources/sourceWords.ts:383
+#, js-format
+msgid "%s item in the Library lost a file when its source was removed."
+msgid_plural "%s items in the Library lost a file when their source was removed."
+msgstr[0] ""
