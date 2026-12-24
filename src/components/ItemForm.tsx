@@ -552,17 +552,13 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
         );
     };
 
-    // Copying a file into the Library may advance the item revision by one.
+    // Copying a file into the Library leaves the item revision as it is, so another one means another writer.
     const handleFileCopied = ({ file, previousRevision, revision }: CopiedFile) => {
         if (!currentInitial() || currentEditorScope.current !== editorScope) return;
-        if (
-            currentRevision.current !== previousRevision ||
-            (revision !== previousRevision && revision !== previousRevision + 1)
-        ) {
+        if (currentRevision.current !== previousRevision || revision !== previousRevision) {
             setSaveConflict(true);
             return;
         }
-        setLoadedRevision(revision);
         setFileFormats((rows) => adoptEditorCopy(rows, file));
     };
 

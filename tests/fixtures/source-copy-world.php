@@ -118,6 +118,8 @@ final class Copy_WPDB {
 	/** Text of the next statement to fail. */
 	public string $fail       = '';
 	public bool $fail_commit  = false;
+	/** The next way back fails. */
+	public bool $fail_rollback = false;
 	/** Whether the commit happens and the answer is lost. */
 	public bool $lose_commit  = false;
 	public ?SQLite3 $lite     = null;
@@ -177,6 +179,11 @@ final class Copy_WPDB {
 		if ( '' !== $this->fail && str_contains( $sql, $this->fail ) ) {
 			$this->fail       = '';
 			$this->last_error = 'injected';
+			return false;
+		}
+		if ( $this->fail_rollback && str_starts_with( $sql, 'ROLLBACK' ) ) {
+			$this->fail_rollback = false;
+			$this->last_error    = 'rollback failed';
 			return false;
 		}
 		if ( str_starts_with( $sql, 'COMMIT' ) ) {

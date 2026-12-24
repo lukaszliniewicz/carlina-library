@@ -263,21 +263,21 @@ describe('reader withdrawal revision adoption', () => {
         },
     );
 
-    test.each([7, 8])('a copied file is taken over with revision %s', async (next) => {
-        mockCommitNextRevision = next;
+    test('a copied file is taken over', async () => {
+        mockCommitNextRevision = 7;
         await openFiles();
         await clickByText('Commit copy');
-        expect(text('offer')).toBe(`23:${next}:2301,2302`);
+        expect(text('offer')).toBe('23:7:2301,2302');
         expect(text('source')).toBe('local_file:the copy');
         await clickByText('Save Changes');
         expect(required(fullSaves[0])).toMatchObject({
-            expected_revision: next,
+            expected_revision: 7,
             delete_versions: [],
         });
     });
 
     test('a copy that found another revision locks the form', async () => {
-        mockCommitNextRevision = 9;
+        mockCommitNextRevision = 8;
         await openFiles();
         await clickByText('Commit copy');
         expect(text('offer')).toBe('23:null:2301,2302');

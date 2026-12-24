@@ -122,8 +122,13 @@ final class Free_Library_Source_Copy_Job_Handler implements Free_Library_Durable
 			return $this->retry_result( 'clock_unavailable' );
 		}
 		$ahead = array();
+		$first = true;
 		while ( true ) {
-			$next = $this->ports['runs']->next();
+			if ( ! $first && $this->budget_spent( $started_at ) ) {
+				return $this->enqueue_next_slice();
+			}
+			$first = false;
+			$next  = $this->ports['runs']->next();
 			if ( null === $next ) {
 				return $this->complete_result();
 			}
@@ -178,9 +183,6 @@ final class Free_Library_Source_Copy_Job_Handler implements Free_Library_Durable
 			}
 			if ( null !== $result ) {
 				return $result;
-			}
-			if ( $this->budget_spent( $started_at ) ) {
-				return $this->enqueue_next_slice();
 			}
 		}
 	}

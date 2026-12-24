@@ -246,9 +246,27 @@ $w->files_kept->after_put = static function () use ( $w ): void {
 };
 copy_check( $copied === $w->copier()->copy( 1, 7, 2000.0 ) && 1 === count( $w->files_kept->kept ), 'a commit whose answer was lost keeps the file the version names' );
 
+// When the way back fails too, nobody knows what the database holds.
+$w = new Copy_World();
+$w->source();
+$w->file( 1 );
+$w->files_kept->after_put = static function () use ( $w ): void {
+	$w->db->fail          = 'UPDATE wp_free_library_item_versions';
+	$w->db->fail_rollback = true;
+};
+copy_check( 'failed' === $w->copier()->copy( 1, 7, 2000.0 )['state'] && 1 === count( $w->files_kept->kept ), 'a way back that failed keeps the stored file' );
+
 // Working files older than two days are swept.
+$w = new Copy_World();
+$w->source();
+$w->file( 1 );
+$w->copier()->copy( 1, 7, 2000.0 );
 touch( $w->base . '/copying/9-old.part', 1000 - Free_Library_Copy_Into_Library::STALE_SECONDS - 10 );
 touch( $w->base . '/copying/9-new.part', 1000 - 60 );
+$w->locked = true;
+$w->copier()->sweep();
+copy_check( 2 === count( $w->partials() ), 'one that is being copied is not swept' );
+$w->locked = false;
 $w->copier()->sweep();
 copy_check( array( '9-new.part' ) === $w->partials(), 'old working files are swept, newer ones stay' );
 
