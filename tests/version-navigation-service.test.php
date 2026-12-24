@@ -61,7 +61,9 @@ function add_query_arg($arguments,$value=null,$url=null):string {
     }
     return $parts[0].(empty($pairs)?'':'?'.implode('&',$pairs)).$fragment;
 }
-function get_option($key, $default = false) { return $default; }
+function get_option($key, $default = false) { return $GLOBALS['navigation_options'][$key] ?? $default; }
+function update_option($key, $value, $autoload = null): bool { $GLOBALS['navigation_options'][$key] = $value; return true; }
+function add_option($key, $value, $deprecated = '', $autoload = null): bool { if (isset($GLOBALS['navigation_options'][$key])) return false; $GLOBALS['navigation_options'][$key] = $value; return true; }
 function sanitize_key($value): string { return strtolower(preg_replace('/[^a-z0-9_\-]/', '', (string) $value)); }
 if ( ! function_exists( 'free_library_reader_format_for_version' ) ) {
 	/**
@@ -228,7 +230,17 @@ final class Navigation_DB {
         if (str_contains($query, 'item_versions')) return isset($this->versions[$id]) ? clone $this->versions[$id] : null;
         return $this->items[$id] ?? (object) array('id' => $id, 'status' => 'publish', 'author_id' => 4);
     }
-    public function get_var($query) { $this->commands[] = $query; return str_contains($query, 'GET_LOCK') ? (int) $this->lock : 1; }
+    public function get_var($query) {
+        $this->commands[] = $query;
+        if (str_starts_with($query, 'SELECT source_metadata')) { preg_match('/id = (\d+)/', $query, $matches); return $this->versions[(int) $matches[1]]->source_metadata ?? null; }
+        return str_contains($query, 'GET_LOCK') ? (int) $this->lock : 1;
+    }
+    public function update($table, $data, $where) {
+        $rows = str_contains($table, 'version_tocs') ? 'tocs' : 'versions';
+        $id = (int) ($where['version_id'] ?? $where['id']);
+        foreach ($data as $column => $value) { $this->{$rows}[$id]->{$column} = $value; }
+        return 1;
+    }
 }
 final class Navigation_Cache {
     public array $values = array(); public int $writes = 0; public int $reads = 0;
@@ -247,6 +259,7 @@ require_once dirname(__DIR__) . '/free-library/includes/services/class-free-libr
 require_once dirname(__DIR__) . '/free-library/includes/services/class-free-library-pdf-outline-extractor.php';
 require_once dirname(__DIR__) . '/free-library/includes/core/class-free-library-lms-projection-classifier.php';
 require_once dirname(__DIR__) . '/free-library/includes/services/class-free-library-version-navigation-service.php';
+require_once dirname(__DIR__) . '/free-library/includes/services/class-free-library-version-toc-rebind.php';
 final class WP_REST_Server { const READABLE='GET'; const CREATABLE='POST'; }
 final class WP_REST_Response {
     public array $headers=array(); public function __construct(public array $data) {}
@@ -777,6 +790,88 @@ try {
     $rebound = $service->rebind_selection($old,3);
     check(3 === $rebound['version_id'] && $old['target'] === $rebound['target'] && $old['source_fingerprint'] !== $rebound['source_fingerprint'], 'Exact lineage retains target with new identity.');
     $wpdb->versions[3]->source_value = 'different'; check(code($service->rebind_selection($old,3),'navigation_selection_stale'), 'Different bytes lineage rejects.'); $wpdb->versions[3]->source_value = 'private/object';
+	// A rename or a move keeps a chosen start: the version remembers the fingerprints it had.
+	$change = static function ( int $id, array $changes ) use ( $wpdb ): void {
+		if ( isset( $wpdb->tocs[ $id ] ) && ! isset( $wpdb->tocs[ $id ]->version_id ) ) {
+			$wpdb->tocs[ $id ]->version_id = $id;
+		}
+		$result = Free_Library_Version_TOC_Rebind::locked( clone $wpdb->versions[ $id ], $changes );
+		check( ! is_wp_error( $result ), 'The change is noted.' );
+		foreach ( $changes as $column => $value ) {
+			$wpdb->versions[ $id ]->{$column} = $value;
+		}
+	};
+	$copies        = static fn( array $rows ) => array_map( static fn( $row ) => clone $row, $rows );
+	$kept          = array( clone $wpdb->versions[1], clone $wpdb->versions[3], $copies( $wpdb->tocs ) );
+	$wpdb->tocs[1] = stored( $wpdb->versions[1], $prepared['entries'], 'manual' );
+	$stored_read   = $service->read( 1 );
+	$chosen        = $service->resolve_selection( 1, $stored_read['entries'][0]['id'], $stored_read['toc_revision'], $stored_read['source_fingerprint'] );
+	$other         = array_merge( $chosen, array( 'version_id' => 3 ) );
+	$three    = static fn( array $start ) => array(
+		$service->resolve_selection( 1, $start['toc_entry_id'], $start['toc_revision'], $start['source_fingerprint'] ),
+		$service->rebind_selection( $start, 3 ),
+		$service->approved_selection_path( $start ),
+	);
+	$all_work = static function ( array $start, string $when ) use ( $three, $service ): void {
+		list( $resolved, $rebound, $approved ) = $three( $start );
+		// As the courses compare it when they resolve a start again: every field as sent.
+		$sent = array_intersect_key( $start, array_flip( array( 'version_id', 'toc_entry_id', 'toc_revision', 'source_fingerprint' ) ) );
+		check( ! is_wp_error( $resolved ) && array_intersect_key( $resolved, $sent ) == $sent, "Resolved {$when}." );
+		check( ! is_wp_error( $rebound ) && 3 === $rebound['version_id'], "Rebound {$when}." );
+		check( ! is_wp_error( $approved ) && false === $approved['review_required'], "Approved without review {$when}." );
+	};
+	foreach ( array( 'after a move' => 'bucket://2026/12/moved.pdf', 'after a second move' => 'protected-local://2026/12/back.pdf' ) as $when => $value ) {
+		$change( 1, array( 'source_value' => $value ) );
+		$wpdb->versions[3]->source_value = $value;
+		$wpdb->tocs[3]                   = stored( $wpdb->versions[3], $prepared['entries'], 'manual' );
+		$all_work( $chosen, $when );
+	}
+	$change( 1, array( 'original_filename' => 'renamed.pdf' ) );
+	$wpdb->versions[3]->original_filename = 'renamed.pdf';
+	$wpdb->tocs[3]                        = stored( $wpdb->versions[3], $prepared['entries'], 'manual' );
+	$all_work( $chosen, 'after a rename' );
+	check( is_wp_error( $service->approved_selection_path( $other ) ), 'A start of another version is not translated.' );
+	$good = $wpdb->versions[1]->source_metadata;
+	foreach ( array( '{broken', '"text"', '{"former_fingerprints":"mine"}' ) as $odd ) {
+		$wpdb->versions[1]->source_metadata = $odd;
+		check( is_wp_error( $service->approved_selection_path( $chosen ) ), 'Metadata of another shape translates nothing.' );
+		$before = $wpdb->versions[1]->source_value;
+		$change( 1, array( 'source_value' => $before . 'x' ) );
+		check( $odd === $wpdb->versions[1]->source_metadata, 'And is left alone.' );
+		$wpdb->versions[1]->source_value = $before;
+	}
+	$wpdb->versions[1]->source_metadata = $good;
+	// A replaced file is another document, also when it is moved afterwards.
+	$wpdb->versions[1]->source_value = 'protected-local://2026/12/another.pdf';
+	check( is_wp_error( $service->approved_selection_path( $chosen ) ), 'Stale after a replacement.' );
+	$change( 1, array( 'source_value' => 'bucket://2026/12/another.pdf' ) );
+	check( is_wp_error( $service->approved_selection_path( $chosen ) ), 'Stale when the replacement moves.' );
+	for ( $moves = 0; $moves < 14; $moves++ ) {
+		$change( 1, array( 'source_value' => "bucket://2026/12/{$moves}.pdf" ) );
+	}
+	$memory = json_decode( $wpdb->versions[1]->source_metadata, true )['former_fingerprints'];
+	check( 10 === count( $memory['was'] ) && $toc->source_fingerprint( $wpdb->versions[1] ) === $memory['now'], 'The ten newest are kept.' );
+	list( $wpdb->versions[1], $wpdb->versions[3], $wpdb->tocs ) = $kept;
+
+	// An outline read out of the file is cached under the fingerprint, and goes along.
+	$kept           = array( clone $wpdb->versions[1], clone $wpdb->versions[3], $copies( $wpdb->tocs ) );
+	$plain          = new Free_Library_Version_Navigation_Service( $materializer, $runner );
+	$wpdb->tocs     = array();
+	$extracted      = $plain->prepare( 1 );
+	$from_outline   = $plain->resolve_selection( 1, $extracted['entries'][0]['id'], $extracted['toc_revision'], $extracted['source_fingerprint'] );
+	$old_key        = $toc->navigation_cache_key( $wpdb->versions[1] );
+	check( 'ready' === $extracted['availability'] && isset( $GLOBALS['navigation_options'][ $old_key ] ), 'An extracted outline is cached.' );
+	$change( 1, array( 'source_value' => 'bucket://2026/12/outline.pdf' ) );
+	check( 'ready' === $plain->read( 1 )['availability'] && isset( $GLOBALS['navigation_options'][ $old_key ] ), 'It is there for the new name, and left under the old.' );
+	$after_move = $plain->approved_selection_path( $from_outline );
+	check( ! is_wp_error( $after_move ) && false === $after_move['review_required'], 'A start chosen from it holds.' );
+	$taken = $toc->navigation_cache_key( (object) array_merge( (array) $wpdb->versions[1], array( 'source_value' => 'bucket://2026/12/taken.pdf' ) ) );
+	$GLOBALS['navigation_options'][ $taken ] = 'somebody';
+	$change( 1, array( 'source_value' => 'bucket://2026/12/taken.pdf' ) );
+	check( 'somebody' === $GLOBALS['navigation_options'][ $taken ], 'What stands under a name is not written over.' );
+	$GLOBALS['navigation_options'] = array();
+	list( $wpdb->versions[1], $wpdb->versions[3], $wpdb->tocs ) = $kept;
+
 	$approved = $service->approved_selection_path( $old );
 	check(
 		false === $approved['review_required'] && $old['reader_path'] === $approved['reader_path'],
