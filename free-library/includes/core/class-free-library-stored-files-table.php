@@ -1,0 +1,198 @@
+<?php
+/**
+ * The two tables of stored files and their uses (ADR-0197).
+ *
+ * @package FreeLibrary
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Reads and bulk writes that fail loudly. A read that failed and looked empty
+ * would call every file unused.
+ */
+final class Free_Library_Stored_Files_Table {
+	/** Rows in one statement. */
+	const CHUNK = 200;
+	/** Columns of a file row and how each is bound. */
+	const FILE = array(
+		'storage'       => '%s',
+		'file_key'      => '%s',
+		'key_hash'      => '%s',
+		'is_folder'     => '%d',
+		'name'          => '%s',
+		'folder'        => '%s',
+		'size_bytes'    => '%d',
+		'visibility'    => '%s',
+		'modified_at'   => '%s',
+		'state'         => '%s',
+		'standing'      => '%s',
+		'seen_look'     => '%d',
+		'listed_look'   => '%d',
+		'first_seen_at' => '%s',
+		'checked_at'    => '%s',
+	);
+	/** Columns of a use. */
+	const USE_ROW = array(
+		'file_id'    => '%d',
+		'owner_type' => '%s',
+		'owner_id'   => '%d',
+		'version_id' => '%d',
+		'role'       => '%s',
+		'look'       => '%d',
+	);
+
+	/**
+	 * The name of one of the Library's tables.
+	 *
+	 * @param string $name Table key.
+	 */
+	public static function name( string $name ): string {
+		return (string) Free_Library_Database::instance()->get_table_name( $name );
+	}
+
+	/**
+	 * A file row with everything filled in.
+	 *
+	 * @param string              $storage Storage.
+	 * @param string              $key     Reference, Drive file id or attachment id.
+	 * @param array<string,mixed> $values  Other columns.
+	 * @return array<string,mixed>
+	 */
+	public static function file( string $storage, string $key, array $values = array() ): array {
+		$row         = array_merge(
+			array(
+				'storage'       => $storage,
+				'file_key'      => $key,
+				'key_hash'      => hash( 'sha256', $key ),
+				'is_folder'     => 0,
+				'name'          => '',
+				'folder'        => '',
+				'size_bytes'    => null,
+				'visibility'    => '',
+				'modified_at'   => null,
+				'state'         => 'present',
+				// Until the look is finished nobody can say whether anything uses it.
+				'standing'      => 'new',
+				'seen_look'     => 0,
+				'listed_look'   => 0,
+				'first_seen_at' => gmdate( 'Y-m-d H:i:s' ),
+				'checked_at'    => null,
+			),
+			$values
+		);
+		$row['name'] = mb_substr( (string) $row['name'], 0, 255 );
+		return $row;
+	}
+
+	/**
+	 * Insert file rows, or renew some columns of those already there.
+	 *
+	 * @param list<array<string,mixed>> $rows   Rows made by file().
+	 * @param list<string>              $renew  Columns to take from the new row; none leaves it as it is.
+	 */
+	public static function save_files( array $rows, array $renew = array() ): void {
+		self::upsert( self::name( 'stored_files' ), self::FILE, $rows, $renew ? $renew : array( 'key_hash' ) );
+	}
+
+	/**
+	 * Note uses as seen in a look.
+	 *
+	 * @param list<array<string,mixed>> $rows Rows with every column of USE_ROW.
+	 */
+	public static function save_uses( array $rows ): void {
+		self::upsert( self::name( 'stored_file_uses' ), self::USE_ROW, $rows, array( 'look' ) );
+	}
+
+	/**
+	 * The ids of the files among these keys that are recorded.
+	 *
+	 * @param string       $storage Storage.
+	 * @param list<string> $keys    Keys.
+	 * @return array<string,int> Id by key.
+	 */
+	public static function ids( string $storage, array $keys ): array {
+		$ids = array();
+		foreach ( array_chunk( $keys, self::CHUNK ) as $chunk ) {
+			$hashes = array_map( static fn( string $key ): string => hash( 'sha256', $key ), $chunk );
+			$marks  = implode( ',', array_fill( 0, count( $hashes ), '%s' ) );
+			foreach ( self::rows( "SELECT id, file_key FROM %i WHERE storage = %s AND is_folder = 0 AND key_hash IN ({$marks})", self::name( 'stored_files' ), $storage, ...$hashes ) as $row ) {
+				$ids[ (string) $row['file_key'] ] = (int) $row['id'];
+			}
+		}
+		return $ids;
+	}
+
+	/**
+	 * Read rows.
+	 *
+	 * @param string $sql     Statement with placeholders.
+	 * @param mixed  ...$args Values.
+	 * @return list<array<string,mixed>>
+	 * @throws RuntimeException When the database could not be read.
+	 */
+	public static function rows( string $sql, ...$args ): array {
+		global $wpdb;
+		$wpdb->last_error = '';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Fixed clauses and typed placeholders over the plugin's own tables.
+		$rows = $wpdb->get_results( $wpdb->prepare( $sql, ...$args ), ARRAY_A );
+		if ( ! is_array( $rows ) || self::failed() ) {
+			throw new RuntimeException( 'The database could not be read.' );
+		}
+		return array_values( $rows );
+	}
+
+	/**
+	 * Change rows.
+	 *
+	 * @param string $sql     Statement with placeholders.
+	 * @param mixed  ...$args Values.
+	 * @throws RuntimeException When the database could not be written.
+	 */
+	public static function write( string $sql, ...$args ): void {
+		global $wpdb;
+		$wpdb->last_error = '';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Fixed clauses and typed placeholders over the plugin's own tables.
+		if ( false === $wpdb->query( $wpdb->prepare( $sql, ...$args ) ) || self::failed() ) {
+			throw new RuntimeException( 'The database could not be written.' );
+		}
+	}
+
+	/** Whether the last statement left an error behind. */
+	private static function failed(): bool {
+		global $wpdb;
+		return '' !== (string) $wpdb->last_error;
+	}
+
+	/**
+	 * One statement for every 200 rows.
+	 *
+	 * @param string                    $table   Table.
+	 * @param array<string,string>      $columns Placeholder by column.
+	 * @param list<array<string,mixed>> $rows    Rows.
+	 * @param list<string>              $renew   Columns renewed where the row is there.
+	 */
+	private static function upsert( string $table, array $columns, array $rows, array $renew ): void {
+		$renewed = implode( ', ', array_map( static fn( string $column ): string => "{$column} = VALUES({$column})", $renew ) );
+		foreach ( array_chunk( $rows, self::CHUNK ) as $chunk ) {
+			$tuples = array();
+			$args   = array( $table );
+			foreach ( $chunk as $row ) {
+				$marks = array();
+				foreach ( $columns as $column => $mark ) {
+					// prepare() cannot bind NULL.
+					if ( null === $row[ $column ] ) {
+						$marks[] = 'NULL';
+						continue;
+					}
+					$marks[] = $mark;
+					$args[]  = $row[ $column ];
+				}
+				$tuples[] = '(' . implode( ', ', $marks ) . ')';
+			}
+			self::write( 'INSERT INTO %i (' . implode( ', ', array_keys( $columns ) ) . ') VALUES ' . implode( ', ', $tuples ) . ' ON DUPLICATE KEY UPDATE ' . $renewed, ...$args );
+		}
+	}
+}

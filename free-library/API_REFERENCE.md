@@ -909,6 +909,21 @@ Folders the library reads: on its own server, on a Nextcloud or another WebDAV s
 - An item keeps the versions of a removed source. Reading or downloading one answers `404` `library_file_missing`. Attaching a file of the same format to the item gives it to that version, which keeps its place in the item and the readers' notes; taking the work back removes the link again and keeps the version.
 - `POST /source-links/accept` takes `{ rows: [{ id, revision }] }` (1 to 200) and accepts the changed content of those files as last read. It answers `{ done, failed: [{ id, reason }] }` with `reason` `changed_since`, `not_yours` (no right to edit the item), `not_read_yet`, `gone` or `unavailable` (try again). After a `503` none is known to have been accepted; read the list again.
 
+### Stored files
+
+The files the library has stored, on its server, in Google Drive and in the Media Library, with what names each one (ADR-0197). The list is as old as the last look, which runs daily and on request and changes no file. All routes are for administrators and are `private, no-store`.
+
+| Methods | Path | Who may call it |
+| --- | --- | --- |
+| `GET` | `/stored-files` | Administrators |
+| `GET` | `/stored-files/summary` | Administrators |
+| `POST` | `/stored-files/look` | Administrators |
+
+- `GET /stored-files/summary` answers `{ look, places, lists, linked }`. `look` is `{ state, started_at, finished_at, files, problems }` with `state` `never`, `looking` or `done`; `finished_at` is that of the last finished look, also while another runs, and each problem is `{ storage, reason }` with `reason` a sentence to show. `places` holds `{ place, files, bytes, unsized }` for `server_public`, `server_private`, `google_drive` and `media_library`; places without a file are left out. `lists` holds `{ files, bytes }` for `used`, `unused`, `trash`, `missing` and `working`: `missing` has the files that are missing or in Google Drive's bin, and the other four the files that are there. `linked` counts versions read from sources, which are not stored files.
+- `GET /stored-files?list=&place=&q=&sort=&order=&page=&per_page=` answers `{ total, bytes, rows }`. `list` is `all` (default; everything but the working folders), `used`, `unused`, `trash`, `missing` or `working`; `sort` is `size` (default), `name` or `date`; `order` is `desc` (default) or `asc`; `per_page` is at most 100, default 50. `q` searches names, folders and the titles of items that use a file. Other values answer `400`.
+- A row is `{ id, name, place, folder, drive_url, size, modified_at, visibility, state, standing, uses_total, uses }` with `state` `present`, `missing` or `binned`, and `standing` `used`, `unused`, `trash`, `working` or `new` (first seen less than a day ago and used by nothing). `uses` names at most five, the live ones first, as `{ role, owner, title, url, edit_url }`: `owner` is `item`, `author`, `course` or `library`, and `role` is `file`, `cover`, `photo`, `subtitle_archive`, `course`, `earlier_cover`, `other`, `original`, `trash`, `leaving` or `upload`.
+- `POST /stored-files/look` starts a look unless one is under way, takes a first pass of at most five seconds and answers `202` with the summary; WP-Cron goes on. `wp free-library files look [--start]` runs a look to its end and `wp free-library files summary` prints the summary.
+
 ### Bibliography and document resource
 
 | Methods | Path | Who may call it |
