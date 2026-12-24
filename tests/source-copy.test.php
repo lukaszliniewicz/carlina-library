@@ -256,6 +256,15 @@ $w->files_kept->after_put = static function () use ( $w ): void {
 };
 copy_check( 'failed' === $w->copier()->copy( 1, 7, 2000.0 )['state'] && 1 === count( $w->files_kept->kept ), 'a way back that failed keeps the stored file' );
 
+$w = new Copy_World();
+$w->source();
+$w->file( 1 );
+$w->files_kept->after_put = static function () use ( $w ): void {
+	$w->db->fail_commit   = true;
+	$w->db->fail_rollback = true;
+};
+copy_check( 'failed' === $w->copier()->copy( 1, 7, 2000.0 )['state'] && 1 === count( $w->files_kept->kept ), 'a commit that failed and may still be open is not taken for one that was made' );
+
 // Working files older than two days are swept.
 $w = new Copy_World();
 $w->source();

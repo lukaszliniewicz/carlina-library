@@ -191,14 +191,12 @@ final class Free_Library_Source_Copy_Store {
 			$item  = is_array( $found ) ? $this->row( "SELECT id, visibility FROM {$tables['items']} WHERE id = %d LIMIT 1 FOR UPDATE", array( (int) $found['item_id'] ) ) : $found;
 			$row   = is_array( $item ) ? $this->row( "SELECT * FROM {$tables['versions']} WHERE id = %d LIMIT 1 FOR UPDATE", array( $version_id ) ) : $item;
 			if ( ! is_array( $row ) ) {
-				$this->rollback();
-				return false === $row ? 'failed' : 'changed';
+				return $this->undo( false === $row ? 'failed' : 'changed' );
 			}
 			$drive   = 'google_drive' === $stored['source_type'];
 			$exposed = 'private' === $item['visibility'] && $drive && ! $stored['is_encrypted'];
 			if ( $exposed || (int) $row['item_id'] !== (int) $item['id'] || 'source_object' !== $row['source_type'] || (string) $row['source_value'] !== $link['link_uuid'] || 'ready' !== $row['readiness_status'] ) {
-				$this->rollback();
-				return 'changed';
+				return $this->undo( 'changed' );
 			}
 			$copied = $links->mark_copied(
 				array(
@@ -208,8 +206,7 @@ final class Free_Library_Source_Copy_Store {
 				)
 			);
 			if ( 'ok' !== $copied['state'] ) {
-				$this->rollback();
-				return 'conflict' === $copied['state'] ? 'changed' : 'failed';
+				return $this->undo( 'conflict' === $copied['state'] ? 'changed' : 'failed' );
 			}
 			$changes = array(
 				'source_type'      => (string) $stored['source_type'],
@@ -231,19 +228,29 @@ final class Free_Library_Source_Copy_Store {
 			}
 			$written = $this->write( "UPDATE {$tables['versions']} SET " . implode( ', ', $set ) . ' WHERE id = %d', array_merge( array_values( $changes ), array( $version_id ) ) );
 			if ( 1 !== $written || is_wp_error( Free_Library_Version_TOC_Rebind::locked( (object) $row, $changes ) ) ) {
-				return $this->rollback() ? 'failed' : 'unknown';
+				return $this->undo( 'failed' );
 			}
 			if ( $this->commit() ) {
 				return 'ok';
 			}
-			$now = $this->row( "SELECT source_value FROM {$tables['versions']} WHERE id = %d LIMIT 1", array( $version_id ) );
+			// What was not rolled back would be read here too, and may still be lost.
+			$now = $this->rollback_unconfirmed ? null : $this->row( "SELECT source_value FROM {$tables['versions']} WHERE id = %d LIMIT 1", array( $version_id ) );
 			if ( ! is_array( $now ) ) {
 				return 'unknown';
 			}
 			return (string) $now['source_value'] === $stored['source_value'] ? 'ok' : 'failed';
 		} catch ( Throwable $exception ) {
-			return $this->rollback() ? 'failed' : 'unknown';
+			return $this->undo( 'failed' );
 		}
+	}
+
+	/**
+	 * Undo the changes and say how it ended. When undoing fails too, nobody can tell.
+	 *
+	 * @param string $outcome The outcome when nothing was changed.
+	 */
+	private function undo( string $outcome ): string {
+		return $this->rollback() ? $outcome : 'unknown';
 	}
 
 	/**

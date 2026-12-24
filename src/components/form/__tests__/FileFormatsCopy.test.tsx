@@ -140,6 +140,36 @@ test('a large file is asked for again until it is copied, and the editor takes i
     expect(mockNotify).toHaveBeenCalledWith('The file is in the Library now.', 'success');
 });
 
+test('while a file is copied no other is withdrawn from readers', async () => {
+    const other: FileFormat = {
+        ...linked,
+        id: 8,
+        source_type: 'local_file',
+        source_value: '',
+        is_primary: 0,
+    };
+    const withdraw = () =>
+        [...mount.querySelectorAll('button')].find((each) =>
+            each.textContent?.includes('Withdraw from readers'),
+        );
+    mockSend.mockResolvedValueOnce({ status: 200, data: going });
+    await act(async () =>
+        root.render(
+            <FileFormats
+                formats={[linked, other]}
+                onChange={() => undefined}
+                readerOffer={context({ savedVersionIds: [7, 8] })}
+            />,
+        ),
+    );
+    expect(withdraw()?.disabled).toBe(false);
+    await press();
+    expect(withdraw()?.disabled).toBe(true);
+    mockSend.mockResolvedValueOnce({ status: 200, data: done });
+    await act(async () => jest.advanceTimersByTime(1000));
+    expect(withdraw()?.disabled).toBe(false);
+});
+
 test('a file that cannot be copied says why and can be tried again', async () => {
     mockSend.mockResolvedValueOnce({
         status: 200,

@@ -179,7 +179,7 @@ final class Free_Library_Source_Copy_Job_Handler implements Free_Library_Durable
 				}
 				$this->stop( $source_uuid, $run['run'], 'unavailable' );
 			} else {
-				$result = $this->note( $version, $run['actor'], $outcome['reason'] ?? 'storage_failed' );
+				$result = $this->note( $source_uuid, $run, $version, $outcome['reason'] ?? 'storage_failed' );
 			}
 			if ( null !== $result ) {
 				return $result;
@@ -189,25 +189,37 @@ final class Free_Library_Source_Copy_Job_Handler implements Free_Library_Durable
 
 	/**
 	 * Note on a file's link why it was not copied, so that the run passes it over.
+	 * When another run was started meanwhile nothing is noted: that one tries the file itself.
 	 *
-	 * @param int    $version Version.
-	 * @param int    $actor   Who copies.
-	 * @param string $reason  Reason code.
+	 * @param string              $source_uuid Source uuid.
+	 * @param array<string,mixed> $run         Run.
+	 * @param int                 $version     Version.
+	 * @param string              $reason      Reason code.
 	 * @return array<string,mixed>|null A result that ends the slice when it could not be noted.
 	 */
-	private function note( int $version, int $actor, string $reason ): ?array {
-		$read = $this->ports['links']->read_by_version( array( 'item_version_id' => $version ) );
-		if ( 'ok' === $read['state'] ) {
-			$read = $this->ports['links']->copy_failed(
-				array(
-					'link_uuid'         => $read['link']['link_uuid'],
-					'expected_revision' => $read['link']['revision'],
-					'reason_code'       => $reason,
-					'actor'             => $actor,
-				)
-			);
-		}
-		return 'ok' === $read['state'] ? null : $this->retry_result( 'write_failed' );
+	private function note( string $source_uuid, array $run, int $version, string $reason ): ?array {
+		$noted = true;
+		$held  = $this->change(
+			function ( object $runs ) use ( $source_uuid, $run, $version, $reason, &$noted ): void {
+				$now = $runs->get( $source_uuid );
+				if ( null === $now || $now['run'] !== $run['run'] ) {
+					return;
+				}
+				$read = $this->ports['links']->read_by_version( array( 'item_version_id' => $version ) );
+				if ( 'ok' === $read['state'] ) {
+					$read = $this->ports['links']->copy_failed(
+						array(
+							'link_uuid'         => $read['link']['link_uuid'],
+							'expected_revision' => $read['link']['revision'],
+							'reason_code'       => $reason,
+							'actor'             => $run['actor'],
+						)
+					);
+				}
+				$noted = 'ok' === $read['state'];
+			}
+		);
+		return $held && $noted ? null : $this->retry_result( $held ? 'write_failed' : 'busy' );
 	}
 
 	/**
