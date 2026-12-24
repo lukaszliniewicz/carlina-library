@@ -17803,11 +17803,6 @@ msgstr ""
 msgid "This file is not available right now."
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:547
-#: src/components/form/RelatedMaterials.tsx:426
-msgid "Read from a folder on the server"
-msgstr ""
-
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:803
 msgid "You do not have permission to create items."
 msgstr ""
@@ -20162,4 +20157,219 @@ msgstr ""
 
 #: free-library/includes/services/class-free-library-stored-files.php:327
 msgid "A folder where the Library keeps files in Google Drive is not set, was not found or is in the bin. Its files are shown as they were before."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:531
+msgid "This file is no longer part of an item."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:534
+msgid "This file is not read from a source."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1067
+msgid "There is not enough free space on the disk for these files. Make room, then try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-copy-into-library.php:84
+msgid "The file has changed at its source and waits for review."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-copy-into-library.php:85
+msgid "The file is no longer at its source."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-copy-into-library.php:86
+msgid "The source did not give the file. Try again when it answers."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-copy-into-library.php:87
+msgid "There is not enough free space on the disk."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-copy-into-library.php:88
+msgid "The Library does not store files of this type."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-copy-into-library.php:89
+msgid "The file is too large to encrypt with the memory this server allows."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-copy-into-library.php:90
+msgid "The copy did not match the file at the source."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-copy-into-library.php:91
+msgid "The copy could not be stored. Check the storage settings and the server’s error log."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-copy-into-library.php:92
+msgid "The copying stopped unexpectedly. Start it again."
+msgstr ""
+
+#: src/components/form/FileFormats.tsx:559
+msgid "Copying the file into the Library. Leave this page open; a large file takes some minutes."
+msgstr ""
+
+#: src/components/form/FileFormats.tsx:568
+#: src/components/form/RelatedMaterials.tsx:431
+msgid "The Library reads this file from a source."
+msgstr ""
+
+#: src/components/form/FileFormats.tsx:580
+msgid "Copy into the Library"
+msgstr ""
+
+#: src/components/form/useCopyIntoLibrary.ts:87
+msgid "The file is in the Library now."
+msgstr ""
+
+#: src/components/form/useCopyIntoLibrary.ts:99
+msgid "The file could not be copied. Try again."
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/sources/CopyFiles.tsx:15
+#, js-format
+msgid "%s file is copied."
+msgid_plural "%s files are copied."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#. translators: 1: number of files, 2: their size, such as 3.2 GB.
+#: src/components/manage/sources/CopyFiles.tsx:20
+#, js-format
+msgid "%1$s file is copied, %2$s."
+msgid_plural "%1$s files are copied, %2$s together."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: src/components/manage/sources/CopyFiles.tsx:33
+msgid "The copies go to Google Drive, as uploads do."
+msgstr ""
+
+#: src/components/manage/sources/CopyFiles.tsx:35
+msgid "The copies go to the server of this site."
+msgstr ""
+
+#. translators: %s: room on a disk, such as 75 GB.
+#: src/components/manage/sources/CopyFiles.tsx:38
+#, js-format
+msgid "The copies go to the server of this site, where %s are free."
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/sources/CopyFiles.tsx:52
+#, js-format
+msgid "The size of %s of them is not known."
+msgid_plural "The sizes of %s of them are not known."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#. translators: %s: number of files.
+#: src/components/manage/sources/CopyFiles.tsx:66
+#, js-format
+msgid "%s file from here is in the Library already."
+msgid_plural "%s files from here are in the Library already."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#. translators: %s: number of drafts.
+#: src/components/manage/sources/CopyFiles.tsx:79
+#, js-format
+msgid "%s draft that nobody has edited is left out, and so can still be taken back."
+msgid_plural "%s drafts that nobody has edited are left out, and so can still be taken back."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#. translators: %s: number of files.
+#: src/components/manage/sources/CopyFiles.tsx:92
+#, js-format
+msgid "%s file has changed and is left out until somebody accepts it."
+msgid_plural "%s files have changed and are left out until somebody accepts them."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#. translators: 1: number of files, 2: a sentence that says why they were not copied.
+#: src/components/manage/sources/CopyFiles.tsx:105
+#, js-format
+msgid "%1$s file could not be copied last time. %2$s"
+msgid_plural "%1$s files could not be copied last time. %2$s"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#. translators: %s: name of a source.
+#: src/components/manage/sources/CopyFiles.tsx:178
+#, js-format
+msgid "Copy the files of %s into the Library?"
+msgstr ""
+
+#: src/components/manage/sources/CopyFiles.tsx:184
+msgid "The items then keep their files when this source is removed or cannot be reached. The files here stay where they are."
+msgstr ""
+
+#: src/components/manage/sources/CopyFiles.tsx:190
+msgid "Looking at the files…"
+msgstr ""
+
+#: src/components/manage/sources/CopyFiles.tsx:195
+msgid "There is nothing to copy now."
+msgstr ""
+
+#: src/components/manage/sources/CopyFiles.tsx:227
+#: src/components/manage/sources/SourceRow.tsx:256
+#: src/components/manage/sources/SourceRow.tsx:260
+msgid "Copy the files"
+msgstr ""
+
+#: src/components/manage/sources/RemoveSource.tsx:257
+msgid "The files are being copied into the Library now. Removing the source ends that."
+msgstr ""
+
+#: src/components/manage/sources/RemoveSource.tsx:261
+msgid "To keep the files, copy them into the Library first and remove the source afterwards."
+msgstr ""
+
+#: src/components/manage/sources/RemoveSource.tsx:273
+msgid "Copy the files first"
+msgstr ""
+
+#: src/components/manage/sources/SourceRow.tsx:244
+#: src/components/manage/sources/SourceRow.tsx:248
+msgid "Stop copying"
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/sources/sourceWords.ts:421
+#, js-format
+msgid "Copying files into the Library, %s to go."
+msgid_plural "Copying files into the Library, %s to go."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: src/components/manage/sources/sourceWords.ts:429
+msgid "Copying files into the Library…"
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/sources/sourceWords.ts:432
+#, js-format
+msgid "%s file was not copied into the Library."
+msgid_plural "%s files were not copied into the Library."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#. translators: %s: name of a source.
+#: src/components/manage/SourcesManager.tsx:176
+#, js-format
+msgid "The files of %s are in the Library."
 msgstr ""
