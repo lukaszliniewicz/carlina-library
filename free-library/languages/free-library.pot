@@ -124,11 +124,11 @@ msgid "The download destination could not be opened."
 msgstr ""
 
 #: free-library/includes/class-free-library-google-drive-api.php:202
-#: free-library/includes/class-free-library-google-drive-api.php:216
-#: free-library/includes/class-free-library-google-drive-api.php:222
-#: free-library/includes/class-free-library-google-drive-api.php:225
-#: free-library/includes/class-free-library-google-drive-api.php:229
-#: free-library/includes/class-free-library-google-drive-api.php:234
+#: free-library/includes/class-free-library-google-drive-api.php:218
+#: free-library/includes/class-free-library-google-drive-api.php:224
+#: free-library/includes/class-free-library-google-drive-api.php:227
+#: free-library/includes/class-free-library-google-drive-api.php:231
+#: free-library/includes/class-free-library-google-drive-api.php:236
 #: free-library/includes/services/class-free-library-media-storage-migration.php:400
 msgid "The file could not be downloaded."
 msgstr ""
@@ -1461,19 +1461,19 @@ msgstr ""
 msgid "by"
 msgstr ""
 
-#: free-library/includes/free-library-helpers.php:433
+#: free-library/includes/free-library-helpers.php:435
 msgid "PDF cover generation requires Imagick or a usable Poppler installation on the server."
 msgstr ""
 
-#: free-library/includes/free-library-helpers.php:436
+#: free-library/includes/free-library-helpers.php:438
 msgid "The PDF file could not be found."
 msgstr ""
 
-#: free-library/includes/free-library-helpers.php:544
+#: free-library/includes/free-library-helpers.php:546
 msgid "Could not generate any preview images."
 msgstr ""
 
-#: free-library/includes/free-library-helpers.php:555
+#: free-library/includes/free-library-helpers.php:557
 msgid "Could not generate PDF preview images."
 msgstr ""
 
@@ -2815,7 +2815,7 @@ msgstr ""
 #: free-library/includes/services/class-free-library-open-handle.php:67
 #: free-library/includes/services/class-free-library-stored-file.php:111
 #: free-library/includes/services/class-free-library-stored-file.php:144
-#: free-library/includes/services/class-free-library-stored-file.php:359
+#: free-library/includes/services/class-free-library-stored-file.php:361
 msgid "File is not readable."
 msgstr ""
 
@@ -3472,81 +3472,81 @@ msgstr ""
 msgid "You do not have permission to modify this Library item."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:830
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:834
 msgid "The uploaded file is invalid."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:853
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:857
 msgid "The uploaded file type could not be verified."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:860
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:864
 msgid "The uploaded PDF does not contain PDF data."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:868
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:872
 msgid "The uploaded file exceeds the configured server-upload limit."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:908
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:912
 msgid "This PDF is too large for server-side cover generation."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1613
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1617
 msgid "The video description must be text."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1866
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1872
 msgid "You may only preview an attachment you uploaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1870
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1876
 msgid "Local file not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1874
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1917
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1880
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1923
 msgid "File is larger than 100MB. Cover generation skipped."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1879
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1921
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1885
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1927
 msgid "File is not a PDF."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1900
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1906
 msgid "The exact staged Drive upload is required."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1903
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1909
 msgid "The Drive object does not match the staged upload."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1907
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1913
 msgid "Google Drive API not authorized."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1938
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1944
 msgid "Could not create temp file."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1949
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1955
 msgid "No media_id or gdrive_id specified."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1957
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1963
 msgid "File content is not a PDF."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2058
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2064
 msgid "Some temporary previews could not be removed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2068
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2074
 msgid "Cleanup complete."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2402
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2408
 msgid "The controlled Library 1.7 migration must be applied before uploading media."
 msgstr ""
 
@@ -6087,7 +6087,7 @@ msgstr ""
 msgid "Google Drive returned an unexpected byte range."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-open-drive-file.php:315
+#: free-library/includes/services/class-free-library-open-drive-file.php:317
 msgid "Google Drive returned an invalid streaming response."
 msgstr ""
 
@@ -6470,15 +6470,15 @@ msgstr ""
 msgid "Google Drive did not return a file size."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-stored-file.php:349
+#: free-library/includes/services/class-free-library-stored-file.php:351
 msgid "This encrypted file is too large to download safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-stored-file.php:352
+#: free-library/includes/services/class-free-library-stored-file.php:354
 msgid "This Google Drive file is too large for the in-app reader."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-stored-file.php:353
+#: free-library/includes/services/class-free-library-stored-file.php:355
 msgid "This protected file is too large for the in-app reader."
 msgstr ""
 
