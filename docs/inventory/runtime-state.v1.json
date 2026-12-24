@@ -2034,6 +2034,32 @@
         }
       },
       {
+        "type": "action",
+        "hook": "free_library_stored_files_deletion",
+        "target": null,
+        "callback": "Free_Library_Stored_Files_Deletion::cron",
+        "priority": 10,
+        "accepted_args": 1,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-stored-files-deletion.php",
+          "anchor": "Free_Library_Stored_Files_Deletion::register_hooks"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "free_library_daily_gc",
+        "target": null,
+        "callback": "Free_Library_Stored_Files_Deletion::daily",
+        "priority": 10,
+        "accepted_args": 0,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-stored-files-deletion.php",
+          "anchor": "Free_Library_Stored_Files_Deletion::register_hooks"
+        }
+      },
+      {
         "type": "filter",
         "hook": "iarf_site_text_groups",
         "target": null,
@@ -3769,7 +3795,7 @@
         "path": "free-library/includes/class-free-library-database.php",
         "anchor": "Free_Library_Database"
       },
-      "ownership": "One row per stored file and folder found by the look (ADR-0197): where it is, its size and who may see it. Holds names of files; rebuilt by looking."
+      "ownership": "One row per stored file and folder found by the look (ADR-0197): where it is, its size and who may see it. Holds names of files. Most is rebuilt by looking; who made a file, what was set aside and what a person deleted are not (ADR-0199)."
     },
     {
       "key": "stored_file_uses",
@@ -7047,6 +7073,28 @@
           "route_template": "/stored-files/look",
           "method": "WP_REST_Server::CREATABLE",
           "callback": "look",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Stored_Files_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php",
+            "anchor": "Free_Library_REST_Stored_Files_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/stored-files/delete",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "delete_files",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Stored_Files_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php",
+            "anchor": "Free_Library_REST_Stored_Files_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/stored-files/aside",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "set_aside",
           "permission_callback": "manage_permissions_check",
           "controller": "Free_Library_REST_Stored_Files_Controller",
           "source": {
@@ -11652,6 +11700,16 @@
       "source": {
         "path": "free-library/includes/core/class-free-library-stored-files-look.php",
         "anchor": "Free_Library_Stored_Files_Look::register_hooks"
+      }
+    },
+    {
+      "name": "free_library_stored_files_deletion",
+      "schedule": "single event while files that a person asked to delete wait; asked for again by the daily cleanup, never started by it",
+      "handler": "Free_Library_Stored_Files_Deletion::cron",
+      "runtime_hook_expression": "free_library_stored_files_deletion",
+      "source": {
+        "path": "free-library/includes/core/class-free-library-stored-files-deletion.php",
+        "anchor": "Free_Library_Stored_Files_Deletion::register_hooks"
       }
     }
   ],

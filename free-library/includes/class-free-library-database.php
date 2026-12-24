@@ -902,6 +902,14 @@ class Free_Library_Database {
             modified_at DATETIME DEFAULT NULL,
             state VARCHAR(10) NOT NULL DEFAULT 'present',
             standing VARCHAR(10) NOT NULL DEFAULT 'new',
+            origin VARCHAR(10) NOT NULL DEFAULT '',
+            is_aside TINYINT(1) NOT NULL DEFAULT 0,
+            going_by BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+            going_at DATETIME DEFAULT NULL,
+            frozen TINYINT(1) NOT NULL DEFAULT 0,
+            gone_at DATETIME DEFAULT NULL,
+            reason VARCHAR(20) NOT NULL DEFAULT '',
+            reason_table VARCHAR(64) NOT NULL DEFAULT '',
             seen_look BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
             listed_look BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
             first_seen_at DATETIME NOT NULL,
@@ -909,8 +917,9 @@ class Free_Library_Database {
             PRIMARY KEY (id),
             UNIQUE KEY storage_key (storage, key_hash),
             KEY listed (is_folder, standing, state, size_bytes),
-            KEY seen_look (seen_look)
-        ) $charset_collate;";
+            KEY seen_look (seen_look),
+            KEY state (state)
+        ) ENGINE=InnoDB $charset_collate;";
 		dbDelta( $sql_files );
 
 		$table_uses = $this->get_table_name( 'stored_file_uses' );
@@ -924,7 +933,7 @@ class Free_Library_Database {
             look BIGINT(20) UNSIGNED NOT NULL,
             PRIMARY KEY (id),
             UNIQUE KEY file_use (file_id, owner_type, owner_id, version_id, role)
-        ) $charset_collate;";
+        ) ENGINE=InnoDB $charset_collate;";
 		dbDelta( $sql_uses );
 	}
 

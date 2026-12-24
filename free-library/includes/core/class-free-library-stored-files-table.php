@@ -29,6 +29,7 @@ final class Free_Library_Stored_Files_Table {
 		'modified_at'   => '%s',
 		'state'         => '%s',
 		'standing'      => '%s',
+		'origin'        => '%s',
 		'seen_look'     => '%d',
 		'listed_look'   => '%d',
 		'first_seen_at' => '%s',
@@ -76,6 +77,8 @@ final class Free_Library_Stored_Files_Table {
 				'state'         => 'present',
 				// Until the look is finished nobody can say whether anything uses it.
 				'standing'      => 'new',
+				// Who made the file; empty is not known (ADR-0199).
+				'origin'        => '',
 				'seen_look'     => 0,
 				'listed_look'   => 0,
 				'first_seen_at' => gmdate( 'Y-m-d H:i:s' ),
@@ -95,6 +98,37 @@ final class Free_Library_Stored_Files_Table {
 	 */
 	public static function save_files( array $rows, array $renew = array() ): void {
 		self::upsert( self::name( 'stored_files' ), self::FILE, $rows, $renew ? $renew : array( 'key_hash' ) );
+	}
+
+	/**
+	 * Note who made a file, where nobody has been noted yet. The caller has just
+	 * made or taken on the file, so a failure here must not fail it: the file
+	 * then stays of unknown origin, and the Library never deletes such a file in
+	 * Google Drive (ADR-0199).
+	 *
+	 * @param string $storage Storage.
+	 * @param string $key     Key.
+	 * @param string $origin  `library` or `adopted`.
+	 */
+	public static function note_origin( string $storage, string $key, string $origin ): void {
+		global $wpdb;
+		if ( '' === $key ) {
+			return;
+		}
+		try {
+			// wpdb's own report of an error would carry the file's name into the log.
+			$quiet = $wpdb->suppress_errors( true );
+			try {
+				self::save_files( array( self::file( $storage, $key, array( 'origin' => $origin ) ) ) );
+				self::write( "UPDATE %i SET origin = %s WHERE storage = %s AND key_hash = %s AND origin = ''", self::name( 'stored_files' ), $origin, $storage, hash( 'sha256', $key ) );
+			} finally {
+				$wpdb->suppress_errors( $quiet );
+				// The caller may check the connection for errors of its own.
+				$wpdb->last_error = '';
+			}
+		} catch ( Throwable $error ) {
+			error_log( 'Free Library: who made a stored file could not be noted.' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Operational failure with no content.
+		}
 	}
 
 	/**
@@ -126,6 +160,23 @@ final class Free_Library_Stored_Files_Table {
 	}
 
 	/**
+	 * Whether the record of a file says that it was deleted for good. A database
+	 * that cannot be read says nothing.
+	 *
+	 * @param string $storage Storage.
+	 * @param string $key     Key.
+	 */
+	public static function is_gone( string $storage, string $key ): bool {
+		global $wpdb;
+		try {
+			return array() !== self::rows( "SELECT id FROM %i WHERE storage = %s AND key_hash = %s AND state = 'gone'", self::name( 'stored_files' ), $storage, hash( 'sha256', $key ) );
+		} catch ( Throwable $error ) {
+			$wpdb->last_error = '';
+			return false;
+		}
+	}
+
+	/**
 	 * Read rows.
 	 *
 	 * @param string $sql     Statement with placeholders.
@@ -149,30 +200,39 @@ final class Free_Library_Stored_Files_Table {
 	 *
 	 * @param string $sql     Statement with placeholders.
 	 * @param mixed  ...$args Values.
+	 * @return int Rows changed.
 	 * @throws RuntimeException When the database could not be written.
 	 */
-	public static function write( string $sql, ...$args ): void {
+	public static function write( string $sql, ...$args ): int {
 		global $wpdb;
 		$wpdb->last_error = '';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Fixed clauses and typed placeholders over the plugin's own tables.
-		if ( false === $wpdb->query( $wpdb->prepare( $sql, ...$args ) ) || self::failed() ) {
+		$changed = $wpdb->query( $wpdb->prepare( $sql, ...$args ) );
+		if ( false === $changed || self::failed() ) {
 			throw new RuntimeException( 'The database could not be written.' );
 		}
+		return (int) $changed;
 	}
 
 	/**
 	 * Make several changes that others see at once, or none of them.
 	 *
 	 * @param callable():void $changes Changes.
+	 * @throws RuntimeException When the changes could not be made as one.
 	 * @throws Throwable What the changes threw, after they were undone.
 	 */
 	public static function together( callable $changes ): void {
 		global $wpdb;
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A transaction is never cached.
-		$wpdb->query( 'START TRANSACTION' );
+		// Without a transaction the changes would be seen one by one, and locks would not hold.
+		if ( false === $wpdb->query( 'START TRANSACTION' ) ) {
+			throw new RuntimeException( 'The database could not be written.' );
+		}
 		try {
+			$connection = $wpdb->get_var( 'SELECT CONNECTION_ID()' );
 			$changes();
-			if ( false === $wpdb->query( 'COMMIT' ) ) {
+			// WordPress connects again without a word, and the transaction and its locks are gone.
+			if ( null === $connection || $wpdb->get_var( 'SELECT CONNECTION_ID()' ) !== $connection || false === $wpdb->query( 'COMMIT' ) ) {
 				throw new RuntimeException( 'The database could not be written.' );
 			}
 		} catch ( Throwable $error ) {
@@ -197,7 +257,14 @@ final class Free_Library_Stored_Files_Table {
 	 * @param list<string>              $renew   Columns renewed where the row is there.
 	 */
 	private static function upsert( string $table, array $columns, array $rows, array $renew ): void {
-		$renewed = implode( ', ', array_map( static fn( string $column ): string => "{$column} = VALUES({$column})", $renew ) );
+		$renewed = implode(
+			', ',
+			array_map(
+				// A walk that finds a file does not call off its deletion.
+				static fn( string $column ): string => 'state' === $column ? "state = CASE WHEN state IN ('going', 'leaving') THEN state ELSE VALUES(state) END" : "{$column} = VALUES({$column})",
+				$renew
+			)
+		);
 		foreach ( array_chunk( $rows, self::CHUNK ) as $chunk ) {
 			$tuples = array();
 			$args   = array( $table );

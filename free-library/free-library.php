@@ -82,6 +82,9 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-stored-
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-stored-file-references.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-stored-file-uses.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-stored-files-look.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-stored-file-eligibility.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-stored-file-search.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-stored-files-deletion.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-stored-files.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-group-adapter.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-directory-adapter.php';
@@ -413,6 +416,7 @@ class Free_Library {
 		Free_Library_Reading_Sync::register_hooks();
 		Free_Library_Document_Fingerprints::register_hooks();
 		Free_Library_Stored_Files_Look::register_hooks();
+		Free_Library_Stored_Files_Deletion::register_hooks();
 		Free_Library_Copy_Into_Library::register_hooks();
 		Free_Library_Periodical_Cover_Collage::register_hooks();
 		Free_Library_Catalogue_Site_Text::register_hooks();
@@ -634,6 +638,7 @@ class Free_Library {
 		wp_clear_scheduled_hook( 'free_library_run_durable_jobs' );
 		wp_clear_scheduled_hook( Free_Library_Document_Fingerprints::HOOK );
 		wp_clear_scheduled_hook( Free_Library_Stored_Files_Look::HOOK );
+		wp_clear_scheduled_hook( Free_Library_Stored_Files_Deletion::HOOK );
 		// The timed scans stay: each event is the setting of a source, and uninstall removes them.
 		flush_rewrite_rules();
 	}

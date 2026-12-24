@@ -1,6 +1,6 @@
 <?php
 /**
- * What the last look found, for the screen and the command line (ADR-0197).
+ * What the last look found, and what a person asks of it (ADR-0197, ADR-0199).
  *
  * @package FreeLibrary
  */
@@ -10,11 +10,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Reads only. The answers name private items and files, so the callers are for
+ * The answers name private items and files, so the callers are for
  * administrators. Folders are never counted or listed.
  */
 final class Free_Library_Stored_Files {
-	const LISTS  = array( 'all', 'used', 'unused', 'trash', 'missing', 'working' );
+	const LISTS  = array( 'all', 'used', 'unused', 'trash', 'missing', 'working', 'aside', 'deleted' );
 	const PLACES = array( 'server_public', 'server_private', 'google_drive', 'media_library' );
 	const SORTS  = array(
 		'size' => 'size_bytes',
@@ -32,6 +32,22 @@ final class Free_Library_Stored_Files {
 	private $items = array();
 
 	/**
+	 * The service that removes trashed versions, composed when null.
+	 *
+	 * @var Free_Library_Item_File_Service|null
+	 */
+	private $item_files;
+
+	/**
+	 * Compose the service.
+	 *
+	 * @param Free_Library_Item_File_Service|null $item_files Override; only `execute_purge` is used.
+	 */
+	public function __construct( ?object $item_files = null ) {
+		$this->item_files = $item_files;
+	}
+
+	/**
 	 * The numbers of the latest look.
 	 *
 	 * @return array<string,mixed>
@@ -44,7 +60,7 @@ final class Free_Library_Stored_Files {
 		// A place whose files are all missing is still one to look at.
 		$places = array();
 		foreach ( Free_Library_Stored_Files_Table::rows(
-			"SELECT storage, visibility, SUM(CASE WHEN state <> 'missing' THEN 1 ELSE 0 END) AS files, COALESCE(SUM(CASE WHEN state <> 'missing' THEN size_bytes END), 0) AS size, SUM(CASE WHEN state <> 'missing' AND size_bytes IS NULL THEN 1 ELSE 0 END) AS unsized FROM %i WHERE is_folder = 0 GROUP BY storage, visibility",
+			"SELECT storage, visibility, SUM(CASE WHEN state <> 'missing' THEN 1 ELSE 0 END) AS files, COALESCE(SUM(CASE WHEN state <> 'missing' THEN size_bytes END), 0) AS size, SUM(CASE WHEN state <> 'missing' AND size_bytes IS NULL THEN 1 ELSE 0 END) AS unsized FROM %i WHERE is_folder = 0 AND state <> 'gone' GROUP BY storage, visibility",
 			$files
 		) as $row ) {
 			$place = self::place( $row );
@@ -65,7 +81,16 @@ final class Free_Library_Stored_Files {
 			)
 		);
 		foreach ( Free_Library_Stored_Files_Table::rows( 'SELECT standing, state, COUNT(*) AS files, COALESCE(SUM(size_bytes), 0) AS size FROM %i WHERE is_folder = 0 GROUP BY standing, state', $files ) as $row ) {
-			$list = 'present' === $row['state'] ? $row['standing'] : 'missing';
+			if ( 'present' === $row['state'] ) {
+				// Back under a deleted name, and not yet judged by a look.
+				$list = 'deleted' === $row['standing'] ? '' : $row['standing'];
+			} else {
+				$list = array(
+					'gone'    => 'deleted',
+					'missing' => 'missing',
+					'binned'  => 'missing',
+				)[ $row['state'] ] ?? '';
+			}
 			if ( isset( $lists[ $list ] ) ) {
 				$lists[ $list ]['files'] += (int) $row['files'];
 				$lists[ $list ]['bytes'] += (int) $row['size'];
@@ -93,8 +118,9 @@ final class Free_Library_Stored_Files {
 					$state['problems'] ?? array()
 				),
 			),
-			'places' => $answer,
-			'lists'  => $lists,
+			'places'   => $answer,
+			'lists'    => $lists,
+			'deletion' => Free_Library_Stored_Files_Deletion::progress(),
 			// Read from their source, which keeps them.
 			'linked' => (int) Free_Library_Stored_Files_Table::rows( "SELECT COUNT(*) AS versions FROM %i WHERE source_type = 'source_object' AND readiness_status <> 'pending_delete'", Free_Library_Stored_Files_Table::name( 'item_versions' ) )[0]['versions'],
 		);
@@ -113,9 +139,11 @@ final class Free_Library_Stored_Files {
 		$where = array( 'f.is_folder = 0' );
 		$args  = array();
 		if ( 'all' === $query['list'] ) {
-			$where[] = "f.standing <> 'working'";
+			$where[] = "f.standing <> 'working' AND f.state <> 'gone'";
 		} elseif ( 'missing' === $query['list'] ) {
-			$where[] = "f.state <> 'present'";
+			$where[] = "f.state IN ('missing', 'binned')";
+		} elseif ( 'deleted' === $query['list'] ) {
+			$where[] = "f.state = 'gone'";
 		} else {
 			$where[] = "f.state = 'present' AND f.standing = %s";
 			$args[]  = $query['list'];
@@ -159,7 +187,7 @@ final class Free_Library_Stored_Files {
 		$marks = implode( ',', array_fill( 0, count( $uses ), '%d' ) );
 		$live  = implode( ',', array_fill( 0, count( Free_Library_Stored_Files_Look::LIVE ), '%s' ) );
 		foreach ( Free_Library_Stored_Files_Table::rows(
-			"SELECT file_id, owner_type, owner_id, role FROM %i WHERE file_id IN ({$marks}) ORDER BY CASE WHEN role IN ({$live}) THEN 0 ELSE 1 END, id",
+			"SELECT file_id, owner_type, owner_id, version_id, role FROM %i WHERE file_id IN ({$marks}) ORDER BY CASE WHEN role IN ({$live}) THEN 0 ELSE 1 END, id",
 			Free_Library_Stored_Files_Table::name( 'stored_file_uses' ),
 			...array_merge( array_keys( $uses ), Free_Library_Stored_Files_Look::LIVE )
 		) as $use ) {
@@ -169,6 +197,7 @@ final class Free_Library_Stored_Files {
 		$flat    = array_merge( array(), ...array_values( $named ) );
 		$authors = $this->authors( self::owners( $flat, 'author' ) );
 		$courses = $this->courses( self::owners( $flat, 'course' ) );
+		$judged  = Free_Library_Stored_File_Eligibility::of( $rows, $uses );
 
 		$shown = array();
 		foreach ( $rows as $row ) {
@@ -207,9 +236,213 @@ final class Free_Library_Stored_Files {
 				'standing'    => (string) $row['standing'],
 				'uses_total'  => count( $uses[ $id ] ),
 				'uses'        => $of_row,
+				'origin'      => (string) $row['origin'],
+				'can_delete'  => '' === $judged[ $id ]['why'],
+				'why_not'     => '' === $judged[ $id ]['why'] ? null : Free_Library_Stored_File_Eligibility::sentence( $judged[ $id ]['why'] ),
+				'deleted_at'  => 'gone' === $row['state'] ? self::iso( $row['gone_at'] ) : null,
+				'deleted_by'  => 'gone' === $row['state'] ? self::person( (int) $row['going_by'] ) : null,
 			);
 		}
 		return $shown;
+	}
+
+	/**
+	 * A person's display name.
+	 *
+	 * @param int $user_id User.
+	 */
+	private static function person( int $user_id ): ?string {
+		$user = $user_id > 0 ? get_userdata( $user_id ) : false;
+		return $user ? (string) $user->display_name : null;
+	}
+
+	/**
+	 * Which of these files may be deleted, and why the others may not.
+	 *
+	 * @param list<int> $ids Files.
+	 * @return array{rows:array<int,array<string,mixed>>,purge:array<int,array<int,int>>,refused:array<string,int>} The rows that may,
+	 *         the trashed versions to remove first by file, and how many may not by sentence.
+	 * @throws RuntimeException When the database could not be read.
+	 */
+	public function choose( array $ids ): array {
+		$ids    = array_values( array_unique( array_map( 'intval', $ids ) ) );
+		$chosen = array(
+			'rows'    => array(),
+			'purge'   => array(),
+			'refused' => array(),
+		);
+		$rows   = array();
+		$uses   = array();
+		if ( $ids ) {
+			$marks = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+			$rows  = Free_Library_Stored_Files_Table::rows( "SELECT * FROM %i WHERE id IN ({$marks}) ORDER BY id", Free_Library_Stored_Files_Table::name( 'stored_files' ), ...$ids );
+			foreach ( Free_Library_Stored_Files_Table::rows( "SELECT file_id, version_id, role FROM %i WHERE file_id IN ({$marks})", Free_Library_Stored_Files_Table::name( 'stored_file_uses' ), ...$ids ) as $use ) {
+				$uses[ (int) $use['file_id'] ][] = $use;
+			}
+		}
+		$judged = Free_Library_Stored_File_Eligibility::of( $rows, $uses );
+		foreach ( $rows as $row ) {
+			$id = (int) $row['id'];
+			if ( '' === $judged[ $id ]['why'] ) {
+				$chosen['rows'][ $id ]  = $row;
+				$chosen['purge'][ $id ] = $judged[ $id ]['purge'];
+			} else {
+				self::refuse( $chosen['refused'], Free_Library_Stored_File_Eligibility::sentence( $judged[ $id ]['why'] ) );
+			}
+		}
+		if ( count( $rows ) < count( $ids ) ) {
+			self::refuse( $chosen['refused'], Free_Library_Stored_File_Eligibility::sentence( 'unknown' ), count( $ids ) - count( $rows ) );
+		}
+		return $chosen;
+	}
+
+	/**
+	 * Ask for files to be deleted for good. They are only marked here; a pass of
+	 * the deletion searches for them and removes them.
+	 *
+	 * @param list<int> $ids   Files.
+	 * @param int       $actor Who asks.
+	 * @return array{accepted:int,refused:list<array{reason:string,files:int}>}
+	 * @throws RuntimeException When the database could not be read or written.
+	 */
+	public function delete( array $ids, int $actor ): array {
+		$chosen   = $this->choose( $ids );
+		$refused  = $chosen['refused'];
+		$eligible = array();
+		$purged   = array();
+		foreach ( array_keys( $chosen['rows'] ) as $id ) {
+			foreach ( $chosen['purge'][ $id ] as $version_id => $item_id ) {
+				if ( isset( $purged[ $version_id ] ) ) {
+					continue;
+				}
+				$error = $this->purge( $item_id, $version_id, $actor );
+				if ( null !== $error ) {
+					/* translators: %s: why the version could not be removed. */
+					self::refuse( $refused, sprintf( __( 'Its version in the file trash could not be removed: %s', 'free-library' ), $error->get_error_message() ) );
+					continue 2;
+				}
+				$purged[ $version_id ] = true;
+			}
+			$eligible[] = $id;
+		}
+		if ( $purged ) {
+			$this->forget_trashed( array_keys( $purged ) );
+		}
+
+		$accepted = 0;
+		if ( $eligible ) {
+			$marks = implode( ',', array_fill( 0, count( $eligible ), '%d' ) );
+			$dead  = implode( ',', array_fill( 0, count( Free_Library_Stored_File_Eligibility::DEAD ), '%s' ) );
+			// The conditions again, so that nothing that changed meanwhile is taken along.
+			$accepted = Free_Library_Stored_Files_Table::write(
+				"UPDATE %i SET state = 'going', standing = 'unused', frozen = 0, going_by = %d, going_at = %s, reason = '', reason_table = ''"
+				. " WHERE id IN ({$marks}) AND is_folder = 0 AND state = 'present' AND standing IN ('unused', 'trash') AND is_aside = 0"
+				. " AND ((storage = 'server' AND (%d = 0 OR visibility <> 'private')) OR (storage = 'google_drive' AND origin = 'library'))"
+				// A version still in the file trash is met again under the lock, before the file goes.
+				. " AND id NOT IN (SELECT file_id FROM %i WHERE role NOT IN ({$dead}, 'trash'))",
+				Free_Library_Stored_Files_Table::name( 'stored_files' ),
+				$actor,
+				gmdate( 'Y-m-d H:i:s' ),
+				...array_merge(
+					$eligible,
+					array( is_multisite() ? 1 : 0, Free_Library_Stored_Files_Table::name( 'stored_file_uses' ) ),
+					Free_Library_Stored_File_Eligibility::DEAD
+				)
+			);
+			if ( $accepted < count( $eligible ) ) {
+				self::refuse( $refused, Free_Library_Stored_File_Eligibility::sentence( 'changed_since' ), count( $eligible ) - $accepted );
+			}
+		}
+		if ( $accepted > 0 ) {
+			Free_Library_Stored_Files_Deletion::schedule( time() );
+		}
+
+		$list = array();
+		foreach ( $refused as $reason => $files ) {
+			$list[] = array(
+				'reason' => (string) $reason,
+				'files'  => $files,
+			);
+		}
+		return array(
+			'accepted' => $accepted,
+			'refused'  => $list,
+		);
+	}
+
+	/**
+	 * Set unused Drive files aside, or bring them back. Nothing in Drive changes.
+	 *
+	 * @param list<int> $ids   Files.
+	 * @param bool      $aside Whether to set aside.
+	 * @return int Files changed.
+	 * @throws RuntimeException When the database could not be written.
+	 */
+	public function set_aside( array $ids, bool $aside ): int {
+		$ids = array_values( array_unique( array_map( 'intval', $ids ) ) );
+		if ( ! $ids ) {
+			return 0;
+		}
+		$marks = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		$where = " WHERE storage = 'google_drive' AND is_folder = 0 AND id IN ({$marks}) AND ";
+		$files = Free_Library_Stored_Files_Table::name( 'stored_files' );
+		if ( $aside ) {
+			return Free_Library_Stored_Files_Table::write( "UPDATE %i SET is_aside = 1, standing = 'aside'{$where}state = 'present' AND standing = 'unused'", $files, ...$ids );
+		}
+		return Free_Library_Stored_Files_Table::write( "UPDATE %i SET is_aside = 0, standing = CASE WHEN standing = 'aside' THEN 'unused' ELSE standing END{$where}is_aside = 1", $files, ...$ids );
+	}
+
+	/**
+	 * Remove one version from the file trash, by the item's own command.
+	 *
+	 * @param int $item_id    Item.
+	 * @param int $version_id Version.
+	 * @param int $actor      Who asks.
+	 * @return WP_Error|null The refusal, or null when it is removed.
+	 */
+	private function purge( int $item_id, int $version_id, int $actor ): ?WP_Error {
+		if ( null === $this->item_files ) {
+			if ( ! class_exists( 'Free_Library_Item_File_Service' ) ) {
+				require_once __DIR__ . '/class-free-library-item-file-service.php';
+			}
+			$this->item_files = new Free_Library_Item_File_Service();
+		}
+		$item     = Free_Library_Stored_Files_Table::rows( 'SELECT content_revision FROM %i WHERE id = %d', Free_Library_Stored_Files_Table::name( 'items' ), $item_id );
+		$revision = (int) ( $item[0]['content_revision'] ?? 1 );
+		$result   = $this->item_files->execute_purge(
+			$item_id,
+			array(
+				'version_id'        => $version_id,
+				'expected_revision' => $revision,
+				'idempotency_key'   => "stored-file-purge-{$version_id}-{$revision}",
+			),
+			$actor
+		);
+		return is_wp_error( $result ) ? $result : null;
+	}
+
+	/**
+	 * Drop the uses of versions that have just left the file trash, so that
+	 * their files count as not used now and not only after the next look.
+	 *
+	 * @param list<int> $versions Versions.
+	 */
+	private function forget_trashed( array $versions ): void {
+		$marks = implode( ',', array_fill( 0, count( $versions ), '%d' ) );
+		$uses  = Free_Library_Stored_Files_Table::name( 'stored_file_uses' );
+		Free_Library_Stored_Files_Table::write( "DELETE FROM %i WHERE role = 'trash' AND version_id IN ({$marks})", $uses, ...$versions );
+		Free_Library_Stored_Files_Table::write( "UPDATE %i SET standing = 'unused' WHERE standing = 'trash' AND id NOT IN (SELECT file_id FROM %i WHERE role = 'trash')", Free_Library_Stored_Files_Table::name( 'stored_files' ), $uses );
+	}
+
+	/**
+	 * Count a refusal.
+	 *
+	 * @param array<string,int> $refused Refusals by sentence.
+	 * @param string            $reason  Sentence.
+	 * @param int               $files   Files.
+	 */
+	private static function refuse( array &$refused, string $reason, int $files = 1 ): void {
+		$refused[ $reason ] = ( $refused[ $reason ] ?? 0 ) + $files;
 	}
 
 	/**
@@ -321,6 +554,7 @@ final class Free_Library_Stored_Files {
 	private static function reason( string $code ): string {
 		$reasons = array(
 			'unreadable'          => __( 'A folder on the server could not be read. Its files are shown as they were before.', 'free-library' ),
+			'media_unreadable'    => __( 'A folder of the Media Library could not be read. Its files are shown as they were before.', 'free-library' ),
 			'root_unavailable'    => __( 'A folder where the Library keeps files on the server is missing or cannot be used. Its files are shown as they were before.', 'free-library' ),
 			'name'                => __( 'A file on the server was left out, because its name is not valid text.', 'free-library' ),
 			'drive_failed'        => __( 'Google Drive did not answer. Its files are shown as they were before.', 'free-library' ),

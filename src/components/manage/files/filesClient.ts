@@ -1,15 +1,19 @@
-/** The routes for the Files tab: the numbers, one page of a list, and a new look. */
+/** The routes for the Files tab: the numbers, one page of a list, a new look, and deleting. */
 import { createSend, isRecord, type SessionSettings } from '../sources/sourcesTransport';
 
 export type Place = 'server_public' | 'server_private' | 'google_drive' | 'media_library';
 type Storage = 'server' | 'google_drive' | 'media_library';
-export type FileList = 'all' | 'used' | 'unused' | 'trash' | 'missing' | 'working';
+export type FileList =
+    'all' | 'used' | 'unused' | 'trash' | 'missing' | 'working' | 'aside' | 'deleted';
 export type Sort = 'size' | 'name' | 'date';
 
 interface Sum {
     files: number;
     bytes: number;
 }
+
+/** Why files were not deleted, in sentences to show, with how many each is true of. */
+export type Kept = { reason: string; files: number }[];
 
 export interface FilesSummary {
     look: {
@@ -26,6 +30,20 @@ export interface FilesSummary {
     lists: Record<Exclude<FileList, 'all'>, Sum>;
     /** Versions that are read from sources. Their files are not the Library's. */
     linked: number;
+    deletion: {
+        state: 'idle' | 'searching' | 'deleting';
+        /** Still to do. */
+        files: number;
+        /** Done in the run that is under way, or in the last one. */
+        deleted: number;
+        kept: Kept;
+    };
+}
+
+export interface DeletionAnswer {
+    accepted: number;
+    refused: Kept;
+    summary: FilesSummary;
 }
 
 export interface FileUse {
@@ -56,10 +74,15 @@ export interface StoredFile {
     size: number | null;
     modified_at: string | null;
     visibility: 'public' | 'private' | null;
-    state: 'present' | 'missing' | 'binned';
-    standing: 'used' | 'unused' | 'trash' | 'working' | 'new';
+    state: 'present' | 'missing' | 'binned' | 'going' | 'leaving' | 'gone';
+    standing: 'used' | 'unused' | 'trash' | 'working' | 'new' | 'aside' | 'deleted';
     uses_total: number;
     uses: FileUse[];
+    can_delete: boolean;
+    /** Why a file that nothing uses cannot be deleted here. */
+    why_not: string | null;
+    deleted_at: string | null;
+    deleted_by: string | null;
 }
 
 export interface FilesPage {
@@ -77,9 +100,18 @@ export interface FilesQuery {
 }
 
 export const FILES_PER_PAGE = 50;
+/** The most files that one request may name. */
+const AT_ONCE = 200;
 
 const isSum = (value: unknown): value is Sum =>
     isRecord(value) && typeof value.files === 'number' && typeof value.bytes === 'number';
+
+const isKept = (value: unknown): value is Kept =>
+    Array.isArray(value) &&
+    value.every(
+        (each) =>
+            isRecord(each) && typeof each.reason === 'string' && typeof each.files === 'number',
+    );
 
 const isSummary = (value: unknown): value is FilesSummary => {
     if (!isRecord(value) || !isRecord(value.look) || !isRecord(value.lists)) return false;
@@ -89,10 +121,24 @@ const isSummary = (value: unknown): value is FilesSummary => {
         Array.isArray(value.look.problems) &&
         Array.isArray(value.places) &&
         value.places.every(isSum) &&
-        ['used', 'unused', 'trash', 'missing', 'working'].every((list) => isSum(lists[list])) &&
-        typeof value.linked === 'number'
+        ['used', 'unused', 'trash', 'missing', 'working', 'aside', 'deleted'].every((list) =>
+            isSum(lists[list]),
+        ) &&
+        typeof value.linked === 'number' &&
+        isRecord(value.deletion) &&
+        typeof value.deletion.files === 'number' &&
+        isKept(value.deletion.kept)
     );
 };
+
+const isDeletionAnswer = (value: unknown): value is DeletionAnswer =>
+    isRecord(value) &&
+    typeof value.accepted === 'number' &&
+    isKept(value.refused) &&
+    isSummary(value.summary);
+
+const isAsideAnswer = (value: unknown): value is { changed: number; summary: FilesSummary } =>
+    isRecord(value) && typeof value.changed === 'number' && isSummary(value.summary);
 
 const isStoredFile = (value: unknown): value is StoredFile =>
     isRecord(value) &&
@@ -128,5 +174,28 @@ export function createFilesClient(settings: SessionSettings) {
             if (q) query.set('q', q);
             return send('GET', `stored-files?${query.toString()}`, isPage);
         },
+        /** Delete files for good. The Library looks once more whether anything uses them, and goes on in the background. */
+        remove: async (ids: number[]): Promise<DeletionAnswer> => {
+            const refused: Kept = [];
+            let accepted = 0;
+            for (let start = 0; ; start += AT_ONCE) {
+                const answer = await send('POST', 'stored-files/delete', isDeletionAnswer, {
+                    ids: ids.slice(start, start + AT_ONCE),
+                });
+                accepted += answer.accepted;
+                for (const each of answer.refused) {
+                    const same = refused.find(({ reason }) => reason === each.reason);
+                    if (same) same.files += each.files;
+                    else refused.push({ ...each });
+                }
+                if (start + AT_ONCE >= ids.length)
+                    return { accepted, refused, summary: answer.summary };
+            }
+        },
+        /** Take a file in Google Drive off the list of unused files, or put it back. */
+        setAside: (id: number, aside: boolean) =>
+            send('POST', 'stored-files/aside', isAsideAnswer, { ids: [id], aside }),
     };
 }
+
+export type FilesClient = ReturnType<typeof createFilesClient>;

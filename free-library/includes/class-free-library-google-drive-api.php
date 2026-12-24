@@ -553,6 +553,38 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 	}
 
 	/**
+	 * Move a file into Drive's bin, which keeps it for thirty days. A file that
+	 * is there already, or nowhere, is done with.
+	 *
+	 * @param string $file_id Drive file identifier.
+	 * @return true|WP_Error
+	 */
+	public function bin_file( string $file_id ): true|WP_Error {
+		$failed = new WP_Error( 'bin_failed', __( 'Google Drive could not move it to its bin.', 'free-library' ) );
+		if ( ! $this->is_authorized() ) {
+			return $failed;
+		}
+		try {
+			$client = $this->require_client();
+			if ( is_wp_error( $client ) ) {
+				return $failed;
+			}
+			$service = $this->new_drive_service( $client );
+			$fields  = array( 'fields' => 'id,trashed' );
+			if ( $service->files->get( $file_id, $fields )->getTrashed() ) {
+				return true;
+			}
+			return $service->files->update( $file_id, new Google_Service_Drive_DriveFile( array( 'trashed' => true ) ), $fields )->getTrashed() ? true : $failed;
+		} catch ( Throwable $error ) {
+			if ( 404 === (int) $error->getCode() ) {
+				return true;
+			}
+			error_log( 'Free Library: a Drive file could not be moved to the bin.' );
+			return $failed;
+		}
+	}
+
+	/**
 	 * Upload a Drive file, optionally using a reserved private archive.
 	 *
 	 * @param mixed $file_path Local path passed to the PHP stream functions.
@@ -641,6 +673,8 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 			if ( ! $created_file ) {
 				return new WP_Error( 'upload_failed', 'Upload to Google Drive failed to return a file object.' );
 			}
+			// Before anything else can fail: from here on the file exists.
+			self::note_made( (string) $created_file->getId() );
 
 			if ( $private_archive_id && ( $created_file->getId() !== $private_archive_id || true !== $this->is_folder_private( $private_archive_id ) ) ) {
 				$archive_label = 'subtitle' === $private_archive_purpose ? 'subtitle' : 'resource';
@@ -1418,6 +1452,7 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 			if ( ! $id || ( $file_id && $id !== $file_id ) ) {
 				throw new RuntimeException( 'Placeholder identity mismatch.' );
 			}
+			self::note_made( $id );
 			$restricted = $this->restrict_new_archive_object( $service, $id, $purpose );
 			if ( is_wp_error( $restricted ) ) {
 				if ( $config['delete_placeholder_on_failure'] ) {
@@ -1575,6 +1610,8 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 		if ( 200 === $response_code ) {
 			$location = wp_remote_retrieve_header( $response, 'location' );
 			if ( $location ) {
+				// The id was picked here, so whatever arrives under it is the Library's.
+				self::note_made( (string) $file_id );
 				return array(
 					'upload_url' => $location,
 					'file_id'    => $file_id,
@@ -1656,6 +1693,7 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 			if ( ! is_object( $created ) || ! method_exists( $created, 'getId' ) || $created->getId() !== $file_id ) {
 				return $unavailable();
 			}
+			self::note_made( $file_id );
 		} catch ( Throwable $error ) {
 			return $unavailable();
 		}
@@ -1701,6 +1739,18 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 			'upload_url' => $location,
 			'file_id'    => $file_id,
 		);
+	}
+
+	/**
+	 * Note a file, never a folder, as made by the Library: only such a file may
+	 * ever be deleted from Drive (ADR-0199).
+	 *
+	 * @param string $file_id Drive file identifier.
+	 */
+	private static function note_made( string $file_id ): void {
+		if ( class_exists( 'Free_Library_Stored_Files_Table' ) ) {
+			Free_Library_Stored_Files_Table::note_origin( 'google_drive', $file_id, 'library' );
+		}
 	}
 
 	/**
