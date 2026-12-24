@@ -359,6 +359,9 @@ function create_tables(): void {
 	foreach ( $GLOBALS['ddl'] as $sql ) {
 		$sql = str_replace( 'id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT', 'id INTEGER PRIMARY KEY AUTOINCREMENT', $sql );
 		$sql = str_replace( ' UNSIGNED', '', $sql );
+		// The last step of a look needs transactions, whatever the server's default is.
+		check( str_contains( $sql, ') ENGINE=InnoDB' ), 'A table with transactions.' );
+		$sql = str_replace( ' ENGINE=InnoDB', '', $sql );
 		$sql = preg_replace( '/,\s*PRIMARY KEY \(id\)/', '', $sql );
 		$sql = preg_replace( '/UNIQUE KEY \w+ /', 'UNIQUE ', $sql );
 		$sql = preg_replace( '/,\s*KEY \w+ \([^)]*\)/', '', $sql );
@@ -664,6 +667,7 @@ if ( ! function_exists( 'posix_geteuid' ) || 0 !== posix_geteuid() ) {
 	chmod( $media, 0 );
 	look( $drive );
 	chmod( $media, 0700 );
+	same( array( 'media_library media_unreadable' ), problems(), 'A folder of the Media Library that may not be opened is a problem.' );
 	same( 'used present', stands( 'portrait.jpg' ), 'An attachment in a folder that may not be opened is not called missing.' );
 	rename( $media, $media . '-away' );
 	look( $drive );
@@ -701,6 +705,13 @@ rename( $GLOBALS['dir'] . '/private-away', $GLOBALS['dir'] . '/private' );
 check( in_array( 'server root_unavailable', problems(), true ), 'A protected folder that is away is a problem.' );
 same( 'used present', stands( 'secret.pdf' ), 'Not a folder of missing files.' );
 
+// Archives alone: nobody ever set a main folder.
+$drive = library();
+$GLOBALS['options']['free_library_google_drive_folder_id'] = '';
+look( $drive );
+look( $drive );
+same( array(), problems(), 'A main folder that was never set is no problem beside the archives.' );
+
 // ------------------------------------------------------------ Faults, locks and limits.
 
 $drive  = library();
@@ -721,6 +732,7 @@ $running                = Free_Library_Stored_Files_Look::state();
 ( new Free_Library_Stored_Files_Look( $drive ) )->request();
 same( $running, Free_Library_Stored_Files_Look::state(), 'A request while a look is under way changes nothing.' );
 $GLOBALS['wpdb']->locked = true;
+same( false, ( new Free_Library_Stored_Files_Look( $drive ) )->request(), 'A request says when another pass is in the way.' );
 same( 'busy', ( new Free_Library_Stored_Files_Look( $drive ) )->pass(), 'Two passes never run together.' );
 $GLOBALS['wpdb']->locked = false;
 same( 'done', ( new Free_Library_Stored_Files_Look( $drive ) )->pass(), 'The interrupted look is finished.' );
@@ -732,6 +744,10 @@ same( 'failed', ( new Free_Library_Stored_Files_Look( $drive ) )->pass(), 'The l
 $GLOBALS['wpdb']->fault = '';
 same( 2, count( records()['server free-library/items/1_book/book.pdf']['uses'] ), 'The last step is undone as a whole: the earlier use is still there beside the new one.' );
 same( 'used present', stands( 'book.pdf' ), 'And the standing with it.' );
+$GLOBALS['wpdb']->fault = 'START TRANSACTION';
+same( 'failed', ( new Free_Library_Stored_Files_Look( $drive ) )->pass(), 'Without a transaction the last step does not begin.' );
+$GLOBALS['wpdb']->fault = '';
+same( 'used present', stands( 'book.pdf' ), 'So nothing changes.' );
 same( 'done', ( new Free_Library_Stored_Files_Look( $drive ) )->pass(), 'The next pass ends the look.' );
 same( 'trash present', stands( 'book.pdf' ), 'Then both change.' );
 
@@ -776,7 +792,7 @@ same( array( 'used present', 'used present' ), array( stands( 'encoded' ), stand
 $GLOBALS['multisite'] = true;
 $drive                = library();
 private_file( 'items/9_theirs/theirs.pdf' );
-row( 'items', array( 'id' => 5, 'title' => 'Curious', 'description' => 'protected-local://items/9_theirs/theirs.pdf' ) );
+row( 'items', array( 'id' => 5, 'title' => 'Curious', 'description' => 'protected-local://items/9_theirs/theirs.pdf', 'extra_data' => '{"cover_derivatives":{"photo":"protected-local://items/9_theirs/theirs.pdf"}}' ) );
 look( $drive );
 same( 'no record', stands( 'theirs.pdf' ), 'Nor does a text on one site say what lies in it.' );
 same( 'used present', stands( 'secret.pdf' ), 'On a network a protected file in use is still checked.' );
