@@ -360,7 +360,7 @@ check( false !== $noted && $noted < strpos( $adoption, '$staging->insert( $versi
 $drive = library();
 $rest  = new Free_Library_REST_Stored_Files_Controller( $drive );
 $rest->register_routes();
-same( array( 'free-library/v1/stored-files', 'free-library/v1/stored-files/summary', 'free-library/v1/stored-files/look', 'free-library/v1/stored-files/delete', 'free-library/v1/stored-files/aside' ), $GLOBALS['routes'], 'Five routes.' );
+same( array( 'free-library/v1/stored-files', 'free-library/v1/stored-files/summary', 'free-library/v1/stored-files/look', 'free-library/v1/stored-files/delete', 'free-library/v1/stored-files/move', 'free-library/v1/stored-files/aside' ), $GLOBALS['routes'], 'Six routes.' );
 $GLOBALS['user'] = 0;
 same( 401, $rest->manage_permissions_check( new Test_Request() )->get_error_data()['status'], 'Nobody signed in.' );
 $GLOBALS['user'] = 1;
@@ -390,7 +390,7 @@ same( 1, $rest->get_summary( new Test_Request() )->data['linked'], 'Versions rea
 $get = static fn( array $params ) => $rest->get_files( new Test_Request( $params ) );
 $all = $get( array() )->data;
 same( count( records() ) - 5, $all['total'], 'All leaves out the working files.' );
-same( array( 'id', 'name', 'place', 'folder', 'drive_url', 'size', 'modified_at', 'visibility', 'state', 'standing', 'uses_total', 'uses', 'origin', 'can_delete', 'why_not', 'deleted_at', 'deleted_by' ), array_keys( $all['rows'][0] ), 'A row.' );
+same( array( 'id', 'name', 'place', 'folder', 'drive_url', 'size', 'modified_at', 'visibility', 'state', 'standing', 'uses_total', 'uses', 'origin', 'can_delete', 'why_not', 'can_move', 'moving', 'moved', 'deleted_at', 'deleted_by' ), array_keys( $all['rows'][0] ), 'A row.' );
 $sizes = array_column( $all['rows'], 'size' );
 $sorted = $sizes;
 rsort( $sorted );

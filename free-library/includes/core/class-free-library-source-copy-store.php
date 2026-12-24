@@ -211,20 +211,8 @@ final class Free_Library_Source_Copy_Store {
 				$this->rollback();
 				return 'conflict' === $copied['state'] ? 'changed' : 'failed';
 			}
-			$changes = array(
-				'source_type'      => (string) $stored['source_type'],
-				'source_value'     => (string) $stored['source_value'],
-				'source_hash'      => hash( 'sha256', $stored['source_type'] . ':' . $stored['source_value'] ),
-				'is_encrypted'     => $stored['is_encrypted'] ? 1 : 0,
-				'provider_managed' => 1,
-			);
-			// A copy in Drive is private, so only the Library can hand it out. The item read asks for this mark.
-			if ( $drive ) {
-				$metadata = json_decode( (string) $row['source_metadata'], true );
-				if ( is_array( $metadata ) || '' === (string) $row['source_metadata'] ) {
-					$changes['source_metadata'] = (string) json_encode( array( 'library_private' => true ) + (array) $metadata, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
-				}
-			}
+			// A copy in Drive is private, so only the Library can hand it out.
+			$changes = self::file_changes( $row, $stored, true );
 			$set = array();
 			foreach ( $changes as $column => $value ) {
 				$set[] = $column . ( is_int( $value ) ? ' = %d' : ' = %s' );
@@ -246,6 +234,38 @@ final class Free_Library_Source_Copy_Store {
 			$this->rollback();
 			return 'failed';
 		}
+	}
+
+	/**
+	 * The columns of a version whose file is now another stored file: the same
+	 * for a copy from a source and for a file that was moved.
+	 *
+	 * @param array<string,mixed> $row     Version, as it is.
+	 * @param array<string,mixed> $stored  Stored file: `source_type`, `source_value`, `is_encrypted`.
+	 * @param bool                $private Whether only the Library may hand out the new file.
+	 * @return array<string,mixed>
+	 */
+	public static function file_changes( array $row, array $stored, bool $private ): array {
+		$changes = array(
+			'source_type'      => (string) $stored['source_type'],
+			'source_value'     => (string) $stored['source_value'],
+			'source_hash'      => hash( 'sha256', $stored['source_type'] . ':' . $stored['source_value'] ),
+			'is_encrypted'     => $stored['is_encrypted'] ? 1 : 0,
+			'provider_managed' => 1,
+		);
+		// The mark of a private file in Drive, which the item read asks for. No other place has a use for it.
+		$mark     = 'google_drive' === $stored['source_type'] && $private;
+		$raw      = (string) ( $row['source_metadata'] ?? '' );
+		$metadata = '' === $raw ? new stdClass() : json_decode( $raw );
+		if ( $metadata instanceof stdClass && ( $mark || isset( $metadata->library_private ) ) ) {
+			if ( $mark ) {
+				$metadata->library_private = true;
+			} else {
+				unset( $metadata->library_private );
+			}
+			$changes['source_metadata'] = (string) json_encode( $metadata, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		}
+		return $changes;
 	}
 
 	/**

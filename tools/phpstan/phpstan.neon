@@ -380,6 +380,7 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-stored-file-eligibility.php
 		- ../../free-library/includes/core/class-free-library-stored-file-search.php
 		- ../../free-library/includes/core/class-free-library-stored-files-deletion.php
+		- ../../free-library/includes/core/class-free-library-stored-files-moving.php
 		- ../../free-library/includes/services/class-free-library-stored-files.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php
 		- ../../free-library/includes/class-free-library-stored-files-cli.php
