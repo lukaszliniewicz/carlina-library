@@ -20,8 +20,9 @@ files in Google Drive it made and which somebody put there.
 3. **Attachments are never deleted by the Library.**
 4. **A file goes only after a fresh and complete search.** Every text of every table of the site is read for its name, escaped
    or not; then, for each file, the catalogue is read again. Whatever names it keeps it, and a table that cannot be read keeps
-   every file of the run. Left out are the Library's own lists of files and jobs, the clean-up queue, transients, and the
-   tables of Action Scheduler and Wordfence, which note files without using them.
+   every file of the run. Left out are the Library's own lists of files and jobs, its tables about sources, whose files often
+   have the names of their copies, the clean-up queue, transients, and the tables of Action Scheduler and Wordfence, which
+   note files without using them.
 5. **A use and a deletion meet under a lock.** In one transaction the record is locked, the rows of the catalogue that could
    name the file are read with a shared lock, and the record says that the file is leaving. A save under way is waited for
    and seen. Adoption and deletion of a Drive file take the same named lock, so whoever comes second finds the file in the bin.
@@ -35,10 +36,12 @@ files in Google Drive it made and which somebody put there.
 ## Consequences
 
 - Deleting takes a search of the whole database, a few minutes on a large site, in short passes.
-- A name is searched for by its last word. A file with a common name, such as `cover.jpg`, is kept whenever anything names any
-  file of that name. Keeping a file too many is the price of never losing one.
+- A name is searched for by its last word, wherever it stands. When several files have the same name, such as `cover.jpg`, a
+  mention with the folder of another one is left to that one, and a mention without a folder keeps them all. Keeping a file
+  too many is the price of never losing one.
 - A link typed or pasted once its table has been read, or a name that a plugin stores compressed or encoded, is not seen. A Drive file can
   be taken back out of the bin; a server file can only be restored from a backup.
 - On a multisite installation private server files are not deleted, and only the site's own tables are searched.
-- While Google Drive cannot say whether an interrupted file is still there, the run waits, and so does the next look.
+- While Google Drive cannot say whether an interrupted file is still there, the run waits, for a day at most. After that the file
+  counts as not deleted, and the next look that can read Drive says what is true.
 - A deleted file stays in the list for ninety days, with who deleted it.
