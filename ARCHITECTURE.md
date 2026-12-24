@@ -297,9 +297,11 @@ S3 as a further storage, and moving files. Nextcloud and WebDAV stay sources.
 - **Lifecycle.** An attached file can be put in the trash, restored and purged; a replaced PDF
   or EPUB is kept for 30 days by default and can be kept indefinitely. Deleting a catalogue
   item is a separate act.
-- **Physical clean-up is switched off.** A snapshot that shows no references does not prove a
-  file is unused. Deletion is enabled only when every writer that can reference a file
-  coordinates with retirement.
+- **Automatic physical clean-up is switched off.** A snapshot that shows no references does not
+  prove a file is unused. It is enabled only when every writer that can reference a file
+  coordinates with retirement. A person can delete unused files (ADR-0199): the whole database is
+  searched and the catalogue read again under a lock, but a mention that another plugin writes
+  after the search has passed is not seen.
 - **Content hash.** The stored hash describes the location. A hash of the content on every
   stored file is planned; safe attachment, duplicate detection and lineage need it.
 - **File management** means: see every stored file with its item, size and location; replace

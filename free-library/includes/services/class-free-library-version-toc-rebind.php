@@ -215,6 +215,10 @@ final class Free_Library_Version_TOC_Rebind {
 				return self::failure( 'item_file_database_unavailable' );
 			}
 			$metadata = '' === (string) $raw ? new stdClass() : json_decode( (string) $raw );
+			if ( array() === $metadata ) {
+				// Uploads write no details as a list.
+				$metadata = new stdClass();
+			}
 			// What cannot be read as fields, or holds something else under the name, is left alone.
 			if ( ! $metadata instanceof stdClass ) {
 				return true;

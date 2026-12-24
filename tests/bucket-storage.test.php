@@ -187,6 +187,8 @@ $client( 'public-store' )->put_file( 'blank', $file( 0 ) );
 connector_same( true, $client( 'public-store' )->open_to_strangers( 'blank' ), 'Also an empty object.' );
 $fault( array( 'strangers' => 400 ) );
 connector_same( false, $client()->open_to_strangers( 'seen' ), 'A refusal as a bad request.' );
+$fault( array( 'strangers' => 400, 'strangers_code' => 'RequestTimeout' ) );
+connector_same( null, $client()->open_to_strangers( 'seen' ), 'A request that took too long says nothing.' );
 foreach ( array( 404, 500, 301 ) as $status ) {
 	$fault( array( 'strangers' => $status ) );
 	connector_same( null, $client()->open_to_strangers( 'seen' ), "Nobody can say after $status." );

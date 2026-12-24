@@ -544,6 +544,41 @@ while ( 'more' === $mover( $drive, $slow )->pass( 25 ) && $passes < 20 ) {
 }
 same( array( 1, array(), CONTENT ), array( Free_Library_Stored_Files_Moving::progress()['moved'], $partials(), $read( $drive, $version_row( 1 ) ) ), 'It went on where it stopped.' );
 
+// An upload without details has them as an empty list; its former fingerprint is noted all the same.
+list( $drive, $pdo ) = $world();
+$file                = $place( $drive, 'server_public' );
+$pdo->exec( "UPDATE wp_free_library_item_versions SET source_metadata = '[]'" );
+$old = ( new Free_Library_Version_TOC_Service() )->source_fingerprint( $version_row( 1 ) );
+$mover( $drive )->request( array( $file ), 'bucket', 1 );
+$mover( $drive )->pass();
+same( array( $old ), json_decode( $version_row( 1 )['source_metadata'] )->former_fingerprints->was ?? null, 'Noted on an empty list too.' );
+
+list( $drive, $pdo ) = $world( array( 'visibility' => 'private' ) );
+$file                = $place( $drive, 'bucket' );
+$pdo->exec( "UPDATE wp_free_library_item_versions SET source_metadata = '[]'" );
+$GLOBALS['encrypt'] = true;
+$mover( $drive )->request( array( $file ), 'google_drive', 1 );
+$mover( $drive )->pass();
+same( array( 'google_drive', true ), array( $version_row( 1 )['source_type'], json_decode( $version_row( 1 )['source_metadata'] )->library_private ?? null ), 'And a private file in Drive has its mark.' );
+
+// The sites of a network clear up only their own files.
+list( $drive ) = $world();
+$file          = $place( $drive, 'google_drive' );
+$GLOBALS['multisite'] = true;
+$mover( $drive )->request( array( $file ), 'server', 1 );
+$time = 0;
+$mover( $drive, $slow )->pass( 25 );
+$half = glob( $GLOBALS['dir'] . '/private/moving/1/*' );
+check( 1 === count( $half ), 'In a folder of the site.' );
+$GLOBALS['site'] = 2;
+$GLOBALS['wpdb']->pdo->exec( "UPDATE wp_free_library_stored_files SET moving_to = ''" );
+Free_Library_Stored_Files_Moving::daily();
+check( is_file( $half[0] ), 'Another site leaves it alone.' );
+$GLOBALS['site'] = 1;
+Free_Library_Stored_Files_Moving::daily();
+check( ! is_file( $half[0] ), 'Its own site clears it up.' );
+$GLOBALS['multisite'] = false;
+
 // Stopped halfway, nothing of the file is left lying about.
 list( $drive ) = $world();
 $file          = $place( $drive, 'google_drive' );

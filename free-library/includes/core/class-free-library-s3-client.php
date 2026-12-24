@@ -602,8 +602,9 @@ final class Free_Library_S3_Client implements Free_Library_Remote_Source_Client 
 		if ( 200 === $status || 206 === $status || 416 === $status ) {
 			return true;
 		}
-		// Some storage answers a request without a signature as a bad one.
-		if ( 401 === $status || 403 === $status || ( 400 === $status && str_contains( (string) ( $answer['body'] ?? '' ), '<Error>' ) ) ) {
+		// Some storage answers a request without a signature as a bad one. One that took too long says nothing about it.
+		$body = (string) ( $answer['body'] ?? '' );
+		if ( 401 === $status || 403 === $status || ( 400 === $status && str_contains( $body, '<Error>' ) && ! str_contains( $body, 'RequestTimeout' ) ) ) {
 			return false;
 		}
 		return null;

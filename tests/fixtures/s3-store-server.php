@@ -29,7 +29,7 @@ $signed = isset( $_SERVER['HTTP_AUTHORIZATION'] );
 
 // Only the public bucket hands an object to a stranger.
 if ( ! $signed && ( isset( $faults['strangers'] ) || 'public-store' !== $bucket ) ) {
-	return s3_error( (int) ( $faults['strangers'] ?? 403 ), 'AccessDenied' );
+	return s3_error( (int) ( $faults['strangers'] ?? 403 ), $faults['strangers_code'] ?? 'AccessDenied' );
 }
 if ( isset( $faults['fail'] ) && $faults['fail']['method'] === $method && ! isset( $query['list-type'] ) ) {
 	return s3_error( (int) $faults['fail']['status'], $faults['fail']['code'] );

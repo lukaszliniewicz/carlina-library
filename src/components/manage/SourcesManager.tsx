@@ -325,7 +325,10 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
         return (
             <RemoveSource
                 client={client}
-                source={removing}
+                // As the list has it now: copying its files may have ended meanwhile.
+                source={
+                    answer.sources.find((each) => each.source_id === removing.source_id) ?? removing
+                }
                 onCancel={close}
                 onCopy={() => {
                     setCopying(removing);

@@ -854,14 +854,14 @@ WP_CLI::$yes  = true;
 WP_CLI::$said = array();
 $cli->delete( array( $id( 'orphan.pdf' ), $id( 'book.pdf' ) ), array( 'yes' => true ) );
 same(
-	array( 'warning 1 left alone. Something uses it.', 'confirm Delete 1 files (32 bytes) for good: 1 on the server, public?', 'success Nothing waits. Deleted in the last run: 1.' ),
+	array( 'warning 1 left alone. Something uses it.', 'confirm Delete 1 file (32 bytes) for good: 1 on the server, public?', 'success Nothing waits. Deleted in the last run: 1.' ),
 	WP_CLI::$said,
 	'Says number, size and place, and runs it.'
 );
 WP_CLI::$said = array();
 $cli->aside( array( $id( 'document' ) ), array() );
 $cli->aside( array( $id( 'document' ) ), array( 'back' => true ) );
-same( array( 'success 1 files changed.', 'success 1 files changed.' ), WP_CLI::$said, 'Aside and back.' );
+same( array( 'success 1 file changed.', 'success 1 file changed.' ), WP_CLI::$said, 'Aside and back.' );
 foreach ( array( array(), array( 'x' ), array( '0' ) ) as $args ) {
 	try {
 		$cli->delete( $args, array() );

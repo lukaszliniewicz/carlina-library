@@ -251,6 +251,7 @@ function trailingslashit( $path ) { return rtrim( $path, '/' ) . '/'; }
 function user_trailingslashit( $path ) { return trailingslashit( $path ); }
 function wp_basename( $path ) { return basename( $path ); }
 function is_multisite() { return $GLOBALS['multisite']; }
+function get_current_blog_id() { return $GLOBALS['site'] ?? 1; }
 function wp_next_scheduled( $hook ) { return $GLOBALS['cron'][ $hook ] ?? false; }
 function wp_schedule_single_event( $at, $hook ) { $GLOBALS['cron'][ $hook ] = $at; return true; }
 function wp_unschedule_event( $at, $hook ) { unset( $at, $GLOBALS['cron'][ $hook ] ); return true; }
