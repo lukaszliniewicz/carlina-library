@@ -41,7 +41,10 @@ final class Free_Library_Stored_Files_CLI {
 		$look = new Free_Library_Stored_Files_Look();
 		if ( isset( $assoc_args['start'] ) || null === Free_Library_Stored_Files_Look::state() ) {
 			try {
-				$look->request();
+				if ( ! $look->request() ) {
+					WP_CLI::error( 'Another pass is running. Try again in a minute.' );
+					return;
+				}
 			} catch ( RuntimeException $error ) {
 				WP_CLI::error( $error->getMessage() );
 				return;

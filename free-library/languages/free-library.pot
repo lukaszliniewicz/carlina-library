@@ -6436,22 +6436,26 @@ msgid "A folder on the server could not be read. Its files are shown as they wer
 msgstr ""
 
 #: free-library/includes/services/class-free-library-stored-files.php:324
-msgid "A folder where the Library keeps files on the server is missing or cannot be used. Its files are shown as they were before."
+msgid "A folder of the Media Library could not be read. Its files are shown as they were before."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-stored-files.php:325
-msgid "A file on the server was left out, because its name is not valid text."
+msgid "A folder where the Library keeps files on the server is missing or cannot be used. Its files are shown as they were before."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-stored-files.php:326
-msgid "Google Drive did not answer. Its files are shown as they were before."
+msgid "A file on the server was left out, because its name is not valid text."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-stored-files.php:327
-msgid "A folder where the Library keeps files in Google Drive is not set, was not found or is in the bin. Its files are shown as they were before."
+msgid "Google Drive did not answer. Its files are shown as they were before."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-stored-files.php:328
+msgid "A folder where the Library keeps files in Google Drive is not set, was not found or is in the bin. Its files are shown as they were before."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-stored-files.php:329
 msgid "Google Drive is not connected, so the files kept there could not be checked."
 msgstr ""
 

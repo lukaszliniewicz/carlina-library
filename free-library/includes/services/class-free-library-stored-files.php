@@ -321,6 +321,7 @@ final class Free_Library_Stored_Files {
 	private static function reason( string $code ): string {
 		$reasons = array(
 			'unreadable'          => __( 'A folder on the server could not be read. Its files are shown as they were before.', 'free-library' ),
+			'media_unreadable'    => __( 'A folder of the Media Library could not be read. Its files are shown as they were before.', 'free-library' ),
 			'root_unavailable'    => __( 'A folder where the Library keeps files on the server is missing or cannot be used. Its files are shown as they were before.', 'free-library' ),
 			'name'                => __( 'A file on the server was left out, because its name is not valid text.', 'free-library' ),
 			'drive_failed'        => __( 'Google Drive did not answer. Its files are shown as they were before.', 'free-library' ),
