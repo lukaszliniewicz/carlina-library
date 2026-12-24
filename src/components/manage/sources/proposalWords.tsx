@@ -11,7 +11,7 @@ import type {
     ProposalFile,
 } from './proposalsClient';
 import type { ReviewFilter } from './reviewPlace';
-import { count, inLocale } from './sourceWords';
+import { count, inLocale, size } from './sourceWords';
 
 export const filterLabel = (filter: ReviewFilter): string =>
     ({
@@ -27,17 +27,6 @@ export const listNames = (names: string[]): string =>
     inLocale((tag) =>
         new Intl.ListFormat(tag, { style: 'long', type: 'conjunction' }).format(names),
     );
-
-function size(bytes: number): string {
-    const large = bytes >= 1_000_000;
-    return inLocale((tag) =>
-        new Intl.NumberFormat(tag, {
-            style: 'unit',
-            unit: large ? 'megabyte' : 'kilobyte',
-            maximumFractionDigits: large ? 1 : 0,
-        }).format(Math.max(bytes / (large ? 1_000_000 : 1000), large ? 0 : 1)),
-    );
-}
 
 export const fileLabel = ({ format, size_bytes: bytes }: ProposalFile): string =>
     `${format.toUpperCase()} ${size(bytes)}`;

@@ -273,15 +273,19 @@ toolkit behind the same adapter is planned; saved places and notes must survive 
 
 ## Files, storage and delivery
 
-**Today** there are two storage worlds. The live one: WordPress uploads and a private root
-outside the web root, Google Drive, and YouTube for video. And the storage contracts built with
-the import machinery (see "Getting material in"), which nothing uses yet. Privately stored files
-can be encrypted with an installation key. An administrator can export the key for backup; it
-cannot be replaced.
+**Today:** WordPress uploads and a private root outside the web root, Google Drive, and YouTube
+for video. Privately stored files can be encrypted with an installation key. An administrator can
+export the key for backup; it cannot be replaced.
 
-**Direction:** one storage interface with local and Drive storage behind it and no change in
-behaviour, then S3 and writable WebDAV as further drivers. A third world is not added beside the
-two.
+Administrators see every stored file in Library Management's Files tab: where it is, its size,
+who may see it and what uses it (ADR-0197). A background look finds them, every day and on
+request. It walks the storages, reads the catalogue for whatever names a file, and says what is
+used, not used, missing or in the trash. It changes no file, and the files of a storage that cannot
+be read stay in the list as they were last seen.
+
+**Direction** (ADR-0197): one interface with server and Drive storage behind it and no change in
+behaviour; copying the files of a source into the Library; deleting for good, by a person; then
+S3 as a further storage, and moving files. Nextcloud and WebDAV stay sources.
 
 - **Delivery** turns an allowed policy decision into a stream, a protected route or a
   short-lived signed address. Controllers and readers never build file paths or provider
@@ -295,7 +299,7 @@ two.
 - **Content hash.** The stored hash describes the location. A hash of the content on every
   stored file is planned; safe attachment, duplicate detection and lineage need it.
 - **File management** means: see every stored file with its item, size and location; replace
-  it, move it between back ends, trash, restore and purge it; find orphans.
+  it, move it between storages, trash, restore and purge it; find files that nothing uses.
 - **Private media root.** Files that must never be served directly are kept under one
   private root outside the document root. The root is configurable through a
   `wp-config.php` constant and a filter, defaults to a sibling directory of the WordPress

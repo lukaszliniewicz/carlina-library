@@ -145,6 +145,15 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 	}
 
 	/**
+	 * Where Google Drive shows a file to people who may open it there.
+	 *
+	 * @param string $file_id Drive file identifier.
+	 */
+	public static function page_address( string $file_id ): string {
+		return 'https://drive.google.com/file/d/' . rawurlencode( $file_id ) . '/view';
+	}
+
+	/**
 	 * Read the existing unbounded file content response.
 	 *
 	 * @param mixed $file_id Drive file identifier.
@@ -731,6 +740,66 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 		} catch ( Throwable $e ) {
 			error_log( 'Free Library GDrive Create Folder Error: ' . $e->getMessage() );
 			return new WP_Error( 'create_folder_failed', $e->getMessage() );
+		}
+	}
+
+	/**
+	 * One page of what lies directly in these folders. Reads only.
+	 *
+	 * @param list<string> $folder_ids Folders to list.
+	 * @param string       $page_token Where the last page ended, or nothing for the first.
+	 * @return array{files:list<array<string,mixed>>,next:string}|WP_Error
+	 */
+	public function list_folder_contents( array $folder_ids, string $page_token = '' ) {
+		if ( ! $this->is_authorized() ) {
+			return new WP_Error( 'not_authorized', 'Google Drive is not authorized.' );
+		}
+		$parents = array();
+		foreach ( $folder_ids as $folder_id ) {
+			$folder_id = self::validate_drive_identifier( $folder_id );
+			if ( is_wp_error( $folder_id ) ) {
+				return $folder_id;
+			}
+			$parents[] = "'" . $folder_id . "' in parents";
+		}
+		if ( ! $parents ) {
+			return new WP_Error( 'gdrive_folder_invalid', 'The configured Google Drive folder is invalid.' );
+		}
+
+		try {
+			$client = $this->get_client();
+			if ( ! $client ) {
+				return new WP_Error( 'client_init_error', 'Google Drive client failed to initialize' );
+			}
+			$options = array(
+				'q'        => '(' . implode( ' or ', $parents ) . ') and trashed = false',
+				'fields'   => 'nextPageToken, files(id,name,mimeType,size,modifiedTime,parents,permissionIds,trashed)',
+				'pageSize' => 1000,
+				'spaces'   => 'drive',
+			);
+			if ( '' !== $page_token ) {
+				$options['pageToken'] = $page_token;
+			}
+			$results = $this->new_drive_service( $client )->files->listFiles( $options );
+			$files   = array();
+			foreach ( $results->getFiles() as $file ) {
+				$files[] = array(
+					'id'            => (string) $file->getId(),
+					'name'          => (string) $file->getName(),
+					'mimeType'      => (string) $file->getMimeType(),
+					'size'          => $file->getSize(),
+					'modifiedTime'  => $file->getModifiedTime(),
+					'parents'       => (array) $file->getParents(),
+					'permissionIds' => (array) $file->getPermissionIds(),
+				);
+			}
+			return array(
+				'files' => $files,
+				'next'  => (string) $results->getNextPageToken(),
+			);
+		} catch ( Throwable $e ) {
+			error_log( 'Free Library GDrive List Folder Error: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Operational failure.
+			return new WP_Error( 'list_folder_failed', $e->getMessage() );
 		}
 	}
 

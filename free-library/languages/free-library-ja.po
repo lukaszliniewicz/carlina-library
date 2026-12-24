@@ -19654,3 +19654,316 @@ msgstr ""
 msgid "%s item in the Library lost a file when its source was removed."
 msgid_plural "%s items in the Library lost a file when their source was removed."
 msgstr[0] ""
+
+#: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:109
+msgid "You do not have permission to see the stored files."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:224
+msgid "The list of stored files could not be read just now. Try again in a moment; if it goes on, check the server’s error log."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-stored-files.php:323
+msgid "A folder on the server could not be read. Its files are shown as they were before."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-stored-files.php:324
+msgid "A folder where the Library keeps files on the server is missing or cannot be used. Its files are shown as they were before."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-stored-files.php:325
+msgid "A file on the server was left out, because its name is not valid text."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-stored-files.php:326
+msgid "Google Drive did not answer. Its files are shown as they were before."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-stored-files.php:327
+msgid "Google Drive is not connected, so the files kept there could not be checked."
+msgstr ""
+
+#: src/components/manage/files/FileRow.tsx:42
+msgid "anyone with the link can open it"
+msgstr ""
+
+#: src/components/manage/files/FileRow.tsx:65
+msgid "size unknown"
+msgstr ""
+
+#: src/components/manage/files/FileRow.tsx:73
+msgid "Used by"
+msgstr ""
+
+#. translators: %s: number of further items that use a file.
+#: src/components/manage/files/FileRow.tsx:82
+#, js-format
+msgid "and %s more"
+msgid_plural "and %s more"
+msgstr[0] ""
+
+#: src/components/manage/files/fileWords.ts:8
+msgid "On the server, open folder"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:9
+msgid "On the server, private folder"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:11
+msgid "Media library of the site"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:16
+msgid "All files"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:17
+msgctxt "files that something in the Library uses"
+msgid "Used"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:18
+msgctxt "files that nothing in the Library uses"
+msgid "Not used"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:19
+msgid "In the trash"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:20
+msgctxt "files that are no longer where they should be"
+msgid "Missing"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:21
+msgid "Working files"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:28
+msgid "An item, an author or a course needs these files, or they are kept to go back to."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:32
+msgid "Nothing in the Library uses these files. The Library does not delete them by itself."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:36
+msgid "These files were removed from an item. The Library keeps them and does not delete them by itself."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:40
+msgid "Something in the Library uses these files, and they are no longer where they were."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:44
+msgid "The Library makes these files for its own use and clears them up by itself."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:52
+msgid "No files."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:53
+msgid "No file is used."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:54
+msgid "Every file is used."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:55
+msgid "The trash is empty."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:56
+msgid "No file is missing."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:57
+msgid "No working files."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:62
+msgid "Largest first"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:64
+msgid "By name"
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/fileWords.ts:70
+#, js-format
+msgid "%s file"
+msgid_plural "%s files"
+msgstr[0] ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/fileWords.ts:90
+#, js-format
+msgid "Looking through the files: %s so far."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:93
+msgid "Looking through the files…"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:95
+msgid "The files have not been looked through yet."
+msgstr ""
+
+#. translators: %s: date and time.
+#: src/components/manage/files/fileWords.ts:98
+#, js-format
+msgid "Looked through on %s. This happens every day."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:107
+msgctxt "what a file is for"
+msgid "cover"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:109
+msgctxt "what a file is for"
+msgid "photo"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:111
+msgctxt "what a file is for"
+msgid "subtitles kept"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:113
+msgctxt "what a file is for"
+msgid "earlier cover"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:115
+msgctxt "what a file is for"
+msgid "replaced by a converted file"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:117
+msgctxt "what a file is for"
+msgid "in the trash"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:119
+msgctxt "what a file is for"
+msgid "removed"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:121
+msgctxt "what a file is for"
+msgid "uploaded and never saved"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:123
+msgctxt "what a file is for"
+msgid "mentioned"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:132
+msgid "An item without a title"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:133
+msgid "An author"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:134
+msgid "A course"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:135
+msgid "The Library"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:140
+msgid "This file is gone."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:142
+msgid "This file is in the bin of Google Drive, which empties itself."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:149
+msgid "Too new to say whether it is used."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:150
+msgid "Nothing uses it."
+msgstr ""
+
+#: src/components/manage/FilesManager.tsx:54
+msgid "Stored files and their size, by place"
+msgstr ""
+
+#: src/components/manage/FilesManager.tsx:60
+msgid "Size"
+msgstr ""
+
+#: src/components/manage/FilesManager.tsx:72
+msgctxt "size of files"
+msgid "not known"
+msgstr ""
+
+#: src/components/manage/FilesManager.tsx:80
+msgid "Together"
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/FilesManager.tsx:92
+#, js-format
+msgid "The size of %s file is not known and not counted."
+msgid_plural "The sizes of %s files are not known and not counted."
+msgstr[0] ""
+
+#. translators: %s: number of files.
+#: src/components/manage/FilesManager.tsx:106
+#, js-format
+msgid "%s more file is read from a source. It stays there and is not listed here."
+msgid_plural "%s more files are read from sources. They stay there and are not listed here."
+msgstr[0] ""
+
+#: src/components/manage/FilesManager.tsx:243
+msgid "Every file that the Library keeps on this server, in Google Drive or in the media library, and what uses it. Nothing is changed or deleted here."
+msgstr ""
+
+#: src/components/manage/FilesManager.tsx:256
+msgid "Look through the files"
+msgstr ""
+
+#: src/components/manage/FilesManager.tsx:257
+msgid "Look again"
+msgstr ""
+
+#: src/components/manage/FilesManager.tsx:304
+msgid "Search files and titles"
+msgstr ""
+
+#: src/components/manage/FilesManager.tsx:305
+msgid "File or title"
+msgstr ""
+
+#: src/components/manage/FilesManager.tsx:326
+msgid "Every place"
+msgstr ""
+
+#: src/components/manage/FilesManager.tsx:337
+msgid "Order"
+msgstr ""
+
+#: src/components/manage/FilesManager.tsx:369
+msgid "Nothing here matches."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-stored-files.php:327
+msgid "A folder where the Library keeps files in Google Drive is not set, was not found or is in the bin. Its files are shown as they were before."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-stored-files.php:324
+msgid "A folder of the Media Library could not be read. Its files are shown as they were before."
+msgstr ""

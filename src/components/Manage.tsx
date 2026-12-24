@@ -14,12 +14,14 @@ import { useNotifications } from '../contexts/NotificationsContext';
 import { SINGLE } from './manage/reviewWording';
 import { REVIEW_KEYS } from './manage/translations/reviewRoute';
 import { SOURCES_KEYS } from './manage/sources/reviewPlace';
+import { FILES_KEYS } from './manage/files/filesPlace';
 import { useLeaveGuard } from '../hooks/useLeaveGuard';
 import { primaryButtonClass } from './ui/buttonStyles';
 
 const LibrarySettings = lazy(() => import('./manage/LibrarySettings'));
 const TranslationsManager = lazy(() => import('./manage/TranslationsManager'));
 const SourcesManager = lazy(() => import('./manage/SourcesManager'));
+const FilesManager = lazy(() => import('./manage/FilesManager'));
 const HighlightManager = lazy(() => import('./highlights/HighlightManager'));
 
 const Manage = () => {
@@ -41,6 +43,7 @@ const Manage = () => {
     const canManageSettings = Boolean(settings.can_manage_settings);
     const canReviewTranslations = settings.translation_review?.access === true;
     const canManageSources = settings.can_manage_sources === true;
+    const canManageFiles = settings.can_manage_files === true;
     const hasFullManageAccess = Boolean(isEditorOrAdmin || canManageSettings);
     const translationsTab = {
         id: 'translations',
@@ -51,6 +54,9 @@ const Manage = () => {
     const ownTabs = [
         ...(canManageSources
             ? [{ id: 'sources', label: __('Sources', 'free-library'), icon: 'folder' }]
+            : []),
+        ...(canManageFiles
+            ? [{ id: 'files', label: __('Files', 'free-library'), icon: 'database' }]
             : []),
         ...(canReviewTranslations ? [translationsTab] : []),
     ];
@@ -132,7 +138,8 @@ const Manage = () => {
         setParams((previous) => {
             const next = new URLSearchParams(previous);
             // A tab's own views do not follow the person to another tab.
-            for (const key of [...REVIEW_KEYS, ...SOURCES_KEYS, 'section']) next.delete(key);
+            for (const key of [...REVIEW_KEYS, ...SOURCES_KEYS, ...FILES_KEYS, 'section'])
+                next.delete(key);
             next.set('tab', tab);
             if (section) next.set('section', section);
             return next;
@@ -247,6 +254,12 @@ const Manage = () => {
                 {selectedTab === 'sources' && canManageSources && (
                     <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
                         <SourcesManager leaveGuard={screenLeave} onDirtyChange={setScreenDirty} />
+                    </Suspense>
+                )}
+
+                {selectedTab === 'files' && canManageFiles && (
+                    <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
+                        <FilesManager />
                     </Suspense>
                 )}
 
