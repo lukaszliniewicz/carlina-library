@@ -393,8 +393,10 @@ final class Free_Library_Linked_File_Service {
 		if ( $size !== $accepted['size_bytes'] ) {
 			$same = false;
 		} else {
-			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Some hosts forbid it; the reader bounds the hash itself.
-			@set_time_limit( Free_Library_Source_File_Reader::HASH_SECONDS + 30 );
+			if ( function_exists( 'set_time_limit' ) ) {
+				// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Some hosts forbid it; the reader bounds the hash itself.
+				@set_time_limit( Free_Library_Source_File_Reader::HASH_SECONDS + 30 );
+			}
 			$now = $read();
 			if ( 'ok' !== $now['state'] ) {
 				return $now['state'];

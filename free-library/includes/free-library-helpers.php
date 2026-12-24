@@ -422,8 +422,10 @@ if ( ! function_exists( 'free_library_get_thumbnail_image_data' ) ) {
  * @return array<int,array{id:string,url:mixed,path:string}>|WP_Error Array of associative arrays (id, url, path) on success.
  */
 function free_library_generate_pdf_covers( $pdf_path, $file_name_base, $max_pages = 3 ) {
-	// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Preserve the best-effort PHP budget; native Poppler attempts have separate supervision.
-	@set_time_limit( 300 );
+	if ( function_exists( 'set_time_limit' ) ) {
+		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Preserve the best-effort PHP budget; native Poppler attempts have separate supervision.
+		@set_time_limit( 300 );
+	}
 	$max_pages = max( 1, min( 3, (int) $max_pages ) );
 
 	require_once __DIR__ . '/services/class-free-library-poppler-pdf-renderer.php';
