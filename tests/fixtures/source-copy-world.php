@@ -374,16 +374,27 @@ final class Copy_Files {
 	public int $opened = 0;
 	/** @var int[] Offsets asked for. */
 	public array $from = array();
+	/** Called once, after a file was looked for. */
+	public ?Closure $meanwhile = null;
 
 	public function __construct( public Free_Library_Linked_File_Service $real ) {}
 
+	private function looked( array $found ): array {
+		$meanwhile       = $this->meanwhile;
+		$this->meanwhile = null;
+		if ( null !== $meanwhile ) {
+			$meanwhile();
+		}
+		return $found;
+	}
+
 	public function inspect( object $version ): array {
-		return $this->real->inspect( $version );
+		return $this->looked( $this->real->inspect( $version ) );
 	}
 
 	public function open( object $version ): array {
 		++$this->opened;
-		$opened = $this->real->open( $version );
+		$opened = $this->looked( $this->real->open( $version ) );
 		if ( null === $opened['file'] ) {
 			return $opened;
 		}

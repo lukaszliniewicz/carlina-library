@@ -204,6 +204,18 @@ copy_check( array() === $r->overview()['failed'], 'a new run starts with no fail
 $r->run_all();
 copy_check( 3 === count( $r->w->files_kept->kept ) && null === $r->field(), 'and copies what had failed; a held file waits and does not keep the run open' );
 
+// A run that was stopped and started again while it copied blames no file: the new one tries it itself.
+$r = new Copy_Run( 1 );
+$r->copying->start( Copy_World::SOURCE, 7 );
+unlink( $r->w->path( 1 ) );
+$r->w->files->meanwhile = static function () use ( $r ): void {
+	$r->copying->stop( Copy_World::SOURCE );
+	$r->copying->start( Copy_World::SOURCE, 7 );
+	$r->w->write( 1, '%PDF-1.7 file 1 ' . str_repeat( 'x', 100 ) );
+};
+$r->run_all();
+copy_check( array() === $r->overview()['failed'] && 1 === count( $r->w->files_kept->kept ), 'the failure of a run that was replaced is not noted' );
+
 // Stop.
 $r = new Copy_Run();
 $r->copying->start( Copy_World::SOURCE, 7 );
