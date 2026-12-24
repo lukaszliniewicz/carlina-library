@@ -1,6 +1,7 @@
 /**
  * The Files tab (ADR-0197): every file that the Library has stored, what uses it and how much
- * room it takes. It only looks. The list is as old as the last look, which runs every day.
+ * room it takes. The list is as old as the last look, which runs every day. What nothing uses
+ * can be deleted for good (ADR-0199), always by a person and after one question.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import { useSearchParams } from 'react-router-dom';
@@ -15,7 +16,9 @@ import { secondaryButtonClass } from '../ui/buttonStyles';
 import { Pages } from './sources/Pages';
 import type { SessionSettings } from './sources/sourcesTransport';
 import { count, errorSentence, size } from './sources/sourceWords';
-import { FileRow } from './files/FileRow';
+import { type Chosen, ChosenBar, ChoosePage } from './files/ChooseFiles';
+import { DeleteFiles } from './files/DeleteFiles';
+import { FileRow, TO_DELETE } from './files/FileRow';
 import {
     createFilesClient,
     FILES_PER_PAGE,
@@ -23,13 +26,17 @@ import {
     type FilesPage,
     type FilesQuery,
     type FilesSummary,
+    type Kept,
     type Place,
     type Sort,
+    type StoredFile,
 } from './files/filesClient';
-import { FILE_LISTS, filesParams, readFilesQuery, SORTS } from './files/filesPlace';
+import { FILE_LISTS, filesParams, readFilesQuery, SOMETIMES, SORTS } from './files/filesPlace';
 import {
+    deletionSentence,
     emptySentence,
     filesNumber,
+    keptSentences,
     listLabel,
     listSentence,
     lookSentence,
@@ -38,6 +45,7 @@ import {
 } from './files/fileWords';
 
 const REFRESH_MS = 4000;
+const NONE: Chosen = new Map();
 const fieldClass =
     'min-h-[44px] w-full rounded-md border px-3 py-2 text-sm fl-border-control-border fl-bg-surface fl-text-text';
 
@@ -117,6 +125,24 @@ function Totals({ places, linked }: FilesSummary) {
     );
 }
 
+/** How far a deletion is, and what it left. */
+function Deletion({ deletion, refused }: { deletion: FilesSummary['deletion']; refused: Kept }) {
+    const done = deletion.state === 'idle';
+    const kept = keptSentences(done ? [...refused, ...deletion.kept] : refused);
+    return (
+        <>
+            <p role="status" className="m-0 mt-4 text-sm font-bold fl-text-text">
+                {deletionSentence(deletion)}
+            </p>
+            {kept.map((sentence) => (
+                <p key={sentence} className="m-0 mt-1 max-w-2xl text-sm fl-text-text">
+                    {sentence}
+                </p>
+            ))}
+        </>
+    );
+}
+
 export default function FilesManager() {
     const settings = useSettings();
     const { notify } = useNotifications();
@@ -135,13 +161,24 @@ export default function FilesManager() {
     const { list, place, q, sort, page } = query;
     const at = JSON.stringify([list, place, q, sort, page]);
     const [search, setSearch] = useState(q);
+    const [chosen, setChosen] = useState<Chosen>(NONE);
+    const [question, setQuestion] = useState(false);
+    /** What was refused at once; null while nobody has deleted anything here. */
+    const [refused, setRefused] = useState<Kept | null>(null);
+    const [moving, setMoving] = useState(false);
     const holder = useRef<HTMLUListElement>(null);
     /** The page that was shown before this one, to know a page that was turned. */
     const turned = useRef(page);
 
     useEffect(() => setSearch(q), [q]);
+    useEffect(() => setChosen(NONE), [list]);
 
     const looked = summary?.look.finished_at ?? null;
+    const deleting = (summary?.deletion.state ?? 'idle') !== 'idle';
+    // Whoever comes back while files are being deleted sees how it ends.
+    useEffect(() => {
+        if (deleting) setRefused((before) => before ?? []);
+    }, [deleting]);
     useEffect(() => {
         let live = true;
         client.summary().then(
@@ -152,7 +189,7 @@ export default function FilesManager() {
             live = false;
         };
     }, [client, attempt]);
-    // The rows are read again when a look has finished.
+    // The rows are read again when a look or a deletion has finished.
     useEffect(() => {
         if (!looked) return undefined;
         let live = true;
@@ -164,7 +201,7 @@ export default function FilesManager() {
         return () => {
             live = false;
         };
-    }, [client, looked, list, place, q, sort, page, at, attempt]);
+    }, [client, looked, deleting, list, place, q, sort, page, at, attempt]);
     useEffect(() => {
         if (turned.current !== page && files?.at === at) {
             turned.current = page;
@@ -173,14 +210,15 @@ export default function FilesManager() {
     }, [page, files, at]);
 
     const looking = summary?.look.state === 'looking';
+    const running = looking || deleting;
     useEffect(() => {
-        if (!looking) return undefined;
+        if (!running) return undefined;
         let busy = false;
         let live = true;
         const timer = window.setInterval(() => {
             if (busy || document.visibilityState !== 'visible') return;
             busy = true;
-            // A look goes on without this page, so a question that failed is asked again.
+            // The work goes on without this page, so a question that failed is asked again.
             client
                 .summary()
                 .then(
@@ -195,7 +233,7 @@ export default function FilesManager() {
             live = false;
             window.clearInterval(timer);
         };
-    }, [client, looking]);
+    }, [client, running]);
 
     const go = useCallback(
         (next: FilesQuery) => setParams((before) => filesParams(before, next)),
@@ -213,6 +251,24 @@ export default function FilesManager() {
             notify(errorSentence(reason), 'error');
         } finally {
             setAsking(false);
+        }
+    };
+
+    const setAside = async (file: StoredFile, aside: boolean) => {
+        setMoving(true);
+        try {
+            setSummary((await client.setAside(file.id, aside)).summary);
+            setAttempt((value) => value + 1);
+            notify(
+                aside
+                    ? __('The file is off the list. It stays in Google Drive.', 'free-library')
+                    : __('The file is on the list again.', 'free-library'),
+                'success',
+            );
+        } catch (reason) {
+            notify(errorSentence(reason), 'error');
+        } finally {
+            setMoving(false);
         }
     };
 
@@ -240,15 +296,37 @@ export default function FilesManager() {
     );
     if (!summary) return failed || <LoadingStatus label={__('Loading files…', 'free-library')} />;
 
+    if (question)
+        return (
+            <DeleteFiles
+                client={client}
+                files={[...chosen.values()]}
+                onCancel={() => setQuestion(false)}
+                onAsked={(answer) => {
+                    setSummary(answer.summary);
+                    setRefused(answer.refused);
+                    setChosen(NONE);
+                    setQuestion(false);
+                    setAttempt((value) => value + 1);
+                }}
+            />
+        );
+
     const lists = FILE_LISTS.filter(
-        (each) => each !== 'working' || list === each || summary.lists.working.files > 0,
+        (each) =>
+            !SOMETIMES.includes(each) ||
+            list === each ||
+            (each !== 'all' && summary.lists[each].files > 0),
     );
+    const deletable = TO_DELETE.includes(list)
+        ? (files?.rows ?? []).filter((file) => file.can_delete)
+        : [];
     const waiting = files !== null && files.at !== at;
     return (
         <section aria-label={__('Files', 'free-library')}>
             <p className="m-0 max-w-2xl text-sm fl-text-muted">
                 {__(
-                    'Every file that the Library keeps on this server, in Google Drive or in the media library, and what uses it. Nothing is changed or deleted here.',
+                    'Every file that the Library keeps on this server, in Google Drive or in the media library, and what uses it. Nothing is deleted unless you delete it here.',
                     'free-library',
                 )}
             </p>
@@ -275,6 +353,8 @@ export default function FilesManager() {
                     {reason}
                 </p>
             ))}
+
+            {refused && <Deletion deletion={summary.deletion} refused={refused} />}
 
             {looked && (
                 <>
@@ -376,6 +456,12 @@ export default function FilesManager() {
                                       ? __('Nothing here matches.', 'free-library')
                                       : emptySentence(list)}
                             </p>
+                            <ChoosePage
+                                files={deletable}
+                                chosen={chosen}
+                                disabled={waiting}
+                                onChange={setChosen}
+                            />
                             <ul
                                 ref={holder}
                                 tabIndex={-1}
@@ -383,12 +469,29 @@ export default function FilesManager() {
                                 className="m-0 mt-2 list-none p-0"
                             >
                                 {files.rows.map((file) => (
-                                    <FileRow key={file.id} file={file} among={list} />
+                                    <FileRow
+                                        key={file.id}
+                                        file={file}
+                                        among={list}
+                                        chosen={chosen.has(file.id)}
+                                        busy={waiting || moving}
+                                        onChoose={(row) => {
+                                            const next = new Map(chosen);
+                                            if (!next.delete(row.id)) next.set(row.id, row);
+                                            setChosen(next);
+                                        }}
+                                        onAside={(row, aside) => void setAside(row, aside)}
+                                    />
                                 ))}
                             </ul>
                             <Pages page={page} pages={pages} addressOf={addressOf} />
                         </div>
                     )}
+                    <ChosenBar
+                        chosen={chosen}
+                        onDelete={() => setQuestion(true)}
+                        onClear={() => setChosen(NONE)}
+                    />
                 </>
             )}
         </section>

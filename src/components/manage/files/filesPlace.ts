@@ -1,7 +1,18 @@
 /** The list as search parameters on Manage's own address: `&list=&place=&q=&sort=&page=`. */
 import type { FileList, FilesQuery, Place, Sort } from './filesClient';
 
-export const FILE_LISTS: FileList[] = ['all', 'used', 'unused', 'trash', 'missing', 'working'];
+export const FILE_LISTS: FileList[] = [
+    'all',
+    'used',
+    'unused',
+    'trash',
+    'missing',
+    'working',
+    'aside',
+    'deleted',
+];
+/** Lists that most libraries have nothing in: they are offered when they hold something. */
+export const SOMETIMES: FileList[] = ['working', 'aside', 'deleted'];
 const PLACES: Place[] = ['server_public', 'server_private', 'google_drive', 'media_library'];
 export const SORTS: Sort[] = ['size', 'date', 'name'];
 
