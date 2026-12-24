@@ -239,6 +239,7 @@ final class Free_Library_Stored_Files {
 				'origin'      => (string) $row['origin'],
 				'can_delete'  => '' === $judged[ $id ]['why'],
 				'why_not'     => '' === $judged[ $id ]['why'] ? null : Free_Library_Stored_File_Eligibility::sentence( $judged[ $id ]['why'] ),
+				'kept'        => 'present' === $row['state'] && '' !== $row['reason'] ? Free_Library_Stored_Files_Deletion::sentence( (string) $row['reason'], (string) $row['reason_table'] ) : null,
 				'deleted_at'  => 'gone' === $row['state'] ? self::iso( $row['gone_at'] ) : null,
 				'deleted_by'  => 'gone' === $row['state'] ? self::person( (int) $row['going_by'] ) : null,
 			);

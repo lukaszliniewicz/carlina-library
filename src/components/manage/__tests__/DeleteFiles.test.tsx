@@ -70,6 +70,7 @@ const file = (id: number, changes: Partial<StoredFile> = {}): StoredFile => ({
     uses: [],
     can_delete: true,
     why_not: null,
+    kept: null,
     deleted_at: null,
     deleted_by: null,
     ...changes,
@@ -146,7 +147,7 @@ test('what cannot be deleted says why and is left out of the whole page', async 
     mockAnswer = ({ path }) => ({
         data: path.startsWith('stored-files?')
             ? page([
-                  file(1),
+                  file(1, { kept: 'A table names it.' }),
                   file(2, { can_delete: false, why_not: 'Its time in the trash is not over.' }),
                   file(3, { can_delete: false, why_not: 'Something.', state: 'going' }),
               ])
@@ -155,6 +156,7 @@ test('what cannot be deleted says why and is left out of the whole page', async 
     await show('&list=trash');
     expect(said()).toContain('Its time in the trash is not over.');
     expect(said()).toContain('This file is being deleted.');
+    expect(said()).toContain('It was to be deleted and stayed. A table names it.');
     expect(said()).not.toContain('Something.');
     expect(box('fl-file-2')?.disabled).toBe(true);
     expect(said()).toContain('Select the 1 file on this page that can be deleted');

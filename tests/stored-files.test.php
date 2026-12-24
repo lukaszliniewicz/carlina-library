@@ -390,7 +390,7 @@ same( 1, $rest->get_summary( new Test_Request() )->data['linked'], 'Versions rea
 $get = static fn( array $params ) => $rest->get_files( new Test_Request( $params ) );
 $all = $get( array() )->data;
 same( count( records() ) - 5, $all['total'], 'All leaves out the working files.' );
-same( array( 'id', 'name', 'place', 'folder', 'drive_url', 'size', 'modified_at', 'visibility', 'state', 'standing', 'uses_total', 'uses', 'origin', 'can_delete', 'why_not', 'deleted_at', 'deleted_by' ), array_keys( $all['rows'][0] ), 'A row.' );
+same( array( 'id', 'name', 'place', 'folder', 'drive_url', 'size', 'modified_at', 'visibility', 'state', 'standing', 'uses_total', 'uses', 'origin', 'can_delete', 'why_not', 'kept', 'deleted_at', 'deleted_by' ), array_keys( $all['rows'][0] ), 'A row.' );
 $sizes = array_column( $all['rows'], 'size' );
 $sorted = $sizes;
 rsort( $sorted );
