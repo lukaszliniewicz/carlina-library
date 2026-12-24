@@ -24,7 +24,6 @@ const phpSources = async (directory) => {
 
 const runtimePhpSources = async () => [
     ...(await phpSources(new URL('free-library/includes/', root))),
-    ...(await phpSources(new URL('free-library/bin/', root))),
     {
         path: 'free-library/free-library.php',
         source: await readFile(new URL('free-library/free-library.php', root), 'utf8'),
@@ -523,12 +522,7 @@ test('the PHP CI lane audits dependencies and runs bounded PHPStan', async () =>
             'free-library/includes/services/class-free-library-external-media-cleanup.php',
             'free-library/includes/core/class-free-library-migration-storage.php',
             'free-library/includes/core/class-free-library-source-scan-store.php',
-            'free-library/includes/core/class-free-library-source-scan-spool-store.php',
             'free-library/includes/core/class-free-library-local-mount-scan-enumerator.php',
-            'free-library/includes/core/class-free-library-managed-copy-job-child-composer.php',
-            'free-library/bin/managed-copy-job-child.php',
-            'free-library/includes/core/class-free-library-managed-blob-cleanup-request-contract.php',
-            'free-library/includes/core/class-free-library-managed-blob-cleanup-request-journal.php',
         ]) {
             assert.ok(
                 paths.includes(helper),
@@ -564,147 +558,11 @@ test('the local shell command covers every tracked shell script', async () => {
     const shellCommand = packageJson.scripts['check:shell'];
 
     assert.ok(trackedScripts.length > 0, 'tracked shell scripts must be discovered');
-    assert.ok(
-        trackedScripts.includes('tests/integration/run-direct-source-rehearsal.sh'),
-        'the packaged direct-source rehearsal runner must be tracked',
-    );
-    assert.ok(
-        trackedScripts.includes('tests/integration/run-managed-copy-reconciliation-rehearsal.sh'),
-        'the packaged managed-copy reconciliation runner must be tracked',
-    );
-    assert.ok(
-        trackedScripts.includes('tests/integration/run-source-retention-rehearsal.sh'),
-        'the packaged source-retention rehearsal runner must be tracked',
-    );
-    assert.ok(
-        trackedScripts.includes('tests/integration/run-managed-copy-job-rehearsal.sh'),
-        'the packaged managed-copy durable-job rehearsal runner must be tracked',
-    );
     for (const script of trackedScripts) {
         assert.match(shellCommand, new RegExp(`(?:^| )${script}(?: |$)`));
         assert.match(workflow, new RegExp(`(?:^|\\s)${script}(?:\\s|$)`));
     }
     assert.equal(packageJson.scripts['check:workflows'], 'actionlint -no-color');
-});
-
-test('the direct-source rehearsal remains an explicit opt-in evidence lane', async () => {
-    const [directRunner, packageSource, workflow] = await Promise.all([
-        readFile(new URL('tests/integration/run-direct-source-rehearsal.sh', root), 'utf8'),
-        readFile(new URL('package.json', root), 'utf8'),
-        readFile(new URL('.github/workflows/quality.yml', root), 'utf8'),
-    ]);
-    const packageJson = JSON.parse(packageSource);
-    const directRehearsal = packageJson.scripts['test:direct-source-rehearsal'];
-    const directMariaDbRehearsal = packageJson.scripts['test:direct-source-rehearsal:mariadb'];
-
-    assert.equal(directRehearsal, 'bash tests/integration/run-direct-source-rehearsal.sh');
-    assert.equal(
-        directMariaDbRehearsal,
-        'FL_DIRECT_SOURCE_REHEARSAL_DATABASE=mariadb10.11 bash tests/integration/run-direct-source-rehearsal.sh',
-    );
-    assert.match(directRunner, /^#!\/usr\/bin\/env bash/m);
-    assert.match(directRunner, /set -Eeuo pipefail/);
-    assert.match(directRunner, /intentionally opt-in/);
-    assert.match(directRunner, /build-release-archive\.sh/);
-    assert.match(directRunner, /free-library\.zip/);
-    assert.match(directRunner, /plugin install/);
-    assert.match(directRunner, /FL_DIRECT_SOURCE_REHEARSAL_DATABASE/);
-    assert.match(directRunner, /migration-rehearsal\.compose\.yml/);
-    assert.match(directRunner, /direct-source-rehearsal\.compose\.yml/);
-    assert.match(directRunner, /down --volumes --remove-orphans --rmi local/);
-    assert.doesNotMatch(
-        packageJson.scripts.test,
-        /direct-source-rehearsal/,
-        'the ordinary npm test aggregate must not start Docker',
-    );
-    assert.doesNotMatch(
-        packageJson.scripts['test:node-contracts'],
-        /direct-source-rehearsal/,
-        'the Node contract aggregate must not start Docker',
-    );
-    assert.doesNotMatch(
-        packageJson.scripts['test:php-contracts'],
-        /direct-source-rehearsal/,
-        'the PHP contract aggregate must not start Docker',
-    );
-    assert.doesNotMatch(
-        workflow,
-        /npm run test:direct-source-rehearsal/,
-        'CI must not silently run the opt-in Docker rehearsal',
-    );
-});
-
-test('the managed-copy reconciliation rehearsal remains an explicit opt-in evidence lane', async () => {
-    const [runnerSource, packageSource, workflow] = await Promise.all([
-        readFile(
-            new URL('tests/integration/run-managed-copy-reconciliation-rehearsal.sh', root),
-            'utf8',
-        ),
-        readFile(new URL('package.json', root), 'utf8'),
-        readFile(new URL('.github/workflows/quality.yml', root), 'utf8'),
-    ]);
-    const packageJson = JSON.parse(packageSource);
-    assert.equal(
-        packageJson.scripts['test:managed-copy-reconciliation-rehearsal'],
-        'bash tests/integration/run-managed-copy-reconciliation-rehearsal.sh',
-    );
-    assert.equal(
-        packageJson.scripts['test:managed-copy-reconciliation-rehearsal:mariadb'],
-        'FL_MANAGED_COPY_RECONCILIATION_DATABASE=mariadb10.11 bash tests/integration/run-managed-copy-reconciliation-rehearsal.sh',
-    );
-    assert.match(runnerSource, /^#!\/usr\/bin\/env bash/m);
-    assert.match(runnerSource, /set -Eeuo pipefail/);
-    assert.match(runnerSource, /intentionally opt-in/);
-    assert.match(runnerSource, /build-release-archive\.sh/);
-    assert.match(runnerSource, /free-library\.zip/);
-    assert.match(runnerSource, /plugin install/);
-    assert.match(runnerSource, /FL_MANAGED_COPY_RECONCILIATION_DATABASE/);
-    assert.match(runnerSource, /migration-rehearsal\.compose\.yml/);
-    assert.match(runnerSource, /migration-rehearsal\.mariadb\.compose\.yml/);
-    assert.match(runnerSource, /managed-copy-reconciliation-rehearsal\.compose\.yml/);
-    assert.match(runnerSource, /down --volumes --remove-orphans --rmi local/);
-    assert.doesNotMatch(packageJson.scripts.test, /managed-copy-reconciliation-rehearsal/);
-    assert.doesNotMatch(
-        packageJson.scripts['test:node-contracts'],
-        /managed-copy-reconciliation-rehearsal/,
-    );
-    assert.doesNotMatch(
-        packageJson.scripts['test:php-contracts'],
-        /managed-copy-reconciliation-rehearsal/,
-    );
-    assert.doesNotMatch(workflow, /npm run test:managed-copy-reconciliation-rehearsal/);
-});
-
-test('the source-retention rehearsal remains an explicit opt-in evidence lane', async () => {
-    const [runnerSource, packageSource, workflow] = await Promise.all([
-        readFile(new URL('tests/integration/run-source-retention-rehearsal.sh', root), 'utf8'),
-        readFile(new URL('package.json', root), 'utf8'),
-        readFile(new URL('.github/workflows/quality.yml', root), 'utf8'),
-    ]);
-    const packageJson = JSON.parse(packageSource);
-    assert.equal(
-        packageJson.scripts['test:source-retention-rehearsal'],
-        'bash tests/integration/run-source-retention-rehearsal.sh',
-    );
-    assert.equal(
-        packageJson.scripts['test:source-retention-rehearsal:mariadb'],
-        'FL_SOURCE_RETENTION_REHEARSAL_DATABASE=mariadb10.11 bash tests/integration/run-source-retention-rehearsal.sh',
-    );
-    assert.match(runnerSource, /^#!\/usr\/bin\/env bash/m);
-    assert.match(runnerSource, /set -Eeuo pipefail/);
-    assert.match(runnerSource, /intentionally opt-in/);
-    assert.match(runnerSource, /build-release-archive\.sh/);
-    assert.match(runnerSource, /free-library\.zip/);
-    assert.match(runnerSource, /plugin install/);
-    assert.match(runnerSource, /FL_SOURCE_RETENTION_REHEARSAL_DATABASE/);
-    assert.match(runnerSource, /migration-rehearsal\.compose\.yml/);
-    assert.match(runnerSource, /migration-rehearsal\.mariadb\.compose\.yml/);
-    assert.match(runnerSource, /source-retention-rehearsal\.compose\.yml/);
-    assert.match(runnerSource, /down --volumes --remove-orphans --rmi local/);
-    assert.doesNotMatch(packageJson.scripts.test, /source-retention-rehearsal/);
-    assert.doesNotMatch(packageJson.scripts['test:node-contracts'], /source-retention-rehearsal/);
-    assert.doesNotMatch(packageJson.scripts['test:php-contracts'], /source-retention-rehearsal/);
-    assert.doesNotMatch(workflow, /npm run test:source-retention-rehearsal/);
 });
 
 test('the WordPress security lane is isolated, pinned, and count-ratcheted', async () => {

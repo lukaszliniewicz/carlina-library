@@ -18,7 +18,7 @@ msgstr ""
 msgid "%1$s requires WordPress %3$s or later. This site runs WordPress %2$s, so %1$s is inactive until WordPress is updated."
 msgstr ""
 
-#: free-library/free-library.php:644
+#: free-library/free-library.php:586
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:335
@@ -29,23 +29,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:737
+#: free-library/free-library.php:679
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:738
+#: free-library/free-library.php:680
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:750
+#: free-library/free-library.php:692
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:770
+#: free-library/free-library.php:712
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:786
+#: free-library/free-library.php:728
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -100,16 +100,16 @@ msgstr ""
 msgid "The YouTube conversion plan could not be safely created."
 msgstr ""
 
-#: free-library/includes/class-free-library-cli.php:946
+#: free-library/includes/class-free-library-cli.php:945
 msgid "The catalogue export could not be completed safely."
 msgstr ""
 
-#: free-library/includes/class-free-library-cli.php:978
+#: free-library/includes/class-free-library-cli.php:977
 msgid "Only an administrator may export the catalogue."
 msgstr ""
 
 #. translators: %s: size of the written export file, for example "12 KB".
-#: free-library/includes/class-free-library-cli.php:1052
+#: free-library/includes/class-free-library-cli.php:1051
 #, php-format
 msgid "Catalogue export written to the private output file (%s)."
 msgstr ""
@@ -509,7 +509,7 @@ msgstr ""
 msgid "The localization record backfill could not complete."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-policy-service.php:201
+#: free-library/includes/core/class-free-library-policy-service.php:135
 msgid "You do not have permission to change this item’s publication settings."
 msgstr ""
 

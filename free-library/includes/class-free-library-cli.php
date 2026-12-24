@@ -245,9 +245,8 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		/**
 		 * Experimental: preflights, applies, or verifies the explicit source-boundary schema.
 		 *
-		 * Nothing in the product uses the import machinery yet. This command and the
-		 * internal bin/managed-copy-job-child.php are its only entry points; it is
-		 * kept for the coming folder import.
+		 * The tables hold the sources, their scans, the proposals found in them and
+		 * the background jobs. An administrator may also set them up from the library.
 		 *
 		 * ## OPTIONS
 		 *

@@ -163,6 +163,9 @@ joins the one in progress.
 
 ### Folder change tags: when pruning is safe
 
+Not built: the store for folder tags was never used and is removed (ADR-0196). This section says what pruning would have
+to respect.
+
 Pruning saves the most work on Nextcloud and can also hide changes, so it is fenced four ways:
 
 - A folder's change tag is staged in the scan's own rows while it is listed and promoted to the folder table only

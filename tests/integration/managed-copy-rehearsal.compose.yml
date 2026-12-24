@@ -1,4 +1,0 @@
-services:
-  producer:
-    volumes:
-      - ${FL_MANAGED_COPY_FIXTURE}:/fixtures/managed-copy-rehearsal.php:ro,z

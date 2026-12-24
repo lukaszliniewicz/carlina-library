@@ -37,18 +37,6 @@ BARE_YOUTUBE_FIXTURE_FILE="/fixtures/migration/bare-youtube-upgrade.php"
 readonly BARE_YOUTUBE_FIXTURE_FILE
 SOURCE_REGISTRY_FIXTURE_FILE="/fixtures/migration/source-registry-rehearsal.php"
 readonly SOURCE_REGISTRY_FIXTURE_FILE
-SOURCE_SCAN_SPOOL_FIXTURE_FILE="/fixtures/migration/source-scan-spool-rehearsal.php"
-readonly SOURCE_SCAN_SPOOL_FIXTURE_FILE
-SOURCE_ANALYSIS_FIXTURE_FILE="/fixtures/migration/source-analysis-rehearsal.php"
-readonly SOURCE_ANALYSIS_FIXTURE_FILE
-SOURCE_IMPORT_REVIEW_JOURNAL_FIXTURE_FILE="/fixtures/migration/source-import-review-journal-rehearsal.php"
-readonly SOURCE_IMPORT_REVIEW_JOURNAL_FIXTURE_FILE
-SOURCE_IMPORT_APPLICATION_JOURNAL_FIXTURE_FILE="/fixtures/migration/source-import-application-journal-rehearsal.php"
-readonly SOURCE_IMPORT_APPLICATION_JOURNAL_FIXTURE_FILE
-DIRECT_SOURCE_IMPORT_APPLICATION_FIXTURE_FILE="/fixtures/migration/direct-source-import-application-rehearsal.php"
-readonly DIRECT_SOURCE_IMPORT_APPLICATION_FIXTURE_FILE
-DIRECT_SOURCE_DELIVERY_PROOF_FIXTURE_FILE="/fixtures/migration/direct-source-delivery-proof-rehearsal.php"
-readonly DIRECT_SOURCE_DELIVERY_PROOF_FIXTURE_FILE
 BROWSER_FIXTURE_FILE="/fixtures/browser/browser-smoke-fixture.php"
 readonly BROWSER_FIXTURE_FILE
 EDITOR_FIXTURE_FILE="/fixtures/browser/canonical-editor-fixture.php"
@@ -406,30 +394,6 @@ youtube_upgrade_command() {
 
 rehearse_source_registry() {
   compose run --rm --no-deps cli --allow-root eval-file "${SOURCE_REGISTRY_FIXTURE_FILE}"
-}
-
-rehearse_source_scan_spool() {
-  compose run --rm --no-deps cli --allow-root eval-file "${SOURCE_SCAN_SPOOL_FIXTURE_FILE}"
-}
-
-rehearse_source_analysis() {
-  compose run --rm --no-deps cli --allow-root eval-file "${SOURCE_ANALYSIS_FIXTURE_FILE}"
-}
-
-rehearse_source_import_review_journal() {
-  compose run --rm --no-deps cli --allow-root eval-file "${SOURCE_IMPORT_REVIEW_JOURNAL_FIXTURE_FILE}"
-}
-
-rehearse_source_import_application_journal() {
-  compose run --rm --no-deps cli --allow-root eval-file "${SOURCE_IMPORT_APPLICATION_JOURNAL_FIXTURE_FILE}"
-}
-
-rehearse_direct_source_import_application() {
-  compose run --rm --no-deps cli --allow-root eval-file "${DIRECT_SOURCE_IMPORT_APPLICATION_FIXTURE_FILE}"
-}
-
-rehearse_direct_source_delivery_proof() {
-  compose run --rm --no-deps cli --allow-root eval-file "${DIRECT_SOURCE_DELIVERY_PROOF_FIXTURE_FILE}"
 }
 
 prepare_browser_fixture() {
@@ -950,36 +914,6 @@ fixture_phase assert-post-apply
 if [ "${REHEARSAL_SCOPE}" = 'full' ]; then
 if ! rehearse_source_registry; then
   printf '%s\n' 'Concrete source-registry composition rehearsal failed.' >&2
-  exit 1
-fi
-
-if ! rehearse_source_scan_spool; then
-  printf '%s\n' 'Concrete source-scan spool composition rehearsal failed.' >&2
-  exit 1
-fi
-
-if ! rehearse_source_analysis; then
-  printf '%s\n' 'Concrete source-analysis composition rehearsal failed.' >&2
-  exit 1
-fi
-
-if ! rehearse_source_import_review_journal; then
-  printf '%s\n' 'Concrete source-import review journal composition rehearsal failed.' >&2
-  exit 1
-fi
-
-if ! rehearse_source_import_application_journal; then
-  printf '%s\n' 'Concrete source-import application journal composition rehearsal failed.' >&2
-  exit 1
-fi
-
-if ! rehearse_direct_source_import_application; then
-  printf '%s\n' 'Concrete direct source-import application rehearsal failed.' >&2
-  exit 1
-fi
-
-if ! rehearse_direct_source_delivery_proof; then
-  printf '%s\n' 'Concrete direct-source delivery proof rehearsal failed.' >&2
   exit 1
 fi
 

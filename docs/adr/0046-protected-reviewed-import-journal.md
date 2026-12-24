@@ -1,6 +1,6 @@
 # ADR-0046: Journal reviewed imports as immutable server-reproved snapshots
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0196
 - **Date:** 2026-08-26
 - **Plan:** P3-05b.2
 - **Depends on:** ADR-0033, ADR-0034, ADR-0035, ADR-0041, ADR-0042,

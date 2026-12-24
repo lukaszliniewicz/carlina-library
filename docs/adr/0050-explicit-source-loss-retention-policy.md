@@ -1,6 +1,6 @@
 # ADR-0050: Separate source-loss evidence, retention review, and destructive execution
 
-- **Status:** Accepted
+- **Status:** Accepted as a rule; its implementation is removed (ADR-0196)
 - **Date:** 2026-08-29
 - **Plan:** P3-06
 - **Depends on:** ADR-0025, ADR-0027, ADR-0032, ADR-0033, ADR-0048, ADR-0049

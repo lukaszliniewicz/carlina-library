@@ -36,9 +36,6 @@ if ( ! class_exists( 'Free_Library_Anonymous_Index_Query_Spec' ) ) {
 if ( ! class_exists( 'Free_Library_Collection_Discovery_Scope' ) ) {
 	require_once __DIR__ . '/class-free-library-collection-discovery-scope.php';
 }
-if ( ! class_exists( 'Free_Library_Catalogue_Import_Policy_Contract' ) ) {
-	require_once __DIR__ . '/class-free-library-catalogue-import-policy-contract.php';
-}
 if ( ! class_exists( 'Free_Library_Recommendations' ) ) {
 	require_once __DIR__ . '/class-free-library-recommendations.php';
 }
@@ -51,69 +48,6 @@ if ( ! class_exists( 'Free_Library_Recommendations' ) ) {
  * after its response and side-effect parity are covered.
  */
 final class Free_Library_Policy_Service {
-
-	/**
-	 * Produce the explicit-principal policy envelope for one catalogue import.
-	 *
-	 * A malformed actor or target cannot be represented by the pure contract's
-	 * positive identifiers and finite projection vocabulary, so it returns a
-	 * fixed contract-invalid empty result for the journal to fail closed.  A
-	 * structurally valid target always receives a complete, fingerprinted
-	 * allow/deny envelope.
-	 *
-	 * @param mixed               $actor Explicit WordPress user ID.
-	 * @param array<string,mixed> $target Exact item/version/projection target.
-	 * @return array<string,mixed>
-	 */
-	public static function decide_catalogue_import_apply( $actor, array $target ): array {
-		if ( ! is_int( $actor ) || $actor <= 0 || $actor > Free_Library_Catalogue_Import_Policy_Contract::MAX_IDENTIFIER || array_keys( $target ) !== array( 'item_id', 'item_version_id', 'projection_kind' ) || ! self::valid_import_identifier( $target['item_id'] ?? null ) || ! self::valid_import_identifier( $target['item_version_id'] ?? null ) || ! in_array( $target['projection_kind'] ?? null, Free_Library_Catalogue_Import_Policy_Contract::PROJECTION_KINDS, true ) ) {
-			return array();
-		}
-
-		$allowed = false;
-		try {
-			if ( function_exists( 'get_userdata' ) ) {
-				$user = get_userdata( $actor );
-				if ( false !== $user && $user->ID === $actor ) {
-					$allowed = Free_Library_Membership_Adapter::is_approved_principal( $actor )
-						&& function_exists( 'free_library_user_can_edit_item' )
-						&& (bool) free_library_user_can_edit_item( $target['item_id'], array(), $actor );
-				}
-			}
-		} catch ( Throwable $exception ) {
-			$allowed = false;
-		}
-
-		$decision    = array(
-			'schema_version' => Free_Library_Catalogue_Import_Policy_Contract::SCHEMA_VERSION,
-			'allowed'        => $allowed,
-			'operation'      => Free_Library_Catalogue_Import_Policy_Contract::OPERATION,
-			'subject'        => array(
-				'kind'            => 'item_version',
-				'item_id'         => $target['item_id'],
-				'item_version_id' => $target['item_version_id'],
-			),
-			'principal'      => array(
-				'kind'    => 'wp_user',
-				'user_id' => $actor,
-			),
-			'factors'        => array(
-				'projection_kind'    => $target['projection_kind'],
-				'policy_fingerprint' => str_repeat( '0', 64 ),
-			),
-			'reason'         => array( 'code' => $allowed ? 'allowed' : 'denied' ),
-			'credential'     => array( 'kind' => 'none' ),
-			'cache'          => array( 'cacheable' => false ),
-			'authority'      => Free_Library_Catalogue_Import_Policy_Contract::AUTHORITY,
-		);
-		$fingerprint = Free_Library_Catalogue_Import_Policy_Contract::policy_fingerprint( $decision );
-		if ( ! is_string( $fingerprint ) ) {
-			return array();
-		}
-		$decision['factors']['policy_fingerprint'] = $fingerprint;
-		$validated                                 = Free_Library_Catalogue_Import_Policy_Contract::validate_decision( $decision );
-		return is_array( $validated ) ? $validated : array();
-	}
 
 	/**
 	 * Decide whether a write may set an item's effective publication state.
@@ -1682,16 +1616,6 @@ final class Free_Library_Policy_Service {
 			return $item->{$key};
 		}
 		return $fallback;
-	}
-
-	/**
-	 * Accept a positive identifier within the import contract's integer range.
-	 *
-	 * @param mixed $value Candidate identifier.
-	 * @return bool
-	 */
-	private static function valid_import_identifier( $value ): bool {
-		return is_int( $value ) && $value > 0 && $value <= Free_Library_Catalogue_Import_Policy_Contract::MAX_IDENTIFIER;
 	}
 
 	/**

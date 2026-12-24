@@ -31,8 +31,6 @@ final class Free_Library_Source_Boundary_Contract {
 			'transport'              => 'php_arrays',
 			'interfaces'             => array(
 				'catalogue_source'    => 'Free_Library_Catalogue_Source',
-				'blob_store'          => 'Free_Library_Blob_Store',
-				'delivery_service'    => 'Free_Library_Delivery_Service',
 				'durable_job_store'   => 'Free_Library_Durable_Job_Store',
 				'durable_job_handler' => 'Free_Library_Durable_Job_Handler',
 			),
@@ -61,34 +59,6 @@ final class Free_Library_Source_Boundary_Contract {
 					'open_read'    => array(
 						'input'  => array( 'source_object_ref', 'delivery_access_context' ),
 						'output' => 'read_result',
-					),
-				),
-				'blob_store'          => array(
-					'descriptor'     => array(
-						'input'  => array(),
-						'output' => 'blob_store_descriptor',
-					),
-					'put'            => array(
-						'input'  => array( 'blob_put_request' ),
-						'output' => 'blob_put_result',
-					),
-					'stat'           => array(
-						'input'  => array( 'managed_blob_ref' ),
-						'output' => 'blob_stat_result',
-					),
-					'open_read'      => array(
-						'input'  => array( 'managed_blob_ref', 'delivery_access_context' ),
-						'output' => 'read_result',
-					),
-					'request_delete' => array(
-						'input'  => array( 'managed_blob_ref', 'reference_audit' ),
-						'output' => 'blob_delete_result',
-					),
-				),
-				'delivery_service'    => array(
-					'deliver' => array(
-						'input'  => array( 'catalogue_asset_binding_ref', 'delivery_request', 'canonical_policy_decision_v1' ),
-						'output' => 'delivery_result',
 					),
 				),
 				'durable_job_store'   => array(

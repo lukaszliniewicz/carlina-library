@@ -163,12 +163,8 @@ function source_boundary_contract_limit_valid($value, int $maximum): bool
 
 $declarationPaths = array(
     'free-library/includes/core/interface-free-library-catalogue-source.php',
-    'free-library/includes/core/interface-free-library-blob-store.php',
-    'free-library/includes/core/interface-free-library-delivery-service.php',
     'free-library/includes/core/interface-free-library-durable-job-store.php',
     'free-library/includes/core/interface-free-library-durable-job-handler.php',
-    'free-library/includes/core/interface-free-library-ordered-spool-producer.php',
-    'free-library/includes/core/class-free-library-ordered-spool-producer-contract.php',
     'free-library/includes/core/class-free-library-source-boundary-contract.php',
 );
 
@@ -201,7 +197,7 @@ source_boundary_contract_assert(
     'Plugin bootstrap must not read the passive source schema.'
 );
 source_boundary_contract_assert(
-    0 === preg_match('/\bnew\s+Free_Library_(?:Catalogue_Source|Blob_Store|Delivery_Service|Durable_Job_Store|Durable_Job_Handler|Ordered_Spool_Producer|Ordered_Spool_Producer_Contract|Source_Boundary_Contract)\b/', $bootstrap),
+    0 === preg_match('/\bnew\s+Free_Library_(?:Catalogue_Source|Durable_Job_Store|Durable_Job_Handler|Source_Boundary_Contract)\b/', $bootstrap),
     'Plugin bootstrap must not instantiate passive source declarations.'
 );
 
@@ -212,11 +208,8 @@ require_once dirname(__DIR__) . '/free-library/includes/core/class-free-library-
 
 foreach (array(
     'Free_Library_Catalogue_Source',
-    'Free_Library_Blob_Store',
-    'Free_Library_Delivery_Service',
     'Free_Library_Durable_Job_Store',
     'Free_Library_Durable_Job_Handler',
-    'Free_Library_Ordered_Spool_Producer',
 ) as $interface) {
     source_boundary_contract_assert(interface_exists($interface), "{$interface} must load with only ABSPATH defined.");
 }
@@ -239,30 +232,6 @@ source_boundary_contract_assert_method_shape('Free_Library_Catalogue_Source', ar
     array('name' => 'open_read', 'parameters' => array(
         array('name' => 'source_object_ref', 'type' => 'array'),
         array('name' => 'delivery_access_context', 'type' => 'array'),
-    ), 'return' => 'array'),
-));
-source_boundary_contract_assert_method_shape('Free_Library_Blob_Store', array(
-    array('name' => 'descriptor', 'parameters' => array(), 'return' => 'array'),
-    array('name' => 'put', 'parameters' => array(
-        array('name' => 'blob_put_request', 'type' => 'array'),
-    ), 'return' => 'array'),
-    array('name' => 'stat', 'parameters' => array(
-        array('name' => 'managed_blob_ref', 'type' => 'array'),
-    ), 'return' => 'array'),
-    array('name' => 'open_read', 'parameters' => array(
-        array('name' => 'managed_blob_ref', 'type' => 'array'),
-        array('name' => 'delivery_access_context', 'type' => 'array'),
-    ), 'return' => 'array'),
-    array('name' => 'request_delete', 'parameters' => array(
-        array('name' => 'managed_blob_ref', 'type' => 'array'),
-        array('name' => 'reference_audit', 'type' => 'array'),
-    ), 'return' => 'array'),
-));
-source_boundary_contract_assert_method_shape('Free_Library_Delivery_Service', array(
-    array('name' => 'deliver', 'parameters' => array(
-        array('name' => 'catalogue_asset_binding_ref', 'type' => 'array'),
-        array('name' => 'delivery_request', 'type' => 'array'),
-        array('name' => 'canonical_policy_decision', 'type' => 'array'),
     ), 'return' => 'array'),
 ));
 source_boundary_contract_assert_method_shape('Free_Library_Durable_Job_Store', array(
@@ -392,10 +361,6 @@ foreach ($schema['envelopes'] as $envelopeName => $fields) {
     source_boundary_contract_assert($fields === array_values(array_unique($fields)), "Envelope {$envelopeName} fields must remain unique and ordered.");
 }
 
-source_boundary_contract_assert(
-    array('catalogue_asset_binding_ref', 'delivery_request', 'canonical_policy_decision_v1') === $schema['method_contracts']['delivery_service']['deliver']['input'],
-    'Delivery must consume an opaque catalogue binding, request, and canonical policy decision as distinct inputs.'
-);
 source_boundary_contract_assert(
     array('job_command') === $schema['method_contracts']['durable_job_store']['enqueue']['input'],
     'Durable enqueue must accept the exact non-secret job-command envelope.'
@@ -566,9 +531,8 @@ source_boundary_contract_assert(
     'Every source stat/read reference and internal delivery access context must carry the source configuration generation.'
 );
 source_boundary_contract_assert(
-    array('source_object_ref', 'delivery_access_context') === $schema['method_contracts']['catalogue_source']['open_read']['input']
-        && array('managed_blob_ref', 'delivery_access_context') === $schema['method_contracts']['blob_store']['open_read']['input'],
-    'Low-level source and blob reads must require the non-persistable delivery-owned access context.'
+    array('source_object_ref', 'delivery_access_context') === $schema['method_contracts']['catalogue_source']['open_read']['input'],
+    'Low-level source reads must require the non-persistable delivery-owned access context.'
 );
 $localMount = $schema['local_mount_contract'];
 source_boundary_contract_assert(

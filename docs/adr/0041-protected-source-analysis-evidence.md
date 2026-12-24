@@ -1,6 +1,6 @@
 # ADR-0041: Persist source analysis as immutable protected scan evidence
 
-- **Status:** Accepted
+- **Status:** Superseded in part by ADR-0196
 - **Date:** 2026-08-26
 - **Plan:** P3-04d.1
 - **Supplements:** ADR-0025, ADR-0026, ADR-0033, ADR-0034, ADR-0035

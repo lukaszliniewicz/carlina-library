@@ -1,6 +1,6 @@
 # ADR-0032: Own local private blobs separately from detached delivery
 
-**Status:** Accepted\
+**Status:** Superseded by ADR-0196\
 **Date:** 2026-08-25\
 **Target:** Phase 3 P3-03\
 **Builds on:** ADR-0007, ADR-0025, ADR-0026, ADR-0027, and ADR-0031

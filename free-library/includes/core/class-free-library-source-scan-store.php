@@ -514,54 +514,19 @@ final class Free_Library_Source_Scan_Store {
 		if ( null !== $failure || null === $tables ) {
 			return $failure ?? self::failure( 'invalid_request' );
 		}
-		return $this->apply_discovery_page_command( $command, $tables, $timestamp, null );
+		return $this->apply_discovery_page_command( $command, $tables, $timestamp );
 	}
 
 	/**
-	 * Apply one mixed discovery page while proving the exact ready-spool
-	 * authority used to produce it.  This additive operation is intentionally
-	 * separate from apply_discovery_page(), whose v1/v2 contract is unchanged.
+	 * Mixed-page transaction.  The replay proof runs before the page
+	 * precondition, so a committed final page can replay.
 	 *
-	 * @param array<array-key,mixed> $request Raw request fields, validated by this operation.
+	 * @param array<array-key,mixed> $command Command record supplied by the owning operation.
+	 * @param array<string,string>   $tables Constructed canonical table mappings.
+	 * @param string                 $timestamp Timestamp.
 	 * @return array<string,mixed>
 	 */
-	public function apply_ready_spool_discovery_page( array $request ): array {
-		$keys = array( 'schema_version', 'scan_ref', 'expected_revision', 'expected_cursor_fingerprint', 'expected_counts', 'next_cursor', 'observations', 'findings', 'actor', 'spool_authority' );
-		if ( array_keys( $request ) !== $keys || ! is_array( $request['spool_authority'] ?? null ) ) {
-			return self::failure( 'invalid_request' );
-		}
-		$authority = self::validate_spool_authority( $request['spool_authority'] );
-		$base      = $request;
-		unset( $base['spool_authority'] );
-		$command = $this->validate_discovery_page( $base );
-		if ( null === $command || 3 !== $command['cursor_version'] || null === $authority || ! self::cursor_spool_matches_authority( $command, $authority ) ) {
-			return self::failure( 'invalid_request' );
-		}
-		$timestamp = $this->now();
-		if ( null === $timestamp ) {
-			return self::failure( 'invalid_request' );
-		}
-		$failure = $this->schema_ready();
-		$tables  = $this->tables();
-		if ( null !== $failure || null === $tables ) {
-			return $failure ?? self::failure( 'invalid_request' );
-		}
-		return $this->apply_discovery_page_command( $command, $tables, $timestamp, $authority );
-	}
-
-	/**
-	 * Shared mixed-page transaction.  The authority branch runs only after the
-	 * existing replay proof and page precondition, so a committed final page can
-	 * replay after its spool has been purged and terminalization cannot invert
-	 * the session-first lock order.
-	 *
-	 * @param array<array-key,mixed>   $command Command record supplied by the owning operation.
-	 * @param array<string,string>     $tables Constructed canonical table mappings.
-	 * @param string                   $timestamp Timestamp.
-	 * @param array<string,mixed>|null $authority Supplied spool authority fields.
-	 * @return array<string,mixed>
-	 */
-	private function apply_discovery_page_command( array $command, array $tables, string $timestamp, ?array $authority ): array {
+	private function apply_discovery_page_command( array $command, array $tables, string $timestamp ): array {
 		if ( ! $this->begin_transaction() ) {
 			return self::failure( 'transient_failure', 'unavailable' );
 		}
@@ -597,15 +562,6 @@ final class Free_Library_Source_Scan_Store {
 			}
 			if ( ! $this->discovery_page_precondition( $session, $command ) ) {
 				return $this->abort( 'conflict', 'conflict' );
-			}
-			if ( null !== $authority ) {
-				$spool = $this->ready_spool_for_page( $tables, $session, $authority );
-				if ( null === $spool ) {
-					return $this->abort( 'conflict', 'conflict' );
-				}
-				if ( false === $spool ) {
-					return $this->abort( 'transient_failure', 'unavailable' );
-				}
 			}
 			if ( 0 === $command['delta'] && $session['cursor_fingerprint'] === $command['cursor_fingerprint'] ) {
 				return $this->abort( 'invalid_request' );
@@ -972,92 +928,6 @@ final class Free_Library_Source_Scan_Store {
 	}
 
 	/**
-	 * Validate the producer-owned, path-free ready-spool authority document.
-	 *
-	 * @param mixed $authority Supplied spool authority fields.
-	 * @return array<string,mixed>|null
-	 */
-	private static function validate_spool_authority( $authority ): ?array {
-		$keys = array( 'spool_ref', 'revision', 'manifest_fingerprint', 'expected_entry_count', 'expected_byte_count', 'directory_fingerprint', 'directory_identity_fingerprint', 'producer_kind', 'producer_contract_version' );
-		if ( ! is_array( $authority ) || array_keys( $authority ) !== $keys || ! self::valid_spool_ref( $authority['spool_ref'] ?? null ) || ! self::valid_positive_input( $authority['revision'] ?? null ) || ! self::valid_fingerprint( $authority['manifest_fingerprint'] ?? null ) || ! self::valid_input_count( $authority['expected_entry_count'] ?? null ) || ! self::valid_input_count( $authority['expected_byte_count'] ?? null ) || ! self::valid_fingerprint( $authority['directory_fingerprint'] ?? null ) || ! self::valid_fingerprint( $authority['directory_identity_fingerprint'] ?? null ) || 'linux_sqlite_find' !== ( $authority['producer_kind'] ?? null ) || 1 !== ( $authority['producer_contract_version'] ?? null ) ) {
-			return null;
-		}
-		if ( 0 === $authority['expected_entry_count'] ? 0 !== $authority['expected_byte_count'] : $authority['expected_byte_count'] < $authority['expected_entry_count'] ) {
-			return null;
-		}
-		return $authority;
-	}
-
-	/**
-	 * Compare decoded spool-cursor fields with the supplied authority.
-	 *
-	 * @param array<array-key,mixed> $command Command record supplied by the owning operation.
-	 * @param array<array-key,mixed> $authority Supplied spool authority fields.
-	 */
-	private static function cursor_spool_matches_authority( array $command, array $authority ): bool {
-		try {
-			$cursor = json_decode( $command['cursor_state'], true, 32, JSON_THROW_ON_ERROR );
-		} catch ( Throwable $exception ) {
-			return false;
-		}
-		if ( ! is_array( $cursor ) || 3 !== ( $cursor['schema_version'] ?? null ) ) {
-			return false;
-		}
-		foreach ( array( 'spool_ref', 'spool_revision', 'manifest_fingerprint', 'expected_entry_count', 'expected_byte_count' ) as $field ) {
-			if ( $cursor[ $field ] !== $authority[ 'spool_revision' === $field ? 'revision' : $field ] ) {
-				return false;
-			}
-		}
-		return true;
-	}
-
-	/**
-	 * Lock and verify a ready spool after the owning scan session is locked.
-	 * Null means a current but conflicting row; false means read or shape
-	 * uncertainty.  The caller must not write in either case.
-	 *
-	 * @param array<string,string>   $tables Constructed canonical table mappings.
-	 * @param array<array-key,mixed> $session Session record supplied by the owning operation.
-	 * @param array<array-key,mixed> $authority Supplied spool authority fields.
-	 * @return bool|null
-	 */
-	private function ready_spool_for_page( array $tables, array $session, array $authority ): ?bool {
-		$columns = 'id, spool_uuid, scan_id, directory_fingerprint, directory_identity_fingerprint, producer_kind, producer_contract_version, producer_state_fingerprint, manifest_fingerprint, lifecycle_state, revision, entry_quota, byte_quota, expected_entry_count, expected_byte_count, persisted_entry_count, persisted_byte_count, created_by, updated_by, created_at, updated_at, ready_at, terminal_at';
-		$row     = $this->row( "SELECT {$columns} FROM {$tables['spools']} WHERE spool_uuid = %s LIMIT 1 FOR UPDATE", array( substr( $authority['spool_ref'], 9 ) ) );
-		if ( false === $row ) {
-			return false;
-		}
-		if ( null === $row ) {
-			return null;
-		}
-		$keys = array( 'id', 'spool_uuid', 'scan_id', 'directory_fingerprint', 'directory_identity_fingerprint', 'producer_kind', 'producer_contract_version', 'producer_state_fingerprint', 'manifest_fingerprint', 'lifecycle_state', 'revision', 'entry_quota', 'byte_quota', 'expected_entry_count', 'expected_byte_count', 'persisted_entry_count', 'persisted_byte_count', 'created_by', 'updated_by', 'created_at', 'updated_at', 'ready_at', 'terminal_at' );
-		if ( array_keys( $row ) !== $keys ) {
-			return false;
-		}
-		$positive = array();
-		foreach ( array( 'id', 'scan_id', 'revision', 'entry_quota', 'byte_quota', 'created_by', 'updated_by' ) as $field ) {
-			$positive[ $field ] = self::positive_int( $row[ $field ] );
-			if ( null === $positive[ $field ] ) {
-				return false;
-			}
-		}
-		$count = array();
-		foreach ( array( 'expected_entry_count', 'expected_byte_count', 'persisted_entry_count', 'persisted_byte_count' ) as $field ) {
-			$count[ $field ] = null === $row[ $field ] ? null : self::count_int( $row[ $field ] );
-			if ( null === $count[ $field ] ) {
-				return false;
-			}
-		}
-		if ( ! self::valid_uuid( $row['spool_uuid'] ) || ! self::valid_fingerprint( $row['directory_fingerprint'] ) || ! self::valid_fingerprint( $row['directory_identity_fingerprint'] ) || 'linux_sqlite_find' !== $row['producer_kind'] || 1 !== self::positive_int( $row['producer_contract_version'] ) || ! self::valid_fingerprint( $row['producer_state_fingerprint'] ) || ! self::valid_fingerprint( $row['manifest_fingerprint'] ) || 'ready' !== $row['lifecycle_state'] || ! self::valid_timestamp( $row['created_at'] ) || ! self::valid_timestamp( $row['updated_at'] ) || ! self::valid_timestamp( $row['ready_at'] ) || null !== $row['terminal_at'] ) {
-			return false;
-		}
-		if ( $positive['revision'] !== $authority['revision'] || substr( $authority['spool_ref'], 9 ) !== $row['spool_uuid'] || $positive['scan_id'] !== $session['id'] || $row['directory_fingerprint'] !== $authority['directory_fingerprint'] || $row['directory_identity_fingerprint'] !== $authority['directory_identity_fingerprint'] || ! hash_equals( $row['manifest_fingerprint'], $authority['manifest_fingerprint'] ) || $count['expected_entry_count'] !== $authority['expected_entry_count'] || $count['expected_byte_count'] !== $authority['expected_byte_count'] || $count['persisted_entry_count'] !== $count['expected_entry_count'] || $count['persisted_byte_count'] !== $count['expected_byte_count'] || $count['expected_entry_count'] > $positive['entry_quota'] || $count['expected_byte_count'] > $positive['byte_quota'] || $positive['entry_quota'] > self::MAX_COUNT || $positive['byte_quota'] > self::MAX_COUNT || strcmp( $row['created_at'], $row['ready_at'] ) > 0 || strcmp( $row['ready_at'], $row['updated_at'] ) > 0 ) {
-			return null;
-		}
-		return true;
-	}
-
-	/**
 	 * Admit one raw discovery finding and its evidence fingerprint.
 	 *
 	 * @param mixed $finding Finding.
@@ -1159,9 +1029,6 @@ final class Free_Library_Source_Scan_Store {
 		if ( null === $version || ( null !== $expected_version && $version !== $expected_version ) ) {
 			return null;
 		}
-		if ( 3 === $version ) {
-			return self::canonical_ready_spool_cursor( $cursor, $initial_only );
-		}
 		if ( ! self::exact_keys( $cursor, array( 'schema_version', 'ordering', 'frames' ) ) || 'bytewise-v1' !== ( $cursor['ordering'] ?? null ) || ! is_array( $cursor['frames'] ?? null ) || count( $cursor['frames'] ) > 64 || ( $initial_only && 1 !== count( $cursor['frames'] ) ) ) {
 			return null; }
 		foreach ( $cursor['frames'] as $index => $frame ) {
@@ -1185,42 +1052,6 @@ final class Free_Library_Source_Scan_Store {
 	}
 
 	/**
-	 * Admit and encode a ready-spool traversal cursor.
-	 *
-	 * @param array<array-key,mixed> $cursor Raw decoded cursor fields.
-	 * @param bool                   $initial_only Whether only the initial cursor is admitted.
-	 * @return array{payload:string,fingerprint:string,version:int}|null
-	 */
-	private static function canonical_ready_spool_cursor( array $cursor, bool $initial_only ): ?array {
-		$keys = array( 'schema_version', 'ordering', 'directory_locator', 'spool_ref', 'spool_revision', 'manifest_fingerprint', 'expected_entry_count', 'expected_byte_count', 'after_ordinal', 'complete' );
-		if ( ! self::exact_keys( $cursor, $keys ) || 3 !== ( $cursor['schema_version'] ?? null ) || 'bytewise-v1' !== ( $cursor['ordering'] ?? null ) || ( null !== $cursor['directory_locator'] && ! Free_Library_Local_Mount_Allowlist::valid_locator( $cursor['directory_locator'] ) ) || ! is_bool( $cursor['complete'] ?? null ) ) {
-			return null;
-		}
-		$unbound = null === $cursor['spool_ref'] && null === $cursor['spool_revision'] && null === $cursor['manifest_fingerprint'] && null === $cursor['expected_entry_count'] && null === $cursor['expected_byte_count'];
-		if ( $unbound ) {
-			if ( 0 !== $cursor['after_ordinal'] || false !== $cursor['complete'] ) {
-				return null;
-			}
-		} else {
-			$entry_count   = self::count_int( $cursor['expected_entry_count'] );
-			$byte_count    = self::count_int( $cursor['expected_byte_count'] );
-			$after_ordinal = self::count_int( $cursor['after_ordinal'] );
-			if ( ! self::valid_spool_ref( $cursor['spool_ref'] ) || null === self::positive_int( $cursor['spool_revision'] ) || ! self::valid_fingerprint( $cursor['manifest_fingerprint'] ) || null === $entry_count || null === $byte_count || ( 0 === $entry_count ? 0 !== $byte_count : $byte_count < $entry_count ) || null === $after_ordinal || $after_ordinal > $entry_count || ( $after_ordinal === $entry_count ) !== $cursor['complete'] ) {
-				return null;
-			}
-		}
-		if ( $initial_only && ! $unbound ) {
-			return null;
-		}
-		$encoded = Free_Library_Source_Canonical_JSON::encode( $cursor );
-		return 'accepted' === ( $encoded['state'] ?? null ) ? array(
-			'payload'     => $encoded['payload'],
-			'fingerprint' => $encoded['fingerprint'],
-			'version'     => 3,
-		) : null;
-	}
-
-	/**
 	 * Check whether a canonical cursor is the initial cursor for its traversal version.
 	 *
 	 * @param array{payload:string,fingerprint:string,version:int} $cursor Canonical cursor data.
@@ -1230,9 +1061,6 @@ final class Free_Library_Source_Scan_Store {
 		$decoded = self::cursor_from_payload( $cursor['payload'], $cursor['fingerprint'], $cursor['version'] );
 		if ( ! is_array( $decoded ) ) {
 			return false;
-		}
-		if ( 3 === $cursor['version'] ) {
-			return null === $decoded['spool_ref'] && 0 === $decoded['after_ordinal'] && false === $decoded['complete'];
 		}
 		return 1 === count( $decoded['frames'] ) && null === $decoded['frames'][0]['after_name_b64url'];
 	}
@@ -1281,7 +1109,7 @@ final class Free_Library_Source_Scan_Store {
 	 */
 	private static function cursor_completed( $payload, $fingerprint, ?int $expected_version = null ): bool {
 		$cursor = self::cursor_from_payload( $payload, $fingerprint, $expected_version );
-		return is_array( $cursor ) && ( 3 === ( $cursor['schema_version'] ?? null ) ? true === ( $cursor['complete'] ?? null ) : array() === ( $cursor['frames'] ?? null ) ); }
+		return is_array( $cursor ) && array() === ( $cursor['frames'] ?? null ); }
 
 	/**
 	 * Admit the raw verifier report or return the finite readiness refusal.
@@ -1307,7 +1135,6 @@ final class Free_Library_Source_Scan_Store {
 			'objects'  => $this->table_prefix . 'source_objects',
 			'sessions' => $this->table_prefix . 'source_scan_sessions',
 			'entries'  => $this->table_prefix . 'source_scan_entries',
-			'spools'   => $this->table_prefix . 'source_scan_spools',
 		) : null;
 	}
 
@@ -1797,42 +1624,7 @@ final class Free_Library_Source_Scan_Store {
 	 */
 	private function page_precondition( array $session, array $command ): bool {
 		$delta = $command['delta'];
-		return in_array( $session['lifecycle_state'], array( 'prepared', 'active' ), true ) && self::MAX_COUNT > $session['revision'] && $command['cursor_version'] === $session['traversal_contract_version'] && $command['expected_revision'] === $session['revision'] && hash_equals( $session['cursor_fingerprint'], $command['expected_cursor_fingerprint'] ) && self::count_int( $command['expected_counts']['examined_count'] ) === $session['examined_count'] && self::count_int( $command['expected_counts']['observed_count'] ) === $session['observed_count'] && self::count_int( $command['expected_counts']['finding_count'] ) === $session['finding_count'] && self::MAX_COUNT - $delta >= $session['examined_count'] && self::MAX_COUNT - $delta >= $session['observed_count'] && self::MAX_COUNT - $delta >= $session['finding_count'] && self::cursor_transition_matches( $session, $command );
-	}
-
-	/**
-	 * Check the supported ready-spool cursor transition.
-	 *
-	 * @param array<array-key,mixed> $session Session record supplied by the owning operation.
-	 * @param array<array-key,mixed> $command Command record supplied by the owning operation.
-	 */
-	private static function cursor_transition_matches( array $session, array $command ): bool {
-		if ( 3 !== $session['traversal_contract_version'] ) {
-			return true;
-		}
-		$current = self::cursor_from_payload( $session['cursor_state'], $session['cursor_fingerprint'], 3 );
-		$next    = self::cursor_from_payload( $command['cursor_state'], $command['cursor_fingerprint'], 3 );
-		if ( ! is_array( $current ) || ! is_array( $next ) || $current['directory_locator'] !== $next['directory_locator'] || null === $next['spool_ref'] || true === $current['complete'] ) {
-			return false;
-		}
-		$current_unbound = null === $current['spool_ref'];
-		if ( ! $current_unbound ) {
-			foreach ( array( 'spool_ref', 'spool_revision', 'manifest_fingerprint', 'expected_entry_count', 'expected_byte_count' ) as $field ) {
-				if ( $current[ $field ] !== $next[ $field ] ) {
-					return false;
-				}
-			}
-		}
-		$after      = self::count_int( $current['after_ordinal'] );
-		$next_after = self::count_int( $next['after_ordinal'] );
-		$expected   = self::count_int( $next['expected_entry_count'] );
-		if ( null === $after || null === $next_after || null === $expected || $command['delta'] > self::MAX_COUNT - $after || $after + $command['delta'] !== $next_after ) {
-			return false;
-		}
-		if ( 0 === $command['delta'] && ( ! $current_unbound || 0 !== $expected || true !== $next['complete'] ) ) {
-			return false;
-		}
-		return true;
+		return in_array( $session['lifecycle_state'], array( 'prepared', 'active' ), true ) && self::MAX_COUNT > $session['revision'] && $command['cursor_version'] === $session['traversal_contract_version'] && $command['expected_revision'] === $session['revision'] && hash_equals( $session['cursor_fingerprint'], $command['expected_cursor_fingerprint'] ) && self::count_int( $command['expected_counts']['examined_count'] ) === $session['examined_count'] && self::count_int( $command['expected_counts']['observed_count'] ) === $session['observed_count'] && self::count_int( $command['expected_counts']['finding_count'] ) === $session['finding_count'] && self::MAX_COUNT - $delta >= $session['examined_count'] && self::MAX_COUNT - $delta >= $session['observed_count'] && self::MAX_COUNT - $delta >= $session['finding_count'];
 	}
 
 	/**
@@ -2594,15 +2386,7 @@ final class Free_Library_Source_Scan_Store {
 	 * @param mixed $value Raw value to validate.
 	 */
 	private static function valid_traversal_contract( $value ): bool {
-		return is_int( $value ) && in_array( $value, array( 1, 2, 3 ), true ); }
-	/**
-	 * Validate the raw spool ref.
-	 *
-	 * @param mixed $value Raw value to validate.
-	 */
-	private static function valid_spool_ref( $value ): bool {
-		return is_string( $value ) && 1 === preg_match( '/^spool_v1_[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', $value ); }
-	/**
+		return is_int( $value ) && in_array( $value, array( 1, 2 ), true ); }	/**
 	 * Validate the raw finding reason.
 	 *
 	 * @param mixed $value Raw value to validate.
@@ -2660,14 +2444,6 @@ final class Free_Library_Source_Scan_Store {
 	 */
 	private static function valid_nullable_input_count( $value ): bool {
 		return null === $value || ( is_int( $value ) && $value >= 0 && $value <= self::MAX_COUNT ); }
-	/**
-	 * Validate the raw input count.
-	 *
-	 * @param mixed $value Raw value to validate.
-	 */
-	private static function valid_input_count( $value ): bool {
-		return is_int( $value ) && $value >= 0 && $value <= self::MAX_COUNT;
-	}
 	/**
 	 * Validate the raw nullable timestamp.
 	 *

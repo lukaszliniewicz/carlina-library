@@ -1,6 +1,6 @@
 # ADR-0051: Append protected source-retention facts and reviews in schema v10
 
-- **Status:** Accepted
+- **Status:** Accepted; the journal it was made for is removed (ADR-0196), the tables stay
 - **Date:** 2026-08-29
 - **Plan:** P3-06b
 - **Depends on:** ADR-0026, ADR-0027, ADR-0033, ADR-0045, ADR-0048, ADR-0050
