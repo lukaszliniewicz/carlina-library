@@ -1,0 +1,4244 @@
+{
+    "download server plain no-range": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 43",
+            "Accept-Ranges: bytes"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "download server plain first-bytes": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 5",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes 0-4/43"
+        ],
+        "body": "%PDF-",
+        "refused": null,
+        "log": []
+    },
+    "download server plain middle": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 12",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes 9-20/43"
+        ],
+        "body": "\\000\\001\\376\\377 stored ",
+        "refused": null,
+        "log": []
+    },
+    "download server plain open-end": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 30",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes 13-42/43"
+        ],
+        "body": " stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "download server plain whole-range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 43",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes 0-42/43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "download server plain last-bytes": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 7",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes 36-42/43"
+        ],
+        "body": "456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "download server plain several": {
+        "headers": [
+            "Status: 416 Requested Range Not Satisfiable",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes */43",
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "download server plain beyond": {
+        "headers": [
+            "Status: 416 Requested Range Not Satisfiable",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes */43",
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "download server plain malformed": {
+        "headers": [
+            "Status: 416 Requested Range Not Satisfiable",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes */43",
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "download server plain head": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 43",
+            "Accept-Ranges: bytes"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "download server plain head-range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 12",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes 9-20/43"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "download server plain empty": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 0",
+            "Accept-Ranges: none"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "download server plain empty-range": {
+        "headers": [
+            "Status: 416 Requested Range Not Satisfiable",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes */0",
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "download server plain gone": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "file_not_found",
+            "File not found.",
+            {
+                "status": 404
+            }
+        ],
+        "log": []
+    },
+    "download server plain large": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 2500000",
+            "Accept-Ranges: bytes"
+        ],
+        "body": "2500000 bytes, sha256 302696e3a023e85a5ad2129fda886db7538a54363621f75433e58ffcdf1df014",
+        "refused": null,
+        "log": []
+    },
+    "download server plain large-range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 1052001",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes 1048000-2100000/2500000"
+        ],
+        "body": "1052001 bytes, sha256 a1fedbb5ce8e6ec9804947420fa9771ce2ed93740173843abafb681fbeb378e3",
+        "refused": null,
+        "log": []
+    },
+    "download server encrypted no-range": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 43",
+            "Accept-Ranges: none"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "download server encrypted first-bytes": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download server encrypted middle": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download server encrypted open-end": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download server encrypted whole-range": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download server encrypted last-bytes": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download server encrypted several": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download server encrypted beyond": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download server encrypted malformed": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download server encrypted head": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download server encrypted head-range": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download server encrypted empty": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 0",
+            "Accept-Ranges: none"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "download server encrypted empty-range": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download server encrypted gone": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "file_not_found",
+            "File not found.",
+            {
+                "status": 404
+            }
+        ],
+        "log": []
+    },
+    "download server encrypted damaged": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "decryption_error",
+            "OpenSSL decryption failed. The key may have been changed since this file was uploaded.",
+            null
+        ],
+        "log": []
+    },
+    "download server encrypted too-large": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "download_buffer_limit",
+            "This encrypted file is too large to download safely.",
+            {
+                "status": 413,
+                "maximum_bytes": 20
+            }
+        ],
+        "log": []
+    },
+    "download media plain no-range": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 43",
+            "Accept-Ranges: bytes"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "download media plain first-bytes": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 5",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes 0-4/43"
+        ],
+        "body": "%PDF-",
+        "refused": null,
+        "log": []
+    },
+    "download media plain middle": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 12",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes 9-20/43"
+        ],
+        "body": "\\000\\001\\376\\377 stored ",
+        "refused": null,
+        "log": []
+    },
+    "download media plain open-end": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 30",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes 13-42/43"
+        ],
+        "body": " stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "download media plain whole-range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 43",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes 0-42/43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "download media plain last-bytes": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 7",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes 36-42/43"
+        ],
+        "body": "456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "download media plain several": {
+        "headers": [
+            "Status: 416 Requested Range Not Satisfiable",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes */43",
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "download media plain beyond": {
+        "headers": [
+            "Status: 416 Requested Range Not Satisfiable",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes */43",
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "download media plain malformed": {
+        "headers": [
+            "Status: 416 Requested Range Not Satisfiable",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes */43",
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "download media plain head": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 43",
+            "Accept-Ranges: bytes"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "download media plain head-range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 12",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes 9-20/43"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "download media plain empty": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 0",
+            "Accept-Ranges: none"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "download media plain empty-range": {
+        "headers": [
+            "Status: 416 Requested Range Not Satisfiable",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes */0",
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "download media plain gone": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "file_not_found",
+            "File not found.",
+            {
+                "status": 404
+            }
+        ],
+        "log": []
+    },
+    "download media plain large": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 2500000",
+            "Accept-Ranges: bytes"
+        ],
+        "body": "2500000 bytes, sha256 302696e3a023e85a5ad2129fda886db7538a54363621f75433e58ffcdf1df014",
+        "refused": null,
+        "log": []
+    },
+    "download media plain large-range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 1052001",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes 1048000-2100000/2500000"
+        ],
+        "body": "1052001 bytes, sha256 a1fedbb5ce8e6ec9804947420fa9771ce2ed93740173843abafb681fbeb378e3",
+        "refused": null,
+        "log": []
+    },
+    "download media encrypted no-range": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 43",
+            "Accept-Ranges: none"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "download media encrypted first-bytes": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download media encrypted middle": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download media encrypted open-end": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download media encrypted whole-range": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download media encrypted last-bytes": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download media encrypted several": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download media encrypted beyond": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download media encrypted malformed": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download media encrypted head": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download media encrypted head-range": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download media encrypted empty": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 0",
+            "Accept-Ranges: none"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "download media encrypted empty-range": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download media encrypted gone": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "file_not_found",
+            "File not found.",
+            {
+                "status": 404
+            }
+        ],
+        "log": []
+    },
+    "download media encrypted damaged": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "decryption_error",
+            "OpenSSL decryption failed. The key may have been changed since this file was uploaded.",
+            null
+        ],
+        "log": []
+    },
+    "download media encrypted too-large": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "download_buffer_limit",
+            "This encrypted file is too large to download safely.",
+            {
+                "status": 413,
+                "maximum_bytes": 20
+            }
+        ],
+        "log": []
+    },
+    "download drive plain no-range": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 43",
+            "Accept-Ranges: bytes"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "download drive plain first-bytes": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 5",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes 0-4/43"
+        ],
+        "body": "%PDF-",
+        "refused": null,
+        "log": []
+    },
+    "download drive plain middle": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 12",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes 9-20/43"
+        ],
+        "body": "\\000\\001\\376\\377 stored ",
+        "refused": null,
+        "log": []
+    },
+    "download drive plain open-end": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 30",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes 13-42/43"
+        ],
+        "body": " stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "download drive plain whole-range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 43",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes 0-42/43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "download drive plain last-bytes": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 7",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes 36-42/43"
+        ],
+        "body": "456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "download drive plain several": {
+        "headers": [
+            "Status: 416 Requested Range Not Satisfiable",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes */43",
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "download drive plain beyond": {
+        "headers": [
+            "Status: 416 Requested Range Not Satisfiable",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes */43",
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "download drive plain malformed": {
+        "headers": [
+            "Status: 416 Requested Range Not Satisfiable",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes */43",
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "download drive plain head": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 43",
+            "Accept-Ranges: bytes"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "download drive plain head-range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 12",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes 9-20/43"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "download drive plain empty": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_size_unavailable",
+            "Google Drive did not return a file size.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "download drive plain empty-range": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_size_unavailable",
+            "Google Drive did not return a file size.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "download drive plain gone": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "get_details_failed",
+            "Drive did not answer.",
+            null
+        ],
+        "log": []
+    },
+    "download drive plain large": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 2500000",
+            "Accept-Ranges: bytes"
+        ],
+        "body": "2500000 bytes, sha256 302696e3a023e85a5ad2129fda886db7538a54363621f75433e58ffcdf1df014",
+        "refused": null,
+        "log": []
+    },
+    "download drive plain large-range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 1052001",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes 1048000-2100000/2500000"
+        ],
+        "body": "1052001 bytes, sha256 a1fedbb5ce8e6ec9804947420fa9771ce2ed93740173843abafb681fbeb378e3",
+        "refused": null,
+        "log": []
+    },
+    "download drive encrypted no-range": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 43",
+            "Accept-Ranges: none"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "download drive encrypted first-bytes": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download drive encrypted middle": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download drive encrypted open-end": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download drive encrypted whole-range": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download drive encrypted last-bytes": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download drive encrypted several": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download drive encrypted beyond": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download drive encrypted malformed": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download drive encrypted head": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download drive encrypted head-range": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download drive encrypted empty": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 0",
+            "Accept-Ranges: none"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "download drive encrypted empty-range": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "encrypted_range_unsupported",
+            "Encrypted files cannot be streamed by byte range.",
+            {
+                "status": 415
+            }
+        ],
+        "log": []
+    },
+    "download drive encrypted gone": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "get_details_failed",
+            "Drive did not answer.",
+            null
+        ],
+        "log": []
+    },
+    "download drive encrypted damaged": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "decryption_error",
+            "OpenSSL decryption failed. The key may have been changed since this file was uploaded.",
+            null
+        ],
+        "log": []
+    },
+    "download drive encrypted too-large": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "download_buffer_limit",
+            "This encrypted file is too large to download safely.",
+            {
+                "status": 413,
+                "maximum_bytes": 20
+            }
+        ],
+        "log": []
+    },
+    "download media plain unreadable": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "file_not_found",
+            "File not found.",
+            {
+                "status": 404
+            }
+        ],
+        "log": []
+    },
+    "download media encrypted unreadable": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "file_not_found",
+            "File not found.",
+            {
+                "status": 404
+            }
+        ],
+        "log": []
+    },
+    "download drive plain not-connected": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_not_configured",
+            "Google Drive API is not configured.",
+            {
+                "status": 500
+            }
+        ],
+        "log": []
+    },
+    "download drive plain details-error": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "get_details_failed",
+            "Drive did not answer.",
+            null
+        ],
+        "log": []
+    },
+    "download drive plain no-size": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_size_unavailable",
+            "Google Drive did not return a file size.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "download drive plain stream-error": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_failed",
+            "Google Drive stream failed with HTTP 500.",
+            null
+        ],
+        "log": []
+    },
+    "download drive plain not-a-stream": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_invalid",
+            "Google Drive returned an invalid streaming response.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "download drive plain status": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_status_mismatch",
+            "Google Drive returned an unexpected response status.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "download drive plain length": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_length_mismatch",
+            "Google Drive returned an unexpected content length.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "download drive plain no-length": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 43",
+            "Accept-Ranges: bytes"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "download drive plain longer-file": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_length_mismatch",
+            "Google Drive returned an unexpected content length.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "download drive plain range-on-whole": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 43",
+            "Accept-Ranges: bytes"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "download drive plain half": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 43",
+            "Accept-Ranges: bytes"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored ",
+        "refused": null,
+        "log": [
+            "Free Library: Google Drive stream ended before the advertised content length."
+        ]
+    },
+    "download drive plain stall": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 43",
+            "Accept-Ranges: bytes"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored ",
+        "refused": null,
+        "log": [
+            "Free Library: Google Drive stream ended before the advertised content length."
+        ]
+    },
+    "download drive plain throws": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 43",
+            "Accept-Ranges: bytes"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored ",
+        "refused": null,
+        "log": []
+    },
+    "download drive encrypted not-connected": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_not_configured",
+            "Google Drive API is not configured.",
+            {
+                "status": 500
+            }
+        ],
+        "log": []
+    },
+    "download drive encrypted details-error": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "get_details_failed",
+            "Drive did not answer.",
+            null
+        ],
+        "log": []
+    },
+    "download drive encrypted no-size": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_size_unavailable",
+            "Google Drive did not return a file size.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "download drive encrypted stream-error": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_failed",
+            "Google Drive stream failed with HTTP 500.",
+            null
+        ],
+        "log": []
+    },
+    "download drive encrypted not-a-stream": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_invalid",
+            "Google Drive returned an invalid streaming response.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "download drive encrypted status": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_status_mismatch",
+            "Google Drive returned an unexpected response status.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "download drive encrypted length": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_length_mismatch",
+            "Google Drive returned an unexpected content length.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "download drive encrypted no-length": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_length_mismatch",
+            "Google Drive returned an unexpected content length.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "download drive encrypted longer-file": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_length_mismatch",
+            "Google Drive returned an unexpected content length.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "download drive encrypted range-on-whole": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 43",
+            "Accept-Ranges: none"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "download drive encrypted half": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_length_mismatch",
+            "Google Drive returned an unexpected content length.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "download drive encrypted stall": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_invalid",
+            "Google Drive returned an invalid streaming response.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "download drive encrypted throws": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_invalid",
+            "Google Drive returned an invalid streaming response.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "download drive plain status of a range": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_status_mismatch",
+            "Google Drive returned an unexpected response status.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "download drive plain length of a range": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_length_mismatch",
+            "Google Drive returned an unexpected content length.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "download drive plain no-length of a range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 12",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes 9-20/43"
+        ],
+        "body": "\\000\\001\\376\\377 stored ",
+        "refused": null,
+        "log": []
+    },
+    "download drive plain content-range of a range": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_content_range_mismatch",
+            "Google Drive returned an unexpected byte range.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "download drive plain no-content-range of a range": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_content_range_mismatch",
+            "Google Drive returned an unexpected byte range.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "download drive plain stream-error of a range": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_failed",
+            "Google Drive stream failed with HTTP 500.",
+            null
+        ],
+        "log": []
+    },
+    "download drive plain half of a range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 12",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes 9-20/43"
+        ],
+        "body": "\\000\\001\\376\\377 s",
+        "refused": null,
+        "log": [
+            "Free Library: Google Drive stream ended before the advertised content length."
+        ]
+    },
+    "download drive plain stall of a range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 12",
+            "Accept-Ranges: bytes",
+            "Content-Range: bytes 9-20/43"
+        ],
+        "body": "\\000\\001\\376\\377 s",
+        "refused": null,
+        "log": [
+            "Free Library: Google Drive stream ended before the advertised content length."
+        ]
+    },
+    "download drive plain longer-file of a range": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_content_range_mismatch",
+            "Google Drive returned an unexpected byte range.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "download drive plain says application/epub+zip": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/epub+zip",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 43",
+            "Accept-Ranges: bytes"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "download drive plain says text/html": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 43",
+            "Accept-Ranges: bytes"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "download drive encrypted over the limit by one read": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_length_mismatch",
+            "Google Drive returned an unexpected content length.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader server plain no-range": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader server plain first-bytes": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 5",
+            "Content-Range: bytes 0-4/43"
+        ],
+        "body": "%PDF-",
+        "refused": null,
+        "log": []
+    },
+    "reader server plain middle": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 12",
+            "Content-Range: bytes 9-20/43"
+        ],
+        "body": "\\000\\001\\376\\377 stored ",
+        "refused": null,
+        "log": []
+    },
+    "reader server plain open-end": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 30",
+            "Content-Range: bytes 13-42/43"
+        ],
+        "body": " stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader server plain whole-range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43",
+            "Content-Range: bytes 0-42/43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader server plain last-bytes": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 7",
+            "Content-Range: bytes 36-42/43"
+        ],
+        "body": "456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader server plain several": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader server plain beyond": {
+        "headers": [
+            "Status: 416 Requested Range Not Satisfiable",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 0",
+            "Content-Range: bytes */43"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader server plain malformed": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader server plain head": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader server plain head-range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 12",
+            "Content-Range: bytes 9-20/43"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader server plain empty": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 0"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader server plain empty-range": {
+        "headers": [
+            "Status: 416 Requested Range Not Satisfiable",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 0",
+            "Content-Range: bytes */0"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader server plain gone": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "file_not_found",
+            "File not found.",
+            {
+                "status": 404
+            }
+        ],
+        "log": []
+    },
+    "reader server plain large": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 2500000"
+        ],
+        "body": "2500000 bytes, sha256 302696e3a023e85a5ad2129fda886db7538a54363621f75433e58ffcdf1df014",
+        "refused": null,
+        "log": []
+    },
+    "reader server plain large-range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 1052001",
+            "Content-Range: bytes 1048000-2100000/2500000"
+        ],
+        "body": "1052001 bytes, sha256 a1fedbb5ce8e6ec9804947420fa9771ce2ed93740173843abafb681fbeb378e3",
+        "refused": null,
+        "log": []
+    },
+    "reader server encrypted no-range": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader server encrypted first-bytes": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 5",
+            "Content-Range: bytes 0-4/43"
+        ],
+        "body": "%PDF-",
+        "refused": null,
+        "log": []
+    },
+    "reader server encrypted middle": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 12",
+            "Content-Range: bytes 9-20/43"
+        ],
+        "body": "\\000\\001\\376\\377 stored ",
+        "refused": null,
+        "log": []
+    },
+    "reader server encrypted open-end": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 30",
+            "Content-Range: bytes 13-42/43"
+        ],
+        "body": " stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader server encrypted whole-range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43",
+            "Content-Range: bytes 0-42/43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader server encrypted last-bytes": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 7",
+            "Content-Range: bytes 36-42/43"
+        ],
+        "body": "456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader server encrypted several": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader server encrypted beyond": {
+        "headers": [
+            "Status: 416 Requested Range Not Satisfiable",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 0",
+            "Content-Range: bytes */43"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader server encrypted malformed": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader server encrypted head": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader server encrypted head-range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 12",
+            "Content-Range: bytes 9-20/43"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader server encrypted empty": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 0"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader server encrypted empty-range": {
+        "headers": [
+            "Status: 416 Requested Range Not Satisfiable",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 0",
+            "Content-Range: bytes */0"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader server encrypted gone": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "file_not_found",
+            "File not found.",
+            {
+                "status": 404
+            }
+        ],
+        "log": []
+    },
+    "reader server encrypted damaged": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "decryption_error",
+            "OpenSSL decryption failed. The key may have been changed since this file was uploaded.",
+            null
+        ],
+        "log": []
+    },
+    "reader server encrypted too-large": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "reader_buffer_limit",
+            "This protected file is too large for the in-app reader.",
+            {
+                "status": 413,
+                "maximum_bytes": 20
+            }
+        ],
+        "log": []
+    },
+    "reader media plain no-range": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader media plain first-bytes": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 5",
+            "Content-Range: bytes 0-4/43"
+        ],
+        "body": "%PDF-",
+        "refused": null,
+        "log": []
+    },
+    "reader media plain middle": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 12",
+            "Content-Range: bytes 9-20/43"
+        ],
+        "body": "\\000\\001\\376\\377 stored ",
+        "refused": null,
+        "log": []
+    },
+    "reader media plain open-end": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 30",
+            "Content-Range: bytes 13-42/43"
+        ],
+        "body": " stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader media plain whole-range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43",
+            "Content-Range: bytes 0-42/43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader media plain last-bytes": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 7",
+            "Content-Range: bytes 36-42/43"
+        ],
+        "body": "456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader media plain several": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader media plain beyond": {
+        "headers": [
+            "Status: 416 Requested Range Not Satisfiable",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 0",
+            "Content-Range: bytes */43"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader media plain malformed": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader media plain head": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader media plain head-range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 12",
+            "Content-Range: bytes 9-20/43"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader media plain empty": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 0"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader media plain empty-range": {
+        "headers": [
+            "Status: 416 Requested Range Not Satisfiable",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 0",
+            "Content-Range: bytes */0"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader media plain gone": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "file_not_found",
+            "File not found.",
+            {
+                "status": 404
+            }
+        ],
+        "log": []
+    },
+    "reader media plain large": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 2500000"
+        ],
+        "body": "2500000 bytes, sha256 302696e3a023e85a5ad2129fda886db7538a54363621f75433e58ffcdf1df014",
+        "refused": null,
+        "log": []
+    },
+    "reader media plain large-range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 1052001",
+            "Content-Range: bytes 1048000-2100000/2500000"
+        ],
+        "body": "1052001 bytes, sha256 a1fedbb5ce8e6ec9804947420fa9771ce2ed93740173843abafb681fbeb378e3",
+        "refused": null,
+        "log": []
+    },
+    "reader media encrypted no-range": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader media encrypted first-bytes": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 5",
+            "Content-Range: bytes 0-4/43"
+        ],
+        "body": "%PDF-",
+        "refused": null,
+        "log": []
+    },
+    "reader media encrypted middle": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 12",
+            "Content-Range: bytes 9-20/43"
+        ],
+        "body": "\\000\\001\\376\\377 stored ",
+        "refused": null,
+        "log": []
+    },
+    "reader media encrypted open-end": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 30",
+            "Content-Range: bytes 13-42/43"
+        ],
+        "body": " stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader media encrypted whole-range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43",
+            "Content-Range: bytes 0-42/43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader media encrypted last-bytes": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 7",
+            "Content-Range: bytes 36-42/43"
+        ],
+        "body": "456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader media encrypted several": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader media encrypted beyond": {
+        "headers": [
+            "Status: 416 Requested Range Not Satisfiable",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 0",
+            "Content-Range: bytes */43"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader media encrypted malformed": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader media encrypted head": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader media encrypted head-range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 12",
+            "Content-Range: bytes 9-20/43"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader media encrypted empty": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 0"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader media encrypted empty-range": {
+        "headers": [
+            "Status: 416 Requested Range Not Satisfiable",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 0",
+            "Content-Range: bytes */0"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader media encrypted gone": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "file_not_found",
+            "File not found.",
+            {
+                "status": 404
+            }
+        ],
+        "log": []
+    },
+    "reader media encrypted damaged": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "decryption_error",
+            "OpenSSL decryption failed. The key may have been changed since this file was uploaded.",
+            null
+        ],
+        "log": []
+    },
+    "reader media encrypted too-large": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "reader_buffer_limit",
+            "This protected file is too large for the in-app reader.",
+            {
+                "status": 413,
+                "maximum_bytes": 20
+            }
+        ],
+        "log": []
+    },
+    "reader drive plain no-range": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader drive plain first-bytes": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 5",
+            "Content-Range: bytes 0-4/43"
+        ],
+        "body": "%PDF-",
+        "refused": null,
+        "log": []
+    },
+    "reader drive plain middle": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 12",
+            "Content-Range: bytes 9-20/43"
+        ],
+        "body": "\\000\\001\\376\\377 stored ",
+        "refused": null,
+        "log": []
+    },
+    "reader drive plain open-end": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 30",
+            "Content-Range: bytes 13-42/43"
+        ],
+        "body": " stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader drive plain whole-range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43",
+            "Content-Range: bytes 0-42/43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader drive plain last-bytes": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 7",
+            "Content-Range: bytes 36-42/43"
+        ],
+        "body": "456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader drive plain several": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader drive plain beyond": {
+        "headers": [
+            "Status: 416 Requested Range Not Satisfiable",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 0",
+            "Content-Range: bytes */43"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader drive plain malformed": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader drive plain head": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader drive plain head-range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 12",
+            "Content-Range: bytes 9-20/43"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader drive plain empty": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_size_unavailable",
+            "Google Drive did not return a file size.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive plain empty-range": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_size_unavailable",
+            "Google Drive did not return a file size.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive plain gone": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "get_details_failed",
+            "Drive did not answer.",
+            null
+        ],
+        "log": []
+    },
+    "reader drive plain large": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 2500000"
+        ],
+        "body": "2500000 bytes, sha256 302696e3a023e85a5ad2129fda886db7538a54363621f75433e58ffcdf1df014",
+        "refused": null,
+        "log": []
+    },
+    "reader drive plain large-range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 1052001",
+            "Content-Range: bytes 1048000-2100000/2500000"
+        ],
+        "body": "1052001 bytes, sha256 a1fedbb5ce8e6ec9804947420fa9771ce2ed93740173843abafb681fbeb378e3",
+        "refused": null,
+        "log": []
+    },
+    "reader drive encrypted no-range": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader drive encrypted first-bytes": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 5",
+            "Content-Range: bytes 0-4/43"
+        ],
+        "body": "%PDF-",
+        "refused": null,
+        "log": []
+    },
+    "reader drive encrypted middle": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 12",
+            "Content-Range: bytes 9-20/43"
+        ],
+        "body": "\\000\\001\\376\\377 stored ",
+        "refused": null,
+        "log": []
+    },
+    "reader drive encrypted open-end": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 30",
+            "Content-Range: bytes 13-42/43"
+        ],
+        "body": " stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader drive encrypted whole-range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43",
+            "Content-Range: bytes 0-42/43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader drive encrypted last-bytes": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 7",
+            "Content-Range: bytes 36-42/43"
+        ],
+        "body": "456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader drive encrypted several": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader drive encrypted beyond": {
+        "headers": [
+            "Status: 416 Requested Range Not Satisfiable",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 0",
+            "Content-Range: bytes */43"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader drive encrypted malformed": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader drive encrypted head": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader drive encrypted head-range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 12",
+            "Content-Range: bytes 9-20/43"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader drive encrypted empty": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 0"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader drive encrypted empty-range": {
+        "headers": [
+            "Status: 416 Requested Range Not Satisfiable",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 0",
+            "Content-Range: bytes */0"
+        ],
+        "body": "",
+        "refused": null,
+        "log": []
+    },
+    "reader drive encrypted gone": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "get_details_failed",
+            "Drive did not answer.",
+            null
+        ],
+        "log": []
+    },
+    "reader drive encrypted damaged": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "decryption_error",
+            "OpenSSL decryption failed. The key may have been changed since this file was uploaded.",
+            null
+        ],
+        "log": []
+    },
+    "reader drive encrypted too-large": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "reader_buffer_limit",
+            "This Google Drive file is too large for the in-app reader.",
+            {
+                "status": 413,
+                "maximum_bytes": 20
+            }
+        ],
+        "log": []
+    },
+    "reader media plain unreadable": {
+        "headers": [
+            "Status: 500 Internal Server Error",
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "wp_die: File is not readable.",
+        "refused": null,
+        "log": []
+    },
+    "reader media encrypted unreadable": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "file_not_readable",
+            "File is not readable.",
+            {
+                "status": 500
+            }
+        ],
+        "log": []
+    },
+    "reader drive plain not-connected": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_not_configured",
+            "Google Drive API is not configured.",
+            {
+                "status": 500
+            }
+        ],
+        "log": []
+    },
+    "reader drive plain details-error": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "get_details_failed",
+            "Drive did not answer.",
+            null
+        ],
+        "log": []
+    },
+    "reader drive plain no-size": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_size_unavailable",
+            "Google Drive did not return a file size.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive plain stream-error": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_failed",
+            "Google Drive stream failed with HTTP 500.",
+            null
+        ],
+        "log": []
+    },
+    "reader drive plain not-a-stream": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_invalid",
+            "Google Drive returned an invalid streaming response.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive plain status": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_status_mismatch",
+            "Google Drive returned an unexpected response status.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive plain length": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_length_mismatch",
+            "Google Drive returned an unexpected content length.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive plain no-length": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_length_mismatch",
+            "Google Drive returned an unexpected content length.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive plain longer-file": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_length_mismatch",
+            "Google Drive returned an unexpected content length.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive plain range-on-whole": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_content_range_mismatch",
+            "Google Drive returned an unexpected byte range.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive plain half": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored ",
+        "refused": null,
+        "log": [
+            "Free Library: Google Drive reader stream ended before the advertised content length."
+        ]
+    },
+    "reader drive plain stall": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored ",
+        "refused": null,
+        "log": [
+            "Free Library: Google Drive reader stream ended before the advertised content length."
+        ]
+    },
+    "reader drive plain throws": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored ",
+        "refused": null,
+        "log": [
+            "Free Library: Google Drive reader stream ended unexpectedly."
+        ]
+    },
+    "reader drive encrypted not-connected": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_not_configured",
+            "Google Drive API is not configured.",
+            {
+                "status": 500
+            }
+        ],
+        "log": []
+    },
+    "reader drive encrypted details-error": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "get_details_failed",
+            "Drive did not answer.",
+            null
+        ],
+        "log": []
+    },
+    "reader drive encrypted no-size": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_size_unavailable",
+            "Google Drive did not return a file size.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive encrypted stream-error": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_failed",
+            "Google Drive stream failed with HTTP 500.",
+            null
+        ],
+        "log": []
+    },
+    "reader drive encrypted not-a-stream": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_invalid",
+            "Google Drive returned an invalid streaming response.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive encrypted status": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_status_mismatch",
+            "Google Drive returned an unexpected response status.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive encrypted length": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_length_mismatch",
+            "Google Drive returned an unexpected content length.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive encrypted no-length": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_length_mismatch",
+            "Google Drive returned an unexpected content length.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive encrypted longer-file": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_length_mismatch",
+            "Google Drive returned an unexpected content length.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive encrypted range-on-whole": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_content_range_mismatch",
+            "Google Drive returned an unexpected byte range.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive encrypted half": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_length_mismatch",
+            "Google Drive returned an unexpected content length.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive encrypted stall": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_length_mismatch",
+            "Google Drive returned an unexpected content length.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive encrypted throws": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_length_mismatch",
+            "Google Drive returned an unexpected content length.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive plain status of a range": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_status_mismatch",
+            "Google Drive returned an unexpected response status.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive plain length of a range": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_length_mismatch",
+            "Google Drive returned an unexpected content length.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive plain no-length of a range": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_length_mismatch",
+            "Google Drive returned an unexpected content length.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive plain content-range of a range": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_content_range_mismatch",
+            "Google Drive returned an unexpected byte range.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive plain no-content-range of a range": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_content_range_mismatch",
+            "Google Drive returned an unexpected byte range.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive plain stream-error of a range": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_failed",
+            "Google Drive stream failed with HTTP 500.",
+            null
+        ],
+        "log": []
+    },
+    "reader drive plain half of a range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 12",
+            "Content-Range: bytes 9-20/43"
+        ],
+        "body": "\\000\\001\\376\\377 s",
+        "refused": null,
+        "log": [
+            "Free Library: Google Drive reader stream ended before the advertised content length."
+        ]
+    },
+    "reader drive plain stall of a range": {
+        "headers": [
+            "Status: 206 Partial Content",
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 12",
+            "Content-Range: bytes 9-20/43"
+        ],
+        "body": "\\000\\001\\376\\377 s",
+        "refused": null,
+        "log": [
+            "Free Library: Google Drive reader stream ended before the advertised content length."
+        ]
+    },
+    "reader drive plain longer-file of a range": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_content_range_mismatch",
+            "Google Drive returned an unexpected byte range.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive plain says application/epub+zip": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader drive plain says text/html": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    },
+    "reader drive encrypted over the limit by one read": {
+        "headers": [
+            "Content-type: text/html; charset=UTF-8"
+        ],
+        "body": "",
+        "refused": [
+            "gdrive_stream_length_mismatch",
+            "Google Drive returned an unexpected content length.",
+            {
+                "status": 502
+            }
+        ],
+        "log": []
+    },
+    "reader drive plain long-chunk": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Content-Type: application/pdf",
+            "Content-Disposition: inline; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "Accept-Ranges: bytes",
+            "Content-Length: 43"
+        ],
+        "body": "",
+        "refused": null,
+        "log": [
+            "Free Library: Google Drive reader stream ended before the advertised content length."
+        ]
+    },
+    "download server encrypted reading-app": {
+        "headers": [
+            "Expires: Wed, 11 Jan 1984 05:00:00 GMT",
+            "Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma: no-cache",
+            "Referrer-Policy: no-referrer",
+            "X-Content-Type-Options: nosniff",
+            "X-Robots-Tag: noindex, nofollow",
+            "Content-Type: application/pdf",
+            "Content-Disposition: attachment; filename=\"A-stored-file.pdf\"; filename*=UTF-8''A-stored-file.pdf",
+            "Content-Length: 43",
+            "Accept-Ranges: none"
+        ],
+        "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored file bytes 0123456789\\n",
+        "refused": null,
+        "log": []
+    }
+}
