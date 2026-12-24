@@ -14,7 +14,6 @@ final class Source_Scan_Store_Fake_WPDB {
 	public $sessions = array();
 	public $objects = array();
 	public $entries = array();
-	public $spools = array();
 	public $write_count = 0;
 	public $transaction_start_count = 0;
 	public $in_transaction = false;
@@ -86,7 +85,7 @@ final class Source_Scan_Store_Fake_WPDB {
 				$this->last_error = 'transaction already active';
 				return false;
 			}
-			$this->snapshot = array( $this->sessions, $this->objects, $this->entries, $this->spools );
+			$this->snapshot = array( $this->sessions, $this->objects, $this->entries );
 			$this->in_transaction = true;
 			$this->source_locked = false;
 			++$this->transaction_start_count;
@@ -108,7 +107,7 @@ final class Source_Scan_Store_Fake_WPDB {
 				return false;
 			}
 			if ( $this->in_transaction && is_array( $this->snapshot ) ) {
-				list( $this->sessions, $this->objects, $this->entries, $this->spools ) = $this->snapshot;
+				list( $this->sessions, $this->objects, $this->entries ) = $this->snapshot;
 			}
 			$this->snapshot = null;
 			$this->in_transaction = false;
@@ -326,14 +325,6 @@ final class Source_Scan_Store_Fake_WPDB {
 			}
 			$session = $this->find_session_by_fingerprint( $args[0] ); if ( null === $session ) { return null; }
 			return $this->session_row( $session );
-		}
-		if ( false !== strpos( $sql, 'FROM wp_free_library_source_scan_spools' ) ) {
-			foreach ( $this->spools as $spool ) {
-				if ( false !== strpos( $sql, 'spool_uuid = %s' ) && $spool['spool_uuid'] === $args[0] ) {
-					return $spool;
-				}
-			}
-			return null;
 		}
 		if ( false !== strpos( $sql, 'SELECT id FROM wp_free_library_catalogue_sources WHERE id = %d' ) ) {
 			$source = $this->sources[ (int) $args[0] ] ?? null;

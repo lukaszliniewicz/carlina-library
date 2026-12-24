@@ -127,10 +127,6 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/interface-free-library-dur
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/interface-free-library-source-configuration-handler.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/interface-free-library-source-secret-key-provider.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/interface-free-library-source-analysis-content-key-provider.php';
-require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/interface-free-library-ordered-spool-producer.php';
-require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-ordered-spool-producer-contract.php';
-require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-private-sqlite-spool-state.php';
-require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-gnu-find-listing-runner.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-canonical-json.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-scalar-contract.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-analysis-evidence-contract.php';
@@ -150,7 +146,6 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-local-mount-configuration-handler.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-webdav-configuration-handler.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-local-mount-allowlist.php';
-require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-local-mount-spool-binding.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-local-mount-source.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-roots-reader.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-local-private-blob-store.php';
@@ -181,11 +176,8 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-local-m
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-local-mount-import-reader.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-import-managed-copy-handler.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-import-managed-copy-reconciler.php';
-require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-scan-spool-store.php';
-require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-linux-sqlite-find-producer.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-scan-session-enumerator.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-local-mount-scan-enumerator.php';
-require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-local-mount-ready-spool-scan-enumerator.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-boundary-storage.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-boundary-migration.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-configuration-store.php';

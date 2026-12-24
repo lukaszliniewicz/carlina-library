@@ -52,8 +52,6 @@ $initial_cursor = array( 'schema_version' => 1, 'ordering' => 'bytewise-v1', 'fr
 $done_cursor = array( 'schema_version' => 1, 'ordering' => 'bytewise-v1', 'frames' => array() );
 $v2_initial_cursor = array( 'schema_version' => 2, 'ordering' => 'bytewise-v1', 'frames' => array( array( 'directory' => null, 'after_name_b64url' => null ) ) );
 $v2_done_cursor = array( 'schema_version' => 2, 'ordering' => 'bytewise-v1', 'frames' => array() );
-$v3_initial_cursor = array( 'schema_version' => 3, 'ordering' => 'bytewise-v1', 'directory_locator' => 'books', 'spool_ref' => null, 'spool_revision' => null, 'manifest_fingerprint' => null, 'expected_entry_count' => null, 'expected_byte_count' => null, 'after_ordinal' => 0, 'complete' => false );
-$v3_bound_cursor = static function ( int $after, int $expected = 2, ?string $manifest = null, ?string $spool_ref = null ): array { return array( 'schema_version' => 3, 'ordering' => 'bytewise-v1', 'directory_locator' => 'books', 'spool_ref' => null === $spool_ref ? 'spool_v1_33333333-3333-4333-8333-333333333333' : $spool_ref, 'spool_revision' => 7, 'manifest_fingerprint' => null === $manifest ? str_repeat( 'f', 64 ) : $manifest, 'expected_entry_count' => $expected, 'expected_byte_count' => 0 === $expected ? 0 : 20, 'after_ordinal' => $after, 'complete' => $after === $expected ); };
 $bad_cursor = array( 'schema_version' => 1, 'ordering' => 'bytewise-v1', 'frames' => array( array( 'directory' => null, 'after_name_b64url' => '=' ) ) );
 $policy = str_repeat( 'a', 64 );
 $scan_ref = 'scan_v1_test_one';
@@ -62,7 +60,7 @@ $observation = static function ( string $locator = 'books/alpha.pdf', ?string $e
 
 $source = file_get_contents( dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-source-scan-store.php' );
 source_scan_store_assert( class_exists( 'Free_Library_Source_Scan_Store' ), 'scan store declaration is available' );
-source_scan_store_assert( is_string( $source ) && false !== strpos( $source, 'function create_session' ) && false !== strpos( $source, 'function inspect_session' ) && false !== strpos( $source, 'function load_cursor' ) && false !== strpos( $source, 'function apply_page' ) && false !== strpos( $source, 'function apply_discovery_page' ) && false !== strpos( $source, 'function apply_ready_spool_discovery_page' ) && false !== strpos( $source, 'function complete_session' ) && false !== strpos( $source, 'function review_status' ), 'ADR-0034 exposes the bounded scan-store operations.' );
+source_scan_store_assert( is_string( $source ) && false !== strpos( $source, 'function create_session' ) && false !== strpos( $source, 'function inspect_session' ) && false !== strpos( $source, 'function load_cursor' ) && false !== strpos( $source, 'function apply_page' ) && false !== strpos( $source, 'function apply_discovery_page' ) && false !== strpos( $source, 'function complete_session' ) && false !== strpos( $source, 'function review_status' ), 'ADR-0034 exposes the bounded scan-store operations.' );
 source_scan_store_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|fopen|scandir|glob)\b/i', $source ), 'scan store remains transport-free and does not enumerate or access providers/filesystems.' );
 source_scan_store_assert( false !== strpos( $source, 'START TRANSACTION' ) && false !== strpos( $source, 'ROLLBACK AND NO CHAIN NO RELEASE' ) && false !== strpos( $source, 'COMMIT AND NO CHAIN NO RELEASE' ) && false !== strpos( $source, 'FOR UPDATE' ), 'page checkpoints retain explicit transaction, rollback, commit, and row-lock proof anchors.' );
 source_scan_store_assert( false !== strpos( $source, 'source_scan_sessions' ) && false !== strpos( $source, 'source_scan_entries' ) && false !== strpos( $source, 'source_objects' ), 'scan store owns only session, membership, and observation persistence.' );
@@ -129,8 +127,6 @@ $finding = static function ( ?string $entry_fingerprint = null, string $reason =
 	return array( 'entry_fingerprint' => $entry_fingerprint, 'evidence_fingerprint' => hash( 'sha256', "free-library/source-scan-finding-evidence/v1\0{$entry_fingerprint}\0{$reason}" ), 'reason_code' => $reason );
 };
 $discovery_page = static function ( string $ref, int $expected_revision, string $expected_cursor, array $counts, array $next_cursor, array $observations, array $findings, int $actor = 7 ): array { return array( 'schema_version' => 1, 'scan_ref' => $ref, 'expected_revision' => $expected_revision, 'expected_cursor_fingerprint' => $expected_cursor, 'expected_counts' => $counts, 'next_cursor' => $next_cursor, 'observations' => $observations, 'findings' => $findings, 'actor' => $actor ); };
-$spool_authority = static function ( string $spool_ref, string $directory_fingerprint, string $directory_identity_fingerprint, int $revision = 7, string $manifest = '' ): array { return array( 'spool_ref' => $spool_ref, 'revision' => $revision, 'manifest_fingerprint' => '' === $manifest ? str_repeat( 'f', 64 ) : $manifest, 'expected_entry_count' => 2, 'expected_byte_count' => 20, 'directory_fingerprint' => $directory_fingerprint, 'directory_identity_fingerprint' => $directory_identity_fingerprint, 'producer_kind' => 'linux_sqlite_find', 'producer_contract_version' => 1 ); };
-$ready_spool_page = static function ( string $ref, int $expected_revision, string $expected_cursor, array $counts, array $next_cursor, array $observations, array $findings, array $authority, int $actor = 7 ): array { return array( 'schema_version' => 1, 'scan_ref' => $ref, 'expected_revision' => $expected_revision, 'expected_cursor_fingerprint' => $expected_cursor, 'expected_counts' => $counts, 'next_cursor' => $next_cursor, 'observations' => $observations, 'findings' => $findings, 'actor' => $actor, 'spool_authority' => $authority ); };
 $mixed_db = new Source_Scan_Store_Fake_WPDB();
 $mixed_db->seed_source( $source_uuid );
 $mixed_store = $make_store( $mixed_db );
@@ -217,112 +213,6 @@ $v1_long_cursor = array( 'schema_version' => 1, 'ordering' => 'bytewise-v1', 'fr
 $v1_long_result = $store->apply_page( $page( $v1_cross_ref, 1, $v1_cross['session']['cursor_fingerprint'], $counts_zero, $v1_long_cursor, array( $observation( 'books/v1-long-name.pdf' ) ) ) );
 source_scan_store_same( 'invalid_request', $v1_long_result['reason_code'], 'v1 cursor retains its 255-byte after-name bound' );
 
-$v3_db = new Source_Scan_Store_Fake_WPDB();
-$v3_db->seed_source( $source_uuid );
-$v3_store = $make_store( $v3_db );
-$v3_ref = 'scan_v1_cursor_contract_v3';
-$v3_request = $create_request( $v3_ref );
-$v3_request['traversal_contract_version'] = 3;
-$v3_request['initial_cursor'] = $v3_initial_cursor;
-$v3_created = $v3_store->create_session( $v3_request );
-source_scan_store_same( 'ok', $v3_created['state'], 'cursor-v3 accepts one exact unbound directory cursor' );
-source_scan_store_same( 3, $v3_created['session']['traversal_contract_version'], 'cursor-v3 session binds its traversal contract' );
-$v3_loaded = $v3_store->load_cursor( array( 'schema_version' => 1, 'scan_ref' => $v3_ref, 'revision' => 1, 'cursor_fingerprint' => $v3_created['session']['cursor_fingerprint'] ) );
-source_scan_store_same( source_scan_store_canonical( $v3_initial_cursor ), source_scan_store_canonical( $v3_loaded['cursor'] ), 'cursor-v3 unbound state round-trips byte-exactly' );
-$v3_bound_initial_request = $v3_request;
-$v3_bound_initial_request['scan_ref'] = 'scan_v1_cursor_v3_bound_initial';
-$v3_bound_initial_request['initial_cursor'] = $v3_bound_cursor( 0 );
-source_scan_store_same( 'invalid_request', $v3_store->create_session( $v3_bound_initial_request )['reason_code'], 'cursor-v3 session creation rejects a pre-generated spool binding' );
-$v3_partial_initial_request = $v3_request;
-$v3_partial_initial_request['scan_ref'] = 'scan_v1_cursor_v3_partial';
-$v3_partial_initial_request['initial_cursor']['spool_ref'] = 'spool_v1_33333333-3333-4333-8333-333333333333';
-source_scan_store_same( 'invalid_request', $v3_store->create_session( $v3_partial_initial_request )['reason_code'], 'cursor-v3 rejects a partially bound spool tuple' );
-
-$v3_impossible_totals = $v3_bound_cursor( 1, 1 );
-$v3_impossible_totals['expected_byte_count'] = 0;
-$v3_impossible_writes = $v3_db->write_count;
-$v3_impossible = $v3_store->apply_discovery_page( $discovery_page( $v3_ref, 1, $v3_created['session']['cursor_fingerprint'], $counts_zero, $v3_impossible_totals, array( $observation( 'books/v3-impossible.pdf' ) ), array() ) );
-source_scan_store_same( 'invalid_request', $v3_impossible['reason_code'], 'cursor-v3 rejects impossible nonempty spool byte totals' );
-source_scan_store_same( $v3_impossible_writes, $v3_db->write_count, 'cursor-v3 impossible totals write nothing' );
-$v3_first_cursor = $v3_bound_cursor( 1 );
-$v3_first = $v3_store->apply_discovery_page( $discovery_page( $v3_ref, 1, $v3_created['session']['cursor_fingerprint'], $counts_zero, $v3_first_cursor, array( $observation( 'books/v3-first.pdf' ) ), array() ) );
-source_scan_store_same( 'ok', $v3_first['state'], 'cursor-v3 first mixed page atomically binds the ready spool tuple' );
-$v3_loaded_bound = $v3_store->load_cursor( array( 'schema_version' => 1, 'scan_ref' => $v3_ref, 'revision' => 2, 'cursor_fingerprint' => $v3_first['session']['cursor_fingerprint'] ) );
-source_scan_store_same( source_scan_store_canonical( $v3_first_cursor ), source_scan_store_canonical( $v3_loaded_bound['cursor'] ), 'cursor-v3 bound tuple is the exact persisted page cursor' );
-$v3_drift_cursor = $v3_bound_cursor( 2, 2, str_repeat( 'e', 64 ) );
-$v3_writes_before_drift = $v3_db->write_count;
-$v3_drift = $v3_store->apply_discovery_page( $discovery_page( $v3_ref, 2, $v3_first['session']['cursor_fingerprint'], array( 'examined_count' => 1, 'observed_count' => 1, 'finding_count' => 0 ), $v3_drift_cursor, array( $observation( 'books/v3-drift.pdf' ) ), array() ) );
-source_scan_store_same( 'conflict', $v3_drift['reason_code'], 'cursor-v3 rejects manifest drift after its first binding' );
-source_scan_store_same( $v3_writes_before_drift, $v3_db->write_count, 'cursor-v3 immutable-tuple drift writes nothing' );
-$v3_final_cursor = $v3_bound_cursor( 2 );
-$v3_final = $v3_store->apply_discovery_page( $discovery_page( $v3_ref, 2, $v3_first['session']['cursor_fingerprint'], array( 'examined_count' => 1, 'observed_count' => 1, 'finding_count' => 0 ), $v3_final_cursor, array( $observation( 'books/v3-second.pdf' ) ), array() ) );
-source_scan_store_same( 'ok', $v3_final['state'], 'cursor-v3 advances by exactly the mixed-page entry count' );
-$v3_completed = $v3_store->complete_session( array( 'schema_version' => 1, 'scan_ref' => $v3_ref, 'expected_revision' => 3, 'expected_cursor_fingerprint' => $v3_final['session']['cursor_fingerprint'], 'actor' => 7 ) );
-source_scan_store_same( 'ok', $v3_completed['state'], 'cursor-v3 complete flag authorizes the separate session completion command' );
-
-$v3_zero_ref = 'scan_v1_cursor_v3_zero';
-$v3_zero_request = $v3_request;
-$v3_zero_request['scan_ref'] = $v3_zero_ref;
-$v3_zero_created = $v3_store->create_session( $v3_zero_request );
-$v3_zero_cursor = $v3_bound_cursor( 0, 0 );
-$v3_zero_page = $discovery_page( $v3_zero_ref, 1, $v3_zero_created['session']['cursor_fingerprint'], $counts_zero, $v3_zero_cursor, array(), array() );
-$v3_zero = $v3_store->apply_discovery_page( $v3_zero_page );
-source_scan_store_same( 'ok', $v3_zero['state'], 'an empty ready spool binds and completes through one zero-delta cursor transaction' );
-$v3_zero_writes = $v3_db->write_count;
-$v3_zero_replay = $v3_store->apply_discovery_page( $v3_zero_page );
-source_scan_store_same( 'ok', $v3_zero_replay['state'], 'the exact zero-entry binding page retains store replay proof' );
-source_scan_store_same( $v3_zero_writes, $v3_db->write_count, 'zero-entry binding replay does not write twice' );
-$v3_zero_completed = $v3_store->complete_session( array( 'schema_version' => 1, 'scan_ref' => $v3_zero_ref, 'expected_revision' => 2, 'expected_cursor_fingerprint' => $v3_zero['session']['cursor_fingerprint'], 'actor' => 7 ) );
-source_scan_store_same( 'ok', $v3_zero_completed['state'], 'the zero-entry binding session completes and releases its source' );
-$v3_unbound_next_ref = 'scan_v1_cursor_v3_unbound_next';
-$v3_unbound_next_request = $v3_request;
-$v3_unbound_next_request['scan_ref'] = $v3_unbound_next_ref;
-$v3_unbound_next_created = $v3_store->create_session( $v3_unbound_next_request );
-$v3_unbound_next = $v3_store->apply_discovery_page( $discovery_page( $v3_unbound_next_ref, 1, $v3_unbound_next_created['session']['cursor_fingerprint'], $counts_zero, $v3_initial_cursor, array( $observation( 'books/v3-unbound.pdf' ) ), array() ) );
-source_scan_store_same( 'conflict', $v3_unbound_next['reason_code'], 'cursor-v3 cannot persist observations without first binding a ready spool' );
-
-$v3_authority_ref = 'scan_v1_cursor_v3_ready_authority';
-$v3_authority_request = $v3_request;
-$v3_authority_request['scan_ref'] = $v3_authority_ref;
-$v3_authority_created = $v3_store->create_session( $v3_authority_request );
-$v3_authority_spool_ref = 'spool_v1_33333333-3333-4333-8333-333333333333';
-$v3_authority_manifest = str_repeat( 'f', 64 );
-$v3_authority_directory = hash( 'sha256', 'authority-directory' );
-$v3_authority_identity = hash( 'sha256', 'authority-identity' );
-$v3_authority_scan_id = null;
-foreach ( $v3_db->sessions as $session_id => $session_row ) {
-	if ( $session_row['scan_ref'] === $v3_authority_ref ) {
-		$v3_authority_scan_id = (int) $session_id;
-		break;
-	}
-}
-source_scan_store_assert( null !== $v3_authority_scan_id, 'ready-spool authority session is persisted' );
-$v3_db->spools[1] = array( 'id' => 1, 'spool_uuid' => substr( $v3_authority_spool_ref, 9 ), 'scan_id' => $v3_authority_scan_id, 'directory_fingerprint' => $v3_authority_directory, 'directory_identity_fingerprint' => $v3_authority_identity, 'producer_kind' => 'linux_sqlite_find', 'producer_contract_version' => 1, 'producer_state_fingerprint' => str_repeat( 'a', 64 ), 'manifest_fingerprint' => $v3_authority_manifest, 'lifecycle_state' => 'ready', 'revision' => 7, 'entry_quota' => 10, 'byte_quota' => 100, 'expected_entry_count' => 2, 'expected_byte_count' => 20, 'persisted_entry_count' => 2, 'persisted_byte_count' => 20, 'created_by' => 7, 'updated_by' => 7, 'created_at' => $timestamp, 'updated_at' => $timestamp, 'ready_at' => $timestamp, 'terminal_at' => null );
-$v3_authority_cursor = $v3_bound_cursor( 1, 2, $v3_authority_manifest, $v3_authority_spool_ref );
-$v3_authority = $spool_authority( $v3_authority_spool_ref, $v3_authority_directory, $v3_authority_identity, 7, $v3_authority_manifest );
-$v3_authority_page = $ready_spool_page( $v3_authority_ref, 1, $v3_authority_created['session']['cursor_fingerprint'], $counts_zero, $v3_authority_cursor, array( $observation( 'books/authority.pdf' ) ), array(), $v3_authority );
-$v3_authority_applied = $v3_store->apply_ready_spool_discovery_page( $v3_authority_page );
-source_scan_store_same( 'ok', $v3_authority_applied['state'], 'ready-spool authority page is atomic and accepted' );
-source_scan_store_same( 1, $v3_authority_applied['session']['counts']['observed_count'], 'ready-spool authority page persists its observation' );
-$v3_authority_writes = $v3_db->write_count;
-$v3_db->spools[1]['lifecycle_state'] = 'purged';
-$v3_authority_replay = $v3_store->apply_ready_spool_discovery_page( $v3_authority_page );
-source_scan_store_same( 'ok', $v3_authority_replay['state'], 'committed ready-spool page replays after spool purge' );
-source_scan_store_same( $v3_authority_writes, $v3_db->write_count, 'ready-spool replay after purge does not write' );
-$v3_db->spools[1]['lifecycle_state'] = 'ready';
-$v3_authority_next_cursor = $v3_bound_cursor( 2, 2, $v3_authority_manifest, $v3_authority_spool_ref );
-$v3_authority_next = $ready_spool_page( $v3_authority_ref, 2, $v3_authority_applied['session']['cursor_fingerprint'], array( 'examined_count' => 1, 'observed_count' => 1, 'finding_count' => 0 ), $v3_authority_next_cursor, array( $observation( 'books/authority-second.pdf' ) ), array(), $v3_authority );
-$v3_authority_drift_fields = array( 'revision', 'manifest_fingerprint', 'expected_entry_count', 'directory_fingerprint', 'directory_identity_fingerprint', 'producer_kind', 'producer_contract_version', 'scan_id' );
-$v3_authority_before_drift = $v3_db->write_count;
-foreach ( $v3_authority_drift_fields as $field ) {
-	$before = $v3_db->spools[1][ $field ];
-	$v3_db->spools[1][ $field ] = 'producer_kind' === $field ? 'other' : ( 'scan_id' === $field ? 99 : ( 'producer_contract_version' === $field ? 2 : ( is_int( $before ) ? $before + 1 : str_repeat( 'e', 64 ) ) ) );
-	$v3_authority_drift_result = $v3_store->apply_ready_spool_discovery_page( $v3_authority_next );
-	source_scan_store_assert( in_array( $v3_authority_drift_result['reason_code'], array( 'conflict', 'transient_failure' ), true ), 'ready-spool authority drift is rejected (' . $field . ')' );
-	source_scan_store_same( $v3_authority_before_drift, $v3_db->write_count, 'ready-spool authority drift writes nothing (' . $field . ')' );
-	$v3_db->spools[1][ $field ] = $before;
-}
-
 $rollback_mixed_ref = 'scan_v1_mixed_rollback';
 $rollback_mixed_created = $mixed_store->create_session( $create_request( $rollback_mixed_ref ) );
 $rollback_mixed_before = array( count( $mixed_db->objects ), count( $mixed_db->entries ) );
@@ -383,7 +273,7 @@ source_scan_store_same( 'completed', $completed['session']['lifecycle_state'], '
 $review = $store->review_status( array( 'schema_version' => 1, 'scan_ref' => $scan_ref ) );
 source_scan_store_same( 'current', $review['review_status'], 'completed current session reviews as current' );
 
-$review_state_before  = array( $db->sources, $db->sessions, $db->objects, $db->entries, $db->spools );
+$review_state_before  = array( $db->sources, $db->sessions, $db->objects, $db->entries );
 $review_writes_before = $db->write_count;
 $review_starts_before = $db->transaction_start_count;
 foreach ( array( null, false, 0, 'malformed', new stdClass(), array() ) as $review_member ) {
@@ -396,7 +286,7 @@ foreach ( array( null, false, 0, 'malformed', new stdClass(), array() ) as $revi
 			)
 		);
 		source_scan_store_same( 'invalid', $malformed_review['review_status'], 'malformed membership rows return the existing finite invalid review' );
-		source_scan_store_same( $review_state_before, array( $db->sources, $db->sessions, $db->objects, $db->entries, $db->spools ), 'malformed membership review preserves persisted source, session and observation state' );
+		source_scan_store_same( $review_state_before, array( $db->sources, $db->sessions, $db->objects, $db->entries ), 'malformed membership review preserves persisted source, session and observation state' );
 		source_scan_store_same( $review_writes_before, $db->write_count, 'malformed membership review writes nothing' );
 		source_scan_store_same( $review_starts_before, $db->transaction_start_count, 'malformed membership review starts no transaction' );
 		source_scan_store_same( false, $db->in_transaction, 'malformed membership review retains the idle caller session' );

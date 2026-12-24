@@ -138,12 +138,7 @@ php_tests=(
   tests/installation-context-contract.test.php
   tests/installation-lifecycle-contract.test.php
   tests/source-boundary-contract.test.php
-  tests/ordered-spool-producer-contract.test.php
-  tests/private-sqlite-spool-state.test.php
-  tests/gnu-find-listing-runner.test.php
-  tests/linux-sqlite-find-producer.test.php
   tests/local-mount-configuration-allowlist.test.php
-  tests/local-mount-ready-spool-scan-enumerator.test.php
   tests/local-mount-scan-enumerator.test.php
   tests/local-mount-source.test.php
   tests/source-roots-reader.test.php
@@ -221,7 +216,6 @@ php_tests=(
   tests/source-import-application-journal.test.php
   tests/source-import-managed-copy-handler.test.php
   tests/source-import-managed-copy-reconciler.test.php
-  tests/source-scan-spool-store.test.php
   tests/source-boundary-migration-regression.php
   tests/source-configuration-store.test.php
   tests/source-secret-boundary-regression.php

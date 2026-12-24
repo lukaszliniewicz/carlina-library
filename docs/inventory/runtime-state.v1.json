@@ -7419,7 +7419,6 @@
         "free-library/includes/core/class-free-library-source-link-store.php",
         "free-library/includes/core/trait-free-library-source-store.php",
         "free-library/includes/core/class-free-library-source-scan-analysis-store.php",
-        "free-library/includes/core/class-free-library-source-scan-spool-store.php",
         "free-library/includes/core/class-free-library-source-import-review-journal.php",
         "free-library/includes/core/class-free-library-source-import-application-journal.php"
       ]
@@ -11941,10 +11940,6 @@
         {
           "path": "free-library/includes/core/interface-free-library-durable-job-handler.php",
           "anchor": "Free_Library_Durable_Job_Handler"
-        },
-        {
-          "path": "free-library/includes/core/interface-free-library-ordered-spool-producer.php",
-          "anchor": "Free_Library_Ordered_Spool_Producer"
         }
       ],
       "persistence": {
@@ -12352,30 +12347,9 @@
             "directory_visit_limit": 32,
             "cursor_frame_limit": 64,
             "output": "transport_free_observations_and_non_reversible_findings",
-            "large_flat_directory_support": "separate_require_only_ready_spool_cursor_v3_consumer",
             "policy_evaluation": false,
             "base_folder": "optional_initial_cursor_frame_and_policy_fingerprint",
             "nextcloud_marker_policy": "listing_checked_before_emission_one_nextcloud_data_directory_finding"
-          },
-          "spool_binding": {
-            "path": "free-library/includes/core/class-free-library-local-mount-spool-binding.php",
-            "anchor": "Free_Library_Local_Mount_Spool_Binding",
-            "posture": "pure_path_free_directory_and_identity_fingerprint_derivation",
-            "filesystem_access": false,
-            "runtime_instantiation": "none"
-          },
-          "ready_spool_enumerator": {
-            "path": "free-library/includes/core/class-free-library-local-mount-ready-spool-scan-enumerator.php",
-            "anchor": "Free_Library_Local_Mount_Ready_Spool_Scan_Enumerator",
-            "traversal": "single_directory_ready_spool_cursor_v3",
-            "producer": "linux_sqlite_find_v1_only",
-            "page_entries": "1_to_100",
-            "classification": "php_stat_only_observations_and_non_reversible_findings",
-            "checkpoint": "atomic_scan_source_and_exact_ready_spool_authority",
-            "ambiguous_replay": "protected_expected_cursor_and_counts_then_store_exact_entry_set_proof",
-            "spool_mutation": false,
-            "runtime_instantiation": "none",
-            "transport_writers": []
           },
           "discovery_handler": {
             "path": "free-library/includes/core/class-free-library-source-discovery-job-handler.php",
@@ -12532,7 +12506,7 @@
           "display_name_storage": "varbinary_764_lossless_v2_capacity_future_writer_255_bytes",
           "cursor_state": "private_server_only_no_job_or_transport_projection",
           "scan_reference": "restricted_opaque_scan_v1_reference_no_path_or_label",
-          "page_atomicity": "source_session_object_membership_transaction_with_exact_postcondition_and_separate_ready_spool_authority_operation",
+          "page_atomicity": "source_session_object_membership_transaction_with_exact_postcondition",
           "later_page_repeat": "zero_write_conflict_for_apply_page_and_accepted_second_sighting_for_discovery",
           "entry_identity": "domain_separated_non_reversible_sha256",
           "entry_rows": "only_new_changed_returning_or_finding_observations",
@@ -12565,7 +12539,6 @@
               "load_cursor",
               "apply_page",
               "apply_discovery_page",
-              "apply_ready_spool_discovery_page",
               "complete_session",
               "fail_session",
               "active_session",
@@ -12580,7 +12553,7 @@
           },
           "session_writer": "transport_free_source_scan_store_only",
           "observation_writer": "transport_free_source_scan_store_only",
-          "enumeration": "detached_local_mount_cursor_v2_and_ready_spool_cursor_v3_only",
+          "enumeration": "detached_local_mount_cursor_v2_only",
           "finding_writer": "transport_free_source_scan_store_only"
         },
         "protected_version_links": {
@@ -13033,133 +13006,6 @@
           "legacy_catalogue_mutation": false,
           "runtime_instantiation": "none",
           "transport_writers": []
-        },
-        "protected_ordered_spool_foundation": {
-          "schema_version": 14,
-          "tables": [
-            "source_scan_spools",
-            "source_scan_spool_entries"
-          ],
-          "entry_name_storage": "private_varbinary_4096_single_component_not_indexed_or_projected",
-          "ordering": "linux_sqlite_find_producer_assigned_consecutive_ordinal_bytewise_name_order",
-          "quotas": "deployment_and_command_bounded_entry_byte_name_step_time_stream_and_private_disk",
-          "producer_protocol": {
-            "path": "free-library/includes/core/interface-free-library-ordered-spool-producer.php",
-            "anchor": "Free_Library_Ordered_Spool_Producer",
-            "methods": [
-              "descriptor",
-              "readiness",
-              "advance",
-              "release"
-            ],
-            "posture": "passive_declaration_only"
-          },
-          "producer_contract": {
-            "path": "free-library/includes/core/class-free-library-ordered-spool-producer-contract.php",
-            "anchor": "Free_Library_Ordered_Spool_Producer_Contract",
-            "schema_version": 1,
-            "validators": [
-              "validate_descriptor",
-              "validate_advance_command",
-              "validate_release_command",
-              "validate_result"
-            ],
-            "posture": "pure_validation_only"
-          },
-          "private_sqlite_state": {
-            "path": "free-library/includes/core/class-free-library-private-sqlite-spool-state.php",
-            "anchor": "Free_Library_Private_Sqlite_Spool_State",
-            "schema_version": 1,
-            "sqlite_user_version": 2,
-            "posture": "require_only_transport_free_private_scratch_state",
-            "private_root": "preexisting_local_owner_only_uuid_children",
-            "sqlite": "rollback_delete_synchronous_extra_blob_without_rowid_keyset_cas",
-            "trusted_composition": "exact_cas_internal_snapshot_and_ingestion_sequence_replay",
-            "readiness": "read_only_exact_capability_root_exclusion_and_local_filesystem_proof",
-            "missing_layout": "not_found_without_child_lock_database_or_mutation",
-            "runtime_instantiation": "none",
-            "transport_writers": []
-          },
-          "gnu_find_listing_runner": {
-            "path": "free-library/includes/core/class-free-library-gnu-find-listing-runner.php",
-            "anchor": "Free_Library_Gnu_Find_Listing_Runner",
-            "contract_version": 1,
-            "posture": "require_only_bounded_process_supervisor",
-            "command": "fixed_argument_array_no_shell_no_path_lookup",
-            "streams": "concurrent_nonblocking_nul_stdout_redacted_stderr_with_suspended_trusted_batch_and_final_deadline_handoff",
-            "runtime_instantiation": "none",
-            "transport_writers": []
-          },
-          "linux_sqlite_find_producer": {
-            "path": "free-library/includes/core/class-free-library-linux-sqlite-find-producer.php",
-            "anchor": "Free_Library_Linux_Sqlite_Find_Producer",
-            "producer_kind": "linux_sqlite_find",
-            "producer_contract_version": 1,
-            "posture": "require_only_transport_free_detached_orchestration",
-            "replay": "caller_published_private_cas_and_exact_canonical_store_readback",
-            "trust": "pinned_executable_allowlisted_read_only_source_and_local_private_scratch",
-            "runtime_instantiation": "none",
-            "transport_writers": []
-          },
-          "cursor_v3_enumerator": {
-            "path": "free-library/includes/core/class-free-library-local-mount-ready-spool-scan-enumerator.php",
-            "anchor": "Free_Library_Local_Mount_Ready_Spool_Scan_Enumerator",
-            "scope": "single_allowlisted_directory_only",
-            "cursor_binding": "unbound_session_then_atomic_exact_ready_spool_binding",
-            "classification": "php_owned_no_directory_listing_no_recursion_no_file_open",
-            "ambiguous_replay": "immediately_following_revision_exact_cursor_counts_actor_and_membership_proof",
-            "spool_lifecycle": "read_only_load_page_only",
-            "runtime_instantiation": "none",
-            "transport_writers": []
-          },
-          "writer": "detached_linux_sqlite_find_producer_require_only",
-          "producer": "linux_sqlite_find_declaration_only",
-          "process_execution": "declaration_only_no_runtime_execution",
-          "runtime_instantiation": "none",
-          "transport_writers": []
-        },
-        "ordered_spool_store": {
-          "path": "free-library/includes/core/class-free-library-source-scan-spool-store.php",
-          "anchor": "Free_Library_Source_Scan_Spool_Store",
-          "operations": [
-            "create",
-            "inspect",
-            "prepare_manifest",
-            "declare_manifest",
-            "append_ordered_batch",
-            "mark_ready",
-            "load_page",
-            "prepare_cleanup",
-            "terminalize",
-            "cleanup"
-          ],
-          "schema_prerequisite": "verified_v14",
-          "envelope": "schema_version_state_spool_page_optional_manifest_seed_reason_code",
-          "manifest_seed": "zero_write_authority_bound_quota_bound_initial_sequence_and_echoed_totals_with_exact_spool_envelope",
-          "states": [
-            "ok",
-            "failed",
-            "unavailable",
-            "conflict"
-          ],
-          "reasons": [
-            "accepted",
-            "invalid_request",
-            "not_ready",
-            "not_found",
-            "conflict",
-            "quota_exceeded",
-            "transient_failure"
-          ],
-          "ordering": "producer_assigned_consecutive_ordinals_and_strict_binary_name_order",
-          "entry_fingerprint": "domain_separated_spool_uuid_length_and_private_binary_name",
-          "sequence_chain": "domain_separated_ordinal_previous_sequence_and_entry_fingerprint",
-          "cleanup": "bounded_lowest_contiguous_receipt_and_revision_cas",
-          "cursor_v3_terminal_pin": "prepared_or_active_unbound_or_same_spool_until_separate_session_completion",
-          "runtime_instantiation": "none",
-          "transport_writers": [],
-          "filesystem_process_provider_access": false,
-          "cursor_v3_composition": false
         },
         "local_private_blob_store": {
           "path": "free-library/includes/core/class-free-library-local-private-blob-store.php",
