@@ -143,7 +143,7 @@ final class Free_Library_Source_Removal_Store {
 	}
 
 	/**
-	 * Drafts of a source that are still to be looked at: added or being taken back, as a new item.
+	 * Works of a source that are still to be looked at: the drafts it made, and whatever is being taken back already.
 	 *
 	 * @param int   $source_id Source.
 	 * @param int[] $seen      Reservations this run has dealt with.
@@ -157,7 +157,7 @@ final class Free_Library_Source_Removal_Store {
 		}
 		$without = $seen ? ' AND r.id NOT IN ( ' . implode( ', ', array_fill( 0, count( $seen ), '%d' ) ) . ' )' : '';
 		$rows    = $this->rows(
-			"SELECT r.id FROM {$tables['reservations']} r INNER JOIN {$tables['proposals']} p ON p.id = r.proposal_id WHERE p.source_id = %d AND r.reservation_state IN ( 'applied', 'withdrawing' ) AND INSTR( r.progress, '\"target_item_id\"' ) = 0{$without} ORDER BY r.id ASC LIMIT %d",
+			"SELECT r.id FROM {$tables['reservations']} r INNER JOIN {$tables['proposals']} p ON p.id = r.proposal_id WHERE p.source_id = %d AND ( r.reservation_state = 'withdrawing' OR ( r.reservation_state = 'applied' AND INSTR( r.progress, '\"target_item_id\"' ) = 0 ) ){$without} ORDER BY r.id ASC LIMIT %d",
 			array_merge( array( $source_id ), array_values( $seen ), array( $limit ) )
 		);
 		return null === $rows ? null : array_map( 'intval', array_column( $rows, 'id' ) );

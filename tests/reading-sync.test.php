@@ -554,6 +554,8 @@ foreach ( array(
 	'CREATE TABLE wp_free_library_source_links (item_version_id INT PRIMARY KEY, source_id INT, source_object_id INT, revision INT, link_state TEXT, accepted_size_bytes INT, accepted_etag_fingerprint TEXT)',
 	'CREATE TABLE wp_free_library_source_objects (id INT PRIMARY KEY, size_bytes INT, modified_at TEXT, etag_fingerprint TEXT)',
 	'CREATE TABLE wp_free_library_source_link_events (id INT)',
+	'CREATE TABLE wp_free_library_catalogue_sources (id INT PRIMARY KEY, readiness_state TEXT)',
+	"INSERT INTO wp_free_library_catalogue_sources VALUES (1, 'ready'), (2, 'ready'), (3, 'ready')",
 	'DELETE FROM wp_free_library_item_versions',
 	'DELETE FROM wp_free_library_document_fingerprints',
 ) as $ddl ) {
@@ -600,6 +602,14 @@ Free_Library_Document_Fingerprints::run();
 $GLOBALS['cron'] = array();
 Free_Library_Document_Fingerprints::run();
 check( array( 202, 203 ) === $GLOBALS['opened'] && abs( $GLOBALS['cron'][ Free_Library_Document_Fingerprints::HOOK ] - time() - 86400 ) < 5, 'each is tried once, then a day later' );
+
+// While its source is being removed the password is gone already, so a changed file is not tried.
+$GLOBALS['opened'] = array();
+$wpdb->pdo->exec( "UPDATE wp_free_library_catalogue_sources SET readiness_state = 'quarantined' WHERE id = 1" );
+$wpdb->pdo->exec( 'UPDATE wp_free_library_source_objects SET size_bytes = 501 WHERE id = 200' );
+Free_Library_Document_Fingerprints::run();
+Free_Library_Document_Fingerprints::ensure( 200 );
+check( array() === $GLOBALS['opened'] && $known[70000] === fingerprint_of( 200 ), 'a file whose source is on its way out keeps what was made of it' );
 
 // Its source removed, a file keeps what was made of it and is not waited for.
 $wpdb->insert( 'wp_free_library_items', array( 'id' => 40, 'status' => 'publish' ) );

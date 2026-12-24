@@ -635,6 +635,9 @@ final class Free_Library_Sources_CLI {
 		} elseif ( 'withdrawn' === $result['app_password'] ) {
 			WP_CLI::line( 'The app password on the Nextcloud is withdrawn.' );
 		}
+		if ( 'failed' === $result['source']['activity']['state'] ) {
+			WP_CLI::error( 'The source is marked, but its removal could not be started. Run the command again.' );
+		}
 		WP_CLI::line( 'The source is being removed in the background.' );
 	}
 

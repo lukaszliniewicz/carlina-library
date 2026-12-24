@@ -425,7 +425,7 @@ final class Free_Library_Document_Fingerprints {
 	/**
 	 * What the queries add for linked files, where the source tables exist.
 	 *
-	 * @return array{joins:string,hash:string,id:string,readable:string} `readable` is false for a linked file without a link.
+	 * @return array{joins:string,hash:string,id:string,readable:string} `readable` is false for a linked file whose source is gone or going.
 	 */
 	private static function source_sql(): array {
 		global $wpdb;
@@ -443,10 +443,10 @@ final class Free_Library_Document_Fingerprints {
 		}
 		// Joined by number: the two tables' collations need not agree.
 		return array(
-			'joins'    => $wpdb->prepare( " LEFT JOIN %i l ON v.source_type = 'source_object' AND l.item_version_id = v.id LEFT JOIN %i o ON o.id = l.source_object_id", $links, $wpdb->prefix . 'free_library_source_objects' ),
+			'joins'    => $wpdb->prepare( " LEFT JOIN %i l ON v.source_type = 'source_object' AND l.item_version_id = v.id LEFT JOIN %i o ON o.id = l.source_object_id LEFT JOIN %i s ON s.id = l.source_id", $links, $wpdb->prefix . 'free_library_source_objects', $wpdb->prefix . 'free_library_catalogue_sources' ),
 			'hash'     => 'SHA2(CONCAT_WS(\'|\', ' . self::VERSION_STATE . ', ' . self::LINK_STATE . '), 256)',
 			'id'       => 'l.source_id',
-			'readable' => "( v.source_type <> 'source_object' OR l.item_version_id IS NOT NULL )",
+			'readable' => "( v.source_type <> 'source_object' OR COALESCE( s.readiness_state, 'quarantined' ) <> 'quarantined' )",
 		);
 	}
 

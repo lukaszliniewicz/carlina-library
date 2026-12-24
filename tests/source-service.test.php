@@ -548,6 +548,7 @@ $asked = count($nextcloud->asked);
 $removed = $removing->remove(7, $broken, 15);
 source_service_assert('ok' === $removed['state'] && 'removing' === $removed['source']['activity']['state'] && null === $removed['source']['place'] && 'left' === $removed['app_password'] && $asked === count($nextcloud->asked), 'And be removed: ' . json_encode($removed));
 source_service_assert('being_removed' === $code($removing->removal(7, $broken)), 'Once.');
+source_service_assert($removing->any_removing(array($broken)), 'Nothing in its review can be changed any more either.');
 $registry->down = '';
 
 // The runner may finish a small source as soon as it is woken, so the entry is read before.

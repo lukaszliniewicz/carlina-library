@@ -1205,6 +1205,18 @@ foreach ( array( 'catalogue_sources', 'source_configurations', 'source_secrets',
 proposal_store_same( array( true, false, array( REMOVED_SOURCE ) ), array( in_array( 'own', $removal->forgotten, true ), in_array( 'shared', $removal->forgotten, true ), $removal->removed ), 'the cover another source uses is kept, and the source is reported gone once' );
 proposal_store_same( 1, $removal->job(), 'a job with nothing marked ends' );
 
+// Files that were being taken back from an item when the source was removed still go; other added files stay.
+$removal = new Removal_World( array( 'Leaving', 'Staying' ) );
+$world   = $removal->world;
+$world->db->exec( "INSERT INTO wp_free_library_items (id, title, status, language_code, content_revision) VALUES (50, 'Held', 'publish', 'de', 4)" );
+foreach ( array( 'Leaving', 'Staying' ) as $title ) {
+	proposal_store_same( 'done', $world->run( $world->accept( $title, 'attach', 50 ) )['state'], "{$title} is added to the item" );
+}
+$world->take_back( 'Leaving' );
+$removal->store->mark( REMOVED_SOURCE, DRAFT_ACTOR );
+$removal->job();
+proposal_store_same( array( 1, 1, 0, 1 ), array( count( $world->media->deleted ), $removal->rows( 'items' ), $removal->rows( 'source_apply_reservations' ), $removal->rows( 'item_versions' ) ), 'what was being taken back is gone, and the rest is left to the item' );
+
 // A draft that stays busy is given up, and stays; a database that is down stops nothing for good.
 $removal = new Removal_World( array( 'Busy' ) );
 $removal->add( 'Busy' );

@@ -167,7 +167,7 @@ test('what goes and what stays is said in numbers, and the name is typed when it
         '1 draft from here that nobody has edited is deleted.',
         '12 published items read their files from here. They stay in the Library, without their files.',
         '3 private items or edited drafts read their files from here. They stay, without their files.',
-        'The app password that https://cloud.test gave the Library is withdrawn.',
+        'The app password that https://cloud.test gave the Library is withdrawn, unless another source uses it.',
     ]);
 
     await press('Remove this source');
@@ -270,14 +270,17 @@ test('a password that the Nextcloud did not take back is told', async () => {
     );
 });
 
-test('a source that somebody else removed meanwhile is simply gone', async () => {
+test('a source that somebody else removed meanwhile is simply gone, also when the list cannot be read', async () => {
     let there = true;
     mockAnswer = ({ method, path }) => {
         if (method === 'DELETE') {
             there = false;
             return { status: 404, data: { code: 'source_not_found', message: 'Gone.' } };
         }
-        return { data: path.endsWith('/removal') ? removal() : list(there ? [source()] : []) };
+        if (path.endsWith('/removal')) return { data: removal() };
+        return there
+            ? { data: list([source()]) }
+            : { status: 503, data: { code: 'x', message: 'Not now.' } };
     };
     await show();
     await press('Remove: Fiction shelf');
@@ -308,6 +311,9 @@ test('old numbers are not sent again when the new ones cannot be read', async ()
     await type('Fiction shelf');
     await press('Remove this source');
     expect(button('Remove this source')?.disabled).toBe(true);
+    // What failed last is said: there are no new numbers to look at.
+    expect(host.textContent).toContain('Not now.');
+    expect(host.textContent).not.toContain('Changed.');
     known = true;
     await press('Try again');
     expect(button('Remove this source')?.disabled).toBe(false);
@@ -358,7 +364,7 @@ test('items that lost their files lead to a list of their own', async () => {
     mockAnswer = () => ({ data: list([], { without_source: 12 }) });
     await show();
     expect(host.textContent).toContain(
-        '12 items in the Library have no file any more, because their source was removed.',
+        '12 items in the Library lost a file when their source was removed.',
     );
     const link = [...host.querySelectorAll('a')].find(
         ({ textContent }) => textContent === 'See these items',

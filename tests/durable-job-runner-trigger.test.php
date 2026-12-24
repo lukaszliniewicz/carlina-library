@@ -820,6 +820,10 @@ foreach ( array( null, 7 ) as $after ) {
 	$enrichment_payload = Free_Library_Source_Enrichment_Job_Handler::build_command( '11111111-1111-4111-8111-111111111111', 1, 'scan_v1_abcdefgh', 'run_' . str_repeat( 'a', 32 ), $after )['payload'];
 	durable_job_trigger_assert( array( 'source_enrichment' ) === $enrichment_registry->claimable_kinds() && 'accepted' === $enrichment_registry->validate_payload( 'source_enrichment', 1, $enrichment_payload )['state'], 'The registry must claim source_enrichment and accept its payload.' );
 }
+$removal_handler  = $handler_factories[7]();
+$removal_registry = new Free_Library_Durable_Job_Handler_Registry( array( $removal_handler ) );
+$removal_payload  = Free_Library_Source_Removal_Job_Handler::build_command()['payload'];
+durable_job_trigger_assert( array( 'source_removal' ) === $removal_registry->claimable_kinds() && 'accepted' === $removal_registry->validate_payload( 'source_removal', 1, $removal_payload )['state'], 'The registry must claim source_removal and accept its payload.' );
 WP_CLI::$lines  = array();
 WP_CLI::$errors = array();
 $cli->work( array(), array() );

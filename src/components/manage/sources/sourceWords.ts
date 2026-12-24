@@ -375,14 +375,14 @@ export function linksSentence({ links: { gone, changed } }: Source): string {
     return parts.join(' ');
 }
 
-/** How many items were left without a file when a source was removed. */
+/** How many items lost a file when a source was removed. */
 export const withoutSourceSentence = (items: number): string =>
     items
         ? sprintf(
               /* translators: %s: number of items. */
               _n(
-                  '%s item in the Library has no file any more, because its source was removed.',
-                  '%s items in the Library have no file any more, because their source was removed.',
+                  '%s item in the Library lost a file when its source was removed.',
+                  '%s items in the Library lost a file when their source was removed.',
                   items,
                   'free-library',
               ),

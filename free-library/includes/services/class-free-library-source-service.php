@@ -994,7 +994,7 @@ final class Free_Library_Source_Service {
 	 */
 	public function any_removing( array $source_ids ): bool {
 		foreach ( array_unique( $source_ids ) as $source_id ) {
-			$read = self::valid_uuid( $source_id ) ? $this->read_source( $source_id ) : null;
+			$read = self::valid_uuid( $source_id ) ? $this->read_known( $source_id ) : null;
 			if ( 'ok' === ( $read['state'] ?? null ) && self::removing( $read['source'] ) ) {
 				return true;
 			}

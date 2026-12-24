@@ -15,7 +15,10 @@ function accessSentence(source: Source): string {
     if (source.service === 'nextcloud')
         return sprintf(
             /* translators: %s: address of a Nextcloud. */
-            __('The app password that %s gave the Library is withdrawn.', 'free-library'),
+            __(
+                'The app password that %s gave the Library is withdrawn, unless another source uses it.',
+                'free-library',
+            ),
             server,
         );
     if (source.service === 's3')
@@ -134,14 +137,17 @@ export function RemoveSource({
     const latest = useRef(0);
     const id = source.source_id;
 
+    /** Answers whether the numbers are here. */
     const read = useCallback(async () => {
         const turn = ++latest.current;
         setError('');
         try {
             const answer = await client.removal(id);
             if (turn === latest.current) setRemoval(answer);
+            return true;
         } catch (reason) {
             if (turn === latest.current) setError(errorSentence(reason));
+            return false;
         }
     }, [client, id]);
     useEffect(() => {
@@ -192,7 +198,7 @@ export function RemoveSource({
             // Somebody published or added something meanwhile: the numbers are read again and asked about anew.
             if (code === 'source_removal_changed') {
                 setRemoval(null);
-                await read();
+                if (!(await read())) return;
             }
             setError(errorSentence(reason));
         }

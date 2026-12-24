@@ -737,6 +737,14 @@ sources_cli_assert('error: Not confirmed.' === $remove(array()) && array() === $
 $said = $remove(array('yes' => true));
 $last = $jobStore->enqueued[count($jobStore->enqueued) - 1] ?? array();
 sources_cli_assert(array(array($sourceId, 7)) === $removals->marked && $queued + 1 === count($jobStore->enqueued) && 'source_removal' === $last['kind'] && str_ends_with($said, 'The source is being removed in the background.'), 'remove --yes must mark the source and queue the job: ' . $said);
+foreach ($registry->sources as &$leaving) {
+    $leaving['source']['readiness']['state'] = 'quarantined';
+}
+unset($leaving);
+$jobStore->pending = false;
+$said = $remove(array('yes' => true));
+sources_cli_assert('error: The source is marked, but its removal could not be started. Run the command again.' === $said, 'remove must not promise a job that is not there: ' . $said);
+$jobStore->pending = true;
 
 sources_cli_remove_tree($temp);
 fwrite(STDOUT, "PASS: sources WP-CLI contract\n");
