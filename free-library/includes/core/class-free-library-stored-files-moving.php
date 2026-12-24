@@ -27,8 +27,16 @@ final class Free_Library_Stored_Files_Moving {
 	// Seconds of one cron pass, and seconds before a pass that waits is tried again.
 	const SECONDS = 20;
 	const WAIT    = 60;
-	// Times a file is tried again when its records change while it is copied.
+	// Times a file is tried when what stands in its way may pass by itself.
 	const TRIES = 3;
+	/** Outcomes that may pass, and the reason that is kept when they do not. */
+	const PASSING = array(
+		'again'               => 'move_changed',
+		'move_unavailable'    => 'move_unavailable',
+		'move_storage_failed' => 'move_storage_failed',
+		'move_no_drive'       => 'move_no_drive',
+		'move_no_bucket'      => 'move_no_bucket',
+	);
 	/** Room that stays free on the disk. */
 	const MARGIN = 524288000;
 
@@ -60,11 +68,13 @@ final class Free_Library_Stored_Files_Moving {
 		( new self() )->pass();
 	}
 
-	/** Take up what still waits. Nothing is chosen here. */
+	/** Take up what still waits, or clear up after it. Nothing is chosen here. */
 	public static function daily(): void {
 		try {
 			if ( self::waiting() > 0 ) {
 				self::schedule( time() );
+			} else {
+				( new self() )->sweep();
 			}
 		} catch ( Throwable $error ) {
 			error_log( 'Free Library: the moving of stored files could not be taken up.' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Operational failure with no content.
@@ -170,20 +180,23 @@ final class Free_Library_Stored_Files_Moving {
 	}
 
 	/**
-	 * The files of one place of the list, for a request that names the place.
+	 * The files of one place of the list that can be moved, for a request that names the place.
 	 *
 	 * @param string $place One of Free_Library_Stored_Files::PLACES.
 	 * @return list<int>
 	 * @throws RuntimeException When the database could not be read.
 	 */
 	public static function in_place( string $place ): array {
-		$server = 0 === strpos( $place, 'server_' );
-		$rows   = Free_Library_Stored_Files_Table::rows(
-			"SELECT id FROM %i WHERE storage = %s AND (%s = '' OR visibility = %s) AND is_folder = 0 AND state = 'present' AND standing <> 'working' ORDER BY id",
+		$server                 = 0 === strpos( $place, 'server_' );
+		$visibility             = $server ? substr( $place, strlen( 'server_' ) ) : '';
+		list( $movable, $args ) = self::movable();
+		$rows                   = Free_Library_Stored_Files_Table::rows(
+			"SELECT f.id FROM %i f WHERE f.storage = %s AND (%s = '' OR f.visibility = %s) AND {$movable} ORDER BY f.id",
 			Free_Library_Stored_Files_Table::name( 'stored_files' ),
 			$server ? 'server' : $place,
-			$server ? substr( $place, strlen( 'server_' ) ) : '',
-			$server ? substr( $place, strlen( 'server_' ) ) : ''
+			$visibility,
+			$visibility,
+			...$args
 		);
 		return array_map( 'intval', array_column( $rows, 'id' ) );
 	}
@@ -196,6 +209,21 @@ final class Free_Library_Stored_Files_Moving {
 	public function stop(): void {
 		Free_Library_Stored_Files_Table::write( "UPDATE %i SET moving_to = '', moving_by = 0 WHERE moving_to <> ''", Free_Library_Stored_Files_Table::name( 'stored_files' ) );
 		wp_clear_scheduled_hook( self::HOOK );
+		$this->sweep();
+	}
+
+	/** Delete the working files when nothing waits. A pass under way clears up after itself. */
+	private function sweep(): void {
+		if ( null === $this->folder( false ) || ! Free_Library_Stored_Files_Look::lock() ) {
+			return;
+		}
+		try {
+			if ( 0 === self::waiting() ) {
+				$this->clear( 0, '' );
+			}
+		} finally {
+			Free_Library_Stored_Files_Look::unlock();
+		}
 	}
 
 	/**
@@ -269,18 +297,23 @@ final class Free_Library_Stored_Files_Moving {
 			}
 			$row     = $rows[0];
 			$outcome = $this->move( $row, $until, (int) ( $look['look'] ?? 0 ) );
+			$state   = self::state();
 			if ( 'more' === $outcome ) {
+				// It goes forward, so what stood in its way before is over.
+				if ( $state['tries'] ) {
+					$state['tries'] = array();
+					$this->save( $state );
+				}
 				return 'more';
 			}
-			$state = self::state();
-			if ( 'again' === $outcome ) {
+			if ( isset( self::PASSING[ $outcome ] ) ) {
 				$tries          = 1 + (int) ( $state['tries'][ $row['id'] ] ?? 0 );
 				$state['tries'] = array( $row['id'] => $tries );
 				$this->save( $state );
 				if ( $tries < self::TRIES ) {
 					return 'busy';
 				}
-				$outcome = 'move_changed';
+				$outcome = self::PASSING[ $outcome ];
 			}
 			if ( 'moved' === $outcome ) {
 				++$state['moved'];
@@ -705,10 +738,10 @@ final class Free_Library_Stored_Files_Moving {
 			);
 			return $outcome;
 		} catch ( Throwable $error ) {
-			// A commit that fails may still have been made: the versions say.
+			// A commit that fails may still have been made: the versions say, once no other connection holds them.
 			try {
 				$marks = implode( ',', array_fill( 0, count( $versions ), '%d' ) );
-				$now   = Free_Library_Stored_Files_Table::rows( "SELECT source_value FROM %i WHERE id IN ({$marks})", Free_Library_Stored_Files_Table::name( 'item_versions' ), ...array_map( 'intval', array_column( $versions, 'id' ) ) );
+				$now   = Free_Library_Stored_Files_Table::rows( "SELECT source_value FROM %i WHERE id IN ({$marks}) LOCK IN SHARE MODE", Free_Library_Stored_Files_Table::name( 'item_versions' ), ...array_map( 'intval', array_column( $versions, 'id' ) ) );
 			} catch ( Throwable $unread ) {
 				return 'unknown';
 			}
@@ -818,12 +851,12 @@ final class Free_Library_Stored_Files_Moving {
 	/**
 	 * Delete the working files of a record, but one.
 	 *
-	 * @param int    $id   Record.
+	 * @param int    $id   Record, or 0 for those of every record.
 	 * @param string $keep Working file to leave.
 	 */
 	private function clear( int $id, string $keep ): void {
 		$folder = $this->folder( false );
-		$found  = null === $folder ? array() : glob( $folder . $id . '-*' );
+		$found  = null === $folder ? array() : glob( $folder . ( $id > 0 ? $id : '*' ) . '-*' );
 		foreach ( is_array( $found ) ? $found : array() as $file ) {
 			if ( $file !== $keep ) {
 				wp_delete_file( $file );
