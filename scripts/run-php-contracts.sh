@@ -147,11 +147,6 @@ php_tests=(
   tests/local-mount-scan-enumerator.test.php
   tests/local-mount-source.test.php
   tests/source-roots-reader.test.php
-  tests/direct-source-admission-contract.test.php
-  tests/direct-source-registry.test.php
-  tests/direct-source-delivery-proof-contract.test.php
-  tests/direct-source-delivery-proof-store.test.php
-  tests/local-mount-direct-delivery-service.test.php
   tests/source-import-direct-probe-authority-contract.test.php
   tests/local-private-blob-store.test.php
   tests/local-private-delivery-service.test.php
@@ -218,15 +213,12 @@ php_tests=(
   tests/source-import-review-journal.test.php
   tests/source-import-review-authority.test.php
   tests/source-import-application-contract.test.php
-  tests/direct-source-import-application-execution-contract.test.php
   tests/source-import-application-reconciliation-contract.test.php
   tests/catalogue-import-policy-contract.test.php
   tests/catalogue-import-policy-service.test.php
-  tests/catalogue-asset-binding-resolver.test.php
   tests/blob-store-registry.test.php
   tests/source-import-application-journal-contract.test.php
   tests/source-import-application-journal.test.php
-  tests/direct-source-import-application-composer.test.php
   tests/source-import-managed-copy-handler.test.php
   tests/source-import-managed-copy-reconciler.test.php
   tests/source-scan-spool-store.test.php
@@ -235,7 +227,6 @@ php_tests=(
   tests/source-secret-boundary-regression.php
   tests/source-secret-native-primitive-regression.php
   tests/source-registry.test.php
-  tests/catalogue-asset-binding-contract.test.php
   tests/source-retention-review-contract.test.php
   tests/source-retention-local-stat-contract.test.php
   tests/source-retention-quarantine-contract.test.php

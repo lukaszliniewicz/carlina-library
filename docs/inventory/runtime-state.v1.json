@@ -7423,8 +7423,7 @@
         "free-library/includes/core/class-free-library-source-import-review-journal.php",
         "free-library/includes/core/class-free-library-source-import-application-journal.php",
         "free-library/includes/core/class-free-library-source-retention-journal.php",
-        "free-library/includes/core/class-free-library-locked-journal-database.php",
-        "free-library/includes/core/class-free-library-direct-source-delivery-proof-store.php"
+        "free-library/includes/core/class-free-library-locked-journal-database.php"
       ]
     },
     "author_primary_transaction_controls": {
@@ -11938,10 +11937,6 @@
           "anchor": "Free_Library_Blob_Store"
         },
         {
-          "path": "free-library/includes/core/interface-free-library-delivery-service.php",
-          "anchor": "Free_Library_Delivery_Service"
-        },
-        {
           "path": "free-library/includes/core/interface-free-library-durable-job-store.php",
           "anchor": "Free_Library_Durable_Job_Store"
         },
@@ -12297,29 +12292,6 @@
             "completion": "no_chain_no_release",
             "deferred_before_runtime_writer": "original_driver_idle_and_committed_postimage_qualification_under_failed_or_throwing_commit_and_rollback"
           }
-        },
-        "catalogue_asset_resolver": {
-          "path": "free-library/includes/core/class-free-library-catalogue-asset-resolver.php",
-          "anchor": "Free_Library_Catalogue_Asset_Resolver",
-          "operations": [
-            "resolve",
-            "resolve_direct_source_delivery"
-          ],
-          "input": "catalogue_asset_binding_ref",
-          "outputs": {
-            "resolve": {
-              "shape": "resolved_catalogue_asset_binding",
-              "trust_boundary": "internal_resolution"
-            },
-            "resolve_direct_source_delivery": {
-              "shape": "proof_authenticated_direct_source_target",
-              "trust_boundary": "trusted_in_process_only",
-              "transport": "forbidden"
-            }
-          },
-          "database_posture": "one_prepared_read_only_snapshot",
-          "schema_prerequisite": "verified_v14",
-          "legacy_delivery_fallback": false
         },
         "local_mount_connector": {
           "configuration_handler": {
@@ -12968,32 +12940,6 @@
             "identity_pin": "domain_separated_alias_kind_and_server_store_id",
             "result_redaction": "raw_store_id_and_label_not_projected"
           },
-          "direct_source_admission": {
-            "contract_path": "free-library/includes/core/class-free-library-direct-source-admission-contract.php",
-            "contract_anchor": "Free_Library_Direct_Source_Admission_Contract",
-            "registry_path": "free-library/includes/core/class-free-library-direct-source-registry.php",
-            "registry_anchor": "Free_Library_Direct_Source_Registry",
-            "source_type": "local_mount",
-            "identity_pin": "exact_source_uuid_type_configuration_generation_and_domain_separated_admission_fingerprint",
-            "ownership": "externally_owned_operator_retained_read_only_direct_delivery_without_library_delete_authority",
-            "resolution": "one_exact_descriptor_call_without_stat_read_discovery_policy_or_persistence"
-          },
-          "direct_source_delivery_proof": {
-            "contract_path": "free-library/includes/core/class-free-library-direct-source-delivery-proof-contract.php",
-            "contract_anchor": "Free_Library_Direct_Source_Delivery_Proof_Contract",
-            "store_path": "free-library/includes/core/class-free-library-direct-source-delivery-proof-store.php",
-            "store_anchor": "Free_Library_Direct_Source_Delivery_Proof_Store",
-            "table": "direct_source_delivery_proofs",
-            "operations": [
-              "record",
-              "authenticate"
-            ],
-            "identity_pin": "exact_v1_binding_source_object_generation_observation_size_etag_admission_and_actor",
-            "transaction": "caller_owned_active_wpdb_transaction_only",
-            "composition_identity": "exact_shared_wpdb_connection_and_normalized_table_namespace_required_by_application_journal",
-            "replay": "record_may_insert_only_before_application_terminalization_authenticate_is_zero_write_and_missing_proof_conflicts",
-            "resolver": "separate_trusted_in_process_direct_source_operation_without_source_or_policy_io"
-          },
           "posture": "require_only_server_composition_without_policy_evaluation_or_blob_mutation",
           "runtime_instantiation": "none",
           "persistence": "direct_source_delivery_proof_only",
@@ -13177,22 +13123,6 @@
               "finalize_binding"
             ]
           },
-          "direct_execution_contract": {
-            "path": "free-library/includes/core/class-free-library-direct-source-import-application-execution-contract.php",
-            "anchor": "Free_Library_Direct_Source_Import_Application_Execution_Contract",
-            "commands": [
-              "prepare",
-              "probe_authority",
-              "finalization_receipt"
-            ],
-            "posture": "pure_require_only_internal_trusted_execution",
-            "transport_safe": false,
-            "io": false,
-            "persistence": false,
-            "policy_authority": false,
-            "delivery_authority": false,
-            "runtime_instantiation": "none"
-          },
           "journal": {
             "path": "free-library/includes/core/class-free-library-source-import-application-journal.php",
             "anchor": "Free_Library_Source_Import_Application_Journal",
@@ -13222,17 +13152,6 @@
             "direct_transaction": "journal_owned_advisory_lock_and_sql_transaction_with_caller_owned_proof_savepoint",
             "direct_source_io": false,
             "direct_registry_io": false,
-            "runtime_instantiation": "none"
-          },
-          "direct_composer": {
-            "path": "free-library/includes/core/class-free-library-direct-source-import-application-composer.php",
-            "anchor": "Free_Library_Direct_Source_Import_Application_Composer",
-            "ordering": "registry_resolve_then_prepare_then_probe_then_registry_reresolve_then_single_stat_then_finalize",
-            "authority": "exact_complete_admission_and_journal_derived_source_object_observation",
-            "replay": "applied_revision_two_repeats_registry_probe_and_stat_before_terminal_authentication",
-            "source_io": "one_stat_only",
-            "source_byte_access": false,
-            "policy_authority": false,
             "runtime_instantiation": "none"
           },
           "posture": "require_only_transport_free_application_lifecycle_and_atomic_binding_persistence",
@@ -13433,26 +13352,6 @@
           "strategy": "application_stream_only",
           "policy_evaluation": false,
           "persistence": false,
-          "runtime_instantiation": "none",
-          "transport_writers": []
-        },
-        "local_mount_direct_delivery_service": {
-          "path": "free-library/includes/core/class-free-library-local-mount-direct-delivery-service.php",
-          "anchor": "Free_Library_Local_Mount_Direct_Delivery_Service",
-          "implements": "Free_Library_Delivery_Service",
-          "source_type": "local_mount",
-          "binding_resolution": "catalogue_asset_resolver.resolve_direct_source_delivery",
-          "policy_authority": "canonical_policy_service.item_access",
-          "ordering": "resolver_then_policy_then_registry_resolve_then_stat_then_open_read",
-          "authority": "exact_source_generation_and_proof_size_etag_equality",
-          "handle_lifecycle": "close_on_every_rejected_or_failed_path_and_caller_owned_on_success",
-          "strategy": "application_stream_only",
-          "policy_evaluation": false,
-          "persistence": false,
-          "route_registration": false,
-          "job_registration": false,
-          "handler_registration": false,
-          "legacy_delivery_switch": false,
           "runtime_instantiation": "none",
           "transport_writers": []
         },
