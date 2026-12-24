@@ -47,6 +47,7 @@ const summary = {
     ),
     linked: 0,
     deletion: { state: 'idle', files: 0, deleted: 0, kept: [] },
+    moving: { state: 'idle', to: null, files: 0, moved: 0, kept: [] },
 };
 const bucket = {
     address: 'https://s3.storage.test',

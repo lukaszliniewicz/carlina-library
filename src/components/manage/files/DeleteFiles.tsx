@@ -3,10 +3,8 @@ import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { dangerButtonClass, secondaryButtonClass } from '../../ui/buttonStyles';
 import { count, errorSentence, size } from '../sources/sourceWords';
-import type { DeletionAnswer, FilesClient, StoredFile } from './filesClient';
-
-/** More names than this are counted, not listed. */
-const NAMED = 10;
+import type { FilesAnswer, FilesClient, StoredFile } from './filesClient';
+import { NamedFiles } from './NamedFiles';
 
 const bytesOf = (files: StoredFile[]) => files.reduce((sum, file) => sum + (file.size ?? 0), 0);
 
@@ -84,7 +82,7 @@ export function DeleteFiles({
     client: FilesClient;
     files: StoredFile[];
     onCancel: () => void;
-    onAsked: (answer: DeletionAnswer) => void;
+    onAsked: (answer: FilesAnswer) => void;
 }) {
     const [error, setError] = useState('');
     const [working, setWorking] = useState(false);
@@ -103,7 +101,6 @@ export function DeleteFiles({
         }
     };
 
-    const more = files.length - NAMED;
     return (
         <section aria-labelledby="fl-delete-files" className="max-w-2xl">
             <h2
@@ -134,35 +131,7 @@ export function DeleteFiles({
                     'free-library',
                 )}
             </p>
-            <ul
-                aria-label={__('Files to delete', 'free-library')}
-                className="m-0 mt-5 list-none border-t p-0 text-sm fl-border-border"
-            >
-                {files.slice(0, NAMED).map((file) => (
-                    <li
-                        key={file.id}
-                        className="m-0 flex items-baseline justify-between gap-6 border-b py-2 fl-border-border"
-                    >
-                        <span className="min-w-0 break-words fl-text-text [overflow-wrap:anywhere]">
-                            {file.name}
-                        </span>
-                        <span className="shrink-0 tabular-nums fl-text-muted">
-                            {file.size === null
-                                ? __('size unknown', 'free-library')
-                                : size(file.size)}
-                        </span>
-                    </li>
-                ))}
-                {more > 0 && (
-                    <li className="m-0 py-2 fl-text-muted">
-                        {sprintf(
-                            /* translators: %s: number of further files. */
-                            _n('and %s more', 'and %s more', more, 'free-library'),
-                            count(more),
-                        )}
-                    </li>
-                )}
-            </ul>
+            <NamedFiles label={__('Files to delete', 'free-library')} files={files} />
             {error && (
                 <p role="alert" className="m-0 mt-4 text-sm fl-text-danger">
                     {error}

@@ -1,8 +1,17 @@
 /** The routes that say where new files are stored, and that connect the bucket (ADR-0200). */
 import { createSend, isRecord, type SessionSettings } from '../sources/sourcesTransport';
 import type { SourcesAnswer } from '../sources/sourcesClient';
+import type { Destination, Place } from './filesClient';
 
-export type Destination = 'server' | 'google_drive' | 'bucket';
+export type { Destination };
+
+/** The choice that a place belongs to. The media library is WordPress's own. */
+export const destinationOf = (place: Place): Destination | null =>
+    place === 'server_public' || place === 'server_private'
+        ? 'server'
+        : place === 'media_library'
+          ? null
+          : place;
 
 export interface Bucket {
     address: string;

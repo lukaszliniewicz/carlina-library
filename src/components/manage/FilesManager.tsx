@@ -1,11 +1,12 @@
 /**
  * The Files tab (ADR-0197): every file that the Library has stored, what uses it and how much
  * room it takes. The list is as old as the last look, which runs every day. What nothing uses
- * can be deleted for good (ADR-0199), always by a person and after one question.
+ * can be deleted for good (ADR-0199), and what an item uses can be stored elsewhere (ADR-0201),
+ * always by a person and after one question.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import { Link, useSearchParams } from 'react-router-dom';
-import { __, _n, _x, sprintf } from '@wordpress/i18n';
+import { __, _x } from '@wordpress/i18n';
 import { useSettings } from '../../contexts/SettingsContext';
 import { useNotifications } from '../../contexts/NotificationsContext';
 import FilterChip from '../ui/FilterChip';
@@ -15,14 +16,15 @@ import SelectField from '../ui/SelectField';
 import { secondaryButtonClass } from '../ui/buttonStyles';
 import { Pages } from './sources/Pages';
 import type { SessionSettings } from './sources/sourcesTransport';
-import { count, errorSentence, size } from './sources/sourceWords';
-import { type Chosen, ChosenBar, ChoosePage } from './files/ChooseFiles';
+import { errorSentence, size } from './sources/sourceWords';
+import { type Chosen, ChosenBar, ChoosePage, type Purpose } from './files/ChooseFiles';
 import { DeleteFiles } from './files/DeleteFiles';
-import { FileRow, TO_DELETE } from './files/FileRow';
+import { FileRow } from './files/FileRow';
 import {
     createFilesClient,
     FILES_PER_PAGE,
     type FileList,
+    type FilesAnswer,
     type FilesPage,
     type FilesQuery,
     type FilesSummary,
@@ -30,6 +32,7 @@ import {
     type Place,
     type Sort,
     type StoredFile,
+    type ToMove,
 } from './files/filesClient';
 import {
     FILE_LISTS,
@@ -43,114 +46,41 @@ import {
     deletionSentence,
     emptySentence,
     filesNumber,
-    keptSentences,
     listLabel,
     listSentence,
     lookSentence,
+    movingSentence,
     placeLabel,
     sortLabel,
 } from './files/fileWords';
-import { createStorageClient, type Destination } from './files/storageClient';
+import { MoveFiles } from './files/MoveFiles';
+import { RunProgress } from './files/RunProgress';
+import {
+    createStorageClient,
+    type Destination,
+    destinationOf,
+    type StorageAnswer,
+} from './files/storageClient';
+import { Totals } from './files/Totals';
 import { destinationSentence, fallbackSentence, WhereFilesGo } from './files/WhereFilesGo';
 
 const REFRESH_MS = 4000;
 const NONE: Chosen = new Map();
+/** The lists whose files somebody may want to delete, and the one whose files can be moved. */
+const PURPOSES: Partial<Record<FileList, Purpose>> = {
+    unused: 'delete',
+    trash: 'delete',
+    used: 'move',
+};
 const fieldClass =
     'min-h-[44px] w-full rounded-md border px-3 py-2 text-sm fl-border-control-border fl-bg-surface fl-text-text';
 
-/** How much is stored in each place. */
-function Totals({ places, linked }: FilesSummary) {
-    const files = places.reduce((sum, place) => sum + place.files, 0);
-    const bytes = places.reduce((sum, place) => sum + place.bytes, 0);
-    const unsized = places.reduce((sum, place) => sum + place.unsized, 0);
-    const cell = 'whitespace-nowrap py-2 ps-4 text-end tabular-nums sm:ps-6';
-    return (
-        <div className="mt-6 max-w-xl text-sm fl-text-text">
-            <table className="w-full border-collapse">
-                <caption className="sr-only">
-                    {__('Stored files and their size, by place', 'free-library')}
-                </caption>
-                <thead className="sr-only">
-                    <tr>
-                        <th scope="col">{__('Place', 'free-library')}</th>
-                        <th scope="col">{__('Files', 'free-library')}</th>
-                        <th scope="col">{__('Size', 'free-library')}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {places.map((place) => (
-                        <tr key={place.place} className="border-b fl-border-border">
-                            <th scope="row" className="py-2 text-start font-normal">
-                                {placeLabel(place.place)}
-                            </th>
-                            <td className={cell}>{filesNumber(place.files)}</td>
-                            <td className={cell}>
-                                {place.files > 0 && place.unsized === place.files
-                                    ? _x('not known', 'size of files', 'free-library')
-                                    : size(place.bytes)}
-                            </td>
-                        </tr>
-                    ))}
-                    {places.length > 1 && (
-                        <tr className="font-bold">
-                            <th scope="row" className="py-2 text-start">
-                                {__('Together', 'free-library')}
-                            </th>
-                            <td className={cell}>{filesNumber(files)}</td>
-                            <td className={cell}>{size(bytes)}</td>
-                        </tr>
-                    )}
-                </tbody>
-            </table>
-            {unsized > 0 && (
-                <p className="m-0 mt-2 fl-text-muted">
-                    {sprintf(
-                        /* translators: %s: number of files. */
-                        _n(
-                            'The size of %s file is not known and not counted.',
-                            'The sizes of %s files are not known and not counted.',
-                            unsized,
-                            'free-library',
-                        ),
-                        count(unsized),
-                    )}
-                </p>
-            )}
-            {linked > 0 && (
-                <p className="m-0 mt-2 fl-text-muted">
-                    {sprintf(
-                        /* translators: %s: number of files. */
-                        _n(
-                            '%s more file is read from a source. It stays there and is not listed here.',
-                            '%s more files are read from sources. They stay there and are not listed here.',
-                            linked,
-                            'free-library',
-                        ),
-                        count(linked),
-                    )}
-                </p>
-            )}
-        </div>
-    );
-}
-
-/** How far a deletion is, and what it left. */
-function Deletion({ deletion, refused }: { deletion: FilesSummary['deletion']; refused: Kept }) {
-    const done = deletion.state === 'idle';
-    const kept = keptSentences(done ? [...refused, ...deletion.kept] : refused);
-    return (
-        <>
-            <p role="status" className="m-0 mt-4 text-sm font-bold fl-text-text">
-                {deletionSentence(deletion)}
-            </p>
-            {kept.map((sentence) => (
-                <p key={sentence} className="m-0 mt-1 max-w-2xl text-sm fl-text-text">
-                    {sentence}
-                </p>
-            ))}
-        </>
-    );
-}
+/** What became of the last request on this page. A run that was found under way counts as asked for. */
+type Asked = Omit<FilesAnswer, 'summary'>;
+const FOUND: Asked = { accepted: 1, refused: [] };
+/** What stayed: what was refused at once and, when the run is over, what it left. */
+const keptOf = ({ accepted, refused }: Asked, run: { state: string; kept: Kept }): Kept =>
+    accepted && run.state === 'idle' ? [...refused, ...run.kept] : refused;
 
 export default function FilesManager() {
     const settings = useSettings();
@@ -178,10 +108,12 @@ export default function FilesManager() {
     const at = JSON.stringify([list, place, q, sort, page]);
     const [search, setSearch] = useState(q);
     const [chosen, setChosen] = useState<Chosen>(NONE);
-    const [question, setQuestion] = useState(false);
-    /** What was refused at once; null while nobody has deleted anything here. */
-    const [refused, setRefused] = useState<Kept | null>(null);
-    const [moving, setMoving] = useState(false);
+    const [choices, setChoices] = useState<StorageAnswer['choices']>([]);
+    const [question, setQuestion] = useState<'delete' | ToMove | null>(null);
+    /** Null while nobody has deleted or moved anything here. */
+    const [deletion, setDeletion] = useState<Asked | null>(null);
+    const [move, setMove] = useState<Asked | null>(null);
+    const [working, setWorking] = useState(false);
     const holder = useRef<HTMLUListElement>(null);
     /** The page that was shown before this one, to know a page that was turned. */
     const turned = useRef(page);
@@ -191,10 +123,12 @@ export default function FilesManager() {
 
     const looked = summary?.look.finished_at ?? null;
     const deleting = (summary?.deletion.state ?? 'idle') !== 'idle';
-    // Whoever comes back while files are being deleted sees how it ends.
+    const moving = (summary?.moving.state ?? 'idle') !== 'idle';
+    // Whoever comes back while files are being deleted or moved sees how it ends.
     useEffect(() => {
-        if (deleting) setRefused((before) => before ?? []);
-    }, [deleting]);
+        if (deleting) setDeletion((before) => (before?.accepted ? before : FOUND));
+        if (moving) setMove((before) => (before?.accepted ? before : FOUND));
+    }, [deleting, moving]);
     useEffect(() => {
         let live = true;
         client.summary().then(
@@ -205,7 +139,19 @@ export default function FilesManager() {
             live = false;
         };
     }, [client, attempt]);
-    // The rows are read again when a look or a deletion has finished.
+    // Files can be chosen for moving when there is another place that takes them.
+    useEffect(() => {
+        if (list !== 'used') return undefined;
+        let live = true;
+        places.read().then(
+            (answer) => live && setChoices(answer.choices),
+            () => undefined,
+        );
+        return () => {
+            live = false;
+        };
+    }, [places, list, attempt]);
+    // The rows are read again when a look, a deletion or a move has finished.
     useEffect(() => {
         if (!looked) return undefined;
         let live = true;
@@ -217,7 +163,7 @@ export default function FilesManager() {
         return () => {
             live = false;
         };
-    }, [client, looked, deleting, list, place, q, sort, page, at, attempt]);
+    }, [client, looked, deleting, moving, list, place, q, sort, page, at, attempt]);
     useEffect(() => {
         if (turned.current !== page && files?.at === at) {
             turned.current = page;
@@ -226,7 +172,7 @@ export default function FilesManager() {
     }, [page, files, at]);
 
     const looking = summary?.look.state === 'looking';
-    const running = looking || deleting;
+    const running = looking || deleting || moving;
     useEffect(() => {
         if (!running) return undefined;
         let busy = false;
@@ -271,7 +217,7 @@ export default function FilesManager() {
     };
 
     const setAside = async (file: StoredFile, aside: boolean) => {
-        setMoving(true);
+        setWorking(true);
         try {
             setSummary((await client.setAside(file.id, aside)).summary);
             setAttempt((value) => value + 1);
@@ -284,7 +230,18 @@ export default function FilesManager() {
         } catch (reason) {
             notify(errorSentence(reason), 'error');
         } finally {
-            setMoving(false);
+            setWorking(false);
+        }
+    };
+
+    const stopMoving = async () => {
+        setWorking(true);
+        try {
+            setSummary(await client.stopMoving());
+        } catch (reason) {
+            notify(errorSentence(reason), 'error');
+        } finally {
+            setWorking(false);
         }
     };
 
@@ -310,12 +267,38 @@ export default function FilesManager() {
             </button>
         </p>
     );
+    /** Show what a request has started, on the list. */
+    const started = ({ summary: now, accepted, refused }: FilesAnswer, keep: typeof setMove) => {
+        setSummary(now);
+        keep({ accepted, refused });
+        setChosen(NONE);
+        setQuestion(null);
+        setAttempt((value) => value + 1);
+    };
+    if (question && question !== 'delete')
+        return (
+            <MoveFiles
+                client={client}
+                what={question}
+                choices={choices}
+                onCancel={() => setQuestion(null)}
+                onAsked={(answer) => {
+                    setParams((before) => storageParams(before, false));
+                    started(answer, setMove);
+                }}
+            />
+        );
     if (params.has('storage'))
         return (
             <WhereFilesGo
                 client={places}
+                places={summary?.places ?? []}
                 bucketFiles={`?${filesParams(params, { list: 'all', place: 'bucket', q: '', sort: 'size', page: 1 }).toString()}`}
                 onChosen={setDestination}
+                onMove={(what, offered) => {
+                    setChoices(offered);
+                    setQuestion(what);
+                }}
                 onClose={() => {
                     setParams((before) => storageParams(before, false));
                     setAttempt((value) => value + 1);
@@ -329,14 +312,8 @@ export default function FilesManager() {
             <DeleteFiles
                 client={client}
                 files={[...chosen.values()]}
-                onCancel={() => setQuestion(false)}
-                onAsked={(answer) => {
-                    setSummary(answer.summary);
-                    setRefused(answer.refused);
-                    setChosen(NONE);
-                    setQuestion(false);
-                    setAttempt((value) => value + 1);
-                }}
+                onCancel={() => setQuestion(null)}
+                onAsked={(answer) => started(answer, setDeletion)}
             />
         );
 
@@ -346,9 +323,16 @@ export default function FilesManager() {
             list === each ||
             (each !== 'all' && summary.lists[each].files > 0),
     );
-    const deletable = TO_DELETE.includes(list)
-        ? (files?.rows ?? []).filter((file) => file.can_delete)
-        : [];
+    const canMove = (file: StoredFile) =>
+        file.can_move &&
+        choices.some(({ id, usable }) => usable && id !== destinationOf(file.place));
+    const purpose = PURPOSES[list] ?? null;
+    const choosable =
+        purpose === null
+            ? []
+            : (files?.rows ?? []).filter((file) =>
+                  purpose === 'move' ? canMove(file) : file.can_delete,
+              );
     const waiting = files !== null && files.at !== at;
     return (
         <section aria-label={__('Files', 'free-library')}>
@@ -396,7 +380,21 @@ export default function FilesManager() {
                 </Link>
             </p>
 
-            {refused && <Deletion deletion={summary.deletion} refused={refused} />}
+            {deletion && (
+                <RunProgress
+                    sentence={
+                        deletion.accepted || deleting ? deletionSentence(summary.deletion) : ''
+                    }
+                    kept={keptOf(deletion, summary.deletion)}
+                />
+            )}
+            {move && (
+                <RunProgress
+                    sentence={move.accepted || moving ? movingSentence(summary.moving) : ''}
+                    kept={keptOf(move, summary.moving)}
+                    onStop={moving && !working ? () => void stopMoving() : undefined}
+                />
+            )}
 
             {looked && (
                 <>
@@ -499,7 +497,8 @@ export default function FilesManager() {
                                       : emptySentence(list)}
                             </p>
                             <ChoosePage
-                                files={deletable}
+                                purpose={purpose ?? 'delete'}
+                                files={choosable}
                                 chosen={chosen}
                                 disabled={waiting}
                                 onChange={setChosen}
@@ -515,8 +514,13 @@ export default function FilesManager() {
                                         key={file.id}
                                         file={file}
                                         among={list}
+                                        // A list in which nothing can be moved has no empty column.
+                                        purpose={
+                                            purpose === 'move' && !choosable.length ? null : purpose
+                                        }
+                                        choosable={choosable.includes(file)}
                                         chosen={chosen.has(file.id)}
-                                        busy={waiting || moving}
+                                        busy={waiting || working}
                                         onChoose={(row) => {
                                             const next = new Map(chosen);
                                             if (!next.delete(row.id)) next.set(row.id, row);
@@ -530,8 +534,13 @@ export default function FilesManager() {
                         </div>
                     )}
                     <ChosenBar
+                        purpose={purpose ?? 'delete'}
                         chosen={chosen}
-                        onDelete={() => setQuestion(true)}
+                        onGo={() =>
+                            setQuestion(
+                                purpose === 'move' ? { files: [...chosen.values()] } : 'delete',
+                            )
+                        }
                         onClear={() => setChosen(NONE)}
                     />
                 </>

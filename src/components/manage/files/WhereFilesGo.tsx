@@ -8,32 +8,17 @@ import { LoadingStatus } from '../../ui/LoadingStatus';
 import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../../ui/buttonStyles';
 import { AllowServers } from '../sources/PrepareSite';
 import { errorSentence, size } from '../sources/sourceWords';
+import { ChoosePlace } from './ChoosePlace';
 import { ConnectBucket } from './ConnectBucket';
-import { filesNumber } from './fileWords';
-import type { Bucket, Destination, StorageAnswer, StorageClient } from './storageClient';
-
-const placeOf = (destination: Destination): string =>
-    ({
-        server: __('On this server', 'free-library'),
-        google_drive: __('In Google Drive', 'free-library'),
-        bucket: __('In an S3 bucket', 'free-library'),
-    })[destination];
-
-const whatItMeans = (destination: Destination): string =>
-    ({
-        server: __(
-            'Files that everybody may read lie in an open folder, all others in a private one.',
-            'free-library',
-        ),
-        google_drive: __(
-            'In the account that is connected. Files that everybody may read can be opened there by anyone who has the link.',
-            'free-library',
-        ),
-        bucket: __(
-            'With Amazon, Backblaze, Cloudflare or another provider, or on your own MinIO. The bucket stays private, and readers get every file through this site. The Library does not encrypt files there.',
-            'free-library',
-        ),
-    })[destination];
+import type { FilesSummary, ToMove } from './filesClient';
+import { filesNumber, placeLabel } from './fileWords';
+import {
+    type Bucket,
+    type Destination,
+    destinationOf,
+    type StorageAnswer,
+    type StorageClient,
+} from './storageClient';
 
 /** The line on the Files tab that says where new files go. */
 export const destinationSentence = (destination: Destination): string =>
@@ -76,14 +61,19 @@ function bucketSentence({ address, bucket, folder }: Bucket): string {
 
 export function WhereFilesGo({
     client,
+    places,
     bucketFiles,
     onChosen,
+    onMove,
     onClose,
 }: {
     client: StorageClient;
+    /** What is stored in each place, as far as it is known. */
+    places: FilesSummary['places'];
     /** Address of the list of files in the bucket. */
     bucketFiles: string;
     onChosen: (destination: Destination) => void;
+    onMove: (what: ToMove, choices: StorageAnswer['choices']) => void;
     onClose: () => void;
 }) {
     const { notify } = useNotifications();
@@ -174,6 +164,12 @@ export function WhereFilesGo({
         );
 
     const chosen = choice ?? storage.destination;
+    /** The places whose files could be stored somewhere else. */
+    const movable = places.filter(
+        ({ place, movable: sum }) =>
+            sum.files > 0 &&
+            storage.choices.some(({ id, usable }) => usable && id !== destinationOf(place)),
+    );
     const save = (event: FormEvent) => {
         event.preventDefault();
         void run(() => client.choose(chosen), destinationSentence(chosen));
@@ -194,43 +190,18 @@ export function WhereFilesGo({
             </h2>
             <p className="m-0 mt-2">
                 {__(
-                    'The files that are already there stay where they are. Covers, photographs and subtitles are always kept on this server.',
+                    'Covers, photographs and subtitles are always kept on this server.',
                     'free-library',
                 )}
             </p>
             <form className="mt-5" onSubmit={save}>
-                <fieldset className="m-0 border-0 p-0" disabled={working}>
-                    <legend className="sr-only">
-                        {__('Where new files are stored', 'free-library')}
-                    </legend>
-                    {storage.choices.map(({ id, usable, why_not: whyNot }) => (
-                        <div key={id} className="border-t py-3 fl-border-border">
-                            <label
-                                htmlFor={`fl-store-${id}`}
-                                className={`flex items-start gap-3 ${usable ? 'cursor-pointer' : ''}`}
-                            >
-                                <input
-                                    id={`fl-store-${id}`}
-                                    type="radio"
-                                    name="fl-store"
-                                    value={id}
-                                    disabled={!usable}
-                                    checked={chosen === id}
-                                    aria-describedby={`fl-store-${id}-help`}
-                                    onChange={() => setChoice(id)}
-                                    className="mt-0.5 h-[18px] w-[18px] shrink-0"
-                                />
-                                <span className={`font-bold ${usable ? '' : 'fl-text-muted'}`}>
-                                    {placeOf(id)}
-                                </span>
-                            </label>
-                            <div id={`fl-store-${id}-help`} className="ps-[30px]">
-                                <p className="m-0 mt-1 fl-text-muted">{whatItMeans(id)}</p>
-                                {whyNot && <p className="m-0 mt-1">{whyNot}</p>}
-                            </div>
-                        </div>
-                    ))}
-                </fieldset>
+                <ChoosePlace
+                    legend={__('Where new files are stored', 'free-library')}
+                    choices={storage.choices}
+                    chosen={chosen}
+                    disabled={working}
+                    onChange={setChoice}
+                />
                 {error && (
                     <p role="alert" className="m-0 mt-2 fl-text-danger">
                         {error}
@@ -244,6 +215,43 @@ export function WhereFilesGo({
                     {__('Save', 'free-library')}
                 </button>
             </form>
+            {movable.length > 0 && (
+                <>
+                    <h3 className="m-0 mt-10 text-base font-bold">
+                        {__('Files that are already stored', 'free-library')}
+                    </h3>
+                    <p className="m-0 mt-2">
+                        {__(
+                            'They stay where they are until you move them. To move only some, choose them in the list under “Used”.',
+                            'free-library',
+                        )}
+                    </p>
+                    <ul className="m-0 mt-3 list-none p-0">
+                        {movable.map(({ place, movable: { files, bytes } }) => (
+                            <li
+                                key={place}
+                                className="m-0 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t py-2 fl-border-border"
+                            >
+                                <span>
+                                    {placeLabel(place)}
+                                    <span className="fl-text-muted">
+                                        {`: ${filesNumber(files)}, ${size(bytes)}`}
+                                    </span>
+                                </span>
+                                <button
+                                    type="button"
+                                    className={quietButtonClass}
+                                    disabled={working}
+                                    onClick={() => onMove({ place, files, bytes }, storage.choices)}
+                                >
+                                    {__('Move…', 'free-library')}
+                                    <span className="sr-only"> {placeLabel(place)}</span>
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            )}
             <h3 className="m-0 mt-10 text-base font-bold">{__('S3 bucket', 'free-library')}</h3>
             {bucket ? (
                 <>
