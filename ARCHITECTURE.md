@@ -283,6 +283,10 @@ request. It walks the storages, reads the catalogue for whatever names a file, a
 used, not used, missing or in the trash. It changes no file, and the files of a storage that cannot
 be read stay in the list as they were last seen.
 
+A person can delete files that nothing uses, or set unused Drive files aside (ADR-0199). The whole
+database is searched first and the catalogue read again under a lock; a Drive file goes only when
+the Library made it, and into Drive's bin.
+
 **Direction** (ADR-0197): one interface with server and Drive storage behind it and no change in
 behaviour; copying the files of a source into the Library; deleting for good, by a person; then
 S3 as a further storage, and moving files. Nextcloud and WebDAV stay sources.

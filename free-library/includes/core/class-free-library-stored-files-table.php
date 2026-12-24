@@ -160,6 +160,23 @@ final class Free_Library_Stored_Files_Table {
 	}
 
 	/**
+	 * Whether the record of a file says that it was deleted for good. A database
+	 * that cannot be read says nothing.
+	 *
+	 * @param string $storage Storage.
+	 * @param string $key     Key.
+	 */
+	public static function is_gone( string $storage, string $key ): bool {
+		global $wpdb;
+		try {
+			return array() !== self::rows( "SELECT id FROM %i WHERE storage = %s AND key_hash = %s AND state = 'gone'", self::name( 'stored_files' ), $storage, hash( 'sha256', $key ) );
+		} catch ( Throwable $error ) {
+			$wpdb->last_error = '';
+			return false;
+		}
+	}
+
+	/**
 	 * Read rows.
 	 *
 	 * @param string $sql     Statement with placeholders.
@@ -183,15 +200,18 @@ final class Free_Library_Stored_Files_Table {
 	 *
 	 * @param string $sql     Statement with placeholders.
 	 * @param mixed  ...$args Values.
+	 * @return int Rows changed.
 	 * @throws RuntimeException When the database could not be written.
 	 */
-	public static function write( string $sql, ...$args ): void {
+	public static function write( string $sql, ...$args ): int {
 		global $wpdb;
 		$wpdb->last_error = '';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Fixed clauses and typed placeholders over the plugin's own tables.
-		if ( false === $wpdb->query( $wpdb->prepare( $sql, ...$args ) ) || self::failed() ) {
+		$changed = $wpdb->query( $wpdb->prepare( $sql, ...$args ) );
+		if ( false === $changed || self::failed() ) {
 			throw new RuntimeException( 'The database could not be written.' );
 		}
+		return (int) $changed;
 	}
 
 	/**
@@ -203,7 +223,10 @@ final class Free_Library_Stored_Files_Table {
 	public static function together( callable $changes ): void {
 		global $wpdb;
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A transaction is never cached.
-		$wpdb->query( 'START TRANSACTION' );
+		// Without a transaction the changes would be seen one by one, and locks would not hold.
+		if ( false === $wpdb->query( 'START TRANSACTION' ) ) {
+			throw new RuntimeException( 'The database could not be written.' );
+		}
 		try {
 			$changes();
 			if ( false === $wpdb->query( 'COMMIT' ) ) {
@@ -231,7 +254,14 @@ final class Free_Library_Stored_Files_Table {
 	 * @param list<string>              $renew   Columns renewed where the row is there.
 	 */
 	private static function upsert( string $table, array $columns, array $rows, array $renew ): void {
-		$renewed = implode( ', ', array_map( static fn( string $column ): string => "{$column} = VALUES({$column})", $renew ) );
+		$renewed = implode(
+			', ',
+			array_map(
+				// A walk that finds a file does not call off its deletion.
+				static fn( string $column ): string => 'state' === $column ? "state = CASE WHEN state IN ('going', 'leaving') THEN state ELSE VALUES(state) END" : "{$column} = VALUES({$column})",
+				$renew
+			)
+		);
 		foreach ( array_chunk( $rows, self::CHUNK ) as $chunk ) {
 			$tuples = array();
 			$args   = array( $table );

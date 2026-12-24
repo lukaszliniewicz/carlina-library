@@ -2254,10 +2254,17 @@ class Free_Library_Media_Service {
 	private function preflight_finalizer_references( $version ) {
 		$source_type = (string) ( $version->source_type ?? '' );
 		if ( ! empty( $version->provider_managed ) ) {
-			if ( in_array( $source_type, array( 'local_file', 'google_drive', 'media_library_id' ), true ) ) {
+			// A file that a person has deleted for good leaves nothing to coordinate (ADR-0199).
+			$storage = array(
+				'local_file'   => 'server',
+				'google_drive' => 'google_drive',
+			)[ $source_type ] ?? '';
+			$deleted = '' !== $storage && class_exists( 'Free_Library_Stored_Files_Table' )
+				&& Free_Library_Stored_Files_Table::is_gone( $storage, (string) ( $version->source_value ?? '' ) );
+			if ( ! $deleted && in_array( $source_type, array( 'local_file', 'google_drive', 'media_library_id' ), true ) ) {
 				return $this->reference_write_coordination_error();
 			}
-			if ( ! in_array( $source_type, array( 'youtube', 'url', '' ), true ) ) {
+			if ( ! $deleted && ! in_array( $source_type, array( 'youtube', 'url', '' ), true ) ) {
 				return new WP_Error( 'library_provider_delete_unsupported', __( 'The managed provider type does not support safe deletion.', 'free-library' ), array( 'status' => 503 ) );
 			}
 		}

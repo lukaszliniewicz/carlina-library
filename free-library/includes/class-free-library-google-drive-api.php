@@ -553,6 +553,38 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 	}
 
 	/**
+	 * Move a file into Drive's bin, which keeps it for thirty days. A file that
+	 * is there already, or nowhere, is done with.
+	 *
+	 * @param string $file_id Drive file identifier.
+	 * @return true|WP_Error
+	 */
+	public function bin_file( string $file_id ): true|WP_Error {
+		$failed = new WP_Error( 'bin_failed', __( 'Google Drive could not move it to its bin.', 'free-library' ) );
+		if ( ! $this->is_authorized() ) {
+			return $failed;
+		}
+		try {
+			$client = $this->require_client();
+			if ( is_wp_error( $client ) ) {
+				return $failed;
+			}
+			$service = $this->new_drive_service( $client );
+			$fields  = array( 'fields' => 'id,trashed' );
+			if ( $service->files->get( $file_id, $fields )->getTrashed() ) {
+				return true;
+			}
+			return $service->files->update( $file_id, new Google_Service_Drive_DriveFile( array( 'trashed' => true ) ), $fields )->getTrashed() ? true : $failed;
+		} catch ( Throwable $error ) {
+			if ( 404 === (int) $error->getCode() ) {
+				return true;
+			}
+			error_log( 'Free Library: a Drive file could not be moved to the bin.' );
+			return $failed;
+		}
+	}
+
+	/**
 	 * Upload a Drive file, optionally using a reserved private archive.
 	 *
 	 * @param mixed $file_path Local path passed to the PHP stream functions.
