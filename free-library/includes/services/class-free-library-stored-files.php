@@ -267,6 +267,8 @@ final class Free_Library_Stored_Files {
 				'origin'      => (string) $row['origin'],
 				'can_delete'  => '' === $judged[ $id ]['why'],
 				'why_not'     => '' === $judged[ $id ]['why'] ? null : Free_Library_Stored_File_Eligibility::sentence( $judged[ $id ]['why'] ),
+				// A file that was moved says so in its own field, not as one that stayed.
+				'kept'        => 'present' === $row['state'] && ! in_array( $row['reason'], array( '', 'moved' ), true ) ? Free_Library_Stored_Files_Deletion::sentence( (string) $row['reason'], (string) $row['reason_table'] ) : null,
 				'can_move'    => '' === $row['moving_to'] && in_array( $id, $may, true ),
 				'moving'      => '' !== $row['moving_to'],
 				'moved'       => 'moved' === $row['reason'],

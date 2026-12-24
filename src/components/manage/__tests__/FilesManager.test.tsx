@@ -82,6 +82,7 @@ const file = (changes: Partial<StoredFile> = {}): StoredFile => ({
     uses: [usedBy()],
     can_delete: false,
     why_not: null,
+    kept: null,
     deleted_at: null,
     deleted_by: null,
     ...changes,

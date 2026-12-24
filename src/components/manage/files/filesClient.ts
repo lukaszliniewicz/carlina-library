@@ -81,6 +81,8 @@ export interface StoredFile {
     can_delete: boolean;
     /** Why a file that nothing uses cannot be deleted here. */
     why_not: string | null;
+    /** Why it stayed when somebody last asked for it to be deleted. */
+    kept: string | null;
     deleted_at: string | null;
     deleted_by: string | null;
 }

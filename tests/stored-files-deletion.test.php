@@ -340,6 +340,8 @@ foreach ( array(
 	run( $drive, 0 );
 	same( 'present', record( 'orphan.pdf' )['state'], "Named {$how}: kept." );
 	same( 'named_elsewhere', record( 'orphan.pdf' )['reason'], "Named {$how}: said." );
+	$row = ( new Free_Library_Stored_Files() )->page( array( 'list' => 'unused', 'place' => '', 'q' => 'orphan.pdf', 'sort' => 'name', 'order' => 'asc', 'page' => 1, 'per_page' => 9 ) )['rows'][0];
+	check( $row['can_delete'] && str_starts_with( (string) $row['kept'], 'Something else names it, in the database table wp_' ), "Named {$how}: its row says why it stayed." );
 	check( there( $drive, 'orphan.pdf' ) && ! there( $drive, 'old.srt' ), "Named {$how}: only the other one goes." );
 }
 same( array( array( 'reason' => 'Something else names it, in the database table wp_posts.', 'files' => 1 ) ), Free_Library_Stored_Files_Deletion::progress()['kept'], 'The table is named.' );

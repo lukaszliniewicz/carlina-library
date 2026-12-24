@@ -222,8 +222,10 @@ final class Free_Library_Stored_File {
 	 */
 	private function open_drive( string $file_id ) {
 		if ( $this->reader ) {
-			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Some hosts forbid it; a long stream must not run out of time.
-			@set_time_limit( 0 );
+			if ( function_exists( 'set_time_limit' ) ) {
+				// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Some hosts forbid it; a long stream must not run out of time.
+				@set_time_limit( 0 );
+			}
 		}
 		$api = $this->drive();
 		if ( is_wp_error( $api ) ) {

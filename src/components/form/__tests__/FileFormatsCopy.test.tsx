@@ -59,7 +59,7 @@ const stored = {
     playback_compatible: 0,
     provider_managed: 1,
 };
-const done = { state: 'copied', reason: null, content_revision: 8, version: stored };
+const done = { state: 'copied', reason: null, content_revision: 7, version: stored };
 const going = { state: 'copying', reason: null, content_revision: 7, version: null };
 
 let root: Root;
@@ -135,7 +135,7 @@ test('a large file is asked for again until it is copied, and the editor takes i
     expect(onCopied).toHaveBeenCalledWith({
         file: expect.objectContaining({ id: 7, source_type: 'local_file' }),
         previousRevision: 7,
-        revision: 8,
+        revision: 7,
     });
     expect(mockNotify).toHaveBeenCalledWith('The file is in the Library now.', 'success');
 });

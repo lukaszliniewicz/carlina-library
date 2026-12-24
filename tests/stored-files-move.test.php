@@ -549,6 +549,8 @@ $answer = $rest->move_files( new Test_Request( array( 'place' => 'server_public'
 same( array( 202, 1, array(), 1 ), array( $answer->status, $answer->data['accepted'], $answer->data['refused'], $answer->data['summary']['moving']['moved'] ), 'A whole place, and a first pass.' );
 $rows   = array_column( ( new Free_Library_Stored_Files() )->page( array( 'list' => 'all', 'place' => '', 'q' => '', 'sort' => 'size', 'order' => 'desc', 'page' => 1, 'per_page' => 50 ) )['rows'], 'moved', 'id' );
 same( array( $file ), array_keys( array_filter( $rows ) ), 'The old row says that it was moved, and no other.' );
+$all = ( new Free_Library_Stored_Files() )->page( array( 'list' => 'all', 'place' => '', 'q' => '', 'sort' => 'size', 'order' => 'desc', 'page' => 1, 'per_page' => 50 ) )['rows'];
+same( array( null, null ), array_column( $all, 'kept' ), 'A moved file is not one that stayed.' );
 $answer = $rest->stop_moving( new Test_Request() );
 same( array( 200, 'idle' ), array( $answer->status, $answer->data['moving']['state'] ), 'Stopped.' );
 $GLOBALS['can'] = false;

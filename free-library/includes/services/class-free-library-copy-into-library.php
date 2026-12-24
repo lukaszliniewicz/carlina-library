@@ -67,10 +67,17 @@ final class Free_Library_Copy_Into_Library {
 		$folder = $this->folder( false );
 		$files  = null === $folder ? array() : glob( $folder . '*.part' );
 		foreach ( is_array( $files ) ? $files : array() as $file ) {
+			// A copy that goes on after a long while has not added to its file yet, but it holds the lock.
+			$release = $this->lock( (int) basename( $file ) );
+			if ( null === $release ) {
+				continue;
+			}
+			clearstatcache( true, $file );
 			$changed = filemtime( $file );
 			if ( false !== $changed && $changed < $this->now() - self::STALE_SECONDS ) {
 				wp_delete_file( $file );
 			}
+			$release();
 		}
 	}
 
@@ -257,8 +264,10 @@ final class Free_Library_Copy_Into_Library {
 				return self::failed( 'unavailable' );
 			}
 			while ( $have < $size ) {
-				// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Some hosts forbid it.
-				@set_time_limit( 120 );
+				if ( function_exists( 'set_time_limit' ) ) {
+					// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Some hosts forbid it.
+					@set_time_limit( 120 );
+				}
 				$piece = $file->piece();
 				if ( '' === $piece ) {
 					break;
@@ -330,8 +339,10 @@ final class Free_Library_Copy_Into_Library {
 	 * @phpstan-return CopyOutcome
 	 */
 	private function keep( object $version, array $link, string $partial, string $provider, int $actor ): array {
-		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Some hosts forbid it.
-		@set_time_limit( 300 );
+		if ( function_exists( 'set_time_limit' ) ) {
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Some hosts forbid it.
+			@set_time_limit( 300 );
+		}
 		$name = (string) $version->original_filename;
 		if ( '' === $name ) {
 			$name = 'file-' . $version->id;

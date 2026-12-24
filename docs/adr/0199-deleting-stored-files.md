@@ -37,7 +37,7 @@ files in Google Drive it made and which somebody put there.
 
 - Deleting takes a search of the whole database, a few minutes on a large site, in short passes.
 - A name is searched for by its last word, wherever it stands. When several files have the same name, such as `cover.jpg`, a
-  mention with the folder of another one is left to that one, and a mention without a folder keeps them all. Keeping a file
+  mention in a folder of another name is not taken for this file, and a mention without a folder keeps them all. Keeping a file
   too many is the price of never losing one.
 - A link typed or pasted once its table has been read, or a name that a plugin stores compressed or encoded, is not seen. A Drive file can
   be taken back out of the bin; a server file can only be restored from a backup.

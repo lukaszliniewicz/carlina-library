@@ -117,6 +117,11 @@ export function FileRow({ file, among, chosen, busy, onChoose, onAside }: FileRo
             </p>
             {deleted && <p className="m-0 mt-1 fl-text-text">{deleted}</p>}
             {why && <p className="m-0 mt-1 fl-text-text">{why}</p>}
+            {choosing && file.can_delete && file.kept && (
+                <p className="m-0 mt-1 fl-text-text">
+                    {__('It was to be deleted and stayed.', 'free-library')} {file.kept}
+                </p>
+            )}
             {movable && (
                 <button
                     type="button"

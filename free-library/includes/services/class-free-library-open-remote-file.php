@@ -152,9 +152,8 @@ final class Free_Library_Open_Remote_File implements Free_Library_Open_File {
 	 * @return array<string,mixed> Answer of the client.
 	 */
 	private function fetch( int $most ): array {
-		// A host may have disabled the function, and calling it then is an Error that @ does not hold back.
 		if ( function_exists( 'set_time_limit' ) ) {
-			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- A long download must not run out of time.
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Some hosts forbid it; a long download must not run out of time.
 			@set_time_limit( 90 );
 		}
 		$length        = min( $most, $this->left );

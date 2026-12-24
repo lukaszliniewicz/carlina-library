@@ -33,6 +33,17 @@ final class Free_Library_Source_Copy_Runs {
 	}
 
 	/**
+	 * The record of a source as the database has it now.
+	 *
+	 * @param string $source_uuid Source uuid.
+	 * @return array<string,mixed>|null
+	 * @phpstan-return CopyRun|null
+	 */
+	public function now( string $source_uuid ): ?array {
+		return $this->fresh()[ $source_uuid ] ?? null;
+	}
+
+	/**
 	 * The source whose run has waited longest.
 	 *
 	 * @return array{string,array<string,mixed>}|null Source uuid and record.
