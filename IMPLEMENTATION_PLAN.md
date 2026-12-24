@@ -111,8 +111,8 @@ test that proves it. Findings are cited by their register code, LIB-R-nnn.
 
 | | |
 | --- | --- |
-| Now | Step 1, getting material in. Its three journeys are built and merged, behind a setting: folders on the server, Nextcloud and WebDAV, and S3-compatible storage, each scanned in the background, on request or by itself every day or week, reviewed as a list of works and added as drafts whose files stay where they are ([ADR-0175](docs/adr/0175-scanned-sources-links-and-reconciliation.md) to [ADR-0189](docs/adr/0189-buckets-as-sources.md), [ADR-0191](docs/adr/0191-timed-scans.md)). The guided setup, the last part of step O, is merged too ([ADR-0190](docs/adr/0190-guided-setup.md)). Released in 1.7.187 on 23 December 2026, with sources switched off until a site defines them; what is left is to use it on the maintainer's own collection. Step 2, reading apps, is in 1.7.188 and stays off until an administrator turns it on: a password for each app, the catalogue as an OPDS feed, and the place in a book shared between apps and the reader here ([ADR-0192](docs/adr/0192-reading-apps.md), [ADR-0193](docs/adr/0193-reading-position-sync.md)) |
-| Next | Catalogue import, from a richer export; step 1's acceptance on the maintainer's own library, what removing a source does, and the disposition of the import machinery that the journeys do not use |
+| Now | Step 1, getting material in. Its three journeys are built and merged, behind a setting: folders on the server, Nextcloud and WebDAV, and S3-compatible storage, each scanned in the background, on request or by itself every day or week, reviewed as a list of works and added as drafts whose files stay where they are ([ADR-0175](docs/adr/0175-scanned-sources-links-and-reconciliation.md) to [ADR-0189](docs/adr/0189-buckets-as-sources.md), [ADR-0191](docs/adr/0191-timed-scans.md)). The guided setup, the last part of step O, is merged too ([ADR-0190](docs/adr/0190-guided-setup.md)). Released in 1.7.187 on 23 December 2026, with sources switched off until a site defines them; what is left is to use it on the maintainer's own collection. Step 2, reading apps, is in 1.7.188 and stays off until an administrator turns it on: a password for each app, the catalogue as an OPDS feed, and the place in a book shared between apps and the reader here ([ADR-0192](docs/adr/0192-reading-apps.md), [ADR-0193](docs/adr/0193-reading-position-sync.md)). Its second part, importing a list of books from a CSV, RIS or BibTeX file into the same review, is in 1.7.190 ([ADR-0194](docs/adr/0194-catalogue-files.md)) |
+| Next | Step 1's acceptance on the maintainer's own library, what removing a source does, and the disposition of the import machinery that the journeys do not use |
 | Supported | PHP 8.2 or later and WordPress 6.9 or later. The plugin header states the WordPress minimum since 1.7.182 (LIB-R-219). The [support matrix](docs/SUPPORT_MATRIX.md) owns the evidence. |
 | Publication | All readiness decisions are closed in the [readiness inventory](docs/inventory/open-source-readiness.v1.json), RELEASE-006 included: the public release process is established and no blocker remains open. |
 | Import machinery | In use for sources since step 1: the source tables, the scan stores and the job runner. They are set up only when an administrator confirms it. Parts that the journeys do not use are listed for the step's disposition. |
@@ -125,7 +125,7 @@ test that proves it. Findings are cited by their register code, LIB-R-nnn.
 | R. Remediation | The review's hot fix, its high and medium findings and its open-source blockers are fixed, with the tests that stop them coming back | Done: 1.7.183, 18 December 2026 |
 | O. Public release | Carlina Library is public on GitHub, with CI, automated review and an installable release | Done: 1.7.186, 20 December 2026; the guided setup followed in 1.7.187 |
 | 1. Getting material in | Folder import with draft items, then Nextcloud and S3-compatible storage read-only; the maintainer's own private research library works end to end | Released in 1.7.187 as experimental; not yet accepted |
-| 2. Reading apps | OPDS 1.2 and KOReader progress sync, with a password for each app ([ADR-0192](docs/adr/0192-reading-apps.md), [ADR-0193](docs/adr/0193-reading-position-sync.md)); catalogue import follows as its own piece, with a richer export first | Reading apps released in 1.7.188, switched off until an administrator turns them on; the import is next |
+| 2. Reading apps | OPDS 1.2 and KOReader progress sync, with a password for each app ([ADR-0192](docs/adr/0192-reading-apps.md), [ADR-0193](docs/adr/0193-reading-position-sync.md)); importing a catalogue from a file ([ADR-0194](docs/adr/0194-catalogue-files.md)) | Reading apps released in 1.7.188, switched off until an administrator turns them on; the import in 1.7.190 |
 | 3. Storage and files | One storage interface; S3 and writable WebDAV; file management | Later |
 | 4. Catalogue depth | Author authority, contribution kinds and search, provenance, periodical workflow, Library Doctor | Later |
 | 5. Derived editions through agents | Audio, scan-to-EPUB and translated editions attached safely, with lineage and a player | Later |
@@ -264,7 +264,7 @@ tree and security fixes had a private route.
 ## Steps 2 to 8
 
 **2. Reading apps.** An OPDS 1.2 catalogue that honours the access policy; KOReader progress
-sync; catalogue import, from the export format first. Experiment E3 evaluates Readium's web
+sync; catalogue import, from the exports of other programs. Experiment E3 evaluates Readium's web
 toolkit as the reader engine.
 
 **3. Storage and files.** One storage interface with today's local and Google Drive storage
