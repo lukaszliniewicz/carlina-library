@@ -1633,6 +1633,19 @@
         "type": "filter",
         "hook": "rest_post_dispatch",
         "target": null,
+        "callback": "Free_Library_REST_Stored_Files_Controller::keep_private",
+        "priority": 10,
+        "accepted_args": 3,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php",
+          "anchor": "Free_Library_REST_Stored_Files_Controller::register_routes"
+        }
+      },
+      {
+        "type": "filter",
+        "hook": "rest_post_dispatch",
+        "target": null,
         "callback": "Free_Library_REST_Sources_Controller::keep_private",
         "priority": 10,
         "accepted_args": 3,
@@ -1965,6 +1978,32 @@
         "source": {
           "path": "free-library/includes/core/class-free-library-document-fingerprints.php",
           "anchor": "Free_Library_Document_Fingerprints::after_delivery"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "free_library_stored_files_look",
+        "target": null,
+        "callback": "Free_Library_Stored_Files_Look::cron",
+        "priority": 10,
+        "accepted_args": 1,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-stored-files-look.php",
+          "anchor": "Free_Library_Stored_Files_Look::register_hooks"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "free_library_daily_gc",
+        "target": null,
+        "callback": "Free_Library_Stored_Files_Look::daily",
+        "priority": 10,
+        "accepted_args": 0,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-stored-files-look.php",
+          "anchor": "Free_Library_Stored_Files_Look::register_hooks"
         }
       },
       {
@@ -3694,6 +3733,26 @@
         "anchor": "Free_Library_Database"
       },
       "ownership": "KOReader fingerprints of stored EPUB and PDF versions, derived from the files and rebuilt when they change."
+    },
+    {
+      "key": "stored_files",
+      "suffix": "free_library_stored_files",
+      "status": "database_service_created",
+      "source": {
+        "path": "free-library/includes/class-free-library-database.php",
+        "anchor": "Free_Library_Database"
+      },
+      "ownership": "One row per stored file and folder found by the look (ADR-0197): where it is, its size and who may see it. Holds names of files; rebuilt by looking."
+    },
+    {
+      "key": "stored_file_uses",
+      "suffix": "free_library_stored_file_uses",
+      "status": "database_service_created",
+      "source": {
+        "path": "free-library/includes/class-free-library-database.php",
+        "anchor": "Free_Library_Database"
+      },
+      "ownership": "What names each stored file, found by the look and rebuilt with it."
     }
   ],
   "options": {
@@ -4700,6 +4759,11 @@
             "class": "Free_Library_REST_Source_Links_Controller",
             "path": "free-library/includes/rest-api/class-free-library-rest-source-links-controller.php",
             "anchor": "Free_Library_REST_Source_Links_Controller::register_routes"
+          },
+          {
+            "class": "Free_Library_REST_Stored_Files_Controller",
+            "path": "free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php",
+            "anchor": "Free_Library_REST_Stored_Files_Controller::register_routes"
           }
         ],
         "deferred_route_owner_families": {
@@ -6864,6 +6928,39 @@
             "path": "free-library/includes/rest-api/class-free-library-rest-source-links-controller.php",
             "anchor": "Free_Library_REST_Source_Links_Controller::register_routes"
           }
+        },
+        {
+          "route_template": "/stored-files",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "get_files",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Stored_Files_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php",
+            "anchor": "Free_Library_REST_Stored_Files_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/stored-files/summary",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "get_summary",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Stored_Files_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php",
+            "anchor": "Free_Library_REST_Stored_Files_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/stored-files/look",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "look",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Stored_Files_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php",
+            "anchor": "Free_Library_REST_Stored_Files_Controller::register_routes"
+          }
         }
       ]
     },
@@ -7030,6 +7127,10 @@
       {
         "class": "Free_Library_REST_Source_Links_Controller",
         "path": "free-library/includes/rest-api/class-free-library-rest-source-links-controller.php"
+      },
+      {
+        "class": "Free_Library_REST_Stored_Files_Controller",
+        "path": "free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php"
       },
       {
         "class": "Free_Library_REST_Document_Resource_Controller",
@@ -11450,6 +11551,16 @@
         "path": "free-library/includes/core/class-free-library-document-fingerprints.php",
         "anchor": "Free_Library_Document_Fingerprints::register_hooks"
       }
+    },
+    {
+      "name": "free_library_stored_files_look",
+      "schedule": "single event while a look for stored files is under way; a look starts daily and on request",
+      "handler": "Free_Library_Stored_Files_Look::cron",
+      "runtime_hook_expression": "free_library_stored_files_look",
+      "source": {
+        "path": "free-library/includes/core/class-free-library-stored-files-look.php",
+        "anchor": "Free_Library_Stored_Files_Look::register_hooks"
+      }
     }
   ],
   "capabilities": {
@@ -13588,8 +13699,8 @@
           "path": "free-library/includes/class-free-library-database.php",
           "anchor": "Free_Library_Database::create_tables"
         },
-        "literal_create_table_count": 30,
-        "table_mapping_count": 31,
+        "literal_create_table_count": 32,
+        "table_mapping_count": 33,
         "table_mapping_keys": [
           "items",
           "terms",
@@ -13621,7 +13732,9 @@
           "reading_annotations",
           "app_connections",
           "app_positions",
-          "document_fingerprints"
+          "document_fingerprints",
+          "stored_files",
+          "stored_file_uses"
         ],
         "literal_ddl_tables": [
           "items",
@@ -13653,7 +13766,9 @@
           "reading_annotations",
           "app_connections",
           "app_positions",
-          "document_fingerprints"
+          "document_fingerprints",
+          "stored_files",
+          "stored_file_uses"
         ],
         "omitted_mapping_keys": [],
         "automatic": true,

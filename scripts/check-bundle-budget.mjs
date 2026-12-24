@@ -60,7 +60,9 @@ const budgets = {
     // chunks; measured 5,113,457 raw / 1,401,936 gzip.
     // Reading apps: the page in My Library, a lazy chunk of its own, and the setting; measured
     // 5,171,876 raw / 1,417,298 gzip.
-    total: { raw: 5_210_000, gzip: 1_428_000 },
+    // Files: the list of stored files, lazy chunks of Manage, after removing sources and importing
+    // a catalogue; measured 5,236,759 raw / 1,434,422 gzip.
+    total: { raw: 5_290_000, gzip: 1_449_000 },
 };
 
 const measured = (path) => {

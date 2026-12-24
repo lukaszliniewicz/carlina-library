@@ -61,6 +61,8 @@ every installation runs the same code and receives the same updates.
 - **Help from AI assistants, under your control.** An assistant connected
   over MCP can search, catalogue and organise, always with the permissions of
   the person it works for. The translations it drafts wait for review.
+- **Files you can account for.** Administrators see where each stored file is,
+  how large it is and what uses it, and which files nothing uses any more.
 - **Your data stays yours.** There is no hosted account and no telemetry, and
   the whole catalogue can be exported in an open, documented format.
 
@@ -82,10 +84,11 @@ The next steps, roughly in order:
 1. **Getting material in.** Folders on the server, Nextcloud, WebDAV and S3
    storage can be scanned and added as drafts; this is experimental and has to be
    proven on large libraries.
-2. **Moving a catalogue.** Reading apps can use the Library now; importing a
-   catalogue from an export comes next.
-3. **Storage.** One storage layer for local disk, S3 and WebDAV, with file
-   management.
+2. **Moving a catalogue.** Reading apps can use the Library, and lists of books
+   exported by other programs can be imported; the import is experimental.
+3. **Storage.** Administrators can see every stored file and what uses it. Next
+   come copying the files of a source into the Library, deleting for good, and
+   S3 as a further storage.
 4. **A deeper catalogue.** Author records, contributor roles in search,
    provenance, a workflow for periodicals, and a tool that checks the catalogue
    for problems.

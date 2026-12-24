@@ -103,6 +103,8 @@ class Free_Library_Database {
 			'app_connections'           => $wpdb->prefix . 'free_library_app_connections',
 			'app_positions'             => $wpdb->prefix . 'free_library_app_positions',
 			'document_fingerprints'     => $wpdb->prefix . 'free_library_document_fingerprints',
+			'stored_files'              => $wpdb->prefix . 'free_library_stored_files',
+			'stored_file_uses'          => $wpdb->prefix . 'free_library_stored_file_uses',
 		);
 		return isset( $tables[ $name ] ) ? $tables[ $name ] : null;
 	}
@@ -741,6 +743,7 @@ class Free_Library_Database {
 		$this->create_reading_workspace_tables( $charset_collate );
 		$this->create_app_connections_table( $charset_collate );
 		$this->create_reading_sync_tables( $charset_collate );
+		$this->create_stored_file_tables( $charset_collate );
 
 		return $this->ensure_shared_access_unique_index();
 	}
@@ -875,6 +878,54 @@ class Free_Library_Database {
             KEY user_id (user_id)
         ) $charset_collate;";
 		dbDelta( $sql_app_connections );
+	}
+
+	/**
+	 * The files the Library has stored and what names each one (ADR-0197), filled
+	 * by looking. Times are UTC.
+	 *
+	 * @param string $charset_collate WordPress database charset and collation suffix.
+	 * @return void
+	 */
+	private function create_stored_file_tables( string $charset_collate ): void {
+		$table_files = $this->get_table_name( 'stored_files' );
+		$sql_files   = "CREATE TABLE $table_files (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            storage VARCHAR(20) NOT NULL,
+            file_key TEXT NOT NULL,
+            key_hash CHAR(64) NOT NULL,
+            is_folder TINYINT(1) NOT NULL DEFAULT 0,
+            name VARCHAR(255) NOT NULL DEFAULT '',
+            folder TEXT NOT NULL,
+            size_bytes BIGINT(20) DEFAULT NULL,
+            visibility VARCHAR(10) NOT NULL DEFAULT '',
+            modified_at DATETIME DEFAULT NULL,
+            state VARCHAR(10) NOT NULL DEFAULT 'present',
+            standing VARCHAR(10) NOT NULL DEFAULT 'new',
+            seen_look BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+            listed_look BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+            first_seen_at DATETIME NOT NULL,
+            checked_at DATETIME DEFAULT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY storage_key (storage, key_hash),
+            KEY listed (is_folder, standing, state, size_bytes),
+            KEY seen_look (seen_look)
+        ) $charset_collate;";
+		dbDelta( $sql_files );
+
+		$table_uses = $this->get_table_name( 'stored_file_uses' );
+		$sql_uses   = "CREATE TABLE $table_uses (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            file_id BIGINT(20) UNSIGNED NOT NULL,
+            owner_type VARCHAR(10) NOT NULL,
+            owner_id BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+            version_id BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+            role VARCHAR(20) NOT NULL,
+            look BIGINT(20) UNSIGNED NOT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY file_use (file_id, owner_type, owner_id, version_id, role)
+        ) $charset_collate;";
+		dbDelta( $sql_uses );
 	}
 
 	/**
