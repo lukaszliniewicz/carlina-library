@@ -675,7 +675,7 @@ msgid "Kind"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:586
-#: src/components/form/FileFormats.tsx:398
+#: src/components/form/FileFormats.tsx:400
 #: src/components/form/LanguagePicker.tsx:55
 #: src/components/form/RelatedMaterials.tsx:248
 #: src/components/item-view/DynamicMetadataRenderer.tsx:49
@@ -766,7 +766,7 @@ msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:1723
 #: free-library/includes/core/class-free-library-privacy-service.php:1793
-#: src/components/form/FileFormats.tsx:340
+#: src/components/form/FileFormats.tsx:342
 msgid "Format"
 msgstr ""
 
@@ -5881,7 +5881,7 @@ msgid "Article"
 msgstr ""
 
 #: free-library/includes/services/class-free-library-network-search-provider.php:276
-#: src/components/form/FileFormats.tsx:111
+#: src/components/form/FileFormats.tsx:113
 #: src/components/manage/EditTypeModal.tsx:452
 #: src/components/manage/TypeManager.tsx:288
 #: src/utils/typeLabels.ts:23
@@ -5930,7 +5930,7 @@ msgid "Periodical Issue"
 msgstr ""
 
 #: free-library/includes/services/class-free-library-network-search-provider.php:294
-#: src/components/form/FileFormats.tsx:112
+#: src/components/form/FileFormats.tsx:114
 #: src/components/reader/EpubDisplaySections.tsx:143
 #: src/components/wizard/TypeStep.tsx:14
 #: src/utils/typeLabels.ts:41
@@ -5938,7 +5938,7 @@ msgid "Other"
 msgstr ""
 
 #: free-library/includes/services/class-free-library-network-search-provider.php:296
-#: src/components/form/FileFormats.tsx:473
+#: src/components/form/FileFormats.tsx:475
 #: src/components/item-view/ItemFileLinks.tsx:27
 #: src/utils/typeLabels.ts:43
 msgid "Transcript"
@@ -8079,7 +8079,7 @@ msgid "Edit Global Profile"
 msgstr ""
 
 #: src/components/form/AuthorRepeater.tsx:303
-#: src/components/form/FileFormats.tsx:269
+#: src/components/form/FileFormats.tsx:271
 #: src/components/form/ImageUploader.tsx:234
 #: src/components/form/ImageUploader.tsx:268
 #: src/components/form/RelatedMaterials.tsx:206
@@ -8314,7 +8314,7 @@ msgid "Save Original File (For user downloads)"
 msgstr ""
 
 #: src/components/form/DualVideoUploader.tsx:385
-#: src/components/form/FileFormats.tsx:389
+#: src/components/form/FileFormats.tsx:391
 msgid "YouTube"
 msgstr ""
 
@@ -8375,194 +8375,194 @@ msgstr ""
 msgid "Metadata Details"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:105
+#: src/components/form/FileFormats.tsx:107
 msgid "MP4 video"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:110
+#: src/components/form/FileFormats.tsx:112
 #: src/components/item-view/VideoPlayer.tsx:194
 #: src/components/manage/EditTypeModal.tsx:453
 #: src/components/manage/TypeManager.tsx:289
 msgid "Audio"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:195
+#: src/components/form/FileFormats.tsx:197
 msgid "The cover could not be applied. Check this draft before choosing it again."
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:217
+#: src/components/form/FileFormats.tsx:219
 msgid "Preview cleanup could not be confirmed."
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:225
+#: src/components/form/FileFormats.tsx:227
 msgid "Dubbed video variants"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:226
+#: src/components/form/FileFormats.tsx:228
 #: src/components/Manage.tsx:59
 #: src/components/manage/FilesManager.tsx:59
 #: src/components/manage/FilesManager.tsx:248
 msgid "Files"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:230
+#: src/components/form/FileFormats.tsx:232
 msgid "Add a complete YouTube upload or MP4 for each dubbed language. Keep the original timeline unless the dub is a different edit."
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:234
+#: src/components/form/FileFormats.tsx:236
 msgid "Add one or more files for this item. For example, you can upload both a PDF and an EPUB version of the same book."
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:247
-#: src/components/form/FileFormats.tsx:541
-#: src/components/form/FileFormats.tsx:545
+#: src/components/form/FileFormats.tsx:249
+#: src/components/form/FileFormats.tsx:543
+#: src/components/form/FileFormats.tsx:547
 #: src/components/manage/sources/ImportFile.tsx:165
 msgid "File"
 msgstr ""
 
 #. translators: Readers are the people who read Library items, not reading collections.
-#: src/components/form/FileFormats.tsx:257
+#: src/components/form/FileFormats.tsx:259
 #: src/components/form/useFileReaderOffer.ts:135
 msgid "Withdraw from readers"
 msgstr ""
 
 #. translators: Readers are the people who read Library items, not reading collections.
-#: src/components/form/FileFormats.tsx:277
+#: src/components/form/FileFormats.tsx:279
 msgid "Withdrawn from readers"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:284
+#: src/components/form/FileFormats.tsx:286
 msgid "Item pages, the catalogue and new course links do not offer this file. Courses that already use it still open it."
 msgstr ""
 
 #. translators: Readers are the people who read Library items, not reading collections.
-#: src/components/form/FileFormats.tsx:296
+#: src/components/form/FileFormats.tsx:298
 msgid "Offer to readers again"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:309
+#: src/components/form/FileFormats.tsx:311
 msgid "Translated document (legacy file)"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:312
+#: src/components/form/FileFormats.tsx:314
 msgid "Kept for reading and source review; its role is locked. New translations are separate records."
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:322
+#: src/components/form/FileFormats.tsx:324
 #: src/components/form/RelatedMaterials.tsx:199
 #: src/components/translation/TranslationBibliographyPanel.tsx:598
 msgid "Create translated edition"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:326
+#: src/components/form/FileFormats.tsx:328
 msgid "Use Create translated edition once this record is saved."
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:363
+#: src/components/form/FileFormats.tsx:365
 msgid "Source Type"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:377
+#: src/components/form/FileFormats.tsx:379
 msgid "Media Library"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:381
+#: src/components/form/FileFormats.tsx:383
 #: src/components/form/SmartFileUploader.tsx:108
 msgid "File upload"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:385
+#: src/components/form/FileFormats.tsx:387
 #: src/components/manage/files/fileWords.ts:10
 msgid "Google Drive"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:391
+#: src/components/form/FileFormats.tsx:393
 #: src/components/form/RichTextEditor.tsx:53
 msgid "URL"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:408
+#: src/components/form/FileFormats.tsx:410
 msgid "List the languages actually present in this file under Document details. Keep separate translations as separate Library items."
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:412
+#: src/components/form/FileFormats.tsx:414
 msgid "Leave empty if same as main item."
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:420
+#: src/components/form/FileFormats.tsx:422
 msgid "Label / Variant"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:430
+#: src/components/form/FileFormats.tsx:432
 msgid "e.g. Director's Cut"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:441
-#: src/components/form/FileFormats.tsx:453
+#: src/components/form/FileFormats.tsx:443
+#: src/components/form/FileFormats.tsx:455
 msgid "Media role"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:444
+#: src/components/form/FileFormats.tsx:446
 msgid "Translated document (legacy)"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:465
+#: src/components/form/FileFormats.tsx:467
 msgid "Main"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:467
+#: src/components/form/FileFormats.tsx:469
 msgid "Dubbed video"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:470
+#: src/components/form/FileFormats.tsx:472
 #: src/components/item-view/ItemFileLinks.tsx:15
 #: src/components/item-view/VideoPlayer.tsx:326
 #: src/components/ItemView.tsx:61
 msgid "Subtitles"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:477
+#: src/components/form/FileFormats.tsx:479
 msgid "Translated document"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:488
+#: src/components/form/FileFormats.tsx:490
 msgid "Timeline group"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:525
+#: src/components/form/FileFormats.tsx:527
 msgid "Different edit/timing"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:527
+#: src/components/form/FileFormats.tsx:529
 msgid "requires its own subtitles"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:559
+#: src/components/form/FileFormats.tsx:561
 msgid "Copying the file into the Library. Leave this page open; a large file takes some minutes."
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:564
+#: src/components/form/FileFormats.tsx:566
 msgid "The file is gone. Add another one, then remove this one."
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:568
+#: src/components/form/FileFormats.tsx:570
 #: src/components/form/RelatedMaterials.tsx:431
 msgid "The Library reads this file from a source."
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:580
+#: src/components/form/FileFormats.tsx:582
 msgid "Copy into the Library"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:595
+#: src/components/form/FileFormats.tsx:597
 msgid "YouTube ID or URL"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:645
+#: src/components/form/FileFormats.tsx:647
 msgid "Add dubbed video"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:646
+#: src/components/form/FileFormats.tsx:648
 msgid "Add File"
 msgstr ""
 
@@ -10191,8 +10191,8 @@ msgid "Skip to content"
 msgstr ""
 
 #: src/components/Manage.tsx:56
-#: src/components/manage/SourcesManager.tsx:429
-#: src/components/manage/SourcesManager.tsx:460
+#: src/components/manage/SourcesManager.tsx:432
+#: src/components/manage/SourcesManager.tsx:463
 msgid "Sources"
 msgstr ""
 
@@ -13368,8 +13368,8 @@ msgid "Copy the line"
 msgstr ""
 
 #: src/components/manage/sources/ConnectServer.tsx:76
-#: src/components/manage/SourcesManager.tsx:411
-#: src/components/manage/SourcesManager.tsx:468
+#: src/components/manage/SourcesManager.tsx:414
+#: src/components/manage/SourcesManager.tsx:471
 msgid "Connect a Nextcloud"
 msgstr ""
 
@@ -13378,8 +13378,8 @@ msgid "Connect a WebDAV server"
 msgstr ""
 
 #: src/components/manage/sources/ConnectServer.tsx:78
-#: src/components/manage/SourcesManager.tsx:410
-#: src/components/manage/SourcesManager.tsx:469
+#: src/components/manage/SourcesManager.tsx:413
+#: src/components/manage/SourcesManager.tsx:472
 #: src/setup/wizard/Done.tsx:32
 msgid "Connect S3 storage"
 msgstr ""
@@ -13604,7 +13604,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/components/manage/sources/ImportFile.tsx:153
-#: src/components/manage/SourcesManager.tsx:470
+#: src/components/manage/SourcesManager.tsx:473
 msgid "Import a list of books"
 msgstr ""
 
@@ -13916,8 +13916,8 @@ msgid "Page %1$s of %2$s"
 msgstr ""
 
 #: src/components/manage/sources/PrepareSite.tsx:49
-#: src/components/manage/SourcesManager.tsx:388
-#: src/components/manage/SourcesManager.tsx:467
+#: src/components/manage/SourcesManager.tsx:391
+#: src/components/manage/SourcesManager.tsx:470
 msgid "Add a folder"
 msgstr ""
 
@@ -14943,7 +14943,7 @@ msgid "This adds the tables that sources need to the database of the site. Nothi
 msgstr ""
 
 #: src/components/manage/SourcesManager.tsx:259
-#: src/components/manage/SourcesManager.tsx:449
+#: src/components/manage/SourcesManager.tsx:452
 msgid "Set up sources"
 msgstr ""
 
@@ -14951,23 +14951,23 @@ msgstr ""
 msgid "Loading sources…"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:420
+#: src/components/manage/SourcesManager.tsx:423
 msgid "A source is a folder of books, on this server, in a Nextcloud or in S3 storage, or a list of books in a file. The Library reads files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:433
+#: src/components/manage/SourcesManager.tsx:436
 msgid "The tables for sources cannot be read. Look in the error log of the site."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:448
+#: src/components/manage/SourcesManager.tsx:451
 msgid "Update sources"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:453
+#: src/components/manage/SourcesManager.tsx:456
 msgid "An administrator has to set up sources first."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:555
+#: src/components/manage/SourcesManager.tsx:558
 msgid "See these items"
 msgstr ""
 
