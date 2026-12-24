@@ -58,6 +58,11 @@ export interface Source {
      * scan did not find, of which so many are missing that somebody has to say they are gone.
      */
     links: { gone: number; changed: number; unseen: number };
+    /**
+     * Its files on their way into the Library. After a run that left something behind it says
+     * so until the next one; null when nothing was asked for or everything was copied.
+     */
+    copying: { state: 'copying' | 'stopped'; files: number; reason: string | null } | null;
     /** Whether missing details are looked up by DOI and ISBN; null when that cannot be read just now. */
     lookups: boolean | null;
     /** How often it is scanned without anybody asking. */
@@ -179,6 +184,28 @@ export interface Removal {
     others: number;
 }
 
+/** What copying the files of a source into the Library means, and how far it is. */
+export interface Copying {
+    state: 'idle' | 'copying' | 'stopped';
+    /** Why the last run ended early, as a sentence. */
+    reason: string | null;
+    /** Files that are still to copy, their size, and how many have none that is known. */
+    files: number;
+    bytes: number;
+    unsized: number;
+    /** Files that are in the Library already. */
+    copied: number;
+    /** Drafts that nobody has edited: they are not copied. */
+    left_out: number;
+    /** Changed files that wait until somebody accepts them. */
+    waiting: number;
+    to: 'server' | 'google_drive';
+    /** Room where the copies go; null when nobody can say. */
+    free: number | null;
+    /** Files that the last run could not copy, by a sentence that says why. */
+    failed: { reason: string; files: number }[];
+}
+
 interface Removed {
     source: Source;
     /** What became of the app password that a Nextcloud had given; null when there was none to withdraw. */
@@ -253,6 +280,16 @@ function isSources(value: unknown): value is SourcesAnswer {
 const isRemoval = (value: unknown): value is Removal =>
     isRecord(value) &&
     ['waiting', 'drafts', 'published', 'others'].every((key) => typeof value[key] === 'number');
+
+const isCopying = (value: unknown): value is Copying =>
+    isRecord(value) &&
+    typeof value.state === 'string' &&
+    ['files', 'bytes', 'unsized', 'copied', 'left_out', 'waiting'].every(
+        (key) => typeof value[key] === 'number',
+    ) &&
+    (value.free === null || typeof value.free === 'number') &&
+    Array.isArray(value.failed) &&
+    value.failed.every(isRecord);
 
 const isRemoved = (value: unknown): value is Removed => isRecord(value) && isSource(value.source);
 
@@ -329,6 +366,10 @@ export function createSourcesClient(settings: SessionSettings) {
         forgetFile: (upload: string) => send('DELETE', `sources/imports/files/${upload}`, isRecord),
         importFile: (upload: string, label: string, choices: ImportChoices) =>
             send('POST', 'sources/imports', isSource, { upload, label, ...choices }),
+        copying: (sourceId: string) => send('GET', `sources/${sourceId}/copying`, isCopying),
+        /** Copy the files of the items that somebody looks after. It goes on in the background. */
+        copy: (sourceId: string) => send('POST', `sources/${sourceId}/copying`, isCopying),
+        stopCopying: (sourceId: string) => send('DELETE', `sources/${sourceId}/copying`, isCopying),
         removal: (sourceId: string) => send('GET', `sources/${sourceId}/removal`, isRemoval),
         /**
          * Remove a source, with the number of items that stay as the person saw it. Without

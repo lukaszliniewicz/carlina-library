@@ -154,7 +154,7 @@ describe('RelatedMaterials linked files', () => {
         const material = localMaterial();
         material.source_type = 'source_object';
         await act(async () => root.render(<Fixture initial={[material]} />));
-        expect(mount.textContent).toContain('Read from a folder on the server');
+        expect(mount.textContent).toContain('The Library reads this file from a source.');
         expect(mount.querySelector('[data-file-uploader]')).toBeNull();
         expect(mount.querySelector('select[id*="-source-"]')).toBeNull();
     });

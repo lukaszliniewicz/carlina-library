@@ -64,6 +64,7 @@ const imported = (changes: Partial<Source> = {}): Source => ({
     files: { waiting: 0, analysed: 0, unsupported: 0, failed: 0 },
     proposals: { ...none, new_work: 1200, known_work: 88 },
     links: { gone: 0, changed: 0, unseen: 0 },
+    copying: null,
     lookups: null,
     every: 'off',
     next_scan: null,
