@@ -34,7 +34,6 @@ import {
     listSentence,
     lookSentence,
     placeLabel,
-    problemSentence,
     sortLabel,
 } from './files/fileWords';
 
@@ -257,9 +256,12 @@ export default function FilesManager() {
                     {lookSentence(summary.look)}
                 </p>
             </div>
-            {summary.look.problems.map(({ storage }) => (
-                <p key={storage} className="m-0 mt-4 max-w-2xl text-sm fl-text-danger">
-                    {problemSentence(storage)}
+            {summary.look.problems.map(({ storage, reason }) => (
+                <p
+                    key={`${storage} ${reason}`}
+                    className="m-0 mt-4 max-w-2xl text-sm fl-text-danger"
+                >
+                    {reason}
                 </p>
             ))}
 

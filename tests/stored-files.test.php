@@ -629,7 +629,8 @@ same( 'used present', stands( 'book.pdf' ), 'A file that comes back is there aga
 same( 'gonexxxxxxxxxxxxxxxxxxxx', ( new Free_Library_Stored_Files() )->page( array( 'list' => 'missing', 'place' => 'google_drive', 'q' => '', 'sort' => 'name', 'order' => 'asc', 'page' => 1, 'per_page' => 1 ) )['rows'][0]['name'] ?? '', 'A file never seen is named by its id.' );
 same( 'no record', stands( 'forgotten' ), 'Drive read in full, a file that left it is forgotten.' );
 
-if ( 0 !== getmyuid() ) {
+// The superuser reads a locked folder all the same.
+if ( ! function_exists( 'posix_geteuid' ) || 0 !== posix_geteuid() ) {
 	public_file( 'items/4_locked/kept.pdf' );
 	look( $drive );
 	unlink( $public . 'items/1_book/book.pdf' );

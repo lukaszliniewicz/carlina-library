@@ -41,9 +41,10 @@ final class Free_Library_Stored_Files {
 		$state = Free_Library_Stored_Files_Look::state();
 		$files = Free_Library_Stored_Files_Table::name( 'stored_files' );
 
+		// A place whose files are all missing is still one to look at.
 		$places = array();
 		foreach ( Free_Library_Stored_Files_Table::rows(
-			"SELECT storage, visibility, COUNT(*) AS files, COALESCE(SUM(size_bytes), 0) AS size, SUM(CASE WHEN size_bytes IS NULL THEN 1 ELSE 0 END) AS unsized FROM %i WHERE is_folder = 0 AND state <> 'missing' GROUP BY storage, visibility",
+			"SELECT storage, visibility, SUM(CASE WHEN state <> 'missing' THEN 1 ELSE 0 END) AS files, COALESCE(SUM(CASE WHEN state <> 'missing' THEN size_bytes END), 0) AS size, SUM(CASE WHEN state <> 'missing' AND size_bytes IS NULL THEN 1 ELSE 0 END) AS unsized FROM %i WHERE is_folder = 0 GROUP BY storage, visibility",
 			$files
 		) as $row ) {
 			$place = self::place( $row );
@@ -319,10 +320,10 @@ final class Free_Library_Stored_Files {
 	 */
 	private static function reason( string $code ): string {
 		$reasons = array(
-			'unreadable'          => __( 'A folder could not be read.', 'free-library' ),
-			'root_unavailable'    => __( 'The folder where the files are stored is missing or cannot be used.', 'free-library' ),
-			'name'                => __( 'A file whose name is not valid text was left out.', 'free-library' ),
-			'drive_failed'        => __( 'Google Drive did not answer. Its files are shown as they were last seen.', 'free-library' ),
+			'unreadable'          => __( 'A folder on the server could not be read. Its files are shown as they were before.', 'free-library' ),
+			'root_unavailable'    => __( 'A folder where the Library keeps files on the server is missing or cannot be used. Its files are shown as they were before.', 'free-library' ),
+			'name'                => __( 'A file on the server was left out, because its name is not valid text.', 'free-library' ),
+			'drive_failed'        => __( 'Google Drive did not answer. Its files are shown as they were before.', 'free-library' ),
 			'drive_not_connected' => __( 'Google Drive is not connected, so the files kept there could not be checked.', 'free-library' ),
 		);
 		return $reasons[ $code ] ?? $code;

@@ -55,7 +55,7 @@ const summary = (
     linked: 0,
     ...changes,
 });
-const use = (changes: Partial<FileUse> = {}): FileUse => ({
+const usedBy = (changes: Partial<FileUse> = {}): FileUse => ({
     role: 'file',
     owner: 'item',
     title: 'A Room',
@@ -75,7 +75,7 @@ const file = (changes: Partial<StoredFile> = {}): StoredFile => ({
     state: 'present',
     standing: 'used',
     uses_total: 1,
-    uses: [use()],
+    uses: [usedBy()],
     ...changes,
 });
 const page = (rows: StoredFile[], total = rows.length): FilesPage => ({
@@ -194,9 +194,9 @@ test('a row says what uses the file, where it is and what is wrong with it', asy
             file({
                 uses_total: 7,
                 uses: [
-                    use(),
-                    use({ role: 'cover', title: 'Another Room', url: null }),
-                    use({ role: 'upload', owner: 'library', title: null, url: null }),
+                    usedBy(),
+                    usedBy({ role: 'cover', title: 'Another Room', url: null }),
+                    usedBy({ role: 'upload', owner: 'library', title: null, url: null }),
                 ],
             }),
             file({
@@ -289,13 +289,18 @@ test('an empty list says what that means, and an empty search says so', async ()
     expect(host.textContent).toContain('Nothing here matches.');
 });
 
-test('a storage that could not be read is named', async () => {
+test('whatever could not be read is said, each thing once', async () => {
     mockAnswer = answers(
-        summary({ problems: [{ storage: 'google_drive', reason: 'not_answered' }] }),
+        summary({
+            problems: [
+                { storage: 'server', reason: 'A folder could not be read.' },
+                { storage: 'server', reason: 'A name is not valid text.' },
+            ],
+        }),
     );
     await show();
-    expect(host.textContent).toContain('Google Drive could not be read.');
-    expect(host.textContent).not.toContain('not_answered');
+    expect(host.textContent).toContain('A folder could not be read.');
+    expect(host.textContent).toContain('A name is not valid text.');
 });
 
 test('a refusal is shown with a way to try again, and a malformed answer is refused', async () => {

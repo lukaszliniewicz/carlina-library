@@ -19,6 +19,7 @@ export interface FilesSummary {
         finished_at: string | null;
         /** What the look that runs has found so far. */
         files: number;
+        /** What could not be read, in sentences to show. */
         problems: { storage: Storage; reason: string }[];
     };
     places: (Sum & { place: Place; unsized: number })[];

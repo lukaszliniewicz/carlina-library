@@ -1,15 +1,7 @@
 /** What the Files tab says about a file, a list and a look. */
 import { __, _n, _x, sprintf } from '@wordpress/i18n';
 import { count, inLocale, moment } from '../sources/sourceWords';
-import type {
-    FileList,
-    FilesSummary,
-    FileUse,
-    Place,
-    Sort,
-    Storage,
-    StoredFile,
-} from './filesClient';
+import type { FileList, FilesSummary, FileUse, Place, Sort, StoredFile } from './filesClient';
 
 export const placeLabel = (place: Place): string =>
     ({
@@ -107,22 +99,6 @@ export function lookSentence({
         moment(finished),
     );
 }
-
-export const problemSentence = (storage: Storage): string =>
-    ({
-        server: __(
-            'A folder on the server could not be read. Its files are shown as they were before; look in the error log of the site.',
-            'free-library',
-        ),
-        google_drive: __(
-            'Google Drive could not be read. Its files are shown as they were before; check the connection in the settings.',
-            'free-library',
-        ),
-        media_library: __(
-            'The media library of the site could not be read. Its files are shown as they were before.',
-            'free-library',
-        ),
-    })[storage];
 
 /** What a file is for, after the title of what uses it. An item's own file needs no word. */
 export function roleLabel(role: FileUse['role']): string {
