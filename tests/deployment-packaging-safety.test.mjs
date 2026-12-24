@@ -615,8 +615,6 @@ test('installation, policy, LMS, and packaging contracts are bootstrapped and pa
         ]);
         assert.match(archivedPolicyContract, /final class Free_Library_Policy_Contract/);
 
-
-
         const { stdout: archivedDurableJobExecutor } = await execFile('unzip', [
             '-p',
             archivePath,
@@ -633,29 +631,6 @@ test('installation, policy, LMS, and packaging contracts are bootstrapped and pa
             archivedDurableJobExecutionContract,
             /final class Free_Library_Durable_Job_Execution_Contract/,
         );
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         const { stdout: archivedPolicyService } = await execFile('unzip', [
             '-p',
@@ -758,9 +733,9 @@ test('packaged migration rehearsal pins and verifies WordPress, PHP, and databas
         'utf8',
     );
     const currentSchemaFixtures = await Promise.all(
-        [
-            'source-registry-rehearsal.php',
-        ].map((fixture) => readFile(new URL(`tests/fixtures/migration/${fixture}`, root), 'utf8')),
+        ['source-registry-rehearsal.php'].map((fixture) =>
+            readFile(new URL(`tests/fixtures/migration/${fixture}`, root), 'utf8'),
+        ),
     );
     const browserRunner = await readFile(
         new URL('tests/integration/run-browser-smoke.mjs', root),
