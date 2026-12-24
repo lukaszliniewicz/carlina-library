@@ -16,6 +16,8 @@ const mockSettings = {
     rest_url: 'https://library.test/wp-json/fl/v1/',
     rest_nonce: 'nonce',
     upload_storage: 'server',
+    gdrive_enabled: true,
+    direct_upload_threshold_bytes: 100 * 1024 * 1024,
 };
 const mockNotify = jest.fn();
 const mockCalls: Call[] = [];
@@ -181,6 +183,15 @@ test('a choice is kept only when it is saved', async () => {
     expect(button('Save')?.disabled).toBe(true);
     await press('Back to the files');
     expect(said()).toContain('New files are stored in Google Drive.');
+});
+
+test('while files go to this server, the way of large ones is said', async () => {
+    const large = 'Files over 100 MB go from the browser straight to Google Drive.';
+    answers(connected());
+    await show();
+    expect(said()).toContain(large);
+    await pick('fl-store-bucket');
+    expect(said()).not.toContain(large);
 });
 
 test('a refused choice says why and stays unsaved', async () => {
