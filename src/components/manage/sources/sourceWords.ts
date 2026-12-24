@@ -19,6 +19,23 @@ export function inLocale<T>(format: (tag: string | undefined) => T): T {
 export const count = (value: number): string =>
     inLocale((tag) => new Intl.NumberFormat(tag).format(value));
 
+export function size(bytes: number): string {
+    const [unit, one] =
+        bytes >= 1e9
+            ? (['gigabyte', 1e9] as const)
+            : bytes >= 1e6
+              ? (['megabyte', 1e6] as const)
+              : (['kilobyte', 1000] as const);
+    const small = unit === 'kilobyte';
+    return inLocale((tag) =>
+        new Intl.NumberFormat(tag, {
+            style: 'unit',
+            unit,
+            maximumFractionDigits: small ? 0 : 1,
+        }).format(small ? Math.max(bytes / one, bytes ? 1 : 0) : bytes / one),
+    );
+}
+
 export const moment = (value: string): string => {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return value;
