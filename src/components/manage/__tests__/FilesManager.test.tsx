@@ -197,7 +197,7 @@ test('a row says what uses the file, where it is and what is wrong with it', asy
                 uses_total: 7,
                 uses: [
                     usedBy(),
-                    usedBy({ role: 'cover', title: 'Another Room', url: null }),
+                    usedBy({ role: 'cover', title: 'Another Room', url: '', edit_url: '/edit/9' }),
                     usedBy({ role: 'upload', owner: 'library', title: null, url: null }),
                 ],
             }),
@@ -216,11 +216,12 @@ test('a row says what uses the file, where it is and what is wrong with it', asy
     await show();
     const [first, second] = [...host.querySelectorAll('section > div:last-child > ul > li')];
     expect(first?.textContent).toContain('A Room');
-    expect(first?.textContent).toContain('Another Room, cover');
+    expect(first?.textContent).toContain('Another Room (opens in a new tab), cover');
     expect(first?.textContent).toContain('The Library, uploaded and never saved');
     expect(first?.textContent).toContain('and 4 more');
     expect(first?.textContent).toContain('On the server, private folder · items/7 · ');
     expect(first?.textContent).toContain('1.5 MB');
+    expect([...first!.querySelectorAll('a')].at(-1)?.getAttribute('href')).toBe('/edit/9');
     expect(second?.querySelector('a')?.getAttribute('href')).toBe(
         'https://drive.google.com/file/d/x/view',
     );

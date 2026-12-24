@@ -63,6 +63,13 @@ final class Free_Library_Stored_Files_Look {
 	private $questions = 0;
 
 	/**
+	 * When this pass should end.
+	 *
+	 * @var int
+	 */
+	private $until = 0;
+
+	/**
 	 * Compose the storages.
 	 *
 	 * @param Free_Library_Google_Drive_API|null $drive Drive client; only its listing, file details and authorisation are used.
@@ -87,7 +94,12 @@ final class Free_Library_Stored_Files_Look {
 
 	/** Start the day's look, or take up one that stopped. */
 	public static function daily(): void {
-		( new self() )->request();
+		try {
+			( new self() )->request();
+		} catch ( RuntimeException $error ) {
+			// The rest of the daily cleanup goes on.
+			error_log( 'Free Library: the look for stored files could not be started.' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Operational failure with no content.
+		}
 	}
 
 	/**
@@ -102,6 +114,8 @@ final class Free_Library_Stored_Files_Look {
 
 	/**
 	 * Start a look unless one is under way, and ask for a cron run.
+	 *
+	 * @throws RuntimeException When the new look could not be stored.
 	 */
 	public function request(): void {
 		if ( $this->lock() ) {
@@ -149,11 +163,11 @@ final class Free_Library_Stored_Files_Look {
 			}
 			$this->state     = $state;
 			$this->questions = 0;
-			$until           = time() + $seconds;
+			$this->until     = time() + $seconds;
 			do {
 				$go_on = $this->step();
 				$this->save( $this->state );
-			} while ( $go_on && time() < $until );
+			} while ( $go_on && time() < $this->until );
 			// Once a pass: counting is a scan.
 			if ( 'done' !== $this->state['phase'] ) {
 				$this->state['files'] = $this->count( 'seen_look = %d', (int) $this->state['look'] );
@@ -432,14 +446,13 @@ final class Free_Library_Stored_Files_Look {
 		}
 		$cursor = (array) $this->state['cursor'];
 		if ( empty( $cursor['seeded'] ) ) {
+			if ( ! $this->find_drive_folders() ) {
+				$this->enter( 'uses' );
+				return;
+			}
 			// Nothing outside these folders is ever listed.
-			$folders = array(
-				'' => (string) get_option( 'free_library_google_drive_folder_id', '' ),
-				Free_Library_Google_Drive_API::SUBTITLE_ARCHIVE_FOLDER_NAME => (string) get_option( Free_Library_Google_Drive_API::SUBTITLE_ARCHIVE_FOLDER_OPTION, '' ),
-				Free_Library_Google_Drive_API::RESOURCE_ARCHIVE_FOLDER_NAME => (string) get_option( Free_Library_Google_Drive_API::RESOURCE_ARCHIVE_FOLDER_OPTION, '' ),
-			);
-			$rows    = array();
-			foreach ( $folders as $name => $folder_id ) {
+			$rows = array();
+			foreach ( self::drive_folders() as $name => $folder_id ) {
 				if ( '' !== $folder_id ) {
 					$rows[] = Free_Library_Stored_Files_Table::file(
 						'google_drive',
@@ -459,7 +472,7 @@ final class Free_Library_Stored_Files_Look {
 		if ( empty( $cursor['batch'] ) ) {
 			$folders = $this->unlisted( 'google_drive', self::FOLDERS );
 			if ( ! $folders ) {
-				$this->state['drive'] = 'read';
+				$this->state['drive'] = in_array( 'drive_folder', array_column( $this->state['problems'], 'reason' ), true ) ? 'not_read' : 'read';
 				$this->enter( 'uses' );
 				return;
 			}
@@ -495,6 +508,47 @@ final class Free_Library_Stored_Files_Look {
 			unset( $cursor['batch'], $cursor['page'] );
 		}
 		$this->state['cursor'] = $cursor;
+	}
+
+	/**
+	 * The Library's own Drive folders.
+	 *
+	 * @return array<string,string> Folder id, or nothing, by name; the main one has none.
+	 */
+	private static function drive_folders(): array {
+		return array(
+			'' => (string) get_option( 'free_library_google_drive_folder_id', '' ),
+			Free_Library_Google_Drive_API::SUBTITLE_ARCHIVE_FOLDER_NAME => (string) get_option( Free_Library_Google_Drive_API::SUBTITLE_ARCHIVE_FOLDER_OPTION, '' ),
+			Free_Library_Google_Drive_API::RESOURCE_ARCHIVE_FOLDER_NAME => (string) get_option( Free_Library_Google_Drive_API::RESOURCE_ARCHIVE_FOLDER_OPTION, '' ),
+		);
+	}
+
+	/**
+	 * Ask whether the Drive folders are there. Drive lists a folder that is gone,
+	 * or in the bin, as an empty one.
+	 *
+	 * @return bool Whether Drive answered.
+	 */
+	private function find_drive_folders(): bool {
+		foreach ( self::drive_folders() as $name => $folder_id ) {
+			if ( '' === $folder_id ) {
+				if ( '' === $name && $this->count( 'storage = %s', 'google_drive' ) > 0 ) {
+					$this->problem( 'google_drive', 'drive_folder' );
+				}
+				continue;
+			}
+			$not_found = false;
+			$folder    = $this->drive()->get_file_details( $folder_id, 'id,trashed', $not_found );
+			if ( is_wp_error( $folder ) && true !== $not_found ) {
+				$this->state['drive'] = 'failed';
+				$this->problem( 'google_drive', 'drive_failed' );
+				return false;
+			}
+			if ( is_wp_error( $folder ) || $folder->getTrashed() ) {
+				$this->problem( 'google_drive', 'drive_folder' );
+			}
+		}
+		return true;
 	}
 
 	/**
@@ -536,7 +590,8 @@ final class Free_Library_Stored_Files_Look {
 		$gone  = array();
 		$last  = 0;
 		foreach ( $rows as $row ) {
-			if ( 'google_drive' === $row['storage'] && $this->questions >= self::QUESTIONS ) {
+			// Drive answers one question at a time, and not always quickly.
+			if ( 'google_drive' === $row['storage'] && ( $this->questions >= self::QUESTIONS || ( $last > 0 && time() >= $this->until ) ) ) {
 				break;
 			}
 			$last  = (int) $row['id'];
@@ -595,7 +650,8 @@ final class Free_Library_Stored_Files_Look {
 	 */
 	private function file_facts( string $path, bool $media ): ?array {
 		if ( '' === $path || ! is_file( $path ) ) {
-			return $media || $this->server_read() ? array( 'state' => 'missing' ) : null;
+			// The walk has not been in the media folders, so whether they can be opened is found out here.
+			return ( $media ? self::absent( $path ) : $this->server_read() ) ? array( 'state' => 'missing' ) : null;
 		}
 		$facts = array(
 			'state'       => 'present',
@@ -603,6 +659,22 @@ final class Free_Library_Stored_Files_Look {
 			'modified_at' => gmdate( 'Y-m-d H:i:s', (int) filemtime( $path ) ),
 		);
 		return $media ? $facts + array( 'name' => mb_substr( wp_basename( $path ), 0, 255 ) ) : $facts;
+	}
+
+	/**
+	 * Whether a file that PHP does not see is really not there, rather than in a
+	 * folder that may not be opened.
+	 *
+	 * @param string $path Path, or nothing for no file.
+	 */
+	private static function absent( string $path ): bool {
+		if ( '' === $path ) {
+			return true;
+		}
+		do {
+			$path = dirname( $path );
+		} while ( ! is_dir( $path ) && dirname( $path ) !== $path );
+		return is_dir( $path ) && is_executable( $path );
 	}
 
 	/**
@@ -645,9 +717,19 @@ final class Free_Library_Stored_Files_Look {
 	}
 
 	/**
-	 * Forget what is neither there nor named, and say where each file stands.
+	 * End the look. Whoever reads the list meanwhile sees it before or after this.
 	 */
 	private function finish(): void {
+		Free_Library_Stored_Files_Table::together( array( $this, 'settle' ) );
+		$this->enter( 'done' );
+		$this->state['finished_at'] = gmdate( 'Y-m-d H:i:s' );
+		$this->state['files']       = $this->count( '1 = 1' );
+	}
+
+	/**
+	 * Forget what is neither there nor named, and say where each file stands.
+	 */
+	public function settle(): void {
 		$look  = (int) $this->state['look'];
 		$files = Free_Library_Stored_Files_Table::name( 'stored_files' );
 		$uses  = Free_Library_Stored_Files_Table::name( 'stored_file_uses' );
@@ -683,10 +765,6 @@ final class Free_Library_Stored_Files_Look {
 			$files,
 			...array_merge( $args, array( $uses ), self::LIVE, array( $uses, 'trash', $day, $day ) )
 		);
-
-		$this->enter( 'done' );
-		$this->state['finished_at'] = gmdate( 'Y-m-d H:i:s' );
-		$this->state['files']       = $this->count( '1 = 1' );
 	}
 
 	/**
@@ -713,9 +791,13 @@ final class Free_Library_Stored_Files_Look {
 	 * Store the state.
 	 *
 	 * @param array<string,mixed> $state State.
+	 * @throws RuntimeException When it was not stored.
 	 */
 	private function save( array $state ): void {
-		update_option( self::OPTION, $state, false );
+		// What was there already is refused too, and is as good as stored.
+		if ( ! update_option( self::OPTION, $state, false ) && $this->fresh_state() !== $state ) {
+			throw new RuntimeException( 'The state of the look could not be stored.' );
+		}
 	}
 
 	/** Take the lock that keeps two passes apart. */

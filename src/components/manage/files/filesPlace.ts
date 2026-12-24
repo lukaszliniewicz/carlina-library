@@ -2,7 +2,7 @@
 import type { FileList, FilesQuery, Place, Sort } from './filesClient';
 
 export const FILE_LISTS: FileList[] = ['all', 'used', 'unused', 'trash', 'missing', 'working'];
-export const PLACES: Place[] = ['server_public', 'server_private', 'google_drive', 'media_library'];
+const PLACES: Place[] = ['server_public', 'server_private', 'google_drive', 'media_library'];
 export const SORTS: Sort[] = ['size', 'date', 'name'];
 
 /** What this tab adds to the keys that the Translations tab has too. */

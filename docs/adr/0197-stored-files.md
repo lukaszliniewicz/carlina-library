@@ -21,8 +21,9 @@ a scanned source into the Library and deleting for good all need the same thing 
 3. **Until deleting exists, the records are found by looking.** A background look walks the storages, then reads every field of the
    catalogue that can name a file, then says what is used, not used, missing or in the trash. Names are recognised by their form
    wherever they stand, also in fields that a later version adds, so that a use that nobody thought of counts as a use.
-4. **A storage that cannot be read changes nothing.** Its files keep what the last look said, and the screen says so. A file is called
-   missing only after the storage itself has answered that it is not there.
+4. **A storage that cannot be read loses nothing.** Its files stay in the list as they were last seen, and the screen says so. A file is
+   called missing only after the storage itself has answered that it is not there. What uses a file stands in the catalogue, so that is
+   renewed all the same.
 5. **What was replaced is not a use.** The original of a file that the Library converted, and a file whose removal was asked for, are
    listed as not used, with the reason beside them. A file in the trash has a list of its own.
 6. **Folders that the Library clears itself** (previews, covers of sources and reading apps, lists that are being imported) are counted
