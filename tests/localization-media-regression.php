@@ -252,20 +252,24 @@ fl_assert( is_wp_error($parse->invoke($uploads, 'bytes=0-1,5-6', 100)), 'Multipl
 fl_assert( is_wp_error($parse->invoke($uploads, 'bytes=100-', 100)), 'Unsatisfiable ranges must return 416.' );
 
 class FL_Test_Stream { public function read($length){ return ''; } public function eof(){ return true; } }
-$validate = $uploads_ref->getMethod( 'validate_drive_stream_response' );
-$valid = $validate->invoke( $uploads, array(
-    'status'=>206, 'content_length'=>10, 'content_range'=>'bytes 10-19/100', 'stream'=>new FL_Test_Stream()
-), array('start'=>10,'end'=>19,'status'=>206), 100 );
-fl_assert( true === $valid, 'Matching provider status and Content-Range must be accepted.' );
-$invalid = $validate->invoke( $uploads, array(
-    'status'=>206, 'content_length'=>10, 'content_range'=>'bytes 11-20/100', 'stream'=>new FL_Test_Stream()
-), array('start'=>10,'end'=>19,'status'=>206), 100 );
+class FL_Test_Drive {
+    public $content_range = '';
+    public function open_file_stream($file_id, $start = null, $end = null){
+        return array( 'status'=>206, 'content_length'=>10, 'content_range'=>$this->content_range, 'stream'=>new FL_Test_Stream() );
+    }
+}
+require_once dirname(__DIR__) . '/free-library/includes/services/class-free-library-open-drive-file.php';
+$drive = new FL_Test_Drive();
+$drive->content_range = 'bytes 10-19/100';
+fl_assert( null === ( new Free_Library_Open_Drive_File( $drive, 'file', 100, false ) )->ready( 10, 10 ), 'Matching provider status and Content-Range must be accepted.' );
+$drive->content_range = 'bytes 11-20/100';
+$invalid = ( new Free_Library_Open_Drive_File( $drive, 'file', 100, false ) )->ready( 10, 10 );
 fl_assert( is_wp_error($invalid) && 'gdrive_content_range_mismatch' === $invalid->get_error_code(), 'Mismatched provider Content-Range must be rejected.' );
 
 $controller_source = file_get_contents( dirname(__DIR__) . '/free-library/includes/rest-api/class-free-library-rest-uploads-controller.php' );
 fl_assert( false !== strpos($controller_source, "'methods'             => 'GET, HEAD'"), 'Delivery route must support GET and HEAD.' );
 $downloads_controller_source = file_get_contents( dirname(__DIR__) . '/free-library/includes/rest-api/class-free-library-rest-downloads-controller.php' );
-$drive_method = substr($downloads_controller_source, strpos($downloads_controller_source, 'private function stream_download_drive'));
+$drive_method = file_get_contents( dirname(__DIR__) . '/free-library/includes/services/class-free-library-open-drive-file.php' );
 fl_assert( false !== strpos($drive_method, 'open_file_stream'), 'Drive delivery must use the direct authenticated stream.' );
 fl_assert( false === strpos($drive_method, 'wp_tempnam'), 'Drive playback must not duplicate the response in a temporary file.' );
 

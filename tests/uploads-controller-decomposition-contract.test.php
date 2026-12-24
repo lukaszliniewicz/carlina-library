@@ -27,7 +27,7 @@ $check( false === strpos( $uploads_source, 'final class Free_Library_Upload_LMS_
 foreach ( array(
 	'download_encrypted_file',
 	'deliver_file_download',
-	'stream_encrypted_download_path',
+	'stream_encrypted_download',
 	'get_max_buffered_download_bytes',
 	'get_version_content_type',
 	'normalize_download_content_type',
