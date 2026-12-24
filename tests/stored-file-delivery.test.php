@@ -242,7 +242,7 @@ function stored_file_ask( string $cgi, string $folder, array $case ): array {
 	);
 	$sent    = (string) stream_get_contents( $pipes[1] );
 	fclose( $pipes[1] );
-	proc_close( $process );
+	$ended = proc_close( $process );
 	if ( is_file( "$folder/stored.pdf" ) ) {
 		chmod( "$folder/stored.pdf", 0600 );
 	}
@@ -251,6 +251,8 @@ function stored_file_ask( string $cgi, string $folder, array $case ): array {
 	preg_match_all( '/(?:PHP )?(Free Library:[^\n]*)/', (string) file_get_contents( "$folder/log" ), $lines );
 	$refused = (string) file_get_contents( "$folder/refused" );
 	return array(
+		// Zero is not written, so a request that dies of an error stands out against the record.
+		...( 0 === $ended ? array() : array( 'exit' => $ended ) ),
 		'headers' => explode( "\r\n", $head ),
 		'body'    => strlen( $body ) > 200 ? strlen( $body ) . ' bytes, sha256 ' . hash( 'sha256', $body ) : addcslashes( $body, "\0..\37\177..\377" ),
 		'refused' => '' === $refused ? null : json_decode( $refused, true ),
