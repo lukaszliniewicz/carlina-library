@@ -170,6 +170,13 @@ test('copies can go to Google Drive, and a size that nobody knows is not said', 
     ]);
 });
 
+test('copies can go to the bucket', async () => {
+    mockAnswer = answers(list(), copying({ to: 'bucket', free: null }));
+    await show();
+    await press('Copy the files: Fiction shelf');
+    expect(sentences()).toContain('The copies go to the S3 bucket, as uploads do.');
+});
+
 test('copying starts, is followed in the row and said to be done', async () => {
     jest.useFakeTimers();
     let listed = list();

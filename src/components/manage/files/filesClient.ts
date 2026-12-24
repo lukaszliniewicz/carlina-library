@@ -31,6 +31,8 @@ export interface FilesSummary {
     lists: Record<Exclude<FileList, 'all'>, Sum>;
     /** Versions that are read from sources. Their files are not the Library's. */
     linked: number;
+    /** The place chosen for new files, only while it cannot be used and the server takes them. */
+    upload_fallback?: 'google_drive' | 'bucket';
     deletion: {
         state: 'idle' | 'searching' | 'deleting';
         /** Still to do. */

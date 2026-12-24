@@ -51,7 +51,7 @@ import {
     sortLabel,
 } from './files/fileWords';
 import { createStorageClient, type Destination } from './files/storageClient';
-import { destinationSentence, WhereFilesGo } from './files/WhereFilesGo';
+import { destinationSentence, fallbackSentence, WhereFilesGo } from './files/WhereFilesGo';
 
 const REFRESH_MS = 4000;
 const NONE: Chosen = new Map();
@@ -382,8 +382,12 @@ export default function FilesManager() {
                 </p>
             ))}
 
-            <p className="m-0 mt-4 text-sm fl-text-text">
-                {destinationSentence(destination)}{' '}
+            <p
+                className={`m-0 mt-4 max-w-2xl text-sm ${summary.upload_fallback ? 'fl-text-danger' : 'fl-text-text'}`}
+            >
+                {summary.upload_fallback
+                    ? fallbackSentence(summary.upload_fallback)
+                    : destinationSentence(destination)}{' '}
                 <Link
                     to={`?${storageParams(params, true).toString()}`}
                     className="inline-flex min-h-[44px] items-center font-bold fl-text-link sm:min-h-0"

@@ -43,6 +43,19 @@ export const destinationSentence = (destination: Destination): string =>
         bucket: __('New files are stored in the S3 bucket.', 'free-library'),
     })[destination];
 
+/** Said instead while the chosen place cannot be used. */
+export const fallbackSentence = (chosen: Exclude<Destination, 'server'>): string =>
+    ({
+        google_drive: __(
+            'New files should go to Google Drive, which cannot be used at the moment. They are stored on this server instead.',
+            'free-library',
+        ),
+        bucket: __(
+            'New files should go to the S3 bucket, which cannot be used at the moment. They are stored on this server instead.',
+            'free-library',
+        ),
+    })[chosen];
+
 function bucketSentence({ address, bucket, folder }: Bucket): string {
     const server = address.replace(/^https?:\/\//, '');
     return folder

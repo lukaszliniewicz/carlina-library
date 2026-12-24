@@ -133,9 +133,9 @@ afterEach(async () => {
 });
 
 /** Answers for the two addresses that every test reads. */
-const answers = (read: StorageAnswer, change?: (call: Call) => Answer) => {
+const answers = (read: StorageAnswer, change?: (call: Call) => Answer, more = {}) => {
     mockAnswer = (call) => {
-        if (call.path === 'stored-files/summary') return { data: summary };
+        if (call.path === 'stored-files/summary') return { data: { ...summary, ...more } };
         if (call.method === 'GET') return { data: read };
         if (!change) throw new Error(`${call.method} ${call.path}`);
         return change(call);
@@ -158,6 +158,13 @@ test('the Files tab says where new files go and leads to the choice and back', a
     expect(button('Save')?.disabled).toBe(true);
     await press('Back to the files');
     expect(said()).toContain('New files are stored on this server.');
+});
+
+test('a chosen place that cannot be used is said on the Files tab', async () => {
+    answers(storage(), undefined, { upload_fallback: 'bucket' });
+    await show('');
+    expect(said()).toContain('They are stored on this server instead.');
+    expect(said()).not.toContain('New files are stored on this server.');
 });
 
 test('a choice is kept only when it is saved', async () => {
