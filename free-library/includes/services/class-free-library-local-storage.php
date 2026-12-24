@@ -612,14 +612,16 @@ class Free_Library_Local_Storage implements Free_Library_Storage_Driver {
 	 *
 	 * A staged version can still reference a temporary preview, so callers
 	 * pass every retained storage-relative path and only unreferenced files
-	 * older than a day are removed.
+	 * older than a week are removed: a form with a chosen preview may stay
+	 * open for days before it is saved.
 	 *
 	 * @param array<array-key,mixed> $retained_relative_paths Storage-relative temp paths still referenced.
 	 * @return void No value is returned.
 	 */
 	public function clean_temp_dir( $retained_relative_paths = array() ) {
 		$temp_dir = $this->base_dir . 'temp/';
-		if ( ! file_exists( $temp_dir ) ) {
+		// A folder that is a link leads to files that need not be the Library's.
+		if ( ! file_exists( $temp_dir ) || is_link( rtrim( $temp_dir, '/' ) ) ) {
 			return;
 		}
 		$retained = array();
@@ -633,7 +635,7 @@ class Free_Library_Local_Storage implements Free_Library_Storage_Driver {
 		$files = glob( $temp_dir . '*' );
 		$now   = time();
 		foreach ( $files as $file ) {
-			if ( ! is_file( $file ) || ( $now - filemtime( $file ) < 86400 ) ) { // 24 hours
+			if ( ! is_file( $file ) || ( $now - filemtime( $file ) < 7 * 86400 ) ) {
 				continue;
 			}
 			if ( isset( $retained[ 'temp/' . basename( $file ) ] ) ) {
@@ -641,6 +643,43 @@ class Free_Library_Local_Storage implements Free_Library_Storage_Driver {
 			}
 			@unlink( $file );
 		}
+	}
+
+	/**
+	 * Delete temporary covers and page previews that no version, item or author names.
+	 *
+	 * Without a clear answer from the database nothing is deleted.
+	 *
+	 * @param object $wpdb Database port.
+	 * @return bool False when what is in use could not be read.
+	 */
+	public function sweep_temp_dir( object $wpdb ): bool {
+		$used = array();
+		foreach ( array(
+			'item_versions' => array( 'source_value', 'source_metadata' ),
+			'items'         => array( 'thumbnail_path', 'og_image_path', 'extra_data' ),
+			'authors'       => array( 'photo_path', 'og_photo_path' ),
+		) as $table => $columns ) {
+			foreach ( $columns as $column ) {
+				$name = $wpdb->prefix . 'free_library_' . $table;
+				// JSON may write the slash as "\/".
+				$texts = $wpdb->get_col( $wpdb->prepare( 'SELECT %i FROM %i WHERE %i LIKE %s OR %i LIKE %s', $column, $name, $column, '%temp/%', $column, '%' . $wpdb->esc_like( 'temp\\/' ) . '%' ) );
+				if ( ! is_array( $texts ) || '' !== (string) $wpdb->last_error ) {
+					return false;
+				}
+				foreach ( $texts as $text ) {
+					preg_match_all( '#temp\\\\?/([^"/\s?\#]+)#', (string) $text, $found );
+					foreach ( $found[1] as $file ) {
+						// JSON may also write a letter as its number.
+						$plain = json_decode( '"' . $file . '"' );
+						$plain = is_string( $plain ) ? $plain : $file;
+						array_push( $used, 'temp/' . $plain, 'temp/' . rawurldecode( $plain ) );
+					}
+				}
+			}
+		}
+		$this->clean_temp_dir( $used );
+		return true;
 	}
 
 	/**

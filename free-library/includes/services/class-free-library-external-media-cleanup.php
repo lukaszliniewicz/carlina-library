@@ -59,7 +59,8 @@ final class Free_Library_External_Media_Cleanup {
 	const RETRY_HOOK            = 'free_library_retry_external_media_cleanup';
 	const MODE_RETIRE           = 'retire_when_unreferenced';
 	const MODE_ORPHAN_GUARD     = 'delete_if_unreferenced';
-	const MAX_QUEUE_ITEMS       = 1000;
+	// Retired objects stay listed until they can be deleted safely, and a full queue refuses uploads.
+	const MAX_QUEUE_ITEMS       = 10000;
 	const DEFAULT_PROCESS_LIMIT = 20;
 	const RETRY_DELAY           = 5 * MINUTE_IN_SECONDS;
 	const DEFAULT_STAGING_DELAY = 86400;
