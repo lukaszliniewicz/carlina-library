@@ -90,6 +90,9 @@ final class Kept_Drive extends Test_Drive {
 	public $broken   = '';
 	private $next    = 0;
 	public function upload_file( $path, $name, $type, $chunk = 1, $private = false ) {
+		if ( 'die' === $this->broken ) {
+			throw new Error( 'the process died' );
+		}
 		if ( 'put' === $this->broken ) {
 			return new WP_Error( 'upload_failed' );
 		}
@@ -492,6 +495,16 @@ same( array( array( $sentence( 'move_unavailable' ) ), '' ), $attempt( 'server' 
 $drive->fail = false;
 unset( $drive->contents[ drive_id( 'original' ) ] );
 same( array( array( $sentence( 'move_missing' ) ), '' ), $attempt( 'server' ), 'The file is gone.' );
+
+list( $drive ) = $world();
+$file          = $place( $drive, 'server_public' );
+$drive->broken = 'die';
+$mover( $drive )->request( array( $file ), 'google_drive', 1 );
+foreach ( range( 1, Free_Library_Stored_Files_Moving::TRIES ) as $attempted ) {
+	same( 'failed', $mover( $drive )->pass(), "The process dies while storing: {$attempted}." );
+}
+same( 'done', $mover( $drive )->pass(), 'Then the file is given up.' );
+same( array( $sentence( 'move_interrupted' ) ), $kept(), 'And the reason is told.' );
 
 // ------------------------------------------------------------ Room, resuming.
 

@@ -181,6 +181,7 @@ final class Free_Library_Stored_File_Eligibility {
 			'move_unreadable'     => __( 'The encrypted file could not be decrypted with the memory and the key this server has.', 'free-library' ),
 			'move_type'           => __( 'The Library does not store files of this type.', 'free-library' ),
 			'move_storage_failed' => __( 'The copy could not be stored. Check the storage settings and the server’s error log.', 'free-library' ),
+			'move_interrupted'    => __( 'Storing the copy stopped unexpectedly each time. It may be too large for the time this server allows.', 'free-library' ),
 			'move_unknown'        => __( 'The database did not say whether the change was made. Look for stored files again to see where the file is.', 'free-library' ),
 			'move_private_drive'  => __( 'A private item cannot keep a plain file in Google Drive.', 'free-library' ),
 			'move_no_drive'       => __( 'Google Drive is not connected.', 'free-library' ),

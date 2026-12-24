@@ -156,7 +156,8 @@ final class Free_Library_Stored_Files_Moving {
 					array(
 						'moved' => 0,
 						'kept'  => array(),
-						'tries' => array(),
+						'tries'   => array(),
+						'storing' => array(),
 					)
 				);
 			}
@@ -386,8 +387,18 @@ final class Free_Library_Stored_Files_Moving {
 			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Some hosts forbid it.
 			@set_time_limit( 300 );
 		}
-		$hash   = (string) hash_file( 'sha256', $whole );
-		$stored = $this->file_store()->put( $whole, $name, $type, $private, 'server' === $to ? 'local' : $to );
+		$hash = (string) hash_file( 'sha256', $whole );
+		// Storing cannot go on where it stopped: a file whose process keeps dying there is given up.
+		$state = self::state();
+		$times = 1 + (int) ( $state['storing'][ $id ] ?? 0 );
+		if ( $times > self::TRIES ) {
+			return 'move_interrupted';
+		}
+		$state['storing'] = array( $id => $times );
+		$this->save( $state );
+		$stored           = $this->file_store()->put( $whole, $name, $type, $private, 'server' === $to ? 'local' : $to );
+		$state['storing'] = array();
+		$this->save( $state );
 		if ( is_wp_error( $stored ) ) {
 			return array(
 				'unsupported_file_type'       => 'move_type',
@@ -839,7 +850,7 @@ final class Free_Library_Stored_Files_Moving {
 	/**
 	 * What has come of the files asked for since nothing last waited.
 	 *
-	 * @return array{moved:int,kept:array<string,int>,tries:array<int,int>}
+	 * @return array{moved:int,kept:array<string,int>,tries:array<int,int>,storing?:array<int,int>}
 	 */
 	private static function state(): array {
 		wp_cache_delete( self::OPTION, 'options' );
@@ -847,7 +858,8 @@ final class Free_Library_Stored_Files_Moving {
 		return is_array( $state ) && isset( $state['moved'], $state['kept'], $state['tries'] ) ? $state : array(
 			'moved' => 0,
 			'kept'  => array(),
-			'tries' => array(),
+			'tries'   => array(),
+			'storing' => array(),
 		);
 	}
 
