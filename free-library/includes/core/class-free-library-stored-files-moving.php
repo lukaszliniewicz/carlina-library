@@ -932,7 +932,9 @@ final class Free_Library_Stored_Files_Moving {
 		if ( isset( $this->ports['folder'] ) ) {
 			return call_user_func( $this->ports['folder'], $create );
 		}
-		return ( new Free_Library_Local_Storage( false ) )->protected_folder( self::FOLDER, $create );
+		// The sites of a network share the private folder, and each clears up its own files.
+		$folder = is_multisite() ? self::FOLDER . '/' . get_current_blog_id() : self::FOLDER;
+		return ( new Free_Library_Local_Storage( false ) )->protected_folder( $folder, $create );
 	}
 
 	/** Free bytes on the disk, or null when that is not known. */
