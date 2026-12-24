@@ -191,7 +191,7 @@ final class Free_Library_Source_Apply_Store {
 			return null;
 		}
 		$rows = $this->rows( "SELECT v.id FROM {$this->table_prefix}item_versions v WHERE v.item_id = %d AND v.source_type = 'source_object' AND NOT EXISTS (SELECT 1 FROM {$tables['links']} l WHERE l.item_version_id = v.id) ORDER BY v.id ASC", array( $item_id ) );
-		return null === $rows ? null : array_values( array_map( 'intval', array_column( $rows, 'id' ) ) );
+		return null === $rows ? null : array_map( 'intval', array_column( $rows, 'id' ) );
 	}
 
 	/**

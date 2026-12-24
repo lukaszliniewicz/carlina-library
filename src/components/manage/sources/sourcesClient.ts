@@ -179,7 +179,7 @@ export interface Removal {
     others: number;
 }
 
-export interface Removed {
+interface Removed {
     source: Source;
     /** What became of the app password that a Nextcloud had given; null when there was none to withdraw. */
     app_password: 'withdrawn' | 'left' | null;

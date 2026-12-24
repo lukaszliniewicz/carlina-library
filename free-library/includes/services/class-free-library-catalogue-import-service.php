@@ -428,29 +428,6 @@ final class Free_Library_Catalogue_Import_Service {
 	}
 
 	/**
-	 * The source and configuration of one catalogue file.
-	 *
-	 * @param string $source_id Source uuid.
-	 * @return array<string,mixed> `source`, `configuration`; or `not_found`, `unsupported_type` or `source_unreadable`.
-	 */
-	private function configuration( string $source_id ): array {
-		try {
-			$read = $this->source_registry()->read_configuration(
-				array(
-					'schema_version' => 1,
-					'source_id'      => $source_id,
-				)
-			);
-		} catch ( Throwable $exception ) {
-			$read = null;
-		}
-		if ( 'ok' !== ( $read['state'] ?? null ) ) {
-			return self::error( in_array( $read['reason_code'] ?? null, array( 'source_not_found', 'invalid_command' ), true ) ? 'not_found' : 'source_unreadable' );
-		}
-		return self::SOURCE_TYPE === $read['source']['source_type'] ? array( 'state' => 'ok' ) + $read : self::error( 'unsupported_type' );
-	}
-
-	/**
 	 * Every catalogue file that is a source, oldest first.
 	 *
 	 * @return list<array{source_id:string,label:string,added_at:string|null,configuration:array<string,mixed>}>|null
