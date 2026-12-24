@@ -119,10 +119,12 @@ final class Free_Library_Stored_Files_Look {
 	/**
 	 * Start a look unless one is under way, and ask for a cron run.
 	 *
+	 * @return bool False while another pass runs, which may be ending the look before.
 	 * @throws RuntimeException When the new look could not be stored.
 	 */
-	public function request(): void {
-		if ( self::lock() ) {
+	public function request(): bool {
+		$free = self::lock();
+		if ( $free ) {
 			try {
 				$last = $this->fresh_state();
 				if ( null === $last || 'done' === $last['phase'] ) {
@@ -144,6 +146,7 @@ final class Free_Library_Stored_Files_Look {
 			}
 		}
 		self::schedule( time() );
+		return $free;
 	}
 
 	/**
@@ -532,6 +535,11 @@ final class Free_Library_Stored_Files_Look {
 		);
 	}
 
+	/** Whether an earlier look read the main Drive folder. The archives have a name each. */
+	private static function had_main_folder(): bool {
+		return array() !== Free_Library_Stored_Files_Table::rows( 'SELECT id FROM %i WHERE storage = %s AND is_folder = 1 AND name = %s LIMIT 1', Free_Library_Stored_Files_Table::name( 'stored_files' ), 'google_drive', '' );
+	}
+
 	/**
 	 * Ask whether the Drive folders are there. Drive lists a folder that is gone,
 	 * or in the bin, as an empty one.
@@ -541,7 +549,7 @@ final class Free_Library_Stored_Files_Look {
 	private function find_drive_folders(): bool {
 		foreach ( self::drive_folders() as $name => $folder_id ) {
 			if ( '' === $folder_id ) {
-				if ( '' === $name && $this->count( 'storage = %s', 'google_drive' ) > 0 ) {
+				if ( '' === $name && self::had_main_folder() ) {
 					$this->problem( 'google_drive', 'drive_folder' );
 				}
 				continue;
@@ -663,8 +671,15 @@ final class Free_Library_Stored_Files_Look {
 	 */
 	private function file_facts( string $path, bool $media ): ?array {
 		if ( '' === $path || ! is_file( $path ) ) {
+			if ( ! $media ) {
+				return $this->server_read() ? array( 'state' => 'missing' ) : null;
+			}
 			// The walk has not been in the media folders, so whether they can be opened is found out here.
-			return ( $media ? self::absent( $path ) : $this->server_read() ) ? array( 'state' => 'missing' ) : null;
+			if ( self::absent( $path ) ) {
+				return array( 'state' => 'missing' );
+			}
+			$this->problem( 'media_library', 'media_unreadable' );
+			return null;
 		}
 		$facts = array(
 			'state'       => 'present',

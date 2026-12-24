@@ -352,6 +352,9 @@ function create_tables(): void {
 	foreach ( $GLOBALS['ddl'] as $sql ) {
 		$sql = str_replace( 'id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT', 'id INTEGER PRIMARY KEY AUTOINCREMENT', $sql );
 		$sql = str_replace( ' UNSIGNED', '', $sql );
+		// The last step of a look needs transactions, whatever the server's default is.
+		check( str_contains( $sql, ') ENGINE=InnoDB' ), 'A table with transactions.' );
+		$sql = str_replace( ' ENGINE=InnoDB', '', $sql );
 		$sql = preg_replace( '/,\s*PRIMARY KEY \(id\)/', '', $sql );
 		$sql = preg_replace( '/UNIQUE KEY \w+ /', 'UNIQUE ', $sql );
 		$sql = preg_replace( '/,\s*KEY \w+ \([^)]*\)/', '', $sql );

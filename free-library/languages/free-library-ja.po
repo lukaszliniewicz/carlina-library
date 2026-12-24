@@ -19959,6 +19959,10 @@ msgstr ""
 msgid "A folder where the Library keeps files in Google Drive is not set, was not found or is in the bin. Its files are shown as they were before."
 msgstr ""
 
+#: free-library/includes/services/class-free-library-stored-files.php:324
+msgid "A folder of the Media Library could not be read. Its files are shown as they were before."
+msgstr ""
+
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:531
 msgid "This file is no longer part of an item."
 msgstr ""
