@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Add, list, scan, cancel, pause, resume and confirm the absences of sources.
+ * Add, list, scan, cancel, pause, resume, confirm the absences of and remove sources.
  */
 final class Free_Library_Source_Service {
 	const DEFAULT_BATCH_LIMIT = 100;
@@ -51,7 +51,7 @@ final class Free_Library_Source_Service {
 	 * Capture optional precomposed ports.
 	 *
 	 * Keys: roots_reader, source_registry, scan_store, job_store,
-	 * analysis_store, proposal_store, reconciliation_store, connections, source_opener (objects); clock, sleeper, wake, lock, schema_verify,
+	 * analysis_store, proposal_store, reconciliation_store, removal_store, uploads, connections, source_opener (objects); clock, sleeper, wake, lock, schema_verify,
 	 * schema_preflight, schema_apply, arm_worker, may (callables). The lock
 	 * returns the callable that releases it, or null when it is not obtained;
 	 * `may` receives the account and whether an administrator is needed.
@@ -351,6 +351,89 @@ final class Free_Library_Source_Service {
 	}
 
 	/**
+	 * What removing a source would take and what it would leave.
+	 *
+	 * @param int    $actor     Acting user.
+	 * @param string $source_id Source UUID.
+	 * @return array<string,mixed> `waiting`, `drafts`, `published` and `others`.
+	 */
+	public function removal( int $actor, string $source_id ): array {
+		if ( $actor < 1 || ! self::valid_uuid( $source_id ) ) {
+			return self::error( 'invalid_request' );
+		}
+		if ( ! $this->may( $actor, true ) ) {
+			return self::error( 'forbidden' );
+		}
+		$read = $this->read_known( $source_id );
+		if ( 'ok' !== $read['state'] ) {
+			return $read;
+		}
+		if ( self::removing( $read['source'] ) ) {
+			return self::error( 'being_removed' );
+		}
+		return self::listed( $read['source'] ) ? $this->removal_counts( $source_id, (string) $read['source']['source_type'] ) : self::error( 'unsupported_type' );
+	}
+
+	/**
+	 * Start removing a source: mark it, forget its password, end its scans and
+	 * its timetable, and leave the rest to the removal job. Files at the source
+	 * are never touched.
+	 *
+	 * For a source that is being removed already, only the job is woken again.
+	 *
+	 * @param int      $actor     Acting user.
+	 * @param string   $source_id Source UUID.
+	 * @param int|null $stay      Number of items that stay, as the person saw it.
+	 * @return array<string,mixed> `source` and `app_password`: `withdrawn`, `left` or null.
+	 */
+	public function remove( int $actor, string $source_id, ?int $stay = null ): array {
+		if ( $actor < 1 || ! self::valid_uuid( $source_id ) ) {
+			return self::error( 'invalid_request' );
+		}
+		if ( ! $this->may( $actor, true ) ) {
+			return self::error( 'forbidden' );
+		}
+		$left   = array(
+			'password' => null,
+			'account'  => null,
+			'upload'   => null,
+		);
+		$result = $this->locked(
+			function () use ( $actor, $source_id, $stay, &$left ): array {
+				return $this->remove_locked( $actor, $source_id, $stay, $left );
+			}
+		);
+		if ( 'ok' !== $result['state'] ) {
+			return $result;
+		}
+		// What is slow or outside is done without the lock.
+		if ( null !== $left['upload'] ) {
+			$this->uploads()->delete( $left['upload'] );
+		}
+		$password = $left['password'];
+		if ( null !== $left['account'] ) {
+			try {
+				$revoked = $this->connections()->revoke( $left['account']['root'], $left['account']['login'], $left['account']['password'] );
+			} catch ( Throwable $exception ) {
+				$revoked = false;
+			}
+			$password = $revoked ? 'withdrawn' : 'left';
+		}
+		// The entry is read before the runner is woken: the job of a small source can be done at once.
+		$queued = $this->queue_removal();
+		$entry  = $this->source( $source_id );
+		if ( $queued ) {
+			$this->wake_runner();
+		}
+		return 'ok' === $entry['state'] ? self::ok(
+			array(
+				'source'       => $entry['source'],
+				'app_password' => $password,
+			)
+		) : $entry;
+	}
+
+	/**
 	 * List the roots and sources as the command line prints them.
 	 *
 	 * @return array<string,mixed> `roots` and `sources`.
@@ -424,7 +507,7 @@ final class Free_Library_Source_Service {
 	/**
 	 * Describe every source and what it is doing.
 	 *
-	 * @return array<string,mixed> `sources`.
+	 * @return array<string,mixed> `sources`, and `without_source`: how many items have a file whose source was removed.
 	 */
 	public function sources(): array {
 		$listed = self::list_registry( $this->source_registry() );
@@ -437,13 +520,23 @@ final class Free_Library_Source_Service {
 				continue;
 			}
 			$read  = $this->read_source( (string) $source['source_id'] );
-			$entry = $this->entry( $source, 'ok' === $read['state'] ? $read['configuration'] : null );
+			$entry = $this->described( $source, 'ok' === $read['state'] ? $read['configuration'] : null );
 			if ( 'ok' !== $entry['state'] ) {
 				return $entry;
 			}
 			$entries[] = $entry['source'];
 		}
-		return self::ok( array( 'sources' => $entries ) );
+		$this->ports['reconciliation_store'] ??= Free_Library_Source_Composition::reconciliation_store();
+		$without                               = null === $this->ports['reconciliation_store'] ? null : $this->ports['reconciliation_store']->unlinked_items();
+		if ( 'ok' !== ( $without['state'] ?? null ) ) {
+			return self::error( 'link_store_unavailable' );
+		}
+		return self::ok(
+			array(
+				'sources'        => $entries,
+				'without_source' => $without['items'],
+			)
+		);
 	}
 
 	/**
@@ -456,14 +549,14 @@ final class Free_Library_Source_Service {
 		if ( ! self::valid_uuid( $source_id ) ) {
 			return self::error( 'invalid_request' );
 		}
-		$read = $this->read_source( $source_id );
+		$read = $this->read_known( $source_id );
 		if ( 'ok' !== $read['state'] ) {
 			return $read;
 		}
 		if ( ! self::listed( $read['source'] ) ) {
 			return self::error( 'unsupported_type' );
 		}
-		return $this->entry( $read['source'], $read['configuration'] );
+		return $this->described( $read['source'], $read['configuration'] );
 	}
 
 	/**
@@ -608,7 +701,7 @@ final class Free_Library_Source_Service {
 	 * @return array<string,mixed>
 	 */
 	public function queue_apply( string $source_id ): array {
-		$read = self::valid_uuid( $source_id ) ? $this->read_source( $source_id ) : self::error( 'invalid_request' );
+		$read = self::valid_uuid( $source_id ) ? $this->read_live( $source_id ) : self::error( 'invalid_request' );
 		if ( 'ok' !== $read['state'] ) {
 			return $read;
 		}
@@ -662,7 +755,10 @@ final class Free_Library_Source_Service {
 		if ( ! $this->may( $actor ) ) {
 			return self::error( 'forbidden' );
 		}
-		$read = $this->read_source( $source_id );
+		$read = $this->read_live( $source_id );
+		if ( 'being_removed' === ( $read['code'] ?? null ) ) {
+			return $read;
+		}
 		if ( self::CATALOGUE === ( $read['source']['source_type'] ?? null ) ) {
 			return self::error( 'unsupported_type' );
 		}
@@ -766,6 +862,222 @@ final class Free_Library_Source_Service {
 	}
 
 	/**
+	 * Count, compare and mark a source while no add or scan can run.
+	 *
+	 * @param int                 $actor     Acting user.
+	 * @param string              $source_id Source UUID.
+	 * @param int|null            $stay      Number of items that stay, as the person saw it.
+	 * @param array<string,mixed> $left      Set to what is still to be done: `upload` to delete, `account` to withdraw, or
+	 *                                       `password` when it could not be looked at.
+	 * @return array<string,mixed>
+	 */
+	private function remove_locked( int $actor, string $source_id, ?int $stay, array &$left ): array {
+		$read = $this->read_known( $source_id );
+		if ( 'ok' !== $read['state'] ) {
+			return $read;
+		}
+		$source = $read['source'];
+		if ( ! self::listed( $source ) ) {
+			return self::error( 'unsupported_type' );
+		}
+		if ( self::removing( $source ) ) {
+			return self::ok();
+		}
+		if ( null === $stay ) {
+			return self::error( 'invalid_request' );
+		}
+		$counts = $this->removal_counts( $source_id, (string) $source['source_type'] );
+		if ( 'ok' !== $counts['state'] ) {
+			return $counts;
+		}
+		if ( $counts['published'] + $counts['others'] !== $stay ) {
+			return self::error( 'removal_changed' );
+		}
+		$store = $this->removal_store();
+		if ( null === $store ) {
+			return self::error( 'sources_unreadable' );
+		}
+		// Read before the mark forgets it.
+		$account = $this->app_password( $source_id, $source, $read['configuration'] );
+		$marked  = $store->mark( $source_id, $actor );
+		if ( 'ok' !== $marked ) {
+			return self::error( 'gone' === $marked ? 'not_found' : 'update_failed' );
+		}
+		$left = $account + $left;
+		if ( self::CATALOGUE === $source['source_type'] ) {
+			$left['upload'] = (string) ( $read['configuration']['file'] ?? '' );
+		}
+		wp_clear_scheduled_hook( self::SCAN_HOOK, array( $source_id ) );
+		// The removal job deletes the sessions whether or not they could be ended.
+		$scan_store = $this->scan_store();
+		if ( null !== $scan_store ) {
+			$this->end_open_sessions( $scan_store, $source_id, $actor );
+		}
+		return self::ok();
+	}
+
+	/**
+	 * The app password a source has on a Nextcloud, when it is to be withdrawn.
+	 *
+	 * @param string                   $source_id     Source UUID.
+	 * @param array<string,mixed>      $source        Source descriptor.
+	 * @param array<string,mixed>|null $configuration Its configuration, or null when it is damaged.
+	 * @return array{account?:array{root:string,login:string,password:string},password?:string} Neither when there is none, or
+	 *         another source uses it; `password` is `left` when that cannot be told.
+	 */
+	private function app_password( string $source_id, array $source, ?array $configuration ): array {
+		if ( 'webdav' === $source['source_type'] && null === $configuration ) {
+			return array( 'password' => 'left' );
+		}
+		if ( 'webdav' !== $source['source_type'] || 'nextcloud' !== ( $configuration['service'] ?? null ) ) {
+			return array();
+		}
+		$kind = self::handler( 'webdav' )::SECRET_KIND;
+		$held = $this->source_registry()->read_credential( $source_id, $kind );
+		if ( 'ok' !== $held['state'] ) {
+			return 'credential_missing' === ( $held['reason_code'] ?? null ) ? array() : array( 'password' => 'left' );
+		}
+		$registered = $this->registered_folders( 'webdav' );
+		$unsure     = ! $registered['complete'];
+		foreach ( $registered['sources'] as $other ) {
+			if ( $source_id === $other['source_id'] ) {
+				continue;
+			}
+			$theirs = $this->source_registry()->read_credential( $other['source_id'], $kind );
+			if ( 'ok' === $theirs['state'] && hash_equals( $theirs['plaintext'], $held['plaintext'] ) ) {
+				return array();
+			}
+			$unsure = $unsure || ( 'ok' !== $theirs['state'] && 'credential_missing' !== ( $theirs['reason_code'] ?? null ) );
+		}
+		return $unsure ? array( 'password' => 'left' ) : array(
+			'account' => array(
+				'root'     => (string) $configuration['root'],
+				'login'    => (string) $configuration['login'],
+				'password' => $held['plaintext'],
+			),
+		);
+	}
+
+	/**
+	 * What removing one source takes and leaves.
+	 *
+	 * @param string $source_id Source UUID.
+	 * @param string $type      Source type.
+	 * @return array<string,mixed> `waiting`, `drafts`, `published` and `others`.
+	 */
+	private function removal_counts( string $source_id, string $type ): array {
+		$store  = $this->removal_store();
+		$counts = null === $store ? null : $store->counts( $source_id, self::CATALOGUE === $type );
+		return null === $counts ? self::error( 'sources_unreadable' ) : self::ok( $counts );
+	}
+
+	/** Queue the removal job. Without one the source says that its removal stopped. */
+	private function queue_removal(): bool {
+		require_once dirname( __DIR__ ) . '/core/class-free-library-source-removal-job-handler.php';
+		$job_store = $this->job_store();
+		$command   = Free_Library_Source_Removal_Job_Handler::build_command();
+		if ( null === $job_store || null === $command ) {
+			return false;
+		}
+		try {
+			$job_store->enqueue( $command );
+		} catch ( Throwable $exception ) {
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Whether any of some sources is being removed.
+	 *
+	 * @param string[] $source_ids Source UUIDs.
+	 */
+	public function any_removing( array $source_ids ): bool {
+		foreach ( array_unique( $source_ids ) as $source_id ) {
+			$read = self::valid_uuid( $source_id ) ? $this->read_known( $source_id ) : null;
+			if ( 'ok' === ( $read['state'] ?? null ) && self::removing( $read['source'] ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Whether a source is marked as being removed.
+	 *
+	 * @param array<string,mixed> $source Source descriptor.
+	 */
+	private static function removing( array $source ): bool {
+		return 'quarantined' === ( $source['readiness']['state'] ?? null );
+	}
+
+	/**
+	 * Read a source that is to be shown or removed. One with damaged settings is still a source, and comes without them.
+	 *
+	 * @param string $source_id Source UUID.
+	 * @return array<string,mixed> As read_source(), with `configuration` null when it cannot be read.
+	 */
+	private function read_known( string $source_id ): array {
+		$read = $this->read_source( $source_id );
+		if ( 'source_unreadable' === ( $read['code'] ?? null ) ) {
+			foreach ( self::list_registry( $this->source_registry() )['sources'] ?? array() as $source ) {
+				if ( $source_id === $source['source_id'] ) {
+					return self::ok(
+						array(
+							'source'        => $source,
+							'configuration' => null,
+						)
+					);
+				}
+			}
+		}
+		return $read;
+	}
+
+	/**
+	 * Read a source that is to be changed or scanned: one that is being removed is refused.
+	 *
+	 * @param string $source_id Source UUID.
+	 * @return array<string,mixed> As read_source().
+	 */
+	private function read_live( string $source_id ): array {
+		$read = $this->read_source( $source_id );
+		return 'ok' === $read['state'] && self::removing( $read['source'] ) ? self::error( 'being_removed' ) : $read;
+	}
+
+	/**
+	 * The entry of one source. That of a source being removed says so instead of what it was doing.
+	 *
+	 * @param array<string,mixed>      $source        Redacted source descriptor.
+	 * @param array<string,mixed>|null $configuration Source configuration, or null when unreadable.
+	 * @return array<string,mixed> `source`.
+	 */
+	private function described( array $source, ?array $configuration ): array {
+		$entry = $this->entry( $source, $configuration );
+		if ( 'ok' !== $entry['state'] || ! self::removing( $source ) ) {
+			return $entry;
+		}
+		$job_store = $this->job_store();
+		try {
+			$pending = null === $job_store ? null : $job_store->earliest_pending(
+				array(
+					'schema_version' => 1,
+					'kinds'          => array( 'source_removal' ),
+				)
+			);
+		} catch ( Throwable $exception ) {
+			$pending = null;
+		}
+		if ( 'ok' !== ( $pending['state'] ?? null ) ) {
+			return self::error( 'jobs_unreadable' );
+		}
+		$entry['source']['activity']  = null === $pending['available_at'] ? self::doing( 'failed', null, 'removal_stopped' ) : self::doing( 'removing' );
+		$entry['source']['every']     = 'off';
+		$entry['source']['next_scan'] = null;
+		return $entry;
+	}
+
+	/**
 	 * Add a source while no other add or scan can run.
 	 *
 	 * @param int         $actor  Acting user.
@@ -850,7 +1162,7 @@ final class Free_Library_Source_Service {
 	 * @return array<string,mixed>
 	 */
 	private function reconnect_locked( int $actor, string $source_id, string $connection, ?array &$replaced ): array {
-		$read = $this->read_source( $source_id );
+		$read = $this->read_live( $source_id );
 		if ( 'ok' !== $read['state'] ) {
 			return $read;
 		}
@@ -930,7 +1242,7 @@ final class Free_Library_Source_Service {
 	 * @return array<string,mixed>
 	 */
 	private function scan_locked( int $actor, string $source_id ): array {
-		$read = $this->read_source( $source_id );
+		$read = $this->read_live( $source_id );
 		if ( 'ok' !== $read['state'] ) {
 			return $read;
 		}
@@ -1112,7 +1424,7 @@ final class Free_Library_Source_Service {
 	 * @return array<string,mixed>
 	 */
 	private function confirm_locked( int $actor, string $source_id, string $scan_ref ): array {
-		$read = $this->read_source( $source_id );
+		$read = $this->read_live( $source_id );
 		if ( 'ok' !== $read['state'] ) {
 			return $read;
 		}
@@ -1433,7 +1745,7 @@ final class Free_Library_Source_Service {
 		if ( ! $this->may( $actor ) ) {
 			return self::error( 'forbidden' );
 		}
-		$read = $this->read_source( $source_id );
+		$read = $this->read_live( $source_id );
 		if ( 'ok' !== $read['state'] ) {
 			return $read;
 		}
@@ -1486,16 +1798,16 @@ final class Free_Library_Source_Service {
 		if ( ! $this->may( $actor ) ) {
 			return self::error( 'forbidden' );
 		}
-		$read = $this->read_source( $source_id );
-		if ( 'ok' !== $read['state'] ) {
-			return $read;
-		}
-		if ( ! in_array( $read['source']['source_type'] ?? null, self::TYPES, true ) ) {
-			return self::error( 'unsupported_type' );
-		}
-		// Under the lock, or two requests at once could leave two events.
+		// Under the lock, or two requests at once could leave two events, or one be set for a source that is being removed.
 		return $this->locked(
 			function () use ( $source_id, $every ): array {
+				$read = $this->read_live( $source_id );
+				if ( 'ok' !== $read['state'] ) {
+					return $read;
+				}
+				if ( ! in_array( $read['source']['source_type'] ?? null, self::TYPES, true ) ) {
+					return self::error( 'unsupported_type' );
+				}
 				$args = array( $source_id );
 				if ( 'off' !== $every && wp_get_schedule( self::SCAN_HOOK, $args ) === $every ) {
 					return self::ok();
@@ -1677,7 +1989,7 @@ final class Free_Library_Source_Service {
 		if ( ! $this->may( $actor ) ) {
 			return self::error( 'forbidden' );
 		}
-		$read = $this->read_source( $source_id );
+		$read = $this->read_live( $source_id );
 		if ( 'ok' !== $read['state'] ) {
 			return $read;
 		}
@@ -2416,6 +2728,21 @@ final class Free_Library_Source_Service {
 			$this->ports['connections'] = new Free_Library_Source_Connections();
 		}
 		return $this->ports['connections'];
+	}
+
+	/** Resolve the removal store port. */
+	private function removal_store(): ?object {
+		$this->ports['removal_store'] ??= Free_Library_Source_Composition::removal_store();
+		return $this->ports['removal_store'];
+	}
+
+	/** Resolve the port of the uploaded catalogue files. */
+	private function uploads(): object {
+		if ( ! isset( $this->ports['uploads'] ) ) {
+			require_once __DIR__ . '/class-free-library-catalogue-uploads.php';
+			$this->ports['uploads'] = new Free_Library_Catalogue_Uploads();
+		}
+		return $this->ports['uploads'];
 	}
 
 	/** Resolve the source registry port. */

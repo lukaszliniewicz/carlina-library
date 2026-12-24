@@ -55,7 +55,7 @@ final class Free_Library_Source_Apply_Store {
 		$failed  = "INSTR( r.progress, '\"attempts\":' ) > 0";
 		$without = $seen ? ' AND r.id NOT IN ( ' . implode( ', ', array_fill( 0, count( $seen ), '%d' ) ) . ' )' : '';
 		$rows    = $this->rows(
-			"SELECT r.id, r.reservation_state FROM {$tables['reservations']} r INNER JOIN {$tables['proposals']} p ON p.id = r.proposal_id INNER JOIN {$tables['sources']} s ON s.id = p.source_id WHERE s.source_uuid = %s AND ( r.reservation_state IN ( 'reserved', 'withdrawing' ) OR ( r.reservation_state = 'applied' AND INSTR( r.progress, '\"cover\":\"pending\"' ) > 0 ) ){$without} ORDER BY CASE WHEN {$failed} THEN 1 ELSE 0 END, CASE WHEN r.reservation_state = 'withdrawing' AND INSTR( r.progress, '\"target_item_id\"' ) > 0 THEN 0 WHEN r.reservation_state = 'withdrawing' THEN 1 WHEN r.reservation_state = 'reserved' THEN 2 ELSE 3 END, CASE WHEN {$failed} THEN '' ELSE r.updated_at END ASC, r.id ASC LIMIT %d",
+			"SELECT r.id, r.reservation_state FROM {$tables['reservations']} r INNER JOIN {$tables['proposals']} p ON p.id = r.proposal_id INNER JOIN {$tables['sources']} s ON s.id = p.source_id WHERE s.source_uuid = %s AND s.readiness_state <> 'quarantined' AND ( r.reservation_state IN ( 'reserved', 'withdrawing' ) OR ( r.reservation_state = 'applied' AND INSTR( r.progress, '\"cover\":\"pending\"' ) > 0 ) ){$without} ORDER BY CASE WHEN {$failed} THEN 1 ELSE 0 END, CASE WHEN r.reservation_state = 'withdrawing' AND INSTR( r.progress, '\"target_item_id\"' ) > 0 THEN 0 WHEN r.reservation_state = 'withdrawing' THEN 1 WHEN r.reservation_state = 'reserved' THEN 2 ELSE 3 END, CASE WHEN {$failed} THEN '' ELSE r.updated_at END ASC, r.id ASC LIMIT %d",
 			array_merge( array( $source_uuid ), array_values( $seen ), array( $limit ) )
 		);
 		if ( null === $rows ) {
@@ -76,7 +76,7 @@ final class Free_Library_Source_Apply_Store {
 	 * One reservation with its proposal. Inside a transaction both rows are locked.
 	 *
 	 * @param int $reservation_id Reservation.
-	 * @return array{id:int,state:string,item_id:int,actor:int,progress:array<string,mixed>,proposal:array{id:int,uuid:string,state:string,kind:string,source_id:int,source_uuid:string,payload:array<string,mixed>}}|null|false
+	 * @return array{id:int,state:string,item_id:int,actor:int,progress:array<string,mixed>,proposal:array{id:int,uuid:string,state:string,kind:string,source_id:int,source_uuid:string,payload:array<string,mixed>,removing:bool}}|null|false
 	 *         Null when there is none, false when it cannot be read.
 	 */
 	public function read( int $reservation_id ) {
@@ -89,7 +89,7 @@ final class Free_Library_Source_Apply_Store {
 		if ( ! is_array( $row ) ) {
 			return null === $row ? null : false;
 		}
-		$proposal = $this->row( "SELECT p.id, p.proposal_uuid, p.proposal_state, p.proposal_kind, p.source_id, p.payload, s.source_uuid FROM {$tables['proposals']} p INNER JOIN {$tables['sources']} s ON s.id = p.source_id WHERE p.id = %d LIMIT 1{$lock}", array( (int) $row['proposal_id'] ) );
+		$proposal = $this->row( "SELECT p.id, p.proposal_uuid, p.proposal_state, p.proposal_kind, p.source_id, p.payload, s.source_uuid, s.readiness_state FROM {$tables['proposals']} p INNER JOIN {$tables['sources']} s ON s.id = p.source_id WHERE p.id = %d LIMIT 1{$lock}", array( (int) $row['proposal_id'] ) );
 		if ( ! is_array( $proposal ) ) {
 			return null === $proposal ? null : false;
 		}
@@ -112,6 +112,8 @@ final class Free_Library_Source_Apply_Store {
 				'source_id'   => (int) $proposal['source_id'],
 				'source_uuid' => (string) $proposal['source_uuid'],
 				'payload'     => $payload,
+				// Its source is being removed, so nothing new is made of it.
+				'removing'    => 'quarantined' === $proposal['readiness_state'],
 			),
 		);
 	}
@@ -178,6 +180,21 @@ final class Free_Library_Source_Apply_Store {
 	}
 
 	/**
+	 * The versions of an item that read a file in a source and have no link any more.
+	 *
+	 * @param int $item_id Item.
+	 * @return list<int>|null
+	 */
+	public function unlinked( int $item_id ): ?array {
+		$tables = $this->tables();
+		if ( null === $tables ) {
+			return null;
+		}
+		$rows = $this->rows( "SELECT v.id FROM {$this->table_prefix}item_versions v WHERE v.item_id = %d AND v.source_type = 'source_object' AND NOT EXISTS (SELECT 1 FROM {$tables['links']} l WHERE l.item_version_id = v.id) ORDER BY v.id ASC", array( $item_id ) );
+		return null === $rows ? null : array_map( 'intval', array_column( $rows, 'id' ) );
+	}
+
+	/**
 	 * How many items name this one as their parent.
 	 *
 	 * @param int $item_id Item.
@@ -212,6 +229,21 @@ final class Free_Library_Source_Apply_Store {
 		return 1 === $this->write(
 			"UPDATE {$this->table_prefix}item_versions SET source_value = %s, source_hash = %s WHERE id = %d",
 			array( $link_uuid, hash( 'sha256', 'source_object:' . $link_uuid ), $version_id )
+		);
+	}
+
+	/**
+	 * Say which file a version that was already there reads: its stored link and the file's name, nothing else.
+	 *
+	 * @param int    $version_id  Version.
+	 * @param string $link_uuid   Stored link value.
+	 * @param string $source_hash Stored hash of it, or an empty string for none.
+	 * @param string $name        File name.
+	 */
+	public function set_version_file( int $version_id, string $link_uuid, string $source_hash, string $name ): bool {
+		return 1 === $this->write(
+			"UPDATE {$this->table_prefix}item_versions SET source_value = %s, source_hash = NULLIF(%s, ''), original_filename = %s WHERE id = %d",
+			array( $link_uuid, $source_hash, $name, $version_id )
 		);
 	}
 

@@ -285,5 +285,5 @@ decision changes.
 - [ADR-0192: Reading apps](0192-reading-apps.md): off until an administrator turns it on, one password per app that opens only the catalogue feed, its files and the reading position, two addresses, OPDS 1.2, and the site's own rules for what a person sees.
 - [ADR-0193: The reading position, kept in step with reading apps](0193-reading-position-sync.md): KOReader's sync protocol under the catalogue page, places stored as each app sent them, books recognised by content, and an offer in the reader instead of a jump.
 - [ADR-0194: Importing a catalogue file](0194-catalogue-files.md): a list of books in a file is one more source, its works are proposals without files in the same review, only taking them back undoes them, and what a person noted for themselves is never read.
-
+- [ADR-0195: Removing a source](0195-removing-a-source.md): the source goes with its password, scans, review and untouched drafts, items that are in use stay without their file, a background job does it in repeatable steps, and the same folder added again can give them their files back.
 - [ADR-0196: Retiring the unused import machinery](0196-retire-the-unused-import-machinery.md): the source and import code that no journey used is removed, the database schema stays, and the rules of ADR-0050 are kept as a document.

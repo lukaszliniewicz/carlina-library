@@ -29,8 +29,12 @@ export const moment = (value: string): string => {
 
 export const isBusy = (source: Source): boolean =>
     // Pausing stops the search for files, not the works that were added.
-    ['importing', 'creating', 'taking_back'].includes(source.activity.state) ||
+    ['importing', 'creating', 'taking_back', 'removing'].includes(source.activity.state) ||
     (source.enabled && ['scanning', 'analysing', 'grouping'].includes(source.activity.state));
+
+/** Whether a source is being removed, or was and stopped on the way. Nothing else can be done with it. */
+export const isLeaving = ({ activity }: Source): boolean =>
+    activity.state === 'removing' || activity.reason === 'removal_stopped';
 
 /** Where the files are, as the person who set the site up named it. */
 const placeName = (alias: string, folder: string | null): string =>
@@ -370,6 +374,21 @@ export function linksSentence({ links: { gone, changed } }: Source): string {
         );
     return parts.join(' ');
 }
+
+/** How many items lost a file when a source was removed. */
+export const withoutSourceSentence = (items: number): string =>
+    items
+        ? sprintf(
+              /* translators: %s: number of items. */
+              _n(
+                  '%s item in the Library lost a file when its source was removed.',
+                  '%s items in the Library lost a file when their source was removed.',
+                  items,
+                  'free-library',
+              ),
+              count(items),
+          )
+        : '';
 
 /** Many files are missing at once. That is a disk or a folder more often than a decision. */
 export const unseenSentence = (unseen: number): string =>

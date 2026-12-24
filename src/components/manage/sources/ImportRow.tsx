@@ -10,20 +10,19 @@ export function ImportRow({
     working,
     reviewAddress,
     onGoOn,
-    onDiscard,
+    onRemove,
 }: {
     source: Source;
     working: boolean;
     reviewAddress: string;
     onGoOn: (source: Source) => void;
     /** Set for those who may add sources. */
-    onDiscard: ((source: Source) => void) | undefined;
+    onRemove: ((source: Source) => void) | undefined;
 }) {
     const { proposals } = source;
     const found = foundSentence(source);
     // A work that is being taken back is in the Library until its job has run.
     const added = proposals.applied;
-    const kept = added + proposals.accepted > 0;
     const named = (label: string) =>
         sprintf(
             /* translators: 1: an action such as Scan now, 2: name of the source. */
@@ -99,15 +98,15 @@ export function ImportRow({
                             : __('Review', 'free-library')}
                     </Link>
                 )}
-                {onDiscard && !kept && (
+                {onRemove && (
                     <button
                         type="button"
                         className={quietButtonClass}
-                        aria-label={named(__('Discard', 'free-library'))}
+                        aria-label={named(__('Remove', 'free-library'))}
                         disabled={working}
-                        onClick={() => onDiscard(source)}
+                        onClick={() => onRemove(source)}
                     >
-                        {__('Discard', 'free-library')}
+                        {__('Remove', 'free-library')}
                     </button>
                 )}
             </div>

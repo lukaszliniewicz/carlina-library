@@ -1,6 +1,6 @@
 <?php
 /**
- * The rules of importing a catalogue file: upload, look, import, discard and clean up.
+ * The rules of importing a catalogue file: upload, look, import and clean up.
  *
  * Like the source service, every method answers with a finite envelope: `state`
  * is `ok`, or `error` with a fixed `code`. Nothing here prints or exits.
@@ -199,33 +199,6 @@ final class Free_Library_Catalogue_Import_Service {
 					return self::error( 'upload_gone' );
 				}
 				return $this->register( $actor, $upload, $note, $label, $bytes, $choices );
-			}
-		);
-	}
-
-	/**
-	 * Delete an import of which no work was added: its proposals, its source and its file.
-	 *
-	 * @param int    $actor     Acting user.
-	 * @param string $source_id Source uuid.
-	 * @return array<string,mixed>
-	 */
-	public function discard( int $actor, string $source_id ): array {
-		if ( ! $this->may( $actor ) ) {
-			return self::error( 'forbidden' );
-		}
-		return $this->locked(
-			function () use ( $source_id ): array {
-				$read = $this->configuration( $source_id );
-				if ( 'ok' !== $read['state'] ) {
-					return $read;
-				}
-				$result = $this->import_store()->discard( $source_id );
-				if ( 'ok' !== $result['state'] ) {
-					return self::error( 'has_works' === $result['state'] ? 'has_works' : ( 'gone' === $result['state'] ? 'not_found' : 'update_failed' ) );
-				}
-				$this->uploads()->delete( (string) ( $read['configuration']['file'] ?? '' ) );
-				return array( 'state' => 'ok' );
 			}
 		);
 	}
@@ -455,29 +428,6 @@ final class Free_Library_Catalogue_Import_Service {
 	}
 
 	/**
-	 * The source and configuration of one catalogue file.
-	 *
-	 * @param string $source_id Source uuid.
-	 * @return array<string,mixed> `source`, `configuration`; or `not_found`, `unsupported_type` or `source_unreadable`.
-	 */
-	private function configuration( string $source_id ): array {
-		try {
-			$read = $this->source_registry()->read_configuration(
-				array(
-					'schema_version' => 1,
-					'source_id'      => $source_id,
-				)
-			);
-		} catch ( Throwable $exception ) {
-			$read = null;
-		}
-		if ( 'ok' !== ( $read['state'] ?? null ) ) {
-			return self::error( in_array( $read['reason_code'] ?? null, array( 'source_not_found', 'invalid_command' ), true ) ? 'not_found' : 'source_unreadable' );
-		}
-		return self::SOURCE_TYPE === $read['source']['source_type'] ? array( 'state' => 'ok' ) + $read : self::error( 'unsupported_type' );
-	}
-
-	/**
 	 * Every catalogue file that is a source, oldest first.
 	 *
 	 * @return list<array{source_id:string,label:string,added_at:string|null,configuration:array<string,mixed>}>|null
@@ -493,7 +443,8 @@ final class Free_Library_Catalogue_Import_Service {
 			}
 			$imports = array();
 			foreach ( $listed['sources'] as $source ) {
-				if ( self::SOURCE_TYPE !== $source['source_type'] ) {
+				// One that is being removed is as good as gone, and its file with it.
+				if ( self::SOURCE_TYPE !== $source['source_type'] || 'quarantined' === ( $source['readiness']['state'] ?? null ) ) {
 					continue;
 				}
 				$read = $registry->read_configuration(
@@ -519,7 +470,7 @@ final class Free_Library_Catalogue_Import_Service {
 	}
 
 	/**
-	 * Whether an account may upload and discard: the rule of adding a source.
+	 * Whether an account may upload: the rule of adding a source.
 	 *
 	 * @param int $actor Account.
 	 */

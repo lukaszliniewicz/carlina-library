@@ -341,9 +341,12 @@ credential is encrypted with a key that only `wp-config.php` holds.
 
 A source can be scanned by itself every day or week (ADR-0191).
 
-**Direction.** What removing a source does to the items made from it. A readable source is never
-treated as writable; writing to a Nextcloud or a bucket and trashing an original there are
-separate, later capabilities.
+A source can be removed (ADR-0195). Its password, its scans, its works in the review and the
+drafts that nobody has edited go with it; other items stay without their file. A background job
+does this in steps that can be repeated, and files at the source are never touched.
+
+**Direction.** A readable source is never treated as writable; writing to a Nextcloud or a
+bucket and trashing an original there are separate, later capabilities.
 
 ## Background work
 

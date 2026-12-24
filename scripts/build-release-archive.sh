@@ -278,6 +278,8 @@ REQUIRED_ENTRIES=(
 	'free-library/includes/core/class-free-library-durable-job-runner-trigger.php'
 	'free-library/includes/class-free-library-jobs-cli.php'
 	'free-library/includes/core/class-free-library-source-link-store.php'
+	'free-library/includes/core/class-free-library-source-removal-store.php'
+	'free-library/includes/core/class-free-library-source-removal-job-handler.php'
 	'free-library/includes/services/interface-free-library-open-file.php'
 	'free-library/includes/services/class-free-library-open-handle.php'
 	'free-library/includes/services/class-free-library-open-remote-file.php'

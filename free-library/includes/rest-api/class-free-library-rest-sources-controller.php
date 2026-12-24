@@ -164,7 +164,19 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 			array(
 				array(
 					'methods'             => WP_REST_Server::DELETABLE,
-					'callback'            => array( $this, 'delete_import' ),
+					'callback'            => array( $this, 'delete_source' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<uuid>[0-9a-f-]+)/removal',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_removal' ),
 					'permission_callback' => array( $this, 'add_permissions_check' ),
 				),
 			)
@@ -792,17 +804,43 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 	}
 
 	/**
-	 * Discard an import of which no work was added.
+	 * What removing a source would take and leave.
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response|WP_Error
 	 */
-	public function delete_import( $request ) {
+	public function get_removal( $request ) {
 		$not_ready = $this->not_ready();
 		if ( null !== $not_ready ) {
 			return $not_ready;
 		}
-		return $this->deleted( $this->imports->discard( (int) get_current_user_id(), (string) $request['uuid'] ) );
+		$result = $this->service->removal( (int) get_current_user_id(), (string) $request['uuid'] );
+		if ( 'ok' !== $result['state'] ) {
+			return $this->refusal( $result );
+		}
+		unset( $result['state'] );
+		return new WP_REST_Response( $result, 200 );
+	}
+
+	/**
+	 * Start removing a source, or wake the removal of one that is marked.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function delete_source( $request ) {
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		$stay   = $request->get_param( 'stay' );
+		$stay   = ( is_int( $stay ) || is_string( $stay ) ) && 1 === preg_match( '/^[0-9]{1,9}$/D', (string) $stay ) ? (int) $stay : null;
+		$result = $this->service->remove( (int) get_current_user_id(), (string) $request['uuid'], $stay );
+		if ( 'ok' !== $result['state'] ) {
+			return $this->refusal( $result );
+		}
+		unset( $result['state'] );
+		return new WP_REST_Response( $result, 200 );
 	}
 
 	/**
@@ -852,6 +890,7 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 		$roots   = array();
 		$refused = array();
 		$sources = array();
+		$without = 0;
 		if ( 'ready' === $setup ) {
 			$configured = $this->service->roots();
 			$listed     = $this->service->sources();
@@ -861,15 +900,17 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 			$roots   = $configured['roots'];
 			$refused = $configured['refused'];
 			$sources = $listed['sources'];
+			$without = $listed['without_source'];
 		}
 		return new WP_REST_Response(
 			array(
-				'setup'   => $setup,
-				'can_add' => current_user_can( 'manage_options' ),
-				'roots'   => $roots,
-				'refused' => $refused,
-				'sources' => $sources,
-				'connect' => $this->connections->readiness(),
+				'setup'          => $setup,
+				'can_add'        => current_user_can( 'manage_options' ),
+				'roots'          => $roots,
+				'refused'        => $refused,
+				'sources'        => $sources,
+				'without_source' => $without,
+				'connect'        => $this->connections->readiness(),
 			),
 			200
 		);
@@ -948,9 +989,13 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 				$status  = 404;
 				$message = __( 'The file is no longer on the server. Upload it again.', 'free-library' );
 				break;
-			case 'has_works':
+			case 'removal_changed':
 				$status  = 409;
-				$message = __( 'Works of this import are in the Library. Take them back first.', 'free-library' );
+				$message = __( 'What this source holds has changed. Look at the numbers again.', 'free-library' );
+				break;
+			case 'being_removed':
+				$status  = 409;
+				$message = __( 'This source is being removed.', 'free-library' );
 				break;
 			case 'forbidden':
 				$status  = 403;

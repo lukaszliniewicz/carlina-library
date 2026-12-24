@@ -17,7 +17,7 @@
  */
 function free_library_test_sql_unquote_identifiers( string $query ): string {
 	$pattern = <<<'SQL'
-/'(?:[^'\\]|\\.)*'|(?<!`)`(wp_free_library_(?:collection_relationships|collections|items|shared_access|item_versions|item_localizations|terms|term_relationships|item_author_relationships|authors|item_relations))`(?!`)/
+/'(?:[^'\\]|\\.)*'|(?<!`)`(wp_free_library_(?:collection_relationships|collections|items|shared_access|item_versions|item_localizations|terms|term_relationships|item_author_relationships|authors|item_relations|source_links))`(?!`)/
 SQL;
 	$result  = preg_replace_callback(
 		$pattern,

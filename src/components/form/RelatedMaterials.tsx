@@ -423,7 +423,15 @@ const RelatedMaterials = ({
                                         />
                                     ) : material.source_type === 'source_object' ? (
                                         <p className="text-sm fl-text-muted">
-                                            {__('Read from a folder on the server', 'free-library')}
+                                            {selectEditorMain(material.versions || [])?.file_gone
+                                                ? __(
+                                                      'The file is gone. Remove this material, or add it again with another file.',
+                                                      'free-library',
+                                                  )
+                                                : __(
+                                                      'Read from a folder on the server',
+                                                      'free-library',
+                                                  )}
                                         </p>
                                     ) : material.source_type === 'url' ? (
                                         <input

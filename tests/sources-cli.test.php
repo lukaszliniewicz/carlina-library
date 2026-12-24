@@ -291,6 +291,10 @@ $lock = static fn(): callable => static function (): void {};
 $lostStore = new class() {
     public array $links = array('gone' => 0, 'changed' => 0, 'unseen' => 0);
 
+    public function unlinked_items(): array {
+        return array('state' => 'ok', 'reason_code' => 'accepted', 'items' => 0);
+    }
+
     public function summary(string $source): array {
         return array('state' => 'ok', 'reason_code' => 'accepted', 'links' => $this->links);
     }
@@ -704,6 +708,43 @@ sources_cli_assert(0 === strpos($switch(array($sourceId, 'maybe')), 'error: Usag
 $turned = $switch(array($sourceId, 'on'));
 sources_cli_assert('Lookups are on.' === $turned && true === $switches->on[$sourceId], 'lookups on turns the switch: ' . $turned);
 sources_cli_assert('Lookups are off.' === $switch(array($sourceId, 'off')) && false === $switches->on[$sourceId], 'lookups off turns it back.');
+
+// remove prints what goes and what stays, and asks.
+$removals = new class() {
+    public array $marked = array();
+    public function counts(string $source, bool $import): ?array {
+        return array('waiting' => 4, 'drafts' => 2, 'published' => 1, 'others' => 3);
+    }
+    public function mark(string $source, int $actor): string {
+        $this->marked[] = array($source, $actor);
+        return 'ok';
+    }
+};
+$removeCli = new Free_Library_Sources_CLI($roots, $registry, $scanStore, $jobStore, $clock, $sleeper, $wake, $analysisStore, $lock, $proposalStore, $lostStore, null, $switches, $removals);
+$remove = static function (array $assoc) use ($removeCli, $sourceId): string {
+    WP_CLI::$lines = array();
+    WP_CLI::$errors = array();
+    try {
+        $removeCli->remove(array($sourceId), $assoc);
+    } catch (Sources_CLI_Test_Error $error) {
+        return 'error: ' . WP_CLI::$errors[0];
+    }
+    return implode("\n", WP_CLI::$lines);
+};
+WP_CLI::$questions = array();
+$queued = count($jobStore->enqueued);
+sources_cli_assert('error: Not confirmed.' === $remove(array()) && array() === $removals->marked && 1 === count(WP_CLI::$questions) && array('Works waiting in the review: 4', 'Unedited drafts that go: 2', 'Published items that stay: 1', 'Other items that stay: 3') === WP_CLI::$lines, 'remove must print the numbers and ask first: ' . json_encode(array(WP_CLI::$lines, WP_CLI::$errors)));
+$said = $remove(array('yes' => true));
+$last = $jobStore->enqueued[count($jobStore->enqueued) - 1] ?? array();
+sources_cli_assert(array(array($sourceId, 7)) === $removals->marked && $queued + 1 === count($jobStore->enqueued) && 'source_removal' === $last['kind'] && str_ends_with($said, 'The source is being removed in the background.'), 'remove --yes must mark the source and queue the job: ' . $said);
+foreach ($registry->sources as &$leaving) {
+    $leaving['source']['readiness']['state'] = 'quarantined';
+}
+unset($leaving);
+$jobStore->pending = false;
+$said = $remove(array('yes' => true));
+sources_cli_assert('error: The source is marked, but its removal could not be started. Run the command again.' === $said, 'remove must not promise a job that is not there: ' . $said);
+$jobStore->pending = true;
 
 sources_cli_remove_tree($temp);
 fwrite(STDOUT, "PASS: sources WP-CLI contract\n");

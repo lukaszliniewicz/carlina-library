@@ -665,6 +665,70 @@ final class Free_Library_Source_Composition {
 	}
 
 	/**
+	 * Compose the removal job handler with the supplied enqueue port.
+	 *
+	 * @param callable $enqueue             Callable enqueueing the next durable job command.
+	 * @param int|null $memory_budget_bytes Slice memory budget in bytes.
+	 * @return Free_Library_Durable_Job_Handler
+	 * @throws RuntimeException When the database composition is unavailable.
+	 */
+	public static function removal_handler( callable $enqueue, ?int $memory_budget_bytes = null ): Free_Library_Durable_Job_Handler {
+		global $wpdb;
+		if ( ! class_exists( 'Free_Library_Source_Removal_Job_Handler', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-removal-job-handler.php';
+		}
+		if ( ! class_exists( 'Free_Library_Source_Cover_Store', false ) ) {
+			require_once dirname( __DIR__ ) . '/services/class-free-library-source-cover-store.php';
+		}
+		$store = self::removal_store();
+		$apply = self::apply_store();
+		if ( null === $store || null === $apply ) {
+			throw new RuntimeException( 'Source removal composition requires the database port.' );
+		}
+		return new Free_Library_Source_Removal_Job_Handler(
+			self::source_registry(),
+			$store,
+			static function () use ( $apply ): Free_Library_Source_Draft_Service {
+				return self::draft_service( $apply );
+			},
+			new Free_Library_Source_Cover_Store( $wpdb->prefix ),
+			static function ( string $source_uuid ): void {
+				delete_transient( self::ANSWER_KEY . $source_uuid );
+				free_library_bump_public_cache_version();
+			},
+			$enqueue,
+			null,
+			null,
+			$memory_budget_bytes
+		);
+	}
+
+	/**
+	 * Compose the store of removals when the database port is present.
+	 *
+	 * @return Free_Library_Source_Removal_Store|null
+	 */
+	public static function removal_store(): ?Free_Library_Source_Removal_Store {
+		global $wpdb;
+		if ( ! is_object( $wpdb ) || ! isset( $wpdb->prefix ) || ! is_string( $wpdb->prefix ) || '' === $wpdb->prefix ) {
+			return null;
+		}
+		if ( ! class_exists( 'Free_Library_Source_Removal_Store', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-removal-store.php';
+		}
+		if ( ! class_exists( 'Free_Library_Source_Boundary_Migration', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-boundary-migration.php';
+		}
+		return new Free_Library_Source_Removal_Store(
+			$wpdb,
+			$wpdb->prefix,
+			static function (): array {
+				return Free_Library_Source_Boundary_Migration::verify_for_worker();
+			}
+		);
+	}
+
+	/**
 	 * Compose the store of imported proposals when the database port is present.
 	 *
 	 * @return Free_Library_Catalogue_Import_Store|null

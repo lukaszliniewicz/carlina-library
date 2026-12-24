@@ -171,7 +171,10 @@ linked_same( 'unavailable', linked_state( $fixture ), 'A link that belongs to an
 $fixture               = linked_reset();
 $version               = $fixture->version();
 $version->source_value = '00000000-0000-4000-8000-000000000000';
-linked_same( 'unavailable', $fixture->service()->inspect( $version )['state'], 'Without a link there is nothing to read.' );
+linked_same( 'missing', $fixture->service()->inspect( $version )['state'], 'A file whose source was removed reads as a file that is gone.' );
+linked_same( 'missing', $fixture->service()->open( $version )['state'], 'Opening it says the same.' );
+$fixture->unreadable = true;
+linked_same( 'unavailable', $fixture->service()->inspect( $version )['state'], 'A link that cannot be read says nothing of the file.' );
 
 // No answer says where the file is.
 $fixture = linked_reset();

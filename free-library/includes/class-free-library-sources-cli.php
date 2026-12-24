@@ -2,7 +2,7 @@
 /**
  * WP-CLI commands for sources and their scans.
  *
- * `wp free-library sources add-folder|add-webdav|add-bucket|list|scan|status|cancel|confirm-absent|lookups|schedule` composes protected
+ * `wp free-library sources add-folder|add-webdav|add-bucket|list|scan|status|cancel|confirm-absent|lookups|schedule|remove` composes protected
  * source services lazily and refuses every operation until schema 14 is
  * installed and verified.
  *
@@ -53,11 +53,12 @@ final class Free_Library_Sources_CLI {
 	 * @param object|null                           $reconciliation_store Reconciliation store override.
 	 * @param Free_Library_Source_Connections|null  $connections     Connections override.
 	 * @param object|null                           $lookup_store    Lookup store override.
+	 * @param object|null                           $removal_store   Removal store override.
 	 */
-	public function __construct( ?Free_Library_Source_Roots_Reader $roots_reader = null, ?object $source_registry = null, ?object $scan_store = null, ?object $job_store = null, ?callable $clock = null, ?callable $sleeper = null, ?callable $wake = null, ?object $analysis_store = null, ?callable $lock = null, ?object $proposal_store = null, ?object $reconciliation_store = null, ?Free_Library_Source_Connections $connections = null, ?object $lookup_store = null ) {
+	public function __construct( ?Free_Library_Source_Roots_Reader $roots_reader = null, ?object $source_registry = null, ?object $scan_store = null, ?object $job_store = null, ?callable $clock = null, ?callable $sleeper = null, ?callable $wake = null, ?object $analysis_store = null, ?callable $lock = null, ?object $proposal_store = null, ?object $reconciliation_store = null, ?Free_Library_Source_Connections $connections = null, ?object $lookup_store = null, ?object $removal_store = null ) {
 		$this->connections = $connections ?? new Free_Library_Source_Connections();
 		$connections       = $this->connections;
-		$this->service     = new Free_Library_Source_Service( compact( 'roots_reader', 'source_registry', 'scan_store', 'job_store', 'clock', 'sleeper', 'wake', 'analysis_store', 'lock', 'proposal_store', 'reconciliation_store', 'connections', 'lookup_store' ) );
+		$this->service     = new Free_Library_Source_Service( compact( 'roots_reader', 'source_registry', 'scan_store', 'job_store', 'clock', 'sleeper', 'wake', 'analysis_store', 'lock', 'proposal_store', 'reconciliation_store', 'connections', 'lookup_store', 'removal_store' ) );
 	}
 
 	/**
@@ -573,6 +574,74 @@ final class Free_Library_Sources_CLI {
 	}
 
 	/**
+	 * Remove one source. Its files stay where they are, and so do the items that
+	 * are published, private or edited; their files read as gone. Drafts nobody
+	 * has edited go, except those of an imported catalogue file, which all stay.
+	 * The work is done in the background.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <source-id>
+	 * : Source UUID.
+	 *
+	 * [--yes]
+	 * : Do not ask first.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp --user=admin free-library sources remove 123e4567-e89b-42d3-a456-426614174000
+	 *
+	 * @param array<int,string>   $args       Positional arguments.
+	 * @param array<string,mixed> $assoc_args Named arguments: yes.
+	 * @return void
+	 */
+	public function remove( $args, $assoc_args ): void {
+		if ( 1 !== count( $args ) || array() !== array_diff_key( $assoc_args, array( 'yes' => true ) ) ) {
+			WP_CLI::error( 'Usage: wp free-library sources remove <source-id> [--yes].' );
+			return;
+		}
+		$source_uuid = $args[0];
+		if ( 1 !== preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', $source_uuid ) ) {
+			WP_CLI::error( 'The source id must be a lowercase source UUID.' );
+			return;
+		}
+		if ( ! $this->require_schema() ) {
+			return;
+		}
+		$actor = $this->require_user( true );
+		if ( null === $actor ) {
+			return;
+		}
+		$counts = $this->service->removal( $actor, $source_uuid );
+		$stay   = null;
+		if ( 'ok' === $counts['state'] ) {
+			WP_CLI::line( sprintf( 'Works waiting in the review: %d', $counts['waiting'] ) );
+			WP_CLI::line( sprintf( 'Unedited drafts that go: %d', $counts['drafts'] ) );
+			WP_CLI::line( sprintf( 'Published items that stay: %d', $counts['published'] ) );
+			WP_CLI::line( sprintf( 'Other items that stay: %d', $counts['others'] ) );
+			WP_CLI::confirm( 'Remove this source? Files at the source are not touched.', $assoc_args );
+			$stay = $counts['published'] + $counts['others'];
+		} elseif ( 'being_removed' !== $counts['code'] ) {
+			$this->report( $counts );
+			return;
+		}
+		$result = $this->service->remove( $actor, $source_uuid, $stay );
+		if ( 'ok' !== $result['state'] ) {
+			$this->report( $result );
+			return;
+		}
+		if ( 'left' === $result['app_password'] ) {
+			WP_CLI::warning( 'The Nextcloud did not confirm that the app password is withdrawn. Delete it in the security settings of the account.' );
+		} elseif ( 'withdrawn' === $result['app_password'] ) {
+			WP_CLI::line( 'The app password on the Nextcloud is withdrawn.' );
+		}
+		if ( 'failed' === $result['source']['activity']['state'] ) {
+			WP_CLI::error( 'The source is marked, but its removal could not be started. Run the command again.' );
+		}
+		WP_CLI::line( 'The source is being removed in the background.' );
+	}
+
+	/**
 	 * Print the sentence for a service error and stop the command.
 	 *
 	 * @param array<string,mixed> $result Service error.
@@ -619,6 +688,8 @@ final class Free_Library_Sources_CLI {
 			'update_failed'              => 'The source could not be changed (' . $reason . ').',
 			'scanning'                   => 'This source is being scanned. Wait for the scan to finish.',
 			'scan_changed'               => 'The source has been scanned since. Run the command again.',
+			'removal_changed'            => 'What this source holds has changed. Run the command again.',
+			'being_removed'              => 'This source is being removed.',
 		);
 		WP_CLI::error( $sentences[ $result['code'] ] ?? Free_Library_Source_Connections::explain( $result['code'] )['message'] ?? 'The command failed (' . $result['code'] . ').' );
 	}

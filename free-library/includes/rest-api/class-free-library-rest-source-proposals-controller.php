@@ -304,6 +304,12 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 				'up_to_id'  => $all['up_to_id'] ?? null,
 			);
 		}
+		$removed = null === $rows
+			? $this->refuse_removed( array(), $command['all']['source_id'] )
+			: $this->refuse_removed( is_array( $command['rows'] ) ? array_column( $command['rows'], 'proposal_id' ) : array() );
+		if ( null !== $removed ) {
+			return $removed;
+		}
 		$result = $this->review_store()->decide( $command );
 		if ( 'ok' !== $result['state'] ) {
 			return $this->refusal( $result );
@@ -336,6 +342,7 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 	 */
 	public function edit( $request ) {
 		$not_ready = $this->not_ready();
+		$not_ready = $not_ready ?? $this->refuse_removed( array( (string) $request['uuid'] ) );
 		if ( null !== $not_ready ) {
 			return $not_ready;
 		}
@@ -385,6 +392,29 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 	}
 
 	/**
+	 * Refuse to change the works of a source that is being removed.
+	 *
+	 * What is not in the list, or is not a proposal, is left to the action to answer.
+	 *
+	 * @param mixed[] $proposal_ids Proposal uuids of the request.
+	 * @param mixed   $source_id    Source uuid of a request for all of one source, or null.
+	 * @return WP_Error|null
+	 */
+	private function refuse_removed( array $proposal_ids, $source_id = null ): ?WP_Error {
+		$sources = is_string( $source_id ) ? array( $source_id ) : array();
+		if ( $proposal_ids ) {
+			$read    = $this->review_store()->read(
+				array(
+					'schema_version' => 1,
+					'proposal_ids'   => $proposal_ids,
+				)
+			);
+			$sources = 'ok' === $read['state'] ? array_column( $read['rows'], 'source_id' ) : array();
+		}
+		return $this->service()->any_removing( $sources ) ? $this->refusal( array( 'reason_code' => 'being_removed' ) ) : null;
+	}
+
+	/**
 	 * Answer with changed rows in the list's form.
 	 *
 	 * @param list<array<string,mixed>>|WP_Error $rows Rows as the screen gets them.
@@ -403,6 +433,7 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 	 */
 	private function arrange( string $action, $rows ) {
 		$not_ready = $this->not_ready();
+		$not_ready = $not_ready ?? $this->refuse_removed( is_array( $rows ) ? array_column( $rows, 'proposal_id' ) : array() );
 		if ( null !== $not_ready ) {
 			return $not_ready;
 		}
@@ -762,6 +793,10 @@ class Free_Library_REST_Source_Proposals_Controller extends WP_REST_Controller {
 			case 'not_possible':
 				$status  = 409;
 				$message = __( 'These cannot be put together or separated. Put together works of one folder, separate a work with several files, and leave new versions as they are.', 'free-library' );
+				break;
+			case 'being_removed':
+				$status  = 409;
+				$message = __( 'This source is being removed.', 'free-library' );
 				break;
 			case 'saved_not_read':
 				$message = __( 'This is saved, but the list could not be read again. Reload the page.', 'free-library' );

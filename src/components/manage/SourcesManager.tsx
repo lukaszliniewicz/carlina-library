@@ -4,14 +4,13 @@
  * adding another one.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from '@wordpress/element';
-import type { MutableRefObject, ReactNode } from 'react';
+import type { MutableRefObject } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useNotifications } from '../../contexts/NotificationsContext';
 import { useSettings } from '../../contexts/SettingsContext';
 import { LoadingStatus } from '../ui/LoadingStatus';
-import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
-import SelectField from '../ui/SelectField';
+import { primaryButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
 import { ChooseFolder } from './sources/ChooseFolder';
 import { ConnectServer } from './sources/ConnectServer';
 import { ImportFile } from './sources/ImportFile';
@@ -20,8 +19,10 @@ import { LinkedFiles } from './sources/LinkedFiles';
 import { createLinksClient } from './sources/linksClient';
 import { AllowFolders, AllowServers } from './sources/PrepareSite';
 import { createProposalsClient } from './sources/proposalsClient';
+import { LeavingRow, RemoveSource } from './sources/RemoveSource';
 import { ReviewList } from './sources/ReviewList';
-import { placeParams, readPlace, type ReviewPlace } from './sources/reviewPlace';
+import { placeParams, readPlace, REMOVED, type ReviewPlace } from './sources/reviewPlace';
+import { Notice, SourceRow } from './sources/SourceRow';
 import {
     type Every,
     createSourcesClient,
@@ -32,233 +33,14 @@ import {
 import {
     count,
     errorSentence,
-    foundSentence,
     isBusy,
-    linksSentence,
-    moment,
-    placeSentence,
+    isLeaving,
     refusedSentence,
-    serverOf,
-    stateSentence,
-    unseenSentence,
+    withoutSourceSentence,
 } from './sources/sourceWords';
 
 /** How often a running scan is asked how far it is. */
 const REFRESH_MS = 5000;
-
-/** Something to look at, with what can be done about it. The text is announced when it appears. */
-function Notice({ text, children }: { text: string; children: ReactNode }) {
-    return (
-        <div className={text ? 'mt-4' : undefined}>
-            <p role="status" className="m-0 max-w-2xl text-sm fl-text-text">
-                {text}
-            </p>
-            {text && children && <div className="mt-2">{children}</div>}
-        </div>
-    );
-}
-
-function SourceRow({
-    source,
-    working,
-    reviewAddress,
-    filesAddress,
-    onAct,
-    onGone,
-    onReconnect,
-    onLookUp,
-    onSchedule,
-}: {
-    source: Source;
-    reviewAddress: string;
-    filesAddress: string;
-    working: boolean;
-    onAct: (source: Source, action: SourceAction) => void;
-    onGone: (source: Source) => void;
-    /** Set for those who may connect servers. */
-    onReconnect: ((source: Source) => void) | undefined;
-    onLookUp: (source: Source, enabled: boolean) => void;
-    onSchedule: (source: Source, every: Every) => void;
-}) {
-    const found = foundSentence(source);
-    const lost = linksSentence(source);
-    const unseen = isBusy(source) || !source.reachable ? 0 : source.links.unseen;
-    const reconnect =
-        ['refused', 'locked'].includes(source.answer ?? '') && serverOf(source)
-            ? onReconnect
-            : undefined;
-    const waiting = source.proposals.new_work + source.proposals.new_version;
-    const anything = Object.entries(source.proposals).some(
-        ([kind, number]) => kind !== 'folders_waiting' && number > 0,
-    );
-    const named = (label: string) =>
-        sprintf(
-            /* translators: 1: an action such as Scan now, 2: name of the source. */
-            __('%1$s: %2$s', 'free-library'),
-            label,
-            source.label,
-        );
-    const lookUpLabel = __('Look up missing details online', 'free-library');
-    const scheduleLabel = __('Scan automatically', 'free-library');
-    const button = (action: SourceAction, label: string, className: string, disabled = false) => (
-        <button
-            type="button"
-            className={className}
-            aria-label={named(label)}
-            disabled={working || disabled}
-            onClick={() => onAct(source, action)}
-        >
-            {label}
-        </button>
-    );
-    return (
-        <li className="flex flex-wrap items-start gap-x-6 gap-y-3 py-6">
-            {/* The actions go below the text where a theme leaves little room for both. */}
-            <div className="min-w-0 flex-1 basis-80">
-                <h3
-                    id={`fl-source-${source.source_id}`}
-                    tabIndex={-1}
-                    className="m-0 scroll-mt-20 text-lg font-bold break-words fl-text-text"
-                >
-                    {source.label}
-                </h3>
-                <p className="m-0 mt-1 text-sm break-words fl-text-muted">
-                    {placeSentence(source)}
-                </p>
-                <div role="status" className="mt-3 text-sm fl-text-text">
-                    <p className="m-0">{stateSentence(source)}</p>
-                    {found && <p className="m-0 mt-1">{found}</p>}
-                </div>
-                <Notice text={unseen > 0 ? unseenSentence(unseen) : ''}>
-                    {source.enabled && (
-                        <button
-                            type="button"
-                            className={secondaryButtonClass}
-                            aria-label={named(__('They are gone', 'free-library'))}
-                            disabled={working}
-                            onClick={() => onGone(source)}
-                        >
-                            {__('They are gone', 'free-library')}
-                        </button>
-                    )}
-                </Notice>
-                <Notice text={lost}>
-                    <Link
-                        to={filesAddress}
-                        className={secondaryButtonClass}
-                        aria-label={named(__('See these files', 'free-library'))}
-                    >
-                        {__('See these files', 'free-library')}
-                    </Link>
-                </Notice>
-                <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                    <label htmlFor={`fl-every-${source.source_id}`} className="fl-text-text">
-                        {scheduleLabel}
-                    </label>
-                    <SelectField
-                        id={`fl-every-${source.source_id}`}
-                        aria-label={named(scheduleLabel)}
-                        shellClassName="max-w-44"
-                        className="min-h-[44px]"
-                        value={source.every}
-                        disabled={working}
-                        onChange={(event) => onSchedule(source, event.target.value as Every)}
-                    >
-                        <option value="off">{__('Never', 'free-library')}</option>
-                        <option value="daily">{__('Every day', 'free-library')}</option>
-                        <option value="weekly">{__('Every week', 'free-library')}</option>
-                    </SelectField>
-                    {source.enabled && source.next_scan && (
-                        <span className="fl-text-muted">
-                            {sprintf(
-                                /* translators: %s: date and time. */
-                                __('Next on %s', 'free-library'),
-                                moment(source.next_scan),
-                            )}
-                        </span>
-                    )}
-                </div>
-                <div className="mt-4 flex max-w-xl items-start gap-3 text-sm">
-                    <input
-                        id={`fl-lookups-${source.source_id}`}
-                        type="checkbox"
-                        className="mt-1"
-                        aria-label={named(lookUpLabel)}
-                        aria-describedby={`fl-lookups-${source.source_id}-sends`}
-                        checked={source.lookups === true}
-                        disabled={working || source.lookups === null}
-                        onChange={(event) => onLookUp(source, event.target.checked)}
-                    />
-                    <div className="min-w-0">
-                        <label
-                            htmlFor={`fl-lookups-${source.source_id}`}
-                            className="block cursor-pointer fl-text-text"
-                        >
-                            {lookUpLabel}
-                        </label>
-                        <p
-                            id={`fl-lookups-${source.source_id}-sends`}
-                            className="m-0 mt-1 fl-text-muted"
-                        >
-                            {__(
-                                'Only the DOI or ISBN of a work is sent: to doi.org, Open Library and, if this site uses it, Google Books.',
-                                'free-library',
-                            )}
-                        </p>
-                    </div>
-                </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-                {reconnect && (
-                    <button
-                        type="button"
-                        className={primaryButtonClass}
-                        aria-label={named(__('Connect again', 'free-library'))}
-                        disabled={working}
-                        onClick={() => reconnect(source)}
-                    >
-                        {__('Connect again', 'free-library')}
-                    </button>
-                )}
-                {anything && (
-                    <Link
-                        to={reviewAddress}
-                        className={
-                            waiting && !reconnect ? primaryButtonClass : secondaryButtonClass
-                        }
-                        aria-label={named(__('Review', 'free-library'))}
-                    >
-                        {waiting
-                            ? sprintf(
-                                  /* translators: %s: number of works. */
-                                  _n('Review %s work', 'Review %s works', waiting, 'free-library'),
-                                  count(waiting),
-                              )
-                            : __('Review', 'free-library')}
-                    </Link>
-                )}
-                {source.enabled ? (
-                    <>
-                        {/* Only the search for files can be stopped; reading them is paused. */}
-                        {source.activity.state === 'scanning' &&
-                            button('cancel', __('Stop', 'free-library'), secondaryButtonClass)}
-                        {!isBusy(source) &&
-                            button(
-                                'scan',
-                                __('Scan now', 'free-library'),
-                                secondaryButtonClass,
-                                // Whether another server answers is only known by asking it again.
-                                !source.reachable && serverOf(source) === null,
-                            )}
-                        {button('pause', __('Pause', 'free-library'), quietButtonClass)}
-                    </>
-                ) : (
-                    button('resume', __('Resume', 'free-library'), secondaryButtonClass)
-                )}
-            </div>
-        </li>
-    );
-}
 
 interface Props {
     /** Set while the tab is open: whether it may be left, asking first about unsaved corrections. */
@@ -291,12 +73,13 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
     const addressOf = (next: ReviewPlace | null) => `?${placeParams(params, next).toString()}`;
     const [answer, setAnswer] = useState<SourcesAnswer | null>(null);
     const reviewed = answer?.sources.find((each) => each.source_id === place?.source);
-    const reviewing = reviewed !== undefined;
+    const reviewing = reviewed !== undefined || place?.source === REMOVED;
     const [error, setError] = useState('');
     /** What is being added, or the source whose server is being connected again. */
     const [adding, setAdding] = useState<'list' | 'folder' | 'nextcloud' | 's3' | Source | null>(
         null,
     );
+    const [removing, setRemoving] = useState<Source | null>(null);
     /** The source, or "setup", whose action has not been answered yet. */
     const [working, setWorking] = useState<string | null>(null);
     const addButtons = useRef<HTMLDivElement>(null);
@@ -331,10 +114,12 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
     }, [load, reviewing]);
 
     // The link back goes with the review: the reader finds themselves at the source they came from.
-    const reviewedId = reviewed?.source_id;
+    const reviewedId = place?.source === REMOVED ? REMOVED : reviewed?.source_id;
+    const removedLink = useRef<HTMLAnchorElement>(null);
     const cameFrom = useRef<string | undefined>(undefined);
     useEffect(() => {
-        if (!reviewedId && cameFrom.current)
+        if (!reviewedId && cameFrom.current === REMOVED) removedLink.current?.focus();
+        else if (!reviewedId && cameFrom.current)
             list.current?.querySelector<HTMLElement>(`#fl-source-${cameFrom.current}`)?.focus();
         cameFrom.current = reviewedId;
     }, [reviewedId]);
@@ -352,6 +137,26 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
         }, REFRESH_MS);
         return () => window.clearInterval(timer);
     }, [watching, load]);
+
+    /** Say when a source that was being removed is gone. */
+    const leaving = useRef(new Map<string, string>());
+    useEffect(() => {
+        if (!answer) return;
+        const listed = new Map(answer.sources.map((each) => [each.source_id, each]));
+        for (const [id, label] of leaving.current)
+            if (!listed.has(id))
+                notify(
+                    sprintf(
+                        /* translators: %s: name of a source. */
+                        __('%s was removed.', 'free-library'),
+                        label,
+                    ),
+                    'success',
+                );
+        leaving.current = new Map(
+            answer.sources.filter(isLeaving).map((each) => [each.source_id, each.label]),
+        );
+    }, [answer, notify]);
 
     /** Show a source as the server just described it. A reading on its way would be older. */
     const put = (source: Source) => {
@@ -389,45 +194,8 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
     const schedule = (source: Source, every: Every) =>
         change(source.source_id, () => client.schedule(source.source_id, every));
 
-    const discard = async (source: Source) => {
-        const works = source.import?.read ?? 0;
-        const agreed = await confirm({
-            message: sprintf(
-                /* translators: 1: name of an import, 2: number of works. */
-                _n(
-                    'Discard %1$s? Its %2$s work leaves the review. Nothing in the Library changes.',
-                    'Discard %1$s? Its %2$s works leave the review. Nothing in the Library changes.',
-                    works,
-                    'free-library',
-                ),
-                source.label,
-                count(works),
-            ),
-            confirmLabel: __('Discard', 'free-library'),
-        });
-        if (!agreed) return;
-        setWorking(source.source_id);
-        try {
-            await client.discard(source.source_id);
-            // It is gone, even if the list cannot be read again now.
-            latest.current += 1;
-            setAnswer(
-                (before) =>
-                    before && {
-                        ...before,
-                        sources: before.sources.filter(
-                            (each) => each.source_id !== source.source_id,
-                        ),
-                    },
-            );
-        } catch (reason) {
-            notify(errorSentence(reason), 'error');
-        } finally {
-            await load(true);
-            setWorking(null);
-            addButtons.current?.querySelector<HTMLElement>('button')?.focus();
-        }
-    };
+    const goOnRemoving = (source: Source) =>
+        change(source.source_id, async () => (await client.remove(source.source_id)).source);
 
     const confirmGone = async (source: Source) => {
         const scan = source.last_scan?.scan_ref;
@@ -472,11 +240,13 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
     /** Back to the list, at what was pressed there. */
     const close = () => {
         setAdding(null);
+        setRemoving(null);
+        const row = removing ?? adding;
         window.requestAnimationFrame(() => {
-            if (typeof adding === 'string')
-                addButtons.current?.querySelector<HTMLElement>(`[data-add="${adding}"]`)?.focus();
-            else if (adding)
-                list.current?.querySelector<HTMLElement>(`#fl-source-${adding.source_id}`)?.focus();
+            if (typeof row === 'string')
+                addButtons.current?.querySelector<HTMLElement>(`[data-add="${row}"]`)?.focus();
+            else if (row)
+                list.current?.querySelector<HTMLElement>(`#fl-source-${row.source_id}`)?.focus();
         });
     };
     /** Show a source that was just added, or connected again, and look for its files. */
@@ -496,13 +266,44 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
             </div>
         );
     if (!answer) return <LoadingStatus label={__('Loading sources…', 'free-library')} />;
-    if (place && reviewed && place.filter === 'files')
+    if (place && (place.source === REMOVED || (reviewed && place.filter === 'files')))
         return (
             <LinkedFiles
                 client={links}
                 place={place}
-                label={reviewed.label}
+                label={reviewed?.label ?? null}
                 addressOf={addressOf}
+            />
+        );
+    if (removing)
+        return (
+            <RemoveSource
+                client={client}
+                source={removing}
+                onCancel={close}
+                onRemoved={(source) => {
+                    if (source) {
+                        put(source);
+                        close();
+                        return;
+                    }
+                    // Its row goes too, so the focus moves to what stays.
+                    setRemoving(null);
+                    setAnswer(
+                        (current) =>
+                            current && {
+                                ...current,
+                                sources: current.sources.filter(
+                                    (other) => other.source_id !== removing.source_id,
+                                ),
+                            },
+                    );
+                    void load(true).then(() =>
+                        window.requestAnimationFrame(() =>
+                            addButtons.current?.querySelector<HTMLElement>('[data-add]')?.focus(),
+                        ),
+                    );
+                }}
             />
         );
     if (place && reviewed)
@@ -644,6 +445,19 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                             q: '',
                             page: 1,
                         });
+                        if (isLeaving(source))
+                            return (
+                                <LeavingRow
+                                    key={source.source_id}
+                                    source={source}
+                                    working={working !== null}
+                                    onGoOn={
+                                        answer.can_add
+                                            ? (each) => void goOnRemoving(each)
+                                            : undefined
+                                    }
+                                />
+                            );
                         if (source.import)
                             return (
                                 <ImportRow
@@ -652,9 +466,7 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                                     working={working !== null}
                                     reviewAddress={reviewAddress}
                                     onGoOn={(each) => void act(each.source_id, 'scan')}
-                                    onDiscard={
-                                        answer.can_add ? (each) => void discard(each) : undefined
-                                    }
+                                    onRemove={answer.can_add ? setRemoving : undefined}
                                 />
                             );
                         return (
@@ -674,11 +486,21 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                                 onReconnect={answer.can_add ? setAdding : undefined}
                                 onLookUp={(each, enabled) => void lookUp(each, enabled)}
                                 onSchedule={(each, every) => void schedule(each, every)}
+                                onRemove={answer.can_add ? setRemoving : undefined}
                             />
                         );
                     })}
                 </ul>
             )}
+            <Notice text={withoutSourceSentence(answer.without_source)}>
+                <Link
+                    ref={removedLink}
+                    to={addressOf({ source: REMOVED, filter: 'files', q: '', page: 1 })}
+                    className={secondaryButtonClass}
+                >
+                    {__('See these items', 'free-library')}
+                </Link>
+            </Notice>
             {answer.can_add && (
                 <div className="mt-8 space-y-4">
                     {answer.refused.map(({ alias, reason }) => (

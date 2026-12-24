@@ -17948,10 +17948,6 @@ msgstr ""
 msgid "This source is not set up in a way that allows this. Reload the page; if it stays, add the folder again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-linked-file-service.php:128
-msgid "This file is no longer in the folder it was added from."
-msgstr ""
-
 #: free-library/includes/services/class-free-library-media-service.php:615
 msgid "A file that is read from a source cannot be copied to another item."
 msgstr ""
@@ -19232,10 +19228,6 @@ msgstr ""
 msgid "The file is no longer on the server. Upload it again."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:933
-msgid "Works of this import are in the Library. Take them back first."
-msgstr ""
-
 #. translators: %s: number of a column.
 #: src/components/manage/sources/ImportColumns.tsx:41
 #, js-format
@@ -19473,13 +19465,6 @@ msgstr ""
 msgid "Edition: %s"
 msgstr ""
 
-#. translators: 1: name of an import, 2: number of works.
-#: src/components/manage/SourcesManager.tsx:397
-#, js-format
-msgid "Discard %1$s? Its %2$s work leaves the review. Nothing in the Library changes."
-msgid_plural "Discard %1$s? Its %2$s works leave the review. Nothing in the Library changes."
-msgstr[0] ""
-
 #: src/components/manage/SourcesManager.tsx:558
 msgid "A source is a folder of books, on this server, in a Nextcloud or in S3 storage, or a list of books in a file. The Library reads files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so."
 msgstr ""
@@ -19511,3 +19496,161 @@ msgstr ""
 #, js-format
 msgid "With %s"
 msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:393
+#: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:799
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:998
+msgid "This source is being removed."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:994
+msgid "What this source holds has changed. Look at the numbers again."
+msgstr ""
+
+#: src/components/form/FileFormats.tsx:556
+msgid "The file is gone. Add another one, then remove this one."
+msgstr ""
+
+#: src/components/form/RelatedMaterials.tsx:427
+msgid "The file is gone. Remove this material, or add it again with another file."
+msgstr ""
+
+#: src/components/manage/sources/LinkedFiles.tsx:210
+msgid "Items whose source was removed"
+msgstr ""
+
+#: src/components/manage/sources/LinkedFiles.tsx:259
+msgid "No item is without its file."
+msgstr ""
+
+#. translators: %s: address of S3 storage.
+#: src/components/manage/sources/RemoveSource.tsx:24
+#, js-format
+msgid "The Library forgets its key for %s."
+msgstr ""
+
+#. translators: %s: address of a server.
+#: src/components/manage/sources/RemoveSource.tsx:29
+#, js-format
+msgid "The Library forgets its password for %s."
+msgstr ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/RemoveSource.tsx:41
+#, js-format
+msgid "%s work that has not been added leaves the review."
+msgid_plural "%s works that have not been added leave the review."
+msgstr[0] ""
+
+#. translators: %s: number of works.
+#: src/components/manage/sources/RemoveSource.tsx:56
+#, js-format
+msgid "%s work that was added stays as it is. It can no longer be taken back from the review."
+msgid_plural "%s works that were added stay as they are. They can no longer be taken back from the review."
+msgstr[0] ""
+
+#. translators: %s: number of drafts.
+#: src/components/manage/sources/RemoveSource.tsx:71
+#, js-format
+msgid "%s draft from here that nobody has edited is deleted."
+msgid_plural "%s drafts from here that nobody has edited are deleted."
+msgstr[0] ""
+
+#. translators: %s: number of items.
+#: src/components/manage/sources/RemoveSource.tsx:84
+#, js-format
+msgid "%s published item reads its file from here. It stays in the Library, without the file."
+msgid_plural "%s published items read their files from here. They stay in the Library, without their files."
+msgstr[0] ""
+
+#. translators: %s: number of items that are private, or drafts somebody has edited.
+#: src/components/manage/sources/RemoveSource.tsx:97
+#, js-format
+msgid "%s private item or edited draft reads its file from here. It stays, without the file."
+msgid_plural "%s private items or edited drafts read their files from here. They stay, without their files."
+msgstr[0] ""
+
+#: src/components/manage/sources/RemoveSource.tsx:163
+msgid "This is not the name of the source."
+msgstr ""
+
+#. translators: %s: address of a Nextcloud.
+#: src/components/manage/sources/RemoveSource.tsx:176
+#, js-format
+msgid "%s did not confirm that the app password is withdrawn. Delete it there, in the security settings of the account."
+msgstr ""
+
+#. translators: %s: name of a source.
+#: src/components/manage/sources/RemoveSource.tsx:212
+#, js-format
+msgid "Remove %s?"
+msgstr ""
+
+#: src/components/manage/sources/RemoveSource.tsx:219
+msgid "The list leaves the sources. Nothing in the catalogue changes."
+msgstr ""
+
+#: src/components/manage/sources/RemoveSource.tsx:223
+msgid "The Library stops reading this source and forgets what it found there. The files stay where they are."
+msgstr ""
+
+#: src/components/manage/sources/RemoveSource.tsx:229
+msgid "Looking at what came from here…"
+msgstr ""
+
+#: src/components/manage/sources/RemoveSource.tsx:240
+msgid "If you add the same folder again later, the review offers its files for the items that stayed."
+msgstr ""
+
+#. translators: %s: name of a source.
+#: src/components/manage/sources/RemoveSource.tsx:261
+#, js-format
+msgid "To confirm, type the name of the source: %s"
+msgstr ""
+
+#: src/components/manage/sources/RemoveSource.tsx:304
+msgid "Remove this list"
+msgstr ""
+
+#: src/components/manage/sources/RemoveSource.tsx:305
+msgid "Remove this source"
+msgstr ""
+
+#: src/components/manage/sources/RemoveSource.tsx:345
+msgid "Stopped before everything was removed."
+msgstr ""
+
+#: src/components/manage/sources/RemoveSource.tsx:346
+msgid "Being removed. This goes on when you leave the page."
+msgstr ""
+
+#. translators: %s: name of a source.
+#: src/components/manage/SourcesManager.tsx:149
+#, js-format
+msgid "%s was removed."
+msgstr ""
+
+#: src/components/manage/SourcesManager.tsx:489
+msgid "See these items"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-linked-file-service.php:130
+msgid "The Library can no longer reach this file."
+msgstr ""
+
+#: src/components/manage/sources/LinkedFiles.tsx:230
+msgid "Readers can no longer open these files. Add another file to an item, or remove the old one. If you add the same folder as a source again, the review offers its files for these items."
+msgstr ""
+
+#. translators: %s: address of a Nextcloud.
+#: src/components/manage/sources/RemoveSource.tsx:18
+#, js-format
+msgid "The app password that %s gave the Library is withdrawn, unless another source uses it."
+msgstr ""
+
+#. translators: %s: number of items.
+#: src/components/manage/sources/sourceWords.ts:383
+#, js-format
+msgid "%s item in the Library lost a file when its source was removed."
+msgid_plural "%s items in the Library lost a file when their source was removed."
+msgstr[0] ""

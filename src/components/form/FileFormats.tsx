@@ -25,6 +25,8 @@ export interface FileFormat {
     version_role?: string;
     source_type: string;
     source_value: string;
+    /** The file of a linked version is no longer there, or its source was removed. */
+    file_gone?: boolean;
     file_url?: string;
     file_name?: string | undefined;
     is_encrypted?: boolean | number;
@@ -550,7 +552,12 @@ const FileFormats = ({
                                     </p>
                                 )}
                                 <p className="m-0 text-sm fl-text-muted">
-                                    {__('Read from a folder on the server', 'free-library')}
+                                    {format.file_gone
+                                        ? __(
+                                              'The file is gone. Add another one, then remove this one.',
+                                              'free-library',
+                                          )
+                                        : __('Read from a folder on the server', 'free-library')}
                                 </p>
                             </>
                         ) : ['url', 'youtube'].includes(format.source_type) ? (
