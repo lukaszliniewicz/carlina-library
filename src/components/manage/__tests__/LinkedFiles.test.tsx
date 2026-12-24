@@ -63,14 +63,14 @@ const settle = () =>
     act(async () => {
         for (let turn = 0; turn < 8; turn += 1) await Promise.resolve();
     });
-const show = async (number = 1) => {
+const show = async (number = 1, label: string | null = 'Books') => {
     await act(async () =>
         root.render(
             <MemoryRouter>
                 <LinkedFiles
                     client={client}
                     place={{ source: 'one', filter: 'files', q: '', page: number }}
-                    label="Books"
+                    label={label}
                     addressOf={(place) => (place ? `?page=${place.page}` : '?')}
                 />
             </MemoryRouter>,
@@ -123,6 +123,26 @@ test('each file says what happened to it, and only a changed one can be accepted
     expect(rows[3]).toMatch(/another ISBN or DOI/);
     expect(rows[4]).toContain('an item you may not open');
     expect(host.querySelector('li a')?.getAttribute('href')).toBe('https://library.test/edit/7');
+});
+
+test('an item whose source was removed says what can be done, and there is nothing to accept', async () => {
+    client.page.mockResolvedValue(
+        page([
+            file('a', {
+                state: 'gone',
+                source: { id: '', label: '' },
+                folder: '',
+                may_accept: false,
+            }),
+        ]),
+    );
+    await show(1, null);
+    expect(host.querySelector('h2')?.textContent).toBe('Items whose source was removed');
+    const row = host.querySelector('li')?.textContent ?? '';
+    expect(row).toContain('a.pdf');
+    expect(row).not.toContain('a.pdf in');
+    expect(row).toMatch(/Add another file to the item, or remove this one/);
+    expect(row).not.toContain('Accept');
 });
 
 test('one file is accepted and the list is read again', async () => {

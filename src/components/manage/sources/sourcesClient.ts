@@ -10,6 +10,7 @@ type ActivityState =
     | 'grouping'
     | 'creating'
     | 'taking_back'
+    | 'removing'
     | 'idle'
     | 'failed';
 
@@ -163,6 +164,25 @@ export interface SourcesAnswer {
     /** Whether another server can be connected, and what is missing. */
     connect: { ready: boolean; reason: 'no_key' | 'invalid_key' | 'no_curl' | null };
     sources: Source[];
+    /** Items that lost a file when its source was removed. */
+    without_source: number;
+}
+
+/** What removing a source would do. */
+export interface Removal {
+    /** Works in the review that nobody has added. */
+    waiting: number;
+    /** Drafts that nobody has edited: they go with the source. */
+    drafts: number;
+    /** Items that stay, published ones and others. */
+    published: number;
+    others: number;
+}
+
+export interface Removed {
+    source: Source;
+    /** What became of the app password that a Nextcloud had given; null when there was none to withdraw. */
+    app_password: 'withdrawn' | 'left' | null;
 }
 
 /** A server that is being connected. It is kept for a few minutes, for this person only. */
@@ -229,6 +249,12 @@ function isSources(value: unknown): value is SourcesAnswer {
         value.sources.every(isSource)
     );
 }
+
+const isRemoval = (value: unknown): value is Removal =>
+    isRecord(value) &&
+    ['waiting', 'drafts', 'published', 'others'].every((key) => typeof value[key] === 'number');
+
+const isRemoved = (value: unknown): value is Removed => isRecord(value) && isSource(value.source);
 
 function isFolder(value: unknown): value is FolderAnswer {
     return isRecord(value) && 'blocked' in value && Array.isArray(value.folders);
@@ -303,8 +329,17 @@ export function createSourcesClient(settings: SessionSettings) {
         forgetFile: (upload: string) => send('DELETE', `sources/imports/files/${upload}`, isRecord),
         importFile: (upload: string, label: string, choices: ImportChoices) =>
             send('POST', 'sources/imports', isSource, { upload, label, ...choices }),
-        /** Drop an import of which nothing has been added. */
-        discard: (sourceId: string) => send('DELETE', `sources/${sourceId}`, isRecord),
+        removal: (sourceId: string) => send('GET', `sources/${sourceId}/removal`, isRemoval),
+        /**
+         * Remove a source, with the number of items that stay as the person saw it. Without
+         * it, a removal that stopped goes on.
+         */
+        remove: (sourceId: string, stay?: number) =>
+            send(
+                'DELETE',
+                `sources/${sourceId}${stay === undefined ? '' : `?stay=${stay}`}`,
+                isRemoved,
+            ),
         /** Say that the files the named scan did not find are gone. */
         confirmAbsent: (sourceId: string, scanRef: string) =>
             send('POST', `sources/${sourceId}/confirm-absent`, isSource, { scan_ref: scanRef }),

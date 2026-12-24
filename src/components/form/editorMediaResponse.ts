@@ -42,6 +42,7 @@ export function readEditorVersions(rows: readonly unknown[]): FileFormat[] {
             file_type: text(row.file_type),
             source_type: text(row.source_type),
             source_value: text(row.source_value),
+            ...(row.file_state === 'gone' ? { file_gone: true } : {}),
             original_filename: text(row.original_filename),
             file_name: filename || text(row.original_filename),
             is_encrypted: flag(row.is_encrypted),

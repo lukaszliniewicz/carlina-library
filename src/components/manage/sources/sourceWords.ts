@@ -29,8 +29,12 @@ export const moment = (value: string): string => {
 
 export const isBusy = (source: Source): boolean =>
     // Pausing stops the search for files, not the works that were added.
-    ['importing', 'creating', 'taking_back'].includes(source.activity.state) ||
+    ['importing', 'creating', 'taking_back', 'removing'].includes(source.activity.state) ||
     (source.enabled && ['scanning', 'analysing', 'grouping'].includes(source.activity.state));
+
+/** Whether a source is being removed, or was and stopped on the way. Nothing else can be done with it. */
+export const isLeaving = ({ activity }: Source): boolean =>
+    activity.state === 'removing' || activity.reason === 'removal_stopped';
 
 /** Where the files are, as the person who set the site up named it. */
 const placeName = (alias: string, folder: string | null): string =>
@@ -371,6 +375,21 @@ export function linksSentence({ links: { gone, changed } }: Source): string {
     return parts.join(' ');
 }
 
+/** How many items were left without a file when a source was removed. */
+export const withoutSourceSentence = (items: number): string =>
+    items
+        ? sprintf(
+              /* translators: %s: number of items. */
+              _n(
+                  '%s item in the Library has no file any more, because its source was removed.',
+                  '%s items in the Library have no file any more, because their source was removed.',
+                  items,
+                  'free-library',
+              ),
+              count(items),
+          )
+        : '';
+
 /** Many files are missing at once. That is a disk or a folder more often than a decision. */
 export const unseenSentence = (unseen: number): string =>
     sprintf(
@@ -385,7 +404,12 @@ export const unseenSentence = (unseen: number): string =>
     );
 
 /** What happened to the file of a work, and what can be done about it. */
-export function trouble({ state, doubt }: LinkedFile): string {
+export function trouble({ state, doubt }: LinkedFile, removed = false): string {
+    if (removed)
+        return __(
+            'Readers can no longer open it. Add another file to the item, or remove this one. If you add the same folder as a source again, the review offers its file for this item.',
+            'free-library',
+        );
     if (state === 'gone')
         return __(
             'The file is gone. Put it back and scan again, or remove the file from the item.',

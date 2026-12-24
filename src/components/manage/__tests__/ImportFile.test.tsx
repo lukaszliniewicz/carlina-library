@@ -77,6 +77,7 @@ const list = (sources: Source[] = [], changes: Partial<SourcesAnswer> = {}): Sou
     refused: [],
     connect: { ready: false, reason: 'no_key' },
     sources,
+    without_source: 0,
     ...changes,
 });
 const reading = (changes: Partial<Reading> = {}): Reading => ({
@@ -119,10 +120,6 @@ const show = async () => {
     );
     await settle();
 };
-const buttons = () =>
-    [...host.querySelectorAll('button')].map((each) =>
-        (each.getAttribute('aria-label') ?? each.textContent)?.trim(),
-    );
 const press = async (name: string) => {
     const found = [...host.querySelectorAll('button')].find(
         (each) => (each.getAttribute('aria-label') ?? each.textContent)?.trim() === name,
@@ -387,7 +384,7 @@ test('an import tells how far it is and what came of it', () => {
     expect(say(activity('creating', 30))).toBe('Adding works: 30 left.');
 });
 
-test('a stopped import goes on, and one is discarded only while nothing of it was added', async () => {
+test('a stopped import goes on', async () => {
     const stopped = imported({
         activity: { state: 'failed', found: null, reason: 'import_stopped' },
         import: { ...imported().import!, read: 400 },
@@ -399,45 +396,19 @@ test('a stopped import goes on, and one is discarded only while nothing of it wa
     expect(host.textContent).not.toContain('Look up missing details online');
     await press('Carry on: My books');
     expect(asked()[0]).toEqual({ method: 'POST', path: 'sources/list/scan' });
-
-    mockAnswer = ({ path }) => ({ data: path === 'sources' ? list() : { deleted: true } });
-    await press('Discard: My books');
-    expect(mockConfirm.mock.calls[0]![0].message).toBe(
-        'Discard My books? Its 1,288 works leave the review. Nothing in the Library changes.',
-    );
-    expect(asked()[1]).toEqual({ method: 'DELETE', path: 'sources/list' });
-    expect(host.querySelector('#fl-source-list')).toBeNull();
 });
 
-test('a discarded import leaves the list even when the list cannot be read again', async () => {
-    mockAnswer = () => ({ data: list([imported()]) });
-    await show();
-    mockAnswer = ({ path }) =>
-        path === 'sources'
-            ? { status: 503, data: { code: 'source_list_unreadable', message: 'Try again.' } }
-            : { data: { deleted: true } };
-    await press('Discard: My books');
-    expect(host.querySelector('#fl-source-list')).toBeNull();
-});
-
-test('an import with works in the Library, or seen by somebody who may not add sources, stays', async () => {
+test('an import says how many of its works were added', async () => {
     // One of the three is being taken back, and two more are on their way.
     const added = imported({ proposals: { ...none, applied: 3, withdrawing: 1, accepted: 2 } });
     mockAnswer = () => ({ data: list([added]) });
     await show();
     expect(host.textContent).toContain('3 works were added to the Library.');
-    expect(buttons()).not.toContain('Discard: My books');
     await act(async () => root.unmount());
     root = createRoot(host);
     mockAnswer = () => ({ data: list([imported({ proposals: { ...none, accepted: 1 } })]) });
     await show();
     expect(host.textContent).not.toContain('added to the Library');
-    expect(buttons()).not.toContain('Discard: My books');
-    await act(async () => root.unmount());
-    root = createRoot(host);
-    mockAnswer = () => ({ data: list([imported()], { can_add: false }) });
-    await show();
-    expect(buttons()).not.toContain('Discard: My books');
 });
 
 test('the details of a work stand in one line, each only where it is known', () => {

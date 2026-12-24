@@ -86,6 +86,7 @@ const list = (changes: Partial<SourcesAnswer> = {}): SourcesAnswer => ({
     refused: [],
     connect: { ready: true, reason: null },
     sources: [source()],
+    without_source: 0,
     ...changes,
 });
 const folder = (changes: Partial<FolderAnswer> = {}): FolderAnswer => ({
@@ -228,6 +229,7 @@ test('reading files can be paused but not stopped', async () => {
     await show();
     expect([...host.querySelectorAll('li button')].map((each) => each.textContent)).toEqual([
         'Pause',
+        'Remove',
     ]);
 });
 
@@ -440,6 +442,7 @@ test('a paused source can only be resumed, and an unreachable one not scanned', 
     await show();
     expect([...host.querySelectorAll('li button')].map((each) => each.textContent)).toEqual([
         'Resume',
+        'Remove',
     ]);
     await act(async () => root.unmount());
     root = createRoot(host);

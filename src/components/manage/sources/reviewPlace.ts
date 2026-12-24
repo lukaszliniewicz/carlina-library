@@ -12,8 +12,11 @@ export const REVIEW_FILTERS = [
 ] as const;
 export type ReviewFilter = (typeof REVIEW_FILTERS)[number];
 
+/** In place of a source: the items whose file came from one that was removed. */
+export const REMOVED = 'removed';
+
 export interface ReviewPlace {
-    /** The source whose works are shown. */
+    /** The source whose works are shown, or `removed`, which has the list of files only. */
     source: string;
     /** `files` is a list of its own: works in the Library whose file is gone or changed. */
     filter: ReviewFilter | 'files';
@@ -29,8 +32,8 @@ const SOURCE = /^[0-9a-f-]{36}$/;
 /** The list the address names, or null for the sources themselves. */
 export function readPlace(params: URLSearchParams): ReviewPlace | null {
     const source = params.get('review') ?? '';
-    if (!SOURCE.test(source)) return null;
-    const filter = params.get('filter') as ReviewFilter | 'files';
+    if (source !== REMOVED && !SOURCE.test(source)) return null;
+    const filter = source === REMOVED ? 'files' : (params.get('filter') as ReviewFilter | 'files');
     const page = params.get('page') ?? '';
     return {
         source,

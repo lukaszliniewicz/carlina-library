@@ -23,8 +23,8 @@ import { count, errorSentence, trouble } from './sourceWords';
 interface Props {
     client: LinksClient;
     place: ReviewPlace;
-    /** The name of the source. */
-    label: string;
+    /** The name of the source; null for the files of sources that were removed. */
+    label: string | null;
     /** An address within this tab, for links. */
     addressOf: (place: ReviewPlace | null) => string;
 }
@@ -57,10 +57,13 @@ function acceptedSentence(done: number, failed: number): string {
 
 function Row({
     row,
+    removed,
     working,
     onAccept,
 }: {
     row: LinkedFile;
+    /** Whether its source was removed. */
+    removed: boolean;
     working: boolean;
     onAccept: (row: LinkedFile) => void;
 }) {
@@ -75,14 +78,18 @@ function Row({
                     />
                 </h3>
                 <p className="m-0 mt-0.5 break-words fl-text-muted">
-                    {sprintf(
-                        /* translators: 1: name of a file, 2: folder. */
-                        __('%1$s in %2$s', 'free-library'),
-                        row.file,
-                        row.folder || row.source.label,
-                    )}
+                    {removed
+                        ? row.file
+                        : sprintf(
+                              /* translators: 1: name of a file, 2: folder. */
+                              __('%1$s in %2$s', 'free-library'),
+                              row.file,
+                              row.folder || row.source.label,
+                          )}
                 </p>
-                <p className="m-0 mt-0.5 max-w-2xl break-words fl-text-text">{trouble(row)}</p>
+                <p className="m-0 mt-0.5 max-w-2xl break-words fl-text-text">
+                    {trouble(row, removed)}
+                </p>
             </div>
             {row.may_accept && (
                 <button
@@ -199,11 +206,13 @@ export function LinkedFiles({ client, place, label, addressOf }: Props) {
                     tabIndex={-1}
                     className="m-0 scroll-mt-20 text-xl font-bold break-words fl-text-text"
                 >
-                    {sprintf(
-                        /* translators: %s: name of a source. */
-                        __('Files gone or changed in %s', 'free-library'),
-                        label,
-                    )}
+                    {label === null
+                        ? __('Items whose source was removed', 'free-library')
+                        : sprintf(
+                              /* translators: %s: name of a source. */
+                              __('Files gone or changed in %s', 'free-library'),
+                              label,
+                          )}
                 </h2>
                 {(list?.counts.changed ?? 0) > 1 && (
                     <button
@@ -246,6 +255,8 @@ export function LinkedFiles({ client, place, label, addressOf }: Props) {
                         >
                             {__('Back to the first page', 'free-library')}
                         </Link>
+                    ) : label === null ? (
+                        __('No item is without its file.', 'free-library')
                     ) : (
                         __('No file is gone or changed.', 'free-library')
                     )}
@@ -257,6 +268,7 @@ export function LinkedFiles({ client, place, label, addressOf }: Props) {
                         <Row
                             key={row.id}
                             row={row}
+                            removed={label === null}
                             working={working}
                             onAccept={(each) => void accept(async () => [each])}
                         />
