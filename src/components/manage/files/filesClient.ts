@@ -2,7 +2,7 @@
 import { createSend, isRecord, type SessionSettings } from '../sources/sourcesTransport';
 
 export type Place = 'server_public' | 'server_private' | 'google_drive' | 'media_library';
-export type Storage = 'server' | 'google_drive' | 'media_library';
+type Storage = 'server' | 'google_drive' | 'media_library';
 export type FileList = 'all' | 'used' | 'unused' | 'trash' | 'missing' | 'working';
 export type Sort = 'size' | 'name' | 'date';
 
