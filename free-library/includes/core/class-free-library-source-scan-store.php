@@ -2445,14 +2445,6 @@ final class Free_Library_Source_Scan_Store {
 	private static function valid_nullable_input_count( $value ): bool {
 		return null === $value || ( is_int( $value ) && $value >= 0 && $value <= self::MAX_COUNT ); }
 	/**
-	 * Validate the raw input count.
-	 *
-	 * @param mixed $value Raw value to validate.
-	 */
-	private static function valid_input_count( $value ): bool {
-		return is_int( $value ) && $value >= 0 && $value <= self::MAX_COUNT;
-	}
-	/**
 	 * Validate the raw nullable timestamp.
 	 *
 	 * @param mixed $value Raw value to validate.
