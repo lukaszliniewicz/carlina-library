@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * One work at a time.
  *
- * @phpstan-type Work array{id:int,state:string,item_id:int,actor:int,progress:array<string,mixed>,proposal:array{id:int,uuid:string,state:string,kind:string,source_id:int,source_uuid:string,payload:array<string,mixed>}}
+ * @phpstan-type Work array{id:int,state:string,item_id:int,actor:int,progress:array<string,mixed>,proposal:array{id:int,uuid:string,state:string,kind:string,source_id:int,source_uuid:string,payload:array<string,mixed>,removing:bool}}
  */
 final class Free_Library_Source_Draft_Service {
 	/** Reading formats first: the first file of an item without a main one is its main file. */
@@ -201,7 +201,7 @@ final class Free_Library_Source_Draft_Service {
 			$locked = $store->read( $work['id'] );
 			if ( false === $locked ) {
 				$result = array( 'retry' => 'read_failed' );
-			} elseif ( null === $locked || 'reserved' !== $locked['state'] || 'accepted' !== $locked['proposal']['state'] ) {
+			} elseif ( null === $locked || 'reserved' !== $locked['state'] || 'accepted' !== $locked['proposal']['state'] || $locked['proposal']['removing'] ) {
 				$result = array( 'skip' => true );
 			} else {
 				$result = $this->make( $locked, $release );
@@ -587,8 +587,7 @@ final class Free_Library_Source_Draft_Service {
 		if ( null === $children ) {
 			return self::retry( 'read_failed' );
 		}
-		// Another work's files, or a part put under it, would be lost with the draft.
-		if ( ! $may || 'draft' !== $item['status'] || ! self::unchanged( $item, $progress ) || 0 !== $children || array_diff( $present, $added ) ) {
+		if ( ! $may || ! self::untouched( $item, $progress, $present, $children ) ) {
 			return $this->leave( $work['id'], 'touched' );
 		}
 		$deleted = $this->ports['writer']->delete_item( $item_id );
@@ -600,6 +599,20 @@ final class Free_Library_Source_Draft_Service {
 			call_user_func( $this->ports['discard'], self::cover_paths( $item_id, $item ) );
 		}
 		return $this->reopen( $work['id'], $item_id );
+	}
+
+	/**
+	 * Whether nobody has touched a draft the job made, so that taking it back may delete it.
+	 *
+	 * Another work's files, or a part put under it, would be lost with the draft.
+	 *
+	 * @param array<array-key,mixed> $item     Item.
+	 * @param array<string,mixed>    $progress What the job recorded.
+	 * @param int[]                  $present  Versions the item has.
+	 * @param int                    $children Items that name it as their parent.
+	 */
+	public static function untouched( array $item, array $progress, array $present, int $children ): bool {
+		return 'draft' === $item['status'] && self::unchanged( $item, $progress ) && 0 === $children && ! array_diff( $present, array_map( 'intval', $progress['version_ids'] ?? array() ) );
 	}
 
 	/**

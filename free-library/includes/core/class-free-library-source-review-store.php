@@ -779,7 +779,8 @@ final class Free_Library_Source_Review_Store {
 			// One being taken back is not taken again.
 			'take_back' => "p.proposal_state = 'applied' AND EXISTS (SELECT 1 FROM {$tables['reservations']} w WHERE w.proposal_id = p.id AND w.reservation_state = 'applied')",
 		);
-		return $rules[ $action ];
+		// Nothing is decided about the works of a source that is being removed.
+		return $rules[ $action ] . " AND NOT EXISTS (SELECT 1 FROM {$tables['sources']} q WHERE q.id = p.source_id AND q.readiness_state = 'quarantined')";
 	}
 
 	/**

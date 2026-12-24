@@ -13,6 +13,10 @@ function source_service_assert(bool $condition, string $message): void {
     }
 }
 
+function get_transient(string $key): mixed {
+    return false;
+}
+
 function source_service_remove_tree(string $path): void {
     if (is_dir($path) && !is_link($path)) {
         chmod($path, 0700);
@@ -457,6 +461,96 @@ $queries = $GLOBALS['wpdb']->queries;
 source_service_assert(2 === count($queries) && 1 === preg_match("/^SELECT GET_LOCK\('free_library_sources_[0-9a-f]{24}', 10\)$/", $queries[0]) && str_replace(array('GET_LOCK', ', 10'), array('RELEASE_LOCK', ''), $queries[0]) === $queries[1], 'The named lock must be taken for 10 seconds and released: ' . json_encode($queries));
 $GLOBALS['wpdb']->answer = '0';
 source_service_assert('busy' === $code((new Free_Library_Source_Service($unlocked))->add(7, 'library', 'alpha', 'Alpha')), 'A lock that is not obtained is busy.');
+
+// Removing a source: counted, compared, marked, and the rest left to the job.
+require_once dirname(__DIR__) . '/free-library/includes/core/interface-free-library-source-http-port.php';
+require_once dirname(__DIR__) . '/free-library/includes/services/class-free-library-source-connections.php';
+require_once dirname(__DIR__) . '/free-library/includes/core/class-free-library-webdav-configuration-handler.php';
+
+$nextcloud = new class() implements Free_Library_Source_HTTP_Port {
+    public array $asked = array();
+    public string $status = 'ok';
+    public function request(string $method, string $url, array $options = array()): array {
+        $this->asked[] = $method . ' ' . $url;
+        return array('state' => 'answered', 'status' => 200, 'headers' => array(), 'body' => json_encode(array('ocs' => array('meta' => array('status' => $this->status)))));
+    }
+};
+$registry = new Source_Fake_Registry();
+$scans = new Source_Fake_Scan_Store();
+$jobs = new Source_Fake_Job_Store();
+$removals = new Source_Fake_Removal_Store($registry);
+$removing = new Free_Library_Source_Service(array(
+    'source_registry' => $registry,
+    'scan_store' => $scans,
+    'job_store' => $jobs,
+    'removal_store' => $removals,
+    'lookup_store' => new Source_Fake_Lookup_Store(),
+    'connections' => new Free_Library_Source_Connections(array('http' => $nextcloud)),
+) + $ports);
+$account = static function (string $label, string $login, ?string $password, string $kind = 'nextcloud') use ($registry): string {
+    return $registry->create(array(
+        'source_type' => 'webdav',
+        'label' => $label,
+        'enabled' => true,
+        'actor' => 7,
+        'configuration' => array('root' => "https://cloud.example/remote.php/dav/files/{$login}/", 'login' => $login, 'service' => $kind, 'folder' => $label),
+        'credential' => null === $password ? null : array('plaintext' => $password),
+    ))['source']['source_id'];
+};
+$books = $account('Books', 'ann', 'app-pass');
+$papers = $account('Papers', 'ann', 'app-pass');
+$scans->add($books, 'active');
+wp_schedule_event(time() + 3600, 'daily', 'free_library_scan_source', array($books));
+
+source_service_assert('forbidden' === $code($removing->remove(6, $books, 15)) && 'forbidden' === $code($removing->removal(6, $books)), 'Removing needs an administrator.');
+source_service_assert(array('state' => 'ok') + $removals->counts === $removing->removal(7, $books), 'The numbers are those of the store.');
+source_service_assert('invalid_request' === $code($removing->remove(7, $books)) && 'removal_changed' === $code($removing->remove(7, $books, 14)) && array() === $removals->marked, 'Without the number seen, or with another, nothing is marked.');
+$removals->mark = 'failed';
+source_service_assert('update_failed' === $code($removing->remove(7, $books, 15)) && null !== $event($books) && array() === $jobs->enqueued && isset($registry->credentials[$books]), 'A mark that fails changes nothing.');
+$removals->mark = 'ok';
+$removed = $removing->remove(7, $books, 15);
+source_service_assert('ok' === $removed['state'] && null === $removed['app_password'] && array() === $nextcloud->asked, 'A password that another source uses is not withdrawn: ' . json_encode($removed));
+source_service_assert(array(array($books, 7)) === $removals->marked && null === $event($books) && 'failed' === $scans->sessions[0]['lifecycle_state'], 'Marked, without timetable and open scan.');
+source_service_assert(1 === count($jobs->enqueued) && 'source_removal' === $jobs->enqueued[0]['kind'] && null === $jobs->enqueued[0]['source_id'], 'The job is queued.');
+source_service_assert(array('state' => 'removing', 'found' => null, 'reason' => null) === $removed['source']['activity'] && 'off' === $removed['source']['every'] && null === $removed['source']['next_scan'], 'The entry says that it is being removed: ' . json_encode($removed['source']));
+foreach (array(
+    $removing->scan(7, $books), $removing->cancel(7, $books), $removing->pause(7, $books), $removing->resume(7, $books),
+    $removing->confirm_absent(7, $books, 'scan_v1_fake00000000'), $removing->set_lookups(7, $books, true), $removing->set_schedule(7, $books, 'daily'),
+    $removing->reconnect(7, $books, str_repeat('0', 32)), $removing->queue_apply($books), $removing->removal(7, $books),
+) as $refused) {
+    source_service_assert('being_removed' === $code($refused), 'Every other action is refused: ' . json_encode($refused));
+}
+$jobs->pending = array();
+$entry = $removing->source($books);
+source_service_assert(array('state' => 'failed', 'found' => null, 'reason' => 'removal_stopped') === $entry['source']['activity'] && $books === $removing->sources()['sources'][0]['source_id'], 'Without a job the removal is said to have stopped, and the source is still listed.');
+$again = $removing->remove(7, $books);
+source_service_assert('ok' === $again['state'] && null === $again['app_password'] && 2 === count($jobs->enqueued) && 1 === count($removals->marked), 'Asked again, only the job is woken.');
+
+$nextcloud->status = 'failure';
+source_service_assert('left' === $removing->remove(7, $papers, 15)['app_password'], 'A Nextcloud that does not confirm is said.');
+$nextcloud->status = 'ok';
+$last = $account('Last', 'bo', 'other-pass');
+source_service_assert('withdrawn' === $removing->remove(7, $last, 15)['app_password'] && 'DELETE https://cloud.example/ocs/v2.php/core/apppassword' === end($nextcloud->asked), 'The last one using it withdraws it.');
+$asked = count($nextcloud->asked);
+$plain = $account('Plain', 'cy', 'dav-pass', 'webdav');
+source_service_assert(null === $removing->remove(7, $plain, 15)['app_password'] && $asked === count($nextcloud->asked), 'A WebDAV password is only forgotten.');
+
+// The runner may finish a small source as soon as it is woken, so the entry is read before.
+$quick = $account('Quick', 'di', 'quick-pass');
+$finishing = new Free_Library_Source_Service(array(
+    'source_registry' => $registry,
+    'scan_store' => $scans,
+    'job_store' => $jobs,
+    'removal_store' => $removals,
+    'lookup_store' => new Source_Fake_Lookup_Store(),
+    'connections' => new Free_Library_Source_Connections(array('http' => $nextcloud)),
+    'wake' => static function () use ($registry, $quick): void {
+        unset($registry->sources[$quick]);
+    },
+) + $ports);
+$done = $finishing->remove(7, $quick, 15);
+source_service_assert('ok' === $done['state'] && $quick === $done['source']['source_id'] && !isset($registry->sources[$quick]), 'A removal that is done at once still answers with the source: ' . json_encode($done));
+source_service_assert('not_found' === $code($finishing->remove(7, $quick)), 'Asked again when it is gone, there is no such source.');
 
 source_service_remove_tree($temp);
 fwrite(STDOUT, "PASS: source service\n");

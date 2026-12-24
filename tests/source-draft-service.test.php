@@ -965,4 +965,178 @@ $world->take_back( 'An Article' );
 $taken = (int) $world->column( "SELECT r.id FROM wp_free_library_source_apply_reservations r INNER JOIN wp_free_library_source_proposals p ON p.id = r.proposal_id WHERE r.reservation_state <> 'applied' LIMIT 1" )[0];
 proposal_store_same( array( 'done', 1 ), array( $world->run( $taken )['state'], count( $world->writer->deleted ) ), 'an untouched draft is deleted when it is taken back' );
 
+// Removing a source: unedited drafts go, every other item stays, and the source goes last.
+require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-source-removal-store.php';
+require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-source-removal-job-handler.php';
+
+const REMOVED_SOURCE = '11111111-1111-4111-8111-111111111111';
+const OTHER_SOURCE   = '22222222-2222-4222-8222-222222222222';
+
+/** The draft world with what else a source has, another source beside it, and the removal. */
+final class Removal_World {
+	public Draft_World $world;
+	public Free_Library_Source_Removal_Store $store;
+	/** Covers forgotten and sources reported gone. */
+	public array $forgotten = array();
+	public array $removed   = array();
+	/** Reservation and item of each accepted title. */
+	public array $work = array();
+	public array $item = array();
+
+	public function __construct( array $titles ) {
+		$this->world = new Draft_World();
+		$db          = $this->world->db;
+		$db->exec( "ALTER TABLE wp_free_library_items ADD COLUMN visibility TEXT DEFAULT 'public'" );
+		$db->exec(
+			'CREATE TABLE wp_free_library_source_configurations (source_uuid TEXT, configuration_ref TEXT, configuration_generation INTEGER);
+			CREATE TABLE wp_free_library_source_secrets (id INTEGER PRIMARY KEY, source_uuid TEXT);
+			CREATE TABLE wp_free_library_durable_jobs (id INTEGER PRIMARY KEY, source_id INTEGER);
+			CREATE TABLE wp_free_library_source_folders (id INTEGER PRIMARY KEY, source_id INTEGER);
+			CREATE TABLE wp_free_library_source_scan_entries (id INTEGER PRIMARY KEY, scan_id INTEGER)'
+		);
+		$number = 0;
+		foreach ( $titles as $title ) {
+			$this->world->file( ++$number, "books/{$number}.epub", $title );
+		}
+		$this->world->review->scan();
+		$db->exec( "UPDATE wp_free_library_catalogue_sources SET configuration_ref = 'config_one'" );
+		$db->exec(
+			"INSERT INTO wp_free_library_source_configurations VALUES ('" . REMOVED_SOURCE . "', 'config_one', 1), ('" . OTHER_SOURCE . "', 'config_two', 1);
+			INSERT INTO wp_free_library_source_secrets (source_uuid) VALUES ('" . REMOVED_SOURCE . "'), ('" . OTHER_SOURCE . "');
+			INSERT INTO wp_free_library_durable_jobs (source_id) VALUES (1), (1), (2);
+			INSERT INTO wp_free_library_source_folders (source_id) VALUES (1), (2);
+			INSERT INTO wp_free_library_source_ignores (source_id, locator_fingerprint) VALUES (1, 'a'), (2, 'a');
+			INSERT INTO wp_free_library_source_scan_entries (scan_id) SELECT id FROM wp_free_library_source_scan_sessions"
+		);
+		$this->store = new Free_Library_Source_Removal_Store(
+			$db,
+			'wp_',
+			static fn(): array => array( 'verified' => true, 'phase' => 'verify', 'schema_version' => 14, 'target_schema_version' => 14, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 14, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() ),
+			static fn(): string => '2026-03-04 06:00:00'
+		);
+	}
+
+	/** Accept a title and, unless it is left waiting, make its draft. */
+	public function add( string $title, bool $make = true ): void {
+		$this->work[ $title ] = $this->world->accept( $title );
+		if ( $make ) {
+			proposal_store_same( 'done', $this->world->run( $this->work[ $title ] )['state'], "{$title} is added" );
+			$this->item[ $title ] = $this->world->reservation( $this->work[ $title ] )['item_id'];
+		}
+	}
+
+	public function rows( string $table, string $where = '1' ): int {
+		return (int) $this->world->column( "SELECT COUNT(*) FROM wp_free_library_{$table} WHERE {$where}" )[0];
+	}
+
+	/** One claimed job, five seconds between two looks at the clock. */
+	public function slice( array $command, array &$next ): array {
+		$seconds = 0.0;
+		$handler = new Free_Library_Source_Removal_Job_Handler(
+			new class() {
+				public function read_configuration( array $request ): array {
+					return array( 'state' => 'failed' );
+				}
+			},
+			$this->store,
+			fn(): object => $this->world->drafts,
+			new class( $this ) {
+				public function __construct( private Removal_World $removal ) {}
+				public function forget( string $hash ): void {
+					$this->removal->forgotten[] = $hash;
+				}
+			},
+			function ( string $uuid ): void {
+				$this->removed[] = $uuid;
+			},
+			static function ( array $command ) use ( &$next ): array {
+				$next[] = $command;
+				return array( 'state' => 'ok', 'reason_code' => 'accepted' );
+			},
+			static function () use ( &$seconds ): float {
+				return $seconds += 5.0;
+			}
+		);
+		return $handler->handle( array( 'command' => $command ) );
+	}
+
+	/** Run the job as the runner would, and return how many claims it took. */
+	public function job(): int {
+		$queue  = array( Free_Library_Source_Removal_Job_Handler::build_command() );
+		$claims = 0;
+		while ( $queue ) {
+			$command = array_shift( $queue );
+			for ( $attempt = 1; $attempt <= 5; ++$attempt ) {
+				$result = $this->slice( $command, $queue );
+				proposal_store_assert( ++$claims < 200, 'the job ends' );
+				if ( 'retry' !== $result['outcome'] ) {
+					break;
+				}
+			}
+			proposal_store_same( 'complete', $result['outcome'], 'each job ends within its attempts: ' . ( $result['reason_code'] ?? '' ) );
+		}
+		return $claims;
+	}
+}
+
+$removal = new Removal_World( array( 'Untouched', 'Published', 'Edited', 'Hidden', 'Accepted', 'Waiting' ) );
+$world   = $removal->world;
+foreach ( array( 'Untouched', 'Published', 'Edited', 'Hidden' ) as $title ) {
+	$removal->add( $title );
+}
+$removal->add( 'Accepted', false );
+$world->db->exec( "UPDATE wp_free_library_items SET status = 'publish' WHERE id IN ({$removal->item['Published']}, {$removal->item['Hidden']})" );
+$world->db->exec( "UPDATE wp_free_library_items SET visibility = 'private' WHERE id = {$removal->item['Hidden']}" );
+$world->db->exec( "UPDATE wp_free_library_items SET content_revision = content_revision + 1 WHERE id = {$removal->item['Edited']}" );
+$world->db->exec( "UPDATE wp_free_library_source_object_analyses SET full_hash = 'shared' WHERE source_object_id = 1" );
+$world->db->exec( "UPDATE wp_free_library_source_object_analyses SET full_hash = 'own' WHERE source_object_id = 2" );
+$world->db->exec( "INSERT INTO wp_free_library_source_object_analyses (source_object_id, source_id, full_hash, folder_fingerprint) VALUES (900, 2, 'shared', '')" );
+$numbers = array( 'waiting' => 2, 'drafts' => 1, 'published' => 1, 'others' => 2 );
+proposal_store_same( $numbers, $removal->store->counts( REMOVED_SOURCE, false ), 'what goes and what stays' );
+proposal_store_same( array( 'waiting' => 2, 'drafts' => 0, 'published' => 1, 'others' => 3 ), $removal->store->counts( REMOVED_SOURCE, true ), 'an import keeps its drafts' );
+proposal_store_same( null, $removal->store->counts( '33333333-3333-4333-8333-333333333333', false ), 'an unknown source has no numbers' );
+
+$world->db->fail_after = 1;
+proposal_store_same( array( 'failed', 1, 2 ), array( $removal->store->mark( REMOVED_SOURCE, DRAFT_ACTOR ), $removal->rows( 'catalogue_sources', "id = 1 AND enabled = 1 AND configuration_generation = 1" ), $removal->rows( 'source_secrets' ) ), 'a mark is made whole or not at all' );
+$world->db->fail_after = -1;
+proposal_store_same( array(), $removal->store->next_source(), 'nothing is marked' );
+proposal_store_same( 'ok', $removal->store->mark( REMOVED_SOURCE, DRAFT_ACTOR ), 'the source is marked' );
+proposal_store_same( array( 1, 1, 1 ), array( $removal->rows( 'catalogue_sources', "id = 1 AND enabled = 0 AND readiness_state = 'quarantined' AND configuration_generation = 2 AND updated_by = " . DRAFT_ACTOR ), $removal->rows( 'source_configurations', "configuration_ref = 'config_one' AND configuration_generation = 2" ), $removal->rows( 'source_secrets' ) ), 'a new generation, its configuration with it, and no password' );
+proposal_store_same( array(), $world->store->pending( REMOVED_SOURCE, array(), 10 ), 'the apply job finds nothing to do for it' );
+proposal_store_same( array( 'skipped', 4 ), array( $world->run( $removal->work['Accepted'] )['state'], count( $world->writer->created ) ), 'and no draft is made of its works' );
+proposal_store_same( 0, $world->review->decide( 'skip', array( $world->review->row( 'Waiting' ) ) )['done'], 'nor is anything decided about them' );
+proposal_store_same( $numbers, $removal->store->counts( REMOVED_SOURCE, false ), 'the numbers can still be read' );
+
+// A run that dies between two deletes is repeated.
+$next               = array();
+$command            = Free_Library_Source_Removal_Job_Handler::build_command();
+$world->db->fail_write = 'DELETE FROM wp_free_library_source_proposals WHERE';
+proposal_store_same( 'retry', $removal->slice( $command, $next )['outcome'], 'a failed write ends the slice' );
+proposal_store_assert( 1 < $removal->job(), 'the work takes more than one slice' );
+proposal_store_same( array( $removal->item['Published'], $removal->item['Edited'], $removal->item['Hidden'] ), array_map( 'intval', $world->column( 'SELECT id FROM wp_free_library_items ORDER BY id' ) ), 'only the unedited draft goes' );
+proposal_store_same( array( $removal->item['Untouched'] ), $world->writer->deleted, 'by taking it back' );
+proposal_store_same( 3, $removal->rows( 'item_versions' ), 'the items that stay keep their versions' );
+foreach ( array( 'source_links', 'source_link_events', 'source_proposals', 'source_proposal_objects', 'source_apply_reservations', 'source_objects', 'source_scan_sessions', 'source_scan_entries' ) as $table ) {
+	proposal_store_same( 0, $removal->rows( $table ), "nothing is left in {$table}" );
+}
+foreach ( array( 'catalogue_sources', 'source_configurations', 'source_secrets', 'durable_jobs', 'source_folders', 'source_ignores', 'source_object_analyses' ) as $table ) {
+	proposal_store_same( 1, $removal->rows( $table ), "the other source keeps its row in {$table}" );
+}
+proposal_store_same( array( true, false, array( REMOVED_SOURCE ) ), array( in_array( 'own', $removal->forgotten, true ), in_array( 'shared', $removal->forgotten, true ), $removal->removed ), 'the cover another source uses is kept, and the source is reported gone once' );
+proposal_store_same( 1, $removal->job(), 'a job with nothing marked ends' );
+
+// A draft that stays busy is given up, and stays; a database that is down stops nothing for good.
+$removal = new Removal_World( array( 'Busy' ) );
+$removal->add( 'Busy' );
+$removal->store->mark( REMOVED_SOURCE, DRAFT_ACTOR );
+$removal->world->db->fail_all = true;
+$next                         = array();
+proposal_store_same( 'retry', $removal->slice( Free_Library_Source_Removal_Job_Handler::build_command(), $next )['outcome'], 'without the database the job waits' );
+$removal->world->db->fail_all = false;
+$removal->world->busy         = true;
+proposal_store_same( 'retry', $removal->slice( Free_Library_Source_Removal_Job_Handler::build_command(), $next )['outcome'], 'a busy draft is tried again' );
+proposal_store_same( 1, $removal->rows( 'source_objects' ), 'and nothing else goes before it' );
+$removal->job();
+proposal_store_same( array( 1, 0, array( REMOVED_SOURCE ) ), array( $removal->rows( 'items' ), $removal->rows( 'source_apply_reservations' ), $removal->removed ), 'after five tries it stays, and the source goes' );
+
 echo "PASS: source draft service\n";

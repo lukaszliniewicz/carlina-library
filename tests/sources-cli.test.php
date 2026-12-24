@@ -705,5 +705,34 @@ $turned = $switch(array($sourceId, 'on'));
 sources_cli_assert('Lookups are on.' === $turned && true === $switches->on[$sourceId], 'lookups on turns the switch: ' . $turned);
 sources_cli_assert('Lookups are off.' === $switch(array($sourceId, 'off')) && false === $switches->on[$sourceId], 'lookups off turns it back.');
 
+// remove prints what goes and what stays, and asks.
+$removals = new class() {
+    public array $marked = array();
+    public function counts(string $source, bool $import): ?array {
+        return array('waiting' => 4, 'drafts' => 2, 'published' => 1, 'others' => 3);
+    }
+    public function mark(string $source, int $actor): string {
+        $this->marked[] = array($source, $actor);
+        return 'ok';
+    }
+};
+$removeCli = new Free_Library_Sources_CLI($roots, $registry, $scanStore, $jobStore, $clock, $sleeper, $wake, $analysisStore, $lock, $proposalStore, $lostStore, null, $switches, $removals);
+$remove = static function (array $assoc) use ($removeCli, $sourceId): string {
+    WP_CLI::$lines = array();
+    WP_CLI::$errors = array();
+    try {
+        $removeCli->remove(array($sourceId), $assoc);
+    } catch (Sources_CLI_Test_Error $error) {
+        return 'error: ' . WP_CLI::$errors[0];
+    }
+    return implode("\n", WP_CLI::$lines);
+};
+WP_CLI::$questions = array();
+$queued = count($jobStore->enqueued);
+sources_cli_assert('error: Not confirmed.' === $remove(array()) && array() === $removals->marked && 1 === count(WP_CLI::$questions) && array('Works waiting in the review: 4', 'Unedited drafts that go: 2', 'Published items that stay: 1', 'Other items that stay: 3') === WP_CLI::$lines, 'remove must print the numbers and ask first: ' . json_encode(array(WP_CLI::$lines, WP_CLI::$errors)));
+$said = $remove(array('yes' => true));
+$last = $jobStore->enqueued[count($jobStore->enqueued) - 1] ?? array();
+sources_cli_assert(array(array($sourceId, 7)) === $removals->marked && $queued + 1 === count($jobStore->enqueued) && 'source_removal' === $last['kind'] && str_ends_with($said, 'The source is being removed in the background.'), 'remove --yes must mark the source and queue the job: ' . $said);
+
 sources_cli_remove_tree($temp);
 fwrite(STDOUT, "PASS: sources WP-CLI contract\n");

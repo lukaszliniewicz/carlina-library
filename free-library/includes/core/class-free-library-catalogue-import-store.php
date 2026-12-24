@@ -1,6 +1,6 @@
 <?php
 /**
- * The proposals of an imported catalogue file: appended batch by batch, or discarded with their source.
+ * The proposals of an imported catalogue file, appended batch by batch.
  *
  * A record with a title is one proposal, in the order of the file, so their
  * number says how far the import is. The source row is locked and the number
@@ -78,10 +78,11 @@ final class Free_Library_Catalogue_Import_Store {
 			return array( 'state' => 'failed' );
 		}
 		try {
-			$source = $this->row( "SELECT id FROM {$tables['sources']} WHERE source_uuid = %s LIMIT 1 FOR UPDATE", array( $source_uuid ) );
-			if ( ! is_array( $source ) ) {
+			$source = $this->row( "SELECT id, readiness_state FROM {$tables['sources']} WHERE source_uuid = %s LIMIT 1 FOR UPDATE", array( $source_uuid ) );
+			// One that is being removed takes no more works.
+			if ( ! is_array( $source ) || 'quarantined' === $source['readiness_state'] ) {
 				$this->rollback();
-				return array( 'state' => null === $source ? 'gone' : 'failed' );
+				return array( 'state' => false === $source ? 'failed' : 'gone' );
 			}
 			$source_id = self::positive_int( $source['id'] ?? null );
 			$held      = null === $source_id ? null : $this->row( "SELECT COUNT(*) AS works FROM {$tables['proposals']} WHERE source_id = %d", array( $source_id ) );
@@ -108,55 +109,6 @@ final class Free_Library_Catalogue_Import_Store {
 	}
 
 	/**
-	 * Delete a source with its proposals and configurations, while none of its works was added.
-	 *
-	 * A job that waits for the source finds it gone, and the runner sets it aside.
-	 *
-	 * @param string $source_uuid Source uuid.
-	 * @return array{state:'ok'|'has_works'|'gone'|'failed'}
-	 */
-	public function discard( string $source_uuid ): array {
-		$tables = $this->tables();
-		if ( null === $tables || ! $this->begin_transaction() ) {
-			return array( 'state' => 'failed' );
-		}
-		try {
-			$source = $this->row( "SELECT id FROM {$tables['sources']} WHERE source_uuid = %s LIMIT 1 FOR UPDATE", array( $source_uuid ) );
-			if ( ! is_array( $source ) ) {
-				$this->rollback();
-				return array( 'state' => null === $source ? 'gone' : 'failed' );
-			}
-			$id   = (int) $source['id'];
-			$rows = $this->rows( "SELECT proposal_state FROM {$tables['proposals']} WHERE source_id = %d ORDER BY id ASC FOR UPDATE", array( $id ) );
-			if ( null === $rows ) {
-				$this->rollback();
-				return array( 'state' => 'failed' );
-			}
-			// One that is accepted is about to become a draft.
-			if ( array_intersect( array_column( $rows, 'proposal_state' ), array( 'accepted', 'applied' ) ) ) {
-				$this->rollback();
-				return array( 'state' => 'has_works' );
-			}
-			$deletions = array(
-				array( "DELETE FROM {$tables['reservations']} WHERE proposal_id IN (SELECT id FROM {$tables['proposals']} WHERE source_id = %d)", $id ),
-				array( "DELETE FROM {$tables['proposals']} WHERE source_id = %d", $id ),
-				array( "DELETE FROM {$tables['configurations']} WHERE source_uuid = %s", $source_uuid ),
-				array( "DELETE FROM {$tables['sources']} WHERE id = %d", $id ),
-			);
-			foreach ( $deletions as list( $sql, $value ) ) {
-				if ( null === $this->write( $sql, array( $value ) ) ) {
-					$this->rollback();
-					return array( 'state' => 'failed' );
-				}
-			}
-			return array( 'state' => $this->commit() ? 'ok' : 'failed' );
-		} catch ( Throwable $exception ) {
-			$this->rollback();
-			return array( 'state' => 'failed' );
-		}
-	}
-
-	/**
 	 * Table names once the schema is verified.
 	 *
 	 * @return array<string,string>|null
@@ -166,10 +118,8 @@ final class Free_Library_Catalogue_Import_Store {
 			return null;
 		}
 		return array(
-			'sources'        => $this->table_prefix . 'catalogue_sources',
-			'configurations' => $this->table_prefix . 'source_configurations',
-			'proposals'      => $this->table_prefix . 'source_proposals',
-			'reservations'   => $this->table_prefix . 'source_apply_reservations',
+			'sources'   => $this->table_prefix . 'catalogue_sources',
+			'proposals' => $this->table_prefix . 'source_proposals',
 		);
 	}
 
