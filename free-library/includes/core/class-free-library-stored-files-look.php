@@ -267,13 +267,10 @@ final class Free_Library_Stored_Files_Look {
 			$path = trailingslashit( (string) wp_upload_dir( null, false )['basedir'] ) . 'free-library';
 		} else {
 			$status = $this->local->protected_root_status();
-			if ( 'creatable' !== $status['reason'] && ! $status['ready'] ) {
-				$this->problem( 'server', 'root_unavailable' );
-				return null;
-			}
-			$path = $status['path'];
+			// Nothing stored there yet is no fault; whoever needs a file from it says so.
+			$path = $status['ready'] ? $status['path'] : '';
 		}
-		return is_dir( $path ) ? trailingslashit( $path ) : null;
+		return '' !== $path && is_dir( $path ) ? trailingslashit( $path ) : null;
 	}
 
 	/**
@@ -312,18 +309,23 @@ final class Free_Library_Stored_Files_Look {
 			$this->enter( 'google_drive' );
 			return;
 		}
+		$rows = array();
 		foreach ( $folders as $folder ) {
-			$this->list_folder( (string) $folder['file_key'] );
+			$rows = $this->list_folder( (string) $folder['file_key'], $rows );
 		}
+		$this->record( $rows );
 		$this->listed( array_map( 'intval', array_column( $folders, 'id' ) ) );
 	}
 
 	/**
-	 * Record what lies in a folder of the server.
+	 * Add what lies in a folder of the server to the rows to record. An item has a
+	 * folder of its own, so a write for each would take most of the time.
 	 *
-	 * @param string $key Folder reference, ending in a slash.
+	 * @param string                    $key  Folder reference, ending in a slash.
+	 * @param list<array<string,mixed>> $rows Rows so far.
+	 * @return list<array<string,mixed>> Rows not recorded yet.
 	 */
-	private function list_folder( string $key ): void {
+	private function list_folder( string $key, array $rows ): array {
 		$prefix   = Free_Library_Local_Storage::is_protected_reference( $key ) ? self::SERVER_KEYS[1] : self::SERVER_KEYS[0];
 		$relative = substr( $key, strlen( $prefix ) );
 		$root     = $this->root( $prefix );
@@ -332,9 +334,8 @@ final class Free_Library_Stored_Files_Look {
 		$handle = '' !== $path && is_readable( $path ) && is_executable( $path ) ? @opendir( $path ) : false;
 		if ( false === $handle ) {
 			$this->problem( 'server', 'unreadable' );
-			return;
+			return $rows;
 		}
-		$rows = array();
 		while ( false !== ( $name = readdir( $handle ) ) ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition -- The directory idiom.
 			if ( '.' === $name[0] || ( '' === $relative && in_array( strtolower( $name ), self::GUARDS, true ) ) || 'index.php' === $name || is_link( $path . $name ) ) {
 				continue;
@@ -368,7 +369,7 @@ final class Free_Library_Stored_Files_Look {
 			}
 		}
 		closedir( $handle );
-		$this->record( $rows );
+		return $rows;
 	}
 
 	/**
