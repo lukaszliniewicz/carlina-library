@@ -1748,7 +1748,9 @@
         ],
         "body": "%PDF-1.7\\n\\000\\001\\376\\377 stored ",
         "refused": null,
-        "log": []
+        "log": [
+            "Free Library: Google Drive stream ended unexpectedly."
+        ]
     },
     "download drive encrypted not-connected": {
         "headers": [

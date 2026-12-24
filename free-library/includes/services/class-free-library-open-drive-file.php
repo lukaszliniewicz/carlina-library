@@ -122,12 +122,9 @@ final class Free_Library_Open_Drive_File implements Free_Library_Open_File {
 		try {
 			$piece = $this->read();
 		} catch ( Throwable $error ) {
-			// The download route lets the failure through.
-			if ( ! $this->reader ) {
-				throw $error;
-			}
+			// The headers are out: an error page would end up inside the file.
 			$this->left = 0;
-			error_log( 'Free Library: Google Drive reader stream ended unexpectedly.' );
+			error_log( $this->reader ? 'Free Library: Google Drive reader stream ended unexpectedly.' : 'Free Library: Google Drive stream ended unexpectedly.' );
 			return '';
 		}
 		if ( '' === $piece && $this->left > 0 ) {
