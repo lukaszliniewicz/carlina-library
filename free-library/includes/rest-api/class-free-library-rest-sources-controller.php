@@ -890,6 +890,7 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 		$roots   = array();
 		$refused = array();
 		$sources = array();
+		$without = 0;
 		if ( 'ready' === $setup ) {
 			$configured = $this->service->roots();
 			$listed     = $this->service->sources();
@@ -899,15 +900,17 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 			$roots   = $configured['roots'];
 			$refused = $configured['refused'];
 			$sources = $listed['sources'];
+			$without = $listed['without_source'];
 		}
 		return new WP_REST_Response(
 			array(
-				'setup'   => $setup,
-				'can_add' => current_user_can( 'manage_options' ),
-				'roots'   => $roots,
-				'refused' => $refused,
-				'sources' => $sources,
-				'connect' => $this->connections->readiness(),
+				'setup'          => $setup,
+				'can_add'        => current_user_can( 'manage_options' ),
+				'roots'          => $roots,
+				'refused'        => $refused,
+				'sources'        => $sources,
+				'without_source' => $without,
+				'connect'        => $this->connections->readiness(),
 			),
 			200
 		);

@@ -252,7 +252,7 @@ foreach ($cases as [$method, $path, $admin_only]) {
 // Setup.
 $ready = false;
 $empty = $call('source_manager', 'GET', '/sources');
-sources_rest_assert(200 === $empty->status && array('setup' => 'needs_setup', 'can_add' => false, 'roots' => array(), 'refused' => array(), 'sources' => array(), 'connect' => array('ready' => false, 'reason' => 'no_key')) === $empty->data, 'Without tables the lists are empty.');
+sources_rest_assert(200 === $empty->status && array('setup' => 'needs_setup', 'can_add' => false, 'roots' => array(), 'refused' => array(), 'sources' => array(), 'without_source' => 0, 'connect' => array('ready' => false, 'reason' => 'no_key')) === $empty->data, 'Without tables the lists are empty.');
 $blocked = $call('administrator', 'POST', '/sources', array('alias' => 'library', 'folder' => 'Books', 'label' => 'Books'));
 sources_rest_assert(503 === $blocked->status && 'source_not_ready' === $blocked->data['code'] && array() === $registry->sources, 'Nothing is added without tables.');
 sources_rest_assert(400 === $call('administrator', 'POST', '/sources/setup')->status && 400 === $call('administrator', 'POST', '/sources/setup', array('confirm' => 'yes'))->status && 0 === $applied, 'Setup must be confirmed with true.');
@@ -272,7 +272,7 @@ sources_rest_assert(400 === $call('administrator', 'POST', '/sources', array('al
 $scanned = $call('source_manager', 'POST', "/sources/{$id}/scan");
 sources_rest_assert(200 === $scanned->status && 'scanning' === $scanned->data['activity']['state'] && $id === $scanned->data['source_id'], 'Scan answers with the entry.');
 $overview = $call('source_manager', 'GET', '/sources');
-sources_rest_assert(false === $overview->data['can_add'] && array($scanned->data) === $overview->data['sources'] && 'library' === $overview->data['roots'][0]['alias'], 'The overview lists the source.');
+sources_rest_assert(false === $overview->data['can_add'] && array($scanned->data) === $overview->data['sources'] && 0 === $overview->data['without_source'] && 'library' === $overview->data['roots'][0]['alias'], 'The overview lists the source.');
 sources_rest_assert(200 === $call('source_manager', 'POST', "/sources/{$id}/cancel")->status && 'failed' === $scans->sessions[0]['lifecycle_state'], 'Cancel ends the scan.');
 $paused = $call('source_manager', 'POST', "/sources/{$id}/pause");
 sources_rest_assert(200 === $paused->status && false === $paused->data['enabled'], 'Pause answers with the entry.');
