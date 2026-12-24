@@ -1556,6 +1556,9 @@ final class Free_Library_Translation_Retirement {
 		if ( ! is_string( $reference ) || '' === $reference ) {
 			throw new RuntimeException();
 		}
+		if ( str_starts_with( $reference, 'bucket://' ) ) {
+			return self::prove_bucket_file( $reference, $subtitle );
+		}
 		$storage = new Free_Library_Local_Storage( false );
 		/**
 		 * Retain admission of the untyped storage result before retirement proof.
@@ -1597,20 +1600,48 @@ final class Free_Library_Translation_Retirement {
 			if ( ! is_string( $bytes ) || strlen( $bytes ) !== $before['size'] || ! self::same_file_stat( $before, $after ) || ! self::same_file_stat( $before, $path_after ) || realpath( $path ) !== $path ) {
 				throw new RuntimeException();
 			}
-			if ( $subtitle ) {
-				$payload = str_starts_with( $bytes, "\xEF\xBB\xBF" ) ? substr( $bytes, 3 ) : $bytes;
-				if ( ! str_starts_with( $payload, 'WEBVTT' ) ) {
-					throw new RuntimeException();
-				}
-			}
-			return array(
-				'sha256' => hash( 'sha256', $bytes ),
-				'bytes'  => strlen( $bytes ),
-			);
+			return self::proof( $bytes, $subtitle );
 		} finally {
 			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- A native held stream must be closed after inode-bound verification.
 			@fclose( $handle );
 		}
+	}
+
+	/**
+	 * The same proof for a file in the bucket, whose reading is bound to one version of it.
+	 *
+	 * @param string $reference Reference.
+	 * @param bool   $subtitle  Whether the payload must begin with WEBVTT.
+	 * @return FileProof Exact bounded byte count and digest.
+	 * @throws RuntimeException When the file cannot be read whole or is too large.
+	 */
+	private static function prove_bucket_file( string $reference, bool $subtitle ): array {
+		$bytes = ( new Free_Library_Bucket_Storage() )->read( $reference, 0, self::MAX_FILE_BYTES + 1 );
+		if ( ! is_string( $bytes ) || strlen( $bytes ) > self::MAX_FILE_BYTES ) {
+			throw new RuntimeException();
+		}
+		return self::proof( $bytes, $subtitle );
+	}
+
+	/**
+	 * Size and digest of the bytes read.
+	 *
+	 * @param string $bytes    Whole file.
+	 * @param bool   $subtitle Whether it must begin with WEBVTT.
+	 * @return FileProof
+	 * @throws RuntimeException When it does not.
+	 */
+	private static function proof( string $bytes, bool $subtitle ): array {
+		if ( $subtitle ) {
+			$payload = str_starts_with( $bytes, "\xEF\xBB\xBF" ) ? substr( $bytes, 3 ) : $bytes;
+			if ( ! str_starts_with( $payload, 'WEBVTT' ) ) {
+				throw new RuntimeException();
+			}
+		}
+		return array(
+			'sha256' => hash( 'sha256', $bytes ),
+			'bytes'  => strlen( $bytes ),
+		);
 	}
 
 	/**

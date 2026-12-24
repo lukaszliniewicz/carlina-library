@@ -8,6 +8,16 @@ $method = $_SERVER['REQUEST_METHOD'];
 $name   = rawurldecode( basename( rtrim( $path, '/' ) ) );
 file_put_contents( getenv( 'WEBDAV_TEST_LOG' ), $method . ' ' . $path . ' cookie=' . ( $_SERVER['HTTP_COOKIE'] ?? '' ) . ' agent=' . ( $_SERVER['HTTP_USER_AGENT'] ?? '' ) . "\n", FILE_APPEND );
 
+// Says what arrived, for the body that the transport sends from a file.
+if ( 'upload' === $name || 'upload-slow' === $name ) {
+	$sent = (string) file_get_contents( 'php://input' );
+	if ( 'upload-slow' === $name ) {
+		sleep( 4 );
+	}
+	echo $method . ' ' . strlen( $sent ) . ' ' . hash( 'sha256', $sent ) . ' ' . ( $_SERVER['HTTP_CONTENT_LENGTH'] ?? '-' ) . ' ' . ( $_SERVER['HTTP_EXPECT'] ?? '-' );
+	return true;
+}
+
 function dav_entry( string $href, bool $folder, array $extra = array() ): string {
 	$extra += array(
 		'etag'  => '"e1"',
@@ -98,7 +108,7 @@ if ( 'slow' === $name ) {
 	header( 'Content-Length: 1000' );
 	echo 'x';
 	flush();
-	sleep( 3 );
+	sleep( 4 );
 	return true;
 }
 if ( preg_match( '/\Astatus-(\d+)(-after-(.+))?\z/', $name, $match ) ) {

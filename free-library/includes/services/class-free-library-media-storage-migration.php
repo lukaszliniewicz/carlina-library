@@ -951,7 +951,8 @@ class Free_Library_Media_Storage_Migration {
 	 */
 	private static function reconcile_reference( $storage, $reference, $visibility, $folder, $filename, $dry_run ) {
 		$is_protected = Free_Library_Local_Storage::is_protected_reference( $reference );
-		if ( ( 'private' === $visibility ) === $is_protected ) {
+		// A file in the bucket stays there, private whoever may read the item.
+		if ( str_starts_with( (string) $reference, 'bucket://' ) || ( 'private' === $visibility ) === $is_protected ) {
 			return 'skipped';
 		}
 		$source = $storage->get_path( $reference );

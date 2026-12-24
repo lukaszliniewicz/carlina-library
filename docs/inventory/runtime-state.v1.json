@@ -1660,6 +1660,19 @@
         "type": "filter",
         "hook": "rest_post_dispatch",
         "target": null,
+        "callback": "Free_Library_REST_Storage_Controller::keep_private",
+        "priority": 10,
+        "accepted_args": 3,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/rest-api/class-free-library-rest-storage-controller.php",
+          "anchor": "Free_Library_REST_Storage_Controller::register_routes"
+        }
+      },
+      {
+        "type": "filter",
+        "hook": "rest_post_dispatch",
+        "target": null,
         "callback": "Free_Library_REST_Sources_Controller::keep_private",
         "priority": 10,
         "accepted_args": 3,
@@ -3819,6 +3832,17 @@
         "anchor": "Free_Library_Settings_Service::values"
       }
     },
+    "free_library_bucket_storage": {
+      "domain": "secrets",
+      "type": "array",
+      "sensitivity": "server_only_secret",
+      "public_exposure": "none",
+      "legacy_default": "redacted",
+      "source": {
+        "path": "free-library/includes/services/class-free-library-bucket-storage.php",
+        "anchor": "Free_Library_Bucket_Storage"
+      }
+    },
     "free_library_bp_bio_field_name": {
       "domain": "behavioral_configuration",
       "type": "string",
@@ -4273,6 +4297,16 @@
       "source": {
         "path": "free-library/free-library.php",
         "anchor": "Free_Library::upgrade_check"
+      }
+    },
+    "free_library_upload_storage": {
+      "domain": "behavioral_configuration",
+      "type": "string",
+      "sensitivity": "behavioral",
+      "public_exposure": "public_runtime",
+      "source": {
+        "path": "free-library/includes/services/class-free-library-upload-storage.php",
+        "anchor": "Free_Library_Upload_Storage"
       }
     },
     "free_library_variant_player_enabled": {
@@ -4827,6 +4861,11 @@
             "class": "Free_Library_REST_Stored_Files_Controller",
             "path": "free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php",
             "anchor": "Free_Library_REST_Stored_Files_Controller::register_routes"
+          },
+          {
+            "class": "Free_Library_REST_Storage_Controller",
+            "path": "free-library/includes/rest-api/class-free-library-rest-storage-controller.php",
+            "anchor": "Free_Library_REST_Storage_Controller::register_routes"
           }
         ],
         "deferred_route_owner_families": {
@@ -7090,6 +7129,50 @@
             "path": "free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php",
             "anchor": "Free_Library_REST_Stored_Files_Controller::register_routes"
           }
+        },
+        {
+          "route_template": "/storage",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "get_storage",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Storage_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-storage-controller.php",
+            "anchor": "Free_Library_REST_Storage_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/storage",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "choose",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Storage_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-storage-controller.php",
+            "anchor": "Free_Library_REST_Storage_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/storage/bucket",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "connect_bucket",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Storage_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-storage-controller.php",
+            "anchor": "Free_Library_REST_Storage_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/storage/bucket",
+          "method": "WP_REST_Server::DELETABLE",
+          "callback": "disconnect_bucket",
+          "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Storage_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-storage-controller.php",
+            "anchor": "Free_Library_REST_Storage_Controller::register_routes"
+          }
         }
       ]
     },
@@ -7260,6 +7343,10 @@
       {
         "class": "Free_Library_REST_Stored_Files_Controller",
         "path": "free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php"
+      },
+      {
+        "class": "Free_Library_REST_Storage_Controller",
+        "path": "free-library/includes/rest-api/class-free-library-rest-storage-controller.php"
       },
       {
         "class": "Free_Library_REST_Document_Resource_Controller",

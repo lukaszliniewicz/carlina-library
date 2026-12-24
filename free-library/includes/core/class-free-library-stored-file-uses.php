@@ -86,7 +86,7 @@ final class Free_Library_Stored_File_Uses {
 				$use['look']                                = $look;
 				$uses[]                                     = array( $found['storage'], $found['key'], $use );
 				$keys[ $found['storage'] ][ $found['key'] ] = true;
-				// The sites of a network share the private folder. Only the file of a version is surely this site's own; anything else may name another's.
+				// The sites of a network share the private folder, and may share a bucket. Only the file of a version is surely this site's own; anything else may name another's.
 				$foreign = 'file' !== $found['role'] && is_multisite() && Free_Library_Local_Storage::is_protected_reference( $found['key'] );
 				if ( ! $found['known_only'] && ! $foreign ) {
 					$create[ $found['storage'] . "\n" . $found['key'] ] = self::unseen( $found['storage'], $found['key'] );
@@ -120,6 +120,19 @@ final class Free_Library_Stored_File_Uses {
 	 * @return array<string,mixed>
 	 */
 	private static function unseen( string $storage, string $key ): array {
+		if ( 'bucket' === $storage ) {
+			$relative = substr( $key, strlen( Free_Library_Local_Storage::BUCKET_SCHEME ) );
+			$slash    = strrpos( $relative, '/' );
+			return Free_Library_Stored_Files_Table::file(
+				$storage,
+				$key,
+				array(
+					'name'       => mb_substr( false === $slash ? $relative : substr( $relative, $slash + 1 ), 0, 255 ),
+					'folder'     => false === $slash ? '' : substr( $relative, 0, $slash ),
+					'visibility' => 'private',
+				)
+			);
+		}
 		if ( 'server' !== $storage ) {
 			return Free_Library_Stored_Files_Table::file( $storage, $key, array( 'visibility' => 'media_library' === $storage ? 'public' : '' ) );
 		}

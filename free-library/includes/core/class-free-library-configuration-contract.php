@@ -78,6 +78,7 @@ final class Free_Library_Configuration_Contract {
 	public static function get_option_descriptors() {
 		return array(
 			'free_library_access_visibility'              => self::descriptor( 'behavioral_configuration', 'string', 'public', array( 'public', 'members_only' ), 'legacy_runtime', 'settings_service', 'behavioral', 'public_runtime', 'legacy_default_read_through' ),
+			'free_library_bucket_storage'                 => self::descriptor( 'secrets', 'array', 'redacted', null, 'bucket_storage', 'bucket_storage', 'server_only_secret', 'none', 'legacy_writer_owned' ),
 			'free_library_bp_bio_field_name'              => self::descriptor( 'behavioral_configuration', 'string', 'Bio', null, 'legacy_profile_and_read_services', 'settings_service', 'personal', 'none', 'legacy_default_read_through' ),
 			'free_library_catalogue_visibility'           => self::descriptor( 'behavioral_configuration', 'string', 'public', array( 'public', 'members_only' ), 'legacy_runtime', 'settings_service', 'behavioral', 'public_runtime', 'legacy_default_read_through' ),
 			'free_library_cover_derivative_queue'         => self::descriptor( 'operational_state', 'queue', array(), null, 'legacy_cover_derivatives', 'legacy_cover_derivatives', 'operational', 'none', 'legacy_dynamic_family' ),
@@ -140,6 +141,7 @@ final class Free_Library_Configuration_Contract {
 				'protected_admin',
 				'legacy_writer_owned'
 			),
+			'free_library_upload_storage'                 => self::descriptor( 'behavioral_configuration', 'string', '', array( '', 'server', 'google_drive', 'bucket' ), 'legacy_upload_runtime', 'settings_service', 'behavioral', 'public_runtime', 'legacy_default_read_through' ),
 			'free_library_variant_player_enabled'         => self::descriptor( 'behavioral_configuration', 'boolean', false, array( false, true ), 'legacy_variant_runtime', 'settings_service', 'behavioral', 'public_runtime', 'legacy_default_read_through' ),
 			'free_library_version'                        => self::descriptor( 'operational_state', 'version', '0.0.0', null, 'legacy_lifecycle', 'legacy_lifecycle', 'operational', 'none', 'legacy_upgrade_state' ),
 			'free_library_video_archive_provider'         => self::descriptor( 'behavioral_configuration', 'string', 'google_drive', array( 'google_drive', 'local' ), 'legacy_media_runtime', 'settings_service', 'behavioral', 'public_runtime', 'legacy_default_read_through' ),

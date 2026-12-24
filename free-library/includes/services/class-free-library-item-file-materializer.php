@@ -145,6 +145,17 @@ final class Free_Library_Item_File_Materializer {
 			}
 			return $this->validate_epub_path( $plain, true );
 		}
+		if ( 'local_file' === $source_type && str_starts_with( $source_value, 'bucket://' ) ) {
+			$copy = $this->copy_from_bucket( $source_value, 'free-library-attach-epub-bucket-' . (int) $staged->id . '.epub', self::MAX_EPUB_BYTES );
+			if ( is_wp_error( $copy ) ) {
+				return $copy;
+			}
+			if ( $is_encrypted ) {
+				$plain = $this->decrypt_file_to_temp( $copy, 'free-library-attach-epub-plain-' . (int) $staged->id . '.epub', true, self::MAX_EPUB_BYTES );
+				return is_wp_error( $plain ) ? $plain : $this->validate_epub_path( $plain, true );
+			}
+			return $this->validate_epub_path( $copy, true );
+		}
 		if ( 'local_file' === $source_type ) {
 			$storage = $this->local_storage();
 			$path    = $storage && method_exists( $storage, 'get_path' ) ? $storage->get_path( $source_value ) : null;
@@ -208,6 +219,35 @@ final class Free_Library_Item_File_Materializer {
 			return $this->validate_epub_path( $tmp, true );
 		}
 		return $this->invalid( 'item_file_staged_source_unsupported', 409 );
+	}
+
+	/**
+	 * A temporary copy of a file in the bucket, for work that needs the whole of it.
+	 *
+	 * @param string $reference Stored reference.
+	 * @param string $name      Temp file name seed.
+	 * @param int    $maximum   Largest size taken.
+	 * @return string|WP_Error Path of the copy, which the caller owns.
+	 */
+	private function copy_from_bucket( string $reference, string $name, int $maximum ) {
+		$path = $this->create_temp_file( $name );
+		if ( ! $path ) {
+			return $this->invalid( 'item_file_temp_file_failed', 500 );
+		}
+		if ( ! class_exists( 'Free_Library_Bucket_Storage', false ) ) {
+			require_once __DIR__ . '/class-free-library-bucket-storage.php';
+		}
+		$written = ( new Free_Library_Bucket_Storage() )->download( $reference, $path, $maximum );
+		if ( ! is_wp_error( $written ) ) {
+			return $path;
+		}
+		@unlink( $path );
+		$code = $written->get_error_code();
+		if ( 'download_too_large' === $code ) {
+			return $this->invalid( 'item_file_size_limit', 413 );
+		}
+		// Not reached is not gone.
+		return 'library_file_missing' === $code ? $this->invalid( 'item_file_not_found', 404 ) : $this->invalid( 'item_file_provider_unavailable', 503 );
 	}
 
 	/**
@@ -348,6 +388,17 @@ final class Free_Library_Item_File_Materializer {
 				return $plain;
 			}
 			return $this->validate_pdf_path( $plain, true );
+		}
+		if ( 'local_file' === $source_type && str_starts_with( $source_value, 'bucket://' ) ) {
+			$copy = $this->copy_from_bucket( $source_value, 'free-library-replace-bucket-' . (int) $staged->id . '.pdf', self::MAX_PDF_BYTES );
+			if ( is_wp_error( $copy ) ) {
+				return $copy;
+			}
+			if ( $is_encrypted ) {
+				$plain = $this->decrypt_file_to_temp( $copy, 'free-library-replace-plain-' . (int) $staged->id . '.pdf', true );
+				return is_wp_error( $plain ) ? $plain : $this->validate_pdf_path( $plain, true );
+			}
+			return $this->validate_pdf_path( $copy, true );
 		}
 		if ( 'local_file' === $source_type ) {
 			$storage = $this->local_storage();

@@ -91,6 +91,10 @@ final class Free_Library_Stored_File_Eligibility {
 			if ( is_multisite() && Free_Library_Local_Storage::is_protected_reference( (string) $row['file_key'] ) ) {
 				return 'shared_folder';
 			}
+		} elseif ( 'bucket' === $row['storage'] ) {
+			if ( is_multisite() ) {
+				return 'shared_bucket';
+			}
 		} elseif ( 'google_drive' !== $row['storage'] ) {
 			return 'media_library';
 		} elseif ( 'library' !== $row['origin'] ) {
@@ -149,6 +153,7 @@ final class Free_Library_Stored_File_Eligibility {
 			'going'          => __( 'It is being deleted.', 'free-library' ),
 			'not_there'      => __( 'It is not where it was, so there is nothing to delete.', 'free-library' ),
 			'shared_folder'  => __( 'The sites of this network share the private folder, so nothing in it is deleted here.', 'free-library' ),
+			'shared_bucket'  => __( 'The sites of this network may share the bucket, so nothing in it is deleted here.', 'free-library' ),
 			'media_library'  => __( 'It is in the Media Library, from which the Library never deletes.', 'free-library' ),
 			'not_ours'       => __( 'Nothing records that the Library made this file in Google Drive, so it is never deleted there.', 'free-library' ),
 			'aside'          => __( 'It has been set aside. Bring it back first.', 'free-library' ),

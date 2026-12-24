@@ -26,6 +26,24 @@ connector_same( 'f0e8bdb87c964420e857bd35b5d6ed310bd44f0170aba48dd91039c6036bdb4
 connector_same( 'fea454ca298b7da1c68078a5d1bdbfbbe0d65c699e0f91ac7a200a0136783543', $signature( '/', array( 'lifecycle' => '' ), array() ), 'GET Bucket lifecycle.' );
 connector_same( '34b48302e7b5fa45bde8084f4b7868a86f0a534bc59db6670ed5711ef69dc6f7', $signature( '/', array( 'prefix' => 'J', 'max-keys' => '2' ), array() ), 'GET Bucket, a list, with the query given out of order.' );
 
+// "PUT Object" of the same examples: a body signs with its own SHA-256.
+$sent = Free_Library_S3_Signer::headers(
+	'PUT',
+	'examplebucket.s3.amazonaws.com',
+	Free_Library_S3_Signer::encode_path( '/test$file.text' ),
+	'',
+	array(
+		'date'                => 'Fri, 24 May 2013 00:00:00 GMT',
+		'x-amz-storage-class' => 'REDUCED_REDUNDANCY',
+	),
+	'AKIAIOSFODNN7EXAMPLE',
+	new SensitiveParameterValue( 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY' ),
+	'us-east-1',
+	gmmktime( 0, 0, 0, 5, 24, 2013 ),
+	hash( 'sha256', 'Welcome to Amazon S3.' )
+);
+connector_same( '98ad721746da40c64f1a55b78f14c238d841ea1380cd77a1b5971af0ece108bd', substr( $sent['Authorization'], -64 ), 'PUT Object.' );
+
 connector_same( '/b/a%20b%2Bc%2520~-._%C3%A9//d/', Free_Library_S3_Signer::encode_path( "/b/a b+c%20~-._\u{e9}//d/" ), 'A path is encoded once, `~` and `/` are kept and `//` is not collapsed.' );
 connector_same( 'a%20b=%2F%2B%20&list-type=2', Free_Library_S3_Signer::encode_query( array( 'list-type' => '2', 'a b' => '/+ ' ) ), 'A query is encoded in full and sorted.' );
 

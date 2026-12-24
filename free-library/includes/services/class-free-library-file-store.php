@@ -3,7 +3,8 @@
  * Keeping one new file in the Library's own storage.
  *
  * An upload and a copy from a source store a file the same way: it is encrypted
- * by the site's rule and then written to this server or to Google Drive.
+ * by the site's rule and then written to this server or to Google Drive. A file
+ * for the bucket is stored as it is: the bucket is private (ADR-0200).
  *
  * @package FreeLibrary
  */
@@ -26,22 +27,53 @@ final class Free_Library_File_Store {
 	private $drive;
 
 	/**
-	 * Capture the Drive client.
+	 * Bucket storage, or null to use the plugin's own.
 	 *
-	 * @param object|null $drive Drive client with is_authorized(), upload_file() and delete_file().
+	 * @var Free_Library_Bucket_Storage|null
 	 */
-	public function __construct( ?object $drive = null ) {
-		$this->drive = $drive;
+	private $bucket;
+
+	/**
+	 * Capture the Drive client and the bucket storage.
+	 *
+	 * @param object|null                      $drive  Drive client with is_authorized(), upload_file() and delete_file().
+	 * @param Free_Library_Bucket_Storage|null $bucket Bucket storage.
+	 */
+	public function __construct( ?object $drive = null, ?object $bucket = null ) {
+		$this->drive  = $drive;
+		$this->bucket = $bucket;
 	}
 
 	/**
-	 * Where new uploads go, by the setting for uploads.
+	 * Where new uploads go: the chosen place while it can be used, and else this
+	 * server. Until a place is chosen, the old switch for Drive decides.
 	 *
-	 * @return 'server'|'google_drive'
+	 * @return 'server'|'google_drive'|'bucket'
 	 */
 	public function destination(): string {
+		$chosen = self::chosen();
+		if ( 'server' === $chosen ) {
+			return 'server';
+		}
+		if ( 'bucket' === $chosen ) {
+			return '' === $this->bucket()->unusable() ? 'bucket' : 'server';
+		}
+		// Drive is asked only where it was asked for.
+		if ( '' === $chosen && '1' !== get_option( 'free_library_gdrive_only_uploads' ) ) {
+			return 'server';
+		}
 		$drive = $this->drive();
-		return $drive && $drive->is_authorized() && '1' === get_option( 'free_library_gdrive_only_uploads' ) ? 'google_drive' : 'server';
+		return $drive && $drive->is_authorized() ? 'google_drive' : 'server';
+	}
+
+	/**
+	 * The place somebody chose for uploads.
+	 *
+	 * @return 'server'|'google_drive'|'bucket'|'' Empty while none is chosen.
+	 */
+	public static function chosen(): string {
+		$chosen = get_option( 'free_library_upload_storage' );
+		return in_array( $chosen, array( 'server', 'google_drive', 'bucket' ), true ) ? $chosen : '';
 	}
 
 	/**
@@ -51,13 +83,22 @@ final class Free_Library_File_Store {
 	 * @param string $name        File name, without `.enc`.
 	 * @param string $media_type  Media type of the content.
 	 * @param bool   $private     Whether only the Library may hand it out.
-	 * @param string $provider    `auto` for the setting for uploads, `google_drive` or `local`.
+	 * @param string $provider    `auto` for the setting for uploads, `google_drive`, `bucket` or `local`.
 	 * @param bool   $keep_failed Whether an encrypted temporary file stays when storing fails, for an upload to be looked into.
 	 * @return array<string,mixed>|WP_Error The stored file, or why it was not stored.
 	 * @phpstan-return StoredFile|WP_Error
 	 */
 	public function put( string $path, string $name, string $media_type, bool $private, string $provider = 'auto', bool $keep_failed = false ) {
-		$use_drive = 'google_drive' === $provider || ( 'auto' === $provider && 'google_drive' === $this->destination() );
+		$target = 'auto' === $provider ? $this->destination() : $provider;
+		if ( 'bucket' === $target ) {
+			// Subtitles stay on the server, where they are read whole in many places.
+			if ( 'text/vtt' !== $media_type && 1 !== preg_match( '/\.(vtt|srt)$/i', $name ) ) {
+				return $this->put_in_bucket( $path, $name, $media_type );
+			}
+			$target  = 'local';
+			$private = true;
+		}
+		$use_drive = 'google_drive' === $target;
 		$drive     = $use_drive ? $this->drive() : null;
 		if ( $use_drive && ( ! $drive || ! $drive->is_authorized() ) ) {
 			return new WP_Error( 'gdrive_error', 'Google Drive is not configured for original-file storage.', array( 'status' => 500 ) );
@@ -127,7 +168,52 @@ final class Free_Library_File_Store {
 		if ( ! class_exists( 'Free_Library_Local_Storage' ) ) {
 			require_once __DIR__ . '/class-free-library-local-storage.php';
 		}
+		if ( str_starts_with( (string) $stored['source_value'], 'bucket://' ) ) {
+			return 'ok' === $this->bucket()->delete( $stored['source_value'] )['state'];
+		}
 		return true === ( new Free_Library_Local_Storage() )->delete_file( $stored['source_value'] );
+	}
+
+	/**
+	 * Store a file in the bucket, private and unencrypted, under the name a
+	 * protected upload would get.
+	 *
+	 * @param string $path       Readable file.
+	 * @param string $name       File name.
+	 * @param string $media_type Media type.
+	 * @return array<string,mixed>|WP_Error
+	 * @phpstan-return StoredFile|WP_Error
+	 */
+	private function put_in_bucket( string $path, string $name, string $media_type ) {
+		if ( ! class_exists( 'Free_Library_Local_Storage' ) ) {
+			require_once __DIR__ . '/class-free-library-local-storage.php';
+		}
+		if ( ! ( new Free_Library_Local_Storage( false ) )->accepts( $name, $path, $media_type ) ) {
+			return self::local_failure( new WP_Error( 'security_error' ) );
+		}
+		// phpcs:ignore WordPress.DateTime.RestrictedFunctions.date_date -- The same date folders as on the server; a path component, not a displayed date.
+		$stored = $this->bucket()->put( $path, Free_Library_Bucket_Storage::SCHEME . date( 'Y/m' ) . '/' . sanitize_file_name( $name ), $media_type );
+		if ( 'ok' !== $stored['state'] ) {
+			return new WP_Error( 'upload_failed', __( 'The file could not be stored in the bucket. Try again in a moment.', 'free-library' ), array( 'status' => 503 ) );
+		}
+		return array(
+			'source_type'  => 'local_file',
+			'source_value' => $stored['reference'],
+			'is_encrypted' => false,
+			'name'         => $name,
+			'size'         => $stored['size'],
+		);
+	}
+
+	/** The bucket storage. */
+	private function bucket(): Free_Library_Bucket_Storage {
+		if ( null === $this->bucket ) {
+			if ( ! class_exists( 'Free_Library_Bucket_Storage', false ) ) {
+				require_once __DIR__ . '/class-free-library-bucket-storage.php';
+			}
+			$this->bucket = new Free_Library_Bucket_Storage();
+		}
+		return $this->bucket;
 	}
 
 	/**

@@ -837,17 +837,21 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 		$auto_select_cover = rest_sanitize_boolean( $request->get_param( 'auto_select_cover' ) );
 		$is_private        = 'private' === sanitize_key( (string) $request->get_param( 'visibility' ) );
 
-		$gdrive_only        = get_option( 'free_library_gdrive_only_uploads' ) === '1';
 		$gdrive_api         = class_exists( 'Free_Library_Google_Drive_API' ) ? Free_Library_Google_Drive_API::instance() : null;
+		$store              = new Free_Library_File_Store( $gdrive_api );
 		$requested_provider = sanitize_key( (string) $request->get_param( 'storage_provider' ) );
-		if ( ! in_array( $requested_provider, array( 'auto', 'google_drive', 'local' ), true ) ) {
+		if ( ! in_array( $requested_provider, array( 'auto', 'google_drive', 'bucket', 'local' ), true ) ) {
 			$requested_provider = 'auto';
 		}
 		$drive_available = $gdrive_api && $gdrive_api->is_authorized();
 		if ( 'google_drive' === $requested_provider && ! $drive_available ) {
 			return new WP_Error( 'gdrive_error', 'Google Drive is not configured for original-file storage.', array( 'status' => 500 ) );
 		}
-		$use_gdrive = 'google_drive' === $requested_provider || ( 'auto' === $requested_provider && $drive_available && $gdrive_only );
+		if ( 'bucket' === $requested_provider && '' !== ( new Free_Library_Bucket_Storage() )->unusable() ) {
+			return new WP_Error( 'bucket_error', __( 'The bucket is not set up for original-file storage.', 'free-library' ), array( 'status' => 500 ) );
+		}
+		$provider = 'auto' === $requested_provider ? $store->destination() : $requested_provider;
+		$provider = 'server' === $provider ? 'local' : $provider;
 
 		$previews           = array();
 		$extracted_metadata = null;
@@ -961,7 +965,7 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 			$mime_type                                = 'text/vtt';
 			$is_pdf                                   = false;
 			$playback_compatible                      = true;
-			$use_gdrive                               = false;
+			$provider                                 = 'local';
 			$is_private                               = true;
 			$source_metadata['original_filename']     = sanitize_file_name( $original_upload_name );
 			$original_format                          = strtolower( pathinfo( $original_upload_name, PATHINFO_EXTENSION ) );
@@ -1015,8 +1019,7 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 		}
 
 		// 2. Encryption and 3. storage.
-		$store  = new Free_Library_File_Store( $gdrive_api );
-		$stored = $store->put( $file_path, $file_name, $mime_type, $is_private, $use_gdrive ? 'google_drive' : 'local', true );
+		$stored = $store->put( $file_path, $file_name, $mime_type, $is_private, $provider, true );
 		if ( is_wp_error( $stored ) ) {
 			if ( $canonical_subtitle_tmp ) {
 				@unlink( $canonical_subtitle_tmp );

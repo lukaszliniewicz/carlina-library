@@ -1,6 +1,6 @@
 <?php
 /**
- * Read-only client for S3-compatible storage.
+ * Client for S3-compatible storage.
  *
  * @package FreeLibrary
  */
@@ -28,7 +28,8 @@ if ( ! class_exists( 'Free_Library_Local_Mount_Allowlist' ) ) {
 }
 
 /**
- * Lists a bucket and reads byte ranges of its objects (ADR-0188).
+ * Lists a bucket and reads byte ranges of its objects (ADR-0188), and writes
+ * and deletes single objects for the Library's own bucket (ADR-0200).
  *
  * A path is a key, or the part of keys before a `/`, with no `/` at either end;
  * the empty path is the bucket. Answers are those of the WebDAV client, with
@@ -56,6 +57,16 @@ final class Free_Library_S3_Client implements Free_Library_Remote_Source_Client 
 	const PROBE_FOLDERS = 5;
 	/** Files on which the probe tries a range before it gives up. */
 	const PROBE_FILES = 5;
+	/** A file up to this size is written in one request, a larger one in parts of at least this size. */
+	const PART_BYTES = 16777216;
+	/** S3's limit on the parts of one object. */
+	const MAXIMUM_PARTS = 10000;
+	/** Times one part is sent before the upload is given up. */
+	const PART_ATTEMPTS = 3;
+	/** Longest wait before a part is sent again, in seconds. */
+	const LONGEST_PAUSE = 5;
+	/** Seconds an upload may stand still. */
+	const IDLE_SECONDS = 60;
 
 	/**
 	 * Origin that requests go to.
@@ -114,6 +125,13 @@ final class Free_Library_S3_Client implements Free_Library_Remote_Source_Client 
 	private $clock;
 
 	/**
+	 * Waits the given number of seconds.
+	 *
+	 * @var callable
+	 */
+	private $pause;
+
+	/**
 	 * Store the bucket and credentials without contacting the server.
 	 *
 	 * @param string                        $endpoint   Origin of the server, `https://host` or `https://host:port`.
@@ -124,9 +142,10 @@ final class Free_Library_S3_Client implements Free_Library_Remote_Source_Client 
 	 * @param string                        $secret     Secret access key.
 	 * @param Free_Library_Source_HTTP_Port $http       Transport.
 	 * @param callable|null                 $clock      Returns the Unix time; null uses the system's.
+	 * @param callable|null                 $pause      Waits the seconds it is given; null sleeps.
 	 * @throws InvalidArgumentException With the name of the first setting that is not valid.
 	 */
-	public function __construct( string $endpoint, string $region, string $bucket, string $addressing, string $access_key, #[\SensitiveParameter] string $secret, Free_Library_Source_HTTP_Port $http, ?callable $clock = null ) {
+	public function __construct( string $endpoint, string $region, string $bucket, string $addressing, string $access_key, #[\SensitiveParameter] string $secret, Free_Library_Source_HTTP_Port $http, ?callable $clock = null, ?callable $pause = null ) {
 		$place = self::place( $endpoint, $region, $bucket, $addressing );
 		if ( 1 !== preg_match( '/\A[A-Za-z0-9._~+=@-]{1,128}\z/', $access_key ) ) {
 			throw new InvalidArgumentException( 'access_key' );
@@ -142,6 +161,7 @@ final class Free_Library_S3_Client implements Free_Library_Remote_Source_Client 
 		$this->secret     = new SensitiveParameterValue( $secret );
 		$this->http       = $http;
 		$this->clock      = $clock ?? 'time';
+		$this->pause      = $pause ?? 'sleep';
 	}
 
 	/**
@@ -490,6 +510,106 @@ final class Free_Library_S3_Client implements Free_Library_Remote_Source_Client 
 	}
 
 	/**
+	 * Write one file as an object.
+	 *
+	 * With `if_absent` an object that is there is left alone and the answer is
+	 * `exists`. The key is asked about first, because some servers ignore the
+	 * condition, and `If-None-Match: *` then holds between that question and the
+	 * writing where the server knows it.
+	 *
+	 * An answer that was lost after the server had the whole file can leave that
+	 * object behind, although the answer here is a failure.
+	 *
+	 * @param string              $path    Key.
+	 * @param string              $file    File to send.
+	 * @param array<string,mixed> $options `content_type` and `if_absent`.
+	 * @return array<string,mixed> `{state: ok, size, etag}`, with a null ETag where the server sent none.
+	 */
+	public function put_file( string $path, string $file, array $options = array() ): array {
+		$type = (string) ( $options['content_type'] ?? 'application/octet-stream' );
+		if ( '' === $path || ! $this->valid_path( $path ) || 1 !== preg_match( '/\A[\x20-\x7e]{1,255}\z/', $type ) ) {
+			return $this->result( 'malformed', 'invalid_request' );
+		}
+		clearstatcache( true, $file );
+		$size = is_file( $file ) && is_readable( $file ) ? filesize( $file ) : false;
+		if ( false === $size ) {
+			return $this->result( 'malformed', 'no_file' );
+		}
+		$if_absent = ! empty( $options['if_absent'] );
+		if ( $if_absent ) {
+			$there = $this->absent( $path );
+			if ( null !== $there ) {
+				return $there;
+			}
+		}
+		return $size > self::PART_BYTES
+			? $this->put_parts( $path, $file, $size, $type, $if_absent )
+			: $this->put_whole( $path, $file, $size, $type, $if_absent );
+	}
+
+	/**
+	 * Delete an object. One that is not there counts as deleted.
+	 *
+	 * A bucket that keeps versions keeps the file and hides it.
+	 *
+	 * @param string $path Key.
+	 * @return array<string,mixed> `{state: ok}`.
+	 */
+	public function delete_file( string $path ): array {
+		if ( '' === $path || ! $this->valid_path( $path ) ) {
+			return $this->result( 'malformed', 'invalid_path' );
+		}
+		$answer = $this->send( 'DELETE', $this->base . '/' . $path, array(), array(), array( 'timeout' => 30 ) );
+		if ( 'answered' !== $answer['state'] ) {
+			return $this->transport_failure( $answer );
+		}
+		if ( 200 === $answer['status'] || 204 === $answer['status'] ) {
+			return array( 'state' => 'ok' );
+		}
+		$result = $this->error_result( $answer, (string) ( $answer['body'] ?? '' ) );
+		// A bucket that is not there says nothing of the object.
+		return 404 === $answer['status'] && 'no_bucket' !== $result['state'] ? array( 'state' => 'ok' ) : $result;
+	}
+
+	/**
+	 * Whether somebody without the keys is handed an object. Only one that is there can answer.
+	 *
+	 * @param string $path Key.
+	 * @return bool|null True when it is handed out, false when refused, null when nobody can say.
+	 */
+	public function open_to_strangers( string $path ): ?bool {
+		if ( '' === $path || ! $this->valid_path( $path ) ) {
+			return null;
+		}
+		$answer = $this->http->request(
+			'GET',
+			$this->origin . Free_Library_S3_Signer::encode_path( $this->base . '/' . $path ),
+			array(
+				'headers'   => array(
+					'range'           => 'bytes=0-0',
+					'Accept-Encoding' => 'identity',
+				),
+				'timeout'   => 30,
+				'max_bytes' => 65536,
+				'stop_on'   => array( 200, 206 ),
+			)
+		);
+		if ( 'answered' !== $answer['state'] ) {
+			return null;
+		}
+		$status = $answer['status'];
+		// 416 is said of an object that was looked at: an empty one.
+		if ( 200 === $status || 206 === $status || 416 === $status ) {
+			return true;
+		}
+		// Some storage answers a request without a signature as a bad one.
+		if ( 401 === $status || 403 === $status || ( 400 === $status && str_contains( (string) ( $answer['body'] ?? '' ), '<Error>' ) ) ) {
+			return false;
+		}
+		return null;
+	}
+
+	/**
 	 * Find out what a scan of this bucket can rely on.
 	 *
 	 * `ranges` and `conditional` are null when there was no file to try them on:
@@ -564,6 +684,313 @@ final class Free_Library_S3_Client implements Free_Library_Remote_Source_Client 
 	}
 
 	/**
+	 * Why a key may not be written to as a new one.
+	 *
+	 * @param string $path Key.
+	 * @return array<string,mixed>|null `{state: exists}`, another answer that was not ok, or null when the key is free.
+	 */
+	private function absent( string $path ): ?array {
+		$found = $this->stat_file( $path );
+		if ( 'ok' === $found['state'] ) {
+			return $this->result( 'exists' );
+		}
+		return 'not_found' === $found['state'] ? null : $found;
+	}
+
+	/**
+	 * Whether an answer may mean that the server does not know `If-None-Match` on writes.
+	 *
+	 * Such servers answer 501, or 400. The key is then asked about again and
+	 * written without the header, which leaves a short moment in which another
+	 * writer of the same key would be overwritten.
+	 *
+	 * @param array<string,mixed> $answer Answer of the port.
+	 */
+	private function condition_unknown( array $answer ): bool {
+		if ( 'answered' !== $answer['state'] ) {
+			return false;
+		}
+		return 501 === $answer['status'] || ( 400 === $answer['status'] && 'malformed' === $this->error_result( $answer, (string) ( $answer['body'] ?? '' ) )['state'] );
+	}
+
+	/**
+	 * What the answer to a write that did not succeed means.
+	 *
+	 * @param array<string,mixed> $answer Answer of the port.
+	 * @return array<string,mixed>
+	 */
+	private function write_failure( array $answer ): array {
+		if ( 'answered' !== $answer['state'] ) {
+			return $this->transport_failure( $answer );
+		}
+		if ( 412 === $answer['status'] ) {
+			return $this->result( 'exists' );
+		}
+		// Somebody else is writing this key.
+		if ( 409 === $answer['status'] ) {
+			return $this->busy( $answer );
+		}
+		$result = $this->error_result( $answer, (string) ( $answer['body'] ?? '' ) );
+		// A write has no key to miss.
+		return 'not_found' === $result['state'] ? $this->result( 'malformed', 'status_404' ) : $result;
+	}
+
+	/**
+	 * Write a small file in one request.
+	 *
+	 * @param string $path      Key.
+	 * @param string $file      File.
+	 * @param int    $size      Its size.
+	 * @param string $type      Media type.
+	 * @param bool   $if_absent Whether only a new object may be made.
+	 * @return array<string,mixed>
+	 */
+	private function put_whole( string $path, string $file, int $size, string $type, bool $if_absent ): array {
+		$hash = hash_file( 'sha256', $file );
+		if ( false === $hash ) {
+			return $this->result( 'malformed', 'no_file' );
+		}
+		$send = function ( bool $conditional ) use ( $path, $file, $size, $type, $hash ): array {
+			return $this->send(
+				'PUT',
+				$this->base . '/' . $path,
+				array(),
+				array( 'content-type' => $type ) + ( $conditional ? array( 'if-none-match' => '*' ) : array() ),
+				array(
+					'body_file'   => $file,
+					'body_offset' => 0,
+					'body_length' => $size,
+					'timeout'     => self::IDLE_SECONDS,
+					'max_bytes'   => 65536,
+				),
+				$hash
+			);
+		};
+		$this->more_time();
+		$answer = $send( $if_absent );
+		if ( $if_absent && $this->condition_unknown( $answer ) ) {
+			$there = $this->absent( $path );
+			if ( null !== $there ) {
+				return $there;
+			}
+			$answer = $send( false );
+		}
+		if ( 'answered' !== $answer['state'] || 200 !== $answer['status'] ) {
+			return $this->write_failure( $answer );
+		}
+		return array(
+			'state' => 'ok',
+			'size'  => $size,
+			'etag'  => $answer['headers']['etag'] ?? null,
+		);
+	}
+
+	/**
+	 * Write a large file in parts. The parts are given up after any failure, so that no object comes of them.
+	 *
+	 * @param string $path      Key.
+	 * @param string $file      File.
+	 * @param int    $size      Its size.
+	 * @param string $type      Media type.
+	 * @param bool   $if_absent Whether only a new object may be made.
+	 * @return array<string,mixed>
+	 */
+	private function put_parts( string $path, string $file, int $size, string $type, bool $if_absent ): array {
+		$key    = $this->base . '/' . $path;
+		$answer = $this->send(
+			'POST',
+			$key,
+			array( 'uploads' => '' ),
+			array( 'content-type' => $type ),
+			array(
+				'body'      => '',
+				'timeout'   => 60,
+				'max_bytes' => 65536,
+			)
+		);
+		if ( 'answered' !== $answer['state'] || 200 !== $answer['status'] ) {
+			return $this->write_failure( $answer );
+		}
+		if ( 1 !== preg_match( '~<UploadId>([^<]{1,2048})</UploadId>~', (string) ( $answer['body'] ?? '' ), $found ) ) {
+			return $this->result( 'malformed', 'no_upload_id' );
+		}
+		$upload = html_entity_decode( $found[1], ENT_QUOTES | ENT_XML1, 'UTF-8' );
+		$done   = false;
+		try {
+			$length = max( self::PART_BYTES, (int) ceil( $size / self::MAXIMUM_PARTS ) );
+			$parts  = '';
+			for ( $number = 1, $offset = 0; $offset < $size; $number++, $offset += $length ) {
+				$part = $this->put_part( $key, $upload, $number, $file, $offset, min( $length, $size - $offset ) );
+				if ( 'ok' !== $part['state'] ) {
+					return $part;
+				}
+				$parts .= '<Part><PartNumber>' . $number . '</PartNumber><ETag>' . htmlspecialchars( $part['etag'], ENT_QUOTES | ENT_XML1, 'UTF-8' ) . '</ETag></Part>';
+			}
+			$result = $this->complete( $path, $upload, '<CompleteMultipartUpload>' . $parts . '</CompleteMultipartUpload>', $if_absent );
+			if ( 'ok' !== $result['state'] ) {
+				return $result;
+			}
+			$done = true;
+			return array(
+				'state' => 'ok',
+				'size'  => $size,
+				'etag'  => $result['etag'],
+			);
+		} finally {
+			if ( ! $done ) {
+				// Nothing more can be done where this fails too; parts alone are no object.
+				$this->send( 'DELETE', $key, array( 'uploadId' => $upload ), array(), array( 'timeout' => 30 ) );
+			}
+		}
+	}
+
+	/**
+	 * Send one part, again where the reason may pass.
+	 *
+	 * @param string $key    Path from the origin.
+	 * @param string $upload Upload id.
+	 * @param int    $number Number of the part, from 1.
+	 * @param string $file   File.
+	 * @param int    $offset First byte of the part.
+	 * @param int    $length Its size.
+	 * @return array<string,mixed> `{state: ok, etag}`.
+	 */
+	private function put_part( string $key, string $upload, int $number, string $file, int $offset, int $length ): array {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Reads the caller's file piece by piece.
+		$stream = fopen( $file, 'rb' );
+		if ( false === $stream ) {
+			return $this->result( 'malformed', 'no_file' );
+		}
+		$context = hash_init( 'sha256' );
+		$read    = 0 === fseek( $stream, $offset ) ? hash_update_stream( $context, $stream, $length ) : 0;
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Closes the stream opened above.
+		fclose( $stream );
+		if ( $read !== $length ) {
+			return $this->result( 'malformed', 'no_file' );
+		}
+		$hash = hash_final( $context );
+		for ( $attempt = 1; ; $attempt++ ) {
+			$this->more_time();
+			$answer = $this->send(
+				'PUT',
+				$key,
+				array(
+					'partNumber' => (string) $number,
+					'uploadId'   => $upload,
+				),
+				array(),
+				array(
+					'body_file'   => $file,
+					'body_offset' => $offset,
+					'body_length' => $length,
+					'timeout'     => self::IDLE_SECONDS,
+					'max_bytes'   => 65536,
+				),
+				$hash
+			);
+			$etag   = 'answered' === $answer['state'] && 200 === $answer['status'] ? (string) ( $answer['headers']['etag'] ?? '' ) : '';
+			if ( '' !== $etag ) {
+				return array(
+					'state' => 'ok',
+					'etag'  => $etag,
+				);
+			}
+			if ( 'answered' === $answer['state'] && 200 === $answer['status'] ) {
+				return $this->result( 'malformed', 'no_etag' );
+			}
+			if ( $attempt >= self::PART_ATTEMPTS || ! $this->may_pass( $answer ) ) {
+				return $this->write_failure( $answer );
+			}
+			$wait = (int) ( $answer['headers']['retry-after'] ?? $attempt );
+			( $this->pause )( max( 1, min( self::LONGEST_PAUSE, $wait ) ) );
+		}
+	}
+
+	/**
+	 * Whether the same request may succeed a moment later.
+	 *
+	 * @param array<string,mixed> $answer Answer of the port that was not a success.
+	 */
+	private function may_pass( array $answer ): bool {
+		if ( 'answered' !== $answer['state'] ) {
+			return 'unreachable' === $answer['reason'] || 'timed_out' === $answer['reason'];
+		}
+		return in_array( $answer['status'], array( 408, 429, 500, 502, 503, 504 ), true )
+			|| ( 400 === $answer['status'] && str_contains( (string) ( $answer['body'] ?? '' ), '<Code>RequestTimeout</Code>' ) );
+	}
+
+	/**
+	 * Make the object of the parts.
+	 *
+	 * @param string $path      Key.
+	 * @param string $upload    Upload id.
+	 * @param string $body      List of the parts.
+	 * @param bool   $if_absent Whether only a new object may be made.
+	 * @return array<string,mixed> `{state: ok, etag}`.
+	 */
+	private function complete( string $path, string $upload, string $body, bool $if_absent ): array {
+		$send = function ( bool $conditional ) use ( $path, $upload, $body ): array {
+			$this->more_time();
+			return $this->send(
+				'POST',
+				$this->base . '/' . $path,
+				array( 'uploadId' => $upload ),
+				array( 'content-type' => 'application/xml' ) + ( $conditional ? array( 'if-none-match' => '*' ) : array() ),
+				array(
+					'body'      => $body,
+					// Putting a large object together takes the server a while.
+					'timeout'   => 300,
+					'max_bytes' => 65536,
+				),
+				hash( 'sha256', $body )
+			);
+		};
+		// The upload took a while, so the key is asked about again.
+		if ( $if_absent ) {
+			$there = $this->absent( $path );
+			if ( null !== $there ) {
+				return $there;
+			}
+		}
+		$answer = $send( $if_absent );
+		if ( $if_absent && $this->condition_unknown( $answer ) ) {
+			$there = $this->absent( $path );
+			if ( null !== $there ) {
+				return $there;
+			}
+			$answer = $send( false );
+		}
+		if ( 'answered' !== $answer['state'] || 200 !== $answer['status'] ) {
+			return $this->write_failure( $answer );
+		}
+		// S3 can send 200 first and the error in the body.
+		$said = (string) ( $answer['body'] ?? '' );
+		if ( str_contains( $said, '<Error>' ) ) {
+			$code = 1 === preg_match( '~<Code>([A-Za-z0-9]{1,64})</Code>~', $said, $found ) ? $found[1] : '';
+			if ( 'PreconditionFailed' === $code ) {
+				return $this->result( 'exists' );
+			}
+			return 'SlowDown' === $code ? $this->busy( $answer ) : $this->result( 'unreachable', 'not_completed' );
+		}
+		if ( ! str_contains( $said, '<CompleteMultipartUploadResult' ) ) {
+			return $this->result( 'malformed', 'not_completed' );
+		}
+		return array(
+			'state' => 'ok',
+			'etag'  => 1 === preg_match( '~<ETag>([^<]{1,256})</ETag>~', $said, $found ) ? html_entity_decode( $found[1], ENT_QUOTES | ENT_XML1, 'UTF-8' ) : null,
+		);
+	}
+
+	/** An upload of many parts may take longer than a request is given. */
+	private function more_time(): void {
+		// A host may have disabled the function, and calling it then is an Error that @ does not hold back.
+		if ( function_exists( 'set_time_limit' ) ) {
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- A long upload must not run out of time.
+			@set_time_limit( 900 );
+		}
+	}
+
+	/**
 	 * Sign and send one request.
 	 *
 	 * @param string               $method  HTTP method.
@@ -571,12 +998,13 @@ final class Free_Library_S3_Client implements Free_Library_Remote_Source_Client 
 	 * @param array<string,string> $query   Query values by name.
 	 * @param array<string,string> $headers Headers to sign besides S3's own.
 	 * @param array<string,mixed>  $options Other options of the port.
+	 * @param string               $body_hash SHA-256 of the body in hex.
 	 * @return array<string,mixed> Answer of the port.
 	 */
-	private function send( string $method, string $path, array $query, array $headers, array $options ): array {
+	private function send( string $method, string $path, array $query, array $headers, array $options, string $body_hash = Free_Library_S3_Signer::EMPTY_BODY ): array {
 		$path    = Free_Library_S3_Signer::encode_path( $path );
 		$query   = Free_Library_S3_Signer::encode_query( $query );
-		$headers = Free_Library_S3_Signer::headers( $method, $this->host, $path, $query, $headers, $this->access_key, $this->secret, $this->region, (int) ( $this->clock )() );
+		$headers = Free_Library_S3_Signer::headers( $method, $this->host, $path, $query, $headers, $this->access_key, $this->secret, $this->region, (int) ( $this->clock )(), $body_hash );
 		return $this->http->request(
 			$method,
 			$this->origin . $path . ( '' === $query ? '' : '?' . $query ),

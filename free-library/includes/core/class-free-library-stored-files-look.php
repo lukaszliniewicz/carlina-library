@@ -53,6 +53,13 @@ final class Free_Library_Stored_Files_Look {
 	private $drive;
 
 	/**
+	 * Bucket storage, composed on first use.
+	 *
+	 * @var Free_Library_Bucket_Storage|null
+	 */
+	private $bucket;
+
+	/**
 	 * State of the look being advanced.
 	 *
 	 * @var array<string,mixed>
@@ -76,11 +83,13 @@ final class Free_Library_Stored_Files_Look {
 	/**
 	 * Compose the storages.
 	 *
-	 * @param Free_Library_Google_Drive_API|null $drive Drive client; only its listing, file details and authorisation are used.
+	 * @param Free_Library_Google_Drive_API|null $drive  Drive client; only its listing, file details and authorisation are used.
+	 * @param Free_Library_Bucket_Storage|null   $bucket Bucket storage.
 	 */
-	public function __construct( ?object $drive = null ) {
-		$this->local = new Free_Library_Local_Storage( false );
-		$this->drive = $drive;
+	public function __construct( ?object $drive = null, ?object $bucket = null ) {
+		$this->local  = new Free_Library_Local_Storage( false );
+		$this->drive  = $drive;
+		$this->bucket = $bucket;
 	}
 
 	/**
@@ -138,6 +147,7 @@ final class Free_Library_Stored_Files_Look {
 							'files'       => 0,
 							'problems'    => array(),
 							'drive'       => 'not_read',
+							'bucket'      => 'not_read',
 						)
 					);
 				}
@@ -226,6 +236,9 @@ final class Free_Library_Stored_Files_Look {
 				break;
 			case 'google_drive':
 				$this->walk_drive();
+				break;
+			case 'bucket':
+				$this->walk_bucket();
 				break;
 			case 'uses':
 				$next = ( new Free_Library_Stored_File_Uses() )->read( (int) $this->state['look'], (array) $this->state['cursor'] );
@@ -453,13 +466,13 @@ final class Free_Library_Stored_Files_Look {
 	private function walk_drive(): void {
 		$look = (int) $this->state['look'];
 		if ( ! $this->drive()->is_authorized() ) {
-			$this->enter( 'uses' );
+			$this->after_drive();
 			return;
 		}
 		$cursor = (array) $this->state['cursor'];
 		if ( empty( $cursor['seeded'] ) ) {
 			if ( ! $this->find_drive_folders() ) {
-				$this->enter( 'uses' );
+				$this->after_drive();
 				return;
 			}
 			// Nothing outside these folders is ever listed.
@@ -485,7 +498,7 @@ final class Free_Library_Stored_Files_Look {
 			$folders = $this->unlisted( 'google_drive', self::FOLDERS );
 			if ( ! $folders ) {
 				$this->state['drive'] = in_array( 'drive_folder', array_column( $this->state['problems'], 'reason' ), true ) ? 'not_read' : 'read';
-				$this->enter( 'uses' );
+				$this->after_drive();
 				return;
 			}
 			$cursor['batch'] = array_column( $folders, 'name', 'file_key' );
@@ -496,7 +509,7 @@ final class Free_Library_Stored_Files_Look {
 		if ( is_wp_error( $answer ) ) {
 			$this->state['drive'] = 'failed';
 			$this->problem( 'google_drive', 'drive_failed' );
-			$this->enter( 'uses' );
+			$this->after_drive();
 			return;
 		}
 		$rows = array();
@@ -520,6 +533,83 @@ final class Free_Library_Stored_Files_Look {
 			unset( $cursor['batch'], $cursor['page'] );
 		}
 		$this->state['cursor'] = $cursor;
+	}
+
+	/**
+	 * Go on from Drive: to the bucket, where there is one or files were in one.
+	 */
+	private function after_drive(): void {
+		$there = false !== get_option( 'free_library_bucket_storage' ) || $this->count( 'storage = %s', 'bucket' ) > 0;
+		$this->enter( $there ? 'bucket' : 'uses' );
+	}
+
+	/**
+	 * List one page of the bucket. The sites of a network may share it, so it is
+	 * not searched there, and nothing in it is called missing.
+	 */
+	private function walk_bucket(): void {
+		if ( is_multisite() ) {
+			$this->state['bucket'] = 'not_read';
+			$this->enter( 'uses' );
+			return;
+		}
+		$look   = (int) $this->state['look'];
+		$cursor = (array) $this->state['cursor'];
+		$rows   = array();
+		$odd    = false;
+		$answer = $this->bucket()->each_file(
+			static function ( array $file ) use ( &$rows, &$odd, $look ): void {
+				$relative = substr( $file['reference'], strlen( Free_Library_Local_Storage::BUCKET_SCHEME ) );
+				$slash    = strrpos( $relative, '/' );
+				$name     = false === $slash ? $relative : substr( $relative, $slash + 1 );
+				// Trial objects of the settings are not files of the Library.
+				if ( str_starts_with( $name, Free_Library_Bucket_Storage::CHECK_PREFIX ) ) {
+					return;
+				}
+				if ( mb_strlen( $name ) > 255 ) {
+					$odd = true;
+					return;
+				}
+				$rows[] = Free_Library_Stored_Files_Table::file(
+					'bucket',
+					$file['reference'],
+					array(
+						'name'        => $name,
+						'folder'      => false === $slash ? '' : substr( $relative, 0, $slash ),
+						'size_bytes'  => $file['size'],
+						'visibility'  => 'private',
+						'modified_at' => $file['modified_at'],
+						'seen_look'   => $look,
+						'checked_at'  => gmdate( 'Y-m-d H:i:s' ),
+					)
+				);
+			},
+			isset( $cursor['after'] ) ? (string) $cursor['after'] : null
+		);
+		if ( 'ok' !== $answer['state'] ) {
+			$this->state['bucket'] = 'failed';
+			$this->problem( 'bucket', 'bucket_failed' );
+			$this->enter( 'uses' );
+			return;
+		}
+		foreach ( array_chunk( $rows, Free_Library_Stored_Files_Table::CHUNK ) as $chunk ) {
+			$this->record( $chunk );
+		}
+		if ( $odd || $answer['odd'] > 0 ) {
+			$this->problem( 'bucket', 'bucket_name' );
+		}
+		if ( null === $answer['next'] ) {
+			$this->state['bucket'] = 'read';
+			$this->enter( 'uses' );
+			return;
+		}
+		$this->state['cursor'] = array( 'after' => $answer['next'] );
+	}
+
+	/** The bucket storage. */
+	private function bucket(): Free_Library_Bucket_Storage {
+		$this->bucket ??= new Free_Library_Bucket_Storage();
+		return $this->bucket;
 	}
 
 	/**
@@ -607,8 +697,8 @@ final class Free_Library_Stored_Files_Look {
 		$gone  = array();
 		$last  = 0;
 		foreach ( $rows as $row ) {
-			// Drive answers one question at a time, and not always quickly.
-			if ( 'google_drive' === $row['storage'] && ( $this->questions >= self::QUESTIONS || ( $last > 0 && time() >= $this->until ) ) ) {
+			// Drive and the bucket answer one question at a time, and not always quickly.
+			if ( in_array( $row['storage'], array( 'google_drive', 'bucket' ), true ) && ( $this->questions >= self::QUESTIONS || ( $last > 0 && time() >= $this->until ) ) ) {
 				break;
 			}
 			$last  = (int) $row['id'];
@@ -648,6 +738,9 @@ final class Free_Library_Stored_Files_Look {
 		if ( 'google_drive' === $storage ) {
 			return $this->ask_drive( $key );
 		}
+		if ( 'bucket' === $storage ) {
+			return $this->ask_bucket( $key );
+		}
 		if ( 'media_library' === $storage ) {
 			$post = get_post( (int) $key );
 			$path = $post && 'attachment' === $post->post_type ? (string) get_attached_file( (int) $key ) : '';
@@ -660,6 +753,34 @@ final class Free_Library_Stored_Files_Look {
 		}
 		$path = $this->local->get_readable_path( $key );
 		return is_string( $path ) ? $this->file_facts( $path, false ) : null;
+	}
+
+	/**
+	 * Ask the bucket for one file. A file is missing only after the whole bucket
+	 * was listed and it is not there; a bucket that fails says nothing.
+	 *
+	 * @param string $reference Reference.
+	 * @return array<string,mixed>|null
+	 */
+	private function ask_bucket( string $reference ): ?array {
+		if ( 'failed' === ( $this->state['bucket'] ?? '' ) ) {
+			return null;
+		}
+		++$this->questions;
+		$found = $this->bucket()->stat( $reference );
+		if ( 'ok' === $found['state'] ) {
+			return array(
+				'state'       => 'present',
+				'size_bytes'  => $found['size'],
+				'modified_at' => $found['modified_at'],
+			);
+		}
+		if ( 'bucket_not_found' === $found['code'] || 'bucket_reference_invalid' === $found['code'] ) {
+			return 'read' === ( $this->state['bucket'] ?? '' ) ? array( 'state' => 'missing' ) : null;
+		}
+		$this->state['bucket'] = 'failed';
+		$this->problem( 'bucket', 'bucket_failed' );
+		return null;
 	}
 
 	/**
@@ -771,12 +892,15 @@ final class Free_Library_Stored_Files_Look {
 		if ( 'read' === $this->state['drive'] ) {
 			$read[] = 'google_drive';
 		}
+		if ( 'read' === ( $this->state['bucket'] ?? '' ) ) {
+			$read[] = 'bucket';
+		}
 		$marks = implode( ',', array_fill( 0, count( $read ), '%s' ) );
 		// A file made while the look ran was not walked: who made it is kept for a day.
 		$day = gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS );
 		// The walk has found a file under the name of a deleted one: it is a new file.
 		Free_Library_Stored_Files_Table::write(
-			"UPDATE %i SET origin = CASE WHEN storage = 'server' THEN '' ELSE origin END, first_seen_at = %s, gone_at = NULL, going_by = 0, going_at = NULL, reason = '', reason_table = '', is_aside = 0 WHERE state <> 'gone' AND standing = 'deleted'",
+			"UPDATE %i SET origin = CASE WHEN storage IN ('server', 'bucket') THEN '' ELSE origin END, first_seen_at = %s, gone_at = NULL, going_by = 0, going_at = NULL, reason = '', reason_table = '', is_aside = 0 WHERE state <> 'gone' AND standing = 'deleted'",
 			$files,
 			gmdate( 'Y-m-d H:i:s' )
 		);

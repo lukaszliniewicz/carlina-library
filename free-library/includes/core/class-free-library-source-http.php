@@ -25,6 +25,8 @@ if ( ! class_exists( 'Free_Library_Source_Egress' ) ) {
 final class Free_Library_Source_HTTP implements Free_Library_Source_HTTP_Port {
 	/** Largest answer body unless the caller says otherwise. */
 	const MAXIMUM_BYTES = 8388608;
+	/** Bytes a second below which an upload counts as standing still. */
+	const IDLE_BYTES = 1024;
 	/** Argument that marks our own request inside WordPress hooks. */
 	const MARKER = 'carlina_source_request';
 
@@ -64,7 +66,14 @@ final class Free_Library_Source_HTTP implements Free_Library_Source_HTTP_Port {
 
 		$max_bytes = (int) ( $options['max_bytes'] ?? self::MAXIMUM_BYTES );
 		$to_file   = isset( $options['to_file'] ) ? (string) $options['to_file'] : null;
-		$state     = (object) array(
+		$upload    = null;
+		if ( isset( $options['body_file'] ) ) {
+			$upload = $this->open_body( $method, $options );
+			if ( null === $upload ) {
+				return $this->failed( 'unreachable' );
+			}
+		}
+		$state = (object) array(
 			'pinned'   => false,
 			'answered' => false,
 			'stop'     => null,
@@ -72,12 +81,20 @@ final class Free_Library_Source_HTTP implements Free_Library_Source_HTTP_Port {
 			'bytes'    => 0,
 			'body'     => '',
 			'file'     => null,
+			'upload'   => $upload['stream'] ?? null,
+			'length'   => $upload['length'] ?? 0,
+			'left'     => $upload['length'] ?? 0,
+			'idle'     => $upload['idle'] ?? 0,
 		);
-		$file      = null;
+		$file  = null;
 		if ( null !== $to_file ) {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Streams into the caller's temporary file.
 			$file = fopen( $to_file, 'wb' );
 			if ( false === $file ) {
+				if ( null !== $upload ) {
+					// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Closes the body opened by open_body().
+					fclose( $upload['stream'] );
+				}
 				return $this->failed( 'unreachable' );
 			}
 			$state->file = $file;
@@ -97,8 +114,9 @@ final class Free_Library_Source_HTTP implements Free_Library_Source_HTTP_Port {
 				$target,
 				array(
 					'method'              => $method,
-					'headers'             => (array) ( $options['headers'] ?? array() ),
-					'body'                => $options['body'] ?? null,
+					// An empty value takes `Expect: 100-continue` away from an upload.
+					'headers'             => (array) ( $options['headers'] ?? array() ) + ( null === $state->upload ? array() : array( 'Expect' => '' ) ),
+					'body'                => null === $state->upload ? ( $options['body'] ?? null ) : null,
 					'timeout'             => $options['timeout'] ?? 30,
 					'redirection'         => 0,
 					'httpversion'         => '1.1',
@@ -123,7 +141,47 @@ final class Free_Library_Source_HTTP implements Free_Library_Source_HTTP_Port {
 				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Closes the stream opened above.
 				fclose( $file );
 			}
+			if ( is_resource( $state->upload ) ) {
+				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Closes the body opened by open_body().
+				fclose( $state->upload );
+			}
 		}
+	}
+
+	/**
+	 * Open the part of a file that is sent as the body.
+	 *
+	 * @param string              $method HTTP method.
+	 * @param array<string,mixed> $options Options of the request.
+	 * @return array{stream:resource,length:int,idle:int}|null Null when the bytes asked for are not there to be sent.
+	 */
+	private function open_body( string $method, #[\SensitiveParameter] array $options ): ?array {
+		$path   = (string) $options['body_file'];
+		$offset = (int) ( $options['body_offset'] ?? 0 );
+		clearstatcache( true, $path );
+		$size = is_file( $path ) && is_readable( $path ) ? filesize( $path ) : false;
+		if ( 'PUT' !== $method || false === $size || $offset < 0 || $offset > $size ) {
+			return null;
+		}
+		$length = (int) ( $options['body_length'] ?? $size - $offset );
+		if ( $length < 0 || $length > $size - $offset ) {
+			return null;
+		}
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Reads the caller's file piece by piece.
+		$stream = fopen( $path, 'rb' );
+		if ( false === $stream ) {
+			return null;
+		}
+		if ( 0 !== fseek( $stream, $offset ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Closes the stream opened above.
+			fclose( $stream );
+			return null;
+		}
+		return array(
+			'stream' => $stream,
+			'length' => $length,
+			'idle'   => max( 1, (int) ( $options['timeout'] ?? 60 ) ),
+		);
 	}
 
 	/**
@@ -222,6 +280,31 @@ final class Free_Library_Source_HTTP implements Free_Library_Source_HTTP_Port {
 				return $length;
 			},
 		);
+		if ( null !== $state->upload ) {
+			$options += array(
+				CURLOPT_UPLOAD          => true,
+				CURLOPT_CUSTOMREQUEST   => 'PUT',
+				CURLOPT_INFILESIZE      => $state->length,
+				CURLOPT_READFUNCTION    => static function ( $handle, $stream, int $most ) use ( $state ): string {
+					if ( $state->left < 1 || null === $state->upload ) {
+						return '';
+					}
+					// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread -- The body opened by open_body().
+					$piece = fread( $state->upload, min( $most, $state->left ) );
+					if ( false === $piece || '' === $piece ) {
+						// The file became shorter: the progress callback ends the transfer.
+						$state->stop = $state->stop ?? 'read_failed';
+						return '';
+					}
+					$state->left -= strlen( $piece );
+					return $piece;
+				},
+				// A large body over a slow line may take any time, as long as it moves.
+				CURLOPT_TIMEOUT         => 0,
+				CURLOPT_LOW_SPEED_LIMIT => self::IDLE_BYTES,
+				CURLOPT_LOW_SPEED_TIME  => $state->idle,
+			);
+		}
 		// An address written in the URL needs no lookup and no pin.
 		if ( false === filter_var( $admitted['host'], FILTER_VALIDATE_IP ) ) {
 			$options[ CURLOPT_RESOLVE ] = array( $admitted['host'] . ':' . $admitted['port'] . ':' . implode( ',', $pinned ) );
@@ -244,7 +327,7 @@ final class Free_Library_Source_HTTP implements Free_Library_Source_HTTP_Port {
 		if ( 'too_large' === $state->stop ) {
 			return $this->failed( 'too_large' );
 		}
-		if ( 'write_failed' === $state->stop ) {
+		if ( 'write_failed' === $state->stop || 'read_failed' === $state->stop ) {
 			return $this->failed( 'unreachable' );
 		}
 		$stopped = 'status' === $state->stop;
