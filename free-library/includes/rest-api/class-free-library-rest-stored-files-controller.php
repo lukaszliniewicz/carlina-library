@@ -162,7 +162,7 @@ class Free_Library_REST_Stored_Files_Controller extends WP_REST_Controller {
 		$search   = $request->get_param( 'q' ) ?? '';
 		$page     = self::number( $request->get_param( 'page' ) ?? 1 );
 		$per_page = self::number( $request->get_param( 'per_page' ) ?? self::PER_PAGE );
-		if ( ! is_string( $search ) || strlen( $search ) > 200 || $page < 1 || $per_page < 1 || $per_page > self::MAX_PER_PAGE ) {
+		if ( ! is_string( $search ) || mb_strlen( $search, 'UTF-8' ) > 100 || $page < 1 || $per_page < 1 || $per_page > self::MAX_PER_PAGE ) {
 			return $this->invalid();
 		}
 		$query += array(
@@ -186,7 +186,11 @@ class Free_Library_REST_Stored_Files_Controller extends WP_REST_Controller {
 	public function look( $request ) {
 		unset( $request );
 		$look = new Free_Library_Stored_Files_Look( $this->drive );
-		$look->request();
+		try {
+			$look->request();
+		} catch ( RuntimeException $error ) {
+			return $this->unavailable();
+		}
 		$look->pass( self::FIRST_PASS );
 		return $this->summary_with( 202 );
 	}

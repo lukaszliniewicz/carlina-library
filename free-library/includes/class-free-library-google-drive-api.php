@@ -145,6 +145,15 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 	}
 
 	/**
+	 * Where Google Drive shows a file to people who may open it there.
+	 *
+	 * @param string $file_id Drive file identifier.
+	 */
+	public static function page_address( string $file_id ): string {
+		return 'https://drive.google.com/file/d/' . rawurlencode( $file_id ) . '/view';
+	}
+
+	/**
 	 * Read the existing unbounded file content response.
 	 *
 	 * @param mixed $file_id Drive file identifier.
