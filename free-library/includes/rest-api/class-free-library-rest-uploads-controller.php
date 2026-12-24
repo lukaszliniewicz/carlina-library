@@ -52,6 +52,9 @@ if ( ! class_exists( 'Free_Library_REST_Downloads_Controller' ) ) {
 if ( ! class_exists( 'Free_Library_Upload_LMS_Context' ) ) {
 	require_once __DIR__ . '/class-free-library-upload-lms-context.php';
 }
+if ( ! class_exists( 'Free_Library_File_Store', false ) ) {
+	require_once dirname( __DIR__ ) . '/services/class-free-library-file-store.php';
+}
 
 /**
  * Expose upload, preview and protected-download REST entry points.
@@ -785,100 +788,6 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 	}
 
 	/**
-	 * Refuse incomplete encryption without exposing local filesystem details.
-	 *
-	 * @return WP_Error Finite encrypted-upload refusal.
-	 */
-	private function upload_encryption_error(): WP_Error {
-		return new WP_Error( 'encryption_error', __( 'The uploaded file could not be encrypted safely.', 'free-library' ), array( 'status' => 500 ) );
-	}
-
-	/**
-	 * Prepare one complete encrypted temporary file before any storage handoff.
-	 *
-	 * The caller retains its input. Only an incomplete temporary file allocated
-	 * here is eligible for cleanup; later provider/storage uncertainty retains
-	 * the existing recovery behavior in the caller.
-	 *
-	 * @param string $file_path Validated request-owned plaintext path.
-	 * @param string $file_name Filename hint for the owned temporary file.
-	 * @param int    $expected_size Validated original plaintext byte count.
-	 * @return string|WP_Error Complete encrypted temporary path or refusal.
-	 */
-	private function prepare_encrypted_upload( string $file_path, string $file_name, int $expected_size ): string|WP_Error {
-		$memory_limit = wp_convert_hr_to_bytes( (string) ini_get( 'memory_limit' ) );
-		if ( $memory_limit > 0 ) {
-			// Whole-file FLG1 encryption holds plaintext, ciphertext and the
-			// concatenated result at once; refuse a source that cannot fit a
-			// quarter of the available worker memory instead of fatalling.
-			$maximum_source = intdiv( $memory_limit, 4 );
-			if ( $expected_size > $maximum_source ) {
-				return new WP_Error(
-					'upload_encryption_too_large',
-					__( 'The file is too large to encrypt within the available memory.', 'free-library' ),
-					array(
-						'status'        => 413,
-						'maximum_bytes' => $maximum_source,
-					)
-				);
-			}
-		}
-		$temp_file = false;
-		$complete  = false;
-		try {
-			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Native read failure is checked below and returned without a local path-bearing warning.
-			$content = @file_get_contents( $file_path );
-			if ( ! is_string( $content ) || $expected_size < 1 || strlen( $content ) !== $expected_size ) {
-				return $this->upload_encryption_error();
-			}
-			/**
-			 * Admit the optional helper result before allocating or publishing encrypted bytes.
-			 *
-			 * @var mixed $encrypted_content
-			 */
-			$encrypted_content = free_library_encrypt( $content );
-			unset( $content );
-			if ( is_wp_error( $encrypted_content ) ) {
-				return $encrypted_content;
-			}
-			if ( ! is_string( $encrypted_content ) || '' === $encrypted_content ) {
-				return $this->upload_encryption_error();
-			}
-
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-			$temp_file = wp_tempnam( $file_name );
-			if ( '' === $temp_file ) {
-				return $this->upload_encryption_error();
-			}
-			$encrypted_size = strlen( $encrypted_content );
-			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- The complete native write and fresh file size are checked before handing off the owned temporary file.
-			$written = @file_put_contents( $temp_file, $encrypted_content );
-			if ( $written !== $encrypted_size ) {
-				return $this->upload_encryption_error();
-			}
-			clearstatcache( true, $temp_file );
-			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- An unavailable postimage refuses the handoff without exposing the private temporary path.
-			$actual_size = @filesize( $temp_file );
-			if ( $actual_size !== $encrypted_size ) {
-				return $this->upload_encryption_error();
-			}
-			$complete = true;
-			return $temp_file;
-		} catch ( Throwable $error ) {
-			return $this->upload_encryption_error();
-		} finally {
-			if ( ! $complete && is_string( $temp_file ) && '' !== $temp_file ) {
-				try {
-					// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Only this operation's incomplete, unreferenced temporary file is removed; failed cleanup preserves the original refusal.
-					@unlink( $temp_file );
-				} catch ( Throwable $cleanup_error ) {
-					unset( $cleanup_error );
-				}
-			}
-		}
-	}
-
-	/**
 	 * Accept and stage a native server-side file upload.
 	 *
 	 * @param WP_REST_Request $request Native REST upload request.
@@ -1101,67 +1010,28 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 			$previews = array();
 		}
 
-		// 2. Encryption
-		$is_encrypted = false;
-
-		if ( free_library_should_encrypt( $mime_type, $file_size, $file['name'] ) ) {
-			$temp_file = $this->prepare_encrypted_upload( $file_path, $file_name, $file_size );
-			if ( is_wp_error( $temp_file ) ) {
-				return $temp_file;
+		// 2. Encryption and 3. storage.
+		$store  = new Free_Library_File_Store( $gdrive_api );
+		$stored = $store->put( $file_path, $file_name, $mime_type, $is_private, $use_gdrive ? 'google_drive' : 'local', true );
+		if ( is_wp_error( $stored ) ) {
+			if ( $canonical_subtitle_tmp ) {
+				@unlink( $canonical_subtitle_tmp );
 			}
-			$file_path    = $temp_file;
-			$file_name   .= '.enc';
-			$is_encrypted = true;
-			$mime_type    = 'application/octet-stream';
+			return $stored;
 		}
-
-		// 3. Storage
-		$source_type  = 'local_file';
-		$source_value = '';
-
-		if ( $use_gdrive ) {
-			$gdrive_result = $gdrive_api->upload_file( $file_path, $file_name, $mime_type, 1 * 1024 * 1024, $is_private );
-			if ( is_wp_error( $gdrive_result ) ) {
-				if ( $canonical_subtitle_tmp ) {
-					@unlink( $canonical_subtitle_tmp );
-				}
-				return new WP_Error( 'upload_failed', 'GDrive upload failed.', array( 'status' => 500 ) );
-			}
-			$source_type  = 'google_drive';
-			$source_value = $gdrive_result['id'];
-		} else {
-			if ( ! class_exists( 'Free_Library_Local_Storage' ) ) {
-				require_once __DIR__ . '/../services/class-free-library-local-storage.php';
-			}
-			$storage      = new Free_Library_Local_Storage();
-			$local_result = $storage->upload_file(
-				array(
-					'name'     => $file_name,
-					'tmp_name' => $file_path,
-					'type'     => $mime_type,
-				),
-				null,
-				null,
-				$is_private ? 'private' : 'public'
-			);
-			if ( is_wp_error( $local_result ) ) {
-				if ( $canonical_subtitle_tmp ) {
-					@unlink( $canonical_subtitle_tmp );
-				}
-				return $this->local_storage_upload_failure( $local_result );
-			}
-			$source_type  = 'local_file';
-			$source_value = $local_result;
-		}
+		$source_type  = $stored['source_type'];
+		$source_value = $stored['source_value'];
+		$is_encrypted = $stored['is_encrypted'];
+		$file_name    = $stored['name'];
 
 		// Direct subtitle uploads archive to Drive exactly like the resumable
 		// completion path when an archive destination is configured. A
 		// configured but unusable destination fails closed before any version
 		// row exists; truly unconfigured installations stay local-only.
-		if ( null !== $subtitle_preparation && isset( $storage ) && isset( $local_result ) ) {
+		if ( null !== $subtitle_preparation && 'local_file' === $source_type ) {
 			$subtitle_archive_state = Free_Library_Media_Service::subtitle_drive_archive_state();
 			if ( is_wp_error( $subtitle_archive_state ) ) {
-				$storage->delete_file( $local_result );
+				$store->discard( $stored );
 				if ( $canonical_subtitle_tmp ) {
 					@unlink( $canonical_subtitle_tmp );
 				}
@@ -1174,7 +1044,7 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 					pathinfo( (string) $original_upload_name, PATHINFO_FILENAME )
 				);
 				if ( is_wp_error( $subtitle_archived ) ) {
-					$storage->delete_file( $local_result );
+					$store->discard( $stored );
 					if ( $canonical_subtitle_tmp ) {
 						@unlink( $canonical_subtitle_tmp );
 					}
@@ -1192,7 +1062,7 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 				if ( is_wp_error( $subtitle_archive ) ) {
 					$subtitle_preparation['media_service']->delete_drive_archive_if_unreferenced( $subtitle_archived['original_drive_id'] );
 					$subtitle_preparation['media_service']->delete_drive_archive_if_unreferenced( $subtitle_archived['canonical_drive_id'] );
-					$storage->delete_file( $local_result );
+					$store->discard( $stored );
 					if ( $canonical_subtitle_tmp ) {
 						@unlink( $canonical_subtitle_tmp );
 					}
@@ -1203,9 +1073,6 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 			}
 		}
 
-		if ( $is_encrypted && isset( $temp_file ) ) {
-			unlink( $temp_file );
-		}
 		if ( $canonical_subtitle_tmp ) {
 			@unlink( $canonical_subtitle_tmp );
 		}
@@ -2495,27 +2362,6 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 			'library_version_id' => (int) ( $version['id'] ?? 0 ),
 			'library_version'    => $canonical,
 		);
-	}
-
-	/**
-	 * Map one local-driver upload failure to its bounded REST error.
-	 *
-	 * @param WP_Error $local_result Original local storage result.
-	 * @return WP_Error Finite client type refusal or storage failure.
-	 */
-	private function local_storage_upload_failure( WP_Error $local_result ): WP_Error {
-		if ( 'security_error' === $local_result->get_error_code() && class_exists( 'Free_Library_Local_Storage' ) ) {
-			$extensions = Free_Library_Local_Storage::allowed_extensions();
-			return new WP_Error(
-				'unsupported_file_type',
-				__( 'The local storage driver does not accept this file type.', 'free-library' ),
-				array(
-					'status'              => 415,
-					'accepted_extensions' => $extensions,
-				)
-			);
-		}
-		return new WP_Error( 'upload_failed', 'Local upload failed.', array( 'status' => 500 ) );
 	}
 
 	/**

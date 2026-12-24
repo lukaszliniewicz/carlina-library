@@ -1065,9 +1065,9 @@ function fl_upload_encryption_fixture_main() {
 
 			// Whole-file FLG1 encryption must refuse a source that cannot fit
 			// the bounded share of worker memory before reading any bytes.
-			$prepare_encrypted = new ReflectionMethod( Free_Library_REST_Uploads_Controller::class, 'prepare_encrypted_upload' );
+			$prepare_encrypted = new ReflectionMethod( Free_Library_File_Store::class, 'encrypted_copy' );
 			$too_large         = $prepare_encrypted->invoke(
-				new Free_Library_REST_Uploads_Controller(),
+				new Free_Library_File_Store(),
 				$GLOBALS['fixture_root'] . '/absent-encrypted-source.txt',
 				'too-large.txt',
 				intdiv( wp_convert_hr_to_bytes( (string) ini_get( 'memory_limit' ) ), 4 ) + 1
