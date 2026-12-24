@@ -7148,7 +7148,7 @@ msgstr ""
 #: src/components/manage/sources/LinkedFiles.tsx:252
 #: src/components/manage/sources/RemoveSource.tsx:298
 #: src/components/manage/sources/ReviewList.tsx:414
-#: src/components/manage/SourcesManager.tsx:262
+#: src/components/manage/SourcesManager.tsx:264
 #: src/components/modals/ArticleSearchModal.tsx:117
 #: src/components/modals/BookSearchModal.tsx:197
 #: src/components/modals/EditItemAuthorNameModal.tsx:108
@@ -10103,8 +10103,8 @@ msgid "Skip to content"
 msgstr ""
 
 #: src/components/Manage.tsx:53
-#: src/components/manage/SourcesManager.tsx:377
-#: src/components/manage/SourcesManager.tsx:408
+#: src/components/manage/SourcesManager.tsx:379
+#: src/components/manage/SourcesManager.tsx:410
 msgid "Sources"
 msgstr ""
 
@@ -12979,8 +12979,8 @@ msgid "Copy the line"
 msgstr ""
 
 #: src/components/manage/sources/ConnectServer.tsx:76
-#: src/components/manage/SourcesManager.tsx:359
-#: src/components/manage/SourcesManager.tsx:416
+#: src/components/manage/SourcesManager.tsx:361
+#: src/components/manage/SourcesManager.tsx:418
 msgid "Connect a Nextcloud"
 msgstr ""
 
@@ -12989,8 +12989,8 @@ msgid "Connect a WebDAV server"
 msgstr ""
 
 #: src/components/manage/sources/ConnectServer.tsx:78
-#: src/components/manage/SourcesManager.tsx:358
-#: src/components/manage/SourcesManager.tsx:417
+#: src/components/manage/SourcesManager.tsx:360
+#: src/components/manage/SourcesManager.tsx:419
 #: src/setup/wizard/Done.tsx:32
 msgid "Connect S3 storage"
 msgstr ""
@@ -13121,7 +13121,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/components/manage/sources/ImportFile.tsx:153
-#: src/components/manage/SourcesManager.tsx:418
+#: src/components/manage/SourcesManager.tsx:420
 msgid "Import a list of books"
 msgstr ""
 
@@ -13437,8 +13437,8 @@ msgid "Page %1$s of %2$s"
 msgstr ""
 
 #: src/components/manage/sources/PrepareSite.tsx:49
-#: src/components/manage/SourcesManager.tsx:336
-#: src/components/manage/SourcesManager.tsx:415
+#: src/components/manage/SourcesManager.tsx:338
+#: src/components/manage/SourcesManager.tsx:417
 msgid "Add a folder"
 msgstr ""
 
@@ -13992,7 +13992,7 @@ msgstr ""
 
 #: src/components/manage/sources/SourceRow.tsx:111
 #: src/components/manage/sources/SourceRow.tsx:115
-#: src/components/manage/SourcesManager.tsx:212
+#: src/components/manage/SourcesManager.tsx:214
 msgid "They are gone"
 msgstr ""
 
@@ -14415,49 +14415,49 @@ msgid "Tags: %s"
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/SourcesManager.tsx:149
+#: src/components/manage/SourcesManager.tsx:151
 #, js-format
 msgid "%s was removed."
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/SourcesManager.tsx:204
+#: src/components/manage/SourcesManager.tsx:206
 #, js-format
 msgid "Is %s file gone for good? The Library looks for it once more. A work that uses it stays, but cannot be read until the file is back. A work that you have not added yet leaves the review."
 msgid_plural "Are %s files gone for good? The Library looks for them once more. Works that use them stay, but cannot be read until the files are back. Works that you have not added yet leave the review."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/SourcesManager.tsx:220
+#: src/components/manage/SourcesManager.tsx:222
 msgid "This adds the tables that sources need to the database of the site. Nothing that is there now changes."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:224
-#: src/components/manage/SourcesManager.tsx:397
+#: src/components/manage/SourcesManager.tsx:226
+#: src/components/manage/SourcesManager.tsx:399
 msgid "Set up sources"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:266
+#: src/components/manage/SourcesManager.tsx:268
 msgid "Loading sources…"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:368
+#: src/components/manage/SourcesManager.tsx:370
 msgid "A source is a folder of books, on this server, in a Nextcloud or in S3 storage, or a list of books in a file. The Library reads files where they are, groups them into works and suggests what to add. Nothing appears in the catalogue until you say so."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:381
+#: src/components/manage/SourcesManager.tsx:383
 msgid "The tables for sources cannot be read. Look in the error log of the site."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:396
+#: src/components/manage/SourcesManager.tsx:398
 msgid "Update sources"
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:401
+#: src/components/manage/SourcesManager.tsx:403
 msgid "An administrator has to set up sources first."
 msgstr ""
 
-#: src/components/manage/SourcesManager.tsx:498
+#: src/components/manage/SourcesManager.tsx:501
 msgid "See these items"
 msgstr ""
 
