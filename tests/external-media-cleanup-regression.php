@@ -1341,4 +1341,20 @@ foreach ( $count_failures as $label => $failure ) {
 	external_cleanup_assert( in_array( 'SHOW COLUMNS FROM %i', $GLOBALS['wpdb']->prepare_calls, true ), 'Stored-count failure must occur after the canonical audit and checked schema proof: ' . $label . '.' );
 }
 
+// A full list takes nothing more and stays as it is.
+external_cleanup_reset();
+$one = Free_Library_External_Media_Cleanup::enqueue_google_drive_retirement( 'boundary-file-000000', 'boundary' );
+external_cleanup_assert( true === $one, 'The first entry of the boundary fixture is accepted.' );
+$entry = current( get_option( Free_Library_External_Media_Cleanup::QUEUE_OPTION ) );
+$queue = array();
+for ( $number = 1; $number < Free_Library_External_Media_Cleanup::MAX_QUEUE_ITEMS; $number++ ) {
+	$entry['source_value']           = sprintf( 'boundary-file-%06d', $number );
+	$queue[ $entry['source_value'] ] = $entry;
+}
+$GLOBALS['external_cleanup_options'][ Free_Library_External_Media_Cleanup::QUEUE_OPTION ] = $queue;
+external_cleanup_assert( true === Free_Library_External_Media_Cleanup::enqueue_google_drive_retirement( 'boundary-file-last00', 'boundary' ), 'The last place of the list can be taken.' );
+$full    = get_option( Free_Library_External_Media_Cleanup::QUEUE_OPTION );
+$refused = Free_Library_External_Media_Cleanup::enqueue_google_drive_retirement( 'boundary-file-toomany', 'boundary' );
+external_cleanup_assert( is_wp_error( $refused ) && 'external_media_cleanup_queue_full' === $refused->get_error_code() && 10000 === count( $full ) && get_option( Free_Library_External_Media_Cleanup::QUEUE_OPTION ) === $full, 'A full list refuses another entry and stays as it is.' );
+
 fwrite( STDOUT, 'External media cleanup regression passed (' . $GLOBALS['external_cleanup_assertions'] . " assertions).\n" );

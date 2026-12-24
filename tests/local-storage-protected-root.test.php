@@ -252,7 +252,7 @@ try {
 	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Read one finite private guard file.
 	protected_root_check( "# operator rules\n" === (string) file_get_contents( $guard ), 'custom .htaccess rules are preserved' );
 
-	// The temp sweep removes only unreferenced files older than a day.
+	// The temp sweep removes only unreferenced files older than a week.
 	$temp_dir = ABSPATH . 'uploads/free-library/temp/';
 	wp_mkdir_p( $temp_dir );
 	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Native I/O targets only the private disposable fixture tree.
@@ -261,10 +261,84 @@ try {
 	file_put_contents( $temp_dir . 'old-retained.jpg', 'x' );
 	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Native I/O targets only the private disposable fixture tree.
 	file_put_contents( $temp_dir . 'fresh.jpg', 'x' );
-	touch( $temp_dir . 'old-unreferenced.jpg', time() - 90000 );
-	touch( $temp_dir . 'old-retained.jpg', time() - 90000 );
+	touch( $temp_dir . 'fresh.jpg', time() - 6 * 86400 );
+	touch( $temp_dir . 'old-unreferenced.jpg', time() - 8 * 86400 );
+	touch( $temp_dir . 'old-retained.jpg', time() - 8 * 86400 );
 	$storage->clean_temp_dir( array( 'free-library/temp/old-retained.jpg' ) );
 	protected_root_check( ! file_exists( $temp_dir . 'old-unreferenced.jpg' ) && file_exists( $temp_dir . 'old-retained.jpg' ) && file_exists( $temp_dir . 'fresh.jpg' ), 'the temp sweep keeps referenced and fresh files' );
+
+	// The daily sweep asks the catalogue what is in use, and deletes nothing without an answer.
+	$catalogue = new class() {
+		/** @var string */
+		public $prefix = 'wp_';
+		/** @var string */
+		public $last_error = '';
+		/** @var string */
+		public $broken = '';
+		/**
+		 * @param string $text Text.
+		 * @return string As WordPress escapes it for LIKE.
+		 */
+		public function esc_like( $text ) {
+			return addcslashes( $text, '_%\\' );
+		}
+		/**
+		 * @param string $query Query.
+		 * @param mixed  ...$args Column and table, then column and pattern twice.
+		 * @return list<string> The column with its table, and the patterns.
+		 */
+		public function prepare( $query, ...$args ) {
+			return array( $args[1] . '.' . $args[0], $args[3], $args[5] );
+		}
+		/**
+		 * @param list<string> $query From prepare().
+		 * @return list<string> Texts of the column that match a pattern, as LIKE would.
+		 */
+		public function get_col( $query ) {
+			$column           = array_shift( $query );
+			$this->last_error = $column === $this->broken ? 'gone away' : '';
+			$texts            = array(
+				'wp_free_library_item_versions.source_metadata' => array( '{"staged_preview_path":"free-library\\/temp\\/staged-\\u00fc.jpg","note":"contemporary"}' ),
+				'wp_free_library_item_versions.source_value' => array( 'https://example.org/uploads/free-library/temp/by%20address.jpg?v=1#page' ),
+				'wp_free_library_items.thumbnail_path' => array( 'free-library/temp/cover.jpg' ),
+				'wp_free_library_items.extra_data'     => array( '{"cover":{"source_path":"free-library/temp/derived.jpg"}}' ),
+				'wp_free_library_authors.photo_path'   => array( 'protected-local://temp/photo.jpg' ),
+			);
+			return array_values(
+				array_filter(
+					$texts[ $column ] ?? array(),
+					static function ( $text ) use ( $query ) {
+						foreach ( $query as $pattern ) {
+							if ( false !== strpos( $text, stripslashes( trim( $pattern, '%' ) ) ) ) {
+								return true;
+							}
+						}
+						return false;
+					}
+				)
+			);
+		}
+	};
+	$kept = array( 'staged-ü.jpg', 'by address.jpg', 'cover.jpg', 'derived.jpg', 'photo.jpg' );
+	foreach ( array_merge( $kept, array( 'unused.jpg' ) ) as $name ) {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Native I/O targets only the private disposable fixture tree.
+		file_put_contents( $temp_dir . $name, 'x' );
+		touch( $temp_dir . $name, time() - 8 * 86400 );
+	}
+	$catalogue->broken = 'wp_free_library_authors.og_photo_path';
+	protected_root_check( ! $storage->sweep_temp_dir( $catalogue ) && file_exists( $temp_dir . 'unused.jpg' ), 'a failed read of the catalogue deletes nothing' );
+	$catalogue->broken = '';
+	protected_root_check( $storage->sweep_temp_dir( $catalogue ) && ! file_exists( $temp_dir . 'unused.jpg' ) && file_exists( $temp_dir . 'fresh.jpg' ), 'the daily sweep deletes what nobody chose' );
+	foreach ( $kept as $name ) {
+		protected_root_check( file_exists( $temp_dir . $name ), 'the daily sweep keeps ' . $name );
+	}
+	// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Move only the owned fixture folder.
+	rename( rtrim( $temp_dir, '/' ), $root . '/elsewhere' );
+	symlink( $root . '/elsewhere', rtrim( $temp_dir, '/' ) );
+	$storage->clean_temp_dir();
+	protected_root_check( file_exists( $root . '/elsewhere/cover.jpg' ), 'the temp sweep deletes nothing behind a link' );
+	// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Remove only the owned fixture link.
+	unlink( rtrim( $temp_dir, '/' ) );
 
 	// A document root supplied for CLI/cron is enforced.
 	$GLOBALS['protected_root_filters']['free_library_document_root'][] = static function () use ( $root ) {
