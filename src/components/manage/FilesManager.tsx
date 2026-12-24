@@ -233,7 +233,8 @@ export default function FilesManager() {
             live = false;
             window.clearInterval(timer);
         };
-    }, [client, running]);
+        // An answer on its way is older than the one an action has given meanwhile, and is dropped.
+    }, [client, running, summary]);
 
     const go = useCallback(
         (next: FilesQuery) => setParams((before) => filesParams(before, next)),

@@ -295,6 +295,24 @@ test('more files than one request may name go in several, and reasons are added 
     expect(said()).toContain('4 files stayed. Used.');
 });
 
+test('when a later request fails, what was accepted is told, and why the rest stayed', async () => {
+    const many = Array.from({ length: 250 }, (_, index) => file(index + 1));
+    mockAnswer = ({ method, path }) => {
+        if (method === 'POST')
+            return posts().length > 1
+                ? { status: 503, data: { code: 'busy', message: 'Not now.' } }
+                : { data: { accepted: 200, refused: [], summary: summary() } };
+        return { data: path.startsWith('stored-files?') ? page(many) : summary() };
+    };
+    await show('&list=unused');
+    await tick('fl-files-page');
+    await press('Delete for good…');
+    await press('Delete 250 files');
+    expect(posts()).toHaveLength(2);
+    expect(said()).toContain('50 files stayed. Not now.');
+    expect(button('Delete 250 files')).toBeUndefined();
+});
+
 test('a Drive file that the Library may not delete can be taken off the list and put back', async () => {
     const theirs = file(5, {
         place: 'google_drive',

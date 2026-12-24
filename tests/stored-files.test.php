@@ -218,7 +218,9 @@ $running                = Free_Library_Stored_Files_Look::state();
 same( $running, Free_Library_Stored_Files_Look::state(), 'A request while a look is under way changes nothing.' );
 $GLOBALS['wpdb']->locked = true;
 same( false, ( new Free_Library_Stored_Files_Look( $drive ) )->request(), 'A request says when another pass is in the way.' );
+unset( $GLOBALS['cron'][ Free_Library_Stored_Files_Look::HOOK ] );
 same( 'busy', ( new Free_Library_Stored_Files_Look( $drive ) )->pass(), 'Two passes never run together.' );
+check( isset( $GLOBALS['cron'][ Free_Library_Stored_Files_Look::HOOK ] ), 'It is taken up again.' );
 $GLOBALS['wpdb']->locked = false;
 same( 'done', ( new Free_Library_Stored_Files_Look( $drive ) )->pass(), 'The interrupted look is finished.' );
 

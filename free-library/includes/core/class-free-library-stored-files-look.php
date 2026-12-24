@@ -157,6 +157,8 @@ final class Free_Library_Stored_Files_Look {
 	 */
 	public function pass( int $seconds = self::SECONDS ): string {
 		if ( ! self::lock() ) {
+			// A deletion may hold it, which does not take this up when it ends.
+			self::schedule( time() + Free_Library_Stored_Files_Deletion::WAIT );
 			return 'busy';
 		}
 		$outcome = 'more';
