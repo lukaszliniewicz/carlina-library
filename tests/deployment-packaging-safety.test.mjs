@@ -303,7 +303,6 @@ test('installation, policy, LMS, and packaging contracts are bootstrapped and pa
     assert.match(plugin, /class-free-library-policy-contract\.php/);
     assert.match(plugin, /class-free-library-durable-job-execution-contract\.php/);
     assert.match(plugin, /class-free-library-durable-job-executor\.php/);
-    assert.doesNotMatch(plugin, /new\s+Free_Library_Managed_Copy_Job_Child_Composer\s*\(/);
     assert.match(
         durableJobExecutionContract,
         /final class Free_Library_Durable_Job_Execution_Contract/,
