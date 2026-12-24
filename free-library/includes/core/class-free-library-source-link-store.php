@@ -274,6 +274,58 @@ final class Free_Library_Source_Link_Store {
 	}
 
 	/**
+	 * Turn a link into one of a copy: the version now has the Library's own file.
+	 *
+	 * The command has exactly these keys: link_uuid, expected_revision and
+	 * actor. Joins the caller's transaction when there is one, as create() does.
+	 *
+	 * @param array<array-key,mixed> $command Raw command fields, validated by this operation.
+	 * @return array<string,mixed>
+	 */
+	public function mark_copied( array $command ): array {
+		$validated = self::validate_link_command( $command, array( 'link_uuid', 'expected_revision', 'actor' ), false, false );
+		return null === $validated ? self::failure( 'invalid_request' ) : $this->apply_transition( $validated, 'copy' );
+	}
+
+	/**
+	 * Note that the file of a link could not be copied. The link stays as it is.
+	 *
+	 * Each event has a revision of its own, so this moves the revision on.
+	 * The command has exactly these keys: link_uuid, expected_revision,
+	 * reason_code and actor.
+	 *
+	 * @param array<array-key,mixed> $command Raw command fields, validated by this operation.
+	 * @return array<string,mixed>
+	 */
+	public function copy_failed( array $command ): array {
+		$validated = self::validate_link_command( $command, array( 'link_uuid', 'expected_revision', 'reason_code', 'actor' ), false, false );
+		if ( null === $validated || ! is_string( $command['reason_code'] ) || 1 !== preg_match( '/^[a-z_]{1,64}$/D', $command['reason_code'] ) ) {
+			return self::failure( 'invalid_request' );
+		}
+		return $this->apply_transition( $validated + array( 'reason_code' => $command['reason_code'] ), 'copy_failed' );
+	}
+
+	/**
+	 * Whether the file of any of some versions was copied into the Library.
+	 *
+	 * @param array<array-key,mixed> $version_ids Item version ids.
+	 * @return bool|null Null when it cannot be read.
+	 */
+	public function any_copied( array $version_ids ): ?bool {
+		$ids    = array_values( array_filter( array_map( 'intval', $version_ids ), static fn( int $id ): bool => $id > 0 ) );
+		$tables = $this->tables();
+		if ( array() === $ids ) {
+			return false;
+		}
+		if ( null !== $this->schema_ready() || null === $tables ) {
+			return null;
+		}
+		$in   = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		$rows = $this->rows( "SELECT id FROM {$tables['links']} WHERE link_mode = 'copied' AND item_version_id IN ({$in}) LIMIT 1", $ids );
+		return null === $rows ? null : array() !== $rows;
+	}
+
+	/**
 	 * Read the link owned by one item version.
 	 *
 	 * @param array<array-key,mixed> $command Exactly item_version_id.
@@ -473,7 +525,9 @@ final class Free_Library_Source_Link_Store {
 		if ( $this->rollback_unconfirmed ) {
 			return self::failure( 'rollback_unconfirmed', 'unavailable' );
 		}
-		if ( ! $this->begin_transaction() ) {
+		$joined = Free_Library_Transaction_State::is_active( $this->wpdb );
+		// Only a copy is made inside a transaction of the caller.
+		if ( null === $joined || ( ( ! $joined || 'copy' !== $operation ) && ! $this->begin_transaction() ) ) {
 			return self::failure( 'transient_failure', 'unavailable' );
 		}
 		try {
@@ -496,6 +550,9 @@ final class Free_Library_Source_Link_Store {
 			$event = $this->event_record( $transition['event_kind'], $next, $transition['from_object_id'], $transition['to_object_id'], $transition['evidence'], $command['reason_code'] ?? null, $command['scan_id'] ?? null, $command['actor'] );
 			if ( null === $event || ! $this->insert_event( $tables, $current['id'], $event, $timestamp ) ) {
 				return $this->abort( 'transient_failure', 'unavailable' );
+			}
+			if ( $joined && 'copy' === $operation ) {
+				return self::success( $next );
 			}
 			$this->commit();
 			if ( $this->rollback_unconfirmed ) {
@@ -577,6 +634,15 @@ final class Free_Library_Source_Link_Store {
 			$next['source_object_id'] = $to;
 			$next                     = self::confirm_content( $current, $evidence, $next );
 			$kind                     = 'repointed';
+		} elseif ( 'copy' === $operation ) {
+			if ( 'in_place' !== $current['link_mode'] || 'held' === $current['link_state'] ) {
+				return array( 'state' => 'conflict', 'reason' => 'state_conflict' );
+			}
+			$next['link_mode']  = 'copied';
+			$next['link_state'] = 'current';
+			$kind               = 'copied';
+		} elseif ( 'copy_failed' === $operation ) {
+			$kind = 'copy_failed';
 		} elseif ( 'mark_missing' === $operation ) {
 			if ( ! in_array( $current['link_state'], array( 'current', 'held' ), true ) ) {
 				return array( 'state' => 'conflict', 'reason' => 'state_conflict' );
@@ -867,7 +933,7 @@ final class Free_Library_Source_Link_Store {
 		$scan       = self::nullable_positive_int( $row['scan_id'] );
 		$actor      = self::nullable_positive_int( $row['actor_id'] );
 		$reason_ok  = null === $row['reason_code'] || ( is_string( $row['reason_code'] ) && strlen( $row['reason_code'] ) <= 64 );
-		if ( null === $id || null === $revision || false === $from || false === $to || false === $scan || false === $actor || ! in_array( $row['event_kind'], array( 'created', 'repointed', 'marked_missing', 'cleared_missing', 'held', 'accepted_change' ), true ) || ! self::valid_fingerprint( $row['evidence_fingerprint'] ) || ! $reason_ok || ! self::valid_timestamp( $row['created_at'] ) ) {
+		if ( null === $id || null === $revision || false === $from || false === $to || false === $scan || false === $actor || ! in_array( $row['event_kind'], array( 'created', 'repointed', 'marked_missing', 'cleared_missing', 'held', 'accepted_change', 'copied', 'copy_failed' ), true ) || ! self::valid_fingerprint( $row['evidence_fingerprint'] ) || ! $reason_ok || ! self::valid_timestamp( $row['created_at'] ) ) {
 			return null;
 		}
 		return array(
@@ -926,9 +992,10 @@ final class Free_Library_Source_Link_Store {
 	private function update_link( array $tables, array $current, array $next ): bool {
 		$evidence = $next['accepted_evidence'];
 		return $this->write(
-			"UPDATE {$tables['links']} SET source_object_id = %d, link_state = %s, accepted_observation_revision = %d, accepted_size_bytes = NULLIF(%s, ''), accepted_etag_fingerprint = NULLIF(%s, ''), accepted_sample_fingerprint = NULLIF(%s, ''), accepted_full_hash = NULLIF(%s, ''), revision = %d, updated_by = %d, updated_at = %s WHERE id = %d AND revision = %d",
+			"UPDATE {$tables['links']} SET source_object_id = %d, link_mode = %s, link_state = %s, accepted_observation_revision = %d, accepted_size_bytes = NULLIF(%s, ''), accepted_etag_fingerprint = NULLIF(%s, ''), accepted_sample_fingerprint = NULLIF(%s, ''), accepted_full_hash = NULLIF(%s, ''), revision = %d, updated_by = %d, updated_at = %s WHERE id = %d AND revision = %d",
 			array(
 				$next['source_object_id'],
+				$next['link_mode'],
 				$next['link_state'],
 				$evidence['observation_revision'],
 				null === $evidence['size_bytes'] ? '' : (string) $evidence['size_bytes'],

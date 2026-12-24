@@ -184,6 +184,28 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 
 		register_rest_route(
 			$this->namespace,
+			'/' . $this->rest_base . '/(?P<uuid>[0-9a-f-]+)/copying',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_copying' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+				),
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'start_copying' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+				),
+				array(
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => array( $this, 'stop_copying' ),
+					'permission_callback' => array( $this, 'add_permissions_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
 			'/' . $this->rest_base . '/setup',
 			array(
 				array(
@@ -844,6 +866,53 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 	}
 
 	/**
+	 * What there is to copy of a source.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function get_copying( $request ) {
+		return $this->copying( $request, 'copying', 200 );
+	}
+
+	/**
+	 * Start copying the files of a source into the Library.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function start_copying( $request ) {
+		return $this->copying( $request, 'copy_files', 202 );
+	}
+
+	/**
+	 * Stop copying.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function stop_copying( $request ) {
+		return $this->copying( $request, 'stop_copying', 200 );
+	}
+
+	/**
+	 * Run one of the copying rules and answer with what there is to say.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @param string          $action  copying, copy_files or stop_copying.
+	 * @param int             $status  Status of a success.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function copying( $request, string $action, int $status ) {
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		$result = $this->service->{$action}( (int) get_current_user_id(), (string) $request['uuid'] );
+		return 'ok' === $result['state'] ? new WP_REST_Response( $result['copying'], $status ) : $this->refusal( $result );
+	}
+
+	/**
 	 * The choices a request sends about a file.
 	 *
 	 * @param WP_REST_Request $request Request.
@@ -992,6 +1061,10 @@ class Free_Library_REST_Sources_Controller extends WP_REST_Controller {
 			case 'removal_changed':
 				$status  = 409;
 				$message = __( 'What this source holds has changed. Look at the numbers again.', 'free-library' );
+				break;
+			case 'copy_no_space':
+				$status  = 409;
+				$message = __( 'There is not enough free space on the disk for these files. Make room, then try again.', 'free-library' );
 				break;
 			case 'being_removed':
 				$status  = 409;

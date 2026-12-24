@@ -175,7 +175,8 @@ source_service_assert($is('never_scanned') === $activity(), 'No session is never
 $scans->add($inner, 'completed', array('examined_count' => 2649, 'observed_count' => 2593, 'finding_count' => 56));
 $entry = $service->source($inner)['source'];
 source_service_assert(
-    array('source_id', 'label', 'kind', 'place', 'enabled', 'reachable', 'answer', 'service', 'lookups', 'activity', 'last_scan', 'files', 'proposals', 'links', 'import', 'every', 'next_scan') === array_keys($entry)
+    array('source_id', 'label', 'kind', 'place', 'enabled', 'reachable', 'answer', 'service', 'lookups', 'activity', 'last_scan', 'files', 'proposals', 'links', 'import', 'every', 'next_scan', 'copying') === array_keys($entry)
+    && null === $entry['copying']
     && null === $entry['import']
     && 'local_mount' === $entry['kind'] && 'ready' === $entry['answer'] && null === $entry['service'] && array('alias' => 'library', 'folder' => 'Holder/inner') === $entry['place'] && true === $entry['reachable']
     && array('scan_ref' => $scans->sessions[0]['scan_ref'], 'finished_at' => '2026-12-22T06:15:00Z', 'files' => 2593, 'problems' => 56) === $entry['last_scan'] && $is('idle') === $entry['activity'],
@@ -567,6 +568,63 @@ $finishing = new Free_Library_Source_Service(array(
 $done = $finishing->remove(7, $quick, 15);
 source_service_assert('ok' === $done['state'] && $quick === $done['source']['source_id'] && !isset($registry->sources[$quick]), 'A removal that is done at once still answers with the source: ' . json_encode($done));
 source_service_assert('not_found' === $code($finishing->remove(7, $quick)), 'Asked again when it is gone, there is no such source.');
+
+// Copying the files of a source: who may, and what an entry says of it.
+require_once dirname(__DIR__) . '/free-library/includes/services/class-free-library-source-copying.php';
+$copying = new class() {
+    public array $asked = array();
+    public array $fields = array();
+    public string $start = 'ok';
+    public function field(string $source): mixed {
+        $this->asked[] = "field {$source}";
+        return $this->fields[$source] ?? null;
+    }
+    public function overview(string $source): ?array {
+        return array('state' => 'idle');
+    }
+    public function start(string $source, int $actor): string {
+        $this->asked[] = "start {$source} {$actor}";
+        return $this->start;
+    }
+    public function stop(string $source): void {
+        $this->asked[] = "stop {$source}";
+    }
+    public function forget(string $source): void {
+        $this->asked[] = "forget {$source}";
+    }
+};
+$registry = new Source_Fake_Registry();
+$scans = new Source_Fake_Scan_Store();
+$jobs = new Source_Fake_Job_Store();
+$copies = new Free_Library_Source_Service(array(
+    'source_registry' => $registry,
+    'scan_store' => $scans,
+    'job_store' => $jobs,
+    'removal_store' => new Source_Fake_Removal_Store($registry),
+    'lookup_store' => new Source_Fake_Lookup_Store(),
+    'copying' => $copying,
+) + $ports);
+$added = $copies->add(7, 'library', 'Music', 'Music');
+$folder = $added['source_id'];
+$gone = '123e4567-e89b-42d3-a456-888888888888';
+source_service_assert('forbidden' === $code($copies->copying(6, $folder)) && 'forbidden' === $code($copies->copy_files(6, $folder)) && 'forbidden' === $code($copies->stop_copying(5, $folder)), 'Copying a source needs an administrator.');
+source_service_assert('invalid_request' === $code($copies->copy_files(7, 'x')) && 'not_found' === $code($copies->copy_files(7, $gone)), 'For a source that is there.');
+$copying->asked = array();
+source_service_assert(array('state' => 'ok', 'copying' => array('state' => 'idle')) === $copies->copy_files(7, $folder) && in_array("start {$folder} 7", $copying->asked, true), 'It is started as the person who asked.');
+$copying->start = 'no_space';
+source_service_assert('copy_no_space' === $code($copies->copy_files(7, $folder)), 'What does not fit is refused.');
+source_service_assert('ok' === $copies->stop_copying(7, $folder)['state'] && in_array("stop {$folder}", $copying->asked, true), 'And stopped.');
+$told = array('state' => 'stopped', 'files' => 3, 'reason' => null);
+$copying->fields[$folder] = $told;
+source_service_assert($told === $copies->source($folder)['source']['copying'] && $told === $copies->sources()['sources'][0]['copying'], 'Every answer that describes a source says it.');
+$copying->fields[$folder] = null;
+source_service_assert(null === $copies->sources()['sources'][0]['copying'] && array_key_exists('copying', $copies->source($folder)['source']), 'Null when there is nothing to say.');
+$copying->fields[$folder] = false;
+source_service_assert('sources_unreadable' === $code($copies->source($folder)), 'What cannot be read is not passed off as nothing.');
+$copying->fields[$folder] = null;
+$copying->asked = array();
+source_service_assert('ok' === $copies->remove(7, $folder, 15)['state'] && in_array("forget {$folder}", $copying->asked, true), 'Marking a source for removal ends its run.');
+source_service_assert(null === $copies->source($folder)['source']['copying'] && 'being_removed' === $code($copies->copy_files(7, $folder)) && 'being_removed' === $code($copies->stop_copying(7, $folder)), 'A leaving source copies nothing.');
 
 source_service_remove_tree($temp);
 fwrite(STDOUT, "PASS: source service\n");

@@ -54,11 +54,12 @@ final class Free_Library_Sources_CLI {
 	 * @param Free_Library_Source_Connections|null  $connections     Connections override.
 	 * @param object|null                           $lookup_store    Lookup store override.
 	 * @param object|null                           $removal_store   Removal store override.
+	 * @param object|null                           $copying         Copying override.
 	 */
-	public function __construct( ?Free_Library_Source_Roots_Reader $roots_reader = null, ?object $source_registry = null, ?object $scan_store = null, ?object $job_store = null, ?callable $clock = null, ?callable $sleeper = null, ?callable $wake = null, ?object $analysis_store = null, ?callable $lock = null, ?object $proposal_store = null, ?object $reconciliation_store = null, ?Free_Library_Source_Connections $connections = null, ?object $lookup_store = null, ?object $removal_store = null ) {
+	public function __construct( ?Free_Library_Source_Roots_Reader $roots_reader = null, ?object $source_registry = null, ?object $scan_store = null, ?object $job_store = null, ?callable $clock = null, ?callable $sleeper = null, ?callable $wake = null, ?object $analysis_store = null, ?callable $lock = null, ?object $proposal_store = null, ?object $reconciliation_store = null, ?Free_Library_Source_Connections $connections = null, ?object $lookup_store = null, ?object $removal_store = null, ?object $copying = null ) {
 		$this->connections = $connections ?? new Free_Library_Source_Connections();
 		$connections       = $this->connections;
-		$this->service     = new Free_Library_Source_Service( compact( 'roots_reader', 'source_registry', 'scan_store', 'job_store', 'clock', 'sleeper', 'wake', 'analysis_store', 'lock', 'proposal_store', 'reconciliation_store', 'connections', 'lookup_store', 'removal_store' ) );
+		$this->service     = new Free_Library_Source_Service( compact( 'roots_reader', 'source_registry', 'scan_store', 'job_store', 'clock', 'sleeper', 'wake', 'analysis_store', 'lock', 'proposal_store', 'reconciliation_store', 'connections', 'lookup_store', 'removal_store', 'copying' ) );
 	}
 
 	/**
@@ -642,6 +643,67 @@ final class Free_Library_Sources_CLI {
 	}
 
 	/**
+	 * Copy the files of one source into the Library, so that its items no longer
+	 * read from it. The work is done in the background; drafts nobody has edited
+	 * are left out.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <source-id>
+	 * : Source UUID.
+	 *
+	 * [--stop]
+	 * : Stop a run.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp --user=admin free-library sources copy-files 123e4567-e89b-42d3-a456-426614174000
+	 *
+	 * @subcommand copy-files
+	 *
+	 * @param array<int,string>   $args       Positional arguments.
+	 * @param array<string,mixed> $assoc_args Named arguments: stop.
+	 * @return void
+	 */
+	public function copy_files( $args, $assoc_args ): void {
+		if ( 1 !== count( $args ) || array() !== array_diff_key( $assoc_args, array( 'stop' => true ) ) ) {
+			WP_CLI::error( 'Usage: wp free-library sources copy-files <source-id> [--stop].' );
+			return;
+		}
+		$source_uuid = $args[0];
+		if ( 1 !== preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', $source_uuid ) ) {
+			WP_CLI::error( 'The source id must be a lowercase source UUID.' );
+			return;
+		}
+		if ( ! $this->require_schema() ) {
+			return;
+		}
+		$actor = $this->require_user( true );
+		if ( null === $actor ) {
+			return;
+		}
+		$stop   = isset( $assoc_args['stop'] );
+		$result = $stop ? $this->service->stop_copying( $actor, $source_uuid ) : $this->service->copy_files( $actor, $source_uuid );
+		if ( 'ok' !== $result['state'] ) {
+			$this->report( $result );
+			return;
+		}
+		$copying = $result['copying'];
+		WP_CLI::line( sprintf( 'Files still to copy: %d (%d bytes)', $copying['files'], $copying['bytes'] ) );
+		WP_CLI::line( sprintf( 'Files copied: %d', $copying['copied'] ) );
+		WP_CLI::line( sprintf( 'Files waiting for review: %d', $copying['waiting'] ) );
+		WP_CLI::line( sprintf( 'Unedited drafts left out: %d', $copying['left_out'] ) );
+		foreach ( $copying['failed'] as $failure ) {
+			WP_CLI::line( sprintf( 'Not copied: %d. %s', $failure['files'], $failure['reason'] ) );
+		}
+		if ( $stop ) {
+			WP_CLI::line( 'No run goes on.' );
+		} else {
+			WP_CLI::line( 'copying' === $copying['state'] ? 'The files are being copied in the background.' : 'There is nothing to copy.' );
+		}
+	}
+
+	/**
 	 * Print the sentence for a service error and stop the command.
 	 *
 	 * @param array<string,mixed> $result Service error.
@@ -690,6 +752,7 @@ final class Free_Library_Sources_CLI {
 			'scan_changed'               => 'The source has been scanned since. Run the command again.',
 			'removal_changed'            => 'What this source holds has changed. Run the command again.',
 			'being_removed'              => 'This source is being removed.',
+			'copy_no_space'              => 'There is not enough free space on the disk for these files.',
 		);
 		WP_CLI::error( $sentences[ $result['code'] ] ?? Free_Library_Source_Connections::explain( $result['code'] )['message'] ?? 'The command failed (' . $result['code'] . ').' );
 	}

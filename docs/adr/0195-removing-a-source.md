@@ -45,4 +45,4 @@ may read their files from it, so removing one must not empty a public catalogue 
 - The mark is a value of `readiness_state` that nothing else writes. An earlier version of the plugin shows such a source as a
   paused one.
 - Copying the files of a source into the Library before it is removed would leave no item without a file. That needs
-  storage that sources and uploads share, and is a later decision.
+  storage that sources and uploads share; ADR-0198 decides it.

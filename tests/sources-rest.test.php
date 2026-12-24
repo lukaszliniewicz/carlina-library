@@ -239,8 +239,11 @@ $cases = array(
     array('POST', '/sources/imports', true),
     array('DELETE', "/sources/{$unknown}", true),
     array('GET', "/sources/{$unknown}/removal", true),
+    array('GET', "/sources/{$unknown}/copying", true),
+    array('POST', "/sources/{$unknown}/copying", true),
+    array('DELETE', "/sources/{$unknown}/copying", true),
 );
-sources_rest_assert(19 === count($GLOBALS['routes']), 'Nineteen route templates are registered.');
+sources_rest_assert(20 === count($GLOBALS['routes']), 'Twenty route templates are registered.');
 foreach ($cases as [$method, $path, $admin_only]) {
     sources_rest_assert(401 === $call('signed_out', $method, $path)->status, "Signed out must be refused: {$method} {$path}");
     sources_rest_assert(403 === $call('reader', $method, $path)->status, "A reader must be refused: {$method} {$path}");
@@ -353,6 +356,44 @@ file_put_contents($temp_imports . '/imports/' . $upload, $bytes);
 $jobs->pending = array();
 $imported->read = 2;
 sources_rest_assert(array('state' => 'failed', 'found' => null, 'reason' => 'stalled') === $call('source_manager', 'GET', '/sources')->data['sources'][1]['activity'], 'A chosen work without its job waits for somebody.');
+foreach (array('GET', 'POST', 'DELETE') as $method) {
+    $unsupported = $call('administrator', $method, "/sources/{$source}/copying");
+    sources_rest_assert(409 === $unsupported->status && 'source_unsupported_type' === $unsupported->data['code'], "A catalogue file has nothing to copy: {$method}");
+    $missing = $call('administrator', $method, "/sources/{$unknown}/copying");
+    sources_rest_assert(404 === $missing->status && 'source_not_found' === $missing->data['code'], "No such source: {$method}");
+}
+$folders = new class() {
+    public string $start = 'ok';
+    public array $overview = array('state' => 'idle', 'files' => 2);
+    public array $asked = array();
+    public function field(string $source): ?array {
+        return null;
+    }
+    public function overview(string $source): array {
+        return $this->overview;
+    }
+    public function start(string $source, int $actor): string {
+        $this->asked[] = 'start';
+        return $this->start;
+    }
+    public function stop(string $source): void {
+        $this->asked[] = 'stop';
+    }
+    public function forget(string $source): void {}
+};
+$folder_registry = new Source_Fake_Registry();
+$folder_source = $folder_registry->create(array('source_type' => 'local_mount', 'label' => 'Shelf', 'enabled' => true, 'actor' => 1, 'configuration' => array('mount_alias' => 'library', 'folder' => 'Books'), 'credential' => null))['source']['source_id'];
+$catalogue_routes = $GLOBALS['routes'];
+(new Free_Library_REST_Sources_Controller(new Free_Library_Source_Service(array('source_registry' => $folder_registry, 'lock' => $lock, 'copying' => $folders, 'schema_verify' => static fn(): array => array('verified' => true))), null, $imports))->register_routes();
+$read = $call('administrator', 'GET', "/sources/{$folder_source}/copying");
+sources_rest_assert(200 === $read->status && $folders->overview === $read->data, 'What there is to copy is answered as it is: ' . json_encode($read));
+$started = $call('administrator', 'POST', "/sources/{$folder_source}/copying");
+sources_rest_assert(202 === $started->status && $folders->overview === $started->data && array('start') === $folders->asked, 'Starting answers 202 with the same.');
+sources_rest_assert(200 === $call('administrator', 'DELETE', "/sources/{$folder_source}/copying")->status && array('start', 'stop') === $folders->asked, 'Stopping answers 200.');
+$folders->start = 'no_space';
+$full = $call('administrator', 'POST', "/sources/{$folder_source}/copying");
+sources_rest_assert(409 === $full->status && 'source_copy_no_space' === $full->data['code'] && false !== strpos($full->data['message'], 'free space'), 'What does not fit is refused with a sentence: ' . json_encode($full));
+$GLOBALS['routes'] = $catalogue_routes;
 $numbers = $call('administrator', 'GET', "/sources/{$source}/removal");
 sources_rest_assert(200 === $numbers->status && array('waiting' => 40, 'drafts' => 0, 'published' => 12, 'others' => 3) === $numbers->data, 'What removing takes and leaves: ' . json_encode($numbers));
 sources_rest_assert(400 === $call('administrator', 'DELETE', "/sources/{$source}")->status && 400 === $call('administrator', 'DELETE', "/sources/{$source}", array('stay' => 'all'))->status, 'The number seen is needed.');

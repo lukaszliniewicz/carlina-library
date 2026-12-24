@@ -358,6 +358,16 @@ source_locator_assert(
 $state['member_access'] = false;
 $state['edit_allow']    = false;
 
+// A copy from a source is private in Drive, so only the Library can hand it out.
+item_read_policy_reset();
+$GLOBALS['source_locator_versions'] = array(
+	source_locator_version( array( 'id' => 3110, 'source_type' => 'google_drive', 'source_value' => '1SharedDriveId0123456789abcdefgh' ) ),
+	source_locator_version( array( 'id' => 3111, 'source_type' => 'google_drive', 'source_value' => '1CopiedDriveId0123456789abcdefgh', 'source_metadata' => '{"library_private":true}' ) ),
+);
+$urls = source_locator_urls( source_locator_read( 'public' ) );
+source_locator_assert( 0 === strpos( $urls[3110], 'https://drive.google.com/uc' ), 'an uploaded public Drive file keeps its Drive address: ' . $urls[3110] );
+source_locator_assert( 0 === strpos( $urls[3111], 'https://library.invalid/wp-json/free-library/v1/downloads/version/3111' ), 'a copied one is read through the Library: ' . $urls[3111] );
+
 if ( ! empty( $GLOBALS['source_locator_failures'] ) ) {
 	fwrite( STDERR, "Reader source locator contract failed:\n- " . implode( "\n- ", $GLOBALS['source_locator_failures'] ) . "\n" );
 	exit( 1 );

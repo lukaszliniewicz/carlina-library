@@ -190,6 +190,9 @@ php_tests=(
   tests/source-cover.test.php
   tests/source-covers-from-files.test.php
   tests/source-regrouping.test.php
+  tests/file-store.test.php
+  tests/source-copy.test.php
+  tests/source-copy-run.test.php
   tests/source-boundary-migration-regression.php
   tests/source-configuration-store.test.php
   tests/source-secret-boundary-regression.php

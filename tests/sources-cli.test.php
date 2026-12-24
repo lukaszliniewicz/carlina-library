@@ -746,5 +746,46 @@ $said = $remove(array('yes' => true));
 sources_cli_assert('error: The source is marked, but its removal could not be started. Run the command again.' === $said, 'remove must not promise a job that is not there: ' . $said);
 $jobStore->pending = true;
 
+// copy-files starts or stops a run and prints what there is.
+$copying = new class() {
+    public array $asked = array();
+    public string $state = 'copying';
+    public function field(string $source): ?array {
+        return null;
+    }
+    public function overview(string $source): array {
+        return array('state' => $this->state, 'files' => 3, 'bytes' => 900, 'copied' => 2, 'waiting' => 1, 'left_out' => 4, 'failed' => array(array('reason' => 'The file is no longer at its source.', 'files' => 1)));
+    }
+    public function start(string $source, int $actor): string {
+        $this->asked[] = "start {$actor}";
+        return 'ok';
+    }
+    public function stop(string $source): void {
+        $this->asked[] = 'stop';
+        $this->state = 'stopped';
+    }
+};
+foreach ($registry->sources as &$leaving) {
+    $leaving['source']['readiness'] = array();
+}
+unset($leaving);
+$copyCli = new Free_Library_Sources_CLI($roots, $registry, $scanStore, $jobStore, $clock, $sleeper, $wake, $analysisStore, $lock, $proposalStore, $lostStore, null, $switches, $removals, $copying);
+$copy = static function (array $args, array $assoc) use ($copyCli): string {
+    WP_CLI::$lines = array();
+    WP_CLI::$errors = array();
+    try {
+        $copyCli->copy_files($args, $assoc);
+    } catch (Sources_CLI_Test_Error $error) {
+        return 'error: ' . WP_CLI::$errors[0];
+    }
+    return implode("\n", WP_CLI::$lines);
+};
+sources_cli_assert("Files still to copy: 3 (900 bytes)\nFiles copied: 2\nFiles waiting for review: 1\nUnedited drafts left out: 4\nNot copied: 1. The file is no longer at its source.\nThe files are being copied in the background." === $copy(array($sourceId), array()) && array('start 7') === $copying->asked, 'copy-files starts and prints: ' . implode("\n", WP_CLI::$lines) . implode(WP_CLI::$errors));
+sources_cli_assert(str_ends_with($copy(array($sourceId), array('stop' => true)), 'No run goes on.') && array('start 7', 'stop') === $copying->asked, 'copy-files --stop stops.');
+sources_cli_assert(0 === strpos($copy(array('x'), array()), 'error: The source id') && 0 === strpos($copy(array($sourceId), array('force' => true)), 'error: Usage'), 'copy-files refuses what it does not understand.');
+$GLOBALS['sources_cli_user_id'] = 0;
+sources_cli_assert(false !== strpos($copy(array($sourceId), array()), '--user'), 'copy-files needs a user.');
+$GLOBALS['sources_cli_user_id'] = 7;
+
 sources_cli_remove_tree($temp);
 fwrite(STDOUT, "PASS: sources WP-CLI contract\n");

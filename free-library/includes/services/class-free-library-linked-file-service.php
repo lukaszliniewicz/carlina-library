@@ -424,7 +424,7 @@ final class Free_Library_Linked_File_Service {
 	 * @param array<string,mixed> $link        Link record.
 	 * @param string              $fingerprint Current fingerprint.
 	 */
-	private static function content_key( array $link, string $fingerprint ): string {
+	public static function content_key( array $link, string $fingerprint ): string {
 		return hash( 'sha256', $link['link_uuid'] . "\n" . $link['revision'] . "\n" . $fingerprint );
 	}
 

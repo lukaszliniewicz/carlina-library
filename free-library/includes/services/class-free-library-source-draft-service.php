@@ -626,6 +626,15 @@ final class Free_Library_Source_Draft_Service {
 		$added   = array_map( 'intval', $progress['version_ids'] ?? array() );
 		$may     = true === call_user_func( $this->ports['may_edit'], $work['actor'], $item_id );
 
+		// A file that was copied into the Library may be the only one left: its draft is as good as edited.
+		$copied = $this->ports['links']->any_copied( isset( $progress['target_item_id'] ) ? array_merge( $added, array_map( 'intval', array_column( $progress['taken'] ?? array(), 'id' ) ) ) : $present );
+		if ( null === $copied ) {
+			return self::retry( 'read_failed' );
+		}
+		if ( $copied ) {
+			return $this->leave( $work['id'], 'touched' );
+		}
+
 		if ( isset( $progress['target_item_id'] ) ) {
 			$mine = array_values( array_intersect( $added, $present ) );
 			// A version that was taken over is given back only while it still reads what this work gave it.

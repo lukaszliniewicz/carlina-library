@@ -25,6 +25,8 @@ class Free_Library_REST_Source_Links_Controller extends WP_REST_Controller {
 
 	/** Most links accepted in one request. */
 	const MAX_ACCEPT = 200;
+	/** Longest a request works on a copy. */
+	const COPY_SECONDS = 15;
 	/** Links in a page of the list, unless asked otherwise. */
 	const PER_PAGE = 50;
 
@@ -51,7 +53,7 @@ class Free_Library_REST_Source_Links_Controller extends WP_REST_Controller {
 	/**
 	 * Initialize the configured namespace.
 	 *
-	 * @param array<string,mixed> $ports Keys: service, store, link_store (objects); may_edit (callable).
+	 * @param array<string,mixed> $ports Keys: service, store, link_store, copy_store, copier (objects); may_edit, read_item (callables).
 	 */
 	public function __construct( array $ports = array() ) {
 		$this->namespace = Free_Library_REST_API::instance()->get_namespace();
@@ -88,6 +90,18 @@ class Free_Library_REST_Source_Links_Controller extends WP_REST_Controller {
 			)
 		);
 
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/copy',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'copy' ),
+					'permission_callback' => array( $this, 'copy_permissions_check' ),
+				),
+			)
+		);
+
 		// Refusals too must stay out of every cache, and they pass no callback.
 		add_filter( 'rest_post_dispatch', array( $this, 'keep_private' ), 10, 3 );
 	}
@@ -107,6 +121,130 @@ class Free_Library_REST_Source_Links_Controller extends WP_REST_Controller {
 			$response->header( 'Cache-Control', 'private, no-store' );
 		}
 		return $response;
+	}
+
+	/**
+	 * Whoever may edit the item and its files may copy one of them.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return true|WP_Error
+	 */
+	public function copy_permissions_check( $request ) {
+		if ( ! is_user_logged_in() ) {
+			return new WP_Error( 'rest_not_logged_in', __( 'Authentication is required.', 'free-library' ), array( 'status' => 401 ) );
+		}
+		$item_id = $this->item_of( self::number( $request->get_param( 'version_id' ) ) );
+		if ( $item_id instanceof WP_Error ) {
+			return $item_id;
+		}
+		$writable = function_exists( 'free_library_assert_item_library_writable' ) ? free_library_assert_item_library_writable( $item_id ) : true;
+		if ( is_wp_error( $writable ) ) {
+			return $writable;
+		}
+		if ( ! function_exists( 'free_library_user_can_edit_item' ) || ! free_library_user_can_edit_item( $item_id, array(), (int) get_current_user_id() ) ) {
+			return new WP_Error( 'rest_forbidden', __( 'You do not have permission to edit this item.', 'free-library' ), array( 'status' => 403 ) );
+		}
+		return true;
+	}
+
+	/**
+	 * Copy one file of a source into the Library, for at most 15 seconds. The
+	 * screen asks again while the answer is `copying`.
+	 *
+	 * @param WP_REST_Request $request Current request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function copy( $request ) {
+		$not_ready = $this->not_ready();
+		if ( null !== $not_ready ) {
+			return $not_ready;
+		}
+		$version_id = self::number( $request->get_param( 'version_id' ) );
+		$item_id    = $this->item_of( $version_id );
+		if ( $item_id instanceof WP_Error ) {
+			return $item_id;
+		}
+		$this->ports['link_store'] ??= Free_Library_Source_Composition::link_store();
+		$link                        = $this->ports['link_store']->read_by_version( array( 'item_version_id' => $version_id ) );
+		if ( 'ok' === $link['state'] && 'copied' !== $link['link']['link_mode'] ) {
+			$place = $this->ports['link_store']->read_location( array( 'link_uuid' => $link['link']['link_uuid'] ) );
+			if ( 'ok' !== $place['state'] ) {
+				return $this->refusal( $place );
+			}
+			if ( $this->service()->any_removing( array( $place['source_uuid'] ) ) ) {
+				return $this->refusal( array( 'reason_code' => 'being_removed' ) );
+			}
+		}
+		if ( ! isset( $this->ports['copier'] ) ) {
+			require_once dirname( __DIR__ ) . '/services/class-free-library-copy-into-library.php';
+			$this->ports['copier'] = new Free_Library_Copy_Into_Library();
+		}
+		$outcome = $this->ports['copier']->copy( $version_id, (int) get_current_user_id(), microtime( true ) + self::COPY_SECONDS );
+		if ( 'unlinked' === $outcome['state'] ) {
+			return $this->refusal( array( 'reason_code' => 'not_linked' ) );
+		}
+		$state   = 'busy' === $outcome['state'] ? 'copying' : $outcome['state'];
+		$version = null;
+		$item    = $this->item_for_edit( $item_id );
+		if ( is_wp_error( $item ) ) {
+			return $item;
+		}
+		if ( 'copied' === $state ) {
+			foreach ( (array) ( $item['versions'] ?? array() ) as $row ) {
+				$row = (array) $row;
+				if ( $version_id === (int) ( $row['id'] ?? 0 ) ) {
+					$version = $row;
+					break;
+				}
+			}
+		}
+		return new WP_REST_Response(
+			array(
+				'state'            => $state,
+				'reason'           => null === $outcome['reason'] ? null : Free_Library_Copy_Into_Library::sentence( $outcome['reason'] ),
+				'content_revision' => (int) ( $item['content_revision'] ?? 0 ),
+				'version'          => $version,
+			),
+			200
+		);
+	}
+
+	/**
+	 * The item a version belongs to.
+	 *
+	 * @param int $version_id Version.
+	 * @return int|WP_Error
+	 */
+	private function item_of( int $version_id ) {
+		if ( $version_id < 1 ) {
+			return $this->refusal( array( 'reason_code' => 'invalid_request' ) );
+		}
+		$this->ports['copy_store'] ??= Free_Library_Source_Composition::copy_store();
+		$version                     = $this->ports['copy_store']->version( $version_id );
+		if ( null === $version ) {
+			return $this->refusal( array( 'reason_code' => 'transient_failure' ) );
+		}
+		if ( false === $version || (int) $version->item_id < 1 ) {
+			return $this->refusal( array( 'reason_code' => 'not_found' ) );
+		}
+		return (int) $version->item_id;
+	}
+
+	/**
+	 * An item as `GET /items/{id}?context=edit` gives it.
+	 *
+	 * @param int $item_id Item.
+	 * @return array<string,mixed>|WP_Error
+	 */
+	private function item_for_edit( int $item_id ) {
+		if ( ! isset( $this->ports['read_item'] ) ) {
+			if ( ! class_exists( 'Free_Library_Item_Read_Service', false ) ) {
+				require_once dirname( __DIR__ ) . '/services/class-free-library-item-read-service.php';
+			}
+			$this->ports['read_item'] = array( new Free_Library_Item_Read_Service(), 'get_item_for_edit' );
+		}
+		$item = call_user_func( $this->ports['read_item'], $item_id );
+		return is_wp_error( $item ) ? $item : (array) $item;
 	}
 
 	/**
@@ -388,6 +526,12 @@ class Free_Library_REST_Source_Links_Controller extends WP_REST_Controller {
 		if ( 'invalid_request' === $code ) {
 			$status  = 400;
 			$message = __( 'The request is incomplete or a value in it is not valid. Check what you typed.', 'free-library' );
+		} elseif ( 'not_found' === $code ) {
+			$status  = 404;
+			$message = __( 'This file is no longer part of an item.', 'free-library' );
+		} elseif ( 'not_linked' === $code ) {
+			$status  = 409;
+			$message = __( 'This file is not read from a source.', 'free-library' );
 		} elseif ( 'being_removed' === $code ) {
 			$status  = 409;
 			$message = __( 'This source is being removed.', 'free-library' );
