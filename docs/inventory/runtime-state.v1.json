@@ -12700,11 +12700,11 @@
             "source_import_review_entries"
           ],
           "physical_entry_table": "free_library_source_import_entries",
-          "posture": "explicit_maintenance_schema_with_transport_free_journal",
+          "posture": "explicit_maintenance_schema_with_no_writer",
           "identity": "reusable_intent_fingerprint_unique_server_snapshot_fingerprint",
           "lifecycle": "immutable_reviewed_revision_one",
           "runtime_instantiation": "none",
-          "writer": "protected_import_review_journal_only",
+          "writer": "none",
           "catalogue_writes": false,
           "transport_writers": []
         },
@@ -12720,7 +12720,7 @@
           "storage_pin": "configured_alias_kind_and_server_derived_identity_fingerprint_only",
           "known_relations": "nullable_managed_blob_and_unique_binding_uuid",
           "runtime_instantiation": "none",
-          "writer": "protected_import_application_journal_only",
+          "writer": "none",
           "catalogue_writes": false,
           "transport_writers": []
         },
@@ -12872,7 +12872,7 @@
         "runtime_instantiation": "none",
         "transport_writers": []
       },
-      "connector_and_worker_access": "local_mount_and_local_private_primitives_plus_fixed_packaged_child_composition_only_no_registered_runtime_worker",
+      "connector_and_worker_access": "local_mount_primitives_only_no_registered_runtime_worker",
       "legacy_authorities": [
         "item_versions",
         "local_storage",
