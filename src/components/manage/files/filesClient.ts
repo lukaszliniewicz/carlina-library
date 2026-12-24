@@ -1,4 +1,5 @@
 /** The routes for the Files tab: the numbers, one page of a list, a new look, and deleting. */
+import { errorSentence } from '../sources/sourceWords';
 import { createSend, isRecord, type SessionSettings } from '../sources/sourcesTransport';
 
 export type Place = 'server_public' | 'server_private' | 'google_drive' | 'media_library';
@@ -180,18 +181,27 @@ export function createFilesClient(settings: SessionSettings) {
         remove: async (ids: number[]): Promise<DeletionAnswer> => {
             const refused: Kept = [];
             let accepted = 0;
+            let summary: FilesSummary | null = null;
+            const refuse = (reason: string, files: number) => {
+                const same = refused.find((each) => each.reason === reason);
+                if (same) same.files += files;
+                else refused.push({ reason, files });
+            };
             for (let start = 0; ; start += AT_ONCE) {
-                const answer = await send('POST', 'stored-files/delete', isDeletionAnswer, {
-                    ids: ids.slice(start, start + AT_ONCE),
-                });
-                accepted += answer.accepted;
-                for (const each of answer.refused) {
-                    const same = refused.find(({ reason }) => reason === each.reason);
-                    if (same) same.files += each.files;
-                    else refused.push({ ...each });
+                try {
+                    const answer = await send('POST', 'stored-files/delete', isDeletionAnswer, {
+                        ids: ids.slice(start, start + AT_ONCE),
+                    });
+                    accepted += answer.accepted;
+                    for (const { reason, files } of answer.refused) refuse(reason, files);
+                    summary = answer.summary;
+                    if (start + AT_ONCE < ids.length) continue;
+                } catch (reason) {
+                    if (!summary) throw reason;
+                    // The files before these are being deleted, so that is told, and why the rest is not.
+                    refuse(errorSentence(reason), ids.length - start);
                 }
-                if (start + AT_ONCE >= ids.length)
-                    return { accepted, refused, summary: answer.summary };
+                return { accepted, refused, summary };
             }
         },
         /** Take a file in Google Drive off the list of unused files, or put it back. */

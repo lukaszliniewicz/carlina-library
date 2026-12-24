@@ -141,7 +141,7 @@ final class Free_Library_Stored_Files_CLI {
 			foreach ( $places as $place => $files ) {
 				$where[] = "{$files} on {$place}";
 			}
-			WP_CLI::confirm( sprintf( 'Delete %d files (%d bytes) for good: %s?', count( $chosen['rows'] ), array_sum( array_column( $chosen['rows'], 'size_bytes' ) ), implode( '; ', $where ) ), $assoc_args );
+			WP_CLI::confirm( sprintf( 'Delete %s (%d bytes) for good: %s?', 1 === count( $chosen['rows'] ) ? '1 file' : count( $chosen['rows'] ) . ' files', array_sum( array_column( $chosen['rows'], 'size_bytes' ) ), implode( '; ', $where ) ), $assoc_args );
 			$answer = $service->delete( array_keys( $chosen['rows'] ), get_current_user_id() );
 		} catch ( RuntimeException $error ) {
 			WP_CLI::error( $error->getMessage() );
@@ -281,7 +281,7 @@ final class Free_Library_Stored_Files_CLI {
 			WP_CLI::error( $error->getMessage() );
 			return;
 		}
-		WP_CLI::success( "{$changed} files changed." );
+		WP_CLI::success( 1 === $changed ? '1 file changed.' : "{$changed} files changed." );
 	}
 
 	/**
