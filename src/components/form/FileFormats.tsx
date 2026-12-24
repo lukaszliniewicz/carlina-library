@@ -82,6 +82,8 @@ const FileFormats = ({
     const draft = useDraftRows(formats, onChange);
     const offer = useFileReaderOffer(readerOffer);
     const { copyingId, canCopy, copy } = useCopyIntoLibrary(readerOffer);
+    /** One change to a saved file at a time: each goes by the item revision it began with. */
+    const changing = offer.pendingId !== null || copyingId !== null;
     const [coverPreview, setCoverPreview] = useState<CoverPreview | null>(null);
     const activePreview = useRef<CoverPreview | null>(null);
 
@@ -251,7 +253,7 @@ const FileFormats = ({
                                 <button
                                     type="button"
                                     className="text-sm font-medium fl-text-link hover:fl-text-link-hover disabled:opacity-50"
-                                    disabled={offer.pendingId !== null}
+                                    disabled={changing}
                                     onClick={() => void offer.run(format, 'withdraw')}
                                 >
                                     {__(
@@ -290,7 +292,7 @@ const FileFormats = ({
                                 <button
                                     type="button"
                                     className="mt-1 text-xs font-bold fl-text-link underline disabled:opacity-50"
-                                    disabled={offer.pendingId !== null}
+                                    disabled={changing}
                                     onClick={() => void offer.run(format, 'reinstate')}
                                 >
                                     {__(
@@ -574,7 +576,7 @@ const FileFormats = ({
                                     <button
                                         type="button"
                                         className={`${secondaryButtonClass} mt-3`}
-                                        disabled={copyingId !== null}
+                                        disabled={changing}
                                         onClick={() => void copy(format)}
                                     >
                                         {__('Copy into the Library', 'free-library')}

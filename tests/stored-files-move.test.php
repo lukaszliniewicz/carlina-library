@@ -553,6 +553,14 @@ $mover( $drive )->request( array( $file ), 'bucket', 1 );
 $mover( $drive )->pass();
 same( array( $old ), json_decode( $version_row( 1 )['source_metadata'] )->former_fingerprints->was ?? null, 'Noted on an empty list too.' );
 
+list( $drive, $pdo ) = $world( array( 'visibility' => 'private' ) );
+$file                = $place( $drive, 'bucket' );
+$pdo->exec( "UPDATE wp_free_library_item_versions SET source_metadata = '[]'" );
+$GLOBALS['encrypt'] = true;
+$mover( $drive )->request( array( $file ), 'google_drive', 1 );
+$mover( $drive )->pass();
+same( array( 'google_drive', true ), array( $version_row( 1 )['source_type'], json_decode( $version_row( 1 )['source_metadata'] )->library_private ?? null ), 'And a private file in Drive has its mark.' );
+
 // The sites of a network clear up only their own files.
 list( $drive ) = $world();
 $file          = $place( $drive, 'google_drive' );
