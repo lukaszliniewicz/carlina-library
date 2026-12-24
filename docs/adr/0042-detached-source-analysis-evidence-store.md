@@ -1,6 +1,6 @@
 # ADR-0042: Record immutable source-analysis evidence through a detached store
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0196
 - **Date:** 2026-08-26
 - **Plan:** P3-04d.2
 - **Supplements:** ADR-0034, ADR-0035, ADR-0036, ADR-0040, ADR-0041

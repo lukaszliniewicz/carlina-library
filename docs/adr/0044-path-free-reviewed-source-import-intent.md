@@ -1,6 +1,6 @@
 # ADR-0044: Bind reviewed source-import intent without granting write authority
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0196
 - **Date:** 2026-08-26
 - **Plan:** P3-05a
 - **Depends on:** ADR-0025, ADR-0027, ADR-0028, ADR-0030, ADR-0041,

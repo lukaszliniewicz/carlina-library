@@ -1,6 +1,6 @@
 # ADR-0043: Analyze one completed local observation through a bounded detached reader
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0196
 - **Date:** 2026-08-26
 - **Plan:** P3-04d.3
 - **Depends on:** ADR-0031, ADR-0033, ADR-0034, ADR-0036, ADR-0041,

@@ -1,6 +1,6 @@
 # ADR-0025: Establish passive source, blob, delivery, and durable-job contracts
 
-**Status:** Accepted\
+**Status:** Superseded in part by ADR-0196\
 **Date:** 2026-08-25\
 **Target:** Phase 3 P3-01\
 **Complements:** ADR-0007 and ADR-0012

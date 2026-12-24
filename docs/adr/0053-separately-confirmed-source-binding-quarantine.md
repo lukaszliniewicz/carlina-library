@@ -1,6 +1,6 @@
 # ADR-0053: Quarantine one exact reviewed source binding through current policy and confirmation
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0196
 - **Date:** 2026-08-31
 - **Plan:** P3-06d
 - **Depends on:** ADR-0027, ADR-0031, ADR-0032, ADR-0048, ADR-0050, ADR-0051, ADR-0052

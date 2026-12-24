@@ -1,6 +1,6 @@
 # ADR-0027: Protect source configuration, secrets, and catalogue-asset bindings
 
-**Status:** Accepted\
+**Status:** Superseded in part by ADR-0196\
 **Date:** 2026-08-25\
 **Target:** Phase 3 P3-01c\
 **Builds on:** ADR-0005, ADR-0007, ADR-0012, ADR-0025, and ADR-0026

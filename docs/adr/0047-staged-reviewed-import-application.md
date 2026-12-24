@@ -1,6 +1,6 @@
 # ADR-0047: Apply reviewed imports through a durable staged operation
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0196
 - **Date:** 2026-08-27
 - **Plan:** P3-05c
 - **Depends on:** ADR-0025, ADR-0027, ADR-0032, ADR-0043, ADR-0044,
