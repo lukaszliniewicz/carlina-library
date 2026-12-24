@@ -170,10 +170,6 @@ final class Free_Library_Linked_File_Service {
 		if ( 'not_found' === ( $read['reason_code'] ?? null ) ) {
 			return array( 'state' => 'missing' );
 		}
-		// No link: the source of the file was removed. A link that cannot be read says nothing of the file.
-		if ( 'not_found' === ( $read['reason_code'] ?? null ) ) {
-			return array( 'state' => 'missing' );
-		}
 		if ( 'ok' !== ( $read['state'] ?? null ) || (int) ( $version->id ?? 0 ) !== (int) $read['link']['item_version_id'] ) {
 			return $unavailable;
 		}
