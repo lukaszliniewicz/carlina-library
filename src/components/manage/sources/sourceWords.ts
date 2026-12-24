@@ -49,6 +49,8 @@ export const isBusy = (source: Source): boolean =>
     ['importing', 'creating', 'taking_back', 'removing'].includes(source.activity.state) ||
     (source.enabled && ['scanning', 'analysing', 'grouping'].includes(source.activity.state));
 
+export const isCopying = ({ copying }: Source): boolean => copying?.state === 'copying';
+
 /** Whether a source is being removed, or was and stopped on the way. Nothing else can be done with it. */
 export const isLeaving = ({ activity }: Source): boolean =>
     activity.state === 'removing' || activity.reason === 'removal_stopped';
@@ -408,6 +410,36 @@ export const withoutSourceSentence = (items: number): string =>
         : '';
 
 /** Many files are missing at once. That is a disk or a folder more often than a decision. */
+/** How far the files are on their way into the Library, or an empty text. */
+export function copyingSentence({ copying }: Source): string {
+    if (!copying) return '';
+    const { state, files, reason } = copying;
+    if (state === 'copying')
+        return files
+            ? sprintf(
+                  /* translators: %s: number of files. */
+                  _n(
+                      'Copying files into the Library, %s to go.',
+                      'Copying files into the Library, %s to go.',
+                      files,
+                      'free-library',
+                  ),
+                  count(files),
+              )
+            : __('Copying files into the Library…', 'free-library');
+    const left = sprintf(
+        /* translators: %s: number of files. */
+        _n(
+            '%s file was not copied into the Library.',
+            '%s files were not copied into the Library.',
+            files,
+            'free-library',
+        ),
+        count(files),
+    );
+    return reason ? `${left} ${reason}` : left;
+}
+
 export const unseenSentence = (unseen: number): string =>
     sprintf(
         /* translators: %s: number of files. */

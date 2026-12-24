@@ -73,6 +73,7 @@ const source = (changes: Partial<Source> = {}): Source => ({
         folders_waiting: 0,
     },
     links: { gone: 0, changed: 0, unseen: 0 },
+    copying: null,
     lookups: false,
     every: 'off',
     next_scan: null,

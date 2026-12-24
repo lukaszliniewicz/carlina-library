@@ -6,6 +6,7 @@ import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../.
 import SelectField from '../../ui/SelectField';
 import type { Every, Source, SourceAction } from './sourcesClient';
 import {
+    copyingSentence,
     count,
     foundSentence,
     isBusy,
@@ -39,6 +40,8 @@ export function SourceRow({
     onReconnect,
     onLookUp,
     onSchedule,
+    onCopy,
+    onStopCopying,
     onRemove,
 }: {
     source: Source;
@@ -51,11 +54,15 @@ export function SourceRow({
     onReconnect: ((source: Source) => void) | undefined;
     onLookUp: (source: Source, enabled: boolean) => void;
     onSchedule: (source: Source, every: Every) => void;
-    /** Set for those who may add sources. */
+    /** These are set for those who may add sources. */
+    onCopy: ((source: Source) => void) | undefined;
+    onStopCopying: ((source: Source) => void) | undefined;
     onRemove: ((source: Source) => void) | undefined;
 }) {
     const found = foundSentence(source);
     const lost = linksSentence(source);
+    const copying = copyingSentence(source);
+    const underway = source.copying?.state === 'copying';
     const unseen = isBusy(source) || !source.reachable ? 0 : source.links.unseen;
     const reconnect =
         ['refused', 'locked'].includes(source.answer ?? '') && serverOf(source)
@@ -102,6 +109,7 @@ export function SourceRow({
                 <div role="status" className="mt-3 text-sm fl-text-text">
                     <p className="m-0">{stateSentence(source)}</p>
                     {found && <p className="m-0 mt-1">{found}</p>}
+                    {copying && <p className="m-0 mt-1">{copying}</p>}
                 </div>
                 <Notice text={unseen > 0 ? unseenSentence(unseen) : ''}>
                     {source.enabled && (
@@ -228,6 +236,29 @@ export function SourceRow({
                     </>
                 ) : (
                     button('resume', __('Resume', 'free-library'), secondaryButtonClass)
+                )}
+                {underway && onStopCopying && (
+                    <button
+                        type="button"
+                        className={quietButtonClass}
+                        aria-label={named(__('Stop copying', 'free-library'))}
+                        disabled={working}
+                        onClick={() => onStopCopying(source)}
+                    >
+                        {__('Stop copying', 'free-library')}
+                    </button>
+                )}
+                {/* Before anything was added there is nothing to copy. */}
+                {!underway && onCopy && source.proposals.applied > 0 && (
+                    <button
+                        type="button"
+                        className={quietButtonClass}
+                        aria-label={named(__('Copy the files', 'free-library'))}
+                        disabled={working}
+                        onClick={() => onCopy(source)}
+                    >
+                        {__('Copy the files', 'free-library')}
+                    </button>
                 )}
                 {onRemove && (
                     <button

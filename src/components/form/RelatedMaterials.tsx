@@ -429,7 +429,7 @@ const RelatedMaterials = ({
                                                       'free-library',
                                                   )
                                                 : __(
-                                                      'Read from a folder on the server',
+                                                      'The Library reads this file from a source.',
                                                       'free-library',
                                                   )}
                                         </p>

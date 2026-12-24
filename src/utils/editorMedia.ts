@@ -61,6 +61,25 @@ export const markEditorReaderWithdrawal = (
             : version,
     );
 
+/** Put a file that was copied into the Library in the place of the one read from its source. */
+export const adoptEditorCopy = (
+    versions: readonly FileFormat[],
+    copied: FileFormat,
+): FileFormat[] =>
+    versions.map((version) =>
+        Number(version.id) === copied.id
+            ? inheritDraftRow(version, {
+                  // What somebody has typed into the row and not saved yet stays.
+                  ...version,
+                  source_type: copied.source_type,
+                  source_value: copied.source_value,
+                  is_encrypted: copied.is_encrypted ?? false,
+                  provider_managed: copied.provider_managed ?? true,
+                  source_metadata: copied.source_metadata,
+              })
+            : version,
+    );
+
 export const selectEditorTextTracks = (
     versions: readonly FileFormat[],
     role: EditorTextRole,
