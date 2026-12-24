@@ -18,7 +18,7 @@ msgstr ""
 msgid "%1$s requires WordPress %3$s or later. This site runs WordPress %2$s, so %1$s is inactive until WordPress is updated."
 msgstr ""
 
-#: free-library/free-library.php:645
+#: free-library/free-library.php:646
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:335
@@ -29,23 +29,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:738
+#: free-library/free-library.php:739
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:739
+#: free-library/free-library.php:740
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:751
+#: free-library/free-library.php:752
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:771
+#: free-library/free-library.php:772
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:787
+#: free-library/free-library.php:788
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -4205,61 +4205,61 @@ msgstr ""
 msgid "The EPUB package container is missing."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:149
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:150
 msgid "The provider cleanup entry cannot be acknowledged as a committed replacement."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:346
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:347
 msgid "The provider cleanup mode is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:367
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:368
 msgid "The provider object already has a different cleanup intent; no media reference was changed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:370
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:371
 msgid "The deferred provider cleanup queue is full; no media reference was changed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:413
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:424
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:440
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:515
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:613
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:631
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:634
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:414
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:425
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:441
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:516
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:614
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:632
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:635
 msgid "Provider references could not be verified; cleanup was deferred."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:736
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:737
 msgid "The deferred provider cleanup queue could not be read."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:749
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:776
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:788
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:750
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:777
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:789
 msgid "The deferred provider cleanup queue is malformed and was not changed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:791
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:792
 msgid "The deferred provider cleanup queue contains duplicate asset identities and was not changed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:824
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:825
 msgid "The deferred provider cleanup queue could not be saved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:827
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:828
 msgid "The deferred provider cleanup queue could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:845
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:850
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:854
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:846
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:851
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:855
 msgid "The provider cleanup reference is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-external-media-cleanup.php:904
+#: free-library/includes/services/class-free-library-external-media-cleanup.php:905
 msgid "The deferred provider cleanup queue is busy. Please retry."
 msgstr ""
 
@@ -4966,7 +4966,7 @@ msgid "This file has changed since it was added and is waiting for review."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-linked-file-service.php:130
-msgid "This file is no longer in the folder it was added from."
+msgid "The Library can no longer reach this file."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-linked-file-service.php:140
@@ -5136,8 +5136,8 @@ msgid "The storage path is empty."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-local-storage.php:521
-#: free-library/includes/services/class-free-library-local-storage.php:1091
-#: free-library/includes/services/class-free-library-local-storage.php:1129
+#: free-library/includes/services/class-free-library-local-storage.php:1130
+#: free-library/includes/services/class-free-library-local-storage.php:1168
 msgid "The storage path is outside the configured root."
 msgstr ""
 
@@ -5145,52 +5145,52 @@ msgstr ""
 msgid "The storage path contains an invalid segment."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:670
-#: free-library/includes/services/class-free-library-local-storage.php:688
+#: free-library/includes/services/class-free-library-local-storage.php:709
+#: free-library/includes/services/class-free-library-local-storage.php:727
 msgid "File is missing."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:699
+#: free-library/includes/services/class-free-library-local-storage.php:738
 msgid "File type not allowed for security reasons."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:717
-#: free-library/includes/services/class-free-library-local-storage.php:728
-#: free-library/includes/services/class-free-library-local-storage.php:939
+#: free-library/includes/services/class-free-library-local-storage.php:756
+#: free-library/includes/services/class-free-library-local-storage.php:767
+#: free-library/includes/services/class-free-library-local-storage.php:978
 msgid "The destination is outside the configured storage root."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:722
+#: free-library/includes/services/class-free-library-local-storage.php:761
 msgid "Could not create directory"
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:822
-#: free-library/includes/services/class-free-library-local-storage.php:952
-#: free-library/includes/services/class-free-library-local-storage.php:966
+#: free-library/includes/services/class-free-library-local-storage.php:861
+#: free-library/includes/services/class-free-library-local-storage.php:991
+#: free-library/includes/services/class-free-library-local-storage.php:1005
 msgid "Could not save file to local storage"
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:835
+#: free-library/includes/services/class-free-library-local-storage.php:874
 msgid "The uploaded copy could not be removed safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1010
+#: free-library/includes/services/class-free-library-local-storage.php:1049
 msgid "The local storage reference is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1018
+#: free-library/includes/services/class-free-library-local-storage.php:1057
 msgid "The local storage reference could not be resolved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1025
+#: free-library/includes/services/class-free-library-local-storage.php:1064
 msgid "The existing local storage target could not be resolved safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1028
+#: free-library/includes/services/class-free-library-local-storage.php:1067
 msgid "The local storage target is not a file."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1031
+#: free-library/includes/services/class-free-library-local-storage.php:1070
 msgid "The local file could not be deleted."
 msgstr ""
 
@@ -7145,7 +7145,7 @@ msgstr ""
 #: src/components/ItemView.tsx:209
 #: src/components/manage/AuthorManager.tsx:244
 #: src/components/manage/sources/ChooseFolder.tsx:241
-#: src/components/manage/sources/LinkedFiles.tsx:244
+#: src/components/manage/sources/LinkedFiles.tsx:252
 #: src/components/manage/sources/RemoveSource.tsx:292
 #: src/components/manage/sources/ReviewList.tsx:414
 #: src/components/manage/SourcesManager.tsx:262
@@ -13404,19 +13404,23 @@ msgstr ""
 msgid "Accept all changed files"
 msgstr ""
 
-#: src/components/manage/sources/LinkedFiles.tsx:248
-msgid "Loading files…"
+#: src/components/manage/sources/LinkedFiles.tsx:230
+msgid "Readers can no longer open these files. Add another file to an item, or remove the old one. If you add the same folder as a source again, the review offers its files for these items."
 msgstr ""
 
 #: src/components/manage/sources/LinkedFiles.tsx:256
+msgid "Loading files…"
+msgstr ""
+
+#: src/components/manage/sources/LinkedFiles.tsx:264
 msgid "Back to the first page"
 msgstr ""
 
-#: src/components/manage/sources/LinkedFiles.tsx:259
+#: src/components/manage/sources/LinkedFiles.tsx:267
 msgid "No item is without its file."
 msgstr ""
 
-#: src/components/manage/sources/LinkedFiles.tsx:261
+#: src/components/manage/sources/LinkedFiles.tsx:269
 msgid "No file is gone or changed."
 msgstr ""
 
@@ -14301,90 +14305,86 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/components/manage/sources/sourceWords.ts:409
-msgid "Readers can no longer open it. Add another file to the item, or remove this one. If you add the same folder as a source again, the review offers its file for this item."
-msgstr ""
-
-#: src/components/manage/sources/sourceWords.ts:414
 msgid "The file is gone. Put it back and scan again, or remove the file from the item."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:419
+#: src/components/manage/sources/sourceWords.ts:414
 msgid "The file has changed and cannot be opened. If it was still being copied, scan again once the copy is complete."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:424
+#: src/components/manage/sources/sourceWords.ts:419
 msgid "The file has changed and is of another kind now. Check that it is still the same book before you accept it."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:429
+#: src/components/manage/sources/sourceWords.ts:424
 msgid "The file has changed and names another ISBN or DOI than the item. Check that it is still the same book before you accept it."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:433
+#: src/components/manage/sources/sourceWords.ts:428
 msgid "The file has changed since it was added. Nobody can read it here until the new one is accepted."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:442
+#: src/components/manage/sources/sourceWords.ts:437
 msgid "Belongs to Nextcloud, which has to be asked for its files."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:443
+#: src/components/manage/sources/sourceWords.ts:438
 msgid "Already part of another source."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/sourceWords.ts:447
+#: src/components/manage/sources/sourceWords.ts:442
 #, js-format
 msgid "Already added as %s."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/sourceWords.ts:453
+#: src/components/manage/sources/sourceWords.ts:448
 #, js-format
 msgid "Contains %s, which is a source already."
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/sourceWords.ts:458
+#: src/components/manage/sources/sourceWords.ts:453
 #, js-format
 msgid "Already read as part of %s."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:466
+#: src/components/manage/sources/sourceWords.ts:461
 msgid "CARLINA_LIBRARY_SOURCE_ROOTS has to be a list of folders."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:468
+#: src/components/manage/sources/sourceWords.ts:463
 msgid "its name may hold only small letters, digits, hyphens and underscores"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:472
+#: src/components/manage/sources/sourceWords.ts:467
 msgid "its path is not a full path"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:473
+#: src/components/manage/sources/sourceWords.ts:468
 msgid "it does not exist or cannot be opened"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:474
+#: src/components/manage/sources/sourceWords.ts:469
 msgid "it belongs to Nextcloud"
 msgstr ""
 
 #. translators: 1: name of a folder in wp-config.php, 2: the reason.
-#: src/components/manage/sources/sourceWords.ts:478
+#: src/components/manage/sources/sourceWords.ts:473
 #, js-format
 msgid "%1$s is left out: %2$s."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:480
+#: src/components/manage/sources/sourceWords.ts:475
 msgid "it overlaps another folder or a folder of the site"
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:487
+#: src/components/manage/sources/sourceWords.ts:482
 msgid "The site did not answer. Check the connection and try again."
 msgstr ""
 
-#: src/components/manage/sources/sourceWords.ts:488
+#: src/components/manage/sources/sourceWords.ts:483
 msgid "Something went wrong. Try again."
 msgstr ""
 

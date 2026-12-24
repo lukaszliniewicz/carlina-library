@@ -18114,10 +18114,6 @@ msgstr ""
 msgid "This source is not set up in a way that allows this. Reload the page; if it stays, add the folder again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-linked-file-service.php:128
-msgid "This file is no longer in the folder it was added from."
-msgstr ""
-
 #: free-library/includes/services/class-free-library-media-service.php:615
 msgid "A file that is read from a source cannot be copied to another item."
 msgstr ""
@@ -19833,10 +19829,6 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#: src/components/manage/sources/sourceWords.ts:409
-msgid "Readers can no longer open it. Add another file to the item, or remove this one. If you add the same folder as a source again, the review offers its file for this item."
-msgstr ""
-
 #. translators: %s: name of a source.
 #: src/components/manage/SourcesManager.tsx:149
 #, js-format
@@ -19845,4 +19837,12 @@ msgstr ""
 
 #: src/components/manage/SourcesManager.tsx:489
 msgid "See these items"
+msgstr ""
+
+#: free-library/includes/services/class-free-library-linked-file-service.php:130
+msgid "The Library can no longer reach this file."
+msgstr ""
+
+#: src/components/manage/sources/LinkedFiles.tsx:230
+msgid "Readers can no longer open these files. Add another file to an item, or remove the old one. If you add the same folder as a source again, the review offers its files for these items."
 msgstr ""
