@@ -165,8 +165,7 @@ final class Free_Library_Source_Removal_Job_Handler implements Free_Library_Dura
 			if ( array() === $source ) {
 				return $this->complete_result();
 			}
-			// The drafts of an import lose nothing without it.
-			$works = 'catalogue_file' === $source['type'] ? array() : $this->store->next_drafts( $source['id'], $seen, $limit );
+			$works = $this->store->next_drafts( $source['id'], 'catalogue_file' === $source['type'], $seen, $limit );
 			if ( null === $works ) {
 				return $this->retry_result( 'read_failed' );
 			}

@@ -114,10 +114,12 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
     }, [load, reviewing]);
 
     // The link back goes with the review: the reader finds themselves at the source they came from.
-    const reviewedId = reviewed?.source_id;
+    const reviewedId = place?.source === REMOVED ? REMOVED : reviewed?.source_id;
+    const removedLink = useRef<HTMLAnchorElement>(null);
     const cameFrom = useRef<string | undefined>(undefined);
     useEffect(() => {
-        if (!reviewedId && cameFrom.current)
+        if (!reviewedId && cameFrom.current === REMOVED) removedLink.current?.focus();
+        else if (!reviewedId && cameFrom.current)
             list.current?.querySelector<HTMLElement>(`#fl-source-${cameFrom.current}`)?.focus();
         cameFrom.current = reviewedId;
     }, [reviewedId]);
@@ -492,6 +494,7 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
             )}
             <Notice text={withoutSourceSentence(answer.without_source)}>
                 <Link
+                    ref={removedLink}
                     to={addressOf({ source: REMOVED, filter: 'files', q: '', page: 1 })}
                     className={secondaryButtonClass}
                 >

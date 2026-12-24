@@ -30,7 +30,7 @@ may read their files from it, so removing one must not empty a public catalogue 
    told to withdraw its app password themselves.
 5. **Untouched drafts are taken back by the rules of ADR-0182**, one by one, so that there is one definition of a draft that
    nobody has edited. One that cannot be deleted after several tries stays, among the items without a source.
-   Files that were being taken back from an item already are taken back first.
+   What was being taken back already, a file added to an item or a draft of an imported list, is taken back first.
 6. **A version whose link is gone is a file that is gone.** The version keeps its row, its type and the number of its link,
    and there is no new state to keep in step. These items have a list of their own beside the sources.
 7. **Adding the folder again offers its files for the items that stayed.** A file that is attached to such an item takes over the

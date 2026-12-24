@@ -51,7 +51,7 @@ final class Free_Library_Source_Removal_Store {
 			return null;
 		}
 		$items = $import
-			? $this->rows( "SELECT DISTINCT i.id, i.status, i.visibility FROM {$tables['reservations']} r INNER JOIN {$tables['proposals']} p ON p.id = r.proposal_id INNER JOIN {$tables['items']} i ON i.id = r.item_id WHERE p.source_id = %d AND r.reservation_state IN ( 'applied', 'withdrawing' )", array( (int) $id ) )
+			? $this->rows( "SELECT DISTINCT i.id, i.status, i.visibility FROM {$tables['reservations']} r INNER JOIN {$tables['proposals']} p ON p.id = r.proposal_id INNER JOIN {$tables['items']} i ON i.id = r.item_id WHERE p.source_id = %d AND r.reservation_state = 'applied'", array( (int) $id ) )
 			: $this->rows( "SELECT DISTINCT i.id, i.status, i.visibility FROM {$tables['links']} l INNER JOIN {$tables['versions']} v ON v.id = l.item_version_id INNER JOIN {$tables['items']} i ON i.id = v.item_id WHERE l.source_id = %d", array( (int) $id ) );
 		if ( null === $items ) {
 			return null;
@@ -145,19 +145,23 @@ final class Free_Library_Source_Removal_Store {
 	/**
 	 * Works of a source that are still to be looked at: the drafts it made, and whatever is being taken back already.
 	 *
+	 * What is being taken back from an item goes first: its file would make a draft it was added to look edited.
+	 *
 	 * @param int   $source_id Source.
+	 * @param bool  $import    Whether the source is an imported catalogue file, whose drafts stay unless they are being taken back.
 	 * @param int[] $seen      Reservations this run has dealt with.
 	 * @param int   $limit     Most rows.
 	 * @return list<int>|null Reservations, or null when they cannot be read.
 	 */
-	public function next_drafts( int $source_id, array $seen, int $limit ): ?array {
+	public function next_drafts( int $source_id, bool $import, array $seen, int $limit ): ?array {
 		$tables = $this->tables();
 		if ( null === $tables ) {
 			return null;
 		}
 		$without = $seen ? ' AND r.id NOT IN ( ' . implode( ', ', array_fill( 0, count( $seen ), '%d' ) ) . ' )' : '';
+		$drafts  = $import ? '' : " OR ( r.reservation_state = 'applied' AND INSTR( r.progress, '\"target_item_id\"' ) = 0 )";
 		$rows    = $this->rows(
-			"SELECT r.id FROM {$tables['reservations']} r INNER JOIN {$tables['proposals']} p ON p.id = r.proposal_id WHERE p.source_id = %d AND ( r.reservation_state = 'withdrawing' OR ( r.reservation_state = 'applied' AND INSTR( r.progress, '\"target_item_id\"' ) = 0 ) ){$without} ORDER BY r.id ASC LIMIT %d",
+			"SELECT r.id FROM {$tables['reservations']} r INNER JOIN {$tables['proposals']} p ON p.id = r.proposal_id WHERE p.source_id = %d AND ( r.reservation_state = 'withdrawing'{$drafts} ){$without} ORDER BY INSTR( r.progress, '\"target_item_id\"' ) = 0, r.id ASC LIMIT %d",
 			array_merge( array( $source_id ), array_values( $seen ), array( $limit ) )
 		);
 		return null === $rows ? null : array_map( 'intval', array_column( $rows, 'id' ) );

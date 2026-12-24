@@ -1217,6 +1217,28 @@ $removal->store->mark( REMOVED_SOURCE, DRAFT_ACTOR );
 $removal->job();
 proposal_store_same( array( 1, 1, 0, 1 ), array( count( $world->media->deleted ), $removal->rows( 'items' ), $removal->rows( 'source_apply_reservations' ), $removal->rows( 'item_versions' ) ), 'what was being taken back is gone, and the rest is left to the item' );
 
+// An unedited draft that another file is being taken back from goes too, though it was made first.
+$removal = new Removal_World( array( 'Draft', 'Extra' ) );
+$world   = $removal->world;
+$removal->add( 'Draft' );
+$world->run( $world->accept( 'Extra', 'attach', $removal->item['Draft'] ) );
+$world->take_back( 'Extra' );
+$removal->store->mark( REMOVED_SOURCE, DRAFT_ACTOR );
+$removal->job();
+proposal_store_same( array( 0, 0, array( REMOVED_SOURCE ) ), array( $removal->rows( 'items' ), $removal->rows( 'item_versions' ), $removal->removed ), 'the extra file goes first, and then the draft is unedited' );
+
+// An imported list leaves its drafts, but one that was being taken back still goes.
+$removal = new Removal_World( array( 'Leaving', 'Staying' ) );
+$world   = $removal->world;
+$removal->add( 'Leaving' );
+$removal->add( 'Staying' );
+$world->db->exec( "UPDATE wp_free_library_catalogue_sources SET source_type = 'catalogue_file' WHERE id = 1" );
+$world->take_back( 'Leaving' );
+proposal_store_same( 1, $removal->store->counts( REMOVED_SOURCE, true )['others'], 'only the other one is counted as staying' );
+$removal->store->mark( REMOVED_SOURCE, DRAFT_ACTOR );
+$removal->job();
+proposal_store_same( array( $removal->item['Staying'] ), array_map( 'intval', $world->column( 'SELECT id FROM wp_free_library_items' ) ), 'what was asked for before is done' );
+
 // A draft that stays busy is given up, and stays; a database that is down stops nothing for good.
 $removal = new Removal_World( array( 'Busy' ) );
 $removal->add( 'Busy' );

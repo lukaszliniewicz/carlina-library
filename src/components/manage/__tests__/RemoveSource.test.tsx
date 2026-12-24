@@ -372,7 +372,7 @@ test('items that lost their files lead to a list of their own', async () => {
     mockAnswer = ({ path }) => ({
         data: path.startsWith('source-links')
             ? { total: 0, rows: [], counts: { gone: 0, changed: 0 } }
-            : list([]),
+            : list([], { without_source: 12 }),
     });
     await act(async () => link!.click());
     await settle();
@@ -381,4 +381,10 @@ test('items that lost their files lead to a list of their own', async () => {
     );
     expect(host.querySelector('h2')?.textContent).toBe('Items whose source was removed');
     expect(host.textContent).toContain('No item is without its file.');
+    const back = [...host.querySelectorAll('a')].find(
+        ({ textContent }) => textContent === 'All sources',
+    );
+    await act(async () => back!.click());
+    await settle();
+    expect(host.ownerDocument.activeElement?.textContent).toBe('See these items');
 });
