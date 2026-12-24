@@ -231,16 +231,6 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-reconciliation-job-handler.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-apply-store.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-apply-job-handler.php';
-require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-managed-blob-cleanup-request-contract.php';
-require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-locked-journal-database.php';
-require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-managed-blob-cleanup-request-journal.php';
-require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-retention-review-contract.php';
-require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-retention-local-stat-contract.php';
-require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-retention-quarantine-contract.php';
-require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-retention-journal-contract.php';
-require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-retention-journal.php';
-require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-retention-local-stat-composer.php';
-require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-retention-quarantine-composer.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-migration.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-migration-storage.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-router.php';

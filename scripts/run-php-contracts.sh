@@ -227,15 +227,6 @@ php_tests=(
   tests/source-secret-boundary-regression.php
   tests/source-secret-native-primitive-regression.php
   tests/source-registry.test.php
-  tests/source-retention-review-contract.test.php
-  tests/source-retention-local-stat-contract.test.php
-  tests/source-retention-quarantine-contract.test.php
-  tests/source-retention-journal-contract.test.php
-  tests/source-retention-journal.test.php
-  tests/source-retention-local-stat-composer.test.php
-  tests/source-retention-quarantine-composer.test.php
-  tests/managed-blob-cleanup-request-contract.test.php
-  tests/managed-blob-cleanup-request-journal.test.php
   tests/setup-state-contract.test.php
   tests/public-presentation-contract.test.php
   tests/catalogue-site-text.test.php
@@ -413,7 +404,6 @@ php_tests=(
   tests/google-authorization-shared-contract.test.php
   tests/database-schema-parity-contract.test.php
   tests/item-file-service-decomposition-contract.test.php
-  tests/locked-journal-database-contract.test.php
   tests/uploads-controller-decomposition-contract.test.php
   tests/input-helpers.test.php
   tests/db-result.test.php

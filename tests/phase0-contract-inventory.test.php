@@ -5186,8 +5186,6 @@ phase0_contract_inventory_assert(
 			'free-library/includes/core/class-free-library-source-scan-spool-store.php',
 			'free-library/includes/core/class-free-library-source-import-review-journal.php',
 			'free-library/includes/core/class-free-library-source-import-application-journal.php',
-			'free-library/includes/core/class-free-library-source-retention-journal.php',
-			'free-library/includes/core/class-free-library-locked-journal-database.php',
 		),
 	) === $shared_transaction_observer,
 	'Shared transaction observation must retain its finite evidence contract without transaction completion authority.'
@@ -7014,116 +7012,6 @@ phase0_contract_inventory_assert(
 				'catalogue_writes'             => false,
 				'transport_writers'            => array(),
 			),
-			'source_retention_review'                  => array(
-				'schema_version'        => 1,
-				'source_schema_version' => 9,
-				'contract'              => array(
-					'path'         => 'free-library/includes/core/class-free-library-source-retention-review-contract.php',
-					'anchor'       => 'Free_Library_Source_Retention_Review_Contract',
-					'fact_kinds'   => array( 'source_disabled', 'source_registration_absent', 'stale_generation', 'connector_unavailable', 'object_not_found', 'observation_conflict', 'scan_omission_review_only' ),
-					'dispositions' => array( 'retain', 'acknowledge_unavailable', 'quarantine_binding' ),
-					'fingerprints' => 'separate_domain_separated_evidence_and_review_intent',
-				),
-				'posture'               => 'pure_require_only_path_free_transport_free_retain_by_default_review_declaration',
-				'subject'               => 'exact_opaque_source_object_binding_reference_with_generation_and_observation_revision',
-				'object_not_found'      => 'authoritative_absence_evidence_only_never_deletion_permission',
-				'scan_omission'         => 'review_only_never_absence_or_deletion_authority',
-				'runtime_instantiation' => 'none',
-				'persistence'           => false,
-				'policy_authority'      => false,
-				'confirmation'          => false,
-				'execution'             => false,
-				'transport_writers'     => array(),
-			),
-			'source_retention_journal'                 => array(
-				'schema_version'                    => 1,
-				'source_schema_version'             => 10,
-				'operational_source_schema_version' => 14,
-				'contract'                          => array(
-					'path'           => 'free-library/includes/core/class-free-library-source-retention-journal-contract.php',
-					'anchor'         => 'Free_Library_Source_Retention_Journal_Contract',
-					'request'        => 'exact_binding_reference_only_caller_cannot_select_fact',
-					'review_request' => 'exact_pure_review_intent_with_server_derived_fingerprint_and_positive_bound_actor',
-					'result'         => 'distinct_redacted_fact_and_review_envelopes_without_database_ids_authority_or_action_material',
-				),
-				'local_stat_contract'               => array(
-					'path'      => 'free-library/includes/core/class-free-library-source-retention-local-stat-contract.php',
-					'anchor'    => 'Free_Library_Source_Retention_Local_Stat_Contract',
-					'authority' => 'trusted_in_process_locator_bearing_domain_separated_exact_snapshot',
-					'receipt'   => 'domain_separated_path_free_not_found_unavailable_or_observed',
-				),
-				'quarantine_contract'               => array(
-					'path'             => 'free-library/includes/core/class-free-library-source-retention-quarantine-contract.php',
-					'anchor'           => 'Free_Library_Source_Retention_Quarantine_Contract',
-					'command'          => 'exact_opening_binding_review_actor_and_opaque_confirmation_reference',
-					'authorities'      => array( 'canonical_policy_service.source_binding_quarantine', 'source_retention_confirmation_authority.source_binding_quarantine' ),
-					'provider_receipt' => 'action_bound_domain_separated_path_free_not_found_unavailable_or_observed',
-					'result'           => 'redacted_case_binding_review_policy_and_confirmation_fingerprints_only',
-				),
-				'journal'                           => array(
-					'path'                    => 'free-library/includes/core/class-free-library-source-retention-journal.php',
-					'anchor'                  => 'Free_Library_Source_Retention_Journal',
-					'write_gate'              => 'original_driver_idle_and_committed_postimage_qualification_under_failed_or_throwing_commit_and_rollback_before_runtime_registration',
-					'operations'              => array( 'record_database_fact', 'load_local_stat_authority', 'finalize_local_stat_fact', 'append_review_intent', 'load_quarantine_authority', 'finalize_quarantine' ),
-					'database_classification' => array( 'source_registration_absent', 'source_disabled', 'stale_generation', 'connector_unavailable', 'observation_conflict' ),
-					'provider_classification' => array( 'object_not_found', 'connector_unavailable', 'observation_conflict' ),
-					'transaction'             => 'binding_scoped_zero_timeout_lock_and_own_idle_session_transaction_with_exact_atomic_binding_case_quarantine_cas_and_readback',
-					'review_authority'        => 'exact_open_case_and_immutable_evidence_authenticated_against_the_current_active_binding_object_generation_and_observation_snapshot_without_fact_reclassification',
-					'review_replay'           => 'immutable_intent_fingerprint_collision_requires_exact_case_evidence_binding_actor_disposition_and_created_at_readback',
-					'quarantine_authority'    => 'current_reviewed_fact_then_explicit_principal_policy_then_separate_action_confirmation',
-					'quarantine_replay'       => 'exact_durable_quarantined_binding_case_pair_without_provider_policy_or_confirmation_reinvocation',
-					'persistence'             => array( 'source_retention_cases', 'source_retention_evidence', 'source_retention_reviews' ),
-				),
-				'local_stat_composer'               => array(
-					'path'                 => 'free-library/includes/core/class-free-library-source-retention-local-stat-composer.php',
-					'anchor'               => 'Free_Library_Source_Retention_Local_Stat_Composer',
-					'provider_io'          => 'exactly_one_registry_resolved_stat_outside_sql',
-					'source_bytes'         => 'zero_open_or_read',
-					'runtime_construction' => false,
-				),
-				'quarantine_composer'               => array(
-					'path'                 => 'free-library/includes/core/class-free-library-source-retention-quarantine-composer.php',
-					'anchor'               => 'Free_Library_Source_Retention_Quarantine_Composer',
-					'provider_io'          => 'exactly_one_action_bound_registry_resolved_stat_outside_sql_when_database_precedence_has_no_fact',
-					'source_bytes'         => 'zero_open_or_read',
-					'runtime_construction' => false,
-				),
-				'posture'                           => 'require_only_fact_and_review_history_plus_separately_authorized_reversible_exact_binding_quarantine',
-				'runtime_instantiation'             => 'none',
-				'review_writes'                     => true,
-				'policy_authority'                  => 'optional_injected_explicit_principal_action_dependency',
-				'confirmation'                      => 'optional_injected_separate_action_bound_dependency',
-				'execution'                         => 'active_to_quarantined_binding_revision_plus_one_and_open_case_revision_one_to_quarantined_revision_two_only',
-				'transport_writers'                 => array(),
-			),
-			'managed_blob_cleanup_request'             => array(
-				'schema_version'        => 1,
-				'source_schema_version' => 14,
-				'contract'              => array(
-					'path'         => 'free-library/includes/core/class-free-library-managed-blob-cleanup-request-contract.php',
-					'anchor'       => 'Free_Library_Managed_Blob_Cleanup_Request_Contract',
-					'intent'       => 'exact_blob_uuid_revision_and_positive_actor_only',
-					'fingerprints' => array( 'request_intent', 'blob_snapshot', 'reference_audit', 'durable_request' ),
-				),
-				'journal'               => array(
-					'path'             => 'free-library/includes/core/class-free-library-managed-blob-cleanup-request-journal.php',
-					'anchor'           => 'Free_Library_Managed_Blob_Cleanup_Request_Journal',
-					'write_gate'       => 'original_driver_idle_and_committed_postimage_qualification_under_failed_or_throwing_commit_and_rollback_before_runtime_registration',
-					'operations'       => array( 'request_cleanup', 'request' ),
-					'transaction'      => 'blob_scoped_zero_timeout_lock_and_owned_idle_session_transaction',
-					'eligible_blob'    => 'exact_local_private_available_or_quarantined_revision_two',
-					'reference_guards' => array( 'catalogue_asset_bindings.managed_blob_uuid', 'source_import_applications.managed_blob_uuid', 'any_reserved_blob_cleanup_job_row' ),
-					'replay'           => 'exact_immutable_requested_revision_one_without_current_blob_or_reference_reaudit',
-					'persistence'      => 'managed_blob_cleanup_requests_only',
-				),
-				'posture'               => 'require_only_transport_free_non_executing_cleanup_request',
-				'runtime_instantiation' => 'none',
-				'provider_io'           => false,
-				'blob_transition'       => false,
-				'job_enqueue'           => false,
-				'physical_cleanup'      => false,
-				'transport_writers'     => array(),
-			),
 			'protected_import_application_journal'     => array(
 				'schema_version'            => 1,
 				'source_schema_version'     => 9,
@@ -7565,13 +7453,6 @@ $source_registry_bootstrap_files = array(
 	'class-free-library-source-import-application-journal-contract.php',
 	'class-free-library-source-import-application-execution-contract.php',
 	'class-free-library-source-import-application-journal.php',
-	'class-free-library-source-retention-review-contract.php',
-	'class-free-library-source-retention-local-stat-contract.php',
-	'class-free-library-source-retention-quarantine-contract.php',
-	'class-free-library-source-retention-journal-contract.php',
-	'class-free-library-source-retention-journal.php',
-	'class-free-library-source-retention-local-stat-composer.php',
-	'class-free-library-source-retention-quarantine-composer.php',
 	'interface-free-library-source-analysis-content-key-provider.php',
 	'interface-free-library-source-configuration-handler.php',
 	'class-free-library-source-configuration-handler-registry.php',
@@ -7732,15 +7613,6 @@ phase0_contract_inventory_assert_order(
 		'class-free-library-source-reconciliation-job-handler.php',
 		'class-free-library-source-apply-store.php',
 		'class-free-library-source-apply-job-handler.php',
-		'class-free-library-managed-blob-cleanup-request-contract.php',
-		'class-free-library-managed-blob-cleanup-request-journal.php',
-		'class-free-library-source-retention-review-contract.php',
-		'class-free-library-source-retention-local-stat-contract.php',
-		'class-free-library-source-retention-quarantine-contract.php',
-		'class-free-library-source-retention-journal-contract.php',
-		'class-free-library-source-retention-journal.php',
-		'class-free-library-source-retention-local-stat-composer.php',
-		'class-free-library-source-retention-quarantine-composer.php',
 	),
 	'Protected source-registry bootstrap'
 );
@@ -7777,45 +7649,9 @@ foreach ( array( '<?php add_action( "init", "handler" );', '<?php $sql = "INSERT
 phase0_contract_inventory_assert( 0 === preg_match( $local_mount_declaration_pattern, $local_mount_declaration_code ) && false === strpos( $local_mount_source, 'Free_Library_Policy_Service' ) && false === strpos( $local_mount_source, 'Free_Library_Local_Storage' ) && false === strpos( $local_mount_enumeration_source, 'Free_Library_Policy_Service' ) && false === strpos( $local_mount_ready_spool_enumerator_source, 'Free_Library_Policy_Service' ), 'Local-mount declarations must not register runtime, write state directly, evaluate policy, or reuse managed local storage.' );
 $local_private_blob_store_source              = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-local-private-blob-store.php' );
 $local_private_delivery_source                = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-local-private-delivery-service.php' );
-$source_retention_review_contract_source      = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-retention-review-contract.php' );
-$source_retention_local_stat_contract_source  = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-retention-local-stat-contract.php' );
-$source_retention_quarantine_contract_source  = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-retention-quarantine-contract.php' );
-$source_retention_journal_contract_source     = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-retention-journal-contract.php' );
-$source_retention_journal_source              = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-retention-journal.php' );
-$source_retention_local_stat_composer_source  = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-retention-local-stat-composer.php' );
-$source_retention_quarantine_composer_source  = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-source-retention-quarantine-composer.php' );
-$managed_blob_cleanup_request_contract_source = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-managed-blob-cleanup-request-contract.php' );
-$managed_blob_cleanup_request_journal_source  = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-managed-blob-cleanup-request-journal.php' );
-$locked_journal_database_source             = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-locked-journal-database.php' );
 phase0_contract_inventory_assert( false !== strpos( $local_private_blob_store_source, 'implements Free_Library_Blob_Store' ) && false !== strpos( $local_private_blob_store_source, "'pending'" ) && false !== strpos( $local_private_blob_store_source, "'available'" ), 'Local-private blob storage must retain its passive interface and observable lifecycle.' );
 phase0_contract_inventory_assert( false !== strpos( $local_private_delivery_source, 'implements Free_Library_Delivery_Service' ) && false !== strpos( $local_private_delivery_source, 'canonical_policy_service.item_access' ) && false !== strpos( $local_private_delivery_source, "'application_stream'" ), 'Local-private delivery must retain resolver-bound canonical application streaming.' );
 phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_)\b/is', $local_private_blob_store_source . "\n" . $local_private_delivery_source ) && false === strpos( $local_private_blob_store_source, 'Free_Library_Local_Storage' ) && false === strpos( $local_private_delivery_source, 'Free_Library_Policy_Service' ), 'Local-private declarations must not register runtime, call providers, reuse legacy storage, or evaluate policy.' );
-phase0_contract_inventory_assert( false !== strpos( $source_retention_review_contract_source, 'class Free_Library_Source_Retention_Review_Contract' ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_retention_review_contract_source ), phase0_contract_inventory_evidence_source( 'const SOURCE_SCHEMA_VERSION = 9' ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_retention_review_contract_source ), phase0_contract_inventory_evidence_source( "const EVIDENCE_DOMAIN       = 'free-library/source-retention-evidence/v1'" ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_retention_review_contract_source ), phase0_contract_inventory_evidence_source( "const REVIEW_INTENT_DOMAIN  = 'free-library/source-retention-review-intent/v1'" ) ) && false !== strpos( $source_retention_review_contract_source, "array( 'retain', 'acknowledge_unavailable', 'quarantine_binding' )" ), 'Source retention review must retain its pure schema-v1, source-schema-v9, separately fingerprinted evidence/review, and finite non-destructive disposition boundary.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM|wp_insert_post|wp_update_post|wp_delete_post)\b/is', $source_retention_review_contract_source ) && false === strpos( $source_retention_review_contract_source, 'Free_Library_Policy_Service' ) && false === strpos( $source_retention_review_contract_source, 'request_delete(' ), 'Source retention review must remain require-only and detached from transports, I/O, persistence, policy, cleanup, and runtime execution.' );
-phase0_contract_inventory_assert( false !== strpos( $source_retention_journal_contract_source, 'class Free_Library_Source_Retention_Journal_Contract' ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_retention_journal_contract_source ), phase0_contract_inventory_evidence_source( 'const SOURCE_SCHEMA_VERSION = 10' ) ) && 1 === preg_match( "~\\bconst\\s+CASE_DOMAIN\\s*=\\s*'free-library/source-retention-case/v1';~", $source_retention_journal_contract_source ) && false !== strpos( $source_retention_journal_contract_source, "array( 'schema_version', 'binding_ref' )" ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_retention_journal_contract_source ), phase0_contract_inventory_evidence_source( "const PROVIDER_FACT_KINDS = array( 'object_not_found' )" ) ) && false !== strpos( $source_retention_journal_contract_source, "'review_write'     => true" ) && false !== strpos( $source_retention_journal_contract_source, 'function valid_review_result' ), 'Source retention journal contract must retain its exact v10 binding-only fact request, domain-separated opaque case, additive provider-fact vocabulary, and distinct immutable-review result.' );
-phase0_contract_inventory_assert( false !== strpos( $source_retention_local_stat_contract_source, 'class Free_Library_Source_Retention_Local_Stat_Contract' ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_retention_local_stat_contract_source ), phase0_contract_inventory_evidence_source( "const AUTHORITY_DOMAIN = 'free-library/source-retention-local-stat-authority/v1'" ) ) && false !== strpos( phase0_contract_inventory_evidence_source( $source_retention_local_stat_contract_source ), phase0_contract_inventory_evidence_source( "const RECEIPT_DOMAIN   = 'free-library/source-retention-local-stat-receipt/v1'" ) ) && false !== strpos( $source_retention_local_stat_contract_source, 'function source_object_ref_from_authority' ), 'Local-stat retention contract must retain exact independently fingerprinted locator authority, path-free receipt, and source-reference derivation.' );
-phase0_contract_inventory_assert(
-	false !== strpos( $source_retention_quarantine_contract_source, 'class Free_Library_Source_Retention_Quarantine_Contract' )
-	&& 1 === preg_match( "/\\bconst\\s+OPERATION\\s*=\\s*'catalogue\\.source-binding\\.quarantine';/", $source_retention_quarantine_contract_source )
-	&& 1 === preg_match( "/\\bconst\\s+ACTION\\s*=\\s*'quarantine_binding';/", $source_retention_quarantine_contract_source )
-	&& 1 === preg_match( "/\\bconst\\s+POLICY_AUTHORITY\\s*=\\s*'canonical_policy_service\\.source_binding_quarantine';/", $source_retention_quarantine_contract_source )
-	&& 1 === preg_match( "/\\bconst\\s+CONFIRMATION_AUTHORITY\\s*=\\s*'source_retention_confirmation_authority\\.source_binding_quarantine';/", $source_retention_quarantine_contract_source )
-	&& false !== strpos( $source_retention_quarantine_contract_source, 'function source_object_ref_from_authority' ),
-	'Source retention quarantine contract must retain one exact reviewed action, explicit policy and confirmation authorities, action-bound local-stat proof, and path-free receipt.'
-);
-phase0_contract_inventory_assert( false !== strpos( $source_retention_journal_source, 'class Free_Library_Source_Retention_Journal' ) && false !== strpos( $source_retention_journal_source, 'function record_database_fact' ) && false !== strpos( $source_retention_journal_source, 'function load_local_stat_authority' ) && false !== strpos( $source_retention_journal_source, 'function finalize_local_stat_fact' ) && false !== strpos( $source_retention_journal_source, 'function append_review_intent' ) && false !== strpos( $source_retention_journal_source, 'function load_quarantine_authority' ) && false !== strpos( $source_retention_journal_source, 'function finalize_quarantine' ) && false !== strpos( $source_retention_journal_source, "state='quarantined'" ) && false !== strpos( $source_retention_journal_source, "lifecycle_state='quarantined',revision=2" ) && 2 === substr_count( $source_retention_journal_source, 'UPDATE {$tables' ) && false !== strpos( $source_retention_journal_source, 'GET_LOCK' ) && false !== strpos( $source_retention_journal_source, 'FOR UPDATE' ) && false !== strpos( $source_retention_journal_source, 'source_retention_cases' ) && false !== strpos( $source_retention_journal_source, 'source_retention_evidence' ) && false !== strpos( $source_retention_journal_source, 'source_retention_reviews' ), 'Source retention journal must retain its locked fact/review history and exact two-row active-binding/open-case quarantine transition.' );
-phase0_contract_inventory_assert( false !== strpos( $source_retention_local_stat_composer_source, 'class Free_Library_Source_Retention_Local_Stat_Composer' ) && false !== strpos( $source_retention_local_stat_composer_source, 'function record' ) && false !== strpos( $source_retention_local_stat_composer_source, 'load_local_stat_authority' ) && false !== strpos( $source_retention_local_stat_composer_source, '->resolve(' ) && false !== strpos( $source_retention_local_stat_composer_source, '->stat(' ) && false !== strpos( $source_retention_local_stat_composer_source, 'finalize_local_stat_fact' ), 'Local-stat retention composer must retain its detached journal/registry/one-stat/finalization chain.' );
-phase0_contract_inventory_assert_order( $source_retention_local_stat_composer_source, array( 'load_local_stat_authority', '->resolve(', '->stat(', 'finalize_local_stat_fact' ), 'Local-stat retention authority/registry/stat/finalization order' );
-phase0_contract_inventory_assert( false !== strpos( $source_retention_quarantine_composer_source, 'class Free_Library_Source_Retention_Quarantine_Composer' ) && false !== strpos( $source_retention_quarantine_composer_source, 'function quarantine' ) && false !== strpos( $source_retention_quarantine_composer_source, 'load_quarantine_authority' ) && false !== strpos( $source_retention_quarantine_composer_source, '->resolve(' ) && false !== strpos( $source_retention_quarantine_composer_source, '->stat(' ) && false !== strpos( $source_retention_quarantine_composer_source, 'finalize_quarantine' ), 'Quarantine composer must retain its detached journal/registry/action-bound one-stat/finalization chain.' );
-phase0_contract_inventory_assert_order( $source_retention_quarantine_composer_source, array( 'load_quarantine_authority', '->resolve(', '->stat(', 'finalize_quarantine' ), 'Quarantine authority/registry/stat/finalization order' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|UPDATE\s+.+\s+SET|DELETE\s+FROM|wp_insert_post|wp_update_post|wp_delete_post)\b/is', $source_retention_local_stat_contract_source . "\n" . $source_retention_journal_contract_source . "\n" . $source_retention_local_stat_composer_source ) && false === strpos( $source_retention_local_stat_composer_source, '->open_read(' ) && false === strpos( $source_retention_local_stat_composer_source, '->read(' ), 'P3-06c declarations must remain require-only and action-free; local-stat composition remains limited to one detached stat without source-byte reads.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|DELETE\s+FROM|wp_insert_post|wp_update_post|wp_delete_post)\b/is', $source_retention_quarantine_contract_source . "\n" . $source_retention_journal_source . "\n" . $source_retention_quarantine_composer_source ) && false === strpos( $source_retention_journal_source, 'scan_omission_review_only' ) && false === strpos( $source_retention_quarantine_composer_source, '->open_read(' ) && false === strpos( $source_retention_quarantine_composer_source, '->read(' ) && false === strpos( $source_retention_quarantine_composer_source, '->delete(' ), 'P3-06d must remain require-only, transport-free, limited to reversible binding/case quarantine, and incapable of source-byte or delete work.' );
-phase0_contract_inventory_assert( false === strpos( $plugin_bootstrap_source, 'new Free_Library_Source_Retention_Journal' ) && false === strpos( $plugin_bootstrap_source, 'new Free_Library_Source_Retention_Local_Stat_Composer' ) && false === strpos( $plugin_bootstrap_source, 'new Free_Library_Source_Retention_Quarantine_Composer' ), 'Bootstrap may require retention declarations but must not construct their journal or composers.' );
-phase0_contract_inventory_assert( false !== strpos( $managed_blob_cleanup_request_contract_source, 'class Free_Library_Managed_Blob_Cleanup_Request_Contract' ), 'Managed-blob cleanup request declarations must retain their reviewed source owner; the pure-contract fixture owns exact schema, domains and ordered material behavior.' );
-phase0_contract_inventory_assert( false !== strpos( $locked_journal_database_source, 'abstract class Free_Library_Locked_Journal_Database' ) && false !== strpos( $locked_journal_database_source, 'SELECT GET_LOCK(%s, 0)' ) && false !== strpos( $locked_journal_database_source, 'START TRANSACTION' ) && false !== strpos( $locked_journal_database_source, 'COMMIT AND NO CHAIN NO RELEASE' ) && false !== strpos( $locked_journal_database_source, 'ROLLBACK AND NO CHAIN NO RELEASE' ), 'Locked journal database must retain the shared named lock and owned transaction controls.' );
-phase0_contract_inventory_assert( false !== strpos( $managed_blob_cleanup_request_journal_source, 'class Free_Library_Managed_Blob_Cleanup_Request_Journal' ) && false !== strpos( $managed_blob_cleanup_request_journal_source, 'extends Free_Library_Locked_Journal_Database' ) && false !== strpos( $managed_blob_cleanup_request_journal_source, 'function request_cleanup' ) && false !== strpos( $managed_blob_cleanup_request_journal_source, 'function request' ) && false !== strpos( $managed_blob_cleanup_request_journal_source, 'managed_blobs' ) && false !== strpos( $managed_blob_cleanup_request_journal_source, 'catalogue_asset_bindings' ) && false !== strpos( $managed_blob_cleanup_request_journal_source, 'source_import_application' ) && false !== strpos( $managed_blob_cleanup_request_journal_source, 'durable_jobs' ) && false !== strpos( $managed_blob_cleanup_request_journal_source, 'blob_cleanup_requests' ) && false !== strpos( $managed_blob_cleanup_request_journal_source, 'reference_audit_fingerprint' ), 'Managed-blob cleanup journal must retain its exact v14 blob lock composition, complete canonical reference audit, immutable request persistence, and authenticated replay anchors.' );
-phase0_contract_inventory_assert( 0 === preg_match( '/\b(?:add_action|add_filter|register_rest_route|wp_schedule_|wp_remote_|file_get_contents|file_put_contents|fopen|scandir|proc_open|shell_exec|exec\s*\(|DELETE\s+FROM|wp_insert_post|wp_update_post|wp_delete_post)\b/is', $managed_blob_cleanup_request_contract_source . "\n" . $managed_blob_cleanup_request_journal_source ) && false === strpos( $managed_blob_cleanup_request_journal_source, '->put(' ) && false === strpos( $managed_blob_cleanup_request_journal_source, '->stat(' ) && false === strpos( $managed_blob_cleanup_request_journal_source, '->open_read(' ) && false === strpos( $managed_blob_cleanup_request_journal_source, '->request_delete(' ) && false === strpos( $managed_blob_cleanup_request_journal_source, 'enqueue(' ), 'P3-06e declarations must remain require-only, transport-free, database-only request persistence with no provider, job, or physical cleanup authority.' );
-phase0_contract_inventory_assert( false === strpos( $plugin_bootstrap_source, 'new Free_Library_Managed_Blob_Cleanup_Request_Journal' ) && false === strpos( $plugin_bootstrap_source, 'Free_Library_Managed_Blob_Cleanup_Request_Journal::' ), 'Bootstrap may require managed-blob cleanup request declarations but must not construct or invoke their journal.' );
 $durable_job_handler_registry_source = phase0_contract_inventory_source( 'free-library/includes/core/class-free-library-durable-job-handler-registry.php' );
 phase0_contract_inventory_assert( false !== strpos( $durable_job_handler_registry_source, 'exact contract-owned payloads' ) && false !== strpos( $durable_job_handler_registry_source, 'validate_payload' ), 'Durable-job handler registry must retain its explicit inert payload-validation boundary.' );
 phase0_contract_inventory_assert( false === strpos( $durable_job_handler_registry_source, '->handle(' ) && 0 === preg_match( '/\b(?:add_action|add_filter|register_|wp_schedule_|wp_remote_|file_get_contents|fopen|INSERT\s+INTO|UPDATE\s+.+\s+SET|DELETE\s+FROM)\b/is', $durable_job_handler_registry_source ), 'Durable-job handler registry must never execute work, register hooks, or access persistence, providers, or files.' );
