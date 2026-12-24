@@ -127,7 +127,7 @@ final class Free_Library_Linked_File_Service {
 			return new WP_Error( 'library_file_changed', __( 'This file has changed since it was added and is waiting for review.', 'free-library' ), array( 'status' => 409 ) );
 		}
 		if ( 'missing' === $state ) {
-			return new WP_Error( 'library_file_missing', __( 'This file is no longer in the folder it was added from.', 'free-library' ), array( 'status' => 404 ) );
+			return new WP_Error( 'library_file_missing', __( 'The Library can no longer reach this file.', 'free-library' ), array( 'status' => 404 ) );
 		}
 		$data = array( 'status' => 503 );
 		if ( $retry_after > 0 ) {

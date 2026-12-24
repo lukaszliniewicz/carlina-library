@@ -141,7 +141,9 @@ test('an item whose source was removed says what can be done, and there is nothi
     const row = host.querySelector('li')?.textContent ?? '';
     expect(row).toContain('a.pdf');
     expect(row).not.toContain('a.pdf in');
-    expect(row).toMatch(/Add another file to the item, or remove this one/);
+    // They are all gone for one reason, so it is said once.
+    expect(row).not.toContain('Readers');
+    expect(host.textContent).toContain('Add another file to an item, or remove the old one.');
     expect(row).not.toContain('Accept');
 });
 

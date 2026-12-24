@@ -87,9 +87,9 @@ function Row({
                               row.folder || row.source.label,
                           )}
                 </p>
-                <p className="m-0 mt-0.5 max-w-2xl break-words fl-text-text">
-                    {trouble(row, removed)}
-                </p>
+                {!removed && (
+                    <p className="m-0 mt-0.5 max-w-2xl break-words fl-text-text">{trouble(row)}</p>
+                )}
             </div>
             {row.may_accept && (
                 <button
@@ -225,6 +225,14 @@ export function LinkedFiles({ client, place, label, addressOf }: Props) {
                     </button>
                 )}
             </div>
+            {label === null && (list?.rows.length ?? 0) > 0 && (
+                <p className="m-0 mt-2 max-w-2xl text-sm fl-text-text">
+                    {__(
+                        'Readers can no longer open these files. Add another file to an item, or remove the old one. If you add the same folder as a source again, the review offers its files for these items.',
+                        'free-library',
+                    )}
+                </p>
+            )}
             <p
                 ref={status}
                 role="status"
