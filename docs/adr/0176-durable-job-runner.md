@@ -46,8 +46,9 @@ several hard-coded lists.
 4. **No lease renewal, one claim at a time, with checkpoint continuation and
    yield.** A tick or CLI step claims one job at a time with a 300-second lease
    and checks its time budget (20 seconds for a tick, the CLI's `--seconds`,
-   default 300) and memory budget (half of `memory_limit`, or 128 MiB when
-   unlimited) before every claim, so no claimed job waits behind other jobs in a
+   default 300) and memory budget (what the process uses when it starts, plus
+   half of what `memory_limit` leaves, or 128 MiB when unlimited) before every
+   claim, so no claimed job waits behind other jobs in a
    batch. Before every claim the runner reads pending work; if nothing is due
    now it stops claiming. When work is due, before its first claim it ensures
    one fallback single event at `now + lease + 30` seconds through a callable

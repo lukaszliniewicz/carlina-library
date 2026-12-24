@@ -1004,4 +1004,20 @@ $cli_lock_events = $GLOBALS['durable_job_trigger_cli_events'];
 durable_job_trigger_assert( $threw && $caught instanceof RuntimeException && 'private store failure' === $caught->getMessage() && array( 'schedule:' . $retry_fail_ts, 'schedule_failed:' . $retry_fail_ts ) === $events && false === $cli_pending && false !== strpos( $log_text, 'pass was unavailable (exception)' ) && false !== strpos( $log_text, 'could not schedule a continuation event.' ) && 2 === count( $cli_lock_events ) && 'release_lock' === $cli_lock_events[1], 'jobs work must log a failed retry schedule after a thrown run and preserve the original exception.' );
 $GLOBALS['durable_job_trigger_schedule_fail'] = 0;
 
+// The memory budget counts from what WordPress uses before the first job, so a large site can still claim one.
+$mib = 1048576;
+foreach (
+	array(
+		array( '-1', 215 * $mib, 343 * $mib ),
+		array( '', 215 * $mib, 343 * $mib ),
+		array( 'unreadable', 40 * $mib, 168 * $mib ),
+		array( '256M', 56 * $mib, 156 * $mib ),
+		array( '1G', 24 * $mib, 524 * $mib ),
+		array( '131072K', 100 * $mib, 114 * $mib ),
+	) as list( $memory_limit, $memory_used, $memory_budget )
+) {
+	durable_job_trigger_assert( $memory_budget === Free_Library_Durable_Job_Runner_Trigger::memory_budget_bytes( $memory_limit, $memory_used ), 'The memory budget must be what is used at the start plus the allowance (' . $memory_limit . ').' );
+}
+durable_job_trigger_assert( Free_Library_Durable_Job_Runner_Trigger::memory_budget_bytes() > memory_get_usage( true ), 'A run that has just started must have memory left for a job.' );
+
 fwrite( STDOUT, "durable job runner trigger and CLI tests passed\n" );
