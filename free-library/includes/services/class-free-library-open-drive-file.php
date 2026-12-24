@@ -273,8 +273,10 @@ final class Free_Library_Open_Drive_File implements Free_Library_Open_File {
 		if ( $this->left <= 0 || null === $this->body || $this->at_end() ) {
 			return '';
 		}
-		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Some hosts forbid it; a long download must not run out of time.
-		@set_time_limit( 60 );
+		if ( function_exists( 'set_time_limit' ) ) {
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Some hosts forbid it; a long download must not run out of time.
+			@set_time_limit( 60 );
+		}
 		$most  = min( self::PIECE_BYTES, $this->left );
 		$piece = $this->body->read( $most );
 		// The reader's route cuts off a stream that hands out more than it was asked for.

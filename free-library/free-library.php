@@ -800,7 +800,9 @@ class Free_Library {
 	 * @return void
 	 */
 	public function handle_subtitle_sync_cron( mixed $item_id, mixed $retry_count = 0 ): void {
-		@set_time_limit( 300 );
+		if ( function_exists( 'set_time_limit' ) ) {
+			@set_time_limit( 300 );
+		}
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 
 		if ( ! $this->allows_legacy_subtitle_sync( $item_id ) ) {
