@@ -86,9 +86,10 @@ The next steps, roughly in order:
    proven on large libraries.
 2. **Moving a catalogue.** Reading apps can use the Library, and lists of books
    exported by other programs can be imported; the import is experimental.
-3. **Storage.** Administrators can see every stored file and what uses it. Next
-   come copying the files of a source into the Library, deleting for good, and
-   S3 as a further storage.
+3. **Storage.** Administrators can see every stored file and what uses it, keep
+   files in an S3 bucket, move them between the server, Google Drive and the
+   bucket, copy the files of a source into the Library, and delete what nothing
+   uses. This is new in the coming version.
 4. **A deeper catalogue.** Author records, contributor roles in search,
    provenance, a workflow for periodicals, and a tool that checks the catalogue
    for problems.
@@ -412,6 +413,25 @@ wp --user=<administrator> free-library sources add-bucket --address=<address> --
 
 The storage has to send parts of files (byte ranges) and honour `If-Match`.
 Everything said above about scans, reviews and later changes holds here too.
+
+### Keeping files in a bucket
+
+New files can also be stored in a bucket, in place of the server or Google Drive.
+On the Files tab choose "Change" beside the line that says where new files are
+stored, connect a bucket, then select it and press "Save". It needs the same key
+in `wp-config.php` and an access key that may list, read, write and delete. The
+bucket has to be private: the Library tries that, and readers get every file
+through the site.
+
+The files that items offer to read can be moved to the bucket and back, on the
+same tab or on the command line. Covers, subtitles, course documents and files of
+the media library stay where they are.
+
+```sh
+wp --user=<administrator> free-library files move <id>... --to=<server|google_drive|bucket>
+```
+
+The originals stay, listed as not used, until somebody deletes them.
 
 ## Licence
 
