@@ -289,3 +289,4 @@ decision changes.
 - [ADR-0196: Retiring the unused import machinery](0196-retire-the-unused-import-machinery.md): the source and import code that no journey used is removed, the database schema stays, and the rules of ADR-0050 are kept as a document.
 - [ADR-0197: Stored files, and the order in which storage changes](0197-stored-files.md): one record for each file and each use of it, five parts from seeing the files to S3, copying before deleting, and only a person deletes.
 - [ADR-0198: Copying the files of a source into the Library](0198-copy-into-the-library.md): the version stays and its file changes place, the link stays as a copy, only items that somebody looks after, in slices and checked.
+- [ADR-0199: Deleting stored files for good](0199-deleting-stored-files.md): who may be deleted, the search of the database, the claim under a lock, Drive's bin, and what survives an interruption.

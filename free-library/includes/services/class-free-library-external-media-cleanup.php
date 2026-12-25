@@ -40,6 +40,7 @@ require_once dirname( __DIR__ ) . '/core/class-free-library-image-marker-schema.
  * @phpstan-type ExternalMediaCleanupQueue array<array-key,ExternalMediaCleanupQueueEntry>
  * @phpstan-type ExternalMediaCleanupResult array{status:'absent'}
  *     |array{status:'deferred'}
+ *     |array{status:'deleted'}
  *     |array{status:'deferred',reason:'reference_write_coordination_required'}
  *     |array{status:'committed',references:int}
  *     |array{status:'referenced',references:int}
@@ -201,6 +202,11 @@ final class Free_Library_External_Media_Cleanup {
 			return array( 'status' => 'absent' );
 		}
 		$job = $queue[ $queue_key ];
+		// A file that a person has deleted for good is done with (ADR-0199).
+		if ( 'google_drive' === $provider && class_exists( 'Free_Library_Stored_Files_Table' ) && Free_Library_Stored_Files_Table::is_gone( 'google_drive', $source_value ) ) {
+			$removed = self::remove_job( $queue_key );
+			return is_wp_error( $removed ) ? $removed : array( 'status' => 'deleted' );
+		}
 		if ( ! $ignore_not_before && (int) $job['not_before'] > time() ) {
 			return array( 'status' => 'deferred' );
 		}

@@ -31,6 +31,10 @@ final class Free_Library_Stored_Files_Look {
 	// Roles that are a use; `trash` has a standing of its own.
 	const LIVE         = array( 'file', 'cover', 'photo', 'subtitle_archive', 'course', 'earlier_cover', 'other' );
 	const GUARDS       = array( 'index.php', 'index.html', 'web.config' );
+	// Clean-up reasons under which only files that the Library had just made were queued.
+	const MADE         = array( 'auxiliary_cover_upload', 'subtitle_archive_canonical', 'subtitle_archive_original' );
+	// Days a deleted file stays in the list.
+	const DELETED_DAYS = 90;
 	const DRIVE_FOLDER = 'application/vnd.google-apps.folder';
 	const SERVER_KEYS  = array( 'free-library/', 'protected-local://' );
 
@@ -119,7 +123,7 @@ final class Free_Library_Stored_Files_Look {
 	 * @throws RuntimeException When the new look could not be stored.
 	 */
 	public function request(): bool {
-		$free = $this->lock();
+		$free = self::lock();
 		if ( $free ) {
 			try {
 				$last = $this->fresh_state();
@@ -138,7 +142,7 @@ final class Free_Library_Stored_Files_Look {
 					);
 				}
 			} finally {
-				$this->unlock();
+				self::unlock();
 			}
 		}
 		self::schedule( time() );
@@ -149,10 +153,12 @@ final class Free_Library_Stored_Files_Look {
 	 * Advance the look for a while.
 	 *
 	 * @param int $seconds Time to spend; at least one step is taken.
-	 * @return string `never`, `done`, `more`, `busy` while another pass runs, or `failed`.
+	 * @return string `never`, `done`, `more`, `busy` while another pass or a deletion runs, or `failed`.
 	 */
 	public function pass( int $seconds = self::SECONDS ): string {
-		if ( ! $this->lock() ) {
+		if ( ! self::lock() ) {
+			// A deletion may hold it, which does not take this up when it ends.
+			self::schedule( time() + Free_Library_Stored_Files_Deletion::WAIT );
 			return 'busy';
 		}
 		$outcome = 'more';
@@ -163,6 +169,11 @@ final class Free_Library_Stored_Files_Look {
 			}
 			if ( 'done' === $state['phase'] ) {
 				return 'done';
+			}
+			// A walk must not meet files that are being removed.
+			if ( Free_Library_Stored_Files_Deletion::running() ) {
+				self::schedule( time() + Free_Library_Stored_Files_Deletion::WAIT );
+				return 'busy';
 			}
 			$this->state     = $state;
 			$this->questions = 0;
@@ -181,7 +192,7 @@ final class Free_Library_Stored_Files_Look {
 			error_log( 'Free Library: the look for stored files stopped: ' . get_class( $error ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Operational failure with no content.
 			$outcome = 'failed';
 		} finally {
-			$this->unlock();
+			self::unlock();
 		}
 		if ( 'done' !== $outcome ) {
 			self::schedule( time() + ( 'failed' === $outcome ? self::RETRY : 5 ) );
@@ -607,6 +618,10 @@ final class Free_Library_Stored_Files_Look {
 			if ( null === $facts ) {
 				continue;
 			}
+			// A deleted file stays so, unless a file is there again under its name.
+			if ( 'gone' === $row['state'] && 'present' !== $facts['state'] ) {
+				continue;
+			}
 			$found            = 'missing' !== $facts['state'];
 			$row              = array_merge( $row, $facts, array( 'checked_at' => gmdate( 'Y-m-d H:i:s' ) ) );
 			$row['seen_look'] = $found ? $look : $row['seen_look'];
@@ -759,7 +774,17 @@ final class Free_Library_Stored_Files_Look {
 			$read[] = 'google_drive';
 		}
 		$marks = implode( ',', array_fill( 0, count( $read ), '%s' ) );
-		Free_Library_Stored_Files_Table::write( "DELETE FROM %i WHERE seen_look < %d AND storage IN ({$marks}) AND id NOT IN (SELECT file_id FROM %i)", $files, $look, ...array_merge( $read, array( $uses ) ) );
+		// A file made while the look ran was not walked: who made it is kept for a day.
+		$day = gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS );
+		// The walk has found a file under the name of a deleted one: it is a new file.
+		Free_Library_Stored_Files_Table::write(
+			"UPDATE %i SET origin = CASE WHEN storage = 'server' THEN '' ELSE origin END, first_seen_at = %s, gone_at = NULL, going_by = 0, going_at = NULL, reason = '', reason_table = '', is_aside = 0 WHERE state <> 'gone' AND standing = 'deleted'",
+			$files,
+			gmdate( 'Y-m-d H:i:s' )
+		);
+		Free_Library_Stored_Files_Table::write( "DELETE FROM %i WHERE seen_look < %d AND storage IN ({$marks}) AND id NOT IN (SELECT file_id FROM %i) AND (origin = '' OR first_seen_at < %s) AND state NOT IN ('going', 'leaving', 'gone')", $files, $look, ...array_merge( $read, array( $uses, $day ) ) );
+		Free_Library_Stored_Files_Table::write( "DELETE FROM %i WHERE state = 'gone' AND gone_at < %s AND id NOT IN (SELECT file_id FROM %i)", $files, gmdate( 'Y-m-d H:i:s', time() - self::DELETED_DAYS * DAY_IN_SECONDS ), $uses );
+		$this->note_proven_origins();
 
 		$working = array();
 		$args    = array( 'server' );
@@ -768,18 +793,37 @@ final class Free_Library_Stored_Files_Look {
 			array_push( $args, $folder, $folder . '/%' );
 		}
 		$live = implode( ',', array_fill( 0, count( self::LIVE ), '%s' ) );
-		$day  = gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS );
 		Free_Library_Stored_Files_Table::write(
 			'UPDATE %i SET standing = CASE'
 			. ' WHEN storage = %s AND (' . implode( ' OR ', $working ) . ") THEN 'working'"
 			. " WHEN id IN (SELECT file_id FROM %i WHERE role IN ({$live})) THEN 'used'"
 			. " WHEN id IN (SELECT file_id FROM %i WHERE role = %s) THEN 'trash'"
+			. " WHEN is_aside = 1 THEN 'aside'"
 			// A file changed long ago is not a fresh upload, however new it is to the list.
 			. " WHEN first_seen_at > %s AND (modified_at IS NULL OR modified_at > %s) THEN 'new'"
-			. " ELSE 'unused' END WHERE is_folder = 0",
+			. " ELSE 'unused' END WHERE is_folder = 0 AND state NOT IN ('going', 'leaving', 'gone')",
 			$files,
 			...array_merge( $args, array( $uses ), self::LIVE, array( $uses, 'trash', $day, $day ) )
 		);
+	}
+
+	/**
+	 * Take over what the clean-up queue proves about files of before: who made
+	 * them is noted since ADR-0199. A replaced original proves nothing, as it may
+	 * have been somebody's own file.
+	 */
+	private function note_proven_origins(): void {
+		$queue = get_option( Free_Library_External_Media_Cleanup::QUEUE_OPTION, array() );
+		$made  = array();
+		foreach ( is_array( $queue ) ? $queue : array() as $key => $entry ) {
+			if ( is_array( $entry ) && 'google_drive' === ( $entry['provider'] ?? '' ) && in_array( $entry['reason'] ?? '', self::MADE, true ) ) {
+				$made[] = hash( 'sha256', (string) ( $entry['source_value'] ?? $key ) );
+			}
+		}
+		foreach ( array_chunk( $made, Free_Library_Stored_Files_Table::CHUNK ) as $hashes ) {
+			$marks = implode( ',', array_fill( 0, count( $hashes ), '%s' ) );
+			Free_Library_Stored_Files_Table::write( "UPDATE %i SET origin = 'library' WHERE storage = 'google_drive' AND origin = '' AND key_hash IN ({$marks})", Free_Library_Stored_Files_Table::name( 'stored_files' ), ...$hashes );
+		}
 	}
 
 	/**
@@ -789,7 +833,7 @@ final class Free_Library_Stored_Files_Look {
 	 * @param mixed  ...$args Its values.
 	 */
 	private function count( string $where, ...$args ): int {
-		return (int) Free_Library_Stored_Files_Table::rows( "SELECT COUNT(*) AS files FROM %i WHERE is_folder = 0 AND {$where}", Free_Library_Stored_Files_Table::name( 'stored_files' ), ...$args )[0]['files'];
+		return (int) Free_Library_Stored_Files_Table::rows( "SELECT COUNT(*) AS files FROM %i WHERE is_folder = 0 AND state <> 'gone' AND {$where}", Free_Library_Stored_Files_Table::name( 'stored_files' ), ...$args )[0]['files'];
 	}
 
 	/**
@@ -815,15 +859,15 @@ final class Free_Library_Stored_Files_Look {
 		}
 	}
 
-	/** Take the lock that keeps two passes apart. */
-	private function lock(): bool {
+	/** Take the lock that keeps two passes apart, those of a deletion too. */
+	public static function lock(): bool {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A lock is never cached.
 		return '1' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', Free_Library_External_Media_Cleanup::scoped_lock_name( 'free_library_stored_files' ), 0 ) );
 	}
 
 	/** Give the lock back. */
-	private function unlock(): void {
+	public static function unlock(): void {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A lock is never cached.
 		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', Free_Library_External_Media_Cleanup::scoped_lock_name( 'free_library_stored_files' ) ) );

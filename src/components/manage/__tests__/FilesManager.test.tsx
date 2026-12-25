@@ -52,8 +52,11 @@ const summary = (
         trash: { files: 0, bytes: 0 },
         missing: { files: 0, bytes: 0 },
         working: { files: 0, bytes: 0 },
+        aside: { files: 0, bytes: 0 },
+        deleted: { files: 0, bytes: 0 },
     },
     linked: 0,
+    deletion: { state: 'idle', files: 0, deleted: 0, kept: [] },
     ...changes,
 });
 const usedBy = (changes: Partial<FileUse> = {}): FileUse => ({
@@ -77,6 +80,11 @@ const file = (changes: Partial<StoredFile> = {}): StoredFile => ({
     standing: 'used',
     uses_total: 1,
     uses: [usedBy()],
+    can_delete: false,
+    why_not: null,
+    kept: null,
+    deleted_at: null,
+    deleted_by: null,
     ...changes,
 });
 const page = (rows: StoredFile[], total = rows.length): FilesPage => ({

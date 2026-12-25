@@ -53,6 +53,15 @@ class Free_Library_GDrive_Adoption_Service {
 	}
 
 	/**
+	 * The named lock of one Drive file, held while it is adopted or deleted.
+	 *
+	 * @param string $gdrive_id Drive file identifier.
+	 */
+	public static function lock_name( string $gdrive_id ): string {
+		return 'free_library_gdrive_adopt_' . substr( hash( 'sha256', $gdrive_id ), 0, 32 );
+	}
+
+	/**
 	 * Adopt the exact Drive object through the existing upload processing owner.
 	 *
 	 * @param string                                  $gdrive_id Sanitized provider object identifier.
@@ -206,6 +215,10 @@ class Free_Library_GDrive_Adoption_Service {
 					}
 					return $capacity;
 				}
+				// Somebody else's file: the Library must never delete it (ADR-0199). One it made earlier stays its own.
+				if ( class_exists( 'Free_Library_Stored_Files_Table' ) ) {
+					Free_Library_Stored_Files_Table::note_origin( 'google_drive', (string) $gdrive_id, 'adopted' );
+				}
 				$staged_row = $staging->insert( $version_data );
 				if ( null === $staged_row ) {
 					return call_user_func( $this->callbacks['gdrive_adoption_error'], 'gdrive_adoption_unavailable', 503 );
@@ -263,7 +276,7 @@ class Free_Library_GDrive_Adoption_Service {
 		if ( ! $staging->is_current() ) {
 			return call_user_func( $this->callbacks['gdrive_adoption_error'], 'gdrive_adoption_unavailable', 503 );
 		}
-		$lock_name = 'free_library_gdrive_adopt_' . substr( hash( 'sha256', (string) $gdrive_id ), 0, 32 );
+		$lock_name = self::lock_name( (string) $gdrive_id );
 		$sql       = $database->prepare( 'SELECT GET_LOCK(%s, %d)', $lock_name, 2 );
 		if ( ! $staging->is_current() ) {
 			return call_user_func( $this->callbacks['gdrive_adoption_error'], 'gdrive_adoption_unavailable', 503 );
@@ -287,7 +300,7 @@ class Free_Library_GDrive_Adoption_Service {
 	 * @return void
 	 */
 	private function release_gdrive_adoption_lock( $gdrive_id, $database ) {
-		$lock_name = 'free_library_gdrive_adopt_' . substr( hash( 'sha256', (string) $gdrive_id ), 0, 32 );
+		$lock_name = self::lock_name( (string) $gdrive_id );
 		try {
 			$database->get_var( $database->prepare( 'SELECT RELEASE_LOCK(%s)', $lock_name ) );
 		} catch ( Throwable $error ) {

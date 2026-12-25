@@ -1,7 +1,7 @@
 /** What the Files tab says about a file, a list and a look. */
 import { __, _n, _x, sprintf } from '@wordpress/i18n';
 import { count, inLocale, moment } from '../sources/sourceWords';
-import type { FileList, FilesSummary, FileUse, Place, Sort, StoredFile } from './filesClient';
+import type { FileList, FilesSummary, FileUse, Kept, Place, Sort, StoredFile } from './filesClient';
 
 export const placeLabel = (place: Place): string =>
     ({
@@ -19,6 +19,12 @@ export const listLabel = (list: FileList): string =>
         trash: __('In the trash', 'free-library'),
         missing: _x('Missing', 'files that are no longer where they should be', 'free-library'),
         working: __('Working files', 'free-library'),
+        aside: _x(
+            'Off the list',
+            'files that were taken off the list of unused files',
+            'free-library',
+        ),
+        deleted: _x('Deleted', 'files', 'free-library'),
     })[list];
 
 /** One sentence on what a list holds. The list of all files needs none. */
@@ -30,11 +36,11 @@ export const listSentence = (list: FileList): string =>
             'free-library',
         ),
         unused: __(
-            'Nothing in the Library uses these files. The Library does not delete them by itself.',
+            'Nothing in the Library uses these files. They stay until somebody deletes them.',
             'free-library',
         ),
         trash: __(
-            'These files were removed from an item. The Library keeps them and does not delete them by itself.',
+            'These files were removed from an item. When their time in the trash is over, they can be deleted here.',
             'free-library',
         ),
         missing: __(
@@ -43,6 +49,14 @@ export const listSentence = (list: FileList): string =>
         ),
         working: __(
             'The Library makes these files for its own use and clears them up by itself.',
+            'free-library',
+        ),
+        aside: __(
+            'Nothing in the Library uses these files in Google Drive, and somebody took them off the list. They stay where they are.',
+            'free-library',
+        ),
+        deleted: __(
+            'Files that were deleted here in the last 90 days. Those from Google Drive stay in the bin there for 30 days.',
             'free-library',
         ),
     })[list];
@@ -55,6 +69,8 @@ export const emptySentence = (list: FileList): string =>
         trash: __('The trash is empty.', 'free-library'),
         missing: __('No file is missing.', 'free-library'),
         working: __('No working files.', 'free-library'),
+        aside: __('No file was taken off the list.', 'free-library'),
+        deleted: __('No file was deleted in the last 90 days.', 'free-library'),
     })[list];
 
 export const sortLabel = (sort: Sort): string =>
@@ -137,6 +153,8 @@ export const ownerLabel = (owner: FileUse['owner']): string =>
 
 /** Why a file is not simply there and used, or nothing. */
 export function stateNote({ state }: StoredFile): string {
+    if (state === 'going' || state === 'leaving')
+        return __('This file is being deleted.', 'free-library');
     if (state === 'missing') return __('This file is gone.', 'free-library');
     if (state === 'binned')
         return __('This file is in the bin of Google Drive, which empties itself.', 'free-library');
@@ -149,3 +167,59 @@ export function unusedNote({ standing, uses }: StoredFile): string {
     if (standing === 'new') return __('Too new to say whether it is used.', 'free-library');
     return standing === 'unused' ? __('Nothing uses it.', 'free-library') : '';
 }
+
+/** When and by whom a file was deleted, or nothing. */
+export function deletedNote({ deleted_at: at, deleted_by: by }: StoredFile): string {
+    if (!at) return '';
+    return by
+        ? sprintf(
+              /* translators: 1: date, 2: name of a person. */
+              __('Deleted on %1$s by %2$s.', 'free-library'),
+              day(at),
+              by,
+          )
+        : sprintf(
+              /* translators: %s: date. */
+              __('Deleted on %s.', 'free-library'),
+              day(at),
+          );
+}
+
+/** How far a deletion is, or how it ended. */
+export function deletionSentence({ state, files, deleted }: FilesSummary['deletion']): string {
+    if (state === 'searching')
+        return sprintf(
+            /* translators: %s: number of files. */
+            _n(
+                'Looking whether anything uses the file: %s to delete.',
+                'Looking whether anything uses the files: %s to delete.',
+                files,
+                'free-library',
+            ),
+            count(files),
+        );
+    if (state === 'deleting')
+        return sprintf(
+            /* translators: %s: number of files. */
+            __('Deleting files, %s to go.', 'free-library'),
+            count(files),
+        );
+    return deleted
+        ? sprintf(
+              /* translators: %s: number of files. */
+              _n('%s file was deleted.', '%s files were deleted.', deleted, 'free-library'),
+              count(deleted),
+          )
+        : '';
+}
+
+/** What was not deleted, and why. */
+export const keptSentences = (kept: Kept): string[] =>
+    kept.map(({ reason, files }) =>
+        sprintf(
+            /* translators: 1: number of files, 2: a sentence that says why they were not deleted. */
+            _n('%1$s file stayed. %2$s', '%1$s files stayed. %2$s', files, 'free-library'),
+            count(files),
+            reason,
+        ),
+    );
