@@ -174,7 +174,7 @@ export default function LibraryDoctor() {
                 {!list && !error && (
                     <LoadingStatus label={__('Looking through the catalogue…', 'free-library')} />
                 )}
-                {list && list.total === 0 && (
+                {list?.complete && list.total === 0 && (
                     <p role="status" className="m-0 mt-6 fl-text-text">
                         {__('Nothing found. All is in order here.', 'free-library')}
                     </p>
@@ -241,7 +241,7 @@ export default function LibraryDoctor() {
                 <LoadingStatus label={__('Looking through the catalogue…', 'free-library')} />
             )}
             {numbers && partly(numbers.complete)}
-            {numbers && found.length === 0 && (
+            {numbers?.complete && found.length === 0 && (
                 <p role="status" className="m-0 mt-6 fl-text-text">
                     {__('Nothing found. All is in order here.', 'free-library')}
                 </p>

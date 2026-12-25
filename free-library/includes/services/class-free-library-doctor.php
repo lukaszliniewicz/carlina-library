@@ -207,6 +207,9 @@ final class Free_Library_Doctor {
 	 * @throws RuntimeException When the database could not be read.
 	 */
 	private function look( array $wanted, int $item, bool $drafts ): bool|WP_Error {
+		if ( ! free_library_is_editor_or_admin() ) {
+			return new WP_Error( 'rest_forbidden', __( 'You do not have permission to perform this action.', 'free-library' ), array( 'status' => 403 ) );
+		}
 		$this->until    = self::now() + $this->seconds;
 		$this->complete = true;
 		$this->found    = array();

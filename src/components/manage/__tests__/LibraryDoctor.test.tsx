@@ -127,11 +127,17 @@ test('groups what was found, and keeps the checks that found nothing apart', asy
 });
 
 test('says so when nothing is wrong, and when it did not see everything', async () => {
+    mockAnswer = () => ({ data: overview({}) });
+    await show();
+    expect(host.textContent).toContain('Nothing found. All is in order here.');
+    expect(host.textContent).not.toContain('There may be more.');
+    expect(host.querySelector('h3')).toBeNull();
+    act(() => root.unmount());
+    root = createRoot(host);
     mockAnswer = () => ({ data: overview({}, { complete: false }) });
     await show();
-    expect(host.textContent).toContain('Nothing found.');
+    expect(host.textContent).not.toContain('All is in order here.');
     expect(host.textContent).toContain('There may be more.');
-    expect(host.querySelector('h3')).toBeNull();
 });
 
 test('leads from a check to its items, and from an item to the place in the editor', async () => {

@@ -759,6 +759,10 @@ same( 'GET', $route[0]['methods'], 'It only reads.' );
 same( true, call_user_func( $route[0]['permission_callback'] ), 'Editors may ask.' );
 $GLOBALS['editor'] = false;
 same( false, call_user_func( $route[0]['permission_callback'] ), 'Others may not.' );
+$service = new Free_Library_Doctor();
+foreach ( array( $service->overview( 0, false ), $service->findings( 'unused_person', 0, false, 1, 50 ) ) as $answer ) {
+	same( array( 'rest_forbidden', array( 'status' => 403 ) ), is_wp_error( $answer ) ? array( $answer->get_error_code(), $answer->get_error_data() ) : null, 'Nor does the service answer them.' );
+}
 $GLOBALS['editor'] = true;
 foreach ( array(
 	array( 'check' => 'nothing' ),

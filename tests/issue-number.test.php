@@ -39,6 +39,7 @@ function issue_number_key( array $issue ): string {
 }
 
 $examples = json_decode( (string) file_get_contents( __DIR__ . '/fixtures/issue-numbers.json' ), true );
+issue_number_assert( is_array( $examples ) && ! in_array( array(), $examples, true ) && count( $examples ) > 0, 'the examples are there' );
 
 foreach ( $examples['designations'] as $example ) {
 	$read = Free_Library_Issue_Number::designation( $example['input'] );
