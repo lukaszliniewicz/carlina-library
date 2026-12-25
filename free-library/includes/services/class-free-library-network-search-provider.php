@@ -357,6 +357,7 @@ final class Free_Library_Network_Search_Provider extends IARF_Search_Provider_Ba
 		global $wpdb;
 		$database = Free_Library_Database::instance();
 		$rows     = $wpdb->get_results(
+			// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The item IDs fill the built placeholders.
 			$wpdb->prepare(
 				'SELECT ar.item_id, a.name, alias.alias_name FROM %i ar INNER JOIN %i a ON a.id = ar.author_id LEFT JOIN %i alias ON alias.author_id = a.id WHERE ar.item_id IN (' . implode( ',', array_fill( 0, count( $item_ids ), '%d' ) ) . ')', // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQL.NotPrepared -- One %d for each item ID.
 				$database->get_table_name( 'item_author_relationships' ),

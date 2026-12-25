@@ -56,7 +56,7 @@ final class Free_Library_Author_Page_Rule {
 			return false;
 		}
 		$query = $spec->author_indexable_query( (int) $author_id, $with_biography );
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The policy-owned query contains only fixed SQL fragments and typed values.
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- The policy-owned query contains only fixed SQL fragments and typed values.
 		$found = $wpdb->get_var( $wpdb->prepare( $query['sql'], $query['params'] ) );
 		return ! empty( $found ) && empty( $wpdb->last_error );
 	}
@@ -72,7 +72,7 @@ final class Free_Library_Author_Page_Rule {
 	public static function visible_profile_biographies( $spec, $author_id = 0 ) {
 		global $wpdb;
 		$query = $spec->author_profile_biography_query( $author_id );
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The policy-owned query contains only fixed SQL fragments and typed values.
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- The policy-owned query contains only fixed SQL fragments and typed values.
 		$rows = $wpdb->get_results( $wpdb->prepare( $query['sql'], $query['params'] ) );
 		if ( ! is_array( $rows ) || ! empty( $wpdb->last_error ) || count( $rows ) > Free_Library_Anonymous_Index_Query_Spec::MAX_MARKER_ROWS ) {
 			return null;
