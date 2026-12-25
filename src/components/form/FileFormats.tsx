@@ -14,6 +14,8 @@ import {
     type EditorSession,
 } from '../../utils/editorSession';
 import { isLegacyTranslatedDocumentVersion } from '../../translation/resourceTranslation';
+import { FileOriginNote } from './OriginNotes';
+import type { Origin } from './origins';
 import { useDraftRows } from '../../hooks/useDraftRows';
 import { isWithdrawnFromReaders } from '../../utils/readerWithdrawal';
 import { useCopyIntoLibrary } from './useCopyIntoLibrary';
@@ -42,6 +44,8 @@ export interface FileFormat {
     provider_managed?: boolean | number;
     superseded_by?: number;
     source_metadata?: unknown;
+    /** Where the saved file came from; the form only shows it. */
+    origin?: Origin | null;
 }
 
 interface FileFormatsProps {
@@ -611,6 +615,7 @@ const FileFormats = ({
                                         id: res.file_id,
                                         original_filename: res.original_filename,
                                         source_type: 'file', // The backend resolves generic upload storage.
+                                        origin: null,
                                     });
                                     const row = draft.current(format);
                                     if (!applied || !row) return;
@@ -634,10 +639,12 @@ const FileFormats = ({
                                     updateFormatBatch(format, {
                                         id: undefined,
                                         original_filename: '',
+                                        origin: null,
                                     })
                                 }
                             />
                         )}
+                        <FileOriginNote origin={format.origin} />
                     </div>
                 </div>
             ))}
