@@ -292,4 +292,4 @@ decision changes.
 - [ADR-0199: Deleting stored files for good](0199-deleting-stored-files.md): who may be deleted, the search of the database, the claim under a lock, Drive's bin, and what survives an interruption.
 - [ADR-0200: Files in a bucket](0200-files-in-a-bucket.md): private files of the Library at another address, one private bucket for a site, nothing overwritten, uploads through the server, no encryption of the Library's own.
 - [ADR-0201: Moving stored files](0201-moving-stored-files.md): copied, checked and switched for every version at once, only versions' files, nothing deleted, and chosen chapter starts keep working.
-- [ADR-0202: Uploads are private files](0202-uploads-are-private.md): the reading level is chosen after the upload, so no upload is open, and the Library hands every file out by the item's own rules.
+- [ADR-0202: Uploads are private files](0202-uploads-are-private.md): the reading level is chosen after the upload, so an upload is stored as private and the Library hands it out by the item's own rules; in Drive it has a closed folder; without a private folder on the server, only a library for visitors goes on.

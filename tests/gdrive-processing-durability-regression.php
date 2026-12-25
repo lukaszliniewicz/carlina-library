@@ -364,6 +364,15 @@ gdrive_processing_assert(
 	'An attached version refusal must preserve the row, provider objects and cleanup journal.'
 );
 
+// Drive has the file, empty, before its bytes arrive.
+gdrive_processing_reset();
+$GLOBALS['gdrive_processing_provider_name'] = 'talk.mp3';
+$GLOBALS['gdrive_processing_provider_mime'] = 'audio/mpeg';
+$GLOBALS['gdrive_processing_provider_size'] = 0;
+$before_arrival                             = get_object_vars( $GLOBALS['wpdb']->staged );
+$not_arrived                                = ( new Free_Library_REST_Uploads_Controller() )->process_gdrive_file( $request );
+gdrive_processing_assert( is_wp_error( $not_arrived ) && 'gdrive_upload_incomplete' === $not_arrived->get_error_code() && 409 === $not_arrived->get_error_data()['status'] && $before_arrival === get_object_vars( $GLOBALS['wpdb']->staged ), 'A file without its bytes is not ready, and can still be completed.' );
+
 gdrive_processing_reset();
 $success = ( new Free_Library_REST_Uploads_Controller() )->process_gdrive_file( $request );
 gdrive_processing_assert( $success instanceof WP_REST_Response && 200 === $success->status && false === $success->data['cleanup_pending'], 'A committed Drive replacement must return the canonical staged version.' );

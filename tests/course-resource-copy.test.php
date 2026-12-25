@@ -341,7 +341,8 @@ $completed_marker=array_intersect_key($completed_envelope,array_fill_keys(array(
 foreach(array(array('library_private'=>true,'upload_state'=>'ready'),array('library_private'=>false),new stdClass())as$kept){
     $db=reset_copy();$db->versions[10]->source_metadata=wp_json_encode($kept);
     $marked_copy=Free_Library_Course_Resource_Copy_Service::stage_copy(9,90,1,10);
-    $marked_keys=array_keys(json_decode($db->versions[$marked_copy['version_id']]->source_metadata,true));
+    $marked_metadata=json_decode($db->versions[$marked_copy['version_id']]->source_metadata,true);$marked_keys=array_keys($marked_metadata);
+    check(in_array($marked_metadata['library_private']??true,array(true),true),'The mark is true or absent.');
     check((array('library_private'=>true,'upload_state'=>'ready')===$kept?array('lms_resource_copy_claim','library_private'):array('lms_resource_copy_claim'))===$marked_keys,'A copy of a file that only the Library hands out says so too, and inherits nothing else.');
 }
 $db=reset_copy();$db->items[1]->sharing_token=null;$db->items[1]->extra_data=wp_json_encode(array('mcp_private_import'=>$completed_marker));$db->versions[10]->source_metadata=wp_json_encode(array('mcp_private_import'=>$completed_envelope,'upload_state'=>'ready','provider'=>'google_drive'));

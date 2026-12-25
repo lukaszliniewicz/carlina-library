@@ -2632,6 +2632,11 @@ class Free_Library_Media_Service {
 			}
 		}
 
+		if ( ! $document_options && $file_size < 1 ) {
+			// Drive has the file, empty, before its bytes arrive.
+			return new WP_Error( 'gdrive_upload_incomplete', __( 'No file arrived. Choose it again; if that does not help, it may be larger than this server accepts.', 'free-library' ), array( 'status' => 409 ) );
+		}
+
 		$file_name_for_upload = $original_filename;
 		$file_name_no_ext     = pathinfo( $original_filename, PATHINFO_FILENAME );
 		$is_encrypted         = false;

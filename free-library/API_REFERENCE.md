@@ -1829,6 +1829,7 @@ The API utilizes standard HTTP status codes (200, 201, 400, 403, 404, 500). The 
 | `rest_parent_required` | 400 | Attempted to create a `unit` archetype without providing a `parent_id`. |
 | `rest_invalid_structure_type` | 400 | Attempted to nest a Container inside another Container, or placed a non-Unit in the `structure` array. |
 | `gdrive_error` | 500 | The Google Drive API is not authorized, or the refresh token expired. |
+| `gdrive_upload_incomplete` | 409 | The upload was completed before its bytes arrived in Google Drive. Send them, then complete it again. |
 | `gdrive_upload_failed` | 500 | File transfer to Google Drive failed mid-stream or hit a quota limit. |
 | `db_error` | 500 | Critical database insertion/update failure (often due to foreign key constraints). |
 | `imagick_missing` | 500 | Attempted to generate a PDF preview cover, but neither the PHP Imagick extension nor a usable Poppler installation is available. |
