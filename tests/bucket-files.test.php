@@ -279,7 +279,10 @@ $GLOBALS['options']['free_library_bucket_storage'] = $sealed;
 check( ! isset( ( new Free_Library_Stored_Files() )->summary()['upload_fallback'] ), 'Not otherwise.' );
 
 $GLOBALS['wpdb']->pdo->exec( "DELETE FROM wp_free_library_item_versions WHERE source_value LIKE 'bucket://%'" );
+version( 90, 0, 'local_file', $orphan, 'pending_delete' );
 same( true, $storage->disconnect(), 'Disconnected once nothing lies there.' );
+look( $drive );
+same( array( 'gone', array() ), array( $record( $orphan )['state'], preg_grep( '/^bucket /', problems() ) ), 'A removed version that names a deleted file does not make a look ask for the bucket.' );
 same( '', Free_Library_File_Store::chosen(), 'And no longer chosen.' );
 
 $logged = is_file( $GLOBALS['dir'] . '/errors.log' ) ? (string) file_get_contents( $GLOBALS['dir'] . '/errors.log' ) : '';
