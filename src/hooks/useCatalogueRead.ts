@@ -18,11 +18,11 @@ type Status = 'idle' | 'loading' | 'ready' | 'error' | 'session';
 type ReadParser<Model> = (value: unknown, headers: Readonly<Pick<Headers, 'get'>>) => Model;
 
 /**
- * The two catalogue GETs share a captured owner, without global nonce refresh or path-only cache.
+ * The catalogue GETs share a captured owner, without global nonce refresh or path-only cache.
  * An anonymous first read may start from the server's preload (`initial`), never a signed-in one.
  */
 export function useCatalogueRead<Model>(
-    resource: 'items' | 'items/facets',
+    resource: 'items' | 'items/facets' | 'tocs/entries',
     query: string,
     parse: ReadParser<Model>,
     enabled = true,

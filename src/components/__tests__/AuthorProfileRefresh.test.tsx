@@ -1,9 +1,10 @@
-import { act } from 'react';
+import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import type { LibraryReadOptions } from '../../utils/libraryReadRequest';
 import AuthorProfile from '../AuthorProfile';
 import { itemFixture } from '../my-library/itemTestFixture';
+import { entryFixture, pageFixture } from '../contents-entries/entryTestFixture';
 import type { FreeLibrarySettings } from '../../types';
 import type { AuthorCourse } from '../../utils/authorCourses';
 
@@ -39,6 +40,7 @@ jest.mock('../../contexts/NotificationsContext', () => ({
     useNotifications: () => ({ notify: mockNotify }),
 }));
 jest.mock('react-router-dom', () => ({
+    Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,
     useParams: () => ({ slug: mockSlug }),
     useNavigate: () => mockNavigate,
 }));
@@ -81,12 +83,15 @@ jest.mock('../modals/EditAuthorModal', () => ({
     true;
 const fetchMock = jest.fn<(options: LibraryReadOptions) => Promise<unknown>>();
 let mockTotal = 1;
+let mockContents: unknown[] = [];
 interface PreparedProfile {
     author: { id: number | string };
     items: unknown;
 }
 let mockInitialReads: PreparedProfile | null = null;
 function mockTransport(options: LibraryReadOptions): Promise<unknown> {
+    // Papers and chapters have tests of their own.
+    if (options.path.startsWith('tocs/entries?')) return Promise.resolve(pageFixture(mockContents));
     if (mockInitialReads) {
         if (options.path === `authors/${encodeURIComponent(mockSlug)}`)
             return Promise.resolve(mockInitialReads.author);
@@ -170,6 +175,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
     await act(async () => root?.unmount());
+    mockContents = [];
     root = null;
     container.remove();
     window.freeLibrarySettings = originalSettings;
@@ -563,6 +569,27 @@ describe('initial author read ownership', () => {
         expect(text()).toContain('public profile resources');
         expect(required(fetchMock.mock.calls[0])[0].headers).toEqual({});
         expect(required(fetchMock.mock.calls[1])[0].headers).toEqual({});
+    });
+});
+
+describe('a person whom only tables of contents name', () => {
+    it('shows their papers and chapters and does not call the page empty', async () => {
+        mockContents = [entryFixture(1), entryFixture(2)];
+        mockTotal = 0;
+        await renderLoaded({ ...profile(), items: [] });
+        mockTotal = 1;
+        expect(text()).toContain('2 papers and chapters');
+        expect(text()).toContain('Paper 1');
+        expect(text()).not.toContain('0 resources');
+        expect(text()).not.toContain('No resources found');
+    });
+
+    it('says that nothing is there once both answers are empty', async () => {
+        mockTotal = 0;
+        await renderLoaded({ ...profile(), items: [] });
+        mockTotal = 1;
+        expect(text()).toContain('0 resources');
+        expect(text()).toContain('No resources found');
     });
 });
 

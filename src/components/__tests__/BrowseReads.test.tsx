@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import Browse from '../Browse';
 import { libraryReadRequest, libraryReadResponse } from '../../utils/libraryReadRequest';
+import { entryFixture, pageFixture } from '../contents-entries/entryTestFixture';
 import type { FreeLibrarySettings } from '../../types';
 
 let mockSettings: FreeLibrarySettings;
@@ -173,7 +174,9 @@ beforeEach(() => {
                   content_category: [],
                   language: [{ value: 'en', count: 1 }],
               }
-            : [{ id: 8, title: 'Current title' }],
+            : options.path.startsWith('tocs/entries?')
+              ? { entries: [], total: 0, page: 1, pages: 0, complete: true }
+              : [{ id: 8, title: 'Current title' }],
         headers: {
             get: (name) => (name === 'X-WP-Total' || name === 'X-WP-TotalPages' ? '1' : null),
         },
@@ -422,3 +425,65 @@ it('does not bring a submitted keyword back after the search changed elsewhere',
     expect(itemCalls()).toHaveLength(count);
     expect(searches().at(-1) ?? '').toBe('');
 });
+
+const contentsCalls = () =>
+    pages.mock.calls.filter(([options]) => options.path.startsWith('tocs/entries?'));
+const answerSearch = (entries: unknown[], items: unknown[]) =>
+    pages.mockImplementation(async (options) => ({
+        data: options.path.startsWith('items/facets?')
+            ? { type: [], content_category: [], language: [] }
+            : options.path.startsWith('tocs/entries?')
+              ? pageFixture(entries)
+              : items,
+        headers: {
+            get: (name) =>
+                name === 'X-WP-Total'
+                    ? String(items.length)
+                    : name === 'X-WP-TotalPages'
+                      ? '1'
+                      : null,
+        },
+    }));
+
+it('asks the contents lists the same question and leads to what they hold', async () => {
+    const scrolled = jest.fn();
+    Element.prototype.scrollIntoView = scrolled;
+    answerSearch([entryFixture(1), entryFixture(2)], [{ id: 8, title: 'Current title' }]);
+    await mount(undefined, '/?q=paper&type=book&fl_page=1');
+    const query = new URLSearchParams(contentsCalls()[0]?.[0].path.split('?')[1]);
+    expect(Object.fromEntries(query)).toEqual({
+        search: 'paper',
+        search_mode: 'terms',
+        type: 'book',
+        lang: 'en',
+        is_recommendation: '0',
+        per_page: '20',
+    });
+    expect(host.textContent).toContain('1 result');
+    await act(async () => button('2 papers and chapters').click());
+    expect(scrolled).toHaveBeenCalledTimes(1);
+    expect(host.ownerDocument.activeElement?.textContent).toBe('Papers and chapters');
+});
+
+it.each([
+    [[entryFixture(1)], false],
+    [[], true],
+])(
+    'calls a search empty only when the contents lists hold nothing either %#',
+    async (entries, empty) => {
+        answerSearch(entries, []);
+        await mount(undefined, '/?q=paper');
+        expect(host.textContent).toContain('0 results');
+        expect(host.textContent?.includes('1 paper or chapter')).toBe(!empty);
+        expect(host.textContent?.includes('No items found.')).toBe(empty);
+    },
+);
+
+it.each(['/?type=book', '/?q=paper&search_in=description'])(
+    'leaves the contents lists alone for %s',
+    async (route) => {
+        await mount(undefined, route);
+        expect(itemCalls()).toHaveLength(1);
+        expect(contentsCalls()).toHaveLength(0);
+    },
+);
