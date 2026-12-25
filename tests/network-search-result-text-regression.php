@@ -104,6 +104,17 @@ final class Free_Library_Policy_Service {
     }
 }
 
+final class Free_Library_Database {
+    public static function instance() { return new self(); }
+    public function get_table_name( $name ) { return 'wp_' . $name; }
+}
+// The provider reads the other names of the credited people.
+$GLOBALS['wpdb'] = new class() {
+    public $last_error = '';
+    public function prepare( $query ) { return $query; }
+    public function get_results() { return array(); }
+};
+
 $provider_file = dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-network-search-provider.php';
 require_once $provider_file;
 

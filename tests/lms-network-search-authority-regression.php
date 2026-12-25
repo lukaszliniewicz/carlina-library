@@ -114,6 +114,17 @@ $GLOBALS['lms_network_search_raw_items'] = [
     ],
 ];
 
+final class Free_Library_Database {
+    public static function instance() { return new self(); }
+    public function get_table_name( $name ) { return 'wp_' . $name; }
+}
+// The provider reads the other names of the credited people.
+$GLOBALS['wpdb'] = new class() {
+    public $last_error = '';
+    public function prepare( $query ) { return $query; }
+    public function get_results() { return array(); }
+};
+
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-lms-projection-classifier.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-policy-service.php';
 if ( ! function_exists( 'free_library_product_name' ) ) {
