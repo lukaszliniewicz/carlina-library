@@ -273,8 +273,9 @@ toolkit behind the same adapter is planned; saved places and notes must survive 
 
 ## Files, storage and delivery
 
-**Today:** WordPress uploads and a private root outside the web root, Google Drive, and YouTube
-for video. Privately stored files can be encrypted with an installation key. An administrator can
+**Today:** WordPress uploads and a private root outside the web root, Google Drive, an S3 bucket
+(ADR-0200), and YouTube for video. An administrator chooses where new files go; covers,
+photographs and subtitles always stay on the server. Privately stored files can be encrypted with an installation key. An administrator can
 export the key for backup; it cannot be replaced.
 
 Administrators see every stored file in Library Management's Files tab: where it is, its size,
@@ -287,9 +288,14 @@ A person can delete files that nothing uses, or set unused Drive files aside (AD
 database is searched first and the catalogue read again under a lock; a Drive file goes only when
 the Library made it, and into Drive's bin.
 
-**Direction** (ADR-0197): one interface with server and Drive storage behind it and no change in
-behaviour; copying the files of a source into the Library; deleting for good, by a person; then
-S3 as a further storage, and moving files. Nextcloud and WebDAV stay sources.
+Files can be moved between the server, Drive and the bucket (ADR-0201), and the files of a source
+copied into the Library (ADR-0198). Both work in the background, compare the copy with the
+original, and only then let the versions name the new file, in one transaction. The original of a
+moved file stays until a person deletes it. A moved file lies where anyone with its address can
+fetch it only when a visitor may read every item that names it; a copied one never does.
+
+One reader (`Free_Library_Stored_File`) and one writer (`Free_Library_File_Store`) stand before
+the three places. Nextcloud and WebDAV stay sources, not places for uploads (ADR-0197).
 
 - **Delivery** turns an allowed policy decision into a stream, a protected route or a
   short-lived signed address. Controllers and readers never build file paths or provider
@@ -625,6 +631,9 @@ belongs in this document or the plan.
 | MCP with OAuth | 0150, 0152 to 0154 |
 | Authors and categories | 0159, 0160 |
 | Item read projections | 0166 to 0169 |
+| Sources: links, scans, review, drafts, Nextcloud, WebDAV, S3, removal; guided setup | 0175 to 0191, 0195 |
+| Reading apps; catalogues from files | 0192 to 0194 |
+| Stored files: the list, copying, deleting, buckets, moving | 0197 to 0201 |
 
 ## References
 

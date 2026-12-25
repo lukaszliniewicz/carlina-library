@@ -111,12 +111,12 @@ test that proves it. Findings are cited by their register code, LIB-R-nnn.
 
 | | |
 | --- | --- |
-| Now | Step 1, getting material in. Its three journeys are built and merged, behind a setting: folders on the server, Nextcloud and WebDAV, and S3-compatible storage, each scanned in the background, on request or by itself every day or week, reviewed as a list of works and added as drafts whose files stay where they are ([ADR-0175](docs/adr/0175-scanned-sources-links-and-reconciliation.md) to [ADR-0189](docs/adr/0189-buckets-as-sources.md), [ADR-0191](docs/adr/0191-timed-scans.md)). The guided setup, the last part of step O, is merged too ([ADR-0190](docs/adr/0190-guided-setup.md)). Released in 1.7.187 on 23 December 2026, with sources switched off until a site defines them; what is left is to use it on the maintainer's own collection. Step 2, reading apps, is in 1.7.188 and stays off until an administrator turns it on: a password for each app, the catalogue as an OPDS feed, and the place in a book shared between apps and the reader here ([ADR-0192](docs/adr/0192-reading-apps.md), [ADR-0193](docs/adr/0193-reading-position-sync.md)). Its second part, importing a list of books from a CSV, RIS or BibTeX file into the same review, is in 1.7.190 ([ADR-0194](docs/adr/0194-catalogue-files.md)). Merged for the next version: removing a source ([ADR-0195](docs/adr/0195-removing-a-source.md)) and a daily clearing of temporary previews that nothing uses |
-| Next | Step 1's acceptance on the maintainer's own library, and step 3, storage and files, in the five parts of [ADR-0197](docs/adr/0197-stored-files.md): a list of the files first |
+| Now | Step 1, getting material in. Its three journeys are built and merged, behind a setting: folders on the server, Nextcloud and WebDAV, and S3-compatible storage, each scanned in the background, on request or by itself every day or week, reviewed as a list of works and added as drafts whose files stay where they are ([ADR-0175](docs/adr/0175-scanned-sources-links-and-reconciliation.md) to [ADR-0189](docs/adr/0189-buckets-as-sources.md), [ADR-0191](docs/adr/0191-timed-scans.md)). The guided setup, the last part of step O, is merged too ([ADR-0190](docs/adr/0190-guided-setup.md)). Released in 1.7.187 on 23 December 2026, with sources switched off until a site defines them; what is left is to use it on the maintainer's own collection. Step 2, reading apps, is in 1.7.188 and stays off until an administrator turns it on: a password for each app, the catalogue as an OPDS feed, and the place in a book shared between apps and the reader here ([ADR-0192](docs/adr/0192-reading-apps.md), [ADR-0193](docs/adr/0193-reading-position-sync.md)). Its second part, importing a list of books from a CSV, RIS or BibTeX file into the same review, is in 1.7.190 ([ADR-0194](docs/adr/0194-catalogue-files.md)). Merged for the next version: removing a source ([ADR-0195](docs/adr/0195-removing-a-source.md)), a daily clearing of temporary previews that nothing uses, and all of step 3, storage and files |
+| Next | The release with step 3, after a trial with a real Google Drive; step 1's acceptance on the maintainer's own library; then step 4, catalogue depth |
 | Supported | PHP 8.2 or later and WordPress 6.9 or later. The plugin header states the WordPress minimum since 1.7.182 (LIB-R-219). The [support matrix](docs/SUPPORT_MATRIX.md) owns the evidence. |
 | Publication | All readiness decisions are closed in the [readiness inventory](docs/inventory/open-source-readiness.v1.json), RELEASE-006 included: the public release process is established and no blocker remains open. |
 | Import machinery | In use for sources since step 1: the source tables, the scan stores and the job runner. They are set up only when an administrator confirms it. The code that the journeys did not use is removed; its tables stay ([ADR-0196](docs/adr/0196-retire-the-unused-import-machinery.md)). |
-| File clean-up | Physical deletion of external media stays switched off until every writer that can reference a file coordinates with retirement (step 3). |
+| File clean-up | Nothing is deleted by itself: a person deletes files that nothing uses, after a search of the whole database ([ADR-0199](docs/adr/0199-deleting-stored-files.md)). The automatic deletion of external media stays switched off until every writer that can reference a file coordinates with retirement. |
 
 ## Order of work
 
@@ -126,7 +126,7 @@ test that proves it. Findings are cited by their register code, LIB-R-nnn.
 | O. Public release | Carlina Library is public on GitHub, with CI, automated review and an installable release | Done: 1.7.186, 20 December 2026; the guided setup followed in 1.7.187 |
 | 1. Getting material in | Folder import with draft items, then Nextcloud and S3-compatible storage read-only; the maintainer's own private research library works end to end | Released in 1.7.187 as experimental; not yet accepted |
 | 2. Reading apps | OPDS 1.2 and KOReader progress sync, with a password for each app ([ADR-0192](docs/adr/0192-reading-apps.md), [ADR-0193](docs/adr/0193-reading-position-sync.md)); importing a catalogue from a file ([ADR-0194](docs/adr/0194-catalogue-files.md)) | Reading apps released in 1.7.188, switched off until an administrator turns them on; the import in 1.7.190 |
-| 3. Storage and files | A list of every stored file; one storage interface; copying into the Library; deleting for good; S3 ([ADR-0197](docs/adr/0197-stored-files.md)) | Begun |
+| 3. Storage and files | A list of every stored file; one storage interface; copying into the Library; deleting for good; S3 and moving files between places ([ADR-0197](docs/adr/0197-stored-files.md) to [ADR-0201](docs/adr/0201-moving-stored-files.md)) | Built, not yet released |
 | 4. Catalogue depth | Author authority, contribution kinds and search, provenance, periodical workflow, Library Doctor | Later |
 | 5. Derived editions through agents | Audio, scan-to-EPUB and translated editions attached safely, with lineage and a player | Later |
 | 6. Installer and distribution | Setup assistant polish, a Compose bundle, WordPress.org | Later |
@@ -267,11 +267,13 @@ tree and security fixes had a private route.
 sync; catalogue import, from the exports of other programs. Experiment E3 evaluates Readium's web
 toolkit as the reader engine.
 
-**3. Storage and files.** One storage interface with today's local and Google Drive storage
-behind it and no change in behaviour, then S3 as a further driver. File
-management: see every stored file with its item, size and location; replace it, move it between
-back ends, trash, restore and purge it; find orphans. Physical clean-up is switched on only when
-every writer coordinates with retirement and both race orders pass.
+**3. Storage and files.** Built: one storage interface for the server, Google Drive and an S3
+bucket; a list of every stored file with what uses it; copying the files of a source into the
+Library; moving files between the three places; deleting what nothing uses, by a person. Left
+out on purpose until somebody needs them: Nextcloud and WebDAV as a place for uploads, choosing
+a place for each item, merging equal files, and any clean-up without a person. The automatic
+deletion of external media is switched on only when every writer coordinates with retirement
+and both race orders pass.
 
 **4. Catalogue depth.** Author authority (#632); contribution kinds and work identity (#633)
 with search across contents (#637); ingest provenance kept apart from display metadata (#636,
@@ -398,7 +400,7 @@ says where each part went.
 | 3. Sources, local/Nextcloud scan, and durable jobs | Foundations built, never run | Steps 1 and 3; LMS and provider durability (P3-13 to P3-16) is Later |
 | 4. Container and neutral standalone alpha | Not started | Step 6; the first public release is step O and no longer waits for a container |
 | 5. Workspaces, sharing, and publishing | Not started | Step 7; native workspaces are Later |
-| 6. S3 and remote-storage expansion | Not started | Step 3 |
+| 6. S3 and remote-storage expansion | Built | Step 3 |
 | 7. Optional detached client | Not started | Later |
 | 8. Commands, MCP, and assistant groundwork | Partly done | Step R (agents) and step 8 |
 | D1 to D3: commands, filters, collection previews | Done | |
