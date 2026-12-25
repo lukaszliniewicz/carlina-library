@@ -16,6 +16,7 @@ php_tests=(
   tests/issue-order.test.php
   tests/issues.test.php
   tests/same-person.test.php
+  tests/author-people.test.php
   tests/reader-format-helper.test.php
   tests/library-display-assets-test.php
   tests/lms-document-upload-lifecycle.test.php

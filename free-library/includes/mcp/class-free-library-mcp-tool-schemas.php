@@ -704,7 +704,7 @@ final class Free_Library_MCP_Tool_Schemas {
 				'resource' => 'author',
 				'slug'     => true,
 				'params'   => $params,
-				'data'     => $plain_data,
+				'data'     => self::get_author_data_schema(),
 				'required' => array( 'resource', 'slug', 'data' ),
 			),
 			array(
@@ -820,6 +820,46 @@ final class Free_Library_MCP_Tool_Schemas {
 			'minLength'   => 2,
 			'maxLength'   => 35,
 			'description' => $description,
+		);
+	}
+
+	/**
+	 * Person payload schema, for creating and updating one.
+	 *
+	 * @return array<array-key,mixed>
+	 */
+	private static function get_author_data_schema() {
+		$text = array( 'type' => 'string' );
+		return array(
+			'type'                 => 'object',
+			'additionalProperties' => true,
+			'description'          => 'Person or organisation. Omitted certainty fields and identifiers stay as they are.',
+			'properties'           => array(
+				'certainty'       => array(
+					'type'        => 'string',
+					'enum'        => array( 'printed', 'probable', 'confirmed' ),
+					'description' => 'Confirmed only when somebody has checked.',
+				),
+				'certainty_note'  => array(
+					'type'      => 'string',
+					'maxLength' => 2000,
+				),
+				'identifiers'     => array(
+					'type'                 => 'object',
+					'additionalProperties' => false,
+					'description'          => 'Whole set; {} removes all.',
+					'properties'           => array(
+						'viaf'     => $text,
+						'wikidata' => $text,
+						'isni'     => $text,
+						'orcid'    => $text,
+					),
+				),
+				'allow_same_name' => array(
+					'type'        => 'boolean',
+					'description' => 'Create a second person with an existing name.',
+				),
+			),
 		);
 	}
 
@@ -1224,7 +1264,7 @@ final class Free_Library_MCP_Tool_Schemas {
 		$branches = array(
 			self::closed_input_branch(
 				array(
-					'resource' => array( 'type' => 'string', 'enum' => array( 'item', 'author', 'collection', 'comment', 'annotation', 'book_import' ) ),
+					'resource' => array( 'type' => 'string', 'enum' => array( 'item', 'collection', 'comment', 'annotation', 'book_import' ) ),
 					'params'   => $params,
 					'data'     => $data,
 					'dry_run'  => $dry_run,
@@ -1252,6 +1292,15 @@ final class Free_Library_MCP_Tool_Schemas {
 					'dry_run'  => $dry_run,
 				),
 				array( 'resource', 'taxonomy', 'data' )
+			),
+			self::closed_input_branch(
+				array(
+					'resource' => array( 'const' => 'author' ),
+					'params'   => $params,
+					'data'     => self::get_author_data_schema(),
+					'dry_run'  => $dry_run,
+				),
+				array( 'resource', 'data' )
 			),
 			self::closed_input_branch(
 				array(

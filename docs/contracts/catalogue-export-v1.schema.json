@@ -725,6 +725,40 @@
             }
           }
         },
+        "certainty": {
+          "enum": [
+            "printed",
+            "probable",
+            "confirmed"
+          ]
+        },
+        "certainty_note": {
+          "type": "string"
+        },
+        "identifiers": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "viaf": {
+              "type": "string"
+            },
+            "wikidata": {
+              "type": "string"
+            },
+            "isni": {
+              "type": "string"
+            },
+            "orcid": {
+              "type": "string"
+            }
+          }
+        },
+        "former_slugs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "origin": {
           "$ref": "#/$defs/origin"
         }

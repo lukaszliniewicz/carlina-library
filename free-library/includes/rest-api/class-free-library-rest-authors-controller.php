@@ -11,6 +11,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once dirname( __DIR__ ) . '/core/class-free-library-author-response-projection.php';
 
+if ( ! class_exists( 'Free_Library_Author_Identifiers' ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-author-identifiers.php';
+}
+if ( ! class_exists( 'Free_Library_Author_Addresses' ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-author-addresses.php';
+}
+
 if ( ! class_exists( 'Free_Library_Directory_Adapter' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-directory-adapter.php';
 }
@@ -102,6 +109,11 @@ class Free_Library_REST_Authors_Controller {
 						),
 						'is_structured' => array(
 							'type' => 'boolean',
+						),
+						// Editors only; ignored for everybody else.
+						'certainty'     => array(
+							'type' => 'string',
+							'enum' => Free_Library_Author_Identifiers::CERTAINTIES,
 						),
 						'context'       => array(
 							'type'    => 'string',
@@ -472,7 +484,7 @@ class Free_Library_REST_Authors_Controller {
 		$owner           = $GLOBALS['wpdb'] ?? null;
 		$params          = $request->get_params();
 		$authors_service = new Free_Library_Author_Service();
-		$result          = $authors_service->save_author_details( $params );
+		$result          = $authors_service->save_author_details( $params, true );
 
 		if ( is_wp_error( $result ) ) {
 			return $result;
@@ -1080,6 +1092,12 @@ class Free_Library_REST_Authors_Controller {
 				return $this->abort_author_transaction( new WP_Error( 'rest_author_delete_failed', __( 'The author could not be deleted.', 'free-library' ), array( 'status' => 500 ) ), true, $wpdb );
 			}
 
+			$identifiers_cleared = Free_Library_Author_Identifiers::write( (int) $author->id, array() );
+			$addresses_cleared   = Free_Library_Author_Addresses::forget( (int) $author->id );
+			if ( is_wp_error( $identifiers_cleared ) || is_wp_error( $addresses_cleared ) || ! $this->author_profile_driver_is_current( $wpdb ) ) {
+				return $this->abort_author_transaction( new WP_Error( 'rest_author_delete_failed', __( 'The author could not be deleted.', 'free-library' ), array( 'status' => 500 ) ), true, $wpdb );
+			}
+
 			// Delete author.
 			if ( 1 !== $wpdb->delete( $authors_table, array( 'id' => $author->id ), array( '%d' ) ) || ! $this->author_profile_driver_is_current( $wpdb ) ) {
 				return $this->abort_author_transaction( new WP_Error( 'rest_author_delete_failed', __( 'The author could not be deleted.', 'free-library' ), array( 'status' => 500 ) ), true, $wpdb );
@@ -1350,6 +1368,12 @@ class Free_Library_REST_Authors_Controller {
 			$params[]      = $is_structured;
 		}
 
+		// Others are not told how sure we are, not even by what a filter finds.
+		if ( '' !== $input['certainty'] && $read_context['is_editor'] ) {
+			$where[]  = 'certainty = %s';
+			$params[] = $input['certainty'];
+		}
+
 		if ( ! $read_context['is_editor'] ) {
 			$author_scope = Free_Library_Policy_Service::begin_anonymous_index_query(
 				array( 'top_level' => false )
@@ -1456,6 +1480,21 @@ class Free_Library_REST_Authors_Controller {
 			}
 		}
 
+		// Editors see all identifiers, others only those of confirmed people.
+		$preloaded_identifiers = array();
+		if ( 'directory' !== $context ) {
+			$wanted = array();
+			foreach ( $authors as $author ) {
+				if ( $read_context['is_editor'] || 'confirmed' === ( $author->certainty ?? null ) ) {
+					$wanted[] = (int) $author->id;
+				}
+			}
+			$preloaded_identifiers = Free_Library_Author_Identifiers::of( $wanted );
+			if ( is_wp_error( $preloaded_identifiers ) || ! $this->author_read_context_is_current( $wpdb, $read_context ) ) {
+				return $this->author_profile_read_error();
+			}
+		}
+
 		$data = array();
 		foreach ( $authors as $author ) {
 			$item_preloaded = array();
@@ -1470,6 +1509,7 @@ class Free_Library_REST_Authors_Controller {
 				if ( array_key_exists( $fields['id'], $preloaded_contributions ) ) {
 					$item_preloaded['toc_contributions'] = $preloaded_contributions[ $fields['id'] ];
 				}
+				$item_preloaded['identifiers'] = $preloaded_identifiers;
 			}
 			$author_data = $this->prepare_item_for_response( $author, $request, $context, $read_context, $item_preloaded );
 			if ( ! $this->author_read_context_is_current( $wpdb, $read_context ) ) {
@@ -1494,6 +1534,11 @@ class Free_Library_REST_Authors_Controller {
 					'network_user_avatar',
 				);
 				$collection_data  = array_intersect_key( (array) $collection_data, array_fill_keys( $directory_fields, true ) );
+			} elseif ( $read_context['is_editor'] ) {
+				$collection_data = $this->with_editor_certainty( (array) $collection_data, $author, $preloaded_identifiers );
+				if ( is_wp_error( $collection_data ) ) {
+					return $collection_data;
+				}
 			}
 			$data[] = $collection_data;
 		}
@@ -1512,7 +1557,7 @@ class Free_Library_REST_Authors_Controller {
 	 * Admit author collection parameters before any required read or policy work.
 	 *
 	 * @param WP_REST_Request $request Current REST request.
-	 * @return array{context:'view'|'directory',search:string,is_structured:bool|null,page:int,per_page:int,offset:int}|WP_Error Checked collection inputs or a finite input error.
+	 * @return array{context:'view'|'directory',search:string,is_structured:bool|null,certainty:string,page:int,per_page:int,offset:int}|WP_Error Checked collection inputs or a finite input error.
 	 */
 	private function author_list_request_input( WP_REST_Request $request ): array|WP_Error {
 		$context = $request->get_param( 'context' );
@@ -1533,6 +1578,10 @@ class Free_Library_REST_Authors_Controller {
 		if ( null !== $structured && ! is_bool( $structured ) && ! is_string( $structured ) && ! is_int( $structured ) ) {
 			return $this->author_read_input_error( 'is_structured' );
 		}
+		$certainty = $request->get_param( 'certainty' ) ?? '';
+		if ( '' !== $certainty && ! in_array( $certainty, Free_Library_Author_Identifiers::CERTAINTIES, true ) ) {
+			return $this->author_read_input_error( 'certainty' );
+		}
 		$page = $this->author_read_page_value( $request->get_param( 'page' ), 1, 'page' );
 		if ( is_wp_error( $page ) ) {
 			return $page;
@@ -1551,6 +1600,7 @@ class Free_Library_REST_Authors_Controller {
 			'context'       => $context,
 			'search'        => (string) $search,
 			'is_structured' => null === $structured ? null : $this->author_boolean_value( $structured ),
+			'certainty'     => (string) $certainty,
 			'page'          => $page,
 			'per_page'      => $per_page,
 			'offset'        => $offset,
@@ -1925,6 +1975,52 @@ class Free_Library_REST_Authors_Controller {
 	}
 
 	/**
+	 * The person whose former address this is.
+	 *
+	 * @param mixed  $wpdb          Captured database driver.
+	 * @param mixed  $authors_table Canonical author table.
+	 * @param string $slug          Address that no record has now.
+	 * @return object|null|WP_Error Person, nobody, or the fixed read error.
+	 */
+	private function read_former_author_row( $wpdb, $authors_table, string $slug ) {
+		$author_id = Free_Library_Author_Addresses::find( $slug );
+		if ( null === $author_id ) {
+			return null;
+		}
+		$query = $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $authors_table, $author_id );
+		if ( ! is_string( $query ) || '' === trim( $query ) || ! $this->author_profile_driver_is_current( $wpdb ) ) {
+			return $this->author_profile_read_error();
+		}
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared and admitted above on the captured driver.
+		$author = $wpdb->get_row( $query );
+		return $this->author_profile_driver_is_current( $wpdb ) ? $author : $this->author_profile_read_error();
+	}
+
+	/**
+	 * Add what only editors see of a person: certainty, note and all identifiers.
+	 *
+	 * @param array<string,mixed>      $data        Author projection.
+	 * @param object|array<mixed>      $author      Stored row.
+	 * @param array<int,mixed>|null    $identifiers Identifiers of a whole page, when read already.
+	 * @return array<string,mixed>|WP_Error
+	 */
+	private function with_editor_certainty( array $data, $author, ?array $identifiers = null ) {
+		$row       = (array) $author;
+		$author_id = (int) ( $row['id'] ?? 0 );
+		if ( null === $identifiers ) {
+			$identifiers = Free_Library_Author_Identifiers::of( array( $author_id ) );
+			if ( is_wp_error( $identifiers ) ) {
+				return $this->author_profile_read_error();
+			}
+		}
+		$data['certainty']      = (string) ( $row['certainty'] ?? 'printed' );
+		$data['certainty_note'] = (string) ( $row['certainty_note'] ?? '' );
+		// An object, so that none is `{}`.
+		$data['identifiers'] = (object) ( $identifiers[ $author_id ] ?? array() );
+		return $data;
+	}
+
+	/**
 	 * Admit the dense edit-alias projection without coercing stored strings.
 	 *
 	 * @param mixed $aliases Raw edit-alias result.
@@ -2026,6 +2122,18 @@ class Free_Library_REST_Authors_Controller {
 		}
 
 		if ( null === $author ) {
+			// A merged record's address answers for the person who remains,
+			// under the same rules of who may see them.
+			$author = $this->read_former_author_row( $wpdb, $authors_table, $slug );
+			if ( ! $this->author_read_context_is_current( $wpdb, $read_context ) ) {
+				return $this->author_profile_read_error();
+			}
+			if ( is_wp_error( $author ) ) {
+				return $author;
+			}
+		}
+
+		if ( null === $author ) {
 			return new WP_Error( 'rest_author_not_found', __( 'Invalid author slug.', 'free-library' ), array( 'status' => 404 ) );
 		}
 
@@ -2078,6 +2186,14 @@ class Free_Library_REST_Authors_Controller {
 			$data = $this->prepare_response_for_collection( $data );
 			if ( ! $this->author_read_context_is_current( $wpdb, $read_context ) ) {
 				return $this->author_profile_read_error();
+			}
+		}
+
+		if ( is_array( $data ) && $read_context['is_editor'] && 'edit' !== $context && $request->get_param( 'editor_fields' ) ) {
+			// For agents, which read the public projection but may see more.
+			$data = $this->with_editor_certainty( $data, $author );
+			if ( is_wp_error( $data ) ) {
+				return $data;
 			}
 		}
 
@@ -2188,6 +2304,16 @@ class Free_Library_REST_Authors_Controller {
 				}
 			}
 			$data['aliases'] = $aliases;
+
+			$certainty = $data['certainty'] ?? 'printed';
+			$known     = $preloaded['identifiers'] ?? null;
+			if ( null === $known ) {
+				$known = 'confirmed' === $certainty ? Free_Library_Author_Identifiers::of( array( $fields['id'] ) ) : array();
+				if ( is_wp_error( $known ) || ! $this->author_read_context_is_current( $wpdb, $read_context ) ) {
+					return $this->author_profile_read_error();
+				}
+			}
+			$data['identifiers'] = Free_Library_Author_Identifiers::published( $certainty, $known[ $fields['id'] ] ?? array() );
 		}
 
 		$data['network_user_name']   = '';
@@ -2437,7 +2563,8 @@ class Free_Library_REST_Authors_Controller {
 			return $contributions;
 		}
 		$author_data['toc_contributions'] = $contributions;
-		if ( ! $this->author_read_context_is_current( $wpdb, $read_context ) ) {
+		$author_data                      = $this->with_editor_certainty( $author_data, $author_data_raw );
+		if ( is_wp_error( $author_data ) || ! $this->author_read_context_is_current( $wpdb, $read_context ) ) {
 			return $this->author_profile_read_error();
 		}
 
@@ -3338,6 +3465,7 @@ class Free_Library_REST_Authors_Controller {
 			'network_profile_url',
 			'toc_contributions',
 			'lms_courses',
+			'identifiers',
 		);
 		return array_intersect_key( $data, array_fill_keys( $public_fields, true ) );
 	}

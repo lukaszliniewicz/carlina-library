@@ -1779,6 +1779,19 @@
         "type": "action",
         "hook": "template_redirect",
         "target": null,
+        "callback": "Free_Library_Router::maybe_redirect_former_author_address",
+        "priority": 0,
+        "accepted_args": 1,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/core/class-free-library-router.php",
+          "anchor": "Free_Library_Router::__construct"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "template_redirect",
+        "target": null,
         "callback": "Free_Library_Router::maybe_redirect_legacy_language",
         "priority": 1,
         "accepted_args": 1,
@@ -3837,6 +3850,24 @@
     {
       "key": "author_aliases",
       "suffix": "free_library_author_aliases",
+      "status": "database_service_created",
+      "source": {
+        "path": "free-library/includes/class-free-library-database.php",
+        "anchor": "Free_Library_Database"
+      }
+    },
+    {
+      "key": "author_identifiers",
+      "suffix": "free_library_author_identifiers",
+      "status": "database_service_created",
+      "source": {
+        "path": "free-library/includes/class-free-library-database.php",
+        "anchor": "Free_Library_Database"
+      }
+    },
+    {
+      "key": "author_addresses",
+      "suffix": "free_library_author_addresses",
       "status": "database_service_created",
       "source": {
         "path": "free-library/includes/class-free-library-database.php",
@@ -14220,8 +14251,8 @@
           "path": "free-library/includes/class-free-library-database.php",
           "anchor": "Free_Library_Database::create_tables"
         },
-        "literal_create_table_count": 34,
-        "table_mapping_count": 35,
+        "literal_create_table_count": 36,
+        "table_mapping_count": 37,
         "table_mapping_keys": [
           "items",
           "terms",
@@ -14248,6 +14279,8 @@
           "lms_subtitle_revisions",
           "content_languages",
           "author_aliases",
+          "author_identifiers",
+          "author_addresses",
           "item_relations",
           "shared_access",
           "share_notifications",
@@ -14264,6 +14297,8 @@
           "item_author_relationships",
           "authors",
           "author_aliases",
+          "author_identifiers",
+          "author_addresses",
           "terms",
           "term_relationships",
           "comments",

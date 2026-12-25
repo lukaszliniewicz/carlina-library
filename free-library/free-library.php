@@ -289,6 +289,8 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-ver
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-contents-index.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-contents-search.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-origins.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-author-identifiers.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-author-addresses.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-pdf-outline-extractor.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-file-format.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-file-reader.php';
@@ -1658,6 +1660,12 @@ class Free_Library {
 			if ( ! Free_Library_Origins::exists() ) {
 				update_option( 'free_library_upgrade_retry_after', time() + 5 * MINUTE_IN_SECONDS, false );
 				error_log( 'Free Library upgrade: the table of file origins is missing; retrying after a short backoff.' );
+				return;
+			}
+			// People are saved with a certainty, identifiers and former addresses.
+			if ( ! Free_Library_Author_Identifiers::exists() || ! Free_Library_Author_Addresses::exists() ) {
+				update_option( 'free_library_upgrade_retry_after', time() + 5 * MINUTE_IN_SECONDS, false );
+				error_log( 'Free Library upgrade: the tables of people are incomplete; retrying after a short backoff.' );
 				return;
 			}
 			// Files that are there already are looked up in the background, also

@@ -1860,7 +1860,8 @@ class Free_Library_MCP_Server {
 			case 'document_resource':
 				return $this->operation_with_id( 'GET', '/items/%d/document-resource', $arguments, $params );
 			case 'author':
-				return $this->operation_with_slug( 'GET', '/authors/%s', $arguments, $params );
+				// The controller heeds this for editors only.
+				return $this->operation_with_slug( 'GET', '/authors/%s', $arguments, array( 'editor_fields' => true ) + (array) $params );
 			case 'collection':
 				return $this->operation_with_id( 'GET', '/collections/%d', $arguments, $params );
 			case 'collection_by_slug':
@@ -3430,7 +3431,7 @@ class Free_Library_MCP_Server {
 				'item_sharing'         => array( 'visibility', 'sharing_token', 'shared_users', 'content_revision', 'can_issue_secret_link' ),
 				'item_localizations'   => array( 'item_id', 'source_language', 'source_hash', 'content_revision', 'localizations' ),
 				'media_variants'       => array( 'item_id', 'content_revision', 'media_tracks' ),
-				'author'               => array( 'id', 'slug', 'name', 'bio', 'author_type', 'entity_type', 'photo_url', 'permalink' ),
+				'author'               => array( 'id', 'slug', 'name', 'bio', 'author_type', 'entity_type', 'photo_url', 'permalink', 'certainty', 'certainty_note', 'identifiers' ),
 				'collection'           => array( 'id', 'slug', 'title', 'description', 'visibility', 'parent_id', 'bp_group_id', 'display_mode', 'term_id', 'type', 'permalink', 'items' ),
 				'collection_by_slug'   => array( 'id', 'slug', 'title', 'description', 'visibility', 'parent_id', 'bp_group_id', 'display_mode', 'term_id', 'type', 'permalink', 'items' ),
 				'collection_sharing'   => array( 'id', 'visibility', 'sharing_token', 'shared_users' ),
@@ -3447,7 +3448,7 @@ class Free_Library_MCP_Server {
 				'items'            => array( 'id', 'slug', 'title', 'description', 'item_author', 'language_code', 'status', 'visibility' ),
 				'shared_items'     => array( 'id', 'slug', 'title', 'description', 'item_author', 'language_code', 'status', 'visibility' ),
 				'content_languages'=> array( 'code', 'name', 'label', 'english_name', 'native_name', 'locale', 'enabled' ),
-				'authors'          => array( 'id', 'slug', 'name', 'bio', 'author_type', 'entity_type', 'photo_url', 'permalink' ),
+				'authors'          => array( 'id', 'slug', 'name', 'bio', 'author_type', 'entity_type', 'photo_url', 'permalink', 'certainty', 'certainty_note', 'identifiers' ),
 				'collections'      => array( 'id', 'slug', 'title', 'description', 'visibility', 'parent_id', 'bp_group_id', 'display_mode', 'term_id', 'type', 'permalink', 'items' ),
 				'shared_collections'=> array( 'id', 'slug', 'title', 'description', 'visibility', 'parent_id', 'bp_group_id', 'display_mode', 'term_id', 'type', 'permalink' ),
 				'taxonomies'       => array( 'slug', 'name' ),

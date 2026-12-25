@@ -746,6 +746,27 @@ $wpdb->load(
 );
 
 $wpdb->load(
+	'wp_free_library_author_identifiers',
+	array(
+		array(
+			'author_id' => 1,
+			'scheme'    => 'viaf',
+			'value'     => '123456789',
+		),
+	)
+);
+
+$wpdb->load(
+	'wp_free_library_author_addresses',
+	array(
+		array(
+			'author_id' => 1,
+			'slug'      => 'j-doe',
+		),
+	)
+);
+
+$wpdb->load(
 	'wp_free_library_author_aliases',
 	array(
 		array(
@@ -1428,6 +1449,14 @@ try {
 		}
 		catalogue_export_assert( null !== $record_kind, 'Every record identifier must use a contracted prefix: ' . $record['id'] );
 		$actual_keys = array_keys( $record );
+		if ( 'author:' === $record_kind ) {
+			// Optional: present only where there is something to say.
+			$actual_keys = array_values( array_diff( $actual_keys, array( 'certainty', 'certainty_note', 'identifiers', 'former_slugs' ) ) );
+			catalogue_export_assert( 'printed' === ( $record['certainty'] ?? null ), 'A full export says how sure the catalogue is of every person.' );
+			if ( 'author:jane-doe' === $record['id'] ) {
+				catalogue_export_assert( array( 'viaf' => '123456789' ) === $record['identifiers'] && array( 'j-doe' ) === $record['former_slugs'], 'A full export carries identifiers and former slugs.' );
+			}
+		}
 		sort( $actual_keys, SORT_STRING );
 		$expected_keys = $contracted_keys[ $record_kind ];
 		sort( $expected_keys, SORT_STRING );
@@ -1647,6 +1676,11 @@ try {
 		$decoded = json_decode( $line, true );
 		if ( is_array( $decoded ) && 'record' === $decoded['type'] ) {
 			$public_records[] = $decoded['record'];
+		}
+	}
+	foreach ( $public_records as $record ) {
+		if ( str_starts_with( $record['id'], 'author:' ) ) {
+			catalogue_export_assert( array() === array_intersect( array_keys( $record ), array( 'certainty', 'certainty_note', 'identifiers', 'former_slugs' ) ), 'A public export says nothing of a person who is not confirmed.' );
 		}
 	}
 	$public_by_prefix = static function ( array $records, string $prefix ): array {

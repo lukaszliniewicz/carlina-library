@@ -97,6 +97,8 @@ class Free_Library_Database {
 			// migration (LIB-R-215, LIB-R-263, LIB-R-606), not a default change.
 			'content_languages'         => $wpdb->prefix . 'iarf_content_languages',
 			'author_aliases'            => $wpdb->prefix . 'free_library_author_aliases',
+			'author_identifiers'        => $wpdb->prefix . 'free_library_author_identifiers',
+			'author_addresses'          => $wpdb->prefix . 'free_library_author_addresses',
 			'item_relations'            => $wpdb->prefix . 'free_library_item_relations',
 			'shared_access'             => $wpdb->prefix . 'free_library_shared_access',
 			'share_notifications'       => $wpdb->prefix . 'free_library_share_notifications',
@@ -208,6 +210,8 @@ class Free_Library_Database {
             photo_path TEXT,
             og_photo_path TEXT,
             override_photo TINYINT(1) NOT NULL DEFAULT 0,
+            certainty VARCHAR(20) NOT NULL DEFAULT 'printed',
+            certainty_note TEXT NULL,
             date_created DATETIME DEFAULT '0000-00-00 00:00:00' NOT NULL,
             date_modified DATETIME DEFAULT '0000-00-00 00:00:00' NOT NULL,
             PRIMARY KEY (id),
@@ -229,6 +233,29 @@ class Free_Library_Database {
             KEY alias_name (alias_name)
         ) $charset_collate;";
 		dbDelta( $sql_aliases );
+
+		// A person's identifiers elsewhere, and the addresses of records that
+		// were merged into another (ADR-0207).
+		$table_identifiers = $this->get_table_name( 'author_identifiers' );
+		$sql_identifiers   = "CREATE TABLE $table_identifiers (
+            author_id BIGINT(20) UNSIGNED NOT NULL,
+            scheme VARCHAR(20) NOT NULL,
+            value VARCHAR(64) NOT NULL,
+            date_created DATETIME NOT NULL,
+            PRIMARY KEY (author_id,scheme),
+            KEY scheme_value (scheme,value)
+        ) ENGINE=InnoDB $charset_collate;";
+		dbDelta( $sql_identifiers );
+
+		$table_addresses = $this->get_table_name( 'author_addresses' );
+		$sql_addresses   = "CREATE TABLE $table_addresses (
+            slug VARCHAR(255) NOT NULL,
+            author_id BIGINT(20) UNSIGNED NOT NULL,
+            date_created DATETIME NOT NULL,
+            PRIMARY KEY (slug),
+            KEY author_id (author_id)
+        ) ENGINE=InnoDB $charset_collate;";
+		dbDelta( $sql_addresses );
 
 		$table_terms = $this->get_table_name( 'terms' );
 		$sql_terms   = "CREATE TABLE $table_terms (

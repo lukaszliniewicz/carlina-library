@@ -871,6 +871,9 @@ final class Author_Boundary_WPDB {
 	}
 	public function get_results( $query, $output = null ) {
 		$this->queries[] = (string) $query;
+		if ( str_contains( (string) $query, 'FROM wp_free_library_author_identifiers' ) ) {
+			return $this->identifier_rows;
+		}
 		if ( false !== strpos( (string) $query, 'FROM wp_free_library_authors' ) && false !== strpos( (string) $query, 'ORDER BY name ASC' ) ) {
 			if ( isset( $this->sync_faults['author_page_rows'] ) ) {
 				$this->sync_fault( 'author_page_rows' );
@@ -1112,8 +1115,26 @@ final class Author_Boundary_WPDB {
 	 * @return array|object|null Fixture row or transaction error.
 	 * @throws RuntimeException Simulated author-profile read fault.
 	 */
+	/**
+	 * Identifier rows of the person under test.
+	 *
+	 * @var array<int,array<string,string>>
+	 */
+	public $identifier_rows = array();
+	/**
+	 * The one former address that is known, and whose it was.
+	 *
+	 * @var array{slug:string,author_id:int}|null
+	 */
+	public $former_address = null;
+
 	public function get_row( $query, $output = null ) {
 		$this->queries[] = (string) $query;
+		// With a former address known, only the person's present slug finds a record.
+		if ( $this->former_address && str_contains( (string) $query, 'FROM wp_free_library_authors' ) && str_contains( (string) $query, 'WHERE slug =' )
+			&& ! in_array( $this->author_row->slug, end( $this->prepared )['args'], true ) ) {
+			return null;
+		}
 		if ( 1 === preg_match( '/\ASELECT \* FROM wp_free_library_items WHERE id = ([1-9][0-9]*)\z/', (string) $query, $match ) ) {
 			$this->sync_fault( 'contribution_rows' );
 			return $this->contribution_items[ (int) $match[1] ] ?? null;
@@ -1174,6 +1195,9 @@ final class Author_Boundary_WPDB {
 		return str_contains( $query, 'SELECT item_id' ) ? array( 501 ) : array(); }
 	public function get_var( $query ) {
 		$this->queries[] = (string) $query;
+		if ( $this->former_address && str_contains( (string) $query, 'FROM wp_free_library_author_addresses' ) ) {
+			return in_array( $this->former_address['slug'], end( $this->prepared )['args'], true ) ? (string) $this->former_address['author_id'] : null;
+		}
 		if ( str_starts_with( (string) $query, 'SELECT COUNT(*) FROM wp_free_library_item_author_relationships WHERE author_id =' ) ) {
 			$this->sync_fault( 'delete_items_rows' );
 			return $this->item_count;
@@ -1241,6 +1265,9 @@ final class Author_Boundary_WPDB {
 				return (string) $deleted_count;
 			}
 			return $deleted_count;
+		}
+		if ( 'wp_free_library_author_addresses' === $table ) {
+			return 0;
 		}
 		$point = 'wp_free_library_authors' === $table ? 'source_delete' : 'relationship_delete';
 		$mode  = $this->sync_fault( $point );
@@ -2997,6 +3024,7 @@ author_assert( $edit_author_response instanceof WP_REST_Response, 'Editor author
 $edit_author_data                 = $edit_author_response->get_data();
 $edit_author_semantics            = $edit_author_data;
 $edit_author_semantics['aliases'] = array_map( 'get_object_vars', $edit_author_data['aliases'] );
+$edit_author_semantics['identifiers'] = (array) ( $edit_author_data['identifiers'] ?? null );
 author_assert(
 	array() === array_intersect( array( 'photo_id', 'photo_gdrive_id', 'og_photo_id' ), array_keys( $edit_author_data ) )
 		&& 12 === ( $edit_author_data['id'] ?? null )
@@ -3040,16 +3068,20 @@ author_assert(
 			),
 		),
 		'toc_contributions'   => array(),
+		'certainty'           => 'printed',
+		'certainty_note'      => '',
+		'identifiers'         => array(),
 		'lms_courses'         => array(),
 	) === $edit_author_semantics,
 	'The direct editor projection must retain every established field, default, alias and photo value.'
 );
 $profile_edit_read_queries = $GLOBALS['wpdb']->queries;
 author_assert(
-	3 === count( $profile_edit_read_queries )
+	4 === count( $profile_edit_read_queries )
 		&& false !== strpos( $profile_edit_read_queries[0], 'FROM wp_free_library_authors' )
 		&& false !== strpos( $profile_edit_read_queries[1], 'FROM wp_free_library_authors' )
 		&& false !== strpos( $profile_edit_read_queries[2], 'FROM wp_free_library_author_aliases' )
+		&& false !== strpos( $profile_edit_read_queries[3], 'FROM wp_free_library_author_identifiers' )
 		&& '' === $GLOBALS['wpdb']->last_error
 		&& ! in_array( array( 'profile_field', 'Biography', 42 ), $GLOBALS['author_provider_events'], true ),
 	'Edit hydration must start with the single and repeated author rows, then aliases, clearing stale diagnostics without a view projection or edit bio provider call.'
@@ -3159,7 +3191,8 @@ foreach ( array( 'get_author', 'update_author' ) as $profile_callback ) {
 	$absent_profile           = $controller->{$profile_callback}( $profile_request( 'missing-author' ) );
 	author_assert(
 		author_error_is( $absent_profile, 'rest_author_not_found', 404 )
-			&& 1 === count( $profile_db->queries )
+			// Reading also asks whether this is a former address.
+			&& ( 'get_author' === $profile_callback ? 2 : 1 ) === count( $profile_db->queries )
 			&& array() === $GLOBALS['author_save_calls']
 			&& 0 === $GLOBALS['author_cache_bumps'],
 		'A clean initial row absence must retain author-not-found before saving: ' . $profile_callback
@@ -7005,5 +7038,64 @@ foreach ( array( 'principal', 'editor', 'driver' ) as $kind ) {
 		author_assert( $case['db'] === $case['global_db'], 'Second-row principal/editor drift keeps the original global database binding.' );
 	}
 }
+
+// What readers may be told of a person: identifiers once confirmed, and never
+// how sure we are or why. An old address answers only those who may see them.
+$known_row                 = author_fixture( 15, 'canonical-spelling', 'Profile Author' );
+$known_row->certainty_note = 'private certainty note';
+$known_identifiers         = array(
+	array(
+		'author_id' => '15',
+		'scheme'    => 'orcid',
+		'value'     => '0000-0002-1825-0097',
+	),
+);
+$known_read                = static function ( $certainty, bool $editor, bool $member, string $slug, string $context = 'view' ) use ( $profile_reset, $profile_db, $profile_request, $controller, $known_row, $known_identifiers ) {
+	$row            = clone $known_row;
+	$row->certainty = $certainty;
+	$profile_reset( $profile_db, $row );
+	$profile_db->identifier_rows     = $known_identifiers;
+	$profile_db->former_address      = array(
+		'slug'      => 'former-spelling',
+		'author_id' => 15,
+	);
+	$GLOBALS['author_editor']        = $editor;
+	$GLOBALS['author_member_access'] = $member;
+	return $controller->get_author( $profile_request( $slug, $context ) );
+};
+$GLOBALS['author_public_items'] = array( array( 'id' => 501 ) );
+$GLOBALS['author_actor_items']  = array( array( 'id' => 501 ) );
+foreach ( array( 'visitor' => false, 'member' => true ) as $reader => $member ) {
+	foreach ( array( 'printed', 'probable', 'confirmed' ) as $certainty ) {
+		foreach ( array( 'canonical-spelling', 'former-spelling' ) as $asked ) {
+			foreach ( array( 'view', 'edit' ) as $context ) {
+				$answer = $known_read( $certainty, false, $member, $asked, $context )->get_data();
+				$text   = json_encode( $answer );
+				author_assert( 'canonical-spelling' === $answer['slug'] && ! array_key_exists( 'certainty', $answer ) && ! str_contains( $text, 'private certainty note' ), "A {$reader} is never told how sure we are: {$certainty}" );
+				author_assert(
+					'confirmed' === $certainty
+						? array( array( 'scheme' => 'orcid', 'value' => '0000-0002-1825-0097', 'url' => 'https://orcid.org/0000-0002-1825-0097' ) ) === $answer['identifiers']
+						: array() === $answer['identifiers'] && ! str_contains( $text, '1825' ),
+					"A {$reader} gets identifiers of a confirmed person only: {$certainty}"
+				);
+			}
+		}
+	}
+}
+$public_view = $known_read( 'probable', true, true, 'canonical-spelling' )->get_data();
+author_assert( array() === $public_view['identifiers'] && ! array_key_exists( 'certainty', $public_view ), 'The page view of an editor is the public one.' );
+$edit_view = $known_read( 'probable', true, true, 'former-spelling', 'edit' )->get_data();
+author_assert( 'probable' === $edit_view['certainty'] && 'private certainty note' === $edit_view['certainty_note'] && array( 'orcid' => '0000-0002-1825-0097' ) === (array) $edit_view['identifiers'], 'An editor sees certainty, note and identifiers.' );
+
+$GLOBALS['author_public_items'] = array();
+$GLOBALS['author_actor_items']  = array();
+$hidden = $known_read( 'confirmed', false, false, 'former-spelling' );
+$never  = $known_read( 'confirmed', false, false, 'never-was' );
+author_assert(
+	author_error_is( $hidden, 'rest_author_not_found', 404 ) && $hidden->get_error_message() === $never->get_error_message() && $hidden->get_error_data() === $never->get_error_data() && $hidden->get_error_code() === $never->get_error_code(),
+	'An old address of a hidden person answers as one that never existed.'
+);
+$profile_db->former_address  = null;
+$profile_db->identifier_rows = array();
 
 fwrite( STDOUT, 'Author REST boundary regression passed (' . $GLOBALS['author_assertions'] . " assertions).\n" );

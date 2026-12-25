@@ -1042,10 +1042,18 @@ final class Free_Library_Catalogue_Export_Service {
 		if ( is_wp_error( $aliases ) ) {
 			return $aliases;
 		}
+		$identifiers = $this->author_identifiers( $this->column_values( $rows, 'id' ) );
+		if ( is_wp_error( $identifiers ) ) {
+			return $identifiers;
+		}
+		$former = 'public' === $this->scope ? array() : $this->author_former_slugs( $this->column_values( $rows, 'id' ) );
+		if ( is_wp_error( $former ) ) {
+			return $former;
+		}
 		$last = null;
 		foreach ( $rows as $row ) {
 			$key    = array( (int) ( $row['id'] ?? 0 ) );
-			$record = $this->author_record( $row, $aliases );
+			$record = $this->author_record( $row, $aliases, $identifiers, $former );
 			if ( is_wp_error( $record ) ) {
 				return $record;
 			}
@@ -1828,15 +1836,17 @@ final class Free_Library_Catalogue_Export_Service {
 	 *
 	 * @param array<string,mixed> $row Author row.
 	 * @param array<int,array<int,array{name:string,type:string}>> $aliases Aliases by author ID.
+	 * @param array<int,array<string,string>>                     $identifiers Identifiers by author ID.
+	 * @param array<int,list<string>>                             $former Former slugs by author ID.
 	 * @return array<string,mixed>|WP_Error
 	 */
-	private function author_record( array $row, array $aliases ) {
+	private function author_record( array $row, array $aliases, array $identifiers, array $former ) {
 		$id   = (int) ( $row['id'] ?? 0 );
 		$slug = (string) ( $row['slug'] ?? '' );
 		if ( $id < 1 || '' === $slug ) {
 			return $this->error( 'catalogue_export_query_failed' );
 		}
-		return array(
+		$record = array(
 			'id'            => 'author:' . $slug,
 			'name'          => (string) ( $row['name'] ?? '' ),
 			'slug'          => $slug,
@@ -1863,6 +1873,25 @@ final class Free_Library_Catalogue_Export_Service {
 			'aliases'       => $aliases[ $id ] ?? array(),
 			'origin'        => $this->origin( $row, $id ),
 		);
+
+		// A public export says what readers may be told and no more.
+		$certainty = (string) ( $row['certainty'] ?? 'printed' );
+		$held      = $identifiers[ $id ] ?? array();
+		if ( 'public' !== $this->scope ) {
+			$record['certainty'] = $certainty;
+			if ( '' !== (string) ( $row['certainty_note'] ?? '' ) ) {
+				$record['certainty_note'] = (string) $row['certainty_note'];
+			}
+		} elseif ( 'confirmed' !== $certainty ) {
+			$held = array();
+		}
+		if ( array() !== $held ) {
+			$record['identifiers'] = $held;
+		}
+		if ( isset( $former[ $id ] ) ) {
+			$record['former_slugs'] = $former[ $id ];
+		}
+		return $record;
 	}
 
 	/**
@@ -2467,6 +2496,65 @@ final class Free_Library_Catalogue_Export_Service {
 			);
 		}
 		return $map;
+	}
+
+	/**
+	 * Read the identifiers of one page of authors.
+	 *
+	 * @param array<int,int> $author_ids Author IDs.
+	 * @return array<int,array<string,string>>|WP_Error
+	 */
+	private function author_identifiers( array $author_ids ) {
+		$rows = $this->author_rows( 'author_identifiers', 'SELECT author_id, scheme, value FROM %i WHERE author_id IN (', ') ORDER BY author_id ASC, scheme ASC', $author_ids );
+		if ( is_wp_error( $rows ) ) {
+			return $rows;
+		}
+		$map = array();
+		foreach ( $rows as $row ) {
+			$map[ (int) ( $row['author_id'] ?? 0 ) ][ (string) ( $row['scheme'] ?? '' ) ] = (string) ( $row['value'] ?? '' );
+		}
+		return $map;
+	}
+
+	/**
+	 * Read the former slugs of one page of authors.
+	 *
+	 * @param array<int,int> $author_ids Author IDs.
+	 * @return array<int,list<string>>|WP_Error
+	 */
+	private function author_former_slugs( array $author_ids ) {
+		$rows = $this->author_rows( 'author_addresses', 'SELECT author_id, slug FROM %i WHERE author_id IN (', ') ORDER BY author_id ASC, slug ASC', $author_ids );
+		if ( is_wp_error( $rows ) ) {
+			return $rows;
+		}
+		$map = array();
+		foreach ( $rows as $row ) {
+			$map[ (int) ( $row['author_id'] ?? 0 ) ][] = (string) ( $row['slug'] ?? '' );
+		}
+		return $map;
+	}
+
+	/**
+	 * Read one table's rows for one page of authors.
+	 *
+	 * @param string         $name Table key.
+	 * @param literal-string $before Fixed SQL before the ID placeholders.
+	 * @param literal-string $after Fixed SQL after them.
+	 * @param array<int,int> $author_ids Author IDs.
+	 * @return array<int,array<string,mixed>>|WP_Error
+	 */
+	private function author_rows( string $name, string $before, string $after, array $author_ids ) {
+		$table = $this->table( $name );
+		if ( null === $table ) {
+			return $this->error( 'catalogue_export_unavailable' );
+		}
+		return $this->chunked_rows(
+			$author_ids,
+			function ( array $chunk ) use ( $table, $before, $after ) {
+				$sql = $this->prepare( $before . $this->placeholders( $chunk ) . $after, array_merge( array( $table ), $chunk ) );
+				return null === $sql ? $this->error( 'catalogue_export_query_failed' ) : $this->rows( $sql );
+			}
+		);
 	}
 
 	/**
