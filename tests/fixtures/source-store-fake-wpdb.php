@@ -97,10 +97,11 @@ final class Source_Store_Fake_WPDB {
 		// LIKE as the site's collation reads it: neither case nor accents count.
 		$this->db->createFunction( 'like', array( self::class, 'like' ), 3 );
 		$this->db->exec(
-			'CREATE TABLE wp_free_library_catalogue_sources (id INTEGER PRIMARY KEY, source_uuid TEXT, configuration_generation INTEGER, lookups INTEGER NOT NULL DEFAULT 0, source_type TEXT NOT NULL DEFAULT \'local_mount\', enabled INTEGER NOT NULL DEFAULT 1, readiness_state TEXT NOT NULL DEFAULT \'ready\', readiness_code TEXT, configuration_ref TEXT, revision INTEGER NOT NULL DEFAULT 1, updated_by INTEGER, updated_at TEXT);
+			'CREATE TABLE wp_free_library_catalogue_sources (id INTEGER PRIMARY KEY, source_uuid TEXT, configuration_generation INTEGER, lookups INTEGER NOT NULL DEFAULT 0, source_type TEXT NOT NULL DEFAULT \'local_mount\', enabled INTEGER NOT NULL DEFAULT 1, readiness_state TEXT NOT NULL DEFAULT \'ready\', readiness_code TEXT, configuration_ref TEXT, revision INTEGER NOT NULL DEFAULT 1, updated_by INTEGER, updated_at TEXT, label TEXT NOT NULL DEFAULT \'\');
+			CREATE TABLE wp_free_library_source_configurations (source_uuid TEXT, configuration_ref TEXT, configuration_generation INTEGER, payload TEXT);
 			CREATE TABLE wp_free_library_source_lookups (id INTEGER PRIMARY KEY AUTOINCREMENT, identifier_kind TEXT, identifier TEXT, state TEXT, record TEXT, provider TEXT, attempts INTEGER, looked_up_at TEXT, try_again_at TEXT, UNIQUE (identifier_kind, identifier));
 			CREATE TABLE wp_free_library_source_scan_sessions (id INTEGER PRIMARY KEY, scan_fingerprint TEXT, source_id INTEGER, source_configuration_generation INTEGER, lifecycle_state TEXT);
-			CREATE TABLE wp_free_library_source_objects (id INTEGER PRIMARY KEY, object_uuid TEXT, source_id INTEGER, locator_ref TEXT, locator_fingerprint TEXT, observation_revision INTEGER, observation_state TEXT, size_bytes INTEGER, etag_fingerprint TEXT, sample_fingerprint TEXT);
+			CREATE TABLE wp_free_library_source_objects (id INTEGER PRIMARY KEY, object_uuid TEXT, source_id INTEGER, locator_ref TEXT, locator_fingerprint TEXT, observation_revision INTEGER, observation_state TEXT, size_bytes INTEGER, etag_fingerprint TEXT, sample_fingerprint TEXT, modified_at TEXT);
 			CREATE TABLE wp_free_library_source_object_analyses (id INTEGER PRIMARY KEY AUTOINCREMENT, source_object_id INTEGER UNIQUE, source_id INTEGER, observation_revision INTEGER, analyser_version INTEGER, state TEXT, reason_code TEXT, attempts INTEGER, scan_id INTEGER, format TEXT, size_bytes INTEGER, sample_fingerprint TEXT, full_hash TEXT, metadata TEXT, metadata_fingerprint TEXT, folder_fingerprint TEXT NOT NULL, needs_grouping INTEGER NOT NULL DEFAULT 1, created_at TEXT, updated_at TEXT);
 			CREATE TABLE wp_free_library_source_proposals (id INTEGER PRIMARY KEY AUTOINCREMENT, proposal_uuid TEXT UNIQUE, source_id INTEGER, proposal_kind TEXT, proposal_state TEXT, revision INTEGER, payload TEXT, payload_fingerprint TEXT, first_scan_id INTEGER, last_scan_id INTEGER, decided_by INTEGER, decided_at TEXT, created_at TEXT, updated_at TEXT);
 			CREATE TABLE wp_free_library_source_proposal_objects (id INTEGER PRIMARY KEY AUTOINCREMENT, proposal_id INTEGER, source_object_id INTEGER, object_role TEXT, created_at TEXT, UNIQUE (proposal_id, source_object_id));
@@ -339,7 +340,7 @@ final class Source_Store_Fake_WPDB {
 	 */
 	public function add_object( int $id, string $locator, int $revision = 1, string $state = 'available', int $source = 1 ): void {
 		$uuid = sprintf( '00000000-0000-4000-8000-%012d', $id );
-		$this->db->exec( "INSERT INTO wp_free_library_source_objects VALUES ({$id}, '{$uuid}', {$source}, '{$locator}', '" . hash( 'sha256', $locator ) . "', {$revision}, '{$state}', 100, '" . str_repeat( 'e', 64 ) . "', NULL)" );
+		$this->db->exec( "INSERT INTO wp_free_library_source_objects VALUES ({$id}, '{$uuid}', {$source}, '{$locator}', '" . hash( 'sha256', $locator ) . "', {$revision}, '{$state}', 100, '" . str_repeat( 'e', 64 ) . "', NULL, NULL)" );
 	}
 
 	/**

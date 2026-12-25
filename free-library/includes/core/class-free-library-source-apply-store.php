@@ -122,7 +122,7 @@ final class Free_Library_Source_Apply_Store {
 	 * The book files of one work as they are now.
 	 *
 	 * @param int $proposal_id Proposal.
-	 * @return list<array{object_id:int,object_uuid:string,as_seen:bool,evidence:array<string,mixed>}>|null
+	 * @return list<array{object_id:int,object_uuid:string,as_seen:bool,modified_at:?string,evidence:array<string,mixed>}>|null
 	 *         `as_seen` when the file is there, was analysed as it is and belongs to no version.
 	 */
 	public function files( int $proposal_id ): ?array {
@@ -132,7 +132,7 @@ final class Free_Library_Source_Apply_Store {
 		}
 		$lock = $this->in_transaction ? ' FOR UPDATE' : '';
 		$rows = $this->rows(
-			"SELECT o.id, o.object_uuid, o.observation_state, o.observation_revision, o.etag_fingerprint, a.observation_revision AS analysed_revision, a.state AS analysis_state, a.size_bytes, a.sample_fingerprint, a.full_hash, l.id AS link_id FROM {$tables['members']} m INNER JOIN {$tables['objects']} o ON o.id = m.source_object_id LEFT JOIN {$tables['analyses']} a ON a.source_object_id = o.id LEFT JOIN {$tables['links']} l ON l.source_object_id = o.id WHERE m.proposal_id = %d AND m.object_role = 'file' ORDER BY o.id ASC{$lock}",
+			"SELECT o.id, o.object_uuid, o.observation_state, o.observation_revision, o.etag_fingerprint, o.modified_at, a.observation_revision AS analysed_revision, a.state AS analysis_state, a.size_bytes, a.sample_fingerprint, a.full_hash, l.id AS link_id FROM {$tables['members']} m INNER JOIN {$tables['objects']} o ON o.id = m.source_object_id LEFT JOIN {$tables['analyses']} a ON a.source_object_id = o.id LEFT JOIN {$tables['links']} l ON l.source_object_id = o.id WHERE m.proposal_id = %d AND m.object_role = 'file' ORDER BY o.id ASC{$lock}",
 			array( $proposal_id )
 		);
 		if ( null === $rows ) {
@@ -144,6 +144,7 @@ final class Free_Library_Source_Apply_Store {
 			$files[ $id ] = array(
 				'object_id'   => $id,
 				'object_uuid' => (string) $row['object_uuid'],
+				'modified_at' => null === $row['modified_at'] ? null : (string) $row['modified_at'],
 				'as_seen'     => 'available' === $row['observation_state'] && null !== $row['analysed_revision'] && 'started' !== $row['analysis_state'] && (int) $row['analysed_revision'] === (int) $row['observation_revision'] && null === $row['link_id'],
 				'evidence'    => array(
 					'observation_revision' => (int) $row['observation_revision'],
@@ -155,6 +156,48 @@ final class Free_Library_Source_Apply_Store {
 			);
 		}
 		return array_values( $files );
+	}
+
+	/**
+	 * What a record of origin names a source by: its label, and for an imported list the name of the file.
+	 *
+	 * @param int $source_id Source.
+	 * @return array{label:string,list:string}|null Null when it cannot be read.
+	 */
+	public function source_names( int $source_id ): ?array {
+		$tables = $this->tables();
+		if ( null === $tables ) {
+			return null;
+		}
+		$row = $this->row( "SELECT s.label, c.payload FROM {$tables['sources']} s LEFT JOIN {$this->table_prefix}source_configurations c ON c.configuration_ref = s.configuration_ref WHERE s.id = %d LIMIT 1", array( $source_id ) );
+		if ( ! is_array( $row ) ) {
+			return null;
+		}
+		$configuration = json_decode( (string) $row['payload'], true );
+		return array(
+			'label' => (string) $row['label'],
+			'list'  => is_array( $configuration ) ? (string) ( $configuration['name'] ?? '' ) : '',
+		);
+	}
+
+	/**
+	 * The answers that lookups found for some identifiers, in their order.
+	 *
+	 * @param list<array{0:string,1:string}> $identifiers Kind and identifier.
+	 * @return list<RawRecord>|null
+	 */
+	public function found_lookups( array $identifiers ): ?array {
+		$found = array();
+		foreach ( $identifiers as list( $kind, $identifier ) ) {
+			$row = $this->row( "SELECT provider, record, looked_up_at FROM {$this->table_prefix}source_lookups WHERE identifier_kind = %s AND identifier = %s AND state = 'found' LIMIT 1", array( $kind, $identifier ) );
+			if ( false === $row ) {
+				return null;
+			}
+			if ( null !== $row ) {
+				$found[] = $row;
+			}
+		}
+		return $found;
 	}
 
 	/**

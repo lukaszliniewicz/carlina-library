@@ -13,6 +13,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( ! class_exists( 'Free_Library_Origins', false ) ) {
+	require_once __DIR__ . '/class-free-library-origins.php';
+}
+
+if ( ! class_exists( 'Free_Library_Source_Lookup_Rules', false ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-source-lookup-rules.php';
+}
+
 /**
  * One work at a time.
  *
@@ -319,6 +327,10 @@ final class Free_Library_Source_Draft_Service {
 		if ( ! is_array( $item ) || null === $existing ) {
 			return array( 'retry' => 'read_failed' );
 		}
+		$source = $store->source_names( $work['proposal']['source_id'] );
+		if ( null === $source ) {
+			return array( 'retry' => 'read_failed' );
+		}
 		$has_main = false;
 		foreach ( $existing as $version ) {
 			$has_main = $has_main || ( 'main' === $version['version_role'] && ! empty( $version['is_primary'] ) );
@@ -362,6 +374,10 @@ final class Free_Library_Source_Draft_Service {
 				return array( 'retry' => 'link_write_failed' );
 			}
 			$uuid = $link['link']['link_uuid'];
+			// A version that takes a file again keeps its earlier record beside the new one.
+			if ( ! Free_Library_Origins::record_file( $version_id, self::file_origin( $file, $work, $source['label'] ), null !== $old ) ) {
+				return array( 'retry' => 'origin_write_failed' );
+			}
 			if ( null === $old ) {
 				if ( ! $store->set_version_link( $version_id, $uuid ) ) {
 					return array( 'retry' => 'link_write_failed' );
@@ -395,10 +411,125 @@ final class Free_Library_Source_Draft_Service {
 		if ( $taken ) {
 			$progress['taken'] = $taken;
 		}
+		// An item that was there keeps what is known of its details.
+		if ( 0 === $target ) {
+			$written = $this->record_details( (int) $item_id, $work, $source );
+			if ( null !== $written ) {
+				return array( 'retry' => $written );
+			}
+		}
 		if ( ! $store->save_reservation( $work['id'], 'applied', (int) $item_id, $progress ) || ! $store->save_proposal( $work['proposal']['id'], 'applied' ) ) {
 			return array( 'retry' => 'state_write_failed' );
 		}
 		return array( 'made' => true );
+	}
+
+	/**
+	 * Where a file of a source came from, as its version's record keeps it.
+	 *
+	 * @param array<string,mixed> $file  Usable file.
+	 * @param array<string,mixed> $work  Work.
+	 * @param string              $label Label of the source.
+	 * @phpstan-param Work $work
+	 * @return array<string,mixed>
+	 */
+	private static function file_origin( array $file, array $work, string $label ): array {
+		$origin = array(
+			'route'      => 'source',
+			'place'      => $label,
+			'name'       => $file['name'],
+			'user_id'    => $work['actor'],
+			'size_bytes' => $file['evidence']['size_bytes'],
+			'facts'      => array_filter(
+				array(
+					'folder'   => (string) ( $work['proposal']['payload']['folder'] ?? '' ),
+					'modified' => null === $file['modified_at'] ? '' : str_replace( ' ', 'T', $file['modified_at'] ) . 'Z',
+				),
+				static fn( string $value ): bool => '' !== $value
+			),
+		);
+		if ( ! empty( $file['evidence']['full_hash'] ) ) {
+			$origin['content_hash'] = 'xxh128:' . $file['evidence']['full_hash'];
+		}
+		return $origin;
+	}
+
+	/**
+	 * Keep where the details of a new item came from.
+	 *
+	 * @param int                              $item_id Item.
+	 * @param array<string,mixed>              $work    Work.
+	 * @param array{label:string,list:string}  $source  Names of the source.
+	 * @phpstan-param Work $work
+	 * @return string|null Why it has to be tried again, or null when it is written.
+	 */
+	private function record_details( int $item_id, array $work, array $source ): ?string {
+		$payload = $work['proposal']['payload'];
+		$edits   = $payload['edits'] ?? array();
+		$fields  = array_merge( $payload['fields'], $edits );
+		$origins = array();
+		foreach ( $fields as $field => $value ) {
+			if ( '' !== $value && null !== $value && array() !== $value ) {
+				$origins[ $field ] = array_key_exists( $field, $edits ) ? 'entered' : (string) ( $payload['origins'][ $field ] ?? '' );
+			}
+		}
+		$facts  = array( 'fields' => array_filter( $origins ) );
+		$looked = array_keys( $origins, Free_Library_Source_Lookup_Rules::ORIGIN, true );
+		if ( $looked ) {
+			$answers = $this->ports['store']->found_lookups( Free_Library_Source_Lookup_Rules::identifiers( $payload['fields'] ) );
+			if ( null === $answers ) {
+				return 'read_failed';
+			}
+			foreach ( $answers as $answer ) {
+				// The one that gave a value of the draft; another may be of a book in a series list.
+				if ( self::gave( (array) json_decode( (string) $answer['record'], true ), $fields, $looked ) ) {
+					$facts['lookups'] = array(
+						array(
+							'provider' => (string) $answer['provider'],
+							'at'       => str_replace( ' ', 'T', (string) $answer['looked_up_at'] ) . 'Z',
+						),
+					);
+					break;
+				}
+			}
+		}
+		$list    = isset( $payload['record'] );
+		$written = Free_Library_Origins::record_details(
+			$item_id,
+			array(
+				'route'   => $list ? 'list' : 'source',
+				'place'   => $list ? '' : $source['label'],
+				'name'    => $list ? $source['list'] : '',
+				'user_id' => $work['actor'],
+				'facts'   => $facts,
+			)
+		);
+		return $written ? null : 'origin_write_failed';
+	}
+
+	/**
+	 * Whether a lookup's record holds one of the values that a lookup filled in.
+	 *
+	 * @param array<array-key,mixed> $record Record of an answer.
+	 * @param array<string,mixed>    $fields Fields of the draft.
+	 * @param list<string>           $looked Fields that came from a lookup.
+	 */
+	private static function gave( array $record, array $fields, array $looked ): bool {
+		foreach ( $looked as $field ) {
+			$theirs = $record[ $field ] ?? null;
+			if ( 'authors' === $field ) {
+				$same = (bool) array_intersect( array_column( $fields[ $field ], 'name' ), (array) $theirs );
+			} elseif ( 'title' === $field ) {
+				// The subtitle may have been joined to it.
+				$same = is_string( $theirs ) && '' !== $theirs && 0 === strpos( (string) $fields[ $field ], $theirs );
+			} else {
+				$same = $theirs === $fields[ $field ];
+			}
+			if ( $same ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -497,7 +628,7 @@ final class Free_Library_Source_Draft_Service {
 	 *
 	 * @param list<array<string,mixed>> $files  Files as they are now.
 	 * @param list<array<string,mixed>> $listed Files as the proposal lists them.
-	 * @return list<array{object_id:int,evidence:array<string,mixed>,name:string,file_type:string}>
+	 * @return list<array{object_id:int,evidence:array<string,mixed>,name:string,file_type:string,modified_at:?string}>
 	 */
 	private static function usable( array $files, array $listed ): array {
 		$listed  = array_column( $listed, null, 'object_uuid' );
@@ -512,10 +643,11 @@ final class Free_Library_Source_Draft_Service {
 			}
 			$extension = (string) pathinfo( $entry['name'], PATHINFO_EXTENSION );
 			$usable[]  = array(
-				'object_id' => $file['object_id'],
-				'evidence'  => $file['evidence'],
-				'name'      => (string) $entry['name'],
-				'file_type' => strtolower( $extension ) === $format ? $extension : $format,
+				'object_id'   => $file['object_id'],
+				'evidence'    => $file['evidence'],
+				'modified_at' => $file['modified_at'],
+				'name'        => (string) $entry['name'],
+				'file_type'   => strtolower( $extension ) === $format ? $extension : $format,
 			);
 			$order[]   = array( self::FORMAT_ORDER[ $format ] ?? 2, (string) $entry['name'] );
 		}
