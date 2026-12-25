@@ -105,6 +105,9 @@ $refused                            = $store->put( $path, 'book.exe', 'applicati
 store_check( 'unsupported_file_type' === $refused->code && 415 === $refused->data['status'], 'a type the server does not take' );
 Free_Library_Local_Storage::$refuse = new WP_Error( 'disk_full' );
 store_check( 'upload_failed' === $store->put( $path, 'book.pdf', 'application/pdf', true, 'local' )->code, 'any other refusal' );
+Free_Library_Local_Storage::$refuse = new WP_Error( 'free_library_private_root_unwritable' );
+$refused                            = $store->put( $path, 'book.pdf', 'application/pdf', true, 'local' );
+store_check( 'no_private_folder' === $refused->code && 500 === $refused->data['status'], 'a server without a private folder says so' );
 
 unlink( $path );
 echo "PASS: file store\n";

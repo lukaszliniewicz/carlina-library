@@ -103,8 +103,7 @@ function apply_filters($hook, $value)
 
 function get_option($name, $default = false)
 {
-    unset($name);
-    return $default;
+    return $GLOBALS['staging_options'][$name] ?? $default;
 }
 
 function is_user_logged_in(): bool
@@ -315,6 +314,12 @@ final class Free_Library_YouTube_Upload_Claim_Service {}
 
 final class Free_Library_Local_Storage {
     public static array $calls = array();
+    public static bool $private_folder = true;
+
+    public function protected_root_status(): array
+    {
+        return array('path' => '/fixture', 'ready' => self::$private_folder, 'reason' => self::$private_folder ? 'ready' : 'parent_not_writable');
+    }
 
     public static function allowed_extensions(): array
     {
@@ -574,6 +579,31 @@ try {
         )
     );
     staging_authority_assert(is_wp_error($storage_failure) && 'upload_failed' === $storage_failure->get_error_code() && 500 === ($storage_failure->get_error_data()['status'] ?? null), 'real local storage failure keeps the bounded 500 upload_failed envelope');
+
+    // Who may read the item is settled after the upload, so its file is private. Only a library that
+    // visitors may read goes on without a private folder, and never for a private item.
+    $privacy_cases = array(
+        'a private folder'                          => array(true, 'public', array(), 'private'),
+        'no private folder, for visitors'           => array(false, 'public', array(), 'public'),
+        'no private folder, a private item'         => array(false, 'private', array(), 'private'),
+        'no private folder, reading for members'    => array(false, 'public', array('free_library_access_visibility' => 'members'), 'private'),
+        'no private folder, catalogue for members'  => array(false, 'public', array('free_library_catalogue_visibility' => 'members'), 'private'),
+    );
+    foreach ($privacy_cases as $label => list($folder, $asked, $options, $expected)) {
+        Free_Library_Local_Storage::$private_folder = $folder;
+        Free_Library_Local_Storage::$calls          = array();
+        $GLOBALS['staging_options']                 = $options;
+        $controller->smart_upload_file(
+            new Staging_Authority_Request(
+                array('visibility' => $asked, 'storage_provider' => 'local'),
+                array('file' => array('name' => 'sample.txt', 'tmp_name' => $unsupported_source, 'type' => 'text/plain')),
+                '/free-library/v1/uploads/file'
+            )
+        );
+        staging_authority_assert(array($expected) === array_column(Free_Library_Local_Storage::$calls, 3), "an upload with {$label} is stored as {$expected}");
+    }
+    $GLOBALS['staging_options'] = array();
+    Free_Library_Local_Storage::$private_folder = true;
 } finally {
     @unlink($unsupported_source);
 }

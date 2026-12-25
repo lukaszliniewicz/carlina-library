@@ -239,6 +239,9 @@ final class Free_Library_File_Store {
 				)
 			);
 		}
+		if ( str_starts_with( (string) $result->get_error_code(), 'free_library_private_root_' ) ) {
+			return new WP_Error( 'no_private_folder', __( 'The file was not stored, because the Library has no private folder on this server. An administrator can name one with FREE_LIBRARY_PRIVATE_MEDIA_DIR in wp-config.php.', 'free-library' ), array( 'status' => 500 ) );
+		}
 		return new WP_Error( 'upload_failed', 'Local upload failed.', array( 'status' => 500 ) );
 	}
 

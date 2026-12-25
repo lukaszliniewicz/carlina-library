@@ -550,7 +550,7 @@ Before attaching a file to an Item, you must create a **Staged Version Record** 
 
 1.  **Upload to Server:**
     *   **Request:** `POST /uploads/file` (Multipart form-data)
-    *   **Action:** The server receives the file, checks if it should be encrypted, encrypts it via OpenSSL if needed, generates JPG preview covers (if PDF), saves it to the custom `wp-content/uploads/free-library/` directory, and creates a Staged Version.
+    *   **Action:** The server receives the file, checks if it should be encrypted, encrypts it via OpenSSL if needed, generates JPG preview covers (if PDF), saves it as a private file where new files are stored (`visibility` matters only on a server without a private folder), and creates a Staged Version.
     *   **Response:** Includes `file_id`, `original_filename`, canonical `library_version_id`/`library_version`, and generated previews (`id`, `path`, `url`) when available.
 2.  **Attach to Item:**
     *   **Request:** `POST /items`

@@ -574,6 +574,8 @@ $public_image                                = ( new Free_Library_REST_Uploads_C
 ) );
 gdrive_processing_assert( $public_image instanceof WP_REST_Response && 200 === $public_image->status, 'A public image upload completes without changing persistence.' );
 gdrive_processing_assert( 0 === $GLOBALS['gdrive_processing_sideload_calls'] && array() === $GLOBALS['gdrive_processing_sideload_inputs'] && 0 === (int) $public_image->data['og_attachment_id'], 'A public Drive image does not leave an unused media-library attachment.' );
+gdrive_processing_assert( array( array( 'cover.png', 'image/png', true ) ) === Free_Library_Google_Drive_API::$instance->uploads, 'The file of an item that visitors may see is not shared by its link either.' );
+gdrive_processing_assert( true === ( json_decode( $GLOBALS['wpdb']->update_calls[0][1]['source_metadata'], true )['library_private'] ?? null ), 'It carries the mark by which the Library hands it out itself.' );
 
 // Applied native-one updates retain both provider objects when identity drifts.
 foreach ( array( 'driver', 'principal' ) as $drift_kind ) {
