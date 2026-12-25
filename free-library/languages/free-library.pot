@@ -4234,8 +4234,8 @@ msgstr ""
 msgid "Could not load the comments."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-contents-index.php:277
-#: free-library/includes/services/class-free-library-contents-search.php:492
+#: free-library/includes/services/class-free-library-contents-index.php:294
+#: free-library/includes/services/class-free-library-contents-search.php:495
 msgid "The contents entries are temporarily unavailable."
 msgstr ""
 
