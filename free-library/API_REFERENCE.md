@@ -564,7 +564,7 @@ Because the file is too large for the WP server, the client sends the bytes dire
 1.  **Get Google Session URL:**
     *   **Request:** `POST /uploads/gdrive-url`
     *   **Payload:** `{ "file_name": "large-book.pdf", "file_type": "application/pdf", "file_size": 150000000 }`
-    *   **Response:** Includes `upload_url`, `gdrive_id`, `staged_file_id`, and the canonical version envelope. Retain the staged ID for completion.
+    *   **Response:** Includes `upload_url`, `gdrive_id`, `staged_file_id`, and the canonical version envelope. Retain the staged ID for completion. The file lies in the Library's closed folder in Drive and is handed out only by the Library; `500` `gdrive_error` if somebody shared that folder.
 2.  **Upload Bytes to Google:**
     *   **Request:** `PUT {upload_url}` (Direct to Google from client)
     *   **Response:** Google returns a JSON object containing the `id` (e.g., `1A2B3C`).

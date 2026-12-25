@@ -636,13 +636,13 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 				$version_metadata['detected_pdf_features'] = $detected_pdf_features;
 			}
 		}
+		// The item read asks for this mark and hands the file out itself.
+		$version_metadata['library_private'] = true;
 		if ( $lms_context ) {
 			$version_data                    = array_merge( $version_data, Free_Library_Upload_LMS_Context::lms_version_fields( $lms_context ) );
 			$version_data['source_metadata'] = Free_Library_Upload_LMS_Context::lms_claim_metadata( $lms_context, $version_metadata );
 		} else {
-			// The item read asks for this mark and hands the file out itself.
-			$version_metadata['library_private'] = true;
-			$version_data['source_metadata']     = wp_json_encode( $version_metadata, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+			$version_data['source_metadata'] = wp_json_encode( $version_metadata, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 		}
 		if ( 'mp4' === $ext && empty( $result['is_encrypted'] ) ) {
 			$candidate                           = (object) array_merge( $version_data, array( 'file_type' => $ext ) );
@@ -1038,7 +1038,7 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 		$source_value = $stored['source_value'];
 		$is_encrypted = $stored['is_encrypted'];
 		$file_name    = $stored['name'];
-		if ( 'google_drive' === $source_type && ! $lms_context ) {
+		if ( 'google_drive' === $source_type ) {
 			// The item read asks for this mark and hands the file out itself.
 			$source_metadata['library_private'] = true;
 		}

@@ -309,6 +309,34 @@
             }
           ],
           "reason": "The existing private archive folder state is selected through a fixed class constant or closed archive-purpose configuration."
+        },
+        {
+          "pattern": "free_library_upload_folder_id",
+          "options": [
+            {
+              "name": "free_library_upload_folder_id",
+              "source": {
+                "path": "free-library/includes/class-free-library-google-drive-api.php",
+                "anchor": "Free_Library_Google_Drive_API"
+              },
+              "evidence": "const UPLOAD_FOLDER_OPTION = 'free_library_upload_folder_id'"
+            }
+          ],
+          "reason": "The state of the closed folder for uploads is selected through a fixed class constant or closed archive-purpose configuration."
+        },
+        {
+          "pattern": "free_library_upload_folder_initializing",
+          "options": [
+            {
+              "name": "free_library_upload_folder_initializing",
+              "source": {
+                "path": "free-library/includes/class-free-library-google-drive-api.php",
+                "anchor": "private_archive_config"
+              },
+              "evidence": "'initializing_option' => 'free_library_upload_folder_initializing'"
+            }
+          ],
+          "reason": "The state of the closed folder for uploads is selected through a fixed class constant or closed archive-purpose configuration."
         }
       ]
     }
@@ -4455,6 +4483,28 @@
       }
     },
     "free_library_resource_archive_folder_initializing": {
+      "domain": "operational_state",
+      "type": "string",
+      "sensitivity": "topology",
+      "public_exposure": "none",
+      "legacy_default": false,
+      "source": {
+        "path": "free-library/includes/class-free-library-google-drive-api.php",
+        "anchor": "finalize_archive_folder"
+      }
+    },
+    "free_library_upload_folder_id": {
+      "domain": "operational_state",
+      "type": "string",
+      "sensitivity": "topology",
+      "public_exposure": "none",
+      "legacy_default": false,
+      "source": {
+        "path": "free-library/includes/class-free-library-google-drive-api.php",
+        "anchor": "ensure_upload_folder"
+      }
+    },
+    "free_library_upload_folder_initializing": {
       "domain": "operational_state",
       "type": "string",
       "sensitivity": "topology",

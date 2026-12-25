@@ -197,6 +197,14 @@ look( $drive );
 look( $drive );
 same( array(), problems(), 'A main folder that was never set is no problem beside the archives.' );
 
+// The closed folder for private uploads (ADR-0202) is the Library's too.
+$drive  = library();
+$upload = 'uploadfolder000000001';
+$GLOBALS['options']['free_library_upload_folder_id'] = $upload;
+$drive->files[ $upload ] = array_merge( $drive->files[ RESOURCE_FOLDER ], array( 'parent' => '', 'name' => 'Free Library private uploads' ) );
+look( $drive );
+check( in_array( $upload, $drive->listed, true ), 'The folder for private uploads is looked at.' );
+
 // ------------------------------------------------------------ Faults, locks and limits.
 
 $drive  = library();

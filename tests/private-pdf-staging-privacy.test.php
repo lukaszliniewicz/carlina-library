@@ -691,27 +691,4 @@ private_pdf_assert(
 	'A thrown HTTP transport error is converted to a fixed message.'
 );
 
-// The existing generic API continues to use the configured shared folder and POST body.
-$api = private_pdf_api();
-$GLOBALS['private_pdf_state']['generic_service']->files->generated_ids = array( 'generic-generated-id' );
-$generic = $api->get_resumable_upload_url( 'legacy-original.pdf', 'application/pdf', 45, 'https://library.example' );
-++$checks;
-private_pdf_assert(
-	array(
-		'upload_url' => 'https://upload.example/session/private-1',
-		'file_id'    => 'generic-generated-id',
-	) === $generic
-		&& empty( $GLOBALS['private_pdf_state']['requests'] )
-		&& 1 === count( $GLOBALS['private_pdf_state']['posts'] ),
-	'The unchanged generic method still creates its POST resumable session.'
-);
-$generic_body = json_decode( $GLOBALS['private_pdf_state']['posts'][0]['args']['body'], true );
-++$checks;
-private_pdf_assert(
-	'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable' === $GLOBALS['private_pdf_state']['posts'][0]['url']
-		&& 'legacy-original.pdf' === ( $generic_body['name'] ?? null )
-		&& array( 'configured-shared-root' ) === ( $generic_body['parents'] ?? null ),
-	'The existing generic workflow retains its caller name and configured shared-folder parent.'
-);
-
 fwrite( STDOUT, 'Private PDF staging privacy: ' . $checks . " checks passed.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- The standalone PHP test reports its result to STDOUT.

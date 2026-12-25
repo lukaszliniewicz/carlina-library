@@ -1235,6 +1235,8 @@ phase0_contract_inventory_assert(
 		'free_library_source_copies',
 		'free_library_subtitle_archive_folder_id',
 		'free_library_subtitle_archive_folder_initializing',
+		'free_library_upload_folder_id',
+		'free_library_upload_folder_initializing',
 		'free_library_youtube_refresh_token_expires_at',
 		'free_library_youtube_token_client_id',
 	) === $dynamic_option_names,

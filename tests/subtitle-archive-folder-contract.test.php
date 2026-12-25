@@ -319,7 +319,7 @@ $placeholder = $prepare->invoke( $placeholder_api, $placeholder_api->fake, 'empt
 archive_folder_assert( $placeholder === 'empty-private-subtitle', 'Empty original placeholder must become private before upload starts.' );
 archive_folder_assert( $placeholder_api->fake->permissions->deleted === [ [ 'empty-private-subtitle', 'permission-domain' ] ], 'Blob-level Workspace defaults must be removed as well as folder defaults.' );
 $direct = archive_folder_method_source( 'get_resumable_upload_url' );
-archive_folder_assert( strpos( $direct, 'create_private_archive_placeholder' ) < strpos( $direct, 'wp_remote_request' ) && strpos( $direct, "'method' => 'PATCH'" ) !== false, 'Resumable uploads update the pre-privatized placeholder rather than create a broadly shared new object.' );
+archive_folder_assert( strpos( $direct, 'create_private_archive_placeholder' ) < strpos( $direct, 'wp_remote_request' ) && 1 === preg_match( "/'method'\s*=> 'PATCH'/", $direct ), 'Resumable uploads update the pre-privatized placeholder rather than create a broadly shared new object.' );
 $server_upload = archive_folder_method_source( 'upload_file' );
 $placeholder_position = strpos( $server_upload, 'create_private_archive_placeholder' );
 $has_defer = preg_match( '/\$client->setDefer\(\s*true\s*\)/', $server_upload, $defer_match, PREG_OFFSET_CAPTURE );

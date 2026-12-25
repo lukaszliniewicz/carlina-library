@@ -1244,6 +1244,11 @@ $db->faults['update']           = array( false );
 $drive                          = new FL_Persistence_Drive();
 flp_error( $service->save_versions( 2, array( array( 'id' => 7 ) ), $drive, 'folder' ) );
 flp_assert( array() === $drive->moves, 'Rejected persistence cannot trigger provider move.' );
+$db                                 = flp_reset();
+$db->versions[7]['source_type']     = 'google_drive';
+$db->versions[7]['source_metadata'] = '{"library_private":true}';
+$drive                              = new FL_Persistence_Drive();
+flp_assert( true === $service->save_versions( 2, array( array( 'id' => 7 ) ), $drive, 'folder' ) && array() === $drive->moves, 'A private file is not moved to the folder of the item, which may be shared.' );
 // Native wpdb rows are plain stdClass envelopes, not opaque private objects.
 $db                   = flp_reset();
 $db->faults['target'] = array(
