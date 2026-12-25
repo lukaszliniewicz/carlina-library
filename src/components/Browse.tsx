@@ -381,7 +381,7 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
         items.length === 0 &&
         !searchError &&
         !isLoading &&
-        contentsRead.status !== 'loading' &&
+        (contentsRead.status === 'ready' || contentsRead.status === 'idle') &&
         contentsRead.total === 0;
 
     const handleFilterChange = <Key extends keyof FilterState>(
@@ -887,7 +887,10 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                     )}
 
                     {/* When both reads fail, the message about the results is enough. */}
-                    {!(searchError && contentsRead.status === 'error') && (
+                    {!(
+                        searchError &&
+                        (contentsRead.status === 'error' || contentsRead.status === 'session')
+                    ) && (
                         <ContentsSearchResults
                             read={contentsRead}
                             terms={contentsTerms}

@@ -86,7 +86,7 @@ final class Free_Library_Contents_Index {
 			$done   = 0;
 			$failed = 0;
 			foreach ( array_slice( $state['due'], 0, max( 0, $limit ), true ) as $id => $listed ) {
-				$unread = $this->reindex( $id, $listed );
+				$unread = $this->reindex( $id, $listed, $unreadable );
 				if ( is_wp_error( $unread ) ) {
 					++$failed;
 					continue;
@@ -186,11 +186,12 @@ final class Free_Library_Contents_Index {
 	 * Replace the rows of one version in a transaction of its own. The lock on
 	 * the list keeps a publication from passing between the read and the write.
 	 *
-	 * @param int  $version_id Version.
-	 * @param bool $listed     Whether its list is to be written; if not, its rows are only dropped.
+	 * @param int                    $version_id Version.
+	 * @param bool                   $listed     Whether its list is to be written; if not, its rows are only dropped.
+	 * @param array<array-key,mixed> $unreadable Lists that did not verify, as version ID => hash.
 	 * @return string|WP_Error|null The hash of a list that does not verify, null otherwise.
 	 */
-	private function reindex( int $version_id, bool $listed ): string|WP_Error|null {
+	private function reindex( int $version_id, bool $listed, array $unreadable ): string|WP_Error|null {
 		global $wpdb;
 		// Committing inside somebody else's transaction would end it for them.
 		if ( false !== Free_Library_Transaction_State::is_active( $wpdb ) || false === $wpdb->query( 'START TRANSACTION' ) ) {
@@ -203,6 +204,13 @@ final class Free_Library_Contents_Index {
 			$row = $wpdb->get_row( $wpdb->prepare( 'SELECT published_json, published_content_hash FROM %i WHERE version_id = %d FOR UPDATE', $this->table( 'version_tocs' ), $version_id ) );
 			if ( '' !== (string) $wpdb->last_error ) {
 				return $this->unavailable();
+			}
+			if ( ! $listed ) {
+				// A publication may have made it the list its item shows since the look.
+				$now = $this->state( $version_id, $unreadable );
+				if ( is_wp_error( $now ) || false !== ( $now['due'][ $version_id ] ?? null ) ) {
+					return is_wp_error( $now ) ? $now : null;
+				}
 			}
 			$json    = trim( (string) ( $row->published_json ?? '' ) );
 			$hash    = (string) ( $row->published_content_hash ?? '' );

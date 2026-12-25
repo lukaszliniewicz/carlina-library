@@ -44,6 +44,13 @@ export const EntryPage = ({ page }: { page: string }) =>
         </span>
     ) : null;
 
+/** Asking again would be refused again: only a reload helps. */
+export const SignInChanged = () => (
+    <p role="alert" className="mb-0 mt-3 text-sm fl-text-muted">
+        {__('Your sign-in changed. Reload this page to load results.', 'free-library')}
+    </p>
+);
+
 export const Credits = ({
     credits,
     terms = [],

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { Credits, EntryPage, EntryTitle, VolumeTitle } from './EntryParts';
+import { Credits, EntryPage, EntryTitle, SignInChanged, VolumeTitle } from './EntryParts';
 import type { useContentsEntries } from './useContentsEntries';
 
 const FIRST_SHOWN = 5;
@@ -47,6 +47,7 @@ const ContentsSearchResults = ({
                 </button>
             </p>
         );
+    if (read.status === 'session' && read.entries.length === 0) return <SignInChanged />;
     if (read.entries.length === 0) return null;
     return (
         <section
@@ -94,6 +95,7 @@ const ContentsSearchResults = ({
                     {__('Could not load more. Please try again.', 'free-library')}
                 </p>
             )}
+            {read.moreStatus === 'session' && <SignInChanged />}
             {canShowMore ? (
                 <button
                     type="button"

@@ -644,6 +644,21 @@ same( array( 'Fresh in the EPUB' ), labels( array( 'search' => 'fresh' ) ), 'a p
 same( '0', (string) value( 'SELECT COUNT(*) FROM wp_free_library_version_toc_entries WHERE version_id = 130' ), 'and the former one is dropped at once' );
 as_visitor();
 
+// With another language of the item its page shows the other list at once, and the index follows later.
+$language = static fn( string $code ) => $db->pdo->exec( "UPDATE wp_free_library_items SET language_code = '{$code}' WHERE id = 30" );
+$language( 'fr' );
+same( array(), labels( array( 'search' => 'fresh' ) ), 'the former list is not found, though it is the one indexed' );
+refresh_all();
+same( array( 'Fresher still' ), labels( array( 'search' => 'fresh' ) ), 'the one that is shown is found after the next run' );
+// A run that is to drop the rows of a list looks again once it holds the list.
+$language( 'en' );
+$db->meanwhile = static fn() => $language( 'fr' );
+( new Free_Library_Contents_Index() )->refresh();
+check( null === $db->meanwhile, 'the list became the shown one after the look' );
+same( '1', (string) value( 'SELECT COUNT(*) FROM wp_free_library_version_toc_entries WHERE version_id = 130' ), 'and keeps its rows' );
+$language( 'en' );
+refresh_all();
+
 // Bad questions and failed reads.
 $code = static fn( $result ) => is_wp_error( $result ) ? $result->get_error_code() . ' ' . $result->get_error_data()['status'] : 'answered';
 same( 'toc_entries_no_question 400', $code( find( array() ) ), 'a question needs words or a person' );

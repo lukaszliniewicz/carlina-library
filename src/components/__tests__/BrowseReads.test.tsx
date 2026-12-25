@@ -465,6 +465,19 @@ it('asks the contents lists the same question and leads to what they hold', asyn
     expect(host.ownerDocument.activeElement?.textContent).toBe('Papers and chapters');
 });
 
+it('does not call a search empty when the contents lists could not be asked', async () => {
+    answerSearch([], []);
+    const answer = pages.getMockImplementation();
+    pages.mockImplementation(async (options) => {
+        if (options.path.startsWith('tocs/entries?')) throw new Error('offline');
+        if (!answer) throw new Error('No answer is set.');
+        return answer(options);
+    });
+    await mount(undefined, '/?q=paper');
+    expect(host.textContent).toContain('Tables of contents could not be searched.');
+    expect(host.textContent).not.toContain('No items found.');
+});
+
 it.each([
     [[entryFixture(1)], false],
     [[], true],

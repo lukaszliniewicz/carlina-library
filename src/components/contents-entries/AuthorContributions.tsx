@@ -1,6 +1,6 @@
 import { __, sprintf } from '@wordpress/i18n';
 import { contributorRoleLabel } from '../../utils/contributorRoles';
-import { Credits, EntryPage, EntryTitle, VolumeTitle } from './EntryParts';
+import { Credits, EntryPage, EntryTitle, SignInChanged, VolumeTitle } from './EntryParts';
 import type { ContentsEntry } from './records';
 import type { useContentsEntries } from './useContentsEntries';
 
@@ -16,18 +16,23 @@ const Entry = ({
     entry: ContentsEntry;
     person: AuthorContributionsProps['person'];
 }) => {
-    const own = entry.credits.find((credit) => credit.personId === person.id);
+    // One person may be credited twice, as author and as translator.
+    const own = entry.credits.filter((credit) => credit.personId === person.id);
+    const roles = [...new Set(own.map((credit) => credit.role || 'author'))];
+    const printed = [...new Set(own.map((credit) => credit.name))].filter(
+        (name) => name !== person.name,
+    );
     const others = entry.credits.filter((credit) => credit.personId !== person.id);
     const notes = [
-        own && own.role && own.role !== 'author' ? contributorRoleLabel(own.role) : '',
-        own && own.name !== person.name
-            ? sprintf(
-                  /* translators: %s: the person's name as the volume prints it. */
-                  __('Printed as %s', 'free-library'),
-                  own.name,
-              )
-            : '',
-    ].filter(Boolean);
+        ...(roles.some((role) => role !== 'author') ? roles.map(contributorRoleLabel) : []),
+        ...printed.map((name) =>
+            sprintf(
+                /* translators: %s: the person's name as the volume prints it. */
+                __('Printed as %s', 'free-library'),
+                name,
+            ),
+        ),
+    ];
     return (
         <li className="flex items-baseline gap-4 py-1.5">
             <div className="min-w-0 flex-1 break-words leading-snug">
@@ -60,6 +65,7 @@ const AuthorContributions = ({ read, person }: AuthorContributionsProps) => {
                 </button>
             </p>
         );
+    if (read.status === 'session' && read.entries.length === 0) return <SignInChanged />;
     if (read.entries.length === 0) return null;
     const volumes: { item: ContentsEntry['item']; entries: ContentsEntry[] }[] = [];
     for (const entry of read.entries) {
@@ -107,6 +113,7 @@ const AuthorContributions = ({ read, person }: AuthorContributionsProps) => {
                     {__('Could not load more. Please try again.', 'free-library')}
                 </p>
             )}
+            {read.moreStatus === 'session' && <SignInChanged />}
             {read.hasMore && (
                 <button
                     type="button"

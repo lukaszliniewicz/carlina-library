@@ -41,7 +41,7 @@ seen by nobody but editors.
 ## Consequences
 
 - An entry has no page and no address of its own. Its link is the reader at that place, or the item.
-- The rows are a copy of public data and hold nothing else. They are left out of the export and can be deleted at any time.
+- The rows are a copy of published lists, also of items that only some may see. Every question goes through the rules for items, so nobody finds more than before. The rows are left out of the export and can be deleted at any time.
 - `toc_contributions` in the answer of an author stays as it is. It ends at 50 rows before the rules are asked, so the screens use the
   new route.
 - A list that no longer fits its file drops out of the search and off a person's page at once, until somebody publishes it again. Where

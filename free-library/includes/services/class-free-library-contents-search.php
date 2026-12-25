@@ -175,20 +175,26 @@ final class Free_Library_Contents_Search {
 		}
 
 		// The index holds one list of an item. Just after a change it may be the
-		// former one or a second one, so the choice is made again here.
+		// former one or a second one, so the choice is made again here, among all
+		// lists: one that has no rows yet has no entries to show either.
 		$ids = implode( ',', array_fill( 0, count( $found['items'] ), '%d' ) );
 		$sql = 'SELECT v.id, v.item_id, v.source_type, v.source_value, v.source_hash, v.is_encrypted, v.file_type, v.original_filename,
-				v.language_code, v.is_primary, v.readiness_status, t.published_source_fingerprint, ' . free_library_toc_superseded_sql( 'v' ) . " AS superseded_by
+				v.language_code, v.is_primary, v.readiness_status, t.published_source_fingerprint, t.published_content_hash, ' . free_library_toc_superseded_sql( 'v' ) . " AS superseded_by
 			FROM {$tables['versions']} v INNER JOIN {$tables['tocs']} t ON t.version_id = v.id
 			WHERE v.item_id IN ({$ids}) AND v.readiness_status = 'ready' AND {$offered}
-				AND EXISTS (SELECT 1 FROM {$tables['entries']} e WHERE e.version_id = v.id AND e.content_hash = t.published_content_hash)";
+				AND t.published_json IS NOT NULL AND TRIM(t.published_json) NOT IN ('', '[]')";
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Fixed clauses and typed placeholders over the plugin's own tables.
 		$rows = $wpdb->get_results( $wpdb->prepare( $sql, array_keys( $found['items'] ) ), ARRAY_A );
 		if ( ! is_array( $rows ) || '' !== (string) $wpdb->last_error ) {
 			return $this->unavailable();
 		}
-		$by_item = array();
+		$stored     = get_option( Free_Library_Contents_Index::UNREADABLE, array() );
+		$unreadable = is_array( $stored ) ? $stored : array();
+		$by_item    = array();
 		foreach ( $rows as $row ) {
+			if ( ( $unreadable[ (int) $row['id'] ] ?? null ) === $row['published_content_hash'] ) {
+				continue;
+			}
 			$by_item[ (int) $row['item_id'] ][] = $row;
 		}
 		foreach ( $by_item as $item_id => $versions ) {

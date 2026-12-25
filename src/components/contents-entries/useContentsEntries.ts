@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { useCatalogueRead } from '../../hooks/useCatalogueRead';
 import { readSessionHeaders } from '../../utils/editorSession';
-import { libraryReadResponse } from '../../utils/libraryReadRequest';
+import { isLibraryReadSessionError, libraryReadResponse } from '../../utils/libraryReadRequest';
 import { readContentsEntries, type ContentsEntriesPage, type ContentsEntry } from './records';
 
 interface Further {
@@ -9,7 +9,7 @@ interface Further {
     of: ContentsEntriesPage;
     entries: readonly ContentsEntry[];
     page: number;
-    status: 'idle' | 'loading' | 'error';
+    status: 'idle' | 'loading' | 'error' | 'session';
 }
 
 /**
@@ -23,7 +23,9 @@ export function useContentsEntries(
 ) {
     const query = `${question}&per_page=${perPage}`;
     const first = useCatalogueRead('tocs/entries', query, readContentsEntries, enabled);
-    const holds = first.modelQuery === query || (keepLast && first.status === 'loading');
+    const holds =
+        first.status !== 'error' &&
+        (first.modelQuery === query || (keepLast && first.status === 'loading'));
     const model = holds ? first.model : null;
     const [added, setAdded] = useState<Further | null>(null);
     const request = useRef<AbortController | null>(null);
@@ -69,8 +71,12 @@ export function useContentsEntries(
                     page: further.page + 1,
                     status: 'idle',
                 });
-            } catch {
-                if (owns()) setAdded({ ...further, status: 'error' });
+            } catch (error: unknown) {
+                if (owns())
+                    setAdded({
+                        ...further,
+                        status: isLibraryReadSessionError(error) ? 'session' : 'error',
+                    });
             } finally {
                 if (request.current === controller) request.current = null;
             }
@@ -85,7 +91,8 @@ export function useContentsEntries(
         complete: model?.complete ?? true,
         /** The question the rows answer; it lags behind while a new one is read. */
         answered: first.modelQuery,
-        hasMore: further !== null && further.page < further.of.pages,
+        hasMore:
+            further !== null && further.status !== 'session' && further.page < further.of.pages,
         moreStatus: further?.status ?? 'idle',
         loadMore,
     };

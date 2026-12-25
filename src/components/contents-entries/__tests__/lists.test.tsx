@@ -158,6 +158,51 @@ it('says that the search of contents lists failed, and shows nothing when nothin
     expect(host.textContent).toBe('');
 });
 
+it('asks for a reload when the sign-in is no longer accepted, for the first page and for further ones', async () => {
+    const refusal = Object.assign(new Error('Cookie check failed'), {
+        code: 'rest_cookie_invalid_nonce',
+        data: { status: 403 },
+    });
+    answer(pageFixture(several(1, 2), { total: 3, pages: 2 }));
+    await show(<Search question="search=paper" perPage={2} />);
+    read.mockRejectedValueOnce(refusal);
+    await press(more);
+    expect(rows()).toHaveLength(2);
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain('Reload this page');
+    expect(host.querySelector('button')).toBeNull();
+    read.mockRejectedValueOnce(refusal);
+    await show(<Search question="search=papers" perPage={2} />);
+    expect(rows()).toHaveLength(0);
+    expect(host.textContent).toContain('Reload this page');
+});
+
+it('shows a failure in place of rows that an earlier question left', async () => {
+    answer(pageFixture(several(1, 2)));
+    await show(<Search question="search=paper" perPage={20} />);
+    read.mockReturnValueOnce(new Promise(() => undefined));
+    await show(<Search question="search=papers" perPage={20} />);
+    read.mockRejectedValueOnce(new Error('offline'));
+    await show(<Search question="search=paper" perPage={20} />);
+    expect(rows()).toHaveLength(0);
+    expect(host.textContent).toContain('Tables of contents could not be searched.');
+});
+
+it('names every part a person had in one entry', async () => {
+    const own = { name: 'Ann Example', author_id: 5, author_name: 'Ann Example' };
+    answer(
+        pageFixture([
+            entryFixture(1, {
+                contributors: [
+                    { ...own, role: 'author' },
+                    { ...own, role: 'translator' },
+                ],
+            }),
+        ]),
+    );
+    await show(<Person />);
+    expect(host.querySelector('ol ol li')?.textContent).toBe('Paper 1Author · Translatorp. 41');
+});
+
 it('groups a person’s entries by volume with the printed name, the role and the others', async () => {
     const other = { name: 'B. Other', role: 'translator', author_id: 6, author_slug: 'b-other' };
     const own = { name: 'Ann Example', role: 'editor', author_id: 5, author_name: 'Ann Example' };
