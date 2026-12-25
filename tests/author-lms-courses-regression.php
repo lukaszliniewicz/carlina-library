@@ -269,6 +269,10 @@ if ( '--child' === ( $argv[1] ?? '' ) ) {
                 return array( 'data' => $GLOBALS['ctrl_actor_items'], 'total' => count( $GLOBALS['ctrl_actor_items'] ), 'pages' => 1 );
             }
         }
+        // No table of contents names the author of this fixture.
+        final class Free_Library_Contents_Search {
+            public function has_entries_by( int $author_id ): bool { return false; }
+        }
         final class Ctrl_WPDB {
             public $author_row; public $last_error = '';
             public function prepare( $q, ...$a ) { return (string) $q; }

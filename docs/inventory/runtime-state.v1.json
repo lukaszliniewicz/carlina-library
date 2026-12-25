@@ -4379,6 +4379,16 @@
         "anchor": "finalize_archive_folder"
       }
     },
+    "free_library_contents_index_ready": {
+      "domain": "operational_state",
+      "type": "integer",
+      "sensitivity": "operational",
+      "public_exposure": "none",
+      "source": {
+        "path": "free-library/includes/services/class-free-library-contents-index.php",
+        "anchor": "Free_Library_Contents_Index::refresh"
+      }
+    },
     "free_library_upgrade_retry_after": {
       "domain": "operational_state",
       "type": "integer",
