@@ -734,9 +734,15 @@ final class Free_Library_MCP_Tool_Schemas {
 				'required' => array( 'resource', 'id', 'data' ),
 			),
 			array(
-				'resource' => array( 'enum' => array( 'reading_progress', 'user_settings', 'item_order', 'author_merge' ) ),
+				'resource' => array( 'enum' => array( 'reading_progress', 'user_settings', 'item_order' ) ),
 				'params'   => $params,
 				'data'     => $plain_data,
+				'required' => array( 'resource', 'data' ),
+			),
+			array(
+				'resource' => 'author_merge',
+				'params'   => $params,
+				'data'     => self::get_author_merge_data_schema(),
 				'required' => array( 'resource', 'data' ),
 			),
 		);
@@ -1335,6 +1341,42 @@ final class Free_Library_MCP_Tool_Schemas {
 			),
 			'required'   => array( 'resource' ),
 			'oneOf'      => $branches,
+		);
+	}
+
+	/**
+	 * What a merge of people takes. The route checks it, so nothing is closed here.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function get_author_merge_data_schema() {
+		return array(
+			'type'        => 'object',
+			'description' => 'Merge records of one person. This cannot be undone: look first with dry_run=true, show the person what would change, and merge only what somebody has decided.',
+			'properties'  => array(
+				'primary_id'      => array(
+					'type'        => 'integer',
+					'minimum'     => 1,
+					'description' => 'The record that remains.',
+				),
+				'merge_ids'       => array(
+					'type'        => 'array',
+					'items'       => array(
+						'type'    => 'integer',
+						'minimum' => 1,
+					),
+					'description' => 'Records merged into it, in the order in which the remaining one takes over what it lacks. At most 100.',
+				),
+				'make_pseudonyms' => array(
+					'type'        => 'boolean',
+					'description' => 'Keep the merged names as other names of the person, and print each credit as it was. When false (the default) a credit that only repeated the old name shows the remaining name.',
+				),
+				'expected_state'  => array(
+					'type'        => 'string',
+					'pattern'     => '^[a-f0-9]{64}$',
+					'description' => 'The state answered by the look. The merge is refused with author_merge_changed when anything it was worked out from has changed since.',
+				),
+			),
 		);
 	}
 

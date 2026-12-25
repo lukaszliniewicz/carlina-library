@@ -1723,7 +1723,9 @@ author_assert( false !== strpos( $author_source, 'Free_Library_Directory_Adapter
 author_assert( 1 === substr_count( $author_source, 'Free_Library_Directory_Adapter::public_author_profile_url(' ), 'Only the intended public author projection may use the dedicated profile adapter.' );
 author_assert( 0 === substr_count( $author_source, 'bp_core_fetch_avatar(' ), 'Author REST controller must delegate avatar-provider calls.' );
 author_assert( 0 === substr_count( $author_source, 'bp_get_profile_field_data(' ), 'Author REST controller must delegate profile-provider calls.' );
-author_assert( 1 === substr_count( $author_source, 'free_library_author_merge_references' ), 'Author merge contributor hook must remain present.' );
+// The merge has its own class, which holds its hooks.
+$author_merge_source = file_get_contents( dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-author-merge.php' );
+author_assert( 1 === substr_count( $author_merge_source, "'free_library_author_merge_references'" ), 'Author merge contributor hook must remain present.' );
 author_assert( 1 === substr_count( $author_source, 'free_library_author_delete_guard' ), 'Author delete contributor hook must remain present.' );
 
 $denied = array(

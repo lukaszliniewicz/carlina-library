@@ -37,6 +37,10 @@ if ( ! class_exists( 'Free_Library_LMS_Author_Identity_Adapter' ) ) {
 if ( ! class_exists( 'Free_Library_TOC_Author_Reference_Guard' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-toc-author-reference-guard.php';
 }
+require_once dirname( __DIR__ ) . '/services/trait-free-library-author-writes.php';
+if ( ! class_exists( 'Free_Library_Author_Merge' ) ) {
+	require_once dirname( __DIR__ ) . '/services/class-free-library-author-merge.php';
+}
 
 
 /**
@@ -67,6 +71,8 @@ if ( ! class_exists( 'Free_Library_TOC_Author_Reference_Guard' ) ) {
  * @phpstan-type AuthorReadContext array{driver:object,principal_id:int,is_editor:bool}
  */
 class Free_Library_REST_Authors_Controller {
+	use Free_Library_Author_Writes;
+
 	/**
 	 * REST namespace supplied by the REST API component.
 	 *
@@ -235,10 +241,10 @@ class Free_Library_REST_Authors_Controller {
 	}
 
 	/**
-	 * Merge multiple authors into one primary author.
+	 * Merge multiple authors into one primary author, or say what that would do.
 	 *
 	 * @param WP_REST_Request $request Request containing the primary and merged author IDs.
-	 * @return WP_REST_Response|WP_Error Merge result or an error.
+	 * @return WP_REST_Response|WP_Error Merge result, its trial or an error.
 	 * @throws RuntimeException When a pre-transaction dependency or failure reporter raises a runtime failure.
 	 */
 	public function merge_authors( $request ) {
@@ -246,228 +252,33 @@ class Free_Library_REST_Authors_Controller {
 		if ( is_wp_error( $permission ) ) {
 			return $permission;
 		}
-		$wpdb   = $GLOBALS['wpdb'] ?? null;
-		$params = $request->get_params();
+		$params  = $request->get_params();
+		$invalid = new WP_Error( 'invalid_params', __( 'Invalid merge parameters.', 'free-library' ), array( 'status' => 400 ) );
 
 		$merge_request_ids = $this->author_merge_request_ids( $params );
-
 		if ( null === $merge_request_ids ) {
-			return new WP_Error( 'invalid_params', __( 'Invalid merge parameters.', 'free-library' ), array( 'status' => 400 ) );
+			return $invalid;
 		}
-		$make_pseudonyms = false;
-		$pseudonym_flag  = $params['make_pseudonyms'] ?? null;
-		if ( null !== $pseudonym_flag ) {
-			if ( ! is_bool( $pseudonym_flag ) && ! is_string( $pseudonym_flag ) && ! is_int( $pseudonym_flag ) ) {
-				return new WP_Error( 'invalid_params', __( 'Invalid merge parameters.', 'free-library' ), array( 'status' => 400 ) );
+		$flags = array();
+		foreach ( array( 'make_pseudonyms', 'dry_run' ) as $name ) {
+			$flag = $params[ $name ] ?? null;
+			if ( null !== $flag && ! is_bool( $flag ) && ! is_string( $flag ) && ! is_int( $flag ) ) {
+				return $invalid;
 			}
-			$make_pseudonyms = $this->author_boolean_value( $pseudonym_flag );
+			$flags[ $name ] = null !== $flag && $this->author_boolean_value( $flag );
 		}
-		$primary_author_id = $merge_request_ids['primary_id'];
-		$ids_to_merge      = $merge_request_ids['merge_ids'];
-
-		$db_manager    = Free_Library_Database::instance();
-		$authors_table = $db_manager->get_table_name( 'authors' );
-		$rel_table     = $db_manager->get_table_name( 'item_author_relationships' );
-		$aliases_table = $db_manager->get_table_name( 'author_aliases' );
-
-		if ( ! $this->begin_author_transaction( $wpdb ) ) {
-			return new WP_Error( 'author_merge_failed', __( 'The author merge transaction could not be started.', 'free-library' ), array( 'status' => 500 ) );
+		$expected_state = $params['expected_state'] ?? null;
+		if ( null !== $expected_state && ( ! is_string( $expected_state ) || 1 !== preg_match( '/\A[a-f0-9]{64}\z/', $expected_state ) ) ) {
+			return $invalid;
 		}
 
-		$transaction_open = true;
-		try {
-			$all_ids        = array_merge( array( $primary_author_id ), $ids_to_merge );
-			$sql            = $this->author_sync_db( $wpdb, 'prepare', array_merge( array( $authors_table ), $all_ids ), 'SELECT * FROM %i WHERE id IN (' . implode( ',', array_fill( 0, count( $all_ids ), '%d' ) ) . ') ORDER BY id ASC FOR UPDATE' );
-			$locked_authors = is_string( $sql ) ? $this->author_sync_db( $wpdb, 'rows', array( $sql ) ) : false;
-			if ( ! is_array( $locked_authors ) ) {
-				throw new RuntimeException( 'author_lookup_failed' );
-			}
-			$authors_by_id = array();
-			foreach ( $locked_authors as $locked_author ) {
-				$values = get_object_vars( $locked_author );
-				$id     = $this->author_list_nonnegative_total( $values['id'] ?? null );
-				if ( null === $id || $id < 1 || ! in_array( $id, $all_ids, true ) || isset( $authors_by_id[ $id ] ) ) {
-					throw new RuntimeException( 'author_lookup_failed' );
-				}
-				$authors_by_id[ $id ] = $locked_author;
-			}
-			if ( ! isset( $authors_by_id[ $primary_author_id ] ) ) {
-				throw new RuntimeException( 'primary_author_not_found' );
-			}
-			if ( count( $locked_authors ) !== count( $all_ids ) ) {
-				throw new RuntimeException( 'author_set_changed' );
-			}
-			$primary_author = $authors_by_id[ $primary_author_id ] ?? null;
-			if ( ! $primary_author ) {
-				throw new RuntimeException( 'primary_author_not_found' );
-			}
-
-			$primary_network_user_id = (int) ( $primary_author->network_user_id ?? 0 );
-			$source_network_ids      = array();
-			foreach ( $ids_to_merge as $source_id ) {
-				$source_network_id = (int) ( $authors_by_id[ $source_id ]->network_user_id ?? 0 );
-				if ( $source_network_id > 0 ) {
-					$source_network_ids[ $source_network_id ] = true;
-				}
-			}
-			if ( ! empty( $source_network_ids ) ) {
-				if ( $primary_network_user_id > 0 ) {
-					foreach ( array_keys( $source_network_ids ) as $source_network_id ) {
-						if ( (int) $source_network_id !== $primary_network_user_id ) {
-							throw new RuntimeException( 'author_merge_network_identity_conflict' );
-						}
-					}
-				} else {
-					if ( 1 !== count( $source_network_ids ) ) {
-						throw new RuntimeException( 'author_merge_network_identity_conflict' );
-					}
-					$adopt_network_user_id = (int) array_key_first( $source_network_ids );
-					$network_updated       = $wpdb->update(
-						$authors_table,
-						array( 'network_user_id' => $adopt_network_user_id ),
-						array( 'id' => $primary_author_id ),
-						array( '%d' ),
-						array( '%d' )
-					);
-					if ( ! is_int( $network_updated ) || $network_updated < 0 || ! $this->author_profile_driver_is_current( $wpdb ) ) {
-						throw new RuntimeException( 'author_merge_network_update_failed' );
-					}
-					$primary_author->network_user_id = $adopt_network_user_id;
-				}
-			}
-
-			// Retained canonical JSON remains authoritative when its index is incomplete.
-			if ( ! $this->author_profile_driver_is_current( $wpdb ) ) {
-				throw new RuntimeException( 'author_lookup_failed' );
-			}
-			$toc_references = ( new Free_Library_TOC_Author_Reference_Guard() )->has_references( $ids_to_merge );
-			if ( ! $this->author_transaction_is_current( $wpdb ) || is_wp_error( $toc_references ) ) {
-				throw new RuntimeException( 'toc_reference_probe_failed' );
-			}
-			if ( $toc_references ) {
-				throw new RuntimeException( 'author_merge_toc_references' );
-			}
-
-			$external_preview = apply_filters( 'free_library_author_merge_preview', array(), $primary_author_id, $ids_to_merge );
-			if ( ! $this->author_transaction_is_current( $wpdb ) ) {
-				throw new RuntimeException( 'external_reference_failed' );
-			}
-			$external_result = apply_filters(
-				'free_library_author_merge_references',
-				true,
-				$primary_author_id,
-				$ids_to_merge,
-				$make_pseudonyms
-			);
-			if ( ! $this->author_transaction_is_current( $wpdb ) || is_wp_error( $external_result ) || false === $external_result ) {
-				throw new RuntimeException( 'external_reference_failed' );
-			}
-
-			foreach ( $ids_to_merge as $source_id ) {
-				$author = $authors_by_id[ $source_id ];
-
-				if ( $make_pseudonyms ) {
-					$sql = $this->author_sync_db( $wpdb, 'prepare', array( $rel_table, $primary_author_id, $author->name, $author->id ), "UPDATE IGNORE %i SET author_id = %d, display_name = COALESCE(NULLIF(display_name, ''), %s) WHERE author_id = %d" );
-				} else {
-					// A printed credit that only repeats the source author's name
-					// moves with the merge; a deliberate different credit stays.
-					$sql = $this->author_sync_db( $wpdb, 'prepare', array( $rel_table, $primary_author_id, $author->name, $author->id ), "UPDATE IGNORE %i SET author_id = %d, display_name = NULLIF(NULLIF(display_name, ''), %s) WHERE author_id = %d" );
-				}
-				$relationships_updated = is_string( $sql ) ? $this->author_sync_db( $wpdb, 'write', array( $sql ) ) : false;
-				if ( false === $relationships_updated || ! $this->author_profile_driver_is_current( $wpdb ) ) {
-					throw new RuntimeException( 'author_relationship_update_failed' );
-				}
-
-				$deleted = $wpdb->delete( $rel_table, array( 'author_id' => $author->id ), array( '%d' ) );
-				if ( ! is_int( $deleted ) || $deleted < 0 || ! $this->author_profile_driver_is_current( $wpdb ) ) {
-					throw new RuntimeException( 'author_relationship_cleanup_failed' );
-				}
-				$updated = $wpdb->update( $aliases_table, array( 'author_id' => $primary_author_id ), array( 'author_id' => $author->id ), array( '%d' ), array( '%d' ) );
-				if ( ! is_int( $updated ) || $updated < 0 || ! $this->author_profile_driver_is_current( $wpdb ) ) {
-					throw new RuntimeException( 'author_alias_update_failed' );
-				}
-
-				if ( $make_pseudonyms ) {
-					$sql     = $this->author_sync_db( $wpdb, 'prepare', array( $aliases_table, $primary_author_id, $author->name ), 'SELECT id FROM %i WHERE author_id = %d AND alias_name = %s LIMIT 1' );
-					$aliases = is_string( $sql ) ? $this->author_sync_db( $wpdb, 'rows', array( $sql ) ) : false;
-					if ( ! is_array( $aliases ) || count( $aliases ) > 1 ) {
-						throw new RuntimeException( 'author_alias_lookup_failed' );
-					}
-					if ( 1 === count( $aliases ) ) {
-						$values   = get_object_vars( $aliases[0] );
-						$alias_id = $this->author_list_nonnegative_total( $values['id'] ?? null );
-						if ( null === $alias_id || $alias_id < 1 ) {
-							throw new RuntimeException( 'author_alias_lookup_failed' );
-						}
-					} else {
-						$alias_inserted = $wpdb->insert(
-							$aliases_table,
-							array(
-								'author_id'  => $primary_author_id,
-								'alias_name' => $author->name,
-								'type'       => 'pseudonym',
-							)
-						);
-						if ( 1 !== $alias_inserted || ! $this->author_profile_driver_is_current( $wpdb ) ) {
-							throw new RuntimeException( 'author_alias_insert_failed' );
-						}
-					}
-				}
-
-				if ( ! $this->author_profile_driver_is_current( $wpdb ) || 1 !== $wpdb->delete( $authors_table, array( 'id' => $author->id ), array( '%d' ) ) || ! $this->author_profile_driver_is_current( $wpdb ) ) {
-					throw new RuntimeException( 'author_delete_failed' );
-				}
-			}
-
-			$synced = $this->sync_item_author_strings( $wpdb, $primary_author_id );
-			if ( ! $this->author_profile_driver_is_current( $wpdb ) || is_wp_error( $synced ) ) {
-				throw new RuntimeException( 'author_string_sync_failed' );
-			}
-			if ( ! $this->commit_author_transaction( $wpdb ) ) {
-				throw new RuntimeException( 'author_merge_commit_failed' );
-			}
-			$transaction_open = false;
-			if ( ! $this->complete_author_cache( $wpdb ) ) {
-				throw new RuntimeException( 'author_merge_completion_failed' );
-			}
-			do_action( 'free_library_authors_merged', $primary_author_id, array_map( 'intval', $ids_to_merge ) );
-			if ( ! $this->author_profile_driver_is_current( $wpdb ) ) {
-				throw new RuntimeException( 'author_merge_commit_failed' );
-			}
-
-			return new WP_REST_Response(
-				array(
-					'message'             => __( 'Authors merged successfully.', 'free-library' ),
-					'primary_author'      => (object) Free_Library_Author_Response_Projection::record( (array) $primary_author ),
-					'external_references' => $external_preview,
-				),
-				200
-			);
-
-		} catch ( Throwable $e ) {
-			if ( ! $transaction_open ) {
-				return new WP_Error(
-					'author_merge_completion_incomplete',
-					__( 'The authors were merged, but final processing could not be confirmed.', 'free-library' ),
-					array(
-						'status'            => 500,
-						'authors_merged'    => true,
-						'primary_author_id' => $primary_author_id,
-						'merged_author_ids' => $ids_to_merge,
-					)
-				);
-			}
-			$status = 'primary_author_not_found' === $e->getMessage()
-				? 404
-				: ( in_array( $e->getMessage(), array( 'author_set_changed', 'author_merge_toc_references', 'author_merge_network_identity_conflict' ), true ) ? 409 : 500 );
-			if ( 'author_merge_network_identity_conflict' === $e->getMessage() ) {
-				return $this->abort_author_transaction( new WP_Error( 'author_merge_network_identity_conflict', __( 'This merge combines Network-linked authors with conflicting user mappings. Resolve the linked accounts first.', 'free-library' ), array( 'status' => 409 ) ), false, $wpdb );
-			}
-			if ( 'author_merge_toc_references' === $e->getMessage() ) {
-				return $this->abort_author_transaction( new WP_Error( 'author_merge_toc_references', __( 'This merge includes an author referenced by a draft or published table of contents. Complete the TOC-aware merge first.', 'free-library' ), array( 'status' => 409 ) ), false, $wpdb );
-			}
-			return $this->abort_author_transaction( new WP_Error( 'author_merge_failed', __( 'The authors could not be merged safely.', 'free-library' ), array( 'status' => $status ) ), false, $wpdb );
-		}
+		return ( new Free_Library_Author_Merge() )->run(
+			$merge_request_ids['primary_id'],
+			$merge_request_ids['merge_ids'],
+			$flags['make_pseudonyms'],
+			$flags['dry_run'],
+			$expected_state
+		);
 	}
 
 	/**
@@ -767,211 +578,6 @@ class Free_Library_REST_Authors_Controller {
 	}
 
 	/**
-	 * Admit the existing fixed cache completion on the operation's captured owner.
-	 *
-	 * @param mixed $owner Original database owner.
-	 * @return bool Whether cache completion and current ownership were confirmed.
-	 */
-	private function complete_author_cache( $owner ): bool {
-		try {
-			if ( ! class_exists( 'Free_Library_Public_Cache_Completion' ) ) {
-				require_once __DIR__ . '/../services/class-free-library-public-cache-completion.php';
-			}
-			return $this->author_profile_driver_is_current( $owner )
-				&& true === Free_Library_Public_Cache_Completion::complete()
-				&& $this->author_profile_driver_is_current( $owner );
-		} catch ( Throwable $error ) {
-			return false;
-		}
-	}
-
-	/**
-	 * Rebuild related item credits from complete reads and prove each stored result.
-	 *
-	 * @param mixed $owner Captured original database.
-	 * @param mixed $author_id Raw Library author ID used to find linked items.
-	 * @return true|WP_Error Whether synchronization succeeded or an error.
-	 */
-	private function sync_item_author_strings( $owner, $author_id ) {
-		$load_error   = new WP_Error( 'author_sync_failed', __( 'Related Library items could not be loaded.', 'free-library' ), array( 'status' => 500 ) );
-		$credit_error = new WP_Error( 'author_sync_failed', __( 'Related Library author strings could not be rebuilt.', 'free-library' ), array( 'status' => 500 ) );
-		$save_error   = new WP_Error( 'author_sync_failed', __( 'A related Library author string could not be saved.', 'free-library' ), array( 'status' => 500 ) );
-		$author_id    = $this->author_list_nonnegative_total( $author_id );
-		if ( null === $author_id || $author_id < 1 ) {
-			return $load_error;
-		}
-		try {
-			$db_manager            = Free_Library_Database::instance();
-			$items_table           = $db_manager->get_table_name( 'items' );
-			$item_author_rel_table = $db_manager->get_table_name( 'item_author_relationships' );
-			$authors_table         = $db_manager->get_table_name( 'authors' );
-			foreach ( array( $items_table, $item_author_rel_table, $authors_table ) as $table ) {
-				if ( ! is_string( $table ) || '' === trim( $table ) ) {
-					return $load_error;
-				}
-			}
-		} catch ( Throwable $error ) {
-			return $load_error;
-		}
-		$sql       = $this->author_sync_db( $owner, 'prepare', array( $item_author_rel_table, $author_id ), 'SELECT item_id FROM %i WHERE author_id = %d' );
-		$item_rows = is_string( $sql ) ? $this->author_sync_db( $owner, 'rows', array( $sql ) ) : false;
-		if ( ! is_array( $item_rows ) ) {
-			return $load_error;
-		}
-		$item_ids = array();
-		foreach ( $item_rows as $row ) {
-			$values  = get_object_vars( $row );
-			$item_id = $this->author_list_nonnegative_total( $values['item_id'] ?? null );
-			if ( null === $item_id || $item_id < 1 ) {
-				return $load_error;
-			}
-			$item_ids[] = $item_id;
-		}
-		$credits_by_item = array();
-		if ( ! empty( $item_ids ) ) {
-			$credit_item_ids     = array_values( array_unique( $item_ids ) );
-			$credit_placeholders = implode( ',', array_fill( 0, count( $credit_item_ids ), '%d' ) );
-			$sql                 = $this->author_sync_db( $owner, 'prepare', array_merge( array( $authors_table, $item_author_rel_table ), $credit_item_ids ), 'SELECT r.item_id, a.name, r.display_name FROM %i a JOIN %i r ON a.id = r.author_id WHERE r.item_id IN (' . $credit_placeholders . ') ORDER BY r.item_id ASC, r.sort_order ASC, r.id ASC' );
-			$credit_rows         = is_string( $sql ) ? $this->author_sync_db( $owner, 'rows', array( $sql ) ) : false;
-			if ( ! is_array( $credit_rows ) ) {
-				return $credit_error;
-			}
-			try {
-				foreach ( $credit_rows as $row ) {
-					if ( ! $row instanceof stdClass ) {
-						return $credit_error;
-					}
-					$values  = get_object_vars( $row );
-					$item_id = $this->author_list_nonnegative_total( $values['item_id'] ?? null );
-					if ( null === $item_id || ! in_array( $item_id, $item_ids, true )
-						|| ! array_key_exists( 'name', $values ) || ! array_key_exists( 'display_name', $values )
-						|| ( null !== $values['name'] && ! is_string( $values['name'] ) ) || ( null !== $values['display_name'] && ! is_string( $values['display_name'] ) ) ) {
-						return $credit_error;
-					}
-					$credits_by_item[ $item_id ][] = array(
-						'name'         => $values['name'],
-						'display_name' => $values['display_name'],
-					);
-				}
-				if ( ! $this->author_profile_driver_is_current( $owner ) ) {
-					return $credit_error;
-				}
-			} catch ( Throwable $error ) {
-				return $credit_error;
-			}
-		}
-		foreach ( $item_ids as $item_id ) {
-			$author_names = array();
-			try {
-				foreach ( $credits_by_item[ $item_id ] ?? array() as $credit ) {
-					$display_name = trim( (string) $credit['display_name'] );
-					$name         = sanitize_text_field( '' !== $display_name ? $display_name : (string) $credit['name'] );
-					if ( '' !== $name ) {
-						$author_names[] = $name;
-					}
-				}
-				$final_string = implode( ', ', $author_names );
-				if ( ! $this->author_profile_driver_is_current( $owner ) ) {
-					return $credit_error;
-				}
-			} catch ( Throwable $error ) {
-				return $credit_error;
-			}
-			$updated = $this->author_sync_db( $owner, 'update', array( $items_table, array( 'item_author' => $final_string ), array( 'id' => $item_id ), array( '%s' ), array( '%d' ) ) );
-			if ( false === $updated ) {
-				return $save_error;
-			}
-			$sql    = $this->author_sync_db( $owner, 'prepare', array( $items_table, $item_id ), 'SELECT id, item_author FROM %i WHERE id = %d LIMIT 2' );
-			$stored = is_string( $sql ) ? $this->author_sync_db( $owner, 'rows', array( $sql ) ) : false;
-			if ( ! is_array( $stored ) || 1 !== count( $stored ) ) {
-				return $save_error;
-			}
-			$values = get_object_vars( $stored[0] );
-			if ( $item_id !== $this->author_list_nonnegative_total( $values['id'] ?? null ) || ! array_key_exists( 'item_author', $values ) || ! is_string( $values['item_author'] ) || $final_string !== $values['item_author'] ) {
-				return $save_error;
-			}
-		}
-		return true;
-	}
-
-	/**
-	 * Execute only finite author prepare, checked read and native write operations.
-	 *
-	 * @param wpdb                $owner Captured original database.
-	 * @param string              $operation Fixed prepare, rows, write or update operation.
-	 * @param array<mixed>        $arguments Fixed native values.
-	 * @param literal-string|null $template Fixed SQL template for preparation only.
-	 * @return mixed Admitted native result or false on any uncertain boundary.
-	 * @phpstan-impure
-	 */
-	private function author_sync_db( $owner, string $operation, array $arguments, ?string $template = null ): mixed {
-		$previous = null;
-		$result   = false;
-		try {
-			if ( ! in_array( $operation, array( 'prepare', 'rows', 'write', 'update' ), true ) || ! $this->author_profile_driver_is_current( $owner, false ) ) {
-				return false;
-			}
-			$previous = $owner->suppress_errors( true );
-			if ( ! $this->author_sync_suppression( $previous ) || ! $this->author_profile_driver_is_current( $owner, false ) ) {
-				return false;
-			}
-			$owner->last_error = '';
-			$native            = match ( $operation ) {
-				'prepare' => null === $template ? false : $owner->prepare( $template, ...$arguments ),
-				'rows', 'write' => $owner->query( ...$arguments ),
-				'update' => $owner->update( ...$arguments ),
-			};
-			if ( $this->author_profile_driver_is_current( $owner ) ) {
-				if ( 'prepare' === $operation && is_string( $native ) && '' !== trim( $native ) ) {
-					$result = $native;
-				} elseif ( 'update' === $operation && in_array( $native, array( 0, 1 ), true ) ) {
-					$result = $native;
-				} elseif ( 'write' === $operation && is_int( $native ) && $native >= 0 ) {
-					$result = $native;
-				} elseif ( 'rows' === $operation && is_int( $native ) && $native >= 0 ) {
-					$properties = get_object_vars( $owner );
-					$rows       = $properties['last_result'] ?? null;
-					$count      = $properties['num_rows'] ?? null;
-					if ( is_int( $count ) && $native === $count && is_array( $rows ) && array_is_list( $rows ) && count( $rows ) === $native ) {
-						$result = $rows;
-						foreach ( $rows as $row ) {
-							if ( ! $row instanceof stdClass ) {
-								$result = false;
-								break;
-							}
-						}
-					}
-				}
-			}
-		} catch ( Throwable $error ) {
-			$result = false;
-		} finally {
-			try {
-				if ( is_bool( $previous ) ) {
-					$owner->last_error = '';
-					$restored          = $owner->suppress_errors( $previous );
-					if ( ! $this->author_sync_suppression( $restored ) || ! $this->author_profile_driver_is_current( $owner ) ) {
-						$result = false;
-					}
-				}
-			} catch ( Throwable $error ) {
-				$result = false;
-			}
-		}
-		return $result;
-	}
-
-	/**
-	 * Require an actual native boolean suppression acknowledgment.
-	 *
-	 * @param mixed $value Native suppression result.
-	 * @return bool
-	 */
-	private function author_sync_suppression( $value ): bool {
-		return is_bool( $value );
-	}
-
-	/**
 	 * Deletes an author after checking its remaining references.
 	 *
 	 * @param WP_REST_Request $request REST request identifying the author by slug.
@@ -1148,71 +754,6 @@ class Free_Library_REST_Authors_Controller {
 
 
 	/**
-	 * Start an owned transaction only on the admitted current connection.
-	 *
-	 * @param mixed $owner Captured original connection.
-	 * @return bool Whether the transaction started.
-	 */
-	private function begin_author_transaction( $owner ): bool {
-		$wpdb      = $owner;
-		$attempted = false;
-		$accepted  = false;
-		try {
-			if ( ! $this->author_profile_driver_is_current( $wpdb, false ) || false !== Free_Library_Transaction_State::is_active( $wpdb ) || ! $this->author_profile_driver_is_current( $wpdb ) ) {
-				return false;
-			}
-			$wpdb->last_error = '';
-			$attempted        = true;
-			$started          = $wpdb->query( 'START TRANSACTION' );
-			$accepted         = in_array( $started, array( 0, 1 ), true )
-				&& $this->author_profile_driver_is_current( $wpdb )
-				&& true === Free_Library_Transaction_State::is_active( $wpdb )
-				&& $this->author_profile_driver_is_current( $wpdb );
-			return $accepted;
-		} catch ( Throwable $error ) {
-			return false;
-		} finally {
-			if ( $attempted && ! $accepted ) {
-				$this->rollback_author_transaction( $wpdb );
-			}
-		}
-	}
-
-	/**
-	 * Prove current original ownership around a fresh active transaction check.
-	 *
-	 * @phpstan-impure
-	 *
-	 * @param mixed $owner Captured original connection.
-	 * @return bool Whether the current original transaction is active.
-	 */
-	private function author_transaction_is_current( $owner ): bool {
-		return $this->author_profile_driver_is_current( $owner )
-			&& true === Free_Library_Transaction_State::is_active( $owner )
-			&& $this->author_profile_driver_is_current( $owner );
-	}
-
-	/**
-	 * Complete only the current owned active transaction and prove its idle state.
-	 *
-	 * @param mixed $owner Captured original connection.
-	 * @return bool Whether commit and current ownership are confirmed.
-	 */
-	private function commit_author_transaction( $owner ): bool {
-		try {
-			if ( ! $this->author_transaction_is_current( $owner ) ) {
-				return false;
-			}
-			$committed = $this->author_sync_db( $owner, 'write', array( 'COMMIT AND NO CHAIN NO RELEASE' ) );
-			return in_array( $committed, array( 0, 1 ), true )
-				&& false === Free_Library_Transaction_State::is_active( $owner )
-				&& $this->author_profile_driver_is_current( $owner );
-		} catch ( Throwable $error ) {
-			return false;
-		}
-	}
-
-	/**
 	 * Refuse to report a normal conflict when rollback itself could not be proved.
 	 *
 	 * @param WP_Error $error Error from the operation that failed.
@@ -1229,29 +770,6 @@ class Free_Library_REST_Authors_Controller {
 			$deleting ? __( 'The author could not be deleted.', 'free-library' ) : __( 'The authors could not be merged safely.', 'free-library' ),
 			array( 'status' => 500 )
 		);
-	}
-
-	/**
-	 * Attempt one original-handle rollback and admit only its acknowledged idle state.
-	 *
-	 * @param mixed $wpdb Captured connection owning the attempted transaction.
-	 * @return bool Whether cleanup and current connection ownership are confirmed.
-	 */
-	private function rollback_author_transaction( $wpdb ): bool {
-		try {
-			if ( ! is_object( $wpdb ) ) {
-				return false;
-			}
-			$wpdb->last_error = '';
-			$rolled_back      = $wpdb->query( 'ROLLBACK AND NO CHAIN NO RELEASE' );
-			$diagnostics      = get_object_vars( $wpdb );
-			return in_array( $rolled_back, array( 0, 1 ), true )
-				&& '' === ( $diagnostics['last_error'] ?? null )
-				&& false === Free_Library_Transaction_State::is_active( $wpdb )
-				&& $this->author_profile_driver_is_current( $wpdb );
-		} catch ( Throwable $error ) {
-			return false;
-		}
 	}
 
 	/**
@@ -1685,29 +1203,6 @@ class Free_Library_REST_Authors_Controller {
 	}
 
 	/**
-	 * Admit a nonnegative scalar identity or count as a representable integer.
-	 *
-	 * @param mixed $value Raw scalar identity or count.
-	 * @return int|null A representable nonnegative identity or count, or null when invalid.
-	 */
-	private function author_list_nonnegative_total( $value ) {
-		if ( is_int( $value ) ) {
-			return 0 <= $value ? $value : null;
-		}
-
-		if ( ! is_string( $value ) || 1 !== preg_match( '/\A(?:0|[1-9][0-9]*)\z/', $value ) ) {
-			return null;
-		}
-
-		$maximum = (string) PHP_INT_MAX;
-		if ( strlen( $value ) > strlen( $maximum ) || ( strlen( $value ) === strlen( $maximum ) && strcmp( $value, $maximum ) > 0 ) ) {
-			return null;
-		}
-
-		return (int) $value;
-	}
-
-	/**
 	 * Admit and normalize the primary and source identities in an author merge request.
 	 *
 	 * @param array<string,mixed> $params Raw request parameters.
@@ -1872,27 +1367,6 @@ class Free_Library_REST_Authors_Controller {
 			$fields[ $field ] = ! empty( $value );
 		}
 		return $fields;
-	}
-
-	/**
-	 * Require the captured driver and its diagnostic to remain current.
-	 *
-	 * @param mixed $wpdb Database driver captured by the caller.
-	 * @param bool  $require_clean Whether the diagnostic must be empty.
-	 * @return bool Whether the captured driver and diagnostic are current.
-	 * @phpstan-impure Reads the mutable current driver and native diagnostic.
-	 */
-	private function author_profile_driver_is_current( $wpdb, bool $require_clean = true ): bool {
-		if ( ! is_object( $wpdb ) || ( $GLOBALS['wpdb'] ?? null ) !== $wpdb ) {
-			return false;
-		}
-
-		$diagnostics = get_object_vars( $wpdb );
-		if ( ! array_key_exists( 'last_error', $diagnostics ) || ! is_string( $diagnostics['last_error'] ) ) {
-			return false;
-		}
-
-		return ! $require_clean || '' === $diagnostics['last_error'];
 	}
 
 	/**

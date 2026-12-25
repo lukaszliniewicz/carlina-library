@@ -1514,18 +1514,64 @@ published content. Public item and reader navigation ignore stale snapshots.
 ## 6.3 Authors & Taxonomy
 
 ### `POST /authors/merge`
-Merge at most 100 author profiles into a single primary profile, migrating all linked items and registered external references in one locked database transaction. The complete source set must still exist when its rows are locked; stale requests return `409 author_merge_failed`. Any relationship, including one to draft or private content, blocks ordinary author deletion—merge is the explicit reconciliation path.
-Source authors referenced by draft or published TOC entries currently return
-`409 author_merge_toc_references`. Their stored canonical IDs require a separate
-TOC-aware merge operation; this endpoint does not rewrite published history.
+Merge the records of one person into one, or ask first what that would do. A
+merge cannot be undone. It takes at most 100 records besides the remaining one,
+and either all of it happens or nothing does.
+
 *   **Payload:**
     ```json
     {
       "primary_id": 10,
       "merge_ids": [11, 12],
-      "make_pseudonyms": true // Saves the old names to the aliases table
+      "make_pseudonyms": true,
+      "dry_run": false,
+      "expected_state": "the state of a dry run (64 hexadecimal characters)"
     }
     ```
+    `make_pseudonyms` (default `false`) keeps the merged names as other names of
+    the person and leaves every credit printed as it was. When false, a credit
+    that only repeated a merged name shows the remaining person's name.
+
+What the merge does:
+
+*   Credits, other names and linked external references move to the remaining
+    person. Where both have the same role in an item, one credit remains.
+*   Draft and published tables of contents that name a merged person are
+    rewritten in the same transaction. Only the person's number, the hashes and
+    the revision change: the printed names, dates and the link to the file stay,
+    a draft stays unpublished and a stale draft stays stale. Somebody who has
+    the list open gets the usual revision conflict.
+*   The remaining record takes over the biography, photograph, dates and note it
+    lacks, in the order of `merge_ids`, and their identifiers and former
+    addresses. It adopts a linked account when it has none.
+
+**Dry run.** With `dry_run: true` nothing is written and the answer is `200`:
+
+*   `state`: fingerprint of everything the answer was worked out from.
+*   `people`: the remaining person first, each with `certainty`, `aliases`,
+    `identifiers`, `has_bio`, `has_photo` and the number of `works` and contents
+    `entries`.
+*   `works` and `contents`: `total`, `hidden` and at most 50 `rows`. A work row
+    has `item`, `role` and the printed name `before` and `after`; a contents row
+    has `item`, `version_id`, `label`, `printed` and `draft`. `contents.lists`
+    counts the lists. Items the caller may not edit, and other members' private
+    items, are only counted in `hidden`.
+*   `together`: items where two of the credits become one.
+*   `taken` and `lost`: `what`, `from` (the person's number) and `value` (at most
+    200 characters; empty for a photograph).
+*   `against`: any of `different_identifier`, `both_confirmed`, `different_kind`.
+*   `elsewhere`: what linked parts of the site report.
+*   `refused`: `null`, or the `code` and `message` the merge would be refused
+    with now.
+
+**Refusals.** `409 author_merge_changed` when `expected_state` no longer fits;
+`409 author_merge_network_identity_conflict` for two different accounts;
+`409 author_merge_toc_unreadable` when a contents list that names one of them
+cannot be read (`data.version_id`, and `data.item` if the caller may see it);
+`409 author_merge_toc_references` when a list still names a merged person that
+the index does not know of; `409 author_merge_failed` when the records are no
+longer all there; `503 author_merge_busy` when somebody else is changing the same
+records, in which case try again.
 
 `500 author_merge_completion_incomplete` confirms that the database merge
 committed, while cache or later processing could not be confirmed. Its data

@@ -807,7 +807,7 @@ $bookmark_schema = mcp_schema_variant_for_resource( $update_schema, 'bookmark' )
 mcp_assert( ! in_array( 'bookmark_toggle', $update_schema['properties']['resource']['enum'], true ), 'The retired toggle must not remain in discovery.' );
 mcp_assert( array( 'is_bookmarked' ) === $bookmark_schema['properties']['data']['required'] && false === $bookmark_schema['properties']['data']['additionalProperties'] && 'boolean' === $bookmark_schema['properties']['data']['properties']['is_bookmarked']['type'], 'Bookmark state has one exact required boolean field.' );
 mcp_assert( in_array( 'item_patch', $update_schema['properties']['resource']['enum'], true ) && in_array( 'item_relations', $update_schema['properties']['resource']['enum'], true ) && in_array( 'item_activity', $update_schema['properties']['resource']['enum'], true ), 'library_update should advertise all bounded item command resources.' );
-mcp_assert( 17 === count( $update_schema['oneOf'] ), 'library_update should publish per-resource branches for bounded commands and closed legacy resource groups.' );
+mcp_assert( 18 === count( $update_schema['oneOf'] ), 'library_update should publish per-resource branches for bounded commands and closed legacy resource groups.' );
 $membership_schema = mcp_schema_variant_for_resource( $update_schema, 'collection_membership' );
 $legacy_collection_schema = mcp_schema_variant_for_resource( $update_schema, 'collection' );
 mcp_assert( in_array( 'collection_membership', $update_schema['properties']['resource']['enum'], true ), 'library_update should advertise collection_membership.' );
@@ -2814,6 +2814,18 @@ foreach ( array(
 }
 mcp_assert( true === $issue_call( $issue_arguments + array( 'params' => array() ) )['isError'], 'A new issue takes no params.' );
 mcp_assert( $issue_request_count === count( $GLOBALS['mcp_test_internal_requests'] ), 'Refused arguments must not reach the route.' );
+
+// A merge of people is looked at with the route's own dry run.
+$merge_data      = array( 'primary_id' => 1, 'merge_ids' => array( 2 ), 'make_pseudonyms' => true );
+$merge_arguments = array( 'resource' => 'author_merge', 'data' => $merge_data );
+foreach ( array(
+	'dry_run'         => array( $merge_arguments + array( 'dry_run' => true ), 'library_update' ),
+	'library_preview' => array( array( 'tool' => 'library_update', 'arguments' => $merge_arguments ), 'library_preview' ),
+) as $merge_way => list( $merge_call, $merge_tool ) ) {
+	$merge_preview = $issue_call( $merge_call, $merge_tool );
+	mcp_assert( false === $merge_preview['isError'] && '/free-library/v1/authors/merge' === $GLOBALS['mcp_test_last_internal_request']->get_route(), 'A merge preview should ask the merge route: ' . $merge_way );
+	mcp_assert( $merge_data + array( 'dry_run' => true ) === $GLOBALS['mcp_test_last_internal_request']->get_json_params(), 'A merge preview must never send a merge: ' . $merge_way );
+}
 
 $create_term_branch = mcp_schema_variant_for_resource( $tools_by_name['library_create']['inputSchema'], 'term' );
 $term_data_schema = $create_term_branch['properties']['data'];

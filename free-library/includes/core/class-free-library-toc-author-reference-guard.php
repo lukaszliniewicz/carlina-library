@@ -34,9 +34,12 @@ final class Free_Library_TOC_Author_Reference_Guard {
 	 *
 	 * @param array<int,int> $author_ids Positive, unique canonical author IDs.
 	 * @param bool           $all_index_states Whether the index count includes all states.
+	 * @param array<int,int> $rewritten Versions whose lists are about to lose these
+	 *                                  references, so that a trial can ask what
+	 *                                  would be left.
 	 * @return bool|WP_Error
 	 */
-	public function has_references( array $author_ids, bool $all_index_states = false ): bool|WP_Error {
+	public function has_references( array $author_ids, bool $all_index_states = false, array $rewritten = array() ): bool|WP_Error {
 		if ( ! $this->valid_author_ids( $author_ids ) ) {
 			return $this->unavailable();
 		}
@@ -86,24 +89,25 @@ final class Free_Library_TOC_Author_Reference_Guard {
 			}
 
 			$index_count = null;
+			$skipped     = $rewritten ? ' AND version_id NOT IN (' . implode( ', ', array_fill( 0, count( $rewritten ), '%d' ) ) . ')' : '';
 			$count_read  = $all_index_states
 				? $this->checked_database_read(
-					static function () use ( $wpdb, $toc_authors_table, $author_ids ) {
+					static function () use ( $wpdb, $toc_authors_table, $author_ids, $rewritten, $skipped ) {
 						return $wpdb->get_var(
 							$wpdb->prepare(
-								'SELECT COUNT(*) FROM %i WHERE author_id IN (' . implode( ', ', array_fill( 0, count( $author_ids ), '%d' ) ) . ')',
-								array_merge( array( $toc_authors_table ), $author_ids )
+								'SELECT COUNT(*) FROM %i WHERE author_id IN (' . implode( ', ', array_fill( 0, count( $author_ids ), '%d' ) ) . ')' . $skipped, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Fixed words and placeholders only.
+								array_merge( array( $toc_authors_table ), $author_ids, $rewritten )
 							)
 						);
 					},
 					$index_count
 				)
 				: $this->checked_database_read(
-					static function () use ( $wpdb, $toc_authors_table, $author_ids ) {
+					static function () use ( $wpdb, $toc_authors_table, $author_ids, $rewritten, $skipped ) {
 						return $wpdb->get_var(
 							$wpdb->prepare(
-								'SELECT COUNT(*) FROM %i WHERE author_id IN (' . implode( ', ', array_fill( 0, count( $author_ids ), '%d' ) ) . ") AND entry_state IN ('draft', 'published')",
-								array_merge( array( $toc_authors_table ), $author_ids )
+								'SELECT COUNT(*) FROM %i WHERE author_id IN (' . implode( ', ', array_fill( 0, count( $author_ids ), '%d' ) ) . ") AND entry_state IN ('draft', 'published')" . $skipped, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Fixed words and placeholders only.
+								array_merge( array( $toc_authors_table ), $author_ids, $rewritten )
 							)
 						);
 					},
@@ -152,6 +156,7 @@ final class Free_Library_TOC_Author_Reference_Guard {
 			}
 
 			$requested_ids = array_fill_keys( $author_ids, true );
+			$going         = array_fill_keys( $rewritten, true );
 			$cursor        = 0;
 			while ( true ) {
 				$rows = null;
@@ -188,6 +193,10 @@ final class Free_Library_TOC_Author_Reference_Guard {
 						return $this->unavailable();
 					}
 					$page_cursor = $version_id;
+					// The caller verified these lists and is taking the references out.
+					if ( isset( $going[ $version_id ] ) ) {
+						continue;
+					}
 
 					foreach ( array( 'draft', 'published' ) as $state ) {
 						$reference_result = $this->snapshot_has_reference( $toc_service, $row, $state, $requested_ids );
