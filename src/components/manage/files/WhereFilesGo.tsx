@@ -4,7 +4,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useNotifications } from '../../../contexts/NotificationsContext';
-import { useSettings } from '../../../contexts/SettingsContext';
+import { useChangeSettings, useSettings } from '../../../contexts/SettingsContext';
 import { LoadingStatus } from '../../ui/LoadingStatus';
 import { primaryButtonClass, quietButtonClass, secondaryButtonClass } from '../../ui/buttonStyles';
 import { AllowServers } from '../sources/PrepareSite';
@@ -64,7 +64,6 @@ export function WhereFilesGo({
     client,
     places,
     bucketFiles,
-    onChosen,
     onMove,
     onClose,
 }: {
@@ -73,12 +72,12 @@ export function WhereFilesGo({
     places: FilesSummary['places'];
     /** Address of the list of files in the bucket. */
     bucketFiles: string;
-    onChosen: (destination: Destination) => void;
     onMove: (what: ToMove, choices: StorageAnswer['choices']) => void;
     onClose: () => void;
 }) {
     const { notify } = useNotifications();
     const { gdrive_enabled: hasDrive, direct_upload_threshold_bytes: direct } = useSettings();
+    const change = useChangeSettings();
     const [storage, setStorage] = useState<StorageAnswer | null>(null);
     const [choice, setChoice] = useState<Destination | null>(null);
     const [connecting, setConnecting] = useState(false);
@@ -105,7 +104,11 @@ export function WhereFilesGo({
 
     const take = (answer: StorageAnswer) => {
         setStorage(answer);
-        onChosen(answer.destination);
+        // The forms that upload go by this too.
+        change({
+            upload_storage: answer.destination,
+            gdrive_only_uploads: answer.destination === 'google_drive' ? '1' : '',
+        });
     };
     const run = async (request: () => Promise<StorageAnswer>, done: string) => {
         if (working) return;

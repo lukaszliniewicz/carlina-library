@@ -141,8 +141,7 @@ final class Free_Library_Bucket_Storage {
 		if ( null !== $refused ) {
 			return self::error( $refused );
 		}
-		$present = get_option( 'free_library_bucket_storage' );
-		if ( is_array( $present ) && array( $present['address'] ?? null, $present['bucket'] ?? null, $present['folder'] ?? null ) !== array( $given['address'], $given['bucket'], $given['folder'] ) && $files_there() ) {
+		if ( self::another_is_set( $given ) && $files_there() ) {
 			return self::error( 'bucket_in_use' );
 		}
 		try {
@@ -156,8 +155,8 @@ final class Free_Library_Bucket_Storage {
 			return $failed;
 		}
 
-		// Asked again: the trial takes a while, and an upload may have been saved meanwhile.
-		if ( is_array( $present ) && array( $present['address'] ?? null, $present['bucket'] ?? null, $present['folder'] ?? null ) !== array( $given['address'], $given['bucket'], $given['folder'] ) && $files_there() ) {
+		// Asked again: the trial takes a while, and meanwhile a bucket may have been set or a file saved.
+		if ( self::another_is_set( $given ) && $files_there() ) {
 			return self::error( 'bucket_in_use' );
 		}
 
@@ -173,6 +172,18 @@ final class Free_Library_Bucket_Storage {
 				'settings' => $given,
 			)
 			: self::error( 'bucket_not_kept' );
+	}
+
+	/**
+	 * Whether another place than this is set now, whatever this request has read of it before.
+	 *
+	 * @param array<string,mixed> $given Settings.
+	 */
+	private static function another_is_set( array $given ): bool {
+		wp_cache_delete( 'free_library_bucket_storage', 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
+		$present = get_option( 'free_library_bucket_storage' );
+		return is_array( $present ) && array( $present['address'] ?? null, $present['bucket'] ?? null, $present['folder'] ?? null ) !== array( $given['address'], $given['bucket'], $given['folder'] );
 	}
 
 	/**

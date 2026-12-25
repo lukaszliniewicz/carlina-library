@@ -18,7 +18,10 @@ const mockNotify = jest.fn();
 const mockCalls: Call[] = [];
 let mockAnswer: (call: Call) => Answer;
 
-jest.mock('../../../contexts/SettingsContext', () => ({ useSettings: () => mockSettings }));
+jest.mock('../../../contexts/SettingsContext', () => ({
+    useSettings: () => mockSettings,
+    useChangeSettings: () => () => undefined,
+}));
 jest.mock('../../../contexts/NotificationsContext', () => {
     const value = { notify: (...values: unknown[]) => mockNotify(...values) };
     return { useNotifications: () => value };
@@ -185,6 +188,23 @@ test('files are chosen for moving only when another place takes them', async () 
     expect(said()).toContain('Select the 2 files on this page that can be moved');
 });
 
+test('when the places cannot be read, it is said and can be tried again', async () => {
+    let down = true;
+    mockAnswer = (call) =>
+        call.path === 'storage' && down
+            ? { status: 503, data: { code: 'busy', message: 'The places could not be read.' } }
+            : reading([file(1)])(call);
+    await show('&list=used');
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain(
+        'The places could not be read.',
+    );
+    expect(host.querySelectorAll('input[type="checkbox"]')).toHaveLength(0);
+    down = false;
+    await press('Try again');
+    expect(host.querySelector('[role="alert"]')).toBeNull();
+    expect(box('fl-file-1')?.disabled).toBe(false);
+});
+
 test('the question offers the places that files are not in, and says why one is closed', async () => {
     mockAnswer = reading([file(1), file(2, { size: 2_000_000 })]);
     await show('&list=used');
@@ -264,6 +284,13 @@ test('moving is followed to its end, says what stayed, and can be stopped', asyn
     expect(said()).toContain('1 file was moved. The original is under “Not used”.');
     expect(said()).toContain('1 file stayed. Somebody stopped it.');
     expect(listed()).toBe(before + 1);
+    // The keyboard is where the button was, and what stayed is read out.
+    expect(host.ownerDocument.activeElement?.textContent).toContain('1 file was moved.');
+    expect(
+        [...host.querySelectorAll('[role="status"]')].some(({ textContent }) =>
+            textContent?.includes('Somebody stopped it.'),
+        ),
+    ).toBe(true);
 });
 
 test('when nothing is accepted, an earlier run is not told again', async () => {

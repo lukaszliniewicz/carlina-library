@@ -21,7 +21,8 @@ knows a stored file by its `source_type`, so a further type would have to be tau
    without a signature.
 4. **One bucket for a site.** References do not name it, so another address, bucket or folder is refused while files lie in the
    present one. A new secret or key for the same place is not.
-5. **Uploads go through the server,** so its upload limit holds. Sending from the browser to the bucket would need the owner to set
+5. **Uploads go through the server,** so its upload limit holds. A PDF too large for covers to be made from its pages is stored
+   without one. Sending from the browser to the bucket would need the owner to set
    up CORS there; it can come later.
 6. **Nothing is overwritten.** A key is asked about before it is written, because some servers ignore `If-None-Match`, and the header
    holds between the question and the writing where it is known. A file up to 16 MB goes in one request, a larger one in parts, and

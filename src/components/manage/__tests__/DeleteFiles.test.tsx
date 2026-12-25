@@ -17,7 +17,10 @@ const mockNotify = jest.fn();
 const mockCalls: Call[] = [];
 let mockAnswer: (call: Call) => Answer;
 
-jest.mock('../../../contexts/SettingsContext', () => ({ useSettings: () => mockSettings }));
+jest.mock('../../../contexts/SettingsContext', () => ({
+    useSettings: () => mockSettings,
+    useChangeSettings: () => () => undefined,
+}));
 jest.mock('../../../contexts/NotificationsContext', () => {
     const value = { notify: (...values: unknown[]) => mockNotify(...values) };
     return { useNotifications: () => value };

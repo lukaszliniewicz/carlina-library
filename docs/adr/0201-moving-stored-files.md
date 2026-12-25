@@ -18,9 +18,10 @@ tables of contents, chosen chapter starts and caches name the file by.
 2. **Only the files of versions move.** A file that a cover, photograph, subtitle, kept original, course or anything else uses, a
    file of the Media Library and a file that nothing uses stay. Versions in the file trash that name the file are switched with
    the others.
-3. **The destination's rules decide visibility and encryption,** as for an upload of the item: a private file on the server when
-   any item that names it is not public, encryption by the site's rule on the server and in Drive, plain in the bucket. A private
-   item keeps no plain file in Drive.
+3. **The destination's rules decide where it may be read and whether it is encrypted:** encryption by the
+   site's rule on the server and in Drive, plain in the bucket. A private item keeps no plain file in Drive. A file goes to the
+   open folder of the server, or is shared by its link in Drive, only when a visitor may read it in every item that names it. An
+   item may be seen by everybody and its file be for members, and visibility alone does not tell.
 4. **The copy counts only when it is the same.** It has the length of what was read; a plain copy on the server is hashed again,
    the bucket is sent the hash with the content, and Drive's checksum is compared when it gives one. The old file must be the same
    before and after.

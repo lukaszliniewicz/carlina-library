@@ -259,7 +259,8 @@ class Free_Library_REST_Stored_Files_Controller extends WP_REST_Controller {
 	}
 
 	/**
-	 * Move files, or a whole place: mark them, take a first pass and leave the rest to WP-Cron.
+	 * Move files, or a whole place: mark them and leave the rest to WP-Cron, as
+	 * one large file can take longer than a request may.
 	 *
 	 * @param WP_REST_Request $request Current request.
 	 * @return WP_REST_Response|WP_Error
@@ -277,9 +278,6 @@ class Free_Library_REST_Stored_Files_Controller extends WP_REST_Controller {
 		try {
 			$moving = new Free_Library_Stored_Files_Moving( null === $this->drive ? array() : array( 'drive' => $this->drive ) );
 			$answer = $moving->request( null === $place ? $ids : Free_Library_Stored_Files_Moving::in_place( $place ), $to, get_current_user_id() );
-			if ( $answer['accepted'] > 0 ) {
-				$moving->pass( self::FIRST_PASS );
-			}
 			return new WP_REST_Response( $answer + array( 'summary' => ( new Free_Library_Stored_Files() )->summary() ), 202 );
 		} catch ( RuntimeException $error ) {
 			return $this->unavailable();

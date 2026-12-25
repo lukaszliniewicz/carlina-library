@@ -2,6 +2,8 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import { MemoryRouter } from 'react-router-dom';
+import { SettingsProvider, useSettings } from '../../../contexts/SettingsContext';
+import type { FreeLibrarySettings } from '../../../types';
 import FilesManager from '../FilesManager';
 import type { StorageAnswer } from '../files/storageClient';
 
@@ -12,18 +14,17 @@ interface Call {
 }
 type Answer = { status?: number; data: unknown };
 
-const mockSettings = {
+const settings = {
     rest_url: 'https://library.test/wp-json/fl/v1/',
     rest_nonce: 'nonce',
     upload_storage: 'server',
     gdrive_enabled: true,
     direct_upload_threshold_bytes: 100 * 1024 * 1024,
-};
+} as FreeLibrarySettings;
 const mockNotify = jest.fn();
 const mockCalls: Call[] = [];
 let mockAnswer: (call: Call) => Answer;
 
-jest.mock('../../../contexts/SettingsContext', () => ({ useSettings: () => mockSettings }));
 jest.mock('../../../contexts/NotificationsContext', () => {
     const value = { notify: (...values: unknown[]) => mockNotify(...values) };
     return { useNotifications: () => value };
@@ -86,12 +87,21 @@ const settle = () =>
     act(async () => {
         for (let turn = 0; turn < 12; turn += 1) await Promise.resolve();
     });
+/** What a form that uploads is told, elsewhere on the page. */
+let told: Partial<FreeLibrarySettings> = {};
+const Elsewhere = () => {
+    told = useSettings();
+    return null;
+};
 const show = async (search = '&storage=1') => {
     await act(async () =>
         root.render(
-            <MemoryRouter initialEntries={[`/manage?tab=files${search}`]}>
-                <FilesManager />
-            </MemoryRouter>,
+            <SettingsProvider settings={settings}>
+                <MemoryRouter initialEntries={[`/manage?tab=files${search}`]}>
+                    <FilesManager />
+                </MemoryRouter>
+                <Elsewhere />
+            </SettingsProvider>,
         ),
     );
     await settle();
@@ -181,6 +191,8 @@ test('a choice is kept only when it is saved', async () => {
     ]);
     expect(mockNotify).toHaveBeenCalledWith('New files are stored in Google Drive.', 'success');
     expect(button('Save')?.disabled).toBe(true);
+    // The forms that upload know it without the page being loaded again.
+    expect(told).toMatchObject({ upload_storage: 'google_drive', gdrive_only_uploads: '1' });
     await press('Back to the files');
     expect(said()).toContain('New files are stored in Google Drive.');
 });

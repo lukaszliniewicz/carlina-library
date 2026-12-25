@@ -29,10 +29,11 @@ final class Free_Library_Version_TOC_Rebind {
 	 *
 	 * @param object              $version Raw locked version row as it is now.
 	 * @param array<string,mixed> $changes Columns as they will be.
+	 * @param int                 $connection Number of the connection that holds the locks, when the caller knows it. On another one nothing is written.
 	 * @return array<string,mixed>|WP_Error Rebind outcome or a database/TOC error.
 	 * @phpstan-return TocFingerprintRebindResult|WP_Error
 	 */
-	public static function locked( object $version, array $changes ) {
+	public static function locked( object $version, array $changes, int $connection = 0 ) {
 		if ( ! class_exists( 'Free_Library_Version_TOC_Service' ) ) {
 			return array(
 				'rebound' => false,
@@ -44,7 +45,7 @@ final class Free_Library_Version_TOC_Rebind {
 		$new_fingerprint = $toc->source_fingerprint( $changes + (array) $version );
 		if ( ! hash_equals( (string) $old_fingerprint, (string) $new_fingerprint ) ) {
 			// Whether there is a table of contents or not.
-			$remembered = self::remember( (int) $version->id, (string) $old_fingerprint, (string) $new_fingerprint );
+			$remembered = self::remember( (int) $version->id, (string) $old_fingerprint, (string) $new_fingerprint, $connection );
 			if ( is_wp_error( $remembered ) ) {
 				return $remembered;
 			}
@@ -143,8 +144,8 @@ final class Free_Library_Version_TOC_Rebind {
 			);
 		}
 		try {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The TOC fingerprint update is part of the caller-owned transaction.
-			$ok = $wpdb->update( $table, $updates, array( 'version_id' => $version_id ) );
+			// The TOC fingerprint update is part of the caller-owned transaction.
+			$ok = self::write( $table, $updates, 'version_id', $version_id, $connection );
 		} catch ( Throwable $error ) {
 			return self::failure( 'item_file_toc_rebind_failed' );
 		}
@@ -203,9 +204,10 @@ final class Free_Library_Version_TOC_Rebind {
 	 * @param int    $version_id Version.
 	 * @param string $old        Fingerprint it had.
 	 * @param string $current    Fingerprint it has now.
+	 * @param int    $connection Number of the connection, or 0.
 	 * @return true|WP_Error
 	 */
-	private static function remember( int $version_id, string $old, string $current ) {
+	private static function remember( int $version_id, string $old, string $current, int $connection ) {
 		global $wpdb;
 		$table = $wpdb->prefix . 'free_library_item_versions';
 		try {
@@ -235,12 +237,44 @@ final class Free_Library_Version_TOC_Rebind {
 				'now' => $current,
 				'was' => $was,
 			);
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Part of the caller's transaction.
-			$written = $wpdb->update( $table, array( 'source_metadata' => wp_json_encode( $metadata, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) ), array( 'id' => $version_id ) );
+			$written = self::write( $table, array( 'source_metadata' => wp_json_encode( $metadata, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) ), 'id', $version_id, $connection );
 			return false === $written || ! empty( $wpdb->last_error ) ? self::failure( 'item_file_toc_rebind_failed' ) : true;
 		} catch ( Throwable $error ) {
 			return self::failure( 'item_file_database_unavailable' );
 		}
+	}
+
+	/**
+	 * Write one row in the caller's transaction. WordPress repeats a statement on
+	 * a new connection when the old one is lost, and there it would be kept
+	 * although the transaction is gone.
+	 *
+	 * @param string              $table      Table.
+	 * @param array<string,mixed> $changes    Texts by column.
+	 * @param string              $key        Column that names the row.
+	 * @param int                 $id         Row.
+	 * @param int                 $connection Number of the connection that may write, or 0 for any.
+	 * @return int|false Rows changed. False as well when the connection was another one.
+	 */
+	private static function write( string $table, array $changes, string $key, int $id, int $connection ) {
+		global $wpdb;
+		if ( 0 === $connection ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Part of the caller's transaction.
+			return $wpdb->update( $table, $changes, array( $key => $id ) );
+		}
+		$args = array( $table );
+		foreach ( $changes as $column => $value ) {
+			array_push( $args, $column, $value );
+		}
+		array_push( $args, $key, $id, $connection );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Fixed clauses and typed placeholders.
+		$changed = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET ' . implode( ', ', array_fill( 0, count( $changes ), '%i = %s' ) ) . ' WHERE %i = %d AND CONNECTION_ID() = %d', ...$args ) );
+		if ( 0 === $changed ) {
+			// The row was so already, unless this is another connection.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Asks the connection itself.
+			return (int) $wpdb->get_var( 'SELECT CONNECTION_ID()' ) === $connection ? 0 : false;
+		}
+		return 1 === $changed ? 1 : false;
 	}
 
 	/**

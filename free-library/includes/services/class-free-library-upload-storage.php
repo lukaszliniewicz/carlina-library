@@ -92,6 +92,9 @@ final class Free_Library_Upload_Storage {
 		update_option( 'free_library_upload_storage', $destination );
 		update_option( 'free_library_gdrive_only_uploads', 'google_drive' === $destination ? '1' : '0' );
 		self::changed();
+		if ( get_option( 'free_library_upload_storage' ) !== $destination || (bool) get_option( 'free_library_gdrive_only_uploads' ) !== ( 'google_drive' === $destination ) ) {
+			return new WP_Error( 'storage_not_saved', __( 'Settings could not be saved completely. Reload and try again.', 'free-library' ), array( 'status' => 500 ) );
+		}
 		return true;
 	}
 

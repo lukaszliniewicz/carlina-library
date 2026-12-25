@@ -21,6 +21,9 @@ function delete_option( $name ) {
 	unset( $GLOBALS['options'][ $name ] );
 	return true;
 }
+function wp_cache_delete( $name, $group ) {
+	return true;
+}
 function __( $text ) {
 	return $text;
 }
@@ -179,6 +182,9 @@ connector_same( 1, $seen( $from, '~^DELETE \S+\?uploadId=~m' ), 'Given up after 
 connector_same( array( 'state' => 'ok' ), $client()->delete_file( 'one/small.bin' ), 'Deleted.' );
 connector_same( array( 'state' => 'ok' ), $client()->delete_file( 'one/small.bin' ), 'Gone already.' );
 connector_same( 'no_bucket', $client( 'no-such' )->delete_file( 'a' )['state'], 'A missing bucket is not a deletion.' );
+$fault( array( 'fail' => array( 'method' => 'DELETE', 'status' => 404, 'code' => '' ) ) );
+connector_same( 'malformed', $client()->delete_file( 'one/small.bin' )['state'], 'Nor is the 404 of something in between.' );
+$fault();
 $client()->put_file( 'seen', $small );
 $client( 'public-store' )->put_file( 'seen', $small );
 connector_same( false, $client()->open_to_strangers( 'seen' ), 'A private bucket refuses.' );
@@ -284,6 +290,23 @@ foreach ( array( 'folder' => 'other', 'bucket' => 'public-store', 'address' => '
 	$other = new Free_Library_Bucket_Storage( $ports + array( 'egress' => new Free_Library_Source_Egress( static fn() => array( '93.184.216.34' ) ) ) );
 	connector_same( 'bucket_in_use', $code( $other->configure( array( $name => $value ) + $settings, $secret, $files ) ), "Another $name." );
 }
+// Another administrator sets a bucket while this one is tried, and a file is stored there.
+$present = $GLOBALS['options']['free_library_bucket_storage'];
+unset( $GLOBALS['options']['free_library_bucket_storage'] );
+$meanwhile = static function () use ( $present ): bool {
+	$GLOBALS['options']['free_library_bucket_storage'] = $present;
+	return true;
+};
+$racing = new Free_Library_Bucket_Storage(
+	array(
+		'clock' => static function () use ( $meanwhile ): int {
+			$meanwhile();
+			return time();
+		},
+	) + $ports
+);
+connector_same( 'bucket_in_use', $code( $racing->configure( array( 'folder' => 'other' ) + $settings, $secret, $files ) ), 'Not over a bucket that was set meanwhile.' );
+connector_same( $present, $GLOBALS['options']['free_library_bucket_storage'], 'Which stays.' );
 connector_same( 'bucket_in_use', $code( $storage->forget( $files ) ), 'Not forgotten while files lie there.' );
 
 // A sealed value of another use, or moved to another place, does not open.

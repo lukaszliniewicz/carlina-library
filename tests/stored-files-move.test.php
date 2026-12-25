@@ -189,7 +189,7 @@ $world = static function ( array $with = array() ) use ( $port, $log ): array {
 	$GLOBALS['encrypt'] = false;
 	create_tables();
 	$pdo = $GLOBALS['wpdb']->pdo;
-	$pdo->exec( "CREATE TABLE wp_free_library_items (id INTEGER PRIMARY KEY, title TEXT, visibility TEXT DEFAULT 'public')" );
+	$pdo->exec( "CREATE TABLE wp_free_library_items (id INTEGER PRIMARY KEY, title TEXT, status TEXT DEFAULT 'publish', visibility TEXT DEFAULT 'public', access_level TEXT DEFAULT 'default')" );
 	$pdo->exec( "CREATE TABLE wp_free_library_item_versions (id INTEGER PRIMARY KEY, item_id INTEGER, source_type TEXT, source_value TEXT, readiness_status TEXT DEFAULT 'ready', source_metadata TEXT, version_role TEXT DEFAULT 'main', file_type TEXT DEFAULT 'pdf', original_filename TEXT DEFAULT 'river.pdf', is_encrypted INTEGER DEFAULT 0, source_hash TEXT DEFAULT '', provider_managed INTEGER DEFAULT 0)" );
 	$drive   = new Kept_Drive();
 	$storage = new Free_Library_Upload_Storage( array( 'drive' => $drive ) );
@@ -261,6 +261,30 @@ $settle = static function ( Kept_Drive $drive ) use ( &$mover ): int {
 	return $busy;
 };
 $partials = static fn(): array => glob( $GLOBALS['dir'] . '/private/moving/*' );
+
+// ------------------------------------------------------------ Whose file it is to read.
+
+// Everybody may see these items, and not everybody may read their file.
+foreach ( array( 'for members only' => "access_level = 'members_only'", 'not published' => "status = 'draft'" ) as $case => $set ) {
+	list( $drive, $pdo ) = $world();
+	$file                = $place( $drive, 'bucket' );
+	$pdo->exec( "UPDATE wp_free_library_items SET {$set} WHERE id = 2" );
+	$mover( $drive )->request( array( $file ), 'server', 1 );
+	same( 'done', $mover( $drive )->pass(), "Moved: {$case}" );
+	check( str_starts_with( $version_row( 1 )['source_value'], 'protected-local://' ), "The Library alone hands it out: {$case}" );
+	list( $drive, $pdo ) = $world();
+	$file                = $place( $drive, 'bucket' );
+	$pdo->exec( "UPDATE wp_free_library_items SET {$set} WHERE id = 2" );
+	$mover( $drive )->request( array( $file ), 'google_drive', 1 );
+	same( 'done', $mover( $drive )->pass(), "Moved to Drive: {$case}" );
+	check( isset( json_decode( $version_row( 1 )['source_metadata'] )->library_private ), "Marked as private there: {$case}" );
+	list( $drive, $pdo ) = $world();
+	$file                = $place( $drive, 'server_public' );
+	$pdo->exec( "UPDATE wp_free_library_items SET {$set} WHERE id = 1" );
+	$mover( $drive )->request( array( $file ), 'server', 1 );
+	same( 'done', $mover( $drive )->pass(), "Moved out of the open folder: {$case}" );
+	check( str_starts_with( $version_row( 1 )['source_value'], 'protected-local://' ), "It lies in the private one: {$case}" );
+}
 
 // ------------------------------------------------------------ Every pair of places.
 
@@ -427,6 +451,7 @@ $meanwhile = static function ( string $statement ) use ( $world, $place, $mover 
 foreach ( array(
 	'A version changes.'              => "UPDATE wp_free_library_item_versions SET original_filename = 'other.pdf' WHERE id = 2",
 	'A version begins to name it.'    => "INSERT INTO wp_free_library_item_versions (id, item_id, source_type, source_value) VALUES (3, 1, 'local_file', 'old/river.pdf')",
+	'An item is left to its members.' => "UPDATE wp_free_library_items SET access_level = 'members_only' WHERE id = 2",
 	'An item is shut to the public.'  => "UPDATE wp_free_library_items SET visibility = 'private' WHERE id = 2",
 ) as $case => $statement ) {
 	list( $drive, $file ) = $meanwhile( $statement );
@@ -665,7 +690,9 @@ foreach ( array(
 }
 Free_Library_Stored_Files_Table::save_files( array( Free_Library_Stored_Files_Table::file( 'server', 'free-library/old/cover.jpg', array( 'name' => 'cover.jpg', 'visibility' => 'public', 'standing' => 'unused' ) ) ), array( 'standing' ) );
 $answer = $rest->move_files( new Test_Request( array( 'place' => 'server_public', 'to' => 'bucket' ) ) );
-same( array( 202, 1, array(), 1 ), array( $answer->status, $answer->data['accepted'], $answer->data['refused'], $answer->data['summary']['moving']['moved'] ), 'A whole place, and a first pass.' );
+same( array( 202, 1, array(), 'moving', 0 ), array( $answer->status, $answer->data['accepted'], $answer->data['refused'], $answer->data['summary']['moving']['state'], $answer->data['summary']['moving']['moved'] ), 'A whole place is asked for, and nothing is carried in the request.' );
+check( isset( $GLOBALS['cron'][ Free_Library_Stored_Files_Moving::HOOK ] ), 'WP-Cron carries it.' );
+same( 'done', $mover( $drive )->pass(), 'And does.' );
 $rows   = array_column( ( new Free_Library_Stored_Files() )->page( array( 'list' => 'all', 'place' => '', 'q' => '', 'sort' => 'size', 'order' => 'desc', 'page' => 1, 'per_page' => 50 ) )['rows'], 'moved', 'id' );
 same( array( $file ), array_keys( array_filter( $rows ) ), 'The old row says that it was moved, and no other.' );
 $all = ( new Free_Library_Stored_Files() )->page( array( 'list' => 'all', 'place' => '', 'q' => '', 'sort' => 'size', 'order' => 'desc', 'page' => 1, 'per_page' => 50 ) )['rows'];

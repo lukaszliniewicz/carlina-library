@@ -4250,6 +4250,9 @@ class Free_Library_Media_Service {
 			$cleanup = true;
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- This operation's own temporary validation prefix.
 			if ( ! $path || strlen( $prefix ) !== file_put_contents( $path, $prefix ) ) {
+				if ( $path ) {
+					wp_delete_file( $path );
+				}
 				return new WP_Error( 'temp_file_error', __( 'Could not create validation buffer.', 'free-library' ), array( 'status' => 500 ) );
 			}
 		} elseif ( 'local_file' === $version->source_type ) {

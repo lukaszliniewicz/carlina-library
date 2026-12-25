@@ -323,7 +323,7 @@ final class Free_Library_Stored_Files_Moving {
 			if ( 'moved' === $outcome ) {
 				++$state['moved'];
 			} elseif ( 'stopped' !== $outcome ) {
-				Free_Library_Stored_Files_Table::write( "UPDATE %i SET moving_to = '', moving_by = 0 WHERE id = %d", Free_Library_Stored_Files_Table::name( 'stored_files' ), (int) $row['id'] );
+				Free_Library_Stored_Files_Table::write( "UPDATE %i SET moving_to = '', moving_by = 0 WHERE id = %d AND moving_to = %s", Free_Library_Stored_Files_Table::name( 'stored_files' ), (int) $row['id'], (string) $row['moving_to'] );
 				$state['kept'][ $outcome ] = ( $state['kept'][ $outcome ] ?? 0 ) + 1;
 			}
 			$this->save( $state );
@@ -360,7 +360,8 @@ final class Free_Library_Stored_Files_Moving {
 		$version   = (object) $versions[0];
 		$name      = self::name( $version );
 		$encrypted = (bool) $version->is_encrypted;
-		$private   = $this->is_private( $versions );
+		$openness  = $this->openness( $versions );
+		$closed    = $openness['closed'];
 		$before    = $this->source( $version );
 		if ( is_string( $before ) ) {
 			return $before;
@@ -369,10 +370,10 @@ final class Free_Library_Stored_Files_Moving {
 		$type    = wp_check_filetype( $name )['type'];
 		$type    = $type ? (string) $type : 'application/octet-stream';
 		$encrypt = 'bucket' !== $to && free_library_should_encrypt( $type, $size, $name );
-		if ( 'google_drive' === $to && $private && ! $encrypt ) {
+		if ( 'google_drive' === $to && $openness['private'] && ! $encrypt ) {
 			return 'move_private_drive';
 		}
-		if ( 'server' === $to && 'server' === $row['storage'] && ( $private ? 'private' : 'public' ) === $row['visibility'] && $encrypt === $encrypted ) {
+		if ( 'server' === $to && 'server' === $row['storage'] && ( $closed ? 'private' : 'public' ) === $row['visibility'] && $encrypt === $encrypted ) {
 			return 'move_there';
 		}
 
@@ -434,7 +435,7 @@ final class Free_Library_Stored_Files_Moving {
 		}
 		$state['storing'] = array( $id => $times );
 		$this->save( $state );
-		$stored           = $this->file_store()->put( $whole, $name, $type, $private, 'server' === $to ? 'local' : $to );
+		$stored           = $this->file_store()->put( $whole, $name, $type, $closed, 'server' === $to ? 'local' : $to );
 		$state['storing'] = array();
 		$this->save( $state );
 		if ( is_wp_error( $stored ) ) {
@@ -451,7 +452,7 @@ final class Free_Library_Stored_Files_Moving {
 			} elseif ( $this->source_signature( $version ) !== $before['signature'] ) {
 				$switched = 'move_changed';
 			} else {
-				$switched = $this->switch_versions( $row, $versions, $stored, $kept, $private, $look );
+				$switched = $this->switch_versions( $row, $versions, $stored, $kept, $openness, $look );
 			}
 		} finally {
 			// What a commit that cannot be told may name is not taken back.
@@ -501,15 +502,33 @@ final class Free_Library_Stored_Files_Moving {
 	}
 
 	/**
-	 * Whether any item that names the file is not for everybody.
+	 * Who may read the file. One that anybody may read lies in the open folder
+	 * of the server, or in Drive for whoever has the link. Any other is handed
+	 * out by the Library alone: an item may be seen by everybody and its file be
+	 * read by members only.
 	 *
 	 * @param list<array<string,mixed>> $versions Versions.
+	 * @return array{private:bool,closed:bool} Whether an item that names it is private, and whether one of them does not let a visitor read it.
 	 */
-	private function is_private( array $versions ): bool {
-		$items = array_values( array_unique( array_map( 'intval', array_column( $versions, 'item_id' ) ) ) );
-		$marks = implode( ',', array_fill( 0, count( $items ), '%d' ) );
-		$found = Free_Library_Stored_Files_Table::rows( "SELECT id FROM %i WHERE id IN ({$marks}) AND visibility = 'public'", Free_Library_Stored_Files_Table::name( 'items' ), ...$items );
-		return count( $found ) < count( $items );
+	private function openness( array $versions ): array {
+		$items  = array_values( array_unique( array_map( 'intval', array_column( $versions, 'item_id' ) ) ) );
+		$marks  = implode( ',', array_fill( 0, count( $items ), '%d' ) );
+		$public = 0;
+		$open   = 0;
+		foreach ( Free_Library_Stored_Files_Table::rows( "SELECT * FROM %i WHERE id IN ({$marks})", Free_Library_Stored_Files_Table::name( 'items' ), ...$items ) as $row ) {
+			if ( 'public' !== $row['visibility'] ) {
+				continue;
+			}
+			++$public;
+			$item = (object) $row;
+			if ( Free_Library_Policy_Service::allows_publication_state( $item, 0 ) && true === Free_Library_Policy_Service::decide_item_content_read( $item, '', 0 )['allowed'] ) {
+				++$open;
+			}
+		}
+		return array(
+			'private' => $public < count( $items ),
+			'closed'  => $open < count( $items ),
+		);
 	}
 
 	/**
@@ -703,11 +722,11 @@ final class Free_Library_Stored_Files_Moving {
 	 * @param list<array<string,mixed>> $versions Versions as they were when the file was read.
 	 * @param array<string,mixed>       $stored   Answer of the file store.
 	 * @param array<string,mixed>       $kept     What check() found.
-	 * @param bool                      $private  Whether only the Library may hand the file out.
+	 * @param array<string,bool>        $openness What openness() found.
 	 * @param int                       $look     Number of the latest look.
 	 * @return string `moved`, `again`, `stopped`, `move_storage_failed` or `unknown`.
 	 */
-	private function switch_versions( array $row, array $versions, array $stored, array $kept, bool $private, int $look ): string {
+	private function switch_versions( array $row, array $versions, array $stored, array $kept, array $openness, int $look ): string {
 		if ( ! class_exists( 'Free_Library_Source_Copy_Store', false ) ) {
 			require_once __DIR__ . '/class-free-library-source-copy-store.php';
 		}
@@ -723,7 +742,7 @@ final class Free_Library_Stored_Files_Moving {
 			}
 			$outcome = 'again';
 			Free_Library_Stored_Files_Table::together(
-				function ( int $connection ) use ( $row, $versions, $stored, $kept, $private, $look, $items, &$outcome ): void {
+				function ( int $connection ) use ( $row, $versions, $stored, $kept, $openness, $look, $items, &$outcome ): void {
 					$files = Free_Library_Stored_Files_Table::name( 'stored_files' );
 					$now   = Free_Library_Stored_Files_Table::rows( "SELECT * FROM %i WHERE id = %d AND state = 'present' AND moving_to = %s FOR UPDATE", $files, (int) $row['id'], (string) $row['moving_to'] );
 					if ( ! $now ) {
@@ -733,11 +752,11 @@ final class Free_Library_Stored_Files_Moving {
 					$marks = implode( ',', array_fill( 0, count( $items ), '%d' ) );
 					Free_Library_Stored_Files_Table::rows( "SELECT id FROM %i WHERE id IN ({$marks}) ORDER BY id FOR UPDATE", Free_Library_Stored_Files_Table::name( 'items' ), ...$items );
 					// The same versions, each as it was, and items that are as open as they were.
-					if ( $this->naming( $row, true ) !== $versions || $this->is_private( $versions ) !== $private ) {
+					if ( $this->naming( $row, true ) !== $versions || $this->openness( $versions ) !== $openness ) {
 						return;
 					}
-					$this->rename( $versions, $stored, $private, $connection );
-					$this->record( $row, $versions, $stored, $kept, $private, $look, $connection );
+					$this->rename( $versions, $stored, $openness['closed'], $connection );
+					$this->record( $row, $versions, $stored, $kept, $openness['closed'], $look, $connection );
 					$outcome = 'moved';
 				}
 			);
@@ -779,7 +798,7 @@ final class Free_Library_Stored_Files_Moving {
 				$set[] = $column . ( is_int( $value ) ? ' = %d' : ' = %s' );
 			}
 			$written = Free_Library_Stored_Files_Table::write( 'UPDATE %i SET ' . implode( ', ', $set ) . ' WHERE id = %d AND CONNECTION_ID() = %d', $table, ...array_merge( array_values( $changes ), array( (int) $version['id'], $connection ) ) );
-			if ( 1 !== $written || is_wp_error( Free_Library_Version_TOC_Rebind::locked( (object) $version, $changes ) ) ) {
+			if ( 1 !== $written || is_wp_error( Free_Library_Version_TOC_Rebind::locked( (object) $version, $changes, $connection ) ) ) {
 				throw new RuntimeException( 'A version could not be switched.' );
 			}
 		}

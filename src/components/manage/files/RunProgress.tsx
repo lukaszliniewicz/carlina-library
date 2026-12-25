@@ -10,12 +10,15 @@ export function RunProgress({
     sentence,
     kept,
     onStop,
+    stopping = false,
 }: {
     /** Where the keyboard goes on after the question. */
     holder: Ref<HTMLDivElement>;
     sentence: string;
     kept: Kept;
     onStop?: (() => void) | undefined;
+    /** Whether it has been asked to stop. The button keeps the keyboard meanwhile. */
+    stopping?: boolean;
 }) {
     return (
         <div ref={holder} tabIndex={-1}>
@@ -24,17 +27,24 @@ export function RunProgress({
                     {sentence}
                 </p>
                 {onStop && (
-                    <button type="button" className={quietButtonClass} onClick={onStop}>
+                    <button
+                        type="button"
+                        className={`${quietButtonClass} aria-disabled:opacity-60`}
+                        aria-disabled={stopping}
+                        onClick={stopping ? undefined : onStop}
+                    >
                         {__('Stop', 'free-library')}
                         <span className="sr-only">: {sentence}</span>
                     </button>
                 )}
             </div>
-            {keptSentences(kept).map((reason) => (
-                <p key={reason} className="m-0 mt-1 max-w-2xl text-sm fl-text-text">
-                    {reason}
-                </p>
-            ))}
+            <div role="status">
+                {keptSentences(kept).map((reason) => (
+                    <p key={reason} className="m-0 mt-1 max-w-2xl text-sm fl-text-text">
+                        {reason}
+                    </p>
+                ))}
+            </div>
         </div>
     );
 }

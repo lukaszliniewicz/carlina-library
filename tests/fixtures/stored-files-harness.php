@@ -158,6 +158,8 @@ final class Free_Library_LMS_Authoring_Adapter {
 }
 final class Free_Library_Policy_Service {
 	public static function decide_item_metadata_view( $item ) { return array( 'allowed' => empty( $item->hidden ) ); }
+	public static function allows_publication_state( $item, int $principal_id ): bool { return 'publish' === $item->status; }
+	public static function decide_item_content_read( $item, $share_token = '', $principal_id = null ) { return array( 'allowed' => 0 !== $principal_id || 'members_only' !== $item->access_level ); }
 }
 /** Drive as a list of files by id; `parent` is null for a file the folders do not hold. */
 class Test_Drive {

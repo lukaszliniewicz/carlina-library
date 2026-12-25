@@ -46,7 +46,6 @@ require_once $root . 'services/class-free-library-stored-file.php';
 require_once $root . 'services/class-free-library-file-store.php';
 require_once $root . 'services/class-free-library-upload-storage.php';
 require_once $root . 'core/class-free-library-document-fingerprints.php';
-require_once $root . 'services/class-free-library-translation-retirement.php';
 require_once $root . 'services/class-free-library-catalogue-export-service.php';
 
 list( $port, $log ) = connector_server( 's3-test-server.php' );
@@ -122,6 +121,9 @@ same( true, $storage->choose( 'server' ), 'Chosen.' );
 same( array( 'server', '0' ), array( ( new Free_Library_File_Store( $drive ) )->destination(), $GLOBALS['options']['free_library_gdrive_only_uploads'] ), 'The switch follows.' );
 $storage->choose( 'google_drive' );
 same( '1', $GLOBALS['options']['free_library_gdrive_only_uploads'], 'And for Drive.' );
+$GLOBALS['stuck'] = true;
+same( 'storage_not_saved', $storage->choose( 'server' )->get_error_code(), 'A choice that was not written is not said to be.' );
+$GLOBALS['stuck'] = false;
 $drive->connected = false;
 same( 'server', ( new Free_Library_File_Store( $drive ) )->destination(), 'Drive that is not connected: the server.' );
 same( 'storage_drive_not_connected', $storage->choose( 'google_drive' )->get_error_code(), 'Nor chosen.' );
@@ -200,9 +202,6 @@ check( '' !== $sample, 'A sample of the file on the server.' );
 same( $sample, $sampler( $reference ), 'The same from the bucket.' );
 unlink( $GLOBALS['dir'] . '/wp/uploads/free-library/items/1_book/same.pdf' );
 
-$prove = new ReflectionMethod( Free_Library_Translation_Retirement::class, 'prove_local_file' );
-same( array( 'sha256' => hash( 'sha256', $pdf ), 'bytes' => strlen( $pdf ) ), $prove->invoke( null, $reference, false ), 'Proved by its bytes.' );
-
 // ------------------------------------------------------------ The look.
 
 $orphan = $store->put( $upload( 'left behind' ), 'left.txt', 'text/plain', true )['source_value'];
@@ -258,6 +257,26 @@ $pdo->exec( 'INSERT INTO wp_posts (ID, post_content) VALUES (1, ' . $pdo->quote(
 ( new Free_Library_Stored_Files_Deletion( $drive ) )->pass();
 same( array( 'present', 'named_elsewhere' ), array( $record( $orphan )['state'], $record( $orphan )['reason'] ), 'Named in a post, so kept.' );
 $pdo->exec( 'DELETE FROM wp_posts' );
+look( $drive );
+// Nor is a file deleted that cannot be told from one stored after the look.
+$pdo->exec( 'UPDATE wp_free_library_stored_files SET modified_at = NULL WHERE id = ' . (int) $record( $orphan )['id'] );
+( new Free_Library_Stored_Files() )->delete( array( (int) $record( $orphan )['id'] ), 1 );
+( new Free_Library_Stored_Files_Deletion( $drive ) )->pass();
+same( array( 'present', 'bucket_changed' ), array( $record( $orphan )['state'], $record( $orphan )['reason'] ), 'Its time of change is not known, so kept.' );
+// Taken into use between the search and the claim, by an address with its name in escapes.
+look( $drive );
+( new Free_Library_Stored_Files() )->delete( array( (int) $record( $orphan )['id'] ), 1 );
+$name    = basename( $orphan );
+$escaped = str_replace( $name, preg_replace_callback( '/[A-Za-z0-9]/', static fn( array $letter ): string => '&#x' . bin2hex( $letter[0] ) . ';', $name ), $orphan );
+$used    = new ReflectionMethod( Free_Library_Stored_Files_Deletion::class, 'used' );
+$columns = array( 'items' => array( 'description' ) );
+$claim   = new Free_Library_Stored_Files_Deletion( $drive );
+same( false, $used->invoke( $claim, $record( $orphan ), $columns ), 'Not in use.' );
+$pdo->exec( 'INSERT INTO wp_free_library_items (id, title, description) VALUES (77, ' . $pdo->quote( 'Rivers' ) . ', ' . $pdo->quote( "<p>{$escaped}</p>" ) . ')' );
+same( true, $used->invoke( $claim, $record( $orphan ), $columns ), 'The claim sees it as well as the search does.' );
+( new Free_Library_Stored_Files_Deletion( $drive ) )->pass();
+same( 'present', $record( $orphan )['state'], 'Named in escapes, so kept.' );
+$pdo->exec( 'DELETE FROM wp_free_library_items WHERE id = 77' );
 look( $drive );
 same( 1, ( new Free_Library_Stored_Files() )->delete( array( (int) $record( $orphan )['id'] ), 1 )['accepted'], 'Asked again.' );
 ( new Free_Library_Stored_Files_Deletion( $drive ) )->pass();

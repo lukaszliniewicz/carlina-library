@@ -910,7 +910,9 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 			}
 		}
 		$pdf_limit = max( 1, (int) apply_filters( 'free_library_max_pdf_preview_bytes', 50 * MB_IN_BYTES ) );
-		if ( $is_pdf && $file_size > $pdf_limit ) {
+		// A larger PDF gets no cover from its pages. In the bucket it is welcome all the same.
+		$covers = $is_pdf && ! $lms_document && $file_size <= $pdf_limit;
+		if ( $is_pdf && $file_size > $pdf_limit && ( $lms_document || 'bucket' !== $provider ) ) {
 			return new WP_Error(
 				'pdf_preview_size_limit',
 				__( 'This PDF is too large for server-side cover generation.', 'free-library' ),
@@ -980,7 +982,7 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 		}
 
 		// 1. Cover generation logic
-		if ( $is_pdf && ! $lms_document ) {
+		if ( $is_pdf && $covers ) {
 			$cover_results = free_library_generate_pdf_covers( $file_path, $file_name_no_ext );
 			if ( ! is_wp_error( $cover_results ) ) {
 				foreach ( $cover_results as $cover ) {

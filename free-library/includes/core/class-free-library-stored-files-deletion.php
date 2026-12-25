@@ -591,9 +591,9 @@ class Free_Library_Stored_Files_Deletion {
 					array_push( $args, $column, '%' . $wpdb->esc_like( $run ) . '%' );
 				}
 				$either[] = $all ? '(' . implode( ' AND ', $all ) . ')' : '1 = 1';
-				if ( $all && 'server' === $file['storage'] ) {
+				if ( $all && 'google_drive' !== $file['storage'] ) {
 					$either[] = '(%i LIKE %s AND %i REGEXP %s)';
-					array_push( $args, $column, '%free-library%', $column, self::ESCAPED );
+					array_push( $args, $column, 'bucket' === $file['storage'] ? '%bucket%' : '%free-library%', $column, self::ESCAPED );
 				}
 			}
 			if ( ! $either ) {
@@ -668,9 +668,9 @@ class Free_Library_Stored_Files_Deletion {
 		if ( 'ok' !== $found['state'] ) {
 			return 'bucket_not_found' === $found['code'] ? '' : 'bucket_unavailable';
 		}
-		// Listings and single questions may round the time of change differently.
-		if ( null === $row['size_bytes'] || $found['size'] !== (int) $row['size_bytes']
-			|| ( null !== $row['modified_at'] && null !== $found['modified_at'] && abs( strtotime( $found['modified_at'] . ' UTC' ) - strtotime( $row['modified_at'] . ' UTC' ) ) > 1 ) ) {
+		// Listings and single questions may round the time of change differently. A file that has none cannot be told from another one.
+		if ( null === $row['size_bytes'] || $found['size'] !== (int) $row['size_bytes'] || null === $row['modified_at'] || null === $found['modified_at']
+			|| abs( strtotime( $found['modified_at'] . ' UTC' ) - strtotime( $row['modified_at'] . ' UTC' ) ) > 1 ) {
 			return 'bucket_changed';
 		}
 		return 'ok' === $this->bucket()->delete( $key )['state'] ? '' : 'bucket_unavailable';

@@ -55,12 +55,7 @@ import {
 } from './files/fileWords';
 import { MoveFiles } from './files/MoveFiles';
 import { RunProgress } from './files/RunProgress';
-import {
-    createStorageClient,
-    type Destination,
-    destinationOf,
-    type StorageAnswer,
-} from './files/storageClient';
+import { createStorageClient, destinationOf, type StorageAnswer } from './files/storageClient';
 import { Totals } from './files/Totals';
 import { destinationSentence, fallbackSentence, WhereFilesGo } from './files/WhereFilesGo';
 
@@ -95,9 +90,6 @@ export default function FilesManager() {
         () => createStorageClient({ rest_url: url, rest_nonce: nonce }),
         [url, nonce],
     );
-    const [destination, setDestination] = useState<Destination>(
-        settings.upload_storage ?? 'server',
-    );
     const [summary, setSummary] = useState<FilesSummary | null>(null);
     const [files, setFiles] = useState<(FilesPage & { at: string }) | null>(null);
     const [error, setError] = useState('');
@@ -109,6 +101,8 @@ export default function FilesManager() {
     const [search, setSearch] = useState(q);
     const [chosen, setChosen] = useState<Chosen>(NONE);
     const [choices, setChoices] = useState<StorageAnswer['choices']>([]);
+    /** Why the places could not be read, so that nothing can be chosen for moving. */
+    const [unread, setUnread] = useState('');
     const [question, setQuestion] = useState<'delete' | ToMove | null>(null);
     /** Null while nobody has deleted or moved anything here. */
     const [deletion, setDeletion] = useState<Asked | null>(null);
@@ -156,9 +150,10 @@ export default function FilesManager() {
     useEffect(() => {
         if (list !== 'used') return undefined;
         let live = true;
+        setUnread('');
         places.read().then(
             (answer) => live && setChoices(answer.choices),
-            () => undefined,
+            (reason: unknown) => live && setUnread(errorSentence(reason)),
         );
         return () => {
             live = false;
@@ -279,7 +274,10 @@ export default function FilesManager() {
     const stopMoving = async () => {
         setWorking(true);
         try {
-            tell(await client.stopMoving());
+            const answer = await client.stopMoving();
+            // The button goes; the keyboard stays where it was.
+            moved.current?.focus();
+            tell(answer);
         } catch (reason) {
             notify(errorSentence(reason), 'error');
         } finally {
@@ -294,9 +292,9 @@ export default function FilesManager() {
         if (beyond) go({ list, place, q, sort, page: pages });
     }, [beyond, go, list, place, q, sort, pages]);
 
-    const failed = error && (
+    const failure = (reason: string) => (
         <p role="alert" className="m-0 mt-6 text-sm fl-text-danger">
-            {error}{' '}
+            {reason}{' '}
             <button
                 type="button"
                 className="font-bold underline"
@@ -309,6 +307,7 @@ export default function FilesManager() {
             </button>
         </p>
     );
+    const failed = error && failure(error);
     /** Show what a request has started, on the list. */
     const started = ({ summary: now, accepted, refused }: FilesAnswer, keep: typeof setMove) => {
         onward.current = keep === setMove ? moved : deleted;
@@ -342,7 +341,6 @@ export default function FilesManager() {
                 client={places}
                 places={summary?.places ?? []}
                 bucketFiles={`?${filesParams(params, { list: 'all', place: 'bucket', q: '', sort: 'size', page: 1 }).toString()}`}
-                onChosen={setDestination}
                 onMove={(what, offered) => {
                     setChoices(offered);
                     setQuestion(what);
@@ -419,7 +417,7 @@ export default function FilesManager() {
             >
                 {summary.upload_fallback
                     ? fallbackSentence(summary.upload_fallback)
-                    : destinationSentence(destination)}{' '}
+                    : destinationSentence(settings.upload_storage ?? 'server')}{' '}
                 <Link
                     to={`?${storageParams(params, true).toString()}`}
                     className="inline-flex min-h-[44px] items-center font-bold fl-text-link sm:min-h-0"
@@ -442,7 +440,8 @@ export default function FilesManager() {
                     holder={moved}
                     sentence={move.accepted || moving ? movingSentence(summary.moving) : ''}
                     kept={keptOf(move, summary.moving)}
-                    onStop={moving && !working ? () => void stopMoving() : undefined}
+                    onStop={moving ? () => void stopMoving() : undefined}
+                    stopping={working}
                 />
             )}
 
@@ -528,7 +527,7 @@ export default function FilesManager() {
                         </p>
                     )}
 
-                    {failed}
+                    {failed || (list === 'used' && unread && failure(unread))}
                     {!files && !error && (
                         <LoadingStatus label={__('Loading files…', 'free-library')} />
                     )}

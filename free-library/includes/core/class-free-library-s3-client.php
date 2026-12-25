@@ -567,8 +567,8 @@ final class Free_Library_S3_Client implements Free_Library_Remote_Source_Client 
 			return array( 'state' => 'ok' );
 		}
 		$result = $this->error_result( $answer, (string) ( $answer['body'] ?? '' ) );
-		// A bucket that is not there says nothing of the object.
-		return 404 === $answer['status'] && 'no_bucket' !== $result['state'] ? array( 'state' => 'ok' ) : $result;
+		// Any other 404 may come from something in between, or say that there is no bucket.
+		return 'not_found' === $result['state'] ? array( 'state' => 'ok' ) : $result;
 	}
 
 	/**
