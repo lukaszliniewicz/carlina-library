@@ -57,6 +57,7 @@ function free_library_normalize_language_code( mixed $code, string $fallback ): 
 	return is_string( $code ) && '' !== $code ? $code : $fallback;
 }
 
+require_once __DIR__ . '/fixtures/origins-stand-in.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-source-review-store.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-catalogue-work-matcher.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/core/class-free-library-source-apply-store.php';
@@ -1069,8 +1070,7 @@ final class Removal_World {
 		$db          = $this->world->db;
 		$db->exec( "ALTER TABLE wp_free_library_items ADD COLUMN visibility TEXT DEFAULT 'public'" );
 		$db->exec(
-			'CREATE TABLE wp_free_library_source_configurations (source_uuid TEXT, configuration_ref TEXT, configuration_generation INTEGER);
-			CREATE TABLE wp_free_library_source_secrets (id INTEGER PRIMARY KEY, source_uuid TEXT);
+			'CREATE TABLE wp_free_library_source_secrets (id INTEGER PRIMARY KEY, source_uuid TEXT);
 			CREATE TABLE wp_free_library_durable_jobs (id INTEGER PRIMARY KEY, source_id INTEGER);
 			CREATE TABLE wp_free_library_source_folders (id INTEGER PRIMARY KEY, source_id INTEGER);
 			CREATE TABLE wp_free_library_source_scan_entries (id INTEGER PRIMARY KEY, scan_id INTEGER)'
@@ -1082,7 +1082,7 @@ final class Removal_World {
 		$this->world->review->scan();
 		$db->exec( "UPDATE wp_free_library_catalogue_sources SET configuration_ref = 'config_one'" );
 		$db->exec(
-			"INSERT INTO wp_free_library_source_configurations VALUES ('" . REMOVED_SOURCE . "', 'config_one', 1), ('" . OTHER_SOURCE . "', 'config_two', 1);
+			"INSERT INTO wp_free_library_source_configurations (source_uuid, configuration_ref, configuration_generation) VALUES ('" . REMOVED_SOURCE . "', 'config_one', 1), ('" . OTHER_SOURCE . "', 'config_two', 1);
 			INSERT INTO wp_free_library_source_secrets (source_uuid) VALUES ('" . REMOVED_SOURCE . "'), ('" . OTHER_SOURCE . "');
 			INSERT INTO wp_free_library_durable_jobs (source_id) VALUES (1), (1), (2);
 			INSERT INTO wp_free_library_source_folders (source_id) VALUES (1), (2);
@@ -1264,5 +1264,109 @@ $world->db->exec( "UPDATE wp_free_library_source_links SET link_mode = 'copied'"
 $world->take_back( 'Extra' );
 $world->run( $added );
 proposal_store_same( array( 'applied', 'touched', 1, 1 ), array( $world->reservation( $added )['state'], $world->reservation( $added )['progress']['reason'], $removal->rows( 'item_versions' ), $removal->rows( 'source_links' ) ), 'it stays with its item' );
+
+// The draft's files and details say where they came from.
+Free_Library_Origins::$files   = array();
+Free_Library_Origins::$details = array();
+$world = new Draft_World();
+$world->file(
+	1,
+	'books/poems/Old  Poems (2).epub',
+	'Old Poems',
+	array(),
+	array(
+		'isbn'    => array( '9780306406157' ),
+		'origins' => array(
+			'title'   => 'epub',
+			'authors' => 'epub',
+			'isbn'    => 'epub',
+		),
+	)
+);
+$world->review->scan();
+$world->db->exec( "UPDATE wp_free_library_catalogue_sources SET label = 'Shelf'" );
+$world->db->exec( "UPDATE wp_free_library_source_objects SET modified_at = '2025-01-02 03:04:05'" );
+$world->db->exec( "UPDATE wp_free_library_source_object_analyses SET full_hash = '" . str_repeat( 'a', 32 ) . "'" );
+// As after a lookup gave the publisher, and somebody corrected the title.
+$stored                        = json_decode( $world->column( 'SELECT payload FROM wp_free_library_source_proposals' )[0], true );
+$stored['fields']['publisher'] = 'Press';
+$stored['origins']['publisher'] = 'lookup';
+$stored['edits']               = array( 'title' => 'Old Poems, revised' );
+$world->db->exec( "UPDATE wp_free_library_source_proposals SET payload = '" . SQLite3::escapeString( json_encode( $stored ) ) . "'" );
+$world->db->exec( "INSERT INTO wp_free_library_source_lookups (identifier_kind, identifier, state, record, provider, looked_up_at) VALUES ('isbn', '9780306406157', 'found', '{\"title\":\"Old Poems\",\"publisher\":\"Press\"}', 'openlibrary', '2026-02-03 04:05:06')" );
+// Another book by the same publisher, whose number stands in the file too, was asked about first.
+$stored['fields']['isbn'] = array_values( array_unique( array_merge( array( '9780140449136' ), (array) $stored['fields']['isbn'] ) ) );
+$world->db->exec( "UPDATE wp_free_library_source_proposals SET payload = '" . SQLite3::escapeString( json_encode( $stored ) ) . "'" );
+$world->db->exec( "INSERT INTO wp_free_library_source_lookups (identifier_kind, identifier, state, record, provider, looked_up_at) VALUES ('isbn', '9780140449136', 'found', '{\"title\":\"A Garden Book\",\"publisher\":\"Press\"}', 'crossref', '2026-01-01 00:00:00')" );
+$id = $world->accept( 'Old Poems, revised' );
+
+Free_Library_Origins::$fails = true;
+proposal_store_same( array( 'retry', 'origin_write_failed' ), array_values( $world->run( $id ) ), 'a draft whose record cannot be written is tried again' );
+proposal_store_same( 0, $world->written()[1], 'and no version is left of it' );
+Free_Library_Origins::$fails = false;
+Free_Library_Origins::$files = array();
+Free_Library_Origins::$details = array();
+proposal_store_same( 'done', $world->run( $id )['state'], 'the next try makes the draft' );
+proposal_store_same( array( 1, 1 ), array( count( Free_Library_Origins::$files ), count( Free_Library_Origins::$details ) ), 'with one record of its file and one of its details' );
+list( $version, $origin, $again ) = Free_Library_Origins::$files[0];
+proposal_store_same(
+	array(
+		'route'        => 'source',
+		'place'        => 'Shelf',
+		'name'         => 'Old  Poems (2).epub',
+		'user_id'      => DRAFT_ACTOR,
+		'size_bytes'   => 100,
+		'facts'        => array(
+			'folder'   => 'books/poems',
+			'modified' => '2025-01-02T03:04:05Z',
+		),
+		'content_hash' => 'xxh128:' . str_repeat( 'a', 32 ),
+	),
+	$origin,
+	'the file is recorded as it is in its source'
+);
+proposal_store_same( array( (int) $world->column( 'SELECT id FROM wp_free_library_item_versions' )[0], false ), array( $version, $again ), 'for its new version' );
+$details = Free_Library_Origins::$details[0][1];
+proposal_store_same( array( 'source', 'Shelf', '' ), array( $details['route'], $details['place'], $details['name'] ), 'the details are from the source' );
+proposal_store_same( array( 'entered', 'epub', 'epub', 'lookup' ), array( $details['facts']['fields']['title'], $details['facts']['fields']['authors'], $details['facts']['fields']['isbn'], $details['facts']['fields']['publisher'] ), 'each detail says where it came from' );
+proposal_store_assert( ! isset( $details['facts']['fields']['description'] ), 'a detail without a value says nothing' );
+proposal_store_same( array( array( 'provider' => 'openlibrary', 'at' => '2026-02-03T04:05:06Z' ) ), $details['facts']['lookups'], 'and which catalogue was asked when' );
+
+// A file that takes its old place adds a record; the item's details keep theirs.
+Free_Library_Origins::$files   = array();
+Free_Library_Origins::$details = array();
+$world                         = $removed( array( 5 => array( 'epub', 'a.epub', 'main', 'ready' ) ) );
+$world->run( $attach( $world, array( 'a.epub' ) ) );
+proposal_store_same( array( array( 5, true ) ), array_map( static fn( array $call ): array => array( $call[0], $call[2] ), Free_Library_Origins::$files ), 'a version that takes a file again keeps its first record too' );
+proposal_store_same( array(), Free_Library_Origins::$details, 'an item that was there gets no record of its details' );
+
+// From an imported list, the details name the list's file.
+Free_Library_Origins::$details = array();
+$world                         = new Draft_World();
+$world->db->exec( "UPDATE wp_free_library_catalogue_sources SET label = 'My list', configuration_ref = 'list_one'" );
+$world->db->exec( "INSERT INTO wp_free_library_source_configurations (configuration_ref, payload) VALUES ('list_one', '{\"name\":\"books.csv\"}')" );
+$report  = array( 'verified' => true, 'phase' => 'verify', 'schema_version' => 14, 'target_schema_version' => 14, 'status' => 'verified', 'phase_state' => 'verified', 'schema_state' => 'ready', 'marker_state' => 'valid', 'marker_status' => 'ready', 'marker_schema_version' => 14, 'writes' => array( 'tables' => array(), 'options' => array() ), 'errors' => array() );
+$imports = new Free_Library_Catalogue_Import_Job_Handler(
+	new class( array( 'records' => 1 ) + $configuration ) {
+		public function __construct( private array $configuration ) {}
+		public function read_configuration( array $request ): array {
+			return array( 'state' => 'ok', 'reason_code' => 'accepted', 'source' => array( 'configuration_generation' => 1, 'enabled' => true ), 'configuration' => $this->configuration );
+		}
+	},
+	new Free_Library_Catalogue_Import_Store( $world->db, 'wp_', static fn(): array => $report ),
+	new class( "Type,Title,Author\nbook,Listed Book,Ann Example\n" ) {
+		public function __construct( private string $csv ) {}
+		public function bytes( string $upload ): ?string {
+			return $this->csv;
+		}
+		public function delete( string $upload ): void {}
+	},
+	$world->review->matcher,
+	static fn(): array => array()
+);
+$imports->handle( array( 'command' => Free_Library_Catalogue_Import_Job_Handler::build_command( '11111111-1111-4111-8111-111111111111', 1 ) ) );
+$world->run( $world->accept( 'Listed Book' ) );
+$details = Free_Library_Origins::$details[0][1] ?? array();
+proposal_store_same( array( 'list', '', 'books.csv', 'catalogue' ), array( $details['route'] ?? null, $details['place'] ?? null, $details['name'] ?? null, $details['facts']['fields']['title'] ?? null ), 'the details of a listed work are from the list' );
 
 echo "PASS: source draft service\n";

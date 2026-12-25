@@ -17,6 +17,8 @@ import { articleCitationHtml, type ArticleMetadata } from './modals/articleSearc
 import { Author } from './form/AuthorRepeater';
 import { RelatedMaterial } from './form/RelatedMaterials';
 import { FileFormat } from './form/FileFormats';
+import { DetailsOriginNote } from './form/OriginNotes';
+import { readOrigin } from './form/origins';
 import AIModeModal from './modals/AIModeModal';
 import type { ConfiguredAIImport } from './modals/aiImportData';
 import { readCategoryRegistry } from '../utils/categoryRegistry';
@@ -444,6 +446,7 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
         initialStatus === 'ready' &&
         appliedSnapshot === initialSnapshot &&
         mappingError !== initialSnapshot;
+    const detailsOrigin = readOrigin(initialSnapshot?.item?.details_origin);
     const stepPanelRef = useRef<HTMLDivElement>(null);
     const previousStepRef = useRef<number | null>(null);
     const titleSuffixRef = useRef<string | null | undefined>(undefined);
@@ -927,6 +930,7 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
                         onRemoveEpub={removeImportedEpub}
                     />
                 )}
+                {step === 1 && <DetailsOriginNote origin={detailsOrigin} />}
 
                 {step === 2 && (
                     <ContentStep

@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "nl_NL",
-  "po_sha256": "d3b3528b6b4bd1a94ba4b785fcac9f6e88e21d7cc606bae279e7e122b146cf91",
+  "po_sha256": "4e69bfb3b2109cdfc459d67561dc6184bba0e2fb0226f9b0e8121915f7f100de",
   "nplurals": 2,
   "entries": [
     {
@@ -362,6 +362,19 @@
       ],
       "flags": [],
       "msgstr": "Globale profielnaam gebruiken",
+      "msgstr_plural": null
+    },
+    {
+      "id": "01692bc8a2",
+      "msgctxt": null,
+      "msgid": "The description beside the file (OPF)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Het beschrijvingsbestand naast het bestand (OPF)",
       "msgstr_plural": null
     },
     {
@@ -3851,6 +3864,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "1466e066b6",
+      "msgctxt": null,
+      "msgid": "Nothing was noted when this file arrived. What follows was found on %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: date."
+      ],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Toen dit bestand binnenkwam, is er niets genoteerd. Wat volgt is op %s vastgesteld.",
+      "msgstr_plural": null
+    },
+    {
       "id": "14777b70d1",
       "msgctxt": null,
       "msgid": "Users could not be loaded. Please try again.",
@@ -4634,6 +4664,19 @@
       ],
       "flags": [],
       "msgstr": "Leesapps zijn niet ingeschakeld voor deze bibliotheek.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "196f6fac7d",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "ISBN",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ISBN",
       "msgstr_plural": null
     },
     {
@@ -5510,6 +5553,19 @@
       ],
       "flags": [],
       "msgstr": "Alleen een bestaande canonieke bronondertitel in het LMS kan worden vervangen.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1e06fce7dc",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "pages",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "pagina's",
       "msgstr_plural": null
     },
     {
@@ -6739,6 +6795,19 @@
       ],
       "flags": [],
       "msgstr": "De Bibliotheek bewaart anonieme cataloguslezingen in de WordPress-objectcache. Zonder een permanente objectcache, zoals Redis of Memcached, begint elk verzoek met een lege cache en worden de volledige querykosten betaald.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "24f7cf2592",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "issue",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "aflevering",
       "msgstr_plural": null
     },
     {
@@ -8122,6 +8191,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "2b95935866",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "journal or larger work",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "tijdschrift of groter werk",
+      "msgstr_plural": null
+    },
+    {
       "id": "2bab0d10b0",
       "msgctxt": null,
       "msgid": "There is no such app.",
@@ -8709,6 +8791,21 @@
       ],
       "flags": [],
       "msgstr": "Deze cursus wordt extern gehost. De regels van de aanbieder voor inschrijving en prijzen gelden.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2eaf58cbab",
+      "msgctxt": null,
+      "msgid": "Uploaded on %s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Op %s geüpload.",
       "msgstr_plural": null
     },
     {
@@ -9637,6 +9734,19 @@
       ],
       "flags": [],
       "msgstr": "Gebruiken",
+      "msgstr_plural": null
+    },
+    {
+      "id": "321877cc4b",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "number in the series",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "nummer in de reeks",
       "msgstr_plural": null
     },
     {
@@ -12986,6 +13096,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "43d23afeec",
+      "msgctxt": null,
+      "msgid": "Taken from the source “%1$s” by %2$s on %3$s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: name of a source of files, 2: person, 3: date."
+      ],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Op %3$s door %2$s overgenomen uit de bron “%1$s”.",
+      "msgstr_plural": null
+    },
+    {
       "id": "43f1fc2390",
       "msgctxt": null,
       "msgid": "Documentary",
@@ -15080,6 +15207,21 @@
       "msgstr_plural": null
     },
     {
+      "id": "4f005dfa49",
+      "msgctxt": null,
+      "msgid": "Chosen in Google Drive on %s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Op %s gekozen in Google Drive.",
+      "msgstr_plural": null
+    },
+    {
       "id": "4f57d7dd06",
       "msgctxt": "translation review",
       "msgid": "%1$s to %2$s",
@@ -16407,6 +16549,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "567eb036cc",
+      "msgctxt": null,
+      "msgid": "Uploaded to Google Drive",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Geüpload naar Google Drive",
+      "msgstr_plural": null
+    },
+    {
       "id": "5685a11088",
       "msgctxt": "translation review",
       "msgid": "Checked by a second model on %1$s: %2$s",
@@ -17399,6 +17554,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5bc9d2881d",
+      "msgctxt": null,
+      "msgid": "Name it came with",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Oorspronkelijke bestandsnaam",
+      "msgstr_plural": null
+    },
+    {
       "id": "5bcc40adf6",
       "msgctxt": null,
       "msgid": "Russian",
@@ -18294,6 +18462,21 @@
       "msgstr_plural": null
     },
     {
+      "id": "60bc9a8aeb",
+      "msgctxt": null,
+      "msgid": "Uploaded by an agent on %s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Op %s door een AI-agent geüpload.",
+      "msgstr_plural": null
+    },
+    {
       "id": "60c1308093",
       "msgctxt": null,
       "msgid": "No saved books match these filters.",
@@ -19155,6 +19338,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "64ef99266d",
+      "msgctxt": null,
+      "msgid": "Taken from the list “%1$s” by %2$s on %3$s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: file name of a list of books, 2: person, 3: date."
+      ],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Op %3$s door %2$s overgenomen uit de lijst “%1$s”.",
+      "msgstr_plural": null
+    },
+    {
       "id": "6501e1ced8",
       "msgctxt": null,
       "msgid": "Save note",
@@ -19754,6 +19954,19 @@
       ],
       "flags": [],
       "msgstr": "De bevestiging van het verwijderen kon niet worden geopend. Probeer het opnieuw.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "68b03a2563",
+      "msgctxt": null,
+      "msgid": "The e-book itself",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Het e-book zelf",
       "msgstr_plural": null
     },
     {
@@ -21389,6 +21602,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "714a162845",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "editors and others",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "redacteuren en anderen",
+      "msgstr_plural": null
+    },
+    {
       "id": "716a2119f5",
       "msgctxt": null,
       "msgid": "Give every quick filter a label before saving.",
@@ -22224,6 +22450,19 @@
       ],
       "flags": [],
       "msgstr": "De auteur kon niet worden verwijderd.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "74ccd43303",
+      "msgctxt": null,
+      "msgid": "Folder",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Map",
       "msgstr_plural": null
     },
     {
@@ -23085,6 +23324,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "79ca3b23b5",
+      "msgctxt": null,
+      "msgid": "The properties of the PDF",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "De eigenschappen van de PDF",
+      "msgstr_plural": null
+    },
+    {
       "id": "79ebc3abaa",
       "msgctxt": null,
       "msgid": "Edition of",
@@ -23286,6 +23538,21 @@
       ],
       "flags": [],
       "msgstr": "De instellingen konden niet volledig worden opgeslagen. Laad ze opnieuw en probeer het nog eens.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7ad2e8ef2f",
+      "msgctxt": null,
+      "msgid": "Uploaded by an agent for %1$s on %2$s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Op %2$s door een AI-agent geüpload voor %1$s.",
       "msgstr_plural": null
     },
     {
@@ -25144,6 +25411,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "840178c46d",
+      "msgctxt": null,
+      "msgid": "The list",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "De lijst",
+      "msgstr_plural": null
+    },
+    {
       "id": "8409421872",
       "msgctxt": null,
       "msgid": "authors",
@@ -25363,6 +25643,19 @@
       ],
       "flags": [],
       "msgstr": "Wijzigingen verwerpen?",
+      "msgstr_plural": null
+    },
+    {
+      "id": "85c340dc18",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "volume",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "jaargang",
       "msgstr_plural": null
     },
     {
@@ -25669,6 +25962,19 @@
       ],
       "flags": [],
       "msgstr": "De itemrevisie kon niet worden geladen. Open de editor opnieuw voordat je opslaat.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8830f7790b",
+      "msgctxt": null,
+      "msgid": "Name at the upload to Google Drive",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Naam bij het uploaden naar Google Drive",
       "msgstr_plural": null
     },
     {
@@ -26335,6 +26641,19 @@
       ],
       "flags": [],
       "msgstr": "Deze bestandsbron kan nog niet in de lezer in de app worden geopend.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8c0aeb4c87",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "DOI",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "DOI",
       "msgstr_plural": null
     },
     {
@@ -28027,6 +28346,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "95ce404f98",
+      "msgctxt": null,
+      "msgid": "The name of the file",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "De naam van het bestand",
+      "msgstr_plural": null
+    },
+    {
       "id": "95ce810b99",
       "msgctxt": null,
       "msgid": "The staged upload could not be read reliably.",
@@ -28993,6 +29325,19 @@
       ],
       "flags": [],
       "msgstr": "Je hebt geen toestemming om deze collectie te bekijken.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9b72c8c036",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "description",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "beschrijving",
       "msgstr_plural": null
     },
     {
@@ -31345,6 +31690,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "a7a9933b92",
+      "msgctxt": null,
+      "msgid": "Fingerprint (%s)",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of the method, such as SHA-256."
+      ],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Vingerafdruk (%s)",
+      "msgstr_plural": null
+    },
+    {
       "id": "a7ac53f16f",
       "msgctxt": null,
       "msgid": "By subject",
@@ -32752,6 +33114,21 @@
       "msgstr_plural": null
     },
     {
+      "id": "af143e603a",
+      "msgctxt": null,
+      "msgid": "Taken from the list “%1$s” on %2$s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Op %2$s overgenomen uit de lijst “%1$s”.",
+      "msgstr_plural": null
+    },
+    {
       "id": "af2f83cf1e",
       "msgctxt": null,
       "msgid": "High contrast and fewer screen updates. Library only.",
@@ -33391,6 +33768,21 @@
       "msgstr_plural": null
     },
     {
+      "id": "b2783d0830",
+      "msgctxt": null,
+      "msgid": "Taken from the source “%1$s” on %2$s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Op %2$s overgenomen uit de bron “%1$s”.",
+      "msgstr_plural": null
+    },
+    {
       "id": "b28c474c7e",
       "msgctxt": null,
       "msgid": "Couldn't save your bookmark.",
@@ -33518,6 +33910,19 @@
       ],
       "flags": [],
       "msgstr": "De collectie is toegevoegd.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b39c1908be",
+      "msgctxt": null,
+      "msgid": "Where this file came from",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Waar dit bestand vandaan komt",
       "msgstr_plural": null
     },
     {
@@ -33819,6 +34224,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b51b7e1abf",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "series",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "reeks",
+      "msgstr_plural": null
+    },
+    {
       "id": "b538858084",
       "msgctxt": "translation review",
       "msgid": "Editors will see your suggestion and your name. The page changes only if they use it.",
@@ -33951,6 +34369,19 @@
       ],
       "flags": [],
       "msgstr": "Voortgangspercentage",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b650c493d4",
+      "msgctxt": null,
+      "msgid": "Entered by hand",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Met de hand ingevoerd",
       "msgstr_plural": null
     },
     {
@@ -34465,6 +34896,21 @@
       ],
       "flags": [],
       "msgstr": "Het opruimen van de voorbeeldweergaven kon niet worden bevestigd.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ba09c9e831",
+      "msgctxt": null,
+      "msgid": "Chosen in Google Drive by %1$s on %2$s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Op %2$s door %1$s gekozen in Google Drive.",
       "msgstr_plural": null
     },
     {
@@ -36690,6 +37136,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c6554fe048",
+      "msgctxt": null,
+      "msgid": "Where these details came from",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Waar deze gegevens vandaan komen",
+      "msgstr_plural": null
+    },
+    {
       "id": "c65a5314ca",
       "msgctxt": null,
       "msgid": "Failed to delete comment",
@@ -36928,6 +37387,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c75787c3ae",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "place of publication",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "plaats van uitgave",
+      "msgstr_plural": null
+    },
+    {
       "id": "c77a6f96bc",
       "msgctxt": null,
       "msgid": "Course draft preview. Publish the course to make this version available to learners.",
@@ -36990,6 +37462,21 @@
       ],
       "flags": [],
       "msgstr": "Nieuw auteursprofiel aanmaken",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c7f8abb42a",
+      "msgctxt": null,
+      "msgid": "Uploaded by %1$s on %2$s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Op %2$s geüpload door %1$s.",
       "msgstr_plural": null
     },
     {
@@ -39334,6 +39821,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "d4f014e299",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "edition",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "editie",
+      "msgstr_plural": null
+    },
+    {
       "id": "d4f103dac4",
       "msgctxt": null,
       "msgid": "Filter by collection",
@@ -39881,6 +40381,19 @@
       ],
       "flags": [],
       "msgstr": "De opgeëiste upload naar Google Drive is niet gevonden.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d7beeb5adc",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "tags",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "tags",
       "msgstr_plural": null
     },
     {
@@ -40658,6 +41171,32 @@
       ],
       "flags": [],
       "msgstr": "Licht",
+      "msgstr_plural": null
+    },
+    {
+      "id": "dbdf7cb55d",
+      "msgctxt": null,
+      "msgid": "A library catalogue on the web",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Een bibliotheekcatalogus op het web",
+      "msgstr_plural": null
+    },
+    {
+      "id": "dbe5b6b252",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "kind of item",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "soort item",
       "msgstr_plural": null
     },
     {

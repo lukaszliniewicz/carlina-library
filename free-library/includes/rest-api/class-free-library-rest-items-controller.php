@@ -45,6 +45,10 @@ if ( ! class_exists( 'Free_Library_Group_Adapter' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-group-adapter.php';
 }
 
+if ( ! class_exists( 'Free_Library_Origins', false ) ) {
+	require_once dirname( __DIR__ ) . '/services/class-free-library-origins.php';
+}
+
 /**
  * REST API Items Controller.
  */
@@ -2465,6 +2469,23 @@ class Free_Library_REST_Items_Controller extends WP_REST_Controller {
 	}
 
 	/**
+	 * Add where the item's details and files came from, for those who may edit it.
+	 *
+	 * @param int                 $item_id Item.
+	 * @param array<string,mixed> $data    The item as it is edited.
+	 * @return array<string,mixed> With `details_origin` and each version's `origin`; null when there is no record or it cannot be read.
+	 */
+	private function with_origins( int $item_id, array $data ): array {
+		$versions = is_array( $data['versions'] ?? null ) ? $data['versions'] : array();
+		$origins  = Free_Library_Origins::of_item( $item_id, array_map( 'intval', array_column( $versions, 'id' ) ) );
+		foreach ( $versions as $index => $version ) {
+			$data['versions'][ $index ]['origin'] = $origins['files'][ (int) $version['id'] ] ?? null;
+		}
+		$data['details_origin'] = $origins['details'] ?? null;
+		return $data;
+	}
+
+	/**
 	 * Read the current policy-qualified item response.
 	 *
 	 * @param WP_REST_Request $request Current WordPress REST request.
@@ -2492,6 +2513,9 @@ class Free_Library_REST_Items_Controller extends WP_REST_Controller {
 
 			try {
 				$data = $this->read_service->get_item_for_edit( $id );
+				if ( is_array( $data ) ) {
+					$data = $this->with_origins( (int) $id, $data );
+				}
 			} catch ( Throwable $error ) {
 				$context_error = $edit_context->guard();
 				if ( null !== $context_error ) {

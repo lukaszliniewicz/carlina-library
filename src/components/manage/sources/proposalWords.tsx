@@ -87,7 +87,7 @@ export function ItemLink({ item }: { item: ItemRef }) {
 }
 
 /** What a detail is called in the middle of a sentence. */
-function detailName(field: string): string {
+export function detailName(field: string): string {
     switch (field) {
         case 'title':
             return _x('title', 'detail of a book, inside a sentence', 'free-library');
@@ -99,6 +99,46 @@ function detailName(field: string): string {
             return _x('language', 'detail of a book, inside a sentence', 'free-library');
         case 'publisher':
             return _x('publisher', 'detail of a book, inside a sentence', 'free-library');
+        case 'contributors':
+            return _x('editors and others', 'detail of a book, inside a sentence', 'free-library');
+        case 'description':
+            return _x('description', 'detail of a book, inside a sentence', 'free-library');
+        case 'isbn':
+            return _x('ISBN', 'detail of a book, inside a sentence', 'free-library');
+        case 'doi':
+            return _x('DOI', 'detail of a book, inside a sentence', 'free-library');
+        case 'series':
+            return _x('series', 'detail of a book, inside a sentence', 'free-library');
+        case 'series_index':
+            return _x(
+                'number in the series',
+                'detail of a book, inside a sentence',
+                'free-library',
+            );
+        case 'tags':
+            return _x('tags', 'detail of a book, inside a sentence', 'free-library');
+        case 'edition':
+            return _x('edition', 'detail of a book, inside a sentence', 'free-library');
+        case 'place':
+            return _x(
+                'place of publication',
+                'detail of a book, inside a sentence',
+                'free-library',
+            );
+        case 'volume':
+            return _x('volume', 'detail of a book, inside a sentence', 'free-library');
+        case 'issue':
+            return _x('issue', 'detail of a book, inside a sentence', 'free-library');
+        case 'pages':
+            return _x('pages', 'detail of a book, inside a sentence', 'free-library');
+        case 'container':
+            return _x(
+                'journal or larger work',
+                'detail of a book, inside a sentence',
+                'free-library',
+            );
+        case 'item_type':
+            return _x('kind of item', 'detail of a book, inside a sentence', 'free-library');
         default:
             return field;
     }

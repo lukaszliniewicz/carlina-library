@@ -303,6 +303,7 @@ function ContentStep<T extends ContentStepDraft>(props: ContentStepProps<T>) {
                                             archiveVersion?.file_name ||
                                             archiveVersion?.original_filename
                                         }
+                                        currentFileOrigin={archiveVersion?.origin}
                                         onIdsChange={handleDualVideoComplete}
                                         subtitles={subtitles}
                                         onSubtitlesChange={(newSubs) =>

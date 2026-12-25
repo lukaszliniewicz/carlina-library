@@ -1,5 +1,6 @@
 import type { FileFormat } from './FileFormats';
 import type { ContentCover } from '../wizard/ContentStep';
+import { readOrigin } from './origins';
 
 const invalid = (): never => {
     throw new Error('Invalid editable media.');
@@ -36,6 +37,7 @@ export function readEditorVersions(rows: readonly unknown[]): FileFormat[] {
         const filename =
             row.source_media_filename === undefined ? '' : text(row.source_media_filename);
         if (row.source_metadata === undefined) return invalid();
+        const origin = readOrigin(row.origin);
         return {
             id,
             format: text(row.file_type),
@@ -55,6 +57,7 @@ export function readEditorVersions(rows: readonly unknown[]): FileFormat[] {
             readiness_status: text(row.readiness_status),
             playback_compatible: Number(flag(row.playback_compatible)),
             provider_managed: Number(flag(row.provider_managed)),
+            ...(origin ? { origin } : {}),
         };
     });
 }

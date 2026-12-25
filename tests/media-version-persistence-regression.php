@@ -606,6 +606,11 @@ foreach ( $branches as $branch => $input ) {
 		flp_assert( $original === $db->versions[7], "$branch preserves the source owner and provider fields." );
 	}
 	flp_assert( 'release' === end( $db->events ), "$branch releases storage lock." );
+	// An editor sends back the record that the edit read showed.
+	$db                   = flp_branch( $branch );
+	$sent_back            = $input;
+	$sent_back[0]['origin'] = array( 'route' => 'upload', 'name' => 'scan.pdf' );
+	flp_assert( true === $service->save_versions( 2, $sent_back ) && array() === array_filter( $db->versions, static fn( $row ): bool => array_key_exists( 'origin', (array) $row ) ), "$branch neither fails on a record sent back nor stores it." );
 	$write = str_ends_with( $branch, 'insert' ) ? 'insert' : 'update';
 	$error = str_starts_with( $branch, 'reference' ) ? 'media_reference_save_failed' : 'media_version_save_failed';
 	foreach ( array( false, 'error', 'throw', true, '1', 2, -1, null ) as $fault ) {

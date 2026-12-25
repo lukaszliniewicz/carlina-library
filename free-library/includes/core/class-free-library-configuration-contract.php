@@ -123,6 +123,7 @@ final class Free_Library_Configuration_Contract {
 			'free_library_reading_apps_enabled'           => self::descriptor( 'behavioral_configuration', 'boolean', false, array( false, true ), 'reading_apps', 'settings_service', 'behavioral', 'public_runtime', 'legacy_default_read_through' ),
 			'free_library_remove_data_on_uninstall'       => self::descriptor( 'behavioral_configuration', 'boolean', false, array( false, true ), 'uninstall', 'none', 'behavioral', 'none', 'future_setup_reserved' ),
 			'free_library_contents_index_ready'           => self::descriptor( 'operational_state', 'integer', 0, array( 0, 1 ), 'contents_index', 'contents_index', 'operational', 'none', 'legacy_writer_owned' ),
+			'free_library_origins_unanswered'             => self::descriptor( 'operational_state', 'array', array(), null, 'origins', 'origins', 'operational', 'none', 'legacy_writer_owned' ),
 			'free_library_upgrade_retry_after'            => self::descriptor( 'operational_state', 'integer', 0, null, 'legacy_lifecycle', 'legacy_lifecycle', 'operational', 'none', 'legacy_upgrade_state' ),
 			'free_library_rewrite_rules_version'          => self::descriptor( 'operational_state', 'version', '0', null, 'router_rewrite_rules_version', 'plugin_init_flush', 'operational', 'none', 'legacy_upgrade_state' ),
 			'free_library_recommendation_settings'        => self::descriptor( 'behavioral_configuration', 'array', array(), null, 'recommendation_presentation', 'settings_service', 'public', 'public_runtime', 'legacy_default_read_through' ),

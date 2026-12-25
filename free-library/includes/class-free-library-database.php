@@ -80,6 +80,7 @@ class Free_Library_Database {
 			'version_tocs'              => $wpdb->prefix . 'free_library_version_tocs',
 			'version_toc_authors'       => $wpdb->prefix . 'free_library_version_toc_authors',
 			'version_toc_entries'       => $wpdb->prefix . 'free_library_version_toc_entries',
+			'origins'                   => $wpdb->prefix . 'free_library_origins',
 			'item_localizations'        => $wpdb->prefix . 'free_library_item_localizations',
 			'item_localization_versions' => $wpdb->prefix . 'free_library_item_localization_versions',
 			'item_localization_suggestions' => $wpdb->prefix . 'free_library_item_localization_suggestions',
@@ -441,6 +442,28 @@ class Free_Library_Database {
             KEY version_position (version_id, position)
         ) $charset_collate;";
 		dbDelta( $sql_version_toc_entries );
+
+		// Where a file or an item's details came from (ADR-0204). Written once;
+		// a row has a version or an item, never both.
+		$table_origins = $this->get_table_name( 'origins' );
+		$sql_origins   = "CREATE TABLE $table_origins (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            item_id BIGINT(20) UNSIGNED DEFAULT NULL,
+            version_id BIGINT(20) UNSIGNED DEFAULT NULL,
+            route VARCHAR(20) NOT NULL,
+            place VARCHAR(255) NOT NULL DEFAULT '',
+            name VARCHAR(512) NOT NULL DEFAULT '',
+            user_id BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+            arrived_at DATETIME NOT NULL,
+            size_bytes BIGINT(20) UNSIGNED DEFAULT NULL,
+            content_hash VARCHAR(80) DEFAULT NULL,
+            facts LONGTEXT,
+            found_later TINYINT(1) NOT NULL DEFAULT 0,
+            PRIMARY KEY (id),
+            KEY item_id (item_id),
+            KEY version_id (version_id)
+        ) ENGINE=InnoDB $charset_collate;";
+		dbDelta( $sql_origins );
 
 		$table_languages = $this->get_table_name( 'content_languages' );
 		$sql_languages   = "CREATE TABLE $table_languages (

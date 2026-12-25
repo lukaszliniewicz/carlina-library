@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "hi_IN",
-  "po_sha256": "1f67cdd25c00f6292addb4b4744e995e5bdfa97d5c0e65e7f9a0da3f57d6c6fb",
+  "po_sha256": "eb181494c50b737773b3b6eb5d71def30fe045968bba1e0d13217b3544a64381",
   "nplurals": 2,
   "entries": [
     {
@@ -362,6 +362,19 @@
       ],
       "flags": [],
       "msgstr": "वैश्विक प्रोफ़ाइल नाम उपयोग करें",
+      "msgstr_plural": null
+    },
+    {
+      "id": "01692bc8a2",
+      "msgctxt": null,
+      "msgid": "The description beside the file (OPF)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "फ़ाइल के साथ रखी विवरण फ़ाइल (OPF)",
       "msgstr_plural": null
     },
     {
@@ -3851,6 +3864,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "1466e066b6",
+      "msgctxt": null,
+      "msgid": "Nothing was noted when this file arrived. What follows was found on %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: date."
+      ],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "यह फ़ाइल आने पर कुछ दर्ज नहीं किया गया था। आगे दी गई जानकारी %s को पता चली।",
+      "msgstr_plural": null
+    },
+    {
       "id": "14777b70d1",
       "msgctxt": null,
       "msgid": "Users could not be loaded. Please try again.",
@@ -4634,6 +4664,19 @@
       ],
       "flags": [],
       "msgstr": "इस लाइब्रेरी के लिए रीडिंग ऐप चालू नहीं हैं।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "196f6fac7d",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "ISBN",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ISBN",
       "msgstr_plural": null
     },
     {
@@ -5510,6 +5553,19 @@
       ],
       "flags": [],
       "msgstr": "केवल मौजूदा मानक LMS स्रोत सबटाइटल बदला जा सकता है।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1e06fce7dc",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "pages",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "पृष्ठ",
       "msgstr_plural": null
     },
     {
@@ -6739,6 +6795,19 @@
       ],
       "flags": [],
       "msgstr": "लाइब्रेरी गुमनाम कैटलॉग रीड को WordPress ऑब्जेक्ट कैश में रखती है। Redis या Memcached जैसे स्थायी ऑब्जेक्ट कैश के बिना हर अनुरोध खाली कैश से शुरू होता है और क्वेरी की पूरी लागत चुकानी पड़ती है।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "24f7cf2592",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "issue",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "अंक",
       "msgstr_plural": null
     },
     {
@@ -8122,6 +8191,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "2b95935866",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "journal or larger work",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "पत्रिका या बड़ी कृति",
+      "msgstr_plural": null
+    },
+    {
       "id": "2bab0d10b0",
       "msgctxt": null,
       "msgid": "There is no such app.",
@@ -8709,6 +8791,21 @@
       ],
       "flags": [],
       "msgstr": "यह कोर्स बाहर होस्ट किया गया है। प्रदाता के पंजीकरण और मूल्य निर्धारण नियम लागू हैं।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2eaf58cbab",
+      "msgctxt": null,
+      "msgid": "Uploaded on %s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s को अपलोड की गई।",
       "msgstr_plural": null
     },
     {
@@ -9637,6 +9734,19 @@
       ],
       "flags": [],
       "msgstr": "इसे इस्तेमाल करें",
+      "msgstr_plural": null
+    },
+    {
+      "id": "321877cc4b",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "number in the series",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "शृंखला में क्रमांक",
       "msgstr_plural": null
     },
     {
@@ -12986,6 +13096,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "43d23afeec",
+      "msgctxt": null,
+      "msgid": "Taken from the source “%1$s” by %2$s on %3$s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: name of a source of files, 2: person, 3: date."
+      ],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%3$s को %2$s द्वारा “%1$s” स्रोत से ली गई।",
+      "msgstr_plural": null
+    },
+    {
       "id": "43f1fc2390",
       "msgctxt": null,
       "msgid": "Documentary",
@@ -15080,6 +15207,21 @@
       "msgstr_plural": null
     },
     {
+      "id": "4f005dfa49",
+      "msgctxt": null,
+      "msgid": "Chosen in Google Drive on %s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s को Google Drive में चुनी गई।",
+      "msgstr_plural": null
+    },
+    {
       "id": "4f57d7dd06",
       "msgctxt": "translation review",
       "msgid": "%1$s to %2$s",
@@ -16407,6 +16549,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "567eb036cc",
+      "msgctxt": null,
+      "msgid": "Uploaded to Google Drive",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Google Drive पर अपलोड",
+      "msgstr_plural": null
+    },
+    {
       "id": "5685a11088",
       "msgctxt": "translation review",
       "msgid": "Checked by a second model on %1$s: %2$s",
@@ -17399,6 +17554,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5bc9d2881d",
+      "msgctxt": null,
+      "msgid": "Name it came with",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "मिलते समय फ़ाइल का नाम",
+      "msgstr_plural": null
+    },
+    {
       "id": "5bcc40adf6",
       "msgctxt": null,
       "msgid": "Russian",
@@ -18294,6 +18462,21 @@
       "msgstr_plural": null
     },
     {
+      "id": "60bc9a8aeb",
+      "msgctxt": null,
+      "msgid": "Uploaded by an agent on %s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s को एक AI एजेंट द्वारा अपलोड की गई।",
+      "msgstr_plural": null
+    },
+    {
       "id": "60c1308093",
       "msgctxt": null,
       "msgid": "No saved books match these filters.",
@@ -19155,6 +19338,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "64ef99266d",
+      "msgctxt": null,
+      "msgid": "Taken from the list “%1$s” by %2$s on %3$s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: file name of a list of books, 2: person, 3: date."
+      ],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%3$s को %2$s द्वारा “%1$s” सूची से ली गई।",
+      "msgstr_plural": null
+    },
+    {
       "id": "6501e1ced8",
       "msgctxt": null,
       "msgid": "Save note",
@@ -19754,6 +19954,19 @@
       ],
       "flags": [],
       "msgstr": "विलोपन की पुष्टि नहीं खोली जा सकी। कृपया फिर से प्रयास करें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "68b03a2563",
+      "msgctxt": null,
+      "msgid": "The e-book itself",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ई-बुक स्वयं",
       "msgstr_plural": null
     },
     {
@@ -21389,6 +21602,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "714a162845",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "editors and others",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "संपादक और अन्य",
+      "msgstr_plural": null
+    },
+    {
       "id": "716a2119f5",
       "msgctxt": null,
       "msgid": "Give every quick filter a label before saving.",
@@ -22224,6 +22450,19 @@
       ],
       "flags": [],
       "msgstr": "लेखक हटाया नहीं जा सका।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "74ccd43303",
+      "msgctxt": null,
+      "msgid": "Folder",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "फ़ोल्डर",
       "msgstr_plural": null
     },
     {
@@ -23085,6 +23324,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "79ca3b23b5",
+      "msgctxt": null,
+      "msgid": "The properties of the PDF",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "PDF की प्रॉपर्टीज़",
+      "msgstr_plural": null
+    },
+    {
       "id": "79ebc3abaa",
       "msgctxt": null,
       "msgid": "Edition of",
@@ -23286,6 +23538,21 @@
       ],
       "flags": [],
       "msgstr": "सेटिंग्स पूरी तरह सहेजी नहीं जा सकीं। फिर से लोड करके प्रयास करें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7ad2e8ef2f",
+      "msgctxt": null,
+      "msgid": "Uploaded by an agent for %1$s on %2$s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%2$s को %1$s के लिए एक AI एजेंट द्वारा अपलोड की गई।",
       "msgstr_plural": null
     },
     {
@@ -25144,6 +25411,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "840178c46d",
+      "msgctxt": null,
+      "msgid": "The list",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "सूची",
+      "msgstr_plural": null
+    },
+    {
       "id": "8409421872",
       "msgctxt": null,
       "msgid": "authors",
@@ -25363,6 +25643,19 @@
       ],
       "flags": [],
       "msgstr": "बदलाव छोड़ दें?",
+      "msgstr_plural": null
+    },
+    {
+      "id": "85c340dc18",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "volume",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "खंड",
       "msgstr_plural": null
     },
     {
@@ -25669,6 +25962,19 @@
       ],
       "flags": [],
       "msgstr": "आइटम रिवीज़न लोड नहीं हो सका। सहेजने से पहले संपादक फिर से खोलें।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8830f7790b",
+      "msgctxt": null,
+      "msgid": "Name at the upload to Google Drive",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Google Drive पर अपलोड के समय का नाम",
       "msgstr_plural": null
     },
     {
@@ -26335,6 +26641,19 @@
       ],
       "flags": [],
       "msgstr": "यह फ़ाइल स्रोत अभी ऐप के रीडर में नहीं खोला जा सकता।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8c0aeb4c87",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "DOI",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "DOI",
       "msgstr_plural": null
     },
     {
@@ -28027,6 +28346,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "95ce404f98",
+      "msgctxt": null,
+      "msgid": "The name of the file",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "फ़ाइल का नाम",
+      "msgstr_plural": null
+    },
+    {
       "id": "95ce810b99",
       "msgctxt": null,
       "msgid": "The staged upload could not be read reliably.",
@@ -28993,6 +29325,19 @@
       ],
       "flags": [],
       "msgstr": "इस संग्रह को देखने की अनुमति आपके पास नहीं है।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9b72c8c036",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "description",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "विवरण",
       "msgstr_plural": null
     },
     {
@@ -31345,6 +31690,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "a7a9933b92",
+      "msgctxt": null,
+      "msgid": "Fingerprint (%s)",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of the method, such as SHA-256."
+      ],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "फ़िंगरप्रिंट (%s)",
+      "msgstr_plural": null
+    },
+    {
       "id": "a7ac53f16f",
       "msgctxt": null,
       "msgid": "By subject",
@@ -32752,6 +33114,21 @@
       "msgstr_plural": null
     },
     {
+      "id": "af143e603a",
+      "msgctxt": null,
+      "msgid": "Taken from the list “%1$s” on %2$s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%2$s को “%1$s” सूची से ली गई।",
+      "msgstr_plural": null
+    },
+    {
       "id": "af2f83cf1e",
       "msgctxt": null,
       "msgid": "High contrast and fewer screen updates. Library only.",
@@ -33391,6 +33768,21 @@
       "msgstr_plural": null
     },
     {
+      "id": "b2783d0830",
+      "msgctxt": null,
+      "msgid": "Taken from the source “%1$s” on %2$s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%2$s को “%1$s” स्रोत से ली गई।",
+      "msgstr_plural": null
+    },
+    {
       "id": "b28c474c7e",
       "msgctxt": null,
       "msgid": "Couldn't save your bookmark.",
@@ -33518,6 +33910,19 @@
       ],
       "flags": [],
       "msgstr": "संग्रह सफलतापूर्वक जोड़ा गया।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b39c1908be",
+      "msgctxt": null,
+      "msgid": "Where this file came from",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "यह फ़ाइल कहाँ से आई",
       "msgstr_plural": null
     },
     {
@@ -33819,6 +34224,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b51b7e1abf",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "series",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "शृंखला",
+      "msgstr_plural": null
+    },
+    {
       "id": "b538858084",
       "msgctxt": "translation review",
       "msgid": "Editors will see your suggestion and your name. The page changes only if they use it.",
@@ -33951,6 +34369,19 @@
       ],
       "flags": [],
       "msgstr": "प्रगति प्रतिशत",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b650c493d4",
+      "msgctxt": null,
+      "msgid": "Entered by hand",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "हाथ से दर्ज",
       "msgstr_plural": null
     },
     {
@@ -34465,6 +34896,21 @@
       ],
       "flags": [],
       "msgstr": "प्रीव्यू सफ़ाई की पुष्टि नहीं हो सकी।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ba09c9e831",
+      "msgctxt": null,
+      "msgid": "Chosen in Google Drive by %1$s on %2$s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%2$s को %1$s द्वारा Google Drive में चुनी गई।",
       "msgstr_plural": null
     },
     {
@@ -36690,6 +37136,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c6554fe048",
+      "msgctxt": null,
+      "msgid": "Where these details came from",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ये विवरण कहाँ से आए",
+      "msgstr_plural": null
+    },
+    {
       "id": "c65a5314ca",
       "msgctxt": null,
       "msgid": "Failed to delete comment",
@@ -36928,6 +37387,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c75787c3ae",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "place of publication",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "प्रकाशन स्थान",
+      "msgstr_plural": null
+    },
+    {
       "id": "c77a6f96bc",
       "msgctxt": null,
       "msgid": "Course draft preview. Publish the course to make this version available to learners.",
@@ -36990,6 +37462,21 @@
       ],
       "flags": [],
       "msgstr": "नई लेखक प्रोफ़ाइल बनाएँ",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c7f8abb42a",
+      "msgctxt": null,
+      "msgid": "Uploaded by %1$s on %2$s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%2$s को %1$s द्वारा अपलोड की गई।",
       "msgstr_plural": null
     },
     {
@@ -39334,6 +39821,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "d4f014e299",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "edition",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "संस्करण",
+      "msgstr_plural": null
+    },
+    {
       "id": "d4f103dac4",
       "msgctxt": null,
       "msgid": "Filter by collection",
@@ -39881,6 +40381,19 @@
       ],
       "flags": [],
       "msgstr": "दावा किया गया Google Drive अपलोड नहीं मिला।",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d7beeb5adc",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "tags",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "टैग",
       "msgstr_plural": null
     },
     {
@@ -40658,6 +41171,32 @@
       ],
       "flags": [],
       "msgstr": "लाइट",
+      "msgstr_plural": null
+    },
+    {
+      "id": "dbdf7cb55d",
+      "msgctxt": null,
+      "msgid": "A library catalogue on the web",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "वेब पर उपलब्ध एक लाइब्रेरी कैटलॉग",
+      "msgstr_plural": null
+    },
+    {
+      "id": "dbe5b6b252",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "kind of item",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "आइटम का प्रकार",
       "msgstr_plural": null
     },
     {

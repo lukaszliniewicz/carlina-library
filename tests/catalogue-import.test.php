@@ -133,7 +133,6 @@ $registry = new class() {
 };
 
 $db = new Source_Store_Fake_WPDB();
-$db->db->exec( 'CREATE TABLE wp_free_library_source_configurations (source_uuid TEXT)' );
 $report = array(
 	'verified'              => true,
 	'phase'                 => 'verify',

@@ -9,6 +9,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( ! class_exists( 'Free_Library_Origins', false ) ) {
+	require_once __DIR__ . '/class-free-library-origins.php';
+}
+
 /**
  * Protected lifecycle for LMS main PDF and EPUB uploads stored in Google Drive.
  *
@@ -188,6 +192,7 @@ class Free_Library_LMS_Document_Upload_Service {
 			'original_drive_id'          => (string) $result['file_id'],
 			'resource_archive_folder_id' => (string) $resource_folder,
 			'original_filename'          => $file_name,
+			'arrival_name'               => $raw_name,
 			'declared_mime'              => $file_type,
 			'declared_size'              => $file_size,
 		);
@@ -640,6 +645,17 @@ class Free_Library_LMS_Document_Upload_Service {
 			return new WP_Error( 'lms_document_processing_reconciliation_required', 'The processed document could not be committed to its staged version; reconcile the provider result before retry.', array( 'status' => 503 ) );
 		}
 
+		Free_Library_Origins::record_file(
+			(int) $staged_id,
+			array(
+				'route'        => 'upload',
+				'name'         => (string) ( $document_upload['arrival_name'] ?? $document_upload['original_filename'] ),
+				'size_bytes'   => (int) $document_upload['declared_size'],
+				'content_hash' => 'sha256:' . $result['original_sha256'],
+			)
+		);
+		// What Drive said of the file is no part of the answer.
+		unset( $result['arrival'] );
 		$result['file_id']           = $staged_id;
 		$result['staged_file_id']    = $staged_id;
 		$result['document_checksum'] = array(

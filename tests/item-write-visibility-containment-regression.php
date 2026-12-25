@@ -3076,6 +3076,11 @@ visibility_containment_assert( ! in_array( 'move', $GLOBALS['visibility_local_ca
 }
 $GLOBALS['editorial_writer_authorized'] = false;
 
+// An editor sends back the records that the edit read showed.
+$GLOBALS['wpdb']->item = visibility_containment_item( 'standalone', 'public' );
+$sent_back_result      = $writer->update_item( 501, array( 'title' => 'Visibility test item', 'details_origin' => array( 'route' => 'source', 'place' => 'Shelf' ) ) );
+visibility_containment_assert( 501 === $sent_back_result && ! property_exists( $GLOBALS['wpdb']->item, 'details_origin' ), 'A record of origin sent back with a save is neither refused nor stored.' );
+
 $GLOBALS['wpdb']->item = visibility_containment_item( 'standalone', 'private' );
 $GLOBALS['wpdb']->item->sharing_token = 'existing-private-token';
 $GLOBALS['visibility_token_calls']    = 0;

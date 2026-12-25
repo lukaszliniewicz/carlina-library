@@ -220,6 +220,9 @@ final class GDrive_Processing_Details {
     public function getName() { return $GLOBALS['gdrive_processing_provider_name'] ?? 'paper.pdf'; }
     public function getMimeType() { return $GLOBALS['gdrive_processing_provider_mime'] ?? 'application/pdf'; }
     public function getSize() { return $GLOBALS['gdrive_processing_provider_size'] ?? 8; }
+    public function getOriginalFilename() { return 'uploaded.pdf'; }
+    public function getCreatedTime() { return '2026-08-19T10:00:00.000Z'; }
+    public function getSha256Checksum() { return $GLOBALS['gdrive_processing_provider_sha256'] ?? null; }
 }
 
 final class Free_Library_Google_Drive_API {
@@ -293,6 +296,8 @@ function gdrive_processing_reset(): void {
 	$GLOBALS['gdrive_processing_provider_mime']             = 'application/pdf';
 	$GLOBALS['gdrive_processing_provider_size']             = 8;
 	$GLOBALS['gdrive_processing_provider_bytes']            = null;
+	$GLOBALS['gdrive_processing_provider_sha256']           = null;
+	Free_Library_Origins::$files                            = array();
 	$GLOBALS['gdrive_processing_should_encrypt']            = false;
 	$GLOBALS['gdrive_processing_sideload_calls']            = 0;
 	$GLOBALS['gdrive_processing_sideload_inputs']           = array();
@@ -339,6 +344,7 @@ function gdrive_processing_reset(): void {
 	Free_Library_External_Media_Cleanup::$source_process_result = array( 'status' => 'deleted' );
 }
 
+require_once __DIR__ . '/fixtures/origins-stand-in.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-media-service.php';
 require_once __DIR__ . '/fixtures/upload-processing-memory-host.php';
 require_once dirname( __DIR__ ) . '/free-library/includes/rest-api/class-free-library-rest-uploads-controller.php';
@@ -394,6 +400,47 @@ gdrive_processing_assert(
 );
 gdrive_processing_assert( array() === Free_Library_Google_Drive_API::$instance->deleted, 'Drive processing must not directly delete the original before its staged row commits.' );
 gdrive_processing_assert( ! isset( $success->data['cleanup_replaced_source'], $success->data['cleanup_replacement_guard'] ), 'Internal cleanup journal identifiers must not leak into REST responses.' );
+
+// The file's record: what arrived, hashed before it was encrypted, and no part of the answer.
+gdrive_processing_assert( ! isset( $success->data['arrival'] ), 'What Drive said of the file must not reach the response.' );
+gdrive_processing_assert(
+	array(
+		array(
+			71,
+			array(
+				'route'        => 'agent',
+				'name'         => 'paper.pdf',
+				// Of the download, not the size that Drive told before.
+				'size_bytes'   => strlen( "%PDF-1.7\n/JPXDecode\n/JBIG2Decode\n" ),
+				'facts'        => array(
+					'drive' => array(
+						'name'        => 'paper.pdf',
+						'uploaded_as' => 'uploaded.pdf',
+						'created'     => '2026-08-19T10:00:00.000Z',
+						'type'        => 'application/pdf',
+					),
+				),
+				'content_hash' => 'sha256:' . hash( 'sha256', "%PDF-1.7\n/JPXDecode\n/JBIG2Decode\n" ),
+			),
+			false,
+		),
+	) === Free_Library_Origins::$files,
+	'A private import is recorded as brought by an agent, with the hash of the download.'
+);
+foreach (
+	array(
+		'upload' => array( array( 'arrival_name' => 'Scan 12 (final).pdf' ), 'Scan 12 (final).pdf' ),
+		'drive'  => array( array( 'ingest_mode' => 'adopt_existing' ), 'My paper (1).pdf' ),
+	) as $route => list( $metadata, $name )
+) {
+	gdrive_processing_reset();
+	$GLOBALS['gdrive_processing_provider_name']    = 'My paper (1).pdf';
+	$GLOBALS['gdrive_processing_provider_sha256']  = str_repeat( 'b', 64 );
+	$GLOBALS['wpdb']->staged->source_metadata      = wp_json_encode( $metadata );
+	$recorded                                      = ( new Free_Library_REST_Uploads_Controller() )->process_gdrive_file( $request );
+	$origin                                        = Free_Library_Origins::$files[0][1] ?? array();
+	gdrive_processing_assert( $recorded instanceof WP_REST_Response && $route === ( $origin['route'] ?? null ) && $name === ( $origin['name'] ?? null ) && 'sha256:' . hash( 'sha256', "%PDF-1.7\n/JPXDecode\n/JBIG2Decode\n" ) === ( $origin['content_hash'] ?? null ), "A file that came by {$route} is recorded with its own name and the hash of the download, whatever Drive said." );
+}
 
 gdrive_processing_reset();
 Free_Library_External_Media_Cleanup::$source_process_result = new WP_Error( 'provider_failed', 'provider detail' );

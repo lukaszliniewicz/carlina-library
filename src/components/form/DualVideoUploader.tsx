@@ -13,6 +13,8 @@ import LanguagePicker from './LanguagePicker';
 import { useSettings } from '../../contexts/SettingsContext';
 import { useNotifications } from '../../contexts/NotificationsContext';
 import Icon from '../Icon';
+import { FileOriginNote } from './OriginNotes';
+import type { Origin } from './origins';
 import type { EditorTextTrack, VideoMediaChanges } from '../../utils/editorMedia';
 import { useDraftRows } from '../../hooks/useDraftRows';
 
@@ -27,6 +29,7 @@ interface DualVideoUploaderProps {
     currentYoutubeId?: string | undefined;
     currentFileId?: number | undefined; // Replaces currentGdriveId / currentMediaId
     currentFileName?: string | undefined;
+    currentFileOrigin?: Origin | null | undefined;
     visibility?: 'public' | 'private';
 }
 
@@ -41,6 +44,7 @@ const DualVideoUploader = ({
     currentYoutubeId,
     currentFileId,
     currentFileName,
+    currentFileOrigin = null,
     visibility = 'public',
 }: DualVideoUploaderProps) => {
     const idPrefix = useId();
@@ -301,6 +305,7 @@ const DualVideoUploader = ({
                         </button>
                     )}
                 </div>
+                <FileOriginNote origin={currentFileOrigin} />
             </div>
 
             {/* New File Selection */}

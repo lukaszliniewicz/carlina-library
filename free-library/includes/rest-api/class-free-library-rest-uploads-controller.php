@@ -25,6 +25,10 @@ if ( ! class_exists( 'Free_Library_Upload_Version_Persistence' ) ) {
 	require_once dirname( __DIR__ ) . '/services/class-free-library-upload-version-persistence.php';
 }
 
+if ( ! class_exists( 'Free_Library_Origins', false ) ) {
+	require_once dirname( __DIR__ ) . '/services/class-free-library-origins.php';
+}
+
 if ( ! class_exists( 'Free_Library_Download_Read_Context' ) ) {
 	require_once dirname( __DIR__ ) . '/services/class-free-library-download-read-context.php';
 }
@@ -588,6 +592,9 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
+		// What Drive said of the file is kept in its record and is no part of the answer.
+		$arrival = $result['arrival'] ?? array();
+		unset( $result['arrival'] );
 
 		// Create staged version record for the processed file.
 		$original_filename = ! empty( $result['original_filename'] ) ? $result['original_filename'] : 'file';
@@ -670,6 +677,7 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 				// Retain the prepared object and its durable guard on uncertain linkage.
 				return new WP_Error( 'library_version_save_failed', 'The processed Drive object could not be committed to its canonical Library version.', array( 'status' => 500 ) );
 			}
+			$this->record_drive_arrival( $staged_file_id, $existing_staged, (string) ( $result['original_filename'] ?? '' ), $arrival );
 			$result['file_id'] = $staged_file_id;
 			// Drive processing replaces the staged provider identity before
 			// returning. Persist any extracted EPUB TOC only after that final
@@ -1026,6 +1034,9 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 			$previews = array();
 		}
 
+		// Of the bytes that came, for the record: storing may move, encrypt or convert them.
+		$arrived_sha256 = hash_file( 'sha256', $file['tmp_name'] );
+
 		// 2. Encryption and 3. storage.
 		$stored = $store->put( $file_path, $file_name, $mime_type, $is_private, $provider, true );
 		if ( is_wp_error( $stored ) ) {
@@ -1199,7 +1210,41 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 		}
 		$payload = array_merge( $payload, $this->canonical_version_payload_from_row( $staged_row ) );
 
+		// A record that cannot be written does not stop the upload.
+		$origin = array(
+			'route'      => 'upload',
+			'name'       => (string) $original_upload_name,
+			'size_bytes' => (int) $file_size,
+		);
+		if ( is_string( $arrived_sha256 ) ) {
+			$origin['content_hash'] = 'sha256:' . $arrived_sha256;
+		}
+		Free_Library_Origins::record_file( $version_id, $origin );
+
 		return new WP_REST_Response( $payload, 200 );
+	}
+
+	/**
+	 * Keep where a file that was processed on Google Drive came from.
+	 *
+	 * @param int                 $version_id Version.
+	 * @param object              $staged     Its row before processing.
+	 * @param string              $drive_name Name on Google Drive before processing.
+	 * @param array<string,mixed> $arrival    What Drive said: size, content_hash, facts.
+	 */
+	private function record_drive_arrival( int $version_id, object $staged, string $drive_name, array $arrival ): void {
+		$metadata = json_decode( (string) ( $staged->source_metadata ?? '' ), true );
+		$metadata = is_array( $metadata ) ? $metadata : array();
+		$adopted  = 'adopt_existing' === ( $metadata['ingest_mode'] ?? '' );
+		$origin   = array(
+			'route' => isset( $metadata['mcp_private_import'] ) ? 'agent' : ( $adopted ? 'drive' : 'upload' ),
+			// A file chosen in Drive is called what Drive calls it; an upload, what the client called it.
+			'name'  => $adopted ? $drive_name : (string) ( $metadata['arrival_name'] ?? $staged->original_filename ?? '' ),
+		);
+		if ( isset( $arrival['size'] ) ) {
+			$origin['size_bytes'] = $arrival['size'];
+		}
+		Free_Library_Origins::record_file( $version_id, $origin + array_intersect_key( $arrival, array( 'content_hash' => true, 'facts' => true ) ) );
 	}
 
 	/**
@@ -1406,6 +1451,9 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 					'provider'     => 'google_drive',
 				)
 			);
+		} else {
+			// The name as the client gave it, for the file's record once it has arrived.
+			$version_data['source_metadata'] = wp_json_encode( array( 'arrival_name' => (string) $params['file_name'] ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 		}
 		$staged_row = $staging->insert( $version_data );
 		if ( null === $staged_row ) {

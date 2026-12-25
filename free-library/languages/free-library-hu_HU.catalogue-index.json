@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "hu_HU",
-  "po_sha256": "113335e9c844f8abdf062000a801a5ac4df69ff10022aee0278c5e7fcc2425c4",
+  "po_sha256": "935b6bf58a15255b902063f23383074a9ee25e47bcf3ec8c4e4a7e555164a09f",
   "nplurals": 2,
   "entries": [
     {
@@ -362,6 +362,19 @@
       ],
       "flags": [],
       "msgstr": "Globális profilnév használata",
+      "msgstr_plural": null
+    },
+    {
+      "id": "01692bc8a2",
+      "msgctxt": null,
+      "msgid": "The description beside the file (OPF)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A fájl melletti leírófájl (OPF)",
       "msgstr_plural": null
     },
     {
@@ -3851,6 +3864,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "1466e066b6",
+      "msgctxt": null,
+      "msgid": "Nothing was noted when this file arrived. What follows was found on %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: date."
+      ],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Ennek a fájlnak az érkezésekor semmit sem jegyeztünk fel. Az alábbiakat ekkor állapítottuk meg: %s.",
+      "msgstr_plural": null
+    },
+    {
       "id": "14777b70d1",
       "msgctxt": null,
       "msgid": "Users could not be loaded. Please try again.",
@@ -4634,6 +4664,19 @@
       ],
       "flags": [],
       "msgstr": "Ebben a könyvtárban nincsenek bekapcsolva az olvasóalkalmazások.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "196f6fac7d",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "ISBN",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ISBN",
       "msgstr_plural": null
     },
     {
@@ -5510,6 +5553,19 @@
       ],
       "flags": [],
       "msgstr": "Csak meglévő, kanonikus LMS-forrásfelirat cserélhető.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1e06fce7dc",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "pages",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "oldalak",
       "msgstr_plural": null
     },
     {
@@ -6739,6 +6795,19 @@
       ],
       "flags": [],
       "msgstr": "A Könyvtár a WordPress objektum-gyorsítótárában tárolja a névtelen katalógus-lekérdezéseket. Tartós objektum-gyorsítótár (például Redis vagy Memcached) nélkül minden kérés üres gyorsítótárral indul, és a lekérdezés teljes költségét meg kell fizetnie.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "24f7cf2592",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "issue",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "szám",
       "msgstr_plural": null
     },
     {
@@ -8122,6 +8191,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "2b95935866",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "journal or larger work",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "folyóirat vagy nagyobb mű",
+      "msgstr_plural": null
+    },
+    {
       "id": "2bab0d10b0",
       "msgctxt": null,
       "msgid": "There is no such app.",
@@ -8709,6 +8791,21 @@
       ],
       "flags": [],
       "msgstr": "Ez a kurzus külső helyen működik. A szolgáltató regisztrációs és árazási szabályai érvényesek.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2eaf58cbab",
+      "msgctxt": null,
+      "msgid": "Uploaded on %s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Feltöltve: %s.",
       "msgstr_plural": null
     },
     {
@@ -9637,6 +9734,19 @@
       ],
       "flags": [],
       "msgstr": "Beillesztés",
+      "msgstr_plural": null
+    },
+    {
+      "id": "321877cc4b",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "number in the series",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "sorszám a sorozatban",
       "msgstr_plural": null
     },
     {
@@ -12986,6 +13096,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "43d23afeec",
+      "msgctxt": null,
+      "msgid": "Taken from the source “%1$s” by %2$s on %3$s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: name of a source of files, 2: person, 3: date."
+      ],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Forrás: „%1$s”. Átvette: %2$s, %3$s.",
+      "msgstr_plural": null
+    },
+    {
       "id": "43f1fc2390",
       "msgctxt": null,
       "msgid": "Documentary",
@@ -15080,6 +15207,21 @@
       "msgstr_plural": null
     },
     {
+      "id": "4f005dfa49",
+      "msgctxt": null,
+      "msgid": "Chosen in Google Drive on %s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Kiválasztva a Google Drive-ban: %s.",
+      "msgstr_plural": null
+    },
+    {
       "id": "4f57d7dd06",
       "msgctxt": "translation review",
       "msgid": "%1$s to %2$s",
@@ -16407,6 +16549,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "567eb036cc",
+      "msgctxt": null,
+      "msgid": "Uploaded to Google Drive",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Feltöltve a Google Drive-ra",
+      "msgstr_plural": null
+    },
+    {
       "id": "5685a11088",
       "msgctxt": "translation review",
       "msgid": "Checked by a second model on %1$s: %2$s",
@@ -17399,6 +17554,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5bc9d2881d",
+      "msgctxt": null,
+      "msgid": "Name it came with",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Eredeti fájlnév",
+      "msgstr_plural": null
+    },
+    {
       "id": "5bcc40adf6",
       "msgctxt": null,
       "msgid": "Russian",
@@ -18294,6 +18462,21 @@
       "msgstr_plural": null
     },
     {
+      "id": "60bc9a8aeb",
+      "msgctxt": null,
+      "msgid": "Uploaded by an agent on %s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "MI-ügynök töltötte fel, %s.",
+      "msgstr_plural": null
+    },
+    {
       "id": "60c1308093",
       "msgctxt": null,
       "msgid": "No saved books match these filters.",
@@ -19155,6 +19338,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "64ef99266d",
+      "msgctxt": null,
+      "msgid": "Taken from the list “%1$s” by %2$s on %3$s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: file name of a list of books, 2: person, 3: date."
+      ],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Lista: „%1$s”. Átvette: %2$s, %3$s.",
+      "msgstr_plural": null
+    },
+    {
       "id": "6501e1ced8",
       "msgctxt": null,
       "msgid": "Save note",
@@ -19754,6 +19954,19 @@
       ],
       "flags": [],
       "msgstr": "Nem sikerült megnyitni a törlés megerősítését. Kérjük, próbálja újra.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "68b03a2563",
+      "msgctxt": null,
+      "msgid": "The e-book itself",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Maga az e-könyv",
       "msgstr_plural": null
     },
     {
@@ -21389,6 +21602,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "714a162845",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "editors and others",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "szerkesztők és mások",
+      "msgstr_plural": null
+    },
+    {
       "id": "716a2119f5",
       "msgctxt": null,
       "msgid": "Give every quick filter a label before saving.",
@@ -22224,6 +22450,19 @@
       ],
       "flags": [],
       "msgstr": "Nem sikerült törölni a szerzőt.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "74ccd43303",
+      "msgctxt": null,
+      "msgid": "Folder",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Mappa",
       "msgstr_plural": null
     },
     {
@@ -23085,6 +23324,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "79ca3b23b5",
+      "msgctxt": null,
+      "msgid": "The properties of the PDF",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A PDF tulajdonságai",
+      "msgstr_plural": null
+    },
+    {
       "id": "79ebc3abaa",
       "msgctxt": null,
       "msgid": "Edition of",
@@ -23286,6 +23538,21 @@
       ],
       "flags": [],
       "msgstr": "Nem sikerült teljesen menteni a beállításokat. Töltse újra az oldalt, és próbálja újra.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7ad2e8ef2f",
+      "msgctxt": null,
+      "msgid": "Uploaded by an agent for %1$s on %2$s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "MI-ügynök töltötte fel %1$s nevében, %2$s.",
       "msgstr_plural": null
     },
     {
@@ -25144,6 +25411,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "840178c46d",
+      "msgctxt": null,
+      "msgid": "The list",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A lista",
+      "msgstr_plural": null
+    },
+    {
       "id": "8409421872",
       "msgctxt": null,
       "msgid": "authors",
@@ -25363,6 +25643,19 @@
       ],
       "flags": [],
       "msgstr": "Elveti a módosításokat?",
+      "msgstr_plural": null
+    },
+    {
+      "id": "85c340dc18",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "volume",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "évfolyam",
       "msgstr_plural": null
     },
     {
@@ -25669,6 +25962,19 @@
       ],
       "flags": [],
       "msgstr": "Nem sikerült betölteni az elemrevíziót. Mentés előtt nyissa meg újra a szerkesztőt.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8830f7790b",
+      "msgctxt": null,
+      "msgid": "Name at the upload to Google Drive",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Név a Google Drive-ra való feltöltéskor",
       "msgstr_plural": null
     },
     {
@@ -26335,6 +26641,19 @@
       ],
       "flags": [],
       "msgstr": "Ez a fájlforrás egyelőre nem nyitható meg az alkalmazáson belüli olvasóban.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8c0aeb4c87",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "DOI",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "DOI",
       "msgstr_plural": null
     },
     {
@@ -28027,6 +28346,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "95ce404f98",
+      "msgctxt": null,
+      "msgid": "The name of the file",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A fájl neve",
+      "msgstr_plural": null
+    },
+    {
       "id": "95ce810b99",
       "msgctxt": null,
       "msgid": "The staged upload could not be read reliably.",
@@ -28993,6 +29325,19 @@
       ],
       "flags": [],
       "msgstr": "Nincs jogosultsága a gyűjtemény megtekintéséhez.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9b72c8c036",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "description",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "leírás",
       "msgstr_plural": null
     },
     {
@@ -31345,6 +31690,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "a7a9933b92",
+      "msgctxt": null,
+      "msgid": "Fingerprint (%s)",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: name of the method, such as SHA-256."
+      ],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Ujjlenyomat (%s)",
+      "msgstr_plural": null
+    },
+    {
       "id": "a7ac53f16f",
       "msgctxt": null,
       "msgid": "By subject",
@@ -32752,6 +33114,21 @@
       "msgstr_plural": null
     },
     {
+      "id": "af143e603a",
+      "msgctxt": null,
+      "msgid": "Taken from the list “%1$s” on %2$s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Lista: „%1$s”. Átvéve: %2$s.",
+      "msgstr_plural": null
+    },
+    {
       "id": "af2f83cf1e",
       "msgctxt": null,
       "msgid": "High contrast and fewer screen updates. Library only.",
@@ -33391,6 +33768,21 @@
       "msgstr_plural": null
     },
     {
+      "id": "b2783d0830",
+      "msgctxt": null,
+      "msgid": "Taken from the source “%1$s” on %2$s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Forrás: „%1$s”. Átvéve: %2$s.",
+      "msgstr_plural": null
+    },
+    {
       "id": "b28c474c7e",
       "msgctxt": null,
       "msgid": "Couldn't save your bookmark.",
@@ -33518,6 +33910,19 @@
       ],
       "flags": [],
       "msgstr": "A gyűjtemény hozzáadása sikerült.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b39c1908be",
+      "msgctxt": null,
+      "msgid": "Where this file came from",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Honnan származik ez a fájl",
       "msgstr_plural": null
     },
     {
@@ -33819,6 +34224,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b51b7e1abf",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "series",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "sorozat",
+      "msgstr_plural": null
+    },
+    {
       "id": "b538858084",
       "msgctxt": "translation review",
       "msgid": "Editors will see your suggestion and your name. The page changes only if they use it.",
@@ -33951,6 +34369,19 @@
       ],
       "flags": [],
       "msgstr": "Előrehaladás százalékban",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b650c493d4",
+      "msgctxt": null,
+      "msgid": "Entered by hand",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Kézzel beírva",
       "msgstr_plural": null
     },
     {
@@ -34465,6 +34896,21 @@
       ],
       "flags": [],
       "msgstr": "Nem sikerült megerősíteni az előnézetek tisztítását.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ba09c9e831",
+      "msgctxt": null,
+      "msgid": "Chosen in Google Drive by %1$s on %2$s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "A Google Drive-ban kiválasztotta: %1$s, %2$s.",
       "msgstr_plural": null
     },
     {
@@ -36690,6 +37136,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c6554fe048",
+      "msgctxt": null,
+      "msgid": "Where these details came from",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Honnan származnak ezek az adatok",
+      "msgstr_plural": null
+    },
+    {
       "id": "c65a5314ca",
       "msgctxt": null,
       "msgid": "Failed to delete comment",
@@ -36928,6 +37387,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c75787c3ae",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "place of publication",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "megjelenés helye",
+      "msgstr_plural": null
+    },
+    {
       "id": "c77a6f96bc",
       "msgctxt": null,
       "msgid": "Course draft preview. Publish the course to make this version available to learners.",
@@ -36990,6 +37462,21 @@
       ],
       "flags": [],
       "msgstr": "Új szerzői profil létrehozása",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c7f8abb42a",
+      "msgctxt": null,
+      "msgid": "Uploaded by %1$s on %2$s.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Feltöltötte: %1$s, %2$s.",
       "msgstr_plural": null
     },
     {
@@ -39334,6 +39821,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "d4f014e299",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "edition",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "kiadás",
+      "msgstr_plural": null
+    },
+    {
       "id": "d4f103dac4",
       "msgctxt": null,
       "msgid": "Filter by collection",
@@ -39881,6 +40381,19 @@
       ],
       "flags": [],
       "msgstr": "A megjelölt Google Drive-feltöltés nem található.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d7beeb5adc",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "tags",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "címkék",
       "msgstr_plural": null
     },
     {
@@ -40658,6 +41171,32 @@
       ],
       "flags": [],
       "msgstr": "Világos",
+      "msgstr_plural": null
+    },
+    {
+      "id": "dbdf7cb55d",
+      "msgctxt": null,
+      "msgid": "A library catalogue on the web",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Egy webes könyvtári katalógus",
+      "msgstr_plural": null
+    },
+    {
+      "id": "dbe5b6b252",
+      "msgctxt": "detail of a book, inside a sentence",
+      "msgid": "kind of item",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/sources/proposalWords.tsx"
+      ],
+      "flags": [],
+      "msgstr": "elem típusa",
       "msgstr_plural": null
     },
     {

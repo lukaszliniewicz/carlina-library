@@ -371,7 +371,7 @@ trait Free_Library_Source_Store {
 	private function row( string $sql, array $args ) {
 		try {
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- SQL is assembled from fixed text and validated table names; all data values are bound.
-			$query = $this->wpdb->prepare( $sql, $args );
+			$query = array() === $args ? $sql : $this->wpdb->prepare( $sql, $args ); // wpdb logs a notice for preparing without values.
 			if ( ! is_string( $query ) || '' === $query ) {
 				return false;
 			}
@@ -394,7 +394,7 @@ trait Free_Library_Source_Store {
 	private function rows( string $sql, array $args ): ?array {
 		try {
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- SQL is assembled from fixed text and validated table names; all data values are bound.
-			$query = $this->wpdb->prepare( $sql, $args );
+			$query = array() === $args ? $sql : $this->wpdb->prepare( $sql, $args ); // wpdb logs a notice for preparing without values.
 			if ( ! is_string( $query ) || '' === $query ) {
 				return null;
 			}
