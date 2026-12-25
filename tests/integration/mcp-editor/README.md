@@ -59,10 +59,13 @@ share-secret redaction, protected-media capabilities, and the bounded Drive
 upload forwarding route. Private-PDF staging and replay exercise the same native
 pending version while issuing separately bound local upload capabilities;
 missing import scope and grant revocation deny further effects. The upload
-transport uses fixture-only Google HTTP responses; it proves the application
-route and native pending record without claiming a live Google authorization or
-transfer. PDF processing/finalization, the archive-folder provider path and
-YouTube transport acceptance are separate checks.
+transport uses fixture-only Google HTTP responses, in one exact order for each
+request. An ordinary upload goes into the closed upload folder, which the first
+one creates, as an empty placeholder whose default domain grant must be removed
+before its session opens. This proves the application route and native pending
+record without claiming a live Google authorization or transfer. PDF
+processing/finalization, the subtitle and resource archive folders and YouTube
+transport acceptance are separate checks.
 
 The optional composition lane additionally requires all three inputs:
 `FL_MCP_EDITOR_NETWORK_ZIP`, `FL_MCP_EDITOR_NETWORK_SHA256` and

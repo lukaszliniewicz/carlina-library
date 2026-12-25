@@ -878,6 +878,12 @@ try {
 			),
 		)
 	);
+	// The private-PDF tool is listed only where Drive is connected.
+	update_option( 'free_library_google_oauth_client_id', 'fixture-client-id', false );
+	update_option( 'free_library_google_oauth_client_secret', 'fixture-client-secret', false );
+	update_option( 'free_library_google_drive_token_client_id', 'fixture-client-id', false );
+	update_option( 'free_library_google_drive_refresh_token', 'fixture-refresh-token', false );
+	update_option( 'free_library_google_drive_folder_id', 'fixture-drive-folder', false );
 	$tool_list     = mcp_editor_oauth_mcp( $read_token['access_token'], 'tools/list' );
 	$resource_list = mcp_editor_oauth_mcp( $read_token['access_token'], 'resources/list' );
 	$prompt_list   = mcp_editor_oauth_mcp( $read_token['access_token'], 'prompts/list' );
@@ -1300,12 +1306,14 @@ try {
 		&& false === strpos( realpath( $pdf_path ), ABSPATH ) && false === strpos( realpath( $png_path ), ABSPATH ),
 		'protected_local_media_ready_version_and_storage'
 	);
+	// The short answer that a client gets by default leaves out the cover.
 	$item_media      = mcp_editor_oauth_tool(
 		$read_token['access_token'],
 		'library_get',
 		array(
 			'resource' => 'item',
 			'id'       => $public_item_id,
+			'response' => array( 'mode' => 'full' ),
 		)
 	);
 	$item_media_data = mcp_editor_oauth_structured( $item_media );
@@ -1423,6 +1431,7 @@ try {
 		array(
 			'resource' => 'item',
 			'id'       => $public_item_id,
+			'response' => array( 'mode' => 'full' ),
 		)
 	);
 	$fresh_cover         = mcp_editor_oauth_find_url( mcp_editor_oauth_structured( $fresh_media ), 'thumbnail_url' );
@@ -1458,6 +1467,7 @@ try {
 		array(
 			'resource' => 'item',
 			'id'       => $public_item_id,
+			'response' => array( 'mode' => 'full' ),
 		)
 	);
 	$editor_private_cover = mcp_editor_oauth_local_url_path(
@@ -1483,6 +1493,7 @@ try {
 		array(
 			'resource' => 'item',
 			'id'       => $public_item_id,
+			'response' => array( 'mode' => 'full' ),
 		)
 	);
 	$editor_private_cover = mcp_editor_oauth_local_url_path(
@@ -1497,15 +1508,11 @@ try {
 		'native_role_policy_change_revokes_link_without_grant_change'
 	);
 
-	// Use the actual Library Drive API for ID allocation and session creation.
+	// Use the actual Library Drive API for the closed folder, ID allocation and
+	// session creation.
 	// Only its finite transport responses are synthetic; MCP, provider identity,
 	// source row, encrypted state, local capability route and byte forwarding run.
 	update_option( 'mcp_editor_fixture_google_transport', 'enabled', false );
-	update_option( 'free_library_google_oauth_client_id', 'fixture-client-id', false );
-	update_option( 'free_library_google_oauth_client_secret', 'fixture-client-secret', false );
-	update_option( 'free_library_google_drive_token_client_id', 'fixture-client-id', false );
-	update_option( 'free_library_google_drive_refresh_token', 'fixture-refresh-token', false );
-	update_option( 'free_library_google_drive_folder_id', 'fixture-drive-folder', false );
 	$upload_token    = $editor_full_token;
 	$upload_result_a = mcp_editor_oauth_tool(
 		$upload_token['access_token'],
@@ -1546,7 +1553,7 @@ try {
 		&& is_numeric( $upload_expiry_a ) && (int) $upload_expiry_a <= $upload_token['credential']->expiresAt
 		&& is_string( $transient_a ) && is_array( $state_a ) && $state_a['actor'] === (int) $editor->ID
 		&& 'drive' === $state_a['provider'] && $stage_id_a === $state_a['identity']['stage_id']
-		&& $provider_id_a === $state_a['identity']['provider_id'] && 'https://www.googleapis.com/upload/drive/v3/files?upload_id=mcp-editor-session-0001' === $state_a['url']
+		&& $provider_id_a === $state_a['identity']['provider_id'] && 'https://www.googleapis.com/upload/drive/v3/files/mcp-editor-drive-stage-0001?upload_id=mcp-editor-session-0001' === $state_a['url']
 		// Reference fields use the companion DelegationReferenceV1 API names.
 		// phpcs:disable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 		&& $state_a['ref']['id'] === $upload_token['credential']->credentialId
@@ -1644,6 +1651,21 @@ try {
 	$swapped_b_before = (int) mcp_editor_oauth_google_option( 'mcp_editor_fixture_google_http_count', 0 );
 	$swapped_b_result = mcp_editor_oauth_http( 'PUT', $swapped_b_path, null, array( 'Content-Range: bytes */512000' ) );
 	$swapped_b_after  = (int) mcp_editor_oauth_google_option( 'mcp_editor_fixture_google_http_count', 0 );
+
+	$upload_folder     = (string) mcp_editor_oauth_google_option( 'free_library_upload_folder_id', '' );
+	$drive_objects     = mcp_editor_oauth_google_option( 'mcp_editor_fixture_google_objects', array() );
+	$placeholders_shut = 'mcp-editor-drive-upload-folder' === $upload_folder
+		&& array() === ( $drive_objects[ $upload_folder ]['parents'] ?? null );
+	foreach ( array( $provider_id_a, $provider_id_b ) as $placeholder_id ) {
+		$placeholder       = $drive_objects[ (string) $placeholder_id ] ?? array();
+		$placeholders_shut = $placeholders_shut && array( $upload_folder ) === ( $placeholder['parents'] ?? null )
+			&& array() !== ( $placeholder['grants'] ?? array() )
+			&& array() === array_intersect( $placeholder['grants'], array( 'anyone', 'domain' ) );
+	}
+	mcp_editor_oauth_assert(
+		$placeholders_shut,
+		'drive_upload_placeholders_lie_in_the_closed_folder_without_broad_grants'
+	);
 
 	// Exercise the actual private-PDF service and delegated upload projection.
 	// These values are fixture-only, non-autoloaded and never emitted.
@@ -1765,7 +1787,7 @@ try {
 		&& 'mcp-editor-drive-stage-0003' === (string) $private_pdf_stage_row['source_value']
 		&& 'oauth-private-fixture' === (string) $private_pdf_stage_row['original_filename']
 		&& $private_pdf_stage_versions_after === $private_pdf_stage_before_versions + 1
-		&& $private_pdf_stage_ids_after === $private_pdf_stage_before_ids + 1 && 3 === $private_pdf_stage_ids_after
+		&& $private_pdf_stage_ids_after === $private_pdf_stage_before_ids + 1 && 4 === $private_pdf_stage_ids_after
 		&& $private_pdf_stage_http_after === $private_pdf_stage_before_http + 1
 		&& $private_pdf_stage_acl_after === $private_pdf_stage_before_acl + 1 && 1 === $private_pdf_stage_acl_after
 		&& 'mcp-editor-drive-stage-0003' === (string) mcp_editor_oauth_google_option( 'mcp_editor_fixture_google_private_create_id', '' )
@@ -1881,7 +1903,7 @@ try {
 		&& $revoked_forward_count === $forward_before_revoked
 		&& 200 === mcp_editor_oauth_tool_status( $token_b_still_works ) && 308 === $status_b['status']
 		&& 10 === $upload_probe_count
-		&& 3 === (int) mcp_editor_oauth_google_option( 'mcp_editor_fixture_google_id_count', 0 )
+		&& 4 === (int) mcp_editor_oauth_google_option( 'mcp_editor_fixture_google_id_count', 0 )
 		&& 2 === (int) mcp_editor_oauth_google_option( 'mcp_editor_fixture_google_private_owner_acl_reads', 0 )
 		&& 'mcp-editor-session-0002' === (string) mcp_editor_oauth_google_option( 'mcp_editor_fixture_google_last_session', '' ),
 		'grant_revoke_invalidates_bound_cap_without_cross_grant_replacement'
@@ -1892,6 +1914,7 @@ try {
 		array(
 			'resource' => 'item',
 			'id'       => $public_item_id,
+			'response' => array( 'mode' => 'full' ),
 		)
 	);
 	$admin_media_document = mcp_editor_oauth_tool(
