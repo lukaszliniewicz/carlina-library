@@ -703,7 +703,11 @@ final class Free_Library_Stored_Files_Look {
 			if ( in_array( $row['storage'], array( 'google_drive', 'bucket' ), true ) && ( $this->questions >= self::QUESTIONS || ( $last > 0 && time() >= $this->until ) ) ) {
 				break;
 			}
-			$last  = (int) $row['id'];
+			$last = (int) $row['id'];
+			if ( 'gone' === $row['state'] && 'bucket' === $row['storage'] ) {
+				// The walk would have met it, and there may be no bucket any more.
+				continue;
+			}
 			$facts = $this->ask( (string) $row['storage'], (string) $row['file_key'] );
 			if ( null === $facts ) {
 				continue;
