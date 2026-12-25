@@ -217,8 +217,13 @@ final class Free_Library_Stored_Files_Table {
 	/**
 	 * Make several changes that others see at once, or none of them.
 	 *
-	 * @param callable():void $changes Changes.
-	 * @throws RuntimeException When the changes could not be made as one.
+	 * WordPress connects again without a word when the connection is lost, and
+	 * repeats the statement there: outside the transaction, and with none of its
+	 * locks. So the connection has to be the same one before the commit, and
+	 * after it, for a commit on a new connection commits nothing.
+	 *
+	 * @param callable(int):void $changes Changes, given the number of the connection to write only on this one.
+	 * @throws RuntimeException When the changes could not be made as one, or when nobody can say whether they were.
 	 * @throws Throwable What the changes threw, after they were undone.
 	 */
 	public static function together( callable $changes ): void {
@@ -230,9 +235,8 @@ final class Free_Library_Stored_Files_Table {
 		}
 		try {
 			$connection = $wpdb->get_var( 'SELECT CONNECTION_ID()' );
-			$changes();
-			// WordPress connects again without a word, and the transaction and its locks are gone.
-			if ( null === $connection || $wpdb->get_var( 'SELECT CONNECTION_ID()' ) !== $connection || false === $wpdb->query( 'COMMIT' ) ) {
+			$changes( (int) $connection );
+			if ( null === $connection || $wpdb->get_var( 'SELECT CONNECTION_ID()' ) !== $connection || false === $wpdb->query( 'COMMIT' ) || $wpdb->get_var( 'SELECT CONNECTION_ID()' ) !== $connection ) {
 				throw new RuntimeException( 'The database could not be written.' );
 			}
 		} catch ( Throwable $error ) {
