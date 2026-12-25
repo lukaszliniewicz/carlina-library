@@ -407,7 +407,13 @@ test('the release rehearsal workflow is label-gated, pinned and named after the 
         'structural-rehearsal',
         'neutral-installation-rehearsal',
         'remote-sources-rehearsal',
+        'file-command-rehearsal-mariadb',
     ]);
+    // CI runs it without the family whose scenario is private.
+    assert.match(
+        await readFile(join(root, 'scripts/release-gate.sh'), 'utf8'),
+        /unset 'ci_covered\[file-command-rehearsal-mariadb\]'\nrun file-command-rehearsal-mariadb /,
+    );
     // --ci-run matches a successful job by name, so every matrix row must be a
     // step the gate knows.
     const gateSteps = execFileSync('bash', ['scripts/release-gate.sh', '--list'], {

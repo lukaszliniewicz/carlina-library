@@ -87,6 +87,12 @@ final class Filecmd_Visibility_Storage_WPDB extends wpdb {
 	 * @var int
 	 */
 	public $visibility_native_version_updates = 0;
+	/**
+	 * Notes of an earlier fingerprint, which come before the write of a binding.
+	 *
+	 * @var int
+	 */
+	public $visibility_version_notes = 0;
 	/** Number of exact owned item update attempts.
 	 *
 	 * @var int
@@ -161,6 +167,7 @@ final class Filecmd_Visibility_Storage_WPDB extends wpdb {
 		$this->visibility_probe_failures               = 0;
 		$this->visibility_version_update_attempts      = 0;
 		$this->visibility_native_version_updates       = 0;
+		$this->visibility_version_notes                = 0;
 		$this->visibility_item_update_attempts         = 0;
 		$this->visibility_native_item_updates          = 0;
 		$this->visibility_attempted_version_references = array();
@@ -238,6 +245,10 @@ final class Filecmd_Visibility_Storage_WPDB extends wpdb {
 	 */
 	public function update( $table, $data, $where, $format = null, $where_format = null ) {
 		$owned = $this->visibility_observing && is_array( $where ) && isset( $where['id'] );
+		if ( $owned && $table === $this->visibility_versions_table && in_array( (int) $where['id'], $this->visibility_version_ids, true ) && array( 'source_metadata' ) === array_keys( $data ) ) {
+			++$this->visibility_version_notes;
+			return parent::update( $table, $data, $where, $format, $where_format );
+		}
 		if ( $owned && $table === $this->visibility_versions_table && in_array( (int) $where['id'], $this->visibility_version_ids, true ) ) {
 			++$this->visibility_version_update_attempts;
 			if ( isset( $data['source_value'] ) && is_scalar( $data['source_value'] ) ) {
@@ -299,6 +310,24 @@ final class Filecmd_Visibility_Storage_WPDB extends wpdb {
 		}
 		$this->visibility_lock_observations[] = $held;
 	}
+}
+
+/**
+ * The metadata of a version whose file was moved: its own, and the fingerprint it had.
+ *
+ * @param array $before Full version row before the move.
+ * @param array $after  The same row with its new reference.
+ * @return string Expected source_metadata.
+ */
+function filecmd_visibility_remembered( array $before, array $after ): string {
+	$toc                           = new Free_Library_Version_TOC_Service();
+	$metadata                      = json_decode( (string) $before['source_metadata'] );
+	$metadata                      = $metadata instanceof stdClass ? $metadata : new stdClass();
+	$metadata->former_fingerprints = array(
+		'now' => $toc->source_fingerprint( $after ),
+		'was' => array( $toc->source_fingerprint( $before ) ),
+	);
+	return (string) wp_json_encode( $metadata, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 }
 
 /** Run the selected storage migration cases through real wpdb and local storage.
@@ -539,12 +568,15 @@ function filecmd_visibility_storage_cases( array $users ): array { // phpcs:igno
 		filecmd_assert( 2 === count( $attempt['proxy']->visibility_attempted_version_references ), 'Both local bindings did not reach their checked write path.' );
 		$expected_first['source_value']  = $attempt['proxy']->visibility_attempted_version_references[ $first_version ];
 		$expected_second['source_value'] = $attempt['proxy']->visibility_attempted_version_references[ $second_version ];
-		filecmd_assert( $expected_first === $after_first && $expected_second === $after_second, 'Successful migration changed fields outside the exact source_value overlays.' );
+		// A moved file remembers its earlier fingerprint, so that course links to it keep working (ADR-0201).
+		$expected_first['source_metadata']  = filecmd_visibility_remembered( $before['versions'][0], $expected_first );
+		$expected_second['source_metadata'] = filecmd_visibility_remembered( $before['versions'][1], $expected_second );
+		filecmd_assert( $expected_first === $after_first && $expected_second === $after_second, 'Successful migration changed fields outside the exact source_value overlays and the remembered fingerprints.' );
 		filecmd_assert( $before['item'] === $attempt['after']['item'] && $after_first === $attempt['after']['versions'][0] && $after_second === $attempt['after']['versions'][1], 'Successful migration changed item or version census unexpectedly.' );
 		filecmd_assert( filecmd_visibility_copy_matches( $attempt['proxy']->visibility_attempted_version_references[ $first_version ], $first_source['bytes'], $public_library, $private_root ) && filecmd_visibility_copy_matches( $attempt['proxy']->visibility_attempted_version_references[ $second_version ], $second_source['bytes'], $public_library, $private_root ), 'Successful migration did not retain exact protected copies.' );
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Read only the exact synthetic local sources to prove byte retention.
 		filecmd_assert( is_file( $first_source['path'] ) && file_get_contents( $first_source['path'] ) === $first_source['bytes'] && is_file( $second_source['path'] ) && file_get_contents( $second_source['path'] ) === $second_source['bytes'], 'Successful cleanup request removed or altered an original source.' );
-		filecmd_assert( 2 === $proxy->visibility_version_update_attempts && 2 === $proxy->visibility_native_version_updates, 'Successful migration did not perform both native version writes.' );
+		filecmd_assert( 2 === $proxy->visibility_version_update_attempts && 2 === $proxy->visibility_native_version_updates && 2 === $proxy->visibility_version_notes, 'Successful migration did not perform both native version writes and their notes.' );
 		filecmd_assert( 2 === $proxy->visibility_controls['start'] && 2 === $proxy->visibility_controls['commit'] && 0 === $proxy->visibility_controls['rollback'] && filecmd_visibility_controls_are_zero( $proxy ), 'Per-binding native transaction controls did not accept their exact zero results.' );
 		filecmd_assert( 2 === count( $proxy->visibility_lock_observations ) && array( true, true ) === $proxy->visibility_lock_observations, 'Independent observer did not see the shared item lock during each binding write.' );
 		filecmd_assert( $attempt['queue_before'] === $attempt['queue_after'] && 0 === $attempt['schedule_calls'], 'Successful version-only migration touched the cover queue.' );
@@ -593,7 +625,7 @@ function filecmd_visibility_storage_cases( array $users ): array { // phpcs:igno
 			filecmd_assert( is_file( $source['path'] ) && file_get_contents( $source['path'] ) === $source['bytes'], 'Failed version update removed or changed the original.' );
 			filecmd_assert( 1 === $proxy->visibility_version_update_attempts, 'Version write fault did not reach exactly one update attempt.' );
 			if ( 'drop_version_update_ack' === $fault ) {
-				filecmd_assert( 0 === $proxy->visibility_native_version_updates && 0 === $proxy->visibility_dml, 'Dropped acknowledgement reached a native version update.' );
+				filecmd_assert( 0 === $proxy->visibility_native_version_updates && 1 === $proxy->visibility_version_notes && 1 === $proxy->visibility_dml, 'Dropped acknowledgement reached a native version update besides the note that was rolled back.' );
 			} else {
 				filecmd_assert( 1 === $proxy->visibility_native_version_updates, 'Wrong source value did not execute one native version update.' );
 			}
