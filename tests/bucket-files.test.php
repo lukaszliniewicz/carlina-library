@@ -283,6 +283,10 @@ version( 90, 0, 'local_file', $orphan, 'pending_delete' );
 same( true, $storage->disconnect(), 'Disconnected once nothing lies there.' );
 look( $drive );
 same( array( 'gone', array() ), array( $record( $orphan )['state'], preg_grep( '/^bucket /', problems() ) ), 'A removed version that names a deleted file does not make a look ask for the bucket.' );
+same( array(), $record( $reference ), 'What was missing is forgotten once nothing names it.' );
+version( 91, 1, 'local_file', $reference );
+look( $drive );
+check( in_array( 'bucket bucket_failed', problems(), true ), 'An item that names a file in a bucket that is not there is told.' );
 same( '', Free_Library_File_Store::chosen(), 'And no longer chosen.' );
 
 $logged = is_file( $GLOBALS['dir'] . '/errors.log' ) ? (string) file_get_contents( $GLOBALS['dir'] . '/errors.log' ) : '';
