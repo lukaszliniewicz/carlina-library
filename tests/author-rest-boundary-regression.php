@@ -2004,6 +2004,7 @@ author_assert(
 	'Member author detail must use the same canonical bibliographic-author item filter as its resource list.'
 );
 
+require_once __DIR__ . '/fixtures/contents-search-stand-in.php';
 $GLOBALS['author_actor_items'] = array();
 $member_hidden_author          = $controller->get_author( new WP_REST_Request( 'GET', '', array( 'slug' => 'network-author' ) ) );
 author_assert( author_error_is( $member_hidden_author, 'rest_author_not_found', 404 ), 'A member cannot discover an author without an actor-visible attributed work.' );
@@ -2015,7 +2016,6 @@ author_assert( author_error_is( $anonymous_hidden_author, 'rest_author_not_found
 
 // A person whom only contents lists name, asked of the contents search by
 // visitors and members alike once no item credits them.
-require_once __DIR__ . '/fixtures/contents-search-stand-in.php';
 foreach ( array( false, true ) as $is_member ) {
 	$GLOBALS['author_member_access']  = $is_member;
 	$GLOBALS['contents_search_asked'] = array();

@@ -24,12 +24,14 @@ seen by nobody but editors.
    the list it was made from. A row counts only while that hash is the one of the list published now, the list still fits its file,
    and the version is ready and offered to readers. What the answer shows is read from the published list itself.
 4. **The index mends itself.** It is written after a list is published, and once a day, and after an upgrade in the background, for every
-   list whose rows are missing or of another hash. Nothing that copies, renames or replaces a file has to know of it.
+   list whose rows are missing or of another hash; the rows of a list that no longer fits its file are dropped. Nothing that copies,
+   renames or replaces a file has to know of it.
 5. **One item gives one hit.** Where a PDF and an EPUB of an item both have a contents list, the entries come from the list that the
    item's page shows.
 6. **A person has a page when an entry names them.** The rule for authors of items holds for people of entries as well: the item must be
    one that the present reader finds. The page shows the entries by date, with the name as printed where it differs. The list of
-   authors, the page and the export follow one rule, written in one place.
+   authors, the sitemap and the export follow the same rule in SQL, which cannot tell whether a list fits its file, so they look at
+   the rows of the index as well.
 7. **Search engines are told of a person's page when it says something.** A person without an item of their own needs a biography or two
    entries; otherwise the page asks not to be indexed and is not in the sitemap.
 8. **An alias finds its person's works.** The search for items, the list of authors and the search of the host look at aliases, and at a
@@ -42,4 +44,5 @@ seen by nobody but editors.
 - `toc_contributions` in the answer of an author stays as it is. It ends at 50 rows before the rules are asked, so the screens use the
   new route.
 - A list that no longer fits its file drops out of the search and off a person's page until somebody publishes it again.
-- A person whose only list has just dropped out keeps a page for as long; it then says that nothing is shown, and asks not to be indexed.
+  Whoever is named only there has no page for as long; the list of authors and the sitemap follow within a day.
+- Until the index is filled after an upgrade, people named only in contents lists are missing from the list of authors. It takes minutes.

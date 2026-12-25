@@ -245,4 +245,11 @@ $guard  = strpos( $source, "'1.7.192', '<' ) && ! Free_Library_Stored_Files_Tabl
 $write  = strrpos( $source, "update_option( 'free_library_version', FREE_LIBRARY_VERSION );" );
 upgrade_lock_assert( false !== $guard && false !== $write && $guard < $write, 'The tables must be looked for before the version is stored.' );
 
+// Nor before the index of contents entries is.
+upgrade_lock_assert( false === Free_Library_Contents_Index::exists(), 'A missing index of contents entries must be reported.' );
+$GLOBALS['upgrade_lock_test_wpdb']->tables = array( 'wp_free_library_version_toc_entries' );
+upgrade_lock_assert( true === Free_Library_Contents_Index::exists(), 'The index of contents entries must count.' );
+$guard = strpos( $source, 'if ( ! Free_Library_Contents_Index::exists() ) {' );
+upgrade_lock_assert( false !== $guard && $guard < $write, 'The index must be looked for before the version is stored.' );
+
 echo "Upgrade lock exclusivity passed.\n";

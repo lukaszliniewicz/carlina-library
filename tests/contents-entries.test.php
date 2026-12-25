@@ -521,7 +521,12 @@ $stale = answer( array( 'search' => 'religion' ) );
 same( array( 12 ), array_column( $stale['entries'], 'version_id' ), 'a list that no longer fits its file gives way to the next' );
 $db->pdo->exec( "UPDATE wp_free_library_item_versions SET source_value = 'b.pdf' WHERE id = 12" );
 same( array(), hits( array( 'search' => 'religion' ) ), 'and with none that fits there is no hit' );
+same( array( 'done' => 2, 'left' => 0 ), ( new Free_Library_Contents_Index() )->refresh(), 'the index looks at both' );
+same( '0', (string) value( 'SELECT COUNT(*) FROM wp_free_library_version_toc_entries WHERE version_id IN (11, 12)' ), 'and drops their rows' );
+same( array( 'done' => 0, 'left' => 0 ), ( new Free_Library_Contents_Index() )->refresh(), 'once' );
 $db->pdo->exec( "UPDATE wp_free_library_item_versions SET source_value = 'a.pdf' WHERE id IN (11, 12)" );
+same( array( 'done' => 2, 'left' => 0 ), ( new Free_Library_Contents_Index() )->refresh(), 'a list that fits again is back' );
+same( array( 'Religion and freedom' ), labels( array( 'search' => 'religion' ) ), 'and found' );
 
 // Withdrawn and replaced files.
 $db->pdo->exec( "UPDATE wp_free_library_item_versions SET source_metadata = '{\"reader_withdrawal_v1\":{}}' WHERE id = 11" );

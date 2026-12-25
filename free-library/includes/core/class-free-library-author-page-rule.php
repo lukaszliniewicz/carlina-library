@@ -27,13 +27,7 @@ final class Free_Library_Author_Page_Rule {
 	 */
 	public static function has_contents_entries( $author_id ) {
 		if ( ! class_exists( 'Free_Library_Contents_Search' ) ) {
-			$file = dirname( __DIR__ ) . '/services/class-free-library-contents-search.php';
-			if ( is_readable( $file ) ) {
-				require_once $file;
-			}
-		}
-		if ( ! class_exists( 'Free_Library_Contents_Search' ) ) {
-			return false;
+			require_once dirname( __DIR__ ) . '/services/class-free-library-contents-search.php';
 		}
 		return ( new Free_Library_Contents_Search() )->has_entries_by( (int) $author_id );
 	}

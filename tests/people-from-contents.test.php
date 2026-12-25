@@ -99,6 +99,8 @@ foreach (
 		'item_author_relationships (item_id, author_id, author_role)',
 		'item_versions (id INTEGER PRIMARY KEY, item_id, readiness_status, source_metadata)',
 		'version_toc_authors (version_id, toc_entry_id, author_id, entry_state)',
+		'version_tocs (version_id INTEGER PRIMARY KEY, published_content_hash)',
+		'version_toc_entries (version_id, toc_entry_id, content_hash, UNIQUE (version_id, toc_entry_id))',
 		'author_aliases (author_id, alias_name)',
 	) as $table
 ) {
@@ -123,12 +125,17 @@ $item = static function ( int $id, array $fields = array(), int $type = 1 ) use 
 };
 $version = static function ( int $id, int $item_id, array $fields = array() ) use ( $insert ): void {
 	$insert( 'item_versions', array_merge( array( 'id' => $id, 'item_id' => $item_id, 'readiness_status' => 'ready' ), $fields ) );
+	$insert( 'version_tocs', array( 'version_id' => $id, 'published_content_hash' => 'list-' . $id ) );
 };
 $person = static function ( int $id, string $slug, array $fields = array() ) use ( $insert ): void {
 	$insert( 'authors', array_merge( array( 'id' => $id, 'name' => $slug, 'slug' => $slug, 'author_type' => 'custom', 'override_bio' => 0, 'network_user_id' => 0, 'bio' => '' ), $fields ) );
 };
-$entry = static function ( int $author_id, int $version_id, string $entry_id = 'toc_a', string $state = 'published' ) use ( $insert ): void {
+// The index has a row for each entry of a list that fits its file.
+$entry = static function ( int $author_id, int $version_id, string $entry_id = 'toc_a', string $state = 'published', string $indexed = '' ) use ( $db, $insert ): void {
 	$insert( 'version_toc_authors', array( 'author_id' => $author_id, 'version_id' => $version_id, 'toc_entry_id' => $entry_id, 'entry_state' => $state ) );
+	if ( 'none' !== $indexed ) {
+		$db->exec( "INSERT OR IGNORE INTO wp_version_toc_entries VALUES ({$version_id}, '{$entry_id}', '" . ( '' === $indexed ? 'list-' . $version_id : $indexed ) . "')" );
+	}
 };
 
 $item( 1 );
@@ -171,6 +178,10 @@ $person( 13, 'hidden-profile', array( 'author_type' => 'network', 'network_user_
 $entry( 13, 1 );
 $person( 14, 'draft-list-only', array( 'bio' => 'A biography' ) );
 $entry( 14, 1, 'toc_a', 'draft' );
+$person( 15, 'outdated-list-only', array( 'bio' => 'A biography' ) );
+$entry( 15, 1, 'toc_c', 'published', 'none' );
+$person( 16, 'former-list-only', array( 'bio' => 'A biography' ) );
+$entry( 16, 1, 'toc_d', 'published', 'an earlier list' );
 $GLOBALS['people_profile_bios'] = array( 100 => 'Writes on liberty.', 101 => 'For friends only.' );
 $GLOBALS['people_bio_levels']   = array( 101 => 'friends' );
 
@@ -204,7 +215,7 @@ sort( $sitemap );
 $check( array( 'credited-and-listed', 'own-biography', 'public-profile', 'two-entries' ) === $sitemap, 'the sitemap leaves out thin pages: ' . implode( ', ', $sitemap ) );
 $counted = $run( $spec->author_count_query( $with_biography ) );
 $check( count( $sitemap ) === (int) $counted[0]['public_author_count'], 'the count equals the sitemap' );
-foreach ( range( 1, 14 ) as $author_id ) {
+foreach ( range( 1, 16 ) as $author_id ) {
 	$slug = (string) $wpdb->get_var( 'SELECT slug FROM wp_authors WHERE id = ' . $author_id );
 	$check( in_array( $slug, $sitemap, true ) === Free_Library_Author_Page_Rule::is_indexable( $author_id ), 'robots and sitemap agree on ' . $slug );
 }

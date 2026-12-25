@@ -1637,6 +1637,12 @@ class Free_Library {
 				error_log( 'Free Library upgrade: the tables of the file list are missing; retrying after a short backoff.' );
 				return;
 			}
+			// The list of authors joins the index of contents entries.
+			if ( ! Free_Library_Contents_Index::exists() ) {
+				update_option( 'free_library_upgrade_retry_after', time() + 5 * MINUTE_IN_SECONDS, false );
+				error_log( 'Free Library upgrade: the table of contents entries is missing; retrying after a short backoff.' );
+				return;
+			}
 			// Lists published before this version have no index rows yet, and one
 			// that could not be read before may be readable now.
 			delete_option( Free_Library_Contents_Index::UNREADABLE );
