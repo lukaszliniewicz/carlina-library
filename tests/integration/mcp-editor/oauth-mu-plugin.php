@@ -124,9 +124,10 @@ if ( '' !== getenv( 'QUAL_CONNECT_DIRECTORY' ) && '1' !== getenv( 'MCP_EDITOR_CO
  * Install the fixture-only Google SDK transport for actual Drive initiation.
  *
  * The real MCP handler, Drive API, staged row, delegated upload service and
- * REST transfer route remain in use. Only the SDK's ID-allocation HTTP call is
- * answered by a bounded in-memory Guzzle response; the resumable POST/PUT is
- * handled by the exact-host WordPress HTTP fixture below.
+ * REST transfer route remain in use. The SDK's ID, folder, file and permission
+ * calls are answered by bounded in-memory Guzzle responses, each request in one
+ * exact order; the resumable PATCH/PUT is handled by the runner's exact-host
+ * WordPress HTTP fixture.
  *
  * @param mixed           $result Existing short-circuit result.
  * @param WP_REST_Server  $server REST server.
@@ -169,8 +170,22 @@ add_filter(
 				)
 			);
 			$private_file_created = 'mcp-editor-drive-stage-0003' === get_option( 'mcp_editor_fixture_google_private_create_id', '' );
-			$id_handler           = static function ( $provider_request, array $options ) use ( $private_pdf_stage, &$private_file_created ) {
+			$folder_id            = 'mcp-editor-drive-upload-folder';
+			// Every provider call this request may make, in order. A first upload
+			// creates and closes the folder; a later one only proves it.
+			if ( $private_pdf_stage ) {
+				$steps = $private_file_created ? array( 'private_acl' ) : array( 'generate_id', 'private_create', 'private_acl' );
+			} else {
+				$folder_steps = 0 === (int) get_option( 'mcp_editor_fixture_google_id_count', 0 )
+					? array( 'generate_id', 'folder_create', 'acl_list', 'acl_proof', 'acl_proof' )
+					: array( 'folder_details', 'acl_proof' );
+				$steps        = array_merge( $folder_steps, array( 'generate_id', 'file_create', 'acl_list', 'acl_delete', 'acl_proof' ) );
+			}
+			$step_count = count( $steps );
+			$object_id  = '';
+			$id_handler = static function ( $provider_request, array $options ) use ( $folder_id, &$private_file_created, &$steps, &$object_id ) {
 				unset( $options );
+				$step        = array_shift( $steps );
 				$request_uri = is_object( $provider_request ) && method_exists( $provider_request, 'getUri' )
 					? wp_parse_url( (string) $provider_request->getUri() )
 					: false;
@@ -188,34 +203,126 @@ add_filter(
 				$request_method = $provider_request->getMethod();
 				$request_path   = (string) ( $request_uri['path'] ?? '' );
 				$query_parts    = '' === (string) ( $request_uri['query'] ?? '' ) ? array() : explode( '&', (string) $request_uri['query'] );
+				$body           = method_exists( $provider_request, 'getBody' ) ? (string) $provider_request->getBody() : '';
+				$respond        = static function ( array $data ) {
+					$payload = wp_json_encode( $data );
+					if ( ! is_string( $payload ) ) {
+						return new RuntimeException( 'Fixture Drive response is unavailable.' );
+					}
+					return new GuzzleHttp\Psr7\Response( 200, array( 'Content-Type' => 'application/json' ), $payload );
+				};
 
-				if ( 'GET' === $request_method && '/drive/v3/files/generateIds' === $request_path
-					&& 1 === count( $query_parts ) && array( 'count' ) === array_keys( $query ) && '1' === (string) $query['count'] ) {
+				if ( 'generate_id' === $step && 'GET' === $request_method && '/drive/v3/files/generateIds' === $request_path
+					&& 1 === count( $query_parts ) && array( 'count' ) === array_keys( $query ) && '1' === (string) $query['count']
+					&& '' === $body ) {
 					$drive_id_count = (int) get_option( 'mcp_editor_fixture_google_id_count', 0 );
-					if ( $drive_id_count >= 3 ) {
+					if ( $drive_id_count >= 4 ) {
 						return new RuntimeException( 'Fixture Drive ID limit exceeded.' );
 					}
 					++$drive_id_count;
 					update_option( 'mcp_editor_fixture_google_id_count', $drive_id_count, false );
-					$drive_id = sprintf( 'mcp-editor-drive-stage-%04d', $drive_id_count );
-					$payload  = wp_json_encode(
+					// The first ID is the upload folder's, the other three are files'.
+					$object_id = 1 === $drive_id_count ? $folder_id : sprintf( 'mcp-editor-drive-stage-%04d', $drive_id_count - 1 );
+
+					return $respond(
 						array(
 							'kind' => 'drive#generatedIds',
-							'ids'  => array( $drive_id ),
+							'ids'  => array( $object_id ),
 						)
 					);
-					if ( ! is_string( $payload ) ) {
-						return new RuntimeException( 'Fixture Drive ID response is unavailable.' );
-					}
-
-					return new GuzzleHttp\Psr7\Response( 200, array( 'Content-Type' => 'application/json' ), $payload );
 				}
 
-				if ( $private_pdf_stage && 'POST' === $request_method && '/drive/v3/files' === $request_path
+				// The objects of the ordinary uploads, as the provider would hold them.
+				$objects = get_option( 'mcp_editor_fixture_google_objects', array() );
+				$objects = is_array( $objects ) ? $objects : array();
+
+				if ( ( 'folder_create' === $step || 'file_create' === $step ) && 'POST' === $request_method && '/drive/v3/files' === $request_path
+					&& array( 'fields=id' ) === $query_parts && ! isset( $objects[ $object_id ] ) ) {
+					$metadata   = json_decode( $body, true );
+					$file_names = array(
+						'mcp-editor-drive-stage-0001' => 'oauth-staged-a.pdf',
+						'mcp-editor-drive-stage-0002' => 'oauth-staged-b.pdf',
+					);
+					$expected   = 'folder_create' === $step
+						? array(
+							'id'       => $folder_id,
+							'mimeType' => 'application/vnd.google-apps.folder',
+							'name'     => 'Free Library private uploads',
+						)
+						: array(
+							'id'       => $object_id,
+							'mimeType' => 'application/pdf',
+							'name'     => $file_names[ $object_id ] ?? '',
+							'parents'  => array( $folder_id ),
+						);
+					if ( is_array( $metadata ) ) {
+						ksort( $metadata );
+					}
+					if ( $metadata !== $expected ) {
+						return new RuntimeException( 'Unexpected fixture Drive file metadata.' );
+					}
+					// A new file arrives with a domain-wide default grant, which
+					// the Library has to remove before it opens a session.
+					$objects[ $object_id ] = array(
+						'parents' => $expected['parents'] ?? array(),
+						'grants'  => 'file_create' === $step
+							? array(
+								'fixture-owner'  => 'user',
+								'fixture-domain' => 'domain',
+							)
+							: array( 'fixture-owner' => 'user' ),
+					);
+					update_option( 'mcp_editor_fixture_google_objects', $objects, false );
+
+					return $respond( array( 'id' => $object_id ) );
+				}
+
+				if ( 'folder_details' === $step && 'GET' === $request_method && '/drive/v3/files/' . $folder_id === $request_path
+					&& array( 'fields' ) === array_keys( $query ) && 1 === count( $query_parts )
+					&& 'id,mimeType,trashed' === $query['fields'] && '' === $body && isset( $objects[ $folder_id ] ) ) {
+					$object_id = $folder_id;
+
+					return $respond(
+						array(
+							'id'       => $folder_id,
+							'mimeType' => 'application/vnd.google-apps.folder',
+							'trashed'  => false,
+						)
+					);
+				}
+
+				if ( ( 'acl_list' === $step || 'acl_proof' === $step ) && 'GET' === $request_method
+					&& '/drive/v3/files/' . $object_id . '/permissions' === $request_path && isset( $objects[ $object_id ] )
+					&& 2 === count( $query_parts ) && 2 === count( $query )
+					&& '100' === (string) ( $query['pageSize'] ?? '' )
+					&& ( 'acl_list' === $step ? 'nextPageToken,permissions(id,type)' : 'nextPageToken,permissions(id,type,role)' ) === (string) ( $query['fields'] ?? '' )
+					&& '' === $body ) {
+					$permissions = array();
+					foreach ( $objects[ $object_id ]['grants'] as $grant_id => $grant_type ) {
+						$permissions[] = array(
+							'id'   => $grant_id,
+							'type' => $grant_type,
+							'role' => 'user' === $grant_type ? 'owner' : 'reader',
+						);
+					}
+
+					return $respond( array( 'permissions' => $permissions ) );
+				}
+
+				if ( 'acl_delete' === $step && 'DELETE' === $request_method
+					&& '/drive/v3/files/' . $object_id . '/permissions/fixture-domain' === $request_path
+					&& array() === $query_parts && '' === $body && isset( $objects[ $object_id ]['grants']['fixture-domain'] ) ) {
+					unset( $objects[ $object_id ]['grants']['fixture-domain'] );
+					update_option( 'mcp_editor_fixture_google_objects', $objects, false );
+
+					return new GuzzleHttp\Psr7\Response( 204 );
+				}
+
+				if ( 'private_create' === $step && 'POST' === $request_method && '/drive/v3/files' === $request_path
 					&& 2 === count( $query_parts ) && 2 === count( $query )
 					&& 'id' === (string) ( $query['fields'] ?? '' )
 					&& in_array( (string) ( $query['ignoreDefaultVisibility'] ?? '' ), array( '1', 'true' ), true )
-					&& ! $private_file_created && 3 === (int) get_option( 'mcp_editor_fixture_google_id_count', 0 )
+					&& ! $private_file_created && 4 === (int) get_option( 'mcp_editor_fixture_google_id_count', 0 )
 					&& method_exists( $provider_request, 'getBody' ) ) {
 					$body = $provider_request->getBody();
 					if ( ! is_object( $body ) || ! method_exists( $body, '__toString' ) ) {
@@ -242,7 +349,7 @@ add_filter(
 				}
 
 				$permissions_path = '/drive/v3/files/mcp-editor-drive-stage-0003/permissions';
-				if ( $private_pdf_stage && 'GET' === $request_method && $permissions_path === $request_path
+				if ( 'private_acl' === $step && 'GET' === $request_method && $permissions_path === $request_path
 					&& $private_file_created
 					&& 'mcp-editor-drive-stage-0003' === get_option( 'mcp_editor_fixture_google_private_create_id', '' )
 					&& 2 === count( $query_parts ) && 2 === count( $query )
@@ -270,7 +377,7 @@ add_filter(
 
 				return new RuntimeException( 'Unexpected fixture provider request.' );
 			};
-			$mock                 = new GuzzleHttp\Handler\MockHandler( array_fill( 0, 4, $id_handler ) );
+			$mock       = new GuzzleHttp\Handler\MockHandler( array_fill( 0, $step_count, $id_handler ) );
 			$client->setHttpClient(
 				new GuzzleHttp\Client(
 					array( 'handler' => GuzzleHttp\HandlerStack::create( $mock ) )

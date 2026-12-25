@@ -519,18 +519,18 @@ add_filter(
         if ('enabled' === get_option('mcp_editor_fixture_google_transport', '')
             && is_array($parts) && 'https' === ($parts['scheme'] ?? '')
             && 'www.googleapis.com' === ($parts['host'] ?? '')
-            && in_array(($parts['path'] ?? ''), array('/upload/drive/v3/files', '/upload/drive/v3/files/mcp-editor-drive-stage-0003'), true)) {
+            && 1 === preg_match('#^/upload/drive/v3/files/mcp-editor-drive-stage-000([123])$#D', (string) ($parts['path'] ?? ''), $file)) {
             $method = strtoupper((string) ($args['method'] ?? 'GET'));
             $query = array();
             parse_str((string) ($parts['query'] ?? ''), $query);
             $headers = array_change_key_case((array) ($args['headers'] ?? array()), CASE_LOWER);
             $range = (string) ($headers['content-range'] ?? '');
             $response = null;
-            $private_path = '/upload/drive/v3/files/mcp-editor-drive-stage-0003' === $parts['path'];
-            if ((('POST' === $method && !$private_path) || ('PATCH' === $method && $private_path))
-                && 'resumable' === ($query['uploadType'] ?? null)) {
+            // Session N belongs to file N; the third file is the private PDF.
+            $number = (int) $file[1];
+            if ('PATCH' === $method && array('uploadType' => 'resumable') === $query && '{}' === ($args['body'] ?? null)) {
                 $initializations = (int) get_option('mcp_editor_fixture_google_init_count', 0) + 1;
-                if ($initializations > 3 || ($private_path ? 3 !== $initializations : 3 === $initializations)) {
+                if ($number !== $initializations) {
                     return new WP_Error('mcp_editor_fixture_google_limit', 'The fixture allows only three upload sessions.');
                 }
                 $session = sprintf('mcp-editor-session-%04d', $initializations);
@@ -542,9 +542,7 @@ add_filter(
                     'response' => array('code' => 200, 'message' => 'OK'),
                     'cookies' => array(),
                 );
-            } elseif ('PUT' === $method
-                && ($private_path ? 'mcp-editor-session-0003' === ($query['upload_id'] ?? null)
-                    : in_array(($query['upload_id'] ?? null), array('mcp-editor-session-0001', 'mcp-editor-session-0002'), true))) {
+            } elseif ('PUT' === $method && array('upload_id' => sprintf('mcp-editor-session-%04d', $number)) === $query) {
                 update_option('mcp_editor_fixture_google_last_session', $query['upload_id'], false);
                 $auth_headers = array();
                 foreach ((array) ($args['headers'] ?? array()) as $header_name => $header_value) {
