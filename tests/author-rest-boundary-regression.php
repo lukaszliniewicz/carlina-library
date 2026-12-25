@@ -711,7 +711,7 @@ final class Author_Boundary_WPDB {
 		}
 		$is_author_profile_alias = false !== strpos( (string) $query, 'SELECT alias_name as name, type FROM %i' )
 			|| false !== strpos( (string) $query, 'SELECT author_id, alias_name as name, type FROM %i' )
-			|| false !== strpos( (string) $query, 'FROM wp_free_library_author_aliases' );
+			|| ( false !== strpos( (string) $query, 'FROM wp_free_library_author_aliases' ) && false === strpos( (string) $query, 'author_alias.author_id' ) );
 		if ( $is_author_profile_alias && '' !== $this->author_profile_alias_fault ) {
 			if ( 'prepare-throw' === $this->author_profile_alias_fault ) {
 				throw new RuntimeException( 'private author alias prepare detail' );
@@ -1094,7 +1094,8 @@ final class Author_Boundary_WPDB {
 		if ( false !== strpos( (string) $query, 'version_tocs' ) ) {
 			return preg_match( '/version_id > 0\b/', $query ) ? $this->toc_rows : array();
 		}
-		if ( false !== strpos( (string) $query, 'FROM wp_free_library_author_aliases' ) ) {
+		// The author search also asks the alias table, and reads authors.
+		if ( false !== strpos( (string) $query, 'FROM wp_free_library_author_aliases' ) && false === strpos( (string) $query, 'author_alias.author_id' ) ) {
 			return $this->alias_rows;
 		}
 		if ( false !== strpos( (string) $query, 'FROM wp_free_library_authors' ) ) {
@@ -1177,7 +1178,7 @@ final class Author_Boundary_WPDB {
 			$this->sync_fault( 'delete_items_rows' );
 			return $this->item_count;
 		}
-		if ( false !== strpos( (string) $query, 'FROM wp_free_library_author_aliases' ) && false !== strpos( (string) $query, 'COUNT(*)' ) ) {
+		if ( str_starts_with( (string) $query, 'SELECT COUNT(*) FROM wp_free_library_author_aliases' ) ) {
 			$this->sync_fault( 'delete_aliases_rows' );
 			if ( 'count-read-error' === $this->author_alias_delete_fault ) {
 				$this->last_error = 'private author alias count detail';
@@ -2012,6 +2013,29 @@ $GLOBALS['author_public_items']  = array();
 $anonymous_hidden_author         = $controller->get_author( new WP_REST_Request( 'GET', '', array( 'slug' => 'network-author' ) ) );
 author_assert( author_error_is( $anonymous_hidden_author, 'rest_author_not_found', 404 ), 'An anonymous caller cannot discover an author without an anonymously indexable attributed work.' );
 
+// A person whom only contents lists name, asked of the contents search by
+// visitors and members alike once no item credits them.
+require_once __DIR__ . '/fixtures/contents-search-stand-in.php';
+foreach ( array( false, true ) as $is_member ) {
+	$GLOBALS['author_member_access']  = $is_member;
+	$GLOBALS['contents_search_asked'] = array();
+	$who                              = $is_member ? 'member' : 'visitor';
+
+	$GLOBALS['contents_search_answer'] = true;
+	$named                             = $controller->get_author( new WP_REST_Request( 'GET', '', array( 'slug' => 'network-author' ) ) );
+	author_assert( $named instanceof WP_REST_Response && 200 === $named->status && array( 3 ) === $GLOBALS['contents_search_asked'], "An entry which the {$who} finds gives its person a page." );
+
+	$GLOBALS['contents_search_answer'] = false;
+	$unnamed                           = $controller->get_author( new WP_REST_Request( 'GET', '', array( 'slug' => 'network-author' ) ) );
+	author_assert( author_error_is( $unnamed, 'rest_author_not_found', 404 ), "Without an entry the {$who} finds no such person." );
+
+	$GLOBALS['contents_search_answer'] = new WP_Error( 'toc_entries_unavailable', 'Private failure detail', array( 'status' => 503 ) );
+	$unread                            = $controller->get_author( new WP_REST_Request( 'GET', '', array( 'slug' => 'network-author' ) ) );
+	author_assert( $unread instanceof WP_Error && 'rest_author_not_found' !== $unread->get_error_code() && 'toc_entries_unavailable' !== $unread->get_error_code(), "A failed contents read is not reported to the {$who} as an unknown person." );
+}
+$GLOBALS['contents_search_answer'] = false;
+$GLOBALS['author_member_access']   = false;
+
 $GLOBALS['author_editor']          = true;
 $GLOBALS['wpdb']->alias_rows       = array(
 	(object) array(
@@ -2217,7 +2241,7 @@ foreach ( array(
 foreach ( array( '', 0, '0', 0.5, ' 0 ' ) as $search_value ) {
 	$GLOBALS['wpdb']->prepared = array();
 	$result                    = $controller->get_authors( new WP_REST_Request( 'GET', '', array( 'search' => $search_value ) ) );
-	$expected_args             = '' === $search_value ? array( 'wp_free_library_authors' ) : array( 'wp_free_library_authors', '%' . $search_value . '%' );
+	$expected_args             = '' === $search_value ? array( 'wp_free_library_authors' ) : array( 'wp_free_library_authors', '%' . $search_value . '%', 'wp_free_library_author_aliases', 'wp_free_library_authors', '%' . $search_value . '%' );
 	author_assert( $result instanceof WP_REST_Response && array( $expected_args ) === $GLOBALS['wpdb']->prepared[0]['args'] && ( '' !== $search_value ) === str_contains( $GLOBALS['wpdb']->prepared[0]['query'], 'name LIKE %s' ), 'Collection search keeps exact bytes and literal zero while empty input omits the filter.' );
 }
 $GLOBALS['wpdb']->prepared = array();
@@ -2328,7 +2352,7 @@ $default_paged_prepares        = array_values(
 );
 author_assert(
 	1 === count( $default_paged_prepares )
-		&& array( array( 'wp_free_library_authors', '%Directory%', 1, 5, 5 ) ) === $default_paged_prepares[0]['args'],
+		&& array( array( 'wp_free_library_authors', '%Directory%', 'wp_free_library_author_aliases', 'wp_free_library_authors', '%Directory%', 1, 5, 5 ) ) === $default_paged_prepares[0]['args'],
 	'The default collection must retain search, structured filtering and page-two pagination values.'
 );
 
@@ -2373,7 +2397,7 @@ author_assert(
 		&& ! (bool) array_filter(
 			$GLOBALS['wpdb']->queries,
 			static function ( $query ) {
-				return false !== strpos( $query, 'wp_free_library_author_aliases' );
+				return false !== strpos( $query, 'wp_free_library_author_aliases' ) && false === strpos( $query, 'author_alias.author_id' );
 			}
 		),
 	'Directory context must skip both alias lookup and published TOC contribution expansion.'

@@ -802,8 +802,8 @@ final class Free_Library_Catalogue_Export_Service {
 	/**
 	 * Compile the policy-owned predicate for authors an anonymous visitor can reach.
 	 *
-	 * This is the same rule as the public author directory and profile: at
-	 * least one item attributed to the author is anonymously discoverable.
+	 * This is the same rule as the public author directory: an anonymously
+	 * discoverable item credits the author, or names them in its contents.
 	 *
 	 * @param string $alias Author table alias.
 	 * @return string|WP_Error

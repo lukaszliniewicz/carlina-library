@@ -489,8 +489,12 @@ versioned LMS author-identity gateway for the current actor and optional
 `course_id` (zero for a new course, positive for an existing managed course).
 Missing or unhealthy LMS authority grants no fallback. Library editors retain
 their normal ensure authority on neutral installations. Public author reads remain limited to profiles attached
-to publicly discoverable standalone/linked Library items and expose only
-presentation fields.
+to publicly discoverable standalone/linked Library items, as a credit on the
+item or as a person named in its published contents list, and expose only
+presentation fields. `public_item_count` counts credited items only. The list's
+`search` looks at names and aliases. A person without a credited item needs a
+biography or two contents entries to be in the sitemap; otherwise their page
+asks not to be indexed.
 
 Use `POST /authors/ensure-network-user/{user_id}` when starting from a
 WordPress/host user. It idempotently resolves or creates that user's
@@ -1022,7 +1026,7 @@ the vendored review-v1 document.
 Retrieve a paginated list of library items.
 *   **Key Parameters:**
     *   `page`, `per_page`
-    *   `search`, `search_in` (`all`, `title`, `description`, `author`)
+    *   `search`, `search_in` (`all`, `title`, `description`, `author`). With `search_mode=terms`, an author is found by the printed name, their own name or an alias.
     *   `type` (string): Taxonomy slug (e.g., `book`).
     *   `parent_id` (int): Get children of a specific container. When omitted without `include`, `search`, `type`, `author` or `bibliographic_author_ids`, the listing covers top-level items only (`parent_id = 0`); with any of those filters it returns matching items at every level.
     *   `include` (string): Comma-separated list of IDs.
