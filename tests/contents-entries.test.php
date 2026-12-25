@@ -406,10 +406,11 @@ same( array(), hits( array( 'search' => 'liberty' ) ), 'an entry is not found be
 
 // The batch is bounded, and says what is left.
 $first = ( new Free_Library_Contents_Index() )->refresh( 2 );
-same( array( 'done' => 2, 'left' => 7 ), $first, 'a batch takes what it is given' );
+same( array( 'done' => 2, 'left' => 6 ), $first, 'a batch takes what it is given' );
 Free_Library_Contents_Index::run();
 same( array(), $GLOBALS['cron'], 'a run that finished asks for no other' );
-same( array( 'done' => 0, 'left' => 0 ), refresh_all(), 'all nine lists are indexed' );
+same( array( 'done' => 0, 'left' => 0 ), refresh_all(), 'every list that is shown is indexed' );
+same( '0', (string) value( 'SELECT COUNT(*) FROM wp_free_library_version_toc_entries WHERE version_id = 12' ), 'the EPUB of a volume that shows the list of its PDF has no rows' );
 same( '4', (string) value( 'SELECT COUNT(*) FROM wp_free_library_version_toc_entries WHERE version_id = 11' ), 'a row for each entry, children too' );
 same( '0 1 2 3', implode( ' ', $db->get_col( 'SELECT position FROM wp_free_library_version_toc_entries WHERE version_id = 11 ORDER BY position' ) ), 'in the order of the list' );
 same( '47', value( "SELECT page_label FROM wp_free_library_version_toc_entries WHERE version_id = 11 AND label = 'Religion and liberty'" ), 'the page label is kept' );
@@ -492,6 +493,11 @@ same( array( 'On harmony 20', 'Religion and liberty 1', 'On harmony 21', 'On har
 $second = answer( array( 'search' => 'harmony', 'per_page' => 2, 'page' => 2 ) );
 same( array( 5, 2, 3, array( 'On harmony', 'On harmony' ) ), array( $second['total'], $second['page'], $second['pages'], array_column( $second['entries'], 'label' ) ), 'the second page' );
 same( array(), answer( array( 'search' => 'harmony', 'page' => 9 ) )['entries'], 'past the end' );
+$db->pdo->exec( "UPDATE wp_free_library_items SET date_display = 'Spring 1990' WHERE id = 22" );
+same( 'On harmony 22', array_map( static fn( $e ) => $e['label'] . ' ' . $e['item']['id'], answer( array( 'search' => 'harmony' ) )['entries'] )[4], 'a printed date that does not begin with a year has no place in the order' );
+$db->pdo->exec( "UPDATE wp_free_library_items SET date_display = '1910, second half' WHERE id = 22" );
+same( array( 'On harmony 21', 'On harmony 22', 'On harmony 20' ), array_slice( array_map( static fn( $e ) => $e['label'] . ' ' . $e['item']['id'], answer( array( 'search' => 'harmony' ) )['entries'] ), 2 ), 'one that does is read' );
+$db->pdo->exec( 'UPDATE wp_free_library_items SET date_display = NULL WHERE id = 22' );
 same( array( 'On harmony', 'On harmony', 'On harmony' ), labels( array( 'author_id' => 5, 'search' => 'harmony', 'search_in' => 'title' ) ), 'words and a person together' );
 
 // Whether a person has an entry for this reader.
@@ -508,34 +514,46 @@ as_visitor();
 
 // A list published again: the old rows are not shown.
 republish( 11, array( entry( 'Religion and freedom', array( by( 'J. E. Carpenter', 5 ) ), 63 ) ) );
-$rebuilt = answer( array( 'search' => 'religion' ) );
-same( array( 1, array( 12 ) ), array( $rebuilt['total'], array_column( $rebuilt['entries'], 'version_id' ) ), 'rows of the old list do not count' );
+same( 0, answer( array( 'search' => 'religion' ) )['total'], 'rows of the old list do not count' );
 republish( 108, array( entry( 'Another title altogether' ) ) );
-same( 0, answer( array( 'search' => '"volume 8"' ) )['total'], 'nor are they counted' );
+same( 0, answer( array( 'search' => '"volume 8"' ) )['total'], 'in no other volume either' );
 refresh_all();
 same( array( 'Religion and freedom' ), labels( array( 'search' => 'religion' ) ), 'the new list after a refresh' );
 
-// A file that changed under its list.
-$db->pdo->exec( "UPDATE wp_free_library_item_versions SET source_value = 'b.pdf' WHERE id = 11" );
-$stale = answer( array( 'search' => 'religion' ) );
-same( array( 12 ), array_column( $stale['entries'], 'version_id' ), 'a list that no longer fits its file gives way to the next' );
-$db->pdo->exec( "UPDATE wp_free_library_item_versions SET source_value = 'b.pdf' WHERE id = 12" );
-same( array(), hits( array( 'search' => 'religion' ) ), 'and with none that fits there is no hit' );
-same( array( 'done' => 2, 'left' => 0 ), ( new Free_Library_Contents_Index() )->refresh(), 'the index looks at both' );
-same( '0', (string) value( 'SELECT COUNT(*) FROM wp_free_library_version_toc_entries WHERE version_id IN (11, 12)' ), 'and drops their rows' );
-same( array( 'done' => 0, 'left' => 0 ), ( new Free_Library_Contents_Index() )->refresh(), 'once' );
-$db->pdo->exec( "UPDATE wp_free_library_item_versions SET source_value = 'a.pdf' WHERE id IN (11, 12)" );
-same( array( 'done' => 2, 'left' => 0 ), ( new Free_Library_Contents_Index() )->refresh(), 'a list that fits again is back' );
-same( array( 'Religion and freedom' ), labels( array( 'search' => 'religion' ) ), 'and found' );
+// A file that changed under its list, and what the other file of the item says then.
+$index    = new Free_Library_Contents_Index();
+$versions = static fn(): array => array_column( answer( array( 'search' => 'religion' ) )['entries'], 'version_id' );
+$set      = static fn( string $values, string $ids = '11' ) => $db->pdo->exec( "UPDATE wp_free_library_item_versions SET {$values} WHERE id IN ({$ids})" );
+same( array( 11 ), $versions(), 'the list of the PDF is shown' );
+$set( "source_value = 'b.pdf'" );
+same( array(), $versions(), 'a list that no longer fits its file is not shown' );
+same( array( 'done' => 2, 'left' => 0 ), $index->refresh(), 'its rows go and those of the EPUB come' );
+same( array( 12 ), $versions(), 'which is shown instead' );
+$set( "source_value = 'b.pdf'", '12' );
+same( array(), $versions(), 'with none that fits there is no hit' );
+same( array( 'done' => 1, 'left' => 0 ), $index->refresh(), 'the last rows go' );
+same( '0', (string) value( 'SELECT COUNT(*) FROM wp_free_library_version_toc_entries WHERE version_id IN (11, 12)' ), 'none are left' );
+same( array( 'done' => 0, 'left' => 0 ), $index->refresh(), 'and there is nothing more to do' );
+$set( "source_value = 'a.pdf'", '11, 12' );
+same( array( 'done' => 1, 'left' => 0 ), $index->refresh(), 'a list that fits again is back' );
+same( array( 11 ), $versions(), 'and shown' );
 
-// Withdrawn and replaced files.
-$db->pdo->exec( "UPDATE wp_free_library_item_versions SET source_metadata = '{\"reader_withdrawal_v1\":{}}' WHERE id = 11" );
-same( array( 12 ), array_column( answer( array( 'search' => 'religion' ) )['entries'], 'version_id' ), 'a withdrawn file is passed over' );
-$db->pdo->exec( "UPDATE wp_free_library_item_versions SET source_metadata = '{\"pdf_replacement\":{\"replaced_by\":12}}' WHERE id = 11" );
-same( array( 12 ), array_column( answer( array( 'search' => 'religion' ) )['entries'], 'version_id' ), 'so is a replaced one' );
-$db->pdo->exec( "UPDATE wp_free_library_item_versions SET source_metadata = NULL, readiness_status = 'superseded' WHERE id = 11" );
-same( array( 12 ), array_column( answer( array( 'search' => 'religion' ) )['entries'], 'version_id' ), 'and a superseded one' );
-$db->pdo->exec( "UPDATE wp_free_library_item_versions SET readiness_status = 'ready' WHERE id = 11" );
+// Withdrawn, replaced and superseded files.
+foreach ( array( "source_metadata = '{\"reader_withdrawal_v1\":{}}'" => 'withdrawn', "source_metadata = '{\"pdf_replacement\":{\"replaced_by\":12}}'" => 'replaced', "readiness_status = 'superseded'" => 'superseded' ) as $change => $what ) {
+	$set( $change );
+	same( array(), $versions(), "the list of a {$what} file is not shown" );
+	$index->refresh();
+	same( array( 12 ), $versions(), 'the next one is' );
+	$set( "source_metadata = NULL, readiness_status = 'ready'" );
+	$index->refresh();
+	same( array( 11 ), $versions(), 'until the file is back' );
+}
+
+// A person named only in the list that is not shown is found nowhere, so nobody links to them.
+put( 'authors', array( 'id' => 40, 'name' => 'Only Epub', 'slug' => 'only-epub' ) );
+republish( 12, array( entry( 'Religion and freedom', array( by( 'Only Epub', 40 ) ), 63 ) ) );
+$index->refresh();
+same( array( false, '0' ), array( $has( 40 ), (string) value( 'SELECT COUNT(*) FROM wp_free_library_version_toc_entries WHERE version_id = 12' ) ), 'neither on a page nor in the index' );
 
 // The item page takes the same list.
 same( array( 11, 12 ), array_map( static fn( $row ) => $row['id'], free_library_order_toc_versions( array( array( 'id' => 12, 'file_type' => 'application/epub+zip', 'is_primary' => 0, 'language_code' => 'en', 'readiness_status' => 'ready' ), array( 'id' => 11, 'file_type' => 'pdf', 'is_primary' => 1, 'language_code' => 'en', 'readiness_status' => 'ready' ) ), 'en' ) ), 'the primary file of the item\'s language first' );
@@ -580,6 +598,13 @@ check( ! is_wp_error( $published ), 'a failed index does not fail a publication'
 same( '1', (string) value( "SELECT COUNT(*) FROM wp_free_library_version_toc_entries WHERE version_id = 130 AND label = 'Fresh from publication'" ), 'and leaves the old rows whole' );
 refresh_all();
 same( array( 'Fresher still' ), labels( array( 'search' => 'fresher' ) ), 'until a later run' );
+// The EPUB beside it becomes the list that is shown once it is published for the item's own language.
+$db->pdo->exec( "UPDATE wp_free_library_item_versions SET language_code = 'fr' WHERE id = 130" );
+put( 'item_versions', array( 'id' => 131, 'item_id' => 30, 'file_type' => 'application/epub+zip', 'original_filename' => 'b.epub', 'is_primary' => 0 ) );
+$draft = $tocs->replace_draft( 131, 0, 'manual', array( entry( 'Fresh in the EPUB' ) ), array(), 1 );
+$tocs->publish( 131, is_wp_error( $draft ) ? '' : $draft['content_revision'], 1 );
+same( array( 'Fresh in the EPUB' ), labels( array( 'search' => 'fresh' ) ), 'a publication changes which list of the item is indexed' );
+same( '0', (string) value( 'SELECT COUNT(*) FROM wp_free_library_version_toc_entries WHERE version_id = 130' ), 'and the former one is dropped at once' );
 as_visitor();
 
 // Bad questions and failed reads.

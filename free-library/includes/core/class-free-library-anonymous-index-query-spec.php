@@ -432,12 +432,10 @@ final class Free_Library_Anonymous_Index_Query_Spec {
 	 * Every way a person is credited: on an item, or in a published entry of a
 	 * version which readers are offered.
 	 *
-	 * SQL cannot tell whether a contents list still fits its file. The index of
-	 * entries holds only lists that do, so a person whom only an outdated list
-	 * names is not sent to a page that is gone.
-	 *
-	 * A PDF and an EPUB of one item list the same papers, so entries are counted
-	 * as the fullest list of the item and never as the sum of its lists.
+	 * SQL cannot tell which contents list an item shows, nor whether a list still
+	 * fits its file. The index of entries holds that one list of each item, so
+	 * nobody is listed whose page has nothing to show, and the papers which a PDF
+	 * and an EPUB both list are counted once.
 	 *
 	 * @return string Derived table of author_id, item_id, is_item_credit and entry_count.
 	 */
@@ -454,19 +452,15 @@ final class Free_Library_Anonymous_Index_Query_Spec {
             SELECT ar.author_id, ar.item_id, 1 AS is_item_credit, 0 AS entry_count
             FROM {$credits} ar
             UNION ALL
-            SELECT listed.author_id, listed.item_id, 0 AS is_item_credit, MAX(listed.entry_count) AS entry_count
-            FROM (
-                SELECT ta.author_id, v_credit.item_id, COUNT(DISTINCT ta.toc_entry_id) AS entry_count
-                FROM {$entries} ta
-                INNER JOIN {$versions} v_credit ON v_credit.id = ta.version_id
-                INNER JOIN {$tocs} toc_credit ON toc_credit.version_id = ta.version_id
-                INNER JOIN {$index} toc_row ON toc_row.version_id = ta.version_id AND toc_row.toc_entry_id = ta.toc_entry_id AND toc_row.content_hash = toc_credit.published_content_hash
-                WHERE ta.entry_state = 'published'
-                AND v_credit.readiness_status = 'ready'
-                AND {$offered}
-                GROUP BY ta.author_id, v_credit.item_id, ta.version_id
-            ) listed
-            GROUP BY listed.author_id, listed.item_id
+            SELECT ta.author_id, v_credit.item_id, 0 AS is_item_credit, COUNT(DISTINCT ta.toc_entry_id) AS entry_count
+            FROM {$entries} ta
+            INNER JOIN {$versions} v_credit ON v_credit.id = ta.version_id
+            INNER JOIN {$tocs} toc_credit ON toc_credit.version_id = ta.version_id
+            INNER JOIN {$index} toc_row ON toc_row.version_id = ta.version_id AND toc_row.toc_entry_id = ta.toc_entry_id AND toc_row.content_hash = toc_credit.published_content_hash
+            WHERE ta.entry_state = 'published'
+            AND v_credit.readiness_status = 'ready'
+            AND {$offered}
+            GROUP BY ta.author_id, v_credit.item_id
         )";
 	}
 

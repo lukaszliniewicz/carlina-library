@@ -760,6 +760,24 @@ function free_library_order_toc_versions( array $versions, string $item_language
 }
 
 /**
+ * The first of an item's contents lists that was made from the file its version has now.
+ *
+ * @param list<array<string,mixed>> $versions      Version rows as for free_library_order_toc_versions(), with
+ *                                                 the columns of the source and published_source_fingerprint.
+ * @param string                    $item_language Language of the item.
+ * @return array<string,mixed>|null
+ */
+function free_library_first_fitting_toc_version( array $versions, string $item_language ): ?array {
+	$tocs = new Free_Library_Version_TOC_Service();
+	foreach ( free_library_order_toc_versions( $versions, $item_language ) as $version ) {
+		if ( hash_equals( (string) $version['published_source_fingerprint'], $tocs->source_fingerprint( $version ) ) ) {
+			return $version;
+		}
+	}
+	return null;
+}
+
+/**
  * Return the first published TOC that belongs to an anonymously indexable
  * item version. The browser may offer other version choices after mounting;
  * this projection exists so the canonical issue contents are also present in

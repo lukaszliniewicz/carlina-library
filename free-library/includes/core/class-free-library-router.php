@@ -690,7 +690,7 @@ class Free_Library_Router {
 						$author_lms_courses     = free_library_get_author_lms_courses( (int) $author['id'] );
 						$author_has_public_work = is_array( $author_lms_courses ) && ! empty( $author_lms_courses );
 					}
-					if ( ! $author_has_public_work ) {
+					if ( ! $author_has_public_work && ! free_library_is_editor_or_admin() ) {
 						$author_has_entries = Free_Library_Author_Page_Rule::has_contents_entries( (int) $author['id'] );
 						if ( is_wp_error( $author_has_entries ) ) {
 							$query->set_404();

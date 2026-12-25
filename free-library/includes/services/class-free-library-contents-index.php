@@ -10,10 +10,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * One row for each published entry of a list that fits its file, to search by.
- * The rows are a copy, never evidence: a row counts only while it carries the
- * hash of the list published now, so a list may change without anything telling
- * the index.
+ * One row for each entry of the contents list that the page of an item shows, to
+ * search by. The rows are a copy, never evidence: a row counts only while it
+ * carries the hash of the list published now, so a list may change without
+ * anything telling the index.
  */
 final class Free_Library_Contents_Index {
 	const HOOK = 'free_library_contents_index';
@@ -60,41 +60,31 @@ final class Free_Library_Contents_Index {
 
 	/**
 	 * Write the rows of lists that have none for what is published now, and drop
-	 * those of lists that are no longer published or no longer fit their file.
+	 * those of lists that are not, or no longer, the one their item shows.
 	 *
 	 * @param int $limit      Most lists to handle.
-	 * @param int $version_id Only this version, or 0 for all.
+	 * @param int $version_id Only the item of this version, or 0 for all.
 	 * @return array{done:int,left:int}|WP_Error
 	 */
 	public function refresh( int $limit = self::BATCH, int $version_id = 0 ): array|WP_Error {
 		try {
-			$due = $this->due( $version_id );
-			if ( is_wp_error( $due ) ) {
-				return $due;
-			}
 			$stored     = get_option( self::UNREADABLE, array() );
 			$unreadable = is_array( $stored ) ? $stored : array();
-			$waiting    = array();
-			$still      = array();
-			foreach ( $due as $id => $hash ) {
-				if ( '' !== $hash && ( $unreadable[ $id ] ?? null ) === $hash ) {
-					$still[ $id ] = $hash;
-					continue;
-				}
-				$waiting[] = $id;
+			$state      = $this->state( $version_id, $unreadable );
+			if ( is_wp_error( $state ) ) {
+				return $state;
 			}
 			// A full look forgets the lists that are gone or were published again.
-			$unreadable = $version_id > 0 ? $unreadable : $still;
+			$unreadable = $version_id > 0 ? $unreadable : $state['unreadable'];
 
 			$done   = 0;
 			$failed = 0;
-			foreach ( array_slice( $waiting, 0, max( 0, $limit ) ) as $id ) {
-				$unread = $this->reindex( $id );
+			foreach ( array_slice( $state['due'], 0, max( 0, $limit ), true ) as $id => $listed ) {
+				$unread = $this->reindex( $id, $listed );
 				if ( is_wp_error( $unread ) ) {
 					++$failed;
 					continue;
 				}
-				unset( $unreadable[ $id ] );
 				if ( null !== $unread ) {
 					$unreadable[ $id ] = $unread;
 				}
@@ -105,7 +95,7 @@ final class Free_Library_Contents_Index {
 			}
 			return 0 === $done && $failed > 0 ? $this->unavailable() : array(
 				'done' => $done,
-				'left' => count( $waiting ) - $done,
+				'left' => count( $state['due'] ) - $done,
 			);
 		} catch ( Throwable $error ) {
 			return $this->unavailable();
@@ -113,70 +103,77 @@ final class Free_Library_Contents_Index {
 	}
 
 	/**
-	 * Versions whose rows do not answer to their published list.
+	 * Which versions have rows to write or to drop.
 	 *
-	 * @param int $version_id Only this version, or 0 for all.
-	 * @return array<int,string>|WP_Error Version ID => hash of the list to write, or '' where rows are to go.
+	 * @param int                   $version_id Only the item of this version, or 0 for all.
+	 * @param array<array-key,mixed> $unreadable Lists that did not verify, as version ID => hash.
+	 * @return array{due:array<int,bool>,unreadable:array<int,string>}|WP_Error Version ID => whether its list is to be written, and which of the unreadable lists are still there.
 	 */
-	private function due( int $version_id ): array|WP_Error {
+	private function state( int $version_id, array $unreadable ): array|WP_Error {
 		global $wpdb;
-		$tocs      = $this->table( 'version_tocs' );
-		$versions  = $this->table( 'item_versions' );
-		$entries   = $this->table( 'version_toc_entries' );
-		$published = "t.published_json IS NOT NULL AND TRIM(t.published_json) NOT IN ('', '[]')";
-		$lists     = "SELECT v.id, v.source_type, v.source_value, v.source_hash, v.is_encrypted, v.file_type, v.original_filename,
-				t.published_source_fingerprint, t.published_content_hash,
-				EXISTS (SELECT 1 FROM %i e WHERE e.version_id = t.version_id) AS has_rows,
-				EXISTS (SELECT 1 FROM %i e WHERE e.version_id = t.version_id AND e.content_hash = t.published_content_hash) AS is_current
-			FROM %i t INNER JOIN %i v ON v.id = t.version_id WHERE {$published}" . ( $version_id > 0 ? ' AND t.version_id = %d' : '' ) . ' ORDER BY v.id';
-		$gone      = "SELECT DISTINCT e.version_id FROM %i e
-			WHERE NOT EXISTS (SELECT 1 FROM %i t INNER JOIN %i v ON v.id = t.version_id WHERE t.version_id = e.version_id AND {$published})" . ( $version_id > 0 ? ' AND e.version_id = %d' : '' );
-		$one       = $version_id > 0 ? array( $version_id ) : array();
-
+		$versions = $this->table( 'item_versions' );
+		$one      = $version_id > 0 ? array( $versions, $version_id ) : array();
+		$sql      = 'SELECT v.id, v.item_id, v.source_type, v.source_value, v.source_hash, v.is_encrypted, v.file_type, v.original_filename,
+				v.language_code, v.is_primary, v.readiness_status, ' . free_library_toc_superseded_sql( 'v' ) . " AS superseded_by,
+				i.language_code AS item_language, t.published_source_fingerprint, t.published_content_hash
+			FROM %i t INNER JOIN %i v ON v.id = t.version_id INNER JOIN %i i ON i.id = v.item_id
+			WHERE t.published_json IS NOT NULL AND TRIM(t.published_json) NOT IN ('', '[]')
+				AND v.readiness_status = 'ready' AND " . Free_Library_Version_Withdrawal::sql_offered_predicate( 'v' )
+			. ( $one ? ' AND v.item_id = (SELECT item_id FROM %i WHERE id = %d)' : '' );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Fixed clauses and typed placeholders over the plugin's own tables.
-		$rows = $wpdb->get_results( $wpdb->prepare( $lists, $entries, $entries, $tocs, $versions, ...$one ) );
+		$lists = $wpdb->get_results( $wpdb->prepare( $sql, $this->table( 'version_tocs' ), $versions, $this->table( 'items' ), ...$one ), ARRAY_A );
+		if ( ! is_array( $lists ) || '' !== (string) $wpdb->last_error ) {
+			return $this->unavailable();
+		}
+		// All rows of a version are written at once, so they carry one hash.
+		$sql = 'SELECT e.version_id, MIN(e.content_hash) AS content_hash FROM %i e'
+			. ( $one ? ' WHERE e.version_id IN (SELECT id FROM %i WHERE item_id = (SELECT item_id FROM %i WHERE id = %d))' : '' ) . ' GROUP BY e.version_id';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- As above.
+		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $this->table( 'version_toc_entries' ), ...( $one ? array( $versions, ...$one ) : array() ) ) );
 		if ( ! is_array( $rows ) || '' !== (string) $wpdb->last_error ) {
 			return $this->unavailable();
+		}
+
+		$by_item = array();
+		$still   = array();
+		foreach ( $lists as $list ) {
+			if ( ( $unreadable[ (int) $list['id'] ] ?? null ) === $list['published_content_hash'] ) {
+				$still[ (int) $list['id'] ] = (string) $list['published_content_hash'];
+				continue;
+			}
+			$by_item[ (int) $list['item_id'] ][] = $list;
+		}
+		$shown = array();
+		foreach ( $by_item as $versions_of_item ) {
+			$list = free_library_first_fitting_toc_version( $versions_of_item, (string) $versions_of_item[0]['item_language'] );
+			if ( null !== $list ) {
+				$shown[ (int) $list['id'] ] = (string) $list['published_content_hash'];
+			}
 		}
 		$due = array();
 		foreach ( $rows as $row ) {
-			$fits = $this->fits( $row, (string) $row->published_source_fingerprint );
-			if ( $fits && ! (int) $row->is_current ) {
-				$due[ (int) $row->id ] = (string) $row->published_content_hash;
-			} elseif ( ! $fits && (int) $row->has_rows ) {
-				$due[ (int) $row->id ] = '';
+			$id = (int) $row->version_id;
+			if ( ! isset( $shown[ $id ] ) ) {
+				$due[ $id ] = false;
+			} elseif ( $shown[ $id ] === $row->content_hash ) {
+				unset( $shown[ $id ] );
 			}
 		}
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- As above.
-		$rows = $wpdb->get_results( $wpdb->prepare( $gone, $entries, $tocs, $versions, ...$one ) );
-		if ( ! is_array( $rows ) || '' !== (string) $wpdb->last_error ) {
-			return $this->unavailable();
-		}
-		foreach ( $rows as $row ) {
-			$due[ (int) $row->version_id ] = '';
-		}
-		return $due;
-	}
-
-	/**
-	 * Whether a list was made from the file its version has now.
-	 *
-	 * @param object $version     Version row.
-	 * @param string $fingerprint Fingerprint the list was published with.
-	 */
-	private function fits( object $version, string $fingerprint ): bool {
-		return hash_equals( $fingerprint, ( new Free_Library_Version_TOC_Service() )->source_fingerprint( $version ) );
+		return array(
+			'due'        => $due + array_fill_keys( array_keys( $shown ), true ),
+			'unreadable' => $still,
+		);
 	}
 
 	/**
 	 * Replace the rows of one version in a transaction of its own. The lock on
 	 * the list keeps a publication from passing between the read and the write.
 	 *
-	 * @param int $version_id Version.
+	 * @param int  $version_id Version.
+	 * @param bool $listed     Whether its list is to be written; if not, its rows are only dropped.
 	 * @return string|WP_Error|null The hash of a list that does not verify, null otherwise.
 	 */
-	private function reindex( int $version_id ): string|WP_Error|null {
+	private function reindex( int $version_id, bool $listed ): string|WP_Error|null {
 		global $wpdb;
 		// Committing inside somebody else's transaction would end it for them.
 		if ( false !== Free_Library_Transaction_State::is_active( $wpdb ) || false === $wpdb->query( 'START TRANSACTION' ) ) {
@@ -185,18 +182,13 @@ final class Free_Library_Contents_Index {
 		$committed = false;
 		try {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The plugin's own table.
-			$row = $wpdb->get_row( $wpdb->prepare( 'SELECT published_json, published_content_hash, published_source_fingerprint FROM %i WHERE version_id = %d FOR UPDATE', $this->table( 'version_tocs' ), $version_id ) );
-			if ( '' !== (string) $wpdb->last_error ) {
-				return $this->unavailable();
-			}
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The plugin's own table.
-			$version = $wpdb->get_row( $wpdb->prepare( 'SELECT id, source_type, source_value, source_hash, is_encrypted, file_type, original_filename FROM %i WHERE id = %d', $this->table( 'item_versions' ), $version_id ) );
+			$row = $wpdb->get_row( $wpdb->prepare( 'SELECT published_json, published_content_hash FROM %i WHERE version_id = %d FOR UPDATE', $this->table( 'version_tocs' ), $version_id ) );
 			if ( '' !== (string) $wpdb->last_error ) {
 				return $this->unavailable();
 			}
 			$json    = trim( (string) ( $row->published_json ?? '' ) );
 			$hash    = (string) ( $row->published_content_hash ?? '' );
-			$entries = '' === $json || '[]' === $json || ! is_object( $version ) || ! $this->fits( $version, (string) $row->published_source_fingerprint )
+			$entries = '' === $json || '[]' === $json || ! $listed
 				? array()
 				: ( new Free_Library_Version_TOC_Service() )->verify_stored_entries( (string) $row->published_json, $hash );
 

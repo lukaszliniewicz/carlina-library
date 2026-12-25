@@ -174,7 +174,8 @@ final class Free_Library_Contents_Search {
 			return $found;
 		}
 
-		// Every list of these items counts in the choice, also one without a match.
+		// The index holds one list of an item. Just after a change it may be the
+		// former one or a second one, so the choice is made again here.
 		$ids = implode( ',', array_fill( 0, count( $found['items'] ), '%d' ) );
 		$sql = 'SELECT v.id, v.item_id, v.source_type, v.source_value, v.source_hash, v.is_encrypted, v.file_type, v.original_filename,
 				v.language_code, v.is_primary, v.readiness_status, t.published_source_fingerprint, ' . free_library_toc_superseded_sql( 'v' ) . " AS superseded_by
@@ -190,13 +191,10 @@ final class Free_Library_Contents_Search {
 		foreach ( $rows as $row ) {
 			$by_item[ (int) $row['item_id'] ][] = $row;
 		}
-		$tocs = new Free_Library_Version_TOC_Service();
 		foreach ( $by_item as $item_id => $versions ) {
-			foreach ( free_library_order_toc_versions( $versions, (string) $found['items'][ $item_id ]->language_code ) as $version ) {
-				if ( hash_equals( (string) $version['published_source_fingerprint'], $tocs->source_fingerprint( $version ) ) ) {
-					$found['versions'][] = (int) $version['id'];
-					break;
-				}
+			$shown = free_library_first_fitting_toc_version( $versions, (string) $found['items'][ $item_id ]->language_code );
+			if ( null !== $shown ) {
+				$found['versions'][] = (int) $shown['id'];
 			}
 		}
 		return $found;
@@ -300,7 +298,8 @@ final class Free_Library_Contents_Search {
 	 */
 	private function order( array $question ): array {
 		global $wpdb;
-		$date   = "COALESCE(NULLIF(NULLIF(CAST(i.date_start AS CHAR), ''), '0000-00-00 00:00:00'), NULLIF(i.date_display, ''))";
+		// A printed date is read only where it begins with a year: "Spring 1990" has no place in the order.
+		$date   = "COALESCE(NULLIF(NULLIF(CAST(i.date_start AS CHAR), ''), '0000-00-00 00:00:00'), CASE WHEN i.date_display REGEXP '^[0-9]{4}' THEN i.date_display END)";
 		$undate = "CASE WHEN {$date} IS NULL THEN 1 ELSE 0 END";
 		if ( ! $question['words'] ) {
 			return array(

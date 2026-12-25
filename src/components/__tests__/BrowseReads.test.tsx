@@ -479,6 +479,37 @@ it.each([
     },
 );
 
+it.each([false, true])(
+    'drops the papers of the last search when the next one fails, with one message (results fail: %s)',
+    async (resultsFail) => {
+        answerSearch([entryFixture(1)], [{ id: 8, title: 'Current title' }]);
+        await mount(undefined, '/?q=paper');
+        expect(host.textContent).toContain('1 paper or chapter');
+        const answered = pages.getMockImplementation();
+        pages.mockImplementation(async (options) => {
+            if (
+                options.path.startsWith('tocs/entries?') ||
+                (resultsFail && options.path.startsWith('items?'))
+            )
+                throw new Error('unavailable');
+            return answered?.(options) as ReturnType<typeof libraryReadResponse>;
+        });
+        const input = host.querySelector<HTMLInputElement>('input[type="search"]');
+        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+        act(() => {
+            setter?.call(input, 'peace');
+            input?.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        await act(async () => jest.advanceTimersByTime(350));
+        expect(contentsCalls()).toHaveLength(2);
+        expect(host.textContent).not.toContain('1 paper or chapter');
+        expect(host.textContent).not.toContain('Paper 1');
+        expect(host.textContent?.includes('Tables of contents could not be searched.')).toBe(
+            !resultsFail,
+        );
+    },
+);
+
 it.each(['/?type=book', '/?q=paper&search_in=description'])(
     'leaves the contents lists alone for %s',
     async (route) => {

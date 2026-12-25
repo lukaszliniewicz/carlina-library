@@ -170,7 +170,7 @@ function free_library_current_user_has_member_access() {
     $GLOBALS['router_boundary_expect_policy_principal'] = true;
     return (bool) $GLOBALS['router_boundary_access_allowed'];
 }
-function free_library_is_editor_or_admin() { return false; }
+function free_library_is_editor_or_admin() { return ! empty( $GLOBALS['router_boundary_editor'] ); }
 function get_option( $name, $default = false ) {
     if ( 'free_library_catalogue_visibility' === $name || 'free_library_access_visibility' === $name ) {
         return 'members_only';
@@ -434,6 +434,10 @@ router_boundary_assert( ! $query->is_404 && 'author' === ( $GLOBALS['router_boun
 $GLOBALS['contents_search_answer'] = new WP_Error();
 $query = router_boundary_run_route( array( 'free_library_author_slug' => 'unread' ), 'author', array( 'id' => 9, 'slug' => 'unread' ) );
 router_boundary_assert( $query->is_404 && null === $GLOBALS['router_boundary_current_entity'], 'author-contents-read-failure-is-a-fail-closed-404' );
+$GLOBALS['router_boundary_editor'] = true;
+$query = router_boundary_run_route( array( 'free_library_author_slug' => 'unread' ), 'author', array( 'id' => 9, 'slug' => 'unread' ) );
+router_boundary_assert( ! $query->is_404, 'an-editor-opens-an-author-whatever-the-contents-search-says' );
+$GLOBALS['router_boundary_editor'] = false;
 $GLOBALS['contents_search_answer'] = false;
 $GLOBALS['router_boundary_author_items'] = array( array( 'id' => 9 ) );
 $query = router_boundary_run_route( array( 'free_library_author_slug' => 'missing' ), 'author', null );

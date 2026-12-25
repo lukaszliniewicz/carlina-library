@@ -130,7 +130,7 @@ $version = static function ( int $id, int $item_id, array $fields = array() ) us
 $person = static function ( int $id, string $slug, array $fields = array() ) use ( $insert ): void {
 	$insert( 'authors', array_merge( array( 'id' => $id, 'name' => $slug, 'slug' => $slug, 'author_type' => 'custom', 'override_bio' => 0, 'network_user_id' => 0, 'bio' => '' ), $fields ) );
 };
-// The index has a row for each entry of a list that fits its file.
+// The index has a row for each entry of the list its item shows.
 $entry = static function ( int $author_id, int $version_id, string $entry_id = 'toc_a', string $state = 'published', string $indexed = '' ) use ( $db, $insert ): void {
 	$insert( 'version_toc_authors', array( 'author_id' => $author_id, 'version_id' => $version_id, 'toc_entry_id' => $entry_id, 'entry_state' => $state ) );
 	if ( 'none' !== $indexed ) {
@@ -157,7 +157,7 @@ $version( 20, 9, array( 'readiness_status' => 'superseded' ) );
 
 $person( 1, 'one-entry' );
 $entry( 1, 1 );
-$entry( 1, 2, 'epub-toc-a' ); // The same paper in the other file.
+$entry( 1, 2, 'epub-toc-a', 'published', 'none' ); // The same paper in the other file.
 foreach ( array( 2 => 12, 3 => 13, 4 => 14, 5 => 15, 6 => 16, 7 => 18, 8 => 19 ) as $author_id => $version_id ) {
 	$person( $author_id, 'hidden-' . $author_id, array( 'bio' => 'A biography' ) );
 	$entry( $author_id, $version_id );
@@ -178,7 +178,7 @@ $person( 13, 'hidden-profile', array( 'author_type' => 'network', 'network_user_
 $entry( 13, 1 );
 $person( 14, 'draft-list-only', array( 'bio' => 'A biography' ) );
 $entry( 14, 1, 'toc_a', 'draft' );
-$person( 15, 'outdated-list-only', array( 'bio' => 'A biography' ) );
+$person( 15, 'unshown-list-only', array( 'bio' => 'A biography' ) );
 $entry( 15, 1, 'toc_c', 'published', 'none' );
 $person( 16, 'former-list-only', array( 'bio' => 'A biography' ) );
 $entry( 16, 1, 'toc_d', 'published', 'an earlier list' );

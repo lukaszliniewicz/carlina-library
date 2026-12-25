@@ -335,11 +335,13 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
     );
     const isLoading = pageRead.status === 'loading';
     // The same question, asked of the published contents lists.
-    const contentsRead = useContentsEntries(
-        facetQuery,
-        20,
-        activeKeyword.trim() !== '' && filters.searchIn !== 'description' && !isRecommendationView,
-    );
+    const contentsRead = useContentsEntries(facetQuery, 20, {
+        enabled:
+            activeKeyword.trim() !== '' &&
+            filters.searchIn !== 'description' &&
+            !isRecommendationView,
+        keepLast: true,
+    });
     const contentsHeadingId = useId();
     const contentsHeading = useRef<HTMLHeadingElement>(null);
     useInitialViewReady(!isLoading);
@@ -884,12 +886,15 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                         </nav>
                     )}
 
-                    <ContentsSearchResults
-                        read={contentsRead}
-                        terms={contentsTerms}
-                        headingId={contentsHeadingId}
-                        headingRef={contentsHeading}
-                    />
+                    {/* When both reads fail, the message about the results is enough. */}
+                    {!(searchError && contentsRead.status === 'error') && (
+                        <ContentsSearchResults
+                            read={contentsRead}
+                            terms={contentsTerms}
+                            headingId={contentsHeadingId}
+                            headingRef={contentsHeading}
+                        />
+                    )}
                 </div>
             </div>
             {!isDesktop && (

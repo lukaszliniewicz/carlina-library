@@ -84,6 +84,7 @@ jest.mock('../modals/EditAuthorModal', () => ({
 const fetchMock = jest.fn<(options: LibraryReadOptions) => Promise<unknown>>();
 let mockTotal = 1;
 let mockContents: unknown[] = [];
+let mockContentsReply: Promise<unknown> | null = null;
 interface PreparedProfile {
     author: { id: number | string };
     items: unknown;
@@ -91,7 +92,8 @@ interface PreparedProfile {
 let mockInitialReads: PreparedProfile | null = null;
 function mockTransport(options: LibraryReadOptions): Promise<unknown> {
     // Papers and chapters have tests of their own.
-    if (options.path.startsWith('tocs/entries?')) return Promise.resolve(pageFixture(mockContents));
+    if (options.path.startsWith('tocs/entries?'))
+        return mockContentsReply ?? Promise.resolve(pageFixture(mockContents));
     if (mockInitialReads) {
         if (options.path === `authors/${encodeURIComponent(mockSlug)}`)
             return Promise.resolve(mockInitialReads.author);
@@ -582,6 +584,25 @@ describe('a person whom only tables of contents name', () => {
         expect(text()).toContain('Paper 1');
         expect(text()).not.toContain('0 resources');
         expect(text()).not.toContain('No resources found');
+    });
+
+    it('never shows the papers of one person on the page of the next', async () => {
+        mockContents = [entryFixture(1)];
+        await renderLoaded();
+        expect(text()).toContain('Paper 1');
+        const reply = pending();
+        mockContentsReply = reply.promise;
+        try {
+            mockSlug = 'beta';
+            await renderLoaded(profile('beta', 8));
+            expect(text()).toContain('beta author');
+            expect(text()).not.toContain('Paper 1');
+            await act(async () => reply.reject(new Error('unavailable')));
+        } finally {
+            mockContentsReply = null;
+        }
+        expect(text()).not.toContain('Paper 1');
+        expect(text()).toContain('Papers and chapters could not be loaded.');
     });
 
     it('says that nothing is there once both answers are empty', async () => {

@@ -12,11 +12,19 @@ interface Further {
     status: 'idle' | 'loading' | 'error';
 }
 
-/** Entries of published contents lists: the first page follows the question, further ones are added on request. */
-export function useContentsEntries(question: string, perPage: number, enabled = true) {
+/**
+ * Entries of published contents lists: the first page follows the question, further ones are added on request.
+ * While another question is read, the rows of the last one stay only if `keepLast` says so, and never when it fails.
+ */
+export function useContentsEntries(
+    question: string,
+    perPage: number,
+    { enabled = true, keepLast = false } = {},
+) {
     const query = `${question}&per_page=${perPage}`;
     const first = useCatalogueRead('tocs/entries', query, readContentsEntries, enabled);
-    const { model } = first;
+    const holds = first.modelQuery === query || (keepLast && first.status === 'loading');
+    const model = holds ? first.model : null;
     const [added, setAdded] = useState<Further | null>(null);
     const request = useRef<AbortController | null>(null);
     useEffect(

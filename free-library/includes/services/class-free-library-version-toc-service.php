@@ -627,7 +627,7 @@ final class Free_Library_Version_TOC_Service {
 		);
 		// The list is published whether or not the index follows: a daily run mends it.
 		if ( ! is_wp_error( $result ) && class_exists( 'Free_Library_Contents_Index' ) ) {
-			( new Free_Library_Contents_Index() )->refresh( 1, (int) $version_id );
+			( new Free_Library_Contents_Index() )->refresh( Free_Library_Contents_Index::BATCH, (int) $version_id );
 		}
 		return $result;
 	}

@@ -63,7 +63,9 @@ const AuthorProfile = () => {
         invalidateSession,
     } = useAuthorProfileRead(profileScope, profileOwner);
     useInitialViewReady(status !== 'loading');
-    const contributions = useContentsEntries(`author_id=${author?.id ?? 0}`, 50, author !== null);
+    const contributions = useContentsEntries(`author_id=${author?.id ?? 0}`, 50, {
+        enabled: author !== null,
+    });
     const [editIntent, setEditIntent] = useState<{ scope: ProfileScope; authorId: number } | null>(
         null,
     );
