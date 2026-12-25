@@ -12,6 +12,8 @@ php_tests=(
   tests/encryption-helper-regression.php
   tests/date-helper-compatibility.test.php
   tests/product-name.test.php
+  tests/issue-number.test.php
+  tests/same-person.test.php
   tests/reader-format-helper.test.php
   tests/library-display-assets-test.php
   tests/lms-document-upload-lifecycle.test.php

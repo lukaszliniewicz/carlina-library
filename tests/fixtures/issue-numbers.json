@@ -1,0 +1,92 @@
+{
+    "designations": [
+        { "input": "3", "sequence": "3", "year": null },
+        { "input": "No. 3", "sequence": "3", "year": null },
+        { "input": "Nr 3", "sequence": "3", "year": null },
+        { "input": "III", "sequence": "3", "year": null },
+        { "input": "[No. III]", "sequence": "3", "year": null },
+        { "input": "Issue 12", "sequence": "12", "year": null },
+        { "input": "#12", "sequence": "12", "year": null },
+        { "input": "Heft 4", "sequence": "4", "year": null },
+        { "input": "Vol. XIV", "sequence": "14", "year": null },
+        { "input": "3a", "sequence": "3a", "year": null },
+        { "input": "2\u20133", "sequence": "2/3", "year": null },
+        { "input": "2 & 3", "sequence": "2/3", "year": null },
+        { "input": "2 and 3", "sequence": null, "year": null },
+        { "input": "3/2019", "sequence": "3", "year": 2019 },
+        { "input": "2019-3", "sequence": "3", "year": 2019 },
+        { "input": "No. 3 (2019)", "sequence": "3", "year": 2019 },
+        { "input": "3/2019 (2020)", "sequence": null, "year": null },
+        { "input": "2019", "sequence": "2019", "year": null },
+        { "input": "vol. 5 no. 2", "sequence": null, "year": null },
+        { "input": "Spring 2019", "sequence": null, "year": 2019 },
+        { "input": "\u0663", "sequence": "3", "year": null },
+        { "input": "IIII", "sequence": null, "year": null },
+        { "input": "Supplement", "sequence": null, "year": null },
+        { "input": "", "sequence": null, "year": null }
+    ],
+    "years": [
+        { "input": "2019", "year": 2019 },
+        { "input": "March 2019", "year": 2019 },
+        { "input": "2019-03-31", "year": 2019 },
+        { "input": "31/03/2019", "year": 2019 },
+        { "input": "31/02/2019", "year": null },
+        { "input": "1983\u20131986", "year": 1983 },
+        { "input": "1983-86", "year": 1983 },
+        { "input": "Winter 2018/2019", "year": 2018 },
+        { "input": "2018 and 2020", "year": null },
+        { "input": "Spring", "year": null }
+    ],
+    "same": [
+        [
+            { "volume": "", "number": "3", "date": "2019" },
+            { "volume": "", "number": "No. 3", "date": "March 2019" },
+            { "volume": "", "number": "Nr 3", "date": "2019-03-01" },
+            { "volume": "", "number": "III", "date": "Spring 2019" },
+            { "volume": "", "number": "03", "date": "2019" },
+            { "volume": "", "number": "3/2019", "date": "" }
+        ],
+        [
+            { "volume": "5", "number": "2", "date": "" },
+            { "volume": "Vol. V", "number": "No. 2", "date": "" }
+        ],
+        [
+            { "volume": "", "number": "2/3", "date": "" },
+            { "volume": "", "number": "Nos. 2\u20133", "date": "" }
+        ],
+        [
+            { "volume": "", "number": "Supplement", "date": "2001" },
+            { "volume": "", "number": "supplement ", "date": "2001" }
+        ]
+    ],
+    "different": [
+        [
+            { "volume": "", "number": "1", "date": "2019" },
+            { "volume": "", "number": "1", "date": "2020" }
+        ],
+        [
+            { "volume": "1", "number": "3", "date": "" },
+            { "volume": "2", "number": "3", "date": "" }
+        ],
+        [
+            { "volume": "3", "number": "", "date": "" },
+            { "volume": "", "number": "3", "date": "" }
+        ],
+        [
+            { "volume": "", "number": "3", "date": "2019" },
+            { "volume": "", "number": "3", "date": "" }
+        ],
+        [
+            { "volume": "", "number": "3", "date": "" },
+            { "volume": "", "number": "3a", "date": "" }
+        ],
+        [
+            { "volume": "5", "number": "2", "date": "" },
+            { "volume": "", "number": "vol. 5 no. 2", "date": "" }
+        ]
+    ],
+    "empty": [
+        { "volume": "", "number": "", "date": "2019" },
+        { "volume": "  ", "number": "", "date": "" }
+    ]
+}
