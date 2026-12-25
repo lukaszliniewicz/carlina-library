@@ -3364,6 +3364,7 @@ msgid "The name cannot be used. Give a shorter, plain one."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1027
+#: free-library/includes/services/class-free-library-media-service.php:2637
 msgid "No file arrived. Choose it again; if that does not help, it may be larger than this server accepts."
 msgstr ""
 
@@ -5032,7 +5033,7 @@ msgstr ""
 
 #: free-library/includes/services/class-free-library-item-write-service.php:2953
 #: free-library/includes/services/class-free-library-media-service.php:205
-#: free-library/includes/services/class-free-library-media-service.php:3237
+#: free-library/includes/services/class-free-library-media-service.php:3242
 msgid "The media version could not be saved."
 msgstr ""
 
@@ -5046,7 +5047,7 @@ msgid "Public cache invalidation could not be completed."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-item-write-service.php:3193
-#: free-library/includes/services/class-free-library-media-service.php:3197
+#: free-library/includes/services/class-free-library-media-service.php:3202
 msgid "The item type could not be resolved."
 msgstr ""
 
@@ -5747,216 +5748,216 @@ msgstr ""
 msgid "The Drive document size does not match its staged declaration."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2660
+#: free-library/includes/services/class-free-library-media-service.php:2665
 msgid "This file requires server-side processing and exceeds the configured processing limit."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2709
+#: free-library/includes/services/class-free-library-media-service.php:2714
 msgid "Could not create temporary file."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2718
+#: free-library/includes/services/class-free-library-media-service.php:2723
 msgid "The downloaded document size exceeds its staged declaration."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2720
+#: free-library/includes/services/class-free-library-media-service.php:2725
 msgid "Failed to download file from Google Drive: "
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2731
+#: free-library/includes/services/class-free-library-media-service.php:2736
 msgid "The downloaded document size does not match its staged declaration."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2735
+#: free-library/includes/services/class-free-library-media-service.php:2740
 msgid "The downloaded document checksum could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2740
+#: free-library/includes/services/class-free-library-media-service.php:2745
 msgid "The downloaded document does not match its staged checksum."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2798
+#: free-library/includes/services/class-free-library-media-service.php:2803
 msgid "The plaintext file could not be read for encryption."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2803
+#: free-library/includes/services/class-free-library-media-service.php:2808
 msgid "The encrypted file could not be written completely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2816
+#: free-library/includes/services/class-free-library-media-service.php:2821
 msgid "The private file could not be encrypted."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2817
+#: free-library/includes/services/class-free-library-media-service.php:2822
 msgid "The file could not be encrypted."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2841
+#: free-library/includes/services/class-free-library-media-service.php:2846
 msgid "The processed document checksum could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2846
-#: free-library/includes/services/class-free-library-media-service.php:2866
+#: free-library/includes/services/class-free-library-media-service.php:2851
+#: free-library/includes/services/class-free-library-media-service.php:2871
 msgid "The private resource archive could not be resolved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2895
+#: free-library/includes/services/class-free-library-media-service.php:2900
 msgid "Google Drive re-upload failed"
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2918
+#: free-library/includes/services/class-free-library-media-service.php:2923
 msgid "The processed Google Drive object could not be journalled safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2933
+#: free-library/includes/services/class-free-library-media-service.php:2938
 msgid "The original Google Drive object could not be journalled safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3403
+#: free-library/includes/services/class-free-library-media-service.php:3408
 msgid "The LMS reference check failed, so subtitle replacement was stopped."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3462
+#: free-library/includes/services/class-free-library-media-service.php:3467
 msgid "This subtitle track contains LMS-managed or referenced versions and cannot be replaced here."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3498
+#: free-library/includes/services/class-free-library-media-service.php:3503
 msgid "The subtitle source could not be read."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3499
-#: free-library/includes/services/class-free-library-media-service.php:3623
+#: free-library/includes/services/class-free-library-media-service.php:3504
+#: free-library/includes/services/class-free-library-media-service.php:3628
 msgid "Subtitle bytes must be non-empty and no larger than 2 MiB."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3500
-#: free-library/includes/services/class-free-library-media-service.php:3746
-#: free-library/includes/services/class-free-library-media-service.php:3752
-#: free-library/includes/services/class-free-library-media-service.php:3778
-#: free-library/includes/services/class-free-library-media-service.php:3782
-#: free-library/includes/services/class-free-library-media-service.php:3790
+#: free-library/includes/services/class-free-library-media-service.php:3505
+#: free-library/includes/services/class-free-library-media-service.php:3751
+#: free-library/includes/services/class-free-library-media-service.php:3757
+#: free-library/includes/services/class-free-library-media-service.php:3783
+#: free-library/includes/services/class-free-library-media-service.php:3787
 #: free-library/includes/services/class-free-library-media-service.php:3795
 #: free-library/includes/services/class-free-library-media-service.php:3800
-#: free-library/includes/services/class-free-library-media-service.php:4219
+#: free-library/includes/services/class-free-library-media-service.php:3805
+#: free-library/includes/services/class-free-library-media-service.php:4224
 msgid "Only valid SRT or WebVTT subtitles are accepted."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3614
+#: free-library/includes/services/class-free-library-media-service.php:3619
 msgid "The subtitle source identity is unavailable."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3619
+#: free-library/includes/services/class-free-library-media-service.php:3624
 msgid "The canonical subtitle identity is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3640
+#: free-library/includes/services/class-free-library-media-service.php:3645
 msgid "Could not create canonical WebVTT."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3749
+#: free-library/includes/services/class-free-library-media-service.php:3754
 msgid "Subtitle text is not valid UTF-8."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3886
+#: free-library/includes/services/class-free-library-media-service.php:3891
 msgid "The subtitle archive envelope could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3928
-#: free-library/includes/services/class-free-library-media-service.php:3958
+#: free-library/includes/services/class-free-library-media-service.php:3933
 #: free-library/includes/services/class-free-library-media-service.php:3963
 #: free-library/includes/services/class-free-library-media-service.php:3968
-#: free-library/includes/services/class-free-library-media-service.php:4075
+#: free-library/includes/services/class-free-library-media-service.php:3973
+#: free-library/includes/services/class-free-library-media-service.php:4080
 msgid "The subtitle archive store is unavailable. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3931
+#: free-library/includes/services/class-free-library-media-service.php:3936
 msgid "Subtitle archiving is configured but Google Drive is not authorized. Reconnect Drive; the subtitle was not saved as archived."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3951
-#: free-library/includes/services/class-free-library-media-service.php:4041
+#: free-library/includes/services/class-free-library-media-service.php:3956
+#: free-library/includes/services/class-free-library-media-service.php:4046
 msgid "The subtitle archive could not be stored. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3989
-#: free-library/includes/services/class-free-library-media-service.php:3995
+#: free-library/includes/services/class-free-library-media-service.php:3994
+#: free-library/includes/services/class-free-library-media-service.php:4000
 msgid "The subtitle archive could not be staged. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4003
+#: free-library/includes/services/class-free-library-media-service.php:4008
 msgid "The original subtitle could not be archived. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4016
+#: free-library/includes/services/class-free-library-media-service.php:4021
 msgid "The original subtitle archive could not be journalled. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4023
+#: free-library/includes/services/class-free-library-media-service.php:4028
 msgid "The canonical subtitle could not be archived. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4032
+#: free-library/includes/services/class-free-library-media-service.php:4037
 msgid "The canonical subtitle archive could not be journalled. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4065
+#: free-library/includes/services/class-free-library-media-service.php:4070
 msgid "The subtitle archive cleanup check is unavailable."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4081
+#: free-library/includes/services/class-free-library-media-service.php:4086
 msgid "The unreferenced subtitle archive could not be removed. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4146
-#: free-library/includes/services/class-free-library-media-service.php:4165
+#: free-library/includes/services/class-free-library-media-service.php:4151
+#: free-library/includes/services/class-free-library-media-service.php:4170
 msgid "The canonical subtitle is unavailable."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4153
-#: free-library/includes/services/class-free-library-media-service.php:4180
+#: free-library/includes/services/class-free-library-media-service.php:4158
+#: free-library/includes/services/class-free-library-media-service.php:4185
 msgid "The archived subtitle does not match its recorded digest."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4156
 #: free-library/includes/services/class-free-library-media-service.php:4161
+#: free-library/includes/services/class-free-library-media-service.php:4166
 msgid "The subtitle archive store is unavailable."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4176
+#: free-library/includes/services/class-free-library-media-service.php:4181
 msgid "The archived subtitle does not match its recorded size."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4187
+#: free-library/includes/services/class-free-library-media-service.php:4192
 msgid "The archived subtitle does not match its recorded cue count."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4200
+#: free-library/includes/services/class-free-library-media-service.php:4205
 msgid "Subtitle content must be text."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4212
+#: free-library/includes/services/class-free-library-media-service.php:4217
 msgid "Subtitle text could not be converted to UTF-8."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4242
+#: free-library/includes/services/class-free-library-media-service.php:4247
 msgid "Only unencrypted H.264/AAC fast-start MP4 can be marked playback compatible."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4259
-#: free-library/includes/services/class-free-library-media-service.php:4277
+#: free-library/includes/services/class-free-library-media-service.php:4264
+#: free-library/includes/services/class-free-library-media-service.php:4282
 msgid "Could not create validation buffer."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4268
+#: free-library/includes/services/class-free-library-media-service.php:4273
 msgid "Google Drive is not configured."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4287
-#: free-library/includes/services/class-free-library-media-service.php:4306
+#: free-library/includes/services/class-free-library-media-service.php:4292
+#: free-library/includes/services/class-free-library-media-service.php:4311
 msgid "The MP4 could not be read for validation."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4316
+#: free-library/includes/services/class-free-library-media-service.php:4321
 msgid "MP4 must be fast-start and contain H.264 video plus AAC audio."
 msgstr ""
 
