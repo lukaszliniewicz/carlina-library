@@ -6843,7 +6843,7 @@ msgstr "नाम"
 #: free-library/includes/core/class-free-library-privacy-service.php:332
 #: src/components/manage/AuthorManager.tsx:267
 msgid "Status"
-msgstr ""
+msgstr "स्थिति"
 
 #: src/components/manage/AuthorManager.tsx:273 src/components/manage/TypeManager.tsx:323
 msgid "Actions"
@@ -7880,7 +7880,7 @@ msgstr ""
 
 #: src/components/manage/QuickFiltersManager.tsx:147 src/components/toc/VersionTocEditor.tsx:1025
 msgid "Reload page"
-msgstr ""
+msgstr "पेज फिर से लोड करें"
 
 #: src/components/manage/TypeFieldMappingEditor.tsx:35
 msgid "Show in Single Item View (Metadata Grid)"
@@ -10201,241 +10201,241 @@ msgstr "नीचे विषय-सूची देखें"
 
 #: src/components/toc/VersionTocEditor.tsx:36
 msgid "Extracted from EPUB 3 navigation"
-msgstr ""
+msgstr "EPUB 3 नेविगेशन से निकाला गया"
 
 #: src/components/toc/VersionTocEditor.tsx:38
 msgid "Extracted from EPUB 2 navigation"
-msgstr ""
+msgstr "EPUB 2 नेविगेशन से निकाला गया"
 
 #: src/components/toc/VersionTocEditor.tsx:40
 msgid "Prepared by an assistant"
-msgstr ""
+msgstr "एक असिस्टेंट द्वारा तैयार"
 
 #: src/components/toc/VersionTocEditor.tsx:42
 msgid "Manually edited"
-msgstr ""
+msgstr "हाथ से संपादित"
 
 #: src/components/toc/VersionTocEditor.tsx:44
 msgid "No source yet"
-msgstr ""
+msgstr "अभी कोई स्रोत नहीं"
 
 #: src/components/toc/VersionTocEditor.tsx:55
 msgid "Published with newer draft"
-msgstr ""
+msgstr "प्रकाशित, नया ड्राफ़्ट मौजूद"
 
 #: src/components/toc/VersionTocEditor.tsx:57
 msgid "Empty"
-msgstr ""
+msgstr "खाली"
 
 #. translators: %s: entry number within its current table-of-contents level.
 #: src/components/toc/VersionTocEditor.tsx:165
 #, js-format
 msgid "Contents entry %s"
-msgstr ""
+msgstr "विषय-सूची प्रविष्टि %s"
 
 #. translators: %s: title of this subsection's parent heading.
 #: src/components/toc/VersionTocEditor.tsx:190
 #, js-format
 msgid "Subsection of %s"
-msgstr ""
+msgstr "%s का उप-सेक्शन"
 
 #: src/components/toc/VersionTocEditor.tsx:191
 msgid "Untitled heading"
-msgstr ""
+msgstr "बिना नाम की हेडिंग"
 
 #: src/components/toc/VersionTocEditor.tsx:201
 msgid "Heading"
-msgstr ""
+msgstr "हेडिंग"
 
 #: src/components/toc/VersionTocEditor.tsx:214
 msgid "Chapter, article, or section title"
-msgstr ""
+msgstr "अध्याय, लेख या सेक्शन का शीर्षक"
 
 #: src/components/toc/VersionTocEditor.tsx:238
 msgid "Published part (volume or booklet)"
-msgstr ""
+msgstr "प्रकाशित भाग (खंड या पुस्तिका)"
 
 #: src/components/toc/VersionTocEditor.tsx:247
 msgid "Move up"
-msgstr ""
+msgstr "ऊपर ले जाएँ"
 
 #: src/components/toc/VersionTocEditor.tsx:248
 msgid "Move entry up"
-msgstr ""
+msgstr "प्रविष्टि ऊपर ले जाएँ"
 
 #: src/components/toc/VersionTocEditor.tsx:257
 msgid "Move down"
-msgstr ""
+msgstr "नीचे ले जाएँ"
 
 #: src/components/toc/VersionTocEditor.tsx:258
 msgid "Move entry down"
-msgstr ""
+msgstr "प्रविष्टि नीचे ले जाएँ"
 
 #: src/components/toc/VersionTocEditor.tsx:267
 msgid "Remove entry"
-msgstr ""
+msgstr "प्रविष्टि हटाएँ"
 
 #: src/components/toc/VersionTocEditor.tsx:268
 msgid "Remove contents entry"
-msgstr ""
+msgstr "विषय-सूची प्रविष्टि हटाएँ"
 
 #: src/components/toc/VersionTocEditor.tsx:286
 msgid "Open this heading at a reader location"
-msgstr ""
+msgstr "यह हेडिंग रीडर में किसी स्थान पर खोलें"
 
 #: src/components/toc/VersionTocEditor.tsx:321
 msgid "Printed page label (optional)"
-msgstr ""
+msgstr "छपा हुआ पृष्ठ लेबल (वैकल्पिक)"
 
 #: src/components/toc/VersionTocEditor.tsx:340
 msgid "e.g. iii or 27"
-msgstr ""
+msgstr "जैसे iii या 27"
 
 #: src/components/toc/VersionTocEditor.tsx:350
 msgid "EPUB document link"
-msgstr ""
+msgstr "EPUB दस्तावेज़ लिंक"
 
 #: src/components/toc/VersionTocEditor.tsx:372
 msgid "Entry credits"
-msgstr ""
+msgstr "प्रविष्टि के श्रेय"
 
 #: src/components/toc/VersionTocEditor.tsx:388
 msgid "Add person or organization"
-msgstr ""
+msgstr "व्यक्ति या संगठन जोड़ें"
 
 #: src/components/toc/VersionTocEditor.tsx:415
 msgid "Contributor role"
-msgstr ""
+msgstr "योगदानकर्ता की भूमिका"
 
 #: src/components/toc/VersionTocEditor.tsx:440
 msgid "Contributor name"
-msgstr ""
+msgstr "योगदानकर्ता का नाम"
 
 #: src/components/toc/VersionTocEditor.tsx:453
 msgid "Remove contributor credit"
-msgstr ""
+msgstr "योगदानकर्ता का श्रेय हटाएँ"
 
 #: src/components/toc/VersionTocEditor.tsx:454
 msgid "Remove credit"
-msgstr ""
+msgstr "श्रेय हटाएँ"
 
 #: src/components/toc/VersionTocEditor.tsx:481
 msgid "Display name (optional)"
-msgstr ""
+msgstr "प्रदर्शन नाम (वैकल्पिक)"
 
 #: src/components/toc/VersionTocEditor.tsx:482
 msgid "Contributor display name"
-msgstr ""
+msgstr "योगदानकर्ता का प्रदर्शन नाम"
 
 #: src/components/toc/VersionTocEditor.tsx:507
 msgid "Author ID (optional)"
-msgstr ""
+msgstr "लेखक ID (वैकल्पिक)"
 
 #: src/components/toc/VersionTocEditor.tsx:508
 msgid "Linked Library author ID"
-msgstr ""
+msgstr "जुड़े हुए लाइब्रेरी लेखक की ID"
 
 #: src/components/toc/VersionTocEditor.tsx:529
 msgid "Unlink"
-msgstr ""
+msgstr "लिंक हटाएँ"
 
 #: src/components/toc/VersionTocEditor.tsx:537
 msgid "Link author"
-msgstr ""
+msgstr "लेखक को लिंक करें"
 
 #: src/components/toc/VersionTocEditor.tsx:597
 msgid "Add subsection"
-msgstr ""
+msgstr "उप-सेक्शन जोड़ें"
 
 #: src/components/toc/VersionTocEditor.tsx:699
 msgid "Unsaved changes discarded."
-msgstr ""
+msgstr "बिना सहेजे बदलाव छोड़ दिए गए।"
 
 #: src/components/toc/VersionTocEditor.tsx:701
 msgid "Draft saved. The published contents have not changed."
-msgstr ""
+msgstr "ड्राफ़्ट सहेजा गया। प्रकाशित विषय-सूची नहीं बदली है।"
 
 #: src/components/toc/VersionTocEditor.tsx:703
 msgid "Draft cleared. Any published contents remain unchanged."
-msgstr ""
+msgstr "ड्राफ़्ट साफ़ कर दिया गया। प्रकाशित विषय-सूची, यदि कोई है, तो वैसी ही रहेगी।"
 
 #: src/components/toc/VersionTocEditor.tsx:705
 msgid "Table of contents published."
-msgstr ""
+msgstr "विषय-सूची प्रकाशित की गई।"
 
 #. translators: %s: table-of-contents revision number.
 #: src/components/toc/VersionTocEditor.tsx:778
 #, js-format
 msgid "Revision %s"
-msgstr ""
+msgstr "रिवीज़न %s"
 
 #. translators: %s: number of EPUB table-of-contents extraction warnings.
 #: src/components/toc/VersionTocEditor.tsx:784
 #, js-format
 msgid "%s extraction warning"
 msgid_plural "%s extraction warnings"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "निकालने से जुड़ी %s चेतावनी"
+msgstr[1] "निकालने से जुड़ी %s चेतावनियाँ"
 
 #: src/components/toc/VersionTocEditor.tsx:800
 msgid "Review extracted headings or build a navigation tree. Saving changes updates the draft; publishing is a separate step."
-msgstr ""
+msgstr "निकाली गई हेडिंग की समीक्षा करें या नेविगेशन ट्री बनाएँ। बदलाव सहेजने से ड्राफ़्ट अपडेट होता है; प्रकाशित करना एक अलग चरण है।"
 
 #: src/components/toc/VersionTocEditor.tsx:814
 msgid "Keep chapter and part numbers printed in the source. Do not add list numbering; leave unnumbered headings unnumbered."
-msgstr ""
+msgstr "स्रोत में छपी अध्याय और भाग की संख्याएँ बनाए रखें। सूची क्रमांक न जोड़ें; बिना संख्या वाली हेडिंग को बिना संख्या ही रहने दें।"
 
 #: src/components/toc/VersionTocEditor.tsx:824
 msgid "Document version"
-msgstr ""
+msgstr "दस्तावेज़ संस्करण"
 
 #: src/components/toc/VersionTocEditor.tsx:851
 msgid "Loading the table of contents…"
-msgstr ""
+msgstr "विषय-सूची लोड हो रही है…"
 
 #: src/components/toc/VersionTocEditor.tsx:869
 msgid "The document changed."
-msgstr ""
+msgstr "दस्तावेज़ बदल गया है।"
 
 #: src/components/toc/VersionTocEditor.tsx:870
 msgid "Review its locations again before publishing. A stale published table is hidden from readers."
-msgstr ""
+msgstr "प्रकाशित करने से पहले इसके स्थानों की फिर से समीक्षा करें। पुरानी पड़ चुकी प्रकाशित विषय-सूची पाठकों से छिपा दी जाती है।"
 
 #: src/components/toc/VersionTocEditor.tsx:916
 msgid "No headings have been extracted or added yet."
-msgstr ""
+msgstr "अभी तक कोई हेडिंग निकाली या जोड़ी नहीं गई है।"
 
 #: src/components/toc/VersionTocEditor.tsx:935
 msgid "Add top-level entry"
-msgstr ""
+msgstr "शीर्ष-स्तर की प्रविष्टि जोड़ें"
 
 #: src/components/toc/VersionTocEditor.tsx:980
 msgid "Publishing…"
-msgstr ""
+msgstr "प्रकाशित हो रहा है…"
 
 #: src/components/toc/VersionTocEditor.tsx:981
 msgid "Publish draft"
-msgstr ""
+msgstr "ड्राफ़्ट प्रकाशित करें"
 
 #: src/components/toc/VersionTocEditor.tsx:987
 msgid "Save or discard these changes before switching document versions or publishing."
-msgstr ""
+msgstr "दस्तावेज़ संस्करण बदलने या प्रकाशित करने से पहले इन बदलावों को सहेजें या छोड़ दें।"
 
 #: src/components/toc/VersionTocEditor.tsx:1003
 msgid "Your editing session changed. Reload the page before editing these contents."
-msgstr ""
+msgstr "आपका संपादन सत्र बदल गया है। इस विषय-सूची को संपादित करने से पहले पेज फिर से लोड करें।"
 
 #: src/components/toc/VersionTocEditor.tsx:1008
 msgid "The update could not be confirmed. Your edits are retained here. Reload the stored contents and review them before another update; reloading replaces these unsaved edits."
-msgstr ""
+msgstr "अपडेट की पुष्टि नहीं हो सकी। आपके संपादन यहाँ बने हुए हैं। दूसरा अपडेट करने से पहले सहेजी गई विषय-सूची फिर से लोड करके उसकी समीक्षा करें; फिर से लोड करने पर ये बिना सहेजे संपादन बदल दिए जाएँगे।"
 
 #: src/components/toc/VersionTocEditor.tsx:1012
 msgid "The contents could not be loaded safely. Editing is unavailable until they can be reloaded."
-msgstr ""
+msgstr "विषय-सूची सुरक्षित रूप से लोड नहीं हो सकी। जब तक इसे फिर से लोड न किया जा सके, संपादन उपलब्ध नहीं है।"
 
 #: src/components/toc/VersionTocEditor.tsx:1026
 msgid "Reload stored contents"
-msgstr ""
+msgstr "सहेजी गई विषय-सूची फिर से लोड करें"
 
 #: src/components/translation/EditionRecordList.tsx:8 src/components/translation/TranslationBibliographyPanel.tsx:70 src/components/translation/TranslationBibliographyPanel.tsx:234
 msgid "Translation of"
@@ -10815,309 +10815,309 @@ msgstr "कोई मिलान नहीं"
 
 #: src/components/wizard/ContentStep.tsx:191
 msgid "Media & Content"
-msgstr ""
+msgstr "मीडिया और सामग्री"
 
 #: src/components/wizard/ContentStep.tsx:195
 msgid "Cover Image"
-msgstr ""
+msgstr "कवर इमेज"
 
 #: src/components/wizard/ContentStep.tsx:210
 msgid "Since this is a recommendation, please provide the direct link to the resource."
-msgstr ""
+msgstr "यह अनुशंसा है, इसलिए कृपया संसाधन का सीधा लिंक दें।"
 
 #: src/components/wizard/ContentStep.tsx:216
 msgid "Link URL"
-msgstr ""
+msgstr "लिंक URL"
 
 #: src/components/wizard/ContentStep.tsx:243
 msgid "Shared Materials"
-msgstr ""
+msgstr "साझा सामग्री"
 
 #: src/components/wizard/ContentStep.tsx:346
 msgid "Manual YouTube ID (Optional)"
-msgstr ""
+msgstr "YouTube ID हाथ से दर्ज करें (वैकल्पिक)"
 
 #: src/components/wizard/ContentStep.tsx:394
 msgid "Catalogue record only: no file or external copy attached"
-msgstr ""
+msgstr "केवल कैटलॉग रिकॉर्ड: कोई फ़ाइल या बाहरी प्रति संलग्न नहीं"
 
 #: src/components/wizard/ContentStep.tsx:401
 msgid "This record has no attached copy. Separately catalogued parts may have their own files. Attaching a file later clears this choice."
-msgstr ""
+msgstr "इस रिकॉर्ड के साथ कोई प्रति संलग्न नहीं है। अलग से सूचीबद्ध भागों की अपनी फ़ाइलें हो सकती हैं। बाद में फ़ाइल संलग्न करने पर यह चयन हट जाता है।"
 
 #: src/components/wizard/ContentStep.tsx:433
 msgid "Book parts"
-msgstr ""
+msgstr "पुस्तक के भाग"
 
 #: src/components/wizard/ContentStep.tsx:436
 msgid "Separately catalogued parts"
-msgstr ""
+msgstr "अलग से सूचीबद्ध भाग"
 
 #: src/components/wizard/ContentStep.tsx:439
 msgid "For a combined scan, mark published parts in its table of contents after saving. Add separate records only when parts need their own descriptions or copies. A parent without its own file can be saved as catalogue-only."
-msgstr ""
+msgstr "संयुक्त स्कैन के लिए, सहेजने के बाद उसकी विषय-सूची में प्रकाशित भागों को चिह्नित करें। अलग रिकॉर्ड तभी जोड़ें जब भागों को अपने अलग विवरण या प्रतियाँ चाहिए हों। जिस पैरेंट की अपनी फ़ाइल न हो, उसे केवल कैटलॉग रिकॉर्ड के रूप में सहेजा जा सकता है।"
 
 #: src/components/wizard/ContentStep.tsx:448
 msgid "To add part records, first select an allowed part type in Management → Types."
-msgstr ""
+msgstr "भागों के रिकॉर्ड जोड़ने के लिए, पहले “प्रबंधित करें → आइटम प्रकार” में कोई अनुमत भाग प्रकार चुनें।"
 
 #: src/components/wizard/DetailsStep.tsx:118
 msgid "Unknown extraction warning"
-msgstr ""
+msgstr "निकालने से जुड़ी अज्ञात चेतावनी"
 
 #: src/components/wizard/DetailsStep.tsx:126
 msgid "Core Details"
-msgstr ""
+msgstr "मुख्य विवरण"
 
 #: src/components/wizard/DetailsStep.tsx:137
 msgid "Have an EPUB? Fill the details from it."
-msgstr ""
+msgstr "आपके पास EPUB है? उससे विवरण भरें।"
 
 #: src/components/wizard/DetailsStep.tsx:140
 msgid "We will securely inspect the book package, fill empty fields, add its authors, and use its cover when available. Anything you already entered stays untouched."
-msgstr ""
+msgstr "हम पुस्तक पैकेज की सुरक्षित जाँच करेंगे, खाली फ़ील्ड भरेंगे, इसके लेखकों को जोड़ेंगे और कवर उपलब्ध होने पर उसका उपयोग करेंगे। आपने जो कुछ पहले से दर्ज किया है, वह जैसा है वैसा रहेगा।"
 
 #: src/components/wizard/DetailsStep.tsx:149
 msgid "Upload EPUB and extract details"
-msgstr ""
+msgstr "EPUB अपलोड करें और विवरण निकालें"
 
 #: src/components/wizard/DetailsStep.tsx:162
 msgid "EPUB details extracted."
-msgstr ""
+msgstr "EPUB के विवरण निकाल लिए गए।"
 
 #: src/components/wizard/DetailsStep.tsx:164
 msgid "Some EPUB details were extracted."
-msgstr ""
+msgstr "EPUB के कुछ विवरण निकाले गए।"
 
 #: src/components/wizard/DetailsStep.tsx:165
 msgid "The EPUB was uploaded, but its details need manual entry."
-msgstr ""
+msgstr "EPUB अपलोड हो गया, लेकिन उसके विवरण हाथ से दर्ज करने होंगे।"
 
 #. translators: %s: number of creators found in an EPUB.
 #: src/components/wizard/DetailsStep.tsx:178
 #, js-format
 msgid "%s creator(s)"
-msgstr ""
+msgstr "%s रचनाकार"
 
 #: src/components/wizard/DetailsStep.tsx:183
 msgid "ISBN found"
-msgstr ""
+msgstr "ISBN मिला"
 
 #: src/components/wizard/DetailsStep.tsx:210
 msgid "Save time with Auto-Fill"
-msgstr ""
+msgstr "ऑटो-फ़िल से समय बचाएँ"
 
 #: src/components/wizard/DetailsStep.tsx:211
 msgid "Search by ISBN, Title, or Author to automatically import book details."
-msgstr ""
+msgstr "पुस्तक के विवरण अपने-आप आयात करने के लिए ISBN, शीर्षक या लेखक से खोजें।"
 
 #: src/components/wizard/DetailsStep.tsx:215
 msgid "Search / Import Book"
-msgstr ""
+msgstr "पुस्तक खोजें / आयात करें"
 
 #: src/components/wizard/DetailsStep.tsx:223
 msgid "Import Article Data"
-msgstr ""
+msgstr "लेख का डेटा आयात करें"
 
 #: src/components/wizard/DetailsStep.tsx:224
 msgid "Search by DOI or Title to fetch metadata and citations."
-msgstr ""
+msgstr "मेटाडेटा और उद्धरण प्राप्त करने के लिए DOI या शीर्षक से खोजें।"
 
 #: src/components/wizard/DetailsStep.tsx:228
 msgid "Search / Import Article"
-msgstr ""
+msgstr "लेख खोजें / आयात करें"
 
 #: src/components/wizard/DetailsStep.tsx:246
 msgid "Enter the full title of the item"
-msgstr ""
+msgstr "आइटम का पूरा शीर्षक दर्ज करें"
 
 #: src/components/wizard/DetailsStep.tsx:258
 msgid "Parent Periodical"
-msgstr ""
+msgstr "पैरेंट पत्रिका"
 
 #: src/components/wizard/DetailsStep.tsx:319
 msgid "This event has multiple sessions or recordings"
-msgstr ""
+msgstr "इस कार्यक्रम के कई सत्र या रिकॉर्डिंग हैं"
 
 #: src/components/wizard/DetailsStep.tsx:324
 msgid "You will add dates and videos for each recording in the next step."
-msgstr ""
+msgstr "अगले चरण में आप हर रिकॉर्डिंग के लिए तारीख़ें और वीडियो जोड़ेंगे।"
 
 #: src/components/wizard/DetailsStep.tsx:347
 msgid "Why do you recommend this?"
-msgstr ""
+msgstr "आप इसकी अनुशंसा क्यों करते हैं?"
 
 #: src/components/wizard/DetailsStep.tsx:349
 msgid "Optional"
-msgstr ""
+msgstr "वैकल्पिक"
 
 #: src/components/wizard/DetailsStep.tsx:360
 msgid "Share why this resource is valuable to the community..."
-msgstr ""
+msgstr "बताएँ कि यह संसाधन समुदाय के लिए क्यों मूल्यवान है..."
 
 #: src/components/wizard/DetailsStep.tsx:366
 msgid "This note will be displayed publicly with your profile photo in the recommendation box."
-msgstr ""
+msgstr "यह नोट अनुशंसा बॉक्स में आपकी प्रोफ़ाइल फ़ोटो के साथ सार्वजनिक रूप से दिखाया जाएगा।"
 
 #: src/components/wizard/ParentItemSelector.tsx:31
 msgid "The selected parent could not be loaded."
-msgstr ""
+msgstr "चयनित पैरेंट लोड नहीं हो सका।"
 
 #: src/components/wizard/ParentItemSelector.tsx:32
 msgid "Parent items could not be loaded. Please try again."
-msgstr ""
+msgstr "पैरेंट आइटम लोड नहीं हो सके। कृपया फिर से प्रयास करें।"
 
 #: src/components/wizard/ParentItemSelector.tsx:35
 msgid "Loading parent item…"
-msgstr ""
+msgstr "पैरेंट आइटम लोड हो रहा है…"
 
 #: src/components/wizard/ParentItemSelector.tsx:36
 msgid "Searching parent items…"
-msgstr ""
+msgstr "पैरेंट आइटम खोजे जा रहे हैं…"
 
 #: src/components/wizard/ParentItemSelector.tsx:38
 msgid "No parent items found."
-msgstr ""
+msgstr "कोई पैरेंट आइटम नहीं मिला।"
 
 #: src/components/wizard/ParentItemSelector.tsx:82
 msgid "Selected parent"
-msgstr ""
+msgstr "चयनित पैरेंट"
 
 #: src/components/wizard/ParentItemSelector.tsx:86
 msgid "Remove parent item"
-msgstr ""
+msgstr "पैरेंट आइटम हटाएँ"
 
 #: src/components/wizard/ParentItemSelector.tsx:118
 msgid "Search for parent item..."
-msgstr ""
+msgstr "पैरेंट आइटम खोजें..."
 
 #: src/components/wizard/ParentItemSelector.tsx:159
 msgid "Parent items"
-msgstr ""
+msgstr "पैरेंट आइटम"
 
 #: src/components/wizard/ParentItemSelector.tsx:194
 msgid "Retry parent lookup"
-msgstr ""
+msgstr "पैरेंट की खोज फिर से करें"
 
 #: src/components/wizard/RecommendationKindFields.tsx:27
 msgid "Recommendation attribution"
-msgstr ""
+msgstr "अनुशंसा का श्रेय"
 
 #: src/components/wizard/RecommendationKindFields.tsx:30
 msgid "Recommendation kind"
-msgstr ""
+msgstr "अनुशंसा का प्रकार"
 
 #: src/components/wizard/RecommendationKindFields.tsx:49
 msgid "Community recommendation"
-msgstr ""
+msgstr "समुदाय की अनुशंसा"
 
 #: src/components/wizard/RecommendationKindFields.tsx:56
 msgid "New editorial selections are disabled in Library settings. Existing selections retain their attribution."
-msgstr ""
+msgstr "लाइब्रेरी सेटिंग्स में नए संपादकीय चयन बंद हैं। मौजूदा चयनों का श्रेय बना रहता है।"
 
 #: src/components/wizard/RecommendationKindFields.tsx:65
 msgid "The resource and its provider will be featured without a personal recommendation box. Creator credits and record ownership are unchanged."
-msgstr ""
+msgstr "संसाधन और उसके प्रदाता को बिना व्यक्तिगत अनुशंसा बॉक्स के प्रमुखता से दिखाया जाएगा। रचनाकारों के श्रेय और रिकॉर्ड के स्वामित्व में कोई बदलाव नहीं होता।"
 
 #: src/components/wizard/RecommendationKindFields.tsx:74
 msgid "Provider name"
-msgstr ""
+msgstr "प्रदाता का नाम"
 
 #: src/components/wizard/RecommendationKindFields.tsx:86
 msgid "Provider website (optional)"
-msgstr ""
+msgstr "प्रदाता की वेबसाइट (वैकल्पिक)"
 
 #: src/components/wizard/RecommendationKindFields.tsx:102
 msgid "Editorial note (optional)"
-msgstr ""
+msgstr "संपादकीय नोट (वैकल्पिक)"
 
 #: src/components/wizard/ReviewStep.tsx:45
 msgid "Review & Settings"
-msgstr ""
+msgstr "समीक्षा और सेटिंग्स"
 
 #: src/components/wizard/ReviewStep.tsx:51 src/components/wizard/ReviewStep.tsx:72
 msgid "Publish to Activity Stream"
-msgstr ""
+msgstr "गतिविधि स्ट्रीम में प्रकाशित करें"
 
 #: src/components/wizard/ReviewStep.tsx:76
 msgid "Disabled because item is Unlisted or Private."
-msgstr ""
+msgstr "बंद है, क्योंकि आइटम असूचीबद्ध या निजी है।"
 
 #: src/components/wizard/ReviewStep.tsx:80
 msgid "Post an update to the site-wide activity feed when this item is published."
-msgstr ""
+msgstr "यह आइटम प्रकाशित होने पर पूरी साइट की गतिविधि स्ट्रीम में एक अपडेट पोस्ट करें।"
 
 #: src/components/wizard/ReviewStep.tsx:92 src/components/wizard/ReviewStep.tsx:114
 msgid "Private Item"
-msgstr ""
+msgstr "निजी आइटम"
 
 #: src/components/wizard/ReviewStep.tsx:118
 msgid "Locked to Private because this is a Group Library resource."
-msgstr ""
+msgstr "निजी पर लॉक है, क्योंकि यह समूह लाइब्रेरी का संसाधन है।"
 
 #: src/components/wizard/ReviewStep.tsx:122
 msgid "Visible only to you and users you share it with."
-msgstr ""
+msgstr "केवल आपको और उन उपयोगकर्ताओं को दिखाई देता है जिनके साथ आप इसे साझा करते हैं।"
 
 #: src/components/wizard/ReviewStep.tsx:134
 msgid "Unlisted Item"
-msgstr ""
+msgstr "असूचीबद्ध आइटम"
 
 #: src/components/wizard/ReviewStep.tsx:151
 msgid "Locked to Unlisted because this is a Group Library resource."
-msgstr ""
+msgstr "असूचीबद्ध पर लॉक है, क्योंकि यह समूह लाइब्रेरी का संसाधन है।"
 
 #: src/components/wizard/ReviewStep.tsx:155
 msgid "Hide this item from public catalogue lists. It will only be accessible via direct link."
-msgstr ""
+msgstr "इस आइटम को सार्वजनिक कैटलॉग सूचियों से छिपाएँ। यह केवल सीधे लिंक से खुल सकेगा।"
 
 #: src/components/wizard/ReviewStep.tsx:165
 msgid "Access Level"
-msgstr ""
+msgstr "पहुँच स्तर"
 
 #: src/components/wizard/ReviewStep.tsx:175
 msgid "Default (Public)"
-msgstr ""
+msgstr "डिफ़ॉल्ट (सार्वजनिक)"
 
 #: src/components/wizard/ReviewStep.tsx:176
 msgid "Members Only"
-msgstr ""
+msgstr "केवल सदस्य"
 
 #: src/components/wizard/ReviewStep.tsx:178
 msgid "Public View (Private Access)"
-msgstr ""
+msgstr "सार्वजनिक दृश्य (निजी पहुँच)"
 
 #: src/components/wizard/ReviewStep.tsx:186
 msgid "You are about to submit this item. Please verify all details in previous steps."
-msgstr ""
+msgstr "आप यह आइटम सबमिट करने वाले हैं। कृपया पिछले चरणों के सभी विवरण जाँच लें।"
 
 #: src/components/wizard/TaxonomyStep.tsx:33
 msgid "Classification"
-msgstr ""
+msgstr "वर्गीकरण"
 
 #: src/components/wizard/TaxonomyStep.tsx:51
 msgid "This item is being added to a group library. Its group collection is locked and cannot be removed here."
-msgstr ""
+msgstr "यह आइटम एक समूह लाइब्रेरी में जोड़ा जा रहा है। इसका समूह संग्रह लॉक है और यहाँ से हटाया नहीं जा सकता।"
 
 #: src/components/wizard/TaxonomyStep.tsx:69
 msgid "Tags (Comma separated)"
-msgstr ""
+msgstr "टैग (अल्पविराम से अलग करें)"
 
 #: src/components/wizard/TypeStep.tsx:128
 msgid "What are you adding?"
-msgstr ""
+msgstr "आप क्या जोड़ रहे हैं?"
 
 #: src/components/wizard/TypeStep.tsx:131
 msgid "Choose the format that best describes your resource to unlock specific metadata fields."
-msgstr ""
+msgstr "विशेष मेटाडेटा फ़ील्ड खोलने के लिए वह प्रारूप चुनें जो आपके संसाधन का सबसे अच्छा वर्णन करता है।"
 
 #: src/components/wizard/TypeStep.tsx:153
 msgid "This is a Recommendation"
-msgstr ""
+msgstr "यह एक अनुशंसा है"
 
 #: src/components/wizard/TypeStep.tsx:156
 msgid "Select this if you are linking to an external resource (e.g. Amazon, JSTOR, YouTube) rather than uploading a file directly."
-msgstr ""
+msgstr "अगर आप सीधे फ़ाइल अपलोड करने के बजाय किसी बाहरी संसाधन (जैसे Amazon, JSTOR, YouTube) का लिंक दे रहे हैं, तो इसे चुनें।"
 
 #: src/contexts/NotificationsContext.tsx:297
 msgid "Confirm action"
@@ -17714,15 +17714,15 @@ msgstr ""
 
 #: free-library/includes/services/class-free-library-item-file-service.php:4819
 msgid "This file is read from a folder on the server. Remove it and add another file instead."
-msgstr ""
+msgstr "यह फ़ाइल सर्वर के एक फ़ोल्डर से पढ़ी जाती है। इसे हटाएँ और इसकी जगह कोई दूसरी फ़ाइल जोड़ें।"
 
 #: free-library/includes/services/class-free-library-linked-file-service.php:118
 msgid "This file has changed since it was added and is waiting for review."
-msgstr ""
+msgstr "यह फ़ाइल जोड़े जाने के बाद बदल गई है और समीक्षा की प्रतीक्षा में है।"
 
 #: free-library/includes/services/class-free-library-linked-file-service.php:123
 msgid "This file is not available right now."
-msgstr ""
+msgstr "यह फ़ाइल अभी उपलब्ध नहीं है।"
 
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:803
 msgid "You do not have permission to create items."
@@ -18020,7 +18020,7 @@ msgstr ""
 
 #: free-library/includes/services/class-free-library-media-service.php:615
 msgid "A file that is read from a source cannot be copied to another item."
-msgstr ""
+msgstr "किसी स्रोत से पढ़ी जाने वाली फ़ाइल दूसरे आइटम में कॉपी नहीं की जा सकती।"
 
 #: free-library/includes/services/class-free-library-source-connections.php:356
 msgid "Give the address of the server. For a server other than a Nextcloud, give the login name and an app password as well."
@@ -18936,58 +18936,58 @@ msgstr ""
 
 #: free-library/includes/core/class-free-library-app-access.php:64
 msgid "Too many wrong passwords. Try again later."
-msgstr ""
+msgstr "बहुत अधिक बार गलत पासवर्ड डाला गया। बाद में फिर से प्रयास करें।"
 
 #: free-library/includes/core/class-free-library-app-access.php:84
 msgid "This account is not an approved member."
-msgstr ""
+msgstr "यह खाता किसी स्वीकृत सदस्य का नहीं है।"
 
 #: free-library/includes/core/class-free-library-app-access.php:159
 msgid "The user name or password is not right."
-msgstr ""
+msgstr "उपयोगकर्ता नाम या पासवर्ड सही नहीं है।"
 
 #: free-library/includes/core/class-free-library-app-connection-store.php:34
 msgid "Give the app a name of up to 80 characters."
-msgstr ""
+msgstr "ऐप को अधिकतम 80 वर्णों का नाम दें।"
 
 #: free-library/includes/core/class-free-library-app-connection-store.php:41
 msgid "You have connected as many apps as allowed. Remove one first."
-msgstr ""
+msgstr "आपने अनुमत सीमा तक ऐप कनेक्ट कर लिए हैं। पहले कोई एक डिस्कनेक्ट करें।"
 
 #: free-library/includes/core/class-free-library-app-connection-store.php:171
 msgid "Reading apps are temporarily unavailable. Please retry."
-msgstr ""
+msgstr "रीडिंग ऐप अस्थायी रूप से उपलब्ध नहीं हैं। कृपया फिर से प्रयास करें।"
 
 #: free-library/includes/core/class-free-library-privacy-service.php:109
 #: free-library/includes/core/class-free-library-privacy-service.php:154
 #: free-library/includes/core/class-free-library-privacy-service.php:301
 msgid "Free Library connected reading apps"
-msgstr ""
+msgstr "लाइब्रेरी से कनेक्ट किए गए रीडिंग ऐप"
 
 #: free-library/includes/core/class-free-library-privacy-service.php:313
 msgid "Last used at"
-msgstr ""
+msgstr "अंतिम उपयोग का समय"
 
 #: free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php:75
 msgid "Reading apps are not turned on for this library."
-msgstr ""
+msgstr "इस लाइब्रेरी के लिए रीडिंग ऐप चालू नहीं हैं।"
 
 #: free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php:78
 msgid "Sign in to connect a reading app."
-msgstr ""
+msgstr "रीडिंग ऐप कनेक्ट करने के लिए साइन इन करें।"
 
 #: free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php:81
 msgid "Only approved members can connect reading apps."
-msgstr ""
+msgstr "केवल स्वीकृत सदस्य ही रीडिंग ऐप कनेक्ट कर सकते हैं।"
 
 #: free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php:144
 msgid "There is no such app."
-msgstr ""
+msgstr "ऐसा कोई ऐप नहीं है।"
 
 #: src/components/manage/LibrarySettings.tsx:478
 #: src/components/MyLibrary.tsx:1108
 msgid "Reading apps"
-msgstr ""
+msgstr "रीडिंग ऐप"
 
 #: src/components/manage/LibrarySettings.tsx:479
 msgid "Members can add this library to an app on their phone, tablet or e-reader, find books there and download them."
@@ -19005,246 +19005,242 @@ msgstr ""
 #: src/components/my-library/ReadingAppsTab.tsx:60
 #, js-format
 msgid "Copy: %s"
-msgstr ""
+msgstr "कॉपी करें: %s"
 
 #. translators: %s: the name a person gave an app, such as "Kobo".
 #: src/components/my-library/ReadingAppsTab.tsx:124
 #, js-format
 msgid "Disconnect %s?"
-msgstr ""
+msgstr "%s को डिस्कनेक्ट करें?"
 
 #: src/components/my-library/ReadingAppsTab.tsx:127
 msgid "It can no longer open the library. Books already on the device stay there."
-msgstr ""
+msgstr "यह अब लाइब्रेरी नहीं खोल सकेगा। डिवाइस पर पहले से मौजूद पुस्तकें वहीं रहेंगी।"
 
 #: src/components/my-library/ReadingAppsTab.tsx:166
 msgid "Loading reading apps..."
-msgstr ""
+msgstr "रीडिंग ऐप लोड हो रहे हैं..."
 
 #: src/components/my-library/ReadingAppsTab.tsx:172
 msgid "Find and download books from this library in an app on your phone, tablet or e-reader, such as KOReader, Readest, Librera or Thorium."
-msgstr ""
+msgstr "अपने फ़ोन, टैबलेट या ई-रीडर पर KOReader, Readest, Librera या Thorium जैसे किसी ऐप में इस लाइब्रेरी की पुस्तकें खोजें और डाउनलोड करें।"
 
 #: src/components/my-library/ReadingAppsTab.tsx:180
 msgid "This site has no address that apps can use yet. Its administrator needs to choose a library page and turn on readable addresses under Settings > Permalinks."
-msgstr ""
+msgstr "इस साइट का अभी ऐसा कोई पता नहीं है जिसे ऐप इस्तेमाल कर सकें। इसके व्यवस्थापक को एक लाइब्रेरी पेज चुनना होगा और “सेटिंग्स > परमालिंक” में पढ़ने योग्य पते चालू करने होंगे।"
 
 #. translators: %s: the name a person gave an app, such as "Kobo".
 #: src/components/my-library/ReadingAppsTab.tsx:196
 #, js-format
 msgid "Enter this in %s"
-msgstr ""
+msgstr "इसे %s में दर्ज करें"
 
 #: src/components/my-library/ReadingAppsTab.tsx:201
 msgid "Look in the app for \"OPDS\" or \"catalogues\", and add a new one. In KOReader, tap the top of the screen, then the magnifying glass and \"OPDS catalog\", and choose \"Add catalog\" from the menu at the top left."
-msgstr ""
+msgstr "ऐप में “OPDS” या “कैटलॉग” ढूँढें और एक नया जोड़ें। KOReader में स्क्रीन के ऊपरी हिस्से पर टैप करें, फिर आवर्धक लेंस और “OPDS catalog” पर, और ऊपर बाईं ओर के मेन्यू से “Add catalog” चुनें।"
 
 #: src/components/my-library/ReadingAppsTab.tsx:208
 #: src/components/my-library/ReadingAppsTab.tsx:362
 msgid "Address"
-msgstr ""
+msgstr "पता"
 
 #: src/components/my-library/ReadingAppsTab.tsx:213
 msgid "Password"
-msgstr ""
+msgstr "पासवर्ड"
 
 #: src/components/my-library/ReadingAppsTab.tsx:219
 msgid "The password is shown only now, and has no spaces. If you lose it, disconnect the app and connect it again."
-msgstr ""
+msgstr "पासवर्ड केवल अभी दिखाया जा रहा है, और इसमें कोई खाली जगह नहीं है। अगर यह खो जाए, तो ऐप को डिस्कनेक्ट करके फिर से कनेक्ट करें।"
 
 #: src/components/my-library/ReadingAppsTab.tsx:226
 msgid "This site does not use HTTPS, so somebody on the same network could read the password."
-msgstr ""
+msgstr "यह साइट HTTPS का उपयोग नहीं करती, इसलिए उसी नेटवर्क पर मौजूद कोई व्यक्ति पासवर्ड पढ़ सकता है।"
 
 #: src/components/my-library/ReadingAppsTab.tsx:248
 msgid "What should it be called?"
-msgstr ""
+msgstr "इसका नाम क्या रखा जाए?"
 
 #: src/components/my-library/ReadingAppsTab.tsx:258
 msgid "For example: Kobo, or phone"
-msgstr ""
+msgstr "उदाहरण के लिए: Kobo, या फ़ोन"
 
 #: src/components/my-library/ReadingAppsTab.tsx:263
 msgid "The app gets a password of its own. It opens the books you can read here, not your account."
-msgstr ""
+msgstr "ऐप को अपना अलग पासवर्ड मिलता है। उससे वे पुस्तकें खुलती हैं जिन्हें आप यहाँ पढ़ सकते हैं, आपका खाता नहीं।"
 
 #: src/components/my-library/ReadingAppsTab.tsx:295
 msgid "Connect an app"
-msgstr ""
+msgstr "ऐप कनेक्ट करें"
 
 #: src/components/my-library/ReadingAppsTab.tsx:299
 msgid "You have reached the limit. Disconnect an app you no longer use first."
-msgstr ""
+msgstr "सीमा पूरी हो चुकी है। पहले कोई ऐसा ऐप डिस्कनेक्ट करें जिसका आप अब उपयोग नहीं करते।"
 
 #. translators: %s: a date.
 #: src/components/my-library/ReadingAppsTab.tsx:321
 #, js-format
 msgid "Last used on %s"
-msgstr ""
+msgstr "अंतिम उपयोग: %s"
 
 #. translators: %s: a date.
 #: src/components/my-library/ReadingAppsTab.tsx:326
 #, js-format
 msgid "Connected on %s, not used yet"
-msgstr ""
+msgstr "%s को कनेक्ट किया गया, अभी तक उपयोग नहीं हुआ"
 
 #. translators: %s: the name a person gave an app, such as "Kobo".
 #: src/components/my-library/ReadingAppsTab.tsx:338
 #, js-format
 msgid "Disconnect: %s"
-msgstr ""
+msgstr "डिस्कनेक्ट करें: %s"
 
 #: src/components/my-library/ReadingAppsTab.tsx:352
 msgid "Without a password"
-msgstr ""
+msgstr "पासवर्ड के बिना"
 
 #: src/components/MyLibrary.tsx:2740
 msgid "Reading apps are switched off on this site."
-msgstr ""
+msgstr "इस साइट पर रीडिंग ऐप बंद हैं।"
 
 #: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:120
 msgid "You may not download this file."
-msgstr ""
+msgstr "यह फ़ाइल डाउनलोड करने की अनुमति आपके पास नहीं है।"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:43
 msgid "New"
-msgstr ""
+msgstr "नई कृतियाँ"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:44
 msgid "The latest additions"
-msgstr ""
+msgstr "हाल में जोड़ी गई चीज़ें"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:53
 msgid "My books"
-msgstr ""
+msgstr "मेरी पुस्तकें"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:54
 msgid "What you have saved"
-msgstr ""
+msgstr "जो आपने सहेजा है"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:60
 msgid "By author"
-msgstr ""
+msgstr "लेखक के अनुसार"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:65
 msgid "Topics"
-msgstr ""
+msgstr "विषय"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:66
 msgid "By subject"
-msgstr ""
+msgstr "विषय के अनुसार"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:72
 msgid "Put together by readers and editors"
-msgstr ""
+msgstr "पाठकों और संपादकों द्वारा बनाए गए संग्रह"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:77
 msgid "All titles"
-msgstr ""
+msgstr "सभी शीर्षक"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:78
 msgid "Everything, from A to Z"
-msgstr ""
+msgstr "सब कुछ, A से Z तक"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:197
 msgid "Works in this topic"
-msgstr ""
+msgstr "इस विषय की कृतियाँ"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:197
 msgid "Works in this collection"
-msgstr ""
+msgstr "इस संग्रह की कृतियाँ"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:304
 msgid "Search the catalogue"
-msgstr ""
+msgstr "कैटलॉग में खोजें"
 
 #: free-library/includes/services/class-free-library-opds.php:194
 msgid "User name or email"
-msgstr ""
+msgstr "उपयोगकर्ता नाम या ईमेल"
 
 #: free-library/includes/services/class-free-library-opds.php:195
 msgid "App password"
-msgstr ""
+msgstr "ऐप पासवर्ड"
 
 #: free-library/includes/core/class-free-library-app-positions.php:49
 msgid "The reading position could not be saved."
-msgstr ""
+msgstr "पठन स्थिति सहेजी नहीं जा सकी।"
 
 #: free-library/includes/core/class-free-library-privacy-service.php:113
 #: free-library/includes/core/class-free-library-privacy-service.php:162
 #: free-library/includes/core/class-free-library-privacy-service.php:399
 msgid "Free Library reading positions from reading apps"
-msgstr ""
+msgstr "रीडिंग ऐप से मिली लाइब्रेरी पठन स्थितियाँ"
 
 #: free-library/includes/core/class-free-library-privacy-service.php:381
 msgid "Document fingerprint"
-msgstr ""
-
-#: free-library/includes/core/class-free-library-privacy-service.php:382
-msgid "Place"
-msgstr ""
+msgstr "दस्तावेज़ का फ़िंगरप्रिंट"
 
 #: free-library/includes/core/class-free-library-privacy-service.php:383
 msgid "Share read"
-msgstr ""
+msgstr "पढ़ा गया हिस्सा"
 
 #: free-library/includes/core/class-free-library-privacy-service.php:384
 msgid "Device"
-msgstr ""
+msgstr "डिवाइस"
 
 #: free-library/includes/core/class-free-library-privacy-service.php:385
 msgid "Device ID"
-msgstr ""
+msgstr "डिवाइस ID"
 
 #: free-library/includes/services/class-free-library-reading-sync.php:106
 msgid "Accounts are made on the library's website. Sign in with your user name and an app password from My Library."
-msgstr ""
+msgstr "खाते लाइब्रेरी की वेबसाइट पर बनाए जाते हैं। अपने उपयोगकर्ता नाम और “मेरी लाइब्रेरी” से मिले ऐप पासवर्ड से साइन इन करें।"
 
 #: src/components/my-library/ReadingAppsTab.tsx:373
 msgid "Continue where you stopped"
-msgstr ""
+msgstr "जहाँ पढ़ना रुका था, वहीं से जारी रखें"
 
 #: src/components/reader/readerAppPlace.ts:56
 msgid "another device"
-msgstr ""
+msgstr "किसी दूसरे डिवाइस"
 
 #. translators: 1: name of a device or app, such as "Kobo". 2: page number.
 #: src/components/reader/readerAppPlace.ts:63
 #, js-format
 msgid "On %1$s you stopped at page %2$s."
-msgstr ""
+msgstr "%1$s पर आपका पढ़ना पृष्ठ %2$s पर रुका था।"
 
 #. translators: 1: name of a device or app, such as "Kobo". 2: chapter title.
 #: src/components/reader/readerAppPlace.ts:75
 #, js-format
 msgid "On %1$s you stopped in “%2$s”."
-msgstr ""
+msgstr "%1$s पर आपका पढ़ना “%2$s” में रुका था।"
 
 #. translators: 1: name of a device or app, such as "Kobo". 2: percentage, such as "43%".
 #: src/components/reader/readerAppPlace.ts:81
 #, js-format
 msgid "On %1$s you stopped in another chapter, at %2$s."
-msgstr ""
+msgstr "%1$s पर आपका पढ़ना किसी दूसरे अध्याय में, %2$s पर रुका था।"
 
 #: src/components/reader/readerAppPlace.ts:91
 msgid "Go there"
-msgstr ""
+msgstr "वहाँ जाएँ"
 
 #: src/components/my-library/ReadingAppsTab.tsx:376
 msgid "KOReader and Readest can pass your place in a book on to your other devices and to the reader here. Give them this address, with the user name and password you use for the catalogue, without spaces."
-msgstr ""
+msgstr "KOReader और Readest किसी पुस्तक में आपका स्थान आपके दूसरे डिवाइस और यहाँ के रीडर तक पहुँचा सकते हैं। उन्हें यह पता दें, साथ में वही उपयोगकर्ता नाम और पासवर्ड जो आप कैटलॉग के लिए इस्तेमाल करते हैं, बिना खाली जगह के।"
 
 #: src/components/my-library/ReadingAppsTab.tsx:389
 msgid "KOReader: open a book, choose \"Progress sync\" from the tools menu and enter the address as the custom sync server. Log in, then tick \"Automatically keep documents in sync\"."
-msgstr ""
+msgstr "KOReader: कोई पुस्तक खोलें, टूल मेन्यू से “Progress sync” चुनें और इस पते को “Custom sync server” के रूप में दर्ज करें। लॉग इन करें, फिर “Automatically keep documents in sync” पर टिक लगाएँ।"
 
 #: src/components/my-library/ReadingAppsTab.tsx:395
 msgid "Readest: open a book and its settings, then \"Integrations\". Choose \"KOReader\" under \"Reading Sync\"."
-msgstr ""
+msgstr "Readest: कोई पुस्तक और उसकी सेटिंग्स खोलें, फिर “एकीकरण”। “रीडिंग सिंक” के अंतर्गत “KOReader” चुनें।"
 
 #: src/components/my-library/ReadingAppsTab.tsx:410
 msgid "This address lists what may be downloaded without signing in. You can give it to anybody."
-msgstr ""
+msgstr "इस पते पर वह सामग्री सूचीबद्ध है जिसे साइन इन किए बिना डाउनलोड किया जा सकता है। आप इसे किसी को भी दे सकते हैं।"
 
 #. translators: %s: names of one or more editors.
 #: src/components/manage/sources/proposalWords.tsx:54
@@ -19586,11 +19582,11 @@ msgstr ""
 
 #: src/components/form/FileFormats.tsx:556
 msgid "The file is gone. Add another one, then remove this one."
-msgstr ""
+msgstr "फ़ाइल अब मौजूद नहीं है। दूसरी फ़ाइल जोड़ें, फिर इसे हटाएँ।"
 
 #: src/components/form/RelatedMaterials.tsx:427
 msgid "The file is gone. Remove this material, or add it again with another file."
-msgstr ""
+msgstr "फ़ाइल अब मौजूद नहीं है। यह सामग्री हटाएँ, या इसे किसी दूसरी फ़ाइल के साथ फिर से जोड़ें।"
 
 #: src/components/manage/sources/LinkedFiles.tsx:210
 msgid "Items whose source was removed"
@@ -19718,7 +19714,7 @@ msgstr ""
 
 #: free-library/includes/services/class-free-library-linked-file-service.php:130
 msgid "The Library can no longer reach this file."
-msgstr ""
+msgstr "लाइब्रेरी अब इस फ़ाइल तक नहीं पहुँच सकती।"
 
 #: src/components/manage/sources/LinkedFiles.tsx:230
 msgid "Readers can no longer open these files. Add another file to an item, or remove the old one. If you add the same folder as a source again, the review offers its files for these items."
@@ -20093,24 +20089,24 @@ msgstr ""
 
 #: src/components/form/FileFormats.tsx:559
 msgid "Copying the file into the Library. Leave this page open; a large file takes some minutes."
-msgstr ""
+msgstr "फ़ाइल लाइब्रेरी में कॉपी की जा रही है। यह पेज खुला रखें; बड़ी फ़ाइल में कुछ मिनट लगते हैं।"
 
 #: src/components/form/FileFormats.tsx:568
 #: src/components/form/RelatedMaterials.tsx:431
 msgid "The Library reads this file from a source."
-msgstr ""
+msgstr "लाइब्रेरी यह फ़ाइल किसी स्रोत से पढ़ती है।"
 
 #: src/components/form/FileFormats.tsx:580
 msgid "Copy into the Library"
-msgstr ""
+msgstr "लाइब्रेरी में कॉपी करें"
 
 #: src/components/form/useCopyIntoLibrary.ts:87
 msgid "The file is in the Library now."
-msgstr ""
+msgstr "फ़ाइल अब लाइब्रेरी में है।"
 
 #: src/components/form/useCopyIntoLibrary.ts:99
 msgid "The file could not be copied. Try again."
-msgstr ""
+msgstr "फ़ाइल कॉपी नहीं की जा सकी। फिर से प्रयास करें।"
 
 #. translators: %s: number of files.
 #: src/components/manage/sources/CopyFiles.tsx:15
@@ -20604,15 +20600,15 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:851
 msgid "The bucket is not set up for original-file storage."
-msgstr ""
+msgstr "बकेट मूल फ़ाइलें रखने के लिए सेट अप नहीं है।"
 
 #: free-library/includes/services/class-free-library-bucket-storage.php:351
 msgid "This file is too large."
-msgstr ""
+msgstr "यह फ़ाइल बहुत बड़ी है।"
 
 #: free-library/includes/services/class-free-library-file-store.php:197
 msgid "The file could not be stored in the bucket. Try again in a moment."
-msgstr ""
+msgstr "फ़ाइल बकेट में संग्रहीत नहीं की जा सकी। थोड़ी देर में फिर से प्रयास करें।"
 
 #: free-library/includes/services/class-free-library-stored-files.php:596
 msgid "The bucket could not be reached. Its files are shown as they were before."
@@ -20964,4 +20960,14 @@ msgstr ""
 
 #: src/components/manage/sources/CopyFiles.tsx:35
 msgid "The copies go to the S3 bucket, as uploads do."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-privacy-service.php:382
+msgctxt "reading position"
+msgid "Place"
+msgstr "स्थान"
+
+#: src/components/manage/files/Totals.tsx:20
+#: src/components/manage/FilesManager.tsx:497
+msgid "Place"
 msgstr ""

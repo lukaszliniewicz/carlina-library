@@ -4,9 +4,22 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "hu_HU",
-  "po_sha256": "66967edc360a9c372dafdd1d9ebfb7008883f61ba248564a2324e55fc755049f",
+  "po_sha256": "171c48c676eccc8d7337789cc4601ed7064cc9d58627a8b99172487152cff82c",
   "nplurals": 2,
   "entries": [
+    {
+      "id": "0027f9c07b",
+      "msgctxt": null,
+      "msgid": "Provider name",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/RecommendationKindFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Szolgáltató neve",
+      "msgstr_plural": null
+    },
     {
       "id": "0039264642",
       "msgctxt": null,
@@ -404,6 +417,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "018fbc4d4e",
+      "msgctxt": null,
+      "msgid": "Unlisted Item",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nem listázott elem",
+      "msgstr_plural": null
+    },
+    {
       "id": "01a83b95ec",
       "msgctxt": null,
       "msgid": "Free Library reading annotations",
@@ -545,6 +571,19 @@
       ],
       "flags": [],
       "msgstr": "A pontosan előkészített Drive-feltöltés szükséges.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "028193a5a6",
+      "msgctxt": null,
+      "msgid": "Untitled heading",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Cím nélküli címsor",
       "msgstr_plural": null
     },
     {
@@ -1257,6 +1296,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0671bb2d24",
+      "msgctxt": null,
+      "msgid": "Draft saved. The published contents have not changed.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Piszkozat mentve. A közzétett tartalomjegyzék nem változott.",
+      "msgstr_plural": null
+    },
+    {
       "id": "069af817da",
       "msgctxt": null,
       "msgid": "Add Occurrence",
@@ -1454,6 +1506,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "082a2bb237",
+      "msgctxt": null,
+      "msgid": "This record has no attached copy. Separately catalogued parts may have their own files. Attaching a file later clears this choice.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ContentStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ehhez a rekordhoz nincs csatolt példány. A külön katalogizált részeknek lehetnek saját fájljaik. Ha később fájlt csatol, ez a választás törlődik.",
+      "msgstr_plural": null
+    },
+    {
       "id": "08323464a5",
       "msgctxt": null,
       "msgid": "Selected by %s",
@@ -1468,6 +1533,19 @@
         "js-format"
       ],
       "msgstr": "Kiválasztotta: %s",
+      "msgstr_plural": null
+    },
+    {
+      "id": "084431316f",
+      "msgctxt": null,
+      "msgid": "Put together by readers and editors",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "Olvasók és szerkesztők összeállításai",
       "msgstr_plural": null
     },
     {
@@ -1489,6 +1567,19 @@
         "%d találat",
         "%d találat"
       ]
+    },
+    {
+      "id": "08604be4d8",
+      "msgctxt": null,
+      "msgid": "You have connected as many apps as allowed. Remove one first.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-app-connection-store.php"
+      ],
+      "flags": [],
+      "msgstr": "Már annyi alkalmazást csatlakoztatott, amennyit lehet. Előbb válasszon le egyet.",
+      "msgstr_plural": null
     },
     {
       "id": "0871441483",
@@ -1596,6 +1687,19 @@
       ],
       "flags": [],
       "msgstr": "Esemény dátuma",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0901707f6b",
+      "msgctxt": null,
+      "msgid": "What should it be called?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Mi legyen a neve?",
       "msgstr_plural": null
     },
     {
@@ -1803,6 +1907,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0a8d5080ab",
+      "msgctxt": null,
+      "msgid": "Private Item",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Privát elem",
+      "msgstr_plural": null
+    },
+    {
       "id": "0aa3252db8",
       "msgctxt": null,
       "msgid": "Could not create validation buffer.",
@@ -1816,6 +1933,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0ac2616416",
+      "msgctxt": null,
+      "msgid": "The EPUB was uploaded, but its details need manual entry.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Az EPUB feltöltése megtörtént, de az adatait kézzel kell megadni.",
+      "msgstr_plural": null
+    },
+    {
       "id": "0ac69191f6",
       "msgctxt": null,
       "msgid": "Last read at",
@@ -1826,6 +1956,19 @@
       ],
       "flags": [],
       "msgstr": "Utolsó olvasás",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0ad944a057",
+      "msgctxt": null,
+      "msgid": "A file that is read from a source cannot be copied to another item.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-media-service.php"
+      ],
+      "flags": [],
+      "msgstr": "A forrásból beolvasott fájl nem másolható át másik elemhez.",
       "msgstr_plural": null
     },
     {
@@ -1852,6 +1995,19 @@
       ],
       "flags": [],
       "msgstr": "Új sorrend mentése…",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0ae6c5e4f2",
+      "msgctxt": null,
+      "msgid": "Document fingerprint",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php"
+      ],
+      "flags": [],
+      "msgstr": "A dokumentum ujjlenyomata",
       "msgstr_plural": null
     },
     {
@@ -1922,6 +2078,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0b52652337",
+      "msgctxt": null,
+      "msgid": "Locked to Private because this is a Group Library resource.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Privátra zárolva, mert ez egy csoportkönyvtári anyag.",
+      "msgstr_plural": null
+    },
+    {
       "id": "0b70a7e927",
       "msgctxt": null,
       "msgid": "Add File",
@@ -1963,6 +2132,19 @@
       ],
       "flags": [],
       "msgstr": "Az elemet egy másik szerkesztő módosította.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0b8c1b425e",
+      "msgctxt": null,
+      "msgid": "The file is gone. Add another one, then remove this one.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/FileFormats.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A fájl eltűnt. Adjon hozzá egy másikat, majd távolítsa el ezt.",
       "msgstr_plural": null
     },
     {
@@ -2043,6 +2225,19 @@
       ],
       "flags": [],
       "msgstr": "A szerző adatai megváltoztak. Töltse újra a profilt, mielőtt újra próbálja.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0c12fed27c",
+      "msgctxt": null,
+      "msgid": "To add part records, first select an allowed part type in Management → Types.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ContentStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Részrekordok hozzáadásához először válasszon ki egy engedélyezett résztípust itt: „Kezelés → Elemtípusok”.",
       "msgstr_plural": null
     },
     {
@@ -2258,6 +2453,32 @@
       ],
       "flags": [],
       "msgstr": "Írta és közzétette: %s",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0cfe2c1f6a",
+      "msgctxt": null,
+      "msgid": "The reading position could not be saved.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-app-positions.php"
+      ],
+      "flags": [],
+      "msgstr": "Nem sikerült menteni az olvasási pozíciót.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0d06ba0777",
+      "msgctxt": null,
+      "msgid": "You will add dates and videos for each recording in the next step.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A következő lépésben adhatja meg az egyes felvételek dátumát és videóját.",
       "msgstr_plural": null
     },
     {
@@ -3203,6 +3424,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "1222c05bdb",
+      "msgctxt": null,
+      "msgid": "The file is in the Library now.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/useCopyIntoLibrary.ts"
+      ],
+      "flags": [],
+      "msgstr": "A fájl most már a Könyvtárban van.",
+      "msgstr_plural": null
+    },
+    {
       "id": "1232374fda",
       "msgctxt": null,
       "msgid": "The catalogue export could not be completed.",
@@ -3551,6 +3785,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "1414cefd26",
+      "msgctxt": null,
+      "msgid": "Search / Import Book",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Könyv keresése / importálása",
+      "msgstr_plural": null
+    },
+    {
       "id": "14210e691c",
       "msgctxt": null,
       "msgid": "Invitations",
@@ -3613,6 +3860,19 @@
       ],
       "flags": [],
       "msgstr": "A tárolási útvonal érvénytelen.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "148e6ffb1f",
+      "msgctxt": null,
+      "msgid": "Search / Import Article",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Cikk keresése / importálása",
       "msgstr_plural": null
     },
     {
@@ -3679,6 +3939,19 @@
       ],
       "flags": [],
       "msgstr": "Gyűjtemény betöltése…",
+      "msgstr_plural": null
+    },
+    {
+      "id": "15314cc74e",
+      "msgctxt": null,
+      "msgid": "No source yet",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Még nincs forrás",
       "msgstr_plural": null
     },
     {
@@ -4285,6 +4558,32 @@
       "msgstr_plural": null
     },
     {
+      "id": "18f892f139",
+      "msgctxt": null,
+      "msgid": "Sign in to connect a reading app.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "Olvasóalkalmazás csatlakoztatásához jelentkezzen be.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "18fdd549b2",
+      "msgctxt": null,
+      "msgid": "New",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "Újdonságok",
+      "msgstr_plural": null
+    },
+    {
       "id": "18feefe447",
       "msgctxt": null,
       "msgid": "Sort My Resources",
@@ -4308,6 +4607,19 @@
       ],
       "flags": [],
       "msgstr": "Ezt az átvételi előnézetet a védett naplóból töltöttük be. A megerősítési vezérlők engedélyezése előtt tekintse át a rögzített közzétételi célt és a láthatósági szakaszt.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1925ff5ee5",
+      "msgctxt": null,
+      "msgid": "Reading apps are not turned on for this library.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "Ebben a könyvtárban nincsenek bekapcsolva az olvasóalkalmazások.",
       "msgstr_plural": null
     },
     {
@@ -4357,6 +4669,19 @@
       ],
       "flags": [],
       "msgstr": "Túl sok nyelvkód.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "19a2a05f7c",
+      "msgctxt": null,
+      "msgid": "Searching parent items…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ParentItemSelector.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Szülőelemek keresése…",
       "msgstr_plural": null
     },
     {
@@ -4490,6 +4815,19 @@
       ],
       "flags": [],
       "msgstr": "Nem sikerült eltávolítani a hivatkozás nélküli feliratarchívumot. Kérjük, próbálja újra.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1a3d718245",
+      "msgctxt": null,
+      "msgid": "Members Only",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Csak tagoknak",
       "msgstr_plural": null
     },
     {
@@ -5033,6 +5371,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "1d595da922",
+      "msgctxt": null,
+      "msgid": "Copy: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: what is copied, such as \"Address\" or \"Password\"."
+      ],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Másolás: %s",
+      "msgstr_plural": null
+    },
+    {
       "id": "1d76b8f219",
       "msgctxt": null,
       "msgid": "The item was deleted, but follow-up work could not be verified.",
@@ -5043,6 +5398,19 @@
       ],
       "flags": [],
       "msgstr": "Az elemet töröltük, de a kapcsolódó műveleteket nem sikerült ellenőrizni.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1d770a4cd1",
+      "msgctxt": null,
+      "msgid": "Access Level",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Hozzáférési szint",
       "msgstr_plural": null
     },
     {
@@ -5468,6 +5836,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "1f8b96cdf6",
+      "msgctxt": null,
+      "msgid": "Published with newer draft",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Közzétéve, van újabb piszkozat",
+      "msgstr_plural": null
+    },
+    {
       "id": "1f995b33ef",
       "msgctxt": null,
       "msgid": "Could not inspect the collection scope.",
@@ -5696,6 +6077,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "2099c24c99",
+      "msgctxt": null,
+      "msgid": "Everything, from A to Z",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "Minden, A-tól Z-ig",
+      "msgstr_plural": null
+    },
+    {
       "id": "20aab60b1b",
       "msgctxt": "translation review",
       "msgid": "Show this version",
@@ -5733,6 +6127,19 @@
       ],
       "flags": [],
       "msgstr": "Az elemkapcsolat-parancs nem támogatott mezőt tartalmaz.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "20d5853c01",
+      "msgctxt": null,
+      "msgid": "What you have saved",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "Amit elmentett",
       "msgstr_plural": null
     },
     {
@@ -6812,6 +7219,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "27e35a8e39",
+      "msgctxt": null,
+      "msgid": "On %1$s you stopped in “%2$s”.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: name of a device or app, such as \"Kobo\". 2: chapter title."
+      ],
+      "files": [
+        "src/components/reader/readerAppPlace.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%1$s: a(z) „%2$s” résznél hagyta abba.",
+      "msgstr_plural": null
+    },
+    {
       "id": "27e35d04d3",
       "msgctxt": null,
       "msgid": "The file could not be opened. Please allow pop-ups and try again.",
@@ -7453,6 +7877,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "2a99bacddb",
+      "msgctxt": null,
+      "msgid": "Choose the format that best describes your resource to unlock specific metadata fields.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/TypeStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Válassza ki az anyagát legjobban leíró formátumot, hogy megjelenjenek a hozzá tartozó metaadatmezők.",
+      "msgstr_plural": null
+    },
+    {
       "id": "2aa9f5f094",
       "msgctxt": "translation review",
       "msgid": "Published by a model on %s’s instruction",
@@ -7465,6 +7902,19 @@
       ],
       "flags": [],
       "msgstr": "%s utasítására MI-modell tette közzé",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2ab84f0891",
+      "msgctxt": null,
+      "msgid": "Since this is a recommendation, please provide the direct link to the resource.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ContentStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Mivel ez ajánlás, kérjük, adja meg az anyag közvetlen hivatkozását.",
       "msgstr_plural": null
     },
     {
@@ -7530,6 +7980,19 @@
       ],
       "flags": [],
       "msgstr": "Ma",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2b0cd59b70",
+      "msgctxt": null,
+      "msgid": "Why do you recommend this?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Miért ajánlja ezt?",
       "msgstr_plural": null
     },
     {
@@ -7616,6 +8079,19 @@
       ],
       "flags": [],
       "msgstr": "A célhely a beállított tárolási gyökérkönyvtáron kívül esik.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2bab0d10b0",
+      "msgctxt": null,
+      "msgid": "There is no such app.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "Nincs ilyen alkalmazás.",
       "msgstr_plural": null
     },
     {
@@ -7757,6 +8233,19 @@
       ],
       "flags": [],
       "msgstr": "Minden tartalom %s nyelven",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2c64a41b2a",
+      "msgctxt": null,
+      "msgid": "Your editing session changed. Reload the page before editing these contents.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A szerkesztési munkamenete megváltozott. A tartalomjegyzék szerkesztése előtt töltse újra az oldalt.",
       "msgstr_plural": null
     },
     {
@@ -8105,6 +8594,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "2e6c377daa",
+      "msgctxt": null,
+      "msgid": "My books",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "Könyveim",
+      "msgstr_plural": null
+    },
+    {
       "id": "2e7318023e",
       "msgctxt": null,
       "msgid": "The collection could not be loaded. Please try again.",
@@ -8412,6 +8914,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "2fe5d7fa1c",
+      "msgctxt": null,
+      "msgid": "another device",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/readerAppPlace.ts"
+      ],
+      "flags": [],
+      "msgstr": "Másik eszköz",
+      "msgstr_plural": null
+    },
+    {
       "id": "2fff048c09",
       "msgctxt": null,
       "msgid": "The role capability preparation command is invalid.",
@@ -8586,6 +9101,19 @@
       ],
       "flags": [],
       "msgstr": "Felhasználók keresése…",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3085f4b02e",
+      "msgctxt": null,
+      "msgid": "Last used at",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Utolsó használat ideje",
       "msgstr_plural": null
     },
     {
@@ -8878,6 +9406,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "31852eeb95",
+      "msgctxt": null,
+      "msgid": "Contributor name",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Közreműködő neve",
+      "msgstr_plural": null
+    },
+    {
       "id": "31964843d0",
       "msgctxt": null,
       "msgid": "Optional summary",
@@ -8901,6 +9442,19 @@
       ],
       "flags": [],
       "msgstr": "Korábbi változatok",
+      "msgstr_plural": null
+    },
+    {
+      "id": "31a7b1b1d2",
+      "msgctxt": null,
+      "msgid": "Hide this item from public catalogue lists. It will only be accessible via direct link.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Az elem elrejtése a nyilvános katalóguslistákból. Csak közvetlen hivatkozással lesz elérhető.",
       "msgstr_plural": null
     },
     {
@@ -8979,6 +9533,19 @@
       ],
       "flags": [],
       "msgstr": "Alkalmazás",
+      "msgstr_plural": null
+    },
+    {
+      "id": "31f1df90a7",
+      "msgctxt": null,
+      "msgid": "This site has no address that apps can use yet. Its administrator needs to choose a library page and turn on readable addresses under Settings > Permalinks.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ennek a webhelynek még nincs olyan webcíme, amelyet az alkalmazások használhatnának. A rendszergazdának ki kell választania egy könyvtároldalt, és be kell kapcsolnia az olvasható webcímeket itt: Beállítások > Közvetlen hivatkozások.",
       "msgstr_plural": null
     },
     {
@@ -9062,6 +9629,19 @@
       ],
       "flags": [],
       "msgstr": "Ez a szöveg nem ellenőrizhető.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "326989839a",
+      "msgctxt": null,
+      "msgid": "Retry parent lookup",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ParentItemSelector.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Szülőelem keresésének újrapróbálása",
       "msgstr_plural": null
     },
     {
@@ -9685,6 +10265,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "35e0090dc9",
+      "msgctxt": null,
+      "msgid": "Disconnect %s?",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: the name a person gave an app, such as \"Kobo\"."
+      ],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Leválasztja ezt: %s?",
+      "msgstr_plural": null
+    },
+    {
       "id": "3600224d2b",
       "msgctxt": "translation review",
       "msgid": "Choose another part",
@@ -10219,6 +10816,19 @@
       ],
       "flags": [],
       "msgstr": "A kezelt szolgáltatótípus nem támogatja a biztonságos törlést.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "386de771c4",
+      "msgctxt": null,
+      "msgid": "No headings have been extracted or added yet.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Még nincsenek kinyert vagy hozzáadott címsorok.",
       "msgstr_plural": null
     },
     {
@@ -10906,6 +11516,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "3beb356da2",
+      "msgctxt": null,
+      "msgid": "Editorial note (optional)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/RecommendationKindFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Szerkesztői megjegyzés (nem kötelező)",
+      "msgstr_plural": null
+    },
+    {
       "id": "3c21053de8",
       "msgctxt": null,
       "msgid": "Updated at",
@@ -11121,6 +11744,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "3d8bbb0040",
+      "msgctxt": null,
+      "msgid": "Loading reading apps...",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Olvasóalkalmazások betöltése...",
+      "msgstr_plural": null
+    },
+    {
       "id": "3dceed238b",
       "msgctxt": null,
       "msgid": "Search items to highlight",
@@ -11158,6 +11794,23 @@
       ],
       "flags": [],
       "msgstr": "Piszkozat mentése",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3dedfb4b5f",
+      "msgctxt": null,
+      "msgid": "Contents entry %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: entry number within its current table-of-contents level."
+      ],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s. tartalombejegyzés",
       "msgstr_plural": null
     },
     {
@@ -11652,6 +12305,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "40bb50da16",
+      "msgctxt": null,
+      "msgid": "Move down",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Mozgatás lefelé",
+      "msgstr_plural": null
+    },
+    {
       "id": "40bee6de7d",
       "msgctxt": null,
       "msgid": "I have the JSON",
@@ -11870,6 +12536,19 @@
       ],
       "flags": [],
       "msgstr": "Foglalkozásonként egy munkacsomag",
+      "msgstr_plural": null
+    },
+    {
+      "id": "421ab1922e",
+      "msgctxt": null,
+      "msgid": "Loading parent item…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ParentItemSelector.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Szülőelem betöltése…",
       "msgstr_plural": null
     },
     {
@@ -12139,6 +12818,33 @@
       "msgstr_plural": null
     },
     {
+      "id": "437d0d63bf",
+      "msgctxt": null,
+      "msgid": "Reload page",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/QuickFiltersManager.tsx",
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Oldal újratöltése",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4391b4e068",
+      "msgctxt": null,
+      "msgid": "Manual YouTube ID (Optional)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ContentStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "YouTube-azonosító kézi megadása (nem kötelező)",
+      "msgstr_plural": null
+    },
+    {
       "id": "4392a46bb1",
       "msgctxt": null,
       "msgid": "Try again to load your reading place",
@@ -12381,6 +13087,19 @@
       ],
       "flags": [],
       "msgstr": "Hozzászólás",
+      "msgstr_plural": null
+    },
+    {
+      "id": "45160f5ab4",
+      "msgctxt": null,
+      "msgid": "Readest: open a book and its settings, then \"Integrations\". Choose \"KOReader\" under \"Reading Sync\".",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Readest: nyisson meg egy könyvet és annak beállításait, majd az „Integrációk” pontot. Az „Olvasási szinkronizálás” alatt válassza a „KOReader” lehetőséget.",
       "msgstr_plural": null
     },
     {
@@ -12682,6 +13401,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "468e4f7a57",
+      "msgctxt": null,
+      "msgid": "Contributor role",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Közreműködő szerepköre",
+      "msgstr_plural": null
+    },
+    {
       "id": "469622771c",
       "msgctxt": null,
       "msgid": "New Library Items",
@@ -12859,6 +13591,19 @@
       ],
       "flags": [],
       "msgstr": "Jegyzet hozzáadása ide (N)",
+      "msgstr_plural": null
+    },
+    {
+      "id": "479f3ea8f1",
+      "msgctxt": null,
+      "msgid": "Reading apps are temporarily unavailable. Please retry.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-app-connection-store.php"
+      ],
+      "flags": [],
+      "msgstr": "Az olvasóalkalmazások átmenetileg nem érhetők el. Kérjük, próbálja újra.",
       "msgstr_plural": null
     },
     {
@@ -13121,6 +13866,19 @@
       ],
       "flags": [],
       "msgstr": "Egy mentés legfeljebb 500 újrafelhasznált elemet adhat hozzá. Távolítson el néhány bejegyzést, és próbálja újra.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "48b775163a",
+      "msgctxt": null,
+      "msgid": "Display name (optional)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Megjelenített név (nem kötelező)",
       "msgstr_plural": null
     },
     {
@@ -13569,6 +14327,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "4b4e09c29a",
+      "msgctxt": null,
+      "msgid": "Selected parent",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ParentItemSelector.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Kiválasztott szülőelem",
+      "msgstr_plural": null
+    },
+    {
       "id": "4b6252577f",
       "msgctxt": null,
       "msgid": "The deferred provider cleanup queue is busy. Please retry.",
@@ -13734,6 +14505,19 @@
       ]
     },
     {
+      "id": "4cb2546b63",
+      "msgctxt": null,
+      "msgid": "You may not download this file.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-downloads-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "Ezt a fájlt nem töltheti le.",
+      "msgstr_plural": null
+    },
+    {
       "id": "4cbd907324",
       "msgctxt": null,
       "msgid": "Organization Name",
@@ -13822,6 +14606,19 @@
       ],
       "flags": [],
       "msgstr": "Nyilvános elemek",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4d5beabd34",
+      "msgctxt": null,
+      "msgid": "Without a password",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Jelszó nélkül",
       "msgstr_plural": null
     },
     {
@@ -14987,6 +15784,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5359dbe4f5",
+      "msgctxt": null,
+      "msgid": "This account is not an approved member.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-app-access.php"
+      ],
+      "flags": [],
+      "msgstr": "Ez a fiók nem jóváhagyott tagé.",
+      "msgstr_plural": null
+    },
+    {
       "id": "53776f0bd1",
       "msgctxt": null,
       "msgid": "Could not save your comment.",
@@ -15237,6 +16047,19 @@
       ],
       "flags": [],
       "msgstr": "Keresőkifejezés",
+      "msgstr_plural": null
+    },
+    {
+      "id": "5506ba03e1",
+      "msgctxt": null,
+      "msgid": "Search by DOI or Title to fetch metadata and citations.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Keressen DOI vagy cím alapján a metaadatok és forrásmegjelölések lekéréséhez.",
       "msgstr_plural": null
     },
     {
@@ -15564,6 +16387,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "56ef8f2095",
+      "msgctxt": null,
+      "msgid": "Address",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Webcím",
+      "msgstr_plural": null
+    },
+    {
       "id": "570468bdb8",
       "msgctxt": null,
       "msgid": "This bibliography changed elsewhere. Your edits were kept and the revision was refreshed; review and save again.",
@@ -15762,6 +16598,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "57b24e7658",
+      "msgctxt": null,
+      "msgid": "Disabled because item is Unlisted or Private.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Letiltva, mert az elem nem listázott vagy privát.",
+      "msgstr_plural": null
+    },
+    {
       "id": "57dc904e8f",
       "msgctxt": null,
       "msgid": "The source text of this passage changed.",
@@ -15798,6 +16647,49 @@
       ],
       "flags": [],
       "msgstr": "A Drive-objektum nem egyezik az előkészített feltöltéssel.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "57fdbd9607",
+      "msgctxt": null,
+      "msgid": "%s creator(s)",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: number of creators found in an EPUB."
+      ],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s alkotó",
+      "msgstr_plural": null
+    },
+    {
+      "id": "581c150684",
+      "msgctxt": null,
+      "msgid": "This site does not use HTTPS, so somebody on the same network could read the password.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ez a webhely nem használ HTTPS-t, ezért ugyanazon a hálózaton valaki elolvashatja a jelszót.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "582e0f1aba",
+      "msgctxt": null,
+      "msgid": "Publishing…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Közzététel…",
       "msgstr_plural": null
     },
     {
@@ -15989,6 +16881,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "59a0ddb8a2",
+      "msgctxt": null,
+      "msgid": "The file is gone. Remove this material, or add it again with another file.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/RelatedMaterials.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A fájl eltűnt. Távolítsa el ezt az anyagot, vagy adja hozzá újra egy másik fájllal.",
+      "msgstr_plural": null
+    },
+    {
       "id": "59b7e5aad6",
       "msgctxt": null,
       "msgid": "Comment mutation requires an idle transaction.",
@@ -15999,6 +16904,19 @@
       ],
       "flags": [],
       "msgstr": "A hozzászólás módosításához tétlen tranzakció szükséges.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "59be71333c",
+      "msgctxt": null,
+      "msgid": "Optional",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nem kötelező",
       "msgstr_plural": null
     },
     {
@@ -16091,6 +17009,19 @@
       ],
       "flags": [],
       "msgstr": "Megjelenített cím",
+      "msgstr_plural": null
+    },
+    {
+      "id": "5a08b3107a",
+      "msgctxt": null,
+      "msgid": "Add person or organization",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Személy vagy szervezet hozzáadása",
       "msgstr_plural": null
     },
     {
@@ -16433,6 +17364,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "5c149b98a8",
+      "msgctxt": null,
+      "msgid": "On %1$s you stopped at page %2$s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: name of a device or app, such as \"Kobo\". 2: page number."
+      ],
+      "files": [
+        "src/components/reader/readerAppPlace.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%1$s: a(z) %2$s. oldalnál hagyta abba.",
+      "msgstr_plural": null
+    },
+    {
       "id": "5c15b197d9",
       "msgctxt": null,
       "msgid": "The export cursor is not valid for this section.",
@@ -16734,6 +17682,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5e00719d71",
+      "msgctxt": null,
+      "msgid": "Copying the file into the Library. Leave this page open; a large file takes some minutes.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/FileFormats.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A fájl átmásolása a Könyvtárba. Hagyja nyitva ezt az oldalt; egy nagy fájl néhány percet vesz igénybe.",
+      "msgstr_plural": null
+    },
+    {
       "id": "5e1d2bdf42",
       "msgctxt": null,
       "msgid": "Source Type",
@@ -16957,6 +17918,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5f8368f594",
+      "msgctxt": null,
+      "msgid": "Move entry up",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Bejegyzés mozgatása felfelé",
+      "msgstr_plural": null
+    },
+    {
       "id": "5f9385e5d6",
       "msgctxt": null,
       "msgid": "This item was recommended for the library.",
@@ -17050,6 +18024,19 @@
       ],
       "flags": [],
       "msgstr": "Általános anyag.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "5ffa188219",
+      "msgctxt": null,
+      "msgid": "Chapter, article, or section title",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Fejezet, cikk vagy szakasz címe",
       "msgstr_plural": null
     },
     {
@@ -17204,6 +18191,19 @@
       ],
       "flags": [],
       "msgstr": "Sötét",
+      "msgstr_plural": null
+    },
+    {
+      "id": "60af67bcbd",
+      "msgctxt": null,
+      "msgid": "Post an update to the site-wide activity feed when this item is published.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Bejegyzés közzététele a teljes webhely tevékenységfolyamában az elem közzétételekor.",
       "msgstr_plural": null
     },
     {
@@ -18164,6 +19164,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "65753807c7",
+      "msgctxt": null,
+      "msgid": "Core Details",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Alapadatok",
+      "msgstr_plural": null
+    },
+    {
       "id": "65819c6014",
       "msgctxt": null,
       "msgid": "The item type could not be resolved.",
@@ -18248,6 +19261,19 @@
       ],
       "flags": [],
       "msgstr": "Olvasó vezérlői",
+      "msgstr_plural": null
+    },
+    {
+      "id": "66146fd29b",
+      "msgctxt": null,
+      "msgid": "Save time with Auto-Fill",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Spóroljon időt az automatikus kitöltéssel",
       "msgstr_plural": null
     },
     {
@@ -18579,6 +19605,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "6864d69c76",
+      "msgctxt": null,
+      "msgid": "The password is shown only now, and has no spaces. If you lose it, disconnect the app and connect it again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A jelszó csak most látható, és nincs benne szóköz. Ha elveszíti, válassza le az alkalmazást, majd csatlakoztassa újra.",
+      "msgstr_plural": null
+    },
+    {
       "id": "686ac0ba54",
       "msgctxt": null,
       "msgid": "Enter a value",
@@ -18755,6 +19794,19 @@
       ]
     },
     {
+      "id": "693a01c0be",
+      "msgctxt": null,
+      "msgid": "Import Article Data",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Cikkadatok importálása",
+      "msgstr_plural": null
+    },
+    {
       "id": "6959b41595",
       "msgctxt": null,
       "msgid": "Session",
@@ -18832,6 +19884,19 @@
       ],
       "flags": [],
       "msgstr": "A kezdőpont nem korlátozza a hozzáférést az elem többi részéhez.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "69a3e0e1ab",
+      "msgctxt": null,
+      "msgid": "Tags (Comma separated)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/TaxonomyStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Címkék (vesszővel elválasztva)",
       "msgstr_plural": null
     },
     {
@@ -19188,6 +20253,32 @@
       "msgstr_plural": null
     },
     {
+      "id": "6ba0bdeccb",
+      "msgctxt": null,
+      "msgid": "Device",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Eszköz",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6bad8163f5",
+      "msgctxt": null,
+      "msgid": "This is a Recommendation",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/TypeStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ez egy ajánlás",
+      "msgstr_plural": null
+    },
+    {
       "id": "6bb0c6b359",
       "msgctxt": null,
       "msgid": "Add a note (optional)",
@@ -19272,6 +20363,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "6c27ae9f33",
+      "msgctxt": null,
+      "msgid": "Share why this resource is valuable to the community...",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ossza meg, miért értékes ez az anyag a közösség számára...",
+      "msgstr_plural": null
+    },
+    {
       "id": "6c58210714",
       "msgctxt": null,
       "msgid": "The source link is saved with the new item. You can add edition and provenance details after saving.",
@@ -19297,6 +20401,19 @@
       ],
       "flags": [],
       "msgstr": "Alkalmak",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6c9c7c5036",
+      "msgctxt": null,
+      "msgid": "Save or discard these changes before switching document versions or publishing.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Dokumentumverzió-váltás vagy közzététel előtt mentse vagy vesse el ezeket a módosításokat.",
       "msgstr_plural": null
     },
     {
@@ -19573,6 +20690,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "6df553cb22",
+      "msgctxt": null,
+      "msgid": "Parent Periodical",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Szülőfolyóirat",
+      "msgstr_plural": null
+    },
+    {
       "id": "6dffe5fc4c",
       "msgctxt": null,
       "msgid": "Tags to add",
@@ -19583,6 +20713,19 @@
       ],
       "flags": [],
       "msgstr": "Hozzáadandó címkék",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6e0a0b9d8c",
+      "msgctxt": null,
+      "msgid": "Device ID",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Eszközazonosító",
       "msgstr_plural": null
     },
     {
@@ -19610,6 +20753,19 @@
       ],
       "flags": [],
       "msgstr": "Lecke",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6e3c6fbda2",
+      "msgctxt": null,
+      "msgid": "Add subsection",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Alszakasz hozzáadása",
       "msgstr_plural": null
     },
     {
@@ -19761,6 +20917,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "6f4dc8ef14",
+      "msgctxt": null,
+      "msgid": "Author ID (optional)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Szerzőazonosító (nem kötelező)",
+      "msgstr_plural": null
+    },
+    {
       "id": "6f5df0e76a",
       "msgctxt": "translation review",
       "msgid": "Reviewed",
@@ -19815,6 +20984,19 @@
       ],
       "flags": [],
       "msgstr": "Átirat hozzáadása",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6f7f59ffba",
+      "msgctxt": null,
+      "msgid": "Unsaved changes discarded.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A nem mentett módosításokat elvetettük.",
       "msgstr_plural": null
     },
     {
@@ -19881,6 +21063,19 @@
       ],
       "flags": [],
       "msgstr": "Az olvasónézet forrása megváltozott.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7036a2fe2d",
+      "msgctxt": null,
+      "msgid": "Provider website (optional)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/RecommendationKindFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Szolgáltató webhelye (nem kötelező)",
       "msgstr_plural": null
     },
     {
@@ -20079,6 +21274,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "713210e004",
+      "msgctxt": null,
+      "msgid": "Only approved members can connect reading apps.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "Csak jóváhagyott tagok csatlakoztathatnak olvasóalkalmazást.",
+      "msgstr_plural": null
+    },
+    {
       "id": "713de210d7",
       "msgctxt": "translation review",
       "msgid": "Selected",
@@ -20172,6 +21380,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "71a6c6fde3",
+      "msgctxt": null,
+      "msgid": "No parent items found.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ParentItemSelector.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nem található szülőelem.",
+      "msgstr_plural": null
+    },
+    {
       "id": "71ad793164",
       "msgctxt": null,
       "msgid": "The controlled Library 1.7 migration must be applied and verified before editing items.",
@@ -20208,6 +21429,19 @@
       ],
       "flags": [],
       "msgstr": "Ez az egység nem kínálható fel.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "71df8bd949",
+      "msgctxt": null,
+      "msgid": "It can no longer open the library. Books already on the device stay there.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Többé nem tudja megnyitni a könyvtárat. Az eszközön már meglévő könyvek ott maradnak.",
       "msgstr_plural": null
     },
     {
@@ -20281,6 +21515,19 @@
       ],
       "flags": [],
       "msgstr": "Az átvétel megerősítése érvénytelen vagy lejárt; készítsen elő új megerősítést.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7214dfd8c8",
+      "msgctxt": null,
+      "msgid": "Reload stored contents",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Tárolt tartalomjegyzék újratöltése",
       "msgstr_plural": null
     },
     {
@@ -20455,6 +21702,19 @@
       ],
       "flags": [],
       "msgstr": "Az elempatchnek objektumnak kell lennie.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "72f049954f",
+      "msgctxt": null,
+      "msgid": "Classification",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/TaxonomyStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Besorolás",
       "msgstr_plural": null
     },
     {
@@ -20877,6 +22137,19 @@
       ],
       "flags": [],
       "msgstr": "Nem sikerült törölni a szerzőt.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "74d660d0a9",
+      "msgctxt": null,
+      "msgid": "Review its locations again before publishing. A stale published table is hidden from readers.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Közzététel előtt tekintse át újra a benne megadott helyeket. Az elavult közzétett tartalomjegyzék rejtve marad az olvasók elől.",
       "msgstr_plural": null
     },
     {
@@ -21325,6 +22598,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "778166f988",
+      "msgctxt": null,
+      "msgid": "Share read",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Elolvasott hányad",
+      "msgstr_plural": null
+    },
+    {
       "id": "778b070838",
       "msgctxt": null,
       "msgid": "No items provided.",
@@ -21389,6 +22675,20 @@
       ],
       "flags": [],
       "msgstr": "Az összevont nevek mentése álnévként",
+      "msgstr_plural": null
+    },
+    {
+      "id": "77bbfa8203",
+      "msgctxt": null,
+      "msgid": "The Library reads this file from a source.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/FileFormats.tsx",
+        "src/components/form/RelatedMaterials.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A Könyvtár ezt a fájlt egy forrásból olvassa be.",
       "msgstr_plural": null
     },
     {
@@ -21567,6 +22867,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "78cf4005b3",
+      "msgctxt": null,
+      "msgid": "Recommendation attribution",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/RecommendationKindFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Az ajánlás feltüntetése",
+      "msgstr_plural": null
+    },
+    {
       "id": "78fb9f1d83",
       "msgctxt": null,
       "msgid": "ID of the original item this is a translation of.",
@@ -21669,6 +22982,19 @@
       ],
       "flags": [],
       "msgstr": "A kifejezés törlése sikerült.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "79c0c6b1db",
+      "msgctxt": null,
+      "msgid": "Some EPUB details were extracted.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Az EPUB néhány adatát kinyertük.",
       "msgstr_plural": null
     },
     {
@@ -22098,6 +23424,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7becf26702",
+      "msgctxt": null,
+      "msgid": "Works in this collection",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "A gyűjtemény művei",
+      "msgstr_plural": null
+    },
+    {
       "id": "7c0cab6bdf",
       "msgctxt": "translation review",
       "msgid": "The formatting of the earlier text did not match the English, so it was put in one place. Check this passage.",
@@ -22444,6 +23783,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7d9b5b4601",
+      "msgctxt": null,
+      "msgid": "What are you adding?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/TypeStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Mit szeretne hozzáadni?",
+      "msgstr_plural": null
+    },
+    {
       "id": "7d9eb7acb1",
       "msgctxt": null,
       "msgid": "Close",
@@ -22535,6 +23887,19 @@
       ],
       "flags": [],
       "msgstr": "Kapcsolódó kiadások",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7e4986688d",
+      "msgctxt": null,
+      "msgid": "Continue where you stopped",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Folytatás onnan, ahol abbahagyta",
       "msgstr_plural": null
     },
     {
@@ -22651,6 +24016,19 @@
       ],
       "flags": [],
       "msgstr": "Válasszon kiadást a részletek és az elérhető formátumok megtekintéséhez. Az olvasási helye ennél a példánynál marad.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7eabfe636e",
+      "msgctxt": null,
+      "msgid": "Copy into the Library",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/FileFormats.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Átmásolás a Könyvtárba",
       "msgstr_plural": null
     },
     {
@@ -22885,6 +24263,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "802324cdd2",
+      "msgctxt": null,
+      "msgid": "Prepared by an assistant",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Asszisztens készítette",
+      "msgstr_plural": null
+    },
+    {
       "id": "804816728d",
       "msgctxt": null,
       "msgid": "The canonical Library author identity changed while it was being saved.",
@@ -23045,6 +24436,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "80d0e50d3d",
+      "msgctxt": null,
+      "msgid": "Accounts are made on the library's website. Sign in with your user name and an app password from My Library.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-reading-sync.php"
+      ],
+      "flags": [],
+      "msgstr": "Fiókot a könyvtár webhelyén lehet létrehozni. Jelentkezzen be a felhasználónevével és a „Könyvtáram” oldalon kapott alkalmazásjelszóval.",
+      "msgstr_plural": null
+    },
+    {
       "id": "80e0d17325",
       "msgctxt": null,
       "msgid": "Copy Prompt",
@@ -23081,6 +24485,19 @@
       ],
       "flags": [],
       "msgstr": "A védett PDF-feldolgozás környezete érvénytelen.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "80f02ea866",
+      "msgctxt": null,
+      "msgid": "The file could not be stored in the bucket. Try again in a moment.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-file-store.php"
+      ],
+      "flags": [],
+      "msgstr": "Nem sikerült a fájlt a felhőtárolóban elhelyezni. Próbálja újra egy kis idő múlva.",
       "msgstr_plural": null
     },
     {
@@ -23702,6 +25119,33 @@
       ]
     },
     {
+      "id": "848277b11a",
+      "msgctxt": null,
+      "msgid": "We will securely inspect the book package, fill empty fields, add its authors, and use its cover when available. Anything you already entered stays untouched.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Biztonságosan átvizsgáljuk a könyvcsomagot, kitöltjük az üres mezőket, hozzáadjuk a szerzőit, és ha van benne borító, azt használjuk. Amit Ön már beírt, az változatlan marad.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "84a7e1c9be",
+      "msgctxt": null,
+      "msgid": "Reading apps",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibrarySettings.tsx",
+        "src/components/MyLibrary.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Olvasóalkalmazások",
+      "msgstr_plural": null
+    },
+    {
       "id": "84dea19576",
       "msgctxt": "translation review",
       "msgid": "Offer again",
@@ -23809,6 +25253,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "85b9457ef8",
+      "msgctxt": null,
+      "msgid": "Manually edited",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Kézzel szerkesztve",
+      "msgstr_plural": null
+    },
+    {
       "id": "85bcf41666",
       "msgctxt": null,
       "msgid": "Discard changes?",
@@ -23819,6 +25276,19 @@
       ],
       "flags": [],
       "msgstr": "Elveti a módosításokat?",
+      "msgstr_plural": null
+    },
+    {
+      "id": "85cb7589d0",
+      "msgctxt": null,
+      "msgid": "Free Library connected reading apps",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Könyvtár – csatlakoztatott olvasóalkalmazások",
       "msgstr_plural": null
     },
     {
@@ -24294,6 +25764,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "895584ec84",
+      "msgctxt": null,
+      "msgid": "This note will be displayed publicly with your profile photo in the recommendation box.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ez a jegyzet nyilvánosan, a profilfotójával együtt jelenik meg az ajánlási dobozban.",
+      "msgstr_plural": null
+    },
+    {
       "id": "89765e733e",
       "msgctxt": null,
       "msgid": "The HTML description of the item.",
@@ -24343,6 +25826,19 @@
       ],
       "flags": [],
       "msgstr": "Kilépés a teljes képernyőből",
+      "msgstr_plural": null
+    },
+    {
+      "id": "89ae6d4185",
+      "msgctxt": null,
+      "msgid": "This file is not available right now.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-linked-file-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Ez a fájl jelenleg nem érhető el.",
       "msgstr_plural": null
     },
     {
@@ -24557,6 +26053,19 @@
       ],
       "flags": [],
       "msgstr": "Halálozási dátum",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8aeff6dfee",
+      "msgctxt": null,
+      "msgid": "Community recommendation",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/RecommendationKindFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Közösségi ajánlás",
       "msgstr_plural": null
     },
     {
@@ -24863,6 +26372,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "8d25b56b0d",
+      "msgctxt": null,
+      "msgid": "KOReader and Readest can pass your place in a book on to your other devices and to the reader here. Give them this address, with the user name and password you use for the catalogue, without spaces.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A KOReader és a Readest továbbítani tudja a többi eszközének és a webhely olvasójának, hogy hol tart egy könyvben. Adja meg nekik ezt a webcímet a katalógushoz használt felhasználónévvel és jelszóval, szóközök nélkül.",
+      "msgstr_plural": null
+    },
+    {
       "id": "8d37cccae1",
       "msgctxt": null,
       "msgid": "Showing the previous results.",
@@ -24972,6 +26494,19 @@
       ],
       "flags": [],
       "msgstr": "Váltás PDF-re",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8da09fc86c",
+      "msgctxt": null,
+      "msgid": "KOReader: open a book, choose \"Progress sync\" from the tools menu and enter the address as the custom sync server. Log in, then tick \"Automatically keep documents in sync\".",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "KOReader: nyisson meg egy könyvet, az eszközök menüjében válassza az „Olvasási állapot szinkronizálása” pontot, és egyedi szinkronizációs szerverként adja meg a webcímet. Jelentkezzen be, majd jelölje be a „Dokumentumok automatikus szinkronizálása” lehetőséget.",
       "msgstr_plural": null
     },
     {
@@ -25191,6 +26726,26 @@
       "msgstr_plural": null
     },
     {
+      "id": "8f669f055b",
+      "msgctxt": null,
+      "msgid": "%s extraction warning",
+      "msgid_plural": "%s extraction warnings",
+      "comments": [
+        "translators: %s: number of EPUB table-of-contents extraction warnings."
+      ],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%s kinyerési figyelmeztetés",
+        "%s kinyerési figyelmeztetés"
+      ]
+    },
+    {
       "id": "8f9b885159",
       "msgctxt": null,
       "msgid": "Saved names could not be loaded.",
@@ -25214,6 +26769,19 @@
       ],
       "flags": [],
       "msgstr": "Ehhez a tárolóhoz nincsenek beállítva gyermektípusok. Szerkessze ezt a típust a „Kezelés > Elemtípusok” menüben, hogy meghatározott egységeket engedélyezzen.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8ffa02a4c0",
+      "msgctxt": null,
+      "msgid": "Published part (volume or booklet)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Megjelent rész (kötet vagy füzet)",
       "msgstr_plural": null
     },
     {
@@ -25566,6 +27134,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "91664a0385",
+      "msgctxt": null,
+      "msgid": "Media & Content",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ContentStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Média és tartalom",
+      "msgstr_plural": null
+    },
+    {
       "id": "9171d95978",
       "msgctxt": null,
       "msgid": "You have unsaved catalogue presentation changes.",
@@ -25667,6 +27248,20 @@
       ],
       "flags": [],
       "msgstr": "Kurzusok és események",
+      "msgstr_plural": null
+    },
+    {
+      "id": "920e413c7d",
+      "msgctxt": null,
+      "msgid": "Status",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php",
+        "src/components/manage/AuthorManager.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Állapot",
       "msgstr_plural": null
     },
     {
@@ -26280,6 +27875,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9584763daa",
+      "msgctxt": null,
+      "msgid": "Public View (Private Access)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nyilvános nézet (privát hozzáférés)",
+      "msgstr_plural": null
+    },
+    {
       "id": "95886fbfb5",
       "msgctxt": null,
       "msgid": "Bookmarked item IDs",
@@ -26355,6 +27963,19 @@
       ],
       "flags": [],
       "msgstr": "Nem sikerült ellenőrizni a szerző adatait. A kiválasztás előtt keressen újra.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "95d1c7daed",
+      "msgctxt": null,
+      "msgid": "Give the app a name of up to 80 characters.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-app-connection-store.php"
+      ],
+      "flags": [],
+      "msgstr": "Adjon az alkalmazásnak legfeljebb 80 karakteres nevet.",
       "msgstr_plural": null
     },
     {
@@ -26724,6 +28345,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "97cf10cf05",
+      "msgctxt": null,
+      "msgid": "Parent items could not be loaded. Please try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ParentItemSelector.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nem sikerült betölteni a szülőelemeket. Kérjük, próbálja újra.",
+      "msgstr_plural": null
+    },
+    {
       "id": "97d72e5329",
       "msgctxt": null,
       "msgid": "Dubbed video variants",
@@ -26950,6 +28584,19 @@
       ],
       "flags": [],
       "msgstr": "Nem sikerült elérni a webhelyet. A szövege megmaradt.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "997aa32cd6",
+      "msgctxt": null,
+      "msgid": "This item is being added to a group library. Its group collection is locked and cannot be removed here.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/TaxonomyStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ez az elem egy csoportkönyvtárba kerül. A csoport gyűjteménye zárolva van, és itt nem távolítható el.",
       "msgstr_plural": null
     },
     {
@@ -27652,6 +29299,45 @@
       ],
       "flags": [],
       "msgstr": "Szerepkör kiosztása",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9df9a40899",
+      "msgctxt": null,
+      "msgid": "The contents could not be loaded safely. Editing is unavailable until they can be reloaded.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nem sikerült biztonságosan betölteni a tartalomjegyzéket. Amíg nem lehet újratölteni, nem szerkeszthető.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9dfa4e1fc1",
+      "msgctxt": null,
+      "msgid": "Reading apps are switched off on this site.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/MyLibrary.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Az olvasóalkalmazások ezen a webhelyen ki vannak kapcsolva.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9dfd0b9f8f",
+      "msgctxt": null,
+      "msgid": "Link URL",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ContentStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Hivatkozás URL-címe",
       "msgstr_plural": null
     },
     {
@@ -28580,6 +30266,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "a2aab40be3",
+      "msgctxt": null,
+      "msgid": "Draft cleared. Any published contents remain unchanged.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Piszkozat törölve. A közzétett tartalomjegyzék, ha van, változatlan marad.",
+      "msgstr_plural": null
+    },
+    {
       "id": "a2c9ac2e59",
       "msgctxt": null,
       "msgid": "The staged Library version does not exist.",
@@ -28786,6 +30485,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "a405bcf0a1",
+      "msgctxt": null,
+      "msgid": "For a combined scan, mark published parts in its table of contents after saving. Add separate records only when parts need their own descriptions or copies. A parent without its own file can be saved as catalogue-only.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ContentStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Egybe szkennelt anyag esetén mentés után jelölje meg a megjelent részeket a tartalomjegyzékében. Külön rekordot csak akkor vegyen fel, ha a részeknek saját leírásra vagy példányra van szükségük. A saját fájl nélküli szülőelem csak katalógusbejegyzésként is menthető.",
+      "msgstr_plural": null
+    },
+    {
       "id": "a416db52c8",
       "msgctxt": null,
       "msgid": "Your comment was saved, but could not be reloaded. Refresh this page before trying again.",
@@ -28920,6 +30632,19 @@
       ],
       "flags": [],
       "msgstr": "Nyelv",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a505ebd343",
+      "msgctxt": null,
+      "msgid": "Locked to Unlisted because this is a Group Library resource.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nem listázottra zárolva, mert ez egy csoportkönyvtári anyag.",
       "msgstr_plural": null
     },
     {
@@ -29307,6 +31032,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "a6d2d66a2d",
+      "msgctxt": null,
+      "msgid": "For example: Kobo, or phone",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Például: Kobo vagy telefon",
+      "msgstr_plural": null
+    },
+    {
       "id": "a6f5f1be38",
       "msgctxt": "translation review",
       "msgid": "Handed in, waiting for an editor",
@@ -29503,6 +31241,19 @@
       ],
       "flags": [],
       "msgstr": "Hozzáadás részletekkel",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a7ac53f16f",
+      "msgctxt": null,
+      "msgid": "By subject",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "Téma szerint",
       "msgstr_plural": null
     },
     {
@@ -29918,6 +31669,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "a9342c1fb0",
+      "msgctxt": null,
+      "msgid": "Remove contents entry",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Tartalombejegyzés eltávolítása",
+      "msgstr_plural": null
+    },
+    {
       "id": "a990d406e7",
       "msgctxt": null,
       "msgid": "Bulk add is not supported for this taxonomy.",
@@ -29962,6 +31726,19 @@
       ],
       "flags": [],
       "msgstr": "A szerzőt mentettük, de az anyagait nem sikerült frissíteni. Az újabb próbálkozáshoz töltse újra a profilt.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a9b961d117",
+      "msgctxt": null,
+      "msgid": "Search for parent item...",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ParentItemSelector.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Szülőelem keresése...",
       "msgstr_plural": null
     },
     {
@@ -30126,6 +31903,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "aadf6c5898",
+      "msgctxt": null,
+      "msgid": "Search by ISBN, Title, or Author to automatically import book details.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Keressen ISBN, cím vagy szerző alapján a könyv adatainak automatikus importálásához.",
+      "msgstr_plural": null
+    },
+    {
       "id": "ab02aa29c1",
       "msgctxt": null,
       "msgid": "Label / Variant",
@@ -30166,6 +31956,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ab23a13793",
+      "msgctxt": null,
+      "msgid": "Search the catalogue",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "Keresés a katalógusban",
+      "msgstr_plural": null
+    },
+    {
       "id": "ab87862a3c",
       "msgctxt": null,
       "msgid": "Unique identifier for the collection.",
@@ -30176,6 +31979,19 @@
       ],
       "flags": [],
       "msgstr": "A gyűjtemény egyedi azonosítója.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ab8d15454d",
+      "msgctxt": null,
+      "msgid": "Loading the table of contents…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Tartalomjegyzék betöltése…",
       "msgstr_plural": null
     },
     {
@@ -30740,6 +32556,32 @@
       "msgstr_plural": null
     },
     {
+      "id": "aebb8616eb",
+      "msgctxt": null,
+      "msgid": "ISBN found",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ISBN megtalálva",
+      "msgstr_plural": null
+    },
+    {
+      "id": "aec3115626",
+      "msgctxt": "reading position",
+      "msgid": "Place",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Hely",
+      "msgstr_plural": null
+    },
+    {
       "id": "aec5865946",
       "msgctxt": null,
       "msgid": "Quick Filters",
@@ -30950,6 +32792,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b03fb27e85",
+      "msgctxt": null,
+      "msgid": "Remove contributor credit",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Közreműködő feltüntetésének eltávolítása",
+      "msgstr_plural": null
+    },
+    {
       "id": "b04a343cfb",
       "msgctxt": "translation review",
       "msgid": "Back to %s",
@@ -31113,6 +32968,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b0e58c396b",
+      "msgctxt": null,
+      "msgid": "You have reached the limit. Disconnect an app you no longer use first.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Elérte a korlátot. Előbb válasszon le egy alkalmazást, amelyet már nem használ.",
+      "msgstr_plural": null
+    },
+    {
       "id": "b0f628f090",
       "msgctxt": null,
       "msgid": "Encrypt Link",
@@ -31163,6 +33031,19 @@
       ],
       "flags": [],
       "msgstr": "Korábbi szövege:",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b12508e8fa",
+      "msgctxt": null,
+      "msgid": "App password",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds.php"
+      ],
+      "flags": [],
+      "msgstr": "Alkalmazásjelszó",
       "msgstr_plural": null
     },
     {
@@ -31496,6 +33377,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b34f17f02e",
+      "msgctxt": null,
+      "msgid": "Heading",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Címsor",
+      "msgstr_plural": null
+    },
+    {
       "id": "b36bef4834",
       "msgctxt": null,
       "msgid": "Collection added successfully.",
@@ -31645,6 +33539,19 @@
       ],
       "flags": [],
       "msgstr": "Megosztva Önnel",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b44a0823e2",
+      "msgctxt": null,
+      "msgid": "Visible only to you and users you share it with.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Csak Ön és azok a felhasználók látják, akikkel megosztja.",
       "msgstr_plural": null
     },
     {
@@ -31822,6 +33729,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b59a5e81e2",
+      "msgctxt": null,
+      "msgid": "Publish draft",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Piszkozat közzététele",
+      "msgstr_plural": null
+    },
+    {
       "id": "b5a27d2048",
       "msgctxt": "translation review",
       "msgid": "This is too long.",
@@ -31861,6 +33781,19 @@
       ],
       "flags": [],
       "msgstr": "Elvállalva. Az Öné eddig: %s.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b5f76c5417",
+      "msgctxt": null,
+      "msgid": "The latest additions",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "A legutóbb hozzáadottak",
       "msgstr_plural": null
     },
     {
@@ -32224,6 +34157,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b866af48db",
+      "msgctxt": null,
+      "msgid": "e.g. iii or 27",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "pl. iii vagy 27",
+      "msgstr_plural": null
+    },
+    {
       "id": "b88c722764",
       "msgctxt": "translation review",
       "msgid": "This part is no longer on the page.",
@@ -32277,6 +34223,19 @@
       ],
       "flags": [],
       "msgstr": "Nem sikerült törölni egy kezelt feliratkötést.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b90108da0b",
+      "msgctxt": null,
+      "msgid": "Unlink",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Kapcsolat megszüntetése",
       "msgstr_plural": null
     },
     {
@@ -32518,6 +34477,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "ba6f1475a8",
+      "msgctxt": null,
+      "msgid": "Disconnect: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: the name a person gave an app, such as \"Kobo\"."
+      ],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Leválasztás: %s",
+      "msgstr_plural": null
+    },
+    {
       "id": "ba71899c73",
       "msgctxt": null,
       "msgid": "The citation text must not exceed 4,000 characters.",
@@ -32707,6 +34683,23 @@
       ],
       "flags": [],
       "msgstr": "A lokalizációt egy másik szerkesztő módosította.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "bb77d25daf",
+      "msgctxt": null,
+      "msgid": "Last used on %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: a date."
+      ],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Utolsó használat: %s",
       "msgstr_plural": null
     },
     {
@@ -32992,6 +34985,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "bd4487a10e",
+      "msgctxt": null,
+      "msgid": "Look in the app for \"OPDS\" or \"catalogues\", and add a new one. In KOReader, tap the top of the screen, then the magnifying glass and \"OPDS catalog\", and choose \"Add catalog\" from the menu at the top left.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Keresse meg az alkalmazásban az „OPDS” vagy „katalógusok” pontot, és vegyen fel egy újat. A KOReaderben érintse meg a képernyő tetejét, majd a nagyítót és az „OPDS katalógus” pontot, és a bal felső menüben válassza a „Katalógus hozzáadása” lehetőséget.",
+      "msgstr_plural": null
+    },
+    {
       "id": "bd4c4eac51",
       "msgctxt": null,
       "msgid": "%d term already existed and was skipped.",
@@ -33037,6 +35043,19 @@
       ],
       "flags": [],
       "msgstr": "%1$s, %2$d. rész (összesen %3$d)",
+      "msgstr_plural": null
+    },
+    {
+      "id": "bd86f1b39d",
+      "msgctxt": null,
+      "msgid": "Printed page label (optional)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nyomtatott oldalcímke (nem kötelező)",
       "msgstr_plural": null
     },
     {
@@ -33092,6 +35111,19 @@
       ],
       "flags": [],
       "msgstr": "Testületi szerző",
+      "msgstr_plural": null
+    },
+    {
+      "id": "be02d25001",
+      "msgctxt": null,
+      "msgid": "The document changed.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A dokumentum megváltozott.",
       "msgstr_plural": null
     },
     {
@@ -33256,6 +35288,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "bf0d532da0",
+      "msgctxt": null,
+      "msgid": "Works in this topic",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "A téma művei",
+      "msgstr_plural": null
+    },
+    {
       "id": "bf3acd55ec",
       "msgctxt": null,
       "msgid": "The highlight registry already holds the maximum number of items.",
@@ -33279,6 +35324,36 @@
       ],
       "flags": [],
       "msgstr": "Nincs több lektorálandó szöveg.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "bf6c07f870",
+      "msgctxt": null,
+      "msgid": "Connect an app",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Alkalmazás csatlakoztatása",
+      "msgstr_plural": null
+    },
+    {
+      "id": "bf81c2da10",
+      "msgctxt": null,
+      "msgid": "Connected on %s, not used yet",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: a date."
+      ],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Csatlakoztatva: %s, még nem volt használatban",
       "msgstr_plural": null
     },
     {
@@ -33961,6 +36036,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c38e80097d",
+      "msgctxt": null,
+      "msgid": "Review & Settings",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Áttekintés és beállítások",
+      "msgstr_plural": null
+    },
+    {
       "id": "c3cdb09948",
       "msgctxt": null,
       "msgid": "The subtitle revision audit record could not be read.",
@@ -34170,6 +36258,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c48f24c0ef",
+      "msgctxt": null,
+      "msgid": "The file could not be copied. Try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/useCopyIntoLibrary.ts"
+      ],
+      "flags": [],
+      "msgstr": "Nem sikerült átmásolni a fájlt. Próbálja újra.",
+      "msgstr_plural": null
+    },
+    {
       "id": "c4d6495905",
       "msgctxt": null,
       "msgid": "The catalogue page changed outside this adoption preview.",
@@ -34193,6 +36294,23 @@
       ],
       "flags": [],
       "msgstr": "Dokumentum feltöltése",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c4ffff3a96",
+      "msgctxt": null,
+      "msgid": "Subsection of %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: title of this subsection's parent heading."
+      ],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Ennek alszakasza: %s",
       "msgstr_plural": null
     },
     {
@@ -34293,6 +36411,23 @@
       ],
       "flags": [],
       "msgstr": "A katalógus szűrőszempontjai átmenetileg nem érhetők el.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c5896f328c",
+      "msgctxt": null,
+      "msgid": "On %1$s you stopped in another chapter, at %2$s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: name of a device or app, such as \"Kobo\". 2: percentage, such as \"43%\"."
+      ],
+      "files": [
+        "src/components/reader/readerAppPlace.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%1$s: egy másik fejezetben hagyta abba (%2$s).",
       "msgstr_plural": null
     },
     {
@@ -34397,6 +36532,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c64c0948d9",
+      "msgctxt": null,
+      "msgid": "EPUB document link",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "EPUB-dokumentumhivatkozás",
+      "msgstr_plural": null
+    },
+    {
       "id": "c65a5314ca",
       "msgctxt": null,
       "msgid": "Failed to delete comment",
@@ -34423,6 +36571,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c66feb5eb8",
+      "msgctxt": null,
+      "msgid": "Move up",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Mozgatás felfelé",
+      "msgstr_plural": null
+    },
+    {
       "id": "c69ab449eb",
       "msgctxt": null,
       "msgid": "Open LMS translation workspace",
@@ -34446,6 +36607,32 @@
       ],
       "flags": [],
       "msgstr": "A kanonikus verziók írásvédett válaszvetülete.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c6c094bc00",
+      "msgctxt": null,
+      "msgid": "Empty",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Üres",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c6c2f13c86",
+      "msgctxt": null,
+      "msgid": "The user name or password is not right.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-app-access.php"
+      ],
+      "flags": [],
+      "msgstr": "Hibás a felhasználónév vagy a jelszó.",
       "msgstr_plural": null
     },
     {
@@ -34759,6 +36946,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c8773237a9",
+      "msgctxt": null,
+      "msgid": "Publish to Activity Stream",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Közzététel a tevékenységfolyamban",
+      "msgstr_plural": null
+    },
+    {
       "id": "c88b50a051",
       "msgctxt": "translation review",
       "msgid": "%d item",
@@ -34909,6 +37109,19 @@
       ],
       "flags": [],
       "msgstr": "A katalógusszöveg címét és leírását fordítsa le. Ez nem fordítja le a fájljait, és nem hoz létre másik kiadást.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c95fab227a",
+      "msgctxt": null,
+      "msgid": "The update could not be confirmed. Your edits are retained here. Reload the stored contents and review them before another update; reloading replaces these unsaved edits.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nem sikerült megerősíteni a frissítést. A módosításai itt megmaradnak. Újabb frissítés előtt töltse újra a tárolt tartalomjegyzéket, és tekintse át; az újratöltés felülírja ezeket a nem mentett módosításokat.",
       "msgstr_plural": null
     },
     {
@@ -35097,6 +37310,19 @@
       ],
       "flags": [],
       "msgstr": "Ki",
+      "msgstr_plural": null
+    },
+    {
+      "id": "cab405e23e",
+      "msgctxt": null,
+      "msgid": "The Library can no longer reach this file.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-linked-file-service.php"
+      ],
+      "flags": [],
+      "msgstr": "A Könyvtár már nem éri el ezt a fájlt.",
       "msgstr_plural": null
     },
     {
@@ -35458,6 +37684,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ccc7d193e5",
+      "msgctxt": null,
+      "msgid": "Open this heading at a reader location",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A címsor megnyitása egy adott olvasói pozíciónál",
+      "msgstr_plural": null
+    },
+    {
       "id": "ccd27acc81",
       "msgctxt": null,
       "msgid": "Upload PDF/DOC transcripts.",
@@ -35793,6 +38032,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "cef01246d4",
+      "msgctxt": null,
+      "msgid": "Too many wrong passwords. Try again later.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-app-access.php"
+      ],
+      "flags": [],
+      "msgstr": "Túl sok hibás jelszó. Próbálja újra később.",
+      "msgstr_plural": null
+    },
+    {
       "id": "cefd66fedb",
       "msgctxt": null,
       "msgid": "New collection",
@@ -35829,6 +38081,19 @@
       ],
       "flags": [],
       "msgstr": "Több nyelv (a dokumentum adatainál felsorolva)",
+      "msgstr_plural": null
+    },
+    {
+      "id": "cf0ec94c21",
+      "msgctxt": null,
+      "msgid": "Linked Library author ID",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Kapcsolt könyvtári szerző azonosítója",
       "msgstr_plural": null
     },
     {
@@ -36084,6 +38349,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "d0b94432b0",
+      "msgctxt": null,
+      "msgid": "Upload EPUB and extract details",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "EPUB feltöltése és az adatok kinyerése",
+      "msgstr_plural": null
+    },
+    {
       "id": "d0baec111c",
       "msgctxt": null,
       "msgid": "Add to collection",
@@ -36107,6 +38385,23 @@
       ],
       "flags": [],
       "msgstr": "Ön nem jogosult a forrásfelirat revíziójára.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d0dc5595a9",
+      "msgctxt": null,
+      "msgid": "Enter this in %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: the name a person gave an app, such as \"Kobo\"."
+      ],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Ezt írja be itt: %s",
       "msgstr_plural": null
     },
     {
@@ -36289,6 +38584,19 @@
       ],
       "flags": [],
       "msgstr": "Egy katalógusrekordot nem sikerült kódolni az exportáláshoz.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d1ee7d8d33",
+      "msgctxt": null,
+      "msgid": "Remove credit",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Feltüntetés eltávolítása",
       "msgstr_plural": null
     },
     {
@@ -36659,6 +38967,19 @@
       ],
       "flags": [],
       "msgstr": "Teljes mű",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d3f4f6cc12",
+      "msgctxt": null,
+      "msgid": "Enter the full title of the item",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Adja meg az elem teljes címét",
       "msgstr_plural": null
     },
     {
@@ -37074,6 +39395,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "d62186696f",
+      "msgctxt": null,
+      "msgid": "Default (Public)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Alapértelmezett (nyilvános)",
+      "msgstr_plural": null
+    },
+    {
       "id": "d62b4a0de1",
       "msgctxt": null,
       "msgid": "Compiler",
@@ -37087,6 +39421,19 @@
       ],
       "flags": [],
       "msgstr": "Összeállító",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d653a1c5fa",
+      "msgctxt": null,
+      "msgid": "Remove entry",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Bejegyzés eltávolítása",
       "msgstr_plural": null
     },
     {
@@ -37226,6 +39573,19 @@
       ],
       "flags": [],
       "msgstr": "Letöltés",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d6fc34a80e",
+      "msgctxt": null,
+      "msgid": "Shared Materials",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ContentStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Közös anyagok",
       "msgstr_plural": null
     },
     {
@@ -37686,6 +40046,19 @@
       ],
       "flags": [],
       "msgstr": "Jegyzet",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d8ddfb944c",
+      "msgctxt": null,
+      "msgid": "New editorial selections are disabled in Library settings. Existing selections retain their attribution.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/RecommendationKindFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Az új szerkesztői válogatások le vannak tiltva a Könyvtár beállításaiban. A meglévő válogatások feltüntetése megmarad.",
       "msgstr_plural": null
     },
     {
@@ -38441,6 +40814,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ddbf8ba0c3",
+      "msgctxt": null,
+      "msgid": "Have an EPUB? Fill the details from it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Van EPUB-fájlja? Töltse ki belőle az adatokat.",
+      "msgstr_plural": null
+    },
+    {
       "id": "ddcc87e313",
       "msgctxt": null,
       "msgid": "The Library item could not be loaded.",
@@ -38550,6 +40936,19 @@
       ],
       "flags": [],
       "msgstr": "Az olvasónézet formátuma nem érhető el.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "de54a775ef",
+      "msgctxt": null,
+      "msgid": "This event has multiple sessions or recordings",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ennek az eseménynek több foglalkozása vagy felvétele van",
       "msgstr_plural": null
     },
     {
@@ -38869,6 +41268,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e0da3f604f",
+      "msgctxt": null,
+      "msgid": "Free Library reading positions from reading apps",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Könyvtár – olvasási pozíciók az olvasóalkalmazásokból",
+      "msgstr_plural": null
+    },
+    {
       "id": "e0e4832f86",
       "msgctxt": null,
       "msgid": "Google Drive API not authorized.",
@@ -38905,6 +41317,19 @@
       ],
       "flags": [],
       "msgstr": "Forráselemek keresése a könyvtárban",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e12e2d2b61",
+      "msgctxt": null,
+      "msgid": "Remove parent item",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ParentItemSelector.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Szülőelem eltávolítása",
       "msgstr_plural": null
     },
     {
@@ -38961,6 +41386,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e1db9fcafd",
+      "msgctxt": null,
+      "msgid": "By author",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "Szerzők szerint",
+      "msgstr_plural": null
+    },
+    {
       "id": "e1e0e98e83",
       "msgctxt": null,
       "msgid": "This item changed elsewhere. Open the latest version and compare it with your draft before saving.",
@@ -39004,6 +41442,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e20bd7d7e9",
+      "msgctxt": null,
+      "msgid": "Go there",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/readerAppPlace.ts"
+      ],
+      "flags": [],
+      "msgstr": "Ugrás oda",
+      "msgstr_plural": null
+    },
+    {
       "id": "e21f935f11",
       "msgctxt": null,
       "msgid": "Copy",
@@ -39018,6 +41469,19 @@
       ],
       "flags": [],
       "msgstr": "Másolás",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e22820fcf5",
+      "msgctxt": null,
+      "msgid": "Topics",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "Témák",
       "msgstr_plural": null
     },
     {
@@ -39264,6 +41728,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e36ca4c8aa",
+      "msgctxt": null,
+      "msgid": "This file is read from a folder on the server. Remove it and add another file instead.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-item-file-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Ezt a fájlt a kiszolgáló egyik mappájából olvassuk be. Távolítsa el, és adjon hozzá helyette egy másik fájlt.",
+      "msgstr_plural": null
+    },
+    {
       "id": "e36dd76c11",
       "msgctxt": null,
       "msgid": "Search collections...",
@@ -39330,6 +41807,19 @@
       ],
       "flags": [],
       "msgstr": "Nem sikerült betölteni a taxonómiakifejezéseket.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e3cf6ab43f",
+      "msgctxt": null,
+      "msgid": "Entry credits",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A bejegyzés közreműködői",
       "msgstr_plural": null
     },
     {
@@ -39698,6 +42188,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e613506257",
+      "msgctxt": null,
+      "msgid": "Table of contents published.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A tartalomjegyzék közzétéve.",
+      "msgstr_plural": null
+    },
+    {
       "id": "e6285784e8",
       "msgctxt": null,
       "msgid": "For this visit only. This site does not keep appearance choices.",
@@ -40013,6 +42516,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e78f23f210",
+      "msgctxt": null,
+      "msgid": "Separately catalogued parts",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ContentStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Külön katalogizált részek",
+      "msgstr_plural": null
+    },
+    {
       "id": "e7a241deba",
       "msgctxt": null,
       "msgid": "URL",
@@ -40066,6 +42582,19 @@
       ],
       "flags": [],
       "msgstr": "Ezt nem teheti meg.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e7cf3ef4f1",
+      "msgctxt": null,
+      "msgid": "Password",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Jelszó",
       "msgstr_plural": null
     },
     {
@@ -40164,6 +42693,23 @@
       ],
       "flags": [],
       "msgstr": "Kérjük, frissítse az oldalt, vagy próbáljon másik nézetet.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e87b125e58",
+      "msgctxt": null,
+      "msgid": "Revision %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: table-of-contents revision number."
+      ],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%s. revízió",
       "msgstr_plural": null
     },
     {
@@ -40376,6 +42922,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e9a8888de7",
+      "msgctxt": null,
+      "msgid": "EPUB details extracted.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Az EPUB adatait kinyertük.",
+      "msgstr_plural": null
+    },
+    {
       "id": "e9b5127ce1",
       "msgctxt": null,
       "msgid": "Duplicate bibliographic relations are not allowed.",
@@ -40559,6 +43118,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ea8e959355",
+      "msgctxt": null,
+      "msgid": "All titles",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "Minden cím",
+      "msgstr_plural": null
+    },
+    {
       "id": "ea946e6a47",
       "msgctxt": null,
       "msgid": "Could not load the comment.",
@@ -40583,6 +43155,19 @@
       ],
       "flags": [],
       "msgstr": "Közzétéve.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "eaeacc4c2a",
+      "msgctxt": null,
+      "msgid": "Contributor display name",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Közreműködő megjelenített neve",
       "msgstr_plural": null
     },
     {
@@ -40939,6 +43524,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ec0b794ddf",
+      "msgctxt": null,
+      "msgid": "This file is too large.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-bucket-storage.php"
+      ],
+      "flags": [],
+      "msgstr": "Ez a fájl túl nagy.",
+      "msgstr_plural": null
+    },
+    {
       "id": "ec10fc0aa7",
       "msgctxt": null,
       "msgid": "Switch to %s",
@@ -41057,6 +43655,19 @@
       ],
       "flags": [],
       "msgstr": "Rögzített tartalomhozzáférési cél",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ecf38b6392",
+      "msgctxt": null,
+      "msgid": "Keep chapter and part numbers printed in the source. Do not add list numbering; leave unnumbered headings unnumbered.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Tartsa meg a forrásban nyomtatott fejezet- és részszámokat. Ne adjon hozzá listaszámozást; a számozatlan címsorok maradjanak számozatlanok.",
       "msgstr_plural": null
     },
     {
@@ -41259,6 +43870,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ee6f33e988",
+      "msgctxt": null,
+      "msgid": "Catalogue record only: no file or external copy attached",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ContentStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Csak katalógusbejegyzés: nincs csatolt fájl vagy külső példány",
+      "msgstr_plural": null
+    },
+    {
       "id": "ee7728722a",
       "msgctxt": null,
       "msgid": "The WordPress cover attachment is missing.",
@@ -41347,6 +43971,19 @@
       ],
       "flags": [],
       "msgstr": "A szöveg alkalmazkodik a képernyőhöz. Telefonon a legjobb.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ef3e56c305",
+      "msgctxt": null,
+      "msgid": "Parent items",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ParentItemSelector.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Szülőelemek",
       "msgstr_plural": null
     },
     {
@@ -41519,6 +44156,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f0312ac5b8",
+      "msgctxt": null,
+      "msgid": "Recommendation kind",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/RecommendationKindFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Az ajánlás fajtája",
+      "msgstr_plural": null
+    },
+    {
       "id": "f041a0a988",
       "msgctxt": "translation review",
       "msgid": "added",
@@ -41669,6 +44319,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f137f0cf07",
+      "msgctxt": null,
+      "msgid": "The app gets a password of its own. It opens the books you can read here, not your account.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Az alkalmazás saját jelszót kap. Ez azokat a könyveket nyitja meg, amelyeket Ön itt elolvashat, a fiókját nem.",
+      "msgstr_plural": null
+    },
+    {
       "id": "f145695462",
       "msgctxt": "translation review",
       "msgid": "The recording cannot be played here. You can still review the passages.",
@@ -41752,6 +44415,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f1a8159822",
+      "msgctxt": null,
+      "msgid": "Link author",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Szerző összekapcsolása",
+      "msgstr_plural": null
+    },
+    {
       "id": "f1d2344f00",
       "msgctxt": null,
       "msgid": "Supply only a positive integer expected_revision.",
@@ -41808,6 +44484,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f2361ded7f",
+      "msgctxt": null,
+      "msgid": "Book parts",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ContentStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Könyvrészek",
+      "msgstr_plural": null
+    },
+    {
       "id": "f2384cf9e8",
       "msgctxt": null,
       "msgid": "Middle / Initials",
@@ -41831,6 +44520,19 @@
       ],
       "flags": [],
       "msgstr": "Túl sok katalógusexport-kérés. Kis idő múlva próbálja újra.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f23fd00282",
+      "msgctxt": null,
+      "msgid": "The resource and its provider will be featured without a personal recommendation box. Creator credits and record ownership are unchanged.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/RecommendationKindFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Az anyag és a szolgáltatója személyes ajánlási doboz nélkül kap kiemelést. Az alkotók feltüntetése és a rekord tulajdonjoga nem változik.",
       "msgstr_plural": null
     },
     {
@@ -42209,6 +44911,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f50bc75ed8",
+      "msgctxt": null,
+      "msgid": "The bucket is not set up for original-file storage.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-uploads-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "A felhőtároló nincs beállítva az eredeti fájlok tárolására.",
+      "msgstr_plural": null
+    },
+    {
       "id": "f51e0f864e",
       "msgctxt": null,
       "msgid": "This does not fit the item's state.",
@@ -42219,6 +44934,19 @@
       ],
       "flags": [],
       "msgstr": "Ez nem illik az elem állapotához.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f52008dd8e",
+      "msgctxt": null,
+      "msgid": "Unknown extraction warning",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ismeretlen kinyerési figyelmeztetés",
       "msgstr_plural": null
     },
     {
@@ -42286,6 +45014,19 @@
       ],
       "flags": [],
       "msgstr": "Szerepkör",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f58339b3f9",
+      "msgctxt": null,
+      "msgid": "Document version",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Dokumentumverzió",
       "msgstr_plural": null
     },
     {
@@ -42413,6 +45154,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f5cbff5fb4",
+      "msgctxt": null,
+      "msgid": "This file has changed since it was added and is waiting for review.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-linked-file-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Ez a fájl a hozzáadása óta megváltozott, és ellenőrzésre vár.",
+      "msgstr_plural": null
+    },
+    {
       "id": "f5d26233ea",
       "msgctxt": null,
       "msgid": "Saved reader location",
@@ -42423,6 +45177,19 @@
       ],
       "flags": [],
       "msgstr": "Mentett olvasói pozíció",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f5de246483",
+      "msgctxt": null,
+      "msgid": "This address lists what may be downloaded without signing in. You can give it to anybody.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ez a webcím azt sorolja fel, ami bejelentkezés nélkül letölthető. Bárkinek megadhatja.",
       "msgstr_plural": null
     },
     {
@@ -42693,6 +45460,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f7c467b9a1",
+      "msgctxt": null,
+      "msgid": "User name or email",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds.php"
+      ],
+      "flags": [],
+      "msgstr": "Felhasználónév vagy e-mail-cím",
+      "msgstr_plural": null
+    },
+    {
       "id": "f7e740e3de",
       "msgctxt": null,
       "msgid": "The visibility settings changed outside this adoption preview before rollback.",
@@ -42951,6 +45731,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f8e672f428",
+      "msgctxt": null,
+      "msgid": "Add top-level entry",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Felső szintű bejegyzés hozzáadása",
+      "msgstr_plural": null
+    },
+    {
       "id": "f8eee25db4",
       "msgctxt": null,
       "msgid": "Select the primary author profile. All other profiles selected will be deleted, and their items will be moved to the primary author.",
@@ -43000,6 +45793,19 @@
       ],
       "flags": [],
       "msgstr": "A lokalizáció verziója nem található.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f941830290",
+      "msgctxt": null,
+      "msgid": "Cover Image",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ContentStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Borítókép",
       "msgstr_plural": null
     },
     {
@@ -43125,6 +45931,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f9e74cb32c",
+      "msgctxt": null,
+      "msgid": "You are about to submit this item. Please verify all details in previous steps.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Az elem beküldésére készül. Kérjük, ellenőrizze az előző lépések összes adatát.",
+      "msgstr_plural": null
+    },
+    {
       "id": "f9ecdd4082",
       "msgctxt": null,
       "msgid": "View Collection",
@@ -43200,6 +46019,19 @@
       ],
       "flags": [],
       "msgstr": "Jegyzeteim",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fa5dc4957e",
+      "msgctxt": null,
+      "msgid": "Extracted from EPUB 2 navigation",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Az EPUB 2 navigációjából kinyerve",
       "msgstr_plural": null
     },
     {
@@ -43294,6 +46126,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "fae668c13b",
+      "msgctxt": null,
+      "msgid": "Extracted from EPUB 3 navigation",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Az EPUB 3 navigációjából kinyerve",
+      "msgstr_plural": null
+    },
+    {
       "id": "fae7ad2d2e",
       "msgctxt": null,
       "msgid": "Move %s",
@@ -43352,6 +46197,19 @@
       ],
       "flags": [],
       "msgstr": "Kijelölt elemek",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fb68e3bee5",
+      "msgctxt": null,
+      "msgid": "Select this if you are linking to an external resource (e.g. Amazon, JSTOR, YouTube) rather than uploading a file directly.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/TypeStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Akkor jelölje be, ha nem közvetlenül fájlt tölt fel, hanem külső anyagra (pl. Amazon, JSTOR, YouTube) hivatkozik.",
       "msgstr_plural": null
     },
     {
@@ -43435,6 +46293,19 @@
       ],
       "flags": [],
       "msgstr": "Eredmények frissítése…",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fbd66e17e5",
+      "msgctxt": null,
+      "msgid": "The selected parent could not be loaded.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ParentItemSelector.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nem sikerült betölteni a kiválasztott szülőelemet.",
       "msgstr_plural": null
     },
     {
@@ -43973,6 +46844,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "fec866a490",
+      "msgctxt": null,
+      "msgid": "Move entry down",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Bejegyzés mozgatása lefelé",
+      "msgstr_plural": null
+    },
+    {
       "id": "fecb7797c8",
       "msgctxt": null,
       "msgid": "Save to My Books",
@@ -44092,6 +46976,32 @@
       ],
       "flags": [],
       "msgstr": "Feliratok (CC)",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ff4b4f3fcf",
+      "msgctxt": null,
+      "msgid": "Review extracted headings or build a navigation tree. Saving changes updates the draft; publishing is a separate step.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Tekintse át a kinyert címsorokat, vagy építsen fel egy navigációs fát. A módosítások mentése a piszkozatot frissíti; a közzététel külön lépés.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ff4c29b750",
+      "msgctxt": null,
+      "msgid": "Find and download books from this library in an app on your phone, tablet or e-reader, such as KOReader, Readest, Librera or Thorium.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Keresse meg és töltse le a könyvtár könyveit egy alkalmazásban a telefonján, táblagépén vagy e-könyv-olvasóján, például ezekkel: KOReader, Readest, Librera vagy Thorium.",
       "msgstr_plural": null
     },
     {

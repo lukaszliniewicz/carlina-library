@@ -379,7 +379,7 @@ class Free_Library_Privacy_Service {
 			$fields = array();
 			foreach ( array(
 				'document'   => __( 'Document fingerprint', 'free-library' ),
-				'progress'   => __( 'Place', 'free-library' ),
+				'progress'   => _x( 'Place', 'reading position', 'free-library' ),
 				'percentage' => __( 'Share read', 'free-library' ),
 				'device'     => __( 'Device', 'free-library' ),
 				'device_id'  => __( 'Device ID', 'free-library' ),

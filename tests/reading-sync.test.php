@@ -163,6 +163,7 @@ final class Free_Library_REST_API {
 }
 
 function __( $text ) { return $text; }
+function _x( $text, $context ) { unset( $context ); return $text; }
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
 function get_option( $name, $fallback = false ) { return $GLOBALS['options'][ $name ] ?? $fallback; }
 function get_transient( $key ) { return $GLOBALS['transients'][ $key ] ?? false; }
