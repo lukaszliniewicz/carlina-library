@@ -71,6 +71,26 @@ connector_same( array( $file, 'hello' ), array( $answer['file'], file_get_conten
 connector_same( array( 'state' => 'failed', 'reason' => 'timed_out' ), $http->request( 'GET', $base . 'slow', array( 'timeout' => 1 ) ), 'A slow body times out.' );
 connector_same( 'unreachable', $http->request( 'GET', 'http://pinned.invalid:1/' )['reason'], 'A closed port is unreachable.' );
 
+// A body from a file, whole or in part.
+$upload = tempnam( sys_get_temp_dir(), 'cl-test' );
+register_shutdown_function( static fn() => is_file( $upload ) && unlink( $upload ) );
+$content = random_bytes( 3000000 );
+file_put_contents( $upload, $content );
+$put = static fn( array $options, string $path = 'upload', string $method = 'PUT' ): array => $http->request( $method, $base . $path, array( 'body_file' => $upload ) + $options );
+connector_same( 'PUT 3000000 ' . hash( 'sha256', $content ) . ' 3000000 -', $put( array() )['body'], 'The whole file, with its length and nothing to wait for.' );
+connector_same( 'PUT 1000 ' . hash( 'sha256', substr( $content, 500, 1000 ) ) . ' 1000 -', $put( array( 'body_offset' => 500, 'body_length' => 1000 ) )['body'], 'A part of it.' );
+connector_same( 'PUT 0 ' . hash( 'sha256', '' ) . ' 0 -', $put( array( 'body_offset' => 3000000 ) )['body'], 'Nothing of it.' );
+foreach ( array(
+	$put( array( 'body_offset' => 3000001 ) ),
+	$put( array( 'body_offset' => 1, 'body_length' => 3000000 ) ),
+	$put( array(), 'upload', 'POST' ),
+	$http->request( 'PUT', $base . 'upload', array( 'body_file' => $upload . '.not' ) ),
+) as $answer ) {
+	connector_same( array( 'state' => 'failed', 'reason' => 'unreachable' ), $answer, 'What cannot be sent is not sent.' );
+}
+connector_same( array( 'state' => 'failed', 'reason' => 'timed_out' ), $put( array( 'body_length' => 100, 'timeout' => 1 ), 'upload-slow' ), 'An upload that stands still is given up.' );
+connector_same( 0, connector_filter_count(), 'Every hook is removed again.' );
+
 $GLOBALS['connector_transport'] = 'streams';
 $other = new Free_Library_Source_HTTP( new Free_Library_Source_Egress( static fn() => array( '93.184.216.34' ) ) );
 $blocked = static function ( $pre ) {

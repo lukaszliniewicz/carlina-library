@@ -1,9 +1,12 @@
-/** The routes for the Files tab: the numbers, one page of a list, a new look, and deleting. */
+/** The routes for the Files tab: the numbers, one page of a list, a new look, deleting and moving. */
 import { errorSentence } from '../sources/sourceWords';
 import { createSend, isRecord, type SessionSettings } from '../sources/sourcesTransport';
 
-export type Place = 'server_public' | 'server_private' | 'google_drive' | 'media_library';
-type Storage = 'server' | 'google_drive' | 'media_library';
+export type Place =
+    'server_public' | 'server_private' | 'google_drive' | 'bucket' | 'media_library';
+type Storage = 'server' | 'google_drive' | 'bucket' | 'media_library';
+/** Where a file can be stored, as a person chooses it. */
+export type Destination = 'server' | 'google_drive' | 'bucket';
 export type FileList =
     'all' | 'used' | 'unused' | 'trash' | 'missing' | 'working' | 'aside' | 'deleted';
 export type Sort = 'size' | 'name' | 'date';
@@ -27,10 +30,13 @@ export interface FilesSummary {
         /** What could not be read, in sentences to show. */
         problems: { storage: Storage; reason: string }[];
     };
-    places: (Sum & { place: Place; unsized: number })[];
+    /** `movable` counts the files of a place that can be stored elsewhere. */
+    places: (Sum & { place: Place; unsized: number; movable: Sum })[];
     lists: Record<Exclude<FileList, 'all'>, Sum>;
     /** Versions that are read from sources. Their files are not the Library's. */
     linked: number;
+    /** The place chosen for new files, only while it cannot be used and the server takes them. */
+    upload_fallback?: Exclude<Destination, 'server'>;
     deletion: {
         state: 'idle' | 'searching' | 'deleting';
         /** Still to do. */
@@ -39,13 +45,26 @@ export interface FilesSummary {
         deleted: number;
         kept: Kept;
     };
+    moving: {
+        state: 'idle' | 'moving';
+        to: Destination | null;
+        /** Still to do. */
+        files: number;
+        /** Done in the run that is under way, or in the last one. */
+        moved: number;
+        kept: Kept;
+    };
 }
 
-export interface DeletionAnswer {
+/** What became of a request to delete or to move files. */
+export interface FilesAnswer {
     accepted: number;
     refused: Kept;
     summary: FilesSummary;
 }
+
+/** Files that somebody chose, or all of one place. */
+export type ToMove = { files: StoredFile[] } | { place: Place; files: number; bytes: number };
 
 export interface FileUse {
     role:
@@ -84,6 +103,11 @@ export interface StoredFile {
     why_not: string | null;
     /** Why it stayed when somebody last asked for it to be deleted. */
     kept: string | null;
+    can_move: boolean;
+    /** It waits to be moved. */
+    moving: boolean;
+    /** It is the original of a file that was moved. */
+    moved: boolean;
     deleted_at: string | null;
     deleted_by: string | null;
 }
@@ -123,18 +147,23 @@ const isSummary = (value: unknown): value is FilesSummary => {
         typeof value.look.state === 'string' &&
         Array.isArray(value.look.problems) &&
         Array.isArray(value.places) &&
-        value.places.every(isSum) &&
+        value.places.every(
+            (place) => isSum(place) && isSum((place as { movable?: unknown }).movable),
+        ) &&
         ['used', 'unused', 'trash', 'missing', 'working', 'aside', 'deleted'].every((list) =>
             isSum(lists[list]),
         ) &&
         typeof value.linked === 'number' &&
         isRecord(value.deletion) &&
         typeof value.deletion.files === 'number' &&
-        isKept(value.deletion.kept)
+        isKept(value.deletion.kept) &&
+        isRecord(value.moving) &&
+        typeof value.moving.files === 'number' &&
+        isKept(value.moving.kept)
     );
 };
 
-const isDeletionAnswer = (value: unknown): value is DeletionAnswer =>
+const isFilesAnswer = (value: unknown): value is FilesAnswer =>
     isRecord(value) &&
     typeof value.accepted === 'number' &&
     isKept(value.refused) &&
@@ -161,6 +190,34 @@ const isPage = (value: unknown): value is FilesPage =>
 
 export function createFilesClient(settings: SessionSettings) {
     const send = createSend(settings);
+    /** Ask for many files in as many requests as it takes, and add up the answers. */
+    const ask = async (path: string, ids: number[], more: object = {}): Promise<FilesAnswer> => {
+        const refused: Kept = [];
+        let accepted = 0;
+        let summary: FilesSummary | null = null;
+        const refuse = (reason: string, files: number) => {
+            const same = refused.find((each) => each.reason === reason);
+            if (same) same.files += files;
+            else refused.push({ reason, files });
+        };
+        for (let start = 0; ; start += AT_ONCE) {
+            try {
+                const answer = await send('POST', path, isFilesAnswer, {
+                    ids: ids.slice(start, start + AT_ONCE),
+                    ...more,
+                });
+                accepted += answer.accepted;
+                for (const { reason, files } of answer.refused) refuse(reason, files);
+                summary = answer.summary;
+                if (start + AT_ONCE < ids.length) continue;
+            } catch (reason) {
+                if (!summary) throw reason;
+                // The files before these are being worked on, so that is told, and why the rest is not.
+                refuse(errorSentence(reason), ids.length - start);
+            }
+            return { accepted, refused, summary };
+        }
+    };
     return {
         summary: () => send('GET', 'stored-files/summary', isSummary),
         look: () => send('POST', 'stored-files/look', isSummary),
@@ -178,32 +235,18 @@ export function createFilesClient(settings: SessionSettings) {
             return send('GET', `stored-files?${query.toString()}`, isPage);
         },
         /** Delete files for good. The Library looks once more whether anything uses them, and goes on in the background. */
-        remove: async (ids: number[]): Promise<DeletionAnswer> => {
-            const refused: Kept = [];
-            let accepted = 0;
-            let summary: FilesSummary | null = null;
-            const refuse = (reason: string, files: number) => {
-                const same = refused.find((each) => each.reason === reason);
-                if (same) same.files += files;
-                else refused.push({ reason, files });
-            };
-            for (let start = 0; ; start += AT_ONCE) {
-                try {
-                    const answer = await send('POST', 'stored-files/delete', isDeletionAnswer, {
-                        ids: ids.slice(start, start + AT_ONCE),
-                    });
-                    accepted += answer.accepted;
-                    for (const { reason, files } of answer.refused) refuse(reason, files);
-                    summary = answer.summary;
-                    if (start + AT_ONCE < ids.length) continue;
-                } catch (reason) {
-                    if (!summary) throw reason;
-                    // The files before these are being deleted, so that is told, and why the rest is not.
-                    refuse(errorSentence(reason), ids.length - start);
-                }
-                return { accepted, refused, summary };
-            }
-        },
+        remove: (ids: number[]) => ask('stored-files/delete', ids),
+        /** Store files elsewhere. The Library copies and compares each one in the background. */
+        move: (what: ToMove, to: Destination): Promise<FilesAnswer> =>
+            'place' in what
+                ? send('POST', 'stored-files/move', isFilesAnswer, { place: what.place, to })
+                : ask(
+                      'stored-files/move',
+                      what.files.map((file) => file.id),
+                      { to },
+                  ),
+        /** Let go of what still waits. What has been moved stays moved. */
+        stopMoving: () => send('DELETE', 'stored-files/move', isSummary),
         /** Take a file in Google Drive off the list of unused files, or put it back. */
         setAside: (id: number, aside: boolean) =>
             send('POST', 'stored-files/aside', isAsideAnswer, { ids: [id], aside }),

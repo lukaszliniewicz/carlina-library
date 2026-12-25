@@ -894,6 +894,13 @@ final class Free_Library_Settings_Service {
 			if ( $desired === $old ) {
 				continue;
 			}
+			// The settings page still sends the switch for Drive with everything else (ADR-0200). It is written last, so that a failure here is made good by the next try.
+			if ( 'gdrive_only_uploads' === $key && ( $desired || 'google_drive' === get_option( 'free_library_upload_storage' ) ) ) {
+				$storage_result = self::write_option_verified( 'free_library_upload_storage', $desired ? 'google_drive' : 'server', $lock );
+				if ( is_wp_error( $storage_result ) ) {
+					return $storage_result;
+				}
+			}
 			$write_result = self::write_option_verified( $option, $desired, $lock );
 			if ( is_wp_error( $write_result ) ) {
 				return $write_result;

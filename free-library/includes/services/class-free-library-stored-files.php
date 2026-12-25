@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Free_Library_Stored_Files {
 	const LISTS  = array( 'all', 'used', 'unused', 'trash', 'missing', 'working', 'aside', 'deleted' );
-	const PLACES = array( 'server_public', 'server_private', 'google_drive', 'media_library' );
+	const PLACES = array( 'server_public', 'server_private', 'google_drive', 'media_library', 'bucket' );
 	const SORTS  = array(
 		'size' => 'size_bytes',
 		'name' => 'name',
@@ -97,14 +97,31 @@ final class Free_Library_Stored_Files {
 			}
 		}
 
+		list( $movable, $args ) = Free_Library_Stored_Files_Moving::movable();
+		$moves                  = array();
+		foreach ( Free_Library_Stored_Files_Table::rows( "SELECT f.storage, f.visibility, COUNT(*) AS files, COALESCE(SUM(f.size_bytes), 0) AS size FROM %i f WHERE {$movable} GROUP BY f.storage, f.visibility", $files, ...$args ) as $row ) {
+			$place = self::place( $row );
+			foreach ( array(
+				'files' => 'files',
+				'bytes' => 'size',
+			) as $key => $column ) {
+				$moves[ $place ][ $key ] = ( $moves[ $place ][ $key ] ?? 0 ) + (int) $row[ $column ];
+			}
+		}
+
 		$answer = array();
 		foreach ( self::PLACES as $place ) {
 			if ( isset( $places[ $place ] ) ) {
-				$answer[] = array( 'place' => $place ) + $places[ $place ];
+				$answer[] = array( 'place' => $place ) + $places[ $place ] + array(
+					'movable' => $moves[ $place ] ?? array(
+						'files' => 0,
+						'bytes' => 0,
+					),
+				);
 			}
 		}
 		$finished = self::iso( $state['finished_at'] ?? null );
-		return array(
+		$summary  = array(
 			'look'   => array(
 				'state'       => null === $state ? 'never' : ( 'done' === $state['phase'] ? 'done' : 'looking' ),
 				'started_at'  => self::iso( $state['started_at'] ?? null ),
@@ -121,9 +138,16 @@ final class Free_Library_Stored_Files {
 			'places'   => $answer,
 			'lists'    => $lists,
 			'deletion' => Free_Library_Stored_Files_Deletion::progress(),
+			'moving'   => Free_Library_Stored_Files_Moving::progress(),
 			// Read from their source, which keeps them.
 			'linked' => (int) Free_Library_Stored_Files_Table::rows( "SELECT COUNT(*) AS versions FROM %i WHERE source_type = 'source_object' AND readiness_status <> 'pending_delete'", Free_Library_Stored_Files_Table::name( 'item_versions' ) )[0]['versions'],
 		);
+		// Said only when a chosen place cannot be used, and new files go to the server instead.
+		$chosen = class_exists( 'Free_Library_File_Store' ) ? Free_Library_File_Store::chosen() : '';
+		if ( '' !== $chosen && ( new Free_Library_File_Store() )->destination() !== $chosen ) {
+			$summary['upload_fallback'] = $chosen;
+		}
+		return $summary;
 	}
 
 	/**
@@ -199,6 +223,10 @@ final class Free_Library_Stored_Files {
 		$courses = $this->courses( self::owners( $flat, 'course' ) );
 		$judged  = Free_Library_Stored_File_Eligibility::of( $rows, $uses );
 
+		list( $movable, $args ) = Free_Library_Stored_Files_Moving::movable();
+		$all                    = array_keys( $uses );
+		$may                    = array_map( 'intval', array_column( Free_Library_Stored_Files_Table::rows( "SELECT f.id FROM %i f WHERE f.id IN ({$marks}) AND {$movable}", Free_Library_Stored_Files_Table::name( 'stored_files' ), ...array_merge( $all, $args ) ), 'id' ) );
+
 		$shown = array();
 		foreach ( $rows as $row ) {
 			$id     = (int) $row['id'];
@@ -239,7 +267,11 @@ final class Free_Library_Stored_Files {
 				'origin'      => (string) $row['origin'],
 				'can_delete'  => '' === $judged[ $id ]['why'],
 				'why_not'     => '' === $judged[ $id ]['why'] ? null : Free_Library_Stored_File_Eligibility::sentence( $judged[ $id ]['why'] ),
-				'kept'        => 'present' === $row['state'] && '' !== $row['reason'] ? Free_Library_Stored_Files_Deletion::sentence( (string) $row['reason'], (string) $row['reason_table'] ) : null,
+				// A file that was moved says so in its own field, not as one that stayed.
+				'kept'        => 'present' === $row['state'] && ! in_array( $row['reason'], array( '', 'moved' ), true ) ? Free_Library_Stored_Files_Deletion::sentence( (string) $row['reason'], (string) $row['reason_table'] ) : null,
+				'can_move'    => '' === $row['moving_to'] && in_array( $id, $may, true ),
+				'moving'      => '' !== $row['moving_to'],
+				'moved'       => 'moved' === $row['reason'],
 				'deleted_at'  => 'gone' === $row['state'] ? self::iso( $row['gone_at'] ) : null,
 				'deleted_by'  => 'gone' === $row['state'] ? self::person( (int) $row['going_by'] ) : null,
 			);
@@ -337,8 +369,8 @@ final class Free_Library_Stored_Files {
 			// The conditions again, so that nothing that changed meanwhile is taken along. Setting aside changes the standing.
 			$accepted = Free_Library_Stored_Files_Table::write(
 				"UPDATE %i SET state = 'going', standing = 'unused', frozen = 0, going_by = %d, going_at = %s, reason = '', reason_table = ''"
-				. " WHERE id IN ({$marks}) AND is_folder = 0 AND state = 'present' AND standing IN ('unused', 'trash')"
-				. " AND ((storage = 'server' AND (%d = 0 OR visibility <> 'private')) OR (storage = 'google_drive' AND origin = 'library'))"
+				. " WHERE id IN ({$marks}) AND is_folder = 0 AND state = 'present' AND standing IN ('unused', 'trash') AND moving_to = ''"
+				. " AND ((storage = 'server' AND (%d = 0 OR visibility <> 'private')) OR (storage = 'bucket' AND %d = 0) OR (storage = 'google_drive' AND origin = 'library'))"
 				// A version still in the file trash is met again under the lock, before the file goes.
 				. " AND id NOT IN (SELECT file_id FROM %i WHERE role NOT IN ({$dead}, 'trash'))",
 				Free_Library_Stored_Files_Table::name( 'stored_files' ),
@@ -346,7 +378,7 @@ final class Free_Library_Stored_Files {
 				gmdate( 'Y-m-d H:i:s' ),
 				...array_merge(
 					$eligible,
-					array( is_multisite() ? 1 : 0, Free_Library_Stored_Files_Table::name( 'stored_file_uses' ) ),
+					array( is_multisite() ? 1 : 0, is_multisite() ? 1 : 0, Free_Library_Stored_Files_Table::name( 'stored_file_uses' ) ),
 					Free_Library_Stored_File_Eligibility::DEAD
 				)
 			);
@@ -561,6 +593,8 @@ final class Free_Library_Stored_Files {
 			'drive_failed'        => __( 'Google Drive did not answer. Its files are shown as they were before.', 'free-library' ),
 			'drive_folder'        => __( 'A folder where the Library keeps files in Google Drive is not set, was not found or is in the bin. Its files are shown as they were before.', 'free-library' ),
 			'drive_not_connected' => __( 'Google Drive is not connected, so the files kept there could not be checked.', 'free-library' ),
+			'bucket_failed'       => __( 'The bucket could not be reached. Its files are shown as they were before.', 'free-library' ),
+			'bucket_name'         => __( 'A file in the bucket was left out, because its name cannot be used.', 'free-library' ),
 		);
 		return $reasons[ $code ] ?? $code;
 	}

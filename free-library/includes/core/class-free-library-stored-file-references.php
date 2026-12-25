@@ -131,7 +131,7 @@ final class Free_Library_Stored_File_References {
 			$this->add( 'google_drive', $text, $path );
 			return;
 		}
-		if ( 0 === strpos( $text, Free_Library_Local_Storage::PROTECTED_SCHEME ) || 0 === strpos( $text, 'free-library/' ) ) {
+		if ( 0 === strpos( $text, Free_Library_Local_Storage::PROTECTED_SCHEME ) || 0 === strpos( $text, Free_Library_Local_Storage::BUCKET_SCHEME ) || 0 === strpos( $text, 'free-library/' ) ) {
 			$this->add_server( $text, $path );
 			return;
 		}
@@ -159,7 +159,7 @@ final class Free_Library_Stored_File_References {
 		$before = count( $this->found );
 		// In HTML the address of a Drive file has &amp; between its parameters.
 		$text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
-		if ( preg_match_all( '~protected-local://[^\s"\'<>)\\\\]+~', $text, $matches ) ) {
+		if ( preg_match_all( '~(?:protected-local|bucket)://[^\s"\'<>)\\\\]+~', $text, $matches ) ) {
 			foreach ( $matches[0] as $reference ) {
 				$this->add_server( rtrim( $reference, '.,;:' ), $path );
 			}
@@ -178,7 +178,7 @@ final class Free_Library_Stored_File_References {
 	}
 
 	/**
-	 * Note a server reference, unless it could not name a file.
+	 * Note a reference to the server or the bucket, unless it could not name a file.
 	 *
 	 * @param string       $reference  Reference.
 	 * @param list<string> $path       Column and fields that lead to it.
@@ -188,7 +188,7 @@ final class Free_Library_Stored_File_References {
 		if ( strlen( $reference ) > 1000 || '/' === substr( $reference, -1 ) || 1 === preg_match( '#(?:^|/)\.\.(?:/|$)|[\x00-\x1f]#', $reference ) || 1 !== preg_match( '//u', $reference ) ) {
 			return;
 		}
-		$this->add( 'server', $reference, $path, $known_only );
+		$this->add( Free_Library_Local_Storage::is_bucket_reference( $reference ) ? 'bucket' : 'server', $reference, $path, $known_only );
 	}
 
 	/**

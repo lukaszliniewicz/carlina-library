@@ -55,6 +55,13 @@ class Free_Library_Stored_Files_Deletion {
 	private $drive;
 
 	/**
+	 * Bucket storage, composed on first use.
+	 *
+	 * @var Free_Library_Bucket_Storage|null
+	 */
+	private $bucket;
+
+	/**
 	 * State of the run being advanced.
 	 *
 	 * @var array<string,mixed>
@@ -64,11 +71,13 @@ class Free_Library_Stored_Files_Deletion {
 	/**
 	 * Compose the storages.
 	 *
-	 * @param Free_Library_Google_Drive_API|null $drive Drive client; only its file details and `bin_file` are used.
+	 * @param Free_Library_Google_Drive_API|null $drive  Drive client; only its file details and `bin_file` are used.
+	 * @param Free_Library_Bucket_Storage|null   $bucket Bucket storage.
 	 */
-	public function __construct( ?object $drive = null ) {
-		$this->local = new Free_Library_Local_Storage( false );
-		$this->drive = $drive;
+	public function __construct( ?object $drive = null, ?object $bucket = null ) {
+		$this->local  = new Free_Library_Local_Storage( false );
+		$this->drive  = $drive;
+		$this->bucket = $bucket;
 	}
 
 	/**
@@ -176,14 +185,17 @@ class Free_Library_Stored_Files_Deletion {
 			return sprintf( __( 'The database table %s could not be read, so nothing was deleted.', 'free-library' ), $table );
 		}
 		$reasons = array(
-			'in_use'         => __( 'Something uses it.', 'free-library' ),
-			'search_failed'  => __( 'The database could not be searched in full, so nothing was deleted.', 'free-library' ),
-			'unsearchable'   => __( 'Its name cannot be searched for.', 'free-library' ),
-			'changed'        => __( 'The file on the server is not the one that was recorded.', 'free-library' ),
-			'server_refused' => __( 'The server did not let it be deleted.', 'free-library' ),
-			'drive_failed'   => __( 'Google Drive could not move it to its bin.', 'free-library' ),
-			'shared_folder'  => __( 'The sites of this network share the private folder, so nothing in it is deleted here.', 'free-library' ),
-			'not_ours'       => __( 'Nothing records that the Library made this file in Google Drive, so it is never deleted there.', 'free-library' ),
+			'in_use'             => __( 'Something uses it.', 'free-library' ),
+			'search_failed'      => __( 'The database could not be searched in full, so nothing was deleted.', 'free-library' ),
+			'unsearchable'       => __( 'Its name cannot be searched for.', 'free-library' ),
+			'changed'            => __( 'The file on the server is not the one that was recorded.', 'free-library' ),
+			'server_refused'     => __( 'The server did not let it be deleted.', 'free-library' ),
+			'drive_failed'       => __( 'Google Drive could not move it to its bin.', 'free-library' ),
+			'shared_folder'      => __( 'The sites of this network share the private folder, so nothing in it is deleted here.', 'free-library' ),
+			'shared_bucket'      => __( 'The sites of this network may share the bucket, so nothing in it is deleted here.', 'free-library' ),
+			'bucket_unavailable' => __( 'The bucket could not be reached, or did not let it be deleted.', 'free-library' ),
+			'bucket_changed'     => __( 'The file in the bucket is not the one that was recorded.', 'free-library' ),
+			'not_ours'           => __( 'Nothing records that the Library made this file in Google Drive, so it is never deleted there.', 'free-library' ),
 		);
 		return $reasons[ $reason ] ?? $reason;
 	}
@@ -256,7 +268,10 @@ class Free_Library_Stored_Files_Deletion {
 			}
 			if ( 'unknown' === $outcome ) {
 				// Its storage may be gone for good. The next look says what is true once it can be read.
-				$outcome = 'google_drive' === $row['storage'] ? 'drive_failed' : 'server_refused';
+				$outcome = array(
+					'google_drive' => 'drive_failed',
+					'bucket'       => 'bucket_unavailable',
+				)[ $row['storage'] ] ?? 'server_refused';
 				$this->keep( array( (int) $row['id'] ), 'leaving', $outcome );
 			}
 			$drive_failed = $drive_failed || 'drive_failed' === $outcome;
@@ -318,7 +333,7 @@ class Free_Library_Stored_Files_Deletion {
 		$count = array();
 		$after = 0;
 		do {
-			$rows = Free_Library_Stored_Files_Table::rows( "SELECT id, file_key FROM %i WHERE storage = 'server' AND is_folder = 0 AND id > %d ORDER BY id LIMIT 5000", $files, $after );
+			$rows = Free_Library_Stored_Files_Table::rows( "SELECT id, file_key FROM %i WHERE storage IN ('server', 'bucket') AND is_folder = 0 AND id > %d ORDER BY id LIMIT 5000", $files, $after );
 			foreach ( $rows as $row ) {
 				$after          = (int) $row['id'];
 				$name           = mb_strtolower( basename( (string) $row['file_key'] ), 'UTF-8' );
@@ -507,12 +522,12 @@ class Free_Library_Stored_Files_Deletion {
 				if ( 'going' === $from && ! $now[0]['frozen'] ) {
 					return;
 				}
-				if ( 'server' === $now[0]['storage'] && is_multisite() && Free_Library_Local_Storage::is_protected_reference( (string) $now[0]['file_key'] ) ) {
-					$this->keep( array( (int) $row['id'] ), $from, 'shared_folder' );
+				if ( is_multisite() && ( 'bucket' === $now[0]['storage'] || ( 'server' === $now[0]['storage'] && Free_Library_Local_Storage::is_protected_reference( (string) $now[0]['file_key'] ) ) ) ) {
+					$this->keep( array( (int) $row['id'] ), $from, 'bucket' === $now[0]['storage'] ? 'shared_bucket' : 'shared_folder' );
 					return;
 				}
 				// Asked again of the record itself, whoever set the state.
-				if ( 'server' !== $now[0]['storage'] && ( 'google_drive' !== $now[0]['storage'] || 'library' !== $now[0]['origin'] ) ) {
+				if ( ! in_array( $now[0]['storage'], array( 'server', 'bucket' ), true ) && ( 'google_drive' !== $now[0]['storage'] || 'library' !== $now[0]['origin'] ) ) {
 					$this->keep( array( (int) $row['id'] ), $from, 'not_ours' );
 					return;
 				}
@@ -561,7 +576,9 @@ class Free_Library_Stored_Files_Deletion {
 		$key   = (string) $file['file_key'];
 		$parts = explode( '/', $key );
 		$runs  = preg_split( '/[^A-Za-z0-9_-]+/', (string) end( $parts ), -1, PREG_SPLIT_NO_EMPTY );
-		$runs  = 'server' === $file['storage'] && is_array( $runs ) && $runs ? $runs : ( 'server' === $file['storage'] ? array() : array( $key ) );
+		// On the server and in the bucket a file has a name; in Drive it has an id.
+		$named = 'google_drive' !== $file['storage'];
+		$runs  = $named && is_array( $runs ) && $runs ? $runs : ( $named ? array() : array( $key ) );
 
 		$references = new Free_Library_Stored_File_References();
 		foreach ( $columns as $table => $text ) {
@@ -574,9 +591,9 @@ class Free_Library_Stored_Files_Deletion {
 					array_push( $args, $column, '%' . $wpdb->esc_like( $run ) . '%' );
 				}
 				$either[] = $all ? '(' . implode( ' AND ', $all ) . ')' : '1 = 1';
-				if ( $all && 'server' === $file['storage'] ) {
+				if ( $all && 'google_drive' !== $file['storage'] ) {
 					$either[] = '(%i LIKE %s AND %i REGEXP %s)';
-					array_push( $args, $column, '%free-library%', $column, self::ESCAPED );
+					array_push( $args, $column, 'bucket' === $file['storage'] ? '%bucket%' : '%free-library%', $column, self::ESCAPED );
 				}
 			}
 			if ( ! $either ) {
@@ -606,6 +623,8 @@ class Free_Library_Stored_Files_Deletion {
 		if ( 'google_drive' === $row['storage'] ) {
 			// Into Drive's bin, which keeps it for thirty days; never past it. When only the answer was lost, it is there.
 			$reason = is_wp_error( $this->drive()->bin_file( (string) $row['file_key'] ) ) && 'absent' !== $this->there( $row ) ? 'drive_failed' : '';
+		} elseif ( 'bucket' === $row['storage'] ) {
+			$reason = $this->delete_bucket_file( $row );
 		} else {
 			$reason = $this->delete_server_file( $row );
 		}
@@ -634,6 +653,33 @@ class Free_Library_Stored_Files_Deletion {
 		}
 		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.unlink_unlink -- The answer is needed, and it is recorded.
 		return @unlink( $path ) ? '' : 'server_refused';
+	}
+
+	/**
+	 * Delete a file in the bucket, when it is still the one that was recorded.
+	 * One that is not there is gone; one that cannot be asked about stays.
+	 *
+	 * @param array<string,mixed> $row Row.
+	 * @return string Why not, or nothing when it is deleted.
+	 */
+	private function delete_bucket_file( array $row ): string {
+		$key   = (string) $row['file_key'];
+		$found = $this->bucket()->stat( $key );
+		if ( 'ok' !== $found['state'] ) {
+			return 'bucket_not_found' === $found['code'] ? '' : 'bucket_unavailable';
+		}
+		// Listings and single questions may round the time of change differently. A file that has none cannot be told from another one.
+		if ( null === $row['size_bytes'] || $found['size'] !== (int) $row['size_bytes'] || null === $row['modified_at'] || null === $found['modified_at']
+			|| abs( strtotime( $found['modified_at'] . ' UTC' ) - strtotime( $row['modified_at'] . ' UTC' ) ) > 1 ) {
+			return 'bucket_changed';
+		}
+		return 'ok' === $this->bucket()->delete( $key )['state'] ? '' : 'bucket_unavailable';
+	}
+
+	/** The bucket storage. */
+	private function bucket(): Free_Library_Bucket_Storage {
+		$this->bucket ??= new Free_Library_Bucket_Storage();
+		return $this->bucket;
 	}
 
 	/**
@@ -689,6 +735,13 @@ class Free_Library_Stored_Files_Deletion {
 	 * @return string `there`, `absent` or `unknown`.
 	 */
 	private function there( array $row ): string {
+		if ( 'bucket' === $row['storage'] ) {
+			$found = $this->bucket()->stat( (string) $row['file_key'] );
+			if ( 'ok' === $found['state'] ) {
+				return 'there';
+			}
+			return 'bucket_not_found' === $found['code'] ? 'absent' : 'unknown';
+		}
 		if ( 'google_drive' !== $row['storage'] ) {
 			$found = $this->server_file( (string) $row['file_key'] )[1];
 			return 'absent' === $found || 'unknown' === $found ? $found : 'there';

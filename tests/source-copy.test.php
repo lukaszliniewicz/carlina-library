@@ -39,7 +39,11 @@ copy_check( $copied === $w->copier()->copy( 1, 7, 2000.0 ), 'a file is copied in
 $after = $w->version( 1 );
 copy_check( 'local_file' === $after['source_type'] && 'protected-local://copy-1' === $after['source_value'], 'the version names the stored file' );
 copy_check( hash( 'sha256', 'local_file:protected-local://copy-1' ) === $after['source_hash'] && '1' === $after['provider_managed'] && '0' === $after['is_encrypted'], 'with its hash, encryption and ownership' );
-foreach ( array( 'id', 'item_id', 'original_filename', 'version_role', 'language_code', 'file_type', 'source_metadata', 'readiness_status' ) as $kept ) {
+$remembered = json_decode( (string) $after['source_metadata'], true );
+copy_check( array( $old ) === $remembered['former_fingerprints']['was'] && ( new Free_Library_Version_TOC_Service() )->source_fingerprint( $after ) === $remembered['former_fingerprints']['now'], 'the version remembers the fingerprint it had' );
+unset( $remembered['former_fingerprints'] );
+copy_check( (array) json_decode( (string) $before['source_metadata'], true ) === $remembered, 'and the rest of what it knew' );
+foreach ( array( 'id', 'item_id', 'original_filename', 'version_role', 'language_code', 'file_type', 'readiness_status' ) as $kept ) {
 	copy_check( $before[ $kept ] === $after[ $kept ], "{$kept} is kept" );
 }
 copy_check( $content === $w->files_kept->kept['protected-local://copy-1']['content'] && true === $w->files_kept->kept['protected-local://copy-1']['private'], 'the whole file is stored, for the Library alone' );

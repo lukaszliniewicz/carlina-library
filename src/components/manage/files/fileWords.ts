@@ -8,6 +8,7 @@ export const placeLabel = (place: Place): string =>
         server_public: __('On the server, open folder', 'free-library'),
         server_private: __('On the server, private folder', 'free-library'),
         google_drive: __('Google Drive', 'free-library'),
+        bucket: __('S3 bucket', 'free-library'),
         media_library: __('Media library of the site', 'free-library'),
     })[place];
 
@@ -152,7 +153,8 @@ export const ownerLabel = (owner: FileUse['owner']): string =>
     })[owner];
 
 /** Why a file is not simply there and used, or nothing. */
-export function stateNote({ state }: StoredFile): string {
+export function stateNote({ state, moving }: StoredFile): string {
+    if (moving) return __('This file is being moved.', 'free-library');
     if (state === 'going' || state === 'leaving')
         return __('This file is being deleted.', 'free-library');
     if (state === 'missing') return __('This file is gone.', 'free-library');
@@ -213,11 +215,38 @@ export function deletionSentence({ state, files, deleted }: FilesSummary['deleti
         : '';
 }
 
-/** What was not deleted, and why. */
+/** How far the moving of files is, or how it ended. */
+export function movingSentence({ state, to, files, moved }: FilesSummary['moving']): string {
+    if (state === 'moving') {
+        const sentence = {
+            /* translators: %s: number of files. */
+            server: __('Moving files to this server, %s to go.', 'free-library'),
+            /* translators: %s: number of files. */
+            google_drive: __('Moving files to Google Drive, %s to go.', 'free-library'),
+            /* translators: %s: number of files. */
+            bucket: __('Moving files to the S3 bucket, %s to go.', 'free-library'),
+        }[to ?? 'server'];
+        return sprintf(sentence, count(files));
+    }
+    return moved
+        ? sprintf(
+              /* translators: %s: number of files. */
+              _n(
+                  '%s file was moved. The original is under “Not used”.',
+                  '%s files were moved. The originals are under “Not used”.',
+                  moved,
+                  'free-library',
+              ),
+              count(moved),
+          )
+        : '';
+}
+
+/** What was not deleted or moved, and why. */
 export const keptSentences = (kept: Kept): string[] =>
     kept.map(({ reason, files }) =>
         sprintf(
-            /* translators: 1: number of files, 2: a sentence that says why they were not deleted. */
+            /* translators: 1: number of files, 2: a sentence that says why they were not deleted or moved. */
             _n('%1$s file stayed. %2$s', '%1$s files stayed. %2$s', files, 'free-library'),
             count(files),
             reason,

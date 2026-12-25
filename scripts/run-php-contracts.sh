@@ -168,6 +168,8 @@ php_tests=(
   tests/source-http.test.php
   tests/webdav-client.test.php
   tests/s3-client.test.php
+  tests/bucket-storage.test.php
+  tests/bucket-files.test.php
   tests/source-webdav-scan.test.php
   tests/source-s3-scan.test.php
   tests/webdav-configuration.test.php
@@ -225,6 +227,7 @@ php_tests=(
   tests/reading-sync.test.php
   tests/stored-files.test.php
   tests/stored-files-deletion.test.php
+  tests/stored-files-move.test.php
   tests/item-read-editable-canonical-media-regression.php
   tests/item-read-content-policy-boundary-regression.php
   tests/item-cover-policy-boundary-regression.php

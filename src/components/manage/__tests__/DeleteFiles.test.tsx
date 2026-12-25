@@ -17,7 +17,10 @@ const mockNotify = jest.fn();
 const mockCalls: Call[] = [];
 let mockAnswer: (call: Call) => Answer;
 
-jest.mock('../../../contexts/SettingsContext', () => ({ useSettings: () => mockSettings }));
+jest.mock('../../../contexts/SettingsContext', () => ({
+    useSettings: () => mockSettings,
+    useChangeSettings: () => () => undefined,
+}));
 jest.mock('../../../contexts/NotificationsContext', () => {
     const value = { notify: (...values: unknown[]) => mockNotify(...values) };
     return { useNotifications: () => value };
@@ -43,7 +46,15 @@ const summary = (deletion: Partial<FilesSummary['deletion']> = {}): FilesSummary
         files: 3,
         problems: [],
     },
-    places: [{ place: 'server_public', files: 3, bytes: 3_000_000, unsized: 0 }],
+    places: [
+        {
+            place: 'server_public',
+            files: 3,
+            bytes: 3_000_000,
+            unsized: 0,
+            movable: { files: 0, bytes: 0 },
+        },
+    ],
     lists: {
         used: none,
         unused: some,
@@ -55,6 +66,7 @@ const summary = (deletion: Partial<FilesSummary['deletion']> = {}): FilesSummary
     },
     linked: 0,
     deletion: { ...idle, ...deletion },
+    moving: { state: 'idle', to: null, files: 0, moved: 0, kept: [] },
 });
 const file = (id: number, changes: Partial<StoredFile> = {}): StoredFile => ({
     id,
@@ -72,6 +84,9 @@ const file = (id: number, changes: Partial<StoredFile> = {}): StoredFile => ({
     can_delete: true,
     why_not: null,
     kept: null,
+    can_move: false,
+    moving: false,
+    moved: false,
     deleted_at: null,
     deleted_by: null,
     ...changes,
@@ -241,9 +256,8 @@ test('a deletion is asked for once, followed to its end, and says what stayed', 
     ]);
     expect(said()).toContain('Looking whether anything uses the file: 1 to delete.');
     expect(host.ownerDocument.activeElement?.textContent).toBe(
-        'Looking whether anything uses the file: 1 to delete.',
+        'Looking whether anything uses the file: 1 to delete.1 file stayed. It is used now.',
     );
-    expect(said()).toContain('1 file stayed. It is used now.');
     expect(said()).not.toContain('selected');
     deletion = { state: 'deleting', files: 1 };
     await act(async () => jest.advanceTimersByTime(4000));

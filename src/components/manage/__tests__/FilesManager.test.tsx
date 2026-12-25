@@ -16,7 +16,10 @@ const mockNotify = jest.fn();
 const mockCalls: Call[] = [];
 let mockAnswer: (call: Call) => Answer;
 
-jest.mock('../../../contexts/SettingsContext', () => ({ useSettings: () => mockSettings }));
+jest.mock('../../../contexts/SettingsContext', () => ({
+    useSettings: () => mockSettings,
+    useChangeSettings: () => () => undefined,
+}));
 jest.mock('../../../contexts/NotificationsContext', () => {
     const value = { notify: (...values: unknown[]) => mockNotify(...values) };
     return { useNotifications: () => value };
@@ -42,9 +45,21 @@ const summary = (
         ...look,
     },
     places: [
-        { place: 'server_public', files: 2, bytes: 1_500_000, unsized: 0 },
-        { place: 'google_drive', files: 2, bytes: 2_500_000_000, unsized: 1 },
-        { place: 'media_library', files: 1, bytes: 0, unsized: 1 },
+        {
+            place: 'server_public',
+            files: 2,
+            bytes: 1_500_000,
+            unsized: 0,
+            movable: { files: 0, bytes: 0 },
+        },
+        {
+            place: 'google_drive',
+            files: 2,
+            bytes: 2_500_000_000,
+            unsized: 1,
+            movable: { files: 0, bytes: 0 },
+        },
+        { place: 'media_library', files: 1, bytes: 0, unsized: 1, movable: { files: 0, bytes: 0 } },
     ],
     lists: {
         used: { files: 2, bytes: 1_500_000 },
@@ -57,6 +72,7 @@ const summary = (
     },
     linked: 0,
     deletion: { state: 'idle', files: 0, deleted: 0, kept: [] },
+    moving: { state: 'idle', to: null, files: 0, moved: 0, kept: [] },
     ...changes,
 });
 const usedBy = (changes: Partial<FileUse> = {}): FileUse => ({
@@ -83,6 +99,9 @@ const file = (changes: Partial<StoredFile> = {}): StoredFile => ({
     can_delete: false,
     why_not: null,
     kept: null,
+    can_move: false,
+    moving: false,
+    moved: false,
     deleted_at: null,
     deleted_by: null,
     ...changes,

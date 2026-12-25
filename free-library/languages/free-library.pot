@@ -18,34 +18,34 @@ msgstr ""
 msgid "%1$s requires WordPress %3$s or later. This site runs WordPress %2$s, so %1$s is inactive until WordPress is updated."
 msgstr ""
 
-#: free-library/free-library.php:609
+#: free-library/free-library.php:614
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:335
-#: src/components/manage/LibrarySettings.tsx:444
+#: src/components/manage/LibrarySettings.tsx:445
 #: src/components/my-library/WorkspaceSidebar.tsx:80
 #: src/components/Navigation.tsx:22
 #: src/setup/SetupAssistant.tsx:861
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:704
+#: free-library/free-library.php:710
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:705
+#: free-library/free-library.php:711
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:717
+#: free-library/free-library.php:723
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:737
+#: free-library/free-library.php:743
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:753
+#: free-library/free-library.php:759
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -134,7 +134,7 @@ msgid "The file could not be downloaded."
 msgstr ""
 
 #: free-library/includes/class-free-library-google-drive-api.php:567
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:184
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:193
 msgid "Google Drive could not move it to its bin."
 msgstr ""
 
@@ -182,7 +182,7 @@ msgstr ""
 
 #: free-library/includes/class-free-library-settings.php:112
 #: src/components/Manage.tsx:70
-#: src/components/manage/LibrarySettings.tsx:387
+#: src/components/manage/LibrarySettings.tsx:388
 #: src/components/MyLibrary.tsx:1113
 msgid "Settings"
 msgstr ""
@@ -616,8 +616,8 @@ msgid "Document fingerprint"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:382
-#: src/components/manage/FilesManager.tsx:67
-#: src/components/manage/FilesManager.tsx:466
+#: src/components/manage/files/Totals.tsx:20
+#: src/components/manage/FilesManager.tsx:497
 msgid "Place"
 msgstr ""
 
@@ -1318,91 +1318,190 @@ msgstr ""
 msgid "Only editors can create a secret link for an item in a group collection."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:147
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:154
 msgid "It is in a folder that the Library clears itself."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:148
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:155
 msgid "It has been deleted."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:149
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:156
 msgid "It is being deleted."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:150
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:157
 msgid "It is not where it was, so there is nothing to delete."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:151
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:185
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:158
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:194
 msgid "The sites of this network share the private folder, so nothing in it is deleted here."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:152
-msgid "It is in the Media Library, from which the Library never deletes."
-msgstr ""
-
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:153
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:186
-msgid "Nothing records that the Library made this file in Google Drive, so it is never deleted there."
-msgstr ""
-
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:154
-msgid "It has been set aside. Bring it back first."
-msgstr ""
-
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:155
-msgid "It arrived within the last day."
-msgstr ""
-
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:156
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:179
-msgid "Something uses it."
-msgstr ""
-
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:157
-msgid "An upload that nobody has saved yet still names it."
-msgstr ""
-
-#: free-library/includes/core/class-free-library-stored-file-eligibility.php:158
-msgid "The file trash is still keeping it."
-msgstr ""
-
 #: free-library/includes/core/class-free-library-stored-file-eligibility.php:159
-msgid "It is no longer in the list."
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:195
+msgid "The sites of this network may share the bucket, so nothing in it is deleted here."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-stored-file-eligibility.php:160
+msgid "It is in the Media Library, from which the Library never deletes."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:161
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:198
+msgid "Nothing records that the Library made this file in Google Drive, so it is never deleted there."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:162
+msgid "It has been set aside. Bring it back first."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:163
+msgid "It arrived within the last day."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:164
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:188
+msgid "Something uses it."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:165
+msgid "An upload that nobody has saved yet still names it."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:166
+msgid "The file trash is still keeping it."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:167
+msgid "It is no longer in the list."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:168
 msgid "It changed while you were choosing it."
 msgstr ""
 
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:169
+msgid "It is being moved."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:170
+msgid "It is in the Media Library, which WordPress looks after."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:171
+msgid "Nothing uses it, so there is nothing to move it for."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:172
+msgid "Something other than the file of a version uses it, such as a cover, a subtitle or a course."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:173
+msgid "It is already there."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:174
+msgid "It is not where it was, so there is nothing to move."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:175
+msgid "The file is no longer where it was."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:176
+msgid "Its storage did not give the file. Try again when it answers."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:177
+msgid "It changed while it was being moved. Try again."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:178
+msgid "The copy did not match the file."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:179
+#: free-library/includes/services/class-free-library-copy-into-library.php:94
+msgid "There is not enough free space on the disk."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:180
+#: free-library/includes/services/class-free-library-copy-into-library.php:96
+msgid "The file is too large to encrypt with the memory this server allows."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:181
+msgid "The encrypted file could not be decrypted with the memory and the key this server has."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:182
+#: free-library/includes/services/class-free-library-copy-into-library.php:95
+msgid "The Library does not store files of this type."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:183
+#: free-library/includes/services/class-free-library-copy-into-library.php:98
+msgid "The copy could not be stored. Check the storage settings and the server’s error log."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:184
+msgid "Storing the copy stopped unexpectedly each time. It may be too large for the time this server allows."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:185
+msgid "The database did not say whether the change was made. Look for stored files again to see where the file is."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:186
+msgid "A private item cannot keep a plain file in Google Drive."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:187
+#: free-library/includes/services/class-free-library-upload-storage.php:47
+#: free-library/includes/services/class-free-library-upload-storage.php:90
+msgid "Google Drive is not connected."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:188
+msgid "The bucket cannot be used. Check the storage settings."
+msgstr ""
+
 #. translators: %s: name of a database table.
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:172
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:181
 #, php-format
 msgid "Something else names it, in the database table %s."
 msgstr ""
 
 #. translators: %s: name of a database table.
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:176
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:185
 #, php-format
 msgid "The database table %s could not be read, so nothing was deleted."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:180
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:189
 msgid "The database could not be searched in full, so nothing was deleted."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:181
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:190
 msgid "Its name cannot be searched for."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:182
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:191
 msgid "The file on the server is not the one that was recorded."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:183
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:192
 msgid "The server did not let it be deleted."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:196
+msgid "The bucket could not be reached, or did not let it be deleted."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:197
+msgid "The file in the bucket is not the one that was recorded."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-term-input-contract.php:28
@@ -1963,7 +2062,8 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-setup-controller.php:316
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:134
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:700
-#: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:131
+#: free-library/includes/rest-api/class-free-library-rest-storage-controller.php:97
+#: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:147
 #: free-library/includes/rest-api/class-free-library-rest-tocs-controller.php:141
 #: free-library/includes/rest-api/trait-free-library-rest-source-items.php:32
 #: free-library/includes/services/class-free-library-highlight-service.php:572
@@ -2421,8 +2521,8 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:330
 #: free-library/includes/services/class-free-library-download-read-context.php:356
-#: free-library/includes/services/class-free-library-stored-file.php:124
-#: free-library/includes/services/class-free-library-stored-file.php:162
+#: free-library/includes/services/class-free-library-stored-file.php:144
+#: free-library/includes/services/class-free-library-stored-file.php:182
 msgid "File not found."
 msgstr ""
 
@@ -2905,9 +3005,9 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-reader-controller.php:286
 #: free-library/includes/services/class-free-library-open-handle.php:67
-#: free-library/includes/services/class-free-library-stored-file.php:111
-#: free-library/includes/services/class-free-library-stored-file.php:144
-#: free-library/includes/services/class-free-library-stored-file.php:361
+#: free-library/includes/services/class-free-library-stored-file.php:131
+#: free-library/includes/services/class-free-library-stored-file.php:164
+#: free-library/includes/services/class-free-library-stored-file.php:427
 msgid "File is not readable."
 msgstr ""
 
@@ -3151,6 +3251,7 @@ msgid "The article lookup could not be completed."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-settings-controller.php:93
+#: free-library/includes/rest-api/class-free-library-rest-storage-controller.php:100
 #: free-library/includes/services/class-free-library-settings-service.php:425
 msgid "You are not allowed to manage Library settings."
 msgstr ""
@@ -3167,7 +3268,8 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:528
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:754
-#: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:310
+#: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:368
+#: free-library/includes/services/class-free-library-upload-storage.php:80
 msgid "The request is incomplete or a value in it is not valid. Check what you typed."
 msgstr ""
 
@@ -3368,11 +3470,15 @@ msgstr ""
 msgid "The source tables could not be set up. Run “wp free-library source-schema preflight” on the server to see why."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:134
+#: free-library/includes/rest-api/class-free-library-rest-storage-controller.php:181
+msgid "The storage settings could not be read just now. Try again in a moment."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:150
 msgid "You do not have permission to see the stored files."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:315
+#: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:373
 msgid "The list of stored files could not be read just now. Try again in a moment; if it goes on, check the server’s error log."
 msgstr ""
 
@@ -3568,77 +3674,81 @@ msgstr ""
 msgid "The uploaded file is invalid."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:857
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:851
+msgid "The bucket is not set up for original-file storage."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:861
 msgid "The uploaded file type could not be verified."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:864
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:868
 msgid "The uploaded PDF does not contain PDF data."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:872
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:876
 msgid "The uploaded file exceeds the configured server-upload limit."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:912
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:918
 msgid "This PDF is too large for server-side cover generation."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1617
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1622
 msgid "The video description must be text."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1872
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1877
 msgid "You may only preview an attachment you uploaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1876
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1881
 msgid "Local file not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1880
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1923
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1885
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1928
 msgid "File is larger than 100MB. Cover generation skipped."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1885
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1927
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1890
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1932
 msgid "File is not a PDF."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1906
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1911
 msgid "The exact staged Drive upload is required."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1909
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1914
 msgid "The Drive object does not match the staged upload."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1913
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1918
 msgid "Google Drive API not authorized."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1944
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1949
 msgid "Could not create temp file."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1955
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1960
 msgid "No media_id or gdrive_id specified."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1963
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1968
 msgid "File content is not a PDF."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2064
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2069
 msgid "Some temporary previews could not be removed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2074
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2079
 msgid "Cleanup complete."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2408
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2413
 msgid "The controlled Library 1.7 migration must be applied before uploading media."
 msgstr ""
 
@@ -4081,6 +4191,10 @@ msgstr ""
 msgid "No book found for this ISBN with Open Library."
 msgstr ""
 
+#: free-library/includes/services/class-free-library-bucket-storage.php:362
+msgid "This file is too large."
+msgstr ""
+
 #: free-library/includes/services/class-free-library-catalogue-export-service.php:3202
 msgid "The catalogue could not be read safely for export."
 msgstr ""
@@ -4131,24 +4245,8 @@ msgstr ""
 msgid "The source did not give the file. Try again when it answers."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-copy-into-library.php:94
-msgid "There is not enough free space on the disk."
-msgstr ""
-
-#: free-library/includes/services/class-free-library-copy-into-library.php:95
-msgid "The Library does not store files of this type."
-msgstr ""
-
-#: free-library/includes/services/class-free-library-copy-into-library.php:96
-msgid "The file is too large to encrypt with the memory this server allows."
-msgstr ""
-
 #: free-library/includes/services/class-free-library-copy-into-library.php:97
 msgid "The copy did not match the file at the source."
-msgstr ""
-
-#: free-library/includes/services/class-free-library-copy-into-library.php:98
-msgid "The copy could not be stored. Check the storage settings and the server’s error log."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-copy-into-library.php:99
@@ -4334,15 +4432,19 @@ msgstr ""
 msgid "The deferred provider cleanup queue is busy. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-file-store.php:137
+#: free-library/includes/services/class-free-library-file-store.php:197
+msgid "The file could not be stored in the bucket. Try again in a moment."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-file-store.php:223
 msgid "The uploaded file could not be encrypted safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-file-store.php:149
+#: free-library/includes/services/class-free-library-file-store.php:235
 msgid "The local storage driver does not accept this file type."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-file-store.php:180
+#: free-library/includes/services/class-free-library-file-store.php:266
 msgid "The file is too large to encrypt within the available memory."
 msgstr ""
 
@@ -4642,7 +4744,7 @@ msgstr ""
 #: free-library/includes/services/class-free-library-item-file-service.php:544
 #: free-library/includes/services/class-free-library-item-file-service.php:686
 #: free-library/includes/services/class-free-library-item-file-service.php:4682
-#: free-library/includes/services/class-free-library-version-toc-rebind.php:172
+#: free-library/includes/services/class-free-library-version-toc-rebind.php:286
 msgid "The file command could not be completed."
 msgstr ""
 
@@ -5182,99 +5284,99 @@ msgstr ""
 msgid "The source subtitle revision could not be confirmed. Retry the exact same request."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:209
+#: free-library/includes/services/class-free-library-local-storage.php:212
 msgid "Protected Free Library media must be stored outside the public WordPress root."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:215
-#: free-library/includes/services/class-free-library-local-storage.php:222
+#: free-library/includes/services/class-free-library-local-storage.php:218
+#: free-library/includes/services/class-free-library-local-storage.php:225
 msgid "Protected Free Library media must be stored outside the web server document root."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:245
+#: free-library/includes/services/class-free-library-local-storage.php:279
 msgid "The protected Free Library media root is not configured."
 msgstr ""
 
 #. translators: %s: absolute directory path of the protected media root.
-#: free-library/includes/services/class-free-library-local-storage.php:252
+#: free-library/includes/services/class-free-library-local-storage.php:286
 #, php-format
 msgid "The protected Free Library media root could not be created at %s. Set FREE_LIBRARY_PRIVATE_MEDIA_DIR (constant or environment variable) or the free_library_private_media_root filter to a directory PHP can write."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:304
+#: free-library/includes/services/class-free-library-local-storage.php:338
 msgid "Protected Free Library media paths must not contain dot segments."
 msgstr ""
 
 #. translators: %s: absolute directory path of the protected media root.
-#: free-library/includes/services/class-free-library-local-storage.php:312
+#: free-library/includes/services/class-free-library-local-storage.php:346
 #, php-format
 msgid "The protected Free Library media root is not writable at %s. Grant PHP write access or point FREE_LIBRARY_PRIVATE_MEDIA_DIR (constant or environment variable) or the free_library_private_media_root filter elsewhere."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:509
+#: free-library/includes/services/class-free-library-local-storage.php:543
 msgid "The storage path is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:518
+#: free-library/includes/services/class-free-library-local-storage.php:552
 msgid "The storage path is empty."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:521
-#: free-library/includes/services/class-free-library-local-storage.php:1130
-#: free-library/includes/services/class-free-library-local-storage.php:1168
+#: free-library/includes/services/class-free-library-local-storage.php:555
+#: free-library/includes/services/class-free-library-local-storage.php:1165
+#: free-library/includes/services/class-free-library-local-storage.php:1203
 msgid "The storage path is outside the configured root."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:527
+#: free-library/includes/services/class-free-library-local-storage.php:561
 msgid "The storage path contains an invalid segment."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:709
-#: free-library/includes/services/class-free-library-local-storage.php:727
+#: free-library/includes/services/class-free-library-local-storage.php:743
+#: free-library/includes/services/class-free-library-local-storage.php:761
 msgid "File is missing."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:738
+#: free-library/includes/services/class-free-library-local-storage.php:772
 msgid "File type not allowed for security reasons."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:756
-#: free-library/includes/services/class-free-library-local-storage.php:767
-#: free-library/includes/services/class-free-library-local-storage.php:978
+#: free-library/includes/services/class-free-library-local-storage.php:790
+#: free-library/includes/services/class-free-library-local-storage.php:801
+#: free-library/includes/services/class-free-library-local-storage.php:1012
 msgid "The destination is outside the configured storage root."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:761
+#: free-library/includes/services/class-free-library-local-storage.php:795
 msgid "Could not create directory"
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:861
-#: free-library/includes/services/class-free-library-local-storage.php:991
-#: free-library/includes/services/class-free-library-local-storage.php:1005
+#: free-library/includes/services/class-free-library-local-storage.php:895
+#: free-library/includes/services/class-free-library-local-storage.php:1025
+#: free-library/includes/services/class-free-library-local-storage.php:1039
 msgid "Could not save file to local storage"
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:874
+#: free-library/includes/services/class-free-library-local-storage.php:908
 msgid "The uploaded copy could not be removed safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1049
+#: free-library/includes/services/class-free-library-local-storage.php:1084
 msgid "The local storage reference is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1057
+#: free-library/includes/services/class-free-library-local-storage.php:1092
 msgid "The local storage reference could not be resolved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1064
+#: free-library/includes/services/class-free-library-local-storage.php:1099
 msgid "The existing local storage target could not be resolved safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1067
+#: free-library/includes/services/class-free-library-local-storage.php:1102
 msgid "The local storage target is not a file."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-local-storage.php:1070
+#: free-library/includes/services/class-free-library-local-storage.php:1105
 msgid "The local file could not be deleted."
 msgstr ""
 
@@ -5720,137 +5822,138 @@ msgid "The subtitle source could not be read."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-media-service.php:3496
-#: free-library/includes/services/class-free-library-media-service.php:3615
+#: free-library/includes/services/class-free-library-media-service.php:3620
 msgid "Subtitle bytes must be non-empty and no larger than 2 MiB."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-media-service.php:3497
-#: free-library/includes/services/class-free-library-media-service.php:3738
-#: free-library/includes/services/class-free-library-media-service.php:3744
-#: free-library/includes/services/class-free-library-media-service.php:3770
-#: free-library/includes/services/class-free-library-media-service.php:3774
-#: free-library/includes/services/class-free-library-media-service.php:3782
+#: free-library/includes/services/class-free-library-media-service.php:3743
+#: free-library/includes/services/class-free-library-media-service.php:3749
+#: free-library/includes/services/class-free-library-media-service.php:3775
+#: free-library/includes/services/class-free-library-media-service.php:3779
 #: free-library/includes/services/class-free-library-media-service.php:3787
 #: free-library/includes/services/class-free-library-media-service.php:3792
-#: free-library/includes/services/class-free-library-media-service.php:4198
+#: free-library/includes/services/class-free-library-media-service.php:3797
+#: free-library/includes/services/class-free-library-media-service.php:4216
 msgid "Only valid SRT or WebVTT subtitles are accepted."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3606
+#: free-library/includes/services/class-free-library-media-service.php:3611
 msgid "The subtitle source identity is unavailable."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3611
+#: free-library/includes/services/class-free-library-media-service.php:3616
 msgid "The canonical subtitle identity is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3632
+#: free-library/includes/services/class-free-library-media-service.php:3637
 msgid "Could not create canonical WebVTT."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3741
+#: free-library/includes/services/class-free-library-media-service.php:3746
 msgid "Subtitle text is not valid UTF-8."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3878
+#: free-library/includes/services/class-free-library-media-service.php:3883
 msgid "The subtitle archive envelope could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3920
-#: free-library/includes/services/class-free-library-media-service.php:3950
+#: free-library/includes/services/class-free-library-media-service.php:3925
 #: free-library/includes/services/class-free-library-media-service.php:3955
 #: free-library/includes/services/class-free-library-media-service.php:3960
-#: free-library/includes/services/class-free-library-media-service.php:4067
+#: free-library/includes/services/class-free-library-media-service.php:3965
+#: free-library/includes/services/class-free-library-media-service.php:4072
 msgid "The subtitle archive store is unavailable. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3923
+#: free-library/includes/services/class-free-library-media-service.php:3928
 msgid "Subtitle archiving is configured but Google Drive is not authorized. Reconnect Drive; the subtitle was not saved as archived."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3943
-#: free-library/includes/services/class-free-library-media-service.php:4033
+#: free-library/includes/services/class-free-library-media-service.php:3948
+#: free-library/includes/services/class-free-library-media-service.php:4038
 msgid "The subtitle archive could not be stored. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3981
-#: free-library/includes/services/class-free-library-media-service.php:3987
+#: free-library/includes/services/class-free-library-media-service.php:3986
+#: free-library/includes/services/class-free-library-media-service.php:3992
 msgid "The subtitle archive could not be staged. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3995
+#: free-library/includes/services/class-free-library-media-service.php:4000
 msgid "The original subtitle could not be archived. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4008
+#: free-library/includes/services/class-free-library-media-service.php:4013
 msgid "The original subtitle archive could not be journalled. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4015
+#: free-library/includes/services/class-free-library-media-service.php:4020
 msgid "The canonical subtitle could not be archived. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4024
+#: free-library/includes/services/class-free-library-media-service.php:4029
 msgid "The canonical subtitle archive could not be journalled. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4057
+#: free-library/includes/services/class-free-library-media-service.php:4062
 msgid "The subtitle archive cleanup check is unavailable."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4073
+#: free-library/includes/services/class-free-library-media-service.php:4078
 msgid "The unreferenced subtitle archive could not be removed. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4125
-#: free-library/includes/services/class-free-library-media-service.php:4144
+#: free-library/includes/services/class-free-library-media-service.php:4143
+#: free-library/includes/services/class-free-library-media-service.php:4162
 msgid "The canonical subtitle is unavailable."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4132
-#: free-library/includes/services/class-free-library-media-service.php:4159
+#: free-library/includes/services/class-free-library-media-service.php:4150
+#: free-library/includes/services/class-free-library-media-service.php:4177
 msgid "The archived subtitle does not match its recorded digest."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4135
-#: free-library/includes/services/class-free-library-media-service.php:4140
+#: free-library/includes/services/class-free-library-media-service.php:4153
+#: free-library/includes/services/class-free-library-media-service.php:4158
 msgid "The subtitle archive store is unavailable."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4155
+#: free-library/includes/services/class-free-library-media-service.php:4173
 msgid "The archived subtitle does not match its recorded size."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4166
+#: free-library/includes/services/class-free-library-media-service.php:4184
 msgid "The archived subtitle does not match its recorded cue count."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4179
+#: free-library/includes/services/class-free-library-media-service.php:4197
 msgid "Subtitle content must be text."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4191
+#: free-library/includes/services/class-free-library-media-service.php:4209
 msgid "Subtitle text could not be converted to UTF-8."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4221
+#: free-library/includes/services/class-free-library-media-service.php:4239
 msgid "Only unencrypted H.264/AAC fast-start MP4 can be marked playback compatible."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4232
-msgid "Google Drive is not configured."
-msgstr ""
-
-#: free-library/includes/services/class-free-library-media-service.php:4241
+#: free-library/includes/services/class-free-library-media-service.php:4256
+#: free-library/includes/services/class-free-library-media-service.php:4274
 msgid "Could not create validation buffer."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4251
-#: free-library/includes/services/class-free-library-media-service.php:4270
+#: free-library/includes/services/class-free-library-media-service.php:4265
+msgid "Google Drive is not configured."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-media-service.php:4284
+#: free-library/includes/services/class-free-library-media-service.php:4303
 msgid "The MP4 could not be read for validation."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4280
+#: free-library/includes/services/class-free-library-media-service.php:4313
 msgid "MP4 must be fast-start and contain H.264 video plus AAC audio."
 msgstr ""
 
@@ -5890,14 +5993,14 @@ msgstr ""
 msgid "The storage binding could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:959
-#: free-library/includes/services/class-free-library-media-storage-migration.php:983
+#: free-library/includes/services/class-free-library-media-storage-migration.php:972
+#: free-library/includes/services/class-free-library-media-storage-migration.php:996
 msgid "The source file is missing."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:1002
-#: free-library/includes/services/class-free-library-media-storage-migration.php:1011
-#: free-library/includes/services/class-free-library-media-storage-migration.php:1018
+#: free-library/includes/services/class-free-library-media-storage-migration.php:1015
+#: free-library/includes/services/class-free-library-media-storage-migration.php:1024
+#: free-library/includes/services/class-free-library-media-storage-migration.php:1031
 msgid "The copied file failed checksum verification."
 msgstr ""
 
@@ -6246,8 +6349,8 @@ msgstr ""
 #: free-library/includes/services/class-free-library-settings-service.php:223
 #: free-library/includes/services/class-free-library-settings-service.php:238
 #: free-library/includes/services/class-free-library-settings-service.php:328
-#: free-library/includes/services/class-free-library-settings-service.php:1106
-#: free-library/includes/services/class-free-library-settings-service.php:1115
+#: free-library/includes/services/class-free-library-settings-service.php:1113
+#: free-library/includes/services/class-free-library-settings-service.php:1122
 msgid "Google authorization is not available. Check the provider configuration and try again."
 msgstr ""
 
@@ -6376,21 +6479,22 @@ msgstr ""
 msgid "Encryption requires an existing valid 32-character key."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:939
-#: free-library/includes/services/class-free-library-settings-service.php:950
+#: free-library/includes/services/class-free-library-settings-service.php:946
+#: free-library/includes/services/class-free-library-settings-service.php:957
 msgid "Existing Google authorization could not be cleared safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:980
-#: free-library/includes/services/class-free-library-settings-service.php:1006
+#: free-library/includes/services/class-free-library-settings-service.php:987
+#: free-library/includes/services/class-free-library-settings-service.php:1013
+#: free-library/includes/services/class-free-library-upload-storage.php:96
 msgid "Settings could not be saved completely. Reload and try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:1041
+#: free-library/includes/services/class-free-library-settings-service.php:1048
 msgid "Another settings update is in progress. Please retry shortly."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-settings-service.php:1043
+#: free-library/includes/services/class-free-library-settings-service.php:1050
 msgid "Settings are temporarily unavailable. Please retry."
 msgstr ""
 
@@ -6407,6 +6511,7 @@ msgid "CARLINA_LIBRARY_SECRETS_KEY in wp-config.php is not a usable key. Replace
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:466
+#: free-library/includes/services/class-free-library-upload-storage.php:264
 msgid "Connecting needs the cURL extension of PHP with TLS support. Ask whoever runs the server to enable it."
 msgstr ""
 
@@ -6419,6 +6524,7 @@ msgid "The password or key would travel unprotected. Give an address that begins
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:469
+#: free-library/includes/services/class-free-library-upload-storage.php:251
 msgid "This address is on a private network. To allow it, add its host name to CARLINA_LIBRARY_ALLOWED_HOSTS in wp-config.php."
 msgstr ""
 
@@ -6487,22 +6593,27 @@ msgid "This address is not understood. Give the address of the storage as your p
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:486
+#: free-library/includes/services/class-free-library-upload-storage.php:253
 msgid "This is not the name of a bucket. Give it as your provider shows it: small letters, digits, dots and hyphens."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:487
+#: free-library/includes/services/class-free-library-upload-storage.php:256
 msgid "The access key or the secret cannot be used. Copy both as your provider shows them, without spaces."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:488
+#: free-library/includes/services/class-free-library-upload-storage.php:252
 msgid "This is not the name of a region. Give it as your provider names it, such as eu-central-1, or leave it out."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:489
+#: free-library/includes/services/class-free-library-upload-storage.php:257
 msgid "The storage does not know this access key. Check it, or make a new key."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:490
+#: free-library/includes/services/class-free-library-upload-storage.php:258
 msgid "The secret does not belong to this access key. Copy it again, or make a new key."
 msgstr ""
 
@@ -6519,14 +6630,17 @@ msgid "The storage refused this key. Check that it is active and may list the bu
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:494
+#: free-library/includes/services/class-free-library-upload-storage.php:260
 msgid "There is no bucket of this name at this address. Check the name and the address."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:495
+#: free-library/includes/services/class-free-library-upload-storage.php:259
 msgid "The bucket is in another region than the one asked. Give its region as your provider names it."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:496
+#: free-library/includes/services/class-free-library-upload-storage.php:261
 msgid "The storage refuses requests because the clock of this server is wrong. Ask whoever runs the server to set it, then try again."
 msgstr ""
 
@@ -6550,62 +6664,70 @@ msgstr ""
 msgid "The key that protects the stored password or key is missing or has changed. Restore CARLINA_LIBRARY_SECRETS_KEY in wp-config.php, or connect the source again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-stored-file.php:131
+#: free-library/includes/services/class-free-library-stored-file.php:151
 msgid "Invalid file path."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-stored-file.php:172
+#: free-library/includes/services/class-free-library-stored-file.php:192
 msgid "Google Drive API is not configured."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-stored-file.php:189
+#: free-library/includes/services/class-free-library-stored-file.php:209
 msgid "Google Drive did not return a file size."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-stored-file.php:351
+#: free-library/includes/services/class-free-library-stored-file.php:417
 msgid "This encrypted file is too large to download safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-stored-file.php:354
+#: free-library/includes/services/class-free-library-stored-file.php:420
 msgid "This Google Drive file is too large for the in-app reader."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-stored-file.php:355
+#: free-library/includes/services/class-free-library-stored-file.php:421
 msgid "This protected file is too large for the in-app reader."
 msgstr ""
 
 #. translators: %s: why the version could not be removed.
-#: free-library/includes/services/class-free-library-stored-files.php:322
+#: free-library/includes/services/class-free-library-stored-files.php:354
 #, php-format
 msgid "Its version in the file trash could not be removed: %s"
 msgstr ""
 
-#: free-library/includes/services/class-free-library-stored-files.php:557
+#: free-library/includes/services/class-free-library-stored-files.php:589
 msgid "A folder on the server could not be read. Its files are shown as they were before."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-stored-files.php:558
+#: free-library/includes/services/class-free-library-stored-files.php:590
 msgid "A folder of the Media Library could not be read. Its files are shown as they were before."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-stored-files.php:559
+#: free-library/includes/services/class-free-library-stored-files.php:591
 msgid "A folder where the Library keeps files on the server is missing or cannot be used. Its files are shown as they were before."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-stored-files.php:560
+#: free-library/includes/services/class-free-library-stored-files.php:592
 msgid "A file on the server was left out, because its name is not valid text."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-stored-files.php:561
+#: free-library/includes/services/class-free-library-stored-files.php:593
 msgid "Google Drive did not answer. Its files are shown as they were before."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-stored-files.php:562
+#: free-library/includes/services/class-free-library-stored-files.php:594
 msgid "A folder where the Library keeps files in Google Drive is not set, was not found or is in the bin. Its files are shown as they were before."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-stored-files.php:563
+#: free-library/includes/services/class-free-library-stored-files.php:595
 msgid "Google Drive is not connected, so the files kept there could not be checked."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-stored-files.php:596
+msgid "The bucket could not be reached. Its files are shown as they were before."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-stored-files.php:597
+msgid "A file in the bucket was left out, because its name cannot be used."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-structure-service.php:57
@@ -6637,7 +6759,7 @@ msgstr ""
 msgid "The linked child item could not be detached."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-translation-retirement.php:1940
+#: free-library/includes/services/class-free-library-translation-retirement.php:1941
 msgid "The translation conversion could not be verified."
 msgstr ""
 
@@ -7087,7 +7209,102 @@ msgstr ""
 msgid "Passive translation runs are not ready."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-version-navigation-service.php:1134
+#. translators: %d: number of files.
+#: free-library/includes/services/class-free-library-upload-storage.php:146
+#, php-format
+msgid "%d file lies in the bucket, so it stays connected. Move or delete it first."
+msgid_plural "%d files lie in the bucket, so it stays connected. Move or delete them first."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: name of a region.
+#: free-library/includes/services/class-free-library-upload-storage.php:243
+#, php-format
+msgid "The bucket is in the region %s. Give that region."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:246
+msgid "A bucket needs a key to encrypt its secret. Define CARLINA_LIBRARY_SECRETS_KEY in wp-config.php."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:247
+#: src/components/manage/files/WhereFilesGo.tsx:322
+msgid "No bucket is connected."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:248
+msgid "The stored secret of the bucket can no longer be read. Restore CARLINA_LIBRARY_SECRETS_KEY in wp-config.php, or connect the bucket again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:249
+msgid "This address is not understood. Give the address of the storage as your provider names it, such as https://s3.eu-central-1.amazonaws.com."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:250
+msgid "The key would travel unprotected. Give an address that begins with https://."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:254
+msgid "The bucket cannot be addressed at this address. Check the address and the name."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:255
+msgid "This folder name cannot be used."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:262
+msgid "The storage is busy. Try again in a few minutes."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:263
+msgid "The storage did not answer. Check the address and try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:265
+msgid "This key may not list the files of the bucket. Allow it to list the bucket and to read, write and delete its files."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:266
+msgid "The Library could not write a trial file into the bucket. Check that the key may write there."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:267
+msgid "The Library could not read back its trial file. Check that the key may read the files of the bucket."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:268
+msgid "This storage cannot send parts of a file, or does not check whether a file has changed, so the Library cannot use it."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:269
+msgid "The Library could not delete its trial file. Check that the key may delete files."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:270
+msgid "This bucket hands its files to anyone who asks. Make it private, then connect it again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:271
+msgid "The Library could not find out whether the bucket is private. Try again; if it goes on, check the bucket’s settings."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:272
+msgid "This server could not make a temporary file for the trial."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:273
+msgid "The settings could not be saved. Try again; if it goes on, check the server’s error log."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:274
+msgid "Files lie in the present bucket, so its address, name and folder cannot be changed."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:276
+msgid "The bucket could not be used. Try again; if it goes on, check the server’s error log."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-version-navigation-service.php:1167
 msgid "Navigation is unavailable for this version or selection."
 msgstr ""
 
@@ -7303,9 +7520,10 @@ msgstr ""
 #: src/components/ItemForm.tsx:765
 #: src/components/ItemView.tsx:209
 #: src/components/manage/AuthorManager.tsx:244
-#: src/components/manage/FilesManager.tsx:346
+#: src/components/manage/files/WhereFilesGo.tsx:137
+#: src/components/manage/FilesManager.tsx:307
 #: src/components/manage/sources/ChooseFolder.tsx:241
-#: src/components/manage/sources/CopyFiles.tsx:214
+#: src/components/manage/sources/CopyFiles.tsx:216
 #: src/components/manage/sources/LinkedFiles.tsx:252
 #: src/components/manage/sources/RemoveSource.tsx:324
 #: src/components/manage/sources/ReviewList.tsx:414
@@ -7365,7 +7583,8 @@ msgstr ""
 #: src/components/Manage.tsx:261
 #: src/components/Manage.tsx:267
 #: src/components/manage/CataloguePresentation.tsx:117
-#: src/components/manage/LibrarySettings.tsx:925
+#: src/components/manage/files/WhereFilesGo.tsx:141
+#: src/components/manage/LibrarySettings.tsx:934
 #: src/index.tsx:699
 #: src/setup/SetupAssistant.tsx:352
 #: src/setup/wizard/GuidedSetup.tsx:264
@@ -7548,7 +7767,7 @@ msgstr ""
 
 #: src/components/Browse.tsx:585
 #: src/components/item-view/ItemNotFound.tsx:57
-#: src/components/manage/FilesManager.tsx:457
+#: src/components/manage/FilesManager.tsx:488
 #: src/components/manage/sources/ReviewList.tsx:393
 #: src/components/modals/ArticleSearchModal.tsx:98
 #: src/components/modals/BookSearchModal.tsx:165
@@ -7595,7 +7814,7 @@ msgstr[1] ""
 #: src/components/highlights/HighlightsSection.tsx:322
 #: src/components/manage/CataloguePresentation.tsx:114
 #: src/components/manage/CollectionManager.tsx:548
-#: src/components/manage/LibrarySettings.tsx:135
+#: src/components/manage/LibrarySettings.tsx:136
 #: src/components/reader/ReaderView.tsx:1533
 #: src/components/translation/TranslationsAndEditionsPanel.tsx:28
 #: src/setup/AdoptionPanel.tsx:783
@@ -7723,7 +7942,7 @@ msgid "Collection order"
 msgstr ""
 
 #: src/components/CollectionView.tsx:320
-#: src/components/manage/files/fileWords.ts:79
+#: src/components/manage/files/fileWords.ts:80
 msgid "Newest first"
 msgstr ""
 
@@ -7782,11 +8001,13 @@ msgstr ""
 #: src/components/manage/CategoryManager.tsx:171
 #: src/components/manage/CollectionManager.tsx:294
 #: src/components/manage/EditTypeModal.tsx:979
-#: src/components/manage/files/DeleteFiles.tsx:175
+#: src/components/manage/files/ConnectBucket.tsx:164
+#: src/components/manage/files/DeleteFiles.tsx:159
+#: src/components/manage/files/MoveFiles.tsx:149
 #: src/components/manage/sources/ChooseFolder.tsx:295
-#: src/components/manage/sources/ConnectServer.tsx:271
-#: src/components/manage/sources/ConnectServer.tsx:400
-#: src/components/manage/sources/CopyFiles.tsx:236
+#: src/components/manage/sources/ConnectServer.tsx:229
+#: src/components/manage/sources/ConnectServer.tsx:358
+#: src/components/manage/sources/CopyFiles.tsx:238
 #: src/components/manage/sources/ImportFile.tsx:192
 #: src/components/manage/sources/ImportFile.tsx:417
 #: src/components/manage/sources/ProposalEdit.tsx:234
@@ -8499,8 +8720,8 @@ msgstr ""
 
 #: src/components/form/FileFormats.tsx:228
 #: src/components/Manage.tsx:59
-#: src/components/manage/FilesManager.tsx:68
-#: src/components/manage/FilesManager.tsx:383
+#: src/components/manage/files/Totals.tsx:21
+#: src/components/manage/FilesManager.tsx:385
 msgid "Files"
 msgstr ""
 
@@ -8840,7 +9061,7 @@ msgstr ""
 #: src/components/highlights/HighlightManager.tsx:471
 #: src/components/manage/CataloguePresentation.tsx:172
 #: src/components/manage/CategoryEditor.tsx:118
-#: src/components/manage/LibrarySettings.tsx:917
+#: src/components/manage/LibrarySettings.tsx:926
 #: src/components/manage/sources/ProposalEdit.tsx:226
 #: src/components/reader/ReaderNote.tsx:521
 #: src/components/reader/ReaderNotesPanel.tsx:679
@@ -10196,7 +10417,7 @@ msgid "Open latest version in a new tab"
 msgstr ""
 
 #: src/components/ItemForm.tsx:1006
-#: src/components/manage/sources/CopyFiles.tsx:236
+#: src/components/manage/sources/CopyFiles.tsx:238
 #: src/components/manage/sources/PrepareSite.tsx:41
 #: src/components/modals/AIModeModal.tsx:294
 #: src/setup/wizard/GuidedSetup.tsx:510
@@ -10336,7 +10557,7 @@ msgid "Tabs"
 msgstr ""
 
 #: src/components/Manage.tsx:277
-#: src/components/manage/LibrarySettings.tsx:129
+#: src/components/manage/LibrarySettings.tsx:130
 msgid "Loading settings…"
 msgstr ""
 
@@ -10372,7 +10593,7 @@ msgstr ""
 #. translators: %s: title of a work.
 #. translators: %s: item title.
 #: src/components/manage/AuthorManager.tsx:287
-#: src/components/manage/files/FileRow.tsx:159
+#: src/components/manage/files/FileRow.tsx:174
 #: src/components/manage/sources/ProposalRow.tsx:74
 #: src/components/my-library/SavedBookRow.tsx:57
 #: src/components/my-library/SavedReadingCard.tsx:145
@@ -10491,6 +10712,7 @@ msgid "Unavailable parent (#%d)"
 msgstr ""
 
 #: src/components/manage/CategoryEditor.tsx:118
+#: src/components/manage/files/WhereFilesGo.tsx:232
 #: src/components/manage/sources/ProposalEdit.tsx:226
 #: src/contexts/NotificationsContext.tsx:381
 msgid "Save"
@@ -10881,36 +11103,150 @@ msgid "Show in Catalogue"
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/files/ChooseFiles.tsx:45
+#: src/components/manage/files/ChooseFiles.tsx:34
+#, js-format
+msgid "Select the %s file on this page that can be moved"
+msgid_plural "Select the %s files on this page that can be moved"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/ChooseFiles.tsx:44
 #, js-format
 msgid "Select the %s file on this page that can be deleted"
 msgid_plural "Select the %s files on this page that can be deleted"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/files/ChooseFiles.tsx:73
+#: src/components/manage/files/ChooseFiles.tsx:94
 msgid "Selected files"
 msgstr ""
 
 #. translators: 1: number of files, 2: their size, as in "3 MB".
-#: src/components/manage/files/ChooseFiles.tsx:79
+#: src/components/manage/files/ChooseFiles.tsx:100
 #, js-format
 msgid "%1$s selected, %2$s"
 msgid_plural "%1$s selected, %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/files/ChooseFiles.tsx:85
+#: src/components/manage/files/ChooseFiles.tsx:112
+#: src/components/manage/files/WhereFilesGo.tsx:264
+msgid "Move…"
+msgstr ""
+
+#: src/components/manage/files/ChooseFiles.tsx:113
 msgid "Delete for good…"
 msgstr ""
 
-#: src/components/manage/files/ChooseFiles.tsx:88
+#: src/components/manage/files/ChooseFiles.tsx:116
 #: src/components/manage/sources/ReviewList.tsx:600
 msgid "Clear"
 msgstr ""
 
+#: src/components/manage/files/ChoosePlace.tsx:7
+msgid "On this server"
+msgstr ""
+
+#: src/components/manage/files/ChoosePlace.tsx:8
+msgid "In Google Drive"
+msgstr ""
+
+#: src/components/manage/files/ChoosePlace.tsx:9
+msgid "In an S3 bucket"
+msgstr ""
+
+#: src/components/manage/files/ChoosePlace.tsx:14
+msgid "Files that everybody may read lie in an open folder, all others in a private one."
+msgstr ""
+
+#: src/components/manage/files/ChoosePlace.tsx:18
+msgid "In the account that is connected. Files that everybody may read can be opened there by anyone who has the link."
+msgstr ""
+
+#: src/components/manage/files/ChoosePlace.tsx:22
+msgid "With Amazon, Backblaze, Cloudflare or another provider, or on your own MinIO. The bucket stays private, and readers get every file through this site. The Library does not encrypt files there."
+msgstr ""
+
+#: src/components/manage/files/ConnectBucket.tsx:70
+msgid "Change the key of the bucket"
+msgstr ""
+
+#: src/components/manage/files/ConnectBucket.tsx:71
+#: src/components/manage/files/WhereFilesGo.tsx:165
+#: src/components/manage/files/WhereFilesGo.tsx:328
+msgid "Connect a bucket"
+msgstr ""
+
+#: src/components/manage/files/ConnectBucket.tsx:74
+msgid "Make a key with your provider that may list, read, write and delete in this bucket and nowhere else. The Library tries it at once: it stores a small file, reads it and deletes it again."
+msgstr ""
+
+#: src/components/manage/files/ConnectBucket.tsx:88
+#: src/components/manage/sources/ConnectServer.tsx:269
+msgid "Address of the storage"
+msgstr ""
+
+#: src/components/manage/files/ConnectBucket.tsx:89
+#: src/components/manage/sources/ConnectServer.tsx:279
+msgid "As your provider gives it, for example s3.eu-central-1.amazonaws.com"
+msgstr ""
+
+#: src/components/manage/files/ConnectBucket.tsx:99
+#: src/components/manage/sources/ConnectServer.tsx:317
+msgid "Bucket"
+msgstr ""
+
+#: src/components/manage/files/ConnectBucket.tsx:100
+msgid "It has to be private. The Library refuses one that strangers can read."
+msgstr ""
+
+#: src/components/manage/files/ConnectBucket.tsx:109
+msgid "Folder (optional)"
+msgstr ""
+
+#: src/components/manage/files/ConnectBucket.tsx:110
+msgid "For a bucket that holds other things too. The Library touches nothing outside this folder."
+msgstr ""
+
+#: src/components/manage/files/ConnectBucket.tsx:122
+#: src/components/manage/sources/ConnectServer.tsx:324
+msgid "Access key"
+msgstr ""
+
+#: src/components/manage/files/ConnectBucket.tsx:131
+#: src/components/manage/sources/ConnectServer.tsx:333
+msgid "Secret key"
+msgstr ""
+
+#: src/components/manage/files/ConnectBucket.tsx:138
+#: src/components/manage/sources/ConnectServer.tsx:339
+msgid "Region (optional)"
+msgstr ""
+
+#: src/components/manage/files/ConnectBucket.tsx:139
+#: src/components/manage/sources/ConnectServer.tsx:340
+msgid "The Library finds it out by itself. Give it only if that fails."
+msgstr ""
+
+#: src/components/manage/files/ConnectBucket.tsx:153
+msgid "Trying the bucket…"
+msgstr ""
+
+#: src/components/manage/files/ConnectBucket.tsx:155
+#: src/components/manage/files/WhereFilesGo.tsx:301
+msgid "Change the key"
+msgstr ""
+
+#: src/components/manage/files/ConnectBucket.tsx:156
+#: src/components/manage/LibrarySettings.tsx:339
+#: src/components/manage/sources/ConnectServer.tsx:351
+#: src/components/my-library/ReadingAppsTab.tsx:288
+msgid "Connect"
+msgstr ""
+
 #. translators: 1: number of files, 2: their size, as in "3 MB".
-#: src/components/manage/files/DeleteFiles.tsx:23
+#: src/components/manage/files/DeleteFiles.tsx:22
 #, js-format
 msgid "%1$s file on the server, %2$s, is deleted at once and cannot be brought back."
 msgid_plural "%1$s files on the server, %2$s, are deleted at once and cannot be brought back."
@@ -10918,7 +11254,15 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of files, 2: their size, as in "3 MB".
-#: src/components/manage/files/DeleteFiles.tsx:37
+#: src/components/manage/files/DeleteFiles.tsx:36
+#, js-format
+msgid "%1$s file in the S3 bucket, %2$s, is deleted at once and cannot be brought back."
+msgid_plural "%1$s files in the S3 bucket, %2$s, are deleted at once and cannot be brought back."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of files, 2: their size, as in "3 MB".
+#: src/components/manage/files/DeleteFiles.tsx:50
 #, js-format
 msgid "%1$s file in Google Drive, %2$s, goes to the bin there. Google empties the bin after 30 days, and until then you can bring the file back in Google Drive."
 msgid_plural "%1$s files in Google Drive, %2$s, go to the bin there. Google empties the bin after 30 days, and until then you can bring the files back in Google Drive."
@@ -10926,7 +11270,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/files/DeleteFiles.tsx:51
+#: src/components/manage/files/DeleteFiles.tsx:64
 #, js-format
 msgid "%s of them was removed from an item. It can no longer be put back there."
 msgid_plural "%s of them were removed from items. They can no longer be put back there."
@@ -10934,66 +11278,70 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/files/DeleteFiles.tsx:102
+#: src/components/manage/files/DeleteFiles.tsx:114
 #, js-format
 msgid "Delete %s file for good?"
 msgid_plural "Delete %s files for good?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/files/DeleteFiles.tsx:117
+#: src/components/manage/files/DeleteFiles.tsx:129
 msgid "Before a file goes, the Library looks once more whether anything uses it. A file that is used stays."
 msgstr ""
 
-#: src/components/manage/files/DeleteFiles.tsx:123
+#: src/components/manage/files/DeleteFiles.tsx:134
 msgid "Files to delete"
 msgstr ""
 
-#: src/components/manage/files/DeleteFiles.tsx:136
-#: src/components/manage/files/FileRow.tsx:91
-msgid "size unknown"
-msgstr ""
-
-#. translators: %s: number of further files.
-#. translators: %s: number of further items that use a file.
-#: src/components/manage/files/DeleteFiles.tsx:145
-#: src/components/manage/files/FileRow.tsx:108
-#, js-format
-msgid "and %s more"
-msgid_plural "and %s more"
-msgstr[0] ""
-msgstr[1] ""
-
 #. translators: %s: number of files.
-#: src/components/manage/files/DeleteFiles.tsx:165
+#: src/components/manage/files/DeleteFiles.tsx:149
 #, js-format
 msgid "Delete %s file"
 msgid_plural "Delete %s files"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/files/FileRow.tsx:15
+#: src/components/manage/files/FileRow.tsx:16
 #: src/components/manage/sources/proposalWords.tsx:84
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: src/components/manage/files/FileRow.tsx:68
+#: src/components/manage/files/FileRow.tsx:78
 msgid "anyone with the link can open it"
 msgstr ""
 
-#: src/components/manage/files/FileRow.tsx:99
+#: src/components/manage/files/FileRow.tsx:101
+#: src/components/manage/files/NamedFiles.tsx:22
+msgid "size unknown"
+msgstr ""
+
+#: src/components/manage/files/FileRow.tsx:109
 msgid "Used by"
 msgstr ""
 
-#: src/components/manage/files/FileRow.tsx:122
+#. translators: %s: number of further items that use a file.
+#. translators: %s: number of further files.
+#: src/components/manage/files/FileRow.tsx:118
+#: src/components/manage/files/NamedFiles.tsx:30
+#, js-format
+msgid "and %s more"
+msgid_plural "and %s more"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/files/FileRow.tsx:132
+msgid "It was moved to another place. This is the original."
+msgstr ""
+
+#: src/components/manage/files/FileRow.tsx:137
 msgid "It was to be deleted and stayed."
 msgstr ""
 
-#: src/components/manage/files/FileRow.tsx:133
+#: src/components/manage/files/FileRow.tsx:148
 msgid "Put it back on the list"
 msgstr ""
 
-#: src/components/manage/files/FileRow.tsx:134
+#: src/components/manage/files/FileRow.tsx:149
 msgid "Take it off the list"
 msgstr ""
 
@@ -11006,116 +11354,121 @@ msgid "On the server, private folder"
 msgstr ""
 
 #: src/components/manage/files/fileWords.ts:11
+#: src/components/manage/files/WhereFilesGo.tsx:272
+msgid "S3 bucket"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:12
 msgid "Media library of the site"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:16
+#: src/components/manage/files/fileWords.ts:17
 msgid "All files"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:17
+#: src/components/manage/files/fileWords.ts:18
 msgctxt "files that something in the Library uses"
 msgid "Used"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:18
+#: src/components/manage/files/fileWords.ts:19
 msgctxt "files that nothing in the Library uses"
 msgid "Not used"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:19
+#: src/components/manage/files/fileWords.ts:20
 msgid "In the trash"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:20
+#: src/components/manage/files/fileWords.ts:21
 msgctxt "files that are no longer where they should be"
 msgid "Missing"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:21
+#: src/components/manage/files/fileWords.ts:22
 msgid "Working files"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:22
+#: src/components/manage/files/fileWords.ts:23
 msgctxt "files that were taken off the list of unused files"
 msgid "Off the list"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:27
+#: src/components/manage/files/fileWords.ts:28
 msgctxt "files"
 msgid "Deleted"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:34
+#: src/components/manage/files/fileWords.ts:35
 msgid "An item, an author or a course needs these files, or they are kept to go back to."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:38
+#: src/components/manage/files/fileWords.ts:39
 msgid "Nothing in the Library uses these files. They stay until somebody deletes them."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:42
+#: src/components/manage/files/fileWords.ts:43
 msgid "These files were removed from an item. When their time in the trash is over, they can be deleted here."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:46
+#: src/components/manage/files/fileWords.ts:47
 msgid "Something in the Library uses these files, and they are no longer where they were."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:50
+#: src/components/manage/files/fileWords.ts:51
 msgid "The Library makes these files for its own use and clears them up by itself."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:54
+#: src/components/manage/files/fileWords.ts:55
 msgid "Nothing in the Library uses these files in Google Drive, and somebody took them off the list. They stay where they are."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:58
+#: src/components/manage/files/fileWords.ts:59
 msgid "Files that were deleted here in the last 90 days. Those from Google Drive stay in the bin there for 30 days."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:66
+#: src/components/manage/files/fileWords.ts:67
 msgid "No files."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:67
+#: src/components/manage/files/fileWords.ts:68
 msgid "No file is used."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:68
+#: src/components/manage/files/fileWords.ts:69
 msgid "Every file is used."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:69
+#: src/components/manage/files/fileWords.ts:70
 msgid "The trash is empty."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:70
+#: src/components/manage/files/fileWords.ts:71
 msgid "No file is missing."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:71
+#: src/components/manage/files/fileWords.ts:72
 msgid "No working files."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:72
+#: src/components/manage/files/fileWords.ts:73
 msgid "No file was taken off the list."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:73
+#: src/components/manage/files/fileWords.ts:74
 msgid "No file was deleted in the last 90 days."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:78
+#: src/components/manage/files/fileWords.ts:79
 msgid "Largest first"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:80
+#: src/components/manage/files/fileWords.ts:81
 msgid "By name"
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/files/fileWords.ts:86
+#: src/components/manage/files/fileWords.ts:87
 #, js-format
 msgid "%s file"
 msgid_plural "%s files"
@@ -11123,120 +11476,124 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/files/fileWords.ts:106
+#: src/components/manage/files/fileWords.ts:107
 #, js-format
 msgid "Looking through the files: %s so far."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:109
+#: src/components/manage/files/fileWords.ts:110
 msgid "Looking through the files…"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:111
+#: src/components/manage/files/fileWords.ts:112
 msgid "The files have not been looked through yet."
 msgstr ""
 
 #. translators: %s: date and time.
-#: src/components/manage/files/fileWords.ts:114
+#: src/components/manage/files/fileWords.ts:115
 #, js-format
 msgid "Looked through on %s. This happens every day."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:123
+#: src/components/manage/files/fileWords.ts:124
 msgctxt "what a file is for"
 msgid "cover"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:125
+#: src/components/manage/files/fileWords.ts:126
 msgctxt "what a file is for"
 msgid "photo"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:127
+#: src/components/manage/files/fileWords.ts:128
 msgctxt "what a file is for"
 msgid "subtitles kept"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:129
+#: src/components/manage/files/fileWords.ts:130
 msgctxt "what a file is for"
 msgid "earlier cover"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:131
+#: src/components/manage/files/fileWords.ts:132
 msgctxt "what a file is for"
 msgid "replaced by a converted file"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:133
+#: src/components/manage/files/fileWords.ts:134
 msgctxt "what a file is for"
 msgid "in the trash"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:135
+#: src/components/manage/files/fileWords.ts:136
 msgctxt "what a file is for"
 msgid "removed"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:137
+#: src/components/manage/files/fileWords.ts:138
 msgctxt "what a file is for"
 msgid "uploaded and never saved"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:139
+#: src/components/manage/files/fileWords.ts:140
 msgctxt "what a file is for"
 msgid "mentioned"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:148
+#: src/components/manage/files/fileWords.ts:149
 msgid "An item without a title"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:149
+#: src/components/manage/files/fileWords.ts:150
 msgid "An author"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:150
+#: src/components/manage/files/fileWords.ts:151
 msgid "A course"
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:151
+#: src/components/manage/files/fileWords.ts:152
 msgid "The Library"
 msgstr ""
 
 #: src/components/manage/files/fileWords.ts:157
+msgid "This file is being moved."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:159
 msgid "This file is being deleted."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:158
+#: src/components/manage/files/fileWords.ts:160
 msgid "This file is gone."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:160
+#: src/components/manage/files/fileWords.ts:162
 msgid "This file is in the bin of Google Drive, which empties itself."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:167
+#: src/components/manage/files/fileWords.ts:169
 msgid "Too new to say whether it is used."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:168
+#: src/components/manage/files/fileWords.ts:170
 msgid "Nothing uses it."
 msgstr ""
 
 #. translators: 1: date, 2: name of a person.
-#: src/components/manage/files/fileWords.ts:177
+#: src/components/manage/files/fileWords.ts:179
 #, js-format
 msgid "Deleted on %1$s by %2$s."
 msgstr ""
 
 #. translators: %s: date.
-#: src/components/manage/files/fileWords.ts:183
+#: src/components/manage/files/fileWords.ts:185
 #, js-format
 msgid "Deleted on %s."
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/files/fileWords.ts:193
+#: src/components/manage/files/fileWords.ts:195
 #, js-format
 msgid "Looking whether anything uses the file: %s to delete."
 msgid_plural "Looking whether anything uses the files: %s to delete."
@@ -11244,46 +11601,115 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/files/fileWords.ts:204
+#: src/components/manage/files/fileWords.ts:206
 #, js-format
 msgid "Deleting files, %s to go."
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/files/fileWords.ts:210
+#: src/components/manage/files/fileWords.ts:212
 #, js-format
 msgid "%s file was deleted."
 msgid_plural "%s files were deleted."
 msgstr[0] ""
 msgstr[1] ""
 
-#. translators: 1: number of files, 2: a sentence that says why they were not deleted.
-#: src/components/manage/files/fileWords.ts:221
+#. translators: %s: number of files.
+#: src/components/manage/files/fileWords.ts:223
+#, js-format
+msgid "Moving files to this server, %s to go."
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/fileWords.ts:225
+#, js-format
+msgid "Moving files to Google Drive, %s to go."
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/fileWords.ts:227
+#, js-format
+msgid "Moving files to the S3 bucket, %s to go."
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/fileWords.ts:234
+#, js-format
+msgid "%s file was moved. The original is under “Not used”."
+msgid_plural "%s files were moved. The originals are under “Not used”."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of files, 2: a sentence that says why they were not deleted or moved.
+#: src/components/manage/files/fileWords.ts:250
 #, js-format
 msgid "%1$s file stayed. %2$s"
 msgid_plural "%1$s files stayed. %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/FilesManager.tsx:63
+#. translators: %s: number of files.
+#: src/components/manage/files/MoveFiles.tsx:73
+#: src/components/manage/files/MoveFiles.tsx:139
+#, js-format
+msgid "Move %s file"
+msgid_plural "Move %s files"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/MoveFiles.tsx:86
+#, js-format
+msgid "%s selected file is already there."
+msgid_plural "%s selected files are already there."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/files/MoveFiles.tsx:98
+#: src/components/manage/files/MoveFiles.tsx:101
+msgid "Where to"
+msgstr ""
+
+#: src/components/manage/files/MoveFiles.tsx:109
+msgid "The Library copies each file, compares the copy with the original and then uses the copy. Items, notes and reading places stay as they are."
+msgstr ""
+
+#: src/components/manage/files/MoveFiles.tsx:115
+msgid "The originals stay where they are, under “Not used”, until somebody deletes them."
+msgstr ""
+
+#: src/components/manage/files/MoveFiles.tsx:121
+msgid "This goes on in the background, also when you leave this page, and you can stop it."
+msgstr ""
+
+#: src/components/manage/files/MoveFiles.tsx:128
+msgid "Files to move"
+msgstr ""
+
+#: src/components/manage/files/RunProgress.tsx:36
+#: src/components/manage/sources/SourceRow.tsx:226
+msgid "Stop"
+msgstr ""
+
+#: src/components/manage/files/Totals.tsx:16
 msgid "Stored files and their size, by place"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:69
+#: src/components/manage/files/Totals.tsx:22
 msgid "Size"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:81
+#: src/components/manage/files/Totals.tsx:34
 msgctxt "size of files"
 msgid "not known"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:89
+#: src/components/manage/files/Totals.tsx:42
 msgid "Together"
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/FilesManager.tsx:101
+#: src/components/manage/files/Totals.tsx:54
 #, js-format
 msgid "The size of %s file is not known and not counted."
 msgid_plural "The sizes of %s files are not known and not counted."
@@ -11291,40 +11717,134 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/FilesManager.tsx:115
+#: src/components/manage/files/Totals.tsx:68
 #, js-format
 msgid "%s more file is read from a source. It stays there and is not listed here."
 msgid_plural "%s more files are read from sources. They stay there and are not listed here."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/FilesManager.tsx:317
+#: src/components/manage/files/WhereFilesGo.tsx:27
+msgid "New files are stored on this server."
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:28
+msgid "New files are stored in Google Drive."
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:29
+msgid "New files are stored in the S3 bucket."
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:35
+msgid "New files should go to Google Drive, which cannot be used at the moment. They are stored on this server instead."
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:39
+msgid "New files should go to the S3 bucket, which cannot be used at the moment. They are stored on this server instead."
+msgstr ""
+
+#. translators: 1: folder, 2: name of an S3 bucket, 3: address of the storage.
+#: src/components/manage/files/WhereFilesGo.tsx:50
+#: src/components/manage/sources/sourceWords.ts:81
+#, js-format
+msgid "%1$s in the bucket %2$s on %3$s"
+msgstr ""
+
+#. translators: 1: name of an S3 bucket, 2: address of the storage.
+#: src/components/manage/files/WhereFilesGo.tsx:57
+#: src/components/manage/sources/sourceWords.ts:88
+#, js-format
+msgid "The whole bucket %1$s on %2$s"
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:157
+msgid "The key is changed."
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:158
+msgid "The bucket is connected."
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:186
+msgid "Back to the files"
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:194
+#: src/components/manage/files/WhereFilesGo.tsx:216
+msgid "Where new files are stored"
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:197
+msgid "Covers, photographs and subtitles are always kept on this server."
+msgstr ""
+
+#. translators: %d: size of a file in megabytes.
+#: src/components/manage/files/WhereFilesGo.tsx:206
+#, js-format
+msgid "Files over %d MB go from the browser straight to Google Drive."
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:238
+msgid "Files that are already stored"
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:241
+msgid "They stay where they are until you move them. To move only some, choose them in the list under “Used”."
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:285
+msgid "The bucket can be disconnected when no files are left in it."
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:291
+msgid "It holds no files of the Library."
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:311
+msgid "The bucket is disconnected."
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:315
+#: src/components/manage/LibrarySettings.tsx:348
+#: src/components/manage/useLibrarySettings.ts:228
+#: src/components/my-library/ReadingAppsTab.tsx:141
+#: src/components/my-library/ReadingAppsTab.tsx:363
+msgid "Disconnect"
+msgstr ""
+
+#: src/components/manage/FilesManager.tsx:263
 msgid "The file is off the list. It stays in Google Drive."
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:318
+#: src/components/manage/FilesManager.tsx:264
 msgid "The file is on the list again."
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:350
-#: src/components/manage/FilesManager.tsx:502
+#: src/components/manage/FilesManager.tsx:355
+#: src/components/manage/FilesManager.tsx:533
 #: src/components/manage/sources/LinkedFiles.tsx:256
 msgid "Loading files…"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:385
-msgid "Every file that the Library keeps on this server, in Google Drive or in the media library, and what uses it. Nothing is deleted unless you delete it here."
+#: src/components/manage/FilesManager.tsx:387
+msgid "Every file that the Library keeps, where it is stored and what uses it. Nothing is deleted unless you delete it here."
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:398
+#: src/components/manage/FilesManager.tsx:400
 msgid "Look through the files"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:399
+#: src/components/manage/FilesManager.tsx:401
 msgid "Look again"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:424
+#: src/components/manage/FilesManager.tsx:426
+msgctxt "where new files are stored"
+msgid "Change"
+msgstr ""
+
+#: src/components/manage/FilesManager.tsx:455
 #: src/components/manage/sources/ReviewList.tsx:352
 #: src/components/my-library/SavedBooksTab.tsx:159
 #: src/components/my-library/SubFilterNav.tsx:27
@@ -11333,23 +11853,23 @@ msgstr ""
 msgid "Show"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:450
+#: src/components/manage/FilesManager.tsx:481
 msgid "Search files and titles"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:451
+#: src/components/manage/FilesManager.tsx:482
 msgid "File or title"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:472
+#: src/components/manage/FilesManager.tsx:503
 msgid "Every place"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:483
+#: src/components/manage/FilesManager.tsx:514
 msgid "Order"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:515
+#: src/components/manage/FilesManager.tsx:546
 msgid "Nothing here matches."
 msgstr ""
 
@@ -11370,92 +11890,79 @@ msgid "Setup styles could not load. Reload this page to try again."
 msgstr ""
 
 #: src/components/manage/InstallationSetup.tsx:94
-#: src/components/manage/LibrarySettings.tsx:944
+#: src/components/manage/LibrarySettings.tsx:953
 msgid "Loading installation setup…"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:22
+#: src/components/manage/LibrarySettings.tsx:23
 msgid "Google Books API key"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:23
+#: src/components/manage/LibrarySettings.tsx:24
 msgid "Shared client secret"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:24
+#: src/components/manage/LibrarySettings.tsx:25
 msgid "Drive client secret"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:25
+#: src/components/manage/LibrarySettings.tsx:26
 msgid "YouTube client secret"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:117
+#: src/components/manage/LibrarySettings.tsx:118
 msgid "Only administrators can manage installation settings."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:123
+#: src/components/manage/LibrarySettings.tsx:124
 msgid "The session changed or settings could not be initialized. Reload before managing settings."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:181
+#: src/components/manage/LibrarySettings.tsx:182
 msgid "Enter a number for this setting."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:237
+#: src/components/manage/LibrarySettings.tsx:238
 msgid "Unrecognized stored value"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:255
+#: src/components/manage/LibrarySettings.tsx:256
 msgid "· Configured"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:256
+#: src/components/manage/LibrarySettings.tsx:257
 msgid "· Not configured"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:267
+#: src/components/manage/LibrarySettings.tsx:268
 msgid "Leave blank to keep the saved value"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:282
+#: src/components/manage/LibrarySettings.tsx:283
 msgid "Remove saved value on save"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:308
+#: src/components/manage/LibrarySettings.tsx:309
 msgid "Connected"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:309
+#: src/components/manage/LibrarySettings.tsx:310
 msgid "Not connected"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:313
+#: src/components/manage/LibrarySettings.tsx:314
 msgid "Status reflects the saved authorization; it does not contact Google."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:320
+#: src/components/manage/LibrarySettings.tsx:321
 msgid "Authorization expiry:"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:337
+#: src/components/manage/LibrarySettings.tsx:338
 msgid "Reconnect"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:338
-#: src/components/manage/sources/ConnectServer.tsx:393
-#: src/components/my-library/ReadingAppsTab.tsx:288
-msgid "Connect"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:347
-#: src/components/manage/useLibrarySettings.ts:228
-#: src/components/my-library/ReadingAppsTab.tsx:141
-#: src/components/my-library/ReadingAppsTab.tsx:363
-msgid "Disconnect"
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:355
+#: src/components/manage/LibrarySettings.tsx:356
 #: src/components/modals/EditCollectionModal.tsx:175
 #: src/components/my-library/CollectionCard.tsx:72
 #: src/components/my-library/SettingsTab.tsx:46
@@ -11466,340 +11973,344 @@ msgstr ""
 msgid "Public"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:356
+#: src/components/manage/LibrarySettings.tsx:357
 #: src/setup/labels.ts:6
 #: src/setup/SetupAssistant.tsx:793
 #: src/setup/SetupAssistant.tsx:817
 msgid "Members only"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:359
+#: src/components/manage/LibrarySettings.tsx:360
 msgid "General"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:360
+#: src/components/manage/LibrarySettings.tsx:361
 msgid "Catalogue presentation"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:361
+#: src/components/manage/LibrarySettings.tsx:362
 msgid "Storage & Google"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:362
+#: src/components/manage/LibrarySettings.tsx:363
 msgid "Encryption"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:363
+#: src/components/manage/LibrarySettings.tsx:364
 msgid "Installation setup"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:374
+#: src/components/manage/LibrarySettings.tsx:375
 msgid "Google authorization did not complete. Review the connection status and try connecting again."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:378
+#: src/components/manage/LibrarySettings.tsx:379
 msgid "Google connection settings updated. Review each service’s status below."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:390
+#: src/components/manage/LibrarySettings.tsx:391
 msgid "Configure this Library. Changes apply to everyone using it."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:397
+#: src/components/manage/LibrarySettings.tsx:398
 #: src/components/manage/QuickFiltersManager.tsx:158
 msgid "Reload settings"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:401
+#: src/components/manage/LibrarySettings.tsx:402
 msgid "Settings sections"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:433
+#: src/components/manage/LibrarySettings.tsx:434
 msgid "Reload settings to review the saved values before retrying."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:445
+#: src/components/manage/LibrarySettings.tsx:446
 msgid "Choose the catalogue page and default access. Existing item permissions remain unchanged."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:451
+#: src/components/manage/LibrarySettings.tsx:452
 msgid "Library page"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:452
+#: src/components/manage/LibrarySettings.tsx:453
 msgid "No catalogue page"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:460
+#: src/components/manage/LibrarySettings.tsx:461
 msgid "Default catalogue visibility"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:465
+#: src/components/manage/LibrarySettings.tsx:466
 msgid "Default file and video access"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:470
+#: src/components/manage/LibrarySettings.tsx:471
 msgid "To create or adopt a catalogue page, open Installation setup."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:478
+#: src/components/manage/LibrarySettings.tsx:479
 #: src/components/MyLibrary.tsx:1108
 msgid "Reading apps"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:479
+#: src/components/manage/LibrarySettings.tsx:480
 msgid "Members can add this library to an app on their phone, tablet or e-reader, find books there and download them."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:485
+#: src/components/manage/LibrarySettings.tsx:486
 msgid "Let members connect reading apps"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:486
+#: src/components/manage/LibrarySettings.tsx:487
 msgid "Each app gets a password of its own, which opens only the books its owner can read here. Switching this off stops all of them."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:493
+#: src/components/manage/LibrarySettings.tsx:494
 msgid "Editorial recommendations"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:494
+#: src/components/manage/LibrarySettings.tsx:495
 msgid "Configure public attribution for selections made by administrators and authorized curators."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:514
+#: src/components/manage/LibrarySettings.tsx:515
 msgid "Allow editorial selections"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:525
+#: src/components/manage/LibrarySettings.tsx:526
 msgid "Public selection label"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:526
+#: src/components/manage/LibrarySettings.tsx:527
 msgid "Public curator name"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:558
+#: src/components/manage/LibrarySettings.tsx:559
 msgid "Display editorial notes"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:563
+#: src/components/manage/LibrarySettings.tsx:564
 msgid "Translation & profiles"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:564
+#: src/components/manage/LibrarySettings.tsx:565
 msgid "Enable translation features once the installation is ready."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:571
+#: src/components/manage/LibrarySettings.tsx:572
 msgid "Translation features need the localization migration to be applied and verified before they can be enabled."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:579
+#: src/components/manage/LibrarySettings.tsx:580
 msgid "Translation workspace"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:586
+#: src/components/manage/LibrarySettings.tsx:587
 msgid "Localized media variants"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:593
+#: src/components/manage/LibrarySettings.tsx:594
 msgid "BuddyPress biography field"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:594
+#: src/components/manage/LibrarySettings.tsx:595
 msgid "Exact profile field name, such as Bio. Used when BuddyPress is available."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:604
+#: src/components/manage/LibrarySettings.tsx:605
 msgid "Upload & video defaults"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:605
-msgid "Choose where new uploads are stored and how videos play."
+#: src/components/manage/LibrarySettings.tsx:606
+msgid "How videos are kept and played, and the folder in Google Drive."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:613
+#: src/components/manage/LibrarySettings.tsx:614
 msgid "Video streaming"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:616
+#: src/components/manage/LibrarySettings.tsx:617
 msgid "Original file"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:621
+#: src/components/manage/LibrarySettings.tsx:622
 msgid "Video archive"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:624
+#: src/components/manage/LibrarySettings.tsx:625
 msgid "Local storage"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:629
+#: src/components/manage/LibrarySettings.tsx:630
 msgid "Google Drive upload folder ID"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:633
+#: src/components/manage/LibrarySettings.tsx:634
 msgid "Direct upload threshold (MB)"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:634
+#: src/components/manage/LibrarySettings.tsx:635
 msgid "Larger files upload directly from the browser to Google Drive."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:642
+#: src/components/manage/LibrarySettings.tsx:643
 msgid "Unlisted YouTube videos and shareable Google Drive links are not strictly private."
 msgstr ""
 
 #: src/components/manage/LibrarySettings.tsx:649
-msgid "Use Google Drive for all new uploads"
+msgid "New files are stored on this server, in Google Drive or in an S3 bucket."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:654
+#: src/components/manage/LibrarySettings.tsx:657
+msgid "Choose where"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:663
 msgid "Google connections"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:655
+#: src/components/manage/LibrarySettings.tsx:664
 msgid "Save your credentials, then connect each service. Use one shared OAuth web client with the Drive and YouTube APIs enabled."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:662
+#: src/components/manage/LibrarySettings.tsx:671
 msgid "The Google client library is unavailable. Install the complete Library plugin package to connect."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:670
+#: src/components/manage/LibrarySettings.tsx:679
 msgid "Shared OAuth client ID"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:678
+#: src/components/manage/LibrarySettings.tsx:687
 msgid "Authorized redirect URI"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:688
+#: src/components/manage/LibrarySettings.tsx:697
 msgid "Register this exact address in Google Cloud. Existing callback registrations continue to work."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:696
+#: src/components/manage/LibrarySettings.tsx:705
 msgid "Save or discard your changes before managing connections."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:708
+#: src/components/manage/LibrarySettings.tsx:717
 msgid "Legacy service credentials"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:712
+#: src/components/manage/LibrarySettings.tsx:721
 msgid "These remain available as fallbacks when shared credentials are not configured."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:719
+#: src/components/manage/LibrarySettings.tsx:728
 msgid "Drive client ID"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:733
+#: src/components/manage/LibrarySettings.tsx:742
 msgid "Use Drive credentials for both services"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:740
+#: src/components/manage/LibrarySettings.tsx:749
 msgid "YouTube client ID"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:754
+#: src/components/manage/LibrarySettings.tsx:763
 msgid "Use YouTube credentials for both services"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:764
+#: src/components/manage/LibrarySettings.tsx:773
 msgid "Book metadata"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:765
+#: src/components/manage/LibrarySettings.tsx:774
 msgid "An optional Google Books API key enables ISBN lookups."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:774
+#: src/components/manage/LibrarySettings.tsx:783
 msgid "File encryption"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:775
+#: src/components/manage/LibrarySettings.tsx:784
 msgid "Encrypt supported uploads before storing them, both locally and on Google Drive. Videos and subtitles stay unencrypted for streaming."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:782
+#: src/components/manage/LibrarySettings.tsx:791
 msgid "Encrypt supported uploads (local and Google Drive)"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:792
+#: src/components/manage/LibrarySettings.tsx:801
 msgid "Encryption key configured"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:793
+#: src/components/manage/LibrarySettings.tsx:802
 msgid "No encryption key configured"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:796
+#: src/components/manage/LibrarySettings.tsx:805
 msgid "Keep a secure backup of this key. Losing or replacing it makes existing encrypted files unreadable."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:814
+#: src/components/manage/LibrarySettings.tsx:823
 msgid "Show key for backup"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:815
+#: src/components/manage/LibrarySettings.tsx:824
 msgid "Generate encryption key"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:824
+#: src/components/manage/LibrarySettings.tsx:833
 msgid "Encryption key · hides after one minute"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:845
+#: src/components/manage/LibrarySettings.tsx:854
 msgid "Hide key"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:855
+#: src/components/manage/LibrarySettings.tsx:864
 msgid "Encrypted file MIME types"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:868
+#: src/components/manage/LibrarySettings.tsx:877
 msgid "One MIME type per line. Videos and recognized video formats are always excluded."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:875
+#: src/components/manage/LibrarySettings.tsx:884
 msgid "Only new uploads are encrypted. Existing files keep their current storage."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:883
+#: src/components/manage/LibrarySettings.tsx:892
 msgid "PDF covers"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:885
+#: src/components/manage/LibrarySettings.tsx:894
 msgid "Imagick is available for PDF cover generation."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:889
+#: src/components/manage/LibrarySettings.tsx:898
 msgid "Imagick is unavailable. Automatic PDF cover generation is disabled."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:901
+#: src/components/manage/LibrarySettings.tsx:910
 msgid "Working…"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:903
+#: src/components/manage/LibrarySettings.tsx:912
 msgid "You have unsaved changes."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:905
+#: src/components/manage/LibrarySettings.tsx:914
 msgid "You have unsaved catalogue presentation changes."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:909
+#: src/components/manage/LibrarySettings.tsx:918
 msgid "Settings are up to date."
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:918
+#: src/components/manage/LibrarySettings.tsx:927
 msgid "Save settings"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:934
+#: src/components/manage/LibrarySettings.tsx:943
 msgid "Save your settings in another section (or reload to discard them), and save the catalogue presentation, before opening installation setup."
 msgstr ""
 
@@ -13640,17 +14151,17 @@ msgstr ""
 msgid "Copy the line"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:76
+#: src/components/manage/sources/ConnectServer.tsx:34
 #: src/components/manage/SourcesManager.tsx:414
 #: src/components/manage/SourcesManager.tsx:471
 msgid "Connect a Nextcloud"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:77
+#: src/components/manage/sources/ConnectServer.tsx:35
 msgid "Connect a WebDAV server"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:78
+#: src/components/manage/sources/ConnectServer.tsx:36
 #: src/components/manage/SourcesManager.tsx:413
 #: src/components/manage/SourcesManager.tsx:472
 #: src/setup/wizard/Done.tsx:32
@@ -13658,113 +14169,85 @@ msgid "Connect S3 storage"
 msgstr ""
 
 #. translators: %s: name of a bucket in S3 storage.
-#: src/components/manage/sources/ConnectServer.tsx:210
+#: src/components/manage/sources/ConnectServer.tsx:168
 #, js-format
 msgid "Choose a folder in the bucket %s"
 msgstr ""
 
 #. translators: %s: address of a server, such as cloud.example.org.
-#: src/components/manage/sources/ConnectServer.tsx:215
+#: src/components/manage/sources/ConnectServer.tsx:173
 #, js-format
 msgid "Choose a folder on %s"
 msgstr ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/ConnectServer.tsx:238
+#: src/components/manage/sources/ConnectServer.tsx:196
 #, js-format
 msgid "Connect %s again"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:256
+#: src/components/manage/sources/ConnectServer.tsx:214
 msgid "Open your Nextcloud, log in and allow access. Then come back: this page goes on by itself."
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:268
+#: src/components/manage/sources/ConnectServer.tsx:226
 msgid "Open the Nextcloud"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:275
+#: src/components/manage/sources/ConnectServer.tsx:233
 msgid "Waiting for access to be allowed…"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:283
+#: src/components/manage/sources/ConnectServer.tsx:241
 msgid "The Library reads the books where they are and changes nothing there. A key that may only list the bucket and read its files is enough."
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:287
+#: src/components/manage/sources/ConnectServer.tsx:245
 msgid "The Library reads the books where they are and changes nothing there. It can open whatever the account can open that allows the access."
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:294
+#: src/components/manage/sources/ConnectServer.tsx:252
 msgid "Access was not allowed in time. Connect once more."
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:309
+#: src/components/manage/sources/ConnectServer.tsx:267
 msgid "Address of the Nextcloud"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:310
+#: src/components/manage/sources/ConnectServer.tsx:268
 msgid "WebDAV address"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:311
-msgid "Address of the storage"
-msgstr ""
-
-#: src/components/manage/sources/ConnectServer.tsx:316
+#: src/components/manage/sources/ConnectServer.tsx:274
 msgid "For example cloud.example.org"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:317
+#: src/components/manage/sources/ConnectServer.tsx:275
 msgid "The full address of the folder that the server gives you for WebDAV"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:321
-msgid "As your provider gives it, for example s3.eu-central-1.amazonaws.com"
-msgstr ""
-
-#: src/components/manage/sources/ConnectServer.tsx:335
+#: src/components/manage/sources/ConnectServer.tsx:293
 #: src/components/my-library/ReadingAppsTab.tsx:222
 msgid "User name"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:344
+#: src/components/manage/sources/ConnectServer.tsx:302
 msgid "Password or app password"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:345
+#: src/components/manage/sources/ConnectServer.tsx:303
 msgid "If the server can make app passwords, make one for the Library."
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:359
-msgid "Bucket"
-msgstr ""
-
-#: src/components/manage/sources/ConnectServer.tsx:366
-msgid "Access key"
-msgstr ""
-
-#: src/components/manage/sources/ConnectServer.tsx:375
-msgid "Secret key"
-msgstr ""
-
-#: src/components/manage/sources/ConnectServer.tsx:381
-msgid "Region (optional)"
-msgstr ""
-
-#: src/components/manage/sources/ConnectServer.tsx:382
-msgid "The Library finds it out by itself. Give it only if that fails."
-msgstr ""
-
-#: src/components/manage/sources/ConnectServer.tsx:392
+#: src/components/manage/sources/ConnectServer.tsx:350
 msgid "Connecting…"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:417
+#: src/components/manage/sources/ConnectServer.tsx:375
 msgid "Connect another WebDAV server instead"
 msgstr ""
 
-#: src/components/manage/sources/ConnectServer.tsx:418
+#: src/components/manage/sources/ConnectServer.tsx:376
 msgid "Connect a Nextcloud instead"
 msgstr ""
 
@@ -13789,17 +14272,21 @@ msgid "The copies go to Google Drive, as uploads do."
 msgstr ""
 
 #: src/components/manage/sources/CopyFiles.tsx:35
+msgid "The copies go to the S3 bucket, as uploads do."
+msgstr ""
+
+#: src/components/manage/sources/CopyFiles.tsx:37
 msgid "The copies go to the server of this site."
 msgstr ""
 
 #. translators: %s: room on a disk, such as 75 GB.
-#: src/components/manage/sources/CopyFiles.tsx:38
+#: src/components/manage/sources/CopyFiles.tsx:40
 #, js-format
 msgid "The copies go to the server of this site, where %s are free."
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/CopyFiles.tsx:52
+#: src/components/manage/sources/CopyFiles.tsx:54
 #, js-format
 msgid "The size of %s of them is not known."
 msgid_plural "The sizes of %s of them are not known."
@@ -13807,7 +14294,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/CopyFiles.tsx:66
+#: src/components/manage/sources/CopyFiles.tsx:68
 #, js-format
 msgid "%s file from here is in the Library already."
 msgid_plural "%s files from here are in the Library already."
@@ -13815,7 +14302,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of drafts.
-#: src/components/manage/sources/CopyFiles.tsx:79
+#: src/components/manage/sources/CopyFiles.tsx:81
 #, js-format
 msgid "%s draft that nobody has edited is left out, and so can still be taken back."
 msgid_plural "%s drafts that nobody has edited are left out, and so can still be taken back."
@@ -13823,7 +14310,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/sources/CopyFiles.tsx:92
+#: src/components/manage/sources/CopyFiles.tsx:94
 #, js-format
 msgid "%s file has changed and is left out until somebody accepts it."
 msgid_plural "%s files have changed and are left out until somebody accepts them."
@@ -13831,7 +14318,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of files, 2: a sentence that says why they were not copied.
-#: src/components/manage/sources/CopyFiles.tsx:105
+#: src/components/manage/sources/CopyFiles.tsx:107
 #, js-format
 msgid "%1$s file could not be copied last time. %2$s"
 msgid_plural "%1$s files could not be copied last time. %2$s"
@@ -13839,24 +14326,24 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: name of a source.
-#: src/components/manage/sources/CopyFiles.tsx:178
+#: src/components/manage/sources/CopyFiles.tsx:180
 #, js-format
 msgid "Copy the files of %s into the Library?"
 msgstr ""
 
-#: src/components/manage/sources/CopyFiles.tsx:184
+#: src/components/manage/sources/CopyFiles.tsx:186
 msgid "The items then keep their files when this source is removed or cannot be reached. The files here stay where they are."
 msgstr ""
 
-#: src/components/manage/sources/CopyFiles.tsx:190
+#: src/components/manage/sources/CopyFiles.tsx:192
 msgid "Looking at the files…"
 msgstr ""
 
-#: src/components/manage/sources/CopyFiles.tsx:195
+#: src/components/manage/sources/CopyFiles.tsx:197
 msgid "There is nothing to copy now."
 msgstr ""
 
-#: src/components/manage/sources/CopyFiles.tsx:227
+#: src/components/manage/sources/CopyFiles.tsx:229
 #: src/components/manage/sources/SourceRow.tsx:256
 #: src/components/manage/sources/SourceRow.tsx:260
 msgid "Copy the files"
@@ -14776,10 +15263,6 @@ msgstr ""
 msgid "Connect again"
 msgstr ""
 
-#: src/components/manage/sources/SourceRow.tsx:226
-msgid "Stop"
-msgstr ""
-
 #: src/components/manage/sources/SourceRow.tsx:230
 msgid "Scan now"
 msgstr ""
@@ -14811,18 +15294,6 @@ msgstr ""
 #: src/components/manage/sources/sourceWords.ts:74
 #, js-format
 msgid "%s on this server"
-msgstr ""
-
-#. translators: 1: folder, 2: name of an S3 bucket, 3: address of the storage.
-#: src/components/manage/sources/sourceWords.ts:81
-#, js-format
-msgid "%1$s in the bucket %2$s on %3$s"
-msgstr ""
-
-#. translators: 1: name of an S3 bucket, 2: address of the storage.
-#: src/components/manage/sources/sourceWords.ts:88
-#, js-format
-msgid "The whole bucket %1$s on %2$s"
 msgstr ""
 
 #. translators: 1: folder, 2: address of a server, 3: name of an account there.

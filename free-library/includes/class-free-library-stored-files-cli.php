@@ -130,7 +130,11 @@ final class Free_Library_Stored_Files_CLI {
 			}
 			$places = array();
 			foreach ( $chosen['rows'] as $row ) {
-				$place            = 'google_drive' === $row['storage'] ? 'Google Drive (into its bin)' : 'the server, ' . $row['visibility'];
+				$place = 'server, ' . $row['visibility'];
+				$place = array(
+					'google_drive' => 'Google Drive (into its bin)',
+					'bucket'       => 'the bucket (which has no bin)',
+				)[ $row['storage'] ] ?? 'the ' . $place;
 				$places[ $place ] = ( $places[ $place ] ?? 0 ) + 1;
 			}
 			$where = array();
@@ -149,6 +153,105 @@ final class Free_Library_Stored_Files_CLI {
 		if ( $answer['accepted'] > 0 ) {
 			$this->deletions( array(), array() );
 		}
+	}
+
+	/**
+	 * Move stored files to another place.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<id>...]
+	 * : Ids from the list of stored files.
+	 *
+	 * [--place=<place>]
+	 * : Every file of one place instead: server_public, server_private, google_drive or bucket.
+	 *
+	 * --to=<destination>
+	 * : server, google_drive or bucket.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp free-library files move 12 13 --to=bucket
+	 *     wp free-library files move --place=google_drive --to=server
+	 *
+	 * @param array<int,string>   $args       File ids.
+	 * @param array<string,mixed> $assoc_args Named arguments.
+	 * @return void
+	 */
+	public function move( $args, $assoc_args ): void {
+		$ids   = self::ids( $args );
+		$place = $assoc_args['place'] ?? null;
+		$to    = $assoc_args['to'] ?? '';
+		$named = null === $place ? (bool) $ids : array() === $args && in_array( $place, Free_Library_Stored_Files::PLACES, true );
+		if ( ! $named || ! in_array( $to, Free_Library_Stored_Files_Moving::TARGETS, true ) || array() !== array_diff( array_keys( $assoc_args ), array( 'to', 'place' ) ) ) {
+			WP_CLI::error( 'Usage: wp free-library files move <id>... --to=<destination>, or --place=<place> in place of the ids.' );
+			return;
+		}
+		try {
+			$answer = ( new Free_Library_Stored_Files_Moving() )->request( null === $place ? $ids : Free_Library_Stored_Files_Moving::in_place( (string) $place ), (string) $to, get_current_user_id() );
+		} catch ( RuntimeException $error ) {
+			WP_CLI::error( $error->getMessage() );
+			return;
+		}
+		foreach ( $answer['refused'] as $refused ) {
+			WP_CLI::warning( "{$refused['files']} left where they are. {$refused['reason']}" );
+		}
+		if ( $answer['accepted'] > 0 ) {
+			$this->moves( array(), array() );
+		}
+	}
+
+	/**
+	 * Carry out the moves that were asked for, until finished, or stop them.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--stop]
+	 * : Let go of what waits.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp free-library files moves
+	 *
+	 * @param array<int,string>   $args       Positional arguments, which must be empty.
+	 * @param array<string,mixed> $assoc_args Named arguments.
+	 * @return void
+	 */
+	public function moves( $args, $assoc_args ): void {
+		if ( array() !== $args || array() !== array_diff( array_keys( $assoc_args ), array( 'stop' ) ) ) {
+			WP_CLI::error( 'Usage: wp free-library files moves [--stop].' );
+			return;
+		}
+		$moving = new Free_Library_Stored_Files_Moving();
+		try {
+			if ( isset( $assoc_args['stop'] ) ) {
+				$moving->stop();
+				WP_CLI::success( 'Nothing waits to be moved.' );
+				return;
+			}
+			$waited = 0;
+			while ( $waited <= self::WAITS ) {
+				$outcome = $moving->pass();
+				if ( 'busy' === $outcome ) {
+					++$waited;
+					sleep( self::WAIT );
+				} elseif ( 'more' !== $outcome ) {
+					break;
+				}
+			}
+			$progress = Free_Library_Stored_Files_Moving::progress();
+		} catch ( RuntimeException $error ) {
+			WP_CLI::error( $error->getMessage() );
+			return;
+		}
+		foreach ( $progress['kept'] as $kept ) {
+			WP_CLI::warning( "{$kept['files']} left where they are. {$kept['reason']}" );
+		}
+		if ( $progress['files'] > 0 ) {
+			WP_CLI::error( "The moving did not finish: {$progress['files']} files wait. A look or another pass may be running; see the error log." );
+			return;
+		}
+		WP_CLI::success( "{$progress['moved']} files moved. The old ones are listed as not used." );
 	}
 
 	/**

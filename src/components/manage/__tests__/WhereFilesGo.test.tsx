@@ -1,0 +1,331 @@
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
+import { MemoryRouter } from 'react-router-dom';
+import { SettingsProvider, useSettings } from '../../../contexts/SettingsContext';
+import type { FreeLibrarySettings } from '../../../types';
+import FilesManager from '../FilesManager';
+import type { StorageAnswer } from '../files/storageClient';
+
+interface Call {
+    method: string;
+    path: string;
+    data?: Record<string, unknown>;
+}
+type Answer = { status?: number; data: unknown };
+
+const settings = {
+    rest_url: 'https://library.test/wp-json/fl/v1/',
+    rest_nonce: 'nonce',
+    upload_storage: 'server',
+    gdrive_enabled: true,
+    direct_upload_threshold_bytes: 100 * 1024 * 1024,
+} as FreeLibrarySettings;
+const mockNotify = jest.fn();
+const mockCalls: Call[] = [];
+let mockAnswer: (call: Call) => Answer;
+
+jest.mock('../../../contexts/NotificationsContext', () => {
+    const value = { notify: (...values: unknown[]) => mockNotify(...values) };
+    return { useNotifications: () => value };
+});
+jest.mock('../../../utils/libraryRestTransport', () => ({
+    libraryRestTransport: async ({ method, path, data: sent }: Call) => {
+        const call = { method, path, ...(sent ? { data: sent } : {}) };
+        mockCalls.push(call);
+        const { status = 200, data } = mockAnswer(call);
+        return { ok: status < 400, status, data, headers: { get: () => null } };
+    },
+}));
+
+const none = { files: 0, bytes: 0 };
+const summary = {
+    look: { state: 'never', started_at: null, finished_at: null, files: 0, problems: [] },
+    places: [],
+    lists: Object.fromEntries(
+        ['used', 'unused', 'trash', 'missing', 'working', 'aside', 'deleted'].map((list) => [
+            list,
+            none,
+        ]),
+    ),
+    linked: 0,
+    deletion: { state: 'idle', files: 0, deleted: 0, kept: [] },
+    moving: { state: 'idle', to: null, files: 0, moved: 0, kept: [] },
+};
+const bucket = {
+    address: 'https://s3.storage.test',
+    region: 'eu-1',
+    bucket: 'books',
+    folder: 'library',
+    access_key: 'KEY',
+    files: 0,
+    bytes: 0,
+};
+const storage = (changes: Partial<StorageAnswer> = {}): StorageAnswer => ({
+    destination: 'server',
+    choices: [
+        { id: 'server', usable: true, why_not: null },
+        { id: 'google_drive', usable: true, why_not: null },
+        { id: 'bucket', usable: false, why_not: 'Connect a bucket first.' },
+    ],
+    bucket: null,
+    connect: { ready: true, reason: null },
+    ...changes,
+});
+const connected = (changes: Partial<StorageAnswer> = {}) =>
+    storage({
+        choices: storage().choices.map((choice) => ({ ...choice, usable: true, why_not: null })),
+        bucket,
+        ...changes,
+    });
+
+const controls = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
+let host: HTMLDivElement;
+let root: Root;
+
+const settle = () =>
+    act(async () => {
+        for (let turn = 0; turn < 12; turn += 1) await Promise.resolve();
+    });
+/** What a form that uploads is told, elsewhere on the page. */
+let told: Partial<FreeLibrarySettings> = {};
+const Elsewhere = () => {
+    told = useSettings();
+    return null;
+};
+const show = async (search = '&storage=1') => {
+    await act(async () =>
+        root.render(
+            <SettingsProvider settings={settings}>
+                <MemoryRouter initialEntries={[`/manage?tab=files${search}`]}>
+                    <FilesManager />
+                </MemoryRouter>
+                <Elsewhere />
+            </SettingsProvider>,
+        ),
+    );
+    await settle();
+};
+const button = (name: string) =>
+    [...host.querySelectorAll('button')].find((each) => each.textContent?.trim() === name);
+const press = async (name: string) => {
+    const found = button(name);
+    if (!found) throw new Error(`No button "${name}" in: ${host.textContent}`);
+    await act(async () => found.click());
+    await settle();
+};
+const input = (id: string) => host.querySelector<HTMLInputElement>(`#${id}`);
+const pick = async (id: string) => {
+    await act(async () => input(id)!.click());
+    await settle();
+};
+const fill = async (values: Record<string, string>) => {
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    await act(async () => {
+        for (const [name, value] of Object.entries(values)) {
+            const line = input(`fl-connect-${name}`)!;
+            set.call(line, value);
+            line.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+    });
+};
+const said = () => host.textContent ?? '';
+const sent = () => mockCalls.filter(({ method }) => method !== 'GET');
+
+beforeEach(() => {
+    controls.IS_REACT_ACT_ENVIRONMENT = true;
+    mockCalls.length = 0;
+    mockNotify.mockClear();
+    host = document.createElement('div');
+    document.body.append(host);
+    root = createRoot(host);
+});
+afterEach(async () => {
+    await act(async () => root.unmount());
+    host.remove();
+});
+
+/** Answers for the two addresses that every test reads. */
+const answers = (read: StorageAnswer, change?: (call: Call) => Answer, more = {}) => {
+    mockAnswer = (call) => {
+        if (call.path === 'stored-files/summary') return { data: { ...summary, ...more } };
+        if (call.method === 'GET') return { data: read };
+        if (!change) throw new Error(`${call.method} ${call.path}`);
+        return change(call);
+    };
+};
+
+test('the Files tab says where new files go and leads to the choice and back', async () => {
+    answers(storage());
+    await show('&list=unused');
+    expect(said()).toContain('New files are stored on this server.');
+    const link = [...host.querySelectorAll('a')].find(
+        ({ textContent }) => textContent === 'Change',
+    );
+    await act(async () => link!.click());
+    await settle();
+    expect(host.ownerDocument.activeElement?.textContent).toBe('Where new files are stored');
+    expect(input('fl-store-server')?.checked).toBe(true);
+    expect(input('fl-store-bucket')?.disabled).toBe(true);
+    expect(said()).toContain('Connect a bucket first.');
+    expect(button('Save')?.disabled).toBe(true);
+    await press('Back to the files');
+    expect(said()).toContain('New files are stored on this server.');
+});
+
+test('a chosen place that cannot be used is said on the Files tab', async () => {
+    answers(storage(), undefined, { upload_fallback: 'bucket' });
+    await show('');
+    expect(said()).toContain('They are stored on this server instead.');
+    expect(said()).not.toContain('New files are stored on this server.');
+});
+
+test('a choice is kept only when it is saved', async () => {
+    answers(storage(), () => ({ data: storage({ destination: 'google_drive' }) }));
+    await show();
+    await pick('fl-store-google_drive');
+    expect(sent()).toEqual([]);
+    await press('Save');
+    expect(sent()).toEqual([
+        { method: 'POST', path: 'storage', data: { destination: 'google_drive' } },
+    ]);
+    expect(mockNotify).toHaveBeenCalledWith('New files are stored in Google Drive.', 'success');
+    expect(button('Save')?.disabled).toBe(true);
+    // The forms that upload know it without the page being loaded again.
+    expect(told).toMatchObject({ upload_storage: 'google_drive', gdrive_only_uploads: '1' });
+    await press('Back to the files');
+    expect(said()).toContain('New files are stored in Google Drive.');
+});
+
+test('while files go to this server, the way of large ones is said', async () => {
+    const large = 'Files over 100 MB go from the browser straight to Google Drive.';
+    answers(connected());
+    await show();
+    expect(said()).toContain(large);
+    await pick('fl-store-bucket');
+    expect(said()).not.toContain(large);
+});
+
+test('files of which no size is known are not said to be empty', async () => {
+    answers(connected(), undefined, {
+        places: [
+            {
+                place: 'google_drive',
+                files: 1,
+                bytes: 0,
+                unsized: 1,
+                movable: { files: 1, bytes: 0 },
+            },
+        ],
+    });
+    await show();
+    expect(said()).toContain('Google Drive: 1 fileMove');
+    await press('Move… Google Drive');
+    expect(said()).not.toContain('0 kB');
+});
+
+test('a refused choice says why and stays unsaved', async () => {
+    answers(storage(), () => ({
+        status: 409,
+        data: { code: 'storage_not_usable', message: 'Google Drive is not connected any more.' },
+    }));
+    await show();
+    await pick('fl-store-google_drive');
+    await press('Save');
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe(
+        'Google Drive is not connected any more.',
+    );
+    expect(input('fl-store-google_drive')?.checked).toBe(true);
+    expect(button('Save')?.disabled).toBe(false);
+});
+
+test('a bucket is tried, connected and offered, not chosen by itself', async () => {
+    let refuse = true;
+    answers(storage(), ({ path }) => {
+        if (path === 'storage') return { data: connected({ destination: 'bucket' }) };
+        if (!refuse) return { data: connected() };
+        refuse = false;
+        return { status: 422, data: { code: 'bucket_open', message: 'Strangers can read it.' } };
+    });
+    await show();
+    await press('Connect a bucket');
+    expect(host.ownerDocument.activeElement?.textContent).toBe('Connect a bucket');
+    await fill({
+        address: ' s3.storage.test ',
+        bucket: 'books',
+        folder: 'library',
+        'access-key': 'KEY',
+        secret: 'SECRET',
+    });
+    await press('Connect');
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe('Strangers can read it.');
+    expect(input('fl-connect-secret')?.type).toBe('password');
+    await press('Connect');
+    expect(sent()[1]).toEqual({
+        method: 'POST',
+        path: 'storage/bucket',
+        data: {
+            address: 's3.storage.test',
+            bucket: 'books',
+            folder: 'library',
+            region: '',
+            access_key: 'KEY',
+            secret: 'SECRET',
+        },
+    });
+    expect(said()).toContain('library in the bucket books on s3.storage.test');
+    expect(said()).not.toContain('SECRET');
+    expect(input('fl-store-bucket')?.checked).toBe(true);
+    expect(sent()).toHaveLength(2);
+    await press('Save');
+    expect(sent()[2]?.data).toEqual({ destination: 'bucket' });
+});
+
+test('the key of a connected bucket is changed without asking for its address', async () => {
+    answers(connected({ destination: 'bucket' }), () => ({
+        data: connected({ destination: 'bucket' }),
+    }));
+    await show();
+    await press('Change the key');
+    expect(input('fl-connect-address')).toBeNull();
+    await fill({ 'access-key': 'NEW', secret: 'OTHER' });
+    await press('Change the key');
+    expect(sent()[0]?.data).toEqual({
+        address: 'https://s3.storage.test',
+        bucket: 'books',
+        folder: 'library',
+        region: 'eu-1',
+        access_key: 'NEW',
+        secret: 'OTHER',
+    });
+    expect(mockNotify).toHaveBeenCalledWith('The key is changed.', 'success');
+    expect(input('fl-store-bucket')?.checked).toBe(true);
+});
+
+test('a bucket with files cannot be disconnected and leads to them', async () => {
+    answers(connected({ bucket: { ...bucket, files: 12, bytes: 5_000_000 } }));
+    await show();
+    expect(button('Disconnect')).toBeUndefined();
+    const link = [...host.querySelectorAll('a')].find(
+        ({ textContent }) => textContent === '12 files',
+    );
+    expect(link?.getAttribute('href')).toBe('/manage?tab=files&place=bucket');
+    expect(said()).toContain('The bucket can be disconnected when no files are left in it.');
+});
+
+test('an empty bucket is disconnected', async () => {
+    answers(connected(), () => ({ data: storage() }));
+    await show();
+    await press('Disconnect');
+    expect(sent()).toEqual([{ method: 'DELETE', path: 'storage/bucket' }]);
+    expect(said()).toContain('No bucket is connected.');
+});
+
+test('without a key in wp-config.php the page says what to add', async () => {
+    answers(storage({ connect: { ready: false, reason: 'no_key' } }));
+    await show();
+    await press('Connect a bucket');
+    expect(said()).toContain('CARLINA_LIBRARY_SECRETS_KEY');
+    await press('Back');
+    expect(host.ownerDocument.activeElement?.textContent).toBe('Where new files are stored');
+});

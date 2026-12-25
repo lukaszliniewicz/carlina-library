@@ -18,6 +18,10 @@ interface Free_Library_Source_HTTP_Port {
 	 * body, `to_file` (path the body is written to instead) and `stop_on` (status
 	 * codes whose body is not to be received).
 	 *
+	 * A PUT can send its body from a file: `body_file` (path), `body_offset` and
+	 * `body_length` (all of the rest without it). Its `timeout` is how long the
+	 * transfer may stand still, not how long it may take.
+	 *
 	 * @param string              $method HTTP method.
 	 * @param string              $url Absolute URL.
 	 * @param array<string,mixed> $options See above.

@@ -11,7 +11,9 @@ declare( strict_types=1 );
 
 $GLOBALS['dir'] = sys_get_temp_dir() . '/stored-files-' . bin2hex( random_bytes( 6 ) );
 mkdir( $GLOBALS['dir'] . '/wp', 0700, true );
-define( 'ABSPATH', $GLOBALS['dir'] . '/wp/' );
+if ( ! defined( 'ABSPATH' ) ) {
+	define( 'ABSPATH', $GLOBALS['dir'] . '/wp/' );
+}
 define( 'ARRAY_A', 'ARRAY_A' );
 define( 'DAY_IN_SECONDS', 86400 );
 
@@ -24,11 +26,13 @@ $GLOBALS['can']       = true;
 $GLOBALS['held']     = array();
 $GLOBALS['attached'] = array();
 
-class WP_Error {
-	public function __construct( private $code = '', private $message = '', private $data = array() ) {}
-	public function get_error_code() { return $this->code; }
-	public function get_error_message() { return $this->message; }
-	public function get_error_data() { return $this->data; }
+if ( ! class_exists( 'WP_Error', false ) ) {
+	class WP_Error {
+		public function __construct( private $code = '', private $message = '', private $data = array() ) {}
+		public function get_error_code() { return $this->code; }
+		public function get_error_message() { return $this->message; }
+		public function get_error_data() { return $this->data; }
+	}
 }
 class WP_REST_Controller {}
 class Google_Service_Drive_DriveFile {
@@ -37,6 +41,7 @@ class Google_Service_Drive_DriveFile {
 class WP_REST_Server {
 	const READABLE  = 'GET';
 	const CREATABLE = 'POST';
+	const DELETABLE = 'DELETE';
 }
 class WP_REST_Response {
 	public $headers = array();
@@ -88,6 +93,7 @@ final class Test_WPDB {
 		);
 	}
 	private function translate( string $sql ): string {
+		$sql = str_replace( 'CONNECTION_ID()', (string) $this->connection, $sql );
 		$sql = 'START TRANSACTION' === $sql ? 'BEGIN' : $sql;
 		// SQLite has one writer at a time, and its own catalogue.
 		$sql = str_replace( array( ' FOR UPDATE', ' LOCK IN SHARE MODE' ), '', $sql );
@@ -123,8 +129,12 @@ final class Test_WPDB {
 		if ( 'SELECT CONNECTION_ID()' === $sql ) {
 			return (string) $this->connection;
 		}
-		$value = $this->pdo->query( $sql )->fetchColumn();
+		$value = $this->pdo->query( $this->translate( $sql ) )->fetchColumn();
 		return false === $value ? null : $value;
+	}
+	public function update( $table, $data, $where ) {
+		$pairs = fn( array $values ) => array_map( fn( $column, $value ) => "{$column} = " . $this->pdo->quote( (string) $value ), array_keys( $values ), $values );
+		return $this->query( "UPDATE {$table} SET " . implode( ', ', $pairs( $data ) ) . ' WHERE ' . implode( ' AND ', $pairs( $where ) ) );
 	}
 	public function esc_like( $text ) { return addcslashes( $text, '_%\\' ); }
 }
@@ -148,6 +158,8 @@ final class Free_Library_LMS_Authoring_Adapter {
 }
 final class Free_Library_Policy_Service {
 	public static function decide_item_metadata_view( $item ) { return array( 'allowed' => empty( $item->hidden ) ); }
+	public static function allows_publication_state( $item, int $principal_id ): bool { return 'publish' === $item->status; }
+	public static function decide_item_content_read( $item, $share_token = '', $principal_id = null ) { return array( 'allowed' => 0 !== $principal_id || 'members_only' !== $item->access_level ); }
 }
 /** Drive as a list of files by id; `parent` is null for a file the folders do not hold. */
 class Test_Drive {
@@ -204,7 +216,6 @@ class Test_Drive {
 }
 
 function __( $text ) { return $text; }
-function is_wp_error( $value ) { return $value instanceof WP_Error; }
 function get_option( $name, $fallback = false ) { return $GLOBALS['options'][ $name ] ?? $fallback; }
 function update_option( $name, $value ) {
 	if ( $GLOBALS['stuck'] ?? false ) {
@@ -219,10 +230,9 @@ function wp_clear_scheduled_hook( $hook ) { unset( $GLOBALS['cron'][ $hook ] ); 
 function get_current_user_id() { return $GLOBALS['user']; }
 function get_userdata( $id ) { return 1 === $id ? (object) array( 'display_name' => 'Ada Admin' ) : false; }
 function current_time() { return gmdate( 'Y-m-d H:i:s' ); }
-function add_action() {}
-function add_filter() {}
 function register_rest_route( $space, $route ) { $GLOBALS['routes'][] = $space . $route; }
-function apply_filters( $hook, $value ) {
+/** What the site's filters say in these tests. */
+function filtered( string $hook, $value ) {
 	if ( isset( $GLOBALS['filtered'][ $hook ] ) ) {
 		return $GLOBALS['filtered'][ $hook ];
 	}
@@ -230,6 +240,12 @@ function apply_filters( $hook, $value ) {
 		'free_library_private_media_root' => $GLOBALS['dir'] . '/private',
 		'free_library_document_root'      => $GLOBALS['dir'] . '/wp',
 	)[ $hook ] ?? $value;
+}
+if ( ! function_exists( 'apply_filters' ) ) {
+	function is_wp_error( $value ) { return $value instanceof WP_Error; }
+	function add_action() {}
+	function add_filter() {}
+	function apply_filters( $hook, $value ) { return filtered( $hook, $value ); }
 }
 function wp_upload_dir() {
 	return array( 'basedir' => $GLOBALS['dir'] . '/wp/uploads', 'baseurl' => 'https://library.example/wp-content/uploads' );
@@ -239,6 +255,7 @@ function trailingslashit( $path ) { return rtrim( $path, '/' ) . '/'; }
 function user_trailingslashit( $path ) { return trailingslashit( $path ); }
 function wp_basename( $path ) { return basename( $path ); }
 function is_multisite() { return $GLOBALS['multisite']; }
+function get_current_blog_id() { return $GLOBALS['site'] ?? 1; }
 function wp_next_scheduled( $hook ) { return $GLOBALS['cron'][ $hook ] ?? false; }
 function wp_schedule_single_event( $at, $hook ) { $GLOBALS['cron'][ $hook ] = $at; return true; }
 function wp_unschedule_event( $at, $hook ) { unset( $at, $GLOBALS['cron'][ $hook ] ); return true; }
@@ -270,6 +287,7 @@ foreach ( array(
 	'core/class-free-library-stored-file-eligibility.php',
 	'core/class-free-library-stored-file-search.php',
 	'core/class-free-library-stored-files-deletion.php',
+	'core/class-free-library-stored-files-moving.php',
 	'services/class-free-library-stored-files.php',
 	'rest-api/class-free-library-rest-stored-files-controller.php',
 ) as $file ) {
@@ -378,9 +396,9 @@ function library(): Test_Drive {
 	$GLOBALS['cron']    = array();
 	$pdo                = $GLOBALS['wpdb']->pdo;
 	create_tables();
-	$pdo->exec( 'CREATE TABLE wp_free_library_items (id INTEGER PRIMARY KEY, title TEXT, description TEXT, thumbnail_path TEXT, og_image_path TEXT, extra_data TEXT)' );
+	$pdo->exec( 'CREATE TABLE wp_free_library_items (id INTEGER PRIMARY KEY, title TEXT, description TEXT, thumbnail_path TEXT, og_image_path TEXT, extra_data TEXT, visibility TEXT DEFAULT \'public\')' );
 	$pdo->exec( 'CREATE TABLE wp_free_library_authors (id INTEGER PRIMARY KEY, name TEXT, slug TEXT, photo_path TEXT, og_photo_path TEXT, photo_id TEXT)' );
-	$pdo->exec( 'CREATE TABLE wp_free_library_item_versions (id INTEGER PRIMARY KEY, item_id INTEGER, source_type TEXT, source_value TEXT, readiness_status TEXT, source_metadata TEXT)' );
+	$pdo->exec( 'CREATE TABLE wp_free_library_item_versions (id INTEGER PRIMARY KEY, item_id INTEGER, source_type TEXT, source_value TEXT, readiness_status TEXT, source_metadata TEXT, version_role TEXT DEFAULT \'main\', file_type TEXT DEFAULT \'pdf\', original_filename TEXT DEFAULT \'\', is_encrypted INTEGER DEFAULT 0, source_hash TEXT DEFAULT \'\', provider_managed INTEGER DEFAULT 0)' );
 	$pdo->exec( 'CREATE TABLE wp_free_library_lms_projection_revisions (id INTEGER PRIMARY KEY, lms_course_id INTEGER, lms_revision_id INTEGER, root_item_id INTEGER, projection_state TEXT, payload TEXT)' );
 	$pdo->exec( 'CREATE TABLE wp_free_library_lms_subtitle_revisions (id INTEGER PRIMARY KEY, item_id INTEGER, predecessor_version_id INTEGER, successor_version_id INTEGER, revision_key TEXT)' );
 

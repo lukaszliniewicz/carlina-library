@@ -680,7 +680,13 @@ final class Free_Library_Version_Navigation_Service {
 		if ( is_wp_error( $navigation ) ) {
 			return $navigation;
 		}
-		return $this->selection( $navigation, $entry_id, $toc_revision, $source_fingerprint );
+		$present   = $this->present_fingerprint( $source_fingerprint, $navigation['source_fingerprint'], $version_id );
+		$selection = $this->selection( $navigation, $entry_id, $toc_revision, $present );
+		// Whoever asks compares the answer with what was sent; the old fingerprint keeps being understood.
+		if ( ! is_wp_error( $selection ) && $present !== $source_fingerprint ) {
+			$selection['source_fingerprint'] = $source_fingerprint;
+		}
+		return $selection;
 	}
 
 	/**
@@ -712,7 +718,8 @@ final class Free_Library_Version_Navigation_Service {
 				return $old_navigation;
 			}
 		}
-		$old = $this->selection( $old_navigation, (string) ( $selection['toc_entry_id'] ?? '' ), (string) ( $selection['toc_revision'] ?? '' ), (string) ( $selection['source_fingerprint'] ?? '' ) );
+		$given = $this->present_fingerprint( (string) ( $selection['source_fingerprint'] ?? '' ), $old_navigation['source_fingerprint'], (int) $source->id );
+		$old   = $this->selection( $old_navigation, (string) ( $selection['toc_entry_id'] ?? '' ), (string) ( $selection['toc_revision'] ?? '' ), $given );
 		if ( is_wp_error( $old ) || ( $selection['target'] ?? null ) !== $old['target'] ) {
 			return $this->error( 'navigation_selection_stale', 409 );
 		}
@@ -755,6 +762,9 @@ final class Free_Library_Version_Navigation_Service {
 			return $version;
 		}
 		$fingerprint = $selection['source_fingerprint'] ?? null;
+		if ( is_string( $fingerprint ) ) {
+			$fingerprint = $this->present_fingerprint( $fingerprint, $this->toc->source_fingerprint( $version ), $id );
+		}
 		if ( ! is_string( $fingerprint ) || ! preg_match( '/^[a-f0-9]{64}$/D', $fingerprint ) || ! hash_equals( $this->toc->source_fingerprint( $version ), $fingerprint ) || ! is_string( $selection['toc_entry_id'] ?? null ) || ! preg_match( '/^toc_[a-f0-9]{24}$/D', $selection['toc_entry_id'] ) ) {
 			return $this->error( 'navigation_selection_stale', 409 );
 		}
@@ -1038,6 +1048,29 @@ final class Free_Library_Version_Navigation_Service {
 			'source_kind'        => $navigation['source_kind'],
 			'reader_path'        => $path,
 		);
+	}
+
+	/**
+	 * The present fingerprint of a version in the place of one it had before its
+	 * file was renamed or moved. A file that was replaced since has another
+	 * present one than the memory was made for, so the old ones mean nothing.
+	 *
+	 * @param string $given      Fingerprint from outside.
+	 * @param string $present    Present fingerprint of the version.
+	 * @param int    $version_id Version.
+	 */
+	private function present_fingerprint( string $given, string $present, int $version_id ): string {
+		if ( $given === $present ) {
+			return $given;
+		}
+		$row = $this->toc->get_version_record( $version_id );
+		if ( is_wp_error( $row ) ) {
+			return $given;
+		}
+		$metadata = json_decode( (string) ( $row->source_metadata ?? '' ), true );
+		$entry    = is_array( $metadata ) ? ( $metadata['former_fingerprints'] ?? null ) : null;
+		$known    = is_array( $entry ) && ( $entry['now'] ?? null ) === $present && is_array( $entry['was'] ?? null ) && in_array( $given, $entry['was'], true );
+		return $known ? $present : $given;
 	}
 
 	/**

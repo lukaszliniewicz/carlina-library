@@ -1,6 +1,7 @@
 /** One stored file: its name and size, what uses it, where it is, and what can be done with it. */
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { count, size } from '../sources/sourceWords';
+import type { Purpose } from './ChooseFiles';
 import type { FileList, FileUse, StoredFile } from './filesClient';
 import {
     day,
@@ -41,6 +42,9 @@ function Use({ use }: { use: FileUse }) {
 interface FileRowProps {
     file: StoredFile;
     among: FileList;
+    /** What files of this list are chosen for, if for anything. */
+    purpose: Purpose | null;
+    choosable: boolean;
     chosen: boolean;
     /** Something is being done, so nothing else can be started. */
     busy: boolean;
@@ -48,17 +52,23 @@ interface FileRowProps {
     onAside: (file: StoredFile, aside: boolean) => void;
 }
 
-/** The lists whose files somebody may want to delete. */
-export const TO_DELETE: FileList[] = ['unused', 'trash'];
-
 /** The list of unused files says once, above, that nothing uses them. */
-export function FileRow({ file, among, chosen, busy, onChoose, onAside }: FileRowProps) {
+export function FileRow({
+    file,
+    among,
+    purpose,
+    choosable,
+    chosen,
+    busy,
+    onChoose,
+    onAside,
+}: FileRowProps) {
     const note = stateNote(file);
-    const choosing = TO_DELETE.includes(among);
-    const why = choosing && !file.can_delete && !note ? file.why_not : null;
+    const deleting = purpose === 'delete';
+    const why = deleting && !file.can_delete && !note ? file.why_not : null;
     const deleted = deletedNote(file);
     const aside = among === 'aside';
-    const movable = aside || (among === 'unused' && why && file.place === 'google_drive');
+    const setsAside = aside || (among === 'unused' && why && file.place === 'google_drive');
     const unused = among === 'unused' ? '' : unusedNote(file);
     const more = file.uses_total - file.uses.length;
     const where = [
@@ -117,12 +127,17 @@ export function FileRow({ file, among, chosen, busy, onChoose, onAside }: FileRo
             </p>
             {deleted && <p className="m-0 mt-1 fl-text-text">{deleted}</p>}
             {why && <p className="m-0 mt-1 fl-text-text">{why}</p>}
-            {choosing && file.can_delete && file.kept && (
+            {file.moved && (
+                <p className="m-0 mt-1 fl-text-text">
+                    {__('It was moved to another place. This is the original.', 'free-library')}
+                </p>
+            )}
+            {deleting && file.can_delete && file.kept && (
                 <p className="m-0 mt-1 fl-text-text">
                     {__('It was to be deleted and stayed.', 'free-library')} {file.kept}
                 </p>
             )}
-            {movable && (
+            {setsAside && (
                 <button
                     type="button"
                     className="mt-1 min-h-[44px] text-sm font-bold fl-text-link hover:underline disabled:opacity-60"
@@ -139,18 +154,18 @@ export function FileRow({ file, among, chosen, busy, onChoose, onAside }: FileRo
     );
     return (
         <li className="m-0 flex gap-3 border-b py-4 text-sm fl-border-border">
-            {choosing && (
+            {purpose && (
                 <label
                     htmlFor={`fl-file-${file.id}`}
                     className={`-m-2 flex h-11 w-9 shrink-0 items-start p-2 pt-3 ${
-                        file.can_delete ? 'cursor-pointer' : 'invisible'
+                        choosable ? 'cursor-pointer' : 'invisible'
                     }`}
                 >
                     <input
                         id={`fl-file-${file.id}`}
                         type="checkbox"
                         checked={chosen}
-                        disabled={busy || !file.can_delete}
+                        disabled={busy || !choosable}
                         onChange={() => onChoose(file)}
                     />
                     <span className="sr-only">

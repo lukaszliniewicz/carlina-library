@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Signs requests without a body (ADR-0188).
+ * Signs requests, with or without a body (ADR-0188).
  *
  * S3 takes a path as it is sent: encoded once, never normalised. The strings of
  * encode_path() and encode_query() are therefore both sent and signed.
@@ -58,13 +58,14 @@ final class Free_Library_S3_Signer {
 	 * @param SensitiveParameterValue $secret  Secret access key.
 	 * @param string                  $region  Region.
 	 * @param int                     $time    Unix time.
+	 * @param string                  $body_hash SHA-256 of the body in hex.
 	 * @return array<string,string>
 	 */
-	public static function headers( string $method, string $host, string $path, string $query, array $headers, string $access_key, SensitiveParameterValue $secret, string $region, int $time ): array {
+	public static function headers( string $method, string $host, string $path, string $query, array $headers, string $access_key, SensitiveParameterValue $secret, string $region, int $time, string $body_hash = self::EMPTY_BODY ): array {
 		$date     = gmdate( 'Ymd\THis\Z', $time );
 		$day      = substr( $date, 0, 8 );
 		$headers += array(
-			'x-amz-content-sha256' => self::EMPTY_BODY,
+			'x-amz-content-sha256' => $body_hash,
 			'x-amz-date'           => $date,
 		);
 		$signed   = array( 'host' => $host );

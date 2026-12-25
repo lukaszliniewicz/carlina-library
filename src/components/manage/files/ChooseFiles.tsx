@@ -1,20 +1,24 @@
-/** Choosing files to delete: all of a page at once, and what has been chosen so far. */
+/** Choosing files to delete or to move: all of a page at once, and what has been chosen so far. */
 import type { Ref } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { dangerButtonClass, quietButtonClass } from '../../ui/buttonStyles';
+import { dangerButtonClass, quietButtonClass, secondaryButtonClass } from '../../ui/buttonStyles';
 import { count, size } from '../sources/sourceWords';
 import type { StoredFile } from './filesClient';
 
 /** The chosen files by id. They stay chosen while pages are turned. */
 export type Chosen = ReadonlyMap<number, StoredFile>;
+/** What files are chosen for. */
+export type Purpose = 'delete' | 'move';
 
 export function ChoosePage({
+    purpose,
     files,
     chosen,
     disabled,
     onChange,
 }: {
-    /** The files of this page that can be deleted. */
+    purpose: Purpose;
+    /** The files of this page that can be chosen. */
     files: StoredFile[];
     chosen: Chosen;
     disabled: boolean;
@@ -22,6 +26,29 @@ export function ChoosePage({
 }) {
     if (!files.length) return null;
     const whole = files.every((file) => chosen.has(file.id));
+    const number = count(files.length);
+    const label =
+        purpose === 'move'
+            ? sprintf(
+                  /* translators: %s: number of files. */
+                  _n(
+                      'Select the %s file on this page that can be moved',
+                      'Select the %s files on this page that can be moved',
+                      files.length,
+                      'free-library',
+                  ),
+                  number,
+              )
+            : sprintf(
+                  /* translators: %s: number of files. */
+                  _n(
+                      'Select the %s file on this page that can be deleted',
+                      'Select the %s files on this page that can be deleted',
+                      files.length,
+                      'free-library',
+                  ),
+                  number,
+              );
     return (
         <label
             htmlFor="fl-files-page"
@@ -40,29 +67,23 @@ export function ChoosePage({
                     onChange(next);
                 }}
             />
-            {sprintf(
-                /* translators: %s: number of files. */
-                _n(
-                    'Select the %s file on this page that can be deleted',
-                    'Select the %s files on this page that can be deleted',
-                    files.length,
-                    'free-library',
-                ),
-                count(files.length),
-            )}
+            {label}
         </label>
     );
 }
 
 export function ChosenBar({
     button,
+    purpose,
     chosen,
-    onDelete,
+    onGo,
     onClear,
 }: {
     button: Ref<HTMLButtonElement>;
+    purpose: Purpose;
     chosen: Chosen;
-    onDelete: () => void;
+    /** Ask before anything happens. */
+    onGo: () => void;
     onClear: () => void;
 }) {
     if (!chosen.size) return null;
@@ -81,8 +102,15 @@ export function ChosenBar({
                     size(bytes),
                 )}
             </p>
-            <button ref={button} type="button" className={dangerButtonClass} onClick={onDelete}>
-                {__('Delete for good…', 'free-library')}
+            <button
+                ref={button}
+                type="button"
+                className={purpose === 'move' ? secondaryButtonClass : dangerButtonClass}
+                onClick={onGo}
+            >
+                {purpose === 'move'
+                    ? __('Move…', 'free-library')
+                    : __('Delete for good…', 'free-library')}
             </button>
             <button type="button" className={quietButtonClass} onClick={onClear}>
                 {__('Clear', 'free-library')}

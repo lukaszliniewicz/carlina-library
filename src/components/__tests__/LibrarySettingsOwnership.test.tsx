@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { TextEncoder } from 'node:util';
+import { MemoryRouter } from 'react-router-dom';
 import LibrarySettings from '../manage/LibrarySettings';
 import {
     librarySettingsFixture as snapshot,
@@ -70,7 +71,14 @@ afterEach(() => {
     if (originalAct === undefined) delete controls.IS_REACT_ACT_ENVIRONMENT;
     else controls.IS_REACT_ACT_ENVIRONMENT = originalAct;
 });
-const mount = () => act(async () => root.render(<LibrarySettings onDirtyChange={dirty} />));
+const mount = () =>
+    act(async () =>
+        root.render(
+            <MemoryRouter>
+                <LibrarySettings onDirtyChange={dirty} />
+            </MemoryRouter>,
+        ),
+    );
 const click = (label: string) => {
     const button = Array.from(host.querySelectorAll('button')).find(
         (node) => node.textContent === label,

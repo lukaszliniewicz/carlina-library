@@ -503,7 +503,8 @@ final class Free_Library_Translation_Retirement {
 			throw new RuntimeException();
 		}
 		$file_proof = null;
-		if ( 'local_file' === $version['source_type'] && 'ready' === $version['readiness_status'] ) {
+		// Only files of this server are read here, not those in Drive or in a bucket.
+		if ( 'local_file' === $version['source_type'] && 'ready' === $version['readiness_status'] && ! str_starts_with( (string) $version['source_value'], 'bucket://' ) ) {
 			$file_proof = self::prove_local_file( $version['source_value'], 'subtitle' === $role );
 		}
 		return array(

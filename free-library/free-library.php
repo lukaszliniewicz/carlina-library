@@ -85,6 +85,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-stored-
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-stored-file-eligibility.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-stored-file-search.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-stored-files-deletion.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-stored-files-moving.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-stored-files.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-group-adapter.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-directory-adapter.php';
@@ -190,6 +191,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-ope
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-stored-file.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-open-remote-file.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-linked-file-service.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-bucket-storage.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/trait-free-library-source-job.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-discovery-job-handler.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-analysis-job-handler.php';
@@ -359,6 +361,8 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-res
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-source-proposals-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-source-links-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-stored-files-controller.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-upload-storage.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-storage-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-document-resource-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-sitemap-provider.php';
 
@@ -416,6 +420,7 @@ class Free_Library {
 		Free_Library_Document_Fingerprints::register_hooks();
 		Free_Library_Stored_Files_Look::register_hooks();
 		Free_Library_Stored_Files_Deletion::register_hooks();
+		Free_Library_Stored_Files_Moving::register_hooks();
 		Free_Library_Copy_Into_Library::register_hooks();
 		Free_Library_Periodical_Cover_Collage::register_hooks();
 		Free_Library_Catalogue_Site_Text::register_hooks();
@@ -638,6 +643,7 @@ class Free_Library {
 		wp_clear_scheduled_hook( Free_Library_Document_Fingerprints::HOOK );
 		wp_clear_scheduled_hook( Free_Library_Stored_Files_Look::HOOK );
 		wp_clear_scheduled_hook( Free_Library_Stored_Files_Deletion::HOOK );
+		wp_clear_scheduled_hook( Free_Library_Stored_Files_Moving::HOOK );
 		// The timed scans stay: each event is the setting of a source, and uninstall removes them.
 		flush_rewrite_rules();
 	}

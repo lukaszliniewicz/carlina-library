@@ -39,7 +39,10 @@ export const useSmartUpload = () => {
         try {
             const directDrive =
                 storageProvider === 'google_drive' ||
-                (storageProvider === 'auto' && file.size > threshold && settings.gdrive_enabled);
+                (storageProvider === 'auto' &&
+                    settings.upload_storage !== 'bucket' &&
+                    file.size > threshold &&
+                    settings.gdrive_enabled);
             if (directDrive) {
                 if (!settings.gdrive_enabled) throw uploadCommandError('configuration');
                 const transferred = await uploadResumable(file, 'google_drive', {}, run.progress);
