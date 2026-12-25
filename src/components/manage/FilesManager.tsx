@@ -3,6 +3,7 @@
  * room it takes. The list is as old as the last look, which runs every day. What nothing uses
  * can be deleted for good (ADR-0199), always by a person and after one question.
  */
+import type { Ref } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import { useSearchParams } from 'react-router-dom';
 import { __, _n, _x, sprintf } from '@wordpress/i18n';
@@ -126,12 +127,25 @@ function Totals({ places, linked }: FilesSummary) {
 }
 
 /** How far a deletion is, and what it left. */
-function Deletion({ deletion, refused }: { deletion: FilesSummary['deletion']; refused: Kept }) {
+function Deletion({
+    deletion,
+    refused,
+    sentence: holder,
+}: {
+    deletion: FilesSummary['deletion'];
+    refused: Kept;
+    sentence: Ref<HTMLParagraphElement>;
+}) {
     const done = deletion.state === 'idle';
     const kept = keptSentences(done ? [...refused, ...deletion.kept] : refused);
     return (
         <>
-            <p role="status" className="m-0 mt-4 text-sm font-bold fl-text-text">
+            <p
+                ref={holder}
+                tabIndex={-1}
+                role="status"
+                className="m-0 mt-4 text-sm font-bold fl-text-text"
+            >
                 {deletionSentence(deletion)}
             </p>
             {kept.map((sentence) => (
@@ -169,6 +183,17 @@ export default function FilesManager() {
     const holder = useRef<HTMLUListElement>(null);
     /** The page that was shown before this one, to know a page that was turned. */
     const turned = useRef(page);
+    /** How many answers were shown, to know one that was overtaken on its way. */
+    const answers = useRef(0);
+    const outcome = useRef<HTMLParagraphElement>(null);
+    const bar = useRef<HTMLButtonElement>(null);
+    /** Where the keyboard goes on once the question is answered. */
+    const onward = useRef<typeof outcome | typeof bar | null>(null);
+
+    const tell = useCallback((answer: FilesSummary) => {
+        answers.current += 1;
+        setSummary(answer);
+    }, []);
 
     useEffect(() => setSearch(q), [q]);
     useEffect(() => setChosen(NONE), [list]);
@@ -181,14 +206,15 @@ export default function FilesManager() {
     }, [deleting]);
     useEffect(() => {
         let live = true;
+        const before = answers.current;
         client.summary().then(
-            (answer) => live && setSummary(answer),
+            (answer) => live && before === answers.current && tell(answer),
             (reason: unknown) => live && setError(errorSentence(reason)),
         );
         return () => {
             live = false;
         };
-    }, [client, attempt]);
+    }, [client, attempt, tell]);
     // The rows are read again when a look or a deletion has finished.
     useEffect(() => {
         if (!looked) return undefined;
@@ -202,6 +228,25 @@ export default function FilesManager() {
             live = false;
         };
     }, [client, looked, deleting, list, place, q, sort, page, at, attempt]);
+    // What was chosen is as the list shows it now, and a file that may not go any more is not chosen.
+    useEffect(() => {
+        const again = files?.rows ?? [];
+        setChosen((before) => {
+            if (!again.some(({ id }) => before.has(id))) return before;
+            const after = new Map(before);
+            for (const file of again) {
+                if (!after.has(file.id)) continue;
+                if (file.can_delete) after.set(file.id, file);
+                else after.delete(file.id);
+            }
+            return after;
+        });
+    }, [files]);
+    useEffect(() => {
+        if (question) return;
+        onward.current?.current?.focus();
+        onward.current = null;
+    }, [question]);
     useEffect(() => {
         if (turned.current !== page && files?.at === at) {
             turned.current = page;
@@ -222,7 +267,7 @@ export default function FilesManager() {
             client
                 .summary()
                 .then(
-                    (answer) => live && setSummary(answer),
+                    (answer) => live && tell(answer),
                     () => undefined,
                 )
                 .finally(() => {
@@ -234,7 +279,7 @@ export default function FilesManager() {
             window.clearInterval(timer);
         };
         // An answer on its way is older than the one an action has given meanwhile, and is dropped.
-    }, [client, running, summary]);
+    }, [client, running, summary, tell]);
 
     const go = useCallback(
         (next: FilesQuery) => setParams((before) => filesParams(before, next)),
@@ -246,8 +291,12 @@ export default function FilesManager() {
 
     const look = async () => {
         setAsking(true);
+        const before = answers.current;
         try {
-            setSummary(await client.look());
+            const answer = await client.look();
+            if (before === answers.current) tell(answer);
+            // Something newer is shown, and neither says all of it.
+            else setAttempt((value) => value + 1);
         } catch (reason) {
             notify(errorSentence(reason), 'error');
         } finally {
@@ -258,14 +307,17 @@ export default function FilesManager() {
     const setAside = async (file: StoredFile, aside: boolean) => {
         setMoving(true);
         try {
-            setSummary((await client.setAside(file.id, aside)).summary);
+            const { changed, summary: answer } = await client.setAside(file.id, aside);
+            tell(answer);
             setAttempt((value) => value + 1);
-            notify(
-                aside
-                    ? __('The file is off the list. It stays in Google Drive.', 'free-library')
-                    : __('The file is on the list again.', 'free-library'),
-                'success',
-            );
+            // Otherwise something uses it by now, as the list will show.
+            if (changed > 0)
+                notify(
+                    aside
+                        ? __('The file is off the list. It stays in Google Drive.', 'free-library')
+                        : __('The file is on the list again.', 'free-library'),
+                    'success',
+                );
         } catch (reason) {
             notify(errorSentence(reason), 'error');
         } finally {
@@ -302,9 +354,13 @@ export default function FilesManager() {
             <DeleteFiles
                 client={client}
                 files={[...chosen.values()]}
-                onCancel={() => setQuestion(false)}
+                onCancel={() => {
+                    onward.current = bar;
+                    setQuestion(false);
+                }}
                 onAsked={(answer) => {
-                    setSummary(answer.summary);
+                    onward.current = outcome;
+                    tell(answer.summary);
                     setRefused(answer.refused);
                     setChosen(NONE);
                     setQuestion(false);
@@ -355,7 +411,9 @@ export default function FilesManager() {
                 </p>
             ))}
 
-            {refused && <Deletion deletion={summary.deletion} refused={refused} />}
+            {refused && (
+                <Deletion sentence={outcome} deletion={summary.deletion} refused={refused} />
+            )}
 
             {looked && (
                 <>
@@ -477,9 +535,9 @@ export default function FilesManager() {
                                         chosen={chosen.has(file.id)}
                                         busy={waiting || moving}
                                         onChoose={(row) => {
-                                            const next = new Map(chosen);
-                                            if (!next.delete(row.id)) next.set(row.id, row);
-                                            setChosen(next);
+                                            const after = new Map(chosen);
+                                            if (!after.delete(row.id)) after.set(row.id, row);
+                                            setChosen(after);
                                         }}
                                         onAside={(row, aside) => void setAside(row, aside)}
                                     />
@@ -489,6 +547,7 @@ export default function FilesManager() {
                         </div>
                     )}
                     <ChosenBar
+                        button={bar}
                         chosen={chosen}
                         onDelete={() => setQuestion(true)}
                         onClear={() => setChosen(NONE)}

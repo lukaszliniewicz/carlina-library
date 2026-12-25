@@ -37,6 +37,8 @@ class Free_Library_Stored_Files_Deletion {
 	const WAIT  = 60;
 	// How long a file whose removal was interrupted waits for its storage to answer.
 	const STUCK = DAY_IN_SECONDS;
+	// A letter, a digit, a hyphen or an underscore written as in an address, in HTML or in JSON.
+	const ESCAPED = '%(2[Dd]|3[0-9]|[46][1-9A-Fa-f]|[57][0-9AFaf])|&#|u00[2-7]';
 
 	/**
 	 * Local storage.
@@ -257,6 +259,7 @@ class Free_Library_Stored_Files_Deletion {
 	private function advance( int $until ): string {
 		// A file that was being removed when a pass ended comes first.
 		$drive_failed = false;
+		$locked       = false;
 		foreach ( Free_Library_Stored_Files_Table::rows( 'SELECT * FROM %i WHERE state = %s ORDER BY id', Free_Library_Stored_Files_Table::name( 'stored_files' ), 'leaving' ) as $row ) {
 			$outcome = $this->locked( $row, array( $this, 'resume' ) );
 			if ( 'unknown' === $outcome && (string) $row['going_at'] > gmdate( 'Y-m-d H:i:s', time() - self::STUCK ) ) {
@@ -272,6 +275,7 @@ class Free_Library_Stored_Files_Deletion {
 				$this->keep( array( (int) $row['id'] ), 'leaving', $outcome );
 			}
 			$drive_failed = $drive_failed || 'drive_failed' === $outcome;
+			$locked       = $locked || 'locked' === $outcome;
 		}
 
 		$state = self::state();
@@ -279,7 +283,7 @@ class Free_Library_Stored_Files_Deletion {
 			$look = Free_Library_Stored_Files_Look::state();
 			$ids  = array_map( 'intval', array_column( Free_Library_Stored_Files_Table::rows( "SELECT id FROM %i WHERE state = 'going' AND is_folder = 0 ORDER BY id LIMIT %d", Free_Library_Stored_Files_Table::name( 'stored_files' ), self::AT_ONCE ), 'id' ) );
 			if ( ! $ids ) {
-				return 'done';
+				return $locked ? 'busy' : 'done';
 			}
 			if ( null !== $look && 'done' !== $look['phase'] ) {
 				return 'busy';
@@ -560,8 +564,9 @@ class Free_Library_Stored_Files_Deletion {
 
 	/**
 	 * Whether the catalogue uses the file. Its rows are narrowed by the plain
-	 * parts of the name, which no way of writing escapes, and then read as the
-	 * look reads them.
+	 * parts of the name, which hardly anything escapes, and then read as the
+	 * look reads them. An address in which plain characters are escaped all the
+	 * same is read, too.
 	 *
 	 * @param array<string,mixed>         $file    Stored file row.
 	 * @param array<string,list<string>>  $columns Text columns by table.
@@ -586,6 +591,10 @@ class Free_Library_Stored_Files_Deletion {
 					array_push( $args, $column, '%' . $wpdb->esc_like( $run ) . '%' );
 				}
 				$either[] = $all ? '(' . implode( ' AND ', $all ) . ')' : '1 = 1';
+				if ( $all && 'server' === $file['storage'] ) {
+					$either[] = '(%i LIKE %s AND %i REGEXP %s)';
+					array_push( $args, $column, '%free-library%', $column, self::ESCAPED );
+				}
 			}
 			if ( ! $either ) {
 				continue;
@@ -612,8 +621,8 @@ class Free_Library_Stored_Files_Deletion {
 	 */
 	private function discard( array $row ): string {
 		if ( 'google_drive' === $row['storage'] ) {
-			// Into Drive's bin, which keeps it for thirty days; never past it.
-			$reason = is_wp_error( $this->drive()->bin_file( (string) $row['file_key'] ) ) ? 'drive_failed' : '';
+			// Into Drive's bin, which keeps it for thirty days; never past it. When only the answer was lost, it is there.
+			$reason = is_wp_error( $this->drive()->bin_file( (string) $row['file_key'] ) ) && 'absent' !== $this->there( $row ) ? 'drive_failed' : '';
 		} elseif ( 'bucket' === $row['storage'] ) {
 			$reason = $this->delete_bucket_file( $row );
 		} else {
@@ -816,6 +825,17 @@ class Free_Library_Stored_Files_Deletion {
 			)
 		);
 		$this->save( $this->state );
+		if ( $this->state['deleted'] > 0 ) {
+			self::hand_on();
+		}
+	}
+
+	/** Versions that were removed before their files wait for the files to be gone, and are looked at again now. */
+	private static function hand_on(): void {
+		if ( ! wp_next_scheduled( 'free_library_finalize_media_deletions' )
+			&& Free_Library_Stored_Files_Table::rows( "SELECT id FROM %i WHERE item_id = 0 AND readiness_status = 'pending_delete' LIMIT 1", Free_Library_Stored_Files_Table::name( 'item_versions' ) ) ) {
+			wp_schedule_single_event( time(), 'free_library_finalize_media_deletions' );
+		}
 	}
 
 	/**
