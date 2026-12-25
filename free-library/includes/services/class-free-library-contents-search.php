@@ -124,7 +124,7 @@ final class Free_Library_Contents_Search {
 		if ( ! is_string( $search_in ) || ! in_array( $search_in, array( 'all', 'title', 'description', 'author' ), true ) ) {
 			return new WP_Error( 'search_invalid_field', __( 'The selected search fields are invalid.', 'free-library' ), array( 'status' => 400 ) );
 		}
-		$words     = array_values( array_merge( $parsed['search_terms'], $parsed['search_exact'] ) );
+		$words     = array_merge( $parsed['search_terms'], $parsed['search_exact'] );
 		$author_id = max( 0, (int) ( $params['author_id'] ?? 0 ) );
 		if ( array() === $words && 0 === $author_id ) {
 			return new WP_Error( 'toc_entries_no_question', __( 'Give words to search for, or a person.', 'free-library' ), array( 'status' => 400 ) );
@@ -444,7 +444,7 @@ final class Free_Library_Contents_Search {
 		return array(
 			'item'     => $this->link( (int) $found->id, (string) $titled['title'], (string) $found->slug )
 				+ array(
-					'date_display' => (string) $found->date_display,
+					'date_display' => free_library_public_fallback_plain( (string) $found->date_display ),
 					'parent'       => $parent,
 				),
 			'readable' => ! empty( Free_Library_Policy_Service::decide_item_content_read( $item, '' )['allowed'] ),
@@ -462,7 +462,7 @@ final class Free_Library_Contents_Search {
 	private function link( int $id, string $title, string $slug ): array {
 		return array(
 			'id'    => $id,
-			'title' => stripslashes( $title ),
+			'title' => free_library_public_fallback_plain( $title ),
 			'slug'  => $slug,
 			'url'   => free_library_get_item_permalink( '' !== $slug ? $slug : $id ),
 		);

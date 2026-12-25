@@ -252,6 +252,7 @@ require_once $root . 'services/class-free-library-version-toc-service.php';
 require_once $root . 'services/class-free-library-contents-index.php';
 require_once $root . 'services/class-free-library-contents-search.php';
 require_once $root . 'free-library-public-discovery.php';
+require_once $root . 'free-library-public-fallback.php';
 require_once $root . 'rest-api/class-free-library-rest-tocs-controller.php';
 
 $GLOBALS['wpdb'] = new Test_WPDB();

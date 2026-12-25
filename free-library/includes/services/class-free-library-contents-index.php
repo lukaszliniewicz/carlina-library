@@ -206,7 +206,7 @@ final class Free_Library_Contents_Index {
 				}
 				$page  = (int) ( $entry['target']['page'] ?? 0 );
 				$label = (string) ( $entry['target']['page_label'] ?? '' );
-				array_push( $values, $version_id, $entry['id'], $position, $entry['label'], implode( "\n", array_unique( array_filter( $names, 'strlen' ) ) ) );
+				array_push( $values, $version_id, $entry['id'], $position, $entry['label'], implode( "\n", array_unique( array_filter( $names, static fn( string $name ): bool => '' !== $name ) ) ) );
 				if ( $page > 0 ) {
 					$values[] = min( $page, 4294967295 );
 				}
