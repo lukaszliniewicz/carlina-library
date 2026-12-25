@@ -197,6 +197,12 @@ $wpdb = $GLOBALS['wpdb'];
 $spec = Free_Library_Policy_Service::begin_anonymous_index_query( array( 'top_level' => false ) );
 $run  = static fn( array $query ) => $wpdb->get_results( $wpdb->prepare( $query['sql'], $query['params'] ), ARRAY_A );
 
+// Between an update of the plugin and its upgrade the index has no table.
+$db->exec( 'ALTER TABLE wp_version_toc_entries RENAME TO away' );
+$check( array( 'credited-and-listed' ) === array_column( $run( $spec->author_query( 500 ) ), 'slug' ), 'without an index the list holds those whom items credit' );
+$db->exec( 'ALTER TABLE away RENAME TO wp_version_toc_entries' );
+$GLOBALS['people_options']['free_library_contents_index_ready'] = 1;
+
 $listed = $run( $spec->author_query( 500 ) );
 $counts = array_column( $listed, 'public_item_count', 'slug' );
 ksort( $counts );

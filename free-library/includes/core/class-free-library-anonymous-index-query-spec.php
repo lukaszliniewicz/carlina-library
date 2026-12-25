@@ -448,9 +448,14 @@ final class Free_Library_Anonymous_Index_Query_Spec {
 		$versions = $db->get_table_name( 'item_versions' );
 		$offered  = Free_Library_Version_Withdrawal::sql_offered_predicate( 'v_credit' );
 
+		$credited = "SELECT ar.author_id, ar.item_id, 1 AS is_item_credit, 0 AS entry_count
+            FROM {$credits} ar";
+		// Without its table the index names nobody, and credits still count.
+		if ( ! get_option( 'free_library_contents_index_ready' ) ) {
+			return "({$credited})";
+		}
 		return "(
-            SELECT ar.author_id, ar.item_id, 1 AS is_item_credit, 0 AS entry_count
-            FROM {$credits} ar
+            {$credited}
             UNION ALL
             SELECT ta.author_id, v_credit.item_id, 0 AS is_item_credit, COUNT(DISTINCT ta.toc_entry_id) AS entry_count
             FROM {$entries} ta

@@ -19,6 +19,9 @@ final class Free_Library_Contents_Index {
 	const HOOK = 'free_library_contents_index';
 	// Lists that did not verify, as version ID => hash, so that each is tried once.
 	const UNREADABLE = 'free_library_contents_index_unreadable';
+	// Set once the table has been read. Until then, as between an update of the
+	// plugin and its upgrade, nothing else may join it.
+	const READY = 'free_library_contents_index_ready';
 	// Lists in one cron run, and rows in one INSERT.
 	const BATCH = 25;
 	const ROWS  = 100;
@@ -74,6 +77,9 @@ final class Free_Library_Contents_Index {
 			if ( is_wp_error( $state ) ) {
 				return $state;
 			}
+			if ( ! get_option( self::READY ) ) {
+				update_option( self::READY, 1, true );
+			}
 			// A full look forgets the lists that are gone or were published again.
 			$unreadable = $version_id > 0 ? $unreadable : $state['unreadable'];
 
@@ -110,7 +116,6 @@ final class Free_Library_Contents_Index {
 	 * @return array{due:array<int,bool>,unreadable:array<int,string>}|WP_Error Version ID => whether its list is to be written, and which of the unreadable lists are still there.
 	 */
 	private function state( int $version_id, array $unreadable ): array|WP_Error {
-		global $wpdb;
 		$versions = $this->table( 'item_versions' );
 		$one      = $version_id > 0 ? array( $versions, $version_id ) : array();
 		$sql      = 'SELECT v.id, v.item_id, v.source_type, v.source_value, v.source_hash, v.is_encrypted, v.file_type, v.original_filename,
@@ -120,18 +125,16 @@ final class Free_Library_Contents_Index {
 			WHERE t.published_json IS NOT NULL AND TRIM(t.published_json) NOT IN ('', '[]')
 				AND v.readiness_status = 'ready' AND " . Free_Library_Version_Withdrawal::sql_offered_predicate( 'v' )
 			. ( $one ? ' AND v.item_id = (SELECT item_id FROM %i WHERE id = %d)' : '' );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Fixed clauses and typed placeholders over the plugin's own tables.
-		$lists = $wpdb->get_results( $wpdb->prepare( $sql, $this->table( 'version_tocs' ), $versions, $this->table( 'items' ), ...$one ), ARRAY_A );
-		if ( ! is_array( $lists ) || '' !== (string) $wpdb->last_error ) {
-			return $this->unavailable();
+		$lists    = $this->read( $sql, array( $this->table( 'version_tocs' ), $versions, $this->table( 'items' ), ...$one ) );
+		if ( is_wp_error( $lists ) ) {
+			return $lists;
 		}
 		// All rows of a version are written at once, so they carry one hash.
 		$sql = 'SELECT e.version_id, MIN(e.content_hash) AS content_hash FROM %i e'
 			. ( $one ? ' WHERE e.version_id IN (SELECT id FROM %i WHERE item_id = (SELECT item_id FROM %i WHERE id = %d))' : '' ) . ' GROUP BY e.version_id';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- As above.
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $this->table( 'version_toc_entries' ), ...( $one ? array( $versions, ...$one ) : array() ) ) );
-		if ( ! is_array( $rows ) || '' !== (string) $wpdb->last_error ) {
-			return $this->unavailable();
+		$rows = $this->read( $sql, array( $this->table( 'version_toc_entries' ), ...( $one ? array( $versions, ...$one ) : array() ) ) );
+		if ( is_wp_error( $rows ) ) {
+			return $rows;
 		}
 
 		$by_item = array();
@@ -152,10 +155,10 @@ final class Free_Library_Contents_Index {
 		}
 		$due = array();
 		foreach ( $rows as $row ) {
-			$id = (int) $row->version_id;
+			$id = (int) $row['version_id'];
 			if ( ! isset( $shown[ $id ] ) ) {
 				$due[ $id ] = false;
-			} elseif ( $shown[ $id ] === $row->content_hash ) {
+			} elseif ( $shown[ $id ] === $row['content_hash'] ) {
 				unset( $shown[ $id ] );
 			}
 		}
@@ -163,6 +166,20 @@ final class Free_Library_Contents_Index {
 			'due'        => $due + array_fill_keys( array_keys( $shown ), true ),
 			'unreadable' => $still,
 		);
+	}
+
+	/**
+	 * Read rows, or say that they could not be read.
+	 *
+	 * @param string      $sql    Statement of fixed clauses and typed placeholders.
+	 * @param list<mixed> $values Values for the placeholders.
+	 * @return list<array<string,mixed>>|WP_Error
+	 */
+	private function read( string $sql, array $values ): array|WP_Error {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Over the plugin's own tables, see the parameter.
+		$rows = $wpdb->get_results( $wpdb->prepare( $sql, ...$values ), ARRAY_A );
+		return is_array( $rows ) && '' === (string) $wpdb->last_error ? $rows : $this->unavailable();
 	}
 
 	/**

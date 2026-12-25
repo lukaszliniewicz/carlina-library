@@ -405,7 +405,9 @@ as_visitor();
 same( array(), hits( array( 'search' => 'liberty' ) ), 'an entry is not found before it is indexed' );
 
 // The batch is bounded, and says what is left.
+check( empty( $GLOBALS['options'][ Free_Library_Contents_Index::READY ] ), 'nobody joins an index that was never read' );
 $first = ( new Free_Library_Contents_Index() )->refresh( 2 );
+same( 1, $GLOBALS['options'][ Free_Library_Contents_Index::READY ] ?? 0, 'from the first run on it is there to be joined' );
 same( array( 'done' => 2, 'left' => 6 ), $first, 'a batch takes what it is given' );
 Free_Library_Contents_Index::run();
 same( array(), $GLOBALS['cron'], 'a run that finished asks for no other' );
