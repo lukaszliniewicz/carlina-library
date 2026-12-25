@@ -1081,6 +1081,21 @@ sr_assert( sr_ok( $report ) && array( $before ) === ( $noted['former_fingerprint
 sr_assert( ( new Free_Library_Version_TOC_Service() )->source_fingerprint( $db->versions[10] ) === $noted['former_fingerprints']['now'] && array_key_exists( 'opaque', $noted ), 'for the present one, beside what it held' );
 sr_cleanup();
 
+// Who may see an item is not who may read its file, so no private file is opened (ADR-0202).
+foreach ( array( true, false ) as $dry_run ) {
+	$db = sr_reset();
+	sr_source( 'protected-local://2026/12/book.pdf' );
+	$db->items[1]['visibility']          = 'public';
+	$db->versions[10]                    = sr_version_row( 10, 'local_file', 'protected-local://2026/12/book.pdf' );
+	$db->versions[11]                    = sr_version_row( 11, 'google_drive', 'synthetic-drive' );
+	$db->versions[11]['source_metadata'] = '{"library_private":true}';
+	$before                              = $db->versions;
+	$report                              = Free_Library_Media_Storage_Migration::reconcile_item( 1, $dry_run, false, true );
+	sr_assert( sr_ok( $report ) && 2 === $report['skipped'] && 0 === $report['migrated'], 'private files of an item that visitors may see are passed over' );
+	sr_assert( $before === $db->versions && 0 === $GLOBALS['sr_copies'] && 0 === $GLOBALS['sr_provider_calls'], 'and neither copied to the open folder nor shared by their link' );
+	sr_cleanup();
+}
+
 $db        = sr_reset();
 $db->fault = 'scan_false';
 sr_assert( is_wp_error( Free_Library_Media_Storage_Migration::scan() ), 'scan read failure is not an empty success' );

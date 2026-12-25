@@ -27,7 +27,9 @@ file's own address did not.
 
 - A file that visitors may read passes through the site too, and no longer comes straight from the web server or from Drive. Playable
   videos, encrypted files and copies did so before.
-- An item can be made private later when its files are on the server. A plain file in Drive still stands in the way, because whoever
-  may see the upload folder in Drive can see it.
+- Files on the server no longer stand in the way when an item is made private later. Its cover does, and so does a plain file in
+  Drive, because whoever may see the upload folder in Drive can see it.
+- `wp free-library reconcile_media_storage` opens no private file, although it goes by the visibility of the item: that a visitor
+  may see the item does not say that they may read its file.
 - Files uploaded earlier stay as they are. Moving a file (ADR-0201) still opens it where a visitor may read it in every item.
 - Covers, previews and photographs are shown to whoever sees the item, and stay open.

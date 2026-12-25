@@ -338,6 +338,12 @@ $sign_import                             = new ReflectionMethod(Free_Library_MCP
 $completed_envelope=array('schema_version'=>1,'operation_ref'=>str_repeat('a',64),'trace_id'=>'flimp_'.str_repeat('a',24),'intent_fingerprint'=>str_repeat('b',64),'collision_receipt'=>str_repeat('c',64),'lifecycle'=>'complete','created_at_gmt'=>'2026-10-19 11:00:00','completed_at_gmt'=>'2026-10-19 12:00:00','cover_state'=>'not_generated');
 $completed_envelope['authority_receipt']=$sign_import->invoke($importer,$completed_envelope);
 $completed_marker=array_intersect_key($completed_envelope,array_fill_keys(array('operation_ref','trace_id','intent_fingerprint'),true));
+foreach(array(array('library_private'=>true,'upload_state'=>'ready'),array('library_private'=>false),new stdClass())as$kept){
+    $db=reset_copy();$db->versions[10]->source_metadata=wp_json_encode($kept);
+    $marked_copy=Free_Library_Course_Resource_Copy_Service::stage_copy(9,90,1,10);
+    $marked_keys=array_keys(json_decode($db->versions[$marked_copy['version_id']]->source_metadata,true));
+    check((array('library_private'=>true,'upload_state'=>'ready')===$kept?array('lms_resource_copy_claim','library_private'):array('lms_resource_copy_claim'))===$marked_keys,'A copy of a file that only the Library hands out says so too, and inherits nothing else.');
+}
 $db=reset_copy();$db->items[1]->sharing_token=null;$db->items[1]->extra_data=wp_json_encode(array('mcp_private_import'=>$completed_marker));$db->versions[10]->source_metadata=wp_json_encode(array('mcp_private_import'=>$completed_envelope,'upload_state'=>'ready','provider'=>'google_drive'));
 $completed_item=clone $db->items[1];$completed_version=clone $db->versions[10];$completed_preimage=wp_json_encode(array($completed_item,$completed_version));
 check($importer->is_completed_resource_copy_source((array)$completed_item,(array)$completed_version),'A completed owner import passes its canonical importer predicate.');
