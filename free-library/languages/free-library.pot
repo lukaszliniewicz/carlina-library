@@ -134,7 +134,7 @@ msgid "The file could not be downloaded."
 msgstr ""
 
 #: free-library/includes/class-free-library-google-drive-api.php:567
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:182
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:184
 msgid "Google Drive could not move it to its bin."
 msgstr ""
 
@@ -616,8 +616,8 @@ msgid "Document fingerprint"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:382
-#: src/components/manage/FilesManager.tsx:66
-#: src/components/manage/FilesManager.tsx:408
+#: src/components/manage/FilesManager.tsx:67
+#: src/components/manage/FilesManager.tsx:466
 msgid "Place"
 msgstr ""
 
@@ -1335,7 +1335,7 @@ msgid "It is not where it was, so there is nothing to delete."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-stored-file-eligibility.php:151
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:183
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:185
 msgid "The sites of this network share the private folder, so nothing in it is deleted here."
 msgstr ""
 
@@ -1344,7 +1344,7 @@ msgid "It is in the Media Library, from which the Library never deletes."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-stored-file-eligibility.php:153
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:184
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:186
 msgid "Nothing records that the Library made this file in Google Drive, so it is never deleted there."
 msgstr ""
 
@@ -1357,7 +1357,7 @@ msgid "It arrived within the last day."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-stored-file-eligibility.php:156
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:177
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:179
 msgid "Something uses it."
 msgstr ""
 
@@ -1378,30 +1378,30 @@ msgid "It changed while you were choosing it."
 msgstr ""
 
 #. translators: %s: name of a database table.
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:170
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:172
 #, php-format
 msgid "Something else names it, in the database table %s."
 msgstr ""
 
 #. translators: %s: name of a database table.
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:174
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:176
 #, php-format
 msgid "The database table %s could not be read, so nothing was deleted."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:178
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:180
 msgid "The database could not be searched in full, so nothing was deleted."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:179
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:181
 msgid "Its name cannot be searched for."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:180
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:182
 msgid "The file on the server is not the one that was recorded."
 msgstr ""
 
-#: free-library/includes/core/class-free-library-stored-files-deletion.php:181
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:183
 msgid "The server did not let it be deleted."
 msgstr ""
 
@@ -7303,7 +7303,7 @@ msgstr ""
 #: src/components/ItemForm.tsx:765
 #: src/components/ItemView.tsx:209
 #: src/components/manage/AuthorManager.tsx:244
-#: src/components/manage/FilesManager.tsx:294
+#: src/components/manage/FilesManager.tsx:346
 #: src/components/manage/sources/ChooseFolder.tsx:241
 #: src/components/manage/sources/CopyFiles.tsx:214
 #: src/components/manage/sources/LinkedFiles.tsx:252
@@ -7548,7 +7548,7 @@ msgstr ""
 
 #: src/components/Browse.tsx:585
 #: src/components/item-view/ItemNotFound.tsx:57
-#: src/components/manage/FilesManager.tsx:399
+#: src/components/manage/FilesManager.tsx:457
 #: src/components/manage/sources/ReviewList.tsx:393
 #: src/components/modals/ArticleSearchModal.tsx:98
 #: src/components/modals/BookSearchModal.tsx:165
@@ -8499,8 +8499,8 @@ msgstr ""
 
 #: src/components/form/FileFormats.tsx:228
 #: src/components/Manage.tsx:59
-#: src/components/manage/FilesManager.tsx:67
-#: src/components/manage/FilesManager.tsx:327
+#: src/components/manage/FilesManager.tsx:68
+#: src/components/manage/FilesManager.tsx:383
 msgid "Files"
 msgstr ""
 
@@ -10881,30 +10881,30 @@ msgid "Show in Catalogue"
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/files/ChooseFiles.tsx:44
+#: src/components/manage/files/ChooseFiles.tsx:45
 #, js-format
 msgid "Select the %s file on this page that can be deleted"
 msgid_plural "Select the %s files on this page that can be deleted"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/files/ChooseFiles.tsx:70
+#: src/components/manage/files/ChooseFiles.tsx:73
 msgid "Selected files"
 msgstr ""
 
 #. translators: 1: number of files, 2: their size, as in "3 MB".
-#: src/components/manage/files/ChooseFiles.tsx:76
+#: src/components/manage/files/ChooseFiles.tsx:79
 #, js-format
 msgid "%1$s selected, %2$s"
 msgid_plural "%1$s selected, %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/files/ChooseFiles.tsx:82
+#: src/components/manage/files/ChooseFiles.tsx:85
 msgid "Delete for good…"
 msgstr ""
 
-#: src/components/manage/files/ChooseFiles.tsx:85
+#: src/components/manage/files/ChooseFiles.tsx:88
 #: src/components/manage/sources/ReviewList.tsx:600
 msgid "Clear"
 msgstr ""
@@ -11265,25 +11265,25 @@ msgid_plural "%1$s files stayed. %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/FilesManager.tsx:62
+#: src/components/manage/FilesManager.tsx:63
 msgid "Stored files and their size, by place"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:68
+#: src/components/manage/FilesManager.tsx:69
 msgid "Size"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:80
+#: src/components/manage/FilesManager.tsx:81
 msgctxt "size of files"
 msgid "not known"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:88
+#: src/components/manage/FilesManager.tsx:89
 msgid "Together"
 msgstr ""
 
 #. translators: %s: number of files.
-#: src/components/manage/FilesManager.tsx:100
+#: src/components/manage/FilesManager.tsx:101
 #, js-format
 msgid "The size of %s file is not known and not counted."
 msgid_plural "The sizes of %s files are not known and not counted."
@@ -11291,40 +11291,40 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of files.
-#: src/components/manage/FilesManager.tsx:114
+#: src/components/manage/FilesManager.tsx:115
 #, js-format
 msgid "%s more file is read from a source. It stays there and is not listed here."
 msgid_plural "%s more files are read from sources. They stay there and are not listed here."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/manage/FilesManager.tsx:265
+#: src/components/manage/FilesManager.tsx:317
 msgid "The file is off the list. It stays in Google Drive."
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:266
+#: src/components/manage/FilesManager.tsx:318
 msgid "The file is on the list again."
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:298
-#: src/components/manage/FilesManager.tsx:444
+#: src/components/manage/FilesManager.tsx:350
+#: src/components/manage/FilesManager.tsx:502
 #: src/components/manage/sources/LinkedFiles.tsx:256
 msgid "Loading files…"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:329
+#: src/components/manage/FilesManager.tsx:385
 msgid "Every file that the Library keeps on this server, in Google Drive or in the media library, and what uses it. Nothing is deleted unless you delete it here."
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:342
+#: src/components/manage/FilesManager.tsx:398
 msgid "Look through the files"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:343
+#: src/components/manage/FilesManager.tsx:399
 msgid "Look again"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:366
+#: src/components/manage/FilesManager.tsx:424
 #: src/components/manage/sources/ReviewList.tsx:352
 #: src/components/my-library/SavedBooksTab.tsx:159
 #: src/components/my-library/SubFilterNav.tsx:27
@@ -11333,23 +11333,23 @@ msgstr ""
 msgid "Show"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:392
+#: src/components/manage/FilesManager.tsx:450
 msgid "Search files and titles"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:393
+#: src/components/manage/FilesManager.tsx:451
 msgid "File or title"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:414
+#: src/components/manage/FilesManager.tsx:472
 msgid "Every place"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:425
+#: src/components/manage/FilesManager.tsx:483
 msgid "Order"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:457
+#: src/components/manage/FilesManager.tsx:515
 msgid "Nothing here matches."
 msgstr ""
 
