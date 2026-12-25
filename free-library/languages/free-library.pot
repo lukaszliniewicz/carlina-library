@@ -617,7 +617,7 @@ msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:382
 #: src/components/manage/files/Totals.tsx:20
-#: src/components/manage/FilesManager.tsx:497
+#: src/components/manage/FilesManager.tsx:496
 msgid "Place"
 msgstr ""
 
@@ -3268,7 +3268,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:528
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:754
-#: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:370
+#: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:368
 #: free-library/includes/services/class-free-library-upload-storage.php:80
 msgid "The request is incomplete or a value in it is not valid. Check what you typed."
 msgstr ""
@@ -3478,7 +3478,7 @@ msgstr ""
 msgid "You do not have permission to see the stored files."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:375
+#: free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php:373
 msgid "The list of stored files could not be read just now. Try again in a moment; if it goes on, check the server’s error log."
 msgstr ""
 
@@ -3690,65 +3690,65 @@ msgstr ""
 msgid "The uploaded file exceeds the configured server-upload limit."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:916
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:918
 msgid "This PDF is too large for server-side cover generation."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1620
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1622
 msgid "The video description must be text."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1875
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1877
 msgid "You may only preview an attachment you uploaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1879
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1881
 msgid "Local file not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1883
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1926
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1885
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1928
 msgid "File is larger than 100MB. Cover generation skipped."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1888
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1930
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1890
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1932
 msgid "File is not a PDF."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1909
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1911
 msgid "The exact staged Drive upload is required."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1912
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1914
 msgid "The Drive object does not match the staged upload."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1916
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1918
 msgid "Google Drive API not authorized."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1947
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1949
 msgid "Could not create temp file."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1958
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1960
 msgid "No media_id or gdrive_id specified."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1966
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1968
 msgid "File content is not a PDF."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2067
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2069
 msgid "Some temporary previews could not be removed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2077
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2079
 msgid "Cleanup complete."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2411
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2413
 msgid "The controlled Library 1.7 migration must be applied before uploading media."
 msgstr ""
 
@@ -4191,7 +4191,7 @@ msgstr ""
 msgid "No book found for this ISBN with Open Library."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-bucket-storage.php:351
+#: free-library/includes/services/class-free-library-bucket-storage.php:362
 msgid "This file is too large."
 msgstr ""
 
@@ -4744,7 +4744,7 @@ msgstr ""
 #: free-library/includes/services/class-free-library-item-file-service.php:544
 #: free-library/includes/services/class-free-library-item-file-service.php:686
 #: free-library/includes/services/class-free-library-item-file-service.php:4682
-#: free-library/includes/services/class-free-library-version-toc-rebind.php:252
+#: free-library/includes/services/class-free-library-version-toc-rebind.php:286
 msgid "The file command could not be completed."
 msgstr ""
 
@@ -5939,21 +5939,21 @@ msgstr ""
 msgid "Only unencrypted H.264/AAC fast-start MP4 can be marked playback compatible."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4253
-#: free-library/includes/services/class-free-library-media-service.php:4271
+#: free-library/includes/services/class-free-library-media-service.php:4256
+#: free-library/includes/services/class-free-library-media-service.php:4274
 msgid "Could not create validation buffer."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4262
+#: free-library/includes/services/class-free-library-media-service.php:4265
 msgid "Google Drive is not configured."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4281
-#: free-library/includes/services/class-free-library-media-service.php:4300
+#: free-library/includes/services/class-free-library-media-service.php:4284
+#: free-library/includes/services/class-free-library-media-service.php:4303
 msgid "The MP4 could not be read for validation."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4310
+#: free-library/includes/services/class-free-library-media-service.php:4313
 msgid "MP4 must be fast-start and contain H.264 video plus AAC audio."
 msgstr ""
 
@@ -6486,6 +6486,7 @@ msgstr ""
 
 #: free-library/includes/services/class-free-library-settings-service.php:987
 #: free-library/includes/services/class-free-library-settings-service.php:1013
+#: free-library/includes/services/class-free-library-upload-storage.php:96
 msgid "Settings could not be saved completely. Reload and try again."
 msgstr ""
 
@@ -6510,7 +6511,7 @@ msgid "CARLINA_LIBRARY_SECRETS_KEY in wp-config.php is not a usable key. Replace
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:466
-#: free-library/includes/services/class-free-library-upload-storage.php:261
+#: free-library/includes/services/class-free-library-upload-storage.php:264
 msgid "Connecting needs the cURL extension of PHP with TLS support. Ask whoever runs the server to enable it."
 msgstr ""
 
@@ -6523,7 +6524,7 @@ msgid "The password or key would travel unprotected. Give an address that begins
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:469
-#: free-library/includes/services/class-free-library-upload-storage.php:248
+#: free-library/includes/services/class-free-library-upload-storage.php:251
 msgid "This address is on a private network. To allow it, add its host name to CARLINA_LIBRARY_ALLOWED_HOSTS in wp-config.php."
 msgstr ""
 
@@ -6592,27 +6593,27 @@ msgid "This address is not understood. Give the address of the storage as your p
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:486
-#: free-library/includes/services/class-free-library-upload-storage.php:250
+#: free-library/includes/services/class-free-library-upload-storage.php:253
 msgid "This is not the name of a bucket. Give it as your provider shows it: small letters, digits, dots and hyphens."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:487
-#: free-library/includes/services/class-free-library-upload-storage.php:253
+#: free-library/includes/services/class-free-library-upload-storage.php:256
 msgid "The access key or the secret cannot be used. Copy both as your provider shows them, without spaces."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:488
-#: free-library/includes/services/class-free-library-upload-storage.php:249
+#: free-library/includes/services/class-free-library-upload-storage.php:252
 msgid "This is not the name of a region. Give it as your provider names it, such as eu-central-1, or leave it out."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:489
-#: free-library/includes/services/class-free-library-upload-storage.php:254
+#: free-library/includes/services/class-free-library-upload-storage.php:257
 msgid "The storage does not know this access key. Check it, or make a new key."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:490
-#: free-library/includes/services/class-free-library-upload-storage.php:255
+#: free-library/includes/services/class-free-library-upload-storage.php:258
 msgid "The secret does not belong to this access key. Copy it again, or make a new key."
 msgstr ""
 
@@ -6629,17 +6630,17 @@ msgid "The storage refused this key. Check that it is active and may list the bu
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:494
-#: free-library/includes/services/class-free-library-upload-storage.php:257
+#: free-library/includes/services/class-free-library-upload-storage.php:260
 msgid "There is no bucket of this name at this address. Check the name and the address."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:495
-#: free-library/includes/services/class-free-library-upload-storage.php:256
+#: free-library/includes/services/class-free-library-upload-storage.php:259
 msgid "The bucket is in another region than the one asked. Give its region as your provider names it."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-source-connections.php:496
-#: free-library/includes/services/class-free-library-upload-storage.php:258
+#: free-library/includes/services/class-free-library-upload-storage.php:261
 msgid "The storage refuses requests because the clock of this server is wrong. Ask whoever runs the server to set it, then try again."
 msgstr ""
 
@@ -6758,7 +6759,7 @@ msgstr ""
 msgid "The linked child item could not be detached."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-translation-retirement.php:1971
+#: free-library/includes/services/class-free-library-translation-retirement.php:1941
 msgid "The translation conversion could not be verified."
 msgstr ""
 
@@ -7209,7 +7210,7 @@ msgid "Passive translation runs are not ready."
 msgstr ""
 
 #. translators: %d: number of files.
-#: free-library/includes/services/class-free-library-upload-storage.php:143
+#: free-library/includes/services/class-free-library-upload-storage.php:146
 #, php-format
 msgid "%d file lies in the bucket, so it stays connected. Move or delete it first."
 msgid_plural "%d files lie in the bucket, so it stays connected. Move or delete them first."
@@ -7217,89 +7218,89 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: name of a region.
-#: free-library/includes/services/class-free-library-upload-storage.php:240
+#: free-library/includes/services/class-free-library-upload-storage.php:243
 #, php-format
 msgid "The bucket is in the region %s. Give that region."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:243
+#: free-library/includes/services/class-free-library-upload-storage.php:246
 msgid "A bucket needs a key to encrypt its secret. Define CARLINA_LIBRARY_SECRETS_KEY in wp-config.php."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:244
-#: src/components/manage/files/WhereFilesGo.tsx:319
+#: free-library/includes/services/class-free-library-upload-storage.php:247
+#: src/components/manage/files/WhereFilesGo.tsx:322
 msgid "No bucket is connected."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:245
+#: free-library/includes/services/class-free-library-upload-storage.php:248
 msgid "The stored secret of the bucket can no longer be read. Restore CARLINA_LIBRARY_SECRETS_KEY in wp-config.php, or connect the bucket again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:246
+#: free-library/includes/services/class-free-library-upload-storage.php:249
 msgid "This address is not understood. Give the address of the storage as your provider names it, such as https://s3.eu-central-1.amazonaws.com."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:247
+#: free-library/includes/services/class-free-library-upload-storage.php:250
 msgid "The key would travel unprotected. Give an address that begins with https://."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:251
+#: free-library/includes/services/class-free-library-upload-storage.php:254
 msgid "The bucket cannot be addressed at this address. Check the address and the name."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:252
+#: free-library/includes/services/class-free-library-upload-storage.php:255
 msgid "This folder name cannot be used."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:259
+#: free-library/includes/services/class-free-library-upload-storage.php:262
 msgid "The storage is busy. Try again in a few minutes."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:260
+#: free-library/includes/services/class-free-library-upload-storage.php:263
 msgid "The storage did not answer. Check the address and try again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:262
+#: free-library/includes/services/class-free-library-upload-storage.php:265
 msgid "This key may not list the files of the bucket. Allow it to list the bucket and to read, write and delete its files."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:263
+#: free-library/includes/services/class-free-library-upload-storage.php:266
 msgid "The Library could not write a trial file into the bucket. Check that the key may write there."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:264
+#: free-library/includes/services/class-free-library-upload-storage.php:267
 msgid "The Library could not read back its trial file. Check that the key may read the files of the bucket."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:265
+#: free-library/includes/services/class-free-library-upload-storage.php:268
 msgid "This storage cannot send parts of a file, or does not check whether a file has changed, so the Library cannot use it."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:266
+#: free-library/includes/services/class-free-library-upload-storage.php:269
 msgid "The Library could not delete its trial file. Check that the key may delete files."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:267
+#: free-library/includes/services/class-free-library-upload-storage.php:270
 msgid "This bucket hands its files to anyone who asks. Make it private, then connect it again."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:268
+#: free-library/includes/services/class-free-library-upload-storage.php:271
 msgid "The Library could not find out whether the bucket is private. Try again; if it goes on, check the bucket’s settings."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:269
+#: free-library/includes/services/class-free-library-upload-storage.php:272
 msgid "This server could not make a temporary file for the trial."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:270
+#: free-library/includes/services/class-free-library-upload-storage.php:273
 msgid "The settings could not be saved. Try again; if it goes on, check the server’s error log."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:271
+#: free-library/includes/services/class-free-library-upload-storage.php:274
 msgid "Files lie in the present bucket, so its address, name and folder cannot be changed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-upload-storage.php:273
+#: free-library/includes/services/class-free-library-upload-storage.php:276
 msgid "The bucket could not be used. Try again; if it goes on, check the server’s error log."
 msgstr ""
 
@@ -7519,8 +7520,8 @@ msgstr ""
 #: src/components/ItemForm.tsx:765
 #: src/components/ItemView.tsx:209
 #: src/components/manage/AuthorManager.tsx:244
-#: src/components/manage/files/WhereFilesGo.tsx:134
-#: src/components/manage/FilesManager.tsx:308
+#: src/components/manage/files/WhereFilesGo.tsx:137
+#: src/components/manage/FilesManager.tsx:306
 #: src/components/manage/sources/ChooseFolder.tsx:241
 #: src/components/manage/sources/CopyFiles.tsx:216
 #: src/components/manage/sources/LinkedFiles.tsx:252
@@ -7582,7 +7583,7 @@ msgstr ""
 #: src/components/Manage.tsx:261
 #: src/components/Manage.tsx:267
 #: src/components/manage/CataloguePresentation.tsx:117
-#: src/components/manage/files/WhereFilesGo.tsx:138
+#: src/components/manage/files/WhereFilesGo.tsx:141
 #: src/components/manage/LibrarySettings.tsx:934
 #: src/index.tsx:699
 #: src/setup/SetupAssistant.tsx:352
@@ -7766,7 +7767,7 @@ msgstr ""
 
 #: src/components/Browse.tsx:585
 #: src/components/item-view/ItemNotFound.tsx:57
-#: src/components/manage/FilesManager.tsx:488
+#: src/components/manage/FilesManager.tsx:487
 #: src/components/manage/sources/ReviewList.tsx:393
 #: src/components/modals/ArticleSearchModal.tsx:98
 #: src/components/modals/BookSearchModal.tsx:165
@@ -8720,7 +8721,7 @@ msgstr ""
 #: src/components/form/FileFormats.tsx:228
 #: src/components/Manage.tsx:59
 #: src/components/manage/files/Totals.tsx:21
-#: src/components/manage/FilesManager.tsx:386
+#: src/components/manage/FilesManager.tsx:384
 msgid "Files"
 msgstr ""
 
@@ -10711,7 +10712,7 @@ msgid "Unavailable parent (#%d)"
 msgstr ""
 
 #: src/components/manage/CategoryEditor.tsx:118
-#: src/components/manage/files/WhereFilesGo.tsx:229
+#: src/components/manage/files/WhereFilesGo.tsx:232
 #: src/components/manage/sources/ProposalEdit.tsx:226
 #: src/contexts/NotificationsContext.tsx:381
 msgid "Save"
@@ -11130,7 +11131,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/components/manage/files/ChooseFiles.tsx:112
-#: src/components/manage/files/WhereFilesGo.tsx:261
+#: src/components/manage/files/WhereFilesGo.tsx:264
 msgid "Move…"
 msgstr ""
 
@@ -11172,8 +11173,8 @@ msgid "Change the key of the bucket"
 msgstr ""
 
 #: src/components/manage/files/ConnectBucket.tsx:71
-#: src/components/manage/files/WhereFilesGo.tsx:162
-#: src/components/manage/files/WhereFilesGo.tsx:325
+#: src/components/manage/files/WhereFilesGo.tsx:165
+#: src/components/manage/files/WhereFilesGo.tsx:328
 msgid "Connect a bucket"
 msgstr ""
 
@@ -11233,7 +11234,7 @@ msgid "Trying the bucket…"
 msgstr ""
 
 #: src/components/manage/files/ConnectBucket.tsx:155
-#: src/components/manage/files/WhereFilesGo.tsx:298
+#: src/components/manage/files/WhereFilesGo.tsx:301
 msgid "Change the key"
 msgstr ""
 
@@ -11353,7 +11354,7 @@ msgid "On the server, private folder"
 msgstr ""
 
 #: src/components/manage/files/fileWords.ts:11
-#: src/components/manage/files/WhereFilesGo.tsx:269
+#: src/components/manage/files/WhereFilesGo.tsx:272
 msgid "S3 bucket"
 msgstr ""
 
@@ -11685,7 +11686,7 @@ msgstr ""
 msgid "Files to move"
 msgstr ""
 
-#: src/components/manage/files/RunProgress.tsx:28
+#: src/components/manage/files/RunProgress.tsx:36
 #: src/components/manage/sources/SourceRow.tsx:226
 msgid "Stop"
 msgstr ""
@@ -11757,54 +11758,54 @@ msgstr ""
 msgid "The whole bucket %1$s on %2$s"
 msgstr ""
 
-#: src/components/manage/files/WhereFilesGo.tsx:154
+#: src/components/manage/files/WhereFilesGo.tsx:157
 msgid "The key is changed."
 msgstr ""
 
-#: src/components/manage/files/WhereFilesGo.tsx:155
+#: src/components/manage/files/WhereFilesGo.tsx:158
 msgid "The bucket is connected."
 msgstr ""
 
-#: src/components/manage/files/WhereFilesGo.tsx:183
+#: src/components/manage/files/WhereFilesGo.tsx:186
 msgid "Back to the files"
 msgstr ""
 
-#: src/components/manage/files/WhereFilesGo.tsx:191
-#: src/components/manage/files/WhereFilesGo.tsx:213
+#: src/components/manage/files/WhereFilesGo.tsx:194
+#: src/components/manage/files/WhereFilesGo.tsx:216
 msgid "Where new files are stored"
 msgstr ""
 
-#: src/components/manage/files/WhereFilesGo.tsx:194
+#: src/components/manage/files/WhereFilesGo.tsx:197
 msgid "Covers, photographs and subtitles are always kept on this server."
 msgstr ""
 
 #. translators: %d: size of a file in megabytes.
-#: src/components/manage/files/WhereFilesGo.tsx:203
+#: src/components/manage/files/WhereFilesGo.tsx:206
 #, js-format
 msgid "Files over %d MB go from the browser straight to Google Drive."
 msgstr ""
 
-#: src/components/manage/files/WhereFilesGo.tsx:235
+#: src/components/manage/files/WhereFilesGo.tsx:238
 msgid "Files that are already stored"
 msgstr ""
 
-#: src/components/manage/files/WhereFilesGo.tsx:238
+#: src/components/manage/files/WhereFilesGo.tsx:241
 msgid "They stay where they are until you move them. To move only some, choose them in the list under “Used”."
 msgstr ""
 
-#: src/components/manage/files/WhereFilesGo.tsx:282
+#: src/components/manage/files/WhereFilesGo.tsx:285
 msgid "The bucket can be disconnected when no files are left in it."
 msgstr ""
 
-#: src/components/manage/files/WhereFilesGo.tsx:288
+#: src/components/manage/files/WhereFilesGo.tsx:291
 msgid "It holds no files of the Library."
 msgstr ""
 
-#: src/components/manage/files/WhereFilesGo.tsx:308
+#: src/components/manage/files/WhereFilesGo.tsx:311
 msgid "The bucket is disconnected."
 msgstr ""
 
-#: src/components/manage/files/WhereFilesGo.tsx:312
+#: src/components/manage/files/WhereFilesGo.tsx:315
 #: src/components/manage/LibrarySettings.tsx:348
 #: src/components/manage/useLibrarySettings.ts:228
 #: src/components/my-library/ReadingAppsTab.tsx:141
@@ -11812,38 +11813,38 @@ msgstr ""
 msgid "Disconnect"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:268
+#: src/components/manage/FilesManager.tsx:263
 msgid "The file is off the list. It stays in Google Drive."
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:269
+#: src/components/manage/FilesManager.tsx:264
 msgid "The file is on the list again."
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:356
-#: src/components/manage/FilesManager.tsx:533
+#: src/components/manage/FilesManager.tsx:354
+#: src/components/manage/FilesManager.tsx:532
 #: src/components/manage/sources/LinkedFiles.tsx:256
 msgid "Loading files…"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:388
+#: src/components/manage/FilesManager.tsx:386
 msgid "Every file that the Library keeps, where it is stored and what uses it. Nothing is deleted unless you delete it here."
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:401
+#: src/components/manage/FilesManager.tsx:399
 msgid "Look through the files"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:402
+#: src/components/manage/FilesManager.tsx:400
 msgid "Look again"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:427
+#: src/components/manage/FilesManager.tsx:425
 msgctxt "where new files are stored"
 msgid "Change"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:455
+#: src/components/manage/FilesManager.tsx:454
 #: src/components/manage/sources/ReviewList.tsx:352
 #: src/components/my-library/SavedBooksTab.tsx:159
 #: src/components/my-library/SubFilterNav.tsx:27
@@ -11852,23 +11853,23 @@ msgstr ""
 msgid "Show"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:481
+#: src/components/manage/FilesManager.tsx:480
 msgid "Search files and titles"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:482
+#: src/components/manage/FilesManager.tsx:481
 msgid "File or title"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:503
+#: src/components/manage/FilesManager.tsx:502
 msgid "Every place"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:514
+#: src/components/manage/FilesManager.tsx:513
 msgid "Order"
 msgstr ""
 
-#: src/components/manage/FilesManager.tsx:546
+#: src/components/manage/FilesManager.tsx:545
 msgid "Nothing here matches."
 msgstr ""
 
