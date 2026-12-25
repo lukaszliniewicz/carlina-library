@@ -280,6 +280,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-tra
 Free_Library_Translation_Review_Provider::register_hooks();
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-item-command-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-highlight-service.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-issues.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-item-activity-command.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-reconciliation.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-reading-workspace-migration.php';
@@ -365,6 +366,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-res
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-tocs-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-navigation-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-highlights-controller.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-issues-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-sources-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-source-proposals-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-source-links-controller.php';

@@ -865,6 +865,34 @@ registration: `EDITABLE` is `POST, PUT, PATCH`.
 | `POST` | `/highlights/settings` | Signed-in users who may manage highlights |
 | `POST` | `/items/{id}/highlight` | Signed-in users who may manage highlights |
 
+### Issues of periodicals
+
+| Methods | Path | Who may call it |
+| --- | --- | --- |
+| `GET` | `/items/{id}/issue-defaults` | Users who may edit the periodical |
+| `POST` | `/items/{id}/issues` | Users who may edit the periodical |
+
+Anybody else is told that there is no such periodical (404). An item that takes no issues answers 409 `issue_parent_not_periodical`; a failed read is 503. Answers are `private, no-store`.
+
+`GET /items/{id}/issue-defaults` takes `volume`, `number`, `date` and `except`, all optional. It answers with `periodical` (`id`, `title`), `defaults` (`publisher`, `identifier_1`, `container_title`, `language_code`, `language_codes`, `tags`, `categories`, `visibility`, `access_level`, `is_unlisted`), `suggested_title` and `same_number` (`total` and at most five `issues`, each with `id`, `title`, `status`, `url` and `edit_url`).
+
+`POST /items/{id}/issues` adds an issue once. Its JSON body takes these keys and no others:
+
+| Key | Meaning |
+| --- | --- |
+| `key` | Required: 16 to 128 characters of `A-Za-z0-9._:-`. The same key gives the same issue, also after a failure half way |
+| `date` | Required: the date as printed, such as `April 1931` |
+| `volume`, `number` | At least one |
+| `title` | Otherwise the suggested title |
+| `description` | HTML, as for an item |
+| `publisher`, `issn`, `language_code` | Instead of what the periodical has |
+| `status` | `draft` (default) or `publish` |
+| `version_id` | An uploaded file that belongs to no item yet (`staged_file_id`) |
+| `allow_same_number` | Add the issue although the number is there already |
+| `dry_run` | Check everything and write nothing |
+
+It answers 201 with `created`, `issue`, `version_id`, `taken_over` and `same_number`; 200 with `created: false` where the key made the issue already; and 200 with `dry_run: true` for a dry run. It refuses with 409 `issue_number_exists` (with `same_number`) and 409 `issue_key_reused`. 503 `issue_incomplete` names the item that is not complete: repeat the call with the same key.
+
 ### Sources
 
 Folders the library reads: on its own server, on a Nextcloud or another WebDAV server, or in a bucket of S3-compatible storage; and imported catalogue files. Answers name a server folder by its root alias and never carry a server path, a password or a token; all of them are `private, no-store`. "Source managers" hold `free_library_manage_sources` or `manage_options`.

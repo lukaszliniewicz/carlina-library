@@ -1588,7 +1588,7 @@ class Free_Library_REST_Items_Controller extends WP_REST_Controller {
 	private function detached_extra_changed( $requested, $stored ): bool {
 		$requested = $this->detached_extra_array( $requested );
 		$stored    = $this->detached_extra_array( $stored );
-		foreach ( array( 'periodical_cover_collage_v1', 'file_operation_receipts_v1', 'recommendation_v1' ) as $hidden_key ) {
+		foreach ( array( 'periodical_cover_collage_v1', 'file_operation_receipts_v1', 'recommendation_v1', 'issue_request' ) as $hidden_key ) {
 			if ( ! array_key_exists( $hidden_key, $requested ) ) {
 				unset( $stored[ $hidden_key ] );
 			}

@@ -4651,7 +4651,7 @@ class Free_Library_Item_Read_Service {
 				$normalized = sanitize_key( (string) $key );
 				if (
 					0 === strpos( $normalized, 'lms_' )
-					|| in_array( $normalized, array( 'source_edit_url', 'managed_by', 'projection_revision', 'file_operation_receipts_v1' ), true )
+					|| in_array( $normalized, array( 'source_edit_url', 'managed_by', 'projection_revision', 'file_operation_receipts_v1', 'issue_request' ), true )
 				) {
 					unset( $data['extra_data'][ $key ] );
 				}
@@ -4697,6 +4697,7 @@ class Free_Library_Item_Read_Service {
 		// likewise internal and never part of any item DTO.
 		unset( $extra_data['periodical_cover_collage_v1'] );
 		unset( $extra_data['file_operation_receipts_v1'] );
+		unset( $extra_data['issue_request'] );
 		unset( $extra_data[ Free_Library_Recommendations::META_KEY ] );
 		return $extra_data;
 	}
@@ -4863,7 +4864,7 @@ class Free_Library_Item_Read_Service {
 			$normalized = sanitize_key( (string) $key );
 			if (
 				0 === strpos( $normalized, 'lms_' )
-				|| in_array( $normalized, array( 'source_edit_url', 'managed_by', 'projection_revision', 'file_operation_receipts_v1', 'periodical_cover_collage_v1' ), true )
+				|| in_array( $normalized, array( 'source_edit_url', 'managed_by', 'projection_revision', 'file_operation_receipts_v1', 'periodical_cover_collage_v1', 'issue_request' ), true )
 				|| Free_Library_Recommendations::META_KEY === $key
 			) {
 				continue;

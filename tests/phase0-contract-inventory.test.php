@@ -3641,6 +3641,11 @@ $expected_authorization_route_controllers = array(
 		'anchor' => 'Free_Library_REST_Highlights_Controller::register_routes',
 	),
 	array(
+		'class'  => 'Free_Library_REST_Issues_Controller',
+		'path'   => 'free-library/includes/rest-api/class-free-library-rest-issues-controller.php',
+		'anchor' => 'Free_Library_REST_Issues_Controller::register_routes',
+	),
+	array(
 		'class'  => 'Free_Library_REST_Document_Resource_Controller',
 		'path'   => 'free-library/includes/rest-api/class-free-library-rest-document-resource-controller.php',
 		'anchor' => 'Free_Library_REST_Document_Resource_Controller::register_routes',

@@ -162,6 +162,30 @@ class Free_Library_Media_Service {
 	}
 
 	/**
+	 * Whether an uploaded file that belongs to no item yet can be attached. Reads only.
+	 *
+	 * @param object $existing Version row.
+	 * @param bool   $private  Whether the item that takes it is private.
+	 * @return true|WP_Error
+	 */
+	public function assert_staged_version_claimable( object $existing, bool $private ): true|WP_Error {
+		if ( (int) $existing->item_id > 0 ) {
+			return new WP_Error( 'rest_forbidden_version_reference', __( 'This media version belongs to another item.', 'free-library' ), array( 'status' => 403 ) );
+		}
+		if ( 'trashed' === (string) ( $existing->readiness_status ?? '' ) ) {
+			return new WP_Error( 'media_version_trashed', __( 'Restore this file from trash before attaching it.', 'free-library' ), array( 'status' => 409 ) );
+		}
+		if ( self::DELETE_PENDING_STATUS === (string) ( $existing->readiness_status ?? '' ) ) {
+			return new WP_Error( 'media_version_deletion_pending', __( 'This media version is already pending physical deletion and cannot be attached again.', 'free-library' ), array( 'status' => 409 ) );
+		}
+		$allowed = $this->assert_version_claim_allowed( $existing, 0, get_current_user_id() );
+		if ( is_wp_error( $allowed ) ) {
+			return $allowed;
+		}
+		return $private ? Free_Library_Media_Storage_Migration::assert_version_private_storage_safe( $existing ) : true;
+	}
+
+	/**
 	 * Check the finite LMS manager override without exposing its envelope.
 	 *
 	 * @param mixed $user_id Explicit WordPress principal.

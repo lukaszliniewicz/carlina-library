@@ -178,4 +178,8 @@ $choice_db->parts = array(
 $chosen           = ( new Free_Library_Item_Read_Service() )->get_document_file_choice( array( 7, 8 ) );
 issue_order_assert( array( 7 => array( 3, 2 ), 8 => array( 4, 5 ) ) === $chosen, 'reading apps get issues by number and other parts as entered' );
 
+// The record of the command that made an issue is in no answer.
+$extra = item_read_policy_invoke( new Free_Library_Item_Read_Service(), 'item_extra_data_for_response', array( '{"issue_request":{"key":"a"},"note":1}' ) );
+issue_order_assert( array( 'note' => 1 ) === $extra, 'the command record stays inside' );
+
 echo "Issue order passed.\n";
