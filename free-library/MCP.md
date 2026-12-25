@@ -54,7 +54,7 @@ Derived results such as collection shortcodes retain the same REST read authorit
 | `library_search`             | Internal and external discovery                   | items, authors, users, books, articles                                                                                                                                       |
 | `library_preview`            | Side-effect-free mutation planning                | create, update, delete, ensure, upload, TOC, translation-run start/delete, translation-review write actions                                                                   |
 | `library_private_pdf_import` | Durable owner-bound private PDF workflow          | preflight, stage, process, finalize, status                                                                                                                                  |
-| `library_create`             | Create or import records                          | item, author, collection, term, comment, annotation, book import, shares                                                                                                     |
+| `library_create`             | Create or import records                          | item, author, collection, term, comment, annotation, book import, shares, issues of periodicals                                                                              |
 | `library_ensure`             | Idempotently resolve linked records               | canonical Library author for a WordPress user                                                                                                                                |
 | `library_update`             | Update and workflow actions                       | metadata PATCH, relation commands, bibliography sections, activity publication, legacy records, ordering, merges, reading state, bookmarks, moderation                       |
 | `library_delete`             | Permanent deletion or unsharing                   | items, authors, collections, terms, comments, annotations, shares                                                                                                            |
@@ -295,6 +295,7 @@ Every mutation can be previewed in either of two ways:
 
 - Prefer the dedicated read-only `library_preview` tool when the client uses tool annotations for write approval. Pass `tool` and the complete `arguments` object intended for that mutation.
 - Set `dry_run: true` directly on `library_create`, `library_update`, `library_delete`, `library_ensure`, `library_upload`, or a mutating `library_toc` action when a single-tool workflow is more convenient. The mutation tool remains correctly annotated as a write even though that individual call is a dry run.
+- A preview of `library_create resource=periodical_issue` calls the route with `dry_run: true`. The route runs the checks of a real creation and writes nothing; its answer is `command_preview`, and its refusals come back as they are. A token that may not write is refused before the route.
 
 Example standalone preview:
 

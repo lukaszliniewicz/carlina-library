@@ -1,5 +1,63 @@
 # MCP catalogue, navigation and command guidance
 
+## New issues of a periodical
+
+`library_create resource=periodical_issue` adds an issue to a periodical. The
+issue takes over the publisher, ISSN, title of the periodical, languages,
+categories, tags and access of its periodical, once, and the answer names them in
+`taken_over`. It is a draft unless `data.status` is `publish`.
+
+1. Upload the PDF with `library_upload` (`gdrive_upload_url`, send the bytes to
+   the address it gives, then `process_gdrive_file`). `staged_file_id` is the
+   `version_id` of the issue. Without it the issue has no file.
+2. Take volume, number and date from the issue itself, as printed. Never guess
+   them. Give the volume, the number or both.
+3. Try with `dry_run: true`. It checks everything and writes nothing.
+4. Create the issue without `dry_run`. When an answer is lost, repeat the call
+   with the same `key`: the same issue is returned, with `created: false`.
+5. Set the table of contents with `library_toc`.
+
+A call for an issue with a PDF:
+
+```json
+{
+    "resource": "periodical_issue",
+    "data": {
+        "periodical_id": 3,
+        "key": "open-door-vol2-no3-a1",
+        "volume": "2",
+        "number": "3",
+        "date": "April 1931",
+        "version_id": 41,
+        "status": "draft"
+    }
+}
+```
+
+Its answer, shortened:
+
+```json
+{
+    "created": true,
+    "issue": {
+        "id": 7,
+        "title": "The Open Door, Vol. 2, No. 3",
+        "status": "draft",
+        "url": "https://library.example/item/the-open-door-vol-2-no-3/",
+        "edit_url": "https://library.example/edit-item/7?step=details"
+    },
+    "version_id": 41,
+    "taken_over": { "publisher": "Lantern Press", "language_code": "en" },
+    "same_number": { "total": 0, "issues": [] }
+}
+```
+
+`title`, `description`, `publisher`, `issn` and `language_code` can be given
+where this issue differs. An issue with the same volume, number and year is
+refused with `issue_number_exists`, which lists what is there; send
+`allow_same_number: true` only when a second one is meant. `response.mode=compact`
+leaves out `taken_over`.
+
 ## Library Doctor
 
 `library_get resource=doctor` asks what is missing or does not fit in the
