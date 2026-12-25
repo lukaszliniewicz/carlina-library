@@ -874,7 +874,7 @@ registration: `EDITABLE` is `POST, PUT, PATCH`.
 
 Anybody else is told that there is no such periodical (404). An item that takes no issues answers 409 `issue_parent_not_periodical`; a failed read is 503. Answers are `private, no-store`.
 
-`GET /items/{id}/issue-defaults` takes `volume`, `number`, `date` and `except`, all optional. It answers with `periodical` (`id`, `title`), `defaults` (`publisher`, `identifier_1`, `container_title`, `language_code`, `language_codes`, `tags`, `categories`, `visibility`, `access_level`, `is_unlisted`), `suggested_title` and `same_number` (`total` and at most five `issues`, each with `id`, `title`, `status`, `url` and `edit_url`).
+`GET /items/{id}/issue-defaults` takes `volume`, `number`, `date` and `except`, all optional. It answers with `periodical` (`id`, `title`), `defaults` (`publisher`, `identifier_1`, `container_title`, `language_code`, `language_codes`, `tags`, `categories`, `visibility`, `access_level`, `is_unlisted`), `suggested_title` and `same_number` (`total` and at most five `issues`, each with `id`, `title`, `status`, `url` and `edit_url`; private issues of other people are counted and not named).
 
 `POST /items/{id}/issues` adds an issue once. Its JSON body takes these keys and no others:
 

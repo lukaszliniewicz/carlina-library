@@ -223,6 +223,7 @@ function issues_item( int $id, array $fields = array() ): array {
 	return $fields + array(
 		'id'              => $id,
 		'parent_id'       => 0,
+		'author_id'       => $GLOBALS['issues_user'],
 		'title'           => 'The Open Door',
 		'status'          => 'publish',
 		'publisher'       => 'Example Press',
@@ -344,6 +345,11 @@ issues_assert( 2 === $same['total'] && array( 11, 12 ) === array_column( $same['
 issues_assert( 'https://library.invalid/library/edit-item/12/?step=details' === $same['issues'][1]['edit_url'], 'a way to edit it' );
 issues_assert( 3 === $service->same_number( $periodical, '2', '3', '' )['total'], 'without a year asked, volume and number decide' );
 issues_assert( 1 === $service->same_number( $periodical, '2', '3', '1931', 11 )['total'] && 0 === $service->same_number( $periodical, '', '', '1931' )['total'], 'one left out; nothing to compare' );
+$wpdb->items[12] = array( 'visibility' => 'private', 'author_id' => 999 ) + $wpdb->items[12];
+$same            = $service->same_number( $periodical, '2', '3', '1931' );
+issues_assert( 2 === $same['total'] && array( 11 ) === array_column( $same['issues'], 'id' ), 'a private issue of somebody else is counted and not named' );
+$wpdb->items[12]['author_id'] = $GLOBALS['issues_user'];
+issues_assert( array( 11, 12 ) === array_column( $service->same_number( $periodical, '2', '3', '1931' )['issues'], 'id' ), 'the own one is named' );
 
 // Refusals before anything is written.
 list( $service, $writer, $periodical ) = issues_reset();
