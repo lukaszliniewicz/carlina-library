@@ -129,6 +129,10 @@ foreach ( array(
 	'core/class-free-library-recommendations.php',
 	'core/class-free-library-membership-adapter.php',
 	'core/class-free-library-document-files.php',
+	'core/class-free-library-person-name.php',
+	'core/class-free-library-same-person.php',
+	'core/class-free-library-issue-number.php',
+	'mcp/class-free-library-mcp-tool-schemas.php',
 	'core/class-free-library-source-boundary-storage.php',
 	'core/class-free-library-stored-files-table.php',
 	'core/class-free-library-stored-files-look.php',
@@ -140,7 +144,6 @@ foreach ( array(
 ) as $file ) {
 	require_once $root . $file;
 }
-require __DIR__ . '/fixtures/doctor-stand-ins.php';
 
 $assertions = 0;
 function check( $condition, $message ) {
@@ -569,15 +572,34 @@ same(
 	rows_of( 'same_person' ),
 	'People who may be one, with what names them.'
 );
-$given = array_column( Free_Library_Same_Person::$given, null, 'id' );
-same( array( 'id' => 3, 'name' => 'Ann Author', 'others' => array( 'A. Pen' ), 'network' => false, 'organisation' => false ), $given[3], 'What the rule of names is given.' );
-same( array( true, true ), array( $given[7]['organisation'], $given[2]['network'] ), 'Organisations and accounts are said.' );
 same( array( array( 'people' => array( array( 'id' => 4, 'name' => 'Nobody Uses', 'slug' => 'p4', 'network' => false, 'items' => 0, 'entries' => 0 ) ), 'detail' => array() ) ), rows_of( 'unused_person' ), 'Neither an item nor a list, and no account.' );
 same( 7, doctor()->overview( 0, false )['looked_at']['people'], 'Everybody was looked at.' );
 $one = doctor()->overview( 1, false );
 same( array( 'items' => 1, 'people' => 0 ), $one['looked_at'], 'One item.' );
 check( ! array_intersect( Free_Library_Doctor::PEOPLE, array_column( $one['checks'], 'check' ) ), 'People are not part of an item.' );
 same( array(), rows_of( 'same_person', 1 ), 'Asked for there, the list is empty.' );
+
+// What the rule of names has to be told: other names, accounts, and what is no person.
+library();
+foreach ( array(
+	array( 1, 'A. Pen', 'custom', 'person', 0 ),
+	array( 2, 'Ann Author', 'custom', 'person', 0 ),
+	array( 3, 'B. Miller', 'network', 'person', 5 ),
+	array( 4, 'Berta Miller', 'network', 'person', 6 ),
+	array( 5, 'W. House', 'custom', 'corporate', 0 ),
+	array( 6, 'White House', 'custom', 'corporate', 0 ),
+) as list( $id, $name, $type, $entity, $user ) ) {
+	row( 'authors', array( 'id' => $id, 'name' => $name, 'slug' => "p{$id}", 'author_type' => $type, 'entity_type' => $entity, 'network_user_id' => $user ) );
+}
+row( 'author_aliases', array( 'author_id' => 2, 'alias_name' => 'A. Pen' ) );
+$groups = array();
+foreach ( rows_of( 'same_person' ) as $group ) {
+	$groups[] = array( array_column( $group['people'], 'id' ), $group['detail']['reason'] );
+}
+same( array( array( array( 1, 2 ), 'other_name' ) ), $groups, 'A name that somebody else is also known by. Two accounts and two organisations are not one by an initial.' );
+
+// Agents can ask for each check there is, and for no other.
+same( array_keys( Free_Library_Doctor::CHECKS ), Free_Library_MCP_Tool_Schemas::DOCTOR_CHECKS, 'The checks that agents are told about.' );
 
 // ------------------------------------------------------------ Who sees what.
 
