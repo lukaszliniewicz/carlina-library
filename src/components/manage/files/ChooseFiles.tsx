@@ -1,4 +1,5 @@
 /** Choosing files to delete: all of a page at once, and what has been chosen so far. */
+import type { Ref } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { dangerButtonClass, quietButtonClass } from '../../ui/buttonStyles';
 import { count, size } from '../sources/sourceWords';
@@ -54,10 +55,12 @@ export function ChoosePage({
 }
 
 export function ChosenBar({
+    button,
     chosen,
     onDelete,
     onClear,
 }: {
+    button: Ref<HTMLButtonElement>;
     chosen: Chosen;
     onDelete: () => void;
     onClear: () => void;
@@ -78,7 +81,7 @@ export function ChosenBar({
                     size(bytes),
                 )}
             </p>
-            <button type="button" className={dangerButtonClass} onClick={onDelete}>
+            <button ref={button} type="button" className={dangerButtonClass} onClick={onDelete}>
                 {__('Delete for good…', 'free-library')}
             </button>
             <button type="button" className={quietButtonClass} onClick={onClear}>

@@ -10,7 +10,7 @@ interface Call {
     path: string;
     data?: Record<string, unknown>;
 }
-type Answer = { status?: number; data: unknown };
+type Answer = { status?: number; data: unknown; after?: Promise<void> };
 
 const mockSettings = { rest_url: 'https://library.test/wp-json/fl/v1/', rest_nonce: 'nonce' };
 const mockNotify = jest.fn();
@@ -26,7 +26,8 @@ jest.mock('../../../utils/libraryRestTransport', () => ({
     libraryRestTransport: async ({ method, path, data: sent }: Call) => {
         const call = { method, path, ...(sent ? { data: sent } : {}) };
         mockCalls.push(call);
-        const { status = 200, data } = mockAnswer(call);
+        const { status = 200, data, after } = mockAnswer(call);
+        await after;
         return { ok: status < 400, status, data, headers: { get: () => null } };
     },
 }));
@@ -207,6 +208,7 @@ test('the question says how many, how large, and which can come back', async () 
     expect(said()).toContain('file-3.pdf');
     expect(posts()).toEqual([]);
     await press('Cancel');
+    expect(host.ownerDocument.activeElement).toBe(button('Delete for good…'));
     expect(said()).toContain('3 selected');
     expect(posts()).toEqual([]);
 });
@@ -238,6 +240,9 @@ test('a deletion is asked for once, followed to its end, and says what stayed', 
         { method: 'POST', path: 'stored-files/delete', data: { ids: [1, 2] } },
     ]);
     expect(said()).toContain('Looking whether anything uses the file: 1 to delete.');
+    expect(host.ownerDocument.activeElement?.textContent).toBe(
+        'Looking whether anything uses the file: 1 to delete.',
+    );
     expect(said()).toContain('1 file stayed. It is used now.');
     expect(said()).not.toContain('selected');
     deletion = { state: 'deleting', files: 1 };
@@ -251,6 +256,57 @@ test('a deletion is asked for once, followed to its end, and says what stayed', 
     expect(said()).toContain('1 file was deleted.');
     expect(said()).toContain('2 files stayed. A page names it.');
     expect(listed()).toBe(before + 1);
+});
+
+test('an answer that was overtaken on its way does not replace a newer one', async () => {
+    let arrive = () => {};
+    const late = new Promise<void>((resolve) => {
+        arrive = resolve;
+    });
+    let deletion: Partial<FilesSummary['deletion']> = {};
+    mockAnswer = ({ path }) => {
+        if (path === 'stored-files/look') return { data: summary(), after: late };
+        if (path === 'stored-files/delete') {
+            deletion = { state: 'searching', files: 1 };
+            return { data: { accepted: 1, refused: [], summary: summary(deletion) } };
+        }
+        return { data: path.startsWith('stored-files?') ? page([file(1)]) : summary(deletion) };
+    };
+    await show('&list=unused');
+    await press('Look again');
+    await tick('fl-file-1');
+    await press('Delete for good…');
+    await press('Delete 1 file');
+    expect(said()).toContain('Looking whether anything uses the file: 1 to delete.');
+    arrive();
+    await settle();
+    expect(said()).toContain('Looking whether anything uses the file: 1 to delete.');
+});
+
+test('what is chosen is as the list shows it after a new look', async () => {
+    let rows = [file(1), file(2), file(3)];
+    let finished = '2026-12-24T10:01:00Z';
+    mockAnswer = ({ path }) => {
+        if (path === 'stored-files/look') {
+            rows = [
+                file(1, { size: 5_000_000 }),
+                file(2, { can_delete: false, why_not: 'Something uses it.' }),
+                file(3),
+            ];
+            finished = '2026-12-24T11:00:00Z';
+        }
+        const now = summary();
+        return {
+            data: path.startsWith('stored-files?')
+                ? page(rows)
+                : { ...now, look: { ...now.look, finished_at: finished } },
+        };
+    };
+    await show('&list=unused');
+    await tick('fl-files-page');
+    expect(said()).toContain('3 selected, 3 MB');
+    await press('Look again');
+    expect(said()).toContain('2 selected, 6 MB');
 });
 
 test('the outcome of an earlier deletion is not told again', async () => {
@@ -319,8 +375,9 @@ test('a Drive file that the Library may not delete can be taken off the list and
         can_delete: false,
         why_not: 'Somebody may have put it there.',
     });
+    let changed = 1;
     mockAnswer = ({ method, path }) => {
-        if (method === 'POST') return { data: { changed: 1, summary: summary() } };
+        if (method === 'POST') return { data: { changed, summary: summary() } };
         return {
             data: path.startsWith('stored-files?')
                 ? page([path.includes('list=aside') ? { ...theirs, standing: 'aside' } : theirs])
@@ -328,6 +385,10 @@ test('a Drive file that the Library may not delete can be taken off the list and
         };
     };
     await show('&list=unused');
+    changed = 0;
+    await press('Take it off the list: file-5.pdf');
+    expect(mockNotify).not.toHaveBeenCalled();
+    changed = 1;
     await press('Take it off the list: file-5.pdf');
     expect(posts().at(-1)?.data).toEqual({ ids: [5], aside: true });
     expect(mockNotify).toHaveBeenCalledWith(

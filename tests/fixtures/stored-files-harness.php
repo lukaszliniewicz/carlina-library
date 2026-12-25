@@ -70,6 +70,7 @@ final class Test_WPDB {
 
 	public function __construct() {
 		$this->pdo = new PDO( 'sqlite::memory:', null, null, array( PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_STRINGIFY_FETCHES => true ) );
+		$this->pdo->sqliteCreateFunction( 'regexp', static fn( $pattern, $text ) => preg_match( '~' . $pattern . '~', (string) $text ), 2 );
 	}
 	public function suppress_errors( $suppress = true ) { return false; }
 	public function prepare( $query, ...$args ) {
