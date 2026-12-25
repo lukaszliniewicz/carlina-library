@@ -288,11 +288,12 @@ A person can delete files that nothing uses, or set unused Drive files aside (AD
 database is searched first and the catalogue read again under a lock; a Drive file goes only when
 the Library made it, and into Drive's bin.
 
-Files can be moved between the server, Drive and the bucket (ADR-0201), and the files of a source
-copied into the Library (ADR-0198). Both work in the background, compare the copy with the
-original, and only then let the versions name the new file, in one transaction. The original of a
-moved file stays until a person deletes it. A moved file lies where anyone with its address can
-fetch it only when a visitor may read every item that names it; a copied one never does.
+The files that items offer can be moved between the server, Drive and the bucket (ADR-0201), and
+the files of a source copied into the Library (ADR-0198). Both work in the background, check the
+copy, and only then let the versions name the new file, in one transaction. A plain copy is
+compared with the original, an encrypted one by its size as stored. The original of a moved file
+stays until a person deletes it. A moved file lies where anyone with its address can fetch it only
+when a visitor may read every item that names it; a file copied from a source starts out private.
 
 One reader (`Free_Library_Stored_File`) and one writer (`Free_Library_File_Store`) stand before
 the three places. Nextcloud and WebDAV stay sources, not places for uploads (ADR-0197).

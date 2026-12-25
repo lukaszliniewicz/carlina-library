@@ -116,7 +116,7 @@ test that proves it. Findings are cited by their register code, LIB-R-nnn.
 | Supported | PHP 8.2 or later and WordPress 6.9 or later. The plugin header states the WordPress minimum since 1.7.182 (LIB-R-219). The [support matrix](docs/SUPPORT_MATRIX.md) owns the evidence. |
 | Publication | All readiness decisions are closed in the [readiness inventory](docs/inventory/open-source-readiness.v1.json), RELEASE-006 included: the public release process is established and no blocker remains open. |
 | Import machinery | In use for sources since step 1: the source tables, the scan stores and the job runner. They are set up only when an administrator confirms it. The code that the journeys did not use is removed; its tables stay ([ADR-0196](docs/adr/0196-retire-the-unused-import-machinery.md)). |
-| File clean-up | Nothing is deleted by itself: a person deletes files that nothing uses, after a search of the whole database ([ADR-0199](docs/adr/0199-deleting-stored-files.md)). The automatic deletion of external media stays switched off until every writer that can reference a file coordinates with retirement. |
+| File clean-up | Nothing is deleted by itself: a person deletes files that nothing uses, after a search of the site's own tables, which cannot see what is kept elsewhere ([ADR-0199](docs/adr/0199-deleting-stored-files.md)). The automatic deletion of external media stays switched off until every writer that can reference a file coordinates with retirement. |
 
 ## Order of work
 
@@ -400,7 +400,7 @@ says where each part went.
 | 3. Sources, local/Nextcloud scan, and durable jobs | Foundations built, never run | Steps 1 and 3; LMS and provider durability (P3-13 to P3-16) is Later |
 | 4. Container and neutral standalone alpha | Not started | Step 6; the first public release is step O and no longer waits for a container |
 | 5. Workspaces, sharing, and publishing | Not started | Step 7; native workspaces are Later |
-| 6. S3 and remote-storage expansion | Built | Step 3 |
+| 6. S3 and remote-storage expansion | S3 built | Step 3; writing to WebDAV and to a remote trash is left out until somebody needs it |
 | 7. Optional detached client | Not started | Later |
 | 8. Commands, MCP, and assistant groundwork | Partly done | Step R (agents) and step 8 |
 | D1 to D3: commands, filters, collection previews | Done | |
