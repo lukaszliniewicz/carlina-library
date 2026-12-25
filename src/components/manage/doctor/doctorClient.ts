@@ -119,5 +119,3 @@ export function createDoctorClient(settings: SessionSettings) {
             send('GET', query(scope, { check, page: String(page) }), isFindings),
     };
 }
-
-export type DoctorClient = ReturnType<typeof createDoctorClient>;

@@ -135,7 +135,7 @@ const texts = (value: unknown): string[] =>
           )
         : [];
 const number = (value: unknown): number => (typeof value === 'number' ? value : 0);
-export const listed = (values: string[]): string =>
+const listed = (values: string[]): string =>
     inLocale((tag) => new Intl.ListFormat(tag, { type: 'conjunction' }).format(values));
 
 /** The first few by name, and how many more there are. */
