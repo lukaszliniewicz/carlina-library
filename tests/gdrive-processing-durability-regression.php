@@ -410,7 +410,8 @@ gdrive_processing_assert(
 			array(
 				'route'        => 'agent',
 				'name'         => 'paper.pdf',
-				'size_bytes'   => 8,
+				// Of the download, not the size that Drive told before.
+				'size_bytes'   => strlen( "%PDF-1.7\n/JPXDecode\n/JBIG2Decode\n" ),
 				'facts'        => array(
 					'drive' => array(
 						'name'        => 'paper.pdf',
@@ -438,7 +439,7 @@ foreach (
 	$GLOBALS['wpdb']->staged->source_metadata      = wp_json_encode( $metadata );
 	$recorded                                      = ( new Free_Library_REST_Uploads_Controller() )->process_gdrive_file( $request );
 	$origin                                        = Free_Library_Origins::$files[0][1] ?? array();
-	gdrive_processing_assert( $recorded instanceof WP_REST_Response && $route === ( $origin['route'] ?? null ) && $name === ( $origin['name'] ?? null ) && 'sha256:' . str_repeat( 'b', 64 ) === ( $origin['content_hash'] ?? null ), "A file that came by {$route} is recorded with its own name and Drive's hash." );
+	gdrive_processing_assert( $recorded instanceof WP_REST_Response && $route === ( $origin['route'] ?? null ) && $name === ( $origin['name'] ?? null ) && 'sha256:' . hash( 'sha256', "%PDF-1.7\n/JPXDecode\n/JBIG2Decode\n" ) === ( $origin['content_hash'] ?? null ), "A file that came by {$route} is recorded with its own name and the hash of the download, whatever Drive said." );
 }
 
 gdrive_processing_reset();
