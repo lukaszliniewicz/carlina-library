@@ -28,7 +28,11 @@ export const resolveChronologyFields = (
 ): Required<ChronologyFields> => ({
     yearField: configuredText(config.child_sort_year_field, 'date'),
     issueField: configuredText(config.child_sort_issue_field, 'issue'),
-    volumeField: configuredText(config.child_sort_volume_field, ''),
+    // Chosen as empty, it leaves the volume out. Never chosen, the volume counts.
+    volumeField:
+        config.child_sort_volume_field === ''
+            ? ''
+            : configuredText(config.child_sort_volume_field, 'volume'),
 });
 
 export const isLmsManagedStructure = (item: unknown): boolean => {
@@ -79,8 +83,8 @@ export const readChildSortValue = (item: unknown, key: string): unknown => {
     return item[key] ?? (record(item.extra_data) ? item.extra_data[key] : undefined) ?? '';
 };
 
-// Calendar precision is used only by the explicit publication-date sort. The
-// archive's year/issue mode never lets month/day precision outrank an issue.
+// The archive's year/issue mode never lets month/day precision outrank a volume
+// or an issue. It only decides between issues whose numbers do not.
 const calendarPosition = (value: string, year: number | null): number => {
     if (year === null) return 0;
     const iso = /^(\d{4})[-/.](\d{1,2})(?:[-/.](\d{1,2}))?$/.exec(value);
@@ -131,6 +135,8 @@ const calendarPosition = (value: string, year: number | null): number => {
 
 // Parse each record independently, once. Pair-dependent date/number guessing can
 // violate transitivity and silently discard suffixes or combined issue numbers.
+// The server puts issues in the same order (Free_Library_Issue_Order): both are
+// tested with tests/fixtures/issue-order.json.
 export const sortChildItems = <T extends { readonly id?: unknown; readonly title?: unknown }>(
     items: readonly T[],
     sortField: string,
@@ -151,9 +157,11 @@ export const sortChildItems = <T extends { readonly id?: unknown; readonly title
             const year = normalizeSortText(yearLabel)
                 ? parsePublicationYear(yearLabel)
                 : issue.year;
+            const known = year !== null && issue.year !== null && year !== issue.year ? null : year;
             return {
                 item,
-                year: year !== null && issue.year !== null && year !== issue.year ? null : year,
+                year: known,
+                calendar: calendarPosition(normalizeSortText(yearLabel), known),
                 issue,
                 volume: fields.volumeField
                     ? parseIssueDesignation(valueFor(item, fields.volumeField))
@@ -181,6 +189,7 @@ export const sortChildItems = <T extends { readonly id?: unknown; readonly title
                 }
                 const issue = designation(a.issue, b.issue);
                 if (issue) return issue;
+                if (a.calendar !== b.calendar) return direction * (a.calendar - b.calendar);
                 return (
                     direction *
                         compareNaturalText(
