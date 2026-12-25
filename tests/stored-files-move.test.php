@@ -544,6 +544,14 @@ while ( 'more' === $mover( $drive, $slow )->pass( 25 ) && $passes < 20 ) {
 }
 same( array( 1, array(), CONTENT ), array( Free_Library_Stored_Files_Moving::progress()['moved'], $partials(), $read( $drive, $version_row( 1 ) ) ), 'It went on where it stopped.' );
 
+// An encrypted upload is called after the encrypted file; the copy is not.
+list( $drive, $pdo ) = $world();
+$file                = $place( $drive, 'server_public' );
+$pdo->exec( "UPDATE wp_free_library_item_versions SET original_filename = 'river.pdf.enc'" );
+$mover( $drive )->request( array( $file ), 'bucket', 1 );
+$mover( $drive )->pass();
+same( array( array(), true ), array( $kept(), str_ends_with( $version_row( 1 )['source_value'], '/river.pdf' ) ), 'Stored under its own name.' );
+
 // An upload without details has them as an empty list; its former fingerprint is noted all the same.
 list( $drive, $pdo ) = $world();
 $file                = $place( $drive, 'server_public' );
