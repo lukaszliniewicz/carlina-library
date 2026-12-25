@@ -538,11 +538,17 @@ final class Free_Library_Stored_Files_Look {
 	}
 
 	/**
-	 * Go on from Drive: to the bucket, where there is one or files were in one.
+	 * Go on from Drive: to the bucket, where there is one or files should be in
+	 * one. Otherwise there is nothing to read, and what was missing from a bucket
+	 * that was disconnected is forgotten once nothing names it.
 	 */
 	private function after_drive(): void {
-		$there = false !== get_option( 'free_library_bucket_storage' ) || $this->count( 'storage = %s', 'bucket' ) > 0;
-		$this->enter( $there ? 'bucket' : 'uses' );
+		if ( false !== get_option( 'free_library_bucket_storage' ) || $this->count( "storage = %s AND state <> 'missing'", 'bucket' ) > 0 ) {
+			$this->enter( 'bucket' );
+			return;
+		}
+		$this->state['bucket'] = 'read';
+		$this->enter( 'uses' );
 	}
 
 	/**
