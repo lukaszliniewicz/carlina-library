@@ -103,6 +103,41 @@ final class Upgrade_Lock_Test_WPDB {
 	}
 
 	/**
+	 * Tables that are there.
+	 *
+	 * @var list<string>
+	 */
+	public array $tables = array();
+
+	/** @var string */
+	public string $prefix = 'wp_';
+
+	/**
+	 * Escape a LIKE pattern as WordPress does.
+	 *
+	 * @param string $text Pattern.
+	 * @return string Escaped pattern.
+	 */
+	public function esc_like( string $text ): string {
+		return addcslashes( $text, '_%\\' );
+	}
+
+	/**
+	 * Answer whether a table is there.
+	 *
+	 * @param string $query Rendered statement.
+	 * @return string|null Table name.
+	 */
+	public function get_var( string $query ): ?string {
+		foreach ( $this->tables as $table ) {
+			if ( $query === $this->prepare( 'SHOW TABLES LIKE %s', $this->esc_like( $table ) ) ) {
+				return $table;
+			}
+		}
+		return null;
+	}
+
+	/**
 	 * Execute the two lock statements against the in-memory row set.
 	 *
 	 * @param string $query Rendered statement.
@@ -195,5 +230,19 @@ upgrade_lock_assert( false === $flush->invoke( $library ), 'A flush note that wa
 $GLOBALS['upgrade_lock_test_writes'] = true;
 upgrade_lock_assert( true === $flush->invoke( $library ), 'A written flush note must count.' );
 upgrade_lock_assert( true === $flush->invoke( $library ), 'So must one that was there already, although nothing changes.' );
+
+// Nor before both tables of the file list are there.
+$files = 'wp_free_library_stored_files';
+$uses  = 'wp_free_library_stored_file_uses';
+foreach ( array( array(), array( $files ), array( $uses ) ) as $there ) {
+	$GLOBALS['upgrade_lock_test_wpdb']->tables = $there;
+	upgrade_lock_assert( false === Free_Library_Stored_Files_Table::exist(), 'A missing table of the file list must be reported.' );
+}
+$GLOBALS['upgrade_lock_test_wpdb']->tables = array( $files, $uses );
+upgrade_lock_assert( true === Free_Library_Stored_Files_Table::exist(), 'Both tables of the file list must count.' );
+$source = (string) file_get_contents( dirname( __DIR__ ) . '/free-library/free-library.php' );
+$guard  = strpos( $source, "'1.7.192', '<' ) && ! Free_Library_Stored_Files_Table::exist()" );
+$write  = strrpos( $source, "update_option( 'free_library_version', FREE_LIBRARY_VERSION );" );
+upgrade_lock_assert( false !== $guard && false !== $write && $guard < $write, 'The tables must be looked for before the version is stored.' );
 
 echo "Upgrade lock exclusivity passed.\n";

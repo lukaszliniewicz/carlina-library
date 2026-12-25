@@ -1626,6 +1626,13 @@ class Free_Library {
 				error_log( 'Free Library upgrade: the rewrite flush could not be noted; retrying after a short backoff.' );
 				return;
 			}
+			// 1.7.192 adds the tables of the file list, and dbDelta() does not say
+			// when one could not be made.
+			if ( version_compare( $stored_version, '1.7.192', '<' ) && ! Free_Library_Stored_Files_Table::exist() ) {
+				update_option( 'free_library_upgrade_retry_after', time() + 5 * MINUTE_IN_SECONDS, false );
+				error_log( 'Free Library upgrade: the tables of the file list are missing; retrying after a short backoff.' );
+				return;
+			}
 			// Update the stored version to the current version.
 			update_option( 'free_library_version', FREE_LIBRARY_VERSION );
 			delete_option( 'free_library_upgrade_retry_after' );

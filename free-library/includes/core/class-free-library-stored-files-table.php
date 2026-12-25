@@ -54,6 +54,18 @@ final class Free_Library_Stored_Files_Table {
 		return (string) Free_Library_Database::instance()->get_table_name( $name );
 	}
 
+	/** Whether both tables are there. */
+	public static function exist(): bool {
+		global $wpdb;
+		foreach ( array( 'stored_files', 'stored_file_uses' ) as $name ) {
+			$table = self::name( $name );
+			if ( $table !== $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	/**
 	 * A file row with everything filled in.
 	 *
