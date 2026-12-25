@@ -533,6 +533,10 @@ add_filter(
                 if ($number !== $initializations) {
                     return new WP_Error('mcp_editor_fixture_google_limit', 'The fixture allows only three upload sessions.');
                 }
+                // No session before the file is proved closed to everybody else.
+                if (sprintf('mcp-editor-drive-stage-%04d', $number) !== get_option('mcp_editor_fixture_google_proved', '')) {
+                    return new WP_Error('mcp_editor_fixture_google_order', 'The file was not proved private before its upload session.');
+                }
                 $session = sprintf('mcp-editor-session-%04d', $initializations);
                 update_option('mcp_editor_fixture_google_init_count', $initializations, false);
                 update_option('mcp_editor_fixture_google_last_session', $session, false);

@@ -306,6 +306,11 @@ add_filter(
 						);
 					}
 
+					if ( array() === $steps ) {
+						// Every step is done, so a session may open for this file.
+						update_option( 'mcp_editor_fixture_google_proved', $object_id, false );
+					}
+
 					return $respond( array( 'permissions' => $permissions ) );
 				}
 
@@ -370,6 +375,9 @@ add_filter(
 					);
 					if ( ! is_string( $payload ) ) {
 						return new RuntimeException( 'Fixture Drive permissions response is unavailable.' );
+					}
+					if ( array() === $steps ) {
+						update_option( 'mcp_editor_fixture_google_proved', 'mcp-editor-drive-stage-0003', false );
 					}
 
 					return new GuzzleHttp\Psr7\Response( 200, array( 'Content-Type' => 'application/json' ), $payload );
