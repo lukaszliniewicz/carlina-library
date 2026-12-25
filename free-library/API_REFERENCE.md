@@ -198,6 +198,25 @@ through `author_id`, `role`, and `display_name`, without replaying shared-profil
 fields. New by-name profiles retain their separate existing admission. The writer
 still owns role/text normalization and authorization.
 
+The same read, and only that one, says where the item's files and details came
+from (agents get it through `library_get resource=item_edit`). Each version has
+`origin` and the item has `details_origin`: a record, or `null` when there is none
+or the records cannot be read. Public reads, lists, the trash, exports and the
+`version` that `POST /source-links/copy` answers do not carry them. Records cannot
+be changed; a save that sends these keys back ignores them.
+
+```json
+{"route":"upload","place":"","name":"scan 12 (final).pdf","by":{"id":3,"name":"Ada"},"at":"2026-12-25T18:00:00Z","found_later":false,"size":123,
+ "content_hash":"sha256:…","drive":{"name":"…","uploaded_as":"…","created":"…"},"folder":"…","fields":{"title":"opf"},"lookups":[{"provider":"crossref","at":"…"}]}
+```
+
+- `route` is `upload`, `agent`, `drive`, `source` or `list`, and empty when the record was made later (`found_later`).
+- `place` is the label the source had; it is empty for `drive` and `list`.
+- `name` is the name the file came with, as it was; for details from a list, the name of the list's file.
+- `by` is `null` when nobody is known; its `name` is empty when the account is gone.
+- `size`, `content_hash` (`sha256:` or `xxh128:`), `drive`, `folder`, `modified`, `fields`, `lookups` and `stored_hash` appear only when known.
+  `fields` says for each detail where it came from (`file_name`, `opf`, `pdf_info`, `catalogue`, `lookup` or `entered`).
+
 In editable item reads, a version with `source_type` `source_object` also has
 `file_state`: `there`, `gone` (the file is missing or its source was removed) or
 `changed` (it waits for a review). Other reads do not have the field.

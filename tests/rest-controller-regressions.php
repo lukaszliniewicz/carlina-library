@@ -6,6 +6,7 @@ define( 'ABSPATH', __DIR__ . '/' );
 define( 'ARRAY_A', 'ARRAY_A' );
 define( 'FREE_LIBRARY_PREFIX', 'free_library' );
 require_once __DIR__ . '/fixtures/taxonomy/class-free-library-public-cache-completion.php';
+require_once __DIR__ . '/fixtures/origins-stand-in.php';
 
 final class WP_Error {
     public function __construct(
@@ -4133,7 +4134,7 @@ foreach ( array( array(), array( 'hierarchy' => 'include' ) ) as $complete_selec
 			)
 		)
 	);
-	rest_controller_regression_assert( $edit_complete instanceof WP_REST_Response && array( 'id' => 31 ) === $edit_complete->get_data(), 'Absent/include selectors preserve the complete edit response.' );
+	rest_controller_regression_assert( $edit_complete instanceof WP_REST_Response && array( 'id' => 31, 'details_origin' => null ) === $edit_complete->get_data(), 'Absent/include selectors preserve the complete edit response.' );
 }
 $denied_edit = $projection_controller->get_item(
 	new Rest_Controller_Regression_Request(
@@ -4144,6 +4145,30 @@ $denied_edit = $projection_controller->get_item(
 	)
 );
 rest_controller_regression_assert( $denied_edit instanceof WP_Error && 'rest_forbidden' === $denied_edit->get_error_code() && array( 31, 31 ) === $projection_read->edit_calls, 'Complete edit reads still enforce existing item permission.' );
+
+// Only the edit read says where the files and details came from.
+$origin_read                   = new Rest_Controller_Regression_Item_Read_Service();
+$origin_controller             = rest_controller_regression_items_controller( new Rest_Controller_Regression_Item_Write_Service(), $origin_read );
+$record                        = array( 'route' => 'upload', 'name' => 'scan 12 (final).pdf' );
+$details_record                = array( 'route' => 'source', 'place' => 'Shelf' );
+$origin_read->edit_item    = array(
+	'id'       => 31,
+	'versions' => array( array( 'id' => 5 ), array( 'id' => 6 ) ),
+);
+Free_Library_Origins::$answer  = array(
+	'details' => $details_record,
+	'files'   => array( 5 => $record ),
+);
+Free_Library_Origins::$reads   = array();
+$edit_with_origins             = $origin_controller->get_item( new Rest_Controller_Regression_Request( array( 'id' => 31, 'context' => 'edit' ) ) )->get_data();
+rest_controller_regression_assert( array( array( 'id' => 5, 'origin' => $record ), array( 'id' => 6, 'origin' => null ) ) === $edit_with_origins['versions'] && $details_record === $edit_with_origins['details_origin'] && array( array( 31, array( 5, 6 ) ) ) === Free_Library_Origins::$reads, 'Each version and the item carry their record on the edit read.' );
+Free_Library_Origins::$answer = null;
+$edit_without_records         = $origin_controller->get_item( new Rest_Controller_Regression_Request( array( 'id' => 31, 'context' => 'edit' ) ) );
+rest_controller_regression_assert( $edit_without_records instanceof WP_REST_Response && null === $edit_without_records->get_data()['details_origin'] && null === $edit_without_records->get_data()['versions'][0]['origin'], 'Records that cannot be read do not fail the item.' );
+Free_Library_Origins::$reads = array();
+$public_read                 = $origin_controller->get_item( new Rest_Controller_Regression_Request( array( 'id' => 31 ) ) );
+$public_list                 = $origin_controller->get_items( new Rest_Controller_Regression_Request( array( 'page' => 1 ) ) );
+rest_controller_regression_assert( $public_read instanceof WP_REST_Response && ! array_key_exists( 'details_origin', $public_read->get_data() ) && ! is_wp_error( $public_list ) && array() === Free_Library_Origins::$reads, 'A public read and a list read no record.' );
 
 $edit_origin_database = $GLOBALS['wpdb'];
 $edit_origin_actor    = get_current_user_id();

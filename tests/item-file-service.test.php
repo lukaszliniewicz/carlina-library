@@ -1710,6 +1710,7 @@ check( is_array( $historical_trash_replay ) && hash_equals( wp_json_encode( $exp
 $listed = $svc->list_trash( 80, 91, 200, 0 );
 check( is_array( $listed ) && 100 === $listed['limit'] && 2 === $listed['content_revision'] && 800 === $listed['entries'][0]['id'], 'trash listing caps page size and exposes revision' );
 check( ! array_key_exists( 'source_value', $listed['entries'][0] ) && ! array_key_exists( 'source_metadata', $listed['entries'][0] ), 'trash listing redacts source locator and raw metadata' );
+check( ! array_key_exists( 'origin', $listed['entries'][0] ) && ! array_key_exists( 'details_origin', $listed ), 'trash listing says nothing of where a file came from' );
 $restore_body = array( 'version_id' => 800, 'expected_revision' => 2, 'idempotency_key' => 'restore-key-000001' );
 $preview_restore = $svc->preview_restore( 80, $restore_body, 91 );
 check( is_array( $preview_restore ) && true === $preview_restore['will_become_primary'] && ! array_key_exists( 'will_restore_legacy_source', $preview_restore ), 'restore preview re-proves canonical primary without a legacy-source result key' );

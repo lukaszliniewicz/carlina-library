@@ -1304,6 +1304,7 @@ try {
 		catalogue_export_assert( ! is_wp_error( $page ), 'An items page must be readable.' );
 		++$pages;
 		catalogue_export_assert( $pages <= 5, 'Paging must terminate.' );
+		catalogue_export_assert( false === strpos( (string) json_encode( $page ), 'details_origin' ), 'The export does not say where the details of an item came from.' );
 		foreach ( $page['records'] as $record ) {
 			$item_ids[] = $record['id'];
 		}
