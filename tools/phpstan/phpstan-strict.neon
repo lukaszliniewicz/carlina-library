@@ -68,6 +68,7 @@ parameters:
 		- ../../free-library/includes/services/class-free-library-version-toc-service.php
 		- ../../free-library/includes/services/class-free-library-contents-index.php
 		- ../../free-library/includes/services/class-free-library-contents-search.php
+		- ../../free-library/includes/services/class-free-library-origins.php
 		- ../../free-library/includes/services/class-free-library-epub-extractor.php
 		- ../../free-library/includes/services/class-free-library-epub-validator.php
 		- ../../free-library/includes/services/class-free-library-item-file-materializer.php

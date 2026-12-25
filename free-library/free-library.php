@@ -286,6 +286,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-ite
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-version-toc-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-contents-index.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-contents-search.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-origins.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-pdf-outline-extractor.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-file-format.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-file-reader.php';
@@ -421,6 +422,7 @@ class Free_Library {
 		Free_Library_Reading_Sync::register_hooks();
 		Free_Library_Document_Fingerprints::register_hooks();
 		Free_Library_Contents_Index::register_hooks();
+		Free_Library_Origins::register_hooks();
 		Free_Library_Stored_Files_Look::register_hooks();
 		Free_Library_Stored_Files_Deletion::register_hooks();
 		Free_Library_Stored_Files_Moving::register_hooks();
@@ -645,6 +647,7 @@ class Free_Library {
 		wp_clear_scheduled_hook( 'free_library_run_durable_jobs' );
 		wp_clear_scheduled_hook( Free_Library_Document_Fingerprints::HOOK );
 		wp_clear_scheduled_hook( Free_Library_Contents_Index::HOOK );
+		wp_clear_scheduled_hook( Free_Library_Origins::HOOK );
 		wp_clear_scheduled_hook( Free_Library_Stored_Files_Look::HOOK );
 		wp_clear_scheduled_hook( Free_Library_Stored_Files_Deletion::HOOK );
 		wp_clear_scheduled_hook( Free_Library_Stored_Files_Moving::HOOK );
@@ -1643,6 +1646,16 @@ class Free_Library {
 				error_log( 'Free Library upgrade: the table of contents entries is missing; retrying after a short backoff.' );
 				return;
 			}
+			// New files are recorded there from now on.
+			if ( ! Free_Library_Origins::exists() ) {
+				update_option( 'free_library_upgrade_retry_after', time() + 5 * MINUTE_IN_SECONDS, false );
+				error_log( 'Free Library upgrade: the table of file origins is missing; retrying after a short backoff.' );
+				return;
+			}
+			// Files that are there already are looked up in the background, also
+			// those that could not be found before.
+			delete_option( Free_Library_Origins::UNANSWERED );
+			Free_Library_Origins::schedule();
 			// Lists published before this version have no index rows yet, and one
 			// that could not be read before may be readable now.
 			delete_option( Free_Library_Contents_Index::UNREADABLE );

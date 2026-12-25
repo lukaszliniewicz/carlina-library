@@ -1985,6 +1985,32 @@
       },
       {
         "type": "action",
+        "hook": "free_library_origins",
+        "target": null,
+        "callback": "Free_Library_Origins::run",
+        "priority": 10,
+        "accepted_args": 0,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/services/class-free-library-origins.php",
+          "anchor": "Free_Library_Origins::register_hooks"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "free_library_daily_gc",
+        "target": null,
+        "callback": "Free_Library_Origins::run",
+        "priority": 10,
+        "accepted_args": 0,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/services/class-free-library-origins.php",
+          "anchor": "Free_Library_Origins::register_hooks"
+        }
+      },
+      {
+        "type": "action",
         "hook": "free_library_contents_index",
         "target": null,
         "callback": "Free_Library_Contents_Index::run",
@@ -3881,6 +3907,16 @@
       "ownership": "One row for each published contents entry, to search by (ADR-0203). A copy of the published lists that is rebuilt from them; no export."
     },
     {
+      "key": "origins",
+      "suffix": "free_library_origins",
+      "status": "database_service_created",
+      "source": {
+        "path": "free-library/includes/class-free-library-database.php",
+        "anchor": "Free_Library_Database"
+      },
+      "ownership": "Where each file and the details of an item came from (ADR-0204), written once and swept with its version or item. Shown to editors of the item only; no export."
+    },
+    {
       "key": "document_fingerprints",
       "suffix": "free_library_document_fingerprints",
       "status": "database_service_created",
@@ -4387,6 +4423,16 @@
       "source": {
         "path": "free-library/includes/services/class-free-library-contents-index.php",
         "anchor": "Free_Library_Contents_Index::refresh"
+      }
+    },
+    "free_library_origins_unanswered": {
+      "domain": "operational_state",
+      "type": "array",
+      "sensitivity": "operational",
+      "public_exposure": "none",
+      "source": {
+        "path": "free-library/includes/services/class-free-library-origins.php",
+        "anchor": "Free_Library_Origins::look_back"
       }
     },
     "free_library_upgrade_retry_after": {
@@ -11924,6 +11970,16 @@
       }
     },
     {
+      "name": "free_library_origins",
+      "schedule": "single event after an upgrade, and again while older files are left to look up; the daily cleanup sweeps records and looks up a batch too",
+      "handler": "Free_Library_Origins::run",
+      "runtime_hook_expression": "free_library_origins",
+      "source": {
+        "path": "free-library/includes/services/class-free-library-origins.php",
+        "anchor": "Free_Library_Origins::register_hooks"
+      }
+    },
+    {
       "name": "free_library_document_fingerprints",
       "schedule": "single event while reading apps are on and a document is missing, stale or waiting a day for another try",
       "handler": "Free_Library_Document_Fingerprints::run",
@@ -14100,8 +14156,8 @@
           "path": "free-library/includes/class-free-library-database.php",
           "anchor": "Free_Library_Database::create_tables"
         },
-        "literal_create_table_count": 33,
-        "table_mapping_count": 34,
+        "literal_create_table_count": 34,
+        "table_mapping_count": 35,
         "table_mapping_keys": [
           "items",
           "terms",
@@ -14115,6 +14171,7 @@
           "version_tocs",
           "version_toc_authors",
           "version_toc_entries",
+          "origins",
           "item_localizations",
           "item_localization_versions",
           "item_localization_suggestions",
@@ -14154,6 +14211,7 @@
           "version_tocs",
           "version_toc_authors",
           "version_toc_entries",
+          "origins",
           "content_languages",
           "item_localizations",
           "item_localization_versions",

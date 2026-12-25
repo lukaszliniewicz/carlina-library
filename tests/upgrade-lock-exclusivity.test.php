@@ -252,4 +252,11 @@ upgrade_lock_assert( true === Free_Library_Contents_Index::exists(), 'The index 
 $guard = strpos( $source, 'if ( ! Free_Library_Contents_Index::exists() ) {' );
 upgrade_lock_assert( false !== $guard && $guard < $write, 'The index must be looked for before the version is stored.' );
 
+// Nor before the table of file origins is.
+upgrade_lock_assert( false === Free_Library_Origins::exists(), 'A missing table of file origins must be reported.' );
+$GLOBALS['upgrade_lock_test_wpdb']->tables = array( 'wp_free_library_origins' );
+upgrade_lock_assert( true === Free_Library_Origins::exists(), 'The table of file origins must count.' );
+$guard = strpos( $source, 'if ( ! Free_Library_Origins::exists() ) {' );
+upgrade_lock_assert( false !== $guard && $guard < $write, 'The table of file origins must be looked for before the version is stored.' );
+
 echo "Upgrade lock exclusivity passed.\n";
