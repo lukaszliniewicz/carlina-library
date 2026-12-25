@@ -199,7 +199,10 @@ class Free_Library_LMS_Subtitle_Upload_Service {
 			'source_hash'       => hash( 'sha256', 'google_drive:' . $result['file_id'] ),
 			'date_created'      => current_time( 'mysql' ),
 		);
-		$subtitle_upload_claim = array( 'declared_size' => $file_size );
+		$subtitle_upload_claim = array(
+			'declared_size' => $file_size,
+			'arrival_name'  => $raw_name,
+		);
 		if ( null !== $declared_sha256 ) {
 			$subtitle_upload_claim['declared_sha256'] = $declared_sha256;
 		}
@@ -591,7 +594,7 @@ class Free_Library_LMS_Subtitle_Upload_Service {
 			(int) $staged_id,
 			array(
 				'route'        => 'upload',
-				'name'         => $original_filename,
+				'name'         => (string) ( $subtitle_upload['arrival_name'] ?? $original_filename ),
 				'size_bytes'   => $drive_size,
 				'content_hash' => 'sha256:' . $original_sha256,
 			)

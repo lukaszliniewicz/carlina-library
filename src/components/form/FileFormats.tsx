@@ -157,7 +157,8 @@ const FileFormats = ({
             value === 'youtube' ||
             value === 'url'
         )
-            updateFormat(row, 'source_type', value);
+            // Another file or address: what is known of the one before says nothing about it.
+            draft.update(row, { source_type: value, origin: null });
     };
     const updateRole = (row: FileFormat, value: string) => {
         if (
@@ -593,7 +594,10 @@ const FileFormats = ({
                                 type="text"
                                 value={format.source_value}
                                 onChange={(e) =>
-                                    updateFormat(format, 'source_value', e.target.value)
+                                    updateFormatBatch(format, {
+                                        source_value: e.target.value,
+                                        origin: null,
+                                    })
                                 }
                                 className="w-full p-2 border fl-border-control-border rounded"
                                 placeholder={

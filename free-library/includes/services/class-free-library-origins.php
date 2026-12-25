@@ -35,6 +35,13 @@ final class Free_Library_Origins {
 	private static bool $agent = false;
 
 	/**
+	 * Whether Google Drive refused again and again in this run.
+	 *
+	 * @var bool
+	 */
+	private bool $drive_refused = false;
+
+	/**
 	 * Run something on behalf of an agent; files that arrive meanwhile get the
 	 * route `agent`. Nested calls and exceptions leave the mark as it was.
 	 *
@@ -53,8 +60,8 @@ final class Free_Library_Origins {
 
 	/**
 	 * Keep where a file came from. A version that has a record keeps it and
-	 * nothing is written, unless $again. Joins the caller's transaction if there
-	 * is one.
+	 * nothing is written, unless $again. An arrival may still follow what was
+	 * only found later. Joins the caller's transaction if there is one.
 	 *
 	 * @param int                 $version_id Version the file became.
 	 * @param array<string,mixed> $origin     Route, name, and as far as known place, user_id, size_bytes, content_hash, facts, found_later.
@@ -131,24 +138,28 @@ final class Free_Library_Origins {
 	}
 
 	/**
-	 * Ask for a run a minute from now, unless one is waiting.
+	 * Ask for a run, unless one is waiting.
+	 *
+	 * @param int $after Seconds from now.
 	 */
-	public static function schedule(): void {
+	public static function schedule( int $after = MINUTE_IN_SECONDS ): void {
 		if ( ! wp_next_scheduled( self::HOOK ) ) {
-			wp_schedule_single_event( time() + 60, self::HOOK );
+			wp_schedule_single_event( time() + $after, self::HOOK );
 		}
 	}
 
 	/**
 	 * Sweep the records of what is gone, look back at a batch of older files, and
-	 * come back while some are left and the last run got somewhere.
+	 * come back while some are left and the last run got somewhere. When Google
+	 * Drive refuses, the next run waits for an hour.
 	 */
 	public static function run(): void {
 		try {
 			self::sweep();
-			$result = ( new self() )->look_back( self::BATCH );
+			$look   = new self();
+			$result = $look->look_back( self::BATCH );
 			if ( ! is_wp_error( $result ) && $result['done'] > 0 && $result['left'] > 0 ) {
-				self::schedule();
+				self::schedule( $look->drive_refused ? HOUR_IN_SECONDS : MINUTE_IN_SECONDS );
 			}
 		} catch ( Throwable $error ) {
 			self::log( 'the run failed: ' . get_class( $error ) );
@@ -211,7 +222,8 @@ final class Free_Library_Origins {
 				if ( is_wp_error( $origin ) ) {
 					// One file may always be refused. After a few it is Google Drive that does not answer.
 					if ( $refused >= self::REFUSALS ) {
-						$drive = null;
+						$drive               = null;
+						$this->drive_refused = true;
 						self::log( 'Google Drive did not answer; older files there wait for a later run.' );
 					}
 					continue;
@@ -438,7 +450,8 @@ final class Free_Library_Origins {
 			}
 			$sql = 'INSERT INTO %i (' . implode( ', ', array_keys( $row ) ) . ') SELECT ' . implode( ', ', $marks );
 			if ( ! $again ) {
-				$sql .= " FROM (SELECT 1 AS one) AS arrival WHERE NOT EXISTS (SELECT 1 FROM %i WHERE {$column} = %d)";
+				$sql .= " FROM (SELECT 1 AS one) AS arrival WHERE NOT EXISTS (SELECT 1 FROM %i WHERE {$column} = %d"
+					. ( $row['found_later'] ? ')' : ' AND found_later = 0)' );
 				array_push( $values, $table, $id );
 			}
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- Fixed column names and typed placeholders over the plugin's own table.

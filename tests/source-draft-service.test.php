@@ -1294,6 +1294,10 @@ $stored['origins']['publisher'] = 'lookup';
 $stored['edits']               = array( 'title' => 'Old Poems, revised' );
 $world->db->exec( "UPDATE wp_free_library_source_proposals SET payload = '" . SQLite3::escapeString( json_encode( $stored ) ) . "'" );
 $world->db->exec( "INSERT INTO wp_free_library_source_lookups (identifier_kind, identifier, state, record, provider, looked_up_at) VALUES ('isbn', '9780306406157', 'found', '{\"title\":\"Old Poems\",\"publisher\":\"Press\"}', 'openlibrary', '2026-02-03 04:05:06')" );
+// Another book by the same publisher, whose number stands in the file too, was asked about first.
+$stored['fields']['isbn'] = array_values( array_unique( array_merge( array( '9780140449136' ), (array) $stored['fields']['isbn'] ) ) );
+$world->db->exec( "UPDATE wp_free_library_source_proposals SET payload = '" . SQLite3::escapeString( json_encode( $stored ) ) . "'" );
+$world->db->exec( "INSERT INTO wp_free_library_source_lookups (identifier_kind, identifier, state, record, provider, looked_up_at) VALUES ('isbn', '9780140449136', 'found', '{\"title\":\"A Garden Book\",\"publisher\":\"Press\"}', 'crossref', '2026-01-01 00:00:00')" );
 $id = $world->accept( 'Old Poems, revised' );
 
 Free_Library_Origins::$fails = true;

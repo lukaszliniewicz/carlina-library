@@ -480,17 +480,14 @@ final class Free_Library_Source_Draft_Service {
 			if ( null === $answers ) {
 				return 'read_failed';
 			}
-			foreach ( $answers as $answer ) {
-				// The one that gave a value of the draft; another may be of a book in a series list.
-				if ( self::gave( (array) json_decode( (string) $answer['record'], true ), $fields, $looked ) ) {
-					$facts['lookups'] = array(
-						array(
-							'provider' => (string) $answer['provider'],
-							'at'       => str_replace( ' ', 'T', (string) $answer['looked_up_at'] ) . 'Z',
-						),
-					);
-					break;
-				}
+			$answer = self::answer_used( $answers, $payload, $fields, $looked );
+			if ( $answer ) {
+				$facts['lookups'] = array(
+					array(
+						'provider' => (string) $answer['provider'],
+						'at'       => str_replace( ' ', 'T', (string) $answer['looked_up_at'] ) . 'Z',
+					),
+				);
 			}
 		}
 		$list    = isset( $payload['record'] );
@@ -508,7 +505,36 @@ final class Free_Library_Source_Draft_Service {
 	}
 
 	/**
-	 * Whether a lookup's record holds one of the values that a lookup filled in.
+	 * The answer that gave a draft its details, or null when that cannot be told.
+	 *
+	 * Another may be of a different book, from a series list, and have the same
+	 * publisher. So the values must be there and the answer must count for this
+	 * work, as when it was used. An answer that replaced what it was compared with
+	 * is known by the values alone, if no other has them.
+	 *
+	 * @param list<array<string,mixed>> $answers Answers for the identifiers, in the order they are asked for.
+	 * @param array<string,mixed>       $payload Payload of the work.
+	 * @param array<string,mixed>       $fields  Fields of the draft.
+	 * @param list<string>              $looked  Fields that came from a lookup.
+	 * @return array<string,mixed>|null
+	 */
+	private static function answer_used( array $answers, array $payload, array $fields, array $looked ): ?array {
+		$with_values = array();
+		foreach ( $answers as $answer ) {
+			$record = (array) json_decode( (string) $answer['record'], true );
+			if ( ! self::gave( $record, $fields, $looked ) ) {
+				continue;
+			}
+			if ( null !== Free_Library_Source_Lookup_Rules::agreement( $payload, $record ) ) {
+				return $answer;
+			}
+			$with_values[] = $answer;
+		}
+		return 1 === count( $with_values ) ? $with_values[0] : null;
+	}
+
+	/**
+	 * Whether a lookup's record holds the values that a lookup filled in. They all come from one.
 	 *
 	 * @param array<array-key,mixed> $record Record of an answer.
 	 * @param array<string,mixed>    $fields Fields of the draft.
@@ -525,11 +551,11 @@ final class Free_Library_Source_Draft_Service {
 			} else {
 				$same = $theirs === $fields[ $field ];
 			}
-			if ( $same ) {
-				return true;
+			if ( ! $same ) {
+				return false;
 			}
 		}
-		return false;
+		return true;
 	}
 
 	/**

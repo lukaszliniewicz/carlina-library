@@ -2,6 +2,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import DualVideoUploader from '../DualVideoUploader';
+import { readOrigin } from '../origins';
 import type { FreeLibrarySettings } from '../../../types';
 
 const mockSettings: FreeLibrarySettings = {
@@ -108,6 +109,31 @@ test('an install without Drive archives the original locally', async () => {
         file,
         expect.objectContaining({ storageProvider: 'local' }),
     );
+});
+
+test('says where the stored original came from', () => {
+    const origin = readOrigin({
+        route: 'upload',
+        name: 'talk (final).mp4',
+        by: { id: 3, name: 'Ada' },
+        at: '2026-12-25T12:00:00Z',
+    });
+    act(() =>
+        root.render(
+            <DualVideoUploader
+                title="Video title"
+                currentFileId={7}
+                currentFileOrigin={origin}
+                subtitles={[]}
+                onSubtitlesChange={jest.fn()}
+                onIdsChange={jest.fn()}
+            />,
+        ),
+    );
+    expect(host.querySelector('details')?.textContent).toContain(
+        'Uploaded by Ada on December 25, 2026.',
+    );
+    expect(host.querySelector('details')?.textContent).toContain('talk (final).mp4');
 });
 
 test('an install with Drive keeps the configured provider', async () => {

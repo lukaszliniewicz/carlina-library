@@ -12,7 +12,7 @@ function arrival({ route, place, name, by, at, foundLater }: Origin): string {
         return sprintf(
             /* translators: %s: date. */
             __(
-                'This file was here before the Library began to keep where files come from. What follows was found on %s.',
+                'Nothing was noted when this file arrived. What follows was found on %s.',
                 'free-library',
             ),
             day,

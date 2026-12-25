@@ -462,7 +462,7 @@ class Free_Library_Database {
             PRIMARY KEY (id),
             KEY item_id (item_id),
             KEY version_id (version_id)
-        ) $charset_collate;";
+        ) ENGINE=InnoDB $charset_collate;";
 		dbDelta( $sql_origins );
 
 		$table_languages = $this->get_table_name( 'content_languages' );

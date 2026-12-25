@@ -1305,7 +1305,7 @@ $assert_principal_refused(
 	}
 );
 $start = drv_sub_response( $controller->get_gdrive_upload_url( new FL_Drive_Sub_Request( array_merge( $lms_params, [
-    'file_name' => 'talk.srt', 'file_type' => 'application/x-subrip', 'file_size' => strlen( $srt ), 'expected_sha256' => $srt_sha,
+    'file_name' => 'talk one.srt', 'file_type' => 'application/x-subrip', 'file_size' => strlen( $srt ), 'expected_sha256' => $srt_sha,
     'expected_revision' => 40,
 ] ) ) ), 'Subtitle Drive start must stage a version.' );
 $staged_id = (int) $start['staged_file_id'];
@@ -1321,7 +1321,7 @@ drv_sub_assert( 'folder-arch-1' === $start_folder, 'The resumable subtitle objec
 // The host persists the pending track and advances the course between start
 // (R40) and completion (R41): the stored revision is stale by design and the
 // fresh preflight authorizes the current revision.
-Free_Library_Google_Drive_API::$files['drive-resumable-1'] = [ 'name' => 'talk.srt', 'mime' => 'application/x-subrip', 'size' => strlen( $srt ), 'trashed' => false, 'bytes' => $srt ];
+Free_Library_Google_Drive_API::$files['drive-resumable-1'] = [ 'name' => 'talk-one.srt', 'mime' => 'application/x-subrip', 'size' => strlen( $srt ), 'trashed' => false, 'bytes' => $srt ];
 $complete_params = array_merge( $lms_params, [ 'gdrive_id' => 'drive-resumable-1', 'staged_file_id' => $staged_id, 'visibility' => 'private', 'auto_select_cover' => false, 'expected_revision' => 41 ] );
 $uploads_before = count( Free_Library_Google_Drive_API::$uploads );
 $assert_principal_refused(
@@ -1333,7 +1333,7 @@ $assert_principal_refused(
 Free_Library_Origins::$files = array();
 $done = drv_sub_response( $controller->process_gdrive_file( new FL_Drive_Sub_Request( $complete_params ) ), 'Subtitle Drive completion must succeed.' );
 drv_sub_assert(
-	array( array( $done['file_id'], array( 'route' => 'upload', 'name' => $db->versions[ $done['file_id'] ]['source_metadata'] ? json_decode( $db->versions[ $done['file_id'] ]['source_metadata'], true )['original_filename'] : '', 'size_bytes' => strlen( $srt ), 'content_hash' => 'sha256:' . hash( 'sha256', $srt ) ), false ) ) === Free_Library_Origins::$files,
+	array( array( $done['file_id'], array( 'route' => 'upload', 'name' => 'talk one.srt', 'size_bytes' => strlen( $srt ), 'content_hash' => 'sha256:' . hash( 'sha256', $srt ) ), false ) ) === Free_Library_Origins::$files,
 	'A subtitle completed from Drive is recorded with the hash of the bytes that came.'
 );
 drv_sub_assert( $staged_id === (int) $done['file_id'] && $staged_id === (int) $done['staged_file_id'], 'Completion must keep the same library_version_id.' );

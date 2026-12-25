@@ -16,6 +16,7 @@ mkdir( $work . '/uploads/free-library', 0700, true );
 define( 'ABSPATH', $work . '/site/' );
 define( 'ARRAY_A', 'ARRAY_A' );
 define( 'HOUR_IN_SECONDS', 3600 );
+define( 'MINUTE_IN_SECONDS', 60 );
 
 $GLOBALS['work']       = $work;
 $GLOBALS['options']    = array();
@@ -168,6 +169,15 @@ same( array( 'scan 12 (final).pdf' ), array_column( rows(), 'name' ), 'without c
 same( true, Free_Library_Origins::record_file( 10, array( 'route' => 'source', 'name' => 'again.pdf' ), true ), 'another arrival is added when asked for' );
 same( 2, count( rows() ), 'so there are two' );
 
+// An arrival whose file was found a moment before it could be written down is still kept, once.
+version( 15, 'google_drive', 'late' );
+Free_Library_Origins::record_file( 15, array( 'found_later' => true, 'user_id' => 0 ) );
+Free_Library_Origins::record_file( 15, array( 'route' => 'upload', 'name' => 'late.pdf' ) );
+Free_Library_Origins::record_file( 15, array( 'route' => 'upload', 'name' => 'late again.pdf' ) );
+Free_Library_Origins::record_file( 15, array( 'found_later' => true, 'user_id' => 0 ) );
+same( array( '', 'late.pdf' ), array_column( rows( 'version_id = 15' ), 'name' ), 'what was found later does not hide who brought it' );
+$db->pdo->exec( 'DELETE FROM wp_free_library_origins WHERE version_id = 15' );
+
 // An agent's uploads are marked, and the mark ends with the call.
 try {
 	Free_Library_Origins::by_agent(
@@ -282,6 +292,17 @@ Free_Library_Google_Drive_API::$connected = false;
 Free_Library_Google_Drive_API::$asked     = array();
 same( array( 'done' => 0, 'left' => 5 ), ( new Free_Library_Origins() )->look_back(), 'nothing is done while Drive is not connected' );
 same( array(), Free_Library_Google_Drive_API::$asked, 'and it is not asked' );
+
+// While Drive refuses, the next run is not a minute away.
+reset_all();
+for ( $id = 1; $id <= 5; $id++ ) {
+	version( $id, 'google_drive', "refused{$id}" );
+	Free_Library_Google_Drive_API::$files[ "refused{$id}" ] = 'refused';
+}
+version( 6, 'local_file', 'free-library/plain.pdf' );
+Free_Library_Origins::run();
+same( true, $GLOBALS['cron'][ Free_Library_Origins::HOOK ] >= time() + 3500, 'Drive is left alone for an hour' );
+$GLOBALS['cron'] = array();
 
 // A run comes back while it gets somewhere, sweeps, and forgets what is gone.
 reset_all();

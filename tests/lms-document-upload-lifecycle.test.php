@@ -275,7 +275,7 @@ try {
 // A valid declaration is frozen apart from the separately scoped LMS claim.
 Free_Library_Google_Drive_API::$next_resumable_id = 'drive-document-raw-1';
 $start = lms_document_response( $controller->get_gdrive_upload_url( new FL_Drive_Sub_Request( array_merge( $doc_context, [
-	'file_name' => 'course.pdf',
+	'file_name' => 'course notes.pdf',
 	'file_type' => 'application/pdf',
 	'file_size' => strlen( $document_bytes ),
 	'expected_sha256' => $document_sha256,
@@ -294,7 +294,7 @@ lms_document_assert( strlen( $document_bytes ) === $declaration['declared_size']
 lms_document_assert( isset( $staged_metadata['lms_upload_claim'] ) && ! isset( $staged_metadata['upload_url'] ) && ! isset( $staged_metadata['upload_uri'] ) && false === strpos( $staged['source_metadata'], 'https://drive.test/upload/' ), 'The private declaration remains separate from the LMS claim and stores no upload URI/token.' );
 
 Free_Library_Google_Drive_API::$files['drive-document-raw-1'] = [
-	'name' => 'course.pdf',
+	'name' => 'course-notes.pdf',
 	'mime' => 'application/pdf',
 	'size' => strlen( $document_bytes ),
 	'trashed' => false,
@@ -306,7 +306,7 @@ $completion = array_merge( $doc_context, [
 	'staged_file_id' => $staged_id,
 	'visibility' => 'private',
 	'expected_revision' => 10,
-	'file_name' => 'course.pdf',
+	'file_name' => 'course notes.pdf',
 	'file_type' => 'application/pdf',
 	'file_size' => strlen( $document_bytes ),
 	'expected_sha256' => $document_sha256,
@@ -318,7 +318,7 @@ $resource_ensures_before = Free_Library_Google_Drive_API::$resource_ensure_calls
 Free_Library_Origins::$files = array();
 $done = lms_document_response( $controller->process_gdrive_file( new FL_Drive_Sub_Request( $completion ) ), 'The verified LMS PDF must complete.' );
 $document_origin = Free_Library_Origins::$files[0] ?? array( 0, array() );
-lms_document_assert( $staged_id === $document_origin[0] && 'upload' === $document_origin[1]['route'] && $declaration['original_filename'] === $document_origin[1]['name'] && 'sha256:' . $document_sha256 === $document_origin[1]['content_hash'], 'A course document is recorded with its name and the hash of the bytes that came.' );
+lms_document_assert( $staged_id === $document_origin[0] && 'upload' === $document_origin[1]['route'] && 'course notes.pdf' === $document_origin[1]['name'] && 'sha256:' . $document_sha256 === $document_origin[1]['content_hash'], 'A course document is recorded with the name it came with, not the one it is stored under, and the hash of the bytes that came.' );
 lms_document_assert( ! isset( $done['arrival'] ), 'What Drive said of the file must not reach the response.' );
 lms_document_assert( $staged_id === (int) $done['file_id'] && $staged_id === (int) $done['library_version_id'], 'Completion must preserve the original staged version identity.' );
 lms_document_assert( 'ready' === $done['library_version']['readiness_status'] && 'drive-arch-1' === $done['library_version']['provider_ref'], 'Completion must return the canonical provider payload for the original staged version.' );

@@ -76,7 +76,7 @@ describe('where a file came from', () => {
         };
         act(() => root.render(<FileOriginNote origin={readOrigin(found)} />));
         expect(sentence()).toBe(
-            'This file was here before the Library began to keep where files come from. What follows was found on December 25, 2026.',
+            'Nothing was noted when this file arrived. What follows was found on December 25, 2026.',
         );
         expect(facts()).toMatchObject({
             'Name at the upload to Google Drive': 'scan 12 (final).pdf',
@@ -88,6 +88,46 @@ describe('where a file came from', () => {
         const source = { ...uploaded, route: 'source', place: 'Books', by: { id: 3, name: '' } };
         act(() => root.render(<FileOriginNote origin={readOrigin(source)} />));
         expect(sentence()).toBe('Taken from the source “Books” on December 25, 2026.');
+    });
+
+    test.each([
+        ['another address', 'input[id*="-source-value-"]', 'https://library.test/other.pdf'],
+        ['another kind of place', 'select[id*="-source-type-"]', 'media_library_id'],
+    ])('goes with %s', (_, field, value) => {
+        let rows: FileFormat[] = readEditorVersions([
+            nativeEditorVersion({
+                id: 7,
+                source_type: 'url',
+                source_value: 'https://library.test/one.pdf',
+                origin: uploaded,
+            }),
+        ]);
+        const render = () =>
+            root.render(
+                <FileFormats
+                    formats={rows}
+                    onChange={(next) => {
+                        rows = next;
+                        render();
+                    }}
+                />,
+            );
+        act(render);
+        expect(facts()).toHaveProperty('Name it came with');
+        const control = mount.querySelector<HTMLInputElement | HTMLSelectElement>(field);
+        if (!control) throw new Error('Missing control.');
+        act(() => {
+            Object.getOwnPropertyDescriptor(Object.getPrototypeOf(control), 'value')?.set?.call(
+                control,
+                value,
+            );
+            control.dispatchEvent(
+                new Event(control instanceof HTMLSelectElement ? 'change' : 'input', {
+                    bubbles: true,
+                }),
+            );
+        });
+        expect(facts()).toEqual({});
     });
 
     test('goes when another file takes the place of the old one, and is never saved', () => {

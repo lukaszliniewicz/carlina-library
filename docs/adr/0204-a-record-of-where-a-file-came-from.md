@@ -22,7 +22,7 @@ fixed point to refer to.
    tells it without a download; `xxh128:` for a file that stays in its source, as the analysis has it (ADR-0177). An encrypted file found later has none.
 4. **What was there before is marked as found later.** The Library asks once, in the background, what Google Drive says about each older file, and reads the hash of
    those on the server. Such a row carries the date it was found and says so; the name in it is the one the provider remembers. It never claims to know who brought the file.
-5. **A failure to write a record does not stop an upload.** The daily run then finds the file as one without a record. A draft from a source writes its records in its own
+5. **A failure to write a record does not stop an upload.** The daily run then finds the file as one without a record, if it is on Google Drive or on this server; it does not look into a bucket. A draft from a source writes its records in its own
    transaction and is tried again as a whole.
 6. **Details have an origin too.** An item made from a source or from a list keeps one row without a version: which details came from where, the name of the source or
    list, and which catalogue was asked when. Details that somebody corrected before accepting the draft are marked as entered by hand.

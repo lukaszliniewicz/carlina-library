@@ -2750,12 +2750,14 @@ class Free_Library_Media_Service {
 			}
 		}
 
-		// Drive does not always give a SHA-256; the download is the file as it came.
-		if ( ! isset( $arrival['content_hash'] ) ) {
-			$arrived_sha256 = $original_sha256 ?? hash_file( 'sha256', $temp_file_path );
-			if ( is_string( $arrived_sha256 ) ) {
-				$arrival['content_hash'] = 'sha256:' . $arrived_sha256;
-			}
+		// The download is the file as it came. Drive's facts may be of an earlier state of it.
+		$arrived_sha256 = $original_sha256 ?? hash_file( 'sha256', $temp_file_path );
+		$arrived_size   = filesize( $temp_file_path );
+		if ( is_string( $arrived_sha256 ) ) {
+			$arrival['content_hash'] = 'sha256:' . $arrived_sha256;
+		}
+		if ( is_int( $arrived_size ) ) {
+			$arrival['size'] = $arrived_size;
 		}
 
 		// This is a bounded static feature report, not a renderer probe. It

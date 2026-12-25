@@ -192,6 +192,7 @@ class Free_Library_LMS_Document_Upload_Service {
 			'original_drive_id'          => (string) $result['file_id'],
 			'resource_archive_folder_id' => (string) $resource_folder,
 			'original_filename'          => $file_name,
+			'arrival_name'               => $raw_name,
 			'declared_mime'              => $file_type,
 			'declared_size'              => $file_size,
 		);
@@ -648,7 +649,7 @@ class Free_Library_LMS_Document_Upload_Service {
 			(int) $staged_id,
 			array(
 				'route'        => 'upload',
-				'name'         => (string) $document_upload['original_filename'],
+				'name'         => (string) ( $document_upload['arrival_name'] ?? $document_upload['original_filename'] ),
 				'size_bytes'   => (int) $document_upload['declared_size'],
 				'content_hash' => 'sha256:' . $result['original_sha256'],
 			)
