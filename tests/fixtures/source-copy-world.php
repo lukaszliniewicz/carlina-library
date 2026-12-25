@@ -125,6 +125,11 @@ final class Copy_WPDB {
 	public bool $fail_rollback = false;
 	/** Whether the commit happens and the answer is lost. */
 	public bool $lose_commit  = false;
+	/** Whether the connection is lost before the commit, which is then repeated on a new one. */
+	public bool $reconnect    = false;
+	/** Part of the statement before which the connection is lost; it is then repeated on a new one, as WordPress does. */
+	public string $lose_at    = '';
+	public object $dbh;
 	public ?SQLite3 $lite     = null;
 	public ?mysqli $server    = null;
 	/** @var array<string,string> */
@@ -132,7 +137,8 @@ final class Copy_WPDB {
 	private bool $open      = false;
 
 	public function __construct() {
-		$host = getenv( 'FL_COPY_DB_HOST' );
+		$this->dbh = (object) array( 'thread_id' => 1 );
+		$host      = getenv( 'FL_COPY_DB_HOST' );
 		if ( false === $host ) {
 			$this->lite = new SQLite3( ':memory:' );
 			$this->lite->enableExceptions( true );
@@ -184,12 +190,25 @@ final class Copy_WPDB {
 			$this->last_error = 'injected';
 			return false;
 		}
+		if ( '' !== $this->lose_at && str_contains( $sql, $this->lose_at ) ) {
+			$this->lose_at = '';
+			$this->run( 'ROLLBACK' );
+			$this->open = false;
+			$this->dbh  = (object) array( 'thread_id' => $this->dbh->thread_id + 1 );
+		}
 		if ( $this->fail_rollback && str_starts_with( $sql, 'ROLLBACK' ) ) {
 			$this->fail_rollback = false;
 			$this->last_error    = 'rollback failed';
 			return false;
 		}
 		if ( str_starts_with( $sql, 'COMMIT' ) ) {
+			if ( $this->reconnect ) {
+				$this->reconnect = false;
+				$this->run( 'ROLLBACK' );
+				$this->open = false;
+				$this->dbh  = (object) array( 'thread_id' => $this->dbh->thread_id + 1 );
+				return 0;
+			}
 			if ( $this->fail_commit ) {
 				$this->fail_commit = false;
 				$this->last_error  = 'commit failed';
@@ -231,6 +250,7 @@ final class Copy_WPDB {
 	}
 
 	private function run( string $sql ): int|bool {
+		$sql = str_replace( 'CONNECTION_ID()', (string) $this->dbh->thread_id, $sql );
 		if ( $this->lite ) {
 			$this->lite->exec( str_replace( ' FOR UPDATE', '', $sql ) );
 			$this->insert_id = $this->lite->lastInsertRowID();

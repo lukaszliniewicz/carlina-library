@@ -61,4 +61,21 @@ final class Free_Library_Transaction_State {
 			return null;
 		}
 	}
+
+	/**
+	 * The number of the connection, read from the client without a query.
+	 *
+	 * WordPress connects again without a word when the connection is lost, and
+	 * repeats the statement there. A commit that is repeated commits nothing,
+	 * so whoever commits compares this with what it was at the start.
+	 *
+	 * @phpstan-impure
+	 *
+	 * @param object $db WordPress-compatible database port.
+	 * @return int|null Null when the port does not say.
+	 */
+	public static function connection( $db ): ?int {
+		$link = $db->dbh ?? null;
+		return is_object( $link ) && isset( $link->thread_id ) ? (int) $link->thread_id : null;
+	}
 }
