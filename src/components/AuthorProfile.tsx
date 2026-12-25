@@ -85,6 +85,8 @@ const AuthorProfile = () => {
         resourceRefresh.current?.abort();
         resourceRefresh.current = null;
         applySavedAuthor(updatedAuthor);
+        // An entry without a printed name shows the person's own, which may have changed.
+        contributions.retry();
         // A changed canonical slug starts a new route-owned read.
         if (updatedAuthor.slug !== slug) {
             navigate(`/author/${updatedAuthor.slug}`, { replace: true });

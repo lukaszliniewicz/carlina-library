@@ -480,8 +480,9 @@ final class Free_Library_Anonymous_Index_Query_Spec {
 		$conditions = array(
 			'MAX(credit.is_item_credit) = 1',
 			'SUM(credit.entry_count) >= 2',
+			// An emptied biography may keep its tags: only text outside them counts.
 			"MAX(CASE WHEN (a.author_type = 'custom' OR (a.author_type = 'network' AND a.override_bio = 1))
-                AND TRIM(COALESCE(a.bio, '')) <> '' THEN 1 ELSE 0 END) = 1",
+                AND COALESCE(a.bio, '') REGEXP '(^|>)[^<]*[^<[:space:]]' THEN 1 ELSE 0 END) = 1",
 		);
 		$ids        = array_filter( array_map( 'absint', $with_biography ) );
 		if ( $ids ) {

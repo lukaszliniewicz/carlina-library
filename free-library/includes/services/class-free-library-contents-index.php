@@ -196,7 +196,8 @@ final class Free_Library_Contents_Index {
 		if ( false !== Free_Library_Transaction_State::is_active( $wpdb ) || false === $wpdb->query( 'START TRANSACTION' ) ) {
 			return $this->unavailable();
 		}
-		$committed = false;
+		$connection = Free_Library_Transaction_State::connection( $wpdb );
+		$committed  = false;
 		try {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The plugin's own table.
 			$row = $wpdb->get_row( $wpdb->prepare( 'SELECT published_json, published_content_hash FROM %i WHERE version_id = %d FOR UPDATE', $this->table( 'version_tocs' ), $version_id ) );
@@ -212,14 +213,20 @@ final class Free_Library_Contents_Index {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The plugin's own table.
 			if ( false === $wpdb->delete( $this->table( 'version_toc_entries' ), array( 'version_id' => $version_id ), array( '%d' ) )
 				|| ! $this->insert( $version_id, $hash, $this->flatten( $entries ?? array() ) )
-				|| false === $wpdb->query( 'COMMIT' ) ) {
+				|| Free_Library_Transaction_State::connection( $wpdb ) !== $connection
+				|| false === $wpdb->query( 'COMMIT AND NO CHAIN NO RELEASE' ) ) {
 				return $this->unavailable();
 			}
 			$committed = true;
 			return null === $entries ? $hash : null;
 		} finally {
 			if ( ! $committed ) {
-				$wpdb->query( 'ROLLBACK' );
+				$wpdb->query( 'ROLLBACK AND NO CHAIN NO RELEASE' );
+				if ( Free_Library_Transaction_State::connection( $wpdb ) !== $connection ) {
+					// Rows that WordPress repeated on a new connection stay, and would pass for the whole list.
+					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The plugin's own table.
+					$wpdb->delete( $this->table( 'version_toc_entries' ), array( 'version_id' => $version_id ), array( '%d' ) );
+				}
 			}
 		}
 	}

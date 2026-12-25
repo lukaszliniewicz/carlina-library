@@ -605,6 +605,22 @@ describe('a person whom only tables of contents name', () => {
         expect(text()).toContain('Papers and chapters could not be loaded.');
     });
 
+    it('reads them again after an edit, since an entry may show the name of the person', async () => {
+        const credited = (name: string) => [
+            entryFixture(1, {
+                contributors: [{ name: '', role: 'author', author_id: 7, author_name: name }],
+            }),
+        ];
+        mockContents = credited('alpha author');
+        await renderLoaded();
+        const complete = await edit();
+        mockContents = credited('updated author');
+        fetchMock.mockResolvedValue([]);
+        await act(async () => complete(updated()));
+        expect(text()).toContain('Paper 1');
+        expect(text()).not.toContain('Printed as');
+    });
+
     it('says that nothing is there once both answers are empty', async () => {
         mockTotal = 0;
         await renderLoaded({ ...profile(), items: [] });

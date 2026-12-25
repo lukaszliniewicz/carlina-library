@@ -121,8 +121,17 @@ final class Test_WPDB {
 		$statement = $this->pdo->query( str_replace( ' FOR UPDATE', '', $sql ) );
 		return $statement->fetchAll( PDO::FETCH_ASSOC );
 	}
+	/** The connection as WordPress holds it, and before which insert into the index it is lost. */
+	public object $dbh;
+	public int $lost_before = 0;
 	public function query( $sql ) {
 		$this->last_error = '';
+		if ( str_starts_with( $sql, 'INSERT INTO `wp_free_library_version_toc_entries`' ) && $this->lost_before > 0 && 0 === --$this->lost_before ) {
+			// WordPress connects again and repeats the statement there, outside any transaction.
+			$this->pdo->exec( 'ROLLBACK' );
+			$this->in_transaction = false;
+			$this->dbh            = (object) array( 'thread_id' => $this->dbh->thread_id + 1 );
+		}
 		if ( '' !== $this->fault && str_contains( $sql, $this->fault ) ) {
 			$this->last_error = 'the server has gone away';
 			return false;
@@ -133,7 +142,9 @@ final class Test_WPDB {
 			return 0;
 		}
 		if ( preg_match( '/^(COMMIT|ROLLBACK)/', $sql, $m ) ) {
-			$this->pdo->exec( $m[1] );
+			if ( $this->in_transaction ) {
+				$this->pdo->exec( $m[1] );
+			}
 			$this->in_transaction = false;
 			return 0;
 		}
@@ -264,6 +275,7 @@ require_once $root . 'rest-api/class-free-library-rest-tocs-controller.php';
 
 $GLOBALS['wpdb'] = new Test_WPDB();
 $db              = $GLOBALS['wpdb'];
+$db->dbh         = (object) array( 'thread_id' => 1 );
 foreach (
 	array(
 		"items (id INTEGER PRIMARY KEY, parent_id INT DEFAULT 0, title TEXT, slug TEXT, description TEXT DEFAULT '', item_author TEXT DEFAULT '', author_id INT DEFAULT 99, status TEXT DEFAULT 'publish', visibility TEXT DEFAULT 'public', sharing_token TEXT DEFAULT '', access_level TEXT DEFAULT 'public', lms_mode INT DEFAULT 0, extra_data TEXT DEFAULT '', is_recommendation INT DEFAULT 0, is_unlisted INT DEFAULT 0, language_code TEXT DEFAULT 'en', date_display TEXT DEFAULT '', date_start TEXT, tags TEXT DEFAULT '')",
@@ -590,6 +602,16 @@ republish( 121, array( entry( 'On harmony again' ) ) );
 $db->meanwhile = static fn() => republish( 121, array( array_merge( entry( 'On discord' ), array( 'id' => value( 'SELECT toc_entry_id FROM wp_free_library_version_toc_entries WHERE version_id = 121' ) ) ) ) );
 same( array(), labels( array( 'search' => '"harmony again"' ) ), 'an entry which no longer says what was found is left out' );
 check( null === $db->meanwhile, 'the list was read after the other publication' );
+republish( 121, array( entry( 'On harmony again' ) ) );
+
+// A connection lost between two inserts leaves the later rows behind, which must not pass for the whole list.
+republish( 121, array_map( static fn( int $n ): array => entry( "Letter {$n}" ), range( 1, 101 ) ) );
+$db->lost_before = 2;
+( new Free_Library_Contents_Index() )->refresh();
+check( 0 === $db->lost_before, 'the connection was lost in the middle' );
+same( '0', (string) value( 'SELECT COUNT(*) FROM wp_free_library_version_toc_entries WHERE version_id = 121' ), 'no part of the list stays' );
+( new Free_Library_Contents_Index() )->refresh();
+same( '101', (string) value( 'SELECT COUNT(*) FROM wp_free_library_version_toc_entries WHERE version_id = 121' ), 'and the next run writes all of it' );
 republish( 121, array( entry( 'On harmony again' ) ) );
 
 // Publication indexes the list itself.

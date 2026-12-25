@@ -176,6 +176,8 @@ $person( 12, 'public-profile', array( 'author_type' => 'network', 'network_user_
 $entry( 12, 1 );
 $person( 13, 'hidden-profile', array( 'author_type' => 'network', 'network_user_id' => 101, 'bio' => 'A stored copy the page does not show.' ) );
 $entry( 13, 1 );
+$person( 20, 'emptied-biography', array( 'bio' => '<p><br></p>' ) );
+$entry( 20, 1 );
 $person( 14, 'draft-list-only', array( 'bio' => 'A biography' ) );
 $entry( 14, 1, 'toc_a', 'draft' );
 $person( 15, 'unshown-list-only', array( 'bio' => 'A biography' ) );
@@ -206,7 +208,7 @@ $GLOBALS['people_options']['free_library_contents_index_ready'] = 1;
 $listed = $run( $spec->author_query( 500 ) );
 $counts = array_column( $listed, 'public_item_count', 'slug' );
 ksort( $counts );
-$expected = array( 'credited-and-listed' => 1, 'hidden-profile' => 0, 'one-entry' => 0, 'own-biography' => 0, 'public-profile' => 0, 'two-entries' => 0 );
+$expected = array( 'credited-and-listed' => 1, 'emptied-biography' => 0, 'hidden-profile' => 0, 'one-entry' => 0, 'own-biography' => 0, 'public-profile' => 0, 'two-entries' => 0 );
 $check(
 	$expected === array_map( 'intval', $counts ),
 	'the list holds those a reader can find, once each, and counts credited items only: ' . json_encode( $counts )
