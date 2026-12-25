@@ -418,9 +418,10 @@ Everything said above about scans, reviews and later changes holds here too.
 
 New files can also be stored in a bucket, in place of the server or Google Drive.
 On the Files tab choose "Change" beside the line that says where new files are
-stored, connect a bucket, then select it and press "Save". It needs the same key in `wp-config.php` and
-an access key that may list, read, write and delete. The bucket has to be private:
-the Library tries that, and readers get every file through the site.
+stored, connect a bucket, then select it and press "Save". It needs the same key
+in `wp-config.php` and an access key that may list, read, write and delete. The
+bucket has to be private: the Library tries that, and readers get every file
+through the site.
 
 The files that items offer to read can be moved to the bucket and back, on the
 same tab or on the command line. Covers, subtitles, course documents and files of
