@@ -1985,6 +1985,32 @@
       },
       {
         "type": "action",
+        "hook": "free_library_contents_index",
+        "target": null,
+        "callback": "Free_Library_Contents_Index::run",
+        "priority": 10,
+        "accepted_args": 0,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/services/class-free-library-contents-index.php",
+          "anchor": "Free_Library_Contents_Index::register_hooks"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "free_library_daily_gc",
+        "target": null,
+        "callback": "Free_Library_Contents_Index::run",
+        "priority": 10,
+        "accepted_args": 0,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/services/class-free-library-contents-index.php",
+          "anchor": "Free_Library_Contents_Index::register_hooks"
+        }
+      },
+      {
+        "type": "action",
         "hook": "free_library_document_fingerprints",
         "target": null,
         "callback": "Free_Library_Document_Fingerprints::run",
@@ -3843,6 +3869,16 @@
         "anchor": "Free_Library_Database"
       },
       "ownership": "Reading positions sent by reading apps, one row per person and document; private to the person, exported and erased with the account."
+    },
+    {
+      "key": "version_toc_entries",
+      "suffix": "free_library_version_toc_entries",
+      "status": "database_service_created",
+      "source": {
+        "path": "free-library/includes/class-free-library-database.php",
+        "anchor": "Free_Library_Database"
+      },
+      "ownership": "One row for each published contents entry, to search by (ADR-0203). A copy of the published lists that is rebuilt from them; no export."
     },
     {
       "key": "document_fingerprints",
@@ -6302,6 +6338,17 @@
           "source": {
             "path": "free-library/includes/rest-api/class-free-library-rest-settings-controller.php",
             "anchor": "Free_Library_REST_Settings_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/tocs/entries",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "find_entries",
+          "permission_callback": "__return_true",
+          "controller": "Free_Library_REST_TOCs_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-tocs-controller.php",
+            "anchor": "Free_Library_REST_TOCs_Controller::register_routes"
           }
         },
         {
@@ -11857,6 +11904,16 @@
       }
     },
     {
+      "name": "free_library_contents_index",
+      "schedule": "single event after an upgrade, and again while lists of contents are left to index; the daily cleanup indexes a batch too",
+      "handler": "Free_Library_Contents_Index::run",
+      "runtime_hook_expression": "free_library_contents_index",
+      "source": {
+        "path": "free-library/includes/services/class-free-library-contents-index.php",
+        "anchor": "Free_Library_Contents_Index::register_hooks"
+      }
+    },
+    {
       "name": "free_library_document_fingerprints",
       "schedule": "single event while reading apps are on and a document is missing, stale or waiting a day for another try",
       "handler": "Free_Library_Document_Fingerprints::run",
@@ -14033,8 +14090,8 @@
           "path": "free-library/includes/class-free-library-database.php",
           "anchor": "Free_Library_Database::create_tables"
         },
-        "literal_create_table_count": 32,
-        "table_mapping_count": 33,
+        "literal_create_table_count": 33,
+        "table_mapping_count": 34,
         "table_mapping_keys": [
           "items",
           "terms",
@@ -14047,6 +14104,7 @@
           "item_versions",
           "version_tocs",
           "version_toc_authors",
+          "version_toc_entries",
           "item_localizations",
           "item_localization_versions",
           "item_localization_suggestions",
@@ -14085,6 +14143,7 @@
           "item_versions",
           "version_tocs",
           "version_toc_authors",
+          "version_toc_entries",
           "content_languages",
           "item_localizations",
           "item_localization_versions",

@@ -284,6 +284,8 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-rec
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-reading-workspace-migration.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-item-pdf-cover-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-version-toc-service.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-contents-index.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-contents-search.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-pdf-outline-extractor.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-file-format.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-file-reader.php';
@@ -418,6 +420,7 @@ class Free_Library {
 		Free_Library_OPDS::register_hooks();
 		Free_Library_Reading_Sync::register_hooks();
 		Free_Library_Document_Fingerprints::register_hooks();
+		Free_Library_Contents_Index::register_hooks();
 		Free_Library_Stored_Files_Look::register_hooks();
 		Free_Library_Stored_Files_Deletion::register_hooks();
 		Free_Library_Stored_Files_Moving::register_hooks();
@@ -641,6 +644,7 @@ class Free_Library {
 		wp_clear_scheduled_hook( 'free_library_process_share_notifications' );
 		wp_clear_scheduled_hook( 'free_library_run_durable_jobs' );
 		wp_clear_scheduled_hook( Free_Library_Document_Fingerprints::HOOK );
+		wp_clear_scheduled_hook( Free_Library_Contents_Index::HOOK );
 		wp_clear_scheduled_hook( Free_Library_Stored_Files_Look::HOOK );
 		wp_clear_scheduled_hook( Free_Library_Stored_Files_Deletion::HOOK );
 		wp_clear_scheduled_hook( Free_Library_Stored_Files_Moving::HOOK );
@@ -1633,6 +1637,10 @@ class Free_Library {
 				error_log( 'Free Library upgrade: the tables of the file list are missing; retrying after a short backoff.' );
 				return;
 			}
+			// Lists published before this version have no index rows yet, and one
+			// that could not be read before may be readable now.
+			delete_option( Free_Library_Contents_Index::UNREADABLE );
+			Free_Library_Contents_Index::schedule();
 			// Update the stored version to the current version.
 			update_option( 'free_library_version', FREE_LIBRARY_VERSION );
 			delete_option( 'free_library_upgrade_retry_after' );

@@ -323,6 +323,7 @@ php_tests=(
   tests/rest-version-tocs-controller.test.php
   tests/version-toc-service.test.php
   tests/version-toc-extractor.test.php
+  tests/contents-entries.test.php
   tests/migration-lifecycle-failure-regression.php
   tests/media-storage-regression.php
   tests/media-storage-reconciliation.test.php

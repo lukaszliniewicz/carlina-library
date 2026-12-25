@@ -79,6 +79,7 @@ class Free_Library_Database {
 			'item_versions'             => $wpdb->prefix . 'free_library_item_versions',
 			'version_tocs'              => $wpdb->prefix . 'free_library_version_tocs',
 			'version_toc_authors'       => $wpdb->prefix . 'free_library_version_toc_authors',
+			'version_toc_entries'       => $wpdb->prefix . 'free_library_version_toc_entries',
 			'item_localizations'        => $wpdb->prefix . 'free_library_item_localizations',
 			'item_localization_versions' => $wpdb->prefix . 'free_library_item_localization_versions',
 			'item_localization_suggestions' => $wpdb->prefix . 'free_library_item_localization_suggestions',
@@ -421,6 +422,25 @@ class Free_Library_Database {
             KEY author_state (author_id, entry_state)
         ) $charset_collate;";
 		dbDelta( $sql_version_toc_authors );
+
+		// One row for each published contents entry, to search by (ADR-0203). A
+		// copy that can be made again; page_label holds what an entry may hold.
+		$table_version_toc_entries = $this->get_table_name( 'version_toc_entries' );
+		$sql_version_toc_entries   = "CREATE TABLE $table_version_toc_entries (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            version_id BIGINT(20) UNSIGNED NOT NULL,
+            toc_entry_id VARCHAR(64) NOT NULL,
+            position INT UNSIGNED NOT NULL,
+            label VARCHAR(500) NOT NULL,
+            names TEXT NOT NULL,
+            page INT UNSIGNED DEFAULT NULL,
+            page_label VARCHAR(100) DEFAULT NULL,
+            content_hash CHAR(64) NOT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY version_entry (version_id, toc_entry_id),
+            KEY version_position (version_id, position)
+        ) $charset_collate;";
+		dbDelta( $sql_version_toc_entries );
 
 		$table_languages = $this->get_table_name( 'content_languages' );
 		$sql_languages   = "CREATE TABLE $table_languages (

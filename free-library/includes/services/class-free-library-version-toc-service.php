@@ -618,13 +618,18 @@ final class Free_Library_Version_TOC_Service {
 		if ( (int) ( $version->item_id ?? 0 ) <= 0 || 'ready' !== strtolower( (string) ( $version->readiness_status ?? 'ready' ) ) ) {
 			return $this->error( 'toc_publish_requires_attached_ready_version', 'Only an attached ready version can publish a TOC.', 409 );
 		}
-		return $this->run_transaction(
+		$result = $this->run_transaction(
 			function () use ( $version_id, $expected_revision, $actor ): array|WP_Error {
 				return $this->publish_locked( $version_id, $expected_revision, $actor );
 			},
 			'toc_publish_failed',
 			'The TOC could not be published.'
 		);
+		// The list is published whether or not the index follows: a daily run mends it.
+		if ( ! is_wp_error( $result ) && class_exists( 'Free_Library_Contents_Index' ) ) {
+			( new Free_Library_Contents_Index() )->refresh( 1, (int) $version_id );
+		}
+		return $result;
 	}
 
 	/**

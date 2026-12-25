@@ -826,6 +826,7 @@ registration: `EDITABLE` is `POST, PUT, PATCH`.
 
 | Methods | Path | Who may call it |
 | --- | --- | --- |
+| `GET` | `/tocs/entries` | Anyone |
 | `GET` | `/tocs/versions/{id}` | Anyone |
 | `POST, PUT, PATCH` | `/tocs/versions/{id}/draft` | Users who may edit the item version |
 | `POST` | `/tocs/versions/{id}/publish` | Users who may edit the item version |
@@ -1314,6 +1315,47 @@ bounded to 100 MiB.
 *   **Returns:** a path-free cover state with the resulting item revision.
 *   **Replay:** an exact retry returns `already_attached` only while source and
     cover provenance still match; there is no force or replacement parameter.
+
+### Search of contents entries (`/tocs/entries`)
+
+`GET /tocs/entries` returns entries of published contents lists, each with the
+item it stands in (ADR-0203). Anyone may ask; an entry is found where its item
+is found by the same reader, and works that belong to a course are left out.
+
+`search` (words, `"quoted phrases"` and `-excluded` words, parsed as
+`search_mode=terms` of `/items`) or `author_id` (a person) is required.
+`search_in` is `all` (default), `title`, `author` or `description`; entries have
+no description, so the last gives an empty answer. A word matches the title of
+an entry, a name as printed, or the name or an alias of a linked person. It may
+also match the title of the item, as long as one word matches the entry itself.
+`page`, `per_page` (10, at most 50), `content_category`, `type`, `available_in`,
+`lang` and `is_recommendation` mean what they mean in `/items`; `lang` gives the
+item's title in that language and leaves the titles of entries as published.
+
+```json
+{
+  "entries": [{
+    "id": "toc_0123456789abcdef01234567",
+    "version_id": 12,
+    "label": "Religion and liberty",
+    "page": 63,
+    "page_label": "47",
+    "contributors": [{"name": "J. E. Carpenter", "role": "author", "author_id": 5}],
+    "reader_path": "/reader/12?toc=toc_0123456789abcdef01234567",
+    "item": {"id": 9, "title": "…", "slug": "…", "url": "…", "date_display": "1910", "parent": null}
+  }],
+  "total": 14, "page": 1, "pages": 2, "complete": true
+}
+```
+
+`page` is 0 and `page_label` empty where there is none. `reader_path` is present
+only when the reader may read the file and the entry has a place in it. `parent`
+is the larger work of a part. `total` is also sent as `X-WP-Total`, with
+`X-WP-TotalPages`. `complete` is `false` when more than 2,000 items had a match.
+With words, a title equal to the question comes first, then titles that begin
+with it or hold it, then the newest; with `author_id` alone, the oldest first.
+A question without words or a person is `400 toc_entries_no_question`, a failed
+read `503 toc_entries_unavailable`.
 
 ### Version tables of contents (`/tocs/versions`)
 

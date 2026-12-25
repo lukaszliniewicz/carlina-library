@@ -144,6 +144,8 @@ parameters:
 		- ../../free-library/includes/services/class-free-library-cover-derivatives.php
 		- ../../free-library/includes/services/class-free-library-periodical-cover-collage.php
 		- ../../free-library/includes/services/class-free-library-version-toc-service.php
+		- ../../free-library/includes/services/class-free-library-contents-index.php
+		- ../../free-library/includes/services/class-free-library-contents-search.php
 		- ../../free-library/includes/services/class-free-library-external-media-cleanup.php
 		- ../../free-library/includes/services/class-free-library-reading-workspace-migration.php
 		- ../../free-library/includes/core/class-free-library-migration-storage.php
