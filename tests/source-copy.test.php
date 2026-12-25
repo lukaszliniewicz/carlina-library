@@ -246,6 +246,15 @@ $w->files_kept->after_put = static function () use ( $w ): void {
 };
 copy_check( $copied === $w->copier()->copy( 1, 7, 2000.0 ) && 1 === count( $w->files_kept->kept ), 'a commit whose answer was lost keeps the file the version names' );
 
+$w = new Copy_World();
+$w->source();
+$w->file( 1 );
+$w->files_kept->after_put = static function () use ( $w ): void {
+	$w->db->reconnect = true;
+};
+copy_check( 'copied' !== $w->copier()->copy( 1, 7, 2000.0 )['state'] && 'source_object' === $w->version( 1 )['source_type'] && array() === $w->files_kept->kept, 'a commit that WordPress repeats on a new connection saves nothing and does not count' );
+copy_check( $copied === $w->copier()->copy( 1, 7, 2000.0 ) && 1 === count( $w->files_kept->kept ), 'and the next call finishes' );
+
 // When the way back fails too, nobody knows what the database holds.
 $w = new Copy_World();
 $w->source();
