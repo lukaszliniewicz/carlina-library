@@ -4,9 +4,22 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "pl_PL",
-  "po_sha256": "b7768e755ac3f1a5947dbb31758f4694ece3df1ee140120441e9c51bb3e3bcbb",
+  "po_sha256": "c536e4bb60ea866d969ca68e7b92fb24aa1ab0b17483ccf5a40e6e431c92e969",
   "nplurals": 3,
   "entries": [
+    {
+      "id": "0027f9c07b",
+      "msgctxt": null,
+      "msgid": "Provider name",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/RecommendationKindFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nazwa dostawcy",
+      "msgstr_plural": null
+    },
     {
       "id": "0039264642",
       "msgctxt": null,
@@ -404,6 +417,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "018fbc4d4e",
+      "msgctxt": null,
+      "msgid": "Unlisted Item",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Element poza katalogiem",
+      "msgstr_plural": null
+    },
+    {
       "id": "01a83b95ec",
       "msgctxt": null,
       "msgid": "Free Library reading annotations",
@@ -545,6 +571,19 @@
       ],
       "flags": [],
       "msgstr": "Wymagane jest dokładnie to wstępne przesłanie do Drive.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "028193a5a6",
+      "msgctxt": null,
+      "msgid": "Untitled heading",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nagłówek bez tytułu",
       "msgstr_plural": null
     },
     {
@@ -1258,6 +1297,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0671bb2d24",
+      "msgctxt": null,
+      "msgid": "Draft saved. The published contents have not changed.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Zapisano wersję roboczą. Opublikowany spis treści się nie zmienił.",
+      "msgstr_plural": null
+    },
+    {
       "id": "069af817da",
       "msgctxt": null,
       "msgid": "Add Occurrence",
@@ -1455,6 +1507,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "082a2bb237",
+      "msgctxt": null,
+      "msgid": "This record has no attached copy. Separately catalogued parts may have their own files. Attaching a file later clears this choice.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ContentStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Do tego rekordu nie dołączono żadnej kopii. Osobno skatalogowane części mogą mieć własne pliki. Późniejsze dołączenie pliku usuwa to zaznaczenie.",
+      "msgstr_plural": null
+    },
+    {
       "id": "08323464a5",
       "msgctxt": null,
       "msgid": "Selected by %s",
@@ -1469,6 +1534,19 @@
         "js-format"
       ],
       "msgstr": "Wybór: %s",
+      "msgstr_plural": null
+    },
+    {
+      "id": "084431316f",
+      "msgctxt": null,
+      "msgid": "Put together by readers and editors",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "Zestawione przez czytelników i redaktorów",
       "msgstr_plural": null
     },
     {
@@ -1491,6 +1569,19 @@
         "%d wyniki",
         "%d wyników"
       ]
+    },
+    {
+      "id": "08604be4d8",
+      "msgctxt": null,
+      "msgid": "You have connected as many apps as allowed. Remove one first.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-app-connection-store.php"
+      ],
+      "flags": [],
+      "msgstr": "Połączono już tyle aplikacji, ile można. Najpierw odłącz jedną z nich.",
+      "msgstr_plural": null
     },
     {
       "id": "0871441483",
@@ -1598,6 +1689,19 @@
       ],
       "flags": [],
       "msgstr": "Data wydarzenia",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0901707f6b",
+      "msgctxt": null,
+      "msgid": "What should it be called?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Jak ma się nazywać ta aplikacja?",
       "msgstr_plural": null
     },
     {
@@ -1805,6 +1909,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0a8d5080ab",
+      "msgctxt": null,
+      "msgid": "Private Item",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Element prywatny",
+      "msgstr_plural": null
+    },
+    {
       "id": "0aa3252db8",
       "msgctxt": null,
       "msgid": "Could not create validation buffer.",
@@ -1818,6 +1935,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0ac2616416",
+      "msgctxt": null,
+      "msgid": "The EPUB was uploaded, but its details need manual entry.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "EPUB przesłano, ale jego dane trzeba wpisać ręcznie.",
+      "msgstr_plural": null
+    },
+    {
       "id": "0ac69191f6",
       "msgctxt": null,
       "msgid": "Last read at",
@@ -1828,6 +1958,19 @@
       ],
       "flags": [],
       "msgstr": "Ostatnie czytanie",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0ad944a057",
+      "msgctxt": null,
+      "msgid": "A file that is read from a source cannot be copied to another item.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-media-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Pliku odczytywanego ze źródła nie można skopiować do innego elementu.",
       "msgstr_plural": null
     },
     {
@@ -1854,6 +1997,19 @@
       ],
       "flags": [],
       "msgstr": "Zapisywanie nowej kolejności…",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0ae6c5e4f2",
+      "msgctxt": null,
+      "msgid": "Document fingerprint",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Suma kontrolna dokumentu",
       "msgstr_plural": null
     },
     {
@@ -1924,6 +2080,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0b52652337",
+      "msgctxt": null,
+      "msgid": "Locked to Private because this is a Group Library resource.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Zablokowano jako prywatny, ponieważ to materiał z biblioteki grupy.",
+      "msgstr_plural": null
+    },
+    {
       "id": "0b70a7e927",
       "msgctxt": null,
       "msgid": "Add File",
@@ -1965,6 +2134,19 @@
       ],
       "flags": [],
       "msgstr": "Element został zmieniony przez innego redaktora.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0b8c1b425e",
+      "msgctxt": null,
+      "msgid": "The file is gone. Add another one, then remove this one.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/FileFormats.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Tego pliku już nie ma. Dodaj inny, a potem usuń ten.",
       "msgstr_plural": null
     },
     {
@@ -2045,6 +2227,19 @@
       ],
       "flags": [],
       "msgstr": "Ten autor uległ zmianie. Odśwież profil przed ponowną próbą.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0c12fed27c",
+      "msgctxt": null,
+      "msgid": "To add part records, first select an allowed part type in Management → Types.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ContentStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Aby dodać rekordy części, najpierw wybierz dozwolony typ części w sekcji „Zarządzaj → Typy elementów”.",
       "msgstr_plural": null
     },
     {
@@ -2261,6 +2456,32 @@
       ],
       "flags": [],
       "msgstr": "Napisane i opublikowane przez: %s",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0cfe2c1f6a",
+      "msgctxt": null,
+      "msgid": "The reading position could not be saved.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-app-positions.php"
+      ],
+      "flags": [],
+      "msgstr": "Nie można zapisać położenia w czytaniu.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "0d06ba0777",
+      "msgctxt": null,
+      "msgid": "You will add dates and videos for each recording in the next step.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "W następnym kroku dodasz daty i filmy dla każdego nagrania.",
       "msgstr_plural": null
     },
     {
@@ -3207,6 +3428,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "1222c05bdb",
+      "msgctxt": null,
+      "msgid": "The file is in the Library now.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/useCopyIntoLibrary.ts"
+      ],
+      "flags": [],
+      "msgstr": "Plik jest teraz w Bibliotece.",
+      "msgstr_plural": null
+    },
+    {
       "id": "1232374fda",
       "msgctxt": null,
       "msgid": "The catalogue export could not be completed.",
@@ -3555,6 +3789,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "1414cefd26",
+      "msgctxt": null,
+      "msgid": "Search / Import Book",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wyszukaj / importuj książkę",
+      "msgstr_plural": null
+    },
+    {
       "id": "14210e691c",
       "msgctxt": null,
       "msgid": "Invitations",
@@ -3617,6 +3864,19 @@
       ],
       "flags": [],
       "msgstr": "Ścieżka magazynu jest nieprawidłowa.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "148e6ffb1f",
+      "msgctxt": null,
+      "msgid": "Search / Import Article",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wyszukaj / importuj artykuł",
       "msgstr_plural": null
     },
     {
@@ -3683,6 +3943,19 @@
       ],
       "flags": [],
       "msgstr": "Ładowanie kolekcji…",
+      "msgstr_plural": null
+    },
+    {
+      "id": "15314cc74e",
+      "msgctxt": null,
+      "msgid": "No source yet",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Brak źródła",
       "msgstr_plural": null
     },
     {
@@ -4289,6 +4562,32 @@
       "msgstr_plural": null
     },
     {
+      "id": "18f892f139",
+      "msgctxt": null,
+      "msgid": "Sign in to connect a reading app.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "Zaloguj się, aby połączyć aplikację do czytania.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "18fdd549b2",
+      "msgctxt": null,
+      "msgid": "New",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "Nowości",
+      "msgstr_plural": null
+    },
+    {
       "id": "18feefe447",
       "msgctxt": null,
       "msgid": "Sort My Resources",
@@ -4312,6 +4611,19 @@
       ],
       "flags": [],
       "msgstr": "Ten podgląd przejęcia został wczytany z chronionego dziennika. Przejrzyj zapisany cel ekspozycji i etap widoczności, zanim włączysz kontrolki potwierdzenia.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1925ff5ee5",
+      "msgctxt": null,
+      "msgid": "Reading apps are not turned on for this library.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "Aplikacje do czytania nie są włączone w tej bibliotece.",
       "msgstr_plural": null
     },
     {
@@ -4361,6 +4673,19 @@
       ],
       "flags": [],
       "msgstr": "Zbyt wiele kodów języków.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "19a2a05f7c",
+      "msgctxt": null,
+      "msgid": "Searching parent items…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ParentItemSelector.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wyszukiwanie elementów nadrzędnych…",
       "msgstr_plural": null
     },
     {
@@ -4494,6 +4819,19 @@
       ],
       "flags": [],
       "msgstr": "Nie można usunąć nieużywanego archiwum napisów. Spróbuj ponownie.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1a3d718245",
+      "msgctxt": null,
+      "msgid": "Members Only",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Tylko dla członków",
       "msgstr_plural": null
     },
     {
@@ -5037,6 +5375,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "1d595da922",
+      "msgctxt": null,
+      "msgid": "Copy: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: what is copied, such as \"Address\" or \"Password\"."
+      ],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Kopiuj: %s",
+      "msgstr_plural": null
+    },
+    {
       "id": "1d76b8f219",
       "msgctxt": null,
       "msgid": "The item was deleted, but follow-up work could not be verified.",
@@ -5047,6 +5402,19 @@
       ],
       "flags": [],
       "msgstr": "Element usunięto, ale nie można zweryfikować dalszych czynności.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1d770a4cd1",
+      "msgctxt": null,
+      "msgid": "Access Level",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Poziom dostępu",
       "msgstr_plural": null
     },
     {
@@ -5473,6 +5841,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "1f8b96cdf6",
+      "msgctxt": null,
+      "msgid": "Published with newer draft",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Opublikowano, jest nowsza wersja robocza",
+      "msgstr_plural": null
+    },
+    {
       "id": "1f995b33ef",
       "msgctxt": null,
       "msgid": "Could not inspect the collection scope.",
@@ -5701,6 +6082,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "2099c24c99",
+      "msgctxt": null,
+      "msgid": "Everything, from A to Z",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "Wszystko, od A do Z",
+      "msgstr_plural": null
+    },
+    {
       "id": "20aab60b1b",
       "msgctxt": "translation review",
       "msgid": "Show this version",
@@ -5738,6 +6132,19 @@
       ],
       "flags": [],
       "msgstr": "Polecenie relacji elementu zawiera nieobsługiwane pole.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "20d5853c01",
+      "msgctxt": null,
+      "msgid": "What you have saved",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "To, co masz zapisane",
       "msgstr_plural": null
     },
     {
@@ -6817,6 +7224,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "27e35a8e39",
+      "msgctxt": null,
+      "msgid": "On %1$s you stopped in “%2$s”.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: name of a device or app, such as \"Kobo\". 2: chapter title."
+      ],
+      "files": [
+        "src/components/reader/readerAppPlace.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Ostatnio czytane miejsce (%1$s): „%2$s”.",
+      "msgstr_plural": null
+    },
+    {
       "id": "27e35d04d3",
       "msgctxt": null,
       "msgid": "The file could not be opened. Please allow pop-ups and try again.",
@@ -7458,6 +7882,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "2a99bacddb",
+      "msgctxt": null,
+      "msgid": "Choose the format that best describes your resource to unlock specific metadata fields.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/TypeStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wybierz format, który najlepiej opisuje Twój materiał, aby odblokować przeznaczone dla niego pola metadanych.",
+      "msgstr_plural": null
+    },
+    {
       "id": "2aa9f5f094",
       "msgctxt": "translation review",
       "msgid": "Published by a model on %s’s instruction",
@@ -7470,6 +7907,19 @@
       ],
       "flags": [],
       "msgstr": "Opublikowane przez model AI na polecenie: %s",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2ab84f0891",
+      "msgctxt": null,
+      "msgid": "Since this is a recommendation, please provide the direct link to the resource.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ContentStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "To rekomendacja, więc podaj bezpośredni link do materiału.",
       "msgstr_plural": null
     },
     {
@@ -7535,6 +7985,19 @@
       ],
       "flags": [],
       "msgstr": "Dzisiaj",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2b0cd59b70",
+      "msgctxt": null,
+      "msgid": "Why do you recommend this?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Dlaczego to polecasz?",
       "msgstr_plural": null
     },
     {
@@ -7622,6 +8085,19 @@
       ],
       "flags": [],
       "msgstr": "Miejsce docelowe leży poza skonfigurowanym katalogiem głównym magazynu.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2bab0d10b0",
+      "msgctxt": null,
+      "msgid": "There is no such app.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "Nie ma takiej aplikacji.",
       "msgstr_plural": null
     },
     {
@@ -7763,6 +8239,19 @@
       ],
       "flags": [],
       "msgstr": "Wszystkie treści: %s",
+      "msgstr_plural": null
+    },
+    {
+      "id": "2c64a41b2a",
+      "msgctxt": null,
+      "msgid": "Your editing session changed. Reload the page before editing these contents.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Sesja edycji uległa zmianie. Odśwież stronę przed edycją tego spisu treści.",
       "msgstr_plural": null
     },
     {
@@ -8111,6 +8600,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "2e6c377daa",
+      "msgctxt": null,
+      "msgid": "My books",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "Moje książki",
+      "msgstr_plural": null
+    },
+    {
       "id": "2e7318023e",
       "msgctxt": null,
       "msgid": "The collection could not be loaded. Please try again.",
@@ -8418,6 +8920,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "2fe5d7fa1c",
+      "msgctxt": null,
+      "msgid": "another device",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/readerAppPlace.ts"
+      ],
+      "flags": [],
+      "msgstr": "inne urządzenie",
+      "msgstr_plural": null
+    },
+    {
       "id": "2fff048c09",
       "msgctxt": null,
       "msgid": "The role capability preparation command is invalid.",
@@ -8592,6 +9107,19 @@
       ],
       "flags": [],
       "msgstr": "Wyszukiwanie użytkowników…",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3085f4b02e",
+      "msgctxt": null,
+      "msgid": "Last used at",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Ostatnie użycie",
       "msgstr_plural": null
     },
     {
@@ -8884,6 +9412,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "31852eeb95",
+      "msgctxt": null,
+      "msgid": "Contributor name",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Imię i nazwisko lub nazwa współtwórcy",
+      "msgstr_plural": null
+    },
+    {
       "id": "31964843d0",
       "msgctxt": null,
       "msgid": "Optional summary",
@@ -8907,6 +9448,19 @@
       ],
       "flags": [],
       "msgstr": "Wcześniejsze wersje",
+      "msgstr_plural": null
+    },
+    {
+      "id": "31a7b1b1d2",
+      "msgctxt": null,
+      "msgid": "Hide this item from public catalogue lists. It will only be accessible via direct link.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ukryj ten element na publicznych listach katalogu. Będzie dostępny tylko przez bezpośredni link.",
       "msgstr_plural": null
     },
     {
@@ -8985,6 +9539,19 @@
       ],
       "flags": [],
       "msgstr": "Zastosuj",
+      "msgstr_plural": null
+    },
+    {
+      "id": "31f1df90a7",
+      "msgctxt": null,
+      "msgid": "This site has no address that apps can use yet. Its administrator needs to choose a library page and turn on readable addresses under Settings > Permalinks.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ta witryna nie ma jeszcze adresu, z którego mogłyby korzystać aplikacje. Jej administrator musi wybrać stronę biblioteki i włączyć czytelne adresy w menu Ustawienia > Bezpośrednie odnośniki.",
       "msgstr_plural": null
     },
     {
@@ -9068,6 +9635,19 @@
       ],
       "flags": [],
       "msgstr": "Tego tekstu nie można sprawdzić.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "326989839a",
+      "msgctxt": null,
+      "msgid": "Retry parent lookup",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ParentItemSelector.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ponów wyszukiwanie elementu nadrzędnego",
       "msgstr_plural": null
     },
     {
@@ -9691,6 +10271,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "35e0090dc9",
+      "msgctxt": null,
+      "msgid": "Disconnect %s?",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: the name a person gave an app, such as \"Kobo\"."
+      ],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Odłączyć aplikację: %s?",
+      "msgstr_plural": null
+    },
+    {
       "id": "3600224d2b",
       "msgctxt": "translation review",
       "msgid": "Choose another part",
@@ -10227,6 +10824,19 @@
       ],
       "flags": [],
       "msgstr": "Zarządzany typ dostawcy nie obsługuje bezpiecznego usuwania.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "386de771c4",
+      "msgctxt": null,
+      "msgid": "No headings have been extracted or added yet.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nie wyodrębniono ani nie dodano jeszcze żadnych nagłówków.",
       "msgstr_plural": null
     },
     {
@@ -10916,6 +11526,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "3beb356da2",
+      "msgctxt": null,
+      "msgid": "Editorial note (optional)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/RecommendationKindFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Notatka redakcyjna (opcjonalnie)",
+      "msgstr_plural": null
+    },
+    {
       "id": "3c21053de8",
       "msgctxt": null,
       "msgid": "Updated at",
@@ -11131,6 +11754,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "3d8bbb0040",
+      "msgctxt": null,
+      "msgid": "Loading reading apps...",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ładowanie aplikacji do czytania...",
+      "msgstr_plural": null
+    },
+    {
       "id": "3dceed238b",
       "msgctxt": null,
       "msgid": "Search items to highlight",
@@ -11168,6 +11804,23 @@
       ],
       "flags": [],
       "msgstr": "Zapisz wersję roboczą",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3dedfb4b5f",
+      "msgctxt": null,
+      "msgid": "Contents entry %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: entry number within its current table-of-contents level."
+      ],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Pozycja spisu treści %s",
       "msgstr_plural": null
     },
     {
@@ -11663,6 +12316,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "40bb50da16",
+      "msgctxt": null,
+      "msgid": "Move down",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Przenieś niżej",
+      "msgstr_plural": null
+    },
+    {
       "id": "40bee6de7d",
       "msgctxt": null,
       "msgid": "I have the JSON",
@@ -11882,6 +12548,19 @@
       ],
       "flags": [],
       "msgstr": "Osobne zadanie dla każdej sesji",
+      "msgstr_plural": null
+    },
+    {
+      "id": "421ab1922e",
+      "msgctxt": null,
+      "msgid": "Loading parent item…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ParentItemSelector.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ładowanie elementu nadrzędnego…",
       "msgstr_plural": null
     },
     {
@@ -12151,6 +12830,33 @@
       "msgstr_plural": null
     },
     {
+      "id": "437d0d63bf",
+      "msgctxt": null,
+      "msgid": "Reload page",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/QuickFiltersManager.tsx",
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Odśwież stronę",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4391b4e068",
+      "msgctxt": null,
+      "msgid": "Manual YouTube ID (Optional)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ContentStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ID YouTube wpisywane ręcznie (opcjonalnie)",
+      "msgstr_plural": null
+    },
+    {
       "id": "4392a46bb1",
       "msgctxt": null,
       "msgid": "Try again to load your reading place",
@@ -12393,6 +13099,19 @@
       ],
       "flags": [],
       "msgstr": "Komentarz",
+      "msgstr_plural": null
+    },
+    {
+      "id": "45160f5ab4",
+      "msgctxt": null,
+      "msgid": "Readest: open a book and its settings, then \"Integrations\". Choose \"KOReader\" under \"Reading Sync\".",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Readest: otwórz książkę i jej ustawienia, a potem „Integracje”. W sekcji „Synchronizacja czytania” wybierz „KOReader”.",
       "msgstr_plural": null
     },
     {
@@ -12694,6 +13413,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "468e4f7a57",
+      "msgctxt": null,
+      "msgid": "Contributor role",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Rola współtwórcy",
+      "msgstr_plural": null
+    },
+    {
       "id": "469622771c",
       "msgctxt": null,
       "msgid": "New Library Items",
@@ -12871,6 +13603,19 @@
       ],
       "flags": [],
       "msgstr": "Dodaj tu notatkę (N)",
+      "msgstr_plural": null
+    },
+    {
+      "id": "479f3ea8f1",
+      "msgctxt": null,
+      "msgid": "Reading apps are temporarily unavailable. Please retry.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-app-connection-store.php"
+      ],
+      "flags": [],
+      "msgstr": "Aplikacje do czytania są chwilowo niedostępne. Spróbuj ponownie.",
       "msgstr_plural": null
     },
     {
@@ -13134,6 +13879,19 @@
       ],
       "flags": [],
       "msgstr": "Jeden zapis może dodać do 500 ponownie użytych elementów. Usuń część wpisów i spróbuj ponownie.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "48b775163a",
+      "msgctxt": null,
+      "msgid": "Display name (optional)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nazwa wyświetlana (opcjonalnie)",
       "msgstr_plural": null
     },
     {
@@ -13583,6 +14341,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "4b4e09c29a",
+      "msgctxt": null,
+      "msgid": "Selected parent",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ParentItemSelector.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wybrany element nadrzędny",
+      "msgstr_plural": null
+    },
+    {
       "id": "4b6252577f",
       "msgctxt": null,
       "msgid": "The deferred provider cleanup queue is busy. Please retry.",
@@ -13749,6 +14520,19 @@
       ]
     },
     {
+      "id": "4cb2546b63",
+      "msgctxt": null,
+      "msgid": "You may not download this file.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-downloads-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "Nie masz uprawnień do pobrania tego pliku.",
+      "msgstr_plural": null
+    },
+    {
       "id": "4cbd907324",
       "msgctxt": null,
       "msgid": "Organization Name",
@@ -13837,6 +14621,19 @@
       ],
       "flags": [],
       "msgstr": "Elementy publiczne",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4d5beabd34",
+      "msgctxt": null,
+      "msgid": "Without a password",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Bez hasła",
       "msgstr_plural": null
     },
     {
@@ -15005,6 +15802,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5359dbe4f5",
+      "msgctxt": null,
+      "msgid": "This account is not an approved member.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-app-access.php"
+      ],
+      "flags": [],
+      "msgstr": "To konto nie należy do zatwierdzonego członka.",
+      "msgstr_plural": null
+    },
+    {
       "id": "53776f0bd1",
       "msgctxt": null,
       "msgid": "Could not save your comment.",
@@ -15255,6 +16065,19 @@
       ],
       "flags": [],
       "msgstr": "Hasło wyszukiwania",
+      "msgstr_plural": null
+    },
+    {
+      "id": "5506ba03e1",
+      "msgctxt": null,
+      "msgid": "Search by DOI or Title to fetch metadata and citations.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wyszukaj według DOI lub tytułu, aby pobrać metadane i cytowania.",
       "msgstr_plural": null
     },
     {
@@ -15582,6 +16405,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "56ef8f2095",
+      "msgctxt": null,
+      "msgid": "Address",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Adres",
+      "msgstr_plural": null
+    },
+    {
       "id": "570468bdb8",
       "msgctxt": null,
       "msgid": "This bibliography changed elsewhere. Your edits were kept and the revision was refreshed; review and save again.",
@@ -15780,6 +16616,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "57b24e7658",
+      "msgctxt": null,
+      "msgid": "Disabled because item is Unlisted or Private.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wyłączone, ponieważ element jest poza katalogiem lub prywatny.",
+      "msgstr_plural": null
+    },
+    {
       "id": "57dc904e8f",
       "msgctxt": null,
       "msgid": "The source text of this passage changed.",
@@ -15816,6 +16665,49 @@
       ],
       "flags": [],
       "msgstr": "Obiekt w Drive nie odpowiada wstępnemu przesłaniu.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "57fdbd9607",
+      "msgctxt": null,
+      "msgid": "%s creator(s)",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: number of creators found in an EPUB."
+      ],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Liczba twórców: %s",
+      "msgstr_plural": null
+    },
+    {
+      "id": "581c150684",
+      "msgctxt": null,
+      "msgid": "This site does not use HTTPS, so somebody on the same network could read the password.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ta witryna nie używa HTTPS, więc ktoś w tej samej sieci mógłby odczytać hasło.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "582e0f1aba",
+      "msgctxt": null,
+      "msgid": "Publishing…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Publikowanie…",
       "msgstr_plural": null
     },
     {
@@ -16007,6 +16899,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "59a0ddb8a2",
+      "msgctxt": null,
+      "msgid": "The file is gone. Remove this material, or add it again with another file.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/RelatedMaterials.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Tego pliku już nie ma. Usuń ten materiał lub dodaj go ponownie z innym plikiem.",
+      "msgstr_plural": null
+    },
+    {
       "id": "59b7e5aad6",
       "msgctxt": null,
       "msgid": "Comment mutation requires an idle transaction.",
@@ -16017,6 +16922,19 @@
       ],
       "flags": [],
       "msgstr": "Zmiana komentarza wymaga nieaktywnej transakcji.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "59be71333c",
+      "msgctxt": null,
+      "msgid": "Optional",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Opcjonalnie",
       "msgstr_plural": null
     },
     {
@@ -16109,6 +17027,19 @@
       ],
       "flags": [],
       "msgstr": "Tytuł wyświetlany",
+      "msgstr_plural": null
+    },
+    {
+      "id": "5a08b3107a",
+      "msgctxt": null,
+      "msgid": "Add person or organization",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Dodaj osobę lub organizację",
       "msgstr_plural": null
     },
     {
@@ -16453,6 +17384,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "5c149b98a8",
+      "msgctxt": null,
+      "msgid": "On %1$s you stopped at page %2$s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: name of a device or app, such as \"Kobo\". 2: page number."
+      ],
+      "files": [
+        "src/components/reader/readerAppPlace.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Ostatnio czytane miejsce (%1$s): strona %2$s.",
+      "msgstr_plural": null
+    },
+    {
       "id": "5c15b197d9",
       "msgctxt": null,
       "msgid": "The export cursor is not valid for this section.",
@@ -16754,6 +17702,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5e00719d71",
+      "msgctxt": null,
+      "msgid": "Copying the file into the Library. Leave this page open; a large file takes some minutes.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/FileFormats.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Kopiowanie pliku do Biblioteki. Nie zamykaj tej strony; w przypadku dużego pliku potrwa to kilka minut.",
+      "msgstr_plural": null
+    },
+    {
       "id": "5e1d2bdf42",
       "msgctxt": null,
       "msgid": "Source Type",
@@ -16977,6 +17938,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5f8368f594",
+      "msgctxt": null,
+      "msgid": "Move entry up",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Przenieś pozycję wyżej",
+      "msgstr_plural": null
+    },
+    {
       "id": "5f9385e5d6",
       "msgctxt": null,
       "msgid": "This item was recommended for the library.",
@@ -17070,6 +18044,19 @@
       ],
       "flags": [],
       "msgstr": "Zasób ogólny.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "5ffa188219",
+      "msgctxt": null,
+      "msgid": "Chapter, article, or section title",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Tytuł rozdziału, artykułu lub sekcji",
       "msgstr_plural": null
     },
     {
@@ -17225,6 +18212,19 @@
       ],
       "flags": [],
       "msgstr": "Ciemny",
+      "msgstr_plural": null
+    },
+    {
+      "id": "60af67bcbd",
+      "msgctxt": null,
+      "msgid": "Post an update to the site-wide activity feed when this item is published.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Dodaj wpis w strumieniu aktywności całej witryny, gdy ten element zostanie opublikowany.",
       "msgstr_plural": null
     },
     {
@@ -18186,6 +19186,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "65753807c7",
+      "msgctxt": null,
+      "msgid": "Core Details",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Podstawowe dane",
+      "msgstr_plural": null
+    },
+    {
       "id": "65819c6014",
       "msgctxt": null,
       "msgid": "The item type could not be resolved.",
@@ -18271,6 +19284,19 @@
       ],
       "flags": [],
       "msgstr": "Elementy sterujące czytnika",
+      "msgstr_plural": null
+    },
+    {
+      "id": "66146fd29b",
+      "msgctxt": null,
+      "msgid": "Save time with Auto-Fill",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Oszczędź czas dzięki autouzupełnianiu",
       "msgstr_plural": null
     },
     {
@@ -18602,6 +19628,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "6864d69c76",
+      "msgctxt": null,
+      "msgid": "The password is shown only now, and has no spaces. If you lose it, disconnect the app and connect it again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Hasło jest widoczne tylko teraz i nie zawiera spacji. W razie jego utraty odłącz aplikację i połącz ją ponownie.",
+      "msgstr_plural": null
+    },
+    {
       "id": "686ac0ba54",
       "msgctxt": null,
       "msgid": "Enter a value",
@@ -18779,6 +19818,19 @@
       ]
     },
     {
+      "id": "693a01c0be",
+      "msgctxt": null,
+      "msgid": "Import Article Data",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Importuj dane artykułu",
+      "msgstr_plural": null
+    },
+    {
       "id": "6959b41595",
       "msgctxt": null,
       "msgid": "Session",
@@ -18856,6 +19908,19 @@
       ],
       "flags": [],
       "msgstr": "Punkt początkowy nie ogranicza dostępu do pozostałej części elementu.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "69a3e0e1ab",
+      "msgctxt": null,
+      "msgid": "Tags (Comma separated)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/TaxonomyStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Tagi (oddzielone przecinkami)",
       "msgstr_plural": null
     },
     {
@@ -19213,6 +20278,32 @@
       "msgstr_plural": null
     },
     {
+      "id": "6ba0bdeccb",
+      "msgctxt": null,
+      "msgid": "Device",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Urządzenie",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6bad8163f5",
+      "msgctxt": null,
+      "msgid": "This is a Recommendation",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/TypeStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "To jest rekomendacja",
+      "msgstr_plural": null
+    },
+    {
       "id": "6bb0c6b359",
       "msgctxt": null,
       "msgid": "Add a note (optional)",
@@ -19297,6 +20388,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "6c27ae9f33",
+      "msgctxt": null,
+      "msgid": "Share why this resource is valuable to the community...",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Napisz, dlaczego ten materiał jest cenny dla wspólnoty...",
+      "msgstr_plural": null
+    },
+    {
       "id": "6c58210714",
       "msgctxt": null,
       "msgid": "The source link is saved with the new item. You can add edition and provenance details after saving.",
@@ -19322,6 +20426,19 @@
       ],
       "flags": [],
       "msgstr": "Wydarzenia",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6c9c7c5036",
+      "msgctxt": null,
+      "msgid": "Save or discard these changes before switching document versions or publishing.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Zapisz lub odrzuć te zmiany przed przełączeniem wersji dokumentu lub publikacją.",
       "msgstr_plural": null
     },
     {
@@ -19598,6 +20715,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "6df553cb22",
+      "msgctxt": null,
+      "msgid": "Parent Periodical",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Czasopismo nadrzędne",
+      "msgstr_plural": null
+    },
+    {
       "id": "6dffe5fc4c",
       "msgctxt": null,
       "msgid": "Tags to add",
@@ -19608,6 +20738,19 @@
       ],
       "flags": [],
       "msgstr": "Tagi do dodania",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6e0a0b9d8c",
+      "msgctxt": null,
+      "msgid": "Device ID",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php"
+      ],
+      "flags": [],
+      "msgstr": "ID urządzenia",
       "msgstr_plural": null
     },
     {
@@ -19635,6 +20778,19 @@
       ],
       "flags": [],
       "msgstr": "Lekcja",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6e3c6fbda2",
+      "msgctxt": null,
+      "msgid": "Add subsection",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Dodaj podsekcję",
       "msgstr_plural": null
     },
     {
@@ -19786,6 +20942,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "6f4dc8ef14",
+      "msgctxt": null,
+      "msgid": "Author ID (optional)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ID autora (opcjonalnie)",
+      "msgstr_plural": null
+    },
+    {
       "id": "6f5df0e76a",
       "msgctxt": "translation review",
       "msgid": "Reviewed",
@@ -19840,6 +21009,19 @@
       ],
       "flags": [],
       "msgstr": "Dodaj transkrypcję",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6f7f59ffba",
+      "msgctxt": null,
+      "msgid": "Unsaved changes discarded.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Odrzucono niezapisane zmiany.",
       "msgstr_plural": null
     },
     {
@@ -19906,6 +21088,19 @@
       ],
       "flags": [],
       "msgstr": "Źródło czytnika uległo zmianie.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7036a2fe2d",
+      "msgctxt": null,
+      "msgid": "Provider website (optional)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/RecommendationKindFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Strona internetowa dostawcy (opcjonalnie)",
       "msgstr_plural": null
     },
     {
@@ -20104,6 +21299,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "713210e004",
+      "msgctxt": null,
+      "msgid": "Only approved members can connect reading apps.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "Tylko zatwierdzeni członkowie mogą łączyć aplikacje do czytania.",
+      "msgstr_plural": null
+    },
+    {
       "id": "713de210d7",
       "msgctxt": "translation review",
       "msgid": "Selected",
@@ -20197,6 +21405,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "71a6c6fde3",
+      "msgctxt": null,
+      "msgid": "No parent items found.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ParentItemSelector.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nie znaleziono elementów nadrzędnych.",
+      "msgstr_plural": null
+    },
+    {
       "id": "71ad793164",
       "msgctxt": null,
       "msgid": "The controlled Library 1.7 migration must be applied and verified before editing items.",
@@ -20233,6 +21454,19 @@
       ],
       "flags": [],
       "msgstr": "Tej jednostki nie można zaoferować.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "71df8bd949",
+      "msgctxt": null,
+      "msgid": "It can no longer open the library. Books already on the device stay there.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Aplikacja nie będzie już mogła otwierać biblioteki. Książki, które są już na urządzeniu, pozostaną na nim.",
       "msgstr_plural": null
     },
     {
@@ -20306,6 +21540,19 @@
       ],
       "flags": [],
       "msgstr": "Potwierdzenie przejęcia jest nieprawidłowe lub wygasło; przygotuj nowe potwierdzenie.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7214dfd8c8",
+      "msgctxt": null,
+      "msgid": "Reload stored contents",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wczytaj ponownie zapisany spis treści",
       "msgstr_plural": null
     },
     {
@@ -20480,6 +21727,19 @@
       ],
       "flags": [],
       "msgstr": "Poprawka elementu musi być obiektem.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "72f049954f",
+      "msgctxt": null,
+      "msgid": "Classification",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/TaxonomyStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Klasyfikacja",
       "msgstr_plural": null
     },
     {
@@ -20903,6 +22163,19 @@
       ],
       "flags": [],
       "msgstr": "Nie można usunąć autora.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "74d660d0a9",
+      "msgctxt": null,
+      "msgid": "Review its locations again before publishing. A stale published table is hidden from readers.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Przed publikacją ponownie sprawdź położenia, do których prowadzą nagłówki. Nieaktualny opublikowany spis treści jest ukryty przed czytelnikami.",
       "msgstr_plural": null
     },
     {
@@ -21352,6 +22625,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "778166f988",
+      "msgctxt": null,
+      "msgid": "Share read",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Przeczytana część",
+      "msgstr_plural": null
+    },
+    {
       "id": "778b070838",
       "msgctxt": null,
       "msgid": "No items provided.",
@@ -21416,6 +22702,20 @@
       ],
       "flags": [],
       "msgstr": "Zapisz scalone nazwy jako pseudonimy",
+      "msgstr_plural": null
+    },
+    {
+      "id": "77bbfa8203",
+      "msgctxt": null,
+      "msgid": "The Library reads this file from a source.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/FileFormats.tsx",
+        "src/components/form/RelatedMaterials.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Biblioteka odczytuje ten plik ze źródła.",
       "msgstr_plural": null
     },
     {
@@ -21594,6 +22894,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "78cf4005b3",
+      "msgctxt": null,
+      "msgid": "Recommendation attribution",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/RecommendationKindFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Oznaczenie autorstwa rekomendacji",
+      "msgstr_plural": null
+    },
+    {
       "id": "78fb9f1d83",
       "msgctxt": null,
       "msgid": "ID of the original item this is a translation of.",
@@ -21696,6 +23009,19 @@
       ],
       "flags": [],
       "msgstr": "Usunięto termin.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "79c0c6b1db",
+      "msgctxt": null,
+      "msgid": "Some EPUB details were extracted.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wyodrębniono część danych z EPUB.",
       "msgstr_plural": null
     },
     {
@@ -22126,6 +23452,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7becf26702",
+      "msgctxt": null,
+      "msgid": "Works in this collection",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "Dzieła w tej kolekcji",
+      "msgstr_plural": null
+    },
+    {
       "id": "7c0cab6bdf",
       "msgctxt": "translation review",
       "msgid": "The formatting of the earlier text did not match the English, so it was put in one place. Check this passage.",
@@ -22472,6 +23811,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7d9b5b4601",
+      "msgctxt": null,
+      "msgid": "What are you adding?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/TypeStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Co dodajesz?",
+      "msgstr_plural": null
+    },
+    {
       "id": "7d9eb7acb1",
       "msgctxt": null,
       "msgid": "Close",
@@ -22563,6 +23915,19 @@
       ],
       "flags": [],
       "msgstr": "Powiązane wydania",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7e4986688d",
+      "msgctxt": null,
+      "msgid": "Continue where you stopped",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Czytaj dalej od przerwanego miejsca",
       "msgstr_plural": null
     },
     {
@@ -22679,6 +24044,19 @@
       ],
       "flags": [],
       "msgstr": "Wybierz wydanie, aby wyświetlić jego szczegóły i dostępne formaty. Twoje położenie w czytniku pozostaje przy tej wersji.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7eabfe636e",
+      "msgctxt": null,
+      "msgid": "Copy into the Library",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/FileFormats.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Skopiuj do Biblioteki",
       "msgstr_plural": null
     },
     {
@@ -22913,6 +24291,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "802324cdd2",
+      "msgctxt": null,
+      "msgid": "Prepared by an assistant",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Przygotowane przez asystenta",
+      "msgstr_plural": null
+    },
+    {
       "id": "804816728d",
       "msgctxt": null,
       "msgid": "The canonical Library author identity changed while it was being saved.",
@@ -23073,6 +24464,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "80d0e50d3d",
+      "msgctxt": null,
+      "msgid": "Accounts are made on the library's website. Sign in with your user name and an app password from My Library.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-reading-sync.php"
+      ],
+      "flags": [],
+      "msgstr": "Konta zakłada się w witrynie biblioteki. Zaloguj się, podając swoją nazwę użytkownika i hasło aplikacji ze strony „Moja biblioteka”.",
+      "msgstr_plural": null
+    },
+    {
       "id": "80e0d17325",
       "msgctxt": null,
       "msgid": "Copy Prompt",
@@ -23109,6 +24513,19 @@
       ],
       "flags": [],
       "msgstr": "Kontekst przetwarzania chronionego pliku PDF jest nieprawidłowy.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "80f02ea866",
+      "msgctxt": null,
+      "msgid": "The file could not be stored in the bucket. Try again in a moment.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-file-store.php"
+      ],
+      "flags": [],
+      "msgstr": "Nie można zapisać pliku w zasobniku. Spróbuj ponownie za chwilę.",
       "msgstr_plural": null
     },
     {
@@ -23731,6 +25148,33 @@
       ]
     },
     {
+      "id": "848277b11a",
+      "msgctxt": null,
+      "msgid": "We will securely inspect the book package, fill empty fields, add its authors, and use its cover when available. Anything you already entered stays untouched.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Bezpiecznie sprawdzimy pakiet książki, uzupełnimy puste pola, dodamy jej autorów i użyjemy jej okładki, jeśli będzie dostępna. To, co jest już wpisane, pozostanie bez zmian.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "84a7e1c9be",
+      "msgctxt": null,
+      "msgid": "Reading apps",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibrarySettings.tsx",
+        "src/components/MyLibrary.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Aplikacje do czytania",
+      "msgstr_plural": null
+    },
+    {
       "id": "84dea19576",
       "msgctxt": "translation review",
       "msgid": "Offer again",
@@ -23838,6 +25282,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "85b9457ef8",
+      "msgctxt": null,
+      "msgid": "Manually edited",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Edytowane ręcznie",
+      "msgstr_plural": null
+    },
+    {
       "id": "85bcf41666",
       "msgctxt": null,
       "msgid": "Discard changes?",
@@ -23848,6 +25305,19 @@
       ],
       "flags": [],
       "msgstr": "Odrzucić zmiany?",
+      "msgstr_plural": null
+    },
+    {
+      "id": "85cb7589d0",
+      "msgctxt": null,
+      "msgid": "Free Library connected reading apps",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Biblioteka: połączone aplikacje do czytania",
       "msgstr_plural": null
     },
     {
@@ -24323,6 +25793,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "895584ec84",
+      "msgctxt": null,
+      "msgid": "This note will be displayed publicly with your profile photo in the recommendation box.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ta notatka będzie widoczna publicznie w ramce rekomendacji wraz z Twoim zdjęciem profilowym.",
+      "msgstr_plural": null
+    },
+    {
       "id": "89765e733e",
       "msgctxt": null,
       "msgid": "The HTML description of the item.",
@@ -24372,6 +25855,19 @@
       ],
       "flags": [],
       "msgstr": "Wyjdź z pełnego ekranu",
+      "msgstr_plural": null
+    },
+    {
+      "id": "89ae6d4185",
+      "msgctxt": null,
+      "msgid": "This file is not available right now.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-linked-file-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Ten plik jest teraz niedostępny.",
       "msgstr_plural": null
     },
     {
@@ -24586,6 +26082,19 @@
       ],
       "flags": [],
       "msgstr": "Data śmierci",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8aeff6dfee",
+      "msgctxt": null,
+      "msgid": "Community recommendation",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/RecommendationKindFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Rekomendacja wspólnoty",
       "msgstr_plural": null
     },
     {
@@ -24892,6 +26401,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "8d25b56b0d",
+      "msgctxt": null,
+      "msgid": "KOReader and Readest can pass your place in a book on to your other devices and to the reader here. Give them this address, with the user name and password you use for the catalogue, without spaces.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "KOReader i Readest mogą przekazywać Twoje miejsce w książce na inne Twoje urządzenia i do czytnika w tej bibliotece. Podaj im ten adres oraz nazwę użytkownika i hasło, których używasz do katalogu, bez spacji.",
+      "msgstr_plural": null
+    },
+    {
       "id": "8d37cccae1",
       "msgctxt": null,
       "msgid": "Showing the previous results.",
@@ -25001,6 +26523,19 @@
       ],
       "flags": [],
       "msgstr": "Czytaj zamiast tego PDF",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8da09fc86c",
+      "msgctxt": null,
+      "msgid": "KOReader: open a book, choose \"Progress sync\" from the tools menu and enter the address as the custom sync server. Log in, then tick \"Automatically keep documents in sync\".",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "KOReader: otwórz książkę, wybierz „Synchronizacja postępu” z menu narzędzi i wpisz adres jako niestandardowy serwer synchronizacji. Zaloguj się, a potem zaznacz „Automatycznie synchronizuj dokumenty”.",
       "msgstr_plural": null
     },
     {
@@ -25220,6 +26755,27 @@
       "msgstr_plural": null
     },
     {
+      "id": "8f669f055b",
+      "msgctxt": null,
+      "msgid": "%s extraction warning",
+      "msgid_plural": "%s extraction warnings",
+      "comments": [
+        "translators: %s: number of EPUB table-of-contents extraction warnings."
+      ],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%s ostrzeżenie dotyczące wyodrębniania",
+        "%s ostrzeżenia dotyczące wyodrębniania",
+        "%s ostrzeżeń dotyczących wyodrębniania"
+      ]
+    },
+    {
       "id": "8f9b885159",
       "msgctxt": null,
       "msgid": "Saved names could not be loaded.",
@@ -25243,6 +26799,19 @@
       ],
       "flags": [],
       "msgstr": "Dla tego kontenera nie skonfigurowano typów podrzędnych. Edytuj ten typ w „Zarządzaj > Typy elementów”, aby zezwolić na określone jednostki.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8ffa02a4c0",
+      "msgctxt": null,
+      "msgid": "Published part (volume or booklet)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Część wydana (tom lub zeszyt)",
       "msgstr_plural": null
     },
     {
@@ -25595,6 +27164,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "91664a0385",
+      "msgctxt": null,
+      "msgid": "Media & Content",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ContentStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Multimedia i treść",
+      "msgstr_plural": null
+    },
+    {
       "id": "9171d95978",
       "msgctxt": null,
       "msgid": "You have unsaved catalogue presentation changes.",
@@ -25696,6 +27278,20 @@
       ],
       "flags": [],
       "msgstr": "Kursy i wydarzenia",
+      "msgstr_plural": null
+    },
+    {
+      "id": "920e413c7d",
+      "msgctxt": null,
+      "msgid": "Status",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php",
+        "src/components/manage/AuthorManager.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Status",
       "msgstr_plural": null
     },
     {
@@ -26309,6 +27905,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9584763daa",
+      "msgctxt": null,
+      "msgid": "Public View (Private Access)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Widok publiczny (dostęp prywatny)",
+      "msgstr_plural": null
+    },
+    {
       "id": "95886fbfb5",
       "msgctxt": null,
       "msgid": "Bookmarked item IDs",
@@ -26384,6 +27993,19 @@
       ],
       "flags": [],
       "msgstr": "Nie można zweryfikować danych autora. Wyszukaj ponownie przed wyborem.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "95d1c7daed",
+      "msgctxt": null,
+      "msgid": "Give the app a name of up to 80 characters.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-app-connection-store.php"
+      ],
+      "flags": [],
+      "msgstr": "Nadaj aplikacji nazwę o długości do 80 znaków.",
       "msgstr_plural": null
     },
     {
@@ -26753,6 +28375,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "97cf10cf05",
+      "msgctxt": null,
+      "msgid": "Parent items could not be loaded. Please try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ParentItemSelector.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nie można wczytać elementów nadrzędnych. Spróbuj ponownie.",
+      "msgstr_plural": null
+    },
+    {
       "id": "97d72e5329",
       "msgctxt": null,
       "msgid": "Dubbed video variants",
@@ -26979,6 +28614,19 @@
       ],
       "flags": [],
       "msgstr": "Nie udało się połączyć z witryną. Twój tekst nadal tu jest.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "997aa32cd6",
+      "msgctxt": null,
+      "msgid": "This item is being added to a group library. Its group collection is locked and cannot be removed here.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/TaxonomyStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ten element jest dodawany do biblioteki grupy. Jego kolekcja grupy jest zablokowana i nie można jej tu usunąć.",
       "msgstr_plural": null
     },
     {
@@ -27683,6 +29331,45 @@
       ],
       "flags": [],
       "msgstr": "Nadaj rolę",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9df9a40899",
+      "msgctxt": null,
+      "msgid": "The contents could not be loaded safely. Editing is unavailable until they can be reloaded.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nie można bezpiecznie wczytać spisu treści. Edycja jest niedostępna, dopóki nie będzie można wczytać go ponownie.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9dfa4e1fc1",
+      "msgctxt": null,
+      "msgid": "Reading apps are switched off on this site.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/MyLibrary.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Aplikacje do czytania są wyłączone w tej witrynie.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9dfd0b9f8f",
+      "msgctxt": null,
+      "msgid": "Link URL",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ContentStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Adres URL linku",
       "msgstr_plural": null
     },
     {
@@ -28614,6 +30301,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "a2aab40be3",
+      "msgctxt": null,
+      "msgid": "Draft cleared. Any published contents remain unchanged.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wyczyszczono wersję roboczą. Opublikowany spis treści, jeśli istnieje, pozostaje bez zmian.",
+      "msgstr_plural": null
+    },
+    {
       "id": "a2c9ac2e59",
       "msgctxt": null,
       "msgid": "The staged Library version does not exist.",
@@ -28821,6 +30521,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "a405bcf0a1",
+      "msgctxt": null,
+      "msgid": "For a combined scan, mark published parts in its table of contents after saving. Add separate records only when parts need their own descriptions or copies. A parent without its own file can be saved as catalogue-only.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ContentStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "W przypadku łącznego skanu po zapisaniu oznacz części wydane w jego spisie treści. Osobne rekordy dodaj tylko wtedy, gdy części potrzebują własnych opisów lub kopii. Element nadrzędny bez własnego pliku można zapisać jako sam rekord katalogowy.",
+      "msgstr_plural": null
+    },
+    {
       "id": "a416db52c8",
       "msgctxt": null,
       "msgid": "Your comment was saved, but could not be reloaded. Refresh this page before trying again.",
@@ -28955,6 +30668,19 @@
       ],
       "flags": [],
       "msgstr": "Język",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a505ebd343",
+      "msgctxt": null,
+      "msgid": "Locked to Unlisted because this is a Group Library resource.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Zablokowano jako element poza katalogiem, ponieważ to materiał z biblioteki grupy.",
       "msgstr_plural": null
     },
     {
@@ -29342,6 +31068,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "a6d2d66a2d",
+      "msgctxt": null,
+      "msgid": "For example: Kobo, or phone",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Na przykład: Kobo lub telefon",
+      "msgstr_plural": null
+    },
+    {
       "id": "a6f5f1be38",
       "msgctxt": "translation review",
       "msgid": "Handed in, waiting for an editor",
@@ -29538,6 +31277,19 @@
       ],
       "flags": [],
       "msgstr": "Dodaj ze szczegółami",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a7ac53f16f",
+      "msgctxt": null,
+      "msgid": "By subject",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "Według tematów",
       "msgstr_plural": null
     },
     {
@@ -29954,6 +31706,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "a9342c1fb0",
+      "msgctxt": null,
+      "msgid": "Remove contents entry",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Usuń pozycję spisu treści",
+      "msgstr_plural": null
+    },
+    {
       "id": "a990d406e7",
       "msgctxt": null,
       "msgid": "Bulk add is not supported for this taxonomy.",
@@ -29998,6 +31763,19 @@
       ],
       "flags": [],
       "msgstr": "Autora zapisano, ale nie można odświeżyć jego materiałów. Odśwież profil, aby spróbować ponownie.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a9b961d117",
+      "msgctxt": null,
+      "msgid": "Search for parent item...",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ParentItemSelector.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Szukaj elementu nadrzędnego...",
       "msgstr_plural": null
     },
     {
@@ -30162,6 +31940,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "aadf6c5898",
+      "msgctxt": null,
+      "msgid": "Search by ISBN, Title, or Author to automatically import book details.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wyszukaj według ISBN, tytułu lub autora, aby automatycznie zaimportować dane książki.",
+      "msgstr_plural": null
+    },
+    {
       "id": "ab02aa29c1",
       "msgctxt": null,
       "msgid": "Label / Variant",
@@ -30202,6 +31993,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ab23a13793",
+      "msgctxt": null,
+      "msgid": "Search the catalogue",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "Szukaj w katalogu",
+      "msgstr_plural": null
+    },
+    {
       "id": "ab87862a3c",
       "msgctxt": null,
       "msgid": "Unique identifier for the collection.",
@@ -30212,6 +32016,19 @@
       ],
       "flags": [],
       "msgstr": "Unikalny identyfikator kolekcji.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ab8d15454d",
+      "msgctxt": null,
+      "msgid": "Loading the table of contents…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Ładowanie spisu treści…",
       "msgstr_plural": null
     },
     {
@@ -30777,6 +32594,32 @@
       "msgstr_plural": null
     },
     {
+      "id": "aebb8616eb",
+      "msgctxt": null,
+      "msgid": "ISBN found",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Znaleziono ISBN",
+      "msgstr_plural": null
+    },
+    {
+      "id": "aec3115626",
+      "msgctxt": "reading position",
+      "msgid": "Place",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Położenie",
+      "msgstr_plural": null
+    },
+    {
       "id": "aec5865946",
       "msgctxt": null,
       "msgid": "Quick Filters",
@@ -30987,6 +32830,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b03fb27e85",
+      "msgctxt": null,
+      "msgid": "Remove contributor credit",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Usuń podpis współtwórcy",
+      "msgstr_plural": null
+    },
+    {
       "id": "b04a343cfb",
       "msgctxt": "translation review",
       "msgid": "Back to %s",
@@ -31150,6 +33006,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b0e58c396b",
+      "msgctxt": null,
+      "msgid": "You have reached the limit. Disconnect an app you no longer use first.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Osiągnięto limit. Najpierw odłącz aplikację, z której już nie korzystasz.",
+      "msgstr_plural": null
+    },
+    {
       "id": "b0f628f090",
       "msgctxt": null,
       "msgid": "Encrypt Link",
@@ -31200,6 +33069,19 @@
       ],
       "flags": [],
       "msgstr": "Twój wcześniejszy tekst:",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b12508e8fa",
+      "msgctxt": null,
+      "msgid": "App password",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds.php"
+      ],
+      "flags": [],
+      "msgstr": "Hasło aplikacji",
       "msgstr_plural": null
     },
     {
@@ -31533,6 +33415,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b34f17f02e",
+      "msgctxt": null,
+      "msgid": "Heading",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nagłówek",
+      "msgstr_plural": null
+    },
+    {
       "id": "b36bef4834",
       "msgctxt": null,
       "msgid": "Collection added successfully.",
@@ -31682,6 +33577,19 @@
       ],
       "flags": [],
       "msgstr": "Udostępnione Tobie",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b44a0823e2",
+      "msgctxt": null,
+      "msgid": "Visible only to you and users you share it with.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Widoczny tylko dla Ciebie i użytkowników, którym go udostępnisz.",
       "msgstr_plural": null
     },
     {
@@ -31860,6 +33768,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b59a5e81e2",
+      "msgctxt": null,
+      "msgid": "Publish draft",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Opublikuj wersję roboczą",
+      "msgstr_plural": null
+    },
+    {
       "id": "b5a27d2048",
       "msgctxt": "translation review",
       "msgid": "This is too long.",
@@ -31899,6 +33820,19 @@
       ],
       "flags": [],
       "msgstr": "Wzięte. Zajmujesz się tym do %s.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b5f76c5417",
+      "msgctxt": null,
+      "msgid": "The latest additions",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "Ostatnio dodane",
       "msgstr_plural": null
     },
     {
@@ -32263,6 +34197,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b866af48db",
+      "msgctxt": null,
+      "msgid": "e.g. iii or 27",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "np. iii lub 27",
+      "msgstr_plural": null
+    },
+    {
       "id": "b88c722764",
       "msgctxt": "translation review",
       "msgid": "This part is no longer on the page.",
@@ -32316,6 +34263,19 @@
       ],
       "flags": [],
       "msgstr": "Nie można usunąć zarządzanego powiązania napisów.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b90108da0b",
+      "msgctxt": null,
+      "msgid": "Unlink",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Usuń powiązanie",
       "msgstr_plural": null
     },
     {
@@ -32557,6 +34517,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "ba6f1475a8",
+      "msgctxt": null,
+      "msgid": "Disconnect: %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: the name a person gave an app, such as \"Kobo\"."
+      ],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Odłącz: %s",
+      "msgstr_plural": null
+    },
+    {
       "id": "ba71899c73",
       "msgctxt": null,
       "msgid": "The citation text must not exceed 4,000 characters.",
@@ -32746,6 +34723,23 @@
       ],
       "flags": [],
       "msgstr": "Lokalizacja została zmieniona przez innego redaktora.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "bb77d25daf",
+      "msgctxt": null,
+      "msgid": "Last used on %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: a date."
+      ],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Ostatnie użycie: %s",
       "msgstr_plural": null
     },
     {
@@ -33031,6 +35025,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "bd4487a10e",
+      "msgctxt": null,
+      "msgid": "Look in the app for \"OPDS\" or \"catalogues\", and add a new one. In KOReader, tap the top of the screen, then the magnifying glass and \"OPDS catalog\", and choose \"Add catalog\" from the menu at the top left.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Poszukaj w aplikacji opcji „OPDS” lub „katalogi” i dodaj nowy katalog. W aplikacji KOReader dotknij górnej części ekranu, potem lupy i „Katalog OPDS”, a następnie wybierz „Dodaj katalog” z menu w lewym górnym rogu.",
+      "msgstr_plural": null
+    },
+    {
       "id": "bd4c4eac51",
       "msgctxt": null,
       "msgid": "%d term already existed and was skipped.",
@@ -33077,6 +35084,19 @@
       ],
       "flags": [],
       "msgstr": "%1$s, część %2$d z %3$d",
+      "msgstr_plural": null
+    },
+    {
+      "id": "bd86f1b39d",
+      "msgctxt": null,
+      "msgid": "Printed page label (optional)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Oznaczenie strony w druku (opcjonalnie)",
       "msgstr_plural": null
     },
     {
@@ -33132,6 +35152,19 @@
       ],
       "flags": [],
       "msgstr": "Autor zbiorowy",
+      "msgstr_plural": null
+    },
+    {
+      "id": "be02d25001",
+      "msgctxt": null,
+      "msgid": "The document changed.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Dokument uległ zmianie.",
       "msgstr_plural": null
     },
     {
@@ -33296,6 +35329,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "bf0d532da0",
+      "msgctxt": null,
+      "msgid": "Works in this topic",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "Dzieła na ten temat",
+      "msgstr_plural": null
+    },
+    {
       "id": "bf3acd55ec",
       "msgctxt": null,
       "msgid": "The highlight registry already holds the maximum number of items.",
@@ -33319,6 +35365,36 @@
       ],
       "flags": [],
       "msgstr": "Nie ma już nic do sprawdzenia.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "bf6c07f870",
+      "msgctxt": null,
+      "msgid": "Connect an app",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Połącz aplikację",
+      "msgstr_plural": null
+    },
+    {
+      "id": "bf81c2da10",
+      "msgctxt": null,
+      "msgid": "Connected on %s, not used yet",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: a date."
+      ],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Połączono: %s, jeszcze nie użyto",
       "msgstr_plural": null
     },
     {
@@ -34002,6 +36078,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c38e80097d",
+      "msgctxt": null,
+      "msgid": "Review & Settings",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Przegląd i ustawienia",
+      "msgstr_plural": null
+    },
+    {
       "id": "c3cdb09948",
       "msgctxt": null,
       "msgid": "The subtitle revision audit record could not be read.",
@@ -34211,6 +36300,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c48f24c0ef",
+      "msgctxt": null,
+      "msgid": "The file could not be copied. Try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/form/useCopyIntoLibrary.ts"
+      ],
+      "flags": [],
+      "msgstr": "Nie można skopiować pliku. Spróbuj ponownie.",
+      "msgstr_plural": null
+    },
+    {
       "id": "c4d6495905",
       "msgctxt": null,
       "msgid": "The catalogue page changed outside this adoption preview.",
@@ -34234,6 +36336,23 @@
       ],
       "flags": [],
       "msgstr": "Prześlij dokument",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c4ffff3a96",
+      "msgctxt": null,
+      "msgid": "Subsection of %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: title of this subsection's parent heading."
+      ],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Podsekcja nagłówka: %s",
       "msgstr_plural": null
     },
     {
@@ -34334,6 +36453,23 @@
       ],
       "flags": [],
       "msgstr": "Fasetki katalogu są chwilowo niedostępne.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c5896f328c",
+      "msgctxt": null,
+      "msgid": "On %1$s you stopped in another chapter, at %2$s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: name of a device or app, such as \"Kobo\". 2: percentage, such as \"43%\"."
+      ],
+      "files": [
+        "src/components/reader/readerAppPlace.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Ostatnio czytane miejsce (%1$s): inny rozdział, %2$s.",
       "msgstr_plural": null
     },
     {
@@ -34438,6 +36574,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c64c0948d9",
+      "msgctxt": null,
+      "msgid": "EPUB document link",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Link do dokumentu w EPUB",
+      "msgstr_plural": null
+    },
+    {
       "id": "c65a5314ca",
       "msgctxt": null,
       "msgid": "Failed to delete comment",
@@ -34464,6 +36613,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c66feb5eb8",
+      "msgctxt": null,
+      "msgid": "Move up",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Przenieś wyżej",
+      "msgstr_plural": null
+    },
+    {
       "id": "c69ab449eb",
       "msgctxt": null,
       "msgid": "Open LMS translation workspace",
@@ -34487,6 +36649,32 @@
       ],
       "flags": [],
       "msgstr": "Tylko do odczytu: projekcja odpowiedzi kanonicznych wersji.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c6c094bc00",
+      "msgctxt": null,
+      "msgid": "Empty",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Pusty",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c6c2f13c86",
+      "msgctxt": null,
+      "msgid": "The user name or password is not right.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-app-access.php"
+      ],
+      "flags": [],
+      "msgstr": "Nazwa użytkownika lub hasło są nieprawidłowe.",
       "msgstr_plural": null
     },
     {
@@ -34800,6 +36988,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c8773237a9",
+      "msgctxt": null,
+      "msgid": "Publish to Activity Stream",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Opublikuj w strumieniu aktywności",
+      "msgstr_plural": null
+    },
+    {
       "id": "c88b50a051",
       "msgctxt": "translation review",
       "msgid": "%d item",
@@ -34951,6 +37152,19 @@
       ],
       "flags": [],
       "msgstr": "Przetłumacz tytuł i opis katalogowy. Nie powoduje to tłumaczenia plików ani utworzenia kolejnego wydania.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c95fab227a",
+      "msgctxt": null,
+      "msgid": "The update could not be confirmed. Your edits are retained here. Reload the stored contents and review them before another update; reloading replaces these unsaved edits.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nie można potwierdzić aktualizacji. Twoje zmiany są tu zachowane. Przed kolejną aktualizacją wczytaj ponownie zapisany spis treści i sprawdź go; ponowne wczytanie zastąpi te niezapisane zmiany.",
       "msgstr_plural": null
     },
     {
@@ -35140,6 +37354,19 @@
       ],
       "flags": [],
       "msgstr": "Wyłączone",
+      "msgstr_plural": null
+    },
+    {
+      "id": "cab405e23e",
+      "msgctxt": null,
+      "msgid": "The Library can no longer reach this file.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-linked-file-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Biblioteka nie ma już dostępu do tego pliku.",
       "msgstr_plural": null
     },
     {
@@ -35501,6 +37728,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ccc7d193e5",
+      "msgctxt": null,
+      "msgid": "Open this heading at a reader location",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Otwieraj ten nagłówek w określonym położeniu w czytniku",
+      "msgstr_plural": null
+    },
+    {
       "id": "ccd27acc81",
       "msgctxt": null,
       "msgid": "Upload PDF/DOC transcripts.",
@@ -35837,6 +38077,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "cef01246d4",
+      "msgctxt": null,
+      "msgid": "Too many wrong passwords. Try again later.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-app-access.php"
+      ],
+      "flags": [],
+      "msgstr": "Zbyt wiele błędnych haseł. Spróbuj ponownie później.",
+      "msgstr_plural": null
+    },
+    {
       "id": "cefd66fedb",
       "msgctxt": null,
       "msgid": "New collection",
@@ -35873,6 +38126,19 @@
       ],
       "flags": [],
       "msgstr": "Wiele języków (wymienione w szczegółach dokumentu)",
+      "msgstr_plural": null
+    },
+    {
+      "id": "cf0ec94c21",
+      "msgctxt": null,
+      "msgid": "Linked Library author ID",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ID powiązanego autora w Bibliotece",
       "msgstr_plural": null
     },
     {
@@ -36128,6 +38394,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "d0b94432b0",
+      "msgctxt": null,
+      "msgid": "Upload EPUB and extract details",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Prześlij EPUB i wyodrębnij dane",
+      "msgstr_plural": null
+    },
+    {
       "id": "d0baec111c",
       "msgctxt": null,
       "msgid": "Add to collection",
@@ -36151,6 +38430,23 @@
       ],
       "flags": [],
       "msgstr": "Nie masz uprawnień do zmiany tych napisów źródłowych.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d0dc5595a9",
+      "msgctxt": null,
+      "msgid": "Enter this in %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: the name a person gave an app, such as \"Kobo\"."
+      ],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Wpisz te dane w aplikacji: %s",
       "msgstr_plural": null
     },
     {
@@ -36335,6 +38631,19 @@
       ],
       "flags": [],
       "msgstr": "Nie można zakodować rekordu katalogu do eksportu.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d1ee7d8d33",
+      "msgctxt": null,
+      "msgid": "Remove credit",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Usuń podpis",
       "msgstr_plural": null
     },
     {
@@ -36706,6 +39015,19 @@
       ],
       "flags": [],
       "msgstr": "Całe dzieło",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d3f4f6cc12",
+      "msgctxt": null,
+      "msgid": "Enter the full title of the item",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wpisz pełny tytuł elementu",
       "msgstr_plural": null
     },
     {
@@ -37121,6 +39443,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "d62186696f",
+      "msgctxt": null,
+      "msgid": "Default (Public)",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Domyślny (publiczny)",
+      "msgstr_plural": null
+    },
+    {
       "id": "d62b4a0de1",
       "msgctxt": null,
       "msgid": "Compiler",
@@ -37134,6 +39469,19 @@
       ],
       "flags": [],
       "msgstr": "Opracowanie",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d653a1c5fa",
+      "msgctxt": null,
+      "msgid": "Remove entry",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Usuń pozycję",
       "msgstr_plural": null
     },
     {
@@ -37273,6 +39621,19 @@
       ],
       "flags": [],
       "msgstr": "Pobierz",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d6fc34a80e",
+      "msgctxt": null,
+      "msgid": "Shared Materials",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ContentStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wspólne materiały",
       "msgstr_plural": null
     },
     {
@@ -37734,6 +40095,19 @@
       ],
       "flags": [],
       "msgstr": "Notatka",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d8ddfb944c",
+      "msgctxt": null,
+      "msgid": "New editorial selections are disabled in Library settings. Existing selections retain their attribution.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/RecommendationKindFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nowe wybory redakcji są wyłączone w ustawieniach Biblioteki. Istniejące wybory zachowują swoje oznaczenie autorstwa.",
       "msgstr_plural": null
     },
     {
@@ -38489,6 +40863,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ddbf8ba0c3",
+      "msgctxt": null,
+      "msgid": "Have an EPUB? Fill the details from it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Masz plik EPUB? Uzupełnij z niego dane.",
+      "msgstr_plural": null
+    },
+    {
       "id": "ddcc87e313",
       "msgctxt": null,
       "msgid": "The Library item could not be loaded.",
@@ -38598,6 +40985,19 @@
       ],
       "flags": [],
       "msgstr": "Format czytnika jest niedostępny.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "de54a775ef",
+      "msgctxt": null,
+      "msgid": "This event has multiple sessions or recordings",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "To wydarzenie ma kilka sesji lub nagrań",
       "msgstr_plural": null
     },
     {
@@ -38917,6 +41317,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e0da3f604f",
+      "msgctxt": null,
+      "msgid": "Free Library reading positions from reading apps",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/core/class-free-library-privacy-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Biblioteka: położenia w czytaniu z aplikacji do czytania",
+      "msgstr_plural": null
+    },
+    {
       "id": "e0e4832f86",
       "msgctxt": null,
       "msgid": "Google Drive API not authorized.",
@@ -38953,6 +41366,19 @@
       ],
       "flags": [],
       "msgstr": "Szukaj elementów źródłowych w Bibliotece",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e12e2d2b61",
+      "msgctxt": null,
+      "msgid": "Remove parent item",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ParentItemSelector.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Usuń element nadrzędny",
       "msgstr_plural": null
     },
     {
@@ -39009,6 +41435,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e1db9fcafd",
+      "msgctxt": null,
+      "msgid": "By author",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "Według autorów",
+      "msgstr_plural": null
+    },
+    {
       "id": "e1e0e98e83",
       "msgctxt": null,
       "msgid": "This item changed elsewhere. Open the latest version and compare it with your draft before saving.",
@@ -39052,6 +41491,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e20bd7d7e9",
+      "msgctxt": null,
+      "msgid": "Go there",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/reader/readerAppPlace.ts"
+      ],
+      "flags": [],
+      "msgstr": "Przejdź tam",
+      "msgstr_plural": null
+    },
+    {
       "id": "e21f935f11",
       "msgctxt": null,
       "msgid": "Copy",
@@ -39066,6 +41518,19 @@
       ],
       "flags": [],
       "msgstr": "Kopiuj",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e22820fcf5",
+      "msgctxt": null,
+      "msgid": "Topics",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "Tematy",
       "msgstr_plural": null
     },
     {
@@ -39312,6 +41777,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e36ca4c8aa",
+      "msgctxt": null,
+      "msgid": "This file is read from a folder on the server. Remove it and add another file instead.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-item-file-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Ten plik jest odczytywany z folderu na serwerze. Usuń go i dodaj zamiast niego inny plik.",
+      "msgstr_plural": null
+    },
+    {
       "id": "e36dd76c11",
       "msgctxt": null,
       "msgid": "Search collections...",
@@ -39378,6 +41856,19 @@
       ],
       "flags": [],
       "msgstr": "Nie można wczytać terminów taksonomii.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e3cf6ab43f",
+      "msgctxt": null,
+      "msgid": "Entry credits",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Podpisy przy tej pozycji",
       "msgstr_plural": null
     },
     {
@@ -39747,6 +42238,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e613506257",
+      "msgctxt": null,
+      "msgid": "Table of contents published.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Spis treści opublikowany.",
+      "msgstr_plural": null
+    },
+    {
       "id": "e6285784e8",
       "msgctxt": null,
       "msgid": "For this visit only. This site does not keep appearance choices.",
@@ -40062,6 +42566,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e78f23f210",
+      "msgctxt": null,
+      "msgid": "Separately catalogued parts",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ContentStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Osobno skatalogowane części",
+      "msgstr_plural": null
+    },
+    {
       "id": "e7a241deba",
       "msgctxt": null,
       "msgid": "URL",
@@ -40115,6 +42632,19 @@
       ],
       "flags": [],
       "msgstr": "Nie masz do tego uprawnień.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e7cf3ef4f1",
+      "msgctxt": null,
+      "msgid": "Password",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Hasło",
       "msgstr_plural": null
     },
     {
@@ -40214,6 +42744,23 @@
       ],
       "flags": [],
       "msgstr": "Odśwież stronę lub spróbuj innego widoku.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e87b125e58",
+      "msgctxt": null,
+      "msgid": "Revision %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: table-of-contents revision number."
+      ],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Rewizja %s",
       "msgstr_plural": null
     },
     {
@@ -40426,6 +42973,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e9a8888de7",
+      "msgctxt": null,
+      "msgid": "EPUB details extracted.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wyodrębniono dane z EPUB.",
+      "msgstr_plural": null
+    },
+    {
       "id": "e9b5127ce1",
       "msgctxt": null,
       "msgid": "Duplicate bibliographic relations are not allowed.",
@@ -40610,6 +43170,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ea8e959355",
+      "msgctxt": null,
+      "msgid": "All titles",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds-feed.php"
+      ],
+      "flags": [],
+      "msgstr": "Wszystkie tytuły",
+      "msgstr_plural": null
+    },
+    {
       "id": "ea946e6a47",
       "msgctxt": null,
       "msgid": "Could not load the comment.",
@@ -40634,6 +43207,19 @@
       ],
       "flags": [],
       "msgstr": "Opublikowano.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "eaeacc4c2a",
+      "msgctxt": null,
+      "msgid": "Contributor display name",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nazwa wyświetlana współtwórcy",
       "msgstr_plural": null
     },
     {
@@ -40990,6 +43576,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ec0b794ddf",
+      "msgctxt": null,
+      "msgid": "This file is too large.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-bucket-storage.php"
+      ],
+      "flags": [],
+      "msgstr": "Ten plik jest zbyt duży.",
+      "msgstr_plural": null
+    },
+    {
       "id": "ec10fc0aa7",
       "msgctxt": null,
       "msgid": "Switch to %s",
@@ -41108,6 +43707,19 @@
       ],
       "flags": [],
       "msgstr": "Zapisany cel dostępu do treści",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ecf38b6392",
+      "msgctxt": null,
+      "msgid": "Keep chapter and part numbers printed in the source. Do not add list numbering; leave unnumbered headings unnumbered.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Zachowaj numery rozdziałów i części wydrukowane w źródle. Nie dodawaj numeracji listy; nagłówki bez numerów pozostaw bez numerów.",
       "msgstr_plural": null
     },
     {
@@ -41310,6 +43922,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "ee6f33e988",
+      "msgctxt": null,
+      "msgid": "Catalogue record only: no file or external copy attached",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ContentStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Tylko rekord katalogowy: nie dołączono pliku ani kopii zewnętrznej",
+      "msgstr_plural": null
+    },
+    {
       "id": "ee7728722a",
       "msgctxt": null,
       "msgid": "The WordPress cover attachment is missing.",
@@ -41398,6 +44023,19 @@
       ],
       "flags": [],
       "msgstr": "Tekst dopasowuje się do ekranu. Najlepiej sprawdza się na telefonie.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ef3e56c305",
+      "msgctxt": null,
+      "msgid": "Parent items",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ParentItemSelector.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Elementy nadrzędne",
       "msgstr_plural": null
     },
     {
@@ -41571,6 +44209,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f0312ac5b8",
+      "msgctxt": null,
+      "msgid": "Recommendation kind",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/RecommendationKindFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Rodzaj rekomendacji",
+      "msgstr_plural": null
+    },
+    {
       "id": "f041a0a988",
       "msgctxt": "translation review",
       "msgid": "added",
@@ -41721,6 +44372,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f137f0cf07",
+      "msgctxt": null,
+      "msgid": "The app gets a password of its own. It opens the books you can read here, not your account.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Aplikacja dostaje własne hasło. Otwiera ono książki, które możesz tu czytać, ale nie Twoje konto.",
+      "msgstr_plural": null
+    },
+    {
       "id": "f145695462",
       "msgctxt": "translation review",
       "msgid": "The recording cannot be played here. You can still review the passages.",
@@ -41804,6 +44468,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f1a8159822",
+      "msgctxt": null,
+      "msgid": "Link author",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Powiąż autora",
+      "msgstr_plural": null
+    },
+    {
       "id": "f1d2344f00",
       "msgctxt": null,
       "msgid": "Supply only a positive integer expected_revision.",
@@ -41860,6 +44537,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f2361ded7f",
+      "msgctxt": null,
+      "msgid": "Book parts",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ContentStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Części książki",
+      "msgstr_plural": null
+    },
+    {
       "id": "f2384cf9e8",
       "msgctxt": null,
       "msgid": "Middle / Initials",
@@ -41883,6 +44573,19 @@
       ],
       "flags": [],
       "msgstr": "Zbyt wiele żądań eksportu katalogu. Spróbuj ponownie za chwilę.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f23fd00282",
+      "msgctxt": null,
+      "msgid": "The resource and its provider will be featured without a personal recommendation box. Creator credits and record ownership are unchanged.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/RecommendationKindFields.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Materiał i jego dostawca zostaną zaprezentowane bez ramki z osobistą rekomendacją. Podpisy twórców i własność rekordu pozostają bez zmian.",
       "msgstr_plural": null
     },
     {
@@ -42261,6 +44964,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f50bc75ed8",
+      "msgctxt": null,
+      "msgid": "The bucket is not set up for original-file storage.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/rest-api/class-free-library-rest-uploads-controller.php"
+      ],
+      "flags": [],
+      "msgstr": "Zasobnik nie jest skonfigurowany do przechowywania oryginalnych plików.",
+      "msgstr_plural": null
+    },
+    {
       "id": "f51e0f864e",
       "msgctxt": null,
       "msgid": "This does not fit the item's state.",
@@ -42271,6 +44987,19 @@
       ],
       "flags": [],
       "msgstr": "To nie pasuje do stanu elementu.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f52008dd8e",
+      "msgctxt": null,
+      "msgid": "Unknown extraction warning",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/DetailsStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nieznane ostrzeżenie dotyczące wyodrębniania",
       "msgstr_plural": null
     },
     {
@@ -42338,6 +45067,19 @@
       ],
       "flags": [],
       "msgstr": "Rola",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f58339b3f9",
+      "msgctxt": null,
+      "msgid": "Document version",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wersja dokumentu",
       "msgstr_plural": null
     },
     {
@@ -42465,6 +45207,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f5cbff5fb4",
+      "msgctxt": null,
+      "msgid": "This file has changed since it was added and is waiting for review.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-linked-file-service.php"
+      ],
+      "flags": [],
+      "msgstr": "Ten plik zmienił się od czasu dodania i czeka na przegląd.",
+      "msgstr_plural": null
+    },
+    {
       "id": "f5d26233ea",
       "msgctxt": null,
       "msgid": "Saved reader location",
@@ -42475,6 +45230,19 @@
       ],
       "flags": [],
       "msgstr": "Zapisane położenie w czytniku",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f5de246483",
+      "msgctxt": null,
+      "msgid": "This address lists what may be downloaded without signing in. You can give it to anybody.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Pod tym adresem jest lista tego, co można pobrać bez logowania. Możesz go podać każdemu.",
       "msgstr_plural": null
     },
     {
@@ -42745,6 +45513,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f7c467b9a1",
+      "msgctxt": null,
+      "msgid": "User name or email",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-opds.php"
+      ],
+      "flags": [],
+      "msgstr": "Nazwa użytkownika lub e-mail",
+      "msgstr_plural": null
+    },
+    {
       "id": "f7e740e3de",
       "msgctxt": null,
       "msgid": "The visibility settings changed outside this adoption preview before rollback.",
@@ -43004,6 +45785,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f8e672f428",
+      "msgctxt": null,
+      "msgid": "Add top-level entry",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Dodaj pozycję najwyższego poziomu",
+      "msgstr_plural": null
+    },
+    {
       "id": "f8eee25db4",
       "msgctxt": null,
       "msgid": "Select the primary author profile. All other profiles selected will be deleted, and their items will be moved to the primary author.",
@@ -43053,6 +45847,19 @@
       ],
       "flags": [],
       "msgstr": "Nie znaleziono wersji lokalizacji.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f941830290",
+      "msgctxt": null,
+      "msgid": "Cover Image",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ContentStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Obraz okładki",
       "msgstr_plural": null
     },
     {
@@ -43178,6 +45985,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f9e74cb32c",
+      "msgctxt": null,
+      "msgid": "You are about to submit this item. Please verify all details in previous steps.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ReviewStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Za chwilę prześlesz ten element. Sprawdź wszystkie dane z poprzednich kroków.",
+      "msgstr_plural": null
+    },
+    {
       "id": "f9ecdd4082",
       "msgctxt": null,
       "msgid": "View Collection",
@@ -43253,6 +46073,19 @@
       ],
       "flags": [],
       "msgstr": "Moje notatki",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fa5dc4957e",
+      "msgctxt": null,
+      "msgid": "Extracted from EPUB 2 navigation",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wyodrębniono z nawigacji EPUB 2",
       "msgstr_plural": null
     },
     {
@@ -43347,6 +46180,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "fae668c13b",
+      "msgctxt": null,
+      "msgid": "Extracted from EPUB 3 navigation",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wyodrębniono z nawigacji EPUB 3",
+      "msgstr_plural": null
+    },
+    {
       "id": "fae7ad2d2e",
       "msgctxt": null,
       "msgid": "Move %s",
@@ -43406,6 +46252,19 @@
       ],
       "flags": [],
       "msgstr": "Wybrane elementy",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fb68e3bee5",
+      "msgctxt": null,
+      "msgid": "Select this if you are linking to an external resource (e.g. Amazon, JSTOR, YouTube) rather than uploading a file directly.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/TypeStep.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Zaznacz tę opcję, jeśli podajesz link do zewnętrznego materiału (np. w serwisie Amazon, JSTOR lub YouTube), zamiast bezpośrednio przesyłać plik.",
       "msgstr_plural": null
     },
     {
@@ -43489,6 +46348,19 @@
       ],
       "flags": [],
       "msgstr": "Aktualizowanie wyników…",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fbd66e17e5",
+      "msgctxt": null,
+      "msgid": "The selected parent could not be loaded.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/wizard/ParentItemSelector.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nie można wczytać wybranego elementu nadrzędnego.",
       "msgstr_plural": null
     },
     {
@@ -44029,6 +46901,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "fec866a490",
+      "msgctxt": null,
+      "msgid": "Move entry down",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Przenieś pozycję niżej",
+      "msgstr_plural": null
+    },
+    {
       "id": "fecb7797c8",
       "msgctxt": null,
       "msgid": "Save to My Books",
@@ -44148,6 +47033,32 @@
       ],
       "flags": [],
       "msgstr": "Napisy (CC)",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ff4b4f3fcf",
+      "msgctxt": null,
+      "msgid": "Review extracted headings or build a navigation tree. Saving changes updates the draft; publishing is a separate step.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/toc/VersionTocEditor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Sprawdź wyodrębnione nagłówki lub zbuduj drzewo nawigacji. Zapisanie zmian aktualizuje wersję roboczą; publikacja to osobny krok.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ff4c29b750",
+      "msgctxt": null,
+      "msgid": "Find and download books from this library in an app on your phone, tablet or e-reader, such as KOReader, Readest, Librera or Thorium.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/my-library/ReadingAppsTab.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Wyszukuj i pobieraj książki z tej biblioteki w aplikacji na telefonie, tablecie lub czytniku e-booków, takiej jak KOReader, Readest, Librera lub Thorium.",
       "msgstr_plural": null
     },
     {

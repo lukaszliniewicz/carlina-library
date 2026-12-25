@@ -6834,7 +6834,7 @@ msgstr "名前"
 #: free-library/includes/core/class-free-library-privacy-service.php:332
 #: src/components/manage/AuthorManager.tsx:267
 msgid "Status"
-msgstr ""
+msgstr "ステータス"
 
 #: src/components/manage/AuthorManager.tsx:273 src/components/manage/TypeManager.tsx:323
 msgid "Actions"
@@ -7870,7 +7870,7 @@ msgstr ""
 
 #: src/components/manage/QuickFiltersManager.tsx:147 src/components/toc/VersionTocEditor.tsx:1025
 msgid "Reload page"
-msgstr ""
+msgstr "ページを再読み込み"
 
 #: src/components/manage/TypeFieldMappingEditor.tsx:35
 msgid "Show in Single Item View (Metadata Grid)"
@@ -10183,240 +10183,240 @@ msgstr "下の目次を参照"
 
 #: src/components/toc/VersionTocEditor.tsx:36
 msgid "Extracted from EPUB 3 navigation"
-msgstr ""
+msgstr "EPUB 3のナビゲーションから抽出"
 
 #: src/components/toc/VersionTocEditor.tsx:38
 msgid "Extracted from EPUB 2 navigation"
-msgstr ""
+msgstr "EPUB 2のナビゲーションから抽出"
 
 #: src/components/toc/VersionTocEditor.tsx:40
 msgid "Prepared by an assistant"
-msgstr ""
+msgstr "アシスタントが作成"
 
 #: src/components/toc/VersionTocEditor.tsx:42
 msgid "Manually edited"
-msgstr ""
+msgstr "手動で編集"
 
 #: src/components/toc/VersionTocEditor.tsx:44
 msgid "No source yet"
-msgstr ""
+msgstr "作成元はまだありません"
 
 #: src/components/toc/VersionTocEditor.tsx:55
 msgid "Published with newer draft"
-msgstr ""
+msgstr "公開済み（より新しい下書きあり）"
 
 #: src/components/toc/VersionTocEditor.tsx:57
 msgid "Empty"
-msgstr ""
+msgstr "空"
 
 #. translators: %s: entry number within its current table-of-contents level.
 #: src/components/toc/VersionTocEditor.tsx:165
 #, js-format
 msgid "Contents entry %s"
-msgstr ""
+msgstr "目次の項目%s"
 
 #. translators: %s: title of this subsection's parent heading.
 #: src/components/toc/VersionTocEditor.tsx:190
 #, js-format
 msgid "Subsection of %s"
-msgstr ""
+msgstr "「%s」のサブセクション"
 
 #: src/components/toc/VersionTocEditor.tsx:191
 msgid "Untitled heading"
-msgstr ""
+msgstr "無題の見出し"
 
 #: src/components/toc/VersionTocEditor.tsx:201
 msgid "Heading"
-msgstr ""
+msgstr "見出し"
 
 #: src/components/toc/VersionTocEditor.tsx:214
 msgid "Chapter, article, or section title"
-msgstr ""
+msgstr "章、記事、セクションのタイトル"
 
 #: src/components/toc/VersionTocEditor.tsx:238
 msgid "Published part (volume or booklet)"
-msgstr ""
+msgstr "刊行されたパート（巻または分冊）"
 
 #: src/components/toc/VersionTocEditor.tsx:247
 msgid "Move up"
-msgstr ""
+msgstr "上へ移動"
 
 #: src/components/toc/VersionTocEditor.tsx:248
 msgid "Move entry up"
-msgstr ""
+msgstr "項目を上へ移動"
 
 #: src/components/toc/VersionTocEditor.tsx:257
 msgid "Move down"
-msgstr ""
+msgstr "下へ移動"
 
 #: src/components/toc/VersionTocEditor.tsx:258
 msgid "Move entry down"
-msgstr ""
+msgstr "項目を下へ移動"
 
 #: src/components/toc/VersionTocEditor.tsx:267
 msgid "Remove entry"
-msgstr ""
+msgstr "項目を削除"
 
 #: src/components/toc/VersionTocEditor.tsx:268
 msgid "Remove contents entry"
-msgstr ""
+msgstr "目次の項目を削除"
 
 #: src/components/toc/VersionTocEditor.tsx:286
 msgid "Open this heading at a reader location"
-msgstr ""
+msgstr "この見出しからリーダーの特定の位置を開く"
 
 #: src/components/toc/VersionTocEditor.tsx:321
 msgid "Printed page label (optional)"
-msgstr ""
+msgstr "印刷されたページ表記（任意）"
 
 #: src/components/toc/VersionTocEditor.tsx:340
 msgid "e.g. iii or 27"
-msgstr ""
+msgstr "例：iii、27"
 
 #: src/components/toc/VersionTocEditor.tsx:350
 msgid "EPUB document link"
-msgstr ""
+msgstr "EPUB文書内のリンク"
 
 #: src/components/toc/VersionTocEditor.tsx:372
 msgid "Entry credits"
-msgstr ""
+msgstr "項目のクレジット"
 
 #: src/components/toc/VersionTocEditor.tsx:388
 msgid "Add person or organization"
-msgstr ""
+msgstr "個人または団体を追加"
 
 #: src/components/toc/VersionTocEditor.tsx:415
 msgid "Contributor role"
-msgstr ""
+msgstr "協力者の役割"
 
 #: src/components/toc/VersionTocEditor.tsx:440
 msgid "Contributor name"
-msgstr ""
+msgstr "協力者の名前"
 
 #: src/components/toc/VersionTocEditor.tsx:453
 msgid "Remove contributor credit"
-msgstr ""
+msgstr "協力者のクレジットを削除"
 
 #: src/components/toc/VersionTocEditor.tsx:454
 msgid "Remove credit"
-msgstr ""
+msgstr "クレジットを削除"
 
 #: src/components/toc/VersionTocEditor.tsx:481
 msgid "Display name (optional)"
-msgstr ""
+msgstr "表示名（任意）"
 
 #: src/components/toc/VersionTocEditor.tsx:482
 msgid "Contributor display name"
-msgstr ""
+msgstr "協力者の表示名"
 
 #: src/components/toc/VersionTocEditor.tsx:507
 msgid "Author ID (optional)"
-msgstr ""
+msgstr "著者ID（任意）"
 
 #: src/components/toc/VersionTocEditor.tsx:508
 msgid "Linked Library author ID"
-msgstr ""
+msgstr "リンクするライブラリ著者のID"
 
 #: src/components/toc/VersionTocEditor.tsx:529
 msgid "Unlink"
-msgstr ""
+msgstr "リンクを解除"
 
 #: src/components/toc/VersionTocEditor.tsx:537
 msgid "Link author"
-msgstr ""
+msgstr "著者をリンク"
 
 #: src/components/toc/VersionTocEditor.tsx:597
 msgid "Add subsection"
-msgstr ""
+msgstr "サブセクションを追加"
 
 #: src/components/toc/VersionTocEditor.tsx:699
 msgid "Unsaved changes discarded."
-msgstr ""
+msgstr "保存されていない変更を破棄しました。"
 
 #: src/components/toc/VersionTocEditor.tsx:701
 msgid "Draft saved. The published contents have not changed."
-msgstr ""
+msgstr "下書きを保存しました。公開済みの目次は変更されていません。"
 
 #: src/components/toc/VersionTocEditor.tsx:703
 msgid "Draft cleared. Any published contents remain unchanged."
-msgstr ""
+msgstr "下書きを消去しました。公開済みの目次がある場合、それは変更されません。"
 
 #: src/components/toc/VersionTocEditor.tsx:705
 msgid "Table of contents published."
-msgstr ""
+msgstr "目次を公開しました。"
 
 #. translators: %s: table-of-contents revision number.
 #: src/components/toc/VersionTocEditor.tsx:778
 #, js-format
 msgid "Revision %s"
-msgstr ""
+msgstr "リビジョン%s"
 
 #. translators: %s: number of EPUB table-of-contents extraction warnings.
 #: src/components/toc/VersionTocEditor.tsx:784
 #, js-format
 msgid "%s extraction warning"
 msgid_plural "%s extraction warnings"
-msgstr[0] ""
+msgstr[0] "抽出に関する警告：%s件"
 
 #: src/components/toc/VersionTocEditor.tsx:800
 msgid "Review extracted headings or build a navigation tree. Saving changes updates the draft; publishing is a separate step."
-msgstr ""
+msgstr "抽出された見出しを確認するか、ナビゲーションの階層を作成してください。変更を保存すると下書きが更新されます。公開は別の操作です。"
 
 #: src/components/toc/VersionTocEditor.tsx:814
 msgid "Keep chapter and part numbers printed in the source. Do not add list numbering; leave unnumbered headings unnumbered."
-msgstr ""
+msgstr "原本に印刷されている章や部の番号はそのままにしてください。リストの番号は追加せず、番号のない見出しは番号なしのままにしてください。"
 
 #: src/components/toc/VersionTocEditor.tsx:824
 msgid "Document version"
-msgstr ""
+msgstr "文書のバージョン"
 
 #: src/components/toc/VersionTocEditor.tsx:851
 msgid "Loading the table of contents…"
-msgstr ""
+msgstr "目次を読み込み中…"
 
 #: src/components/toc/VersionTocEditor.tsx:869
 msgid "The document changed."
-msgstr ""
+msgstr "文書が変更されました。"
 
 #: src/components/toc/VersionTocEditor.tsx:870
 msgid "Review its locations again before publishing. A stale published table is hidden from readers."
-msgstr ""
+msgstr "公開する前に、項目の位置をもう一度確認してください。古くなった公開済みの目次は、読者には表示されません。"
 
 #: src/components/toc/VersionTocEditor.tsx:916
 msgid "No headings have been extracted or added yet."
-msgstr ""
+msgstr "見出しはまだ抽出も追加もされていません。"
 
 #: src/components/toc/VersionTocEditor.tsx:935
 msgid "Add top-level entry"
-msgstr ""
+msgstr "最上位の項目を追加"
 
 #: src/components/toc/VersionTocEditor.tsx:980
 msgid "Publishing…"
-msgstr ""
+msgstr "公開中…"
 
 #: src/components/toc/VersionTocEditor.tsx:981
 msgid "Publish draft"
-msgstr ""
+msgstr "下書きを公開"
 
 #: src/components/toc/VersionTocEditor.tsx:987
 msgid "Save or discard these changes before switching document versions or publishing."
-msgstr ""
+msgstr "文書のバージョンを切り替える前や公開する前に、これらの変更を保存するか破棄してください。"
 
 #: src/components/toc/VersionTocEditor.tsx:1003
 msgid "Your editing session changed. Reload the page before editing these contents."
-msgstr ""
+msgstr "編集セッションが変更されました。この目次を編集する前に、ページを再読み込みしてください。"
 
 #: src/components/toc/VersionTocEditor.tsx:1008
 msgid "The update could not be confirmed. Your edits are retained here. Reload the stored contents and review them before another update; reloading replaces these unsaved edits."
-msgstr ""
+msgstr "更新を確認できませんでした。編集内容はここに保持されています。次に更新する前に、保存されている目次を再読み込みして確認してください。再読み込みすると、保存されていないこれらの編集内容は置き換えられます。"
 
 #: src/components/toc/VersionTocEditor.tsx:1012
 msgid "The contents could not be loaded safely. Editing is unavailable until they can be reloaded."
-msgstr ""
+msgstr "目次を安全に読み込めませんでした。再読み込みできるまで、編集はできません。"
 
 #: src/components/toc/VersionTocEditor.tsx:1026
 msgid "Reload stored contents"
-msgstr ""
+msgstr "保存されている目次を再読み込み"
 
 #: src/components/translation/EditionRecordList.tsx:8 src/components/translation/TranslationBibliographyPanel.tsx:70 src/components/translation/TranslationBibliographyPanel.tsx:234
 msgid "Translation of"
@@ -10796,309 +10796,309 @@ msgstr "一致なし"
 
 #: src/components/wizard/ContentStep.tsx:191
 msgid "Media & Content"
-msgstr ""
+msgstr "メディアとコンテンツ"
 
 #: src/components/wizard/ContentStep.tsx:195
 msgid "Cover Image"
-msgstr ""
+msgstr "表紙画像"
 
 #: src/components/wizard/ContentStep.tsx:210
 msgid "Since this is a recommendation, please provide the direct link to the resource."
-msgstr ""
+msgstr "これはおすすめなので、リソースへの直接リンクを入力してください。"
 
 #: src/components/wizard/ContentStep.tsx:216
 msgid "Link URL"
-msgstr ""
+msgstr "リンクURL"
 
 #: src/components/wizard/ContentStep.tsx:243
 msgid "Shared Materials"
-msgstr ""
+msgstr "共通の資料"
 
 #: src/components/wizard/ContentStep.tsx:346
 msgid "Manual YouTube ID (Optional)"
-msgstr ""
+msgstr "YouTube IDの手動入力（任意）"
 
 #: src/components/wizard/ContentStep.tsx:394
 msgid "Catalogue record only: no file or external copy attached"
-msgstr ""
+msgstr "カタログ情報のみのレコード：ファイルも外部コピーも添付されていません"
 
 #: src/components/wizard/ContentStep.tsx:401
 msgid "This record has no attached copy. Separately catalogued parts may have their own files. Attaching a file later clears this choice."
-msgstr ""
+msgstr "このレコードにはコピーが添付されていません。別々にカタログ化されたパートには、それぞれのファイルがある場合があります。後でファイルを添付すると、この選択は解除されます。"
 
 #: src/components/wizard/ContentStep.tsx:433
 msgid "Book parts"
-msgstr ""
+msgstr "書籍のパート"
 
 #: src/components/wizard/ContentStep.tsx:436
 msgid "Separately catalogued parts"
-msgstr ""
+msgstr "別々にカタログ化されたパート"
 
 #: src/components/wizard/ContentStep.tsx:439
 msgid "For a combined scan, mark published parts in its table of contents after saving. Add separate records only when parts need their own descriptions or copies. A parent without its own file can be saved as catalogue-only."
-msgstr ""
+msgstr "複数のパートをまとめたスキャンの場合は、保存した後で、その目次で刊行されたパートを指定してください。パートに独自の説明やコピーが必要な場合にのみ、別のレコードを追加してください。自身のファイルを持たない親は、カタログ情報のみとして保存できます。"
 
 #: src/components/wizard/ContentStep.tsx:448
 msgid "To add part records, first select an allowed part type in Management → Types."
-msgstr ""
+msgstr "パートのレコードを追加するには、まず「管理 → アイテムタイプ」で、許可されているパートのタイプを選択してください。"
 
 #: src/components/wizard/DetailsStep.tsx:118
 msgid "Unknown extraction warning"
-msgstr ""
+msgstr "不明な抽出警告"
 
 #: src/components/wizard/DetailsStep.tsx:126
 msgid "Core Details"
-msgstr ""
+msgstr "基本情報"
 
 #: src/components/wizard/DetailsStep.tsx:137
 msgid "Have an EPUB? Fill the details from it."
-msgstr ""
+msgstr "EPUBをお持ちですか？そこから詳細を入力できます。"
 
 #: src/components/wizard/DetailsStep.tsx:140
 msgid "We will securely inspect the book package, fill empty fields, add its authors, and use its cover when available. Anything you already entered stays untouched."
-msgstr ""
+msgstr "書籍パッケージを安全に調べて、空欄を埋め、著者を追加し、表紙があればそれを使用します。すでに入力した内容は一切変更されません。"
 
 #: src/components/wizard/DetailsStep.tsx:149
 msgid "Upload EPUB and extract details"
-msgstr ""
+msgstr "EPUBをアップロードして詳細を抽出"
 
 #: src/components/wizard/DetailsStep.tsx:162
 msgid "EPUB details extracted."
-msgstr ""
+msgstr "EPUBの詳細を抽出しました。"
 
 #: src/components/wizard/DetailsStep.tsx:164
 msgid "Some EPUB details were extracted."
-msgstr ""
+msgstr "EPUBの詳細の一部を抽出しました。"
 
 #: src/components/wizard/DetailsStep.tsx:165
 msgid "The EPUB was uploaded, but its details need manual entry."
-msgstr ""
+msgstr "EPUBはアップロードされましたが、詳細は手動で入力する必要があります。"
 
 #. translators: %s: number of creators found in an EPUB.
 #: src/components/wizard/DetailsStep.tsx:178
 #, js-format
 msgid "%s creator(s)"
-msgstr ""
+msgstr "作成者%s名"
 
 #: src/components/wizard/DetailsStep.tsx:183
 msgid "ISBN found"
-msgstr ""
+msgstr "ISBNが見つかりました"
 
 #: src/components/wizard/DetailsStep.tsx:210
 msgid "Save time with Auto-Fill"
-msgstr ""
+msgstr "自動入力で時間を節約"
 
 #: src/components/wizard/DetailsStep.tsx:211
 msgid "Search by ISBN, Title, or Author to automatically import book details."
-msgstr ""
+msgstr "ISBN、タイトル、著者で検索して、書籍の詳細を自動的にインポートします。"
 
 #: src/components/wizard/DetailsStep.tsx:215
 msgid "Search / Import Book"
-msgstr ""
+msgstr "書籍を検索・インポート"
 
 #: src/components/wizard/DetailsStep.tsx:223
 msgid "Import Article Data"
-msgstr ""
+msgstr "記事データをインポート"
 
 #: src/components/wizard/DetailsStep.tsx:224
 msgid "Search by DOI or Title to fetch metadata and citations."
-msgstr ""
+msgstr "DOIまたはタイトルで検索して、メタデータと引用情報を取得します。"
 
 #: src/components/wizard/DetailsStep.tsx:228
 msgid "Search / Import Article"
-msgstr ""
+msgstr "記事を検索・インポート"
 
 #: src/components/wizard/DetailsStep.tsx:246
 msgid "Enter the full title of the item"
-msgstr ""
+msgstr "アイテムの正式なタイトルを入力してください"
 
 #: src/components/wizard/DetailsStep.tsx:258
 msgid "Parent Periodical"
-msgstr ""
+msgstr "親の定期刊行物"
 
 #: src/components/wizard/DetailsStep.tsx:319
 msgid "This event has multiple sessions or recordings"
-msgstr ""
+msgstr "このイベントには複数のセッションまたは録画・録音があります"
 
 #: src/components/wizard/DetailsStep.tsx:324
 msgid "You will add dates and videos for each recording in the next step."
-msgstr ""
+msgstr "各録画・録音の日付と動画は、次のステップで追加します。"
 
 #: src/components/wizard/DetailsStep.tsx:347
 msgid "Why do you recommend this?"
-msgstr ""
+msgstr "これをおすすめする理由は何ですか？"
 
 #: src/components/wizard/DetailsStep.tsx:349
 msgid "Optional"
-msgstr ""
+msgstr "任意"
 
 #: src/components/wizard/DetailsStep.tsx:360
 msgid "Share why this resource is valuable to the community..."
-msgstr ""
+msgstr "このリソースがコミュニティにとって役立つ理由を共有しましょう..."
 
 #: src/components/wizard/DetailsStep.tsx:366
 msgid "This note will be displayed publicly with your profile photo in the recommendation box."
-msgstr ""
+msgstr "このメモは、おすすめ欄にあなたのプロフィール写真とともに公開表示されます。"
 
 #: src/components/wizard/ParentItemSelector.tsx:31
 msgid "The selected parent could not be loaded."
-msgstr ""
+msgstr "選択した親を読み込めませんでした。"
 
 #: src/components/wizard/ParentItemSelector.tsx:32
 msgid "Parent items could not be loaded. Please try again."
-msgstr ""
+msgstr "親アイテムを読み込めませんでした。もう一度お試しください。"
 
 #: src/components/wizard/ParentItemSelector.tsx:35
 msgid "Loading parent item…"
-msgstr ""
+msgstr "親アイテムを読み込み中…"
 
 #: src/components/wizard/ParentItemSelector.tsx:36
 msgid "Searching parent items…"
-msgstr ""
+msgstr "親アイテムを検索中…"
 
 #: src/components/wizard/ParentItemSelector.tsx:38
 msgid "No parent items found."
-msgstr ""
+msgstr "親アイテムが見つかりません。"
 
 #: src/components/wizard/ParentItemSelector.tsx:82
 msgid "Selected parent"
-msgstr ""
+msgstr "選択した親"
 
 #: src/components/wizard/ParentItemSelector.tsx:86
 msgid "Remove parent item"
-msgstr ""
+msgstr "親アイテムを削除"
 
 #: src/components/wizard/ParentItemSelector.tsx:118
 msgid "Search for parent item..."
-msgstr ""
+msgstr "親アイテムを検索..."
 
 #: src/components/wizard/ParentItemSelector.tsx:159
 msgid "Parent items"
-msgstr ""
+msgstr "親アイテム"
 
 #: src/components/wizard/ParentItemSelector.tsx:194
 msgid "Retry parent lookup"
-msgstr ""
+msgstr "親の検索を再試行"
 
 #: src/components/wizard/RecommendationKindFields.tsx:27
 msgid "Recommendation attribution"
-msgstr ""
+msgstr "おすすめの名義"
 
 #: src/components/wizard/RecommendationKindFields.tsx:30
 msgid "Recommendation kind"
-msgstr ""
+msgstr "おすすめの種類"
 
 #: src/components/wizard/RecommendationKindFields.tsx:49
 msgid "Community recommendation"
-msgstr ""
+msgstr "コミュニティのおすすめ"
 
 #: src/components/wizard/RecommendationKindFields.tsx:56
 msgid "New editorial selections are disabled in Library settings. Existing selections retain their attribution."
-msgstr ""
+msgstr "ライブラリの設定で、編集部の新たな選定は無効になっています。既存の選定の名義はそのまま維持されます。"
 
 #: src/components/wizard/RecommendationKindFields.tsx:65
 msgid "The resource and its provider will be featured without a personal recommendation box. Creator credits and record ownership are unchanged."
-msgstr ""
+msgstr "リソースとその提供元は、個人のおすすめ欄なしで紹介されます。作成者のクレジットとレコードの所有権は変わりません。"
 
 #: src/components/wizard/RecommendationKindFields.tsx:74
 msgid "Provider name"
-msgstr ""
+msgstr "提供元の名前"
 
 #: src/components/wizard/RecommendationKindFields.tsx:86
 msgid "Provider website (optional)"
-msgstr ""
+msgstr "提供元のウェブサイト（任意）"
 
 #: src/components/wizard/RecommendationKindFields.tsx:102
 msgid "Editorial note (optional)"
-msgstr ""
+msgstr "編集部からのメモ（任意）"
 
 #: src/components/wizard/ReviewStep.tsx:45
 msgid "Review & Settings"
-msgstr ""
+msgstr "確認と設定"
 
 #: src/components/wizard/ReviewStep.tsx:51 src/components/wizard/ReviewStep.tsx:72
 msgid "Publish to Activity Stream"
-msgstr ""
+msgstr "アクティビティストリームに公開"
 
 #: src/components/wizard/ReviewStep.tsx:76
 msgid "Disabled because item is Unlisted or Private."
-msgstr ""
+msgstr "アイテムが非掲載または非公開のため、無効になっています。"
 
 #: src/components/wizard/ReviewStep.tsx:80
 msgid "Post an update to the site-wide activity feed when this item is published."
-msgstr ""
+msgstr "このアイテムが公開されたときに、サイト全体のアクティビティストリームに投稿します。"
 
 #: src/components/wizard/ReviewStep.tsx:92 src/components/wizard/ReviewStep.tsx:114
 msgid "Private Item"
-msgstr ""
+msgstr "非公開アイテム"
 
 #: src/components/wizard/ReviewStep.tsx:118
 msgid "Locked to Private because this is a Group Library resource."
-msgstr ""
+msgstr "これはグループライブラリのリソースのため、「非公開」に固定されています。"
 
 #: src/components/wizard/ReviewStep.tsx:122
 msgid "Visible only to you and users you share it with."
-msgstr ""
+msgstr "あなたと、あなたが共有したユーザーにのみ表示されます。"
 
 #: src/components/wizard/ReviewStep.tsx:134
 msgid "Unlisted Item"
-msgstr ""
+msgstr "非掲載アイテム"
 
 #: src/components/wizard/ReviewStep.tsx:151
 msgid "Locked to Unlisted because this is a Group Library resource."
-msgstr ""
+msgstr "これはグループライブラリのリソースのため、「非掲載」に固定されています。"
 
 #: src/components/wizard/ReviewStep.tsx:155
 msgid "Hide this item from public catalogue lists. It will only be accessible via direct link."
-msgstr ""
+msgstr "このアイテムを公開カタログの一覧に表示しません。直接リンクからのみアクセスできます。"
 
 #: src/components/wizard/ReviewStep.tsx:165
 msgid "Access Level"
-msgstr ""
+msgstr "アクセスレベル"
 
 #: src/components/wizard/ReviewStep.tsx:175
 msgid "Default (Public)"
-msgstr ""
+msgstr "既定（公開）"
 
 #: src/components/wizard/ReviewStep.tsx:176
 msgid "Members Only"
-msgstr ""
+msgstr "会員限定"
 
 #: src/components/wizard/ReviewStep.tsx:178
 msgid "Public View (Private Access)"
-msgstr ""
+msgstr "表示は公開（アクセスは非公開）"
 
 #: src/components/wizard/ReviewStep.tsx:186
 msgid "You are about to submit this item. Please verify all details in previous steps."
-msgstr ""
+msgstr "このアイテムを投稿しようとしています。前のステップの内容をすべて確認してください。"
 
 #: src/components/wizard/TaxonomyStep.tsx:33
 msgid "Classification"
-msgstr ""
+msgstr "分類"
 
 #: src/components/wizard/TaxonomyStep.tsx:51
 msgid "This item is being added to a group library. Its group collection is locked and cannot be removed here."
-msgstr ""
+msgstr "このアイテムはグループライブラリに追加されます。グループのコレクションは固定されており、ここでは削除できません。"
 
 #: src/components/wizard/TaxonomyStep.tsx:69
 msgid "Tags (Comma separated)"
-msgstr ""
+msgstr "タグ（カンマ区切り）"
 
 #: src/components/wizard/TypeStep.tsx:128
 msgid "What are you adding?"
-msgstr ""
+msgstr "何を追加しますか？"
 
 #: src/components/wizard/TypeStep.tsx:131
 msgid "Choose the format that best describes your resource to unlock specific metadata fields."
-msgstr ""
+msgstr "リソースに最も合う形式を選ぶと、その形式専用のメタデータ項目が使えるようになります。"
 
 #: src/components/wizard/TypeStep.tsx:153
 msgid "This is a Recommendation"
-msgstr ""
+msgstr "これはおすすめです"
 
 #: src/components/wizard/TypeStep.tsx:156
 msgid "Select this if you are linking to an external resource (e.g. Amazon, JSTOR, YouTube) rather than uploading a file directly."
-msgstr ""
+msgstr "ファイルを直接アップロードするのではなく、外部のリソース（Amazon、JSTOR、YouTubeなど）にリンクする場合は、これを選択してください。"
 
 #: src/contexts/NotificationsContext.tsx:297
 msgid "Confirm action"
@@ -17643,15 +17643,15 @@ msgstr ""
 
 #: free-library/includes/services/class-free-library-item-file-service.php:4819
 msgid "This file is read from a folder on the server. Remove it and add another file instead."
-msgstr ""
+msgstr "このファイルはサーバー上のフォルダーから読み込まれています。これを削除して、別のファイルを追加してください。"
 
 #: free-library/includes/services/class-free-library-linked-file-service.php:118
 msgid "This file has changed since it was added and is waiting for review."
-msgstr ""
+msgstr "このファイルは追加後に変更されており、レビュー待ちです。"
 
 #: free-library/includes/services/class-free-library-linked-file-service.php:123
 msgid "This file is not available right now."
-msgstr ""
+msgstr "このファイルは現在利用できません。"
 
 #: free-library/includes/rest-api/class-free-library-rest-source-proposals-controller.php:803
 msgid "You do not have permission to create items."
@@ -17937,7 +17937,7 @@ msgstr ""
 
 #: free-library/includes/services/class-free-library-media-service.php:615
 msgid "A file that is read from a source cannot be copied to another item."
-msgstr ""
+msgstr "ソースから読み込まれるファイルは、別のアイテムにコピーできません。"
 
 #: free-library/includes/services/class-free-library-source-connections.php:356
 msgid "Give the address of the server. For a server other than a Nextcloud, give the login name and an app password as well."
@@ -18853,58 +18853,58 @@ msgstr ""
 
 #: free-library/includes/core/class-free-library-app-access.php:64
 msgid "Too many wrong passwords. Try again later."
-msgstr ""
+msgstr "パスワードの入力を何度も間違えました。しばらくしてからもう一度お試しください。"
 
 #: free-library/includes/core/class-free-library-app-access.php:84
 msgid "This account is not an approved member."
-msgstr ""
+msgstr "このアカウントは承認された会員ではありません。"
 
 #: free-library/includes/core/class-free-library-app-access.php:159
 msgid "The user name or password is not right."
-msgstr ""
+msgstr "ユーザー名またはパスワードが正しくありません。"
 
 #: free-library/includes/core/class-free-library-app-connection-store.php:34
 msgid "Give the app a name of up to 80 characters."
-msgstr ""
+msgstr "アプリに80文字以内の名前を付けてください。"
 
 #: free-library/includes/core/class-free-library-app-connection-store.php:41
 msgid "You have connected as many apps as allowed. Remove one first."
-msgstr ""
+msgstr "接続できるアプリの数の上限に達しています。先にどれかの接続を解除してください。"
 
 #: free-library/includes/core/class-free-library-app-connection-store.php:171
 msgid "Reading apps are temporarily unavailable. Please retry."
-msgstr ""
+msgstr "読書アプリは一時的に利用できません。もう一度お試しください。"
 
 #: free-library/includes/core/class-free-library-privacy-service.php:109
 #: free-library/includes/core/class-free-library-privacy-service.php:154
 #: free-library/includes/core/class-free-library-privacy-service.php:301
 msgid "Free Library connected reading apps"
-msgstr ""
+msgstr "ライブラリの接続済み読書アプリ"
 
 #: free-library/includes/core/class-free-library-privacy-service.php:313
 msgid "Last used at"
-msgstr ""
+msgstr "最終使用日時"
 
 #: free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php:75
 msgid "Reading apps are not turned on for this library."
-msgstr ""
+msgstr "このライブラリでは読書アプリが有効になっていません。"
 
 #: free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php:78
 msgid "Sign in to connect a reading app."
-msgstr ""
+msgstr "読書アプリを接続するにはサインインしてください。"
 
 #: free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php:81
 msgid "Only approved members can connect reading apps."
-msgstr ""
+msgstr "読書アプリを接続できるのは、承認された会員のみです。"
 
 #: free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php:144
 msgid "There is no such app."
-msgstr ""
+msgstr "そのようなアプリはありません。"
 
 #: src/components/manage/LibrarySettings.tsx:478
 #: src/components/MyLibrary.tsx:1108
 msgid "Reading apps"
-msgstr ""
+msgstr "読書アプリ"
 
 #: src/components/manage/LibrarySettings.tsx:479
 msgid "Members can add this library to an app on their phone, tablet or e-reader, find books there and download them."
@@ -18922,246 +18922,242 @@ msgstr ""
 #: src/components/my-library/ReadingAppsTab.tsx:60
 #, js-format
 msgid "Copy: %s"
-msgstr ""
+msgstr "コピー：%s"
 
 #. translators: %s: the name a person gave an app, such as "Kobo".
 #: src/components/my-library/ReadingAppsTab.tsx:124
 #, js-format
 msgid "Disconnect %s?"
-msgstr ""
+msgstr "「%s」の接続を解除しますか？"
 
 #: src/components/my-library/ReadingAppsTab.tsx:127
 msgid "It can no longer open the library. Books already on the device stay there."
-msgstr ""
+msgstr "このアプリはライブラリを開けなくなります。すでにデバイスにある本はそのまま残ります。"
 
 #: src/components/my-library/ReadingAppsTab.tsx:166
 msgid "Loading reading apps..."
-msgstr ""
+msgstr "読書アプリを読み込み中..."
 
 #: src/components/my-library/ReadingAppsTab.tsx:172
 msgid "Find and download books from this library in an app on your phone, tablet or e-reader, such as KOReader, Readest, Librera or Thorium."
-msgstr ""
+msgstr "スマートフォン、タブレット、電子書籍リーダーのアプリ（KOReader、Readest、Librera、Thoriumなど）で、このライブラリの本を探してダウンロードできます。"
 
 #: src/components/my-library/ReadingAppsTab.tsx:180
 msgid "This site has no address that apps can use yet. Its administrator needs to choose a library page and turn on readable addresses under Settings > Permalinks."
-msgstr ""
+msgstr "このサイトには、アプリで使えるアドレスがまだありません。サイトの管理者がライブラリのページを選び、「設定 > パーマリンク」で読みやすいアドレスを有効にする必要があります。"
 
 #. translators: %s: the name a person gave an app, such as "Kobo".
 #: src/components/my-library/ReadingAppsTab.tsx:196
 #, js-format
 msgid "Enter this in %s"
-msgstr ""
+msgstr "次の内容を「%s」に入力してください"
 
 #: src/components/my-library/ReadingAppsTab.tsx:201
 msgid "Look in the app for \"OPDS\" or \"catalogues\", and add a new one. In KOReader, tap the top of the screen, then the magnifying glass and \"OPDS catalog\", and choose \"Add catalog\" from the menu at the top left."
-msgstr ""
+msgstr "アプリで「OPDS」または「カタログ」という項目を探し、新しいカタログを追加してください。KOReaderでは、画面の上部をタップし、次に虫眼鏡と「OPDS カタログ」をタップして、左上のメニューから「Add catalog」を選びます。"
 
 #: src/components/my-library/ReadingAppsTab.tsx:208
 #: src/components/my-library/ReadingAppsTab.tsx:362
 msgid "Address"
-msgstr ""
+msgstr "アドレス"
 
 #: src/components/my-library/ReadingAppsTab.tsx:213
 msgid "Password"
-msgstr ""
+msgstr "パスワード"
 
 #: src/components/my-library/ReadingAppsTab.tsx:219
 msgid "The password is shown only now, and has no spaces. If you lose it, disconnect the app and connect it again."
-msgstr ""
+msgstr "パスワードが表示されるのは今だけです。スペースは含まれません。分からなくなった場合は、アプリの接続を解除して、もう一度接続してください。"
 
 #: src/components/my-library/ReadingAppsTab.tsx:226
 msgid "This site does not use HTTPS, so somebody on the same network could read the password."
-msgstr ""
+msgstr "このサイトはHTTPSを使用していないため、同じネットワーク上の誰かにパスワードを読み取られる可能性があります。"
 
 #: src/components/my-library/ReadingAppsTab.tsx:248
 msgid "What should it be called?"
-msgstr ""
+msgstr "何という名前にしますか？"
 
 #: src/components/my-library/ReadingAppsTab.tsx:258
 msgid "For example: Kobo, or phone"
-msgstr ""
+msgstr "例：Kobo、スマートフォン"
 
 #: src/components/my-library/ReadingAppsTab.tsx:263
 msgid "The app gets a password of its own. It opens the books you can read here, not your account."
-msgstr ""
+msgstr "アプリには専用のパスワードが発行されます。そのパスワードで開けるのは、ここであなたが読める本であり、あなたのアカウントではありません。"
 
 #: src/components/my-library/ReadingAppsTab.tsx:295
 msgid "Connect an app"
-msgstr ""
+msgstr "アプリを接続"
 
 #: src/components/my-library/ReadingAppsTab.tsx:299
 msgid "You have reached the limit. Disconnect an app you no longer use first."
-msgstr ""
+msgstr "上限に達しました。先に、使わなくなったアプリの接続を解除してください。"
 
 #. translators: %s: a date.
 #: src/components/my-library/ReadingAppsTab.tsx:321
 #, js-format
 msgid "Last used on %s"
-msgstr ""
+msgstr "最終使用日：%s"
 
 #. translators: %s: a date.
 #: src/components/my-library/ReadingAppsTab.tsx:326
 #, js-format
 msgid "Connected on %s, not used yet"
-msgstr ""
+msgstr "接続日：%s、まだ使用されていません"
 
 #. translators: %s: the name a person gave an app, such as "Kobo".
 #: src/components/my-library/ReadingAppsTab.tsx:338
 #, js-format
 msgid "Disconnect: %s"
-msgstr ""
+msgstr "接続を解除：%s"
 
 #: src/components/my-library/ReadingAppsTab.tsx:352
 msgid "Without a password"
-msgstr ""
+msgstr "パスワードなし"
 
 #: src/components/MyLibrary.tsx:2740
 msgid "Reading apps are switched off on this site."
-msgstr ""
+msgstr "このサイトでは読書アプリが無効になっています。"
 
 #: free-library/includes/rest-api/class-free-library-rest-downloads-controller.php:120
 msgid "You may not download this file."
-msgstr ""
+msgstr "このファイルをダウンロードする権限がありません。"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:43
 msgid "New"
-msgstr ""
+msgstr "新着"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:44
 msgid "The latest additions"
-msgstr ""
+msgstr "最近追加されたもの"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:53
 msgid "My books"
-msgstr ""
+msgstr "マイブック"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:54
 msgid "What you have saved"
-msgstr ""
+msgstr "保存したもの"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:60
 msgid "By author"
-msgstr ""
+msgstr "著者別"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:65
 msgid "Topics"
-msgstr ""
+msgstr "トピック"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:66
 msgid "By subject"
-msgstr ""
+msgstr "主題別"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:72
 msgid "Put together by readers and editors"
-msgstr ""
+msgstr "読者や編集者がまとめたもの"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:77
 msgid "All titles"
-msgstr ""
+msgstr "すべてのタイトル"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:78
 msgid "Everything, from A to Z"
-msgstr ""
+msgstr "すべてをAからZの順に"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:197
 msgid "Works in this topic"
-msgstr ""
+msgstr "このトピックの作品"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:197
 msgid "Works in this collection"
-msgstr ""
+msgstr "このコレクションの作品"
 
 #: free-library/includes/services/class-free-library-opds-feed.php:304
 msgid "Search the catalogue"
-msgstr ""
+msgstr "カタログを検索"
 
 #: free-library/includes/services/class-free-library-opds.php:194
 msgid "User name or email"
-msgstr ""
+msgstr "ユーザー名またはメールアドレス"
 
 #: free-library/includes/services/class-free-library-opds.php:195
 msgid "App password"
-msgstr ""
+msgstr "アプリのパスワード"
 
 #: free-library/includes/core/class-free-library-app-positions.php:49
 msgid "The reading position could not be saved."
-msgstr ""
+msgstr "読書位置を保存できませんでした。"
 
 #: free-library/includes/core/class-free-library-privacy-service.php:113
 #: free-library/includes/core/class-free-library-privacy-service.php:162
 #: free-library/includes/core/class-free-library-privacy-service.php:399
 msgid "Free Library reading positions from reading apps"
-msgstr ""
+msgstr "ライブラリの読書位置（読書アプリから）"
 
 #: free-library/includes/core/class-free-library-privacy-service.php:381
 msgid "Document fingerprint"
-msgstr ""
-
-#: free-library/includes/core/class-free-library-privacy-service.php:382
-msgid "Place"
-msgstr ""
+msgstr "文書のチェックサム"
 
 #: free-library/includes/core/class-free-library-privacy-service.php:383
 msgid "Share read"
-msgstr ""
+msgstr "読んだ割合"
 
 #: free-library/includes/core/class-free-library-privacy-service.php:384
 msgid "Device"
-msgstr ""
+msgstr "デバイス"
 
 #: free-library/includes/core/class-free-library-privacy-service.php:385
 msgid "Device ID"
-msgstr ""
+msgstr "デバイスID"
 
 #: free-library/includes/services/class-free-library-reading-sync.php:106
 msgid "Accounts are made on the library's website. Sign in with your user name and an app password from My Library."
-msgstr ""
+msgstr "アカウントはライブラリのウェブサイトで作成します。ユーザー名と、マイライブラリで取得したアプリのパスワードでサインインしてください。"
 
 #: src/components/my-library/ReadingAppsTab.tsx:373
 msgid "Continue where you stopped"
-msgstr ""
+msgstr "中断したところから続ける"
 
 #: src/components/reader/readerAppPlace.ts:56
 msgid "another device"
-msgstr ""
+msgstr "別のデバイス"
 
 #. translators: 1: name of a device or app, such as "Kobo". 2: page number.
 #: src/components/reader/readerAppPlace.ts:63
 #, js-format
 msgid "On %1$s you stopped at page %2$s."
-msgstr ""
+msgstr "%1$sでは%2$sページで中断しました。"
 
 #. translators: 1: name of a device or app, such as "Kobo". 2: chapter title.
 #: src/components/reader/readerAppPlace.ts:75
 #, js-format
 msgid "On %1$s you stopped in “%2$s”."
-msgstr ""
+msgstr "%1$sでは「%2$s」で中断しました。"
 
 #. translators: 1: name of a device or app, such as "Kobo". 2: percentage, such as "43%".
 #: src/components/reader/readerAppPlace.ts:81
 #, js-format
 msgid "On %1$s you stopped in another chapter, at %2$s."
-msgstr ""
+msgstr "%1$sでは別の章の%2$sの位置で中断しました。"
 
 #: src/components/reader/readerAppPlace.ts:91
 msgid "Go there"
-msgstr ""
+msgstr "そこへ移動"
 
 #: src/components/my-library/ReadingAppsTab.tsx:376
 msgid "KOReader and Readest can pass your place in a book on to your other devices and to the reader here. Give them this address, with the user name and password you use for the catalogue, without spaces."
-msgstr ""
+msgstr "KOReaderとReadestは、本の読書位置を、お使いの他のデバイスやこのサイトのリーダーに引き継げます。このアドレスと、カタログで使うユーザー名とパスワード（スペースなし）を設定してください。"
 
 #: src/components/my-library/ReadingAppsTab.tsx:389
 msgid "KOReader: open a book, choose \"Progress sync\" from the tools menu and enter the address as the custom sync server. Log in, then tick \"Automatically keep documents in sync\"."
-msgstr ""
+msgstr "KOReader：本を開き、ツールメニューから「読書進捗同期」を選んで、このアドレスをカスタム同期サーバーとして入力します。ログインしてから、「Automatically keep documents in sync」にチェックを入れます。"
 
 #: src/components/my-library/ReadingAppsTab.tsx:395
 msgid "Readest: open a book and its settings, then \"Integrations\". Choose \"KOReader\" under \"Reading Sync\"."
-msgstr ""
+msgstr "Readest：本を開いてその設定を開き、「連携」を選びます。「読書同期」の下にある「KOReader」を選んでください。"
 
 #: src/components/my-library/ReadingAppsTab.tsx:410
 msgid "This address lists what may be downloaded without signing in. You can give it to anybody."
-msgstr ""
+msgstr "このアドレスには、サインインせずにダウンロードできるものが一覧表示されます。誰にでも教えてかまいません。"
 
 #. translators: %s: names of one or more editors.
 #: src/components/manage/sources/proposalWords.tsx:54
@@ -19496,11 +19492,11 @@ msgstr ""
 
 #: src/components/form/FileFormats.tsx:556
 msgid "The file is gone. Add another one, then remove this one."
-msgstr ""
+msgstr "ファイルがなくなっています。別のファイルを追加してから、これを削除してください。"
 
 #: src/components/form/RelatedMaterials.tsx:427
 msgid "The file is gone. Remove this material, or add it again with another file."
-msgstr ""
+msgstr "ファイルがなくなっています。この資料を削除するか、別のファイルで追加し直してください。"
 
 #: src/components/manage/sources/LinkedFiles.tsx:210
 msgid "Items whose source was removed"
@@ -19623,7 +19619,7 @@ msgstr ""
 
 #: free-library/includes/services/class-free-library-linked-file-service.php:130
 msgid "The Library can no longer reach this file."
-msgstr ""
+msgstr "ライブラリはこのファイルにアクセスできなくなりました。"
 
 #: src/components/manage/sources/LinkedFiles.tsx:230
 msgid "Readers can no longer open these files. Add another file to an item, or remove the old one. If you add the same folder as a source again, the review offers its files for these items."
@@ -19993,24 +19989,24 @@ msgstr ""
 
 #: src/components/form/FileFormats.tsx:559
 msgid "Copying the file into the Library. Leave this page open; a large file takes some minutes."
-msgstr ""
+msgstr "ファイルをライブラリにコピーしています。このページを開いたままにしてください。大きなファイルには数分かかります。"
 
 #: src/components/form/FileFormats.tsx:568
 #: src/components/form/RelatedMaterials.tsx:431
 msgid "The Library reads this file from a source."
-msgstr ""
+msgstr "ライブラリはこのファイルをソースから読み込んでいます。"
 
 #: src/components/form/FileFormats.tsx:580
 msgid "Copy into the Library"
-msgstr ""
+msgstr "ライブラリにコピー"
 
 #: src/components/form/useCopyIntoLibrary.ts:87
 msgid "The file is in the Library now."
-msgstr ""
+msgstr "ファイルはライブラリに保存されました。"
 
 #: src/components/form/useCopyIntoLibrary.ts:99
 msgid "The file could not be copied. Try again."
-msgstr ""
+msgstr "ファイルをコピーできませんでした。もう一度お試しください。"
 
 #. translators: %s: number of files.
 #: src/components/manage/sources/CopyFiles.tsx:15
@@ -20485,15 +20481,15 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:851
 msgid "The bucket is not set up for original-file storage."
-msgstr ""
+msgstr "バケットは原本ファイルの保存用に設定されていません。"
 
 #: free-library/includes/services/class-free-library-bucket-storage.php:351
 msgid "This file is too large."
-msgstr ""
+msgstr "このファイルは大きすぎます。"
 
 #: free-library/includes/services/class-free-library-file-store.php:197
 msgid "The file could not be stored in the bucket. Try again in a moment."
-msgstr ""
+msgstr "ファイルをバケットに保存できませんでした。しばらくしてからもう一度お試しください。"
 
 #: free-library/includes/services/class-free-library-stored-files.php:596
 msgid "The bucket could not be reached. Its files are shown as they were before."
@@ -20839,4 +20835,14 @@ msgstr ""
 
 #: src/components/manage/sources/CopyFiles.tsx:35
 msgid "The copies go to the S3 bucket, as uploads do."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-privacy-service.php:382
+msgctxt "reading position"
+msgid "Place"
+msgstr "位置"
+
+#: src/components/manage/files/Totals.tsx:20
+#: src/components/manage/FilesManager.tsx:497
+msgid "Place"
 msgstr ""

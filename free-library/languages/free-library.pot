@@ -616,8 +616,7 @@ msgid "Document fingerprint"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:382
-#: src/components/manage/files/Totals.tsx:20
-#: src/components/manage/FilesManager.tsx:497
+msgctxt "reading position"
 msgid "Place"
 msgstr ""
 
@@ -11693,6 +11692,11 @@ msgstr ""
 
 #: src/components/manage/files/Totals.tsx:16
 msgid "Stored files and their size, by place"
+msgstr ""
+
+#: src/components/manage/files/Totals.tsx:20
+#: src/components/manage/FilesManager.tsx:497
+msgid "Place"
 msgstr ""
 
 #: src/components/manage/files/Totals.tsx:22
