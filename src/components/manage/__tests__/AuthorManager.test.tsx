@@ -408,3 +408,14 @@ test('query replacement retires the previous merge selection before completion',
     expect(host.querySelectorAll('tbody input:checked')).toHaveLength(0);
     await act(async () => read.resolve([row('15', 'Replacement author')]));
 });
+
+test('a name that the address brings is looked for among all people', async () => {
+    await act(async () => root.render(<AuthorManager lookFor="carter" />));
+    expect(requestMock.mock.calls).toHaveLength(1);
+    const { path } = requestMock.mock.calls[0]?.[0] as { path: string };
+    expect(new URLSearchParams(path.split('?')[1]).get('search')).toBe('carter');
+    expect(path).not.toContain('unstructured');
+    expect(
+        host.querySelector<HTMLInputElement>('input[placeholder="Search authors..."]')?.value,
+    ).toBe('carter');
+});

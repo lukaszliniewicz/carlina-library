@@ -83,6 +83,12 @@ const editorStepLabel = (index: number): string =>
         __('Review', 'free-library'),
     ][index] ?? '';
 
+/** An address can name the step where something is to be put right: `/edit-item/5?step=content`. */
+const askedStep = (name: string | null, untyped: boolean): number => {
+    if (name === 'type' && untyped) return 0;
+    return name === 'content' ? 2 : 1;
+};
+
 const deepActiveElement = (root: Document | ShadowRoot): Element | null => {
     let active: Element | null = root.activeElement ?? null;
     while (active instanceof HTMLElement && active.shadowRoot?.activeElement) {
@@ -117,6 +123,11 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
     // 1. Get URL Params
     const typeSlugParam = searchParams.get('type');
     const parentIdParam = searchParams.get('parent_id');
+    // Read once the item is there. Another value must not load the form again over what was typed.
+    const stepParam = useRef<string | null>(null);
+    useLayoutEffect(() => {
+        stepParam.current = searchParams.get('step');
+    }, [searchParams]);
 
     // Group Library Injection Params
     const targetCollectionId = searchParams.get('collection_id');
@@ -155,6 +166,8 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
 
     // --- State ---
     const [step, setStep] = useState(typeSlugParam ? 1 : 0);
+    /** An older item may have no type. Only then can one be chosen later. */
+    const [untyped, setUntyped] = useState(false);
     const [formData, setFormData] = useState<ItemFormState>({
         title: '',
         description: '',
@@ -415,7 +428,8 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
                 setSelectedCategories(envelope.categories);
                 setSelectedCollections(envelope.collections);
 
-                setStep(1);
+                setUntyped(envelope.typeId === '');
+                setStep(askedStep(stepParam.current, envelope.typeId === ''));
             }
             if (currentInitial()) setAppliedSnapshot(snapshot);
         } catch {
@@ -880,7 +894,7 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
                 currentStep={step}
                 onStepClick={setStep}
                 canNavigate={isEditMode}
-                lockedSteps={isEditMode || translationOf ? [0] : []}
+                lockedSteps={(isEditMode && !untyped) || translationOf ? [0] : []}
             />
 
             <div
