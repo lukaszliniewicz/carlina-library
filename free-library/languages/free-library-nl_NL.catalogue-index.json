@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "nl_NL",
-  "po_sha256": "8d078a02f8e86cba82baff2a6975e269d194a6ced669447afb1610119027957b",
+  "po_sha256": "4e69bfb3b2109cdfc459d67561dc6184bba0e2fb0226f9b0e8121915f7f100de",
   "nplurals": 2,
   "entries": [
     {
@@ -799,23 +799,6 @@
       ],
       "flags": [],
       "msgstr": "Je hebt geen toestemming om inhoud aan het gekozen bovenliggende item toe te voegen.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "03de7b789d",
-      "msgctxt": null,
-      "msgid": "This file was here before the Library began to keep where files come from. What follows was found on %s.",
-      "msgid_plural": null,
-      "comments": [
-        "translators: %s: date."
-      ],
-      "files": [
-        "src/components/form/OriginNotes.tsx"
-      ],
-      "flags": [
-        "js-format"
-      ],
-      "msgstr": "Dit bestand stond hier al voordat de Bibliotheek ging bijhouden waar bestanden vandaan komen. Wat volgt is op %s vastgesteld.",
       "msgstr_plural": null
     },
     {
@@ -3878,6 +3861,23 @@
       ],
       "flags": [],
       "msgstr": "Geschreven werken",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1466e066b6",
+      "msgctxt": null,
+      "msgid": "Nothing was noted when this file arrived. What follows was found on %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: date."
+      ],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Toen dit bestand binnenkwam, is er niets genoteerd. Wat volgt is op %s vastgesteld.",
       "msgstr_plural": null
     },
     {

@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "ja",
-  "po_sha256": "a3e4e23441e6e675d0ba9901ebaeef8bd16375f3a19aa54f6b3c2046e8e353af",
+  "po_sha256": "a3447c3f84f64cf0c1c3480c1a1c2d8f391f165f56511d5e575bb9224cea4866",
   "nplurals": 1,
   "entries": [
     {
@@ -799,23 +799,6 @@
       ],
       "flags": [],
       "msgstr": "選択した親にコンテンツを追加する権限がありません。",
-      "msgstr_plural": null
-    },
-    {
-      "id": "03de7b789d",
-      "msgctxt": null,
-      "msgid": "This file was here before the Library began to keep where files come from. What follows was found on %s.",
-      "msgid_plural": null,
-      "comments": [
-        "translators: %s: date."
-      ],
-      "files": [
-        "src/components/form/OriginNotes.tsx"
-      ],
-      "flags": [
-        "js-format"
-      ],
-      "msgstr": "このファイルは、ライブラリがファイルの出どころを記録し始める前からここにありました。以下は%sに確認した内容です。",
       "msgstr_plural": null
     },
     {
@@ -3874,6 +3857,23 @@
       ],
       "flags": [],
       "msgstr": "文書",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1466e066b6",
+      "msgctxt": null,
+      "msgid": "Nothing was noted when this file arrived. What follows was found on %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: date."
+      ],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "このファイルが届いたときには何も記録されませんでした。以下は%sに確認した内容です。",
       "msgstr_plural": null
     },
     {

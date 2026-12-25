@@ -21038,12 +21038,6 @@ msgstr "Möglicherweise gibt es mehr. Fügen Sie ein Wort hinzu, um die Suche ei
 msgid "The records of where files came from are temporarily unavailable."
 msgstr ""
 
-#. translators: %s: date.
-#: src/components/form/OriginNotes.tsx:14
-#, js-format
-msgid "This file was here before the Library began to keep where files come from. What follows was found on %s."
-msgstr "Diese Datei war schon hier, bevor die Bibliothek begonnen hat, die Herkunft von Dateien festzuhalten. Die folgenden Angaben wurden am %s ermittelt."
-
 #: src/components/form/OriginNotes.tsx:24
 #, js-format
 msgid "Uploaded by an agent for %1$s on %2$s."
@@ -21223,3 +21217,9 @@ msgstr "Zeitschrift oder übergeordnetes Werk"
 msgctxt "detail of a book, inside a sentence"
 msgid "kind of item"
 msgstr "Art des Eintrags"
+
+#. translators: %s: date.
+#: src/components/form/OriginNotes.tsx:14
+#, js-format
+msgid "Nothing was noted when this file arrived. What follows was found on %s."
+msgstr "Beim Eingang dieser Datei wurde nichts festgehalten. Die folgenden Angaben wurden am %s ermittelt."

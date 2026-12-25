@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "hu_HU",
-  "po_sha256": "2ba73f052c93742f159658dc5e6507ba5f53376f5dd77cf334a79792345325c0",
+  "po_sha256": "935b6bf58a15255b902063f23383074a9ee25e47bcf3ec8c4e4a7e555164a09f",
   "nplurals": 2,
   "entries": [
     {
@@ -799,23 +799,6 @@
       ],
       "flags": [],
       "msgstr": "Nincs jogosultsága tartalom hozzáadásához a kiválasztott szülőelemhez.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "03de7b789d",
-      "msgctxt": null,
-      "msgid": "This file was here before the Library began to keep where files come from. What follows was found on %s.",
-      "msgid_plural": null,
-      "comments": [
-        "translators: %s: date."
-      ],
-      "files": [
-        "src/components/form/OriginNotes.tsx"
-      ],
-      "flags": [
-        "js-format"
-      ],
-      "msgstr": "Ez a fájl már itt volt, mielőtt a Könyvtár elkezdte nyilvántartani a fájlok származását. Az alábbiakat ekkor állapítottuk meg: %s.",
       "msgstr_plural": null
     },
     {
@@ -3878,6 +3861,23 @@
       ],
       "flags": [],
       "msgstr": "Írásos művek",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1466e066b6",
+      "msgctxt": null,
+      "msgid": "Nothing was noted when this file arrived. What follows was found on %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: date."
+      ],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Ennek a fájlnak az érkezésekor semmit sem jegyeztünk fel. Az alábbiakat ekkor állapítottuk meg: %s.",
       "msgstr_plural": null
     },
     {

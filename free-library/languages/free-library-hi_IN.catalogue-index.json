@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "hi_IN",
-  "po_sha256": "ce89a8d63103ef4afe65fd21c0e983a2951afe66e11014c06d989de694e36caa",
+  "po_sha256": "eb181494c50b737773b3b6eb5d71def30fe045968bba1e0d13217b3544a64381",
   "nplurals": 2,
   "entries": [
     {
@@ -799,23 +799,6 @@
       ],
       "flags": [],
       "msgstr": "चयनित पैरेंट में सामग्री जोड़ने की अनुमति आपके पास नहीं है।",
-      "msgstr_plural": null
-    },
-    {
-      "id": "03de7b789d",
-      "msgctxt": null,
-      "msgid": "This file was here before the Library began to keep where files come from. What follows was found on %s.",
-      "msgid_plural": null,
-      "comments": [
-        "translators: %s: date."
-      ],
-      "files": [
-        "src/components/form/OriginNotes.tsx"
-      ],
-      "flags": [
-        "js-format"
-      ],
-      "msgstr": "लाइब्रेरी ने फ़ाइलों का स्रोत दर्ज करना शुरू किया, उससे पहले से यह फ़ाइल यहाँ मौजूद थी। आगे दी गई जानकारी %s को पता चली।",
       "msgstr_plural": null
     },
     {
@@ -3878,6 +3861,23 @@
       ],
       "flags": [],
       "msgstr": "लिखित कृतियाँ",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1466e066b6",
+      "msgctxt": null,
+      "msgid": "Nothing was noted when this file arrived. What follows was found on %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: date."
+      ],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "यह फ़ाइल आने पर कुछ दर्ज नहीं किया गया था। आगे दी गई जानकारी %s को पता चली।",
       "msgstr_plural": null
     },
     {

@@ -20912,12 +20912,6 @@ msgstr "ほかにもある可能性があります。語を追加して絞り込
 msgid "The records of where files came from are temporarily unavailable."
 msgstr ""
 
-#. translators: %s: date.
-#: src/components/form/OriginNotes.tsx:14
-#, js-format
-msgid "This file was here before the Library began to keep where files come from. What follows was found on %s."
-msgstr "このファイルは、ライブラリがファイルの出どころを記録し始める前からここにありました。以下は%sに確認した内容です。"
-
 #: src/components/form/OriginNotes.tsx:24
 #, js-format
 msgid "Uploaded by an agent for %1$s on %2$s."
@@ -21097,3 +21091,9 @@ msgstr "掲載誌または収録元"
 msgctxt "detail of a book, inside a sentence"
 msgid "kind of item"
 msgstr "アイテムの種類"
+
+#. translators: %s: date.
+#: src/components/form/OriginNotes.tsx:14
+#, js-format
+msgid "Nothing was noted when this file arrived. What follows was found on %s."
+msgstr "このファイルが届いたときには何も記録されませんでした。以下は%sに確認した内容です。"

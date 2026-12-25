@@ -21038,12 +21038,6 @@ msgstr "Lehet, hogy van még. Adjon hozzá egy szót a keresés szűkítéséhez
 msgid "The records of where files came from are temporarily unavailable."
 msgstr ""
 
-#. translators: %s: date.
-#: src/components/form/OriginNotes.tsx:14
-#, js-format
-msgid "This file was here before the Library began to keep where files come from. What follows was found on %s."
-msgstr "Ez a fájl már itt volt, mielőtt a Könyvtár elkezdte nyilvántartani a fájlok származását. Az alábbiakat ekkor állapítottuk meg: %s."
-
 #: src/components/form/OriginNotes.tsx:24
 #, js-format
 msgid "Uploaded by an agent for %1$s on %2$s."
@@ -21223,3 +21217,9 @@ msgstr "folyóirat vagy nagyobb mű"
 msgctxt "detail of a book, inside a sentence"
 msgid "kind of item"
 msgstr "elem típusa"
+
+#. translators: %s: date.
+#: src/components/form/OriginNotes.tsx:14
+#, js-format
+msgid "Nothing was noted when this file arrived. What follows was found on %s."
+msgstr "Ennek a fájlnak az érkezésekor semmit sem jegyeztünk fel. Az alábbiakat ekkor állapítottuk meg: %s."

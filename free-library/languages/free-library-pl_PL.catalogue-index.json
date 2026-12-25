@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "pl_PL",
-  "po_sha256": "216f482353b5b9cd481eaa1a42f867d55e3905c92d6d50e78a64c84273f646f8",
+  "po_sha256": "1bbe935d7c2d51ca1cd2986af9ca16d7dbca6292a69c0a1b835b6e8dbca72c49",
   "nplurals": 3,
   "entries": [
     {
@@ -799,23 +799,6 @@
       ],
       "flags": [],
       "msgstr": "Nie masz uprawnień do dodawania treści do wybranego elementu nadrzędnego.",
-      "msgstr_plural": null
-    },
-    {
-      "id": "03de7b789d",
-      "msgctxt": null,
-      "msgid": "This file was here before the Library began to keep where files come from. What follows was found on %s.",
-      "msgid_plural": null,
-      "comments": [
-        "translators: %s: date."
-      ],
-      "files": [
-        "src/components/form/OriginNotes.tsx"
-      ],
-      "flags": [
-        "js-format"
-      ],
-      "msgstr": "Ten plik był tu, zanim Biblioteka zaczęła zapisywać, skąd pochodzą pliki. Poniższe informacje ustalono %s.",
       "msgstr_plural": null
     },
     {
@@ -3882,6 +3865,23 @@
       ],
       "flags": [],
       "msgstr": "Prace piśmiennicze",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1466e066b6",
+      "msgctxt": null,
+      "msgid": "Nothing was noted when this file arrived. What follows was found on %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: date."
+      ],
+      "files": [
+        "src/components/form/OriginNotes.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Gdy ten plik się pojawił, niczego nie zapisano. Poniższe informacje ustalono %s.",
       "msgstr_plural": null
     },
     {

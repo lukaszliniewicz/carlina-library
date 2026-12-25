@@ -21038,12 +21038,6 @@ msgstr "और भी हो सकते हैं। खोज को सी�
 msgid "The records of where files came from are temporarily unavailable."
 msgstr ""
 
-#. translators: %s: date.
-#: src/components/form/OriginNotes.tsx:14
-#, js-format
-msgid "This file was here before the Library began to keep where files come from. What follows was found on %s."
-msgstr "लाइब्रेरी ने फ़ाइलों का स्रोत दर्ज करना शुरू किया, उससे पहले से यह फ़ाइल यहाँ मौजूद थी। आगे दी गई जानकारी %s को पता चली।"
-
 #: src/components/form/OriginNotes.tsx:24
 #, js-format
 msgid "Uploaded by an agent for %1$s on %2$s."
@@ -21223,3 +21217,9 @@ msgstr "पत्रिका या बड़ी कृति"
 msgctxt "detail of a book, inside a sentence"
 msgid "kind of item"
 msgstr "आइटम का प्रकार"
+
+#. translators: %s: date.
+#: src/components/form/OriginNotes.tsx:14
+#, js-format
+msgid "Nothing was noted when this file arrived. What follows was found on %s."
+msgstr "यह फ़ाइल आने पर कुछ दर्ज नहीं किया गया था। आगे दी गई जानकारी %s को पता चली।"
