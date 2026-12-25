@@ -1,6 +1,7 @@
 <?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- Standalone test with its own small doubles.
 /**
- * Merging the records of one person, and trying the merge first.
+ * Merging the records of one person, trying the merge first, and finding a
+ * person by the name on an item.
  *
  * The merge, the contents lists, their index and their search are real and run
  * their SQL against SQLite in memory. WordPress is a double.
@@ -324,6 +325,10 @@ function snapshot(): string {
 		$all[ $table ] = rows( "SELECT * FROM wp_free_library_{$table} ORDER BY 1, 2" );
 	}
 	return json_encode( $all );
+}
+
+function done_writing( $result ): void {
+	check( true === $result, 'the credits are saved: ' . code( $result ) );
 }
 
 function library(): void {
@@ -654,5 +659,48 @@ check( $writes <= 50 * 6 + 60, 'writes grow with the lists, not with the entries
 same( 600, (int) value( 'SELECT COUNT(*) FROM wp_free_library_version_toc_authors WHERE author_id = 1' ), 'every entry, in both states' );
 same( 300, (int) value( 'SELECT COUNT(*) FROM wp_free_library_version_toc_entries' ), 'and the search has them again' );
 printf( "Ten people, 300 entries in 50 lists: %.2f s, %d writes.\n", $took, $writes );
+
+// A name on an item.
+library();
+person( 1, 'Josiah Carter' );
+person( 2, 'Anna Smith' );
+person( 3, 'Anna Smith', array( 'network_user_id' => 40 ) );
+person( 4, 'Peter Jones' );
+put( 'author_aliases', array( 'author_id' => 1, 'alias_name' => 'J. Carter' ) );
+put( 'author_aliases', array( 'author_id' => 1, 'alias_name' => 'Shared' ) );
+put( 'author_aliases', array( 'author_id' => 4, 'alias_name' => 'Shared' ) );
+$authors = new Free_Library_Author_Service();
+$none    = array( 'id' => 0, 'alias' => false );
+same( $none, $authors->resolve_name( 'Josiah Carter' ), 'one person of the name is saved as before' );
+same( $none, $authors->resolve_name( 'Nobody' ), 'a new name makes a new person' );
+same( array( 'id' => 1, 'alias' => true ), $authors->resolve_name( 'j. carter (Editor)' ), 'a name somebody is also known by' );
+same( $none, $authors->resolve_name( 'Shared' ), 'but not one two people are known by' );
+$several = $authors->resolve_name( 'Anna Smith' );
+same( 'author_name_ambiguous 409', code( $several ), 'somebody has to choose' );
+same( array( 'Anna Smith', array( 2, 3 ) ), array( $several->get_error_data()['name'], array_column( $several->get_error_data()['people'], 'id' ) ), 'among these' );
+same( array( 'id' => 2, 'alias' => false ), $authors->resolve_name( 'Anna Smith', 0, true ), 'a draft takes the oldest' );
+same( array( 'id' => 3, 'alias' => false ), $authors->resolve_name( 'Anna Smith', 40 ), 'an account says who' );
+
+// The same, as an item is saved.
+require_once $root . 'core/class-free-library-author-profile-input.php';
+require_once $root . 'services/class-free-library-item-write-service.php';
+item( 1 );
+$call = static function ( string $method, array $arguments, bool $oldest = false ) {
+	$writer = ( new ReflectionClass( Free_Library_Item_Write_Service::class ) )->newInstanceWithoutConstructor();
+	( new ReflectionProperty( $writer, 'oldest_namesake' ) )->setValue( $writer, $oldest );
+	return ( new ReflectionMethod( $writer, $method ) )->invokeArgs( $writer, $arguments );
+};
+$ambiguous = array( 'authors' => array( array( 'name' => 'Anna Smith' ) ) );
+same( 'author_name_ambiguous 409', code( $call( 'preflight_author_names', array( $ambiguous ) ) ), 'found before anything is written' );
+same( 'author_name_ambiguous 409', code( $call( 'preflight_author_names', array( array( 'structure' => array( $ambiguous ) ) ) ) ), 'also for an item saved along with it' );
+same( true, $call( 'preflight_author_names', array( $ambiguous, 0 ), true ), 'a draft goes on' );
+done_writing( $call( 'handle_authors', array( 1, array( 'authors' => array( array( 'name' => 'J. Carter' ), array( 'name' => 'Anna Smith' ) ) ) ), true ) );
+same(
+	array( array( 1, 'J. Carter' ), array( 2, null ) ),
+	array_map( static fn( $row ) => array( (int) $row['author_id'], $row['display_name'] ), rows( 'SELECT author_id, display_name FROM wp_free_library_item_author_relationships ORDER BY sort_order' ) ),
+	'credited to the person, printed as given'
+);
+same( 'J. Carter, Anna Smith', value( 'SELECT item_author FROM wp_free_library_items WHERE id = 1' ), 'as the item names them' );
+same( 4, (int) value( 'SELECT COUNT(*) FROM wp_free_library_authors' ), 'and nobody new is made' );
 
 printf( "Author merge tests passed (%d assertions).\n", $assertions );

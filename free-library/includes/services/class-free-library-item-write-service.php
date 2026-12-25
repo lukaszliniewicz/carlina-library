@@ -85,7 +85,21 @@ class Free_Library_Item_Write_Service {
 	private $without_provider_folder = false;
 
 	/** Construct the item write service. */
-	public function __construct() {
+	/**
+	 * Of several people with a name, take the oldest instead of asking: the
+	 * Library is making a draft, and somebody reads it before it is published.
+	 *
+	 * @var bool
+	 */
+	private $oldest_namesake = false;
+
+	/**
+	 * Set up the services that item writes use.
+	 *
+	 * @param bool $oldest_namesake Whether an ambiguous name takes the oldest person.
+	 */
+	public function __construct( bool $oldest_namesake = false ) {
+		$this->oldest_namesake = $oldest_namesake;
 		$this->structure_service = new Free_Library_Structure_Service();
 		$this->media_service     = new Free_Library_Media_Service();
 		$this->taxonomy_service  = new Free_Library_Taxonomy_Service();
@@ -258,7 +272,65 @@ class Free_Library_Item_Write_Service {
 			}
 		}
 
+		return $this->preflight_author_names( $data );
+	}
+
+	/**
+	 * Find a name that several people have before anything is written, so that
+	 * the question does not leave half an item behind.
+	 *
+	 * @param mixed $data Item input, with the items saved along with it.
+	 * @param int   $depth How far below the saved item this one is.
+	 * @return true|WP_Error
+	 */
+	private function preflight_author_names( $data, int $depth = 0 ): true|WP_Error {
+		// Too deep or circular input is refused by the hierarchy's own checks.
+		if ( ! is_array( $data ) || $depth > 8 ) {
+			return true;
+		}
+		foreach ( is_array( $data['authors'] ?? null ) ? $data['authors'] : array() as $author ) {
+			if ( ! is_array( $author ) || 0 !== $this->author_payload_id( $author ) ) {
+				continue;
+			}
+			$named = $this->named_person( $author );
+			if ( is_wp_error( $named ) ) {
+				return $named;
+			}
+		}
+		foreach ( array( 'structure', 'auxiliary' ) as $family ) {
+			foreach ( is_array( $data[ $family ] ?? null ) ? $data[ $family ] : array() as $child ) {
+				$found = $this->preflight_author_names( $child, $depth + 1 );
+				if ( is_wp_error( $found ) ) {
+					return $found;
+				}
+			}
+		}
 		return true;
+	}
+
+	/**
+	 * The person a by-name author stands for, when that is not the record that
+	 * saving the name would find or make.
+	 *
+	 * @param array<array-key,mixed> $author Author without a picked person.
+	 * @return array{id:int,alias:bool,name:string}|WP_Error
+	 */
+	private function named_person( array $author ): array|WP_Error {
+		$name = $this->author_payload_identity( $author );
+		// A slug picks the record as a number does.
+		if ( '' === $name || ! empty( $author['slug'] ) ) {
+			return array(
+				'id'    => 0,
+				'alias' => false,
+				'name'  => $name,
+			);
+		}
+		$found = ( new Free_Library_Author_Service() )->resolve_name(
+			$name,
+			free_library_is_editor_or_admin() ? $this->author_payload_network_user_id( $author ) : 0,
+			$this->oldest_namesake
+		);
+		return is_wp_error( $found ) ? $found : $found + array( 'name' => $name );
 	}
 
 	/**
@@ -997,11 +1069,15 @@ class Free_Library_Item_Write_Service {
 	 * @return int|WP_Error
 	 */
 	public function create_item_without_provider_folder( array $data ) {
+		// Only drafts are made this way.
+		$oldest_namesake               = $this->oldest_namesake;
+		$this->oldest_namesake         = true;
 		$this->without_provider_folder = true;
 		try {
 			return $this->create_item( $data );
 		} finally {
 			$this->without_provider_folder = false;
+			$this->oldest_namesake         = $oldest_namesake;
 		}
 	}
 
@@ -2141,6 +2217,10 @@ class Free_Library_Item_Write_Service {
 		$author_preflight = $this->preflight_author_selectors( $item_data_raw['authors'] ?? null );
 		if ( is_wp_error( $author_preflight ) ) {
 			return $author_preflight;
+		}
+		$name_preflight = $this->preflight_author_names( $item_data_raw );
+		if ( is_wp_error( $name_preflight ) ) {
+			return $name_preflight;
 		}
 		global $wpdb;
 		$db_manager             = Free_Library_Database::instance();
@@ -4102,6 +4182,16 @@ class Free_Library_Item_Write_Service {
 		foreach ( $prepared_authors as $prepared_author ) {
 			$author_data = $prepared_author['data'];
 			$author_id   = $prepared_author['id'];
+			$printed     = '';
+			if ( 0 === $author_id ) {
+				$named = $this->named_person( $author_data );
+				if ( is_wp_error( $named ) ) {
+					return $named;
+				}
+				$author_id = $named['id'];
+				// A name they are also known by stays as it is printed here.
+				$printed = $named['alias'] ? $named['name'] : '';
+			}
 			if ( $author_id > 0 ) {
 				// Never pass a canonical ID through save_author_details():
 				// relationship payloads must not edit names, bios, photos, or
@@ -4154,6 +4244,9 @@ class Free_Library_Item_Write_Service {
 
 			$role               = isset( $author_data['role'] ) ? strtolower( trim( (string) $author_data['role'] ) ) : 'author';
 			$display_name       = isset( $author_data['display_name'] ) ? sanitize_text_field( $author_data['display_name'] ) : null;
+			if ( '' !== $printed && '' === (string) $display_name ) {
+				$display_name = $printed;
+			}
 			$resolved_authors[] = array(
 				'author_id'    => $author_id,
 				'role'         => $role,

@@ -27,6 +27,84 @@ if ( ! class_exists( 'Free_Library_Author_Profile_Input', false ) ) {
 class Free_Library_Author_Service {
 
 	/**
+	 * Who a name written on an item, without a picked person, stands for.
+	 *
+	 * @param string $name            Name as it would be saved.
+	 * @param int    $network_user_id Account given with the name, or 0.
+	 * @param bool   $oldest          Take the oldest of several people with the name,
+	 *                                for a draft that nobody is there to choose for.
+	 * @return array{id:int,alias:bool}|WP_Error A person to credit as they are, or
+	 *                                id 0 to save the name as before; alias when
+	 *                                the name is one they are also known by.
+	 */
+	public function resolve_name( string $name, int $network_user_id = 0, bool $oldest = false ): array|WP_Error {
+		global $wpdb;
+		$as_before = array(
+			'id'    => 0,
+			'alias' => false,
+		);
+		// The same ending is dropped when the name is saved.
+		$name = (string) preg_replace( '/ \((Ed\.|Editor|Speaker|Organiser)\)$/i', '', $name );
+		if ( '' === $name ) {
+			return $as_before;
+		}
+		$db               = Free_Library_Database::instance();
+		$authors          = $db->get_table_name( 'authors' );
+		$wpdb->last_error = '';
+		$people           = $wpdb->get_results( $wpdb->prepare( 'SELECT id, name, slug, network_user_id FROM %i WHERE name = %s ORDER BY id ASC LIMIT 20', $authors, $name ) );
+		if ( ! is_array( $people ) || ! $this->alias_diagnostic( $wpdb ) ) {
+			return new WP_Error( 'rest_network_author_lookup_failed', __( 'The author identity could not be checked.', 'free-library' ), array( 'status' => 503 ) );
+		}
+		if ( 1 === count( $people ) ) {
+			return $as_before;
+		}
+		if ( $people ) {
+			foreach ( $people as $person ) {
+				if ( $network_user_id > 0 && (int) ( $person->network_user_id ?? 0 ) === $network_user_id ) {
+					return array(
+						'id'    => (int) $person->id,
+						'alias' => false,
+					);
+				}
+			}
+			if ( $oldest ) {
+				return array(
+					'id'    => (int) $people[0]->id,
+					'alias' => false,
+				);
+			}
+			return new WP_Error(
+				'author_name_ambiguous',
+				__( 'Several people have this name. Choose which of them is meant.', 'free-library' ),
+				array(
+					'status' => 409,
+					'name'   => $name,
+					'people' => array_map(
+						static fn( $person ): array => array(
+							'id'   => (int) $person->id,
+							'name' => stripslashes( (string) $person->name ),
+							'slug' => (string) $person->slug,
+						),
+						$people
+					),
+				)
+			);
+		}
+		// An account says who is meant better than a former name could.
+		if ( $network_user_id > 0 ) {
+			return $as_before;
+		}
+		$known = $wpdb->get_results( $wpdb->prepare( 'SELECT DISTINCT a.id FROM %i n INNER JOIN %i a ON a.id = n.author_id WHERE n.alias_name = %s LIMIT 2', $db->get_table_name( 'author_aliases' ), $authors, $name ) );
+		if ( ! is_array( $known ) || ! $this->alias_diagnostic( $wpdb ) ) {
+			return new WP_Error( 'rest_network_author_lookup_failed', __( 'The author identity could not be checked.', 'free-library' ), array( 'status' => 503 ) );
+		}
+		return 1 === count( $known ) ? array(
+			'id'    => (int) $known[0]->id,
+			'alias' => true,
+		) : $as_before;
+	}
+
+	/**
 	 * Persist primary details, storage/photo effects, then checked aliases.
 	 *
 	 * @param mixed $author_data_array Submitted author input.

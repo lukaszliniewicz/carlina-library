@@ -605,6 +605,11 @@ final class Item_Write_Relationship_DB {
 $GLOBALS['wpdb'] = new Item_Write_Relationship_DB();
 
 final class Free_Library_Author_Service {
+	/** Nobody in these cases shares a name or is known by another. */
+	public function resolve_name( string $name, int $network_user_id = 0, bool $oldest = false ) {
+		return array( 'id' => 0, 'alias' => false );
+	}
+
 	public function save_author_details( $data ) {
 		global $wpdb;
 		$GLOBALS['item_write_relationship']['timeline'][] = 'author_prepare';

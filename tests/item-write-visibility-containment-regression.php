@@ -1662,6 +1662,15 @@ final class Free_Library_Taxonomy_Service {
 final class Free_Library_Author_Service {
 	// phpcs:enable Generic.Files.OneObjectStructurePerFile.MultipleFound
 	/**
+	 * Nobody in these cases shares a name or is known by another.
+	 *
+	 * @return array{id:int,alias:bool}
+	 */
+	public function resolve_name( string $name, int $network_user_id = 0, bool $oldest = false ) {
+		return array( 'id' => 0, 'alias' => false );
+	}
+
+	/**
 	 * Insert one synthetic profile before returning or throwing at the photo tail.
 	 *
 	 * @param array $data Validated by-name author data.

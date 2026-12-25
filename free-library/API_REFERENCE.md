@@ -190,6 +190,19 @@ Authors are canonical Library records (`wp_free_library_authors`), separate from
 *   **Relationships & Pseudonyms:** The `wp_free_library_item_author_relationships` pivot table links Authors to Items. It supports specific `author_role`s (Author, Editor, Speaker) and an item-specific `display_name` (allowing "J.K. Rowling" to be credited as "Robert Galbraith" on a specific book without creating a second profile).
 
 
+**A name becomes a person.** An item can be saved with an author given by
+`name` and no `author_id`:
+
+*   exactly one person has this name: that person;
+*   several have it: `409 author_name_ambiguous` with `data.name` and
+    `data.people` (`id`, `name`, `slug`), before anything is written. Send the
+    `author_id` of the one who is meant. Drafts made from sources or lists and
+    the private PDF import take the oldest record instead;
+*   nobody has it and exactly one person is also known by it: that person, with
+    the name as given as the printed name of this credit unless a
+    `display_name` was sent;
+*   otherwise a new person.
+
 Editable item reads (`GET /items/{id}?context=edit`) expose each contributor's
 canonical Library `id`, relationship `role`, and exact nullable `display_name`.
 A null, empty string, `"0"`, or literal backslash is preserved in that edit field;
