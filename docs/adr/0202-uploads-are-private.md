@@ -33,8 +33,10 @@ file's own address did not.
   videos, encrypted files and copies did so before.
 - Files on the server no longer stand in the way when an item is made private later. Its cover does, and so does a plain file in
   Drive, wherever it lies there.
+- A file that was in Drive already and is taken over from there (`/uploads/gdrive-adopt`) stays where it lies. The Library hands it out
+  itself, but whoever may see its folder in Drive sees it there.
 - People who were given the chosen folder in Drive do not see the new files there. Whoever is to see them can be let into the closed
-  folder by name.
+  folder by name. The folder belongs to the connected account and counts towards its storage.
 - `wp free-library reconcile_media_storage` opens no private file, although it goes by the visibility of the item: that a visitor
   may see the item does not say that they may read its file.
 - Files uploaded earlier stay as they are, also in a folder that is shared. Moving a file (ADR-0201) still opens it where a visitor may read it in every item.
