@@ -194,6 +194,24 @@ test('while files go to this server, the way of large ones is said', async () =>
     expect(said()).not.toContain(large);
 });
 
+test('files of which no size is known are not said to be empty', async () => {
+    answers(connected(), undefined, {
+        places: [
+            {
+                place: 'google_drive',
+                files: 1,
+                bytes: 0,
+                unsized: 1,
+                movable: { files: 1, bytes: 0 },
+            },
+        ],
+    });
+    await show();
+    expect(said()).toContain('Google Drive: 1 fileMove');
+    await press('Move… Google Drive');
+    expect(said()).not.toContain('0 kB');
+});
+
 test('a refused choice says why and stays unsaved', async () => {
     answers(storage(), () => ({
         status: 409,

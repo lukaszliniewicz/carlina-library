@@ -249,7 +249,7 @@ export function WhereFilesGo({
                                 <span>
                                     {placeLabel(place)}
                                     <span className="fl-text-muted">
-                                        {`: ${filesNumber(files)}, ${size(bytes)}`}
+                                        {`: ${filesNumber(files)}${bytes > 0 ? `, ${size(bytes)}` : ''}`}
                                     </span>
                                 </span>
                                 <button

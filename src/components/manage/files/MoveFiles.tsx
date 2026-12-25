@@ -43,6 +43,8 @@ export function MoveFiles({
 
     const files = whole ? [] : to ? awayFrom(to) : what.files;
     const number = whole ? what.files : files.length;
+    /** 0 when no size is known. */
+    const bytes = whole ? what.bytes : bytesOf(files);
     const there = whole ? 0 : what.files.length - files.length;
 
     const move = async (event: FormEvent) => {
@@ -73,7 +75,9 @@ export function MoveFiles({
                 )}
             </h2>
             <p className="m-0 mt-2">
-                {whole ? `${placeLabel(what.place)}, ${size(what.bytes)}` : size(bytesOf(files))}
+                {[whole && placeLabel(what.place), bytes > 0 && size(bytes)]
+                    .filter(Boolean)
+                    .join(', ')}
             </p>
             {there > 0 && (
                 <p className="m-0 mt-1">
