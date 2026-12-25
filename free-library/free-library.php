@@ -3,7 +3,7 @@
  * Plugin Name: Carlina Library
  * Plugin URI:  https://github.com/lukaszliniewicz/carlina-library
  * Description: Carlina Library is a configurable WordPress library, reader, and research workspace with optional host integrations. Frontend via [free_library].
- * Version:     1.7.191
+ * Version:     1.7.192
  * Requires at least: 6.9
  * Requires PHP: 8.2
  * Author:      Lukasz Liniewicz
@@ -53,7 +53,7 @@ if ( version_compare( (string) ( $GLOBALS['wp_version'] ?? '0' ), '6.9', '<' ) )
 	return;
 }
 
-define( 'FREE_LIBRARY_VERSION', '1.7.191' );
+define( 'FREE_LIBRARY_VERSION', '1.7.192' );
 define( 'FREE_LIBRARY_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FREE_LIBRARY_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'FREE_LIBRARY_PREFIX', 'free_library' ); // Note: using underscore for CPT/Tax/meta, hyphen for CSS/JS/functions.
@@ -1624,6 +1624,13 @@ class Free_Library {
 			if ( version_compare( $stored_version, '1.7.188', '<' ) && ! $this->request_rewrite_flush() ) {
 				update_option( 'free_library_upgrade_retry_after', time() + 5 * MINUTE_IN_SECONDS, false );
 				error_log( 'Free Library upgrade: the rewrite flush could not be noted; retrying after a short backoff.' );
+				return;
+			}
+			// 1.7.192 adds the tables of the file list, and dbDelta() does not say
+			// when one could not be made.
+			if ( version_compare( $stored_version, '1.7.192', '<' ) && ! Free_Library_Stored_Files_Table::exist() ) {
+				update_option( 'free_library_upgrade_retry_after', time() + 5 * MINUTE_IN_SECONDS, false );
+				error_log( 'Free Library upgrade: the tables of the file list are missing; retrying after a short backoff.' );
 				return;
 			}
 			// Update the stored version to the current version.

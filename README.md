@@ -89,7 +89,7 @@ The next steps, roughly in order:
 3. **Storage.** Administrators can see every stored file and what uses it, keep
    files in an S3 bucket, move them between the server, Google Drive and the
    bucket, copy the files of a source into the Library, and delete what nothing
-   uses. This is new in the coming version.
+   uses. This is new in 1.7.192.
 4. **A deeper catalogue.** Author records, contributor roles in search,
    provenance, a workflow for periodicals, and a tool that checks the catalogue
    for problems.

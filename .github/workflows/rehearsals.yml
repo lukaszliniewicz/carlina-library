@@ -133,6 +133,14 @@ jobs:
                       browser: false
                       plugin_source: false
                       timeout_minutes: 20
+                    # An early warning: the gate runs this step itself as well,
+                    # with the one family whose scenario is not in this repository.
+                    - name: file-command-rehearsal-mariadb
+                      command: env FL_FILE_COMMAND_REHEARSAL_DATABASE=mariadb10.11 FL_REHEARSAL_ALLOW_SKIP=network-recommend-search bash tests/integration/run-file-command-rehearsal.sh
+                      package: false
+                      browser: false
+                      plugin_source: true
+                      timeout_minutes: 20
 
         steps:
             - name: Check out source

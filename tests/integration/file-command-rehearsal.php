@@ -869,6 +869,14 @@ function filecmd_toc_rebind_readback( array $users ): array {
 			if ( $succeeds ) {
 				$receipt = filecmd_require_success( $result, 'Zero-after-real-write rename failed' );
 				filecmd_assert( 1 === $faulty->commits && 0 === $faulty->rollbacks && 1 === $faulty->native_affected, 'Zero-after-real-write rename did not commit its proven native write.' );
+				// A renamed file remembers its earlier fingerprint, so that course links to it keep working (ADR-0201).
+				$metadata                            = json_decode( (string) $version_before['source_metadata'] );
+				$metadata                            = $metadata instanceof stdClass ? $metadata : new stdClass();
+				$metadata->former_fingerprints       = array(
+					'now' => $new_fingerprint,
+					'was' => array( $old_fingerprint ),
+				);
+				$expected_version['source_metadata'] = wp_json_encode( $metadata, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 				filecmd_assert( $expected_version === $version_after, 'Successful rename changed unselected version fields.' );
 				$expected_toc                                 = $toc_before;
 				$expected_toc['draft_source_fingerprint']     = $new_fingerprint;
