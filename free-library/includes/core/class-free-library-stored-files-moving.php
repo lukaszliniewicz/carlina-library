@@ -843,7 +843,8 @@ final class Free_Library_Stored_Files_Moving {
 	 * @param object $version Version.
 	 */
 	private static function name( object $version ): string {
-		$name = (string) $version->original_filename;
+		// An upload that was encrypted on its way has the name of the encrypted file.
+		$name = (string) preg_replace( '/\.enc$/i', '', (string) $version->original_filename );
 		if ( '' === $name ) {
 			$name = 'file-' . $version->id;
 		}
