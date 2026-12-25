@@ -21096,3 +21096,7 @@ msgstr "Położenie"
 #: src/components/manage/FilesManager.tsx:497
 msgid "Place"
 msgstr ""
+
+#: free-library/includes/services/class-free-library-file-store.php:243
+msgid "The file was not stored, because the Library has no private folder on this server. An administrator can name one with FREE_LIBRARY_PRIVATE_MEDIA_DIR in wp-config.php."
+msgstr "Plik nie został zapisany, ponieważ Biblioteka nie ma na tym serwerze prywatnego folderu. Administrator może go wskazać w pliku wp-config.php za pomocą FREE_LIBRARY_PRIVATE_MEDIA_DIR."

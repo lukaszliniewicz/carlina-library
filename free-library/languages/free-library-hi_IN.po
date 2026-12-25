@@ -20971,3 +20971,7 @@ msgstr "स्थान"
 #: src/components/manage/FilesManager.tsx:497
 msgid "Place"
 msgstr ""
+
+#: free-library/includes/services/class-free-library-file-store.php:243
+msgid "The file was not stored, because the Library has no private folder on this server. An administrator can name one with FREE_LIBRARY_PRIVATE_MEDIA_DIR in wp-config.php."
+msgstr "फ़ाइल सहेजी नहीं गई, क्योंकि इस सर्वर पर लाइब्रेरी का कोई निजी फ़ोल्डर नहीं है। व्यवस्थापक wp-config.php में FREE_LIBRARY_PRIVATE_MEDIA_DIR से एक फ़ोल्डर बता सकता है।"

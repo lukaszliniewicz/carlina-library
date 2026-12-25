@@ -129,7 +129,7 @@ msgstr ""
 #: free-library/includes/class-free-library-google-drive-api.php:227
 #: free-library/includes/class-free-library-google-drive-api.php:231
 #: free-library/includes/class-free-library-google-drive-api.php:236
-#: free-library/includes/services/class-free-library-media-storage-migration.php:400
+#: free-library/includes/services/class-free-library-media-storage-migration.php:410
 msgid "The file could not be downloaded."
 msgstr ""
 
@@ -3669,85 +3669,85 @@ msgstr ""
 msgid "You do not have permission to modify this Library item."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:834
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:836
 msgid "The uploaded file is invalid."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:851
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:852
 msgid "The bucket is not set up for original-file storage."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:861
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:867
 msgid "The uploaded file type could not be verified."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:868
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:874
 msgid "The uploaded PDF does not contain PDF data."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:876
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:882
 msgid "The uploaded file exceeds the configured server-upload limit."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:918
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:924
 msgid "This PDF is too large for server-side cover generation."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1622
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1632
 msgid "The video description must be text."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1877
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1887
 msgid "You may only preview an attachment you uploaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1881
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1891
 msgid "Local file not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1885
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1928
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1895
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1938
 msgid "File is larger than 100MB. Cover generation skipped."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1890
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1932
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1900
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1942
 msgid "File is not a PDF."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1911
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1921
 msgid "The exact staged Drive upload is required."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1914
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1924
 msgid "The Drive object does not match the staged upload."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1918
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1928
 msgid "Google Drive API not authorized."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1949
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1959
 msgid "Could not create temp file."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1960
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1970
 msgid "No media_id or gdrive_id specified."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1968
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1978
 msgid "File content is not a PDF."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2069
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2079
 msgid "Some temporary previews could not be removed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2079
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2089
 msgid "Cleanup complete."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2413
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2437
 msgid "The controlled Library 1.7 migration must be applied before uploading media."
 msgstr ""
 
@@ -4443,7 +4443,11 @@ msgstr ""
 msgid "The local storage driver does not accept this file type."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-file-store.php:266
+#: free-library/includes/services/class-free-library-file-store.php:243
+msgid "The file was not stored, because the Library has no private folder on this server. An administrator can name one with FREE_LIBRARY_PRIVATE_MEDIA_DIR in wp-config.php."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-file-store.php:269
 msgid "The file is too large to encrypt within the available memory."
 msgstr ""
 
@@ -5972,34 +5976,34 @@ msgstr ""
 msgid "This item has publicly addressable media. Its visibility was not changed because a controlled private-storage transition is required."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:345
+#: free-library/includes/services/class-free-library-media-storage-migration.php:350
 msgid "The WordPress attachment source is missing."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:392
+#: free-library/includes/services/class-free-library-media-storage-migration.php:402
 msgid "A temporary file could not be created."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:489
+#: free-library/includes/services/class-free-library-media-storage-migration.php:499
 msgid "The WordPress cover attachment is missing."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:618
+#: free-library/includes/services/class-free-library-media-storage-migration.php:628
 msgid "The item storage references could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:619
+#: free-library/includes/services/class-free-library-media-storage-migration.php:629
 msgid "The storage binding could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:972
-#: free-library/includes/services/class-free-library-media-storage-migration.php:996
+#: free-library/includes/services/class-free-library-media-storage-migration.php:982
+#: free-library/includes/services/class-free-library-media-storage-migration.php:1006
 msgid "The source file is missing."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:1015
-#: free-library/includes/services/class-free-library-media-storage-migration.php:1024
-#: free-library/includes/services/class-free-library-media-storage-migration.php:1031
+#: free-library/includes/services/class-free-library-media-storage-migration.php:1025
+#: free-library/includes/services/class-free-library-media-storage-migration.php:1034
+#: free-library/includes/services/class-free-library-media-storage-migration.php:1041
 msgid "The copied file failed checksum verification."
 msgstr ""
 

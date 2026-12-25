@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "nl_NL",
-  "po_sha256": "1f0fac97afd6390c7138eecfb26c39e4c48004a50bdad81b3af88b485957d17f",
+  "po_sha256": "b24b9237f3a6a43ad7288114d27eaf7a046d35f2257da040b98a048be5da7bff",
   "nplurals": 2,
   "entries": [
     {
@@ -34534,6 +34534,19 @@
       ],
       "flags": [],
       "msgstr": "In collecties",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ba95fe86b1",
+      "msgctxt": null,
+      "msgid": "The file was not stored, because the Library has no private folder on this server. An administrator can name one with FREE_LIBRARY_PRIVATE_MEDIA_DIR in wp-config.php.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-file-store.php"
+      ],
+      "flags": [],
+      "msgstr": "Het bestand is niet opgeslagen, omdat de Bibliotheek op deze server geen privémap heeft. Een beheerder kan er een opgeven met FREE_LIBRARY_PRIVATE_MEDIA_DIR in wp-config.php.",
       "msgstr_plural": null
     },
     {
