@@ -140,7 +140,7 @@ final class Free_Library_Issue_Number {
 	 * @param string $value Any text.
 	 * @return string Empty for text that is too long or not UTF-8.
 	 */
-	private static function normalise( string $value ): string {
+	public static function normalise( string $value ): string {
 		if ( mb_strlen( $value, 'UTF-8' ) > self::MAX_INPUT_LENGTH || 1 !== preg_match( '//u', $value ) ) {
 			return '';
 		}

@@ -295,6 +295,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-stored-
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-person-name.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-same-person.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-issue-number.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-issue-order.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-page-text.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-file-metadata.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-title-text.php';

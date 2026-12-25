@@ -297,6 +297,7 @@ REQUIRED_ENTRIES=(
 	'free-library/includes/core/class-free-library-same-person.php'
 	'free-library/includes/core/class-free-library-stored-text.php'
 	'free-library/includes/core/class-free-library-issue-number.php'
+	'free-library/includes/core/class-free-library-issue-order.php'
 	'free-library/includes/core/class-free-library-source-page-text.php'
 	'free-library/includes/core/class-free-library-title-text.php'
 	'free-library/includes/core/class-free-library-source-work-grouper.php'

@@ -27,6 +27,8 @@ if ( ! class_exists( 'Free_Library_Highlight_Service' ) ) {
 	require_once __DIR__ . '/class-free-library-highlight-service.php';
 }
 
+require_once dirname( __DIR__ ) . '/core/class-free-library-issue-number.php';
+require_once dirname( __DIR__ ) . '/core/class-free-library-issue-order.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-recommendations.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-item-row-projection.php';
 require_once dirname( __DIR__ ) . '/core/class-free-library-item-outline-cursor.php';
@@ -875,14 +877,22 @@ class Free_Library_Item_Read_Service {
 			$choice[ $id ] = array( $id );
 		}
 		$others = array_values( array_diff( $chosen, $listed ) );
+		$db     = Free_Library_Database::instance();
+		$type   = '(SELECT t.slug FROM ' . $db->get_table_name( 'term_relationships' ) . ' r INNER JOIN ' . $db->get_table_name( 'terms' ) . " t ON t.term_id = r.term_id WHERE r.item_id = i.id AND t.taxonomy = 'type' LIMIT 1) AS type_slug";
 		$rows   = $others
-			? $this->document_file_rows( array( 'parts_of' => $others ), 'SELECT DISTINCT i.id, i.parent_id, i.menu_order', '', ' ORDER BY i.menu_order ASC, i.id ASC' )
+			? $this->document_file_rows( array( 'parts_of' => $others ), 'SELECT DISTINCT i.id, i.parent_id, i.menu_order, i.title, i.part_detail_1, i.part_detail_2, i.date_display, ' . $type, '', ' ORDER BY i.menu_order ASC, i.id ASC' )
 			: array();
 		if ( is_wp_error( $rows ) ) {
 			return $rows;
 		}
+		$parts = array();
 		foreach ( $rows as $row ) {
-			$choice[ (int) $row->parent_id ][] = (int) $row->id;
+			$parts[ (int) $row->parent_id ][] = $row;
+		}
+		foreach ( $parts as $parent_id => $of_one ) {
+			foreach ( Free_Library_Issue_Order::arrange( $of_one ) as $row ) {
+				$choice[ $parent_id ][] = (int) $row->id;
+			}
 		}
 		return array_intersect_key( array_replace( array_fill_keys( $chosen, array() ), $choice ), $choice );
 	}
@@ -5266,6 +5276,6 @@ class Free_Library_Item_Read_Service {
 			$results[] = $child_obj;
 		}
 
-		return $results;
+		return Free_Library_Issue_Order::arrange( $results );
 	}
 }

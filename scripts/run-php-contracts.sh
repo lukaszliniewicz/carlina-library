@@ -13,6 +13,7 @@ php_tests=(
   tests/date-helper-compatibility.test.php
   tests/product-name.test.php
   tests/issue-number.test.php
+  tests/issue-order.test.php
   tests/same-person.test.php
   tests/reader-format-helper.test.php
   tests/library-display-assets-test.php
