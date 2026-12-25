@@ -1220,7 +1220,7 @@ final class Free_Library_MCP_Tool_Schemas {
 		$params    = array( '$ref' => '#/$defs/params' );
 		$id        = array( '$ref' => '#/$defs/id' );
 		$data      = array( '$ref' => '#/$defs/data' );
-		$resources = array( 'item', 'localization', 'author', 'collection', 'term', 'comment', 'annotation', 'book_import', 'item_share', 'collection_share' );
+		$resources = array( 'item', 'localization', 'author', 'collection', 'term', 'comment', 'annotation', 'book_import', 'item_share', 'collection_share', 'periodical_issue' );
 		$branches = array(
 			self::closed_input_branch(
 				array(
@@ -1263,6 +1263,15 @@ final class Free_Library_MCP_Tool_Schemas {
 				),
 				array( 'resource', 'id' )
 			),
+			self::closed_input_branch(
+				array(
+					'resource' => array( 'const' => 'periodical_issue' ),
+					'data'     => self::get_periodical_issue_data_schema(),
+					'dry_run'  => $dry_run,
+					'response' => array_merge( self::get_response_input_schema(), array( 'description' => 'Optional projection of the answer. Omit for the whole answer.' ) ),
+				),
+				array( 'resource', 'data' )
+			),
 		);
 		return array(
 			'$schema'    => 'https://json-schema.org/draft/2020-12/schema',
@@ -1277,6 +1286,56 @@ final class Free_Library_MCP_Tool_Schemas {
 			),
 			'required'   => array( 'resource' ),
 			'oneOf'      => $branches,
+		);
+	}
+
+	/**
+	 * Builds the closed data of a new issue of a periodical. The route holds the
+	 * rules; this names the keys and their types.
+	 *
+	 * @return array<array-key,mixed>
+	 */
+	private static function get_periodical_issue_data_schema() {
+		$text = static function ( string $description ): array {
+			return array(
+				'type'        => 'string',
+				'description' => $description,
+			);
+		};
+		return array(
+			'type'                 => 'object',
+			'additionalProperties' => false,
+			'properties'           => array(
+				'periodical_id'     => array(
+					'type'    => 'integer',
+					'minimum' => 1,
+				),
+				'key'               => $text( 'Your own name for this request, 16 to 128 characters of A-Za-z0-9._:-. Repeat it to repeat the request.' ),
+				'date'              => $text( 'The date as printed, such as "April 1931".' ),
+				'volume'            => $text( 'As printed. Give the volume, the number or both.' ),
+				'number'            => $text( 'As printed.' ),
+				'title'             => $text( 'Leave out to have one made from the periodical, volume and number.' ),
+				'description'       => $text( 'HTML, as in an item.' ),
+				'publisher'         => $text( 'Only where this issue differs from its periodical.' ),
+				'issn'              => $text( 'Only where this issue differs from its periodical.' ),
+				'language_code'     => $text( 'Only where this issue differs from its periodical.' ),
+				'status'            => array(
+					'type'    => 'string',
+					'enum'    => array( 'draft', 'publish' ),
+					'default' => 'draft',
+				),
+				'version_id'        => array(
+					'type'        => 'integer',
+					'minimum'     => 1,
+					'description' => 'staged_file_id of a file uploaded with library_upload. Without it the issue has no file.',
+				),
+				'allow_same_number' => array(
+					'type'        => 'boolean',
+					'default'     => false,
+					'description' => 'Create it although an issue with this number exists.',
+				),
+			),
+			'required'             => array( 'periodical_id', 'key', 'date' ),
 		);
 	}
 

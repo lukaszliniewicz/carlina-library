@@ -104,7 +104,7 @@ $expected_selectors = array(
 	'library_get'                => array( 'doctor', 'highlights', 'item', 'item_edit', 'item_by_slug', 'item_sharing', 'item_localizations', 'media_variants', 'bibliography', 'document_resource', 'author', 'collection', 'collection_by_slug', 'collection_sharing', 'reader_version', 'reader_link', 'user_settings', 'quick_filters', 'item_file_trash', 'capabilities' ),
 	'library_list'               => array( 'items', 'shared_items', 'content_languages', 'authors', 'collections', 'shared_collections', 'taxonomies', 'terms', 'comments', 'reading_progress', 'annotations', 'digest', 'user_bookmarks' ),
 	'library_search'             => array( 'items', 'authors', 'users', 'books', 'articles' ),
-	'library_create'             => array( 'item', 'localization', 'author', 'collection', 'term', 'comment', 'annotation', 'book_import', 'item_share', 'collection_share' ),
+	'library_create'             => array( 'item', 'localization', 'author', 'collection', 'term', 'comment', 'annotation', 'book_import', 'item_share', 'collection_share', 'periodical_issue' ),
 	'library_update'             => array( 'item_highlight', 'highlight_settings', 'item_patch', 'item_relations', 'item_activity', 'bibliography', 'item', 'localization', 'localization_transition', 'localization_unpublish', 'media_variant', 'item_order', 'quick_filters', 'author', 'author_merge', 'collection', 'collection_membership', 'term', 'terms_bulk', 'comment', 'reading_progress', 'annotation', 'user_settings', 'bookmark', 'moderation_approve', 'moderation_reject', 'items_bulk' ),
 	'library_delete'             => array( 'item', 'author', 'collection', 'term', 'comment', 'annotation', 'item_share', 'collection_share' ),
 	'library_ensure'             => array( 'network_author' ),
@@ -240,6 +240,9 @@ foreach ( $sharing_reads as $case ) {
 	mcp_oauth_manifest_same( array( 'library.read', 'library.sharing' ), $sharing_read['scopes'], 'Explicit sharing inspection requires sharing scope.' );
 	mcp_oauth_manifest_same( true, $sharing_read['sharing'], 'Explicit sharing inspection is classified as sharing.' );
 }
+
+$issue_preview = $class::normalize( 'library_create', array( 'resource' => 'periodical_issue', 'dry_run' => true, 'data' => array( 'periodical_id' => 3 ) ) );
+mcp_oauth_manifest_same( array( 'library.content.write', 'library.read' ), $issue_preview['scopes'], 'Even a dry run of a new periodical issue needs the right to write.' );
 
 $scope_cases = array(
 	array( 'library_create', array( 'resource' => 'comment' ), array( 'library.personal.write', 'library.read' ) ),
