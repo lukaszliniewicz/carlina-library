@@ -83,7 +83,7 @@ const AuthorContributions = ({ read, person }: AuthorContributionsProps) => {
                 {volumes.map((volume) => (
                     <li
                         key={volume.entries[0]?.key}
-                        className="px-4 py-4 sm:grid sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-x-4 sm:px-5"
+                        className="px-4 py-4 sm:grid sm:grid-cols-[6rem_minmax(0,1fr)] sm:gap-x-4 sm:px-5"
                     >
                         <p className="m-0 text-sm tabular-nums leading-snug fl-text-muted sm:pt-0.5">
                             {volume.item.date}

@@ -58,7 +58,7 @@ const ContentsSearchResults = ({
                 id={headingId}
                 ref={headingRef}
                 tabIndex={-1}
-                className="m-0 text-xl font-bold fl-text-text focus:outline-none"
+                className="m-0 scroll-mt-24 text-xl font-bold fl-text-text focus:outline-none"
             >
                 {__('Papers and chapters', 'free-library')}
             </h2>
