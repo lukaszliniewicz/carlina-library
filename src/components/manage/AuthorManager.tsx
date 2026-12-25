@@ -11,7 +11,11 @@ import { useDebounce } from '../../hooks/useDebounce';
 import { certaintyLabel } from '../../utils/authorCertainty';
 import { readMergeAuthorId } from '../../utils/authorMergeCompletion';
 import { AUTHOR_MANAGER_LIMIT, type ManagedAuthor } from './authorManagerRecords';
-import { useAuthorManagerRead, type AuthorManagerSnapshot } from './useAuthorManagerRead';
+import {
+    useAuthorManagerRead,
+    type AuthorFilter,
+    type AuthorManagerSnapshot,
+} from './useAuthorManagerRead';
 
 interface Selection {
     snapshot: AuthorManagerSnapshot;
@@ -30,7 +34,7 @@ const AuthorManager = ({
     /** Numbers of people whom an address asks to compare. */
     compare?: readonly string[];
 }) => {
-    const [filter, setFilter] = useState<'all' | 'unstructured'>(lookFor ? 'all' : 'unstructured');
+    const [filter, setFilter] = useState<AuthorFilter>(lookFor ? 'all' : 'unstructured');
     const [search, setSearch] = useState(lookFor);
     const settings = useSettings();
     const { isLoggedIn, userId, nonce } = readEditorSession(settings);
@@ -160,28 +164,28 @@ const AuthorManager = ({
             <div className="flex flex-col sm:flex-row justify-between items-center gap-4 fl-bg-surface p-4 rounded-lg border fl-border-border shadow-sm">
                 {/* View Toggles */}
                 <div className="flex fl-bg-sunken p-1 rounded-lg">
-                    <button
-                        disabled={status === 'session'}
-                        onClick={() => changeFilter('unstructured')}
-                        className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
-                            filter === 'unstructured'
-                                ? 'fl-bg-surface shadow fl-text-danger'
-                                : 'fl-text-muted hover:fl-text-text'
-                        }`}
-                    >
-                        {__('Needs Review', 'free-library')}
-                    </button>
-                    <button
-                        disabled={status === 'session'}
-                        onClick={() => changeFilter('all')}
-                        className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
-                            filter === 'all'
-                                ? 'fl-bg-surface shadow fl-text-link'
-                                : 'fl-text-muted hover:fl-text-text'
-                        }`}
-                    >
-                        {__('All Authors', 'free-library')}
-                    </button>
+                    {(
+                        [
+                            ['unstructured', __('Needs Review', 'free-library')],
+                            ['probable', certaintyLabel('probable')],
+                            ['all', __('All Authors', 'free-library')],
+                        ] as const
+                    ).map(([value, label]) => (
+                        <button
+                            key={value}
+                            disabled={status === 'session'}
+                            onClick={() => changeFilter(value)}
+                            className={`px-4 py-2 text-sm font-medium rounded-md transition-all ${
+                                filter !== value
+                                    ? 'fl-text-muted hover:fl-text-text'
+                                    : value === 'unstructured'
+                                      ? 'fl-bg-surface shadow fl-text-danger'
+                                      : 'fl-bg-surface shadow fl-text-link'
+                            }`}
+                        >
+                            {label}
+                        </button>
+                    ))}
                 </div>
 
                 {/* Search & Actions */}

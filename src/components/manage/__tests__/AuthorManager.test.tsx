@@ -446,3 +446,11 @@ test('a name that the address brings is looked for among all people', async () =
         host.querySelector<HTMLInputElement>('input[placeholder="Search authors..."]')?.value,
     ).toBe('carter');
 });
+
+test('lists the people of whom somebody still has to be sure', async () => {
+    await render();
+    await click('Probable');
+    const { path } = requestMock.mock.calls.at(-1)?.[0] as { path: string };
+    expect(new URLSearchParams(path.split('?')[1]).get('certainty')).toBe('probable');
+    expect(path).not.toContain('is_structured');
+});
