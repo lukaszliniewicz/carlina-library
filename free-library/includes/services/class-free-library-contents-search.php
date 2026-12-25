@@ -64,7 +64,7 @@ final class Free_Library_Contents_Search {
 			$rows            = $this->rows(
 				$question,
 				$found['versions'],
-				'SELECT e.version_id, e.toc_entry_id, v.item_id',
+				'SELECT e.version_id, e.toc_entry_id, e.content_hash, v.item_id',
 				$order['sql'] . ' LIMIT %d OFFSET %d',
 				array_merge( $order['values'], array( $per_page, min( $page - 1, intdiv( PHP_INT_MAX, $per_page ) - 1 ) * $per_page ) )
 			);
@@ -339,7 +339,9 @@ final class Free_Library_Contents_Search {
 		$tocs      = new Free_Library_Version_TOC_Service();
 		$published = array();
 		foreach ( $lists as $list ) {
-			$published[ (int) $list->version_id ] = $this->by_id( $tocs->verify_stored_entries( (string) $list->published_json, (string) $list->published_content_hash ) ?? array() );
+			$hash = (string) $list->published_content_hash;
+
+			$published[ (int) $list->version_id ][ $hash ] = $this->by_id( $tocs->verify_stored_entries( (string) $list->published_json, $hash ) ?? array() );
 		}
 
 		$localise = $this->localiser( array_map( static fn( $row ) => (int) $row->item_id, $rows ), $language );
@@ -351,7 +353,8 @@ final class Free_Library_Contents_Search {
 		foreach ( $rows as $row ) {
 			$item_id    = (int) $row->item_id;
 			$version_id = (int) $row->version_id;
-			$entry      = $published[ $version_id ][ $row->toc_entry_id ] ?? null;
+			// A list published again since the search may say something else under the same ID.
+			$entry = $published[ $version_id ][ (string) $row->content_hash ][ $row->toc_entry_id ] ?? null;
 			if ( null === $entry ) {
 				continue;
 			}

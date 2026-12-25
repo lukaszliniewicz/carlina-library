@@ -98,8 +98,15 @@ final class Test_WPDB {
 			$query
 		);
 	}
+	/** What another request does just before the statement which reads the published lists. */
+	public ?Closure $meanwhile = null;
 	private function run( string $sql ): ?array {
 		$this->last_error = '';
+		if ( $this->meanwhile && str_contains( $sql, 'published_json, published_content_hash' ) ) {
+			$other           = $this->meanwhile;
+			$this->meanwhile = null;
+			$other();
+		}
 		if ( '' !== $this->fault && str_contains( $sql, $this->fault ) ) {
 			$this->last_error = 'the server has gone away';
 			return null;
@@ -577,6 +584,12 @@ same( array(), $GLOBALS['options'][ Free_Library_Contents_Index::UNREADABLE ], '
 // A row whose list stopped verifying after it was indexed is dropped.
 $db->pdo->exec( "UPDATE wp_free_library_version_tocs SET published_json = published_json || ' ' WHERE version_id = 121" );
 same( array(), answer( array( 'search' => '"harmony again"' ) )['entries'], 'what is shown is read from the list' );
+republish( 121, array( entry( 'On harmony again' ) ) );
+
+// A list published again in the middle of a search says something else under the same ID.
+$db->meanwhile = static fn() => republish( 121, array( array_merge( entry( 'On discord' ), array( 'id' => value( 'SELECT toc_entry_id FROM wp_free_library_version_toc_entries WHERE version_id = 121' ) ) ) ) );
+same( array(), labels( array( 'search' => '"harmony again"' ) ), 'an entry which no longer says what was found is left out' );
+check( null === $db->meanwhile, 'the list was read after the other publication' );
 republish( 121, array( entry( 'On harmony again' ) ) );
 
 // Publication indexes the list itself.
