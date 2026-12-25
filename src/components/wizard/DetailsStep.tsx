@@ -12,6 +12,8 @@ import Icon from '../Icon';
 import RecommendationKindFields from './RecommendationKindFields';
 import SmartFileUploader from '../form/SmartFileUploader';
 import type { ExtractedDocumentMetadata, SmartUploadResult } from '../../utils/uploadRecords';
+import { IssueTitle, SameNumber, SharedFields } from '../form/issue/IssueFields';
+import type { Issue } from '../form/issue/useIssue';
 
 export interface DetailsStepDraft extends EditorMetadataDraft {
     title: string;
@@ -40,6 +42,8 @@ interface DetailsStepProps<T extends DetailsStepDraft> {
     epubExtraction?: ExtractedDocumentMetadata | null;
     onEpubUploadComplete?: (result: SmartUploadResult) => Promise<void> | void;
     onRemoveEpub?: () => void;
+    /** Set for an issue of a periodical. */
+    issue?: Issue | null;
 }
 
 const AutofillCallout = ({
@@ -89,6 +93,7 @@ function DetailsStep<T extends DetailsStepDraft>({
     epubExtraction,
     onEpubUploadComplete,
     onRemoveEpub,
+    issue = null,
 }: DetailsStepProps<T>) {
     const fieldIdPrefix = useId();
     const titleId = `${fieldIdPrefix}-title`;
@@ -245,9 +250,17 @@ function DetailsStep<T extends DetailsStepDraft>({
                     className="block w-full rounded-md fl-border-control-border shadow-sm focus:fl-border-focus focus:fl-ring-focus sm:text-sm p-3"
                     placeholder={__('Enter the full title of the item', 'free-library')}
                 />
+                {issue && (
+                    <IssueTitle
+                        issue={issue}
+                        title={formData.title}
+                        onUse={(title) => setFormData((current) => ({ ...current, title }))}
+                    />
+                )}
             </div>
 
             <DynamicFieldRenderer config={config} formData={formData} setFormData={setFormData} />
+            {issue && <SameNumber issue={issue} />}
 
             {needsParent && (
                 <ParentItemSelector
@@ -268,10 +281,21 @@ function DetailsStep<T extends DetailsStepDraft>({
                             return {
                                 ...current,
                                 parent_id: item?.id ?? '',
-                                ...(item?.publisher ? { publisher: item.publisher } : {}),
+                                // What an issue takes over is decided in useIssue.
+                                ...(item?.publisher && !(issue && current.publisher)
+                                    ? { publisher: item.publisher }
+                                    : {}),
                             };
                         })
                     }
+                />
+            )}
+            {issue && (
+                <SharedFields
+                    issue={issue}
+                    mapped={config.fields}
+                    formData={formData}
+                    setFormData={setFormData}
                 />
             )}
 

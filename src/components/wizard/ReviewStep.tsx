@@ -186,6 +186,10 @@ function ReviewStep<T extends ReviewStepDraft>({
                         className="w-full p-2 border fl-border-control-border rounded max-w-xs focus:fl-border-focus focus:fl-ring-focus"
                     >
                         <option value="default">{__('Default (Public)', 'free-library')}</option>
+                        {/* Set by other ways in. Without it the choice would show something else. */}
+                        {formData.access_level === 'public' && (
+                            <option value="public">{__('Public', 'free-library')}</option>
+                        )}
                         <option value="members_only">{__('Members Only', 'free-library')}</option>
                         <option value="public_view_private_access">
                             {__('Public View (Private Access)', 'free-library')}

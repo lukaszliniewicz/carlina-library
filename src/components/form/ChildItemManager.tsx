@@ -1,3 +1,4 @@
+import { useEffect, useRef } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { Link } from 'react-router-dom';
 import {
@@ -94,6 +95,20 @@ const ChildItemManager = ({ parentId, childType }: ChildItemManagerProps) => {
         useSensor(PointerSensor),
         useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
     );
+    // A new record is made in a tab of its own. Back here, the list should have it.
+    const adding = useRef(false);
+    const reload = useRef(editor.reload);
+    useEffect(() => {
+        reload.current = editor.reload;
+    });
+    useEffect(() => {
+        const back = () => {
+            if (document.visibilityState !== 'visible' || !adding.current) return;
+            reload.current();
+        };
+        document.addEventListener('visibilitychange', back);
+        return () => document.removeEventListener('visibilitychange', back);
+    }, []);
     const handleDragEnd = ({ active, over }: DragEndEvent) => {
         void editor.move(active.id, over?.id);
     };
@@ -116,6 +131,9 @@ const ChildItemManager = ({ parentId, childType }: ChildItemManagerProps) => {
                         to={`/add-item?type=${encodeURIComponent(childType.slug)}&parent_id=${parentId}`}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() => {
+                            adding.current = true;
+                        }}
                         className="button button-primary flex items-center"
                     >
                         <Icon name="plus" className="mr-1" /> {__('Create New', 'free-library')}{' '}

@@ -51,6 +51,9 @@ import {
 } from '../utils/editorMedia';
 import { useEpubImport } from './form/useEpubImport';
 import { itemSaveRecoveryMessage, useItemSave, type ItemFormState } from './form/useItemSave';
+import IssueSaved, { type SavedIssue } from './form/issue/IssueSaved';
+import { useIssue } from './form/issue/useIssue';
+import { isTocVersion } from './toc/types';
 import { useEditorLeaveGuard } from './form/useEditorLeaveGuard';
 
 const EDITOR_TITLE_SEPARATORS = [' – ', ' — ', ' | '];
@@ -258,6 +261,17 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
             currentRevision.current = null;
         };
     }, [loadedRevision]);
+    const issueOf = types.find(({ id: type }) => String(type) === String(formData.type_term_id));
+    const issue = useIssue({
+        isIssue: ['periodical-issue', 'issue'].includes(issueOf?.slug ?? '') && !translationOf,
+        itemId: isEditMode ? Number(id) : null,
+        bound: isForcedPrivate,
+        formData,
+        setFormData,
+        setSelectedCategories,
+    });
+    const issuePeriodical = isEditMode ? null : (issue?.periodical ?? null);
+    const [savedIssue, setSavedIssue] = useState<SavedIssue | null>(null);
     const {
         isLoading,
         saveConflict,
@@ -299,6 +313,15 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
         confirm,
         navigate,
         onSaveCommitted: clearDirty,
+        onIssueSaved: issuePeriodical
+            ? (saved) =>
+                  setSavedIssue({
+                      ...saved,
+                      title: formData.title,
+                      hasPages: fileFormats.some(isTocVersion),
+                      periodical: issuePeriodical,
+                  })
+            : undefined,
     });
 
     const [showBookSearch, setShowBookSearch] = useState(false);
@@ -497,6 +520,19 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
         );
 
     // --- Handlers ---
+
+    if (savedIssue)
+        return (
+            <IssueSaved
+                issue={savedIssue}
+                onNext={() => {
+                    navigate(
+                        `/add-item?type=periodical-issue&parent_id=${savedIssue.periodical.id}`,
+                    );
+                    onRetry();
+                }}
+            />
+        );
 
     const handleFormDataChange: typeof setFormData = (update) => {
         markDirty();
@@ -942,6 +978,7 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
                         epubExtraction={lastEpubExtraction}
                         onEpubUploadComplete={handleEpubUploadComplete}
                         onRemoveEpub={removeImportedEpub}
+                        issue={issue}
                     />
                 )}
                 {step === 1 && <DetailsOriginNote origin={detailsOrigin} />}
