@@ -329,6 +329,7 @@ $ready_row = $db->versions[ $staged_id ];
 $ready_metadata = json_decode( $ready_row['source_metadata'], true );
 $ready_document = $ready_metadata['lms_document_upload'] ?? [];
 lms_document_assert( 'drive-document-raw-1' === $ready_document['original_drive_id'] && 'ready' === $ready_document['upload_state'], 'The ready row must retain the frozen original Drive declaration.' );
+lms_document_assert( true === ( $ready_metadata['library_private'] ?? null ), 'The ready row must say that only the Library hands the document out.' );
 lms_document_assert( $document_sha256 === $ready_document['original_sha256'] && $done['document_checksum']['canonical_sha256'] === $ready_document['canonical_sha256'], 'Original and canonical digests must remain distinct server receipts.' );
 
 // A byte-identical retry after readiness returns the committed payload without

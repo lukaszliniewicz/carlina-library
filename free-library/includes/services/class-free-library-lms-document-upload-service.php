@@ -592,6 +592,8 @@ class Free_Library_LMS_Document_Upload_Service {
 		$staged_metadata['upload_state']        = 'ready';
 		$staged_metadata['provider']            = 'google_drive';
 		$staged_metadata['lms_document_upload'] = $document_upload;
+		// The item read asks for this mark and hands the file out itself.
+		$staged_metadata['library_private'] = true;
 		if ( ! empty( $result['thumbnail_path'] ) ) {
 			$staged_metadata['staged_preview_path'] = (string) $result['thumbnail_path'];
 		}

@@ -630,6 +630,7 @@ final class Free_Library_Stored_Files_Look {
 			'' => (string) get_option( 'free_library_google_drive_folder_id', '' ),
 			Free_Library_Google_Drive_API::SUBTITLE_ARCHIVE_FOLDER_NAME => (string) get_option( Free_Library_Google_Drive_API::SUBTITLE_ARCHIVE_FOLDER_OPTION, '' ),
 			Free_Library_Google_Drive_API::RESOURCE_ARCHIVE_FOLDER_NAME => (string) get_option( Free_Library_Google_Drive_API::RESOURCE_ARCHIVE_FOLDER_OPTION, '' ),
+			Free_Library_Google_Drive_API::UPLOAD_FOLDER_NAME => (string) get_option( Free_Library_Google_Drive_API::UPLOAD_FOLDER_OPTION, '' ),
 		);
 	}
 

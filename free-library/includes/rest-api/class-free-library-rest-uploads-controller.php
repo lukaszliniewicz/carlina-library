@@ -498,7 +498,6 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 		$gdrive_id         = isset( $params['gdrive_id'] ) ? sanitize_text_field( $params['gdrive_id'] ) : '';
 		$staged_file_id    = isset( $params['staged_file_id'] ) ? (int) $params['staged_file_id'] : 0;
 		$auto_select_cover = isset( $params['auto_select_cover'] ) ? rest_sanitize_boolean( $params['auto_select_cover'] ) : false;
-		$is_private        = isset( $params['visibility'] ) && 'private' === $params['visibility'];
 
 		$lms_context = Free_Library_Upload_LMS_Context::get_lms_upload_context( $request, false, $processing_actor );
 		if ( is_wp_error( $lms_context ) ) {
@@ -583,7 +582,8 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 		$media_service       = new Free_Library_Media_Service();
 		$processing_filename = $force_private_encryption && ! empty( $existing_staged->original_filename )
 			? (string) $existing_staged->original_filename : null;
-		$result              = $media_service->process_gdrive_file( $gdrive_id, $auto_select_cover, $is_private, $force_private_encryption, null, $processing_filename );
+		// Never shared by its link: who may read the item is settled when it is saved (ADR-0202).
+		$result = $media_service->process_gdrive_file( $gdrive_id, $auto_select_cover, true, $force_private_encryption, null, $processing_filename );
 
 		if ( is_wp_error( $result ) ) {
 			return $result;
@@ -636,6 +636,8 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 				$version_metadata['detected_pdf_features'] = $detected_pdf_features;
 			}
 		}
+		// The item read asks for this mark and hands the file out itself.
+		$version_metadata['library_private'] = true;
 		if ( $lms_context ) {
 			$version_data                    = array_merge( $version_data, Free_Library_Upload_LMS_Context::lms_version_fields( $lms_context ) );
 			$version_data['source_metadata'] = Free_Library_Upload_LMS_Context::lms_claim_metadata( $lms_context, $version_metadata );
@@ -835,7 +837,6 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 		}
 
 		$auto_select_cover = rest_sanitize_boolean( $request->get_param( 'auto_select_cover' ) );
-		$is_private        = 'private' === sanitize_key( (string) $request->get_param( 'visibility' ) );
 
 		$gdrive_api         = class_exists( 'Free_Library_Google_Drive_API' ) ? Free_Library_Google_Drive_API::instance() : null;
 		$store              = new Free_Library_File_Store( $gdrive_api );
@@ -852,6 +853,11 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 		}
 		$provider = 'auto' === $requested_provider ? $store->destination() : $requested_provider;
 		$provider = 'server' === $provider ? 'local' : $provider;
+		// Who may read the item is settled when it is saved, after its file is
+		// here, so the file is private and the Library hands it out (ADR-0202).
+		$is_private = $lms_context || 'local' !== $provider
+			|| 'private' === sanitize_key( (string) $request->get_param( 'visibility' ) )
+			|| ! self::only_open_folder();
 
 		$previews           = array();
 		$extracted_metadata = null;
@@ -1032,6 +1038,10 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 		$source_value = $stored['source_value'];
 		$is_encrypted = $stored['is_encrypted'];
 		$file_name    = $stored['name'];
+		if ( 'google_drive' === $source_type ) {
+			// The item read asks for this mark and hands the file out itself.
+			$source_metadata['library_private'] = true;
+		}
 
 		// Direct subtitle uploads archive to Drive exactly like the resumable
 		// completion path when an archive destination is configured. A
@@ -2373,6 +2383,20 @@ class Free_Library_REST_Uploads_Controller extends Free_Library_REST_Downloads_C
 			'library_version_id' => (int) ( $version['id'] ?? 0 ),
 			'library_version'    => $canonical,
 		);
+	}
+
+	/**
+	 * Whether the open folder is the only place on this server for an upload: a
+	 * library that visitors may read, on a host where PHP has no private folder.
+	 */
+	private static function only_open_folder(): bool {
+		if ( 'public' !== get_option( 'free_library_catalogue_visibility', 'public' ) || 'public' !== get_option( 'free_library_access_visibility', 'public' ) ) {
+			return false;
+		}
+		if ( ! class_exists( 'Free_Library_Local_Storage' ) ) {
+			require_once __DIR__ . '/../services/class-free-library-local-storage.php';
+		}
+		return ! ( new Free_Library_Local_Storage( false ) )->protected_root_status()['ready'];
 	}
 
 	/**

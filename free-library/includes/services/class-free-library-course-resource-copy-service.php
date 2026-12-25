@@ -191,7 +191,7 @@ final class Free_Library_Course_Resource_Copy_Service {
 			if ( ! self::transactional_footprint( $connection, $toc ) || $wpdb !== $connection ) {
 				return self::refuse( 503 );
 			}
-			$claim = array(
+			$claim    = array(
 				'contract_version'   => 1,
 				'course_id'          => $course_id,
 				'resource_id'        => $resource_id,
@@ -200,7 +200,13 @@ final class Free_Library_Course_Resource_Copy_Service {
 				'actor_id'           => $actor,
 				'source_fingerprint' => $toc->source_fingerprint( $source ),
 			);
-			$data  = array();
+			$metadata = array( 'lms_resource_copy_claim' => $claim );
+			$copied   = json_decode( (string) ( $source->source_metadata ?? '' ), true );
+			if ( is_array( $copied ) && true === ( $copied['library_private'] ?? null ) ) {
+				// The copy names the same file in Drive, which only the Library hands out.
+				$metadata['library_private'] = true;
+			}
+			$data = array();
 			foreach ( array( 'file_type', 'source_type', 'source_value', 'source_hash', 'is_encrypted', 'original_filename', 'language_code', 'timeline_group' ) as $key ) {
 				$data[ $key ] = $source->$key;
 			}
@@ -216,7 +222,7 @@ final class Free_Library_Course_Resource_Copy_Service {
 					'is_primary'          => 1,
 					'variant_label'       => (string) ( $source->variant_label ?? '' ),
 					'playback_compatible' => 0,
-					'source_metadata'     => wp_json_encode( array( 'lms_resource_copy_claim' => $claim ) ),
+					'source_metadata'     => wp_json_encode( $metadata ),
 					'date_created'        => current_time( 'mysql' ),
 				)
 			);

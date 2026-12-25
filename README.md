@@ -414,6 +414,19 @@ wp --user=<administrator> free-library sources add-bucket --address=<address> --
 The storage has to send parts of files (byte ranges) and honour `If-Match`.
 Everything said above about scans, reviews and later changes holds here too.
 
+### Where uploaded files are kept
+
+An uploaded file is private, on the server and in Google Drive, and readers get
+it through the site, which asks each time who may read the item. On the server
+it lies in `free-library-private`, beside the folder of the website. If PHP may
+not write there, name another folder outside the website with
+`FREE_LIBRARY_PRIVATE_MEDIA_DIR` in `wp-config.php`. Without one, uploads to the
+server work only in a library that visitors may read. In Google Drive it lies in
+the folder "Free Library private uploads", which the plugin makes at the first
+upload. You can let people into that folder by name, but do not share it by its
+link or with a domain: the plugin then refuses further uploads. The folder chosen
+in the settings holds the files that anyone may open.
+
 ### Keeping files in a bucket
 
 New files can also be stored in a bucket, in place of the server or Google Drive.

@@ -1070,8 +1070,11 @@ class Free_Library_Media_Service {
 						}
 					}
 
-					// Move GDrive file to final folder if applicable.
-					if ( 'google_drive' === $existing->source_type && $gdrive_api && $parent_folder_id ) {
+					// Move GDrive file to final folder if applicable. A private one stays in its closed
+					// folder, because that of the item passes its own sharing on (ADR-0202).
+					$existing_metadata = json_decode( (string) ( $existing->source_metadata ?? '' ), true );
+					$kept_private      = is_array( $existing_metadata ) && true === ( $existing_metadata['library_private'] ?? null );
+					if ( 'google_drive' === $existing->source_type && $gdrive_api && $parent_folder_id && ! $kept_private ) {
 						$gdrive_api->move_file( $existing->source_value, $parent_folder_id );
 					}
 				} elseif ( isset( $v['source_type'] ) && in_array( $v['source_type'], array( 'url', 'youtube' ), true ) ) {
@@ -2627,6 +2630,11 @@ class Free_Library_Media_Service {
 			if ( $file_size !== (int) $document_options['expected_size'] ) {
 				return new WP_Error( 'lms_document_size_mismatch', __( 'The Drive document size does not match its staged declaration.', 'free-library' ), array( 'status' => 409 ) );
 			}
+		}
+
+		if ( ! $document_options && $file_size < 1 ) {
+			// Drive has the file, empty, before its bytes arrive.
+			return new WP_Error( 'gdrive_upload_incomplete', __( 'No file arrived. Choose it again; if that does not help, it may be larger than this server accepts.', 'free-library' ), array( 'status' => 409 ) );
 		}
 
 		$file_name_for_upload = $original_filename;

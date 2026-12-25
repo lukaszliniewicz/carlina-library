@@ -311,6 +311,7 @@ php_tests=(
   tests/document-bibliography-mcp.test.php
   tests/mcp-private-pdf-import-service.test.php
   tests/private-pdf-staging-privacy.test.php
+  tests/private-upload-folder.test.php
   tests/media-capability-regression.php
   tests/media-oauth-capability.test.php
   tests/lms-working-media-capability.test.php

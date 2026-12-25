@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "hi_IN",
-  "po_sha256": "69abb7218c060fa74d0eddcdbb46ae16cd1be8ddad3b450ffb89b5aae09fcbac",
+  "po_sha256": "a93d86c4f89e0724f7836dc75d0d80219cdcd5799276d1e07394338bd300e2a0",
   "nplurals": 2,
   "entries": [
     {
@@ -34534,6 +34534,19 @@
       ],
       "flags": [],
       "msgstr": "संग्रहों में",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ba95fe86b1",
+      "msgctxt": null,
+      "msgid": "The file was not stored, because the Library has no private folder on this server. An administrator can name one with FREE_LIBRARY_PRIVATE_MEDIA_DIR in wp-config.php.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-file-store.php"
+      ],
+      "flags": [],
+      "msgstr": "फ़ाइल सहेजी नहीं गई, क्योंकि इस सर्वर पर लाइब्रेरी का कोई निजी फ़ोल्डर नहीं है। व्यवस्थापक wp-config.php में FREE_LIBRARY_PRIVATE_MEDIA_DIR से एक फ़ोल्डर बता सकता है।",
       "msgstr_plural": null
     },
     {

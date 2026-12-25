@@ -18,6 +18,9 @@ final class WP_Error {
 	public function get_error_code(): string {
 		return $this->code;
 	}
+	public function get_error_message(): string {
+		return $this->message;
+	}
 }
 function is_wp_error( mixed $value ): bool {
 	return $value instanceof WP_Error;
@@ -51,14 +54,14 @@ final class Free_Library_Local_Storage {
 
 $drive = new class() {
 	public bool $authorized = true;
-	public bool $fails      = false;
+	public bool|string $fails = false;
 	public array $calls     = array();
 	public function is_authorized(): bool {
 		return $this->authorized;
 	}
 	public function upload_file( string $path, string $name, string $type, int $chunk, bool $private ): array|WP_Error {
 		$this->calls[] = array( 'upload', $name, $type, $private );
-		return $this->fails ? new WP_Error( 'drive_down' ) : array( 'id' => 'drive-id' );
+		return $this->fails ? new WP_Error( is_string( $this->fails ) ? $this->fails : 'drive_down' ) : array( 'id' => 'drive-id' );
 	}
 	public function delete_file( string $id ): bool {
 		$this->calls[] = array( 'delete', $id );
@@ -96,6 +99,8 @@ store_check( 'local_file' === $store->put( $path, 'book.pdf', 'application/pdf',
 
 $drive->fails = true;
 store_check( 'upload_failed' === $store->put( $path, 'book.pdf', 'application/pdf', true )->code, 'a failed Drive upload' );
+$drive->fails = 'upload_folder_not_private';
+store_check( 'upload_folder_not_private' === $store->put( $path, 'book.pdf', 'application/pdf', true )->code, 'which says so when somebody shared the closed folder' );
 $drive->authorized = false;
 store_check( 'server' === $store->destination(), 'no Drive without authorisation' );
 store_check( 'gdrive_error' === $store->put( $path, 'book.pdf', 'application/pdf', true, 'google_drive' )->code, 'and a refusal when it was asked for' );
@@ -105,6 +110,9 @@ $refused                            = $store->put( $path, 'book.exe', 'applicati
 store_check( 'unsupported_file_type' === $refused->code && 415 === $refused->data['status'], 'a type the server does not take' );
 Free_Library_Local_Storage::$refuse = new WP_Error( 'disk_full' );
 store_check( 'upload_failed' === $store->put( $path, 'book.pdf', 'application/pdf', true, 'local' )->code, 'any other refusal' );
+Free_Library_Local_Storage::$refuse = new WP_Error( 'free_library_private_root_unwritable' );
+$refused                            = $store->put( $path, 'book.pdf', 'application/pdf', true, 'local' );
+store_check( 'no_private_folder' === $refused->code && 500 === $refused->data['status'], 'a server without a private folder says so' );
 
 unlink( $path );
 echo "PASS: file store\n";

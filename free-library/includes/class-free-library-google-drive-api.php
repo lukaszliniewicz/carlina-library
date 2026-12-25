@@ -596,7 +596,8 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 	 * @param mixed $file_mime_type MIME type passed to the Drive SDK.
 	 * @param mixed $chunk_size Chunk size passed to the media uploader.
 	 * @param mixed $is_private Whether Drive sharing should remain private.
-	 * @param mixed $folder_id Optional Drive destination folder identifier.
+	 * @param mixed $folder_id Optional Drive destination folder identifier. Without one a private file
+	 *                         goes to the closed folder for uploads, any other to the configured folder.
 	 * @param mixed $private_archive_purpose Optional reserved archive purpose.
 	 * @return mixed Raw upload result; consumers validate provider data or an error.
 	 * @throws RuntimeException Internal integrity failures are caught and returned as WP_Error.
@@ -609,6 +610,13 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 		$client = $this->require_client();
 		if ( is_wp_error( $client ) ) {
 			return $client;
+		}
+		if ( $is_private && null === $folder_id ) {
+			$folder_id = $this->ensure_upload_folder();
+			if ( is_wp_error( $folder_id ) ) {
+				return $folder_id;
+			}
+			$private_archive_purpose = 'upload';
 		}
 		$service   = new Google_Service_Drive( $client );
 		$folder_id = null !== $folder_id ? (string) $folder_id : get_option( 'free_library_google_drive_folder_id' );
@@ -683,8 +691,7 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 			self::note_made( (string) $created_file->getId() );
 
 			if ( $private_archive_id && ( $created_file->getId() !== $private_archive_id || true !== $this->is_folder_private( $private_archive_id ) ) ) {
-				$archive_label = 'subtitle' === $private_archive_purpose ? 'subtitle' : 'resource';
-				throw new RuntimeException( 'The completed ' . $archive_label . ' archive did not retain private identity.' );
+				throw new RuntimeException( 'The completed ' . self::private_archive_config( $private_archive_purpose )['label'] . ' did not retain private identity.' );
 			}
 			// Make the file publicly readable so anyone with the link can download.
 			if ( ! $is_private ) {
@@ -714,14 +721,11 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 
 		} catch ( Throwable $e ) {
 			$client->setDefer( false );
-			if ( 'subtitle' === $private_archive_purpose && is_string( $private_archive_id ) && '' !== $private_archive_id ) {
-				try {
-					$service->files->delete( $private_archive_id ); } catch ( Throwable $ignored ) {
-					unset( $ignored );
-					}
+			if ( is_string( $private_archive_id ) && '' !== $private_archive_id ) {
+				self::drop_placeholder( $service, $private_archive_id, $private_archive_purpose );
 			}
-			$archive_error = $private_archive_id
-				? ( 'subtitle' === $private_archive_purpose ? 'The private subtitle archive upload failed.' : 'The private resource archive upload failed.' )
+			$archive_error = $private_archive_id && 'upload' !== $private_archive_purpose
+				? 'The private ' . self::private_archive_config( $private_archive_purpose )['label'] . ' upload failed.'
 				: $e->getMessage();
 			return new WP_Error( 'upload_failed', $archive_error );
 		}
@@ -1015,6 +1019,9 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 	/** Dedicated, operator-independent root for LMS resource archives. */
 	const RESOURCE_ARCHIVE_FOLDER_OPTION = 'free_library_resource_archive_folder_id';
 	const RESOURCE_ARCHIVE_FOLDER_NAME   = 'Free Library resource archives';
+	/** Closed folder for every other private file (ADR-0202). The configured one may be shared, and passes that on. */
+	const UPLOAD_FOLDER_OPTION = 'free_library_upload_folder_id';
+	const UPLOAD_FOLDER_NAME   = 'Free Library private uploads';
 
 	/**
 	 * Per-request cache of the proven archive folder.
@@ -1028,6 +1035,12 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 	 * @var string|null
 	 */
 	private $resource_archive_folder_cache = null;
+	/**
+	 * Per-request cache of the proven folder for uploads.
+	 *
+	 * @var string|null
+	 */
+	private $upload_folder_cache = null;
 
 	/**
 	 * Whether a stored archive-folder reference is well-formed.
@@ -1128,6 +1141,15 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 	 */
 	public function ensure_resource_archive_folder( $retry = false ) {
 		return $this->ensure_private_archive_folder( 'resource', $retry );
+	}
+
+	/**
+	 * Resolve the closed folder for private uploads on a write.
+	 *
+	 * @return string|WP_Error Proven private folder ID, or a finite error.
+	 */
+	public function ensure_upload_folder() {
+		return $this->ensure_private_archive_folder( 'upload' );
 	}
 
 	/**
@@ -1259,6 +1281,24 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 				'placeholder_error'             => 'resource_archive_placeholder_failed',
 				'placeholder_message'           => 'An empty private resource object could not be prepared.',
 				'delete_placeholder_on_failure' => false,
+			);
+		}
+		if ( 'upload' === $purpose ) {
+			return array(
+				'option'                        => self::UPLOAD_FOLDER_OPTION,
+				'name'                          => self::UPLOAD_FOLDER_NAME,
+				'initializing_option'           => 'free_library_upload_folder_initializing',
+				'cache_property'                => 'upload_folder_cache',
+				'label'                         => 'upload',
+				'privacy_error'                 => 'upload_folder_not_private',
+				'privacy_message'               => 'The folder "' . self::UPLOAD_FOLDER_NAME . '" in Google Drive is shared by its link or with a domain. Restrict its sharing before uploading files.',
+				'object_privacy_error'          => 'upload_object_privacy_failed',
+				'object_privacy_message'        => 'Default sharing could not be removed from the new file. None of it was uploaded.',
+				'scope_error'                   => 'upload_folder_scope_mismatch',
+				'scope_message'                 => 'The folder for private uploads changed.',
+				'placeholder_error'             => 'upload_placeholder_failed',
+				'placeholder_message'           => 'An empty private file could not be prepared.',
+				'delete_placeholder_on_failure' => true,
 			);
 		}
 		return null;
@@ -1461,17 +1501,30 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 			self::note_made( $id );
 			$restricted = $this->restrict_new_archive_object( $service, $id, $purpose );
 			if ( is_wp_error( $restricted ) ) {
-				if ( $config['delete_placeholder_on_failure'] ) {
-					try {
-						$service->files->delete( $id ); } catch ( Throwable $ignored ) {
-						unset( $ignored );
-						}
-				}
+				self::drop_placeholder( $service, $id, $purpose );
 				return $restricted;
 			}
 			return $id;
 		} catch ( Throwable $error ) {
 			return new WP_Error( $config['placeholder_error'], $config['placeholder_message'], array( 'status' => 503 ) );
+		}
+	}
+
+	/**
+	 * Delete an object that got no bytes, where its purpose allows it.
+	 *
+	 * @param mixed $service Drive service object.
+	 * @param mixed $file_id Provider file identifier.
+	 * @param mixed $purpose Archive purpose, or null without one.
+	 */
+	private static function drop_placeholder( $service, $file_id, $purpose ): void {
+		if ( empty( self::private_archive_config( $purpose )['delete_placeholder_on_failure'] ) ) {
+			return;
+		}
+		try {
+			$service->files->delete( $file_id );
+		} catch ( Throwable $ignored ) {
+			unset( $ignored );
 		}
 	}
 
@@ -1496,7 +1549,7 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 			return $requested_purpose;
 		}
 		$matches = array();
-		foreach ( array( 'subtitle', 'resource' ) as $purpose ) {
+		foreach ( array( 'subtitle', 'resource', 'upload' ) as $purpose ) {
 			$config = self::private_archive_config( $purpose );
 			$stored = get_option( $config['option'] );
 			if ( self::is_valid_archive_folder_option( $stored ) && $folder_id === $stored ) {
@@ -1510,13 +1563,13 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 	}
 
 	/**
-	 * Initialize a Drive resumable upload, optionally within a private archive.
+	 * Initialize a Drive resumable upload into one of the closed folders.
 	 *
 	 * @param mixed $file_name File name passed to the Drive SDK.
 	 * @param mixed $file_mime_type MIME type passed to the Drive SDK.
 	 * @param mixed $file_size Declared upload size sent to Drive.
 	 * @param mixed $origin_url Optional request origin sent to Drive.
-	 * @param mixed $folder_id Optional Drive destination folder identifier.
+	 * @param mixed $folder_id Optional private archive folder; the closed folder for uploads without one.
 	 * @param mixed $private_archive_purpose Optional reserved archive purpose.
 	 * @return mixed Raw upload-session result; consumers validate the provider ticket or an error.
 	 */
@@ -1529,11 +1582,14 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 		if ( is_wp_error( $client ) ) {
 			return $client;
 		}
-		$folder_id = null !== $folder_id ? (string) $folder_id : get_option( 'free_library_google_drive_folder_id' );
-
-		if ( empty( $folder_id ) ) {
-			return new WP_Error( 'no_folder_id', 'Google Drive Folder ID is not configured.' );
+		if ( null === $folder_id ) {
+			$folder_id = $this->ensure_upload_folder();
+			if ( is_wp_error( $folder_id ) ) {
+				return $folder_id;
+			}
+			$private_archive_purpose = 'upload';
 		}
+		$folder_id = (string) $folder_id;
 		if ( ! preg_match( '/^[A-Za-z0-9_-]+$/', $folder_id ) ) {
 			return new WP_Error( 'no_folder_id', 'Google Drive Folder ID is not configured.' );
 		}
@@ -1541,6 +1597,9 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 		$private_archive_purpose = $this->resolve_private_archive_purpose( $folder_id, $private_archive_purpose );
 		if ( is_wp_error( $private_archive_purpose ) ) {
 			return $private_archive_purpose;
+		}
+		if ( null === $private_archive_purpose ) {
+			return new WP_Error( 'gdrive_folder_unavailable', 'Uploads go only to the closed folders of the Library.' );
 		}
 
 		$access_token = $this->get_access_token();
@@ -1557,15 +1616,11 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 			return new WP_Error( 'gdrive_error', 'Failed to generate file ID: ' . $e->getMessage() );
 		}
 
-		$url             = 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable';
-		$private_archive = null !== $private_archive_purpose;
-		if ( $private_archive ) {
-			$placeholder = $this->create_private_archive_placeholder( $service, $file_id, $file_name, $file_mime_type, $folder_id, $private_archive_purpose );
-			if ( is_wp_error( $placeholder ) ) {
-				return $placeholder;
-			}
-			$url = 'https://www.googleapis.com/upload/drive/v3/files/' . rawurlencode( $file_id ) . '?uploadType=resumable';
+		$placeholder = $this->create_private_archive_placeholder( $service, $file_id, $file_name, $file_mime_type, $folder_id, $private_archive_purpose );
+		if ( is_wp_error( $placeholder ) ) {
+			return $placeholder;
 		}
+		$url = 'https://www.googleapis.com/upload/drive/v3/files/' . rawurlencode( $file_id ) . '?uploadType=resumable';
 
 		$headers = array(
 			'Authorization'           => 'Bearer ' . $access_token,
@@ -1581,34 +1636,18 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 			$headers['Origin'] = $origin_url;
 		}
 
-		$request_options = array(
-			'headers' => $headers,
-			'body'    => $private_archive ? '{}' : json_encode(
-				array(
-					'id'      => $file_id,
-					'name'    => $file_name,
-					'parents' => array( $folder_id ),
-				)
-			),
-			'timeout' => 15,
-		);
-		$response        = $private_archive
-			? wp_remote_request(
-				$url,
-				array_merge(
-					$request_options,
-					array( 'method' => 'PATCH' )
-				)
+		$response = wp_remote_request(
+			$url,
+			array(
+				'method'  => 'PATCH',
+				'headers' => $headers,
+				'body'    => '{}',
+				'timeout' => 15,
 			)
-			: wp_remote_post( $url, $request_options );
+		);
 
 		if ( is_wp_error( $response ) ) {
-			if ( 'subtitle' === $private_archive_purpose ) {
-				try {
-					$service->files->delete( $file_id ); } catch ( Throwable $ignored ) {
-					unset( $ignored );
-					}
-			}
+			self::drop_placeholder( $service, $file_id, $private_archive_purpose );
 			return $response;
 		}
 
@@ -1625,12 +1664,7 @@ class Free_Library_Google_Drive_API extends Free_Library_Google_Authorization {
 			}
 		}
 
-		if ( 'subtitle' === $private_archive_purpose ) {
-			try {
-				$service->files->delete( $file_id ); } catch ( Throwable $ignored ) {
-				unset( $ignored );
-				}
-		}
+		self::drop_placeholder( $service, $file_id, $private_archive_purpose );
 		return new WP_Error( 'upload_init_failed', 'Failed to initialize resumable upload. Code: ' . $response_code . ' Body: ' . wp_remote_retrieve_body( $response ) );
 	}
 

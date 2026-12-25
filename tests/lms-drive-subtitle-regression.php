@@ -948,7 +948,7 @@ foreach ( array( 'unconfigured', 'ready', 'unusable', 'invalid', 'generic' ) as 
 		drv_sub_assert( ( $direct_is_generic ? $direct_bytes : $direct_canonical ) === file_get_contents( $direct_local_path ), 'Direct playback must retain the exact expected local bytes.' );
 		$direct_metadata = json_decode( $direct_row['source_metadata'] ?? '{}', true );
 		if ( $direct_is_generic ) {
-			drv_sub_assert( ! Free_Library_Local_Storage::is_protected_reference( $direct_row['source_value'] ) && 'txt' === $direct_row['file_type'] && 0 === $direct_row['playback_compatible'], 'Generic direct plaintext must preserve public file staging.' );
+			drv_sub_assert( Free_Library_Local_Storage::is_protected_reference( $direct_row['source_value'] ) && 'txt' === $direct_row['file_type'] && 0 === $direct_row['playback_compatible'], 'A file uploaded for an item must be private, whatever the request says of the item.' );
 			drv_sub_assert( hash( 'sha256', 'local_file:' . $direct_row['source_value'] ) === $direct_row['source_hash'] && 'main' === $direct_row['version_role'] && array() === $direct_metadata, 'Generic direct staging keeps the physical main-role default without acquiring subtitle metadata.' );
 			drv_sub_assert( $direct_temps_before === $GLOBALS['fl_tempnam_calls'], 'Generic direct upload must skip subtitle preparation and archive staging.' );
 		} else {
@@ -1047,8 +1047,21 @@ $GLOBALS['fl_editor'] = $editor_before;
 $generic_pdf_payload = drv_sub_response( $generic_pdf_result, 'A generic PDF must keep the ordinary direct route.' );
 drv_sub_assert( 1 === $GLOBALS['fl_pdf_cover_calls'] && 'temp/control-pdf-cover.jpg' === $generic_pdf_payload['thumbnail_path'], 'A generic PDF must retain public cover generation.' );
 $generic_pdf_row = $db->versions[ $generic_pdf_payload['file_id'] ];
-drv_sub_assert( ! Free_Library_Local_Storage::is_protected_reference( $generic_pdf_row['source_value'] ), 'A generic PDF keeps public storage.' );
+drv_sub_assert( Free_Library_Local_Storage::is_protected_reference( $generic_pdf_row['source_value'] ), 'A generic PDF must be private, whatever the request says of the item.' );
 ( new Free_Library_Local_Storage() )->delete_file( $generic_pdf_row['source_value'] );
+
+$GLOBALS['fl_editor'] = true;
+$drive_pdf_result     = $controller->smart_upload_file(
+	new FL_Drive_Sub_Request(
+		array( 'storage_provider' => 'google_drive', 'visibility' => 'public' ),
+		array( 'file' => array( 'name' => 'catalogue-document.pdf', 'tmp_name' => $course_pdf, 'type' => 'application/pdf' ) )
+	)
+);
+$GLOBALS['fl_editor'] = $editor_before;
+$drive_pdf_row        = $db->versions[ drv_sub_response( $drive_pdf_result, 'A generic PDF must upload to Drive through the server.' )['file_id'] ];
+$drive_pdf_upload     = end( Free_Library_Google_Drive_API::$uploads );
+drv_sub_assert( 'google_drive' === $drive_pdf_row['source_type'] && true === $drive_pdf_upload['private'], 'A generic PDF in Drive must not be shared by its link.' );
+drv_sub_assert( array( 'library_private' => true ) === json_decode( $drive_pdf_row['source_metadata'], true ), 'It must carry the mark by which the Library hands it out itself.' );
 unlink( $course_pdf );
 
 // --- Strict cue validation: completion must not mark these ready. ---

@@ -364,6 +364,15 @@ gdrive_processing_assert(
 	'An attached version refusal must preserve the row, provider objects and cleanup journal.'
 );
 
+// Drive has the file, empty, before its bytes arrive.
+gdrive_processing_reset();
+$GLOBALS['gdrive_processing_provider_name'] = 'talk.mp3';
+$GLOBALS['gdrive_processing_provider_mime'] = 'audio/mpeg';
+$GLOBALS['gdrive_processing_provider_size'] = 0;
+$before_arrival                             = get_object_vars( $GLOBALS['wpdb']->staged );
+$not_arrived                                = ( new Free_Library_REST_Uploads_Controller() )->process_gdrive_file( $request );
+gdrive_processing_assert( is_wp_error( $not_arrived ) && 'gdrive_upload_incomplete' === $not_arrived->get_error_code() && 409 === $not_arrived->get_error_data()['status'] && $before_arrival === get_object_vars( $GLOBALS['wpdb']->staged ), 'A file without its bytes is not ready, and can still be completed.' );
+
 gdrive_processing_reset();
 $success = ( new Free_Library_REST_Uploads_Controller() )->process_gdrive_file( $request );
 gdrive_processing_assert( $success instanceof WP_REST_Response && 200 === $success->status && false === $success->data['cleanup_pending'], 'A committed Drive replacement must return the canonical staged version.' );
@@ -574,6 +583,8 @@ $public_image                                = ( new Free_Library_REST_Uploads_C
 ) );
 gdrive_processing_assert( $public_image instanceof WP_REST_Response && 200 === $public_image->status, 'A public image upload completes without changing persistence.' );
 gdrive_processing_assert( 0 === $GLOBALS['gdrive_processing_sideload_calls'] && array() === $GLOBALS['gdrive_processing_sideload_inputs'] && 0 === (int) $public_image->data['og_attachment_id'], 'A public Drive image does not leave an unused media-library attachment.' );
+gdrive_processing_assert( array( array( 'cover.png', 'image/png', true ) ) === Free_Library_Google_Drive_API::$instance->uploads, 'The file of an item that visitors may see is not shared by its link either.' );
+gdrive_processing_assert( true === ( json_decode( $GLOBALS['wpdb']->update_calls[0][1]['source_metadata'], true )['library_private'] ?? null ), 'It carries the mark by which the Library hands it out itself.' );
 
 // Applied native-one updates retain both provider objects when identity drifts.
 foreach ( array( 'driver', 'principal' ) as $drift_kind ) {

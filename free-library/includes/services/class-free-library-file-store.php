@@ -121,7 +121,7 @@ final class Free_Library_File_Store {
 
 		if ( $drive ) {
 			$result = $drive->upload_file( $path, $name, $media_type, 1 * 1024 * 1024, $private );
-			$stored = is_wp_error( $result ) ? new WP_Error( 'upload_failed', 'GDrive upload failed.', array( 'status' => 500 ) ) : $result['id'];
+			$stored = is_wp_error( $result ) ? self::drive_failure( $result ) : $result['id'];
 		} else {
 			if ( ! class_exists( 'Free_Library_Local_Storage' ) ) {
 				require_once __DIR__ . '/class-free-library-local-storage.php';
@@ -239,6 +239,9 @@ final class Free_Library_File_Store {
 				)
 			);
 		}
+		if ( str_starts_with( (string) $result->get_error_code(), 'free_library_private_root_' ) ) {
+			return new WP_Error( 'no_private_folder', __( 'The file was not stored, because the Library has no private folder on this server. An administrator can name one with FREE_LIBRARY_PRIVATE_MEDIA_DIR in wp-config.php.', 'free-library' ), array( 'status' => 500 ) );
+		}
 		return new WP_Error( 'upload_failed', 'Local upload failed.', array( 'status' => 500 ) );
 	}
 
@@ -326,6 +329,17 @@ final class Free_Library_File_Store {
 				}
 			}
 		}
+	}
+
+	/**
+	 * The answer to a refused Drive upload. Of what Drive says, only the shared
+	 * folder is passed on, because an administrator can close it again.
+	 *
+	 * @param WP_Error $result Refusal of the Drive client.
+	 */
+	private static function drive_failure( WP_Error $result ): WP_Error {
+		$shared = 'upload_folder_not_private' === $result->get_error_code();
+		return new WP_Error( $shared ? 'upload_folder_not_private' : 'upload_failed', $shared ? $result->get_error_message() : 'GDrive upload failed.', array( 'status' => 500 ) );
 	}
 
 	/**

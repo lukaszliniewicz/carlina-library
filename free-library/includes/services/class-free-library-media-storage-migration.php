@@ -322,6 +322,11 @@ class Free_Library_Media_Storage_Migration {
 		$cover_source_to_queue = '';
 		foreach ( $selected['local_file'] as $version ) {
 			++$stats['scanned'];
+			// Visibility does not tell who may read the file, so a private one is never opened here (ADR-0202).
+			if ( Free_Library_Local_Storage::is_protected_reference( (string) $version->source_value ) ) {
+				++$stats['skipped'];
+				continue;
+			}
 			$result = self::reconcile_reference( $storage, (string) $version->source_value, $visibility, $folder, (string) $version->original_filename, $dry_run );
 			if ( is_wp_error( $result ) ) {
 				self::record_error( $stats, 'version:' . (int) $version->id, $result );
@@ -368,6 +373,11 @@ class Free_Library_Media_Storage_Migration {
 		}
 		foreach ( $selected['google_drive'] as $version ) {
 			++$stats['scanned'];
+			$metadata = json_decode( (string) ( $version->source_metadata ?? '' ), true );
+			if ( 'public' === $visibility && is_array( $metadata ) && true === ( $metadata['library_private'] ?? null ) ) {
+				++$stats['skipped'];
+				continue;
+			}
 			if ( ! empty( $version->is_encrypted ) || ( free_library_is_video_file( $version->file_type, $version->original_filename ) && 'google_drive' === get_option( 'free_library_video_archive_provider', 'google_drive' ) ) || ! $sync_external ) {
 				++$stats['skipped'];
 				continue;

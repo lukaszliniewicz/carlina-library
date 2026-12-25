@@ -20971,3 +20971,7 @@ msgstr "Hely"
 #: src/components/manage/FilesManager.tsx:497
 msgid "Place"
 msgstr ""
+
+#: free-library/includes/services/class-free-library-file-store.php:243
+msgid "The file was not stored, because the Library has no private folder on this server. An administrator can name one with FREE_LIBRARY_PRIVATE_MEDIA_DIR in wp-config.php."
+msgstr "A fájl nem lett eltárolva, mert a Könyvtárnak nincs privát mappája ezen a kiszolgálón. Egy rendszergazda a wp-config.php fájlban, a FREE_LIBRARY_PRIVATE_MEDIA_DIR beállítással adhat meg egyet."

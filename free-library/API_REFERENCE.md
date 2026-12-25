@@ -550,7 +550,7 @@ Before attaching a file to an Item, you must create a **Staged Version Record** 
 
 1.  **Upload to Server:**
     *   **Request:** `POST /uploads/file` (Multipart form-data)
-    *   **Action:** The server receives the file, checks if it should be encrypted, encrypts it via OpenSSL if needed, generates JPG preview covers (if PDF), saves it to the custom `wp-content/uploads/free-library/` directory, and creates a Staged Version.
+    *   **Action:** The server receives the file, checks if it should be encrypted, encrypts it via OpenSSL if needed, generates JPG preview covers (if PDF), saves it as a private file where new files are stored (`visibility` matters only on a server without a private folder), and creates a Staged Version.
     *   **Response:** Includes `file_id`, `original_filename`, canonical `library_version_id`/`library_version`, and generated previews (`id`, `path`, `url`) when available.
 2.  **Attach to Item:**
     *   **Request:** `POST /items`
@@ -564,7 +564,7 @@ Because the file is too large for the WP server, the client sends the bytes dire
 1.  **Get Google Session URL:**
     *   **Request:** `POST /uploads/gdrive-url`
     *   **Payload:** `{ "file_name": "large-book.pdf", "file_type": "application/pdf", "file_size": 150000000 }`
-    *   **Response:** Includes `upload_url`, `gdrive_id`, `staged_file_id`, and the canonical version envelope. Retain the staged ID for completion.
+    *   **Response:** Includes `upload_url`, `gdrive_id`, `staged_file_id`, and the canonical version envelope. Retain the staged ID for completion. The file lies in the Library's closed folder in Drive and is handed out only by the Library; `500` `gdrive_error` if somebody shared that folder.
 2.  **Upload Bytes to Google:**
     *   **Request:** `PUT {upload_url}` (Direct to Google from client)
     *   **Response:** Google returns a JSON object containing the `id` (e.g., `1A2B3C`).
@@ -1829,6 +1829,7 @@ The API utilizes standard HTTP status codes (200, 201, 400, 403, 404, 500). The 
 | `rest_parent_required` | 400 | Attempted to create a `unit` archetype without providing a `parent_id`. |
 | `rest_invalid_structure_type` | 400 | Attempted to nest a Container inside another Container, or placed a non-Unit in the `structure` array. |
 | `gdrive_error` | 500 | The Google Drive API is not authorized, or the refresh token expired. |
+| `gdrive_upload_incomplete` | 409 | The upload was completed before its bytes arrived in Google Drive. Send them, then complete it again. |
 | `gdrive_upload_failed` | 500 | File transfer to Google Drive failed mid-stream or hit a quota limit. |
 | `db_error` | 500 | Critical database insertion/update failure (often due to foreign key constraints). |
 | `imagick_missing` | 500 | Attempted to generate a PDF preview cover, but neither the PHP Imagick extension nor a usable Poppler installation is available. |

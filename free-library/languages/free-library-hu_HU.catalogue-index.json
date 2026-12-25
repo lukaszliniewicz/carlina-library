@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "hu_HU",
-  "po_sha256": "171c48c676eccc8d7337789cc4601ed7064cc9d58627a8b99172487152cff82c",
+  "po_sha256": "8c4d0715e2f31871d0e7f7b7e4f881f1a7b0f22eeaa8703c392ae3862f0bcabb",
   "nplurals": 2,
   "entries": [
     {
@@ -34534,6 +34534,19 @@
       ],
       "flags": [],
       "msgstr": "Gyűjteményekben",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ba95fe86b1",
+      "msgctxt": null,
+      "msgid": "The file was not stored, because the Library has no private folder on this server. An administrator can name one with FREE_LIBRARY_PRIVATE_MEDIA_DIR in wp-config.php.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-file-store.php"
+      ],
+      "flags": [],
+      "msgstr": "A fájl nem lett eltárolva, mert a Könyvtárnak nincs privát mappája ezen a kiszolgálón. Egy rendszergazda a wp-config.php fájlban, a FREE_LIBRARY_PRIVATE_MEDIA_DIR beállítással adhat meg egyet.",
       "msgstr_plural": null
     },
     {

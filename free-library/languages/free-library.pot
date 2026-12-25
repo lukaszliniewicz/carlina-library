@@ -129,7 +129,7 @@ msgstr ""
 #: free-library/includes/class-free-library-google-drive-api.php:227
 #: free-library/includes/class-free-library-google-drive-api.php:231
 #: free-library/includes/class-free-library-google-drive-api.php:236
-#: free-library/includes/services/class-free-library-media-storage-migration.php:400
+#: free-library/includes/services/class-free-library-media-storage-migration.php:410
 msgid "The file could not be downloaded."
 msgstr ""
 
@@ -3364,6 +3364,7 @@ msgid "The name cannot be used. Give a shorter, plain one."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1027
+#: free-library/includes/services/class-free-library-media-service.php:2637
 msgid "No file arrived. Choose it again; if that does not help, it may be larger than this server accepts."
 msgstr ""
 
@@ -3669,85 +3670,85 @@ msgstr ""
 msgid "You do not have permission to modify this Library item."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:834
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:836
 msgid "The uploaded file is invalid."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:851
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:852
 msgid "The bucket is not set up for original-file storage."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:861
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:867
 msgid "The uploaded file type could not be verified."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:868
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:874
 msgid "The uploaded PDF does not contain PDF data."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:876
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:882
 msgid "The uploaded file exceeds the configured server-upload limit."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:918
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:924
 msgid "This PDF is too large for server-side cover generation."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1622
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1632
 msgid "The video description must be text."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1877
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1887
 msgid "You may only preview an attachment you uploaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1881
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1891
 msgid "Local file not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1885
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1928
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1895
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1938
 msgid "File is larger than 100MB. Cover generation skipped."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1890
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1932
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1900
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1942
 msgid "File is not a PDF."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1911
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1921
 msgid "The exact staged Drive upload is required."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1914
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1924
 msgid "The Drive object does not match the staged upload."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1918
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1928
 msgid "Google Drive API not authorized."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1949
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1959
 msgid "Could not create temp file."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1960
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1970
 msgid "No media_id or gdrive_id specified."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1968
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1978
 msgid "File content is not a PDF."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2069
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2079
 msgid "Some temporary previews could not be removed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2079
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2089
 msgid "Cleanup complete."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2413
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2437
 msgid "The controlled Library 1.7 migration must be applied before uploading media."
 msgstr ""
 
@@ -4443,7 +4444,11 @@ msgstr ""
 msgid "The local storage driver does not accept this file type."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-file-store.php:266
+#: free-library/includes/services/class-free-library-file-store.php:243
+msgid "The file was not stored, because the Library has no private folder on this server. An administrator can name one with FREE_LIBRARY_PRIVATE_MEDIA_DIR in wp-config.php."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-file-store.php:269
 msgid "The file is too large to encrypt within the available memory."
 msgstr ""
 
@@ -5028,7 +5033,7 @@ msgstr ""
 
 #: free-library/includes/services/class-free-library-item-write-service.php:2953
 #: free-library/includes/services/class-free-library-media-service.php:205
-#: free-library/includes/services/class-free-library-media-service.php:3234
+#: free-library/includes/services/class-free-library-media-service.php:3242
 msgid "The media version could not be saved."
 msgstr ""
 
@@ -5042,7 +5047,7 @@ msgid "Public cache invalidation could not be completed."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-item-write-service.php:3193
-#: free-library/includes/services/class-free-library-media-service.php:3194
+#: free-library/includes/services/class-free-library-media-service.php:3202
 msgid "The item type could not be resolved."
 msgstr ""
 
@@ -5123,7 +5128,7 @@ msgstr ""
 
 #: free-library/includes/services/class-free-library-item-write-service.php:5014
 #: free-library/includes/services/class-free-library-item-write-service.php:5018
-#: free-library/includes/services/class-free-library-media-service.php:2464
+#: free-library/includes/services/class-free-library-media-service.php:2467
 msgid "The item media could not be checked before deletion."
 msgstr ""
 
@@ -5271,7 +5276,7 @@ msgid "This revision key was already used for different subtitle content or sour
 msgstr ""
 
 #: free-library/includes/services/class-free-library-lms-source-subtitle-revision.php:1347
-#: free-library/includes/services/class-free-library-media-service.php:1526
+#: free-library/includes/services/class-free-library-media-service.php:1529
 msgid "LMS source subtitle revision history is retained and cannot be deleted."
 msgstr ""
 
@@ -5560,399 +5565,399 @@ msgstr ""
 msgid "A file withdrawn from readers cannot be the primary file. Offer it to readers again first."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:1080
+#: free-library/includes/services/class-free-library-media-service.php:1083
 msgid "Subtitles must be uploaded so they can be validated and converted to WebVTT."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:1264
+#: free-library/includes/services/class-free-library-media-service.php:1267
 msgid "This Library item or media version is still referenced by the LMS and cannot be deleted."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:1397
-#: free-library/includes/services/class-free-library-media-service.php:1417
+#: free-library/includes/services/class-free-library-media-service.php:1400
+#: free-library/includes/services/class-free-library-media-service.php:1420
 msgid "Media lineage could not be checked before deletion."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:1439
+#: free-library/includes/services/class-free-library-media-service.php:1442
 msgid "Delete the translated or derived media versions before deleting their canonical source."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:1565
+#: free-library/includes/services/class-free-library-media-service.php:1568
 msgid "The LMS reference check failed, so deletion was stopped."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:1587
+#: free-library/includes/services/class-free-library-media-service.php:1590
 msgid "A valid staged media version is required."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:1590
-#: free-library/includes/services/class-free-library-media-service.php:1597
-#: free-library/includes/services/class-free-library-media-service.php:1773
-#: free-library/includes/services/class-free-library-media-service.php:1780
-#: free-library/includes/services/class-free-library-media-service.php:2438
-#: free-library/includes/services/class-free-library-media-service.php:2456
+#: free-library/includes/services/class-free-library-media-service.php:1593
+#: free-library/includes/services/class-free-library-media-service.php:1600
+#: free-library/includes/services/class-free-library-media-service.php:1776
+#: free-library/includes/services/class-free-library-media-service.php:1783
+#: free-library/includes/services/class-free-library-media-service.php:2441
+#: free-library/includes/services/class-free-library-media-service.php:2459
 msgid "The media deletion transaction could not be started."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:1610
+#: free-library/includes/services/class-free-library-media-service.php:1613
 msgid "The staged media version could not be checked before cancellation."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:1619
-#: free-library/includes/services/class-free-library-media-service.php:1683
-#: free-library/includes/services/class-free-library-media-service.php:1790
-#: free-library/includes/services/class-free-library-media-service.php:2489
+#: free-library/includes/services/class-free-library-media-service.php:1622
+#: free-library/includes/services/class-free-library-media-service.php:1686
+#: free-library/includes/services/class-free-library-media-service.php:1793
+#: free-library/includes/services/class-free-library-media-service.php:2492
 msgid "The media deletion request could not be committed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:1630
+#: free-library/includes/services/class-free-library-media-service.php:1633
 msgid "Attached media cannot be cancelled as a staged upload."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:1634
+#: free-library/includes/services/class-free-library-media-service.php:1637
 msgid "You do not have permission to cancel this staged upload."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:1646
+#: free-library/includes/services/class-free-library-media-service.php:1649
 msgid "This media deletion was requested from an attached item and cannot be cancelled through staged upload cleanup."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:1663
+#: free-library/includes/services/class-free-library-media-service.php:1666
 msgid "Media references could not be checked before staged cancellation."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:1668
+#: free-library/includes/services/class-free-library-media-service.php:1671
 msgid "A referenced media version cannot be cancelled as a staged upload."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:1735
-#: free-library/includes/services/class-free-library-media-service.php:1740
+#: free-library/includes/services/class-free-library-media-service.php:1738
+#: free-library/includes/services/class-free-library-media-service.php:1743
 msgid "Only Library-managed local or Google Drive staged uploads can be cancelled."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:1743
+#: free-library/includes/services/class-free-library-media-service.php:1746
 msgid "The staged Google Drive reference is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:1749
+#: free-library/includes/services/class-free-library-media-service.php:1752
 msgid "The staged local storage reference is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:1848
+#: free-library/includes/services/class-free-library-media-service.php:1851
 msgid "The media versions could not be checked before deletion."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:1867
+#: free-library/includes/services/class-free-library-media-service.php:1870
 msgid "You do not have permission to delete one or more files from this item."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:1904
+#: free-library/includes/services/class-free-library-media-service.php:1907
 msgid "Media lineage could not be locked for deletion."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:1930
+#: free-library/includes/services/class-free-library-media-service.php:1933
 msgid "Provider ownership could not be transferred to a surviving media reference."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:1935
+#: free-library/includes/services/class-free-library-media-service.php:1938
 msgid "A surviving media reference could not be rewired."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:1948
-#: free-library/includes/services/class-free-library-media-service.php:1959
+#: free-library/includes/services/class-free-library-media-service.php:1951
+#: free-library/includes/services/class-free-library-media-service.php:1962
 msgid "A managed caption binding could not be transferred."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:1983
-#: free-library/includes/services/class-free-library-media-service.php:1990
+#: free-library/includes/services/class-free-library-media-service.php:1986
+#: free-library/includes/services/class-free-library-media-service.php:1993
 msgid "The media version could not be staged for deletion."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2057
+#: free-library/includes/services/class-free-library-media-service.php:2060
 msgid "A legacy cover attachment could not be staged for deletion."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2084
+#: free-library/includes/services/class-free-library-media-service.php:2087
 msgid "Physical media cleanup requires an idle database connection."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2139
+#: free-library/includes/services/class-free-library-media-service.php:2142
 msgid "Pending media deletions could not be loaded."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2155
 #: free-library/includes/services/class-free-library-media-service.php:2158
-#: free-library/includes/services/class-free-library-media-service.php:2168
+#: free-library/includes/services/class-free-library-media-service.php:2161
+#: free-library/includes/services/class-free-library-media-service.php:2171
 msgid "Physical media cleanup could not be completed."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2180
+#: free-library/includes/services/class-free-library-media-service.php:2183
 msgid "One or more physical media deletions remain pending."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2216
+#: free-library/includes/services/class-free-library-media-service.php:2219
 msgid "Managed caption bindings could not be loaded for cleanup."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2229
+#: free-library/includes/services/class-free-library-media-service.php:2232
 msgid "A managed caption binding could not be deleted."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2243
+#: free-library/includes/services/class-free-library-media-service.php:2246
 msgid "The cleaned-up media tombstone could not be deleted."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2268
+#: free-library/includes/services/class-free-library-media-service.php:2271
 msgid "The managed provider type does not support safe deletion."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2292
+#: free-library/includes/services/class-free-library-media-service.php:2295
 msgid "Media cleanup is deferred until reference writes are coordinated."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2563
+#: free-library/includes/services/class-free-library-media-service.php:2566
 msgid "The protected LMS document processing context is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2581
+#: free-library/includes/services/class-free-library-media-service.php:2584
 msgid "Google Drive file ID is required."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2594
-#: free-library/includes/services/class-free-library-media-service.php:2598
+#: free-library/includes/services/class-free-library-media-service.php:2597
+#: free-library/includes/services/class-free-library-media-service.php:2601
 msgid "The protected PDF processing context is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2604
+#: free-library/includes/services/class-free-library-media-service.php:2607
 msgid "Google Drive API is not configured or authorized."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2612
+#: free-library/includes/services/class-free-library-media-service.php:2615
 msgid "Failed to get file details from Google Drive: "
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2615
+#: free-library/includes/services/class-free-library-media-service.php:2618
 msgid "Google Drive returned incomplete file details."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2625
+#: free-library/includes/services/class-free-library-media-service.php:2628
 msgid "The Drive document no longer matches its staged declaration."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2628
+#: free-library/includes/services/class-free-library-media-service.php:2631
 msgid "The Drive document size does not match its staged declaration."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2657
+#: free-library/includes/services/class-free-library-media-service.php:2665
 msgid "This file requires server-side processing and exceeds the configured processing limit."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2706
+#: free-library/includes/services/class-free-library-media-service.php:2714
 msgid "Could not create temporary file."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2715
+#: free-library/includes/services/class-free-library-media-service.php:2723
 msgid "The downloaded document size exceeds its staged declaration."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2717
+#: free-library/includes/services/class-free-library-media-service.php:2725
 msgid "Failed to download file from Google Drive: "
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2728
+#: free-library/includes/services/class-free-library-media-service.php:2736
 msgid "The downloaded document size does not match its staged declaration."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2732
+#: free-library/includes/services/class-free-library-media-service.php:2740
 msgid "The downloaded document checksum could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2737
+#: free-library/includes/services/class-free-library-media-service.php:2745
 msgid "The downloaded document does not match its staged checksum."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2795
+#: free-library/includes/services/class-free-library-media-service.php:2803
 msgid "The plaintext file could not be read for encryption."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2800
+#: free-library/includes/services/class-free-library-media-service.php:2808
 msgid "The encrypted file could not be written completely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2813
+#: free-library/includes/services/class-free-library-media-service.php:2821
 msgid "The private file could not be encrypted."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2814
+#: free-library/includes/services/class-free-library-media-service.php:2822
 msgid "The file could not be encrypted."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2838
+#: free-library/includes/services/class-free-library-media-service.php:2846
 msgid "The processed document checksum could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2843
-#: free-library/includes/services/class-free-library-media-service.php:2863
+#: free-library/includes/services/class-free-library-media-service.php:2851
+#: free-library/includes/services/class-free-library-media-service.php:2871
 msgid "The private resource archive could not be resolved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2892
+#: free-library/includes/services/class-free-library-media-service.php:2900
 msgid "Google Drive re-upload failed"
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2915
+#: free-library/includes/services/class-free-library-media-service.php:2923
 msgid "The processed Google Drive object could not be journalled safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2930
+#: free-library/includes/services/class-free-library-media-service.php:2938
 msgid "The original Google Drive object could not be journalled safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3400
+#: free-library/includes/services/class-free-library-media-service.php:3408
 msgid "The LMS reference check failed, so subtitle replacement was stopped."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3459
+#: free-library/includes/services/class-free-library-media-service.php:3467
 msgid "This subtitle track contains LMS-managed or referenced versions and cannot be replaced here."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3495
+#: free-library/includes/services/class-free-library-media-service.php:3503
 msgid "The subtitle source could not be read."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3496
-#: free-library/includes/services/class-free-library-media-service.php:3620
+#: free-library/includes/services/class-free-library-media-service.php:3504
+#: free-library/includes/services/class-free-library-media-service.php:3628
 msgid "Subtitle bytes must be non-empty and no larger than 2 MiB."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3497
-#: free-library/includes/services/class-free-library-media-service.php:3743
-#: free-library/includes/services/class-free-library-media-service.php:3749
-#: free-library/includes/services/class-free-library-media-service.php:3775
-#: free-library/includes/services/class-free-library-media-service.php:3779
+#: free-library/includes/services/class-free-library-media-service.php:3505
+#: free-library/includes/services/class-free-library-media-service.php:3751
+#: free-library/includes/services/class-free-library-media-service.php:3757
+#: free-library/includes/services/class-free-library-media-service.php:3783
 #: free-library/includes/services/class-free-library-media-service.php:3787
-#: free-library/includes/services/class-free-library-media-service.php:3792
-#: free-library/includes/services/class-free-library-media-service.php:3797
-#: free-library/includes/services/class-free-library-media-service.php:4216
+#: free-library/includes/services/class-free-library-media-service.php:3795
+#: free-library/includes/services/class-free-library-media-service.php:3800
+#: free-library/includes/services/class-free-library-media-service.php:3805
+#: free-library/includes/services/class-free-library-media-service.php:4224
 msgid "Only valid SRT or WebVTT subtitles are accepted."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3611
+#: free-library/includes/services/class-free-library-media-service.php:3619
 msgid "The subtitle source identity is unavailable."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3616
+#: free-library/includes/services/class-free-library-media-service.php:3624
 msgid "The canonical subtitle identity is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3637
+#: free-library/includes/services/class-free-library-media-service.php:3645
 msgid "Could not create canonical WebVTT."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3746
+#: free-library/includes/services/class-free-library-media-service.php:3754
 msgid "Subtitle text is not valid UTF-8."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3883
+#: free-library/includes/services/class-free-library-media-service.php:3891
 msgid "The subtitle archive envelope could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3925
-#: free-library/includes/services/class-free-library-media-service.php:3955
-#: free-library/includes/services/class-free-library-media-service.php:3960
-#: free-library/includes/services/class-free-library-media-service.php:3965
-#: free-library/includes/services/class-free-library-media-service.php:4072
+#: free-library/includes/services/class-free-library-media-service.php:3933
+#: free-library/includes/services/class-free-library-media-service.php:3963
+#: free-library/includes/services/class-free-library-media-service.php:3968
+#: free-library/includes/services/class-free-library-media-service.php:3973
+#: free-library/includes/services/class-free-library-media-service.php:4080
 msgid "The subtitle archive store is unavailable. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3928
+#: free-library/includes/services/class-free-library-media-service.php:3936
 msgid "Subtitle archiving is configured but Google Drive is not authorized. Reconnect Drive; the subtitle was not saved as archived."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3948
-#: free-library/includes/services/class-free-library-media-service.php:4038
+#: free-library/includes/services/class-free-library-media-service.php:3956
+#: free-library/includes/services/class-free-library-media-service.php:4046
 msgid "The subtitle archive could not be stored. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3986
-#: free-library/includes/services/class-free-library-media-service.php:3992
+#: free-library/includes/services/class-free-library-media-service.php:3994
+#: free-library/includes/services/class-free-library-media-service.php:4000
 msgid "The subtitle archive could not be staged. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4000
+#: free-library/includes/services/class-free-library-media-service.php:4008
 msgid "The original subtitle could not be archived. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4013
+#: free-library/includes/services/class-free-library-media-service.php:4021
 msgid "The original subtitle archive could not be journalled. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4020
+#: free-library/includes/services/class-free-library-media-service.php:4028
 msgid "The canonical subtitle could not be archived. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4029
+#: free-library/includes/services/class-free-library-media-service.php:4037
 msgid "The canonical subtitle archive could not be journalled. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4062
+#: free-library/includes/services/class-free-library-media-service.php:4070
 msgid "The subtitle archive cleanup check is unavailable."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4078
+#: free-library/includes/services/class-free-library-media-service.php:4086
 msgid "The unreferenced subtitle archive could not be removed. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4143
-#: free-library/includes/services/class-free-library-media-service.php:4162
+#: free-library/includes/services/class-free-library-media-service.php:4151
+#: free-library/includes/services/class-free-library-media-service.php:4170
 msgid "The canonical subtitle is unavailable."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4150
-#: free-library/includes/services/class-free-library-media-service.php:4177
+#: free-library/includes/services/class-free-library-media-service.php:4158
+#: free-library/includes/services/class-free-library-media-service.php:4185
 msgid "The archived subtitle does not match its recorded digest."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4153
-#: free-library/includes/services/class-free-library-media-service.php:4158
+#: free-library/includes/services/class-free-library-media-service.php:4161
+#: free-library/includes/services/class-free-library-media-service.php:4166
 msgid "The subtitle archive store is unavailable."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4173
+#: free-library/includes/services/class-free-library-media-service.php:4181
 msgid "The archived subtitle does not match its recorded size."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4184
+#: free-library/includes/services/class-free-library-media-service.php:4192
 msgid "The archived subtitle does not match its recorded cue count."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4197
+#: free-library/includes/services/class-free-library-media-service.php:4205
 msgid "Subtitle content must be text."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4209
+#: free-library/includes/services/class-free-library-media-service.php:4217
 msgid "Subtitle text could not be converted to UTF-8."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4239
+#: free-library/includes/services/class-free-library-media-service.php:4247
 msgid "Only unencrypted H.264/AAC fast-start MP4 can be marked playback compatible."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4256
-#: free-library/includes/services/class-free-library-media-service.php:4274
+#: free-library/includes/services/class-free-library-media-service.php:4264
+#: free-library/includes/services/class-free-library-media-service.php:4282
 msgid "Could not create validation buffer."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4265
+#: free-library/includes/services/class-free-library-media-service.php:4273
 msgid "Google Drive is not configured."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4284
-#: free-library/includes/services/class-free-library-media-service.php:4303
+#: free-library/includes/services/class-free-library-media-service.php:4292
+#: free-library/includes/services/class-free-library-media-service.php:4311
 msgid "The MP4 could not be read for validation."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4313
+#: free-library/includes/services/class-free-library-media-service.php:4321
 msgid "MP4 must be fast-start and contain H.264 video plus AAC audio."
 msgstr ""
 
@@ -5972,34 +5977,34 @@ msgstr ""
 msgid "This item has publicly addressable media. Its visibility was not changed because a controlled private-storage transition is required."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:345
+#: free-library/includes/services/class-free-library-media-storage-migration.php:350
 msgid "The WordPress attachment source is missing."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:392
+#: free-library/includes/services/class-free-library-media-storage-migration.php:402
 msgid "A temporary file could not be created."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:489
+#: free-library/includes/services/class-free-library-media-storage-migration.php:499
 msgid "The WordPress cover attachment is missing."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:618
+#: free-library/includes/services/class-free-library-media-storage-migration.php:628
 msgid "The item storage references could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:619
+#: free-library/includes/services/class-free-library-media-storage-migration.php:629
 msgid "The storage binding could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:972
-#: free-library/includes/services/class-free-library-media-storage-migration.php:996
+#: free-library/includes/services/class-free-library-media-storage-migration.php:982
+#: free-library/includes/services/class-free-library-media-storage-migration.php:1006
 msgid "The source file is missing."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-storage-migration.php:1015
-#: free-library/includes/services/class-free-library-media-storage-migration.php:1024
-#: free-library/includes/services/class-free-library-media-storage-migration.php:1031
+#: free-library/includes/services/class-free-library-media-storage-migration.php:1025
+#: free-library/includes/services/class-free-library-media-storage-migration.php:1034
+#: free-library/includes/services/class-free-library-media-storage-migration.php:1041
 msgid "The copied file failed checksum verification."
 msgstr ""
 
