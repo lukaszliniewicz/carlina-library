@@ -139,7 +139,7 @@ function wp_cache_delete( $key, $group = '' ) {
 }
 function update_option( $name, $value, $autoload = null ) {
 	$GLOBALS['settings_test_events'][] = array( 'update', $name, $value, $autoload );
-	if ( $GLOBALS['settings_test_update_failure'] ) {
+	if ( true === $GLOBALS['settings_test_update_failure'] || $name === $GLOBALS['settings_test_update_failure'] ) {
 		return false;
 	}
 	$GLOBALS['settings_test_options'][ $name ] = $value;
@@ -632,6 +632,19 @@ $stale = Free_Library_Settings_Service::update(
 	)
 );
 settings_test_assert( settings_test_error( $stale, 'settings_revision_conflict' ), 'stale revisions are rejected' );
+
+// The switch for Drive and the place for uploads: when only one can be written, the next try makes it good.
+$snapshot                                = Free_Library_Settings_Service::read();
+$to_drive                                = array(
+	'expected_revision' => $snapshot['revision'],
+	'changes'           => array( 'gdrive_only_uploads' => true ),
+);
+$GLOBALS['settings_test_update_failure'] = 'free_library_upload_storage';
+$half                                    = Free_Library_Settings_Service::update( $to_drive );
+$GLOBALS['settings_test_update_failure'] = false;
+settings_test_assert( settings_test_error( $half, 'settings_write_unverified' ) && $snapshot['revision'] === Free_Library_Settings_Service::read()['revision'], 'a place for uploads that was not written leaves the switch as it was' );
+$whole = Free_Library_Settings_Service::update( $to_drive );
+settings_test_assert( is_array( $whole ) && true === $whole['values']['gdrive_only_uploads'] && 'google_drive' === get_option( 'free_library_upload_storage' ), 'the same request then writes both' );
 
 $snapshot                                = Free_Library_Settings_Service::read();
 $GLOBALS['settings_test_update_failure'] = true;

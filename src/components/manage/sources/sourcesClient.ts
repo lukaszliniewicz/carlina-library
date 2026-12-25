@@ -199,7 +199,7 @@ export interface Copying {
     left_out: number;
     /** Changed files that wait until somebody accepts them. */
     waiting: number;
-    to: 'server' | 'google_drive';
+    to: 'server' | 'google_drive' | 'bucket';
     /** Room where the copies go; null when nobody can say. */
     free: number | null;
     /** Files that the last run could not copy, by a sentence that says why. */

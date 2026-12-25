@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useId, useMemo, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { Link } from 'react-router-dom';
 import { LoadingStatus } from '../ui/LoadingStatus';
 import { useSettings } from '../../contexts/SettingsContext';
 import { useManagementOwner } from '../../hooks/useManagementOwner';
@@ -603,7 +604,7 @@ export default function LibrarySettings({
                         {card(
                             __('Upload & video defaults', 'free-library'),
                             __(
-                                'Choose where new uploads are stored and how videos play.',
+                                'How videos are kept and played, and the folder in Google Drive.',
                                 'free-library',
                             ),
                             <>
@@ -644,10 +645,18 @@ export default function LibrarySettings({
                                         'free-library',
                                     )}
                                 </p>
-                                {toggle(
-                                    'gdrive_only_uploads',
-                                    __('Use Google Drive for all new uploads', 'free-library'),
-                                )}
+                                <p className="text-sm fl-text-text">
+                                    {__(
+                                        'New files are stored on this server, in Google Drive or in an S3 bucket.',
+                                        'free-library',
+                                    )}{' '}
+                                    <Link
+                                        to="?tab=files&storage=1"
+                                        className="font-bold fl-text-link"
+                                    >
+                                        {__('Choose where', 'free-library')}
+                                    </Link>
+                                </p>
                             </>,
                         )}
                         {card(

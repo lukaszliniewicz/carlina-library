@@ -892,6 +892,18 @@ class Free_Library_Media_Storage_Migration {
 			foreach ( $updates as $value ) {
 				$formats[] = is_int( $value ) ? '%d' : '%s';
 			}
+			// The file is the same under another name: what was chosen in it still holds.
+			// This runs before the write, so that the check after it still sees the write alone.
+			if ( null !== $version && class_exists( 'Free_Library_Version_TOC_Rebind' ) ) {
+				if ( is_wp_error( Free_Library_Version_TOC_Rebind::locked( (object) $before_version, $updates ) ) ) {
+					return self::reconcile_failure();
+				}
+				$noted = self::reconcile_read_row( (int) $version->id, true, true );
+				if ( is_wp_error( $noted ) ) {
+					return self::reconcile_failure();
+				}
+				$expected_version['source_metadata'] = self::reconcile_row_map( $noted )['source_metadata'] ?? null;
+			}
 			$wpdb->last_error = '';
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Fixed uncached database steps prove exact owned persistence.
 			$updated = $wpdb->update( $table, $updates, array( 'id' => $id ), $formats, array( '%d' ) );
@@ -951,7 +963,8 @@ class Free_Library_Media_Storage_Migration {
 	 */
 	private static function reconcile_reference( $storage, $reference, $visibility, $folder, $filename, $dry_run ) {
 		$is_protected = Free_Library_Local_Storage::is_protected_reference( $reference );
-		if ( ( 'private' === $visibility ) === $is_protected ) {
+		// A file in the bucket stays there, private whoever may read the item.
+		if ( str_starts_with( (string) $reference, 'bucket://' ) || ( 'private' === $visibility ) === $is_protected ) {
 			return 'skipped';
 		}
 		$source = $storage->get_path( $reference );

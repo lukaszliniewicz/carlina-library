@@ -31,6 +31,8 @@ function amountSentence({ files, bytes, unsized }: Copying): string {
 function destinationSentence({ to, free }: Copying): string {
     if (to === 'google_drive')
         return __('The copies go to Google Drive, as uploads do.', 'free-library');
+    if (to === 'bucket')
+        return __('The copies go to the S3 bucket, as uploads do.', 'free-library');
     return free === null
         ? __('The copies go to the server of this site.', 'free-library')
         : sprintf(

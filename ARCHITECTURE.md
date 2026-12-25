@@ -283,6 +283,10 @@ request. It walks the storages, reads the catalogue for whatever names a file, a
 used, not used, missing or in the trash. It changes no file, and the files of a storage that cannot
 be read stay in the list as they were last seen.
 
+A person can delete files that nothing uses, or set unused Drive files aside (ADR-0199). The whole
+database is searched first and the catalogue read again under a lock; a Drive file goes only when
+the Library made it, and into Drive's bin.
+
 **Direction** (ADR-0197): one interface with server and Drive storage behind it and no change in
 behaviour; copying the files of a source into the Library; deleting for good, by a person; then
 S3 as a further storage, and moving files. Nextcloud and WebDAV stay sources.
@@ -293,9 +297,11 @@ S3 as a further storage, and moving files. Nextcloud and WebDAV stay sources.
 - **Lifecycle.** An attached file can be put in the trash, restored and purged; a replaced PDF
   or EPUB is kept for 30 days by default and can be kept indefinitely. Deleting a catalogue
   item is a separate act.
-- **Physical clean-up is switched off.** A snapshot that shows no references does not prove a
-  file is unused. Deletion is enabled only when every writer that can reference a file
-  coordinates with retirement.
+- **Automatic physical clean-up is switched off.** A snapshot that shows no references does not
+  prove a file is unused. It is enabled only when every writer that can reference a file
+  coordinates with retirement. A person can delete unused files (ADR-0199): the whole database is
+  searched and the catalogue read again under a lock, but a mention that another plugin writes
+  after the search has passed is not seen.
 - **Content hash.** The stored hash describes the location. A hash of the content on every
   stored file is planned; safe attachment, duplicate detection and lineage need it.
 - **File management** means: see every stored file with its item, size and location; replace

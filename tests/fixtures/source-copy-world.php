@@ -47,6 +47,9 @@ function wp_cache_delete( string $key, string $group = '' ): bool {
 function wp_delete_file( string $path ): void {
 	@unlink( $path );
 }
+function wp_json_encode( mixed $value, int $flags = 0 ): string|false {
+	return json_encode( $value, $flags );
+}
 function get_transient( string $key ): mixed {
 	return $GLOBALS['copy_transients'][ $key ] ?? false;
 }

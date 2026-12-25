@@ -7564,10 +7564,6 @@ msgstr ""
 msgid "Upload & video defaults"
 msgstr ""
 
-#: src/components/manage/LibrarySettings.tsx:583
-msgid "Choose where new uploads are stored and how videos play."
-msgstr ""
-
 #: src/components/manage/LibrarySettings.tsx:591
 msgid "Video streaming"
 msgstr ""
@@ -7598,10 +7594,6 @@ msgstr ""
 
 #: src/components/manage/LibrarySettings.tsx:620
 msgid "Unlisted YouTube videos and shareable Google Drive links are not strictly private."
-msgstr ""
-
-#: src/components/manage/LibrarySettings.tsx:627
-msgid "Use Google Drive for all new uploads"
 msgstr ""
 
 #: src/components/manage/LibrarySettings.tsx:632
@@ -19837,14 +19829,6 @@ msgstr ""
 msgid "An item, an author or a course needs these files, or they are kept to go back to."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:32
-msgid "Nothing in the Library uses these files. The Library does not delete them by itself."
-msgstr ""
-
-#: src/components/manage/files/fileWords.ts:36
-msgid "These files were removed from an item. The Library keeps them and does not delete them by itself."
-msgstr ""
-
 #: src/components/manage/files/fileWords.ts:40
 msgid "Something in the Library uses these files, and they are no longer where they were."
 msgstr ""
@@ -20022,10 +20006,6 @@ msgid "%s more file is read from a source. It stays there and is not listed here
 msgid_plural "%s more files are read from sources. They stay there and are not listed here."
 msgstr[0] ""
 msgstr[1] ""
-
-#: src/components/manage/FilesManager.tsx:243
-msgid "Every file that the Library keeps on this server, in Google Drive or in the media library, and what uses it. Nothing is changed or deleted here."
-msgstr ""
 
 #: src/components/manage/FilesManager.tsx:256
 msgid "Look through the files"
@@ -20267,4 +20247,721 @@ msgstr[1] ""
 #: src/components/manage/SourcesManager.tsx:176
 #, js-format
 msgid "The files of %s are in the Library."
+msgstr ""
+
+#: free-library/includes/class-free-library-google-drive-api.php:567
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:182
+msgid "Google Drive could not move it to its bin."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:147
+msgid "It is in a folder that the Library clears itself."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:148
+msgid "It has been deleted."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:149
+msgid "It is being deleted."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:150
+msgid "It is not where it was, so there is nothing to delete."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:151
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:183
+msgid "The sites of this network share the private folder, so nothing in it is deleted here."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:152
+msgid "It is in the Media Library, from which the Library never deletes."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:153
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:184
+msgid "Nothing records that the Library made this file in Google Drive, so it is never deleted there."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:154
+msgid "It has been set aside. Bring it back first."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:155
+msgid "It arrived within the last day."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:156
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:177
+msgid "Something uses it."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:157
+msgid "An upload that nobody has saved yet still names it."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:158
+msgid "The file trash is still keeping it."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:159
+msgid "It is no longer in the list."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:160
+msgid "It changed while you were choosing it."
+msgstr ""
+
+#. translators: %s: name of a database table.
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:170
+#, php-format
+msgid "Something else names it, in the database table %s."
+msgstr ""
+
+#. translators: %s: name of a database table.
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:174
+#, php-format
+msgid "The database table %s could not be read, so nothing was deleted."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:178
+msgid "The database could not be searched in full, so nothing was deleted."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:179
+msgid "Its name cannot be searched for."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:180
+msgid "The file on the server is not the one that was recorded."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:181
+msgid "The server did not let it be deleted."
+msgstr ""
+
+#. translators: %s: why the version could not be removed.
+#: free-library/includes/services/class-free-library-stored-files.php:322
+#, php-format
+msgid "Its version in the file trash could not be removed: %s"
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/ChooseFiles.tsx:44
+#, js-format
+msgid "Select the %s file on this page that can be deleted"
+msgid_plural "Select the %s files on this page that can be deleted"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/files/ChooseFiles.tsx:70
+msgid "Selected files"
+msgstr ""
+
+#. translators: 1: number of files, 2: their size, as in "3 MB".
+#: src/components/manage/files/ChooseFiles.tsx:76
+#, js-format
+msgid "%1$s selected, %2$s"
+msgid_plural "%1$s selected, %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/files/ChooseFiles.tsx:82
+msgid "Delete for good…"
+msgstr ""
+
+#. translators: 1: number of files, 2: their size, as in "3 MB".
+#: src/components/manage/files/DeleteFiles.tsx:23
+#, js-format
+msgid "%1$s file on the server, %2$s, is deleted at once and cannot be brought back."
+msgid_plural "%1$s files on the server, %2$s, are deleted at once and cannot be brought back."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of files, 2: their size, as in "3 MB".
+#: src/components/manage/files/DeleteFiles.tsx:37
+#, js-format
+msgid "%1$s file in Google Drive, %2$s, goes to the bin there. Google empties the bin after 30 days, and until then you can bring the file back in Google Drive."
+msgid_plural "%1$s files in Google Drive, %2$s, go to the bin there. Google empties the bin after 30 days, and until then you can bring the files back in Google Drive."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/DeleteFiles.tsx:51
+#, js-format
+msgid "%s of them was removed from an item. It can no longer be put back there."
+msgid_plural "%s of them were removed from items. They can no longer be put back there."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/DeleteFiles.tsx:102
+#, js-format
+msgid "Delete %s file for good?"
+msgid_plural "Delete %s files for good?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/files/DeleteFiles.tsx:117
+msgid "Before a file goes, the Library looks once more whether anything uses it. A file that is used stays."
+msgstr ""
+
+#: src/components/manage/files/DeleteFiles.tsx:123
+msgid "Files to delete"
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/DeleteFiles.tsx:165
+#, js-format
+msgid "Delete %s file"
+msgid_plural "Delete %s files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/files/FileRow.tsx:122
+msgid "It was to be deleted and stayed."
+msgstr ""
+
+#: src/components/manage/files/FileRow.tsx:133
+msgid "Put it back on the list"
+msgstr ""
+
+#: src/components/manage/files/FileRow.tsx:134
+msgid "Take it off the list"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:22
+msgctxt "files that were taken off the list of unused files"
+msgid "Off the list"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:27
+msgctxt "files"
+msgid "Deleted"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:38
+msgid "Nothing in the Library uses these files. They stay until somebody deletes them."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:42
+msgid "These files were removed from an item. When their time in the trash is over, they can be deleted here."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:54
+msgid "Nothing in the Library uses these files in Google Drive, and somebody took them off the list. They stay where they are."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:58
+msgid "Files that were deleted here in the last 90 days. Those from Google Drive stay in the bin there for 30 days."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:72
+msgid "No file was taken off the list."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:73
+msgid "No file was deleted in the last 90 days."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:157
+msgid "This file is being deleted."
+msgstr ""
+
+#. translators: 1: date, 2: name of a person.
+#: src/components/manage/files/fileWords.ts:177
+#, js-format
+msgid "Deleted on %1$s by %2$s."
+msgstr ""
+
+#. translators: %s: date.
+#: src/components/manage/files/fileWords.ts:183
+#, js-format
+msgid "Deleted on %s."
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/fileWords.ts:193
+#, js-format
+msgid "Looking whether anything uses the file: %s to delete."
+msgid_plural "Looking whether anything uses the files: %s to delete."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/fileWords.ts:204
+#, js-format
+msgid "Deleting files, %s to go."
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/fileWords.ts:210
+#, js-format
+msgid "%s file was deleted."
+msgid_plural "%s files were deleted."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of files, 2: a sentence that says why they were not deleted.
+#: src/components/manage/files/fileWords.ts:221
+#, js-format
+msgid "%1$s file stayed. %2$s"
+msgid_plural "%1$s files stayed. %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/FilesManager.tsx:265
+msgid "The file is off the list. It stays in Google Drive."
+msgstr ""
+
+#: src/components/manage/FilesManager.tsx:266
+msgid "The file is on the list again."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:159
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:193
+msgid "The sites of this network may share the bucket, so nothing in it is deleted here."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:169
+msgid "It is being moved."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:170
+msgid "It is in the Media Library, which WordPress looks after."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:171
+msgid "Nothing uses it, so there is nothing to move it for."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:172
+msgid "Something other than the file of a version uses it, such as a cover, a subtitle or a course."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:173
+msgid "It is already there."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:174
+msgid "It is not where it was, so there is nothing to move."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:175
+msgid "The file is no longer where it was."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:176
+msgid "Its storage did not give the file. Try again when it answers."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:177
+msgid "It changed while it was being moved. Try again."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:178
+msgid "The copy did not match the file."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:181
+msgid "The encrypted file could not be decrypted with the memory and the key this server has."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:184
+msgid "Storing the copy stopped unexpectedly each time. It may be too large for the time this server allows."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:185
+msgid "The database did not say whether the change was made. Look for stored files again to see where the file is."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:186
+msgid "A private item cannot keep a plain file in Google Drive."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:187
+#: free-library/includes/services/class-free-library-upload-storage.php:47
+#: free-library/includes/services/class-free-library-upload-storage.php:90
+msgid "Google Drive is not connected."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:188
+msgid "The bucket cannot be used. Check the storage settings."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:194
+msgid "The bucket could not be reached, or did not let it be deleted."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:195
+msgid "The file in the bucket is not the one that was recorded."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-storage-controller.php:181
+msgid "The storage settings could not be read just now. Try again in a moment."
+msgstr ""
+
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:851
+msgid "The bucket is not set up for original-file storage."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-bucket-storage.php:351
+msgid "This file is too large."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-file-store.php:197
+msgid "The file could not be stored in the bucket. Try again in a moment."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-stored-files.php:596
+msgid "The bucket could not be reached. Its files are shown as they were before."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-stored-files.php:597
+msgid "A file in the bucket was left out, because its name cannot be used."
+msgstr ""
+
+#. translators: %d: number of files.
+#: free-library/includes/services/class-free-library-upload-storage.php:143
+#, php-format
+msgid "%d file lies in the bucket, so it stays connected. Move or delete it first."
+msgid_plural "%d files lie in the bucket, so it stays connected. Move or delete them first."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: name of a region.
+#: free-library/includes/services/class-free-library-upload-storage.php:240
+#, php-format
+msgid "The bucket is in the region %s. Give that region."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:243
+msgid "A bucket needs a key to encrypt its secret. Define CARLINA_LIBRARY_SECRETS_KEY in wp-config.php."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:244
+#: src/components/manage/files/WhereFilesGo.tsx:319
+msgid "No bucket is connected."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:245
+msgid "The stored secret of the bucket can no longer be read. Restore CARLINA_LIBRARY_SECRETS_KEY in wp-config.php, or connect the bucket again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:246
+msgid "This address is not understood. Give the address of the storage as your provider names it, such as https://s3.eu-central-1.amazonaws.com."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:247
+msgid "The key would travel unprotected. Give an address that begins with https://."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:251
+msgid "The bucket cannot be addressed at this address. Check the address and the name."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:252
+msgid "This folder name cannot be used."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:259
+msgid "The storage is busy. Try again in a few minutes."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:260
+msgid "The storage did not answer. Check the address and try again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:262
+msgid "This key may not list the files of the bucket. Allow it to list the bucket and to read, write and delete its files."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:263
+msgid "The Library could not write a trial file into the bucket. Check that the key may write there."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:264
+msgid "The Library could not read back its trial file. Check that the key may read the files of the bucket."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:265
+msgid "This storage cannot send parts of a file, or does not check whether a file has changed, so the Library cannot use it."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:266
+msgid "The Library could not delete its trial file. Check that the key may delete files."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:267
+msgid "This bucket hands its files to anyone who asks. Make it private, then connect it again."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:268
+msgid "The Library could not find out whether the bucket is private. Try again; if it goes on, check the bucket’s settings."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:269
+msgid "This server could not make a temporary file for the trial."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:270
+msgid "The settings could not be saved. Try again; if it goes on, check the server’s error log."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:271
+msgid "Files lie in the present bucket, so its address, name and folder cannot be changed."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-upload-storage.php:273
+msgid "The bucket could not be used. Try again; if it goes on, check the server’s error log."
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/ChooseFiles.tsx:33
+#, js-format
+msgid "Select the %s file on this page that can be moved"
+msgid_plural "Select the %s files on this page that can be moved"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/files/ChooseFiles.tsx:108
+#: src/components/manage/files/WhereFilesGo.tsx:261
+msgid "Move…"
+msgstr ""
+
+#: src/components/manage/files/ChoosePlace.tsx:7
+msgid "On this server"
+msgstr ""
+
+#: src/components/manage/files/ChoosePlace.tsx:8
+msgid "In Google Drive"
+msgstr ""
+
+#: src/components/manage/files/ChoosePlace.tsx:9
+msgid "In an S3 bucket"
+msgstr ""
+
+#: src/components/manage/files/ChoosePlace.tsx:14
+msgid "Files that everybody may read lie in an open folder, all others in a private one."
+msgstr ""
+
+#: src/components/manage/files/ChoosePlace.tsx:18
+msgid "In the account that is connected. Files that everybody may read can be opened there by anyone who has the link."
+msgstr ""
+
+#: src/components/manage/files/ChoosePlace.tsx:22
+msgid "With Amazon, Backblaze, Cloudflare or another provider, or on your own MinIO. The bucket stays private, and readers get every file through this site. The Library does not encrypt files there."
+msgstr ""
+
+#: src/components/manage/files/ConnectBucket.tsx:70
+msgid "Change the key of the bucket"
+msgstr ""
+
+#: src/components/manage/files/ConnectBucket.tsx:71
+#: src/components/manage/files/WhereFilesGo.tsx:162
+#: src/components/manage/files/WhereFilesGo.tsx:325
+msgid "Connect a bucket"
+msgstr ""
+
+#: src/components/manage/files/ConnectBucket.tsx:74
+msgid "Make a key with your provider that may list, read, write and delete in this bucket and nowhere else. The Library tries it at once: it stores a small file, reads it and deletes it again."
+msgstr ""
+
+#: src/components/manage/files/ConnectBucket.tsx:100
+msgid "It has to be private. The Library refuses one that strangers can read."
+msgstr ""
+
+#: src/components/manage/files/ConnectBucket.tsx:109
+msgid "Folder (optional)"
+msgstr ""
+
+#: src/components/manage/files/ConnectBucket.tsx:110
+msgid "For a bucket that holds other things too. The Library touches nothing outside this folder."
+msgstr ""
+
+#: src/components/manage/files/ConnectBucket.tsx:153
+msgid "Trying the bucket…"
+msgstr ""
+
+#: src/components/manage/files/ConnectBucket.tsx:155
+#: src/components/manage/files/WhereFilesGo.tsx:298
+msgid "Change the key"
+msgstr ""
+
+#. translators: 1: number of files, 2: their size, as in "3 MB".
+#: src/components/manage/files/DeleteFiles.tsx:36
+#, js-format
+msgid "%1$s file in the S3 bucket, %2$s, is deleted at once and cannot be brought back."
+msgid_plural "%1$s files in the S3 bucket, %2$s, are deleted at once and cannot be brought back."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/files/FileRow.tsx:132
+msgid "It was moved to another place. This is the original."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:11
+#: src/components/manage/files/WhereFilesGo.tsx:269
+msgid "S3 bucket"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:157
+msgid "This file is being moved."
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/fileWords.ts:223
+#, js-format
+msgid "Moving files to this server, %s to go."
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/fileWords.ts:225
+#, js-format
+msgid "Moving files to Google Drive, %s to go."
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/fileWords.ts:227
+#, js-format
+msgid "Moving files to the S3 bucket, %s to go."
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/fileWords.ts:234
+#, js-format
+msgid "%s file was moved. The original is under “Not used”."
+msgid_plural "%s files were moved. The originals are under “Not used”."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/MoveFiles.tsx:73
+#: src/components/manage/files/MoveFiles.tsx:139
+#, js-format
+msgid "Move %s file"
+msgid_plural "Move %s files"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/MoveFiles.tsx:86
+#, js-format
+msgid "%s selected file is already there."
+msgid_plural "%s selected files are already there."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/files/MoveFiles.tsx:98
+#: src/components/manage/files/MoveFiles.tsx:101
+msgid "Where to"
+msgstr ""
+
+#: src/components/manage/files/MoveFiles.tsx:109
+msgid "The Library copies each file, compares the copy with the original and then uses the copy. Items, notes and reading places stay as they are."
+msgstr ""
+
+#: src/components/manage/files/MoveFiles.tsx:115
+msgid "The originals stay where they are, under “Not used”, until somebody deletes them."
+msgstr ""
+
+#: src/components/manage/files/MoveFiles.tsx:121
+msgid "This goes on in the background, also when you leave this page, and you can stop it."
+msgstr ""
+
+#: src/components/manage/files/MoveFiles.tsx:128
+msgid "Files to move"
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:27
+msgid "New files are stored on this server."
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:28
+msgid "New files are stored in Google Drive."
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:29
+msgid "New files are stored in the S3 bucket."
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:35
+msgid "New files should go to Google Drive, which cannot be used at the moment. They are stored on this server instead."
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:39
+msgid "New files should go to the S3 bucket, which cannot be used at the moment. They are stored on this server instead."
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:154
+msgid "The key is changed."
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:155
+msgid "The bucket is connected."
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:183
+msgid "Back to the files"
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:191
+#: src/components/manage/files/WhereFilesGo.tsx:213
+msgid "Where new files are stored"
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:194
+msgid "Covers, photographs and subtitles are always kept on this server."
+msgstr ""
+
+#. translators: %d: size of a file in megabytes.
+#: src/components/manage/files/WhereFilesGo.tsx:203
+#, js-format
+msgid "Files over %d MB go from the browser straight to Google Drive."
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:235
+msgid "Files that are already stored"
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:238
+msgid "They stay where they are until you move them. To move only some, choose them in the list under “Used”."
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:282
+msgid "The bucket can be disconnected when no files are left in it."
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:288
+msgid "It holds no files of the Library."
+msgstr ""
+
+#: src/components/manage/files/WhereFilesGo.tsx:308
+msgid "The bucket is disconnected."
+msgstr ""
+
+#: src/components/manage/FilesManager.tsx:341
+msgid "Every file that the Library keeps, where it is stored and what uses it. Nothing is deleted unless you delete it here."
+msgstr ""
+
+#: src/components/manage/FilesManager.tsx:380
+msgctxt "where new files are stored"
+msgid "Change"
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:606
+msgid "How videos are kept and played, and the folder in Google Drive."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:649
+msgid "New files are stored on this server, in Google Drive or in an S3 bucket."
+msgstr ""
+
+#: src/components/manage/LibrarySettings.tsx:657
+msgid "Choose where"
+msgstr ""
+
+#: src/components/manage/sources/CopyFiles.tsx:35
+msgid "The copies go to the S3 bucket, as uploads do."
 msgstr ""

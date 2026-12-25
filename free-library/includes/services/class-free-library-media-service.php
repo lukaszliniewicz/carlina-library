@@ -2254,10 +2254,17 @@ class Free_Library_Media_Service {
 	private function preflight_finalizer_references( $version ) {
 		$source_type = (string) ( $version->source_type ?? '' );
 		if ( ! empty( $version->provider_managed ) ) {
-			if ( in_array( $source_type, array( 'local_file', 'google_drive', 'media_library_id' ), true ) ) {
+			// A file that a person has deleted for good leaves nothing to coordinate (ADR-0199).
+			$storage = array(
+				'local_file'   => str_starts_with( (string) ( $version->source_value ?? '' ), 'bucket://' ) ? 'bucket' : 'server',
+				'google_drive' => 'google_drive',
+			)[ $source_type ] ?? '';
+			$deleted = '' !== $storage && class_exists( 'Free_Library_Stored_Files_Table' )
+				&& Free_Library_Stored_Files_Table::is_gone( $storage, (string) ( $version->source_value ?? '' ) );
+			if ( ! $deleted && in_array( $source_type, array( 'local_file', 'google_drive', 'media_library_id' ), true ) ) {
 				return $this->reference_write_coordination_error();
 			}
-			if ( ! in_array( $source_type, array( 'youtube', 'url', '' ), true ) ) {
+			if ( ! $deleted && ! in_array( $source_type, array( 'youtube', 'url', '' ), true ) ) {
 				return new WP_Error( 'library_provider_delete_unsupported', __( 'The managed provider type does not support safe deletion.', 'free-library' ), array( 'status' => 503 ) );
 			}
 		}
@@ -3509,7 +3516,12 @@ class Free_Library_Media_Service {
 		$source_value = $version->source_value;
 		$content      = null;
 
-		if ( 'local_file' === $source_type || 'media_library_id' === $source_type ) {
+		if ( 'local_file' === $source_type && str_starts_with( $source_value, 'bucket://' ) ) {
+			$content = ( new Free_Library_Bucket_Storage() )->read( $source_value, 0, $wire_limit + 1 );
+			if ( is_wp_error( $content ) ) {
+				return $source_unavailable;
+			}
+		} elseif ( 'local_file' === $source_type || 'media_library_id' === $source_type ) {
 			$path = 'local_file' === $source_type
 				? $this->local_storage->get_path( $source_value )
 				: get_attached_file( (int) $source_value );
@@ -4096,25 +4108,38 @@ class Free_Library_Media_Service {
 			$metadata = array();
 		}
 
+		$not_reached = null;
 		if ( Free_Library_Local_Storage::is_protected_reference( $source_value ) && 1 === preg_match( '/^[a-f0-9]{64}$/', $source_hash ) ) {
-			$path = $this->local_storage->get_path( $source_value );
-			if ( $path && is_readable( $path ) ) {
-				// Bound the local read exactly like the archive fetch: a
-				// corrupt oversize file must not allocate unbounded memory.
-				// One probe byte over the ceiling distinguishes oversize.
-				$bytes = file_get_contents( $path, false, null, 0, self::SUBTITLE_DRIVE_BYTE_LIMIT + 1 );
-				if ( is_string( $bytes ) && '' !== $bytes && strlen( $bytes ) <= self::SUBTITLE_DRIVE_BYTE_LIMIT
-					&& hash_equals( $source_hash, hash( 'sha256', $bytes ) ) ) {
-					$cues = $this->count_canonical_subtitle_cues( $bytes );
-					if ( ! is_wp_error( $cues ) ) {
-						return $bytes;
-					}
+			// Bound the read exactly like the archive fetch: a corrupt oversize
+			// file must not allocate unbounded memory. One probe byte over the
+			// ceiling distinguishes oversize.
+			$bytes = null;
+			if ( str_starts_with( $source_value, 'bucket://' ) ) {
+				$bytes = ( new Free_Library_Bucket_Storage() )->read( $source_value, 0, self::SUBTITLE_DRIVE_BYTE_LIMIT + 1 );
+				if ( is_wp_error( $bytes ) && 'library_file_unavailable' === $bytes->get_error_code() ) {
+					$not_reached = $bytes;
+				}
+			} else {
+				$path = $this->local_storage->get_path( $source_value );
+				if ( $path && is_readable( $path ) ) {
+					$bytes = file_get_contents( $path, false, null, 0, self::SUBTITLE_DRIVE_BYTE_LIMIT + 1 );
+				}
+			}
+			if ( is_string( $bytes ) && '' !== $bytes && strlen( $bytes ) <= self::SUBTITLE_DRIVE_BYTE_LIMIT
+				&& hash_equals( $source_hash, hash( 'sha256', $bytes ) ) ) {
+				$cues = $this->count_canonical_subtitle_cues( $bytes );
+				if ( ! is_wp_error( $cues ) ) {
+					return $bytes;
 				}
 			}
 		}
 
 		$archive = self::extract_subtitle_archive( $metadata );
 		if ( null === $archive ) {
+			// Not to be had at the moment is not the same as not there.
+			if ( null !== $not_reached ) {
+				return $not_reached;
+			}
 			return new WP_Error( 'subtitle_canonical_unavailable', __( 'The canonical subtitle is unavailable.', 'free-library' ), array( 'status' => 404 ) );
 		}
 		// The envelope must not change canonical identity: its recorded
@@ -4215,7 +4240,22 @@ class Free_Library_Media_Service {
 		}
 		$path    = '';
 		$cleanup = false;
-		if ( 'local_file' === $version->source_type ) {
+		if ( 'local_file' === $version->source_type && str_starts_with( (string) $version->source_value, 'bucket://' ) ) {
+			// The same prefix as is asked of Drive.
+			$prefix = ( new Free_Library_Bucket_Storage() )->read( (string) $version->source_value, 0, 8 * 1024 * 1024 );
+			if ( is_wp_error( $prefix ) ) {
+				return $prefix;
+			}
+			$path    = wp_tempnam( 'mp4-validation' );
+			$cleanup = true;
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- This operation's own temporary validation prefix.
+			if ( ! $path || strlen( $prefix ) !== file_put_contents( $path, $prefix ) ) {
+				if ( $path ) {
+					wp_delete_file( $path );
+				}
+				return new WP_Error( 'temp_file_error', __( 'Could not create validation buffer.', 'free-library' ), array( 'status' => 500 ) );
+			}
+		} elseif ( 'local_file' === $version->source_type ) {
 			$path = $this->local_storage->get_path( $version->source_value );
 		} elseif ( 'media_library_id' === $version->source_type ) {
 			$path = get_attached_file( (int) $version->source_value );

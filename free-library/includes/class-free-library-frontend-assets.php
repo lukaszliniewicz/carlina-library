@@ -217,6 +217,7 @@ final class Free_Library_Frontend_Assets {
 			'reading_apps'                  => Free_Library_App_Access::enabled(),
 			'login_url'                     => wp_login_url(),
 			'gdrive_only_uploads'           => get_option( 'free_library_gdrive_only_uploads' ),
+			'upload_storage'                => ( new Free_Library_File_Store() )->destination(),
 			'gdrive_enabled'                => $management_entry ? ! empty( $management_status['drive']['connected'] ) : ( class_exists( 'Free_Library_Google_Drive_API' ) && Free_Library_Google_Drive_API::instance()->is_authorized() ),
 			'direct_upload_threshold_bytes' => (int) get_option( 'free_library_direct_upload_threshold', 100 ) * 1024 * 1024,
 			'youtube_enabled'               => $management_entry ? ! empty( $management_status['youtube']['connected'] ) : ( class_exists( 'Free_Library_YouTube_API' ) && Free_Library_YouTube_API::instance()->is_authorized() ),
