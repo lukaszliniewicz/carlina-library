@@ -277,7 +277,8 @@ foreach ( array( 'for members only' => "access_level = 'members_only'", 'not pub
 	$pdo->exec( "UPDATE wp_free_library_items SET {$set} WHERE id = 2" );
 	$mover( $drive )->request( array( $file ), 'google_drive', 1 );
 	same( 'done', $mover( $drive )->pass(), "Moved to Drive: {$case}" );
-	check( isset( json_decode( $version_row( 1 )['source_metadata'] )->library_private ), "Marked as private there: {$case}" );
+	same( true, json_decode( $version_row( 1 )['source_metadata'] )->library_private, "Marked as private there: {$case}" );
+	same( true, $drive->private[ $version_row( 1 )['source_value'] ], "And stored so: {$case}" );
 	list( $drive, $pdo ) = $world();
 	$file                = $place( $drive, 'server_public' );
 	$pdo->exec( "UPDATE wp_free_library_items SET {$set} WHERE id = 1" );

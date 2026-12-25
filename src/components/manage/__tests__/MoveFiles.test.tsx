@@ -279,13 +279,16 @@ test('moving is followed to its end, says what stayed, and can be stopped', asyn
     await settle();
     expect(said()).toContain('Moving files to the S3 bucket, 1 to go.');
     const before = listed();
+    button('Stop: Moving files to the S3 bucket, 1 to go.')!.focus();
     await press('Stop: Moving files to the S3 bucket, 1 to go.');
     expect(mockCalls.some(({ method }) => method === 'DELETE')).toBe(true);
     expect(said()).toContain('1 file was moved. The original is under “Not used”.');
     expect(said()).toContain('1 file stayed. Somebody stopped it.');
     expect(listed()).toBe(before + 1);
     // The keyboard is where the button was, and what stayed is read out.
-    expect(host.ownerDocument.activeElement?.textContent).toContain('1 file was moved.');
+    const active = host.ownerDocument.activeElement;
+    expect(active?.getAttribute('tabindex')).toBe('-1');
+    expect(active?.textContent).toContain('1 file was moved.');
     expect(
         [...host.querySelectorAll('[role="status"]')].some(({ textContent }) =>
             textContent?.includes('Somebody stopped it.'),

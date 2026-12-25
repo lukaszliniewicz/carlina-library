@@ -275,8 +275,9 @@ export default function FilesManager() {
         setWorking(true);
         try {
             const answer = await client.stopMoving();
-            // The button goes; the keyboard stays where it was.
-            moved.current?.focus();
+            // The button goes. The keyboard stays there, unless it has gone somewhere else meanwhile.
+            const root = moved.current?.getRootNode() as Document | ShadowRoot | undefined;
+            if (moved.current?.contains(root?.activeElement ?? null)) moved.current.focus();
             tell(answer);
         } catch (reason) {
             notify(errorSentence(reason), 'error');
