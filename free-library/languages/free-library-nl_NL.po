@@ -21033,3 +21033,193 @@ msgstr "Gevonden in de inhoudsopgaven van boeken en tijdschriften."
 #: src/components/contents-entries/ContentsSearchResults.tsx:111
 msgid "There may be more. Add a word to narrow the search."
 msgstr "Er is mogelijk meer. Voeg een woord toe om de zoekopdracht te verfijnen."
+
+#: free-library/includes/services/class-free-library-origins.php:563
+msgid "The records of where files came from are temporarily unavailable."
+msgstr ""
+
+#. translators: %s: date.
+#: src/components/form/OriginNotes.tsx:14
+#, js-format
+msgid "This file was here before the Library began to keep where files come from. What follows was found on %s."
+msgstr "Dit bestand stond hier al voordat de Bibliotheek ging bijhouden waar bestanden vandaan komen. Wat volgt is op %s vastgesteld."
+
+#: src/components/form/OriginNotes.tsx:24
+#, js-format
+msgid "Uploaded by an agent for %1$s on %2$s."
+msgstr "Op %2$s door een AI-agent geüpload voor %1$s."
+
+#: src/components/form/OriginNotes.tsx:26
+#, js-format
+msgid "Uploaded by an agent on %s."
+msgstr "Op %s door een AI-agent geüpload."
+
+#: src/components/form/OriginNotes.tsx:30
+#, js-format
+msgid "Chosen in Google Drive by %1$s on %2$s."
+msgstr "Op %2$s door %1$s gekozen in Google Drive."
+
+#: src/components/form/OriginNotes.tsx:32
+#, js-format
+msgid "Chosen in Google Drive on %s."
+msgstr "Op %s gekozen in Google Drive."
+
+#. translators: 1: name of a source of files, 2: person, 3: date.
+#: src/components/form/OriginNotes.tsx:37
+#, js-format
+msgid "Taken from the source “%1$s” by %2$s on %3$s."
+msgstr "Op %3$s door %2$s overgenomen uit de bron “%1$s”."
+
+#: src/components/form/OriginNotes.tsx:43
+#, js-format
+msgid "Taken from the source “%1$s” on %2$s."
+msgstr "Op %2$s overgenomen uit de bron “%1$s”."
+
+#. translators: 1: file name of a list of books, 2: person, 3: date.
+#: src/components/form/OriginNotes.tsx:48
+#, js-format
+msgid "Taken from the list “%1$s” by %2$s on %3$s."
+msgstr "Op %3$s door %2$s overgenomen uit de lijst “%1$s”."
+
+#: src/components/form/OriginNotes.tsx:54
+#, js-format
+msgid "Taken from the list “%1$s” on %2$s."
+msgstr "Op %2$s overgenomen uit de lijst “%1$s”."
+
+#: src/components/form/OriginNotes.tsx:58
+#, js-format
+msgid "Uploaded by %1$s on %2$s."
+msgstr "Op %2$s geüpload door %1$s."
+
+#: src/components/form/OriginNotes.tsx:60
+#, js-format
+msgid "Uploaded on %s."
+msgstr "Op %s geüpload."
+
+#: src/components/form/OriginNotes.tsx:72
+msgid "Name at the upload to Google Drive"
+msgstr "Naam bij het uploaden naar Google Drive"
+
+#: src/components/form/OriginNotes.tsx:73
+msgid "Name it came with"
+msgstr "Oorspronkelijke bestandsnaam"
+
+#: src/components/form/OriginNotes.tsx:77
+msgid "Uploaded to Google Drive"
+msgstr "Geüpload naar Google Drive"
+
+#: src/components/form/OriginNotes.tsx:80
+msgid "Folder"
+msgstr "Map"
+
+#. translators: %s: name of the method, such as SHA-256.
+#: src/components/form/OriginNotes.tsx:84
+#, js-format
+msgid "Fingerprint (%s)"
+msgstr "Vingerafdruk (%s)"
+
+#: src/components/form/OriginNotes.tsx:94
+msgid "The name of the file"
+msgstr "De naam van het bestand"
+
+#: src/components/form/OriginNotes.tsx:95
+msgid "The e-book itself"
+msgstr "Het e-book zelf"
+
+#: src/components/form/OriginNotes.tsx:96
+msgid "The properties of the PDF"
+msgstr "De eigenschappen van de PDF"
+
+#: src/components/form/OriginNotes.tsx:97
+msgid "The description beside the file (OPF)"
+msgstr "Het beschrijvingsbestand naast het bestand (OPF)"
+
+#: src/components/form/OriginNotes.tsx:98
+msgid "The list"
+msgstr "De lijst"
+
+#: src/components/form/OriginNotes.tsx:99
+msgid "A library catalogue on the web"
+msgstr "Een bibliotheekcatalogus op het web"
+
+#: src/components/form/OriginNotes.tsx:100
+msgid "Entered by hand"
+msgstr "Met de hand ingevoerd"
+
+#: src/components/form/OriginNotes.tsx:149
+msgid "Where this file came from"
+msgstr "Waar dit bestand vandaan komt"
+
+#: src/components/form/OriginNotes.tsx:158
+msgid "Where these details came from"
+msgstr "Waar deze gegevens vandaan komen"
+
+#: src/components/manage/sources/proposalWords.tsx:103
+msgctxt "detail of a book, inside a sentence"
+msgid "editors and others"
+msgstr "redacteuren en anderen"
+
+#: src/components/manage/sources/proposalWords.tsx:105
+msgctxt "detail of a book, inside a sentence"
+msgid "description"
+msgstr "beschrijving"
+
+#: src/components/manage/sources/proposalWords.tsx:107
+msgctxt "detail of a book, inside a sentence"
+msgid "ISBN"
+msgstr "ISBN"
+
+#: src/components/manage/sources/proposalWords.tsx:109
+msgctxt "detail of a book, inside a sentence"
+msgid "DOI"
+msgstr "DOI"
+
+#: src/components/manage/sources/proposalWords.tsx:111
+msgctxt "detail of a book, inside a sentence"
+msgid "series"
+msgstr "reeks"
+
+#: src/components/manage/sources/proposalWords.tsx:113
+msgctxt "detail of a book, inside a sentence"
+msgid "number in the series"
+msgstr "nummer in de reeks"
+
+#: src/components/manage/sources/proposalWords.tsx:119
+msgctxt "detail of a book, inside a sentence"
+msgid "tags"
+msgstr "tags"
+
+#: src/components/manage/sources/proposalWords.tsx:121
+msgctxt "detail of a book, inside a sentence"
+msgid "edition"
+msgstr "editie"
+
+#: src/components/manage/sources/proposalWords.tsx:123
+msgctxt "detail of a book, inside a sentence"
+msgid "place of publication"
+msgstr "plaats van uitgave"
+
+#: src/components/manage/sources/proposalWords.tsx:129
+msgctxt "detail of a book, inside a sentence"
+msgid "volume"
+msgstr "jaargang"
+
+#: src/components/manage/sources/proposalWords.tsx:131
+msgctxt "detail of a book, inside a sentence"
+msgid "issue"
+msgstr "aflevering"
+
+#: src/components/manage/sources/proposalWords.tsx:133
+msgctxt "detail of a book, inside a sentence"
+msgid "pages"
+msgstr "pagina's"
+
+#: src/components/manage/sources/proposalWords.tsx:135
+msgctxt "detail of a book, inside a sentence"
+msgid "journal or larger work"
+msgstr "tijdschrift of groter werk"
+
+#: src/components/manage/sources/proposalWords.tsx:141
+msgctxt "detail of a book, inside a sentence"
+msgid "kind of item"
+msgstr "soort item"

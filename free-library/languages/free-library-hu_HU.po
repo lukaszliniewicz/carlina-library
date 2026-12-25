@@ -21033,3 +21033,193 @@ msgstr "Könyvek és folyóiratok tartalomjegyzékéből."
 #: src/components/contents-entries/ContentsSearchResults.tsx:111
 msgid "There may be more. Add a word to narrow the search."
 msgstr "Lehet, hogy van még. Adjon hozzá egy szót a keresés szűkítéséhez."
+
+#: free-library/includes/services/class-free-library-origins.php:563
+msgid "The records of where files came from are temporarily unavailable."
+msgstr ""
+
+#. translators: %s: date.
+#: src/components/form/OriginNotes.tsx:14
+#, js-format
+msgid "This file was here before the Library began to keep where files come from. What follows was found on %s."
+msgstr "Ez a fájl már itt volt, mielőtt a Könyvtár elkezdte nyilvántartani a fájlok származását. Az alábbiakat ekkor állapítottuk meg: %s."
+
+#: src/components/form/OriginNotes.tsx:24
+#, js-format
+msgid "Uploaded by an agent for %1$s on %2$s."
+msgstr "MI-ügynök töltötte fel %1$s nevében, %2$s."
+
+#: src/components/form/OriginNotes.tsx:26
+#, js-format
+msgid "Uploaded by an agent on %s."
+msgstr "MI-ügynök töltötte fel, %s."
+
+#: src/components/form/OriginNotes.tsx:30
+#, js-format
+msgid "Chosen in Google Drive by %1$s on %2$s."
+msgstr "A Google Drive-ban kiválasztotta: %1$s, %2$s."
+
+#: src/components/form/OriginNotes.tsx:32
+#, js-format
+msgid "Chosen in Google Drive on %s."
+msgstr "Kiválasztva a Google Drive-ban: %s."
+
+#. translators: 1: name of a source of files, 2: person, 3: date.
+#: src/components/form/OriginNotes.tsx:37
+#, js-format
+msgid "Taken from the source “%1$s” by %2$s on %3$s."
+msgstr "Forrás: „%1$s”. Átvette: %2$s, %3$s."
+
+#: src/components/form/OriginNotes.tsx:43
+#, js-format
+msgid "Taken from the source “%1$s” on %2$s."
+msgstr "Forrás: „%1$s”. Átvéve: %2$s."
+
+#. translators: 1: file name of a list of books, 2: person, 3: date.
+#: src/components/form/OriginNotes.tsx:48
+#, js-format
+msgid "Taken from the list “%1$s” by %2$s on %3$s."
+msgstr "Lista: „%1$s”. Átvette: %2$s, %3$s."
+
+#: src/components/form/OriginNotes.tsx:54
+#, js-format
+msgid "Taken from the list “%1$s” on %2$s."
+msgstr "Lista: „%1$s”. Átvéve: %2$s."
+
+#: src/components/form/OriginNotes.tsx:58
+#, js-format
+msgid "Uploaded by %1$s on %2$s."
+msgstr "Feltöltötte: %1$s, %2$s."
+
+#: src/components/form/OriginNotes.tsx:60
+#, js-format
+msgid "Uploaded on %s."
+msgstr "Feltöltve: %s."
+
+#: src/components/form/OriginNotes.tsx:72
+msgid "Name at the upload to Google Drive"
+msgstr "Név a Google Drive-ra való feltöltéskor"
+
+#: src/components/form/OriginNotes.tsx:73
+msgid "Name it came with"
+msgstr "Eredeti fájlnév"
+
+#: src/components/form/OriginNotes.tsx:77
+msgid "Uploaded to Google Drive"
+msgstr "Feltöltve a Google Drive-ra"
+
+#: src/components/form/OriginNotes.tsx:80
+msgid "Folder"
+msgstr "Mappa"
+
+#. translators: %s: name of the method, such as SHA-256.
+#: src/components/form/OriginNotes.tsx:84
+#, js-format
+msgid "Fingerprint (%s)"
+msgstr "Ujjlenyomat (%s)"
+
+#: src/components/form/OriginNotes.tsx:94
+msgid "The name of the file"
+msgstr "A fájl neve"
+
+#: src/components/form/OriginNotes.tsx:95
+msgid "The e-book itself"
+msgstr "Maga az e-könyv"
+
+#: src/components/form/OriginNotes.tsx:96
+msgid "The properties of the PDF"
+msgstr "A PDF tulajdonságai"
+
+#: src/components/form/OriginNotes.tsx:97
+msgid "The description beside the file (OPF)"
+msgstr "A fájl melletti leírófájl (OPF)"
+
+#: src/components/form/OriginNotes.tsx:98
+msgid "The list"
+msgstr "A lista"
+
+#: src/components/form/OriginNotes.tsx:99
+msgid "A library catalogue on the web"
+msgstr "Egy webes könyvtári katalógus"
+
+#: src/components/form/OriginNotes.tsx:100
+msgid "Entered by hand"
+msgstr "Kézzel beírva"
+
+#: src/components/form/OriginNotes.tsx:149
+msgid "Where this file came from"
+msgstr "Honnan származik ez a fájl"
+
+#: src/components/form/OriginNotes.tsx:158
+msgid "Where these details came from"
+msgstr "Honnan származnak ezek az adatok"
+
+#: src/components/manage/sources/proposalWords.tsx:103
+msgctxt "detail of a book, inside a sentence"
+msgid "editors and others"
+msgstr "szerkesztők és mások"
+
+#: src/components/manage/sources/proposalWords.tsx:105
+msgctxt "detail of a book, inside a sentence"
+msgid "description"
+msgstr "leírás"
+
+#: src/components/manage/sources/proposalWords.tsx:107
+msgctxt "detail of a book, inside a sentence"
+msgid "ISBN"
+msgstr "ISBN"
+
+#: src/components/manage/sources/proposalWords.tsx:109
+msgctxt "detail of a book, inside a sentence"
+msgid "DOI"
+msgstr "DOI"
+
+#: src/components/manage/sources/proposalWords.tsx:111
+msgctxt "detail of a book, inside a sentence"
+msgid "series"
+msgstr "sorozat"
+
+#: src/components/manage/sources/proposalWords.tsx:113
+msgctxt "detail of a book, inside a sentence"
+msgid "number in the series"
+msgstr "sorszám a sorozatban"
+
+#: src/components/manage/sources/proposalWords.tsx:119
+msgctxt "detail of a book, inside a sentence"
+msgid "tags"
+msgstr "címkék"
+
+#: src/components/manage/sources/proposalWords.tsx:121
+msgctxt "detail of a book, inside a sentence"
+msgid "edition"
+msgstr "kiadás"
+
+#: src/components/manage/sources/proposalWords.tsx:123
+msgctxt "detail of a book, inside a sentence"
+msgid "place of publication"
+msgstr "megjelenés helye"
+
+#: src/components/manage/sources/proposalWords.tsx:129
+msgctxt "detail of a book, inside a sentence"
+msgid "volume"
+msgstr "évfolyam"
+
+#: src/components/manage/sources/proposalWords.tsx:131
+msgctxt "detail of a book, inside a sentence"
+msgid "issue"
+msgstr "szám"
+
+#: src/components/manage/sources/proposalWords.tsx:133
+msgctxt "detail of a book, inside a sentence"
+msgid "pages"
+msgstr "oldalak"
+
+#: src/components/manage/sources/proposalWords.tsx:135
+msgctxt "detail of a book, inside a sentence"
+msgid "journal or larger work"
+msgstr "folyóirat vagy nagyobb mű"
+
+#: src/components/manage/sources/proposalWords.tsx:141
+msgctxt "detail of a book, inside a sentence"
+msgid "kind of item"
+msgstr "elem típusa"

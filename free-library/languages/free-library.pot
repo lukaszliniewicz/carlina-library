@@ -18,7 +18,7 @@ msgstr ""
 msgid "%1$s requires WordPress %3$s or later. This site runs WordPress %2$s, so %1$s is inactive until WordPress is updated."
 msgstr ""
 
-#: free-library/free-library.php:617
+#: free-library/free-library.php:619
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:335
@@ -29,23 +29,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:714
+#: free-library/free-library.php:717
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:715
+#: free-library/free-library.php:718
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:727
+#: free-library/free-library.php:730
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:747
+#: free-library/free-library.php:750
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:763
+#: free-library/free-library.php:766
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -158,21 +158,21 @@ msgstr ""
 msgid "Google authorization changed. Reload and try again."
 msgstr ""
 
-#: free-library/includes/class-free-library-mcp-server.php:246
-#: free-library/includes/class-free-library-mcp-server.php:254
+#: free-library/includes/class-free-library-mcp-server.php:250
+#: free-library/includes/class-free-library-mcp-server.php:258
 msgid "A WordPress Application Password is required."
 msgstr ""
 
-#: free-library/includes/class-free-library-mcp-server.php:262
+#: free-library/includes/class-free-library-mcp-server.php:266
 msgid "Editorial permissions are required to use the Free Library MCP server."
 msgstr ""
 
-#: free-library/includes/class-free-library-mcp-server.php:2750
+#: free-library/includes/class-free-library-mcp-server.php:2754
 msgid "Translation runs are unavailable."
 msgstr ""
 
-#: free-library/includes/class-free-library-mcp-server.php:3690
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:779
+#: free-library/includes/class-free-library-mcp-server.php:3694
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:783
 msgid "The bulk text item workflow has been retired. Use revisioned item relation commands for categories and the complete item edit form for tags."
 msgstr ""
 
@@ -411,7 +411,7 @@ msgstr ""
 #: free-library/includes/core/class-free-library-item-edit-read-context.php:124
 #: free-library/includes/rest-api/class-free-library-rest-document-resource-controller.php:202
 #: free-library/includes/rest-api/class-free-library-rest-item-files-controller.php:246
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:857
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:861
 #: free-library/includes/rest-api/class-free-library-rest-source-links-controller.php:145
 #: free-library/includes/services/class-free-library-bibliography-service.php:276
 #: free-library/includes/services/class-free-library-bibliography-service.php:393
@@ -648,7 +648,7 @@ msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:491
 #: src/components/form/RelatedMaterials.tsx:218
-#: src/components/ItemForm.tsx:77
+#: src/components/ItemForm.tsx:79
 #: src/components/manage/AuthorManager.tsx:270
 #: src/components/manage/sources/ProposalEdit.tsx:196
 #: src/components/my-library/myLibraryLabels.ts:34
@@ -662,7 +662,7 @@ msgid "Rating"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:499
-#: src/components/ItemForm.tsx:79
+#: src/components/ItemForm.tsx:81
 msgid "Content"
 msgstr ""
 
@@ -680,7 +680,7 @@ msgid "Kind"
 msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:586
-#: src/components/form/FileFormats.tsx:400
+#: src/components/form/FileFormats.tsx:404
 #: src/components/form/LanguagePicker.tsx:55
 #: src/components/form/RelatedMaterials.tsx:248
 #: src/components/item-view/DynamicMetadataRenderer.tsx:49
@@ -771,7 +771,7 @@ msgstr ""
 
 #: free-library/includes/core/class-free-library-privacy-service.php:1723
 #: free-library/includes/core/class-free-library-privacy-service.php:1793
-#: src/components/form/FileFormats.tsx:342
+#: src/components/form/FileFormats.tsx:346
 msgid "Format"
 msgstr ""
 
@@ -850,7 +850,7 @@ msgstr ""
 #: free-library/includes/core/class-free-library-router.php:923
 #: free-library/includes/core/class-free-library-router.php:2231
 #: free-library/includes/free-library-public-fallback.php:73
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3122
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3146
 #: src/components/item-view/ItemNotFound.tsx:26
 msgid "Item not found"
 msgstr ""
@@ -1293,8 +1293,8 @@ msgid "Secret links are only available for private collections."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-sharing-service.php:1085
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3056
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3086
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3080
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3110
 msgid "The item sharing could not be updated."
 msgstr ""
 
@@ -1303,8 +1303,8 @@ msgid "The item sharing storage is not ready."
 msgstr ""
 
 #: free-library/includes/core/class-free-library-sharing-service.php:1103
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3209
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3217
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3233
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3241
 msgid "You do not have permission to share this item."
 msgstr ""
 
@@ -1582,7 +1582,7 @@ msgstr ""
 
 #: free-library/includes/free-library-activity-presentation.php:294
 #: src/components/comments/CommentForm.tsx:72
-#: src/components/ItemForm.tsx:81
+#: src/components/ItemForm.tsx:83
 #: src/components/manage/sources/ImportRow.tsx:85
 #: src/components/manage/sources/ImportRow.tsx:98
 #: src/components/manage/sources/SourceRow.tsx:211
@@ -2056,7 +2056,7 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-comments-controller.php:1105
 #: free-library/includes/rest-api/class-free-library-rest-highlights-controller.php:181
 #: free-library/includes/rest-api/class-free-library-rest-item-files-controller.php:226
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:894
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:898
 #: free-library/includes/rest-api/class-free-library-rest-searches-controller.php:658
 #: free-library/includes/rest-api/class-free-library-rest-settings-controller.php:90
 #: free-library/includes/rest-api/class-free-library-rest-setup-controller.php:316
@@ -2231,7 +2231,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1538
 #: free-library/includes/rest-api/class-free-library-rest-collections-controller.php:1750
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:1100
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:1104
 #: free-library/includes/services/class-free-library-item-write-service.php:115
 #: free-library/includes/services/class-free-library-item-write-service.php:2231
 #: src/components/modals/useCollectionEditor.ts:254
@@ -2473,8 +2473,8 @@ msgstr ""
 #: free-library/includes/rest-api/class-free-library-rest-document-resource-controller.php:57
 #: free-library/includes/rest-api/class-free-library-rest-document-resource-controller.php:87
 #: free-library/includes/rest-api/class-free-library-rest-document-resource-controller.php:104
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:273
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2548
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:277
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2572
 #: free-library/includes/rest-api/class-free-library-rest-moderation-controller.php:56
 #: free-library/includes/rest-api/class-free-library-rest-moderation-controller.php:74
 msgid "Unique identifier for the item."
@@ -2561,93 +2561,93 @@ msgstr ""
 msgid "dry_run must be a boolean."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:211
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:215
 msgid "The slug for the item."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:372
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:376
 msgid "Order saved."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:552
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:556
 #: free-library/includes/services/class-free-library-item-read-service.php:1750
 msgid "Catalogue facets are temporarily unavailable."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:804
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:808
 msgid "This quick-filter write workflow is retired. Reload settings and use the revisioned quick-filter command."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:832
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:836
 msgid "Authentication is required to edit items."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:925
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:929
 msgid "You do not have permission to add items."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:981
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:985
 msgid "An existing item cannot be converted into a recommendation."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:1028
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:1032
 msgid "The item was saved, but its response could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:1051
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:1055
 msgid "This item does not support trashing. Set force=true to delete."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:1068
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:1072
 msgid "The item could not be deleted."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:1075
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:1079
 msgid "Item deleted successfully."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:1237
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:1241
 msgid "collections and item_collections must select the same collections."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:1331
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2091
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:1335
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2095
 msgid "A valid group collection is required."
 msgstr ""
 
 #. translators: %s: comma-separated list of field names.
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:1543
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:1547
 #, php-format
 msgid "This update cannot change these detached item fields: %s."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2104
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2108
 msgid "The group collections could not be checked."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2107
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2111
 msgid "One or more group collections are unavailable."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2115
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2119
 msgid "You must belong to every selected group."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2143
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2167
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2147
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2171
 msgid "The item collections could not be checked."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2208
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2212
 msgid "An existing recommendation must keep its original library scope."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2237
 #: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2241
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2245
 msgid "A recommendation must contain a valid public HTTP or HTTPS link."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2411
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2415
 #: free-library/includes/services/class-free-library-bibliography-service.php:109
 #: free-library/includes/services/class-free-library-bibliography-service.php:120
 #: free-library/includes/services/class-free-library-bibliography-service.php:266
@@ -2657,124 +2657,124 @@ msgstr ""
 msgid "The item could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2415
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2419
 msgid "Invalid item slug."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2554
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2578
 msgid "The title of the item."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2559
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2583
 msgid "The HTML description of the item."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2563
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2587
 msgid "Taxonomy terms assigned to the item, as an object of taxonomy slugs to array of term IDs."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2568
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2592
 msgid "The ID for the item Type."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2572
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2596
 msgid "Array of term IDs for Content Categories."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2579
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2603
 msgid "An array of tag strings."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2584
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2608
 msgid "Read-only canonical primary source type; use versions for writes."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2590
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2614
 msgid "Read-only canonical primary source value; use versions for writes."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2595
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2619
 msgid "Whether the item is a recommendation."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2600
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2624
 msgid "Whether the item is hidden from public catalogue listings."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2605
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2629
 msgid "Files and media to upsert. Omitting a version does not delete it; YouTube values belong in canonical rows."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2635
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2659
 msgid "Positive IDs of canonical media versions to delete explicitly."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2643
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2667
 msgid "Hierarchy (children) or related items."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2648
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2672
 msgid "Read-only response projection of canonical versions."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2654
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2678
 msgid "ID of the WordPress attachment used as a thumbnail."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2658
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2682
 msgid "Recommendation provenance, independent of resource type."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2675
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2699
 msgid "The user provided reason for recommending this item."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2686
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2710
 msgid "ISO language code for the item."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2690
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2714
 msgid "ID of the original item this is a translation of."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2695
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2719
 msgid "UUID linking translations of the same item."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2700
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2724
 msgid "Item visibility (public or private)."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2705
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2729
 msgid "Token for secret link access."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2737
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2761
 #: free-library/includes/services/class-free-library-item-read-service.php:1222
 msgid "The selected hierarchy projection is invalid."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2741
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2765
 msgid "Edit requests require a complete hierarchy."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2807
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2831
 msgid "Filter by relational bibliographic author IDs, not the owning submitter user ID."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2876
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2900
 msgid "bibliographic_author_ids must contain 1 to 100 IDs."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2884
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2908
 msgid "bibliographic_author_ids must contain unique positive integer IDs."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2937
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:2961
 msgid "Shared items could not be loaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3017
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3041
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:388
 #: free-library/includes/rest-api/class-free-library-rest-localizations-controller.php:999
 #: free-library/includes/services/class-free-library-item-read-service.php:2132
@@ -2795,7 +2795,7 @@ msgstr ""
 msgid "Invalid item ID."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3285
+#: free-library/includes/rest-api/class-free-library-rest-items-controller.php:3309
 msgid "The item sharing could not be loaded."
 msgstr ""
 
@@ -3365,7 +3365,7 @@ msgid "The name cannot be used. Give a shorter, plain one."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-sources-controller.php:1027
-#: free-library/includes/services/class-free-library-media-service.php:2637
+#: free-library/includes/services/class-free-library-media-service.php:2638
 msgid "No file arrived. Choose it again; if that does not help, it may be larger than this server accepts."
 msgstr ""
 
@@ -3663,93 +3663,93 @@ msgstr ""
 msgid "Unknown translation-run parameter."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:346
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:350
 msgid "A positive Library item ID is required."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:356
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:360
 msgid "You do not have permission to modify this Library item."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:836
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:844
 msgid "The uploaded file is invalid."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:852
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:860
 msgid "The bucket is not set up for original-file storage."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:867
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:875
 msgid "The uploaded file type could not be verified."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:874
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:882
 msgid "The uploaded PDF does not contain PDF data."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:882
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:890
 msgid "The uploaded file exceeds the configured server-upload limit."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:924
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:932
 msgid "This PDF is too large for server-side cover generation."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1632
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1680
 msgid "The video description must be text."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1887
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1935
 msgid "You may only preview an attachment you uploaded."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1891
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1939
 msgid "Local file not found."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1895
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1938
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1943
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1986
 msgid "File is larger than 100MB. Cover generation skipped."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1900
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1942
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1948
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1990
 msgid "File is not a PDF."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1921
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1969
 msgid "The exact staged Drive upload is required."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1924
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1972
 msgid "The Drive object does not match the staged upload."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1928
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1976
 msgid "Google Drive API not authorized."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1959
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2007
 msgid "Could not create temp file."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1970
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2018
 msgid "No media_id or gdrive_id specified."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:1978
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2026
 msgid "File content is not a PDF."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2079
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2127
 msgid "Some temporary previews could not be removed."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2089
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2137
 msgid "Cleanup complete."
 msgstr ""
 
-#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2437
+#: free-library/includes/rest-api/class-free-library-rest-uploads-controller.php:2485
 msgid "The controlled Library 1.7 migration must be applied before uploading media."
 msgstr ""
 
@@ -5044,7 +5044,7 @@ msgstr ""
 
 #: free-library/includes/services/class-free-library-item-write-service.php:2953
 #: free-library/includes/services/class-free-library-media-service.php:205
-#: free-library/includes/services/class-free-library-media-service.php:3242
+#: free-library/includes/services/class-free-library-media-service.php:3285
 msgid "The media version could not be saved."
 msgstr ""
 
@@ -5058,7 +5058,7 @@ msgid "Public cache invalidation could not be completed."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-item-write-service.php:3193
-#: free-library/includes/services/class-free-library-media-service.php:3202
+#: free-library/includes/services/class-free-library-media-service.php:3245
 msgid "The item type could not be resolved."
 msgstr ""
 
@@ -5743,232 +5743,232 @@ msgstr ""
 msgid "Google Drive API is not configured or authorized."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2615
+#: free-library/includes/services/class-free-library-media-service.php:2616
 msgid "Failed to get file details from Google Drive: "
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2618
+#: free-library/includes/services/class-free-library-media-service.php:2619
 msgid "Google Drive returned incomplete file details."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2628
+#: free-library/includes/services/class-free-library-media-service.php:2629
 msgid "The Drive document no longer matches its staged declaration."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2631
+#: free-library/includes/services/class-free-library-media-service.php:2632
 msgid "The Drive document size does not match its staged declaration."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2665
+#: free-library/includes/services/class-free-library-media-service.php:2668
 msgid "This file requires server-side processing and exceeds the configured processing limit."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2714
+#: free-library/includes/services/class-free-library-media-service.php:2718
 msgid "Could not create temporary file."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2723
+#: free-library/includes/services/class-free-library-media-service.php:2727
 msgid "The downloaded document size exceeds its staged declaration."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2725
+#: free-library/includes/services/class-free-library-media-service.php:2729
 msgid "Failed to download file from Google Drive: "
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2736
+#: free-library/includes/services/class-free-library-media-service.php:2740
 msgid "The downloaded document size does not match its staged declaration."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2740
+#: free-library/includes/services/class-free-library-media-service.php:2744
 msgid "The downloaded document checksum could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2745
+#: free-library/includes/services/class-free-library-media-service.php:2749
 msgid "The downloaded document does not match its staged checksum."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2803
+#: free-library/includes/services/class-free-library-media-service.php:2815
 msgid "The plaintext file could not be read for encryption."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2808
+#: free-library/includes/services/class-free-library-media-service.php:2820
 msgid "The encrypted file could not be written completely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2821
+#: free-library/includes/services/class-free-library-media-service.php:2833
 msgid "The private file could not be encrypted."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2822
+#: free-library/includes/services/class-free-library-media-service.php:2834
 msgid "The file could not be encrypted."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2846
+#: free-library/includes/services/class-free-library-media-service.php:2858
 msgid "The processed document checksum could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2851
-#: free-library/includes/services/class-free-library-media-service.php:2871
+#: free-library/includes/services/class-free-library-media-service.php:2863
+#: free-library/includes/services/class-free-library-media-service.php:2883
 msgid "The private resource archive could not be resolved."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2900
+#: free-library/includes/services/class-free-library-media-service.php:2912
 msgid "Google Drive re-upload failed"
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2923
+#: free-library/includes/services/class-free-library-media-service.php:2935
 msgid "The processed Google Drive object could not be journalled safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:2938
+#: free-library/includes/services/class-free-library-media-service.php:2950
 msgid "The original Google Drive object could not be journalled safely."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3408
+#: free-library/includes/services/class-free-library-media-service.php:3451
 msgid "The LMS reference check failed, so subtitle replacement was stopped."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3467
+#: free-library/includes/services/class-free-library-media-service.php:3510
 msgid "This subtitle track contains LMS-managed or referenced versions and cannot be replaced here."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3503
+#: free-library/includes/services/class-free-library-media-service.php:3546
 msgid "The subtitle source could not be read."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3504
-#: free-library/includes/services/class-free-library-media-service.php:3628
+#: free-library/includes/services/class-free-library-media-service.php:3547
+#: free-library/includes/services/class-free-library-media-service.php:3671
 msgid "Subtitle bytes must be non-empty and no larger than 2 MiB."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3505
-#: free-library/includes/services/class-free-library-media-service.php:3751
-#: free-library/includes/services/class-free-library-media-service.php:3757
-#: free-library/includes/services/class-free-library-media-service.php:3783
-#: free-library/includes/services/class-free-library-media-service.php:3787
-#: free-library/includes/services/class-free-library-media-service.php:3795
+#: free-library/includes/services/class-free-library-media-service.php:3548
+#: free-library/includes/services/class-free-library-media-service.php:3794
 #: free-library/includes/services/class-free-library-media-service.php:3800
-#: free-library/includes/services/class-free-library-media-service.php:3805
-#: free-library/includes/services/class-free-library-media-service.php:4224
+#: free-library/includes/services/class-free-library-media-service.php:3826
+#: free-library/includes/services/class-free-library-media-service.php:3830
+#: free-library/includes/services/class-free-library-media-service.php:3838
+#: free-library/includes/services/class-free-library-media-service.php:3843
+#: free-library/includes/services/class-free-library-media-service.php:3848
+#: free-library/includes/services/class-free-library-media-service.php:4267
 msgid "Only valid SRT or WebVTT subtitles are accepted."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3619
+#: free-library/includes/services/class-free-library-media-service.php:3662
 msgid "The subtitle source identity is unavailable."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3624
+#: free-library/includes/services/class-free-library-media-service.php:3667
 msgid "The canonical subtitle identity is invalid."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3645
+#: free-library/includes/services/class-free-library-media-service.php:3688
 msgid "Could not create canonical WebVTT."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3754
+#: free-library/includes/services/class-free-library-media-service.php:3797
 msgid "Subtitle text is not valid UTF-8."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3891
+#: free-library/includes/services/class-free-library-media-service.php:3934
 msgid "The subtitle archive envelope could not be verified."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3933
-#: free-library/includes/services/class-free-library-media-service.php:3963
-#: free-library/includes/services/class-free-library-media-service.php:3968
-#: free-library/includes/services/class-free-library-media-service.php:3973
-#: free-library/includes/services/class-free-library-media-service.php:4080
+#: free-library/includes/services/class-free-library-media-service.php:3976
+#: free-library/includes/services/class-free-library-media-service.php:4006
+#: free-library/includes/services/class-free-library-media-service.php:4011
+#: free-library/includes/services/class-free-library-media-service.php:4016
+#: free-library/includes/services/class-free-library-media-service.php:4123
 msgid "The subtitle archive store is unavailable. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3936
+#: free-library/includes/services/class-free-library-media-service.php:3979
 msgid "Subtitle archiving is configured but Google Drive is not authorized. Reconnect Drive; the subtitle was not saved as archived."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3956
-#: free-library/includes/services/class-free-library-media-service.php:4046
+#: free-library/includes/services/class-free-library-media-service.php:3999
+#: free-library/includes/services/class-free-library-media-service.php:4089
 msgid "The subtitle archive could not be stored. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:3994
-#: free-library/includes/services/class-free-library-media-service.php:4000
+#: free-library/includes/services/class-free-library-media-service.php:4037
+#: free-library/includes/services/class-free-library-media-service.php:4043
 msgid "The subtitle archive could not be staged. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4008
+#: free-library/includes/services/class-free-library-media-service.php:4051
 msgid "The original subtitle could not be archived. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4021
+#: free-library/includes/services/class-free-library-media-service.php:4064
 msgid "The original subtitle archive could not be journalled. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4028
+#: free-library/includes/services/class-free-library-media-service.php:4071
 msgid "The canonical subtitle could not be archived. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4037
+#: free-library/includes/services/class-free-library-media-service.php:4080
 msgid "The canonical subtitle archive could not be journalled. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4070
+#: free-library/includes/services/class-free-library-media-service.php:4113
 msgid "The subtitle archive cleanup check is unavailable."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4086
+#: free-library/includes/services/class-free-library-media-service.php:4129
 msgid "The unreferenced subtitle archive could not be removed. Please retry."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4151
-#: free-library/includes/services/class-free-library-media-service.php:4170
+#: free-library/includes/services/class-free-library-media-service.php:4194
+#: free-library/includes/services/class-free-library-media-service.php:4213
 msgid "The canonical subtitle is unavailable."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4158
-#: free-library/includes/services/class-free-library-media-service.php:4185
+#: free-library/includes/services/class-free-library-media-service.php:4201
+#: free-library/includes/services/class-free-library-media-service.php:4228
 msgid "The archived subtitle does not match its recorded digest."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4161
-#: free-library/includes/services/class-free-library-media-service.php:4166
+#: free-library/includes/services/class-free-library-media-service.php:4204
+#: free-library/includes/services/class-free-library-media-service.php:4209
 msgid "The subtitle archive store is unavailable."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4181
+#: free-library/includes/services/class-free-library-media-service.php:4224
 msgid "The archived subtitle does not match its recorded size."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4192
+#: free-library/includes/services/class-free-library-media-service.php:4235
 msgid "The archived subtitle does not match its recorded cue count."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4205
+#: free-library/includes/services/class-free-library-media-service.php:4248
 msgid "Subtitle content must be text."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4217
+#: free-library/includes/services/class-free-library-media-service.php:4260
 msgid "Subtitle text could not be converted to UTF-8."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4247
+#: free-library/includes/services/class-free-library-media-service.php:4290
 msgid "Only unencrypted H.264/AAC fast-start MP4 can be marked playback compatible."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4264
-#: free-library/includes/services/class-free-library-media-service.php:4282
+#: free-library/includes/services/class-free-library-media-service.php:4307
+#: free-library/includes/services/class-free-library-media-service.php:4325
 msgid "Could not create validation buffer."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4273
+#: free-library/includes/services/class-free-library-media-service.php:4316
 msgid "Google Drive is not configured."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4292
-#: free-library/includes/services/class-free-library-media-service.php:4311
+#: free-library/includes/services/class-free-library-media-service.php:4335
+#: free-library/includes/services/class-free-library-media-service.php:4354
 msgid "The MP4 could not be read for validation."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-media-service.php:4321
+#: free-library/includes/services/class-free-library-media-service.php:4364
 msgid "MP4 must be fast-start and contain H.264 video plus AAC audio."
 msgstr ""
 
@@ -6091,7 +6091,7 @@ msgid "Article"
 msgstr ""
 
 #: free-library/includes/services/class-free-library-network-search-provider.php:282
-#: src/components/form/FileFormats.tsx:113
+#: src/components/form/FileFormats.tsx:117
 #: src/components/manage/EditTypeModal.tsx:452
 #: src/components/manage/TypeManager.tsx:288
 #: src/utils/typeLabels.ts:23
@@ -6140,7 +6140,7 @@ msgid "Periodical Issue"
 msgstr ""
 
 #: free-library/includes/services/class-free-library-network-search-provider.php:300
-#: src/components/form/FileFormats.tsx:114
+#: src/components/form/FileFormats.tsx:118
 #: src/components/reader/EpubDisplaySections.tsx:143
 #: src/components/wizard/TypeStep.tsx:14
 #: src/utils/typeLabels.ts:41
@@ -6148,7 +6148,7 @@ msgid "Other"
 msgstr ""
 
 #: free-library/includes/services/class-free-library-network-search-provider.php:302
-#: src/components/form/FileFormats.tsx:475
+#: src/components/form/FileFormats.tsx:479
 #: src/components/item-view/ItemFileLinks.tsx:27
 #: src/utils/typeLabels.ts:43
 msgid "Transcript"
@@ -6299,6 +6299,10 @@ msgstr ""
 
 #: free-library/includes/services/class-free-library-open-drive-file.php:317
 msgid "Google Drive returned an invalid streaming response."
+msgstr ""
+
+#: free-library/includes/services/class-free-library-origins.php:563
+msgid "The records of where files came from are temporarily unavailable."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-quick-filter-service.php:123
@@ -7532,7 +7536,7 @@ msgstr ""
 #: src/components/form/ItemLocalizationPanel.tsx:95
 #: src/components/item-view/ItemReadPanel.tsx:275
 #: src/components/item-view/VideoPlayer.tsx:251
-#: src/components/ItemForm.tsx:765
+#: src/components/ItemForm.tsx:768
 #: src/components/ItemView.tsx:209
 #: src/components/manage/AuthorManager.tsx:244
 #: src/components/manage/files/WhereFilesGo.tsx:137
@@ -7688,7 +7692,7 @@ msgstr ""
 
 #: src/components/AuthorsList.tsx:210
 #: src/components/Browse.tsx:884
-#: src/components/ItemForm.tsx:1028
+#: src/components/ItemForm.tsx:1032
 #: src/components/manage/ModerationQueue.tsx:235
 #: src/components/manage/sources/Pages.tsx:36
 #: src/components/modals/ArticleSearchModal.tsx:237
@@ -8024,7 +8028,7 @@ msgstr ""
 #: src/components/form/RichTextEditor.tsx:56
 #: src/components/form/useItemSave.ts:386
 #: src/components/ItemCardActions.tsx:132
-#: src/components/ItemForm.tsx:1005
+#: src/components/ItemForm.tsx:1009
 #: src/components/manage/AuthorManager.tsx:202
 #: src/components/manage/CategoryEditor.tsx:110
 #: src/components/manage/CategoryManager.tsx:171
@@ -8069,7 +8073,7 @@ msgid "Processing..."
 msgstr ""
 
 #: src/components/comments/CommentForm.tsx:125
-#: src/components/ItemForm.tsx:1056
+#: src/components/ItemForm.tsx:1060
 msgid "Update"
 msgstr ""
 
@@ -8480,7 +8484,7 @@ msgid "Edit Global Profile"
 msgstr ""
 
 #: src/components/form/AuthorRepeater.tsx:303
-#: src/components/form/FileFormats.tsx:271
+#: src/components/form/FileFormats.tsx:275
 #: src/components/form/ImageUploader.tsx:234
 #: src/components/form/ImageUploader.tsx:268
 #: src/components/form/RelatedMaterials.tsx:206
@@ -8715,7 +8719,7 @@ msgid "Save Original File (For user downloads)"
 msgstr ""
 
 #: src/components/form/DualVideoUploader.tsx:385
-#: src/components/form/FileFormats.tsx:391
+#: src/components/form/FileFormats.tsx:395
 msgid "YouTube"
 msgstr ""
 
@@ -8776,194 +8780,194 @@ msgstr ""
 msgid "Metadata Details"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:107
+#: src/components/form/FileFormats.tsx:111
 msgid "MP4 video"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:112
+#: src/components/form/FileFormats.tsx:116
 #: src/components/item-view/VideoPlayer.tsx:194
 #: src/components/manage/EditTypeModal.tsx:453
 #: src/components/manage/TypeManager.tsx:289
 msgid "Audio"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:197
+#: src/components/form/FileFormats.tsx:201
 msgid "The cover could not be applied. Check this draft before choosing it again."
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:219
+#: src/components/form/FileFormats.tsx:223
 msgid "Preview cleanup could not be confirmed."
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:227
+#: src/components/form/FileFormats.tsx:231
 msgid "Dubbed video variants"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:228
+#: src/components/form/FileFormats.tsx:232
 #: src/components/Manage.tsx:59
 #: src/components/manage/files/Totals.tsx:21
 #: src/components/manage/FilesManager.tsx:385
 msgid "Files"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:232
+#: src/components/form/FileFormats.tsx:236
 msgid "Add a complete YouTube upload or MP4 for each dubbed language. Keep the original timeline unless the dub is a different edit."
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:236
+#: src/components/form/FileFormats.tsx:240
 msgid "Add one or more files for this item. For example, you can upload both a PDF and an EPUB version of the same book."
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:249
-#: src/components/form/FileFormats.tsx:543
+#: src/components/form/FileFormats.tsx:253
 #: src/components/form/FileFormats.tsx:547
+#: src/components/form/FileFormats.tsx:551
 #: src/components/manage/sources/ImportFile.tsx:165
 msgid "File"
 msgstr ""
 
 #. translators: Readers are the people who read Library items, not reading collections.
-#: src/components/form/FileFormats.tsx:259
+#: src/components/form/FileFormats.tsx:263
 #: src/components/form/useFileReaderOffer.ts:135
 msgid "Withdraw from readers"
 msgstr ""
 
 #. translators: Readers are the people who read Library items, not reading collections.
-#: src/components/form/FileFormats.tsx:279
+#: src/components/form/FileFormats.tsx:283
 msgid "Withdrawn from readers"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:286
+#: src/components/form/FileFormats.tsx:290
 msgid "Item pages, the catalogue and new course links do not offer this file. Courses that already use it still open it."
 msgstr ""
 
 #. translators: Readers are the people who read Library items, not reading collections.
-#: src/components/form/FileFormats.tsx:298
+#: src/components/form/FileFormats.tsx:302
 msgid "Offer to readers again"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:311
+#: src/components/form/FileFormats.tsx:315
 msgid "Translated document (legacy file)"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:314
+#: src/components/form/FileFormats.tsx:318
 msgid "Kept for reading and source review; its role is locked. New translations are separate records."
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:324
+#: src/components/form/FileFormats.tsx:328
 #: src/components/form/RelatedMaterials.tsx:199
 #: src/components/translation/TranslationBibliographyPanel.tsx:598
 msgid "Create translated edition"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:328
+#: src/components/form/FileFormats.tsx:332
 msgid "Use Create translated edition once this record is saved."
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:365
+#: src/components/form/FileFormats.tsx:369
 msgid "Source Type"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:379
+#: src/components/form/FileFormats.tsx:383
 msgid "Media Library"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:383
+#: src/components/form/FileFormats.tsx:387
 #: src/components/form/SmartFileUploader.tsx:108
 msgid "File upload"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:387
+#: src/components/form/FileFormats.tsx:391
 #: src/components/manage/files/fileWords.ts:10
 msgid "Google Drive"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:393
+#: src/components/form/FileFormats.tsx:397
 #: src/components/form/RichTextEditor.tsx:53
 msgid "URL"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:410
+#: src/components/form/FileFormats.tsx:414
 msgid "List the languages actually present in this file under Document details. Keep separate translations as separate Library items."
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:414
+#: src/components/form/FileFormats.tsx:418
 msgid "Leave empty if same as main item."
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:422
+#: src/components/form/FileFormats.tsx:426
 msgid "Label / Variant"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:432
+#: src/components/form/FileFormats.tsx:436
 msgid "e.g. Director's Cut"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:443
-#: src/components/form/FileFormats.tsx:455
+#: src/components/form/FileFormats.tsx:447
+#: src/components/form/FileFormats.tsx:459
 msgid "Media role"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:446
+#: src/components/form/FileFormats.tsx:450
 msgid "Translated document (legacy)"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:467
+#: src/components/form/FileFormats.tsx:471
 msgid "Main"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:469
+#: src/components/form/FileFormats.tsx:473
 msgid "Dubbed video"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:472
+#: src/components/form/FileFormats.tsx:476
 #: src/components/item-view/ItemFileLinks.tsx:15
 #: src/components/item-view/VideoPlayer.tsx:326
 #: src/components/ItemView.tsx:61
 msgid "Subtitles"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:479
+#: src/components/form/FileFormats.tsx:483
 msgid "Translated document"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:490
+#: src/components/form/FileFormats.tsx:494
 msgid "Timeline group"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:527
+#: src/components/form/FileFormats.tsx:531
 msgid "Different edit/timing"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:529
+#: src/components/form/FileFormats.tsx:533
 msgid "requires its own subtitles"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:561
+#: src/components/form/FileFormats.tsx:565
 msgid "Copying the file into the Library. Leave this page open; a large file takes some minutes."
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:566
+#: src/components/form/FileFormats.tsx:570
 msgid "The file is gone. Add another one, then remove this one."
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:570
+#: src/components/form/FileFormats.tsx:574
 #: src/components/form/RelatedMaterials.tsx:431
 msgid "The Library reads this file from a source."
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:582
+#: src/components/form/FileFormats.tsx:586
 msgid "Copy into the Library"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:597
+#: src/components/form/FileFormats.tsx:601
 msgid "YouTube ID or URL"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:647
+#: src/components/form/FileFormats.tsx:654
 msgid "Add dubbed video"
 msgstr ""
 
-#: src/components/form/FileFormats.tsx:648
+#: src/components/form/FileFormats.tsx:655
 msgid "Add File"
 msgstr ""
 
@@ -9169,7 +9173,7 @@ msgid "Approve"
 msgstr ""
 
 #: src/components/form/ItemLocalizationPanel.tsx:352
-#: src/components/ItemForm.tsx:1057
+#: src/components/ItemForm.tsx:1061
 msgid "Publish"
 msgstr ""
 
@@ -9225,6 +9229,135 @@ msgstr ""
 
 #: src/components/form/MetadataFields.tsx:72
 msgid "YYYY-MM-DD or YYYY-MM-DD HH:MM:SS"
+msgstr ""
+
+#. translators: %s: date.
+#: src/components/form/OriginNotes.tsx:14
+#, js-format
+msgid "This file was here before the Library began to keep where files come from. What follows was found on %s."
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:24
+#, js-format
+msgid "Uploaded by an agent for %1$s on %2$s."
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:26
+#, js-format
+msgid "Uploaded by an agent on %s."
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:30
+#, js-format
+msgid "Chosen in Google Drive by %1$s on %2$s."
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:32
+#, js-format
+msgid "Chosen in Google Drive on %s."
+msgstr ""
+
+#. translators: 1: name of a source of files, 2: person, 3: date.
+#: src/components/form/OriginNotes.tsx:37
+#, js-format
+msgid "Taken from the source “%1$s” by %2$s on %3$s."
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:43
+#, js-format
+msgid "Taken from the source “%1$s” on %2$s."
+msgstr ""
+
+#. translators: 1: file name of a list of books, 2: person, 3: date.
+#: src/components/form/OriginNotes.tsx:48
+#, js-format
+msgid "Taken from the list “%1$s” by %2$s on %3$s."
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:54
+#, js-format
+msgid "Taken from the list “%1$s” on %2$s."
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:58
+#, js-format
+msgid "Uploaded by %1$s on %2$s."
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:60
+#, js-format
+msgid "Uploaded on %s."
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:72
+msgid "Name at the upload to Google Drive"
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:73
+msgid "Name it came with"
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:77
+msgid "Uploaded to Google Drive"
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:80
+msgid "Folder"
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:81
+#: src/components/manage/files/Totals.tsx:22
+msgid "Size"
+msgstr ""
+
+#. translators: %s: name of the method, such as SHA-256.
+#: src/components/form/OriginNotes.tsx:84
+#, js-format
+msgid "Fingerprint (%s)"
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:94
+msgid "The name of the file"
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:95
+msgid "The e-book itself"
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:96
+msgid "The properties of the PDF"
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:97
+msgid "The description beside the file (OPF)"
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:98
+msgid "The list"
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:99
+msgid "A library catalogue on the web"
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:100
+msgid "Entered by hand"
+msgstr ""
+
+#. translators: 1: details such as "title and authors", 2: catalogues with the day they were asked.
+#. translators: 1: language name, 2: title of the edition in that language.
+#: src/components/form/OriginNotes.tsx:113
+#: src/components/item-view/HeroSection.tsx:207
+#, js-format
+msgid "%1$s (%2$s)"
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:149
+msgid "Where this file came from"
+msgstr ""
+
+#: src/components/form/OriginNotes.tsx:158
+msgid "Where these details came from"
 msgstr ""
 
 #: src/components/form/RelatedMaterials.tsx:189
@@ -9531,7 +9664,7 @@ msgstr ""
 
 #: src/components/form/useItemSave.ts:44
 #: src/components/form/useItemSave.ts:362
-#: src/components/ItemForm.tsx:743
+#: src/components/ItemForm.tsx:746
 #: src/components/translation/TranslationBibliographyPanel.tsx:263
 msgid "Your sign-in changed. Reopen the editor before saving."
 msgstr ""
@@ -9956,7 +10089,7 @@ msgid "Subject"
 msgstr ""
 
 #: src/components/item-view/DynamicMetadataRenderer.tsx:60
-#: src/components/ItemForm.tsx:78
+#: src/components/ItemForm.tsx:80
 #: src/components/my-library/SavedReadingActions.tsx:65
 msgid "Details"
 msgstr ""
@@ -9988,12 +10121,6 @@ msgstr ""
 
 #: src/components/item-view/HeroSection.tsx:198
 msgid "Also available in:"
-msgstr ""
-
-#. translators: 1: language name, 2: title of the edition in that language.
-#: src/components/item-view/HeroSection.tsx:207
-#, js-format
-msgid "%1$s (%2$s)"
 msgstr ""
 
 #: src/components/item-view/HeroSection.tsx:261
@@ -10054,7 +10181,7 @@ msgid "Transcript (%s)"
 msgstr ""
 
 #: src/components/item-view/itemHeader.ts:110
-#: src/components/ItemForm.tsx:356
+#: src/components/ItemForm.tsx:358
 msgid "Translation"
 msgstr ""
 
@@ -10442,62 +10569,62 @@ msgid "Embed"
 msgstr ""
 
 #: src/components/ItemCardActions.tsx:622
-#: src/components/ItemForm.tsx:738
-#: src/components/ItemForm.tsx:777
+#: src/components/ItemForm.tsx:741
+#: src/components/ItemForm.tsx:780
 #: src/components/ScrollToTop.tsx:80
 msgid "Edit Item"
 msgstr ""
 
-#: src/components/ItemForm.tsx:80
+#: src/components/ItemForm.tsx:82
 msgid "Classify"
 msgstr ""
 
-#: src/components/ItemForm.tsx:478
+#: src/components/ItemForm.tsx:481
 #: src/components/MyLibrary.tsx:2448
 msgid "Please log in."
 msgstr ""
 
-#: src/components/ItemForm.tsx:675
+#: src/components/ItemForm.tsx:678
 msgid "Book details added. The cover could not be imported, so your current cover is unchanged."
 msgstr ""
 
-#: src/components/ItemForm.tsx:734
+#: src/components/ItemForm.tsx:737
 msgid "Item editor"
 msgstr ""
 
-#: src/components/ItemForm.tsx:739
-#: src/components/ItemForm.tsx:778
+#: src/components/ItemForm.tsx:742
+#: src/components/ItemForm.tsx:781
 #: src/components/ScrollToTop.tsx:78
 msgid "Add New Item"
 msgstr ""
 
-#: src/components/ItemForm.tsx:748
+#: src/components/ItemForm.tsx:751
 msgid "Could not load the item editor. Please try again."
 msgstr ""
 
-#: src/components/ItemForm.tsx:749
+#: src/components/ItemForm.tsx:752
 msgid "Loading item editor…"
 msgstr ""
 
-#: src/components/ItemForm.tsx:764
+#: src/components/ItemForm.tsx:767
 #: src/components/translation/TranslationBibliographyPanel.tsx:270
 msgid "Reopen editor"
 msgstr ""
 
-#: src/components/ItemForm.tsx:787
+#: src/components/ItemForm.tsx:790
 msgid "AI Auto-Fill"
 msgstr ""
 
-#: src/components/ItemForm.tsx:808
+#: src/components/ItemForm.tsx:811
 msgid "Another editor changed this item. Your draft has been kept here. Open the latest version in a new tab to compare your changes before continuing."
 msgstr ""
 
-#: src/components/ItemForm.tsx:819
+#: src/components/ItemForm.tsx:822
 #: src/components/translation/TranslationBibliographyPanel.tsx:643
 msgid "Open latest version in a new tab"
 msgstr ""
 
-#: src/components/ItemForm.tsx:1006
+#: src/components/ItemForm.tsx:1010
 #: src/components/manage/sources/CopyFiles.tsx:238
 #: src/components/manage/sources/PrepareSite.tsx:41
 #: src/components/modals/AIModeModal.tsx:294
@@ -10505,8 +10632,8 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-#: src/components/ItemForm.tsx:1017
-#: src/components/ItemForm.tsx:1054
+#: src/components/ItemForm.tsx:1021
+#: src/components/ItemForm.tsx:1058
 #: src/components/manage/EditTypeModal.tsx:988
 #: src/components/manage/QuickFiltersManager.tsx:138
 #: src/components/modals/EditAuthorModal.tsx:682
@@ -10518,19 +10645,19 @@ msgstr ""
 msgid "Saving..."
 msgstr ""
 
-#: src/components/ItemForm.tsx:1018
+#: src/components/ItemForm.tsx:1022
 #: src/components/manage/EditTypeModal.tsx:989
 #: src/components/modals/EditAuthorModal.tsx:683
 #: src/components/modals/EditCollectionModal.tsx:355
 msgid "Save Changes"
 msgstr ""
 
-#: src/components/ItemForm.tsx:1040
+#: src/components/ItemForm.tsx:1044
 msgid "Save Draft"
 msgstr ""
 
-#: src/components/ItemForm.tsx:1067
-#: src/components/ItemForm.tsx:1070
+#: src/components/ItemForm.tsx:1071
+#: src/components/ItemForm.tsx:1074
 msgid "Advanced options"
 msgstr ""
 
@@ -11779,10 +11906,6 @@ msgstr ""
 #: src/components/manage/files/Totals.tsx:20
 #: src/components/manage/FilesManager.tsx:497
 msgid "Place"
-msgstr ""
-
-#: src/components/manage/files/Totals.tsx:22
-msgid "Size"
 msgstr ""
 
 #: src/components/manage/files/Totals.tsx:34
@@ -14898,118 +15021,188 @@ msgctxt "detail of a book, inside a sentence"
 msgid "publisher"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:109
-msgid "Perhaps in the Library, same ISBN:"
+#: src/components/manage/sources/proposalWords.tsx:103
+msgctxt "detail of a book, inside a sentence"
+msgid "editors and others"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:110
-msgid "Perhaps in the Library, same DOI:"
+#: src/components/manage/sources/proposalWords.tsx:105
+msgctxt "detail of a book, inside a sentence"
+msgid "description"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:107
+msgctxt "detail of a book, inside a sentence"
+msgid "ISBN"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:109
+msgctxt "detail of a book, inside a sentence"
+msgid "DOI"
 msgstr ""
 
 #: src/components/manage/sources/proposalWords.tsx:111
-msgid "Perhaps in the Library, same title and author:"
+msgctxt "detail of a book, inside a sentence"
+msgid "series"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:112
-msgid "Something in the Library has this title:"
+#: src/components/manage/sources/proposalWords.tsx:113
+msgctxt "detail of a book, inside a sentence"
+msgid "number in the series"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:118
-msgid "Not added: it failed several times. Try again; if it goes on, look in the error log of the site."
+#: src/components/manage/sources/proposalWords.tsx:119
+msgctxt "detail of a book, inside a sentence"
+msgid "tags"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:122
-msgid "Not added: the person who asked for it may no longer add items."
+#: src/components/manage/sources/proposalWords.tsx:121
+msgctxt "detail of a book, inside a sentence"
+msgid "edition"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:126
-msgid "Not added: its files have changed since. Look at it again after the next scan."
+#: src/components/manage/sources/proposalWords.tsx:123
+msgctxt "detail of a book, inside a sentence"
+msgid "place of publication"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:130
-msgid "Not added: by now the Library seems to have it. Add it all the same if it is another work."
+#: src/components/manage/sources/proposalWords.tsx:129
+msgctxt "detail of a book, inside a sentence"
+msgid "volume"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:134
-msgid "Not added: the Library can open none of its files."
+#: src/components/manage/sources/proposalWords.tsx:131
+msgctxt "detail of a book, inside a sentence"
+msgid "issue"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:136
-msgid "Not added: the Library did not accept its details. Correct them and try again."
+#: src/components/manage/sources/proposalWords.tsx:133
+msgctxt "detail of a book, inside a sentence"
+msgid "pages"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:142
-msgid "Not taken back: the person who asked for it may no longer do so."
+#: src/components/manage/sources/proposalWords.tsx:135
+msgctxt "detail of a book, inside a sentence"
+msgid "journal or larger work"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:146
-msgid "Not taken back: it failed several times. Try again; if it goes on, look in the error log of the site."
+#: src/components/manage/sources/proposalWords.tsx:141
+msgctxt "detail of a book, inside a sentence"
+msgid "kind of item"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:149
+msgid "Perhaps in the Library, same ISBN:"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:150
+msgid "Perhaps in the Library, same DOI:"
 msgstr ""
 
 #: src/components/manage/sources/proposalWords.tsx:151
-msgid "Not taken back: somebody has worked on it. Delete it on its own page if it has to go."
+msgid "Perhaps in the Library, same title and author:"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:157
-msgid "Being added…"
+#: src/components/manage/sources/proposalWords.tsx:152
+msgid "Something in the Library has this title:"
 msgstr ""
 
 #: src/components/manage/sources/proposalWords.tsx:158
-msgid "Being taken back…"
+msgid "Not added: it failed several times. Try again; if it goes on, look in the error log of the site."
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:159
-msgid "Its item has been deleted."
+#: src/components/manage/sources/proposalWords.tsx:162
+msgid "Not added: the person who asked for it may no longer add items."
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:164
-msgid "In the Library:"
+#: src/components/manage/sources/proposalWords.tsx:166
+msgid "Not added: its files have changed since. Look at it again after the next scan."
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:164
-msgid "Draft:"
+#: src/components/manage/sources/proposalWords.tsx:170
+msgid "Not added: by now the Library seems to have it. Add it all the same if it is another work."
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:188
-msgid "Another file for"
+#: src/components/manage/sources/proposalWords.tsx:174
+msgid "Not added: the Library can open none of its files."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:176
+msgid "Not added: the Library did not accept its details. Correct them and try again."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:182
+msgid "Not taken back: the person who asked for it may no longer do so."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:186
+msgid "Not taken back: it failed several times. Try again; if it goes on, look in the error log of the site."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:191
+msgid "Not taken back: somebody has worked on it. Delete it on its own page if it has to go."
 msgstr ""
 
 #: src/components/manage/sources/proposalWords.tsx:197
+msgid "Being added…"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:198
+msgid "Being taken back…"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:199
+msgid "Its item has been deleted."
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:204
+msgid "In the Library:"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:204
+msgid "Draft:"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:228
+msgid "Another file for"
+msgstr ""
+
+#: src/components/manage/sources/proposalWords.tsx:237
 msgid "The same file belongs to"
 msgstr ""
 
 #. translators: 1: file name, 2: folder.
-#: src/components/manage/sources/proposalWords.tsx:207
+#: src/components/manage/sources/proposalWords.tsx:247
 #, js-format
 msgid "The same file as %1$s in %2$s"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:229
+#: src/components/manage/sources/proposalWords.tsx:269
 msgid "Title taken from the file name"
 msgstr ""
 
 #. translators: %s: list of details, such as "authors, year".
-#: src/components/manage/sources/proposalWords.tsx:236
+#: src/components/manage/sources/proposalWords.tsx:276
 #, js-format
 msgid "Looked up online: %s"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:242
+#: src/components/manage/sources/proposalWords.tsx:282
 msgid "No author found"
 msgstr ""
 
 #. translators: %s: file format such as PDF.
-#: src/components/manage/sources/proposalWords.tsx:249
+#: src/components/manage/sources/proposalWords.tsx:289
 #, js-format
 msgid "The %s could not be read in full"
 msgstr ""
 
-#: src/components/manage/sources/proposalWords.tsx:253
+#: src/components/manage/sources/proposalWords.tsx:293
 msgid "Always ignored"
 msgstr ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:263
+#: src/components/manage/sources/proposalWords.tsx:303
 #, js-format
 msgid "%s work is being added. Look under Added to see it arrive."
 msgid_plural "%s works are being added. Look under Added to see them arrive."
@@ -15017,7 +15210,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:271
+#: src/components/manage/sources/proposalWords.tsx:311
 #, js-format
 msgid "%s work is being taken back."
 msgid_plural "%s works are being taken back."
@@ -15025,7 +15218,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:279
+#: src/components/manage/sources/proposalWords.tsx:319
 #, js-format
 msgid "%s work skipped."
 msgid_plural "%s works skipped."
@@ -15033,7 +15226,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:282
+#: src/components/manage/sources/proposalWords.tsx:322
 #, js-format
 msgid "%s work will be ignored from now on."
 msgid_plural "%s works will be ignored from now on."
@@ -15041,7 +15234,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:290
+#: src/components/manage/sources/proposalWords.tsx:330
 #, js-format
 msgid "%s work put back."
 msgid_plural "%s works put back."
@@ -15049,7 +15242,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of works.
-#: src/components/manage/sources/proposalWords.tsx:296
+#: src/components/manage/sources/proposalWords.tsx:336
 #, js-format
 msgid "%s had changed in the meantime and was left as it is."
 msgid_plural "%s had changed in the meantime and were left as they are."

@@ -21159,3 +21159,193 @@ msgstr "Znalezione w spisach treści książek i czasopism."
 #: src/components/contents-entries/ContentsSearchResults.tsx:111
 msgid "There may be more. Add a word to narrow the search."
 msgstr "Może być ich więcej. Dodaj słowo, aby zawęzić wyszukiwanie."
+
+#: free-library/includes/services/class-free-library-origins.php:563
+msgid "The records of where files came from are temporarily unavailable."
+msgstr ""
+
+#. translators: %s: date.
+#: src/components/form/OriginNotes.tsx:14
+#, js-format
+msgid "This file was here before the Library began to keep where files come from. What follows was found on %s."
+msgstr "Ten plik był tu, zanim Biblioteka zaczęła zapisywać, skąd pochodzą pliki. Poniższe informacje ustalono %s."
+
+#: src/components/form/OriginNotes.tsx:24
+#, js-format
+msgid "Uploaded by an agent for %1$s on %2$s."
+msgstr "Przesłane przez agenta AI w imieniu: %1$s, %2$s."
+
+#: src/components/form/OriginNotes.tsx:26
+#, js-format
+msgid "Uploaded by an agent on %s."
+msgstr "Przesłane przez agenta AI, %s."
+
+#: src/components/form/OriginNotes.tsx:30
+#, js-format
+msgid "Chosen in Google Drive by %1$s on %2$s."
+msgstr "Wybrane w Google Drive przez: %1$s, %2$s."
+
+#: src/components/form/OriginNotes.tsx:32
+#, js-format
+msgid "Chosen in Google Drive on %s."
+msgstr "Wybrane w Google Drive, %s."
+
+#. translators: 1: name of a source of files, 2: person, 3: date.
+#: src/components/form/OriginNotes.tsx:37
+#, js-format
+msgid "Taken from the source “%1$s” by %2$s on %3$s."
+msgstr "Pobrane ze źródła „%1$s” przez: %2$s, %3$s."
+
+#: src/components/form/OriginNotes.tsx:43
+#, js-format
+msgid "Taken from the source “%1$s” on %2$s."
+msgstr "Pobrane ze źródła „%1$s”, %2$s."
+
+#. translators: 1: file name of a list of books, 2: person, 3: date.
+#: src/components/form/OriginNotes.tsx:48
+#, js-format
+msgid "Taken from the list “%1$s” by %2$s on %3$s."
+msgstr "Pobrane z listy „%1$s” przez: %2$s, %3$s."
+
+#: src/components/form/OriginNotes.tsx:54
+#, js-format
+msgid "Taken from the list “%1$s” on %2$s."
+msgstr "Pobrane z listy „%1$s”, %2$s."
+
+#: src/components/form/OriginNotes.tsx:58
+#, js-format
+msgid "Uploaded by %1$s on %2$s."
+msgstr "Przesłane przez: %1$s, %2$s."
+
+#: src/components/form/OriginNotes.tsx:60
+#, js-format
+msgid "Uploaded on %s."
+msgstr "Przesłane %s."
+
+#: src/components/form/OriginNotes.tsx:72
+msgid "Name at the upload to Google Drive"
+msgstr "Nazwa przy przesłaniu do Google Drive"
+
+#: src/components/form/OriginNotes.tsx:73
+msgid "Name it came with"
+msgstr "Pierwotna nazwa pliku"
+
+#: src/components/form/OriginNotes.tsx:77
+msgid "Uploaded to Google Drive"
+msgstr "Przesłano do Google Drive"
+
+#: src/components/form/OriginNotes.tsx:80
+msgid "Folder"
+msgstr "Folder"
+
+#. translators: %s: name of the method, such as SHA-256.
+#: src/components/form/OriginNotes.tsx:84
+#, js-format
+msgid "Fingerprint (%s)"
+msgstr "Suma kontrolna (%s)"
+
+#: src/components/form/OriginNotes.tsx:94
+msgid "The name of the file"
+msgstr "Nazwa pliku"
+
+#: src/components/form/OriginNotes.tsx:95
+msgid "The e-book itself"
+msgstr "Sam e-book"
+
+#: src/components/form/OriginNotes.tsx:96
+msgid "The properties of the PDF"
+msgstr "Właściwości pliku PDF"
+
+#: src/components/form/OriginNotes.tsx:97
+msgid "The description beside the file (OPF)"
+msgstr "Plik opisu obok pliku (OPF)"
+
+#: src/components/form/OriginNotes.tsx:98
+msgid "The list"
+msgstr "Lista"
+
+#: src/components/form/OriginNotes.tsx:99
+msgid "A library catalogue on the web"
+msgstr "Internetowy katalog biblioteczny"
+
+#: src/components/form/OriginNotes.tsx:100
+msgid "Entered by hand"
+msgstr "Wpisane ręcznie"
+
+#: src/components/form/OriginNotes.tsx:149
+msgid "Where this file came from"
+msgstr "Skąd pochodzi ten plik"
+
+#: src/components/form/OriginNotes.tsx:158
+msgid "Where these details came from"
+msgstr "Skąd pochodzą te dane"
+
+#: src/components/manage/sources/proposalWords.tsx:103
+msgctxt "detail of a book, inside a sentence"
+msgid "editors and others"
+msgstr "redaktorzy i inni"
+
+#: src/components/manage/sources/proposalWords.tsx:105
+msgctxt "detail of a book, inside a sentence"
+msgid "description"
+msgstr "opis"
+
+#: src/components/manage/sources/proposalWords.tsx:107
+msgctxt "detail of a book, inside a sentence"
+msgid "ISBN"
+msgstr "ISBN"
+
+#: src/components/manage/sources/proposalWords.tsx:109
+msgctxt "detail of a book, inside a sentence"
+msgid "DOI"
+msgstr "DOI"
+
+#: src/components/manage/sources/proposalWords.tsx:111
+msgctxt "detail of a book, inside a sentence"
+msgid "series"
+msgstr "seria"
+
+#: src/components/manage/sources/proposalWords.tsx:113
+msgctxt "detail of a book, inside a sentence"
+msgid "number in the series"
+msgstr "numer w serii"
+
+#: src/components/manage/sources/proposalWords.tsx:119
+msgctxt "detail of a book, inside a sentence"
+msgid "tags"
+msgstr "tagi"
+
+#: src/components/manage/sources/proposalWords.tsx:121
+msgctxt "detail of a book, inside a sentence"
+msgid "edition"
+msgstr "wydanie"
+
+#: src/components/manage/sources/proposalWords.tsx:123
+msgctxt "detail of a book, inside a sentence"
+msgid "place of publication"
+msgstr "miejsce wydania"
+
+#: src/components/manage/sources/proposalWords.tsx:129
+msgctxt "detail of a book, inside a sentence"
+msgid "volume"
+msgstr "tom"
+
+#: src/components/manage/sources/proposalWords.tsx:131
+msgctxt "detail of a book, inside a sentence"
+msgid "issue"
+msgstr "numer"
+
+#: src/components/manage/sources/proposalWords.tsx:133
+msgctxt "detail of a book, inside a sentence"
+msgid "pages"
+msgstr "strony"
+
+#: src/components/manage/sources/proposalWords.tsx:135
+msgctxt "detail of a book, inside a sentence"
+msgid "journal or larger work"
+msgstr "czasopismo lub większe dzieło"
+
+#: src/components/manage/sources/proposalWords.tsx:141
+msgctxt "detail of a book, inside a sentence"
+msgid "kind of item"
+msgstr "rodzaj pozycji"

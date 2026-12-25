@@ -21033,3 +21033,193 @@ msgstr "पुस्तकों और पत्रिकाओं की व�
 #: src/components/contents-entries/ContentsSearchResults.tsx:111
 msgid "There may be more. Add a word to narrow the search."
 msgstr "और भी हो सकते हैं। खोज को सीमित करने के लिए एक शब्द जोड़ें।"
+
+#: free-library/includes/services/class-free-library-origins.php:563
+msgid "The records of where files came from are temporarily unavailable."
+msgstr ""
+
+#. translators: %s: date.
+#: src/components/form/OriginNotes.tsx:14
+#, js-format
+msgid "This file was here before the Library began to keep where files come from. What follows was found on %s."
+msgstr "लाइब्रेरी ने फ़ाइलों का स्रोत दर्ज करना शुरू किया, उससे पहले से यह फ़ाइल यहाँ मौजूद थी। आगे दी गई जानकारी %s को पता चली।"
+
+#: src/components/form/OriginNotes.tsx:24
+#, js-format
+msgid "Uploaded by an agent for %1$s on %2$s."
+msgstr "%2$s को %1$s के लिए एक AI एजेंट द्वारा अपलोड की गई।"
+
+#: src/components/form/OriginNotes.tsx:26
+#, js-format
+msgid "Uploaded by an agent on %s."
+msgstr "%s को एक AI एजेंट द्वारा अपलोड की गई।"
+
+#: src/components/form/OriginNotes.tsx:30
+#, js-format
+msgid "Chosen in Google Drive by %1$s on %2$s."
+msgstr "%2$s को %1$s द्वारा Google Drive में चुनी गई।"
+
+#: src/components/form/OriginNotes.tsx:32
+#, js-format
+msgid "Chosen in Google Drive on %s."
+msgstr "%s को Google Drive में चुनी गई।"
+
+#. translators: 1: name of a source of files, 2: person, 3: date.
+#: src/components/form/OriginNotes.tsx:37
+#, js-format
+msgid "Taken from the source “%1$s” by %2$s on %3$s."
+msgstr "%3$s को %2$s द्वारा “%1$s” स्रोत से ली गई।"
+
+#: src/components/form/OriginNotes.tsx:43
+#, js-format
+msgid "Taken from the source “%1$s” on %2$s."
+msgstr "%2$s को “%1$s” स्रोत से ली गई।"
+
+#. translators: 1: file name of a list of books, 2: person, 3: date.
+#: src/components/form/OriginNotes.tsx:48
+#, js-format
+msgid "Taken from the list “%1$s” by %2$s on %3$s."
+msgstr "%3$s को %2$s द्वारा “%1$s” सूची से ली गई।"
+
+#: src/components/form/OriginNotes.tsx:54
+#, js-format
+msgid "Taken from the list “%1$s” on %2$s."
+msgstr "%2$s को “%1$s” सूची से ली गई।"
+
+#: src/components/form/OriginNotes.tsx:58
+#, js-format
+msgid "Uploaded by %1$s on %2$s."
+msgstr "%2$s को %1$s द्वारा अपलोड की गई।"
+
+#: src/components/form/OriginNotes.tsx:60
+#, js-format
+msgid "Uploaded on %s."
+msgstr "%s को अपलोड की गई।"
+
+#: src/components/form/OriginNotes.tsx:72
+msgid "Name at the upload to Google Drive"
+msgstr "Google Drive पर अपलोड के समय का नाम"
+
+#: src/components/form/OriginNotes.tsx:73
+msgid "Name it came with"
+msgstr "मिलते समय फ़ाइल का नाम"
+
+#: src/components/form/OriginNotes.tsx:77
+msgid "Uploaded to Google Drive"
+msgstr "Google Drive पर अपलोड"
+
+#: src/components/form/OriginNotes.tsx:80
+msgid "Folder"
+msgstr "फ़ोल्डर"
+
+#. translators: %s: name of the method, such as SHA-256.
+#: src/components/form/OriginNotes.tsx:84
+#, js-format
+msgid "Fingerprint (%s)"
+msgstr "फ़िंगरप्रिंट (%s)"
+
+#: src/components/form/OriginNotes.tsx:94
+msgid "The name of the file"
+msgstr "फ़ाइल का नाम"
+
+#: src/components/form/OriginNotes.tsx:95
+msgid "The e-book itself"
+msgstr "ई-बुक स्वयं"
+
+#: src/components/form/OriginNotes.tsx:96
+msgid "The properties of the PDF"
+msgstr "PDF की प्रॉपर्टीज़"
+
+#: src/components/form/OriginNotes.tsx:97
+msgid "The description beside the file (OPF)"
+msgstr "फ़ाइल के साथ रखी विवरण फ़ाइल (OPF)"
+
+#: src/components/form/OriginNotes.tsx:98
+msgid "The list"
+msgstr "सूची"
+
+#: src/components/form/OriginNotes.tsx:99
+msgid "A library catalogue on the web"
+msgstr "वेब पर उपलब्ध एक लाइब्रेरी कैटलॉग"
+
+#: src/components/form/OriginNotes.tsx:100
+msgid "Entered by hand"
+msgstr "हाथ से दर्ज"
+
+#: src/components/form/OriginNotes.tsx:149
+msgid "Where this file came from"
+msgstr "यह फ़ाइल कहाँ से आई"
+
+#: src/components/form/OriginNotes.tsx:158
+msgid "Where these details came from"
+msgstr "ये विवरण कहाँ से आए"
+
+#: src/components/manage/sources/proposalWords.tsx:103
+msgctxt "detail of a book, inside a sentence"
+msgid "editors and others"
+msgstr "संपादक और अन्य"
+
+#: src/components/manage/sources/proposalWords.tsx:105
+msgctxt "detail of a book, inside a sentence"
+msgid "description"
+msgstr "विवरण"
+
+#: src/components/manage/sources/proposalWords.tsx:107
+msgctxt "detail of a book, inside a sentence"
+msgid "ISBN"
+msgstr "ISBN"
+
+#: src/components/manage/sources/proposalWords.tsx:109
+msgctxt "detail of a book, inside a sentence"
+msgid "DOI"
+msgstr "DOI"
+
+#: src/components/manage/sources/proposalWords.tsx:111
+msgctxt "detail of a book, inside a sentence"
+msgid "series"
+msgstr "शृंखला"
+
+#: src/components/manage/sources/proposalWords.tsx:113
+msgctxt "detail of a book, inside a sentence"
+msgid "number in the series"
+msgstr "शृंखला में क्रमांक"
+
+#: src/components/manage/sources/proposalWords.tsx:119
+msgctxt "detail of a book, inside a sentence"
+msgid "tags"
+msgstr "टैग"
+
+#: src/components/manage/sources/proposalWords.tsx:121
+msgctxt "detail of a book, inside a sentence"
+msgid "edition"
+msgstr "संस्करण"
+
+#: src/components/manage/sources/proposalWords.tsx:123
+msgctxt "detail of a book, inside a sentence"
+msgid "place of publication"
+msgstr "प्रकाशन स्थान"
+
+#: src/components/manage/sources/proposalWords.tsx:129
+msgctxt "detail of a book, inside a sentence"
+msgid "volume"
+msgstr "खंड"
+
+#: src/components/manage/sources/proposalWords.tsx:131
+msgctxt "detail of a book, inside a sentence"
+msgid "issue"
+msgstr "अंक"
+
+#: src/components/manage/sources/proposalWords.tsx:133
+msgctxt "detail of a book, inside a sentence"
+msgid "pages"
+msgstr "पृष्ठ"
+
+#: src/components/manage/sources/proposalWords.tsx:135
+msgctxt "detail of a book, inside a sentence"
+msgid "journal or larger work"
+msgstr "पत्रिका या बड़ी कृति"
+
+#: src/components/manage/sources/proposalWords.tsx:141
+msgctxt "detail of a book, inside a sentence"
+msgid "kind of item"
+msgstr "आइटम का प्रकार"
