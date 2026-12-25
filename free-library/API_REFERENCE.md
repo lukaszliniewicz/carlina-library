@@ -1345,7 +1345,7 @@ item's title in that language and leaves the titles of entries as published.
     "label": "Religion and liberty",
     "page": 63,
     "page_label": "47",
-    "contributors": [{"name": "J. E. Carpenter", "role": "author", "author_id": 5}],
+    "contributors": [{"name": "J. E. Carter", "role": "author", "author_id": 5}],
     "reader_path": "/reader/12?toc=toc_0123456789abcdef01234567",
     "item": {"id": 9, "title": "…", "slug": "…", "url": "…", "date_display": "1910", "parent": null}
   }],

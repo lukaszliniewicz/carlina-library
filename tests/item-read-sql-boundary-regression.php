@@ -1317,8 +1317,8 @@ foreach ( array( 'title', 'description', 'author', 'all' ) as $search_field ) {
 // The clause over the credited people is run, to see which names find an item.
 $people = new PDO( 'sqlite::memory:' );
 $people->exec( 'CREATE TABLE wp_free_library_authors (id, name); CREATE TABLE wp_free_library_item_author_relationships (item_id, author_id, display_name); CREATE TABLE wp_free_library_author_aliases (author_id, alias_name)' );
-$people->exec( "INSERT INTO wp_free_library_authors VALUES (5, 'J. Estlin Carpenter'); INSERT INTO wp_free_library_item_author_relationships VALUES (1, 5, 'J. E. C.'); INSERT INTO wp_free_library_author_aliases VALUES (5, 'Joseph Carpenter')" );
-foreach ( array( 'J. E. C.' => true, 'Estlin' => true, 'Joseph' => true, 'Martineau' => false ) as $term => $finds ) {
+$people->exec( "INSERT INTO wp_free_library_authors VALUES (5, 'J. Elm Carter'); INSERT INTO wp_free_library_item_author_relationships VALUES (1, 5, 'J. E. C.'); INSERT INTO wp_free_library_author_aliases VALUES (5, 'Josiah Carter')" );
+foreach ( array( 'J. E. C.' => true, 'Elm' => true, 'Josiah' => true, 'Martineau' => false ) as $term => $finds ) {
     foreach ( array( 'search_terms', 'search_exclude' ) as $direction ) {
         $GLOBALS['wpdb'] = new Item_Read_SQL_Test_DB();
         $service->get_items( array( 'search_terms' => array( 'x' ), $direction => array( $term ), 'search_in' => 'author', 'count_total' => false ) );

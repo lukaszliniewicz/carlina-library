@@ -370,8 +370,8 @@ function labels( array $params ): array {
 put( 'terms', array( 'term_id' => 1, 'name' => 'Book', 'slug' => 'book', 'taxonomy' => 'type', 'show_in_catalogue' => 1, 'is_subsidiary' => 0 ) );
 put( 'terms', array( 'term_id' => 2, 'name' => 'Periodical Issue', 'slug' => 'periodical-issue', 'taxonomy' => 'type', 'show_in_catalogue' => 0, 'is_subsidiary' => 1 ) );
 put( 'terms', array( 'term_id' => 3, 'name' => 'Peace', 'slug' => 'peace', 'taxonomy' => 'content_category', 'show_in_catalogue' => 1, 'is_subsidiary' => 0 ) );
-put( 'authors', array( 'id' => 5, 'name' => 'J. Estlin Carpenter', 'slug' => 'j-estlin-carpenter' ) );
-put( 'author_aliases', array( 'author_id' => 5, 'alias_name' => 'Joseph Carpenter' ) );
+put( 'authors', array( 'id' => 5, 'name' => 'J. Elm Carter', 'slug' => 'j-elm-carter' ) );
+put( 'author_aliases', array( 'author_id' => 5, 'alias_name' => 'Josiah Carter' ) );
 
 // The proceedings: a PDF and an EPUB with the same list.
 item( 1, array( 'title' => 'Berlin Congress', 'date_display' => '1910', 'date_start' => '1910-01-01 00:00:00' ) );
@@ -382,7 +382,7 @@ $proceedings = array(
 		array(),
 		1,
 		array(
-			entry( 'Religion and liberty', array( by( 'J. E. Carpenter', 5 ) ), 63, array(), '47' ),
+			entry( 'Religion and liberty', array( by( 'J. E. Carter', 5 ) ), 63, array(), '47' ),
 			entry( 'Peace and war', array( by( 'Anna Smith' ) ), 70 ),
 		)
 	),
@@ -445,7 +445,7 @@ same(
 );
 same( array( 11, 63, '47' ), array( $hit['version_id'], $hit['page'], $hit['page_label'] ), 'the version the item page shows, and the pages' );
 same( "/reader/11?toc={$hit['id']}", $hit['reader_path'], 'the reader opens at the entry' );
-same( array( 'J. E. Carpenter', 5, 'j-estlin-carpenter', 'J. Estlin Carpenter' ), array( $hit['contributors'][0]['name'], $hit['contributors'][0]['author_id'], $hit['contributors'][0]['author_slug'], $hit['contributors'][0]['author_name'] ), 'contributors as published, with the person' );
+same( array( 'J. E. Carter', 5, 'j-elm-carter', 'J. Elm Carter' ), array( $hit['contributors'][0]['name'], $hit['contributors'][0]['author_id'], $hit['contributors'][0]['author_slug'], $hit['contributors'][0]['author_name'] ), 'contributors as published, with the person' );
 same( array( 'id' => 1, 'title' => 'Berlin Congress', 'slug' => 'volume-1', 'url' => 'https://library.example.test/library/item/volume-1/', 'date_display' => '1910', 'parent' => null ), $hit['item'], 'the item it stands in' );
 $issue = answer( array( 'search' => '"volume 8"' ) )['entries'][0];
 same( array( 'id' => 7, 'title' => 'The Inquirer', 'slug' => 'volume-7', 'url' => 'https://library.example.test/library/item/volume-7/' ), $issue['item']['parent'], 'an issue stands under its periodical' );
@@ -455,22 +455,22 @@ check( ! array_key_exists( 'reader_path', answer( array( 'search' => 'religion' 
 $db->pdo->exec( "UPDATE wp_free_library_items SET access_level = 'public' WHERE id = 1" );
 
 // Where words may match.
-same( array( 'Religion and liberty' ), labels( array( 'search' => 'carpenter berlin' ) ), 'a name and the title of the volume find the paper' );
+same( array( 'Religion and liberty' ), labels( array( 'search' => 'carter berlin' ) ), 'a name and the title of the volume find the paper' );
 same( array(), hits( array( 'search' => 'berlin congress' ) ), 'the title of the volume alone finds no entry' );
-same( array( 'Religion and liberty' ), labels( array( 'search' => 'carpenter 1910' ) ), 'a name and the date of the volume find the paper' );
+same( array( 'Religion and liberty' ), labels( array( 'search' => 'carter 1910' ) ), 'a name and the date of the volume find the paper' );
 same( array(), hits( array( 'search' => '1910' ) ), 'the date alone finds no entry' );
 same( array(), labels( array( 'search' => 'liberty 1910', 'search_in' => 'title' ) ), 'titles only: no dates' );
-same( array( 'Religion and liberty' ), labels( array( 'search' => '"joseph carpenter"' ) ), 'an alias finds the person\'s entry' );
-same( array( 'Religion and liberty' ), labels( array( 'search' => 'estlin' ) ), 'so does the canonical name' );
+same( array( 'Religion and liberty' ), labels( array( 'search' => '"josiah carter"' ) ), 'an alias finds the person\'s entry' );
+same( array( 'Religion and liberty' ), labels( array( 'search' => 'elm' ) ), 'so does the canonical name' );
 same( array( 'Peace and war' ), labels( array( 'search' => 'smith' ) ), 'and a name without a person' );
-same( array(), labels( array( 'search' => 'estlin', 'search_in' => 'title' ) ), 'titles only: no names' );
+same( array(), labels( array( 'search' => 'elm', 'search_in' => 'title' ) ), 'titles only: no names' );
 same( array(), labels( array( 'search' => 'religion', 'search_in' => 'author' ) ), 'names only: no titles' );
-same( array( 'Religion and liberty' ), labels( array( 'search' => 'joseph', 'search_in' => 'author' ) ), 'names only: the alias counts' );
+same( array( 'Religion and liberty' ), labels( array( 'search' => 'josiah', 'search_in' => 'author' ) ), 'names only: the alias counts' );
 same( array(), labels( array( 'search' => 'liberty', 'search_in' => 'description' ) ), 'entries have no description' );
 same( array(), labels( array( 'search' => '"liberty and religion"' ) ), 'a phrase keeps its order' );
 same( array( 'Peace and war' ), labels( array( 'search' => '"peace and war"' ) ), 'a phrase is found' );
 same( array( 'Liberty in volume 8', 'Religion and liberty' ), labels( array( 'search' => 'liberty -reply' ) ), 'an excluded word leaves entries out' );
-same( array( 'Liberty, a reply', 'Liberty in volume 8' ), labels( array( 'search' => 'liberty -carpenter' ) ), 'by a name too' );
+same( array( 'Liberty, a reply', 'Liberty in volume 8' ), labels( array( 'search' => 'liberty -carter' ) ), 'by a name too' );
 $db->pdo->exec( 'UPDATE wp_free_library_items SET date_display = NULL WHERE id = 8' );
 same( array( 'Liberty in volume 8' ), labels( array( 'search' => 'liberty -1910' ) ), 'by the date of the volume too, and an undated one stays' );
 same( array(), labels( array( 'search' => '100%' ) ), 'a percent sign stands for itself' );
@@ -492,9 +492,9 @@ same( array( 2, false ), array( count( $cut['rows'] ), $cut['complete'] ), 'the 
 item( 20, array( 'title' => 'Rank', 'date_start' => '1900-01-01 00:00:00' ) );
 item( 21, array( 'title' => 'Rank', 'date_start' => '1920-01-01 00:00:00' ) );
 item( 22, array( 'title' => 'Rank' ) );
-volume( 120, 20, array( entry( 'Harmony' ), entry( 'Harmony of faiths', array(), 2 ), entry( 'On harmony', array( by( 'J. E. Carpenter', 5 ) ), 3 ) ) );
-volume( 121, 21, array( entry( 'On harmony', array( by( 'J. E. Carpenter', 5 ) ) ) ) );
-volume( 122, 22, array( entry( 'On harmony', array( by( 'J. E. Carpenter', 5 ) ) ) ) );
+volume( 120, 20, array( entry( 'Harmony' ), entry( 'Harmony of faiths', array(), 2 ), entry( 'On harmony', array( by( 'J. E. Carter', 5 ) ), 3 ) ) );
+volume( 121, 21, array( entry( 'On harmony', array( by( 'J. E. Carter', 5 ) ) ) ) );
+volume( 122, 22, array( entry( 'On harmony', array( by( 'J. E. Carter', 5 ) ) ) ) );
 refresh_all();
 $ordered = array_map( static fn( $e ) => $e['label'] . ' ' . $e['item']['id'], answer( array( 'search' => 'harmony' ) )['entries'] );
 same( array( 'Harmony 20', 'Harmony of faiths 20', 'On harmony 21', 'On harmony 20', 'On harmony 22' ), $ordered, 'by title, then the newest, the undated last' );
@@ -522,7 +522,7 @@ same( true, $has( 6 ), 'and whom a member finds' );
 as_visitor();
 
 // A list published again: the old rows are not shown.
-republish( 11, array( entry( 'Religion and freedom', array( by( 'J. E. Carpenter', 5 ) ), 63 ) ) );
+republish( 11, array( entry( 'Religion and freedom', array( by( 'J. E. Carter', 5 ) ), 63 ) ) );
 same( 0, answer( array( 'search' => 'religion' ) )['total'], 'rows of the old list do not count' );
 republish( 108, array( entry( 'Another title altogether' ) ) );
 same( 0, answer( array( 'search' => '"volume 8"' ) )['total'], 'in no other volume either' );
