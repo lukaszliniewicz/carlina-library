@@ -723,7 +723,7 @@ final class Free_Library_Stored_Files_Moving {
 			}
 			$outcome = 'again';
 			Free_Library_Stored_Files_Table::together(
-				function () use ( $row, $versions, $stored, $kept, $private, $look, $items, &$outcome ): void {
+				function ( int $connection ) use ( $row, $versions, $stored, $kept, $private, $look, $items, &$outcome ): void {
 					$files = Free_Library_Stored_Files_Table::name( 'stored_files' );
 					$now   = Free_Library_Stored_Files_Table::rows( "SELECT * FROM %i WHERE id = %d AND state = 'present' AND moving_to = %s FOR UPDATE", $files, (int) $row['id'], (string) $row['moving_to'] );
 					if ( ! $now ) {
@@ -736,8 +736,8 @@ final class Free_Library_Stored_Files_Moving {
 					if ( $this->naming( $row, true ) !== $versions || $this->is_private( $versions ) !== $private ) {
 						return;
 					}
-					$this->rename( $versions, $stored, $private );
-					$this->record( $row, $versions, $stored, $kept, $private, $look );
+					$this->rename( $versions, $stored, $private, $connection );
+					$this->record( $row, $versions, $stored, $kept, $private, $look, $connection );
 					$outcome = 'moved';
 				}
 			);
@@ -762,13 +762,15 @@ final class Free_Library_Stored_Files_Moving {
 
 	/**
 	 * Write the new file into the locked versions, as a copy from a source does.
+	 * Only on this connection: on a new one the rows are not locked any more.
 	 *
-	 * @param list<array<string,mixed>> $versions Versions.
-	 * @param array<string,mixed>       $stored   New file.
-	 * @param bool                      $private  Whether it is private.
+	 * @param list<array<string,mixed>> $versions   Versions.
+	 * @param array<string,mixed>       $stored     New file.
+	 * @param bool                      $private    Whether it is private.
+	 * @param int                       $connection Number of the connection.
 	 * @throws RuntimeException When one could not be written.
 	 */
-	private function rename( array $versions, array $stored, bool $private ): void {
+	private function rename( array $versions, array $stored, bool $private, int $connection ): void {
 		$table = Free_Library_Stored_Files_Table::name( 'item_versions' );
 		foreach ( $versions as $version ) {
 			$changes = Free_Library_Source_Copy_Store::file_changes( $version, $stored, $private );
@@ -776,7 +778,7 @@ final class Free_Library_Stored_Files_Moving {
 			foreach ( $changes as $column => $value ) {
 				$set[] = $column . ( is_int( $value ) ? ' = %d' : ' = %s' );
 			}
-			$written = Free_Library_Stored_Files_Table::write( 'UPDATE %i SET ' . implode( ', ', $set ) . ' WHERE id = %d', $table, ...array_merge( array_values( $changes ), array( (int) $version['id'] ) ) );
+			$written = Free_Library_Stored_Files_Table::write( 'UPDATE %i SET ' . implode( ', ', $set ) . ' WHERE id = %d AND CONNECTION_ID() = %d', $table, ...array_merge( array_values( $changes ), array( (int) $version['id'], $connection ) ) );
 			if ( 1 !== $written || is_wp_error( Free_Library_Version_TOC_Rebind::locked( (object) $version, $changes ) ) ) {
 				throw new RuntimeException( 'A version could not be switched.' );
 			}
@@ -787,14 +789,16 @@ final class Free_Library_Stored_Files_Moving {
 	 * Record the new file with the uses of the switched versions, and the old
 	 * one as moved. A look that is over keeps both as they are written here.
 	 *
-	 * @param array<string,mixed>       $row      Old record.
-	 * @param list<array<string,mixed>> $versions Versions.
-	 * @param array<string,mixed>       $stored   New file.
-	 * @param array<string,mixed>       $kept     What is there.
-	 * @param bool                      $private  Whether it is private.
-	 * @param int                       $look     Number of the latest look.
+	 * @param array<string,mixed>       $row        Old record.
+	 * @param list<array<string,mixed>> $versions   Versions.
+	 * @param array<string,mixed>       $stored     New file.
+	 * @param array<string,mixed>       $kept       What is there.
+	 * @param bool                      $private    Whether it is private.
+	 * @param int                       $look       Number of the latest look.
+	 * @param int                       $connection Number of the connection.
+	 * @throws RuntimeException When it is not the connection of the transaction any more.
 	 */
-	private function record( array $row, array $versions, array $stored, array $kept, bool $private, int $look ): void {
+	private function record( array $row, array $versions, array $stored, array $kept, bool $private, int $look, int $connection ): void {
 		$files    = Free_Library_Stored_Files_Table::name( 'stored_files' );
 		$uses     = Free_Library_Stored_Files_Table::name( 'stored_file_uses' );
 		$key      = (string) $stored['source_value'];
@@ -820,9 +824,12 @@ final class Free_Library_Stored_Files_Moving {
 		$new   = Free_Library_Stored_Files_Table::ids( $kept['storage'], array( $key ) )[ $key ];
 		$marks = implode( ',', array_fill( 0, count( $versions ), '%d' ) );
 		$ids   = array_map( 'intval', array_column( $versions, 'id' ) );
-		Free_Library_Stored_Files_Table::write( "UPDATE %i SET file_id = %d, look = %d WHERE file_id = %d AND role IN ('file', 'trash') AND version_id IN ({$marks})", $uses, $new, $look, (int) $row['id'], ...$ids );
+		Free_Library_Stored_Files_Table::write( "UPDATE %i SET file_id = %d, look = %d WHERE file_id = %d AND role IN ('file', 'trash') AND version_id IN ({$marks}) AND CONNECTION_ID() = %d", $uses, $new, $look, (int) $row['id'], ...array_merge( $ids, array( $connection ) ) );
 		Free_Library_Stored_Files_Table::write( "UPDATE %i SET standing = 'trash' WHERE id = %d AND id NOT IN (SELECT file_id FROM %i WHERE role = 'file')", $files, $new, $uses );
-		Free_Library_Stored_Files_Table::write( "UPDATE %i SET moving_to = '', moving_by = 0, reason = 'moved', reason_table = '', standing = CASE WHEN id IN (SELECT file_id FROM %i WHERE role NOT IN ('original', 'leaving')) THEN 'used' ELSE 'unused' END WHERE id = %d", $files, $uses, (int) $row['id'] );
+		$ended = Free_Library_Stored_Files_Table::write( "UPDATE %i SET moving_to = '', moving_by = 0, reason = 'moved', reason_table = '', standing = CASE WHEN id IN (SELECT file_id FROM %i WHERE role NOT IN ('original', 'leaving')) THEN 'used' ELSE 'unused' END WHERE id = %d AND CONNECTION_ID() = %d", $files, $uses, (int) $row['id'], $connection );
+		if ( 1 !== $ended ) {
+			throw new RuntimeException( 'The connection was lost.' );
+		}
 	}
 
 	/**
