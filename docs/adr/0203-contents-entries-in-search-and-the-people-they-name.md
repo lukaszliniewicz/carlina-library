@@ -15,8 +15,8 @@ seen by nobody but editors.
 
 1. **The search answers with entries too, apart from items.** `GET /tocs/entries` returns the title of an entry, the people it names,
    the page and the item it stands in. It looks at the title, at the names as printed, and at the names and aliases of the linked
-   people. A word may also match the title of the item, so that a name and a year find a paper in that year's volume, but at least one
-   word has to match the entry itself.
+   people. A word may also match the title or the date of the item, so that a name and a year find a paper in that year's volume, but at
+   least one word has to match the entry itself.
 2. **An entry is found where its item is found.** The query is the one of the catalogue, with its rules for drafts, private and
    unlisted items, members, groups and languages, and with the same filters. Only items that a course owns are left out, because the
    same entry stands in the original. The link into the reader is given to those who may read the file.

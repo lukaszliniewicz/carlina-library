@@ -224,6 +224,9 @@ final class Free_Library_Contents_Search {
 			'author' => array( array( 'e.names LIKE %s', 1 ), array( $person, 2 ) ),
 		)[ $question['search_in'] ];
 		$whole = 'author' === $question['search_in'] ? array() : array( array( 'i.title LIKE %s', 1 ) );
+		if ( 'all' === $question['search_in'] ) {
+			$whole[] = array( "COALESCE(i.date_display, '') LIKE %s", 1 );
+		}
 
 		$any    = static function ( array $places, string $word ) use ( $wpdb ): array {
 			$like = '%' . $wpdb->esc_like( $word ) . '%';

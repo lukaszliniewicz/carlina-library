@@ -1327,7 +1327,8 @@ is found by the same reader, and works that belong to a course are left out.
 `search_in` is `all` (default), `title`, `author` or `description`; entries have
 no description, so the last gives an empty answer. A word matches the title of
 an entry, a name as printed, or the name or an alias of a linked person. It may
-also match the title of the item, as long as one word matches the entry itself.
+also match the title of the item (or, with `all`, its date), as long as one word
+matches the entry itself.
 `page`, `per_page` (10, at most 50), `content_category`, `type`, `available_in`,
 `lang` and `is_recommendation` mean what they mean in `/items`; `lang` gives the
 item's title in that language and leaves the titles of entries as published.

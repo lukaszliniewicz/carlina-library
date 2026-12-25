@@ -447,6 +447,9 @@ $db->pdo->exec( "UPDATE wp_free_library_items SET access_level = 'public' WHERE 
 // Where words may match.
 same( array( 'Religion and liberty' ), labels( array( 'search' => 'carpenter berlin' ) ), 'a name and the title of the volume find the paper' );
 same( array(), hits( array( 'search' => 'berlin congress' ) ), 'the title of the volume alone finds no entry' );
+same( array( 'Religion and liberty' ), labels( array( 'search' => 'carpenter 1910' ) ), 'a name and the date of the volume find the paper' );
+same( array(), hits( array( 'search' => '1910' ) ), 'the date alone finds no entry' );
+same( array(), labels( array( 'search' => 'liberty 1910', 'search_in' => 'title' ) ), 'titles only: no dates' );
 same( array( 'Religion and liberty' ), labels( array( 'search' => '"joseph carpenter"' ) ), 'an alias finds the person\'s entry' );
 same( array( 'Religion and liberty' ), labels( array( 'search' => 'estlin' ) ), 'so does the canonical name' );
 same( array( 'Peace and war' ), labels( array( 'search' => 'smith' ) ), 'and a name without a person' );
@@ -458,6 +461,8 @@ same( array(), labels( array( 'search' => '"liberty and religion"' ) ), 'a phras
 same( array( 'Peace and war' ), labels( array( 'search' => '"peace and war"' ) ), 'a phrase is found' );
 same( array( 'Liberty in volume 8', 'Religion and liberty' ), labels( array( 'search' => 'liberty -reply' ) ), 'an excluded word leaves entries out' );
 same( array( 'Liberty, a reply', 'Liberty in volume 8' ), labels( array( 'search' => 'liberty -carpenter' ) ), 'by a name too' );
+$db->pdo->exec( 'UPDATE wp_free_library_items SET date_display = NULL WHERE id = 8' );
+same( array( 'Liberty in volume 8' ), labels( array( 'search' => 'liberty -1910' ) ), 'by the date of the volume too, and an undated one stays' );
 same( array(), labels( array( 'search' => '100%' ) ), 'a percent sign stands for itself' );
 
 // The filters of the catalogue.
