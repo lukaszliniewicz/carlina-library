@@ -14,7 +14,8 @@ foreach ( $raw_tools as $raw_tool ) {
 }
 // The reader_link branch adds about 1 KB of documented locator contract; keep
 // a bounded discovery budget rather than an exact historical count.
-mcp_assert( $raw_input_total < 62000, 'The published input schemas should stay below 62 KB after envelope tailoring and local definition reuse: ' . $raw_input_total );
+// Raised for the closed Library Doctor branch and its list of checks.
+mcp_assert( $raw_input_total < 63000, 'The published input schemas should stay below 63 KB after envelope tailoring and local definition reuse: ' . $raw_input_total );
 
 $raw_upload = array_column( $raw_tools, null, 'name' )['library_upload']['inputSchema'];
 $raw_update = array_column( $raw_tools, null, 'name' )['library_update']['inputSchema'];

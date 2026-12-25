@@ -587,7 +587,7 @@ class Free_Library_MCP_Server {
 			array(
 				'name'         => 'library_get',
 				'title'        => 'Get one library record',
-				'description'  => 'Fetch one locale-resolved item, editable item, its localizations/media variants, its bibliography, its document-resource descriptor, a bounded list of trashed file versions for an editable item, homepage highlights, an author, collection, share state, reader version, a canonical reader deep link for one version and place, current-user settings, quick-filter configuration, or the read-only MCP capability manifest.',
+				'description'  => 'Fetch one locale-resolved item, editable item, its localizations/media variants, its bibliography, its document-resource descriptor, a bounded list of trashed file versions for an editable item, homepage highlights, the findings of the Library Doctor (resource=doctor: changes nothing), an author, collection, share state, reader version, a canonical reader deep link for one version and place, current-user settings, quick-filter configuration, or the read-only MCP capability manifest.',
 				'inputSchema'  => Free_Library_MCP_Tool_Schemas::get_get_input_schema(),
 				'outputSchema' => $output_schema,
 				'annotations'  => $this->get_annotations( 'Get one library record', true, false, true, false ),
@@ -1662,7 +1662,7 @@ class Free_Library_MCP_Server {
 		$resource = isset( $arguments['resource'] ) && is_string( $arguments['resource'] ) ? $this->mcp_selector( $arguments['resource'] ) : '';
 		$dry      = array( 'dry_run' );
 		if ( 'library_get' === $tool ) {
-			if ( 'highlights' === $resource ) {
+			if ( 'highlights' === $resource || 'doctor' === $resource ) {
 				return array( 'resource', 'params', 'response' );
 			}
 			if ( 'item_file_trash' === $resource ) {
@@ -1782,6 +1782,8 @@ class Free_Library_MCP_Server {
 	 */
 	private function resolve_get_operation( $resource_key, $arguments, $params ) {
 		switch ( $resource_key ) {
+			case 'doctor':
+				return $this->resolve_doctor_read_operation( $arguments, $params );
 			case 'highlights':
 				return $this->resolve_highlights_read_operation( $arguments, $params );
 			case 'item':
@@ -1870,6 +1872,42 @@ class Free_Library_MCP_Server {
 				'offset' => $offset,
 			)
 		);
+	}
+
+	/**
+	 * Resolve the closed Library Doctor read. The route decides who may see what.
+	 *
+	 * @param array<array-key,mixed> $arguments Tool arguments.
+	 * @param mixed                  $params     Query parameters.
+	 * @return array<array-key,mixed>|WP_Error
+	 */
+	private function resolve_doctor_read_operation( $arguments, $params ) {
+		if ( array_diff( array_keys( $arguments ), array( 'resource', 'params', 'response' ) ) ) {
+			return $this->invalid_arguments( 'library_get resource=doctor accepts only params and response.' );
+		}
+		if ( array_key_exists( 'params', $arguments ) && ! is_array( $arguments['params'] ) ) {
+			return $this->invalid_arguments( 'library_get resource=doctor params must be an object.' );
+		}
+		$params = $arguments['params'] ?? array();
+		if ( array_diff( array_keys( $params ), array( 'check', 'item', 'drafts', 'page', 'per_page' ) ) ) {
+			return $this->invalid_arguments( 'library_get resource=doctor params accepts only check, item, drafts, page and per_page.' );
+		}
+		if ( array_key_exists( 'check', $params ) && ! in_array( $params['check'], Free_Library_MCP_Tool_Schemas::DOCTOR_CHECKS, true ) ) {
+			return $this->invalid_arguments( 'library_get resource=doctor params.check is not a known check.' );
+		}
+		if ( array_key_exists( 'drafts', $params ) && ! is_bool( $params['drafts'] ) ) {
+			return $this->invalid_arguments( 'library_get resource=doctor params.drafts must be a boolean.' );
+		}
+		foreach ( array( 'item', 'page', 'per_page' ) as $name ) {
+			if ( array_key_exists( $name, $params ) && ! $this->is_positive_integer_value( $params[ $name ] ) ) {
+				return $this->invalid_arguments( 'library_get resource=doctor params.' . $name . ' must be a positive integer.' );
+			}
+		}
+		if ( ( $params['per_page'] ?? 1 ) > 100 ) {
+			return $this->invalid_arguments( 'library_get resource=doctor params.per_page must be at most 100.' );
+		}
+
+		return $this->operation( 'GET', '/doctor', $params );
 	}
 
 	/**
@@ -3319,6 +3357,7 @@ class Free_Library_MCP_Server {
 		if ( 'library_get' === $tool ) {
 			$resources = array(
 				'capabilities'         => array( 'contract_version', 'tool_schema_hash', 'features' ),
+				'doctor'               => array( 'looked_at', 'complete', 'files_as_of', 'checks', 'check', 'group', 'total', 'page', 'pages', 'rows' ),
 				'bibliography'         => array( 'item_id', 'expected_revision', 'relations', 'provenance', 'language_codes', 'translation_group_id' ),
 				'document_resource'    => array( 'item_id', 'title', 'language_codes', 'edition_label', 'contributors', 'provenance', 'permalink', 'metadata_only', 'versions', 'related_items' ),
 				'item_edit'            => array( 'id', 'slug', 'title', 'description', 'item_author', 'language_code', 'status', 'visibility', 'content_revision', 'access_level', 'is_unlisted' ),
@@ -5152,7 +5191,7 @@ class Free_Library_MCP_Server {
 	 * @return string
 	 */
 	private function get_initialize_instructions() {
-		return 'This server manages the Library. Begin with library_get, library_list, or library_search. Before organizing books issued in parts, read free-library://catalogue/structure-guidance; published parts, editions, TOC occurrences, and scans are distinct. Use read-only library_shortcode resource=collection with a positive id to generate an embed for an existing accessible collection; display, view, width (content or 90vw), and boolean show_header are optional. It never accepts or returns share tokens, changes permissions, or publishes content; visitors still pass normal access checks. Internal library_search resources use params.term (params.query is a compatibility alias); external books/articles use params.query. Internal author matches use positive canonical IDs. For homepage curation, read library_get resource=highlights (management context=edit is the MCP default), then use library_update resource=item_highlight or highlight_settings and read highlights again after each write; this registry is off by default, keeps at most 100 selections newest-first, and changes no item metadata, access, or reader annotations. For item writes, use library_update resource=item_patch for allowed metadata only, item_relations for explicit author/taxonomy/collection sets, bibliography for typed translation-source sections, or item_activity for one explicit activity publication where the host can publish activity; each requires a current positive expected_revision and has no query params. The legacy resource=item remains a complete form-save PUT contract. Use library_update resource=collection_membership with collection id and explicit add_item_ids/remove_item_ids to change direct members; metadata resource=collection rejects item_ids. A filtered collection read is never a replacement set. For version navigation use library_toc: read first, replace_draft, then publish with the exact revision; PDF targets use pdf_agent and 1-based pages, and dry_run previews writes. Use library_translation_runs for passive metadata batches: start, translate the returned packet, submit; each start and submit hands out the next packet under `next`; a run ends as drafts, a hand-in or (for editors) a publication, and a check pass has a second model read what a model wrote. Resolve a WordPress user to a canonical public-attribution author with library_ensure resource=network_author; this does not grant LMS access. Translation work must follow free-library://translation/guidance: explicit BCP 47 source/target, source_hash and expected_revision, draft by default, review before publish, and no LMS course cloning. Compare free-library/contract contract_version and tool_schema_hash after deployment; refresh tools/list or reconnect long-lived clients when they change. Preview writes with library_preview or dry_run=true. Detailed operational guidance is at free-library://mcp/help.';
+		return 'This server manages the Library. Begin with library_get, library_list, or library_search. Before organizing books issued in parts, read free-library://catalogue/structure-guidance; published parts, editions, TOC occurrences, and scans are distinct. Use read-only library_shortcode resource=collection with a positive id to generate an embed for an existing accessible collection; display, view, width (content or 90vw), and boolean show_header are optional. It never accepts or returns share tokens, changes permissions, or publishes content; visitors still pass normal access checks. Internal library_search resources use params.term (params.query is a compatibility alias); external books/articles use params.query. Internal author matches use positive canonical IDs. To find what is missing or wrong, read library_get resource=doctor: it changes nothing; look at the item of a finding, correct it with the usual tools only if the source says so, and never merge people or invent data. For homepage curation, read library_get resource=highlights (management context=edit is the MCP default), then use library_update resource=item_highlight or highlight_settings and read highlights again after each write; this registry is off by default, keeps at most 100 selections newest-first, and changes no item metadata, access, or reader annotations. For item writes, use library_update resource=item_patch for allowed metadata only, item_relations for explicit author/taxonomy/collection sets, bibliography for typed translation-source sections, or item_activity for one explicit activity publication where the host can publish activity; each requires a current positive expected_revision and has no query params. The legacy resource=item remains a complete form-save PUT contract. Use library_update resource=collection_membership with collection id and explicit add_item_ids/remove_item_ids to change direct members; metadata resource=collection rejects item_ids. A filtered collection read is never a replacement set. For version navigation use library_toc: read first, replace_draft, then publish with the exact revision; PDF targets use pdf_agent and 1-based pages, and dry_run previews writes. Use library_translation_runs for passive metadata batches: start, translate the returned packet, submit; each start and submit hands out the next packet under `next`; a run ends as drafts, a hand-in or (for editors) a publication, and a check pass has a second model read what a model wrote. Resolve a WordPress user to a canonical public-attribution author with library_ensure resource=network_author; this does not grant LMS access. Translation work must follow free-library://translation/guidance: explicit BCP 47 source/target, source_hash and expected_revision, draft by default, review before publish, and no LMS course cloning. Compare free-library/contract contract_version and tool_schema_hash after deployment; refresh tools/list or reconnect long-lived clients when they change. Preview writes with library_preview or dry_run=true. Detailed operational guidance is at free-library://mcp/help.';
 	}
 
 	/**

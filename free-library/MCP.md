@@ -33,7 +33,7 @@ steps and client configuration examples are in `free-library://mcp/setup`.
 
 - `free-library://mcp/setup`: protocol negotiation, OAuth and Application Password authentication, and client configuration examples.
 - `free-library://mcp/files`: bounded item file commands, EPUB upload over MCP, durable private PDF import, and edition/file attachment workflow.
-- `free-library://mcp/catalogue`: homepage highlights, collection membership/sharing/deletion, bibliography and document selection, version tables of contents, patch/replacement semantics, editorial recommendation metadata, and exact command fields.
+- `free-library://mcp/catalogue`: Library Doctor, homepage highlights, collection membership/sharing/deletion, bibliography and document selection, version tables of contents, patch/replacement semantics, editorial recommendation metadata, and exact command fields.
 - `free-library://mcp/translations`: MCP-specific translation-run and review notes, localization writes, and check-run summaries; the shared protocol remains `free-library://translation/guidance`.
 
 ## Tools
@@ -45,7 +45,7 @@ Derived results such as collection shortcodes retain the same REST read authorit
 
 | Tool                         | Purpose                                           | Key variants                                                                                                                                                                 |
 | ---------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `library_get`                | Fetch one record or configuration                 | item, editable item, slug lookup, bibliography, document-resource descriptor, homepage highlights, author, collection, sharing, reader version, user settings, quick filters |
+| `library_get`                | Fetch one record or configuration                 | item, editable item, slug lookup, bibliography, document-resource descriptor, homepage highlights, author, collection, sharing, reader version, user settings, quick filters, Library Doctor findings |
 | `library_shortcode`          | Generate embed source without writing             | accessible collection, layout, card style, viewport width, heading                                                                                                           |
 | `library_toc`                | Read, replace, and publish a version TOC          | editable state, complete draft replacement, reviewed publication                                                                                                             |
 | `library_translation_runs`   | Run passive metadata translation                  | start, overview, list, status, claim, get_batch, renew, release, submit, cancel, delete                                                                                      |
@@ -383,7 +383,7 @@ MCP-specific differences:
 - `free-library://mcp/help`: this short agent guide.
 - `free-library://mcp/setup`: protocol negotiation, authentication, and client configuration examples.
 - `free-library://mcp/files`: bounded item file commands, EPUB upload, private PDF import, and edition/file workflow.
-- `free-library://mcp/catalogue`: highlights, collection sharing and membership, bibliography/document selection, TOC, patch/replacement semantics, editorial metadata, and exact command fields.
+- `free-library://mcp/catalogue`: Library Doctor, highlights, collection sharing and membership, bibliography/document selection, TOC, patch/replacement semantics, editorial metadata, and exact command fields.
 - `free-library://mcp/translations`: MCP-specific translation-run, review, localization-write and check-run notes.
 - `free-library://translation/guidance`: shared translation, revision, media, and review rules.
 - `free-library://catalogue/structure-guidance`: multipart books, published parts, and combined PDF/EPUB copies.

@@ -75,6 +75,7 @@ $full_list = $compact_call( 'library_list', array( 'resource' => 'items', 'respo
 mcp_assert( false === $full_list['isError'] && ! isset( $full_list['structuredContent']['meta']->projection ), 'Explicit response.mode=full should retain the complete list response.' );
 
 $get_cases = array(
+	'doctor'              => array( array( 'check' => 'no_cover', 'group' => 'missing', 'total' => 1, 'page' => 1, 'pages' => 1, 'complete' => true, 'files_as_of' => null, 'rows' => array( array( 'item' => array( 'id' => 1 ), 'detail' => array() ) ), 'secret' => 'x' ), array( 'check', 'group', 'total', 'page', 'pages', 'complete', 'files_as_of', 'rows' ) ),
 	'highlights'          => array(
 		array( 'settings' => array( 'enabled' => false, 'mode' => 'carousel', 'limit' => 8 ), 'items' => array( array( 'id' => 42, 'title' => 'Highlight' ) ), 'secret' => 'x' ),
 		array( 'settings', 'items' ),
@@ -102,7 +103,7 @@ foreach ( $get_cases as $resource => $case ) {
 	if ( in_array( $resource, array( 'item_by_slug', 'author', 'collection_by_slug' ), true ) ) {
 		$arguments = isset( $case[2] ) ? array_merge( array( 'resource' => $resource, 'slug' => 'item' ), $case[2] ) : array( 'resource' => $resource, 'slug' => 'item' );
 	}
-	if ( 'highlights' === $resource || 'user_settings' === $resource || 'quick_filters' === $resource ) {
+	if ( 'doctor' === $resource || 'highlights' === $resource || 'user_settings' === $resource || 'quick_filters' === $resource ) {
 		$arguments = array( 'resource' => $resource );
 	}
 	$result = $compact_call( 'library_get', $arguments );

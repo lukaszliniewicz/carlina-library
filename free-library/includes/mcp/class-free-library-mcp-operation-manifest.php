@@ -355,7 +355,7 @@ final class Free_Library_MCP_Operation_Manifest {
 	 */
 	private static function selector_census(): array {
 		return array(
-			'library_get'                => array( 'highlights', 'item', 'item_edit', 'item_by_slug', 'item_sharing', 'item_localizations', 'media_variants', 'bibliography', 'document_resource', 'author', 'collection', 'collection_by_slug', 'collection_sharing', 'reader_version', 'reader_link', 'user_settings', 'quick_filters', 'item_file_trash', 'capabilities' ),
+			'library_get'                => array( 'doctor', 'highlights', 'item', 'item_edit', 'item_by_slug', 'item_sharing', 'item_localizations', 'media_variants', 'bibliography', 'document_resource', 'author', 'collection', 'collection_by_slug', 'collection_sharing', 'reader_version', 'reader_link', 'user_settings', 'quick_filters', 'item_file_trash', 'capabilities' ),
 			'library_list'               => array( 'items', 'shared_items', 'content_languages', 'authors', 'collections', 'shared_collections', 'taxonomies', 'terms', 'comments', 'reading_progress', 'annotations', 'digest', 'user_bookmarks' ),
 			'library_search'             => array( 'items', 'authors', 'users', 'books', 'articles' ),
 			'library_create'             => array( 'item', 'localization', 'author', 'collection', 'term', 'comment', 'annotation', 'book_import', 'item_share', 'collection_share' ),

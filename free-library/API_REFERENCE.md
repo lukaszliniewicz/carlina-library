@@ -1036,7 +1036,9 @@ Where new uploads go, and the bucket that is one of the places (ADR-0200). All r
 | --- | --- | --- |
 | `GET, POST, DELETE` | `/mcp` | Approved editors or administrators with an Application Password or OAuth |
 
-The MCP endpoint is documented in [MCP.md](MCP.md). The translation review
+The MCP endpoint is documented in [MCP.md](MCP.md). Agents read the findings of
+the Library Doctor with `library_get resource=doctor`, which changes nothing.
+The translation review
 routes are registered from the review provider's route table; their contract is
 the vendored review-v1 document.
 
