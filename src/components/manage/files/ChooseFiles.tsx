@@ -1,4 +1,5 @@
 /** Choosing files to delete or to move: all of a page at once, and what has been chosen so far. */
+import type { Ref } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { dangerButtonClass, quietButtonClass, secondaryButtonClass } from '../../ui/buttonStyles';
 import { count, size } from '../sources/sourceWords';
@@ -72,11 +73,13 @@ export function ChoosePage({
 }
 
 export function ChosenBar({
+    button,
     purpose,
     chosen,
     onGo,
     onClear,
 }: {
+    button: Ref<HTMLButtonElement>;
     purpose: Purpose;
     chosen: Chosen;
     /** Ask before anything happens. */
@@ -100,6 +103,7 @@ export function ChosenBar({
                 )}
             </p>
             <button
+                ref={button}
                 type="button"
                 className={purpose === 'move' ? secondaryButtonClass : dangerButtonClass}
                 onClick={onGo}

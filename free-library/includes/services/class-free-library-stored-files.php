@@ -366,10 +366,10 @@ final class Free_Library_Stored_Files {
 		if ( $eligible ) {
 			$marks = implode( ',', array_fill( 0, count( $eligible ), '%d' ) );
 			$dead  = implode( ',', array_fill( 0, count( Free_Library_Stored_File_Eligibility::DEAD ), '%s' ) );
-			// The conditions again, so that nothing that changed meanwhile is taken along.
+			// The conditions again, so that nothing that changed meanwhile is taken along. Setting aside changes the standing.
 			$accepted = Free_Library_Stored_Files_Table::write(
 				"UPDATE %i SET state = 'going', standing = 'unused', frozen = 0, going_by = %d, going_at = %s, reason = '', reason_table = ''"
-				. " WHERE id IN ({$marks}) AND is_folder = 0 AND state = 'present' AND standing IN ('unused', 'trash') AND is_aside = 0 AND moving_to = ''"
+				. " WHERE id IN ({$marks}) AND is_folder = 0 AND state = 'present' AND standing IN ('unused', 'trash') AND moving_to = ''"
 				. " AND ((storage = 'server' AND (%d = 0 OR visibility <> 'private')) OR (storage = 'bucket' AND %d = 0) OR (storage = 'google_drive' AND origin = 'library'))"
 				// A version still in the file trash is met again under the lock, before the file goes.
 				. " AND id NOT IN (SELECT file_id FROM %i WHERE role NOT IN ({$dead}, 'trash'))",

@@ -199,6 +199,7 @@ test('the question offers the places that files are not in, and says why one is 
     expect(said()).toContain('3 MB');
     expect(said()).toContain('file-2.pdf');
     await press('Cancel');
+    expect(host.ownerDocument.activeElement).toBe(button('Move…'));
     expect(said()).toContain('2 selected');
     expect(mockCalls.some(({ method }) => method !== 'GET')).toBe(false);
 });
@@ -251,6 +252,7 @@ test('moving is followed to its end, says what stayed, and can be stopped', asyn
     await press('Move…');
     await press('Move 3 files');
     expect(said()).toContain('Moving files to the S3 bucket, 2 to go.');
+    expect(host.ownerDocument.activeElement?.textContent).toContain('2 to go.');
     expect(said()).toContain('1 file stayed. It is being deleted.');
     moving = { ...moving, files: 1, moved: 1 };
     await act(async () => jest.advanceTimersByTime(4000));
@@ -301,11 +303,13 @@ test('a whole place is moved from the page on where files go', async () => {
     expect(host.ownerDocument.activeElement?.textContent).toBe('Move 3 files');
     expect(said()).toContain('On the server, private folder, 3 MB');
     await press('Cancel');
-    expect(said()).toContain('Where new files are stored');
+    expect(host.ownerDocument.activeElement?.textContent).toBe('Where new files are stored');
     await press('Move… On the server, private folder');
     await press('Move 3 files');
     expect(sent).toEqual({ place: 'server_private', to: 'bucket' });
-    expect(said()).toContain('Moving files to the S3 bucket, 3 to go.');
+    expect(host.ownerDocument.activeElement?.textContent).toContain(
+        'Moving files to the S3 bucket, 3 to go.',
+    );
 });
 
 test('a refusal leaves the question open', async () => {

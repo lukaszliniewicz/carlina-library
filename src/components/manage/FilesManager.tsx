@@ -117,6 +117,18 @@ export default function FilesManager() {
     const holder = useRef<HTMLUListElement>(null);
     /** The page that was shown before this one, to know a page that was turned. */
     const turned = useRef(page);
+    /** How many answers were shown, to know one that was overtaken on its way. */
+    const answers = useRef(0);
+    const deleted = useRef<HTMLDivElement>(null);
+    const moved = useRef<HTMLDivElement>(null);
+    const bar = useRef<HTMLButtonElement>(null);
+    /** Where the keyboard goes on once a question is answered. */
+    const onward = useRef<typeof moved | typeof bar | null>(null);
+
+    const tell = useCallback((answer: FilesSummary) => {
+        answers.current += 1;
+        setSummary(answer);
+    }, []);
 
     useEffect(() => setSearch(q), [q]);
     useEffect(() => setChosen(NONE), [list]);
@@ -131,14 +143,15 @@ export default function FilesManager() {
     }, [deleting, moving]);
     useEffect(() => {
         let live = true;
+        const before = answers.current;
         client.summary().then(
-            (answer) => live && setSummary(answer),
+            (answer) => live && before === answers.current && tell(answer),
             (reason: unknown) => live && setError(errorSentence(reason)),
         );
         return () => {
             live = false;
         };
-    }, [client, attempt]);
+    }, [client, attempt, tell]);
     // Files can be chosen for moving when there is another place that takes them.
     useEffect(() => {
         if (list !== 'used') return undefined;
@@ -164,6 +177,27 @@ export default function FilesManager() {
             live = false;
         };
     }, [client, looked, deleting, moving, list, place, q, sort, page, at, attempt]);
+    // What was chosen is as the list shows it now, and a file that may not go any more is not chosen.
+    useEffect(() => {
+        const again = files?.rows ?? [];
+        const may = PURPOSES[list] === 'move' ? 'can_move' : 'can_delete';
+        setChosen((before) => {
+            if (!again.some(({ id }) => before.has(id))) return before;
+            const after = new Map(before);
+            for (const file of again) {
+                if (!after.has(file.id)) continue;
+                if (file[may]) after.set(file.id, file);
+                else after.delete(file.id);
+            }
+            return after;
+        });
+    }, [files, list]);
+    useEffect(() => {
+        const target = question ? null : onward.current?.current;
+        if (!target) return;
+        onward.current = null;
+        target.focus();
+    }, [question, params]);
     useEffect(() => {
         if (turned.current !== page && files?.at === at) {
             turned.current = page;
@@ -184,7 +218,7 @@ export default function FilesManager() {
             client
                 .summary()
                 .then(
-                    (answer) => live && setSummary(answer),
+                    (answer) => live && tell(answer),
                     () => undefined,
                 )
                 .finally(() => {
@@ -196,7 +230,7 @@ export default function FilesManager() {
             window.clearInterval(timer);
         };
         // An answer on its way is older than the one an action has given meanwhile, and is dropped.
-    }, [client, running, summary]);
+    }, [client, running, summary, tell]);
 
     const go = useCallback(
         (next: FilesQuery) => setParams((before) => filesParams(before, next)),
@@ -208,8 +242,12 @@ export default function FilesManager() {
 
     const look = async () => {
         setAsking(true);
+        const before = answers.current;
         try {
-            setSummary(await client.look());
+            const answer = await client.look();
+            if (before === answers.current) tell(answer);
+            // Something newer is shown, and neither says all of it.
+            else setAttempt((value) => value + 1);
         } catch (reason) {
             notify(errorSentence(reason), 'error');
         } finally {
@@ -220,14 +258,17 @@ export default function FilesManager() {
     const setAside = async (file: StoredFile, aside: boolean) => {
         setWorking(true);
         try {
-            setSummary((await client.setAside(file.id, aside)).summary);
+            const { changed, summary: answer } = await client.setAside(file.id, aside);
+            tell(answer);
             setAttempt((value) => value + 1);
-            notify(
-                aside
-                    ? __('The file is off the list. It stays in Google Drive.', 'free-library')
-                    : __('The file is on the list again.', 'free-library'),
-                'success',
-            );
+            // Otherwise something uses it by now, as the list will show.
+            if (changed > 0)
+                notify(
+                    aside
+                        ? __('The file is off the list. It stays in Google Drive.', 'free-library')
+                        : __('The file is on the list again.', 'free-library'),
+                    'success',
+                );
         } catch (reason) {
             notify(errorSentence(reason), 'error');
         } finally {
@@ -238,7 +279,7 @@ export default function FilesManager() {
     const stopMoving = async () => {
         setWorking(true);
         try {
-            setSummary(await client.stopMoving());
+            tell(await client.stopMoving());
         } catch (reason) {
             notify(errorSentence(reason), 'error');
         } finally {
@@ -270,11 +311,17 @@ export default function FilesManager() {
     );
     /** Show what a request has started, on the list. */
     const started = ({ summary: now, accepted, refused }: FilesAnswer, keep: typeof setMove) => {
-        setSummary(now);
+        onward.current = keep === setMove ? moved : deleted;
+        tell(now);
         keep({ accepted, refused });
         setChosen(NONE);
         setQuestion(null);
         setAttempt((value) => value + 1);
+    };
+    const cancel = () => {
+        // The page about places looks after itself.
+        if (!params.has('storage')) onward.current = bar;
+        setQuestion(null);
     };
     if (question && question !== 'delete')
         return (
@@ -282,7 +329,7 @@ export default function FilesManager() {
                 client={client}
                 what={question}
                 choices={choices}
-                onCancel={() => setQuestion(null)}
+                onCancel={cancel}
                 onAsked={(answer) => {
                     setParams((before) => storageParams(before, false));
                     started(answer, setMove);
@@ -313,7 +360,7 @@ export default function FilesManager() {
             <DeleteFiles
                 client={client}
                 files={[...chosen.values()]}
-                onCancel={() => setQuestion(null)}
+                onCancel={cancel}
                 onAsked={(answer) => started(answer, setDeletion)}
             />
         );
@@ -383,6 +430,7 @@ export default function FilesManager() {
 
             {deletion && (
                 <RunProgress
+                    holder={deleted}
                     sentence={
                         deletion.accepted || deleting ? deletionSentence(summary.deletion) : ''
                     }
@@ -391,6 +439,7 @@ export default function FilesManager() {
             )}
             {move && (
                 <RunProgress
+                    holder={moved}
                     sentence={move.accepted || moving ? movingSentence(summary.moving) : ''}
                     kept={keptOf(move, summary.moving)}
                     onStop={moving && !working ? () => void stopMoving() : undefined}
@@ -523,9 +572,9 @@ export default function FilesManager() {
                                         chosen={chosen.has(file.id)}
                                         busy={waiting || working}
                                         onChoose={(row) => {
-                                            const next = new Map(chosen);
-                                            if (!next.delete(row.id)) next.set(row.id, row);
-                                            setChosen(next);
+                                            const after = new Map(chosen);
+                                            if (!after.delete(row.id)) after.set(row.id, row);
+                                            setChosen(after);
                                         }}
                                         onAside={(row, aside) => void setAside(row, aside)}
                                     />
@@ -535,6 +584,7 @@ export default function FilesManager() {
                         </div>
                     )}
                     <ChosenBar
+                        button={bar}
                         purpose={purpose ?? 'delete'}
                         chosen={chosen}
                         onGo={() =>

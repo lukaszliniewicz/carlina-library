@@ -39,6 +39,8 @@ final class Killed extends Error {}
 final class Bin_Drive extends Test_Drive {
 	public $binned     = array();
 	public $bin_fails  = false;
+	/** Whether Drive does as it is asked, and only its answer is lost. */
+	public $bin_silent = false;
 	public $after_bin  = null;
 	public function bin_file( string $id ) {
 		if ( $this->bin_fails ) {
@@ -47,6 +49,9 @@ final class Bin_Drive extends Test_Drive {
 		$this->binned[] = $id;
 		if ( isset( $this->files[ $id ] ) ) {
 			$this->files[ $id ]['trashed'] = true;
+		}
+		if ( $this->bin_silent ) {
+			return new WP_Error( 'bin_failed' );
 		}
 		if ( $this->after_bin ) {
 			( $this->after_bin )();
@@ -455,6 +460,7 @@ same( 'gone', after( 'orphan.pdf' ), 'The next run searches for it from the star
 foreach ( array(
 	'a version'                => static fn() => version( 40, 1, 'local_file', 'free-library/items/2_x/orphan.pdf' ),
 	'an address in a text'     => static fn() => $GLOBALS['wpdb']->pdo->exec( "UPDATE wp_free_library_items SET description = '<img src=\"/wp-content/uploads/free-library/items/2_x/orphan%2Epdf\">' WHERE id = 1" ),
+	'an address all in escapes' => static fn() => $GLOBALS['wpdb']->pdo->exec( "UPDATE wp_free_library_items SET description = '<img src=\"/wp-content/uploads/free-library/items/2_x/%6Frph%61n.pd&#102;\">' WHERE id = 1" ),
 	'escaped JSON'             => static fn() => version( 40, 1, 'url', 'https://x.example', 'ready', array( 'kept' => 'free-library/items/2_x/orphan.pdf' ) ),
 	'a column without root'    => static fn() => $GLOBALS['wpdb']->pdo->exec( "UPDATE wp_free_library_items SET thumbnail_path = 'items/2_x/orphan.pdf' WHERE id = 1" ),
 	'a version in the trash'   => static fn() => version( 40, 1, 'local_file', 'free-library/items/2_x/orphan.pdf', 'trashed' ),
@@ -475,6 +481,12 @@ version( 40, 0, 'local_file', 'free-library/items/2_x/orphan.pdf', 'pending_dele
 version( 41, 2, 'url', 'https://x.example', 'ready', array( 'original_source_value' => 'free-library/items/2_x/orphan.pdf' ) );
 delete_and_run( $drive, 'orphan.pdf' );
 same( 'gone', after( 'orphan.pdf' ), 'A version being removed and a replaced original are no use.' );
+check( isset( $GLOBALS['cron']['free_library_finalize_media_deletions'] ), 'The version that waited for the file is looked at again.' );
+unset( $GLOBALS['cron']['free_library_finalize_media_deletions'] );
+$drive = site();
+$GLOBALS['wpdb']->pdo->exec( "DELETE FROM wp_free_library_item_versions WHERE readiness_status = 'pending_delete'" );
+delete_and_run( $drive, 'orphan.pdf' );
+check( ! isset( $GLOBALS['cron']['free_library_finalize_media_deletions'] ), 'Not when none waits.' );
 
 $drive = site();
 ask( 'forgotten' );
@@ -503,6 +515,14 @@ $GLOBALS['wpdb']->held = array();
 run( $drive );
 same( 'gone', after( 'forgotten' ), 'Then it goes.' );
 $adoption = file_get_contents( $root . 'services/class-free-library-gdrive-adoption-service.php' );
+$drive                 = site();
+$GLOBALS['wpdb']->held = array( $name );
+ask( 'forgotten' );
+$GLOBALS['wpdb']->pdo->exec( "UPDATE wp_free_library_stored_files SET state = 'leaving' WHERE name = 'forgotten'" );
+same( 'busy', ( new Free_Library_Stored_Files_Deletion( $drive ) )->pass(), 'One that was being removed waits for the lock as well.' );
+$GLOBALS['wpdb']->held = array();
+run( $drive );
+same( 'gone', after( 'forgotten' ), 'And goes then.' );
 same( 2, substr_count( $adoption, 'self::lock_name( (string) $gdrive_id )' ), 'Adoption takes and gives the same lock.' );
 
 // ------------------------------------------------------------ Storages that say no.
@@ -552,6 +572,11 @@ same( array( 'present drive_failed', 'present drive_failed', 'going' ), array( a
 $drive->bin_fails = false;
 run( $drive );
 same( 'gone', after( 'native' ), 'Which deletes it.' );
+
+$drive             = site();
+$drive->bin_silent = true;
+delete_and_run( $drive, 'forgotten' );
+same( 'gone', after( 'forgotten' ), 'Only the answer was lost: Drive is asked once more, and the file is in its bin.' );
 
 // ------------------------------------------------------------ A look and a deletion never run together.
 
@@ -752,6 +777,19 @@ look( $drive );
 same( 'aside', record( 'document' )['standing'], 'And aside again when not.' );
 same( 1, $service->set_aside( ids_of( 'document' ), false ), 'Brought back.' );
 same( 'unused', record( 'document' )['standing'], 'Unused again.' );
+
+// Set aside once, then used, and now in the file trash with its time over: it goes with its version.
+$drive   = site();
+$files   = new Test_Item_Files();
+$service = new Free_Library_Stored_Files( $files );
+same( 1, $service->set_aside( ids_of( 'document' ), true ), 'Set aside.' );
+version( 40, 1, 'google_drive', drive_id( 'document' ), 'trashed', $marker( 30, 31 ) );
+look( $drive );
+same( array( 'trash', '1' ), array( record( 'document' )['standing'], record( 'document' )['is_aside'] ), 'In the trash, and still marked.' );
+same( array( 1, array() ), array_values( $service->delete( ids_of( 'document' ), 1 ) ), 'It is accepted.' );
+same( 1, count( $files->calls ), 'Its version is removed.' );
+run( $drive );
+same( 'gone', after( 'document' ), 'And it goes.' );
 
 // ------------------------------------------------------------ Removed versions and the clean-up queue.
 

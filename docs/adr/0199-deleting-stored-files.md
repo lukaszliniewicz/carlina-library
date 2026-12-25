@@ -42,6 +42,8 @@ files in Google Drive it made and which somebody put there.
 - A link typed or pasted once its table has been read, or a name that a plugin stores compressed or encoded, is not seen. A Drive file can
   be taken back out of the bin; a server file can only be restored from a backup.
 - On a multisite installation private server files are not deleted, and only the site's own tables are searched.
+- Only tables with the site's prefix are searched. A plugin that keeps its tables under another name is not seen.
+- When one of several expired versions of a file cannot be purged, the file stays, and those purged before it stay purged.
 - While Google Drive cannot say whether an interrupted file is still there, the run waits, for a day at most. After that the file
   counts as not deleted, and the next look that can read Drive says what is true.
 - A deleted file stays in the list for ninety days, with who deleted it.
