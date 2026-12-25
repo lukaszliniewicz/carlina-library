@@ -3681,6 +3681,11 @@ $expected_authorization_route_controllers = array(
 		'anchor' => 'Free_Library_REST_Source_Links_Controller::register_routes',
 	),
 	array(
+		'class'  => 'Free_Library_REST_Doctor_Controller',
+		'path'   => 'free-library/includes/rest-api/class-free-library-rest-doctor-controller.php',
+		'anchor' => 'Free_Library_REST_Doctor_Controller::register_routes',
+	),
+	array(
 		'class'  => 'Free_Library_REST_Stored_Files_Controller',
 		'path'   => 'free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php',
 		'anchor' => 'Free_Library_REST_Stored_Files_Controller::register_routes',
@@ -3898,7 +3903,7 @@ $source_runtime_hook_dynamic_expressions = array();
 $source_runtime_hook_records             = phase0_contract_inventory_runtime_hook_records_from_source( $source_runtime_hook_dynamic_expressions );
 $source_runtime_hook_descriptors         = phase0_contract_inventory_runtime_hook_descriptors( $source_runtime_hook_records, 'Source runtime-hook ownership' );
 phase0_contract_inventory_assert( $source_runtime_hook_descriptors === $inventory_runtime_hook_descriptors, 'Exact runtime-hook inventory records must match every scoped source registration.' );
-phase0_contract_inventory_assert( 147 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 147.' );
+phase0_contract_inventory_assert( 148 === count( $source_runtime_hook_records ), 'The first-party runtime-hook registration count must remain exactly 148.' );
 $runtime_hook_counts = array_count_values(
 	array_map(
 		static function ( $record ) {
@@ -3913,9 +3918,9 @@ phase0_contract_inventory_assert(
 		'action'       => 88,
 		'activation'   => 1,
 		'deactivation' => 1,
-		'filter'       => 57,
+		'filter'       => 58,
 	) === $runtime_hook_counts,
-	'First-party runtime-hook registrations must retain exactly 88 actions, 57 filters, one activation hook, and one deactivation hook.'
+	'First-party runtime-hook registrations must retain exactly 88 actions, 58 filters, one activation hook, and one deactivation hook.'
 );
 $processing_memory_hooks = array_values(
 	array_filter(

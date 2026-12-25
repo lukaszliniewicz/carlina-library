@@ -388,7 +388,9 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-stored-files-deletion.php
 		- ../../free-library/includes/core/class-free-library-stored-files-moving.php
 		- ../../free-library/includes/services/class-free-library-stored-files.php
+		- ../../free-library/includes/services/class-free-library-doctor.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php
+		- ../../free-library/includes/rest-api/class-free-library-rest-doctor-controller.php
 		- ../../free-library/includes/class-free-library-stored-files-cli.php
 		- ../../free-library/includes/core/class-free-library-app-positions.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php

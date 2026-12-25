@@ -231,6 +231,7 @@ php_tests=(
   tests/stored-files.test.php
   tests/stored-files-deletion.test.php
   tests/stored-files-move.test.php
+  tests/doctor.test.php
   tests/item-read-editable-canonical-media-regression.php
   tests/item-read-content-policy-boundary-regression.php
   tests/item-cover-policy-boundary-regression.php

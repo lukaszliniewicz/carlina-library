@@ -1675,6 +1675,19 @@
         "type": "filter",
         "hook": "rest_post_dispatch",
         "target": null,
+        "callback": "Free_Library_REST_Doctor_Controller::keep_private",
+        "priority": 10,
+        "accepted_args": 3,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/rest-api/class-free-library-rest-doctor-controller.php",
+          "anchor": "Free_Library_REST_Doctor_Controller::register_routes"
+        }
+      },
+      {
+        "type": "filter",
+        "hook": "rest_post_dispatch",
+        "target": null,
         "callback": "Free_Library_REST_Stored_Files_Controller::keep_private",
         "priority": 10,
         "accepted_args": 3,
@@ -5026,6 +5039,11 @@
             "anchor": "Free_Library_REST_Source_Links_Controller::register_routes"
           },
           {
+            "class": "Free_Library_REST_Doctor_Controller",
+            "path": "free-library/includes/rest-api/class-free-library-rest-doctor-controller.php",
+            "anchor": "Free_Library_REST_Doctor_Controller::register_routes"
+          },
+          {
             "class": "Free_Library_REST_Stored_Files_Controller",
             "path": "free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php",
             "anchor": "Free_Library_REST_Stored_Files_Controller::register_routes"
@@ -7255,6 +7273,17 @@
           }
         },
         {
+          "route_template": "/doctor",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "get_findings",
+          "permission_callback": "editor_permissions_check",
+          "controller": "Free_Library_REST_Doctor_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-doctor-controller.php",
+            "anchor": "Free_Library_REST_Doctor_Controller::register_routes"
+          }
+        },
+        {
           "route_template": "/stored-files",
           "method": "WP_REST_Server::READABLE",
           "callback": "get_files",
@@ -7540,6 +7569,10 @@
       {
         "class": "Free_Library_REST_Source_Links_Controller",
         "path": "free-library/includes/rest-api/class-free-library-rest-source-links-controller.php"
+      },
+      {
+        "class": "Free_Library_REST_Doctor_Controller",
+        "path": "free-library/includes/rest-api/class-free-library-rest-doctor-controller.php"
       },
       {
         "class": "Free_Library_REST_Stored_Files_Controller",
