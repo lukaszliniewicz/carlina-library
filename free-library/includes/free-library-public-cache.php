@@ -288,7 +288,7 @@ if ( ! function_exists( 'free_library_public_content_table_names' ) ) {
 			return array();
 		}
 		$names = array();
-		foreach ( array( 'free_library_items', 'free_library_item_author_relationships', 'free_library_authors', 'free_library_author_aliases', 'free_library_terms', 'free_library_term_relationships', 'free_library_collections', 'free_library_collection_relationships', 'free_library_item_versions', 'free_library_version_tocs', 'free_library_version_toc_authors', 'free_library_item_localizations', 'free_library_item_relations', 'free_library_lms_projection_revisions' ) as $suffix ) {
+		foreach ( array( 'free_library_items', 'free_library_item_author_relationships', 'free_library_authors', 'free_library_author_aliases', 'free_library_terms', 'free_library_term_relationships', 'free_library_collections', 'free_library_collection_relationships', 'free_library_item_versions', 'free_library_version_tocs', 'free_library_version_toc_authors', 'free_library_version_toc_entries', 'free_library_item_localizations', 'free_library_item_relations', 'free_library_lms_projection_revisions' ) as $suffix ) {
 			$names[] = $wpdb->prefix . $suffix;
 		}
 		// The shared language registry keeps its compatibility name; read it

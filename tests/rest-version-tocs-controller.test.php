@@ -719,11 +719,12 @@ if ( 'content-policy-absent' === $toc_fixture_policy_mode ) {
 // Routes retain the existing callback, HTTP method, and authority boundaries.
 $controller->register_routes();
 $route_cases = array(
+	'free-library/v1/tocs/entries'                        => array( WP_REST_Server::READABLE, 'find_entries', '__return_true' ),
 	'free-library/v1/tocs/versions/(?P<id>[\d]+)'         => array( WP_REST_Server::READABLE, 'get_toc', '__return_true' ),
 	'free-library/v1/tocs/versions/(?P<id>[\d]+)/draft'   => array( WP_REST_Server::EDITABLE, 'replace_draft', array( $controller, 'mutation_permissions_check' ) ),
 	'free-library/v1/tocs/versions/(?P<id>[\d]+)/publish' => array( WP_REST_Server::CREATABLE, 'publish', array( $controller, 'mutation_permissions_check' ) ),
 );
-toc_fixture_assert( 3 === count( $GLOBALS['toc_fixture_state']['routes'] ), 'The controller registers exactly three TOC routes.' );
+toc_fixture_assert( 4 === count( $GLOBALS['toc_fixture_state']['routes'] ), 'The controller registers exactly four TOC routes.' );
 foreach ( $route_cases as $route => $expected ) {
 	$handlers = $GLOBALS['toc_fixture_state']['routes'][ $route ] ?? array();
 	toc_fixture_assert( 1 === count( $handlers ), $route . ' has one registered endpoint.' );

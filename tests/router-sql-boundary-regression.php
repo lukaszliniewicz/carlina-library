@@ -115,7 +115,16 @@ final class Router_Boundary_WPDB {
             }
             return $this->taxonomy_count;
         }
+        // The one query asking whether a person's page is worth indexing.
+        if ( false !== strpos( $query, 'GROUP BY a.id' ) ) {
+            return $GLOBALS['router_boundary_indexable_author'] ?? null;
+        }
         return null;
+    }
+
+    public function get_results( $query ) {
+        $this->queries[] = (string) $query;
+        return array();
     }
 }
 
@@ -152,6 +161,8 @@ function status_header( $status ) { $GLOBALS['router_boundary_statuses'][] = (in
 function nocache_headers() { $GLOBALS['router_boundary_nocache'] = ( $GLOBALS['router_boundary_nocache'] ?? 0 ) + 1; }
 function sanitize_title( $value ) { return strtolower( preg_replace( '/[^a-z0-9]+/i', '-', trim( (string) $value ) ) ); }
 function sanitize_text_field( $value ) { return trim( (string) $value ); }
+function absint( $value ) { return abs( (int) $value ); }
+function esc_sql( $value ) { return addslashes( (string) $value ); }
 function wp_unslash( $value ) { return $value; }
 function free_library_current_user_has_member_access() {
     $GLOBALS['router_boundary_access_checks']++;
@@ -159,7 +170,7 @@ function free_library_current_user_has_member_access() {
     $GLOBALS['router_boundary_expect_policy_principal'] = true;
     return (bool) $GLOBALS['router_boundary_access_allowed'];
 }
-function free_library_is_editor_or_admin() { return false; }
+function free_library_is_editor_or_admin() { return ! empty( $GLOBALS['router_boundary_editor'] ); }
 function get_option( $name, $default = false ) {
     if ( 'free_library_catalogue_visibility' === $name || 'free_library_access_visibility' === $name ) {
         return 'members_only';
@@ -238,6 +249,9 @@ function attachment_url_to_postid( $url ) {
 function trailingslashit( $value ) { return rtrim( (string) $value, '/' ) . '/'; }
 function home_url( $path = '' ) { return 'https://example.test/' . ltrim( (string) $path, '/' ); }
 function __( $text, $domain = '' ) { unset( $domain ); return $text; }
+final class WP_Error {}
+function is_wp_error( $value ) { return $value instanceof WP_Error; }
+require_once __DIR__ . '/fixtures/contents-search-stand-in.php';
 
 if ( ! function_exists( 'free_library_product_name' ) ) {
 	/**
@@ -414,6 +428,17 @@ $query = router_boundary_run_route(
     array( 'id' => 10, 'slug' => 'no-public-work', 'name' => 'No public work' )
 );
 router_boundary_assert( $query->is_404 && null === $GLOBALS['router_boundary_current_entity'], 'author-without-public-work-is-a-clean-404-not-a-query-failure' );
+$GLOBALS['contents_search_answer'] = true;
+$query = router_boundary_run_route( array( 'free_library_author_slug' => 'named-in-contents' ), 'author', array( 'id' => 9, 'slug' => 'named-in-contents' ) );
+router_boundary_assert( ! $query->is_404 && 'author' === ( $GLOBALS['router_boundary_current_entity']['type'] ?? '' ), 'author-named-only-in-contents-has-a-page' );
+$GLOBALS['contents_search_answer'] = new WP_Error();
+$query = router_boundary_run_route( array( 'free_library_author_slug' => 'unread' ), 'author', array( 'id' => 9, 'slug' => 'unread' ) );
+router_boundary_assert( $query->is_404 && null === $GLOBALS['router_boundary_current_entity'], 'author-contents-read-failure-is-a-fail-closed-404' );
+$GLOBALS['router_boundary_editor'] = true;
+$query = router_boundary_run_route( array( 'free_library_author_slug' => 'unread' ), 'author', array( 'id' => 9, 'slug' => 'unread' ) );
+router_boundary_assert( ! $query->is_404, 'an-editor-opens-an-author-whatever-the-contents-search-says' );
+$GLOBALS['router_boundary_editor'] = false;
+$GLOBALS['contents_search_answer'] = false;
 $GLOBALS['router_boundary_author_items'] = array( array( 'id' => 9 ) );
 $query = router_boundary_run_route( array( 'free_library_author_slug' => 'missing' ), 'author', null );
 router_boundary_assert( $query->is_404 && null === $GLOBALS['router_boundary_current_entity'], 'missing-author-route-is-a-clean-404' );
@@ -547,6 +572,24 @@ router_boundary_assert( false !== strpos( $configured_metadata, 'og:site_name" c
 $configured_seo_document = Free_Library_Router::instance()->filter_seo_document( array( 'canonical' => 'https://example.test/stale/' ) );
 router_boundary_assert( 'Explore “Safe item” in the Research Shelf.' === $configured_seo_document['description'], 'configured-presentation-reaches-theme-owned-entity-description-fallback' );
 $GLOBALS['router_boundary_presentation'] = null;
+
+// Both metadata paths ask search engines to leave a thin person's page alone.
+$entity_before_authors = $GLOBALS['free_library_current_entity'];
+$items_before_authors  = $GLOBALS['router_boundary_author_items'];
+$GLOBALS['free_library_current_entity'] = array( 'type' => 'author', 'data' => array( 'id' => 9, 'slug' => 'named', 'name' => 'Named', 'bio' => '' ) );
+$GLOBALS['router_boundary_author_items'] = array();
+foreach ( array( 9 => false, 0 => true ) as $found => $thin ) {
+	$GLOBALS['router_boundary_indexable_author'] = $found ? $found : null;
+	ob_start();
+	Free_Library_Router::instance()->add_item_meta_tags();
+	$author_head = ob_get_clean();
+	router_boundary_assert( $thin === ( false !== strpos( $author_head, 'content="noindex' ) ), 'plain-author-metadata-follows-the-thin-page-rule' );
+	$author_document = Free_Library_Router::instance()->filter_seo_document( array() );
+	router_boundary_assert( $thin === (bool) ( $author_document['robots']['noindex'] ?? false ), 'theme-author-metadata-follows-the-thin-page-rule' );
+}
+unset( $GLOBALS['router_boundary_indexable_author'] );
+$GLOBALS['free_library_current_entity']  = $entity_before_authors;
+$GLOBALS['router_boundary_author_items'] = $items_before_authors;
 
 // Retired storage markers cannot override canonical managed image paths.
 $image_preimage_entity = $GLOBALS['free_library_current_entity'];

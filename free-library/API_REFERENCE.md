@@ -489,8 +489,12 @@ versioned LMS author-identity gateway for the current actor and optional
 `course_id` (zero for a new course, positive for an existing managed course).
 Missing or unhealthy LMS authority grants no fallback. Library editors retain
 their normal ensure authority on neutral installations. Public author reads remain limited to profiles attached
-to publicly discoverable standalone/linked Library items and expose only
-presentation fields.
+to publicly discoverable standalone/linked Library items, as a credit on the
+item or as a person named in its published contents list, and expose only
+presentation fields. `public_item_count` counts credited items only. The list's
+`search` looks at names and aliases. A person without a credited item needs a
+biography or two contents entries to be in the sitemap; otherwise their page
+asks not to be indexed.
 
 Use `POST /authors/ensure-network-user/{user_id}` when starting from a
 WordPress/host user. It idempotently resolves or creates that user's
@@ -826,6 +830,7 @@ registration: `EDITABLE` is `POST, PUT, PATCH`.
 
 | Methods | Path | Who may call it |
 | --- | --- | --- |
+| `GET` | `/tocs/entries` | Anyone |
 | `GET` | `/tocs/versions/{id}` | Anyone |
 | `POST, PUT, PATCH` | `/tocs/versions/{id}/draft` | Users who may edit the item version |
 | `POST` | `/tocs/versions/{id}/publish` | Users who may edit the item version |
@@ -1022,7 +1027,7 @@ the vendored review-v1 document.
 Retrieve a paginated list of library items.
 *   **Key Parameters:**
     *   `page`, `per_page`
-    *   `search`, `search_in` (`all`, `title`, `description`, `author`)
+    *   `search`, `search_in` (`all`, `title`, `description`, `author`). With `search_mode=terms`, an author is found by the printed name, their own name or an alias.
     *   `type` (string): Taxonomy slug (e.g., `book`).
     *   `parent_id` (int): Get children of a specific container. When omitted without `include`, `search`, `type`, `author` or `bibliographic_author_ids`, the listing covers top-level items only (`parent_id = 0`); with any of those filters it returns matching items at every level.
     *   `include` (string): Comma-separated list of IDs.
@@ -1314,6 +1319,48 @@ bounded to 100 MiB.
 *   **Returns:** a path-free cover state with the resulting item revision.
 *   **Replay:** an exact retry returns `already_attached` only while source and
     cover provenance still match; there is no force or replacement parameter.
+
+### Search of contents entries (`/tocs/entries`)
+
+`GET /tocs/entries` returns entries of published contents lists, each with the
+item it stands in (ADR-0203). Anyone may ask; an entry is found where its item
+is found by the same reader, and works that belong to a course are left out.
+
+`search` (words, `"quoted phrases"` and `-excluded` words, parsed as
+`search_mode=terms` of `/items`) or `author_id` (a person) is required.
+`search_in` is `all` (default), `title`, `author` or `description`; entries have
+no description, so the last gives an empty answer. A word matches the title of
+an entry, a name as printed, or the name or an alias of a linked person. It may
+also match the title of the item (or, with `all`, its date), as long as one word
+matches the entry itself.
+`page`, `per_page` (10, at most 50), `content_category`, `type`, `available_in`,
+`lang` and `is_recommendation` mean what they mean in `/items`; `lang` gives the
+item's title in that language and leaves the titles of entries as published.
+
+```json
+{
+  "entries": [{
+    "id": "toc_0123456789abcdef01234567",
+    "version_id": 12,
+    "label": "Religion and liberty",
+    "page": 63,
+    "page_label": "47",
+    "contributors": [{"name": "J. E. Carter", "role": "author", "author_id": 5}],
+    "reader_path": "/reader/12?toc=toc_0123456789abcdef01234567",
+    "item": {"id": 9, "title": "…", "slug": "…", "url": "…", "date_display": "1910", "parent": null}
+  }],
+  "total": 14, "page": 1, "pages": 2, "complete": true
+}
+```
+
+`page` is 0 and `page_label` empty where there is none. `reader_path` is present
+only when the reader may read the file and the entry has a place in it. `parent`
+is the larger work of a part. `total` is also sent as `X-WP-Total`, with
+`X-WP-TotalPages`. `complete` is `false` when more than 2,000 items had a match.
+With words, a title equal to the question comes first, then titles that begin
+with it or hold it, then the newest; with `author_id` alone, the oldest first.
+A question without words or a person is `400 toc_entries_no_question`, a failed
+read `503 toc_entries_unavailable`.
 
 ### Version tables of contents (`/tocs/versions`)
 

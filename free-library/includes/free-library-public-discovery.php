@@ -692,6 +692,92 @@ if ( ! function_exists( 'free_library_get_author_lms_courses' ) ) {
 
 
 /**
+ * The ID of the file version that replaced a version, or 0, read from its metadata.
+ *
+ * @param string $alias Alias of the versions table.
+ * @return string SQL expression.
+ */
+function free_library_toc_superseded_sql( string $alias ): string {
+	return "CASE WHEN JSON_VALID({$alias}.source_metadata)
+                         THEN GREATEST(0,
+                             COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT({$alias}.source_metadata, '$.pdf_replacement.replaced_by')) AS SIGNED), 0),
+                             COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT({$alias}.source_metadata, '$.epub_replacement.replaced_by')) AS SIGNED), 0))
+                         ELSE 0 END";
+}
+
+/**
+ * Which of an item's contents lists comes first. The item page and the search
+ * of entries both take the first that verifies, so they show the same one.
+ *
+ * @param array<int,mixed> $versions      Version rows with id, file_type, original_filename,
+ *                                        language_code, is_primary, readiness_status and superseded_by.
+ * @param string           $item_language Language of the item.
+ * @return list<mixed> The rows that may be shown, in the order to try them.
+ */
+function free_library_order_toc_versions( array $versions, string $item_language ): array {
+	$language = strtolower( str_replace( '_', '-', $item_language ) );
+	$versions = array_values(
+		array_filter(
+			$versions,
+			static function ( $version ) {
+				if ( ! is_array( $version ) && ! is_object( $version ) ) {
+					return false;
+				}
+				$row       = (array) $version;
+				$file_type = strtolower( trim( (string) ( $row['file_type'] ?? '' ) ) );
+				$filename  = strtolower( (string) ( $row['original_filename'] ?? '' ) );
+				$format    = '';
+				if ( in_array( $file_type, array( 'pdf', 'application/pdf' ), true ) ) {
+					$format = 'pdf';
+				} elseif ( in_array( $file_type, array( 'epub', 'application/epub+zip', 'application/x-epub+zip' ), true ) ) {
+					$format = 'epub';
+				} else {
+					$format = strtolower( (string) pathinfo( $filename, PATHINFO_EXTENSION ) );
+				}
+				return (int) ( $row['id'] ?? 0 ) > 0
+				&& (int) ( $row['superseded_by'] ?? 0 ) < 1
+				&& in_array( $format, array( 'pdf', 'epub' ), true )
+				&& 'ready' === strtolower( (string) ( $row['readiness_status'] ?? '' ) );
+			}
+		)
+	);
+	usort(
+		$versions,
+		static function ( $left, $right ) use ( $language ) {
+			$left           = (array) $left;
+			$right          = (array) $right;
+			$left_language  = strtolower( str_replace( '_', '-', (string) ( $left['language_code'] ?? '' ) ) );
+			$right_language = strtolower( str_replace( '_', '-', (string) ( $right['language_code'] ?? '' ) ) );
+			$left_score     = ( $language && $left_language === $language ? 2 : 0 ) + ( ! empty( $left['is_primary'] ) ? 1 : 0 );
+			$right_score    = ( $language && $right_language === $language ? 2 : 0 ) + ( ! empty( $right['is_primary'] ) ? 1 : 0 );
+			if ( $left_score !== $right_score ) {
+				return $right_score <=> $left_score;
+			}
+			return (int) ( $left['id'] ?? 0 ) <=> (int) ( $right['id'] ?? 0 );
+		}
+	);
+	return $versions;
+}
+
+/**
+ * The first of an item's contents lists that was made from the file its version has now.
+ *
+ * @param list<array<string,mixed>> $versions      Version rows as for free_library_order_toc_versions(), with
+ *                                                 the columns of the source and published_source_fingerprint.
+ * @param string                    $item_language Language of the item.
+ * @return array<string,mixed>|null
+ */
+function free_library_first_fitting_toc_version( array $versions, string $item_language ): ?array {
+	$tocs = new Free_Library_Version_TOC_Service();
+	foreach ( free_library_order_toc_versions( $versions, $item_language ) as $version ) {
+		if ( hash_equals( (string) $version['published_source_fingerprint'], $tocs->source_fingerprint( $version ) ) ) {
+			return $version;
+		}
+	}
+	return null;
+}
+
+/**
  * Return the first published TOC that belongs to an anonymously indexable
  * item version. The browser may offer other version choices after mounting;
  * this projection exists so the canonical issue contents are also present in
@@ -733,15 +819,11 @@ function free_library_get_item_public_toc_state( $item_data ) {
 	// schema, source fingerprint, and published content hash.
 	// A version withdrawn from readers keeps its TOC for exact links, but is no public candidate.
 	$offered_sql = Free_Library_Version_Withdrawal::sql_offered_predicate( 'v' );
-    // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Canonical plugin-owned table names and a fixed predicate; the item ID is prepared.
+    // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- Canonical plugin-owned table names and a fixed predicate; the item ID is prepared.
 	$versions = $wpdb->get_results(
 		$wpdb->prepare(
 			"SELECT v.id, v.file_type, v.original_filename, v.language_code, v.is_primary, v.readiness_status,
-                    CASE WHEN JSON_VALID(v.source_metadata)
-                         THEN GREATEST(0,
-                             COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(v.source_metadata, '$.pdf_replacement.replaced_by')) AS SIGNED), 0),
-                             COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(v.source_metadata, '$.epub_replacement.replaced_by')) AS SIGNED), 0))
-                         ELSE 0 END AS superseded_by
+                    " . free_library_toc_superseded_sql( 'v' ) . " AS superseded_by
              FROM {$versions_table} v
              INNER JOIN {$tocs_table} toc ON toc.version_id = v.id
              WHERE v.item_id = %d
@@ -755,52 +837,12 @@ function free_library_get_item_public_toc_state( $item_data ) {
 		),
 		ARRAY_A
 	);
-    // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
 	if ( ! empty( $wpdb->last_error ) || ! is_array( $versions ) ) {
 		return null;
 	}
 
-	$language = strtolower( str_replace( '_', '-', (string) ( $item_data['language_code'] ?? '' ) ) );
-	$versions = array_values(
-		array_filter(
-			$versions,
-			static function ( $version ) {
-				if ( ! is_array( $version ) && ! is_object( $version ) ) {
-					return false;
-				}
-				$row       = (array) $version;
-				$file_type = strtolower( trim( (string) ( $row['file_type'] ?? '' ) ) );
-				$filename  = strtolower( (string) ( $row['original_filename'] ?? '' ) );
-				$format    = '';
-				if ( in_array( $file_type, array( 'pdf', 'application/pdf' ), true ) ) {
-					$format = 'pdf';
-				} elseif ( in_array( $file_type, array( 'epub', 'application/epub+zip', 'application/x-epub+zip' ), true ) ) {
-					$format = 'epub';
-				} else {
-					$format = strtolower( (string) pathinfo( $filename, PATHINFO_EXTENSION ) );
-				}
-				return (int) ( $row['id'] ?? 0 ) > 0
-				&& (int) ( $row['superseded_by'] ?? 0 ) < 1
-				&& in_array( $format, array( 'pdf', 'epub' ), true )
-				&& 'ready' === strtolower( (string) ( $row['readiness_status'] ?? '' ) );
-			}
-		)
-	);
-	usort(
-		$versions,
-		static function ( $left, $right ) use ( $language ) {
-			$left           = (array) $left;
-			$right          = (array) $right;
-			$left_language  = strtolower( str_replace( '_', '-', (string) ( $left['language_code'] ?? '' ) ) );
-			$right_language = strtolower( str_replace( '_', '-', (string) ( $right['language_code'] ?? '' ) ) );
-			$left_score     = ( $language && $left_language === $language ? 2 : 0 ) + ( ! empty( $left['is_primary'] ) ? 1 : 0 );
-			$right_score    = ( $language && $right_language === $language ? 2 : 0 ) + ( ! empty( $right['is_primary'] ) ? 1 : 0 );
-			if ( $left_score !== $right_score ) {
-				return $right_score <=> $left_score;
-			}
-			return (int) ( $left['id'] ?? 0 ) <=> (int) ( $right['id'] ?? 0 );
-		}
-	);
+	$versions = free_library_order_toc_versions( $versions, (string) ( $item_data['language_code'] ?? '' ) );
 
 	$service = new Free_Library_Version_TOC_Service();
 	foreach ( $versions as $version ) {

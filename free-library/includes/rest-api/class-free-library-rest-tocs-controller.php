@@ -47,6 +47,51 @@ class Free_Library_REST_TOCs_Controller {
 	public function register_routes() {
 		register_rest_route(
 			$this->namespace,
+			'/' . $this->rest_base . '/entries',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'find_entries' ),
+					'permission_callback' => '__return_true',
+					'args'                => array(
+						'search'            => array(
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+						'search_mode'       => array(
+							'type'              => 'string',
+							'enum'              => array( 'terms' ),
+							'sanitize_callback' => 'sanitize_key',
+						),
+						'search_in'         => array(
+							'type'              => 'string',
+							'enum'              => array( 'all', 'title', 'description', 'author' ),
+							'default'           => 'all',
+							'sanitize_callback' => 'sanitize_key',
+						),
+						'author_id'         => array( 'sanitize_callback' => 'absint' ),
+						'page'              => array(
+							'default'           => 1,
+							'sanitize_callback' => 'absint',
+						),
+						'per_page'          => array(
+							'default'           => 10,
+							'sanitize_callback' => 'absint',
+						),
+						'content_category'  => array(),
+						'type'              => array(), // Slugs: text clean-up would strip one that is not in Latin letters.
+						'available_in'      => array( 'sanitize_callback' => 'sanitize_text_field' ),
+						'lang'              => array( 'sanitize_callback' => 'sanitize_text_field' ),
+						'is_recommendation' => array(
+							'type'              => 'boolean',
+							'sanitize_callback' => 'rest_sanitize_boolean',
+						),
+					),
+				),
+			)
+		);
+		register_rest_route(
+			$this->namespace,
 			'/' . $this->rest_base . '/versions/(?P<id>[\d]+)',
 			array(
 				array(
@@ -78,6 +123,24 @@ class Free_Library_REST_TOCs_Controller {
 				),
 			)
 		);
+	}
+
+	/**
+	 * Searches the entries of published contents lists. What the reader may
+	 * find is decided by the search itself.
+	 *
+	 * @param WP_REST_Request $request WordPress REST request.
+	 * @return WP_REST_Response|WP_Error REST response or error.
+	 */
+	public function find_entries( $request ) {
+		$result = ( new Free_Library_Contents_Search() )->find( $request->get_params() );
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+		$response = new WP_REST_Response( $result, 200 );
+		$response->header( 'X-WP-Total', (string) $result['total'] );
+		$response->header( 'X-WP-TotalPages', (string) $result['pages'] );
+		return $response;
 	}
 
 	/**

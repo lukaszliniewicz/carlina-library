@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "hu_HU",
-  "po_sha256": "8c4d0715e2f31871d0e7f7b7e4f881f1a7b0f22eeaa8703c392ae3862f0bcabb",
+  "po_sha256": "113335e9c844f8abdf062000a801a5ac4df69ff10022aee0278c5e7fcc2425c4",
   "nplurals": 2,
   "entries": [
     {
@@ -1160,6 +1160,20 @@
       ],
       "flags": [],
       "msgstr": "E-tinta módban addig maradnak, amíg meg nem koppintja az oldal közepét.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "05e7ea5cb0",
+      "msgctxt": null,
+      "msgid": "Could not load more. Please try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/AuthorContributions.tsx",
+        "src/components/contents-entries/ContentsSearchResults.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nem sikerült többet betölteni. Próbálja újra.",
       "msgstr_plural": null
     },
     {
@@ -5371,6 +5385,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "1d4d1bba79",
+      "msgctxt": null,
+      "msgid": "With:",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/AuthorContributions.tsx"
+      ],
+      "flags": [],
+      "msgstr": "További közreműködők:",
+      "msgstr_plural": null
+    },
+    {
       "id": "1d595da922",
       "msgctxt": null,
       "msgid": "Copy: %s",
@@ -6476,6 +6503,19 @@
       ],
       "flags": [],
       "msgstr": "Legfeljebb 50 kapcsolat támogatott.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "237fe68ec7",
+      "msgctxt": null,
+      "msgid": "Found in the tables of contents of books and journals.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/ContentsSearchResults.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Könyvek és folyóiratok tartalomjegyzékéből.",
       "msgstr_plural": null
     },
     {
@@ -8724,6 +8764,27 @@
       "flags": [],
       "msgstr": "Nyilvános anyag",
       "msgstr_plural": null
+    },
+    {
+      "id": "2ee8643ede",
+      "msgctxt": null,
+      "msgid": "%d paper or chapter",
+      "msgid_plural": "%d papers and chapters",
+      "comments": [
+        "translators: %d: number of papers and chapters found in tables of contents."
+      ],
+      "files": [
+        "src/components/AuthorProfile.tsx",
+        "src/components/Browse.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d tanulmány vagy fejezet",
+        "%d tanulmány és fejezet"
+      ]
     },
     {
       "id": "2ef42ec21d",
@@ -16829,6 +16890,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "592ab32abb",
+      "msgctxt": null,
+      "msgid": "Give words to search for, or a person.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-contents-search.php"
+      ],
+      "flags": [],
+      "msgstr": "Adjon meg keresőszavakat vagy egy személyt.",
+      "msgstr_plural": null
+    },
+    {
       "id": "592cb4f9c3",
       "msgctxt": null,
       "msgid": "The navigation request is invalid or unavailable.",
@@ -19411,6 +19485,19 @@
       ],
       "flags": [],
       "msgstr": "Gyűjtemény beágyazása",
+      "msgstr_plural": null
+    },
+    {
+      "id": "674984e27e",
+      "msgctxt": null,
+      "msgid": "Papers and chapters could not be loaded.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/AuthorContributions.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nem sikerült betölteni a tanulmányokat és fejezeteket.",
       "msgstr_plural": null
     },
     {
@@ -30084,6 +30171,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "a1fb30ed46",
+      "msgctxt": null,
+      "msgid": "The contents entries are temporarily unavailable.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-contents-index.php",
+        "free-library/includes/services/class-free-library-contents-search.php"
+      ],
+      "flags": [],
+      "msgstr": "A tartalomjegyzékek tételei átmenetileg nem érhetők el.",
+      "msgstr_plural": null
+    },
+    {
       "id": "a1fbce6b05",
       "msgctxt": null,
       "msgid": "Download %s",
@@ -31387,6 +31488,23 @@
       ],
       "flags": [],
       "msgstr": "Nincs közzétett szöveg megerősítésre.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a80d7f922e",
+      "msgctxt": null,
+      "msgid": "Printed as %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: the person's name as the volume prints it."
+      ],
+      "files": [
+        "src/components/contents-entries/AuthorContributions.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Nyomtatott név: %s",
       "msgstr_plural": null
     },
     {
@@ -35298,6 +35416,20 @@
       ],
       "flags": [],
       "msgstr": "Ismeretlen exportszakasz.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "bf062cae07",
+      "msgctxt": null,
+      "msgid": "Show more papers and chapters",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/AuthorContributions.tsx",
+        "src/components/contents-entries/ContentsSearchResults.tsx"
+      ],
+      "flags": [],
+      "msgstr": "További tanulmányok és fejezetek megjelenítése",
       "msgstr_plural": null
     },
     {
@@ -42670,6 +42802,19 @@
       ]
     },
     {
+      "id": "e83554252e",
+      "msgctxt": null,
+      "msgid": "There may be more. Add a word to narrow the search.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/ContentsSearchResults.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Lehet, hogy van még. Adjon hozzá egy szót a keresés szűkítéséhez.",
+      "msgstr_plural": null
+    },
+    {
       "id": "e83dbc0a3f",
       "msgctxt": null,
       "msgid": "Make private",
@@ -44279,6 +44424,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "f0cfd50563",
+      "msgctxt": null,
+      "msgid": "Papers and chapters",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/AuthorContributions.tsx",
+        "src/components/contents-entries/ContentsSearchResults.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Tanulmányok és fejezetek",
+      "msgstr_plural": null
+    },
+    {
       "id": "f100847c6e",
       "msgctxt": null,
       "msgid": "Authorisation evidence (shown publicly)",
@@ -44628,6 +44787,19 @@
         "js-format"
       ],
       "msgstr": "Könyv betöltése… %d%%",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f2f2905798",
+      "msgctxt": null,
+      "msgid": "Tables of contents could not be searched.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/ContentsSearchResults.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Nem sikerült keresni a tartalomjegyzékekben.",
       "msgstr_plural": null
     },
     {

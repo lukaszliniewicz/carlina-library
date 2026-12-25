@@ -58,6 +58,7 @@ php_tests=(
   tests/lms-author-identity-adapter.test.php
   tests/author-service-sql-boundary-regression.php
   tests/author-rest-boundary-regression.php
+  tests/people-from-contents.test.php
   tests/author-list-batch.test.php
   tests/item-permalink-numeric-slug.test.php
   tests/author-avatar-value-contract.test.php
@@ -323,6 +324,7 @@ php_tests=(
   tests/rest-version-tocs-controller.test.php
   tests/version-toc-service.test.php
   tests/version-toc-extractor.test.php
+  tests/contents-entries.test.php
   tests/migration-lifecycle-failure-regression.php
   tests/media-storage-regression.php
   tests/media-storage-reconciliation.test.php

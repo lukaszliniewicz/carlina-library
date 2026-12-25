@@ -66,6 +66,8 @@ parameters:
 		- ../../free-library/includes/free-library-permissions.php
 		- ../../free-library/includes/class-free-library-rest-api.php
 		- ../../free-library/includes/services/class-free-library-version-toc-service.php
+		- ../../free-library/includes/services/class-free-library-contents-index.php
+		- ../../free-library/includes/services/class-free-library-contents-search.php
 		- ../../free-library/includes/services/class-free-library-epub-extractor.php
 		- ../../free-library/includes/services/class-free-library-epub-validator.php
 		- ../../free-library/includes/services/class-free-library-item-file-materializer.php
@@ -226,6 +228,7 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-term-input-contract.php
 		- ../../free-library/includes/core/class-free-library-transaction-state.php
 		- ../../free-library/includes/core/class-free-library-anonymous-index-query-spec.php
+		- ../../free-library/includes/core/class-free-library-author-page-rule.php
 		- ../../free-library/includes/core/class-free-library-capability-contract.php
 		- ../../free-library/includes/core/class-free-library-durable-job-database-store.php
 		- ../../free-library/includes/core/class-free-library-durable-job-execution-contract.php

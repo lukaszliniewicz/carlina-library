@@ -360,7 +360,7 @@ class Free_Library_Item_Read_Service {
 	 * @param bool                   $strict_external_authority Whether an LMS candidate-read failure invalidates the scope.
 	 * @return array{sql:string,where:array<int,string>,query_params:array<int,mixed>,catalogue_scope:Free_Library_Catalogue_Discovery_Scope,variant_enabled:bool|null} Query fragments, request-local scope and optional observed variant state.
 	 */
-	private function build_catalogue_query( $params, $strict_external_authority = false, bool $with_document_file = false ) {
+	private function build_catalogue_query( $params, $strict_external_authority = false, bool $with_document_file = false, bool $with_parts = false ) {
 		global $wpdb;
 		$db_manager            = Free_Library_Database::instance();
 		$items_table           = $db_manager->get_table_name( 'items' );
@@ -368,15 +368,16 @@ class Free_Library_Item_Read_Service {
 		$rel_table             = $db_manager->get_table_name( 'term_relationships' );
 		$item_author_rel_table = $db_manager->get_table_name( 'item_author_relationships' );
 		$authors_table         = $db_manager->get_table_name( 'authors' );
+		$aliases_table         = $db_manager->get_table_name( 'author_aliases' );
 
 		$variant_enabled = null;
 		$params          = (array) $params;
 		// Parts of larger works are listed when files are asked for, as the file
 		// belongs to the part. Always overwritten, so no request can set it.
-		$params['include_parts'] = $with_document_file;
+		$params['include_parts'] = $with_document_file || $with_parts;
 		// The author list wants the works an author's page would show, without
 		// naming an author. Overwritten likewise.
-		$params['attributed_works'] = $with_document_file && ! empty( $params['attributed_works'] );
+		$params['attributed_works'] = $with_parts || ( $with_document_file && ! empty( $params['attributed_works'] ) );
 		// Other lists of the feed look at the whole of a part too. Overwritten likewise.
 		$params['with_whole']   = $with_document_file && empty( $params['include'] );
 		$params['downloadable'] = $with_document_file;
@@ -463,6 +464,7 @@ class Free_Library_Item_Read_Service {
 		) use (
 			$item_author_rel_table,
 			$authors_table,
+			$aliases_table,
 			$rel_table,
 			$terms_table,
 			$whole,
@@ -493,12 +495,12 @@ class Free_Library_Item_Read_Service {
 					'sql'          => "COALESCE(i.item_author, '') {$operator} %s",
 					'placeholders' => 1,
 				);
-				$canonical_author  = 'NOT LIKE' === $operator
-					? "NOT EXISTS (SELECT 1 FROM {$item_author_rel_table} iar_search INNER JOIN {$authors_table} a_search ON a_search.id = iar_search.author_id WHERE iar_search.item_id = i.id AND COALESCE(NULLIF(iar_search.display_name, ''), a_search.name, '') LIKE %s)"
-					: "EXISTS (SELECT 1 FROM {$item_author_rel_table} iar_search INNER JOIN {$authors_table} a_search ON a_search.id = iar_search.author_id WHERE iar_search.item_id = i.id AND COALESCE(NULLIF(iar_search.display_name, ''), a_search.name, '') LIKE %s)";
+				// The printed name, the person's own name where the item prints
+				// another, and the names they are also known by.
+				$canonical_author  = "EXISTS (SELECT 1 FROM {$item_author_rel_table} iar_search INNER JOIN {$authors_table} a_search ON a_search.id = iar_search.author_id WHERE iar_search.item_id = i.id AND (COALESCE(NULLIF(iar_search.display_name, ''), a_search.name, '') LIKE %s OR COALESCE(a_search.name, '') LIKE %s OR EXISTS (SELECT 1 FROM {$aliases_table} alias_search WHERE alias_search.author_id = a_search.id AND alias_search.alias_name LIKE %s)))";
 				$selected_fields[] = array(
-					'sql'          => $canonical_author,
-					'placeholders' => 1,
+					'sql'          => ( 'NOT LIKE' === $operator ? 'NOT ' : '' ) . $canonical_author,
+					'placeholders' => 3,
 				);
 			}
 			if ( 'all' === $search_in ) {
@@ -956,6 +958,40 @@ class Free_Library_Item_Read_Service {
 			return $this->catalogue_unavailable();
 		}
 		return $rows;
+	}
+
+	/**
+	 * The items of a catalogue question that have a contents entry fulfilling a
+	 * condition. Parts of larger works count as they do on an author's page: an
+	 * issue of a periodical is found where its periodical is. Works that belong
+	 * to a course are left out, as the same entry stands in the original.
+	 *
+	 * @param array<string,mixed> $filters   Catalogue filters, without search words.
+	 * @param string              $condition SQL about the item `i`, fixed in the code.
+	 * @param list<mixed>         $values    Values for the condition.
+	 * @param int                 $limit     Most items to return.
+	 * @return array{rows:list<object>,complete:bool}|WP_Error
+	 */
+	public function get_items_with_entries( array $filters, string $condition, array $values, int $limit ): array|WP_Error {
+		global $wpdb;
+		$query     = $this->build_catalogue_query( $filters, true, false, true );
+		$ownership = new Free_Library_Anonymous_Index_Query_Spec( array( 'top_level' => false ) );
+		$owned     = $ownership->library_owned_predicate( 'i' );
+		if ( ! $query['catalogue_scope']->is_valid() || '' === $owned ) {
+			return $this->catalogue_unavailable();
+		}
+		$sql = 'SELECT DISTINCT i.id, i.title, i.slug, i.date_display, i.date_start, i.language_code, i.parent_id'
+			. substr( $query['sql'], strlen( 'SELECT DISTINCT i.*' ) )
+			. ' WHERE ' . implode( ' AND ', $query['where'] ) . " AND {$owned} AND {$condition} ORDER BY i.id DESC LIMIT %d";
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The statement is assembled from fixed fragments; all caller values are passed through the prepare argument list.
+		$rows = $wpdb->get_results( $wpdb->prepare( $sql, array_merge( $query['query_params'], $values, array( $limit + 1 ) ) ) );
+		if ( ! is_array( $rows ) || ! empty( $wpdb->last_error ) ) {
+			return $this->catalogue_unavailable();
+		}
+		return array(
+			'rows'     => array_slice( $rows, 0, $limit ),
+			'complete' => count( $rows ) <= $limit,
+		);
 	}
 
 	/**

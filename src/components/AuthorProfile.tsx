@@ -7,6 +7,8 @@ import { useSettings } from '../contexts/SettingsContext';
 import Icon from './Icon';
 import { EntityPageSkeleton } from './ui/Skeleton';
 import AuthorCourses from './AuthorCourses';
+import AuthorContributions from './contents-entries/AuthorContributions';
+import { useContentsEntries } from './contents-entries/useContentsEntries';
 import { withoutAuthorCourseRoots } from '../utils/authorCourses';
 import { typePluralLabel } from '../utils/typeLabels';
 import { useNotifications } from '../contexts/NotificationsContext';
@@ -61,6 +63,9 @@ const AuthorProfile = () => {
         invalidateSession,
     } = useAuthorProfileRead(profileScope, profileOwner);
     useInitialViewReady(status !== 'loading');
+    const contributions = useContentsEntries(`author_id=${author?.id ?? 0}`, 50, {
+        enabled: author !== null,
+    });
     const [editIntent, setEditIntent] = useState<{ scope: ProfileScope; authorId: number } | null>(
         null,
     );
@@ -80,6 +85,8 @@ const AuthorProfile = () => {
         resourceRefresh.current?.abort();
         resourceRefresh.current = null;
         applySavedAuthor(updatedAuthor);
+        // An entry without a printed name shows the person's own, which may have changed.
+        contributions.retry();
         // A changed canonical slug starts a new route-owned read.
         if (updatedAuthor.slug !== slug) {
             navigate(`/author/${updatedAuthor.slug}`, { replace: true });
@@ -243,13 +250,34 @@ const AuthorProfile = () => {
                             <h1 className="text-4xl font-bold fl-text-text mb-2">{author.name}</h1>
 
                             <div className="flex flex-wrap gap-3 mb-6">
-                                <span className="inline-flex items-center px-3 py-0.5 rounded-full text-sm font-medium fl-bg-selection fl-text-link border fl-border-border">
-                                    {sprintf(
-                                        /* translators: %d: number of catalogue items credited to the author. */
-                                        _n('%d resource', '%d resources', total, 'free-library'),
-                                        total,
-                                    )}
-                                </span>
+                                {(total > 0 || contributions.total === 0) && (
+                                    <span className="inline-flex items-center px-3 py-0.5 rounded-full text-sm font-medium fl-bg-selection fl-text-link border fl-border-border">
+                                        {sprintf(
+                                            /* translators: %d: number of catalogue items credited to the author. */
+                                            _n(
+                                                '%d resource',
+                                                '%d resources',
+                                                total,
+                                                'free-library',
+                                            ),
+                                            total,
+                                        )}
+                                    </span>
+                                )}
+                                {contributions.total > 0 && (
+                                    <span className="inline-flex items-center px-3 py-0.5 rounded-full text-sm font-medium fl-bg-selection fl-text-link border fl-border-border">
+                                        {sprintf(
+                                            /* translators: %d: number of papers and chapters found in tables of contents. */
+                                            _n(
+                                                '%d paper or chapter',
+                                                '%d papers and chapters',
+                                                contributions.total,
+                                                'free-library',
+                                            ),
+                                            contributions.total,
+                                        )}
+                                    </span>
+                                )}
                                 {(author.network_user_link || author.network_profile_url) && (
                                     <a
                                         href={
@@ -317,7 +345,9 @@ const AuthorProfile = () => {
                             </div>
                         </div>
                     ))
-                ) : lmsCourses.length === 0 ? (
+                ) : lmsCourses.length === 0 &&
+                  contributions.status === 'ready' &&
+                  contributions.total === 0 ? (
                     <div className="text-center py-16 fl-bg-sunken rounded-xl border-2 border-dashed fl-border-border">
                         <Icon name="search" className="text-4xl fl-text-muted mb-2" />
                         <p className="fl-text-muted font-medium">
@@ -325,6 +355,7 @@ const AuthorProfile = () => {
                         </p>
                     </div>
                 ) : null}
+                <AuthorContributions read={contributions} person={author} />
             </div>
 
             {/* Edit Modal */}
