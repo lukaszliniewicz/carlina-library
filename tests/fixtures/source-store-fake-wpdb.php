@@ -154,6 +154,10 @@ final class Source_Store_Fake_WPDB {
 	 * @param mixed  ...$args Values, or one array of them.
 	 */
 	public function prepare( $query, ...$args ) {
+		// As wpdb, which logs a notice for a statement that has nothing to fill.
+		if ( false === strpos( $query, '%' ) ) {
+			throw new LogicException( 'prepare() was given a statement without placeholders.' );
+		}
 		$args                     = 1 === count( $args ) && is_array( $args[0] ) ? $args[0] : $args;
 		$index                    = 0;
 		$sql                      = preg_replace_callback(
@@ -282,7 +286,7 @@ final class Source_Store_Fake_WPDB {
 	 * @param string $query Token.
 	 */
 	private function select( string $query ): array {
-		$sql    = preg_replace( "/^SHOW TABLES LIKE ('.*')$/", "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE $1 ESCAPE '\\'", $this->prepared[ $query ] );
+		$sql    = preg_replace( "/^SHOW TABLES LIKE ('.*')$/", "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE $1 ESCAPE '\\'", $this->prepared[ $query ] ?? $query );
 		$result = $this->db->query( str_replace( ' FOR UPDATE', '', $sql ) );
 		$rows   = array();
 		while ( true ) {
