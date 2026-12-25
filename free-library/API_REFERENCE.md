@@ -870,7 +870,7 @@ registration: `EDITABLE` is `POST, PUT, PATCH`.
 | Methods | Path | Who may call it |
 | --- | --- | --- |
 | `GET` | `/items/{id}/issue-defaults` | Users who may edit the periodical |
-| `POST` | `/items/{id}/issues` | Users who may edit the periodical |
+| `POST` | `/items/{id}/issues` | Editors and administrators; others who may edit the periodical get 403 `issue_forbidden` |
 
 Anybody else is told that there is no such periodical (404). An item that takes no issues answers 409 `issue_parent_not_periodical`; a failed read is 503. Answers are `private, no-store`.
 

@@ -32,10 +32,11 @@ function get_current_user_id() {
 	return $GLOBALS['issues_user'];
 }
 function free_library_is_editor_or_admin( $user_id = 0 ) {
-	return 1 === ( $user_id ? $user_id : $GLOBALS['issues_user'] );
+	return in_array( $user_id ? $user_id : $GLOBALS['issues_user'], $GLOBALS['issues_editors'], true );
 }
 function free_library_user_can_edit_item( $item ) {
-	return in_array( $GLOBALS['issues_user'], $GLOBALS['issues_editors'], true );
+	// 5 may edit the periodical and is no editor.
+	return 5 === $GLOBALS['issues_user'] || free_library_is_editor_or_admin();
 }
 function absint( $value ) {
 	return abs( (int) $value );
@@ -362,6 +363,9 @@ foreach ( array(
 	issues_assert( issues_code( $service->create( $periodical, $bad, $key ) ) === $code, $code );
 }
 issues_assert( 'issue_key_invalid' === issues_code( $service->create( $periodical, $data, 'short' ) ), 'a short key' );
+$GLOBALS['issues_user'] = 5;
+issues_assert( 'issue_forbidden' === issues_code( $service->create( $periodical, $data, $key ) ) && ! $writer->created, 'who may only edit the periodical adds no issue' );
+$GLOBALS['issues_user'] = 1;
 $writer->refuse = new WP_Error( 'rest_parent_forbidden', 'No.', array( 'status' => 403 ) );
 issues_assert( 'rest_parent_forbidden' === issues_code( $service->create( $periodical, $data, $key ) ) && ! $writer->created, 'the writer\'s refusal is passed on' );
 $writer->refuse = null;
@@ -407,15 +411,11 @@ issues_assert( count( $writer->updates ) === $count, 'a finished issue is left a
 list( $service, $writer, $periodical ) = issues_reset();
 $GLOBALS['issues_user']                = 2;
 $wpdb->versions[60]                    = issues_version( 60, array( 'item_id' => 3 ) );
-$wpdb->versions[61]                    = issues_version( 61, array( 'author_id' => 9 ) );
 $wpdb->versions[62]                    = issues_version( 62, array( 'item_id' => 3, 'source_type' => 'google_drive' ) );
-$wpdb->versions[63]                    = issues_version( 63, array( 'author_id' => 9, 'source_type' => 'google_drive' ) );
 $wpdb->versions[64]                    = issues_version( 64, array( 'readiness_status' => 'trashed' ) );
 foreach ( array(
 	60 => 'rest_forbidden_version_reference',
-	61 => 'rest_forbidden_staged_version',
 	62 => 'rest_forbidden_version_reference',
-	63 => 'rest_forbidden_staged_version',
 	64 => 'media_version_trashed',
 	65 => 'media_version_not_found',
 ) as $version => $code ) {

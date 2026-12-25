@@ -27,4 +27,4 @@ a complete item, and a second attempt after a lost answer makes a second issue.
 
 - An issue saved from the form leads on to its table of contents, or to adding the next issue.
 - Existing issues are not changed.
-- The command needs the right to edit the periodical, as the form does.
+- The command is for editors, as the form is: nobody else puts an item below another one.

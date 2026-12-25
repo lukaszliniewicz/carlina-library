@@ -219,6 +219,10 @@ class Free_Library_Issues {
 	 * @return array<string,mixed>|WP_Error
 	 */
 	public function create( object $periodical, array $data, string $key ): array|WP_Error {
+		// As in the item form: who is no editor puts nothing below another item.
+		if ( ! free_library_is_editor_or_admin() ) {
+			return self::error( 'issue_forbidden', __( 'Only editors add issues to a periodical.', 'free-library' ), 403 );
+		}
 		if ( 1 !== preg_match( '/^[A-Za-z0-9._:-]{16,128}$/D', $key ) ) {
 			return self::error( 'issue_key_invalid', __( 'Give a key of 16 to 128 letters, digits, dots, underscores, colons or hyphens.', 'free-library' ), 400 );
 		}
