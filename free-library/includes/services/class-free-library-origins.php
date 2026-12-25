@@ -233,6 +233,10 @@ final class Free_Library_Origins {
 				}
 			} else {
 				$origin = $this->from_server( (string) $version['source_value'], 1 === (int) $version['is_encrypted'] );
+				if ( false === $origin ) {
+					// It is there and cannot be read today. A later run tries again.
+					continue;
+				}
 			}
 			if ( null === $origin ) {
 				// With the list full, forgetting one to remember another gets nowhere.
@@ -378,16 +382,16 @@ final class Free_Library_Origins {
 	 *
 	 * @param string $reference Stored reference.
 	 * @param bool   $encrypted Whether it is stored encrypted.
-	 * @return array<string,mixed>|null Null when the file is not there to be read.
+	 * @return array<string,mixed>|false|null Null when the file is not there, false when it cannot be read.
 	 */
-	private function from_server( string $reference, bool $encrypted ): ?array {
+	private function from_server( string $reference, bool $encrypted ): array|false|null {
 		$path = ( new Free_Library_Local_Storage( false ) )->get_path( $reference );
-		if ( ! $path || ! is_file( $path ) || ! is_readable( $path ) ) {
+		if ( ! $path || ! is_file( $path ) ) {
 			return null;
 		}
-		$hash = hash_file( 'sha256', $path );
+		$hash = is_readable( $path ) ? hash_file( 'sha256', $path ) : false;
 		if ( false === $hash ) {
-			return null;
+			return false;
 		}
 		return $encrypted
 			? array( 'route' => '', 'name' => '', 'facts' => array( 'stored_hash' => 'sha256:' . $hash ) )

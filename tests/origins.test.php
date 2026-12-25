@@ -265,6 +265,15 @@ same( array( '', '11', 'sha256:' . hash( 'sha256', 'plain bytes' ), null ), arra
 same( array( null, '{"stored_hash":"sha256:' . hash( 'sha256', 'cipher' ) . '"}' ), array( $found[1]['content_hash'], $found[1]['facts'] ), 'an encrypted one too, as it is stored' );
 same( array( 3 ), $GLOBALS['options'][ Free_Library_Origins::UNANSWERED ], 'a file with no path is gone' );
 
+// A file that is there and cannot be read waits for a later run.
+reset_all();
+version( 1, 'local_file', 'free-library/plain.pdf' );
+chmod( $work . '/uploads/free-library/plain.pdf', 0 );
+same( array( 'done' => 0, 'left' => 1 ), ( new Free_Library_Origins() )->look_back(), 'a file that cannot be read is not given up' );
+same( false, isset( $GLOBALS['options'][ Free_Library_Origins::UNANSWERED ] ), 'nor remembered as gone' );
+chmod( $work . '/uploads/free-library/plain.pdf', 0644 );
+same( array( 'done' => 1, 'left' => 0 ), ( new Free_Library_Origins() )->look_back(), 'and is recorded once it can be read' );
+
 // One file that Drive always refuses holds back no other.
 reset_all();
 version( 1, 'google_drive', 'refused' );
