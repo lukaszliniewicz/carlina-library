@@ -515,6 +515,30 @@ presentation fields. `public_item_count` counts credited items only. The list's
 biography or two contents entries to be in the sitemap; otherwise their page
 asks not to be indexed.
 
+**How sure we are, and identifiers.** Each person has a `certainty`
+(`printed`: nobody has looked; `probable`; `confirmed`), an optional
+`certainty_note` of at most 2,000 characters and at most one identifier each of
+`viaf`, `wikidata`, `isni` and `orcid`.
+
+- Editors get `certainty`, `certainty_note` and `identifiers` (an object,
+  scheme to value, `{}` when none) from `GET /authors/{slug}?context=edit` and
+  from the list, which also takes `certainty=printed|probable|confirmed`.
+- `POST` and `PUT` take the three. Omitted ones stay as they are.
+  `identifiers` is the whole set: a scheme left out is removed. Bare values or
+  their web addresses are accepted; ISNI and ORCID check digits are verified.
+  A wrong value is refused with `author_identifier_invalid` (400, with
+  `data.scheme`).
+- Everybody else gets `identifiers: [{scheme, value, url}]`, filled only for a
+  confirmed person, and never the certainty or note. The same addresses appear
+  as `sameAs` in the structured data of the person's page.
+- `POST /authors` without `id` or `slug` always makes a new record. When a
+  person has that name already it answers 409 `author_name_exists` with
+  `data.people` (`id`, `name`, `slug`), unless `allow_same_name` is true.
+
+**Former addresses.** After a merge, `GET /authors/{old slug}` answers with the
+remaining person, and `/author/{old slug}` redirects permanently. Both follow
+the same rules of who may see the person.
+
 Use `POST /authors/ensure-network-user/{user_id}` when starting from a
 WordPress/host user. It idempotently resolves or creates that user's
 canonical Library author (the user is a user of the companion host plugin
