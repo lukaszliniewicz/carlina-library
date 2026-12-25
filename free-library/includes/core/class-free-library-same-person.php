@@ -2,7 +2,7 @@
 /**
  * People who may be recorded twice.
  *
- * Names are all that is compared, so a group is a question for a person to
+ * Names and identifiers are compared, so a group is a question for a person to
  * answer. Nothing here reads or writes anything.
  *
  * @package FreeLibrary
@@ -12,20 +12,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Group the records whose names may be those of one person. */
+/** Group the records which may be of one person. */
 final class Free_Library_Same_Person {
 	/** Reasons, the strongest last. */
 	const REASONS = array(
 		1 => 'initials',
 		2 => 'other_name',
 		3 => 'same_name',
+		4 => 'same_identifier',
 	);
+
+	/** Identifiers of which one person has only one: two values are two people. */
+	const DISTINCT = array( 'wikidata', 'isni', 'orcid' );
 
 	/**
 	 * Propose the groups.
 	 *
-	 * @param list<array{id:int,name:string,others:list<string>,network:bool,organisation:bool}> $people Everybody.
-	 * @return list<array{ids:list<int>,reason:'same_name'|'other_name'|'initials'}> Groups of two or more, ids in the order given; nobody is in two.
+	 * @param list<array{id:int,name:string,others:list<string>,network:bool,organisation:bool,confirmed?:bool,identifiers?:array<string,string>}> $people Everybody.
+	 * @return list<array{ids:list<int>,reason:'same_identifier'|'same_name'|'other_name'|'initials'}> Groups of two or more, ids in the order given; nobody is in two.
+	 *                                                                                          Two confirmed people are never in one.
 	 */
 	public static function groups( array $people ): array {
 		$names    = array();
@@ -52,18 +57,42 @@ final class Free_Library_Same_Person {
 
 		$parent = array();
 		$rank   = array();
-		foreach ( $names as $key => $same ) {
-			foreach ( $same as $at ) {
-				self::join( $parent, $rank, $same[0], $at, 3 );
+		// What each group already knows of its person, by its record.
+		$known  = array();
+		$shared = array();
+		foreach ( $people as $at => $person ) {
+			if ( ! empty( $person['confirmed'] ) ) {
+				$known[ $at ]['confirmed'] = 'yes';
 			}
+			foreach ( $person['identifiers'] ?? array() as $scheme => $value ) {
+				$shared[ $scheme . "\n" . $value ][] = $at;
+				if ( in_array( $scheme, self::DISTINCT, true ) ) {
+					$known[ $at ][ $scheme ] = $value;
+				}
+			}
+		}
+
+		// The strongest reasons first, so that a weaker one cannot take a record
+		// into a group which keeps it from the person it belongs to.
+		foreach ( $shared as $same ) {
+			foreach ( $same as $at ) {
+				self::join( $parent, $rank, $known, $same[0], $at, 4 );
+			}
+		}
+		foreach ( $names as $same ) {
+			foreach ( $same as $at ) {
+				self::join( $parent, $rank, $known, $same[0], $at, 3 );
+			}
+		}
+		foreach ( $names as $key => $same ) {
 			foreach ( $others[ $key ] ?? array() as $at ) {
-				self::join( $parent, $rank, $same[0], $at, 2 );
+				self::join( $parent, $rank, $known, $same[0], $at, 2 );
 			}
 		}
 		foreach ( $others as $known_as ) {
 			$first = (int) reset( $known_as );
 			foreach ( $known_as as $at ) {
-				self::join( $parent, $rank, $first, $at, 2 );
+				self::join( $parent, $rank, $known, $first, $at, 2 );
 			}
 		}
 
@@ -79,7 +108,7 @@ final class Free_Library_Same_Person {
 						|| ! self::fit( $parts, $theirs ) ) {
 						continue;
 					}
-					self::join( $parent, $rank, $at, $with, 1 );
+					self::join( $parent, $rank, $known, $at, $with, 1 );
 				}
 			}
 		}
@@ -228,16 +257,18 @@ final class Free_Library_Same_Person {
 	}
 
 	/**
-	 * Put two records in one group, which keeps its strongest reason.
+	 * Put two records in one group, which keeps its strongest reason, unless
+	 * what is known of them says they are two people.
 	 *
 	 * @param array<int,int> $parent Links towards each group's record.
 	 * @param array<int,int> $rank   Reason of each group, by its record.
+	 * @param array<int,array<string,string>> $known What each group knows of its person, by its record.
 	 * @param int            $one    Position of one record.
 	 * @param int            $two    Position of another.
 	 * @param int            $reason Key of REASONS.
 	 * @return void
 	 */
-	private static function join( array &$parent, array &$rank, int $one, int $two, int $reason ): void {
+	private static function join( array &$parent, array &$rank, array &$known, int $one, int $two, int $reason ): void {
 		// A record joined with itself says nothing.
 		if ( $one === $two ) {
 			return;
@@ -248,6 +279,14 @@ final class Free_Library_Same_Person {
 			$rank[ $one ] = max( $rank[ $one ], $reason );
 			return;
 		}
+		$ours   = $known[ $one ] ?? array();
+		$theirs = $known[ $two ] ?? array();
+		foreach ( array_intersect_key( $ours, $theirs ) as $fact => $value ) {
+			if ( 'confirmed' === $fact || $value !== $theirs[ $fact ] ) {
+				return;
+			}
+		}
+		$known[ $one ]  = $ours + $theirs;
 		$rank[ $one ]   = max( $reason, $rank[ $one ] ?? 0, $rank[ $two ] ?? 0 );
 		$parent[ $two ] = $one;
 	}
