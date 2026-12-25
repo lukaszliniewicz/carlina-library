@@ -5,6 +5,7 @@ import apiFetch from '@wordpress/api-fetch';
 import EditAuthorModal from '../EditAuthorModal';
 import EditItemAuthorNameModal from '../EditItemAuthorNameModal';
 import MergeAuthorsModal from '../MergeAuthorsModal';
+import { answerLook, STATE } from '../test-fixtures/mergeLookFixtures';
 import AuthorManager from '../../manage/AuthorManager';
 import { authorProfileRow } from '../test-fixtures/authorProfileFixtures';
 import type { FreeLibrarySettings } from '../../../types';
@@ -138,7 +139,13 @@ beforeEach(() => {
     closed.mockReset();
     mockMergeConfirm.mockReset().mockResolvedValue(true);
     mockMergeNotify.mockReset();
-    Object.defineProperty(globalThis, 'fetch', { configurable: true, value: nativeFetch });
+    // The look before a merge is a question of its own; these tests are about what is written.
+    const answering = async (input: RequestInfo | URL, options?: RequestInit) => {
+        const look =
+            typeof options?.body === 'string' ? answerLook(JSON.parse(options.body)) : null;
+        return look ? reply(look) : nativeFetch(input, options);
+    };
+    Object.defineProperty(globalThis, 'fetch', { configurable: true, value: answering });
     host = document.createElement('div');
     document.body.appendChild(host);
     root = createRoot(host);
@@ -254,6 +261,7 @@ test('merge uses the captured subpath plain-permalink endpoint and exact ordered
         primary_id: 11,
         merge_ids: [12, 13],
         make_pseudonyms: true,
+        expected_state: STATE,
     });
     expect(request?.[1]?.headers).toMatchObject({ 'X-WP-Nonce': 'captured-author-nonce' });
     expect(completed).toHaveBeenCalledTimes(1);

@@ -904,3 +904,29 @@ describe('saved author resource refresh ownership', () => {
         expect(fetchMock).not.toHaveBeenCalled();
     });
 });
+
+describe('who somebody is', () => {
+    it('goes on to the address of the person that a merged record belongs to', async () => {
+        mockSlug = 'former-name';
+        mockInitialReads = profile('alpha');
+        await act(async () => root?.render(<AuthorProfile />));
+        expect(mockNavigate).toHaveBeenCalledWith('/author/alpha', { replace: true });
+    });
+
+    it('stays where it is on the person’s own address and links to the registers', async () => {
+        const known = profile('alpha');
+        await renderLoaded({
+            ...known,
+            author: {
+                ...known.author,
+                identifiers: [{ scheme: 'viaf', value: '1', url: 'https://viaf.org/viaf/1' }],
+            } as PreparedProfile['author'],
+        });
+        expect(mockNavigate).not.toHaveBeenCalled();
+        const link = [...container.querySelectorAll('a')].find(
+            (each) => each.textContent === 'VIAF',
+        );
+        expect(link?.href).toBe('https://viaf.org/viaf/1');
+        expect(link?.rel).toBe('noopener noreferrer');
+    });
+});

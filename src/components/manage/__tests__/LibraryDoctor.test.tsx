@@ -260,8 +260,8 @@ test('puts people side by side and opens the authors with the name they share', 
     expect(text).toContain('J. Carter · 1 paper or chapter');
     expect(text).toContain('Josiah Elm Carter · 2 items · has an account here');
     expect(text).toContain('The initials fit the longer name');
-    expect(link('Compare them under Authors').getAttribute('href')).toBe(
-        'https://library.test/library/manage?tab=authors&q=carter',
+    expect(link('Compare them').getAttribute('href')).toBe(
+        'https://library.test/library/manage?tab=authors&q=carter&merge=4%2C5',
     );
 });
 

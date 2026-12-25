@@ -1,5 +1,13 @@
 import { useInitialViewReady } from '../hooks/useInitialViewReady';
-import { lazy, Suspense, useLayoutEffect, useState, useMemo, useRef } from '@wordpress/element';
+import {
+    lazy,
+    Suspense,
+    useEffect,
+    useLayoutEffect,
+    useState,
+    useMemo,
+    useRef,
+} from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useParams, useNavigate } from 'react-router-dom';
 import ItemCard from './ItemCard';
@@ -9,6 +17,7 @@ import { EntityPageSkeleton } from './ui/Skeleton';
 import AuthorCourses from './AuthorCourses';
 import AuthorContributions from './contents-entries/AuthorContributions';
 import { useContentsEntries } from './contents-entries/useContentsEntries';
+import { schemeLabel } from '../utils/authorCertainty';
 import { withoutAuthorCourseRoots } from '../utils/authorCourses';
 import { typePluralLabel } from '../utils/typeLabels';
 import { useNotifications } from '../contexts/NotificationsContext';
@@ -63,6 +72,12 @@ const AuthorProfile = () => {
         invalidateSession,
     } = useAuthorProfileRead(profileScope, profileOwner);
     useInitialViewReady(status !== 'loading');
+    // The address of a record that was merged into this one leads here.
+    const present = author?.slug;
+    useEffect(() => {
+        if (present && slug && present !== slug)
+            navigate(`/author/${encodeURIComponent(present)}`, { replace: true });
+    }, [present, slug, navigate]);
     const contributions = useContentsEntries(`author_id=${author?.id ?? 0}`, 50, {
         enabled: author !== null,
     });
@@ -291,6 +306,17 @@ const AuthorProfile = () => {
                                         {__('View profile', 'free-library')}
                                     </a>
                                 )}
+                                {author.identifiers.map(({ scheme, url }) => (
+                                    <a
+                                        key={scheme}
+                                        href={url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center py-0.5 text-sm fl-text-link underline"
+                                    >
+                                        {schemeLabel(scheme)}
+                                    </a>
+                                ))}
                             </div>
 
                             {author.bio && (

@@ -4,14 +4,17 @@ import { isLibraryReadSessionError, libraryReadRequest } from '../../utils/libra
 import { readNetworkPreview, readNetworkUserSelection } from '../../utils/networkUserResults';
 import { formatDisplayName } from '../../utils/authorUtils';
 import { isCurrentEditorSession, type EditorSession } from '../../utils/editorSession';
+import type { Scheme } from '../../utils/authorCertainty';
 import {
     authorProfilePayload,
     createAuthorProfileDraft,
     isAuthorIdentityConflict,
     isAuthorNameValidationFailure,
+    namesakes,
     readAuthorProfileDraft,
     readAuthorProfileResult,
     readProfilePhoto,
+    refusedIdentifier,
     type AuthorProfileDraft,
     type AuthorProfileResult,
 } from './authorProfileDraft';
@@ -23,6 +26,8 @@ type ErrorKind =
     | 'photo'
     | 'session'
     | 'identity'
+    | 'identifier'
+    | 'namesake'
     | 'unconfirmed'
     | 'completion'
     | null;
@@ -48,6 +53,8 @@ export function useAuthorProfileEditor(
     );
     const [saveState, setSaveState] = useState<SaveState>('idle');
     const [error, setError] = useState<ErrorKind>(null);
+    const [wrongIdentifier, setWrongIdentifier] = useState<Scheme | null>(null);
+    const [sameName, setSameName] = useState<{ name: string; slug: string }[]>([]);
     const current = useCallback(
         () =>
             mounted.current &&
@@ -147,8 +154,14 @@ export function useAuthorProfileEditor(
         if (!current() || !loaded.current || saveGate.current !== 'idle') return;
         setDraft((previous) => ({ ...previous, ...fields }));
         setError(null);
+        setWrongIdentifier(null);
+        setSameName([]);
     };
-    const save = async (complete: (value: AuthorProfileResult) => void) => {
+    /** `another`: this is a second person of a name that exists. */
+    const save = async (
+        complete: (value: AuthorProfileResult) => void,
+        another: boolean = false,
+    ) => {
         if (saveGate.current !== 'idle' || !loaded.current) return;
         if (!current()) {
             refusedSession.current = true;
@@ -179,13 +192,18 @@ export function useAuthorProfileEditor(
         let response: AuthorProfileResult;
         let rejection: 'name' | 'session' | null = null;
         let identityConflict = false;
+        let identifier: Scheme | null = null;
+        let others: ReturnType<typeof namesakes> = null;
         try {
             const reply = await libraryRestTransport({
                 restUrl: expected.restUrl ?? '',
                 path: authorSlug ? `authors/${encodeURIComponent(authorSlug)}` : 'authors',
                 method: authorSlug ? 'PUT' : 'POST',
                 headers: { 'X-WP-Nonce': expected.nonce },
-                data: authorProfilePayload(draft),
+                data: {
+                    ...authorProfilePayload(draft),
+                    ...(another ? { allow_same_name: true } : {}),
+                },
             });
             if (!reply.ok) {
                 if (reply.status === 400 && isAuthorNameValidationFailure(reply.data))
@@ -194,6 +212,8 @@ export function useAuthorProfileEditor(
                     rejection = 'session';
                 else if (reply.status === 409 && isAuthorIdentityConflict(reply.data))
                     identityConflict = true;
+                else if (reply.status === 400) identifier = refusedIdentifier(reply.data);
+                else if (reply.status === 409) others = namesakes(reply.data);
                 throw new Error('Unconfirmed author save.');
             }
             response = readAuthorProfileResult(reply.data, draft.identity?.id);
@@ -202,17 +222,28 @@ export function useAuthorProfileEditor(
             if (!mounted.current) return;
             const sessionChanged = !current() || rejection === 'session';
             if (sessionChanged) refusedSession.current = true;
-            const safelyRejected = !sessionChanged && (rejection === 'name' || identityConflict);
+            const safelyRejected =
+                !sessionChanged &&
+                (rejection === 'name' ||
+                    identityConflict ||
+                    identifier !== null ||
+                    others !== null);
             saveGate.current = safelyRejected ? 'idle' : 'unconfirmed';
             setSaveState(saveGate.current);
+            setWrongIdentifier(identifier);
+            setSameName(others ?? []);
             setError(
                 identityConflict
                     ? 'identity'
-                    : safelyRejected
-                      ? 'name'
-                      : sessionChanged
-                        ? 'session'
-                        : 'unconfirmed',
+                    : safelyRejected && identifier
+                      ? 'identifier'
+                      : safelyRejected && others
+                        ? 'namesake'
+                        : safelyRejected
+                          ? 'name'
+                          : sessionChanged
+                            ? 'session'
+                            : 'unconfirmed',
             );
             return;
         }
@@ -233,6 +264,8 @@ export function useAuthorProfileEditor(
         loadState,
         saveState,
         error,
+        wrongIdentifier,
+        sameName,
         blocked: saveState !== 'idle' || refusedSession.current,
         selectPhoto: (id: unknown, url: unknown) => {
             if (!current() || !loaded.current || saveGate.current !== 'idle') return;

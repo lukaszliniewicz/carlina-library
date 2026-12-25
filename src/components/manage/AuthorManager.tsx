@@ -8,6 +8,8 @@ import SearchField from '../ui/SearchField';
 import { useSettings } from '../../contexts/SettingsContext';
 import { readEditorSession } from '../../utils/editorSession';
 import { useDebounce } from '../../hooks/useDebounce';
+import { certaintyLabel } from '../../utils/authorCertainty';
+import { readMergeAuthorId } from '../../utils/authorMergeCompletion';
 import { AUTHOR_MANAGER_LIMIT, type ManagedAuthor } from './authorManagerRecords';
 import { useAuthorManagerRead, type AuthorManagerSnapshot } from './useAuthorManagerRead';
 
@@ -20,7 +22,14 @@ type Intent = { sequence: number; snapshot: AuthorManagerSnapshot } & (
 );
 
 /** `lookFor` is a name that an address brings, as Library Doctor's do. Else the review queue is shown. */
-const AuthorManager = ({ lookFor = '' }: { lookFor?: string }) => {
+const AuthorManager = ({
+    lookFor = '',
+    compare = [],
+}: {
+    lookFor?: string;
+    /** Numbers of people whom an address asks to compare. */
+    compare?: readonly string[];
+}) => {
     const [filter, setFilter] = useState<'all' | 'unstructured'>(lookFor ? 'all' : 'unstructured');
     const [search, setSearch] = useState(lookFor);
     const settings = useSettings();
@@ -39,6 +48,10 @@ const AuthorManager = ({ lookFor = '' }: { lookFor?: string }) => {
     const selected = snapshot && selection?.snapshot === snapshot ? selection : null;
     const selectedIds = selected?.ids ?? [];
     const [intent, setIntent] = useState<Intent | null>(null);
+    const [asked, setAsked] = useState(() => {
+        const ids = compare.map(readMergeAuthorId).filter((id) => id !== null);
+        return new Set(ids).size > 1 ? [...new Set(ids)] : [];
+    });
     const intentOwner = useRef<Intent | null>(null);
     const sequence = useRef(0);
     useLayoutEffect(
@@ -98,7 +111,7 @@ const AuthorManager = ({ lookFor = '' }: { lookFor?: string }) => {
         if (
             !snapshot ||
             !selected ||
-            selected.ids.length < 2 ||
+            selected.ids.length < 1 ||
             !read.acceptSnapshot(snapshot) ||
             hasLiveIntent()
         )
@@ -187,7 +200,7 @@ const AuthorManager = ({ lookFor = '' }: { lookFor?: string }) => {
                                     selectedIds.length,
                                 )}
                             </span>
-                            {selectedIds.length > 1 && (
+                            {selectedIds.length > 0 && (
                                 <button
                                     onClick={openMerge}
                                     className="button button-small fl-bg-surface fl-text-link fl-border-control-border hover:fl-bg-action-hover hover:fl-text-on-action !py-0 !h-7"
@@ -345,6 +358,11 @@ const AuthorManager = ({ lookFor = '' }: { lookFor?: string }) => {
                                                     {__('Structured', 'free-library')}
                                                 </span>
                                             )}
+                                            {author.certainty !== 'printed' && (
+                                                <span className="ml-2 text-xs fl-text-muted">
+                                                    {certaintyLabel(author.certainty)}
+                                                </span>
+                                            )}
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm fl-text-muted">
                                             {author.entity_type === 'corporate' ? (
@@ -401,6 +419,22 @@ const AuthorManager = ({ lookFor = '' }: { lookFor?: string }) => {
                     authorSlug={visibleIntent.author.slug}
                     onClose={() => closeIntent(visibleIntent)}
                     onSuccess={() => completeIntent(visibleIntent)}
+                />
+            )}
+
+            {asked.length > 1 && status === 'ready' && (
+                <MergeAuthorsModal
+                    isOpen
+                    isCurrentScope={() => read.isCurrentSnapshot(snapshot)}
+                    onClose={() => setAsked([])}
+                    authorsToMerge={asked.map((id) => ({
+                        id,
+                        name: authors.find((author) => author.id === id)?.name ?? '',
+                    }))}
+                    onSuccess={() => {
+                        setAsked([]);
+                        if (snapshot) read.refresh(snapshot);
+                    }}
                 />
             )}
 

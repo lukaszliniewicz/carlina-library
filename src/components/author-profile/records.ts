@@ -8,6 +8,8 @@ export interface AuthorProfileRecord extends Pick<
     bio: string;
     network_user_link: string;
     network_profile_url: string;
+    /** Where else the person is recorded. Empty until editors have confirmed who it is. */
+    identifiers: { scheme: string; url: string }[];
     lms_courses?: AuthorCourse[];
 }
 
@@ -39,6 +41,14 @@ const link = (value: unknown): string => {
     return result;
 };
 
+/** The answer to an editor's save has them in another form, which this page does not need. */
+const readIdentifiers = (value: unknown): AuthorProfileRecord['identifiers'] =>
+    Array.isArray(value)
+        ? value.map((each) =>
+              record(each) ? { scheme: text(each.scheme), url: link(each.url) } : invalid(),
+          )
+        : [];
+
 export function readAuthorProfileRecord(value: unknown, expectedId?: number): AuthorProfileRecord {
     if (!record(value)) return invalid();
     let identity: AuthorSearchResult;
@@ -63,6 +73,7 @@ export function readAuthorProfileRecord(value: unknown, expectedId?: number): Au
         bio: text(value.bio),
         network_user_link: link(value.network_user_link),
         network_profile_url: link(value.network_profile_url),
+        identifiers: readIdentifiers(value.identifiers),
         // An omitted historical projection differs from an explicit empty list.
         ...(value.lms_courses === undefined || value.lms_courses === null
             ? {}

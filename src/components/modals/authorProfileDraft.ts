@@ -1,5 +1,6 @@
 import type { AuthorAlias, StructuredAuthorData } from '../../utils/authorUtils';
 import { readAuthorSearchResult } from '../../utils/authorRecords';
+import { readCertainty, SCHEMES, type Certainty, type Scheme } from '../../utils/authorCertainty';
 
 export interface AuthorProfileDraft {
     identity: { id: number; slug: string } | null;
@@ -17,6 +18,9 @@ export interface AuthorProfileDraft {
     photoUrl: string | undefined;
     overridePhoto: boolean;
     networkPhotoPreview: string;
+    certainty: Certainty;
+    certaintyNote: string;
+    identifiers: Partial<Record<Scheme, string>>;
 }
 export type AuthorProfileResult = Record<string, unknown> &
     ReturnType<typeof readAuthorSearchResult>;
@@ -88,7 +92,21 @@ export const createAuthorProfileDraft = (name: string): AuthorProfileDraft => ({
     photoUrl: undefined,
     overridePhoto: false,
     networkPhotoPreview: '',
+    certainty: 'printed',
+    certaintyNote: '',
+    identifiers: {},
 });
+
+const readIdentifiers = (value: unknown): AuthorProfileDraft['identifiers'] => {
+    if (value === undefined || value === null || Array.isArray(value)) return {};
+    const row = record(value);
+    return Object.fromEntries(
+        SCHEMES.filter((scheme) => row[scheme] !== undefined).map((scheme) => [
+            scheme,
+            text(row[scheme]),
+        ]),
+    );
+};
 
 export const readAuthorProfileDraft = (
     value: unknown,
@@ -133,6 +151,9 @@ export const readAuthorProfileDraft = (
         photoUrl: image(row.photo_url) || undefined,
         overridePhoto: boolean(row.override_photo),
         networkPhotoPreview: image(row.network_user_avatar),
+        certainty: readCertainty(row.certainty),
+        certaintyNote: typeof row.certainty_note === 'string' ? row.certainty_note : '',
+        identifiers: readIdentifiers(row.identifiers),
     };
 };
 
@@ -158,6 +179,11 @@ export const authorProfilePayload = (draft: AuthorProfileDraft) => ({
     photo_id: typeof draft.photoId === 'number' ? draft.photoId : 0,
     photo_path: typeof draft.photoId === 'string' ? draft.photoId : '',
     ...draft.struct,
+    certainty: draft.certainty,
+    certainty_note: draft.certaintyNote,
+    identifiers: Object.fromEntries(
+        Object.entries(draft.identifiers).filter(([, value]) => value.trim() !== ''),
+    ),
     ...(draft.type === 'network' ? { network_user_id: draft.networkUserId } : {}),
 });
 
@@ -186,4 +212,36 @@ export const isAuthorIdentityConflict = (value: unknown): boolean => {
         return false;
     const data = value.data;
     return data !== null && typeof data === 'object' && 'status' in data && data.status === 409;
+};
+
+const refusal = (value: unknown, code: string): Record<string, unknown> | null =>
+    value !== null &&
+    typeof value === 'object' &&
+    'code' in value &&
+    value.code === code &&
+    'data' in value &&
+    value.data !== null &&
+    typeof value.data === 'object'
+        ? (value.data as Record<string, unknown>)
+        : null;
+
+/** The register whose number was refused, before anything was written. */
+export const refusedIdentifier = (value: unknown): Scheme | null => {
+    const scheme = refusal(value, 'author_identifier_invalid')?.scheme;
+    return SCHEMES.find((each) => each === scheme) ?? null;
+};
+
+/** The people who have this name already, when a new record was asked for. */
+export const namesakes = (value: unknown): { name: string; slug: string }[] | null => {
+    const people = refusal(value, 'author_name_exists')?.people;
+    return Array.isArray(people)
+        ? people.flatMap((each) =>
+              each !== null &&
+              typeof each === 'object' &&
+              typeof each.name === 'string' &&
+              typeof each.slug === 'string'
+                  ? [{ name: each.name as string, slug: each.slug as string }]
+                  : [],
+          )
+        : null;
 };

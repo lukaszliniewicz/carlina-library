@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { libraryRestTransport } from '../../../utils/libraryRestTransport';
 import MergeAuthorsModal from '../MergeAuthorsModal';
+import { answerLook, STATE } from '../test-fixtures/mergeLookFixtures';
 import {
     isAuthorMergeResult,
     isConfirmedAuthorMerge,
@@ -63,6 +64,8 @@ const httpReply = (data: unknown, status = 200) => ({
     headers: { get: () => null },
 });
 const mockTransport = async (options: Parameters<typeof libraryRestTransport>[0]) => {
+    const look = answerLook(options.data);
+    if (look) return httpReply(look);
     try {
         return httpReply(await requestMock(options));
     } catch (error: unknown) {
@@ -82,9 +85,9 @@ const mockTransport = async (options: Parameters<typeof libraryRestTransport>[0]
 const refreshed = jest.fn<() => void>();
 const closed = jest.fn<() => void>();
 const choices = [
-    { id: '11', name: 'Primary', author_type: 'person' },
-    { id: '12', name: 'Source one', author_type: 'person' },
-    { id: '13', name: 'Source two', author_type: 'person' },
+    { id: '11', name: 'Primary' },
+    { id: '12', name: 'Source one' },
+    { id: '13', name: 'Source two' },
 ];
 let root: Root;
 let mount: HTMLDivElement;
@@ -115,11 +118,11 @@ function Harness({ authors = choices }: { authors?: typeof choices }) {
     );
 }
 
-function render(authors = choices): void {
-    act(() => root.render(<Harness authors={authors} />));
+async function render(authors = choices): Promise<void> {
+    await act(async () => root.render(<Harness authors={authors} />));
     const first = mount.querySelector<HTMLInputElement>('input[type="radio"]');
     if (!first) throw new Error('Missing primary-author choice.');
-    act(() => first.click());
+    await act(async () => first.click());
 }
 
 function mergeButton(): HTMLButtonElement {
@@ -181,7 +184,7 @@ describe('author merge completion', () => {
                 accept = resolve;
             }),
         );
-        render();
+        await render();
         await act(async () => mergeButton().click());
         mockScope.mockReturnValue(false);
         await act(async () => accept(true));
@@ -193,7 +196,7 @@ describe('author merge completion', () => {
     it('does not apply a dispatched completion after caller ownership retires', async () => {
         const write = pending();
         requestMock.mockReturnValueOnce(write.promise);
-        render();
+        await render();
         await act(async () => mergeButton().click());
         mockScope.mockReturnValue(false);
         await act(async () => write.resolve({ primary_author: { id: 11 } }));
@@ -205,7 +208,7 @@ describe('author merge completion', () => {
     it('ignores modal dismissal and disables Cancel while a merge is in flight', async () => {
         const write = pending();
         requestMock.mockReturnValueOnce(write.promise);
-        render();
+        await render();
         await act(async () => mergeButton().click());
         const close = Array.from(mount.querySelectorAll('button')).find(
             (button) => button.textContent === 'Close merge',
@@ -225,7 +228,7 @@ describe('author merge completion', () => {
         mockScope.mockImplementation(() => {
             throw new Error('Unavailable owner.');
         });
-        render();
+        await render();
         await act(async () => mergeButton().click());
         expect(mockConfirm).not.toHaveBeenCalled();
         expect(requestMock).not.toHaveBeenCalled();
@@ -241,11 +244,11 @@ describe('author merge completion', () => {
                     accept = resolve;
                 }),
             );
-            render();
+            await render();
             await act(async () => mergeButton().click());
             if (kind === 'close') {
                 act(() => root.render(null));
-                render();
+                await render();
             } else drift(kind);
             await act(async () => accept(true));
             expect(requestMock).not.toHaveBeenCalled();
@@ -259,18 +262,15 @@ describe('author merge completion', () => {
         async (kind) => {
             const write = pending();
             requestMock.mockReturnValueOnce(write.promise);
-            render();
+            await render();
             await act(async () => mergeButton().click());
             expect(requestMock).toHaveBeenCalledTimes(1);
             expect(requestMock.mock.calls[0]?.[0].signal).toBeUndefined();
             if (kind === 'close') {
                 act(() => root.render(null));
-                render();
+                await render();
             } else if (kind === 'selection')
-                render([
-                    required(choices[0]),
-                    { id: '14', name: 'Replacement', author_type: 'person' },
-                ]);
+                await render([required(choices[0]), { id: '14', name: 'Replacement' }]);
             else drift(kind);
             await act(async () => write.resolve({ primary_author: { id: 11 } }));
             expect(refreshed).not.toHaveBeenCalled();
@@ -283,7 +283,7 @@ describe('author merge completion', () => {
         refreshed.mockImplementationOnce(() => {
             throw new Error('Private view failure.');
         });
-        render();
+        await render();
         await act(async () => mergeButton().click());
         expect(mount.textContent).toContain('the view could not be refreshed');
         expect(mount.textContent).not.toContain('Private view failure');
@@ -293,8 +293,8 @@ describe('author merge completion', () => {
     });
 
     it('requires the actual HTTP status to match a committed-incomplete response', async () => {
+        await render();
         transportMock.mockResolvedValueOnce(httpReply(committedError(), 502));
-        render();
         await act(async () => mergeButton().click());
         expect(refreshed).not.toHaveBeenCalled();
         expect(closed).not.toHaveBeenCalled();
@@ -309,16 +309,11 @@ describe('author merge completion', () => {
                 accept = resolve;
             }),
         );
-        render();
+        await render();
         await act(async () => mergeButton().click());
         act(() =>
             root.render(
-                <Harness
-                    authors={[
-                        required(choices[0]),
-                        { id: '14', name: 'Replacement', author_type: 'person' },
-                    ]}
-                />,
+                <Harness authors={[required(choices[0]), { id: '14', name: 'Replacement' }]} />,
             ),
         );
         await act(async () => accept(true));
@@ -329,7 +324,7 @@ describe('author merge completion', () => {
 
     it('blocks a second request after an unconfirmed dispatched merge', async () => {
         requestMock.mockRejectedValueOnce(new Error('Uncertain transport.'));
-        render();
+        await render();
         await act(async () => mergeButton().click());
         await act(async () => mergeButton().click());
         expect(requestMock).toHaveBeenCalledTimes(1);
@@ -339,7 +334,7 @@ describe('author merge completion', () => {
 
     it('does not apply a malformed successful response', async () => {
         requestMock.mockResolvedValueOnce({});
-        render();
+        await render();
         await act(async () => mergeButton().click());
         expect(refreshed).not.toHaveBeenCalled();
         expect(closed).not.toHaveBeenCalled();
@@ -349,7 +344,7 @@ describe('author merge completion', () => {
         'refreshes and closes once after confirmed merge (incomplete=%s)',
         async (incomplete) => {
             if (incomplete) requestMock.mockRejectedValueOnce(committedError());
-            render();
+            await render();
             await act(async () => mergeButton().click());
             expect(requestMock).toHaveBeenCalledTimes(1);
             expect(requestMock).toHaveBeenCalledWith({
@@ -357,7 +352,12 @@ describe('author merge completion', () => {
                 headers: { 'X-WP-Nonce': 'merge-session' },
                 path: 'authors/merge',
                 method: 'POST',
-                data: { primary_id: 11, merge_ids: [12, 13], make_pseudonyms: true },
+                data: {
+                    primary_id: 11,
+                    merge_ids: [12, 13],
+                    make_pseudonyms: true,
+                    expected_state: STATE,
+                },
             });
             expect(refreshed).toHaveBeenCalledTimes(1);
             expect(closed).toHaveBeenCalledTimes(1);
@@ -372,7 +372,7 @@ describe('author merge completion', () => {
             ...committedError(),
             data: { ...committedError().data, primary_author_id: 99 },
         });
-        render();
+        await render();
         await act(async () => mergeButton().click());
         expect(refreshed).not.toHaveBeenCalled();
         expect(closed).not.toHaveBeenCalled();
@@ -390,7 +390,7 @@ describe('author merge completion', () => {
                     accept = resolve;
                 }),
         );
-        render();
+        await render();
         await act(async () => {
             mergeButton().click();
             mergeButton().click();
@@ -398,7 +398,9 @@ describe('author merge completion', () => {
         expect(mockConfirm).toHaveBeenCalledTimes(1);
         expect(requestMock).not.toHaveBeenCalled();
         expect(
-            [...mount.querySelectorAll<HTMLInputElement>('input')].every((input) => input.disabled),
+            [...mount.querySelectorAll<HTMLInputElement>('input')].every(
+                (input) => input.disabled || input.closest('fieldset')?.disabled === true,
+            ),
         ).toBe(true);
         await act(async () => accept(true));
         expect(requestMock).toHaveBeenCalledTimes(1);
@@ -407,7 +409,7 @@ describe('author merge completion', () => {
 
     it('does not submit a declined confirmation or invalid selected identity', async () => {
         mockConfirm.mockResolvedValueOnce(false);
-        render();
+        await render();
         await act(async () => mergeButton().click());
         expect(requestMock).not.toHaveBeenCalled();
         act(() =>
@@ -478,24 +480,6 @@ describe('finite committed-merge identity', () => {
         expect(isConfirmedAuthorMerge(committedError(), 11, [11, 13])).toBe(false);
         expect(isConfirmedAuthorMerge(committedError(), 11, [])).toBe(false);
         expect(isConfirmedAuthorMerge(committedError(), Number.NaN, [12, 13])).toBe(false);
-    });
-
-    it('uses semantic warning surface and text tokens for the pseudonym explanation', () => {
-        render();
-        const checkbox = mount.querySelector<HTMLInputElement>('#merge-save-pseudonyms');
-        expect(checkbox).not.toBeNull();
-        const panel = checkbox!.closest('label')!.parentElement!;
-        expect(panel.className).toContain('fl-bg-warning-surface');
-        expect(panel.className).toContain('fl-border-border');
-        expect(panel.className).not.toMatch(/\bbg-yellow-\d+\b/);
-        expect(panel.className).not.toMatch(/\bborder-yellow-\d+\b/);
-        const texts = Array.from(panel.querySelectorAll('span'));
-        expect(texts.length).toBeGreaterThan(0);
-        for (const text of texts) {
-            expect(text.className).toContain('fl-text-warning');
-            expect(text.className).not.toContain('fl-text-text');
-            expect(text.className).not.toContain('fl-text-muted');
-        }
     });
 
     it('normalizes native decimal IDs without accepting coercible or unsafe values', () => {

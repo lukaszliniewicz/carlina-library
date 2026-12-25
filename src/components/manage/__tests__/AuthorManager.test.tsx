@@ -409,6 +409,33 @@ test('query replacement retires the previous merge selection before completion',
     await act(async () => read.resolve([row('15', 'Replacement author')]));
 });
 
+test('opens the comparison that an address asks for, once and only for two or more people', async () => {
+    await act(async () => root.render(<AuthorManager compare={['11', '99', 'x', '11']} />));
+    const merger = () => host.querySelector('[aria-label="Author merger"]');
+    expect(merger()).not.toBeNull();
+    expect(mockMerges[mockMerges.length - 1]?.authorsToMerge).toEqual([
+        { id: 11, name: 'First author' },
+        { id: 99, name: '' },
+    ]);
+    await click('Close merger');
+    expect(merger()).toBeNull();
+    await act(async () => root.unmount());
+    root = createRoot(host);
+    await act(async () => root.render(<AuthorManager compare={['11']} />));
+    expect(merger()).toBeNull();
+});
+
+test('says of whom the library is sure', async () => {
+    requestMock.mockResolvedValue([
+        { ...row('11', 'First author'), certainty: 'confirmed' },
+        { ...row('12', 'Second author'), certainty: 'printed' },
+    ]);
+    await render();
+    const rows = [...host.querySelectorAll('tbody tr')].map((each) => each.textContent);
+    expect(rows[0]).toContain('Confirmed');
+    expect(rows[1]).not.toContain('As printed');
+});
+
 test('a name that the address brings is looked for among all people', async () => {
     await act(async () => root.render(<AuthorManager lookFor="carter" />));
     expect(requestMock.mock.calls).toHaveLength(1);

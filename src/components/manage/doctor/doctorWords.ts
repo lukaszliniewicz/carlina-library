@@ -192,6 +192,8 @@ export function findingNote(check: Check, { detail }: ItemRow): string {
 }
 
 export function sameReason({ detail }: PeopleRow): string {
+    if (detail.reason === 'same_identifier')
+        return __('They have the same identifier', 'free-library');
     if (detail.reason === 'same_name') return __('The same name', 'free-library');
     if (detail.reason === 'other_name')
         return __('One is given as another name of the other', 'free-library');
