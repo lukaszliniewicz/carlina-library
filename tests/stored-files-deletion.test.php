@@ -634,6 +634,23 @@ check( there( $drive, 'orphan.pdf' ), 'Nothing is removed without the lock.' );
 run( $drive );
 same( 'gone', after( 'orphan.pdf' ), 'The next pass removes it.' );
 
+// Lost at the commit itself, which then commits nothing on the new connection.
+$drive = site();
+insert( 'wp_lines', array( 'line' => 'nothing to see' ) );
+ask( 'orphan.pdf' );
+$GLOBALS['wpdb']->on_statement = static function ( string $sql ): void {
+	if ( 'COMMIT' === $sql && 'leaving' === after( 'orphan.pdf' ) ) {
+		$GLOBALS['wpdb']->on_statement = null;
+		$GLOBALS['wpdb']->pdo->exec( 'ROLLBACK' );
+		$GLOBALS['wpdb']->pdo->exec( 'BEGIN' );
+		++$GLOBALS['wpdb']->connection;
+	}
+};
+same( 'failed', ( new Free_Library_Stored_Files_Deletion( $drive ) )->pass(), 'The connection was lost at the commit.' );
+check( null === $GLOBALS['wpdb']->on_statement && there( $drive, 'orphan.pdf' ), 'Nothing is removed on a claim that was not kept.' );
+run( $drive );
+same( 'gone', after( 'orphan.pdf' ), 'The next pass removes it, too.' );
+
 // Every statement in turn: the process dies there, or the database fails there.
 foreach ( array( 'dies', 'fails' ) as $how ) {
 	for ( $at = 1; $at < 1000; $at++ ) {

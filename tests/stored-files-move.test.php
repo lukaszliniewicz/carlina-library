@@ -469,6 +469,26 @@ foreach ( array( 'made', 'lost', 'unreadable' ) as $case ) {
 	);
 }
 
+// WordPress connects again by itself, and then the transaction is gone with its locks.
+foreach ( array( 'the switch' => 'SET source_type', 'the records' => 'stored_file_uses` SET file_id', 'the commit' => 'COMMIT' ) as $case => $words ) {
+	list( $drive ) = $world();
+	$file          = $place( $drive, 'server_public' );
+	$mover( $drive )->request( array( $file ), 'bucket', 1 );
+	$switched                      = false;
+	$GLOBALS['wpdb']->on_statement = static function ( $sql ) use ( $words, &$switched ): void {
+		$switched = $switched || str_contains( $sql, 'SET source_type' );
+		if ( $switched && str_contains( $sql, $words ) ) {
+			$GLOBALS['wpdb']->on_statement = null;
+			$GLOBALS['wpdb']->pdo->exec( 'ROLLBACK' );
+			$GLOBALS['wpdb']->pdo->exec( 'BEGIN' );
+			++$GLOBALS['wpdb']->connection;
+		}
+	};
+	same( 'busy', $mover( $drive )->pass(), "Lost at {$case}: it is tried again." );
+	same( array( null, 'free-library/old/river.pdf', array(), 'bucket' ), array( $GLOBALS['wpdb']->on_statement, $version_row( 1 )['source_value'], $keys(), $record( $file )['moving_to'] ), "Lost at {$case}: nothing is switched and the copy is taken back." );
+	same( array( 'done', 1, 1 ), array( $mover( $drive )->pass(), Free_Library_Stored_Files_Moving::progress()['moved'], count( $keys() ) ), "Lost at {$case}: then it goes, once." );
+}
+
 // ------------------------------------------------------------ Storage that fails.
 
 list( $drive ) = $world();

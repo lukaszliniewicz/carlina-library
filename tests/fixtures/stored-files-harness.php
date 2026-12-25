@@ -92,6 +92,7 @@ final class Test_WPDB {
 		);
 	}
 	private function translate( string $sql ): string {
+		$sql = str_replace( 'CONNECTION_ID()', (string) $this->connection, $sql );
 		$sql = 'START TRANSACTION' === $sql ? 'BEGIN' : $sql;
 		// SQLite has one writer at a time, and its own catalogue.
 		$sql = str_replace( array( ' FOR UPDATE', ' LOCK IN SHARE MODE' ), '', $sql );

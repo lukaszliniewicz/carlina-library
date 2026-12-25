@@ -19837,14 +19837,6 @@ msgstr ""
 msgid "An item, an author or a course needs these files, or they are kept to go back to."
 msgstr ""
 
-#: src/components/manage/files/fileWords.ts:32
-msgid "Nothing in the Library uses these files. The Library does not delete them by itself."
-msgstr ""
-
-#: src/components/manage/files/fileWords.ts:36
-msgid "These files were removed from an item. The Library keeps them and does not delete them by itself."
-msgstr ""
-
 #: src/components/manage/files/fileWords.ts:40
 msgid "Something in the Library uses these files, and they are no longer where they were."
 msgstr ""
@@ -20022,10 +20014,6 @@ msgid "%s more file is read from a source. It stays there and is not listed here
 msgid_plural "%s more files are read from sources. They stay there and are not listed here."
 msgstr[0] ""
 msgstr[1] ""
-
-#: src/components/manage/FilesManager.tsx:243
-msgid "Every file that the Library keeps on this server, in Google Drive or in the media library, and what uses it. Nothing is changed or deleted here."
-msgstr ""
 
 #: src/components/manage/FilesManager.tsx:256
 msgid "Look through the files"
@@ -20267,4 +20255,278 @@ msgstr[1] ""
 #: src/components/manage/SourcesManager.tsx:176
 #, js-format
 msgid "The files of %s are in the Library."
+msgstr ""
+
+#: free-library/includes/class-free-library-google-drive-api.php:567
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:182
+msgid "Google Drive could not move it to its bin."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:147
+msgid "It is in a folder that the Library clears itself."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:148
+msgid "It has been deleted."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:149
+msgid "It is being deleted."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:150
+msgid "It is not where it was, so there is nothing to delete."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:151
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:183
+msgid "The sites of this network share the private folder, so nothing in it is deleted here."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:152
+msgid "It is in the Media Library, from which the Library never deletes."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:153
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:184
+msgid "Nothing records that the Library made this file in Google Drive, so it is never deleted there."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:154
+msgid "It has been set aside. Bring it back first."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:155
+msgid "It arrived within the last day."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:156
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:177
+msgid "Something uses it."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:157
+msgid "An upload that nobody has saved yet still names it."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:158
+msgid "The file trash is still keeping it."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:159
+msgid "It is no longer in the list."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-file-eligibility.php:160
+msgid "It changed while you were choosing it."
+msgstr ""
+
+#. translators: %s: name of a database table.
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:170
+#, php-format
+msgid "Something else names it, in the database table %s."
+msgstr ""
+
+#. translators: %s: name of a database table.
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:174
+#, php-format
+msgid "The database table %s could not be read, so nothing was deleted."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:178
+msgid "The database could not be searched in full, so nothing was deleted."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:179
+msgid "Its name cannot be searched for."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:180
+msgid "The file on the server is not the one that was recorded."
+msgstr ""
+
+#: free-library/includes/core/class-free-library-stored-files-deletion.php:181
+msgid "The server did not let it be deleted."
+msgstr ""
+
+#. translators: %s: why the version could not be removed.
+#: free-library/includes/services/class-free-library-stored-files.php:322
+#, php-format
+msgid "Its version in the file trash could not be removed: %s"
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/ChooseFiles.tsx:44
+#, js-format
+msgid "Select the %s file on this page that can be deleted"
+msgid_plural "Select the %s files on this page that can be deleted"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/files/ChooseFiles.tsx:70
+msgid "Selected files"
+msgstr ""
+
+#. translators: 1: number of files, 2: their size, as in "3 MB".
+#: src/components/manage/files/ChooseFiles.tsx:76
+#, js-format
+msgid "%1$s selected, %2$s"
+msgid_plural "%1$s selected, %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/files/ChooseFiles.tsx:82
+msgid "Delete for good…"
+msgstr ""
+
+#. translators: 1: number of files, 2: their size, as in "3 MB".
+#: src/components/manage/files/DeleteFiles.tsx:23
+#, js-format
+msgid "%1$s file on the server, %2$s, is deleted at once and cannot be brought back."
+msgid_plural "%1$s files on the server, %2$s, are deleted at once and cannot be brought back."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of files, 2: their size, as in "3 MB".
+#: src/components/manage/files/DeleteFiles.tsx:37
+#, js-format
+msgid "%1$s file in Google Drive, %2$s, goes to the bin there. Google empties the bin after 30 days, and until then you can bring the file back in Google Drive."
+msgid_plural "%1$s files in Google Drive, %2$s, go to the bin there. Google empties the bin after 30 days, and until then you can bring the files back in Google Drive."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/DeleteFiles.tsx:51
+#, js-format
+msgid "%s of them was removed from an item. It can no longer be put back there."
+msgid_plural "%s of them were removed from items. They can no longer be put back there."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/DeleteFiles.tsx:102
+#, js-format
+msgid "Delete %s file for good?"
+msgid_plural "Delete %s files for good?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/files/DeleteFiles.tsx:117
+msgid "Before a file goes, the Library looks once more whether anything uses it. A file that is used stays."
+msgstr ""
+
+#: src/components/manage/files/DeleteFiles.tsx:123
+msgid "Files to delete"
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/DeleteFiles.tsx:165
+#, js-format
+msgid "Delete %s file"
+msgid_plural "Delete %s files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/files/FileRow.tsx:122
+msgid "It was to be deleted and stayed."
+msgstr ""
+
+#: src/components/manage/files/FileRow.tsx:133
+msgid "Put it back on the list"
+msgstr ""
+
+#: src/components/manage/files/FileRow.tsx:134
+msgid "Take it off the list"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:22
+msgctxt "files that were taken off the list of unused files"
+msgid "Off the list"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:27
+msgctxt "files"
+msgid "Deleted"
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:38
+msgid "Nothing in the Library uses these files. They stay until somebody deletes them."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:42
+msgid "These files were removed from an item. When their time in the trash is over, they can be deleted here."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:54
+msgid "Nothing in the Library uses these files in Google Drive, and somebody took them off the list. They stay where they are."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:58
+msgid "Files that were deleted here in the last 90 days. Those from Google Drive stay in the bin there for 30 days."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:72
+msgid "No file was taken off the list."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:73
+msgid "No file was deleted in the last 90 days."
+msgstr ""
+
+#: src/components/manage/files/fileWords.ts:157
+msgid "This file is being deleted."
+msgstr ""
+
+#. translators: 1: date, 2: name of a person.
+#: src/components/manage/files/fileWords.ts:177
+#, js-format
+msgid "Deleted on %1$s by %2$s."
+msgstr ""
+
+#. translators: %s: date.
+#: src/components/manage/files/fileWords.ts:183
+#, js-format
+msgid "Deleted on %s."
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/fileWords.ts:193
+#, js-format
+msgid "Looking whether anything uses the file: %s to delete."
+msgid_plural "Looking whether anything uses the files: %s to delete."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/fileWords.ts:204
+#, js-format
+msgid "Deleting files, %s to go."
+msgstr ""
+
+#. translators: %s: number of files.
+#: src/components/manage/files/fileWords.ts:210
+#, js-format
+msgid "%s file was deleted."
+msgid_plural "%s files were deleted."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of files, 2: a sentence that says why they were not deleted.
+#: src/components/manage/files/fileWords.ts:221
+#, js-format
+msgid "%1$s file stayed. %2$s"
+msgid_plural "%1$s files stayed. %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/manage/FilesManager.tsx:265
+msgid "The file is off the list. It stays in Google Drive."
+msgstr ""
+
+#: src/components/manage/FilesManager.tsx:266
+msgid "The file is on the list again."
+msgstr ""
+
+#: src/components/manage/FilesManager.tsx:329
+msgid "Every file that the Library keeps on this server, in Google Drive or in the media library, and what uses it. Nothing is deleted unless you delete it here."
 msgstr ""
