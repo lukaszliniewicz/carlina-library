@@ -73,6 +73,13 @@ final class Free_Library_Source_Link_Store {
 	 * @var bool
 	 */
 	private $in_transaction = false;
+
+	/**
+	 * Connection the transaction was started on, when it is known.
+	 *
+	 * @var int|null
+	 */
+	private $connection = null;
 	/**
 	 * Whether a rollback attempt left its outcome unconfirmed.
 	 *
@@ -1559,6 +1566,7 @@ final class Free_Library_Source_Link_Store {
 		} catch ( Throwable $exception ) {
 			return false;
 		}
+		$this->connection     = Free_Library_Transaction_State::connection( $this->wpdb );
 		$this->in_transaction = false !== $started && ! $this->has_error();
 		return $this->in_transaction;
 	}
@@ -1572,6 +1580,8 @@ final class Free_Library_Source_Link_Store {
 		try {
 			$this->clear_error();
 			$result = $this->wpdb->query( 'COMMIT AND NO CHAIN NO RELEASE' );
+			// On another connection the transaction was gone before, and nothing was committed.
+			$result = false !== $result && Free_Library_Transaction_State::connection( $this->wpdb ) === $this->connection;
 		} catch ( Throwable $exception ) {
 			$result = false;
 		}
