@@ -878,6 +878,12 @@ try {
 			),
 		)
 	);
+	// The private-PDF tool is listed only where Drive is connected.
+	update_option( 'free_library_google_oauth_client_id', 'fixture-client-id', false );
+	update_option( 'free_library_google_oauth_client_secret', 'fixture-client-secret', false );
+	update_option( 'free_library_google_drive_token_client_id', 'fixture-client-id', false );
+	update_option( 'free_library_google_drive_refresh_token', 'fixture-refresh-token', false );
+	update_option( 'free_library_google_drive_folder_id', 'fixture-drive-folder', false );
 	$tool_list     = mcp_editor_oauth_mcp( $read_token['access_token'], 'tools/list' );
 	$resource_list = mcp_editor_oauth_mcp( $read_token['access_token'], 'resources/list' );
 	$prompt_list   = mcp_editor_oauth_mcp( $read_token['access_token'], 'prompts/list' );
@@ -1502,11 +1508,6 @@ try {
 	// Only its finite transport responses are synthetic; MCP, provider identity,
 	// source row, encrypted state, local capability route and byte forwarding run.
 	update_option( 'mcp_editor_fixture_google_transport', 'enabled', false );
-	update_option( 'free_library_google_oauth_client_id', 'fixture-client-id', false );
-	update_option( 'free_library_google_oauth_client_secret', 'fixture-client-secret', false );
-	update_option( 'free_library_google_drive_token_client_id', 'fixture-client-id', false );
-	update_option( 'free_library_google_drive_refresh_token', 'fixture-refresh-token', false );
-	update_option( 'free_library_google_drive_folder_id', 'fixture-drive-folder', false );
 	$upload_token    = $editor_full_token;
 	$upload_result_a = mcp_editor_oauth_tool(
 		$upload_token['access_token'],
