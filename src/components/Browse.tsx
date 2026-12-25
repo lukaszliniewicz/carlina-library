@@ -1,7 +1,7 @@
 import CatalogueIntro from './CatalogueIntro';
 import AppearanceSurface from './appearance/AppearanceSurface';
 import { useInitialViewReady } from '../hooks/useInitialViewReady';
-import { useState, useEffect, useCallback, useMemo, useRef } from '@wordpress/element';
+import { useState, useEffect, useCallback, useId, useMemo, useRef } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
@@ -14,6 +14,8 @@ import ItemCard from './ItemCard';
 import CataloguePageLink from './CataloguePageLink';
 import HighlightsSection from './highlights/HighlightsSection';
 import EmbedModal from './modals/EmbedModal';
+import ContentsSearchResults from './contents-entries/ContentsSearchResults';
+import { useContentsEntries } from './contents-entries/useContentsEntries';
 import Modal from './Modal';
 import QuickFilters from './QuickFilters';
 import { applyCatalogueQuickFilter } from '../utils/catalogueQuickFilter';
@@ -47,6 +49,7 @@ import {
     themeOwnsContentLanguage,
     writeContentLanguageChoice,
 } from './item-view/contentLanguageChoice';
+import { queryHighlightTerms } from '../utils/searchText';
 import { documentNavigation } from '../utils/documentNavigation';
 import { listingLanguageTarget, prefixedListingLanguage } from '../utils/prefixedRoute';
 
@@ -331,12 +334,23 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                 : null,
     );
     const isLoading = pageRead.status === 'loading';
+    // The same question, asked of the published contents lists.
+    const contentsRead = useContentsEntries(
+        facetQuery,
+        20,
+        activeKeyword.trim() !== '' && filters.searchIn !== 'description' && !isRecommendationView,
+    );
+    const contentsHeadingId = useId();
+    const contentsHeading = useRef<HTMLHeadingElement>(null);
     useInitialViewReady(!isLoading);
     const items = pageRead.model?.items || [];
     const totalPages = pageRead.model?.pages || 1;
     const totalItems = pageRead.model?.total ?? null;
     const resultParams = new URLSearchParams(pageRead.modelQuery);
     const resultKeyword = resultParams.get('search') || '';
+    const contentsTerms = queryHighlightTerms(
+        new URLSearchParams(contentsRead.answered).get('search') || '',
+    );
     const resultLanguage = resultParams.get('lang') || effectiveContentLanguage;
     // A stale bookmark can name a page past the end: the list is empty and Prev
     // would step back one page at a time. Move the address to the last real page
@@ -361,6 +375,12 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
               ? __('Could not load results. Please try again.', 'free-library')
               : '';
     const fetchItems = pageRead.retry;
+    const nothingFound =
+        items.length === 0 &&
+        !searchError &&
+        !isLoading &&
+        contentsRead.status !== 'loading' &&
+        contentsRead.total === 0;
 
     const handleFilterChange = <Key extends keyof FilterState>(
         key: Key,
@@ -659,22 +679,58 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                         </div>
                     </div>
 
-                    <div className="space-y-4 min-h-[300px]" aria-busy={isLoading}>
-                        <p role="status" className="text-sm fl-text-muted">
-                            {isLoading
-                                ? __('Updating results…', 'free-library')
-                                : searchError
-                                  ? items.length
-                                      ? __('Showing the previous results.', 'free-library')
-                                      : __('Results are unavailable.', 'free-library')
-                                  : totalItems !== null
-                                    ? sprintf(
-                                          /* translators: %d: number of catalogue results. */
-                                          _n('%d result', '%d results', totalItems, 'free-library'),
-                                          totalItems,
-                                      )
-                                    : ''}
-                        </p>
+                    <div
+                        className={`space-y-4 ${contentsRead.total > 0 ? '' : 'min-h-[300px]'}`}
+                        aria-busy={isLoading}
+                    >
+                        <div className="flex flex-wrap gap-x-2 text-sm fl-text-muted">
+                            <p role="status" className="m-0">
+                                {isLoading
+                                    ? __('Updating results…', 'free-library')
+                                    : searchError
+                                      ? items.length
+                                          ? __('Showing the previous results.', 'free-library')
+                                          : __('Results are unavailable.', 'free-library')
+                                      : totalItems !== null
+                                        ? sprintf(
+                                              /* translators: %d: number of catalogue results. */
+                                              _n(
+                                                  '%d result',
+                                                  '%d results',
+                                                  totalItems,
+                                                  'free-library',
+                                              ),
+                                              totalItems,
+                                          )
+                                        : ''}
+                            </p>
+                            {contentsRead.total > 0 && !isLoading && (
+                                <p role="status" className="m-0">
+                                    <span aria-hidden="true">· </span>
+                                    <button
+                                        type="button"
+                                        className="fl-text-link underline underline-offset-2"
+                                        onClick={() => {
+                                            contentsHeading.current?.scrollIntoView({
+                                                block: 'start',
+                                            });
+                                            contentsHeading.current?.focus({ preventScroll: true });
+                                        }}
+                                    >
+                                        {sprintf(
+                                            /* translators: %d: number of papers and chapters found in tables of contents. */
+                                            _n(
+                                                '%d paper or chapter',
+                                                '%d papers and chapters',
+                                                contentsRead.total,
+                                                'free-library',
+                                            ),
+                                            contentsRead.total,
+                                        )}
+                                    </button>
+                                </p>
+                            )}
+                        </div>
                         {searchError && (
                             <div
                                 role="alert"
@@ -721,7 +777,7 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                                     />
                                 ))}
                             </div>
-                        ) : !searchError && !isLoading ? (
+                        ) : nothingFound ? (
                             <div className="text-center py-16 fl-bg-sunken rounded-xl border-2 border-dashed fl-border-control-border">
                                 <Icon name="search" className="text-4xl fl-text-muted mb-3" />
                                 <p className="text-lg font-medium fl-text-text">
@@ -827,6 +883,13 @@ const Browse = ({ initialData, isRecommendationView = false }: BrowseProps) => {
                             </CataloguePageLink>
                         </nav>
                     )}
+
+                    <ContentsSearchResults
+                        read={contentsRead}
+                        terms={contentsTerms}
+                        headingId={contentsHeadingId}
+                        headingRef={contentsHeading}
+                    />
                 </div>
             </div>
             {!isDesktop && (
