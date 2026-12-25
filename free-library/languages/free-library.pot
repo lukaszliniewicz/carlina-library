@@ -1934,7 +1934,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:591
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:655
-#: src/components/AuthorProfile.tsx:193
+#: src/components/AuthorProfile.tsx:195
 msgid "Author not found."
 msgstr ""
 
@@ -2047,7 +2047,7 @@ msgid "The author list could not be loaded."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1713
-#: src/components/AuthorProfile.tsx:171
+#: src/components/AuthorProfile.tsx:173
 msgid "The author profile could not be loaded."
 msgstr ""
 
@@ -4234,7 +4234,7 @@ msgstr ""
 msgid "Could not load the comments."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-contents-index.php:294
+#: free-library/includes/services/class-free-library-contents-index.php:301
 #: free-library/includes/services/class-free-library-contents-search.php:495
 msgid "The contents entries are temporarily unavailable."
 msgstr ""
@@ -7470,16 +7470,16 @@ msgstr ""
 msgid "View in LMS"
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:120
+#: src/components/AuthorProfile.tsx:122
 msgid "The author was saved, but their resources could not be refreshed. Reload the profile to try again."
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:145
+#: src/components/AuthorProfile.tsx:147
 #: src/utils/typeLabels.ts:93
 msgid "Others"
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:161
+#: src/components/AuthorProfile.tsx:163
 #: src/components/CollectionView.tsx:116
 #: src/components/EmbedItem.tsx:13
 #: src/components/layout/LibraryLayout.tsx:30
@@ -7492,7 +7492,7 @@ msgstr ""
 msgid "Loading..."
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:167
+#: src/components/AuthorProfile.tsx:169
 #: src/components/AuthorsList.tsx:45
 #: src/components/CollectionView.tsx:124
 #: src/components/comments/CommentsSection.tsx:57
@@ -7504,7 +7504,7 @@ msgstr ""
 msgid "Your session could not be verified. Reload the library to continue."
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:185
+#: src/components/AuthorProfile.tsx:187
 #: src/components/AuthorsList.tsx:109
 #: src/components/CollectionView.tsx:136
 #: src/components/comments/CommentsSection.tsx:69
@@ -7521,7 +7521,7 @@ msgstr ""
 msgid "Reload library"
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:186
+#: src/components/AuthorProfile.tsx:188
 #: src/components/AuthorsList.tsx:110
 #: src/components/CollectionView.tsx:137
 #: src/components/CollectionView.tsx:351
@@ -7563,17 +7563,17 @@ msgstr ""
 msgid "Try again"
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:206
+#: src/components/AuthorProfile.tsx:208
 #: src/components/manage/AuthorManager.tsx:169
 msgid "All Authors"
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:220
+#: src/components/AuthorProfile.tsx:222
 msgid "Edit Profile"
 msgstr ""
 
 #. translators: %d: number of catalogue items credited to the author.
-#: src/components/AuthorProfile.tsx:255
+#: src/components/AuthorProfile.tsx:257
 #, js-format
 msgid "%d resource"
 msgid_plural "%d resources"
@@ -7581,7 +7581,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of papers and chapters found in tables of contents.
-#: src/components/AuthorProfile.tsx:269
+#: src/components/AuthorProfile.tsx:271
 #: src/components/Browse.tsx:724
 #, js-format
 msgid "%d paper or chapter"
@@ -7589,19 +7589,19 @@ msgid_plural "%d papers and chapters"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/AuthorProfile.tsx:289
+#: src/components/AuthorProfile.tsx:291
 #: src/components/AuthorsList.tsx:166
 #: src/components/item-view/ItemContributors.tsx:63
 msgid "View profile"
 msgstr ""
 
 #. translators: 1: resources shown, 2: total resources credited to the author.
-#: src/components/AuthorProfile.tsx:313
+#: src/components/AuthorProfile.tsx:315
 #, js-format
 msgid "Showing %1$s of %2$s available resources."
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:325
+#: src/components/AuthorProfile.tsx:327
 #: src/components/contents-entries/AuthorContributions.tsx:118
 #: src/components/contents-entries/ContentsSearchResults.tsx:105
 #: src/components/highlights/HighlightManager.tsx:546
@@ -7621,11 +7621,11 @@ msgstr ""
 msgid "Loading…"
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:326
+#: src/components/AuthorProfile.tsx:328
 msgid "Load more"
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:352
+#: src/components/AuthorProfile.tsx:354
 msgid "No resources found for this author yet."
 msgstr ""
 
