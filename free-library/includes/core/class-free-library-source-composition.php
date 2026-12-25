@@ -729,6 +729,97 @@ final class Free_Library_Source_Composition {
 	}
 
 	/**
+	 * Compose the store of copying when the database port is present.
+	 *
+	 * @return Free_Library_Source_Copy_Store|null
+	 */
+	public static function copy_store(): ?Free_Library_Source_Copy_Store {
+		global $wpdb;
+		if ( ! is_object( $wpdb ) || ! isset( $wpdb->prefix ) || ! is_string( $wpdb->prefix ) || '' === $wpdb->prefix ) {
+			return null;
+		}
+		if ( ! class_exists( 'Free_Library_Source_Copy_Store', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-copy-store.php';
+		}
+		if ( ! class_exists( 'Free_Library_Source_Boundary_Migration', false ) ) {
+			require_once __DIR__ . '/class-free-library-source-boundary-migration.php';
+		}
+		return new Free_Library_Source_Copy_Store(
+			$wpdb,
+			$wpdb->prefix,
+			static function (): array {
+				return Free_Library_Source_Boundary_Migration::verify_for_worker();
+			}
+		);
+	}
+
+	/**
+	 * Whether a source's folder answers, so that one file that is not given is that file's own trouble.
+	 *
+	 * @param string $source_uuid Source uuid.
+	 */
+	public static function source_answers( string $source_uuid ): bool {
+		$read = self::source_registry()->read_configuration(
+			array(
+				'schema_version' => 1,
+				'source_id'      => $source_uuid,
+			)
+		);
+		if ( 'ok' !== ( $read['state'] ?? null ) ) {
+			return false;
+		}
+		$opened = self::source_opener()->open( $read['source'], $read['configuration'] );
+		if ( ! isset( $opened['files'] ) ) {
+			return false;
+		}
+		try {
+			return 'ready' === $opened['files']->answers();
+		} finally {
+			$opened['files']->release();
+		}
+	}
+
+	/**
+	 * Compose the job that copies files of sources into the Library.
+	 *
+	 * @param callable $enqueue             Callable enqueueing the next durable job command.
+	 * @param int|null $memory_budget_bytes Slice memory budget in bytes.
+	 * @return Free_Library_Durable_Job_Handler
+	 * @throws RuntimeException When the database composition is unavailable.
+	 */
+	public static function copy_handler( callable $enqueue, ?int $memory_budget_bytes = null ): Free_Library_Durable_Job_Handler {
+		foreach ( array(
+			'Free_Library_Source_Copy_Job_Handler' => 'core/class-free-library-source-copy-job-handler.php',
+			'Free_Library_Source_Copy_Runs'        => 'core/class-free-library-source-copy-runs.php',
+			'Free_Library_Copy_Into_Library'       => 'services/class-free-library-copy-into-library.php',
+			'Free_Library_Source_Service'          => 'services/class-free-library-source-service.php',
+		) as $name => $file ) {
+			if ( ! class_exists( $name, false ) ) {
+				require_once dirname( __DIR__ ) . '/' . $file;
+			}
+		}
+		$store = self::copy_store();
+		if ( null === $store ) {
+			throw new RuntimeException( 'Source copy composition requires the database port.' );
+		}
+		return new Free_Library_Source_Copy_Job_Handler(
+			self::source_registry(),
+			array(
+				'store'   => $store,
+				'runs'    => new Free_Library_Source_Copy_Runs(),
+				'copier'  => new Free_Library_Copy_Into_Library( array( 'store' => $store ) ),
+				'links'   => self::link_store(),
+				'answers' => array( self::class, 'source_answers' ),
+				'lock'    => array( Free_Library_Source_Service::class, 'database_lock' ),
+			),
+			$enqueue,
+			null,
+			null,
+			$memory_budget_bytes
+		);
+	}
+
+	/**
 	 * Compose the store of imported proposals when the database port is present.
 	 *
 	 * @return Free_Library_Catalogue_Import_Store|null

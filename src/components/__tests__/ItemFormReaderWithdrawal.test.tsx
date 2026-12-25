@@ -77,6 +77,7 @@ jest.mock('../wizard/ContentStep', () => ({
                         : 'none'}
                 </output>
                 <output data-testid="metadata">{String(row?.source_metadata ?? '')}</output>
+                <output data-testid="source">{`${row?.source_type}:${row?.source_value}`}</output>
                 <button
                     type="button"
                     onClick={() =>
@@ -89,6 +90,24 @@ jest.mock('../wizard/ContentStep', () => ({
                     }
                 >
                     Commit withdrawal
+                </button>
+                <button
+                    type="button"
+                    onClick={() =>
+                        offer.onCopied({
+                            file: {
+                                id: 2302,
+                                format: 'epub',
+                                source_type: 'local_file',
+                                source_value: 'the copy',
+                                source_metadata: null,
+                            },
+                            previousRevision: mockCommitPreviousRevision,
+                            revision: mockCommitNextRevision,
+                        })
+                    }
+                >
+                    Commit copy
                 </button>
             </>
         );
@@ -243,4 +262,24 @@ describe('reader withdrawal revision adoption', () => {
             expect(fullSaves).toHaveLength(0);
         },
     );
+
+    test('a copied file is taken over', async () => {
+        mockCommitNextRevision = 7;
+        await openFiles();
+        await clickByText('Commit copy');
+        expect(text('offer')).toBe('23:7:2301,2302');
+        expect(text('source')).toBe('local_file:the copy');
+        await clickByText('Save Changes');
+        expect(required(fullSaves[0])).toMatchObject({
+            expected_revision: 7,
+            delete_versions: [],
+        });
+    });
+
+    test('a copy that found another revision locks the form', async () => {
+        mockCommitNextRevision = 8;
+        await openFiles();
+        await clickByText('Commit copy');
+        expect(text('offer')).toBe('23:null:2301,2302');
+    });
 });

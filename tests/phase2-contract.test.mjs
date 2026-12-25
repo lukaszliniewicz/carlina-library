@@ -1185,10 +1185,13 @@ test('Free Library never encrypts new video archives and audits legacy records',
         mediaService,
         /free_library_should_encrypt\( \$file_type, \$file_size, \$original_filename \)/,
     );
-    assert.match(
-        uploads,
-        /free_library_should_encrypt\(\s*\$mime_type\s*,\s*\$file_size\s*,\s*\$file\[\s*'name'\s*\]\s*\)/,
+    // Uploads and copies from a source are put away, and encrypted, in one place.
+    const fileStore = fs.readFileSync(
+        path.join(repoRoot, 'free-library/includes/services/class-free-library-file-store.php'),
+        'utf8',
     );
+    assert.match(uploads, /\$store->put\( \$file_path, \$file_name, \$mime_type,/);
+    assert.match(fileStore, /free_library_should_encrypt\( \$media_type, \$size, \$name \)/);
     // Encrypted files are decrypted whole; the rest are streamed, Drive included.
     assert.match(
         downloads,

@@ -26,6 +26,7 @@ import WizardProgress from './wizard/WizardProgress';
 import TypeStep from './wizard/TypeStep';
 import DetailsStep from './wizard/DetailsStep';
 import ContentStep, { type ContentCover } from './wizard/ContentStep';
+import type { CopiedFile } from './form/useCopyIntoLibrary';
 import type { ReaderOfferCommit } from './form/useFileReaderOffer';
 import TaxonomyStep from './wizard/TaxonomyStep';
 import ReviewStep from './wizard/ReviewStep';
@@ -40,6 +41,7 @@ import { useEditorInitialRead } from './form/useEditorInitialRead';
 import { readTranslationPrefill } from './form/translationPrefill';
 import {
     isYoutubeIdentity,
+    adoptEditorCopy,
     markEditorReaderWithdrawal,
     updateEditorImportedLink,
     updateEditorRecommendationLink,
@@ -550,6 +552,16 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
         );
     };
 
+    // Copying a file into the Library leaves the item revision as it is, so another one means another writer.
+    const handleFileCopied = ({ file, previousRevision, revision }: CopiedFile) => {
+        if (!currentInitial() || currentEditorScope.current !== editorScope) return;
+        if (currentRevision.current !== previousRevision || revision !== previousRevision) {
+            setSaveConflict(true);
+            return;
+        }
+        setFileFormats((rows) => adoptEditorCopy(rows, file));
+    };
+
     const applyImportedLink = (source: string, owner: { current: FileFormat | null }) => {
         const previous = owner.current;
         const candidate: FileFormat = { format: 'other', source_type: 'url', source_value: source };
@@ -941,6 +953,7 @@ const ItemFormEditor = ({ onRetry }: { onRetry: () => void }) => {
                                       revision: saveConflict ? null : loadedRevision,
                                       savedVersionIds: readerOfferVersionIds,
                                       onCommitted: handleReaderOfferCommitted,
+                                      onCopied: handleFileCopied,
                                   }
                                 : undefined
                         }

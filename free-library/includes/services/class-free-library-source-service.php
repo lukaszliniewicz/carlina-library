@@ -51,7 +51,7 @@ final class Free_Library_Source_Service {
 	 * Capture optional precomposed ports.
 	 *
 	 * Keys: roots_reader, source_registry, scan_store, job_store,
-	 * analysis_store, proposal_store, reconciliation_store, removal_store, uploads, connections, source_opener (objects); clock, sleeper, wake, lock, schema_verify,
+	 * analysis_store, proposal_store, reconciliation_store, removal_store, copying, uploads, connections, source_opener (objects); clock, sleeper, wake, lock, schema_verify,
 	 * schema_preflight, schema_apply, arm_worker, may (callables). The lock
 	 * returns the callable that releases it, or null when it is not obtained;
 	 * `may` receives the account and whether an administrator is needed.
@@ -348,6 +348,104 @@ final class Free_Library_Source_Service {
 		}
 		$this->requeue_apply( $source_id );
 		return $result;
+	}
+
+	/**
+	 * What there is to copy of a source, and what became of the runs.
+	 *
+	 * @param int    $actor     Acting user.
+	 * @param string $source_id Source UUID.
+	 * @return array<string,mixed> `copying`.
+	 */
+	public function copying( int $actor, string $source_id ): array {
+		$allowed = $this->copyable( $actor, $source_id );
+		if ( 'ok' !== $allowed['state'] ) {
+			return $allowed;
+		}
+		$overview = $this->copy_runs()->overview( $source_id );
+		return null === $overview ? self::error( 'sources_unreadable' ) : self::ok( array( 'copying' => $overview ) );
+	}
+
+	/**
+	 * Start copying the files of a source into the Library. While a run goes on, nothing new is done.
+	 *
+	 * @param int    $actor     Acting user.
+	 * @param string $source_id Source UUID.
+	 * @return array<string,mixed> `copying`.
+	 */
+	public function copy_files( int $actor, string $source_id ): array {
+		$result = $this->locked(
+			function () use ( $actor, $source_id ): array {
+				$allowed = $this->copyable( $actor, $source_id );
+				if ( 'ok' !== $allowed['state'] ) {
+					return $allowed;
+				}
+				$started = $this->copy_runs()->start( $source_id, $actor );
+				if ( 'ok' !== $started ) {
+					return self::error( 'no_space' === $started ? 'copy_no_space' : 'sources_unreadable' );
+				}
+				return self::ok();
+			}
+		);
+		return 'ok' === $result['state'] ? $this->copying( $actor, $source_id ) : $result;
+	}
+
+	/**
+	 * Stop copying the files of a source, after the slice that is at work.
+	 *
+	 * @param int    $actor     Acting user.
+	 * @param string $source_id Source UUID.
+	 * @return array<string,mixed> `copying`.
+	 */
+	public function stop_copying( int $actor, string $source_id ): array {
+		$result = $this->locked(
+			function () use ( $actor, $source_id ): array {
+				$allowed = $this->copyable( $actor, $source_id );
+				if ( 'ok' !== $allowed['state'] ) {
+					return $allowed;
+				}
+				$this->copy_runs()->stop( $source_id );
+				return self::ok();
+			}
+		);
+		return 'ok' === $result['state'] ? $this->copying( $actor, $source_id ) : $result;
+	}
+
+	/**
+	 * Whether an account may copy the files of a source: one who may remove it, of one whose files can be read.
+	 *
+	 * @param int    $actor     Acting user.
+	 * @param string $source_id Source UUID.
+	 * @return array<string,mixed>
+	 */
+	private function copyable( int $actor, string $source_id ): array {
+		if ( $actor < 1 || ! self::valid_uuid( $source_id ) ) {
+			return self::error( 'invalid_request' );
+		}
+		if ( ! $this->may( $actor, true ) ) {
+			return self::error( 'forbidden' );
+		}
+		$read = $this->read_live( $source_id );
+		if ( 'ok' !== $read['state'] ) {
+			return $read;
+		}
+		return in_array( $read['source']['source_type'] ?? null, self::TYPES, true ) ? self::ok() : self::error( 'unsupported_type' );
+	}
+
+	/** The copying of sources, with the ports of these rules. */
+	private function copy_runs(): object {
+		if ( ! isset( $this->ports['copying'] ) ) {
+			require_once __DIR__ . '/class-free-library-source-copying.php';
+			$this->ports['copying'] = new Free_Library_Source_Copying(
+				array(
+					'job_store' => $this->ports['job_store'] ?? null,
+					'wake'      => function (): void {
+						$this->wake_runner();
+					},
+				)
+			);
+		}
+		return $this->ports['copying'];
 	}
 
 	/**
@@ -904,6 +1002,7 @@ final class Free_Library_Source_Service {
 			return self::error( 'gone' === $marked ? 'not_found' : 'update_failed' );
 		}
 		$left = $account + $left;
+		$this->copy_runs()->forget( $source_id );
 		if ( self::CATALOGUE === $source['source_type'] ) {
 			$left['upload'] = (string) ( $read['configuration']['file'] ?? '' );
 		}
@@ -1054,7 +1153,15 @@ final class Free_Library_Source_Service {
 	 */
 	private function described( array $source, ?array $configuration ): array {
 		$entry = $this->entry( $source, $configuration );
-		if ( 'ok' !== $entry['state'] || ! self::removing( $source ) ) {
+		if ( 'ok' !== $entry['state'] ) {
+			return $entry;
+		}
+		$copying = self::removing( $source ) ? null : $this->copy_runs()->field( (string) $source['source_id'] );
+		if ( false === $copying ) {
+			return self::error( 'sources_unreadable' );
+		}
+		$entry['source']['copying'] = $copying;
+		if ( ! self::removing( $source ) ) {
 			return $entry;
 		}
 		$job_store = $this->job_store();

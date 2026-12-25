@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import SmartFileUploader from './SmartFileUploader';
 import LanguagePicker from './LanguagePicker';
 import CoverSelectionModal from '../modals/CoverSelectionModal';
+import { secondaryButtonClass } from '../ui/buttonStyles';
 import { useSettings } from '../../contexts/SettingsContext';
 import { useNotifications } from '../../contexts/NotificationsContext';
 import {
@@ -15,6 +16,7 @@ import {
 import { isLegacyTranslatedDocumentVersion } from '../../translation/resourceTranslation';
 import { useDraftRows } from '../../hooks/useDraftRows';
 import { isWithdrawnFromReaders } from '../../utils/readerWithdrawal';
+import { useCopyIntoLibrary } from './useCopyIntoLibrary';
 import { useFileReaderOffer, type FileReaderOfferContext } from './useFileReaderOffer';
 
 export interface FileFormat {
@@ -79,6 +81,9 @@ const FileFormats = ({
     const idPrefix = useId();
     const draft = useDraftRows(formats, onChange);
     const offer = useFileReaderOffer(readerOffer);
+    const { copyingId, canCopy, copy } = useCopyIntoLibrary(readerOffer);
+    /** One change to a saved file at a time: each goes by the item revision it began with. */
+    const changing = offer.pendingId !== null || copyingId !== null;
     const [coverPreview, setCoverPreview] = useState<CoverPreview | null>(null);
     const activePreview = useRef<CoverPreview | null>(null);
 
@@ -248,7 +253,7 @@ const FileFormats = ({
                                 <button
                                     type="button"
                                     className="text-sm font-medium fl-text-link hover:fl-text-link-hover disabled:opacity-50"
-                                    disabled={offer.pendingId !== null}
+                                    disabled={changing}
                                     onClick={() => void offer.run(format, 'withdraw')}
                                 >
                                     {__(
@@ -287,7 +292,7 @@ const FileFormats = ({
                                 <button
                                     type="button"
                                     className="mt-1 text-xs font-bold fl-text-link underline disabled:opacity-50"
-                                    disabled={offer.pendingId !== null}
+                                    disabled={changing}
                                     onClick={() => void offer.run(format, 'reinstate')}
                                 >
                                     {__(
@@ -551,14 +556,32 @@ const FileFormats = ({
                                         {format.original_filename}
                                     </p>
                                 )}
-                                <p className="m-0 text-sm fl-text-muted">
-                                    {format.file_gone
+                                <p role="status" className="m-0 text-sm fl-text-muted">
+                                    {copyingId !== null && copyingId === format.id
                                         ? __(
-                                              'The file is gone. Add another one, then remove this one.',
+                                              'Copying the file into the Library. Leave this page open; a large file takes some minutes.',
                                               'free-library',
                                           )
-                                        : __('Read from a folder on the server', 'free-library')}
+                                        : format.file_gone
+                                          ? __(
+                                                'The file is gone. Add another one, then remove this one.',
+                                                'free-library',
+                                            )
+                                          : __(
+                                                'The Library reads this file from a source.',
+                                                'free-library',
+                                            )}
                                 </p>
+                                {canCopy(format) && copyingId !== format.id && (
+                                    <button
+                                        type="button"
+                                        className={`${secondaryButtonClass} mt-3`}
+                                        disabled={changing}
+                                        onClick={() => void copy(format)}
+                                    >
+                                        {__('Copy into the Library', 'free-library')}
+                                    </button>
+                                )}
                             </>
                         ) : ['url', 'youtube'].includes(format.source_type) ? (
                             <input

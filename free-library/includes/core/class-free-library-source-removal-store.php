@@ -46,13 +46,13 @@ final class Free_Library_Source_Removal_Store {
 		$id      = is_array( $source ) ? self::positive_int( $source['id'] ?? null ) : null;
 		$waiting = null === $id ? null : $this->row( "SELECT COUNT(*) AS works FROM {$tables['proposals']} WHERE source_id = %d AND proposal_state NOT IN ( 'applied', 'superseded' )", array( $id ) );
 		$waiting = is_array( $waiting ) ? self::count_int( $waiting['works'] ?? null ) : null;
-		$going   = null === $waiting || $import ? array() : $this->untouched_drafts( $tables, (int) $id );
+		$going   = null === $waiting || $import ? array() : $this->untouched_drafts( (int) $id );
 		if ( null === $waiting || null === $going ) {
 			return null;
 		}
 		$items = $import
 			? $this->rows( "SELECT DISTINCT i.id, i.status, i.visibility FROM {$tables['reservations']} r INNER JOIN {$tables['proposals']} p ON p.id = r.proposal_id INNER JOIN {$tables['items']} i ON i.id = r.item_id WHERE p.source_id = %d AND r.reservation_state = 'applied'", array( (int) $id ) )
-			: $this->rows( "SELECT DISTINCT i.id, i.status, i.visibility FROM {$tables['links']} l INNER JOIN {$tables['versions']} v ON v.id = l.item_version_id INNER JOIN {$tables['items']} i ON i.id = v.item_id WHERE l.source_id = %d", array( (int) $id ) );
+			: $this->rows( "SELECT DISTINCT i.id, i.status, i.visibility FROM {$tables['links']} l INNER JOIN {$tables['versions']} v ON v.id = l.item_version_id INNER JOIN {$tables['items']} i ON i.id = v.item_id WHERE l.source_id = %d AND l.link_mode = 'in_place'", array( (int) $id ) );
 		if ( null === $items ) {
 			return null;
 		}
@@ -319,11 +319,16 @@ final class Free_Library_Source_Removal_Store {
 	/**
 	 * The drafts of a source that nobody has edited, by item, as taking back would find them.
 	 *
-	 * @param array<string,string> $tables    Table names.
-	 * @param int                  $source_id Source.
+	 * A draft with a file that was copied into the Library counts as edited.
+	 *
+	 * @param int $source_id Source.
 	 * @return array<int,true>|null
 	 */
-	private function untouched_drafts( array $tables, int $source_id ): ?array {
+	public function untouched_drafts( int $source_id ): ?array {
+		$tables = $this->tables();
+		if ( null === $tables ) {
+			return null;
+		}
 		if ( ! class_exists( 'Free_Library_Source_Draft_Service', false ) ) {
 			require_once dirname( __DIR__ ) . '/services/class-free-library-source-draft-service.php';
 		}
@@ -351,9 +356,11 @@ final class Free_Library_Source_Removal_Store {
 				$items    = $this->rows( "SELECT id, status, content_revision, extra_data FROM {$tables['items']} WHERE id IN ( {$in} )", $ids );
 				$versions = $this->rows( "SELECT id, item_id FROM {$tables['versions']} WHERE item_id IN ( {$in} )", $ids );
 				$parts    = $this->rows( "SELECT parent_id, COUNT(*) AS parts FROM {$tables['items']} WHERE parent_id IN ( {$in} ) GROUP BY parent_id", $ids );
-				if ( null === $items || null === $versions || null === $parts ) {
+				$copied = $this->rows( "SELECT DISTINCT v.item_id FROM {$tables['links']} l INNER JOIN {$tables['versions']} v ON v.id = l.item_version_id WHERE l.link_mode = 'copied' AND v.item_id IN ( {$in} )", $ids );
+				if ( null === $items || null === $versions || null === $parts || null === $copied ) {
 					return null;
 				}
+				$copied = array_column( $copied, 'item_id', 'item_id' );
 				$present = array();
 				foreach ( $versions as $version ) {
 					$present[ (int) $version['item_id'] ][] = (int) $version['id'];
@@ -361,7 +368,7 @@ final class Free_Library_Source_Removal_Store {
 				$parts = array_column( $parts, 'parts', 'parent_id' );
 				foreach ( $items as $item ) {
 					$item_id = (int) $item['id'];
-					if ( Free_Library_Source_Draft_Service::untouched( $item, $progress[ $item_id ], $present[ $item_id ] ?? array(), (int) ( $parts[ $item_id ] ?? 0 ) ) ) {
+					if ( ! isset( $copied[ $item_id ] ) && Free_Library_Source_Draft_Service::untouched( $item, $progress[ $item_id ], $present[ $item_id ] ?? array(), (int) ( $parts[ $item_id ] ?? 0 ) ) ) {
 						$going[ $item_id ] = true;
 					}
 				}

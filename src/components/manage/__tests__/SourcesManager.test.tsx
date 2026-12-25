@@ -73,6 +73,7 @@ const source = (changes: Partial<Source> = {}): Source => ({
         folders_waiting: 0,
     },
     links: { gone: 0, changed: 0, unseen: 0 },
+    copying: null,
     lookups: false,
     every: 'off',
     next_scan: null,
@@ -421,6 +422,24 @@ test('a slow answer is waited for, not overtaken by the next refresh', async () 
     await act(async () => answerSlowly!({ data: list() }));
     await settle();
     expect(host.textContent).toContain('Last scanned on');
+});
+
+test('when copying ends while removing is asked about, the files can be copied from there', async () => {
+    jest.useFakeTimers();
+    let now = source({ copying: { state: 'copying', files: 2, reason: null } });
+    mockAnswer = ({ path }) =>
+        path === 'sources/one/removal'
+            ? { data: { waiting: 0, drafts: 0, published: 2, others: 0 } }
+            : { data: list({ sources: [now] }) };
+    await show();
+    await press('Remove: Books');
+    expect(host.textContent).toContain('being copied into the Library now');
+    expect(host.textContent).not.toContain('Copy the files first');
+
+    now = source({ copying: { state: 'stopped', files: 1, reason: null } });
+    await act(async () => jest.advanceTimersByTime(5000));
+    await settle();
+    expect(button('Copy the files first').disabled).toBe(false);
 });
 
 test('a refused action is told in the words of the server, and the list is read again', async () => {

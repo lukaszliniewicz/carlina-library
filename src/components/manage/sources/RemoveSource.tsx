@@ -117,11 +117,14 @@ export function RemoveSource({
     client,
     source,
     onCancel,
+    onCopy,
     onRemoved,
 }: {
     client: SourcesClient;
     source: Source;
     onCancel: () => void;
+    /** Copy the files first. */
+    onCopy: () => void;
     /** With the source as it is now, or null when it was gone already. */
     onRemoved: (source: Source | null) => void;
 }) {
@@ -242,12 +245,35 @@ export function RemoveSource({
                 </ul>
             )}
             {asks && (
-                <p className="m-0 mt-3 text-sm fl-text-text">
-                    {__(
-                        'If you add the same folder again later, the review offers its files for the items that stayed.',
-                        'free-library',
+                <>
+                    <p className="m-0 mt-3 text-sm fl-text-text">
+                        {__(
+                            'If you add the same folder again later, the review offers its files for the items that stayed.',
+                            'free-library',
+                        )}
+                    </p>
+                    <p className="m-0 mt-5 text-sm fl-text-text">
+                        {source.copying?.state === 'copying'
+                            ? __(
+                                  'The files are being copied into the Library now. Removing the source ends that.',
+                                  'free-library',
+                              )
+                            : __(
+                                  'To keep the files, copy them into the Library first and remove the source afterwards.',
+                                  'free-library',
+                              )}
+                    </p>
+                    {source.copying?.state !== 'copying' && (
+                        <button
+                            type="button"
+                            className={`${secondaryButtonClass} mt-3`}
+                            disabled={working}
+                            onClick={onCopy}
+                        >
+                            {__('Copy the files first', 'free-library')}
+                        </button>
                     )}
-                </p>
+                </>
             )}
             <form
                 className="mt-6"

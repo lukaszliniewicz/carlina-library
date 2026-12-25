@@ -3840,7 +3840,7 @@ class Free_Library_Item_Read_Service {
 					'version',
 					$share_token,
 					$item->visibility,
-					'subtitle' === $role || ( in_array( $role, array( 'main', 'dub' ), true ) && ! empty( $ver['playback_compatible'] ) ),
+					'subtitle' === $role || ( in_array( $role, array( 'main', 'dub' ), true ) && ! empty( $ver['playback_compatible'] ) ) || self::kept_private( $ver ),
 					$item
 				),
 				'is_encrypted'        => (bool) $ver['is_encrypted'],
@@ -4202,6 +4202,17 @@ class Free_Library_Item_Read_Service {
 			return $this->valid_media_source_value( $value ) ? 'https://www.youtube.com/watch?v=' . rawurlencode( $value ) : null;
 		}
 		return null;
+	}
+
+	/**
+	 * Whether a file in Google Drive has no address anybody can open: a copy
+	 * from a source is private there, so only the Library hands it out.
+	 *
+	 * @param array<string,mixed> $version Version row.
+	 */
+	private static function kept_private( array $version ): bool {
+		$metadata = json_decode( (string) ( $version['source_metadata'] ?? '' ), true );
+		return is_array( $metadata ) && true === ( $metadata['library_private'] ?? false );
 	}
 
 	/**
@@ -5035,7 +5046,7 @@ class Free_Library_Item_Read_Service {
 						'version',
 						$share_token,
 						$child_obj->visibility ?? 'public',
-						( 'subtitle' === ( $ver['version_role'] ?? '' ) || ( in_array( $ver['version_role'] ?? 'main', array( 'main', 'dub' ), true ) && ! empty( $ver['playback_compatible'] ) ) ),
+						( 'subtitle' === ( $ver['version_role'] ?? '' ) || ( in_array( $ver['version_role'] ?? 'main', array( 'main', 'dub' ), true ) && ! empty( $ver['playback_compatible'] ) ) || self::kept_private( $ver ) ),
 						$child_obj
 					);
 					if ( ! $this->reader_row_keeps_source_value( $ver['source_type'], (string) ( $child_obj->visibility ?? 'public' ), $child_can_edit ) ) {

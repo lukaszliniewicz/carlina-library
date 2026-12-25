@@ -1,0 +1,252 @@
+<?php
+/**
+ * Keeping one new file in the Library's own storage.
+ *
+ * An upload and a copy from a source store a file the same way: it is encrypted
+ * by the site's rule and then written to this server or to Google Drive.
+ *
+ * @package FreeLibrary
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Store a file, or take back what was stored just now.
+ *
+ * @phpstan-type StoredFile array{source_type:'local_file'|'google_drive',source_value:string,is_encrypted:bool,name:string,size:int}
+ */
+final class Free_Library_File_Store {
+	/**
+	 * Drive client, or null to use the plugin's own.
+	 *
+	 * @var object|null
+	 */
+	private $drive;
+
+	/**
+	 * Capture the Drive client.
+	 *
+	 * @param object|null $drive Drive client with is_authorized(), upload_file() and delete_file().
+	 */
+	public function __construct( ?object $drive = null ) {
+		$this->drive = $drive;
+	}
+
+	/**
+	 * Where new uploads go, by the setting for uploads.
+	 *
+	 * @return 'server'|'google_drive'
+	 */
+	public function destination(): string {
+		$drive = $this->drive();
+		return $drive && $drive->is_authorized() && '1' === get_option( 'free_library_gdrive_only_uploads' ) ? 'google_drive' : 'server';
+	}
+
+	/**
+	 * Encrypt by the site's rule and store.
+	 *
+	 * @param string $path        Readable file. It is copied, not moved.
+	 * @param string $name        File name, without `.enc`.
+	 * @param string $media_type  Media type of the content.
+	 * @param bool   $private     Whether only the Library may hand it out.
+	 * @param string $provider    `auto` for the setting for uploads, `google_drive` or `local`.
+	 * @param bool   $keep_failed Whether an encrypted temporary file stays when storing fails, for an upload to be looked into.
+	 * @return array<string,mixed>|WP_Error The stored file, or why it was not stored.
+	 * @phpstan-return StoredFile|WP_Error
+	 */
+	public function put( string $path, string $name, string $media_type, bool $private, string $provider = 'auto', bool $keep_failed = false ) {
+		$use_drive = 'google_drive' === $provider || ( 'auto' === $provider && 'google_drive' === $this->destination() );
+		$drive     = $use_drive ? $this->drive() : null;
+		if ( $use_drive && ( ! $drive || ! $drive->is_authorized() ) ) {
+			return new WP_Error( 'gdrive_error', 'Google Drive is not configured for original-file storage.', array( 'status' => 500 ) );
+		}
+		$size = filesize( $path );
+		if ( false === $size ) {
+			return new WP_Error( 'upload_failed', 'Local upload failed.', array( 'status' => 500 ) );
+		}
+		$temporary = null;
+		if ( free_library_should_encrypt( $media_type, $size, $name ) ) {
+			$temporary = $this->encrypted_copy( $path, $name, $size );
+			if ( is_wp_error( $temporary ) ) {
+				return $temporary;
+			}
+			$path       = $temporary;
+			$name      .= '.enc';
+			$media_type = 'application/octet-stream';
+			$size       = (int) filesize( $path );
+		}
+
+		if ( $drive ) {
+			$result = $drive->upload_file( $path, $name, $media_type, 1 * 1024 * 1024, $private );
+			$stored = is_wp_error( $result ) ? new WP_Error( 'upload_failed', 'GDrive upload failed.', array( 'status' => 500 ) ) : $result['id'];
+		} else {
+			if ( ! class_exists( 'Free_Library_Local_Storage' ) ) {
+				require_once __DIR__ . '/class-free-library-local-storage.php';
+			}
+			$result = ( new Free_Library_Local_Storage() )->upload_file(
+				array(
+					'name'     => $name,
+					'tmp_name' => $path,
+					'type'     => $media_type,
+				),
+				null,
+				null,
+				$private ? 'private' : 'public'
+			);
+			$stored = is_wp_error( $result ) ? self::local_failure( $result ) : $result;
+		}
+		if ( null !== $temporary && ( ! is_wp_error( $stored ) || ! $keep_failed ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- The temporary file made above.
+			unlink( $temporary );
+		}
+		if ( is_wp_error( $stored ) ) {
+			return $stored;
+		}
+		return array(
+			'source_type'  => $drive ? 'google_drive' : 'local_file',
+			'source_value' => $stored,
+			'is_encrypted' => null !== $temporary,
+			'name'         => $name,
+			'size'         => $size,
+		);
+	}
+
+	/**
+	 * Remove what put() stored, when no row could be written for it.
+	 *
+	 * @param array<string,mixed> $stored Answer of put().
+	 * @return bool Whether it is gone.
+	 */
+	public function discard( array $stored ): bool {
+		if ( 'google_drive' === $stored['source_type'] ) {
+			$drive = $this->drive();
+			return null !== $drive && true === $drive->delete_file( $stored['source_value'] );
+		}
+		if ( ! class_exists( 'Free_Library_Local_Storage' ) ) {
+			require_once __DIR__ . '/class-free-library-local-storage.php';
+		}
+		return true === ( new Free_Library_Local_Storage() )->delete_file( $stored['source_value'] );
+	}
+
+	/**
+	 * Refuse incomplete encryption without exposing local filesystem details.
+	 */
+	private static function encryption_error(): WP_Error {
+		return new WP_Error( 'encryption_error', __( 'The uploaded file could not be encrypted safely.', 'free-library' ), array( 'status' => 500 ) );
+	}
+
+	/**
+	 * Say why local storage did not take a file.
+	 *
+	 * @param WP_Error $result Refusal of the local storage.
+	 */
+	private static function local_failure( WP_Error $result ): WP_Error {
+		if ( 'security_error' === $result->get_error_code() && class_exists( 'Free_Library_Local_Storage' ) ) {
+			return new WP_Error(
+				'unsupported_file_type',
+				__( 'The local storage driver does not accept this file type.', 'free-library' ),
+				array(
+					'status'              => 415,
+					'accepted_extensions' => Free_Library_Local_Storage::allowed_extensions(),
+				)
+			);
+		}
+		return new WP_Error( 'upload_failed', 'Local upload failed.', array( 'status' => 500 ) );
+	}
+
+	/**
+	 * Prepare one complete encrypted temporary file before any storage handoff.
+	 *
+	 * The caller retains its input. Only an incomplete temporary file allocated
+	 * here is eligible for cleanup.
+	 *
+	 * @param string $file_path     Validated plaintext path.
+	 * @param string $file_name     Filename hint for the owned temporary file.
+	 * @param int    $expected_size Validated original plaintext byte count.
+	 * @return string|WP_Error Complete encrypted temporary path or refusal.
+	 */
+	private function encrypted_copy( string $file_path, string $file_name, int $expected_size ): string|WP_Error {
+		$memory_limit = wp_convert_hr_to_bytes( (string) ini_get( 'memory_limit' ) );
+		if ( $memory_limit > 0 ) {
+			// Whole-file FLG1 encryption holds plaintext, ciphertext and the
+			// concatenated result at once; refuse a source that cannot fit a
+			// quarter of the available worker memory instead of fatalling.
+			$maximum_source = intdiv( $memory_limit, 4 );
+			if ( $expected_size > $maximum_source ) {
+				return new WP_Error(
+					'upload_encryption_too_large',
+					__( 'The file is too large to encrypt within the available memory.', 'free-library' ),
+					array(
+						'status'        => 413,
+						'maximum_bytes' => $maximum_source,
+					)
+				);
+			}
+		}
+		$temp_file = false;
+		$complete  = false;
+		try {
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Native read failure is checked below and returned without a local path-bearing warning.
+			$content = @file_get_contents( $file_path );
+			if ( ! is_string( $content ) || $expected_size < 1 || strlen( $content ) !== $expected_size ) {
+				return self::encryption_error();
+			}
+			/**
+			 * Admit the optional helper result before allocating or publishing encrypted bytes.
+			 *
+			 * @var mixed $encrypted_content
+			 */
+			$encrypted_content = free_library_encrypt( $content );
+			unset( $content );
+			if ( is_wp_error( $encrypted_content ) ) {
+				return $encrypted_content;
+			}
+			if ( ! is_string( $encrypted_content ) || '' === $encrypted_content ) {
+				return self::encryption_error();
+			}
+
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+			$temp_file = wp_tempnam( $file_name );
+			if ( '' === $temp_file ) {
+				return self::encryption_error();
+			}
+			$encrypted_size = strlen( $encrypted_content );
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- The complete native write and fresh file size are checked before handing off the owned temporary file.
+			$written = @file_put_contents( $temp_file, $encrypted_content );
+			if ( $written !== $encrypted_size ) {
+				return self::encryption_error();
+			}
+			clearstatcache( true, $temp_file );
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- An unavailable postimage refuses the handoff without exposing the private temporary path.
+			$actual_size = @filesize( $temp_file );
+			if ( $actual_size !== $encrypted_size ) {
+				return self::encryption_error();
+			}
+			$complete = true;
+			return $temp_file;
+		} catch ( Throwable $error ) {
+			return self::encryption_error();
+		} finally {
+			if ( ! $complete && is_string( $temp_file ) && '' !== $temp_file ) {
+				try {
+					// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Only this operation's incomplete, unreferenced temporary file is removed; failed cleanup preserves the original refusal.
+					@unlink( $temp_file );
+				} catch ( Throwable $cleanup_error ) {
+					unset( $cleanup_error );
+				}
+			}
+		}
+	}
+
+	/**
+	 * The Drive client, when the plugin has one.
+	 */
+	private function drive(): ?object {
+		if ( null === $this->drive && class_exists( 'Free_Library_Google_Drive_API' ) ) {
+			$this->drive = Free_Library_Google_Drive_API::instance();
+		}
+		return $this->drive;
+	}
+}

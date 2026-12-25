@@ -6,6 +6,7 @@ import { useNotifications } from '../../contexts/NotificationsContext';
 import { isCurrentEditorSession, readEditorSession } from '../../utils/editorSession';
 import { createFileCommandKey, isWithdrawnFromReaders } from '../../utils/readerWithdrawal';
 import type { FileFormat } from './FileFormats';
+import type { CopiedFile } from './useCopyIntoLibrary';
 
 /** A committed withdraw or reinstate, for the editor to adopt. */
 export interface ReaderOfferCommit {
@@ -24,6 +25,8 @@ export interface FileReaderOfferContext {
     /** Versions stored on this item when the editor loaded; only these can be changed. */
     savedVersionIds: readonly number[];
     onCommitted: (commit: ReaderOfferCommit) => void;
+    /** Takes over a file that was copied from its source into the Library. */
+    onCopied?: (copied: CopiedFile) => void;
 }
 
 type ReaderOfferOperation = 'withdraw' | 'reinstate';

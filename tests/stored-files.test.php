@@ -461,6 +461,7 @@ function library(): Test_Drive {
 		)
 	);
 	private_file( 'imports/list.zip', 8 );
+	private_file( 'copying/5-abc.part', 9 );
 	private_file( 'source-covers/wp_/hash', 9 );
 
 	// Versions without an item: one a course keeps, one replaced subtitle of a course's history.
@@ -595,7 +596,8 @@ $records = records();
 same( array( 'used', 'binned' ), array( $records[ 'google_drive ' . drive_id( 'binned' ) ]['standing'], $records[ 'google_drive ' . drive_id( 'binned' ) ]['state'] ), 'A file in Drive’s own bin is found there.' );
 same( 'missing', $records[ 'google_drive ' . drive_id( 'gone' ) ]['state'], 'A file Drive does not know is missing.' );
 same( 'missing', $records['media_library 56']['state'], 'So is an attachment that is gone.' );
-same( 39, count( $records ), 'Nothing else was recorded: no guard, hidden file, linked folder or Drive folder.' );
+same( 40, count( $records ), 'Nothing else was recorded: no guard, hidden file, linked folder or Drive folder.' );
+same( 'working', $records['server protected-local://copying/5-abc.part']['standing'], 'A copy being received is the Library\'s own working file.' );
 same( array( 'file of item 1 version 10' ), $records['server free-library/items/1_book/book.pdf']['uses'], 'A version names its item.' );
 same( array( 'course of course 9 version 16' ), $records['server protected-local://items/2_x/lesson.pdf']['uses'], 'A version without an item that a course keeps is the course’s.' );
 same( array( 'course of course 0 version 17' ), $records['server protected-local://items/2_x/earlier.vtt']['uses'], 'So is a replaced subtitle of its history.' );
@@ -831,7 +833,7 @@ same( 1, $rest->get_summary( new Test_Request() )->data['linked'], 'Versions rea
 
 $get = static fn( array $params ) => $rest->get_files( new Test_Request( $params ) );
 $all = $get( array() )->data;
-same( count( records() ) - 4, $all['total'], 'All leaves out the working files.' );
+same( count( records() ) - 5, $all['total'], 'All leaves out the working files.' );
 same( array( 'id', 'name', 'place', 'folder', 'drive_url', 'size', 'modified_at', 'visibility', 'state', 'standing', 'uses_total', 'uses' ), array_keys( $all['rows'][0] ), 'A row.' );
 $sizes = array_column( $all['rows'], 'size' );
 $sorted = $sizes;

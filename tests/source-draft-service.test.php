@@ -740,6 +740,7 @@ foreach ( array(
 	'a published item'    => "UPDATE wp_free_library_items SET status = 'publish'",
 	'a file added by hand' => 'INSERT INTO wp_free_library_item_versions (id, item_id) VALUES (77, 101)',
 	'a part under it'     => 'INSERT INTO wp_free_library_items (id, parent_id) VALUES (200, 101)',
+	'a file copied into the Library' => "UPDATE wp_free_library_source_links SET link_mode = 'copied'",
 ) as $label => $change ) {
 	list( $world, $id ) = $made();
 	$world->db->exec( $change );
@@ -1252,5 +1253,16 @@ proposal_store_same( 'retry', $removal->slice( Free_Library_Source_Removal_Job_H
 proposal_store_same( 1, $removal->rows( 'source_objects' ), 'and nothing else goes before it' );
 $removal->job();
 proposal_store_same( array( 1, 0, array( REMOVED_SOURCE ) ), array( $removal->rows( 'items' ), $removal->rows( 'source_apply_reservations' ), $removal->removed ), 'after five tries it stays, and the source goes' );
+
+// A file that was added to an item and then copied into the Library is not taken back.
+$removal = new Removal_World( array( 'Extra' ) );
+$world   = $removal->world;
+$world->db->exec( "INSERT INTO wp_free_library_items (id, title, status, language_code, content_revision) VALUES (50, 'Held', 'publish', 'de', 4)" );
+$added = $world->accept( 'Extra', 'attach', 50 );
+proposal_store_same( 'done', $world->run( $added )['state'], 'a file is added to the item' );
+$world->db->exec( "UPDATE wp_free_library_source_links SET link_mode = 'copied'" );
+$world->take_back( 'Extra' );
+$world->run( $added );
+proposal_store_same( array( 'applied', 'touched', 1, 1 ), array( $world->reservation( $added )['state'], $world->reservation( $added )['progress']['reason'], $removal->rows( 'item_versions' ), $removal->rows( 'source_links' ) ), 'it stays with its item' );
 
 echo "PASS: source draft service\n";

@@ -237,7 +237,7 @@ final class Free_Library_Source_Reconciliation_Store {
 		$match  = "FROM {$this->table_prefix}source_object_analyses b INNER JOIN {$this->table_prefix}source_objects t ON t.id = b.source_object_id AND t.observation_revision = b.observation_revision WHERE b.analyser_version = %d AND b.state <> 'started' AND t.source_id = %d AND t.observation_state = 'available' AND t.last_observed_at >= %s AND NOT EXISTS (SELECT 1 FROM {$this->table_prefix}source_links k WHERE k.source_object_id = t.id)";
 		$values = array( Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION, $source_id, $since );
 		$rows   = $this->rows(
-			"SELECT l.id, l.link_uuid, l.revision, l.link_state, l.accepted_full_hash, l.accepted_size_bytes, a.full_hash, a.size_bytes, o.display_name FROM {$this->table_prefix}source_links l INNER JOIN {$this->table_prefix}source_objects o ON o.id = l.source_object_id LEFT JOIN {$this->table_prefix}source_object_analyses a ON a.source_object_id = o.id AND a.observation_revision = o.observation_revision WHERE l.source_id = %d AND l.id > %d AND o.observation_state = 'missing' AND ( l.link_state <> 'missing' OR EXISTS (SELECT 1 {$match} AND b.full_hash = a.full_hash AND b.size_bytes = a.size_bytes) OR EXISTS (SELECT 1 {$match} AND b.full_hash = l.accepted_full_hash AND b.size_bytes = l.accepted_size_bytes) ) ORDER BY l.id ASC LIMIT %d",
+			"SELECT l.id, l.link_uuid, l.revision, l.link_state, l.link_mode, l.accepted_full_hash, l.accepted_size_bytes, a.full_hash, a.size_bytes, o.display_name FROM {$this->table_prefix}source_links l INNER JOIN {$this->table_prefix}source_objects o ON o.id = l.source_object_id LEFT JOIN {$this->table_prefix}source_object_analyses a ON a.source_object_id = o.id AND a.observation_revision = o.observation_revision WHERE l.source_id = %d AND l.id > %d AND o.observation_state = 'missing' AND ( l.link_state <> 'missing' OR EXISTS (SELECT 1 {$match} AND b.full_hash = a.full_hash AND b.size_bytes = a.size_bytes) OR EXISTS (SELECT 1 {$match} AND b.full_hash = l.accepted_full_hash AND b.size_bytes = l.accepted_size_bytes) ) ORDER BY l.id ASC LIMIT %d",
 			array_merge( array( $source_id, $after_id ), $values, $values, array( $limit ) )
 		);
 		if ( null === $rows ) {
@@ -263,6 +263,10 @@ final class Free_Library_Source_Reconciliation_Store {
 			}
 			if ( null !== $found ) {
 				$taken[] = (int) $found['id'];
+			}
+			// A copied file is followed where it moved, so that it is not offered again, and is left alone otherwise.
+			if ( null === $found && 'copied' === $row['link_mode'] ) {
+				continue;
 			}
 			$links[] = array(
 				'link_uuid' => (string) $row['link_uuid'],
@@ -301,7 +305,7 @@ final class Free_Library_Source_Reconciliation_Store {
 			return $source_id;
 		}
 		$rows = $this->rows(
-			$this->link_select() . " AND l.source_id = %d AND l.id > %d AND o.observation_state = 'available' AND a.size_bytes IS NOT NULL AND ( l.link_state IN ( 'missing', 'held' ) OR ( l.link_mode = 'in_place' AND ( NOT " . self::SAME_CONTENT_SQL . " OR ( COALESCE(l.accepted_etag_fingerprint, '') <> COALESCE(o.etag_fingerprint, '') AND ( a.full_hash IS NOT NULL OR l.accepted_full_hash IS NULL ) ) ) ) ) ORDER BY l.id ASC LIMIT %d",
+			$this->link_select() . " AND l.source_id = %d AND l.id > %d AND o.observation_state = 'available' AND a.size_bytes IS NOT NULL AND ( l.link_state IN ( 'missing', 'held' ) OR NOT " . self::SAME_CONTENT_SQL . " OR ( COALESCE(l.accepted_etag_fingerprint, '') <> COALESCE(o.etag_fingerprint, '') AND ( a.full_hash IS NOT NULL OR l.accepted_full_hash IS NULL ) ) ) ORDER BY l.id ASC LIMIT %d",
 			array( Free_Library_Source_Object_Analysis_Store::ANALYSER_VERSION, $source_id, $after_id, $limit )
 		);
 		if ( null === $rows ) {
@@ -499,11 +503,12 @@ final class Free_Library_Source_Reconciliation_Store {
 	}
 
 	/**
-	 * Links with their item, version, file and the analysis of the file as it
+	 * Links of files that are still read from their source, with their item,
+	 * version, file and the analysis of the file as it
 	 * is now. Binds the analyser version first; the caller goes on with AND.
 	 */
 	private function link_select(): string {
-		return 'SELECT l.id, l.link_uuid, l.revision, l.link_state, l.link_mode, l.updated_at, s.source_uuid, v.id AS version_id, v.file_type, v.item_id, i.title, i.status, i.visibility, i.identifier_1, i.identifier_2, o.locator_ref, o.observation_state, o.observation_revision, o.etag_fingerprint, a.reason_code, a.format, a.size_bytes, a.sample_fingerprint, a.full_hash, a.metadata, ' . self::SAME_CONTENT_SQL . " AND ( a.full_hash IS NOT NULL OR l.accepted_full_hash IS NULL ) AS as_accepted FROM {$this->table_prefix}source_links l INNER JOIN {$this->table_prefix}catalogue_sources s ON s.id = l.source_id INNER JOIN {$this->table_prefix}source_objects o ON o.id = l.source_object_id INNER JOIN {$this->table_prefix}item_versions v ON v.id = l.item_version_id INNER JOIN {$this->table_prefix}items i ON i.id = v.item_id LEFT JOIN {$this->table_prefix}source_object_analyses a ON a.source_object_id = o.id AND a.observation_revision = o.observation_revision AND a.analyser_version = %d AND a.state <> 'started' WHERE 1 = 1";
+		return 'SELECT l.id, l.link_uuid, l.revision, l.link_state, l.link_mode, l.updated_at, s.source_uuid, v.id AS version_id, v.file_type, v.item_id, i.title, i.status, i.visibility, i.identifier_1, i.identifier_2, o.locator_ref, o.observation_state, o.observation_revision, o.etag_fingerprint, a.reason_code, a.format, a.size_bytes, a.sample_fingerprint, a.full_hash, a.metadata, ' . self::SAME_CONTENT_SQL . " AND ( a.full_hash IS NOT NULL OR l.accepted_full_hash IS NULL ) AS as_accepted FROM {$this->table_prefix}source_links l INNER JOIN {$this->table_prefix}catalogue_sources s ON s.id = l.source_id INNER JOIN {$this->table_prefix}source_objects o ON o.id = l.source_object_id INNER JOIN {$this->table_prefix}item_versions v ON v.id = l.item_version_id INNER JOIN {$this->table_prefix}items i ON i.id = v.item_id LEFT JOIN {$this->table_prefix}source_object_analyses a ON a.source_object_id = o.id AND a.observation_revision = o.observation_revision AND a.analyser_version = %d AND a.state <> 'started' WHERE l.link_mode = 'in_place'";
 	}
 
 	/**
@@ -562,7 +567,7 @@ final class Free_Library_Source_Reconciliation_Store {
 	private function state_counts( ?string $source_uuid ): ?array {
 		$source = null === $source_uuid ? '' : ' AND s.source_uuid = %s';
 		$rows   = $this->rows(
-			"SELECT l.link_state, COUNT(*) AS links FROM {$this->table_prefix}source_links l INNER JOIN {$this->table_prefix}catalogue_sources s ON s.id = l.source_id INNER JOIN {$this->table_prefix}item_versions v ON v.id = l.item_version_id INNER JOIN {$this->table_prefix}items i ON i.id = v.item_id WHERE l.link_state IN ( %s, %s ){$source} GROUP BY l.link_state",
+			"SELECT l.link_state, COUNT(*) AS links FROM {$this->table_prefix}source_links l INNER JOIN {$this->table_prefix}catalogue_sources s ON s.id = l.source_id INNER JOIN {$this->table_prefix}item_versions v ON v.id = l.item_version_id INNER JOIN {$this->table_prefix}items i ON i.id = v.item_id WHERE l.link_mode = 'in_place' AND l.link_state IN ( %s, %s ){$source} GROUP BY l.link_state",
 			array_merge( array_values( self::LIST_STATES ), null === $source_uuid ? array() : array( $source_uuid ) )
 		);
 		if ( null === $rows ) {

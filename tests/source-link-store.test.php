@@ -193,21 +193,22 @@ final class Source_Link_Store_Fake_WPDB {
 			return 1;
 		}
 		if ( 'link_update' === $which ) {
-			$id  = (int) $args[10];
+			$id  = (int) $args[11];
 			$row = $this->links[ $id ] ?? null;
-			if ( ! is_array( $row ) || (int) $row['revision'] !== (int) $args[11] ) {
+			if ( ! is_array( $row ) || (int) $row['revision'] !== (int) $args[12] ) {
 				return 0;
 			}
 			$row['source_object_id']            = (int) $args[0];
-			$row['link_state']                 = $args[1];
-			$row['accepted_observation_revision'] = (int) $args[2];
-			$row['accepted_size_bytes']        = '' === $args[3] ? null : (int) $args[3];
-			$row['accepted_etag_fingerprint']   = '' === $args[4] ? null : $args[4];
-			$row['accepted_sample_fingerprint'] = '' === $args[5] ? null : $args[5];
-			$row['accepted_full_hash']         = '' === $args[6] ? null : $args[6];
-			$row['revision']                   = (int) $args[7];
-			$row['updated_by']                 = (int) $args[8];
-			$row['updated_at']                 = $args[9];
+			$row['link_mode']                  = $args[1];
+			$row['link_state']                 = $args[2];
+			$row['accepted_observation_revision'] = (int) $args[3];
+			$row['accepted_size_bytes']        = '' === $args[4] ? null : (int) $args[4];
+			$row['accepted_etag_fingerprint']   = '' === $args[5] ? null : $args[5];
+			$row['accepted_sample_fingerprint'] = '' === $args[6] ? null : $args[6];
+			$row['accepted_full_hash']         = '' === $args[7] ? null : $args[7];
+			$row['revision']                   = (int) $args[8];
+			$row['updated_by']                 = (int) $args[9];
+			$row['updated_at']                 = $args[10];
 			$this->links[ $id ] = $row;
 			++$this->write_count;
 			return 1;

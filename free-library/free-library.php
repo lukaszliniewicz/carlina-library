@@ -203,6 +203,13 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-apply-job-handler.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-removal-store.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-removal-job-handler.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-file-store.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-version-toc-rebind.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-copy-store.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-copy-runs.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-copy-into-library.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-source-copying.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-copy-job-handler.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-migration.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-migration-storage.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-router.php';
@@ -405,6 +412,7 @@ class Free_Library {
 		Free_Library_Reading_Sync::register_hooks();
 		Free_Library_Document_Fingerprints::register_hooks();
 		Free_Library_Stored_Files_Look::register_hooks();
+		Free_Library_Copy_Into_Library::register_hooks();
 		Free_Library_Periodical_Cover_Collage::register_hooks();
 		Free_Library_Catalogue_Site_Text::register_hooks();
 

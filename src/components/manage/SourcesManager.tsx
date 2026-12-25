@@ -13,6 +13,7 @@ import { LoadingStatus } from '../ui/LoadingStatus';
 import { primaryButtonClass, secondaryButtonClass } from '../ui/buttonStyles';
 import { ChooseFolder } from './sources/ChooseFolder';
 import { ConnectServer } from './sources/ConnectServer';
+import { CopyFiles } from './sources/CopyFiles';
 import { ImportFile } from './sources/ImportFile';
 import { ImportRow } from './sources/ImportRow';
 import { LinkedFiles } from './sources/LinkedFiles';
@@ -24,6 +25,7 @@ import { ReviewList } from './sources/ReviewList';
 import { placeParams, readPlace, REMOVED, type ReviewPlace } from './sources/reviewPlace';
 import { Notice, SourceRow } from './sources/SourceRow';
 import {
+    type Copying,
     type Every,
     createSourcesClient,
     type Source,
@@ -34,6 +36,7 @@ import {
     count,
     errorSentence,
     isBusy,
+    isCopying,
     isLeaving,
     refusedSentence,
     withoutSourceSentence,
@@ -80,6 +83,8 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
         null,
     );
     const [removing, setRemoving] = useState<Source | null>(null);
+    /** The source whose files are to be copied into the Library. */
+    const [copying, setCopying] = useState<Source | null>(null);
     /** The source, or "setup", whose action has not been answered yet. */
     const [working, setWorking] = useState<string | null>(null);
     const addButtons = useRef<HTMLDivElement>(null);
@@ -124,7 +129,8 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
         cameFrom.current = reviewedId;
     }, [reviewedId]);
 
-    const watching = !reviewing && Boolean(answer?.sources.some(isBusy));
+    const watching =
+        !reviewing && Boolean(answer?.sources.some((each) => isBusy(each) || isCopying(each)));
     useEffect(() => {
         if (!watching) return undefined;
         const timer = window.setInterval(() => {
@@ -156,6 +162,23 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
         leaving.current = new Map(
             answer.sources.filter(isLeaving).map((each) => [each.source_id, each.label]),
         );
+    }, [answer, notify]);
+
+    /** Say when every file of a source has been copied. What was left behind stands in its row. */
+    const underway = useRef(new Set<string>());
+    useEffect(() => {
+        if (!answer) return;
+        for (const each of answer.sources)
+            if (underway.current.has(each.source_id) && !each.copying && !isLeaving(each))
+                notify(
+                    sprintf(
+                        /* translators: %s: name of a source. */
+                        __('The files of %s are in the Library.', 'free-library'),
+                        each.label,
+                    ),
+                    'success',
+                );
+        underway.current = new Set(answer.sources.filter(isCopying).map((each) => each.source_id));
     }, [answer, notify]);
 
     /** Show a source as the server just described it. A reading on its way would be older. */
@@ -193,6 +216,16 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
 
     const schedule = (source: Source, every: Every) =>
         change(source.source_id, () => client.schedule(source.source_id, every));
+
+    /** The answers about copying do not describe the source, so it is changed here as they say. */
+    const withCopying = (source: Source, { state, files, reason }: Copying): Source => ({
+        ...source,
+        copying: state === 'idle' ? null : { state, files, reason },
+    });
+    const stopCopying = (source: Source) =>
+        change(source.source_id, async () =>
+            withCopying(source, await client.stopCopying(source.source_id)),
+        );
 
     const goOnRemoving = (source: Source) =>
         change(source.source_id, async () => (await client.remove(source.source_id)).source);
@@ -241,7 +274,8 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
     const close = () => {
         setAdding(null);
         setRemoving(null);
-        const row = removing ?? adding;
+        setCopying(null);
+        const row = copying ?? removing ?? adding;
         window.requestAnimationFrame(() => {
             if (typeof row === 'string')
                 addButtons.current?.querySelector<HTMLElement>(`[data-add="${row}"]`)?.focus();
@@ -275,12 +309,31 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                 addressOf={addressOf}
             />
         );
+    if (copying)
+        return (
+            <CopyFiles
+                client={client}
+                source={copying}
+                onCancel={close}
+                onStarted={(started) => {
+                    put(withCopying(copying, started));
+                    close();
+                }}
+            />
+        );
     if (removing)
         return (
             <RemoveSource
                 client={client}
-                source={removing}
+                // As the list has it now: copying its files may have ended meanwhile.
+                source={
+                    answer.sources.find((each) => each.source_id === removing.source_id) ?? removing
+                }
                 onCancel={close}
+                onCopy={() => {
+                    setCopying(removing);
+                    setRemoving(null);
+                }}
                 onRemoved={(source) => {
                     if (source) {
                         put(source);
@@ -486,6 +539,10 @@ const SourcesManager = ({ leaveGuard, onDirtyChange }: Props) => {
                                 onReconnect={answer.can_add ? setAdding : undefined}
                                 onLookUp={(each, enabled) => void lookUp(each, enabled)}
                                 onSchedule={(each, every) => void schedule(each, every)}
+                                onCopy={answer.can_add ? setCopying : undefined}
+                                onStopCopying={
+                                    answer.can_add ? (each) => void stopCopying(each) : undefined
+                                }
                                 onRemove={answer.can_add ? setRemoving : undefined}
                             />
                         );

@@ -55,6 +55,20 @@
           "reason": "The private journal option name is held by a class constant."
         },
         {
+          "pattern": "free_library_source_copies",
+          "options": [
+            {
+              "name": "free_library_source_copies",
+              "source": {
+                "path": "free-library/includes/core/class-free-library-source-copy-runs.php",
+                "anchor": "Free_Library_Source_Copy_Runs"
+              },
+              "evidence": "const OPTION = 'free_library_source_copies'"
+            }
+          ],
+          "reason": "The record of copy runs is one option named by a class constant."
+        },
+        {
           "pattern": "free_library_public_presentation",
           "options": [
             {
@@ -1874,6 +1888,19 @@
         "source": {
           "path": "free-library/includes/services/class-free-library-opds-cover.php",
           "anchor": "Free_Library_OPDS_Cover::jpeg"
+        }
+      },
+      {
+        "type": "action",
+        "hook": "free_library_daily_gc",
+        "target": null,
+        "callback": "Free_Library_Copy_Into_Library::daily",
+        "priority": 10,
+        "accepted_args": 0,
+        "registration_guard": "unconditional",
+        "source": {
+          "path": "free-library/includes/services/class-free-library-copy-into-library.php",
+          "anchor": "Free_Library_Copy_Into_Library::register_hooks"
         }
       },
       {
@@ -4189,6 +4216,16 @@
       "source": {
         "path": "free-library/includes/core/class-free-library-setup-adoption-journal.php",
         "anchor": "Free_Library_Setup_Adoption_Journal"
+      }
+    },
+    "free_library_source_copies": {
+      "domain": "operational_state",
+      "type": "array",
+      "sensitivity": "operational",
+      "public_exposure": "none",
+      "source": {
+        "path": "free-library/includes/core/class-free-library-source-copy-runs.php",
+        "anchor": "Free_Library_Source_Copy_Runs"
       }
     },
     "free_library_subtitle_archive_folder_initializing": {
@@ -6688,6 +6725,39 @@
           }
         },
         {
+          "route_template": "/sources/(?P<uuid>[0-9a-f-]+)/copying",
+          "method": "WP_REST_Server::READABLE",
+          "callback": "get_copying",
+          "permission_callback": "add_permissions_check",
+          "controller": "Free_Library_REST_Sources_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-sources-controller.php",
+            "anchor": "Free_Library_REST_Sources_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/sources/(?P<uuid>[0-9a-f-]+)/copying",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "start_copying",
+          "permission_callback": "add_permissions_check",
+          "controller": "Free_Library_REST_Sources_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-sources-controller.php",
+            "anchor": "Free_Library_REST_Sources_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/sources/(?P<uuid>[0-9a-f-]+)/copying",
+          "method": "WP_REST_Server::DELETABLE",
+          "callback": "stop_copying",
+          "permission_callback": "add_permissions_check",
+          "controller": "Free_Library_REST_Sources_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-sources-controller.php",
+            "anchor": "Free_Library_REST_Sources_Controller::register_routes"
+          }
+        },
+        {
           "route_template": "/sources/setup",
           "method": "WP_REST_Server::CREATABLE",
           "callback": "set_up",
@@ -6923,6 +6993,17 @@
           "method": "WP_REST_Server::CREATABLE",
           "callback": "accept",
           "permission_callback": "manage_permissions_check",
+          "controller": "Free_Library_REST_Source_Links_Controller",
+          "source": {
+            "path": "free-library/includes/rest-api/class-free-library-rest-source-links-controller.php",
+            "anchor": "Free_Library_REST_Source_Links_Controller::register_routes"
+          }
+        },
+        {
+          "route_template": "/source-links/copy",
+          "method": "WP_REST_Server::CREATABLE",
+          "callback": "copy",
+          "permission_callback": "copy_permissions_check",
           "controller": "Free_Library_REST_Source_Links_Controller",
           "source": {
             "path": "free-library/includes/rest-api/class-free-library-rest-source-links-controller.php",

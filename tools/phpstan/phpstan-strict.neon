@@ -296,6 +296,13 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-source-apply-job-handler.php
 		- ../../free-library/includes/core/class-free-library-source-removal-store.php
 		- ../../free-library/includes/core/class-free-library-source-removal-job-handler.php
+		- ../../free-library/includes/core/class-free-library-source-copy-store.php
+		- ../../free-library/includes/core/class-free-library-source-copy-runs.php
+		- ../../free-library/includes/core/class-free-library-source-copy-job-handler.php
+		- ../../free-library/includes/services/class-free-library-file-store.php
+		- ../../free-library/includes/services/class-free-library-version-toc-rebind.php
+		- ../../free-library/includes/services/class-free-library-copy-into-library.php
+		- ../../free-library/includes/services/class-free-library-source-copying.php
 		- ../../free-library/includes/core/trait-free-library-source-job.php
 		- ../../free-library/includes/class-free-library-sources-cli.php
 		- ../../free-library/includes/core/class-free-library-source-link-store.php
