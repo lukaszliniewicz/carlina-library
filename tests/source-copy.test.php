@@ -259,6 +259,27 @@ $w->files_kept->after_put = static function () use ( $w ): void {
 copy_check( 'copied' !== $w->copier()->copy( 1, 7, 2000.0 )['state'] && 'source_object' === $w->version( 1 )['source_type'] && array() === $w->files_kept->kept, 'a commit that WordPress repeats on a new connection saves nothing and does not count' );
 copy_check( $copied === $w->copier()->copy( 1, 7, 2000.0 ) && 1 === count( $w->files_kept->kept ), 'and the next call finishes' );
 
+// A source is marked for removal and its password forgotten together, or neither, wherever the connection is lost.
+foreach ( array( 'UPDATE wp_free_library_catalogue_sources', 'UPDATE wp_free_library_source_configurations', 'DELETE FROM wp_free_library_source_secrets' ) as $lost ) {
+	$w = new Copy_World();
+	foreach ( array( 'catalogue_sources', 'source_configurations', 'source_secrets' ) as $table ) {
+		$w->db->exec( "DROP TABLE IF EXISTS wp_free_library_{$table}" );
+	}
+	$w->db->exec( 'CREATE TABLE wp_free_library_catalogue_sources (id INTEGER, source_uuid VARCHAR(36), configuration_ref VARCHAR(80), configuration_generation INTEGER, enabled INTEGER, readiness_state VARCHAR(40), readiness_code VARCHAR(40), revision INTEGER, updated_by INTEGER, updated_at VARCHAR(20))' );
+	$w->db->exec( 'CREATE TABLE wp_free_library_source_configurations (source_uuid VARCHAR(36), configuration_ref VARCHAR(80), configuration_generation INTEGER)' );
+	$w->db->exec( 'CREATE TABLE wp_free_library_source_secrets (source_uuid VARCHAR(36))' );
+	$w->db->exec( "INSERT INTO wp_free_library_catalogue_sources VALUES (1, '" . Copy_World::SOURCE . "', 'ref', 1, 1, 'ready', 'ready', 1, 1, '')" );
+	$w->db->exec( "INSERT INTO wp_free_library_source_configurations VALUES ('" . Copy_World::SOURCE . "', 'ref', 1)" );
+	$w->db->exec( "INSERT INTO wp_free_library_source_secrets VALUES ('" . Copy_World::SOURCE . "')" );
+	$holds           = static fn(): array => array_map(
+		static fn( string $sql ): string => (string) current( (array) $w->db->get_row( $sql, ARRAY_A ) ),
+		array( 'SELECT readiness_state FROM wp_free_library_catalogue_sources', 'SELECT configuration_generation FROM wp_free_library_source_configurations', 'SELECT COUNT(*) AS n FROM wp_free_library_source_secrets' )
+	);
+	$w->db->lose_at = $lost;
+	copy_check( 'failed' === $w->removal->mark( Copy_World::SOURCE, 7 ) && '' === $w->db->lose_at && array( 'ready', '1', '1' ) === $holds(), "nothing of a removal is left when the connection is lost at: {$lost}" );
+	copy_check( 'ok' === $w->removal->mark( Copy_World::SOURCE, 7 ) && array( 'quarantined', '2', '0' ) === $holds(), "and the next try does all of it: {$lost}" );
+}
+
 // When the way back fails too, nobody knows what the database holds.
 $w = new Copy_World();
 $w->source();

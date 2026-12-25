@@ -99,17 +99,19 @@ final class Free_Library_Source_Removal_Store {
 				$this->rollback();
 				return null === $source ? 'gone' : 'failed';
 			}
+			// The password is forgotten with the mark or not at all: whoever tries again still has it to withdraw.
+			$here       = $this->on_this_connection();
 			$generation = (int) $source['configuration_generation'] + 1;
 			$marked     = 1 === $this->write(
-				"UPDATE {$tables['sources']} SET enabled = 0, readiness_state = 'quarantined', readiness_code = 'quarantined', configuration_generation = %d, revision = revision + 1, updated_by = %d, updated_at = %s WHERE id = %d",
+				"UPDATE {$tables['sources']} SET enabled = 0, readiness_state = 'quarantined', readiness_code = 'quarantined', configuration_generation = %d, revision = revision + 1, updated_by = %d, updated_at = %s WHERE id = %d{$here}",
 				array( $generation, $actor, $timestamp, (int) $source['id'] )
 			);
 			// Damaged settings do not keep a source from being removed.
 			$marked = $marked && null !== $this->write(
-				"UPDATE {$tables['configurations']} SET configuration_generation = %d WHERE source_uuid = %s AND configuration_ref = %s",
+				"UPDATE {$tables['configurations']} SET configuration_generation = %d WHERE source_uuid = %s AND configuration_ref = %s{$here}",
 				array( $generation, $source_uuid, (string) $source['configuration_ref'] )
 			);
-			if ( ! $marked || null === $this->write( "DELETE FROM {$tables['secrets']} WHERE source_uuid = %s", array( $source_uuid ) ) ) {
+			if ( ! $marked || null === $this->write( "DELETE FROM {$tables['secrets']} WHERE source_uuid = %s{$here}", array( $source_uuid ) ) ) {
 				$this->rollback();
 				return 'failed';
 			}

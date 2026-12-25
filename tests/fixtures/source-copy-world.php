@@ -127,6 +127,8 @@ final class Copy_WPDB {
 	public bool $lose_commit  = false;
 	/** Whether the connection is lost before the commit, which is then repeated on a new one. */
 	public bool $reconnect    = false;
+	/** Part of the statement before which the connection is lost; it is then repeated on a new one, as WordPress does. */
+	public string $lose_at    = '';
 	public object $dbh;
 	public ?SQLite3 $lite     = null;
 	public ?mysqli $server    = null;
@@ -188,6 +190,12 @@ final class Copy_WPDB {
 			$this->last_error = 'injected';
 			return false;
 		}
+		if ( '' !== $this->lose_at && str_contains( $sql, $this->lose_at ) ) {
+			$this->lose_at = '';
+			$this->run( 'ROLLBACK' );
+			$this->open = false;
+			$this->dbh  = (object) array( 'thread_id' => $this->dbh->thread_id + 1 );
+		}
 		if ( $this->fail_rollback && str_starts_with( $sql, 'ROLLBACK' ) ) {
 			$this->fail_rollback = false;
 			$this->last_error    = 'rollback failed';
@@ -242,6 +250,7 @@ final class Copy_WPDB {
 	}
 
 	private function run( string $sql ): int|bool {
+		$sql = str_replace( 'CONNECTION_ID()', (string) $this->dbh->thread_id, $sql );
 		if ( $this->lite ) {
 			$this->lite->exec( str_replace( ' FOR UPDATE', '', $sql ) );
 			$this->insert_id = $this->lite->lastInsertRowID();

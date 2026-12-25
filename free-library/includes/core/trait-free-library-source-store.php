@@ -328,6 +328,14 @@ trait Free_Library_Source_Store {
 	}
 
 	/**
+	 * A condition for a write that belongs to the transaction. On a connection
+	 * that came in place of the lost one the write would be kept without the others.
+	 */
+	private function on_this_connection(): string {
+		return null === $this->connection ? '' : ' AND CONNECTION_ID() = ' . $this->connection;
+	}
+
+	/**
 	 * Prepare and execute one write.
 	 *
 	 * @param string                 $sql Sql.
