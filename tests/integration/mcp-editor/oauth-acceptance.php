@@ -1306,12 +1306,14 @@ try {
 		&& false === strpos( realpath( $pdf_path ), ABSPATH ) && false === strpos( realpath( $png_path ), ABSPATH ),
 		'protected_local_media_ready_version_and_storage'
 	);
+	// The short answer that a client gets by default leaves out the cover.
 	$item_media      = mcp_editor_oauth_tool(
 		$read_token['access_token'],
 		'library_get',
 		array(
 			'resource' => 'item',
 			'id'       => $public_item_id,
+			'response' => array( 'mode' => 'full' ),
 		)
 	);
 	$item_media_data = mcp_editor_oauth_structured( $item_media );
@@ -1429,6 +1431,7 @@ try {
 		array(
 			'resource' => 'item',
 			'id'       => $public_item_id,
+			'response' => array( 'mode' => 'full' ),
 		)
 	);
 	$fresh_cover         = mcp_editor_oauth_find_url( mcp_editor_oauth_structured( $fresh_media ), 'thumbnail_url' );
@@ -1464,6 +1467,7 @@ try {
 		array(
 			'resource' => 'item',
 			'id'       => $public_item_id,
+			'response' => array( 'mode' => 'full' ),
 		)
 	);
 	$editor_private_cover = mcp_editor_oauth_local_url_path(
@@ -1489,6 +1493,7 @@ try {
 		array(
 			'resource' => 'item',
 			'id'       => $public_item_id,
+			'response' => array( 'mode' => 'full' ),
 		)
 	);
 	$editor_private_cover = mcp_editor_oauth_local_url_path(
@@ -1909,6 +1914,7 @@ try {
 		array(
 			'resource' => 'item',
 			'id'       => $public_item_id,
+			'response' => array( 'mode' => 'full' ),
 		)
 	);
 	$admin_media_document = mcp_editor_oauth_tool(
