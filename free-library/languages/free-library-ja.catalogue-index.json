@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "ja",
-  "po_sha256": "84e7d8a4268248de12b85dd6386323fb57245664c6028cba4cb2011fb4f4a506",
+  "po_sha256": "3f72bd0990a921b78abfc2494fb4b0bd37d2a64dd11b43af9064a57de29014fd",
   "nplurals": 1,
   "entries": [
     {
@@ -1159,6 +1159,20 @@
       ],
       "flags": [],
       "msgstr": "電子ペーパーモードでは、ページの中央をタップするまで表示されたままになります。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "05e7ea5cb0",
+      "msgctxt": null,
+      "msgid": "Could not load more. Please try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/AuthorContributions.tsx",
+        "src/components/contents-entries/ContentsSearchResults.tsx"
+      ],
+      "flags": [],
+      "msgstr": "続きを読み込めませんでした。もう一度お試しください。",
       "msgstr_plural": null
     },
     {
@@ -5367,6 +5381,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "1d4d1bba79",
+      "msgctxt": null,
+      "msgid": "With:",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/AuthorContributions.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ほかに：",
+      "msgstr_plural": null
+    },
+    {
       "id": "1d595da922",
       "msgctxt": null,
       "msgid": "Copy: %s",
@@ -6471,6 +6498,19 @@
       ],
       "flags": [],
       "msgstr": "サポートされる関連は最大50件です。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "237fe68ec7",
+      "msgctxt": null,
+      "msgid": "Found in the tables of contents of books and journals.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/ContentsSearchResults.tsx"
+      ],
+      "flags": [],
+      "msgstr": "本や雑誌の目次で見つかったものです。",
       "msgstr_plural": null
     },
     {
@@ -8718,6 +8758,26 @@
       "flags": [],
       "msgstr": "公開リソース",
       "msgstr_plural": null
+    },
+    {
+      "id": "2ee8643ede",
+      "msgctxt": null,
+      "msgid": "%d paper or chapter",
+      "msgid_plural": "%d papers and chapters",
+      "comments": [
+        "translators: %d: number of papers and chapters found in tables of contents."
+      ],
+      "files": [
+        "src/components/AuthorProfile.tsx",
+        "src/components/Browse.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d件の論文・章"
+      ]
     },
     {
       "id": "2ef42ec21d",
@@ -16811,6 +16871,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "592ab32abb",
+      "msgctxt": null,
+      "msgid": "Give words to search for, or a person.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-contents-search.php"
+      ],
+      "flags": [],
+      "msgstr": "検索する語または人物を指定してください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "592cb4f9c3",
       "msgctxt": null,
       "msgid": "The navigation request is invalid or unavailable.",
@@ -19388,6 +19461,19 @@
       ],
       "flags": [],
       "msgstr": "コレクションを埋め込む",
+      "msgstr_plural": null
+    },
+    {
+      "id": "674984e27e",
+      "msgctxt": null,
+      "msgid": "Papers and chapters could not be loaded.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/AuthorContributions.tsx"
+      ],
+      "flags": [],
+      "msgstr": "論文と章を読み込めませんでした。",
       "msgstr_plural": null
     },
     {
@@ -30050,6 +30136,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "a1fb30ed46",
+      "msgctxt": null,
+      "msgid": "The contents entries are temporarily unavailable.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-contents-index.php",
+        "free-library/includes/services/class-free-library-contents-search.php"
+      ],
+      "flags": [],
+      "msgstr": "目次の項目は一時的に利用できません。",
+      "msgstr_plural": null
+    },
+    {
       "id": "a1fbce6b05",
       "msgctxt": null,
       "msgid": "Download %s",
@@ -31351,6 +31451,23 @@
       ],
       "flags": [],
       "msgstr": "確認する公開中のテキストがありません。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a80d7f922e",
+      "msgctxt": null,
+      "msgid": "Printed as %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: the person's name as the volume prints it."
+      ],
+      "files": [
+        "src/components/contents-entries/AuthorContributions.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "掲載名：%s",
       "msgstr_plural": null
     },
     {
@@ -35257,6 +35374,20 @@
       ],
       "flags": [],
       "msgstr": "不明なエクスポートセクションです。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "bf062cae07",
+      "msgctxt": null,
+      "msgid": "Show more papers and chapters",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/AuthorContributions.tsx",
+        "src/components/contents-entries/ContentsSearchResults.tsx"
+      ],
+      "flags": [],
+      "msgstr": "論文と章をさらに表示",
       "msgstr_plural": null
     },
     {
@@ -42619,6 +42750,19 @@
       ]
     },
     {
+      "id": "e83554252e",
+      "msgctxt": null,
+      "msgid": "There may be more. Add a word to narrow the search.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/ContentsSearchResults.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ほかにもある可能性があります。語を追加して絞り込んでください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "e83dbc0a3f",
       "msgctxt": null,
       "msgid": "Make private",
@@ -44226,6 +44370,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "f0cfd50563",
+      "msgctxt": null,
+      "msgid": "Papers and chapters",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/AuthorContributions.tsx",
+        "src/components/contents-entries/ContentsSearchResults.tsx"
+      ],
+      "flags": [],
+      "msgstr": "論文と章",
+      "msgstr_plural": null
+    },
+    {
       "id": "f100847c6e",
       "msgctxt": null,
       "msgid": "Authorisation evidence (shown publicly)",
@@ -44575,6 +44733,19 @@
         "js-format"
       ],
       "msgstr": "書籍を読み込み中… %d%%",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f2f2905798",
+      "msgctxt": null,
+      "msgid": "Tables of contents could not be searched.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/ContentsSearchResults.tsx"
+      ],
+      "flags": [],
+      "msgstr": "目次を検索できませんでした。",
       "msgstr_plural": null
     },
     {

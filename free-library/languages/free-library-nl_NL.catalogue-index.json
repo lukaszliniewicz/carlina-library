@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "nl_NL",
-  "po_sha256": "80b31757e34f19bd8f7150801f77c0406801e67855c5134f9c7f436be95e8073",
+  "po_sha256": "d3b3528b6b4bd1a94ba4b785fcac9f6e88e21d7cc606bae279e7e122b146cf91",
   "nplurals": 2,
   "entries": [
     {
@@ -1160,6 +1160,20 @@
       ],
       "flags": [],
       "msgstr": "In de E-inkmodus blijven ze staan totdat je op het midden van de pagina tikt.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "05e7ea5cb0",
+      "msgctxt": null,
+      "msgid": "Could not load more. Please try again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/AuthorContributions.tsx",
+        "src/components/contents-entries/ContentsSearchResults.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Meer laden is niet gelukt. Probeer het opnieuw.",
       "msgstr_plural": null
     },
     {
@@ -5371,6 +5385,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "1d4d1bba79",
+      "msgctxt": null,
+      "msgid": "With:",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/AuthorContributions.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Met:",
+      "msgstr_plural": null
+    },
+    {
       "id": "1d595da922",
       "msgctxt": null,
       "msgid": "Copy: %s",
@@ -6476,6 +6503,19 @@
       ],
       "flags": [],
       "msgstr": "Er worden maximaal 50 relaties ondersteund.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "237fe68ec7",
+      "msgctxt": null,
+      "msgid": "Found in the tables of contents of books and journals.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/ContentsSearchResults.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Gevonden in de inhoudsopgaven van boeken en tijdschriften.",
       "msgstr_plural": null
     },
     {
@@ -8724,6 +8764,27 @@
       "flags": [],
       "msgstr": "Openbaar item",
       "msgstr_plural": null
+    },
+    {
+      "id": "2ee8643ede",
+      "msgctxt": null,
+      "msgid": "%d paper or chapter",
+      "msgid_plural": "%d papers and chapters",
+      "comments": [
+        "translators: %d: number of papers and chapters found in tables of contents."
+      ],
+      "files": [
+        "src/components/AuthorProfile.tsx",
+        "src/components/Browse.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%d bijdrage of hoofdstuk",
+        "%d bijdragen en hoofdstukken"
+      ]
     },
     {
       "id": "2ef42ec21d",
@@ -16829,6 +16890,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "592ab32abb",
+      "msgctxt": null,
+      "msgid": "Give words to search for, or a person.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-contents-search.php"
+      ],
+      "flags": [],
+      "msgstr": "Geef zoekwoorden of een persoon op.",
+      "msgstr_plural": null
+    },
+    {
       "id": "592cb4f9c3",
       "msgctxt": null,
       "msgid": "The navigation request is invalid or unavailable.",
@@ -19411,6 +19485,19 @@
       ],
       "flags": [],
       "msgstr": "Collectie insluiten",
+      "msgstr_plural": null
+    },
+    {
+      "id": "674984e27e",
+      "msgctxt": null,
+      "msgid": "Papers and chapters could not be loaded.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/AuthorContributions.tsx"
+      ],
+      "flags": [],
+      "msgstr": "De bijdragen en hoofdstukken konden niet worden geladen.",
       "msgstr_plural": null
     },
     {
@@ -30084,6 +30171,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "a1fb30ed46",
+      "msgctxt": null,
+      "msgid": "The contents entries are temporarily unavailable.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "free-library/includes/services/class-free-library-contents-index.php",
+        "free-library/includes/services/class-free-library-contents-search.php"
+      ],
+      "flags": [],
+      "msgstr": "De onderdelen van de inhoudsopgaven zijn tijdelijk niet beschikbaar.",
+      "msgstr_plural": null
+    },
+    {
       "id": "a1fbce6b05",
       "msgctxt": null,
       "msgid": "Download %s",
@@ -31387,6 +31488,23 @@
       ],
       "flags": [],
       "msgstr": "Er is geen gepubliceerde tekst om te bevestigen.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a80d7f922e",
+      "msgctxt": null,
+      "msgid": "Printed as %s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: the person's name as the volume prints it."
+      ],
+      "files": [
+        "src/components/contents-entries/AuthorContributions.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "Gedrukte naam: %s",
       "msgstr_plural": null
     },
     {
@@ -35298,6 +35416,20 @@
       ],
       "flags": [],
       "msgstr": "De exportsectie is onbekend.",
+      "msgstr_plural": null
+    },
+    {
+      "id": "bf062cae07",
+      "msgctxt": null,
+      "msgid": "Show more papers and chapters",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/AuthorContributions.tsx",
+        "src/components/contents-entries/ContentsSearchResults.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Meer bijdragen en hoofdstukken tonen",
       "msgstr_plural": null
     },
     {
@@ -42670,6 +42802,19 @@
       ]
     },
     {
+      "id": "e83554252e",
+      "msgctxt": null,
+      "msgid": "There may be more. Add a word to narrow the search.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/ContentsSearchResults.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Er is mogelijk meer. Voeg een woord toe om de zoekopdracht te verfijnen.",
+      "msgstr_plural": null
+    },
+    {
       "id": "e83dbc0a3f",
       "msgctxt": null,
       "msgid": "Make private",
@@ -44279,6 +44424,20 @@
       "msgstr_plural": null
     },
     {
+      "id": "f0cfd50563",
+      "msgctxt": null,
+      "msgid": "Papers and chapters",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/AuthorContributions.tsx",
+        "src/components/contents-entries/ContentsSearchResults.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Bijdragen en hoofdstukken",
+      "msgstr_plural": null
+    },
+    {
       "id": "f100847c6e",
       "msgctxt": null,
       "msgid": "Authorisation evidence (shown publicly)",
@@ -44628,6 +44787,19 @@
         "js-format"
       ],
       "msgstr": "Boek laden… %d%%",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f2f2905798",
+      "msgctxt": null,
+      "msgid": "Tables of contents could not be searched.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/contents-entries/ContentsSearchResults.tsx"
+      ],
+      "flags": [],
+      "msgstr": "De inhoudsopgaven konden niet worden doorzocht.",
       "msgstr_plural": null
     },
     {

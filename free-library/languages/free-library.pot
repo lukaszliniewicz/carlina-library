@@ -1557,7 +1557,7 @@ msgstr ""
 
 #: free-library/includes/free-library-activity-presentation.php:211
 #: free-library/includes/services/class-free-library-translation-review-item-view.php:127
-#: src/components/Browse.tsx:596
+#: src/components/Browse.tsx:598
 #: src/components/form/RelatedMaterials.tsx:480
 #: src/components/form/StructureBuilder.tsx:404
 #: src/components/ItemView.tsx:436
@@ -1934,7 +1934,7 @@ msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:591
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:655
-#: src/components/AuthorProfile.tsx:191
+#: src/components/AuthorProfile.tsx:193
 msgid "Author not found."
 msgstr ""
 
@@ -2047,7 +2047,7 @@ msgid "The author list could not be loaded."
 msgstr ""
 
 #: free-library/includes/rest-api/class-free-library-rest-authors-controller.php:1713
-#: src/components/AuthorProfile.tsx:169
+#: src/components/AuthorProfile.tsx:171
 msgid "The author profile could not be loaded."
 msgstr ""
 
@@ -4234,8 +4234,8 @@ msgstr ""
 msgid "Could not load the comments."
 msgstr ""
 
-#: free-library/includes/services/class-free-library-contents-index.php:285
-#: free-library/includes/services/class-free-library-contents-search.php:493
+#: free-library/includes/services/class-free-library-contents-index.php:277
+#: free-library/includes/services/class-free-library-contents-search.php:492
 msgid "The contents entries are temporarily unavailable."
 msgstr ""
 
@@ -6958,7 +6958,7 @@ msgid "There is no such version."
 msgstr ""
 
 #: free-library/includes/services/class-free-library-translation-review-item-view.php:127
-#: src/components/Browse.tsx:593
+#: src/components/Browse.tsx:595
 #: src/components/CollectionView.tsx:318
 #: src/components/form/StructureBuilder.tsx:381
 #: src/components/manage/EditTypeModal.tsx:217
@@ -7470,16 +7470,16 @@ msgstr ""
 msgid "View in LMS"
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:118
+#: src/components/AuthorProfile.tsx:120
 msgid "The author was saved, but their resources could not be refreshed. Reload the profile to try again."
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:143
+#: src/components/AuthorProfile.tsx:145
 #: src/utils/typeLabels.ts:93
 msgid "Others"
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:159
+#: src/components/AuthorProfile.tsx:161
 #: src/components/CollectionView.tsx:116
 #: src/components/EmbedItem.tsx:13
 #: src/components/layout/LibraryLayout.tsx:30
@@ -7492,7 +7492,7 @@ msgstr ""
 msgid "Loading..."
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:165
+#: src/components/AuthorProfile.tsx:167
 #: src/components/AuthorsList.tsx:45
 #: src/components/CollectionView.tsx:124
 #: src/components/comments/CommentsSection.tsx:57
@@ -7504,7 +7504,7 @@ msgstr ""
 msgid "Your session could not be verified. Reload the library to continue."
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:183
+#: src/components/AuthorProfile.tsx:185
 #: src/components/AuthorsList.tsx:109
 #: src/components/CollectionView.tsx:136
 #: src/components/comments/CommentsSection.tsx:69
@@ -7521,7 +7521,7 @@ msgstr ""
 msgid "Reload library"
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:184
+#: src/components/AuthorProfile.tsx:186
 #: src/components/AuthorsList.tsx:110
 #: src/components/CollectionView.tsx:137
 #: src/components/CollectionView.tsx:351
@@ -7563,17 +7563,17 @@ msgstr ""
 msgid "Try again"
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:204
+#: src/components/AuthorProfile.tsx:206
 #: src/components/manage/AuthorManager.tsx:169
 msgid "All Authors"
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:218
+#: src/components/AuthorProfile.tsx:220
 msgid "Edit Profile"
 msgstr ""
 
 #. translators: %d: number of catalogue items credited to the author.
-#: src/components/AuthorProfile.tsx:253
+#: src/components/AuthorProfile.tsx:255
 #, js-format
 msgid "%d resource"
 msgid_plural "%d resources"
@@ -7581,27 +7581,27 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of papers and chapters found in tables of contents.
-#: src/components/AuthorProfile.tsx:267
-#: src/components/Browse.tsx:722
+#: src/components/AuthorProfile.tsx:269
+#: src/components/Browse.tsx:724
 #, js-format
 msgid "%d paper or chapter"
 msgid_plural "%d papers and chapters"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/AuthorProfile.tsx:287
+#: src/components/AuthorProfile.tsx:289
 #: src/components/AuthorsList.tsx:166
 #: src/components/item-view/ItemContributors.tsx:63
 msgid "View profile"
 msgstr ""
 
 #. translators: 1: resources shown, 2: total resources credited to the author.
-#: src/components/AuthorProfile.tsx:311
+#: src/components/AuthorProfile.tsx:313
 #, js-format
 msgid "Showing %1$s of %2$s available resources."
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:323
+#: src/components/AuthorProfile.tsx:325
 #: src/components/contents-entries/AuthorContributions.tsx:118
 #: src/components/contents-entries/ContentsSearchResults.tsx:105
 #: src/components/highlights/HighlightManager.tsx:546
@@ -7621,11 +7621,11 @@ msgstr ""
 msgid "Loading…"
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:324
+#: src/components/AuthorProfile.tsx:326
 msgid "Load more"
 msgstr ""
 
-#: src/components/AuthorProfile.tsx:350
+#: src/components/AuthorProfile.tsx:352
 msgid "No resources found for this author yet."
 msgstr ""
 
@@ -7687,7 +7687,7 @@ msgid "Previous"
 msgstr ""
 
 #: src/components/AuthorsList.tsx:210
-#: src/components/Browse.tsx:882
+#: src/components/Browse.tsx:884
 #: src/components/ItemForm.tsx:1028
 #: src/components/manage/ModerationQueue.tsx:235
 #: src/components/manage/sources/Pages.tsx:36
@@ -7697,63 +7697,63 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
-#: src/components/Browse.tsx:373
+#: src/components/Browse.tsx:375
 msgid "Your sign-in changed. Reload this page to load results."
 msgstr ""
 
-#: src/components/Browse.tsx:375
+#: src/components/Browse.tsx:377
 msgid "Could not load results. Please try again."
 msgstr ""
 
-#: src/components/Browse.tsx:436
-#: src/components/Browse.tsx:440
+#: src/components/Browse.tsx:438
+#: src/components/Browse.tsx:442
 msgid "Sort"
 msgstr ""
 
-#: src/components/Browse.tsx:450
+#: src/components/Browse.tsx:452
 msgid "Relevance"
 msgstr ""
 
-#: src/components/Browse.tsx:453
+#: src/components/Browse.tsx:455
 msgid "Recently added"
 msgstr ""
 
-#: src/components/Browse.tsx:456
+#: src/components/Browse.tsx:458
 msgid "Earliest added"
 msgstr ""
 
-#: src/components/Browse.tsx:458
+#: src/components/Browse.tsx:460
 msgid "Title (A-Z)"
 msgstr ""
 
-#: src/components/Browse.tsx:459
+#: src/components/Browse.tsx:461
 msgid "Title (Z-A)"
 msgstr ""
 
-#: src/components/Browse.tsx:478
+#: src/components/Browse.tsx:480
 msgid "Card View"
 msgstr ""
 
-#: src/components/Browse.tsx:482
+#: src/components/Browse.tsx:484
 #: src/components/highlights/HighlightsSection.tsx:299
 msgid "Cards"
 msgstr ""
 
-#: src/components/Browse.tsx:488
+#: src/components/Browse.tsx:490
 msgid "List View"
 msgstr ""
 
-#: src/components/Browse.tsx:492
+#: src/components/Browse.tsx:494
 #: src/components/PublicCollectionsList.tsx:88
 msgid "List"
 msgstr ""
 
-#: src/components/Browse.tsx:543
-#: src/components/Browse.tsx:898
+#: src/components/Browse.tsx:545
+#: src/components/Browse.tsx:903
 msgid "Catalogue filters"
 msgstr ""
 
-#: src/components/Browse.tsx:552
+#: src/components/Browse.tsx:554
 #: src/components/my-library/WorkspaceSidebar.tsx:150
 #: src/components/my-library/WorkspaceSidebar.tsx:180
 #: src/components/Navigation.tsx:30
@@ -7762,25 +7762,25 @@ msgstr ""
 msgid "My Library"
 msgstr ""
 
-#: src/components/Browse.tsx:574
+#: src/components/Browse.tsx:576
 #: src/components/item-view/ItemNotFound.tsx:50
 msgid "Search library…"
 msgstr ""
 
-#: src/components/Browse.tsx:578
+#: src/components/Browse.tsx:580
 #: src/components/item-view/ItemNotFound.tsx:49
 msgid "Search library"
 msgstr ""
 
-#: src/components/Browse.tsx:587
+#: src/components/Browse.tsx:589
 msgid "Search in"
 msgstr ""
 
-#: src/components/Browse.tsx:592
+#: src/components/Browse.tsx:594
 msgid "All Fields"
 msgstr ""
 
-#: src/components/Browse.tsx:594
+#: src/components/Browse.tsx:596
 #: src/components/manage/sources/importWords.ts:9
 #: src/components/modals/ArticleSearchModal.tsx:82
 #: src/components/modals/BookSearchModal.tsx:103
@@ -7791,7 +7791,7 @@ msgstr ""
 msgid "Author"
 msgstr ""
 
-#: src/components/Browse.tsx:605
+#: src/components/Browse.tsx:607
 #: src/components/item-view/ItemNotFound.tsx:57
 #: src/components/manage/FilesManager.tsx:488
 #: src/components/manage/sources/ReviewList.tsx:393
@@ -7801,36 +7801,36 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-#: src/components/Browse.tsx:609
+#: src/components/Browse.tsx:611
 msgid "Use words together, \"a quoted phrase\", or -word to exclude a term."
 msgstr ""
 
-#: src/components/Browse.tsx:660
+#: src/components/Browse.tsx:662
 #: src/components/filters/FilterPanel.tsx:63
 msgid "Filters"
 msgstr ""
 
-#: src/components/Browse.tsx:689
+#: src/components/Browse.tsx:691
 msgid "Updating results…"
 msgstr ""
 
-#: src/components/Browse.tsx:692
+#: src/components/Browse.tsx:694
 msgid "Showing the previous results."
 msgstr ""
 
-#: src/components/Browse.tsx:693
+#: src/components/Browse.tsx:695
 msgid "Results are unavailable."
 msgstr ""
 
 #. translators: %d: number of catalogue results.
-#: src/components/Browse.tsx:697
+#: src/components/Browse.tsx:699
 #, js-format
 msgid "%d result"
 msgid_plural "%d results"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/components/Browse.tsx:746
+#: src/components/Browse.tsx:748
 #: src/components/comments/CommentsSection.tsx:70
 #: src/components/contents-entries/AuthorContributions.tsx:59
 #: src/components/contents-entries/ContentsSearchResults.tsx:46
@@ -7849,30 +7849,30 @@ msgstr[1] ""
 msgid "Retry"
 msgstr ""
 
-#: src/components/Browse.tsx:784
+#: src/components/Browse.tsx:786
 #: src/components/form/ItemAutocomplete.tsx:35
 msgid "No items found."
 msgstr ""
 
-#: src/components/Browse.tsx:787
+#: src/components/Browse.tsx:789
 msgid "Try adjusting your filters or search terms."
 msgstr ""
 
-#: src/components/Browse.tsx:804
+#: src/components/Browse.tsx:806
 msgid "Clear all filters"
 msgstr ""
 
-#: src/components/Browse.tsx:812
+#: src/components/Browse.tsx:814
 msgid "Catalogue pages"
 msgstr ""
 
-#: src/components/Browse.tsx:823
+#: src/components/Browse.tsx:825
 #: src/components/modals/ArticleSearchModal.tsx:221
 #: src/components/modals/BookSearchModal.tsx:322
 msgid "Prev"
 msgstr ""
 
-#: src/components/Browse.tsx:912
+#: src/components/Browse.tsx:917
 #: src/components/reader/BookSearch.tsx:323
 msgid "Show results"
 msgstr ""
