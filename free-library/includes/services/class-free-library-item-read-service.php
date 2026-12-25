@@ -368,6 +368,7 @@ class Free_Library_Item_Read_Service {
 		$rel_table             = $db_manager->get_table_name( 'term_relationships' );
 		$item_author_rel_table = $db_manager->get_table_name( 'item_author_relationships' );
 		$authors_table         = $db_manager->get_table_name( 'authors' );
+		$aliases_table         = $db_manager->get_table_name( 'author_aliases' );
 
 		$variant_enabled = null;
 		$params          = (array) $params;
@@ -463,6 +464,7 @@ class Free_Library_Item_Read_Service {
 		) use (
 			$item_author_rel_table,
 			$authors_table,
+			$aliases_table,
 			$rel_table,
 			$terms_table,
 			$whole,
@@ -493,12 +495,12 @@ class Free_Library_Item_Read_Service {
 					'sql'          => "COALESCE(i.item_author, '') {$operator} %s",
 					'placeholders' => 1,
 				);
-				$canonical_author  = 'NOT LIKE' === $operator
-					? "NOT EXISTS (SELECT 1 FROM {$item_author_rel_table} iar_search INNER JOIN {$authors_table} a_search ON a_search.id = iar_search.author_id WHERE iar_search.item_id = i.id AND COALESCE(NULLIF(iar_search.display_name, ''), a_search.name, '') LIKE %s)"
-					: "EXISTS (SELECT 1 FROM {$item_author_rel_table} iar_search INNER JOIN {$authors_table} a_search ON a_search.id = iar_search.author_id WHERE iar_search.item_id = i.id AND COALESCE(NULLIF(iar_search.display_name, ''), a_search.name, '') LIKE %s)";
+				// The printed name, the person's own name where the item prints
+				// another, and the names they are also known by.
+				$canonical_author  = "EXISTS (SELECT 1 FROM {$item_author_rel_table} iar_search INNER JOIN {$authors_table} a_search ON a_search.id = iar_search.author_id WHERE iar_search.item_id = i.id AND (COALESCE(NULLIF(iar_search.display_name, ''), a_search.name, '') LIKE %s OR COALESCE(a_search.name, '') LIKE %s OR EXISTS (SELECT 1 FROM {$aliases_table} alias_search WHERE alias_search.author_id = a_search.id AND alias_search.alias_name LIKE %s)))";
 				$selected_fields[] = array(
-					'sql'          => $canonical_author,
-					'placeholders' => 1,
+					'sql'          => ( 'NOT LIKE' === $operator ? 'NOT ' : '' ) . $canonical_author,
+					'placeholders' => 3,
 				);
 			}
 			if ( 'all' === $search_in ) {

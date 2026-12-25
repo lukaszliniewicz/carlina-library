@@ -15,6 +15,9 @@ if ( ! class_exists( 'Free_Library_Database' ) ) {
 if ( ! class_exists( 'Free_Library_LMS_Projection_Classifier' ) ) {
 	require_once __DIR__ . '/class-free-library-lms-projection-classifier.php';
 }
+if ( ! class_exists( 'Free_Library_Version_Withdrawal' ) ) {
+	require_once __DIR__ . '/class-free-library-version-withdrawal.php';
+}
 
 /**
  * Request-local state for the anonymous aggregate index query specification.
@@ -300,25 +303,19 @@ final class Free_Library_Anonymous_Index_Query_Spec {
 	/**
 	 * Return the shared author query, derived from the same item predicates.
 	 *
+	 * A person is listed through a credit on an item or through an entry of a
+	 * published contents list, but public_item_count counts credited items only,
+	 * so that nobody is told of works a person did not write as a whole.
+	 *
 	 * @param int $limit  Page size.
 	 * @param int $offset Page offset.
 	 * @return array{sql:string,params:array<int,mixed>}
 	 */
 	public function author_query( $limit, $offset = 0 ) {
-		$db         = Free_Library_Database::instance();
-		$authors    = $db->get_table_name( 'authors' );
-		$items      = $db->get_table_name( 'items' );
-		$author_rel = $db->get_table_name( 'item_author_relationships' );
-		$state      = $this->state();
-		$where      = $state->where;
-		$where[]    = $this->build_author_attribution_predicate( 'i', $state->linked_ids );
 		return array(
-			'sql'    => "SELECT a.id, a.name, a.slug, MAX(i.date_modified) AS date_modified,
-                    COUNT(DISTINCT i.id) AS public_item_count
-                FROM {$authors} a
-                INNER JOIN {$author_rel} ar ON ar.author_id = a.id
-                INNER JOIN {$items} i ON i.id = ar.item_id
-                WHERE " . implode( "\nAND ", $where ) . '
+			'sql'    => 'SELECT a.id, a.name, a.slug, MAX(i.date_modified) AS date_modified,
+                    COUNT(DISTINCT CASE WHEN credit.is_item_credit = 1 THEN i.id END) AS public_item_count
+                ' . $this->author_from() . '
                 GROUP BY a.id, a.name, a.slug
                 ORDER BY a.name ASC, a.id ASC
                 LIMIT %d OFFSET %d',
@@ -332,25 +329,17 @@ final class Free_Library_Anonymous_Index_Query_Spec {
 	/**
 	 * Return the shared author sitemap query.
 	 *
-	 * @param int $limit  Page size.
-	 * @param int $offset Page offset.
+	 * @param int            $limit          Page size.
+	 * @param int            $offset         Page offset.
+	 * @param array<int,int> $with_biography Authors whose profile biography the reader may see.
 	 * @return array{sql:string,params:array<int,mixed>}
 	 */
-	public function author_sitemap_query( $limit, $offset = 0 ) {
-		$db         = Free_Library_Database::instance();
-		$authors    = $db->get_table_name( 'authors' );
-		$items      = $db->get_table_name( 'items' );
-		$author_rel = $db->get_table_name( 'item_author_relationships' );
-		$state      = $this->state();
-		$where      = $state->where;
-		$where[]    = $this->build_author_attribution_predicate( 'i', $state->linked_ids );
+	public function author_sitemap_query( $limit, $offset = 0, array $with_biography = array() ) {
 		return array(
-			'sql'    => "SELECT a.slug, MAX(i.date_modified) AS date_modified
-                FROM {$authors} a
-                INNER JOIN {$author_rel} ar ON ar.author_id = a.id
-                INNER JOIN {$items} i ON i.id = ar.item_id
-                WHERE " . implode( "\nAND ", $where ) . '
+			'sql'    => 'SELECT a.slug, MAX(i.date_modified) AS date_modified
+                ' . $this->author_from() . '
                 GROUP BY a.id, a.slug
+                HAVING ' . $this->says_something( $with_biography ) . '
                 ORDER BY MAX(i.date_modified) DESC, a.id ASC
                 LIMIT %d OFFSET %d',
 			'params' => array( max( 1, absint( $limit ) ), max( 0, absint( $offset ) ) ),
@@ -358,26 +347,140 @@ final class Free_Library_Anonymous_Index_Query_Spec {
 	}
 
 	/**
-	 * Return the shared author count query.
+	 * Return the shared author count query, which counts what the sitemap lists.
 	 *
+	 * @param array<int,int> $with_biography Authors whose profile biography the reader may see.
 	 * @return array{sql:string,params:array<int,mixed>}
 	 */
-	public function author_count_query() {
-		$db         = Free_Library_Database::instance();
-		$authors    = $db->get_table_name( 'authors' );
-		$items      = $db->get_table_name( 'items' );
-		$author_rel = $db->get_table_name( 'item_author_relationships' );
-		$state      = $this->state();
-		$where      = $state->where;
-		$where[]    = $this->build_author_attribution_predicate( 'i', $state->linked_ids );
+	public function author_count_query( array $with_biography = array() ) {
 		return array(
-			'sql'    => "SELECT COUNT(DISTINCT a.id)
-                FROM {$authors} a
-                INNER JOIN {$author_rel} ar ON ar.author_id = a.id
-                INNER JOIN {$items} i ON i.id = ar.item_id
-                WHERE " . implode( "\nAND ", $where ),
+			'sql'    => 'SELECT COUNT(*) AS public_author_count FROM (
+                SELECT a.id
+                ' . $this->author_from() . '
+                GROUP BY a.id
+                HAVING ' . $this->says_something( $with_biography ) . '
+            ) indexable_authors',
 			'params' => array(),
 		);
+	}
+
+	/**
+	 * Ask whether one person's page says enough to be indexed.
+	 *
+	 * @param int            $author_id      Author ID.
+	 * @param array<int,int> $with_biography Authors whose profile biography the reader may see.
+	 * @return array{sql:string,params:array<int,mixed>} Selects the ID, or nothing.
+	 */
+	public function author_indexable_query( $author_id, array $with_biography = array() ) {
+		return array(
+			'sql'    => 'SELECT a.id
+                ' . $this->author_from() . '
+                AND a.id = %d
+                GROUP BY a.id
+                HAVING ' . $this->says_something( $with_biography ),
+			'params' => array( absint( $author_id ) ),
+		);
+	}
+
+	/**
+	 * List the thin authors whose biography lives in their host profile.
+	 *
+	 * Only PHP can tell whether the reader may see such a biography, so the
+	 * caller checks these and hands the visible ones back to the queries above.
+	 *
+	 * @param int $author_id Narrow to one author, or 0 for all.
+	 * @return array{sql:string,params:array<int,mixed>}
+	 */
+	public function author_profile_biography_query( $author_id = 0 ) {
+		$author_id = absint( $author_id );
+		return array(
+			'sql'    => 'SELECT a.id, a.network_user_id
+                ' . $this->author_from() . "
+                AND a.author_type = 'network'
+                AND COALESCE(a.override_bio, 0) = 0
+                AND a.network_user_id > 0" . ( $author_id > 0 ? '
+                AND a.id = %d' : '' ) . '
+                GROUP BY a.id, a.network_user_id
+                HAVING NOT ' . $this->says_something( array() ) . '
+                LIMIT %d',
+			'params' => $author_id > 0
+				? array( $author_id, self::MAX_MARKER_ROWS + 1 )
+				: array( self::MAX_MARKER_ROWS + 1 ),
+		);
+	}
+
+	/**
+	 * Join authors to the items they can be attributed to by this reader.
+	 *
+	 * @return string FROM and WHERE clauses over the aliases a, credit and i.
+	 */
+	private function author_from() {
+		$db      = Free_Library_Database::instance();
+		$authors = $db->get_table_name( 'authors' );
+		$items   = $db->get_table_name( 'items' );
+		$state   = $this->state();
+		$where   = $state->where;
+		$where[] = $this->build_author_attribution_predicate( 'i', $state->linked_ids );
+
+		return "FROM {$authors} a
+                INNER JOIN " . $this->credit_source() . " credit ON credit.author_id = a.id
+                INNER JOIN {$items} i ON i.id = credit.item_id
+                WHERE " . implode( "\nAND ", $where );
+	}
+
+	/**
+	 * Every way a person is credited: on an item, or in a published entry of a
+	 * version which readers are offered.
+	 *
+	 * A PDF and an EPUB of one item list the same papers, so entries are counted
+	 * as the fullest list of the item and never as the sum of its lists.
+	 *
+	 * @return string Derived table of author_id, item_id, is_item_credit and entry_count.
+	 */
+	private function credit_source() {
+		$db       = Free_Library_Database::instance();
+		$credits  = $db->get_table_name( 'item_author_relationships' );
+		$entries  = $db->get_table_name( 'version_toc_authors' );
+		$versions = $db->get_table_name( 'item_versions' );
+		$offered  = Free_Library_Version_Withdrawal::sql_offered_predicate( 'v_credit' );
+
+		return "(
+            SELECT ar.author_id, ar.item_id, 1 AS is_item_credit, 0 AS entry_count
+            FROM {$credits} ar
+            UNION ALL
+            SELECT listed.author_id, listed.item_id, 0 AS is_item_credit, MAX(listed.entry_count) AS entry_count
+            FROM (
+                SELECT ta.author_id, v_credit.item_id, COUNT(DISTINCT ta.toc_entry_id) AS entry_count
+                FROM {$entries} ta
+                INNER JOIN {$versions} v_credit ON v_credit.id = ta.version_id
+                WHERE ta.entry_state = 'published'
+                AND v_credit.readiness_status = 'ready'
+                AND {$offered}
+                GROUP BY ta.author_id, v_credit.item_id, ta.version_id
+            ) listed
+            GROUP BY listed.author_id, listed.item_id
+        )";
+	}
+
+	/**
+	 * The rule for telling search engines of a person: a credited item, a
+	 * biography, or two entries.
+	 *
+	 * @param array<int,int> $with_biography Authors whose profile biography the reader may see.
+	 * @return string HAVING condition over the rows of author_from().
+	 */
+	private function says_something( array $with_biography ) {
+		$conditions = array(
+			'MAX(credit.is_item_credit) = 1',
+			'SUM(credit.entry_count) >= 2',
+			"MAX(CASE WHEN (a.author_type = 'custom' OR (a.author_type = 'network' AND a.override_bio = 1))
+                AND TRIM(COALESCE(a.bio, '')) <> '' THEN 1 ELSE 0 END) = 1",
+		);
+		$ids        = array_filter( array_map( 'absint', $with_biography ) );
+		if ( $ids ) {
+			$conditions[] = 'a.id IN (' . implode( ',', $ids ) . ')';
+		}
+		return '(' . implode( ' OR ', $conditions ) . ')';
 	}
 
 	/**
@@ -397,17 +500,15 @@ final class Free_Library_Anonymous_Index_Query_Spec {
 		}
 
 		$author_alias = $this->safe_alias( $author_alias );
-		$db           = Free_Library_Database::instance();
-		$items        = $db->get_table_name( 'items' );
-		$author_rel   = $db->get_table_name( 'item_author_relationships' );
+		$items        = Free_Library_Database::instance()->get_table_name( 'items' );
 		$where        = $state->where;
 		$where[]      = $this->build_author_attribution_predicate( 'i', $state->linked_ids );
 
 		return "EXISTS (
             SELECT 1
-            FROM {$author_rel} ar_public
-            INNER JOIN {$items} i ON i.id = ar_public.item_id
-            WHERE ar_public.author_id = {$author_alias}.id
+            FROM " . $this->credit_source() . " credit
+            INNER JOIN {$items} i ON i.id = credit.item_id
+            WHERE credit.author_id = {$author_alias}.id
             AND " . implode( "\nAND ", $where ) . '
         )';
 	}

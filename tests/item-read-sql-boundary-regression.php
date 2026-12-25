@@ -806,6 +806,8 @@ foreach ( $maximal_prepares as $prepared ) {
         '%later-term%',
         '%later-term%',
         '%later-term%',
+        '%later-term%',
+        '%later-term%',
     ];
     if ( $is_main ) {
         $expected_args[] = 10;
@@ -1312,6 +1314,29 @@ foreach ( array( 'title', 'description', 'author', 'all' ) as $search_field ) {
         }
     }
 }
+// The clause over the credited people is run, to see which names find an item.
+$people = new PDO( 'sqlite::memory:' );
+$people->exec( 'CREATE TABLE wp_free_library_authors (id, name); CREATE TABLE wp_free_library_item_author_relationships (item_id, author_id, display_name); CREATE TABLE wp_free_library_author_aliases (author_id, alias_name)' );
+$people->exec( "INSERT INTO wp_free_library_authors VALUES (5, 'J. Estlin Carpenter'); INSERT INTO wp_free_library_item_author_relationships VALUES (1, 5, 'J. E. C.'); INSERT INTO wp_free_library_author_aliases VALUES (5, 'Joseph Carpenter')" );
+foreach ( array( 'J. E. C.' => true, 'Estlin' => true, 'Joseph' => true, 'Martineau' => false ) as $term => $finds ) {
+    foreach ( array( 'search_terms', 'search_exclude' ) as $direction ) {
+        $GLOBALS['wpdb'] = new Item_Read_SQL_Test_DB();
+        $service->get_items( array( 'search_terms' => array( 'x' ), $direction => array( $term ), 'search_in' => 'author', 'count_total' => false ) );
+        $query = $GLOBALS['wpdb']->prepared_queries[0]['query'];
+        $start = strpos( $query, ( 'search_exclude' === $direction ? 'NOT ' : '' ) . 'EXISTS (SELECT 1 FROM wp_free_library_item_author_relationships iar_search' );
+        item_read_sql_assert( false !== $start, 'author search asks about the credited people' );
+        $depth = 0;
+        $end   = strpos( $query, '(', $start );
+        do {
+            $depth += '(' === $query[ $end ] ? 1 : ( ')' === $query[ $end ] ? -1 : 0 );
+            ++$end;
+        } while ( $depth > 0 );
+        $clause = str_replace( '%s', $people->quote( '%' . $term . '%' ), substr( $query, $start, $end - $start ) );
+        $kept   = (bool) $people->query( 'SELECT 1 FROM (SELECT 1 AS id) i WHERE ' . $clause )->fetchColumn();
+        item_read_sql_assert( ( 'search_exclude' === $direction ? ! $finds : $finds ) === $kept, "{$direction} of the name {$term}: printed name, own name and alias count" );
+    }
+}
+
 $GLOBALS['wpdb'] = new Item_Read_SQL_Test_DB();
 $service->get_items( array( 'search_terms' => array( 'needle' ), 'count_total' => false ) );
 item_read_sql_assert( false !== strpos( $GLOBALS['wpdb']->prepared_queries[0]['query'], 't_search' ) && false !== strpos( $GLOBALS['wpdb']->prepared_queries[0]['query'], 'iar_search' ), 'existing structured adapter terms default to all searchable fields' );

@@ -17,6 +17,9 @@ if ( ! class_exists( 'Free_Library_Directory_Adapter' ) ) {
 if ( ! class_exists( 'Free_Library_Creator_Presentation_Adapter' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-creator-presentation-adapter.php';
 }
+if ( ! class_exists( 'Free_Library_Author_Page_Rule' ) ) {
+	require_once dirname( __DIR__ ) . '/core/class-free-library-author-page-rule.php';
+}
 if ( ! class_exists( 'Free_Library_Policy_Service' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-policy-service.php';
 }
@@ -1336,8 +1339,9 @@ class Free_Library_REST_Authors_Controller {
 		$where  = array();
 
 		if ( '' !== $input['search'] ) {
-			$where[]  = 'name LIKE %s';
-			$params[] = '%' . $wpdb->esc_like( $input['search'] ) . '%';
+			$like    = '%' . $wpdb->esc_like( $input['search'] ) . '%';
+			$where[] = '(name LIKE %s OR EXISTS (SELECT 1 FROM %i author_alias WHERE author_alias.author_id = %i.id AND author_alias.alias_name LIKE %s))';
+			array_push( $params, $like, $db_manager->get_table_name( 'author_aliases' ), $authors_table, $like );
 		}
 
 		if ( null !== $input['is_structured'] ) {
@@ -2043,6 +2047,9 @@ class Free_Library_REST_Authors_Controller {
 			if ( ! $this->author_read_context_is_current( $wpdb, $read_context ) ) {
 				return $this->author_profile_read_error();
 			}
+			if ( is_wp_error( $can_discover ) ) {
+				return $this->author_profile_read_error();
+			}
 			if ( ! $can_discover ) {
 				return new WP_Error( 'rest_author_not_found', __( 'Invalid author slug.', 'free-library' ), array( 'status' => 404 ) );
 			}
@@ -2097,22 +2104,22 @@ class Free_Library_REST_Authors_Controller {
 	 * Anonymous callers retain the fixed anonymous-index boundary. Approved
 	 * members use the canonical actor-sensitive item reader so direct grants,
 	 * ownership, groups, and the subsidiary-parent relation cannot disagree
-	 * between the author record and its resource list.
+	 * between the author record and its resource list. A person whom only the
+	 * contents lists of such works name has a page too.
 	 *
 	 * @param int $author_id Canonical bibliographic author ID.
-	 * @return bool
+	 * @return bool|WP_Error
 	 */
 	private function current_principal_can_discover_author( $author_id ) {
 		if ( ! free_library_current_user_has_member_access() ) {
-			return ! empty(
-				free_library_get_public_catalogue_items_for_seo(
-					array(
-						'author_id' => $author_id,
-						'limit'     => 1,
-						'top_level' => false,
-					)
+			$items = free_library_get_public_catalogue_items_for_seo(
+				array(
+					'author_id' => $author_id,
+					'limit'     => 1,
+					'top_level' => false,
 				)
 			);
+			return ! empty( $items ) ? true : Free_Library_Author_Page_Rule::has_contents_entries( $author_id );
 		}
 
 		if ( ! class_exists( 'Free_Library_Item_Read_Service' ) ) {
@@ -2126,10 +2133,12 @@ class Free_Library_REST_Authors_Controller {
 			)
 		);
 
-		return is_array( $result )
+		$has_items = is_array( $result )
 			&& isset( $result['data'] )
 			&& is_array( $result['data'] )
 			&& ! empty( $result['data'] );
+
+		return $has_items ? true : Free_Library_Author_Page_Rule::has_contents_entries( $author_id );
 	}
 
 	/**

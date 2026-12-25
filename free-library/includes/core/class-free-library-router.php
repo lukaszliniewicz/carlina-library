@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( ! class_exists( 'Free_Library_Author_Page_Rule' ) ) {
+	require_once __DIR__ . '/class-free-library-author-page-rule.php';
+}
 if ( ! class_exists( 'Free_Library_Public_Equivalents' ) ) {
 	require_once dirname( __DIR__ ) . '/class-free-library-public-equivalents.php';
 }
@@ -686,6 +689,15 @@ class Free_Library_Router {
 						 */
 						$author_lms_courses     = free_library_get_author_lms_courses( (int) $author['id'] );
 						$author_has_public_work = is_array( $author_lms_courses ) && ! empty( $author_lms_courses );
+					}
+					if ( ! $author_has_public_work ) {
+						$author_has_entries = Free_Library_Author_Page_Rule::has_contents_entries( (int) $author['id'] );
+						if ( is_wp_error( $author_has_entries ) ) {
+							$query->set_404();
+							status_header( 404 );
+							return;
+						}
+						$author_has_public_work = $author_has_entries;
 					}
 				}
 				if ( $author && ( free_library_is_editor_or_admin() || $author_has_public_work ) ) {
@@ -1812,6 +1824,12 @@ class Free_Library_Router {
 			$page_url    = free_library_get_author_permalink( $data['slug'] );
 
 			$image_url = $this->get_entity_image_url( $type, $data );
+
+			$author_lms_courses = function_exists( 'free_library_get_author_lms_courses' )
+				? free_library_get_author_lms_courses( (int) ( $data['id'] ?? 0 ) )
+				: array();
+			$should_noindex     = empty( $author_lms_courses )
+				&& ! Free_Library_Author_Page_Rule::is_indexable( (int) ( $data['id'] ?? 0 ) );
 		} elseif ( 'collection' === $type ) {
 			$title       = stripslashes( $data['title'] );
 			$description = wp_trim_words( strip_tags( stripslashes( $data['description'] ) ), 55, '...' );
@@ -2151,7 +2169,8 @@ class Free_Library_Router {
 			$author_lms_courses = function_exists( 'free_library_get_author_lms_courses' )
 				? free_library_get_author_lms_courses( (int) $data['id'] )
 				: array();
-			$noindex            = empty( $public_items_result['items'] ) && empty( $author_lms_courses );
+			$noindex            = empty( $public_items_result['items'] ) && empty( $author_lms_courses )
+				&& ! Free_Library_Author_Page_Rule::is_indexable( (int) $data['id'] );
 			$entity_schema      = array_filter(
 				array(
 					'@type'       => ( $data['entity_type'] ?? '' ) === 'corporate' ? 'Organization' : 'Person',

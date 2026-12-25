@@ -15,6 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( ! class_exists( 'Free_Library_Author_Page_Rule' ) ) {
+	require_once __DIR__ . '/core/class-free-library-author-page-rule.php';
+}
 if ( ! class_exists( 'Free_Library_Public_Equivalents' ) ) {
 	require_once __DIR__ . '/class-free-library-public-equivalents.php';
 }
@@ -116,9 +119,15 @@ class Free_Library_Sitemap_Provider extends WP_Sitemaps_Provider {
 		if ( ! $spec->is_valid() ) {
 			return 0;
 		}
-		$query = 'authors' === $object_subtype
-			? $spec->author_count_query()
-			: $spec->item_count_query();
+		if ( 'authors' === $object_subtype ) {
+			$with_biography = Free_Library_Author_Page_Rule::visible_profile_biographies( $spec );
+			if ( null === $with_biography ) {
+				return 0;
+			}
+			$query = $spec->author_count_query( $with_biography );
+		} else {
+			$query = $spec->item_count_query();
+		}
 		// Count specifications contain no caller-provided values and therefore
 		// no placeholders; calling wpdb::prepare() on them would trigger
 		// WordPress's placeholder contract warning.
@@ -243,7 +252,11 @@ class Free_Library_Sitemap_Provider extends WP_Sitemaps_Provider {
 		if ( ! $spec->is_valid() ) {
 			return array();
 		}
-		$query = $spec->author_sitemap_query( $limit, $offset );
+		$with_biography = Free_Library_Author_Page_Rule::visible_profile_biographies( $spec );
+		if ( null === $with_biography ) {
+			return array();
+		}
+		$query = $spec->author_sitemap_query( $limit, $offset, $with_biography );
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- The policy-owned query contains only fixed SQL fragments and typed page values.
 		$results = $wpdb->get_results( $wpdb->prepare( $query['sql'], $query['params'] ) );
 		if ( ! is_array( $results ) || ! empty( $wpdb->last_error ) ) {

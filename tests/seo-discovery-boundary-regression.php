@@ -278,7 +278,7 @@ final class SEO_Boundary_WPDB {
         $this->last_error = '';
         $query = (string) $query;
         $this->queries[] = $query;
-        if ( false !== strpos( $query, 'COUNT(DISTINCT a.id)' ) ) {
+        if ( false !== strpos( $query, 'public_author_count' ) ) {
             if ( $this->fail_author_count ) {
                 $this->last_error = 'synthetic author count database failure';
                 return null;
@@ -692,7 +692,7 @@ $cached_author_result = free_library_get_public_authors_for_seo_result( 500 );
 seo_boundary_assert( true === $cached_author_result['cache_hit'] && $authors === $cached_author_result['authors'] && 1 === $GLOBALS['wpdb']->author_reads, 'seo-boundary-author-index-reuses-only-the-versioned-clean-envelope' );
 $author_scope = Free_Library_Policy_Service::begin_anonymous_index_query( array( 'top_level' => false ) );
 $author_exists_sql = $author_scope->author_exists_predicate( 'wp_free_library_authors;DROP TABLE nope' );
-seo_boundary_assert( false !== strpos( $author_exists_sql, 'ar_public.author_id = wp_free_library_authorsDROPTABLEnope.id' ), 'seo-boundary-author-exists-predicate-sanitizes-the-outer-alias' );
+seo_boundary_assert( false !== strpos( $author_exists_sql, 'credit.author_id = wp_free_library_authorsDROPTABLEnope.id' ), 'seo-boundary-author-exists-predicate-sanitizes-the-outer-alias' );
 seo_boundary_assert( false !== strpos( $author_exists_sql, 't_author_child.is_subsidiary = 1' ) && false !== strpos( $author_exists_sql, 'p_author_parent.id = i.parent_id' ), 'seo-boundary-author-REST-index-predicate-reuses-subsidiary-parent-attribution' );
 seo_boundary_assert( array( 'id', 'title', 'slug', 'description', 'date_modified' ) === array_keys( $collections[0] ), 'seo-boundary-collection-index-projects-only-the-least-data-public-shape' );
 $collection_failure_limit = 499;

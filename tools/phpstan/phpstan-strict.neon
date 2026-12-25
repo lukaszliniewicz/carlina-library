@@ -228,6 +228,7 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-term-input-contract.php
 		- ../../free-library/includes/core/class-free-library-transaction-state.php
 		- ../../free-library/includes/core/class-free-library-anonymous-index-query-spec.php
+		- ../../free-library/includes/core/class-free-library-author-page-rule.php
 		- ../../free-library/includes/core/class-free-library-capability-contract.php
 		- ../../free-library/includes/core/class-free-library-durable-job-database-store.php
 		- ../../free-library/includes/core/class-free-library-durable-job-execution-contract.php

@@ -161,6 +161,11 @@ final class Free_Library_Network_Search_Provider extends IARF_Search_Provider_Ba
 			}
 		}
 
+		$other_names = $this->other_author_names( array_keys( $candidates ) );
+		if ( is_wp_error( $other_names ) ) {
+			return $other_names;
+		}
+
 		$results = array();
 		foreach ( $candidates as $item ) {
 			$item_object       = (object) $item;
@@ -196,6 +201,7 @@ final class Free_Library_Network_Search_Provider extends IARF_Search_Provider_Ba
 					array(
 						(string) ( $type_term['name'] ?? '' ),
 						implode( ' ', $author_names ),
+						implode( ' ', $other_names[ $item_id ] ?? array() ),
 						(string) ( $item['item_author'] ?? '' ),
 						(string) ( $item['tags'] ?? '' ),
 					)
@@ -333,6 +339,45 @@ final class Free_Library_Network_Search_Provider extends IARF_Search_Provider_Ba
 			default:
 				return ucfirst( str_replace( array( '-', '_' ), ' ', $status ) );
 		}
+	}
+
+	/**
+	 * Read the names an item's credited people have besides the printed ones.
+	 *
+	 * The catalogue query finds an item by them, so the host's own matching has
+	 * to see them too. They join the lowest-weighted text and are never shown.
+	 *
+	 * @param list<int> $item_ids Candidate items.
+	 * @return array<int,list<string>>|WP_Error Names and aliases by item ID.
+	 */
+	private function other_author_names( array $item_ids ) {
+		if ( array() === $item_ids ) {
+			return array();
+		}
+		global $wpdb;
+		$database = Free_Library_Database::instance();
+		$rows     = $wpdb->get_results(
+			// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The item IDs fill the built placeholders.
+			$wpdb->prepare(
+				'SELECT ar.item_id, a.name, alias.alias_name FROM %i ar INNER JOIN %i a ON a.id = ar.author_id LEFT JOIN %i alias ON alias.author_id = a.id WHERE ar.item_id IN (' . implode( ',', array_fill( 0, count( $item_ids ), '%d' ) ) . ')', // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQL.NotPrepared -- One %d for each item ID.
+				$database->get_table_name( 'item_author_relationships' ),
+				$database->get_table_name( 'authors' ),
+				$database->get_table_name( 'author_aliases' ),
+				...array_map( 'intval', $item_ids )
+			)
+		);
+		if ( ! is_array( $rows ) || ! empty( $wpdb->last_error ) ) {
+			return new WP_Error( 'catalogue_unavailable', __( 'The catalogue is temporarily unavailable.', 'free-library' ), array( 'status' => 503 ) );
+		}
+		$names = array();
+		foreach ( $rows as $row ) {
+			foreach ( array( $row->name ?? '', $row->alias_name ?? '' ) as $name ) {
+				if ( '' !== (string) $name ) {
+					$names[ (int) $row->item_id ][ (string) $name ] = (string) $name;
+				}
+			}
+		}
+		return array_map( 'array_values', $names );
 	}
 
 	/**
