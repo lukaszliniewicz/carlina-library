@@ -1283,6 +1283,7 @@ $uploads->privacy_result = true;
 
 $valid_staged_metadata = $GLOBALS['wpdb']->versions[ $staged['staged_version_id'] ]['source_metadata'];
 $valid_staged_document = json_decode( $valid_staged_metadata, true );
+mcp_private_assert( 'private.pdf' === ( $valid_staged_document['arrival_name'] ?? null ), 'The name as it was given is kept for the file record.' );
 $encoded_upload_tag    = $valid_staged_document['mcp_private_import']['encrypted_upload_url']['tag'] ?? '';
 $decoded_upload_tag    = is_string( $encoded_upload_tag ) ? base64_decode( $encoded_upload_tag, true ) : false;
 mcp_private_assert( is_string( $decoded_upload_tag ) && 16 === strlen( $decoded_upload_tag ), 'A staged AES-GCM upload URL must persist a decodable 16-byte authentication tag.' );

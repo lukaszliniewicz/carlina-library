@@ -461,6 +461,8 @@ class Free_Library_MCP_Private_PDF_Import_Service {
 			$result['item']               = $item;
 			$result['file']               = $file;
 			$result['intent_fingerprint'] = $this->intent_fingerprint( $item, $file );
+			// The name as it was given, for the file's record. The fingerprint is of the sanitised one.
+			$result['arrival_name'] = (string) $arguments['file']['file_name'];
 		} elseif ( array_key_exists( 'item', $arguments ) || array_key_exists( 'file', $arguments ) ) {
 			return $this->validation_error( 'mcp_private_import_unexpected_item_file', 400 );
 		}
@@ -1302,6 +1304,7 @@ class Free_Library_MCP_Private_PDF_Import_Service {
 				'upload_state'       => 'pending',
 				'provider'           => 'google_drive',
 				'mcp_private_import' => $envelope,
+				'arrival_name'       => $normalized['arrival_name'],
 			),
 			$envelope
 		);

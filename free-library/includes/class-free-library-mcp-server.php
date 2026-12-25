@@ -17,6 +17,10 @@ require_once __DIR__ . '/mcp/class-free-library-mcp-tool-result.php';
 require_once __DIR__ . '/services/class-free-library-delegated-upload-authority.php';
 require_once __DIR__ . '/services/class-free-library-delegated-upload-service.php';
 
+if ( ! class_exists( 'Free_Library_Origins', false ) ) {
+	require_once __DIR__ . '/services/class-free-library-origins.php';
+}
+
 if ( ! class_exists( 'Free_Library_MCP_Private_PDF_Import_Service' ) ) {
 	require_once __DIR__ . '/services/class-free-library-mcp-private-pdf-import-service.php';
 }
@@ -4359,7 +4363,8 @@ class Free_Library_MCP_Server {
 			return $preview ? $adapter->preview_native( $request ) : $adapter->dispatch_native( $request );
 		};
 		$channel  = isset( $operation['channel'] ) && is_string( $operation['channel'] ) ? $operation['channel'] : null;
-		$response = null === $channel ? $dispatch() : Free_Library_Localization_Service::with_write_channel( $channel, $dispatch );
+		// A file that arrives meanwhile was brought by an agent.
+		$response = Free_Library_Origins::by_agent( null === $channel ? $dispatch : static fn() => Free_Library_Localization_Service::with_write_channel( $channel, $dispatch ) );
 		$response = Free_Library_MCP_Tool_Result::normalize_native_response( $response );
 		$status   = (int) $response->get_status();
 		$headers  = Free_Library_MCP_Tool_Result::safe_response_headers( $response->get_headers() );

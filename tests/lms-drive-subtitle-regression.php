@@ -739,6 +739,7 @@ function drv_sub_response( $value, $message ) {
 }
 
 mkdir( ABSPATH, 0777, true );
+require_once __DIR__ . '/fixtures/origins-stand-in.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-database.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-local-storage.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-media-service.php';
@@ -956,6 +957,8 @@ foreach ( array( 'unconfigured', 'ready', 'unusable', 'invalid', 'generic' ) as 
 			drv_sub_assert( hash( 'sha256', $direct_canonical ) === $direct_row['source_hash'] && $srt_sha === $direct_metadata['original_source_hash'] && hash( 'sha256', $direct_canonical ) === $direct_metadata['canonical_source_hash'] && 1 === $direct_metadata['cue_count'], 'Direct subtitle metadata must bind exact original/canonical hashes and cue count.' );
 			drv_sub_assert( 'srt' === $direct_metadata['original_format'] && 'text/vtt' === $direct_metadata['canonical_format'] && $direct_filename === $direct_metadata['original_filename'], 'Direct subtitle metadata must preserve the original filename and formats.' );
 			drv_sub_assert( 'subtitle' === $direct_row['version_role'] && 'en' === $direct_row['language_code'] && 'original' === $direct_row['timeline_group'] && 9 === $direct_metadata['lms_upload_claim']['expected_revision'], 'Direct subtitle claims must preserve admitted role, language, timeline and revision.' );
+			$direct_origin = end( Free_Library_Origins::$files )[1];
+			drv_sub_assert( array( $direct_filename, 'sha256:' . hash( 'sha256', $direct_bytes ) ) === array( $direct_origin['name'], $direct_origin['content_hash'] ), 'A direct subtitle is recorded as it was sent, not as the WebVTT it became.' );
 		}
 		if ( 'ready' === $direct_case ) {
 			$direct_archive = $direct_metadata['subtitle_archive'];
@@ -1037,6 +1040,7 @@ $course_document_storage->delete_file( $lms_pdf_row['source_value'] );
 
 $editor_before        = $GLOBALS['fl_editor'];
 $GLOBALS['fl_editor'] = true;
+$arrived_pdf          = array( filesize( $course_pdf ), 'sha256:' . hash_file( 'sha256', $course_pdf ) );
 $generic_pdf_result   = $controller->smart_upload_file(
     new FL_Drive_Sub_Request(
         array( 'storage_provider' => 'local', 'visibility' => 'public', 'auto_select_cover' => true ),
@@ -1046,6 +1050,15 @@ $generic_pdf_result   = $controller->smart_upload_file(
 $GLOBALS['fl_editor'] = $editor_before;
 $generic_pdf_payload = drv_sub_response( $generic_pdf_result, 'A generic PDF must keep the ordinary direct route.' );
 drv_sub_assert( 1 === $GLOBALS['fl_pdf_cover_calls'] && 'temp/control-pdf-cover.jpg' === $generic_pdf_payload['thumbnail_path'], 'A generic PDF must retain public cover generation.' );
+drv_sub_assert(
+	array( $generic_pdf_payload['file_id'], array( 'route' => 'upload', 'name' => 'catalogue-document.pdf', 'size_bytes' => $arrived_pdf[0], 'content_hash' => $arrived_pdf[1] ), false ) === end( Free_Library_Origins::$files ),
+	'An upload is recorded with the name the client gave and the hash of its bytes.'
+);
+$GLOBALS['fl_editor'] = true;
+$named_start          = $controller->get_gdrive_upload_url( new FL_Drive_Sub_Request( array( 'file_name' => 'Scan 12 (final).pdf', 'file_type' => 'application/pdf', 'file_size' => 10 ) ) );
+$GLOBALS['fl_editor'] = $editor_before;
+$named_start          = drv_sub_response( $named_start, 'An ordinary Drive upload must start.' );
+drv_sub_assert( array( 'arrival_name' => 'Scan 12 (final).pdf' ) === json_decode( $db->versions[ $named_start['staged_file_id'] ]['source_metadata'], true ), 'The name is kept as the client gave it until the file has arrived.' );
 $generic_pdf_row = $db->versions[ $generic_pdf_payload['file_id'] ];
 drv_sub_assert( Free_Library_Local_Storage::is_protected_reference( $generic_pdf_row['source_value'] ), 'A generic PDF must be private, whatever the request says of the item.' );
 ( new Free_Library_Local_Storage() )->delete_file( $generic_pdf_row['source_value'] );
@@ -1317,7 +1330,12 @@ $assert_principal_refused(
 		return $controller->process_gdrive_file( new FL_Drive_Sub_Request( array_merge( $complete_params, array( 'expected_user_id' => 20 ) ) ) );
 	}
 );
+Free_Library_Origins::$files = array();
 $done = drv_sub_response( $controller->process_gdrive_file( new FL_Drive_Sub_Request( $complete_params ) ), 'Subtitle Drive completion must succeed.' );
+drv_sub_assert(
+	array( array( $done['file_id'], array( 'route' => 'upload', 'name' => $db->versions[ $done['file_id'] ]['source_metadata'] ? json_decode( $db->versions[ $done['file_id'] ]['source_metadata'], true )['original_filename'] : '', 'size_bytes' => strlen( $srt ), 'content_hash' => 'sha256:' . hash( 'sha256', $srt ) ), false ) ) === Free_Library_Origins::$files,
+	'A subtitle completed from Drive is recorded with the hash of the bytes that came.'
+);
 drv_sub_assert( $staged_id === (int) $done['file_id'] && $staged_id === (int) $done['staged_file_id'], 'Completion must keep the same library_version_id.' );
 drv_sub_assert( $srt_sha === $done['original_sha256'], 'The original digest must be verified.' );
 drv_sub_assert( hash( 'sha256', $done['subtitle_archive']['canonical_drive_id'] ) !== $done['canonical_sha256'], 'Canonical digest sanity.' );

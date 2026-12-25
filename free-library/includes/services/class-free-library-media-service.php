@@ -2609,7 +2609,8 @@ class Free_Library_Media_Service {
 
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 
-		$details_fields = $document_options ? 'id,name,mimeType,size,trashed' : 'name, mimeType, size';
+		// The extra fields say where the file came from. They are read before the object is replaced.
+		$details_fields = ( $document_options ? 'id,name,mimeType,size,trashed' : 'name, mimeType, size' ) . ',originalFilename,createdTime,md5Checksum,sha256Checksum';
 		$details        = $gdrive_api->get_file_details( $gdrive_id, $details_fields );
 		if ( is_wp_error( $details ) ) {
 			return new WP_Error( 'gdrive_details_failed', __( 'Failed to get file details from Google Drive: ', 'free-library' ) . $details->get_error_message(), array( 'status' => 500 ) );
@@ -2636,6 +2637,8 @@ class Free_Library_Media_Service {
 			// Drive has the file, empty, before its bytes arrive.
 			return new WP_Error( 'gdrive_upload_incomplete', __( 'No file arrived. Choose it again; if that does not help, it may be larger than this server accepts.', 'free-library' ), array( 'status' => 409 ) );
 		}
+
+		$arrival = self::gdrive_arrival( $details );
 
 		$file_name_for_upload = $original_filename;
 		$file_name_no_ext     = pathinfo( $original_filename, PATHINFO_FILENAME );
@@ -2702,6 +2705,7 @@ class Free_Library_Media_Service {
 					'thumbnail_gdrive_id' => null,
 					'og_attachment_id'    => 0,
 					'message'             => 'File processed successfully (skipped).',
+					'arrival'             => $arrival,
 				);
 
 			} catch ( Exception $e ) {
@@ -2743,6 +2747,14 @@ class Free_Library_Media_Service {
 				&& ! hash_equals( (string) $document_options['expected_sha256'], $original_sha256 ) ) {
 				unlink( $temp_file_path );
 				return new WP_Error( 'lms_document_hash_mismatch', __( 'The downloaded document does not match its staged checksum.', 'free-library' ), array( 'status' => 409 ) );
+			}
+		}
+
+		// Drive does not always give a SHA-256; the download is the file as it came.
+		if ( ! isset( $arrival['content_hash'] ) ) {
+			$arrived_sha256 = $original_sha256 ?? hash_file( 'sha256', $temp_file_path );
+			if ( is_string( $arrived_sha256 ) ) {
+				$arrival['content_hash'] = 'sha256:' . $arrived_sha256;
 			}
 		}
 
@@ -2956,6 +2968,7 @@ class Free_Library_Media_Service {
 			'cleanup_replacement_guard' => $replacement_id,
 			'detected_pdf_features'     => $detected_pdf_features,
 			'message'                   => 'File processed successfully.',
+			'arrival'                   => $arrival,
 		);
 		if ( $document_options ) {
 			$result['original_sha256']  = $original_sha256;
@@ -2963,6 +2976,36 @@ class Free_Library_Media_Service {
 			$result['canonical_size']   = (int) $canonical_size;
 		}
 		return $result;
+	}
+
+	/**
+	 * What Google Drive says about a file that arrived, for its record. The
+	 * caller takes it out of the result before it answers.
+	 *
+	 * @param object $details Drive file.
+	 * @return array{size:int,content_hash?:string,facts:array{drive:array<string,string>}}
+	 */
+	private static function gdrive_arrival( object $details ): array {
+		$said = static fn( string $getter ): string => method_exists( $details, $getter ) ? (string) $details->$getter() : '';
+		$drive = array_filter(
+			array(
+				'name'        => $said( 'getName' ),
+				'uploaded_as' => $said( 'getOriginalFilename' ),
+				'created'     => $said( 'getCreatedTime' ),
+				'md5'         => $said( 'getMd5Checksum' ),
+				'type'        => $said( 'getMimeType' ),
+			),
+			static fn( string $value ): bool => '' !== $value
+		);
+		$arrival = array(
+			'size'  => (int) $said( 'getSize' ),
+			'facts' => array( 'drive' => $drive ),
+		);
+		$sha256  = $said( 'getSha256Checksum' );
+		if ( '' !== $sha256 ) {
+			$arrival['content_hash'] = 'sha256:' . $sha256;
+		}
+		return $arrival;
 	}
 
 	/**

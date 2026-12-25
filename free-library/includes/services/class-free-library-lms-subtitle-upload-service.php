@@ -17,6 +17,10 @@ if ( ! class_exists( 'Free_Library_Files' ) ) {
 	require_once dirname( __DIR__ ) . '/core/class-free-library-files.php';
 }
 
+if ( ! class_exists( 'Free_Library_Origins', false ) ) {
+	require_once __DIR__ . '/class-free-library-origins.php';
+}
+
 /**
  * Preserve the staged subtitle identity while preparing its protected copies.
  *
@@ -582,6 +586,16 @@ class Free_Library_LMS_Subtitle_Upload_Service {
 			// both until their canonical linkage can be established.
 			return new WP_Error( 'library_version_save_failed', 'The subtitle could not be committed to its canonical Library version.', array( 'status' => 500 ) );
 		}
+
+		Free_Library_Origins::record_file(
+			(int) $staged_id,
+			array(
+				'route'        => 'upload',
+				'name'         => $original_filename,
+				'size_bytes'   => $drive_size,
+				'content_hash' => 'sha256:' . $original_sha256,
+			)
+		);
 
 		return array_merge(
 			array(

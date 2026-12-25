@@ -260,6 +260,8 @@ function rest_convert_error_to_response( $error ) {
 function rest_do_request( $request ) {
     $GLOBALS['mcp_test_last_internal_request'] = $request;
     $GLOBALS['mcp_test_internal_requests'][] = $request;
+	// Whether the request ran as an agent's, for the record of a file that arrives in it.
+	$GLOBALS['mcp_test_by_agent'] = class_exists( 'Free_Library_Origins', false ) && Free_Library_Origins::$agent > 0;
 	if ( $GLOBALS['mcp_test_rest_error'] instanceof WP_Error ) {
 		return $GLOBALS['mcp_test_rest_error'];
 	}
@@ -446,6 +448,7 @@ if ( file_exists( FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-librar
 }
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-localization-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-translation-review-provider.php';
+require_once __DIR__ . '/fixtures/origins-stand-in.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-mcp-server.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-searches-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-item-files-controller.php';
@@ -4198,4 +4201,5 @@ $normalized_preview = $server->handle_post( mcp_request( array( 'jsonrpc' => '2.
 mcp_assert( 1 === $selector_calls && '/free-library/v1/authors' === $normalized_preview->get_data()['result']['structuredContent']['data']['request']['path'], 'Nested preview must reuse its target selector for admission, routing and projection.' );
 unset( $GLOBALS['mcp_selector_filter'] );
 
+mcp_assert( true === ( $GLOBALS['mcp_test_by_agent'] ?? null ) && Free_Library_Origins::$agents > 0 && 0 === Free_Library_Origins::$agent, 'Requests made for an agent run marked as such, and the mark does not stay.' );
 fwrite( STDOUT, "MCP server tests passed.\n" );
