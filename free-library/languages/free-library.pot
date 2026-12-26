@@ -7846,7 +7846,7 @@ msgstr ""
 #: src/components/item-view/VideoPlayer.tsx:251
 #: src/components/ItemForm.tsx:835
 #: src/components/ItemView.tsx:209
-#: src/components/listen/ListenView.tsx:233
+#: src/components/listen/ListenView.tsx:240
 #: src/components/manage/AuthorManager.tsx:262
 #: src/components/manage/files/WhereFilesGo.tsx:137
 #: src/components/manage/FilesManager.tsx:307
@@ -10891,12 +10891,12 @@ msgid "The printed pages, as published."
 msgstr ""
 
 #: src/components/item-view/ItemReadPanel.tsx:42
-#: src/components/listen/ListenView.tsx:185
+#: src/components/listen/ListenView.tsx:192
 msgid "Read EPUB"
 msgstr ""
 
 #: src/components/item-view/ItemReadPanel.tsx:42
-#: src/components/listen/ListenView.tsx:186
+#: src/components/listen/ListenView.tsx:193
 msgid "Read PDF"
 msgstr ""
 
@@ -11439,34 +11439,34 @@ msgstr ""
 msgid "Loading the recording…"
 msgstr ""
 
-#: src/components/listen/ListenView.tsx:165
+#: src/components/listen/ListenView.tsx:172
 msgid "Listeners do not see this file yet"
 msgstr ""
 
-#: src/components/listen/ListenView.tsx:172
+#: src/components/listen/ListenView.tsx:179
 msgid "More of this work"
 msgstr ""
 
-#: src/components/listen/ListenView.tsx:176
+#: src/components/listen/ListenView.tsx:183
 msgid "Details and files"
 msgstr ""
 
-#: src/components/listen/ListenView.tsx:198
+#: src/components/listen/ListenView.tsx:205
 #: src/components/ScrollToTop.tsx:74
 msgid "Recording"
 msgstr ""
 
 #. translators: %d: number of a file that has no name.
-#: src/components/listen/ListenView.tsx:218
+#: src/components/listen/ListenView.tsx:225
 #, js-format
 msgid "Recording %d"
 msgstr ""
 
-#: src/components/listen/ListenView.tsx:228
+#: src/components/listen/ListenView.tsx:235
 msgid "Your saved place could not be read, so this begins at the beginning."
 msgstr ""
 
-#: src/components/listen/ListenView.tsx:247
+#: src/components/listen/ListenView.tsx:254
 msgid "Your place could not be saved. It will be tried again."
 msgstr ""
 
