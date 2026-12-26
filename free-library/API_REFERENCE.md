@@ -909,7 +909,7 @@ registration: `EDITABLE` is `POST, PUT, PATCH`.
 | `GET` | `/items/{id}/issue-defaults` | Editors and administrators who may edit the periodical |
 | `POST` | `/items/{id}/issues` | Editors and administrators who may edit the periodical |
 
-A visitor gets 401 `rest_not_logged_in`, and somebody who is not an editor 403 `issue_forbidden`, also for a periodical of their own. An editor who may not edit the periodical is told that there is none (404). An item that takes no issues answers 409 `issue_parent_not_periodical`; a failed read is 503. Answers are `private, no-store`.
+A visitor gets 401 `rest_not_logged_in`, and somebody who is not an editor 403 `issue_forbidden`, also for a periodical of their own. An editor who may not edit the periodical is told that there is none (404). An item that takes no issues, or that a course owns, answers 409 `issue_parent_not_periodical`; a failed read is 503. Answers are `private, no-store`.
 
 `GET /items/{id}/issue-defaults` takes `volume`, `number`, `date` and `except`, all optional. It answers with `periodical` (`id`, `title`), `defaults` (`publisher`, `identifier_1`, `container_title`, `language_code`, `language_codes`, `tags`, `categories`, `visibility`, `access_level`, `is_unlisted`), `suggested_title` and `same_number` (`total` and at most five `issues`, each with `id`, `title`, `status`, `url` and `edit_url`; private issues of other people are counted and not named).
 

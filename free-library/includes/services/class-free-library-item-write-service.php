@@ -3482,23 +3482,32 @@ class Free_Library_Item_Write_Service {
 	 */
 	public function complete_new_item( int $item_id ): true|WP_Error {
 		global $wpdb;
-		$item             = null;
-		$items_table      = Free_Library_Database::instance()->get_table_name( 'items' );
-		$read             = $this->checked_database_call(
-			static function () use ( $wpdb, $items_table, $item_id ) {
-				return $wpdb->get_row( $wpdb->prepare( 'SELECT id, parent_id, language_code, title, description FROM %i WHERE id = %d', $items_table, $item_id ), ARRAY_A );
-			},
-			$item
-		);
-		if ( ! $read || ! is_array( $item ) ) {
-			return $this->item_persistence_failure();
+		// As for every save, so that the hash is that of the text as it stands.
+		$storage_lock = Free_Library_Media_Storage_Migration::acquire_item_storage_lock( $item_id );
+		if ( is_wp_error( $storage_lock ) ) {
+			return $storage_lock;
 		}
-		$item['id'] = $item_id;
-		$hashed     = ( new Free_Library_Localization_Service() )->write_item_source_hash( $item );
-		if ( is_wp_error( $hashed ) ) {
-			return $hashed;
+		try {
+			$item        = null;
+			$items_table = Free_Library_Database::instance()->get_table_name( 'items' );
+			$read        = $this->checked_database_call(
+				static function () use ( $wpdb, $items_table, $item_id ) {
+					return $wpdb->get_row( $wpdb->prepare( 'SELECT id, parent_id, language_code, title, description FROM %i WHERE id = %d', $items_table, $item_id ), ARRAY_A );
+				},
+				$item
+			);
+			if ( ! $read || ! is_array( $item ) ) {
+				return $this->item_persistence_failure();
+			}
+			$item['id'] = $item_id;
+			$hashed     = ( new Free_Library_Localization_Service() )->write_item_source_hash( $item );
+			if ( is_wp_error( $hashed ) ) {
+				return $hashed;
+			}
+			return (int) $item['parent_id'] > 0 ? $this->refresh_parent_sort_dates( (int) $item['parent_id'] ) : true;
+		} finally {
+			Free_Library_Media_Storage_Migration::release_item_storage_lock( $item_id );
 		}
-		return (int) $item['parent_id'] > 0 ? $this->refresh_parent_sort_dates( (int) $item['parent_id'] ) : true;
 	}
 
 	/**
