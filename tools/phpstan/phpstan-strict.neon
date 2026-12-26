@@ -337,6 +337,9 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-source-file-reader.php
 		- ../../free-library/includes/core/class-free-library-source-file-metadata.php
 		- ../../free-library/includes/core/class-free-library-person-name.php
+		- ../../free-library/includes/core/class-free-library-same-person.php
+		- ../../free-library/includes/core/class-free-library-stored-text.php
+		- ../../free-library/includes/core/class-free-library-issue-number.php
 		- ../../free-library/includes/core/class-free-library-source-page-text.php
 		- ../../free-library/includes/core/class-free-library-title-text.php
 		- ../../free-library/includes/core/class-free-library-catalogue-text.php
@@ -383,7 +386,9 @@ parameters:
 		- ../../free-library/includes/core/class-free-library-stored-files-deletion.php
 		- ../../free-library/includes/core/class-free-library-stored-files-moving.php
 		- ../../free-library/includes/services/class-free-library-stored-files.php
+		- ../../free-library/includes/services/class-free-library-doctor.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-stored-files-controller.php
+		- ../../free-library/includes/rest-api/class-free-library-rest-doctor-controller.php
 		- ../../free-library/includes/class-free-library-stored-files-cli.php
 		- ../../free-library/includes/core/class-free-library-app-positions.php
 		- ../../free-library/includes/rest-api/class-free-library-rest-reading-apps-controller.php

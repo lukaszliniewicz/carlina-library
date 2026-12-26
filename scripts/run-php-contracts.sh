@@ -12,6 +12,8 @@ php_tests=(
   tests/encryption-helper-regression.php
   tests/date-helper-compatibility.test.php
   tests/product-name.test.php
+  tests/issue-number.test.php
+  tests/same-person.test.php
   tests/reader-format-helper.test.php
   tests/library-display-assets-test.php
   tests/lms-document-upload-lifecycle.test.php
@@ -229,6 +231,7 @@ php_tests=(
   tests/stored-files.test.php
   tests/stored-files-deletion.test.php
   tests/stored-files-move.test.php
+  tests/doctor.test.php
   tests/item-read-editable-canonical-media-regression.php
   tests/item-read-content-policy-boundary-regression.php
   tests/item-cover-policy-boundary-regression.php

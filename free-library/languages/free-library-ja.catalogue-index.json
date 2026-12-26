@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "ja",
-  "po_sha256": "a3447c3f84f64cf0c1c3480c1a1c2d8f391f165f56511d5e575bb9224cea4866",
+  "po_sha256": "dade1e8c554107eb7a0329240771fd2860116984d4bd297a61bbdc7c26a5dd4a",
   "nplurals": 1,
   "entries": [
     {
@@ -654,6 +654,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "02ea3b05f5",
+      "msgctxt": null,
+      "msgid": "Looking through the catalogue…",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibraryDoctor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "カタログを調べています…",
+      "msgstr_plural": null
+    },
+    {
       "id": "02f7f87b83",
       "msgctxt": null,
       "msgid": "Could not load more saved reading items.",
@@ -681,6 +694,19 @@
         "js-format"
       ],
       "msgstr": "%sから共有",
+      "msgstr_plural": null
+    },
+    {
+      "id": "030941f7e2",
+      "msgctxt": null,
+      "msgid": "The file has changed since the table was published, so readers do not see it. Check the table and publish it again.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "目次の公開後にファイルが変更されたため、読者には表示されません。目次を確認して、もう一度公開してください。",
       "msgstr_plural": null
     },
     {
@@ -948,6 +974,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "04bda54040",
+      "msgctxt": null,
+      "msgid": "The same name",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "同じ名前",
+      "msgstr_plural": null
+    },
+    {
       "id": "04bedac397",
       "msgctxt": null,
       "msgid": "No saved reading items yet.",
@@ -1199,6 +1238,19 @@
       ],
       "flags": [],
       "msgstr": "コメントを読み込めませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "05edf1308e",
+      "msgctxt": null,
+      "msgid": "See it as readers do",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/FindingRow.tsx"
+      ],
+      "flags": [],
+      "msgstr": "読者の画面で見る",
       "msgstr_plural": null
     },
     {
@@ -1592,6 +1644,19 @@
       "msgstr_plural": [
         "%d件の結果"
       ]
+    },
+    {
+      "id": "085cefe182",
+      "msgctxt": null,
+      "msgid": "The Library is large, and the time ran out before everything was looked at. There may be more.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibraryDoctor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ライブラリが大きいため、すべてを調べ終える前に時間切れになりました。ほかにもある可能性があります。",
+      "msgstr_plural": null
     },
     {
       "id": "08604be4d8",
@@ -2758,6 +2823,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0e3e4de3fa",
+      "msgctxt": null,
+      "msgid": "on the server",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "サーバー上",
+      "msgstr_plural": null
+    },
+    {
       "id": "0e47f09a74",
       "msgctxt": null,
       "msgid": "Zoom in",
@@ -2933,6 +3011,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "0f5013660e",
+      "msgctxt": null,
+      "msgid": "Only editors see the draft. Check it and publish it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "下書きは編集者にしか表示されません。確認して公開してください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "0f6f26e80f",
       "msgctxt": null,
       "msgid": "The subcollection items could not be loaded.",
@@ -3058,6 +3149,19 @@
       ],
       "flags": [],
       "msgstr": "翻訳バッチが見つかりません。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "10674bb63f",
+      "msgctxt": null,
+      "msgid": "The file is not where the Library stored it. Whoever opens it gets an error.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "ライブラリが保存した場所にファイルがありません。開こうとするとエラーになります。",
       "msgstr_plural": null
     },
     {
@@ -3519,6 +3623,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "12629eab9e",
+      "msgctxt": null,
+      "msgid": "The name is printed there but not linked to a person, so it has no page.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "名前は記載されていますが、人物にリンクされていないため、その人のページがありません。",
+      "msgstr_plural": null
+    },
+    {
       "id": "126d441544",
       "msgctxt": null,
       "msgid": "Moderation",
@@ -3831,6 +3948,19 @@
       ],
       "flags": [],
       "msgstr": "招待",
+      "msgstr_plural": null
+    },
+    {
+      "id": "143cd469b6",
+      "msgctxt": null,
+      "msgid": "The name of the file has a year that the item does not have. Is it the right file, and the right date?",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "ファイル名に、アイテムにはない年が含まれています。ファイルと日付は正しいでしょうか。",
       "msgstr_plural": null
     },
     {
@@ -4663,6 +4793,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "19491445a6",
+      "msgctxt": null,
+      "msgid": "a file without a name",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "名前のないファイル",
+      "msgstr_plural": null
+    },
+    {
       "id": "196f6fac7d",
       "msgctxt": "detail of a book, inside a sentence",
       "msgid": "ISBN",
@@ -4789,6 +4932,19 @@
       ],
       "flags": [],
       "msgstr": "%sの編集者です。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "19f62869bd",
+      "msgctxt": null,
+      "msgid": "People who may be the same",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "同一人物の可能性がある人",
       "msgstr_plural": null
     },
     {
@@ -5153,6 +5309,19 @@
       ],
       "flags": [],
       "msgstr": "作成者",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1bb9675e67",
+      "msgctxt": null,
+      "msgid": "The stored files have not been looked through yet, so a missing file may not be listed here.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibraryDoctor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "保存されたファイルはまだ確認されていないため、見つからないファイルがここに表示されないことがあります。",
       "msgstr_plural": null
     },
     {
@@ -7281,6 +7450,19 @@
       ],
       "flags": [],
       "msgstr": "ポッドキャスト",
+      "msgstr_plural": null
+    },
+    {
+      "id": "27a985119a",
+      "msgctxt": null,
+      "msgid": "No item and no table of contents names them.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "どのアイテムにも目次にも名前がありません。",
       "msgstr_plural": null
     },
     {
@@ -10307,6 +10489,23 @@
       "msgstr_plural": null
     },
     {
+      "id": "351b827cd7",
+      "msgctxt": null,
+      "msgid": "Look only at “%s”",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: title of a periodical or another item with parts."
+      ],
+      "files": [
+        "src/components/manage/doctor/FindingRow.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "「%s」だけを調べる",
+      "msgstr_plural": null
+    },
+    {
       "id": "35322b5bb5",
       "msgctxt": null,
       "msgid": "Save Changes",
@@ -11835,6 +12034,19 @@
       ],
       "flags": [],
       "msgstr": "ライブラリを読み込み中...",
+      "msgstr_plural": null
+    },
+    {
+      "id": "3d1acb0576",
+      "msgctxt": null,
+      "msgid": "Items without a language",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "言語のないアイテム",
       "msgstr_plural": null
     },
     {
@@ -13537,6 +13749,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "4666571323",
+      "msgctxt": null,
+      "msgid": "Items without a description",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "説明のないアイテム",
+      "msgstr_plural": null
+    },
+    {
       "id": "46736a5b36",
       "msgctxt": null,
       "msgid": "Collection membership replacement is retired. Use explicit add_item_ids and remove_item_ids.",
@@ -13951,6 +14176,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "4861562998",
+      "msgctxt": null,
+      "msgid": "Files that are gone",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "なくなったファイル",
+      "msgstr_plural": null
+    },
+    {
       "id": "48627bdf5d",
       "msgctxt": null,
       "msgid": "List View",
@@ -14015,6 +14253,25 @@
       "flags": [],
       "msgstr": "閉じる",
       "msgstr_plural": null
+    },
+    {
+      "id": "4887b5add6",
+      "msgctxt": null,
+      "msgid": "%s check found nothing",
+      "msgid_plural": "%s checks found nothing",
+      "comments": [
+        "translators: %s: number of checks."
+      ],
+      "files": [
+        "src/components/manage/LibraryDoctor.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%s件のチェックは問題なし"
+      ]
     },
     {
       "id": "4888482dcb",
@@ -14487,6 +14744,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "4b3802ce68",
+      "msgctxt": null,
+      "msgid": "Compare them under Authors",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/FindingRow.tsx"
+      ],
+      "flags": [],
+      "msgstr": "「著者」で比較する",
+      "msgstr_plural": null
+    },
+    {
       "id": "4b487b4f8f",
       "msgctxt": null,
       "msgid": "Log in to view",
@@ -14588,6 +14858,23 @@
       ],
       "flags": [],
       "msgstr": "担当している作業はありません。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4c35e633b0",
+      "msgctxt": null,
+      "msgid": "Looked at: %1$s items and %2$s people. Not here: items of courses, and private items of other people.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: number of items, 2: number of people."
+      ],
+      "files": [
+        "src/components/manage/LibraryDoctor.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "調査対象：アイテム%1$s件、人物%2$s人。コースのアイテムと、他の人の非公開アイテムは含まれません。",
       "msgstr_plural": null
     },
     {
@@ -14739,6 +15026,19 @@
       ],
       "flags": [],
       "msgstr": "翻訳タイトル",
+      "msgstr_plural": null
+    },
+    {
+      "id": "4d25456939",
+      "msgctxt": null,
+      "msgid": "Files that never arrived",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "届かなかったファイル",
       "msgstr_plural": null
     },
     {
@@ -15521,6 +15821,19 @@
       ],
       "flags": [],
       "msgstr": "YouTube IDまたはURL",
+      "msgstr_plural": null
+    },
+    {
+      "id": "511671a3e2",
+      "msgctxt": null,
+      "msgid": "File names with another year",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "年が食い違うファイル名",
       "msgstr_plural": null
     },
     {
@@ -16808,6 +17121,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "57cecb9067",
+      "msgctxt": null,
+      "msgid": "Also look at drafts",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibraryDoctor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "下書きも調べる",
+      "msgstr_plural": null
+    },
+    {
       "id": "57dc904e8f",
       "msgctxt": null,
       "msgid": "The source text of this passage changed.",
@@ -17287,6 +17613,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "5a442b111f",
+      "msgctxt": null,
+      "msgid": "What readers run into",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "読者がつまずくところ",
+      "msgstr_plural": null
+    },
+    {
       "id": "5a6c63c49f",
       "msgctxt": null,
       "msgid": "The order could not be confirmed. Reload and review the saved order before changing it again.",
@@ -17707,6 +18046,19 @@
       ],
       "flags": [],
       "msgstr": "アイテムの一意の識別子。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "5cb17f2802",
+      "msgctxt": null,
+      "msgid": "Books and periodicals without a publisher",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "出版社のない書籍と定期刊行物",
       "msgstr_plural": null
     },
     {
@@ -18206,6 +18558,23 @@
       ],
       "flags": [],
       "msgstr": "選択したテキスト",
+      "msgstr_plural": null
+    },
+    {
+      "id": "5fd36fdbd2",
+      "msgctxt": null,
+      "msgid": "%1$s, as %2$s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: number of an issue, as \"Vol. 2, No. 3\", 2: titles of other issues."
+      ],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%1$s（%2$sと同じ）",
       "msgstr_plural": null
     },
     {
@@ -19479,6 +19848,19 @@
       ],
       "flags": [],
       "msgstr": "コレクションプレビューの設定が無効です。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "65b895035e",
+      "msgctxt": null,
+      "msgid": "Look for what is missing",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/ItemCardActions.tsx"
+      ],
+      "flags": [],
+      "msgstr": "不足している情報を調べる",
       "msgstr_plural": null
     },
     {
@@ -21151,6 +21533,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "6f125a79ac",
+      "msgctxt": null,
+      "msgid": "has an account here",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "ここにアカウントがあります",
+      "msgstr_plural": null
+    },
+    {
       "id": "6f15258f9a",
       "msgctxt": null,
       "msgid": "Your draft is kept here. Open the latest version in a new tab to compare it before reopening this editor.",
@@ -21297,6 +21692,20 @@
       ],
       "flags": [],
       "msgstr": "ハイライト設定を保存しました。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "6fb2113c1c",
+      "msgctxt": null,
+      "msgid": "Library Doctor",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/Manage.tsx",
+        "src/components/manage/LibraryDoctor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "ライブラリドクター",
       "msgstr_plural": null
     },
     {
@@ -23178,6 +23587,25 @@
       "msgstr_plural": null
     },
     {
+      "id": "78e3d84938",
+      "msgctxt": null,
+      "msgid": "%s item was looked at.",
+      "msgid_plural": "%s items were looked at.",
+      "comments": [
+        "translators: %s: number of items."
+      ],
+      "files": [
+        "src/components/manage/LibraryDoctor.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%s件のアイテムを調べました。"
+      ]
+    },
+    {
       "id": "78fb9f1d83",
       "msgctxt": null,
       "msgid": "ID of the original item this is a translation of.",
@@ -24215,6 +24643,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "7e1f906fa3",
+      "msgctxt": null,
+      "msgid": "Their names are alike. If they are one person, merge them under Authors. If not, leave them as they are.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "名前がよく似ています。同じ人物であれば「著者」で統合してください。別人であれば、そのままにしてください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "7e4986688d",
       "msgctxt": null,
       "msgid": "Continue where you stopped",
@@ -24266,6 +24707,19 @@
       ],
       "flags": [],
       "msgstr": "取り下げました。もう一度編集できます。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "7e5c9dbd77",
+      "msgctxt": null,
+      "msgid": "Only one item and what is below it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibraryDoctor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "1件のアイテムとその下の階層のみです。",
       "msgstr_plural": null
     },
     {
@@ -24865,6 +25319,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "8142339b1b",
+      "msgctxt": null,
+      "msgid": "One is given as another name of the other",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "一方の名前が、もう一方の別名として登録されています",
+      "msgstr_plural": null
+    },
+    {
       "id": "814c7e9633",
       "msgctxt": null,
       "msgid": "Related Reading",
@@ -24952,6 +25419,19 @@
       ],
       "flags": [],
       "msgstr": "%sのみ",
+      "msgstr_plural": null
+    },
+    {
+      "id": "81df7616a2",
+      "msgctxt": null,
+      "msgid": "Readers cannot see when it was published or recorded, and sorting by date misplaces it.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "いつ刊行または収録されたかが読者にわからず、日付順に並べると正しい位置に表示されません。",
       "msgstr_plural": null
     },
     {
@@ -25550,6 +26030,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "857c45aec5",
+      "msgctxt": null,
+      "msgid": "Issues with the same number",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "番号が重複している号",
+      "msgstr_plural": null
+    },
+    {
       "id": "859390eb49",
       "msgctxt": null,
       "msgid": "Publish",
@@ -25762,6 +26255,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "8686556bc7",
+      "msgctxt": null,
+      "msgid": "in the bucket",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "バケット内",
+      "msgstr_plural": null
+    },
+    {
       "id": "869a008c5f",
       "msgctxt": null,
       "msgid": "Locator must be valid JSON.",
@@ -25878,6 +26384,19 @@
       ],
       "flags": [],
       "msgstr": "現在のローカライズ書き込み権限が必要です。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "87235ac53e",
+      "msgctxt": null,
+      "msgid": "Items without a type",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "タイプのないアイテム",
       "msgstr_plural": null
     },
     {
@@ -26601,6 +27120,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "8bce78e5ba",
+      "msgctxt": null,
+      "msgid": "An upload stopped more than a day ago. Upload the file again, or take it out.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "アップロードが1日以上前に中断しています。もう一度アップロードするか、取り除いてください。",
+      "msgstr_plural": null
+    },
+    {
       "id": "8bd9321614",
       "msgctxt": null,
       "msgid": "This file source cannot be opened in the in-app reader yet.",
@@ -26665,6 +27197,19 @@
       ],
       "flags": [],
       "msgstr": "公開しました。字幕サービスがオンラインに戻りしだい、これらの修正が反映されます。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8c6fa73de7",
+      "msgctxt": null,
+      "msgid": "All findings",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibraryDoctor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "すべての検出結果",
       "msgstr_plural": null
     },
     {
@@ -26873,6 +27418,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "8d9e92ec10",
+      "msgctxt": null,
+      "msgid": "Nothing found. All is in order here.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibraryDoctor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "何も見つかりませんでした。問題ありません。",
+      "msgstr_plural": null
+    },
+    {
       "id": "8da09fc86c",
       "msgctxt": null,
       "msgid": "KOReader: open a book, choose \"Progress sync\" from the tools menu and enter the address as the custom sync server. Log in, then tick \"Automatically keep documents in sync\".",
@@ -26961,6 +27519,23 @@
       ],
       "flags": [],
       "msgstr": "Googleの認可を安全に解除できませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "8e2f7566b0",
+      "msgctxt": null,
+      "msgid": "%1$s says %2$s, the item says %3$s",
+      "msgid_plural": null,
+      "comments": [
+        "translators: 1: name of a file, 2: years in that name, 3: years given at the item."
+      ],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "%1$sでは%2$s、アイテムでは%3$s",
       "msgstr_plural": null
     },
     {
@@ -28302,6 +28877,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "95aad2ee6d",
+      "msgctxt": null,
+      "msgid": "No author, editor, speaker or organisation is given.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "著者、編者、講演者、団体のいずれも登録されていません。",
+      "msgstr_plural": null
+    },
+    {
       "id": "95bcce8541",
       "msgctxt": null,
       "msgid": "Remove parts from the Library?",
@@ -28802,6 +29390,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "98557edd8d",
+      "msgctxt": null,
+      "msgid": "People whom nothing names",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "どこにも名前が出てこない人",
+      "msgstr_plural": null
+    },
+    {
       "id": "986b0dba2e",
       "msgctxt": null,
       "msgid": "Term parent must be a non-negative integer.",
@@ -29044,6 +29645,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "99d62b9269",
+      "msgctxt": null,
+      "msgid": "Look at everything",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibraryDoctor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "すべてを調べる",
+      "msgstr_plural": null
+    },
+    {
       "id": "99d69487b5",
       "msgctxt": null,
       "msgid": "Relation values must be unique.",
@@ -29145,6 +29759,19 @@
       ],
       "flags": [],
       "msgstr": "固定するバージョンIDを明示します。空の場合は現在利用可能なメインバージョンを自動で検出します。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9a546c532f",
+      "msgctxt": null,
+      "msgid": "Issues without a number",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "番号のない号",
       "msgstr_plural": null
     },
     {
@@ -29753,6 +30380,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9e28ba5cfe",
+      "msgctxt": null,
+      "msgid": "What is missing in the catalogue or does not seem to fit. Library Doctor changes nothing: each finding leads to the place where you can put it right.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibraryDoctor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "カタログに不足しているものや、つじつまが合わないものを一覧にします。ライブラリドクターは何も変更しません。各項目から、修正できる場所に移動できます。",
+      "msgstr_plural": null
+    },
+    {
       "id": "9e410a5060",
       "msgctxt": null,
       "msgid": "File version not found.",
@@ -29916,6 +30556,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "9f3dc6b263",
+      "msgctxt": null,
+      "msgid": "The search cannot find their chapters and papers, and readers cannot jump to them.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "章や論文が検索で見つからず、読者はそこへ直接移動できません。",
+      "msgstr_plural": null
+    },
+    {
       "id": "9f51426158",
       "msgctxt": "translation review",
       "msgid": "This contains characters that cannot be saved.",
@@ -30012,6 +30665,19 @@
       ],
       "flags": [],
       "msgstr": "フィット",
+      "msgstr_plural": null
+    },
+    {
+      "id": "9f899b2456",
+      "msgctxt": null,
+      "msgid": "in its source",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "ソース内",
       "msgstr_plural": null
     },
     {
@@ -30398,6 +31064,19 @@
       ],
       "flags": [],
       "msgstr": "リーダーのコンテキストが無効です。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "a191bc26fd",
+      "msgctxt": null,
+      "msgid": "What is missing",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "不足しているもの",
       "msgstr_plural": null
     },
     {
@@ -32072,6 +32751,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "a9176b188d",
+      "msgctxt": null,
+      "msgid": "Neither the volume nor the number is given.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "巻も号数も登録されていません。",
+      "msgstr_plural": null
+    },
+    {
       "id": "a91ab8a9f0",
       "msgctxt": null,
       "msgid": "Refresh details",
@@ -32995,6 +33687,25 @@
       "flags": [],
       "msgstr": "字幕アーカイブの保存先を利用できません。もう一度お試しください。",
       "msgstr_plural": null
+    },
+    {
+      "id": "aeb7adbbe5",
+      "msgctxt": null,
+      "msgid": "%1$s and %2$s more",
+      "msgid_plural": "%1$s and %2$s more",
+      "comments": [
+        "translators: 1: names, separated by commas, 2: number of further ones."
+      ],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%1$s ほか%2$s件"
+      ]
     },
     {
       "id": "aebb8616eb",
@@ -34212,6 +34923,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "b53b78a199",
+      "msgctxt": null,
+      "msgid": "Books and issues without a table of contents",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "目次のない書籍と号",
+      "msgstr_plural": null
+    },
+    {
       "id": "b560434543",
       "msgctxt": null,
       "msgid": "Saved reading note",
@@ -34316,6 +35040,19 @@
       ],
       "flags": [],
       "msgstr": "出典アイテムIDが無効です。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b611e59e47",
+      "msgctxt": null,
+      "msgid": "What does not seem to fit",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "つじつまが合わないところ",
       "msgstr_plural": null
     },
     {
@@ -34435,6 +35172,19 @@
       ],
       "flags": [],
       "msgstr": "下書き本文にサポートされていないフィールドが含まれています。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b6d901190a",
+      "msgctxt": null,
+      "msgid": "The Library cannot tell what they are, so filters leave them out.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "何であるかをライブラリが判別できないため、絞り込みの結果に含まれません。",
       "msgstr_plural": null
     },
     {
@@ -34811,6 +35561,19 @@
       ],
       "flags": [],
       "msgstr": "関連の値は配列である必要があります。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "b96a9b011d",
+      "msgctxt": null,
+      "msgid": "Open under Authors",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/FindingRow.tsx"
+      ],
+      "flags": [],
+      "msgstr": "「著者」で開く",
       "msgstr_plural": null
     },
     {
@@ -35986,6 +36749,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c038b06177",
+      "msgctxt": null,
+      "msgid": "There is nothing to read, watch or listen to, and there are no parts either.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "読むものも、観るものも、聴くものもなく、パートもありません。",
+      "msgstr_plural": null
+    },
+    {
       "id": "c03dde9e21",
       "msgctxt": null,
       "msgid": "A current lease is required to submit this batch.",
@@ -37145,6 +37921,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "c68a85d4a4",
+      "msgctxt": null,
+      "msgid": "Issues of one periodical have the same volume, number and year.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "同じ定期刊行物の複数の号で、巻・号数・年が一致しています。",
+      "msgstr_plural": null
+    },
+    {
       "id": "c69ab449eb",
       "msgctxt": null,
       "msgid": "Open LMS translation workspace",
@@ -37406,6 +38195,19 @@
       ],
       "flags": [],
       "msgstr": "選択した翻訳元を利用できません。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "c7b0a421c3",
+      "msgctxt": null,
+      "msgid": "Items without a cover",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "表紙のないアイテム",
       "msgstr_plural": null
     },
     {
@@ -37778,6 +38580,25 @@
       "msgstr_plural": null
     },
     {
+      "id": "c9908a27a3",
+      "msgctxt": null,
+      "msgid": "%s finding",
+      "msgid_plural": "%s findings",
+      "comments": [
+        "translators: %s: number of findings."
+      ],
+      "files": [
+        "src/components/manage/LibraryDoctor.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": null,
+      "msgstr_plural": [
+        "%s件の検出"
+      ]
+    },
+    {
       "id": "c9a9639463",
       "msgctxt": null,
       "msgid": "Videos",
@@ -37923,6 +38744,19 @@
       ],
       "flags": [],
       "msgstr": "一時ファイルを作成できませんでした。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "cb0af89444",
+      "msgctxt": null,
+      "msgid": "Tables of contents that were never published",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "一度も公開されていない目次",
       "msgstr_plural": null
     },
     {
@@ -38576,6 +39410,19 @@
       ],
       "flags": [],
       "msgstr": "グローバルプロフィールを編集",
+      "msgstr_plural": null
+    },
+    {
+      "id": "ce7503613f",
+      "msgctxt": null,
+      "msgid": "Readers see a plain cover with the title.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "読者にはタイトルだけの簡素な表紙が表示されます。",
       "msgstr_plural": null
     },
     {
@@ -39733,6 +40580,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "d49fe635bb",
+      "msgctxt": null,
+      "msgid": "Tables of contents that no longer fit their file",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "ファイルと合わなくなった目次",
+      "msgstr_plural": null
+    },
+    {
       "id": "d4adf53b10",
       "msgctxt": null,
       "msgid": "The highlight command must contain only the highlighted field.",
@@ -40571,6 +41431,23 @@
       ],
       "flags": [],
       "msgstr": "%sに割り当てました。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "d899e8b607",
+      "msgctxt": null,
+      "msgid": "The stored files were last looked through on %s.",
+      "msgid_plural": null,
+      "comments": [
+        "translators: %s: date and time."
+      ],
+      "files": [
+        "src/components/manage/LibraryDoctor.tsx"
+      ],
+      "flags": [
+        "js-format"
+      ],
+      "msgstr": "保存ファイルの最終確認日時：%s",
       "msgstr_plural": null
     },
     {
@@ -41422,6 +42299,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "dd69c2900e",
+      "msgctxt": null,
+      "msgid": "in Google Drive",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "Google Drive内",
+      "msgstr_plural": null
+    },
+    {
       "id": "dd7334f45d",
       "msgctxt": null,
       "msgid": "Whether the item is a recommendation.",
@@ -42076,6 +42966,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e2034e8b11",
+      "msgctxt": null,
+      "msgid": "Whoever chooses a language does not find them.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "言語を選んで探す人には見つかりません。",
+      "msgstr_plural": null
+    },
+    {
       "id": "e20bd7d7e9",
       "msgctxt": null,
       "msgid": "Go there",
@@ -42086,6 +42989,19 @@
       ],
       "flags": [],
       "msgstr": "そこへ移動",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e20e6356e7",
+      "msgctxt": null,
+      "msgid": "Items that name nobody",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "名前の記載がないアイテム",
       "msgstr_plural": null
     },
     {
@@ -43328,6 +44244,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "e85c59891d",
+      "msgctxt": null,
+      "msgid": "An issue is listed only when its periodical has no publisher either.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "号は、その定期刊行物にも出版社が登録されていない場合にのみ表示されます。",
+      "msgstr_plural": null
+    },
+    {
       "id": "e8768c875c",
       "msgctxt": null,
       "msgid": "Please refresh the page or try a different view.",
@@ -43420,6 +44349,19 @@
       ],
       "flags": [],
       "msgstr": "ユーザーを選択するか、すべてのコレクション招待の削除を明示的に要求してください。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "e8dee68f15",
+      "msgctxt": null,
+      "msgid": "Items without a file",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "ファイルのないアイテム",
       "msgstr_plural": null
     },
     {
@@ -45004,6 +45946,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f161ae5540",
+      "msgctxt": null,
+      "msgid": "Items without a date",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "日付のないアイテム",
+      "msgstr_plural": null
+    },
+    {
       "id": "f1647b3046",
       "msgctxt": "translation review",
       "msgid": "Select %s",
@@ -46077,6 +47032,19 @@
       "msgstr_plural": null
     },
     {
+      "id": "f761ab5013",
+      "msgctxt": null,
+      "msgid": "The initials fit the longer name",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "イニシャルが長いほうの名前と一致します",
+      "msgstr_plural": null
+    },
+    {
       "id": "f762da05f4",
       "msgctxt": null,
       "msgid": "Surname",
@@ -46329,6 +47297,19 @@
       ],
       "flags": [],
       "msgstr": "期限",
+      "msgstr_plural": null
+    },
+    {
+      "id": "f8bf994bb5",
+      "msgctxt": null,
+      "msgid": "Readers and search engines have only the title to go by.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "読者や検索エンジンの手がかりはタイトルしかありません。",
       "msgstr_plural": null
     },
     {
@@ -47098,6 +48079,19 @@
       ],
       "flags": [],
       "msgstr": "コレクションのメンバーは保存されましたが、カタログの更新が完了していません。",
+      "msgstr_plural": null
+    },
+    {
+      "id": "fd27514603",
+      "msgctxt": null,
+      "msgid": "Names in tables of contents that lead to nobody",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/doctor/doctorWords.ts"
+      ],
+      "flags": [],
+      "msgstr": "目次内の誰にもリンクしていない名前",
       "msgstr_plural": null
     },
     {

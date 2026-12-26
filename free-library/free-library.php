@@ -87,6 +87,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-stored-
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-stored-files-deletion.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-stored-files-moving.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-stored-files.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-doctor.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-group-adapter.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-directory-adapter.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-creator-presentation-adapter.php';
@@ -290,7 +291,10 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-ori
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-pdf-outline-extractor.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-file-format.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-file-reader.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-stored-text.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-person-name.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-same-person.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-issue-number.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-page-text.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-source-file-metadata.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-title-text.php';
@@ -364,6 +368,7 @@ require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-res
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-source-proposals-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-source-links-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-stored-files-controller.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-doctor-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-upload-storage.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-storage-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-document-resource-controller.php';

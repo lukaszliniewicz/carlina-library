@@ -97,6 +97,9 @@ final class Free_Library_MCP_Tool_Schemas {
 		);
 	}
 
+	/** The checks of the Library Doctor, in the order its overview lists them. */
+	const DOCTOR_CHECKS = array( 'file_gone', 'no_file', 'file_waiting', 'contents_outdated', 'file_year', 'same_number', 'same_person', 'no_type', 'no_cover', 'no_description', 'no_date', 'no_language', 'nobody_named', 'no_publisher', 'no_number', 'no_contents', 'contents_draft', 'contents_names', 'unused_person' );
+
 	/**
 	 * Read schema with closed resource, slug, configuration, highlights and trash branches.
 	 *
@@ -106,7 +109,7 @@ final class Free_Library_MCP_Tool_Schemas {
 		$id_resources        = array( 'item', 'item_edit', 'item_sharing', 'item_localizations', 'media_variants', 'bibliography', 'document_resource', 'collection', 'collection_sharing', 'reader_version' );
 		$slug_resources      = array( 'item_by_slug', 'author', 'collection_by_slug' );
 		$config_resources    = array( 'user_settings', 'quick_filters' );
-		$all_resources       = array_merge( $id_resources, $slug_resources, $config_resources, array( 'capabilities', 'highlights', 'item_file_trash', 'reader_link' ) );
+		$all_resources       = array_merge( $id_resources, $slug_resources, $config_resources, array( 'capabilities', 'doctor', 'highlights', 'item_file_trash', 'reader_link' ) );
 		$defs                = array(
 			'params'   => self::get_open_params_schema(),
 			'response' => self::get_response_input_schema(),
@@ -167,6 +170,49 @@ final class Free_Library_MCP_Tool_Schemas {
 					'additionalProperties' => false,
 					'properties'           => array(
 						'resource' => array( 'const' => 'capabilities' ),
+						'response' => $response,
+					),
+					'required'             => array( 'resource' ),
+				),
+				array(
+					'type'                 => 'object',
+					'additionalProperties' => false,
+					'properties'           => array(
+						'resource' => array(
+							'const'       => 'doctor',
+							'description' => 'Library Doctor, for editors: what is missing or does not fit. It changes nothing. Without params.check it counts each check; with it, one page of findings. For a finding, look at the item, correct it with the usual tools only if the source says so, and never merge people or invent data. complete=false means time ran out before everything was looked at.',
+						),
+						'params'   => array(
+							'type'                 => 'object',
+							'additionalProperties' => false,
+							'properties'           => array(
+								'check'    => array(
+									'type' => 'string',
+									'enum' => self::DOCTOR_CHECKS,
+								),
+								'item'     => array(
+									'type'        => 'integer',
+									'minimum'     => 1,
+									'description' => 'Only this item and everything below it. Checks about people are then left out.',
+								),
+								'drafts'   => array(
+									'type'        => 'boolean',
+									'default'     => false,
+									'description' => 'Also look at draft and pending items.',
+								),
+								'page'     => array(
+									'type'    => 'integer',
+									'minimum' => 1,
+									'default' => 1,
+								),
+								'per_page' => array(
+									'type'    => 'integer',
+									'minimum' => 1,
+									'maximum' => 100,
+									'default' => 50,
+								),
+							),
+						),
 						'response' => $response,
 					),
 					'required'             => array( 'resource' ),

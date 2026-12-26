@@ -19,9 +19,10 @@ type Intent = { sequence: number; snapshot: AuthorManagerSnapshot } & (
     { kind: 'edit'; author: ManagedAuthor } | { kind: 'merge'; selection: Selection }
 );
 
-const AuthorManager = () => {
-    const [filter, setFilter] = useState<'all' | 'unstructured'>('unstructured'); // Default to Review Queue
-    const [search, setSearch] = useState('');
+/** `lookFor` is a name that an address brings, as Library Doctor's do. Else the review queue is shown. */
+const AuthorManager = ({ lookFor = '' }: { lookFor?: string }) => {
+    const [filter, setFilter] = useState<'all' | 'unstructured'>(lookFor ? 'all' : 'unstructured');
+    const [search, setSearch] = useState(lookFor);
     const settings = useSettings();
     const { isLoggedIn, userId, nonce } = readEditorSession(settings);
     const restUrl = settings.rest_url;

@@ -15,6 +15,7 @@ import { SINGLE } from './manage/reviewWording';
 import { REVIEW_KEYS } from './manage/translations/reviewRoute';
 import { SOURCES_KEYS } from './manage/sources/reviewPlace';
 import { FILES_KEYS } from './manage/files/filesPlace';
+import { DOCTOR_KEYS } from './manage/doctor/doctorPlace';
 import { useLeaveGuard } from '../hooks/useLeaveGuard';
 import { primaryButtonClass } from './ui/buttonStyles';
 
@@ -22,6 +23,7 @@ const LibrarySettings = lazy(() => import('./manage/LibrarySettings'));
 const TranslationsManager = lazy(() => import('./manage/TranslationsManager'));
 const SourcesManager = lazy(() => import('./manage/SourcesManager'));
 const FilesManager = lazy(() => import('./manage/FilesManager'));
+const LibraryDoctor = lazy(() => import('./manage/LibraryDoctor'));
 const HighlightManager = lazy(() => import('./highlights/HighlightManager'));
 
 const Manage = () => {
@@ -78,6 +80,16 @@ const Manage = () => {
               { id: 'authors', label: __('Authors', 'free-library'), icon: 'businessman' },
               { id: 'collections', label: __('Collections', 'free-library'), icon: 'portfolio' },
               { id: 'filters', label: __('Quick Filters', 'free-library'), icon: 'filter' },
+              // For editors, as the server has it: somebody who only changes settings is refused there.
+              ...(isEditorOrAdmin
+                  ? [
+                        {
+                            id: 'doctor',
+                            label: __('Library Doctor', 'free-library'),
+                            icon: 'stethoscope',
+                        },
+                    ]
+                  : []),
               ...ownTabs,
           ];
     const selectedTab = tabs.some((tab) => tab.id === activeTab)
@@ -138,7 +150,13 @@ const Manage = () => {
         setParams((previous) => {
             const next = new URLSearchParams(previous);
             // A tab's own views do not follow the person to another tab.
-            for (const key of [...REVIEW_KEYS, ...SOURCES_KEYS, ...FILES_KEYS, 'section'])
+            for (const key of [
+                ...REVIEW_KEYS,
+                ...SOURCES_KEYS,
+                ...FILES_KEYS,
+                ...DOCTOR_KEYS,
+                'section',
+            ])
                 next.delete(key);
             next.set('tab', tab);
             if (section) next.set('section', section);
@@ -245,11 +263,19 @@ const Manage = () => {
 
                 {selectedTab === 'categories' && <CategoryManager />}
 
-                {selectedTab === 'authors' && <AuthorManager />}
+                {selectedTab === 'authors' && (
+                    <AuthorManager lookFor={(params.get('q') ?? '').slice(0, 100)} />
+                )}
 
                 {selectedTab === 'collections' && <CollectionManager />}
 
                 {selectedTab === 'filters' && <QuickFiltersManager />}
+
+                {selectedTab === 'doctor' && (
+                    <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>
+                        <LibraryDoctor />
+                    </Suspense>
+                )}
 
                 {selectedTab === 'sources' && canManageSources && (
                     <Suspense fallback={<LoadingStatus label={__('Loading…', 'free-library')} />}>

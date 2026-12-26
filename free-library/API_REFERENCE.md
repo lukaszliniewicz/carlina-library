@@ -962,6 +962,45 @@ The files the library has stored, on its server, in Google Drive, in a bucket an
 - `POST /stored-files/move { ids, to }` (1 to 200) or `{ place, to }` (every file of one of the places above that can be moved), never both, asks for files to be moved to `server`, `google_drive` or `bucket` and answers `202` with `{ accepted, refused: [{ reason, files }], summary }`. Each file is copied, the copy is checked, and every version that named the old file names the new one; the old file stays and is listed as not used. Only a file that is used as the file of versions and as nothing else may be moved. Nothing is carried in the request itself: WP-Cron does it, so some refusals appear only in `moving.kept`. A file that a visitor may not read, because an item that names it is private, not published or for members only, lies in the private folder on the server and is not shared by its link in Drive. `DELETE /stored-files/move` lets go of what waits and answers the summary. A row's `moving` says that it waits (it may not be deleted then), `can_move` whether it may be asked for, and `moved` that it was moved from there. `wp free-library files move <id>... --to=<destination>` (or `--place=<place>`) does the same, and `wp free-library files moves [--stop]` runs passes until nothing waits, or stops.
 - `POST /stored-files/aside { ids, aside }` (1 to 200, `aside` true or false) sets unused Drive files aside, or brings them back, and answers `{ changed, summary }`. Nothing in Drive changes. `wp free-library files aside <id>... [--back]` does the same.
 
+### Library Doctor
+
+What is broken, odd or missing in the Library (ADR-0205). The route looks when it is asked and writes nothing. It is for editors and is `private, no-store`.
+
+| Methods | Path | Who may call it |
+| --- | --- | --- |
+| `GET` | `/doctor` | Approved editors and administrators |
+
+- Query: `check` (one of the ids below), `item` (this item and everything below it), `drafts` (`true` or `false`, default `false`: also items in `draft` or `pending`), `page` and `per_page` (at most 100, default 50). Other values answer `400`.
+- The items looked at are not trashed, are published (or drafts, when asked), are not looked after by a course and may be edited by the person asking. A private item counts only for the person it belongs to, also when an administrator asks: it is no finding, and its title is not given as a parent or as another issue.
+- Without `check`: `{ looked_at: { items, people }, complete, files_as_of, checks: [ { check, group, found } ] }`, every check in the order below. With `item`, the checks about people (`same_person`, `unused_person`) are left out and `people` is `0`; asking for one answers an empty list. An `item` that is not there or may not be edited answers `404` `doctor_item_not_found`.
+- With `check`: `{ check, group, total, page, pages, complete, files_as_of, rows }`. `files_as_of` is the end of the last finished look at the stored files, or `null` (then `file_gone` counts only files read from a source). `complete` is `false` when the pass ran out of time, after about 15 seconds.
+- A row about an item, ordered by title, is `{ item: { id, title, type, type_label, status, parent: { id, title } | null, url, edit_url }, detail }`. `edit_url` ends in `?step=details`, `content` or `type`. A row about people is `{ people: [ { id, name, slug, network, items, entries } ], detail }`, where `detail` of `same_person` is `{ reason }` with `same_name`, `other_name` or `initials`.
+- A failed read answers `503` `doctor_unavailable`, never an empty list.
+
+A file counts when it is offered to readers, ready and has a source.
+
+| Group | Check | Found when | `detail` |
+| --- | --- | --- | --- |
+| broken | `file_gone` | A counted file is missing or in the bin, or its source no longer has it | `{ files: [ { name, where } ], count }`, at most five named; `where` is `server`, `google_drive`, `bucket` or `source` |
+| broken | `no_file` | No counted file, no YouTube video and nothing filed under the item; recommendations are left out | `{}` |
+| broken | `file_waiting` | A file that has been `pending`, `processing` or `failed` for more than a day | as `file_gone`, each file with its `state` |
+| broken | `contents_outdated` | No published contents list fits its file, or the one that does cannot be verified | `{}` |
+| odd | `file_year` | Every year in the name of a PDF or EPUB is more than a year from every year of the item and its parent | `{ file, file_years, item_years }` |
+| odd | `same_number` | Issues of one periodical with the same number | `{ number, others: [ { id, title } ] }` |
+| odd | `same_person` | People whose names suggest that they are one | `{ reason }` |
+| odd | `no_type` | No type | `{}` |
+| missing | `no_cover` | No cover or social image, except auxiliary types | `{}` |
+| missing | `no_description` | A description that says nothing | `{}` |
+| missing | `no_date` | No date, on a single work or a part | `{}` |
+| missing | `no_language` | No language, or an undetermined one | `{}` |
+| missing | `nobody_named` | Nobody credited on a single work | `{}` |
+| missing | `no_publisher` | A book, periodical or issue without a publisher; an issue may rely on its periodical's | `{}` |
+| missing | `no_number` | An issue with neither volume nor number | `{}` |
+| missing | `no_contents` | A book or issue with a PDF or EPUB and no contents list | `{}` |
+| missing | `contents_draft` | A contents list that was never published | `{}` |
+| missing | `contents_names` | Names in the list shown that lead to no person | `{ names, count }`, at most five named |
+| missing | `unused_person` | A person without an account whom no item and no contents list names | `{}` |
+
 ### Storage
 
 Where new uploads go, and the bucket that is one of the places (ADR-0200). All routes are for administrators and are `private, no-store`.
@@ -1036,7 +1075,9 @@ Where new uploads go, and the bucket that is one of the places (ADR-0200). All r
 | --- | --- | --- |
 | `GET, POST, DELETE` | `/mcp` | Approved editors or administrators with an Application Password or OAuth |
 
-The MCP endpoint is documented in [MCP.md](MCP.md). The translation review
+The MCP endpoint is documented in [MCP.md](MCP.md). Agents read the findings of
+the Library Doctor with `library_get resource=doctor`, which changes nothing.
+The translation review
 routes are registered from the review provider's route table; their contract is
 the vendored review-v1 document.
 

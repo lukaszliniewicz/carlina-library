@@ -2368,6 +2368,8 @@ $operation_cases = array(
 		'/free-library/v1/quick-filters',
 		'POST',
 	),
+    array( 'library_get', array( 'resource' => 'doctor' ), '/free-library/v1/doctor', 'GET' ),
+    array( 'library_get', array( 'resource' => 'doctor', 'params' => array( 'check' => 'no_cover', 'item' => 42, 'drafts' => true, 'page' => 2, 'per_page' => 100 ) ), '/free-library/v1/doctor', 'GET' ),
     array( 'library_get', array( 'resource' => 'highlights' ), '/free-library/v1/highlights', 'GET' ),
     array( 'library_get', array( 'resource' => 'highlights', 'params' => array( 'context' => 'view', 'lang' => 'pl' ) ), '/free-library/v1/highlights', 'GET' ),
     array( 'library_get', array( 'resource' => 'item_file_trash', 'id' => 42 ), '/free-library/v1/items/42/files/trash', 'GET' ),
@@ -2502,6 +2504,9 @@ foreach ( $operation_cases as $case_index => $case ) {
         mcp_assert( array( 'expected_revision' => 5 ) === $operation_data['body'], 'item_activity should dispatch its exact revision-only body unchanged.' );
         mcp_assert( array() === $operation_data['query'], 'item_activity should never forward query parameters.' );
     }
+    if ( 'doctor' === ( $case[1]['resource'] ?? '' ) ) {
+        mcp_assert( ( $case[1]['params'] ?? array() ) === $operation_data['query'], 'Library Doctor reads should forward exactly the params they were given.' );
+    }
     if ( 'highlights' === ( $case[1]['resource'] ?? '' ) ) {
         $expected_context = isset( $case[1]['params']['context'] ) ? $case[1]['params']['context'] : 'edit';
         mcp_assert( $expected_context === $operation_data['query']['context'], 'Homepage highlight reads should resolve the requested or management context.' );
@@ -2610,6 +2615,29 @@ foreach ( array(
 	mcp_assert( true === $quick_invalid->get_data()['result']['isError'], 'Incomplete or coercive quick-filter MCP commands refuse before REST dispatch.' );
 }
 mcp_assert( count( $GLOBALS['mcp_test_internal_requests'] ) === $quick_request_count, 'Invalid quick-filter MCP commands have no REST effects.' );
+
+$doctor_request_count = count( $GLOBALS['mcp_test_internal_requests'] );
+$invalid_doctor_reads = array(
+    array( 'resource' => 'doctor', 'id' => 42 ),
+    array( 'resource' => 'doctor', 'params' => 'no_cover' ),
+    array( 'resource' => 'doctor', 'params' => array( 'check' => 'everything' ) ),
+    array( 'resource' => 'doctor', 'params' => array( 'item' => 0 ) ),
+    array( 'resource' => 'doctor', 'params' => array( 'item' => '42' ) ),
+    array( 'resource' => 'doctor', 'params' => array( 'drafts' => 1 ) ),
+    array( 'resource' => 'doctor', 'params' => array( 'page' => 0 ) ),
+    array( 'resource' => 'doctor', 'params' => array( 'per_page' => 101 ) ),
+    array( 'resource' => 'doctor', 'params' => array( 'repair' => true ) ),
+);
+foreach ( $invalid_doctor_reads as $invalid_doctor_arguments ) {
+    $invalid_doctor_read = $server->handle_post( mcp_request( array(
+        'jsonrpc' => '2.0',
+        'id'      => 'invalid-doctor-read',
+        'method'  => 'tools/call',
+        'params'  => array( 'name' => 'library_get', 'arguments' => $invalid_doctor_arguments ),
+    ) ) );
+    mcp_assert( true === $invalid_doctor_read->get_data()['result']['isError'], 'Invalid Library Doctor reads must fail before REST dispatch.' );
+}
+mcp_assert( $doctor_request_count === count( $GLOBALS['mcp_test_internal_requests'] ), 'Invalid Library Doctor reads have no REST effects.' );
 
 $highlight_request_count = count( $GLOBALS['mcp_test_internal_requests'] );
 $invalid_highlight_reads = array(

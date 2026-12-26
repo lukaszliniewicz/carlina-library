@@ -21097,3 +21097,323 @@ msgstr "アイテムの種類"
 #, js-format
 msgid "Nothing was noted when this file arrived. What follows was found on %s."
 msgstr "このファイルが届いたときには何も記録されませんでした。以下は%sに確認した内容です。"
+
+#: free-library/includes/services/class-free-library-doctor.php:1109
+msgid "The Library could not be looked through just now. Try again in a moment; if it goes on, check the server’s error log."
+msgstr ""
+
+#: src/components/ItemCardActions.tsx:639
+msgid "Look for what is missing"
+msgstr "不足している情報を調べる"
+
+#: src/components/Manage.tsx:88 src/components/manage/LibraryDoctor.tsx:229
+msgid "Library Doctor"
+msgstr "ライブラリドクター"
+
+#: src/components/manage/doctor/doctorWords.ts:7
+msgid "What readers run into"
+msgstr "読者がつまずくところ"
+
+#: src/components/manage/doctor/doctorWords.ts:8
+msgid "What does not seem to fit"
+msgstr "つじつまが合わないところ"
+
+#: src/components/manage/doctor/doctorWords.ts:9
+msgid "What is missing"
+msgstr "不足しているもの"
+
+#: src/components/manage/doctor/doctorWords.ts:21
+msgid "Files that are gone"
+msgstr "なくなったファイル"
+
+#: src/components/manage/doctor/doctorWords.ts:22
+msgid "The file is not where the Library stored it. Whoever opens it gets an error."
+msgstr "ライブラリが保存した場所にファイルがありません。開こうとするとエラーになります。"
+
+#: src/components/manage/doctor/doctorWords.ts:28
+msgid "Items without a file"
+msgstr "ファイルのないアイテム"
+
+#: src/components/manage/doctor/doctorWords.ts:29
+msgid "There is nothing to read, watch or listen to, and there are no parts either."
+msgstr "読むものも、観るものも、聴くものもなく、パートもありません。"
+
+#: src/components/manage/doctor/doctorWords.ts:35
+msgid "Files that never arrived"
+msgstr "届かなかったファイル"
+
+#: src/components/manage/doctor/doctorWords.ts:36
+msgid "An upload stopped more than a day ago. Upload the file again, or take it out."
+msgstr "アップロードが1日以上前に中断しています。もう一度アップロードするか、取り除いてください。"
+
+#: src/components/manage/doctor/doctorWords.ts:42
+msgid "Tables of contents that no longer fit their file"
+msgstr "ファイルと合わなくなった目次"
+
+#: src/components/manage/doctor/doctorWords.ts:43
+msgid "The file has changed since the table was published, so readers do not see it. Check the table and publish it again."
+msgstr "目次の公開後にファイルが変更されたため、読者には表示されません。目次を確認して、もう一度公開してください。"
+
+#: src/components/manage/doctor/doctorWords.ts:49
+msgid "File names with another year"
+msgstr "年が食い違うファイル名"
+
+#: src/components/manage/doctor/doctorWords.ts:50
+msgid "The name of the file has a year that the item does not have. Is it the right file, and the right date?"
+msgstr "ファイル名に、アイテムにはない年が含まれています。ファイルと日付は正しいでしょうか。"
+
+#: src/components/manage/doctor/doctorWords.ts:56
+msgid "Issues with the same number"
+msgstr "番号が重複している号"
+
+#: src/components/manage/doctor/doctorWords.ts:57
+msgid "Issues of one periodical have the same volume, number and year."
+msgstr "同じ定期刊行物の複数の号で、巻・号数・年が一致しています。"
+
+#: src/components/manage/doctor/doctorWords.ts:60
+msgid "People who may be the same"
+msgstr "同一人物の可能性がある人"
+
+#: src/components/manage/doctor/doctorWords.ts:61
+msgid "Their names are alike. If they are one person, merge them under Authors. If not, leave them as they are."
+msgstr "名前がよく似ています。同じ人物であれば「著者」で統合してください。別人であれば、そのままにしてください。"
+
+#: src/components/manage/doctor/doctorWords.ts:67
+msgid "Items without a type"
+msgstr "タイプのないアイテム"
+
+#: src/components/manage/doctor/doctorWords.ts:68
+msgid "The Library cannot tell what they are, so filters leave them out."
+msgstr "何であるかをライブラリが判別できないため、絞り込みの結果に含まれません。"
+
+#: src/components/manage/doctor/doctorWords.ts:74
+msgid "Items without a cover"
+msgstr "表紙のないアイテム"
+
+#: src/components/manage/doctor/doctorWords.ts:75
+msgid "Readers see a plain cover with the title."
+msgstr "読者にはタイトルだけの簡素な表紙が表示されます。"
+
+#: src/components/manage/doctor/doctorWords.ts:78
+msgid "Items without a description"
+msgstr "説明のないアイテム"
+
+#: src/components/manage/doctor/doctorWords.ts:79
+msgid "Readers and search engines have only the title to go by."
+msgstr "読者や検索エンジンの手がかりはタイトルしかありません。"
+
+#: src/components/manage/doctor/doctorWords.ts:82
+msgid "Items without a date"
+msgstr "日付のないアイテム"
+
+#: src/components/manage/doctor/doctorWords.ts:83
+msgid "Readers cannot see when it was published or recorded, and sorting by date misplaces it."
+msgstr "いつ刊行または収録されたかが読者にわからず、日付順に並べると正しい位置に表示されません。"
+
+#: src/components/manage/doctor/doctorWords.ts:89
+msgid "Items without a language"
+msgstr "言語のないアイテム"
+
+#: src/components/manage/doctor/doctorWords.ts:90
+msgid "Whoever chooses a language does not find them."
+msgstr "言語を選んで探す人には見つかりません。"
+
+#: src/components/manage/doctor/doctorWords.ts:93
+msgid "Items that name nobody"
+msgstr "名前の記載がないアイテム"
+
+#: src/components/manage/doctor/doctorWords.ts:94
+msgid "No author, editor, speaker or organisation is given."
+msgstr "著者、編者、講演者、団体のいずれも登録されていません。"
+
+#: src/components/manage/doctor/doctorWords.ts:97
+msgid "Books and periodicals without a publisher"
+msgstr "出版社のない書籍と定期刊行物"
+
+#: src/components/manage/doctor/doctorWords.ts:98
+msgid "An issue is listed only when its periodical has no publisher either."
+msgstr "号は、その定期刊行物にも出版社が登録されていない場合にのみ表示されます。"
+
+#: src/components/manage/doctor/doctorWords.ts:104
+msgid "Issues without a number"
+msgstr "番号のない号"
+
+#: src/components/manage/doctor/doctorWords.ts:105
+msgid "Neither the volume nor the number is given."
+msgstr "巻も号数も登録されていません。"
+
+#: src/components/manage/doctor/doctorWords.ts:108
+msgid "Books and issues without a table of contents"
+msgstr "目次のない書籍と号"
+
+#: src/components/manage/doctor/doctorWords.ts:109
+msgid "The search cannot find their chapters and papers, and readers cannot jump to them."
+msgstr "章や論文が検索で見つからず、読者はそこへ直接移動できません。"
+
+#: src/components/manage/doctor/doctorWords.ts:115
+msgid "Tables of contents that were never published"
+msgstr "一度も公開されていない目次"
+
+#: src/components/manage/doctor/doctorWords.ts:116
+msgid "Only editors see the draft. Check it and publish it."
+msgstr "下書きは編集者にしか表示されません。確認して公開してください。"
+
+#: src/components/manage/doctor/doctorWords.ts:119
+msgid "Names in tables of contents that lead to nobody"
+msgstr "目次内の誰にもリンクしていない名前"
+
+#: src/components/manage/doctor/doctorWords.ts:120
+msgid "The name is printed there but not linked to a person, so it has no page."
+msgstr "名前は記載されていますが、人物にリンクされていないため、その人のページがありません。"
+
+#: src/components/manage/doctor/doctorWords.ts:126
+msgid "People whom nothing names"
+msgstr "どこにも名前が出てこない人"
+
+#: src/components/manage/doctor/doctorWords.ts:127
+msgid "No item and no table of contents names them."
+msgstr "どのアイテムにも目次にも名前がありません。"
+
+#. translators: 1: names, separated by commas, 2: number of further ones.
+#: src/components/manage/doctor/doctorWords.ts:147
+#, js-format
+msgid "%1$s and %2$s more"
+msgid_plural "%1$s and %2$s more"
+msgstr[0] "%1$s ほか%2$s件"
+
+#: src/components/manage/doctor/doctorWords.ts:154
+msgid "on the server"
+msgstr "サーバー上"
+
+#: src/components/manage/doctor/doctorWords.ts:155
+msgid "in Google Drive"
+msgstr "Google Drive内"
+
+#: src/components/manage/doctor/doctorWords.ts:156
+msgid "in the bucket"
+msgstr "バケット内"
+
+#: src/components/manage/doctor/doctorWords.ts:157
+msgid "in its source"
+msgstr "ソース内"
+
+#: src/components/manage/doctor/doctorWords.ts:165
+msgid "a file without a name"
+msgstr "名前のないファイル"
+
+#. translators: 1: name of a file, 2: years in that name, 3: years given at the item.
+#: src/components/manage/doctor/doctorWords.ts:174
+#, js-format
+msgid "%1$s says %2$s, the item says %3$s"
+msgstr "%1$sでは%2$s、アイテムでは%3$s"
+
+#. translators: 1: number of an issue, as "Vol. 2, No. 3", 2: titles of other issues.
+#: src/components/manage/doctor/doctorWords.ts:185
+#, js-format
+msgid "%1$s, as %2$s"
+msgstr "%1$s（%2$sと同じ）"
+
+#: src/components/manage/doctor/doctorWords.ts:195
+msgid "The same name"
+msgstr "同じ名前"
+
+#: src/components/manage/doctor/doctorWords.ts:197
+msgid "One is given as another name of the other"
+msgstr "一方の名前が、もう一方の別名として登録されています"
+
+#: src/components/manage/doctor/doctorWords.ts:198
+msgid "The initials fit the longer name"
+msgstr "イニシャルが長いほうの名前と一致します"
+
+#: src/components/manage/doctor/doctorWords.ts:217
+msgid "has an account here"
+msgstr "ここにアカウントがあります"
+
+#. translators: %s: title of a periodical or another item with parts.
+#: src/components/manage/doctor/FindingRow.tsx:66
+#, js-format
+msgid "Look only at “%s”"
+msgstr "「%s」だけを調べる"
+
+#: src/components/manage/doctor/FindingRow.tsx:82
+msgid "See it as readers do"
+msgstr "読者の画面で見る"
+
+#: src/components/manage/doctor/FindingRow.tsx:122
+msgid "Compare them under Authors"
+msgstr "「著者」で比較する"
+
+#: src/components/manage/doctor/FindingRow.tsx:123
+msgid "Open under Authors"
+msgstr "「著者」で開く"
+
+#: src/components/manage/LibraryDoctor.tsx:103
+msgid "Only one item and what is below it."
+msgstr "1件のアイテムとその下の階層のみです。"
+
+#: src/components/manage/LibraryDoctor.tsx:105
+msgid "Look at everything"
+msgstr "すべてを調べる"
+
+#: src/components/manage/LibraryDoctor.tsx:120
+msgid "Also look at drafts"
+msgstr "下書きも調べる"
+
+#: src/components/manage/LibraryDoctor.tsx:134
+msgid "The Library is large, and the time ran out before everything was looked at. There may be more."
+msgstr "ライブラリが大きいため、すべてを調べ終える前に時間切れになりました。ほかにもある可能性があります。"
+
+#: src/components/manage/LibraryDoctor.tsx:148
+msgid "All findings"
+msgstr "すべての検出結果"
+
+#. translators: %s: date and time.
+#: src/components/manage/LibraryDoctor.tsx:166
+#, js-format
+msgid "The stored files were last looked through on %s."
+msgstr "保存ファイルの最終確認日時：%s"
+
+#: src/components/manage/LibraryDoctor.tsx:175
+#: src/components/manage/LibraryDoctor.tsx:241
+msgid "Looking through the catalogue…"
+msgstr "カタログを調べています…"
+
+#: src/components/manage/LibraryDoctor.tsx:179
+#: src/components/manage/LibraryDoctor.tsx:246
+msgid "Nothing found. All is in order here."
+msgstr "何も見つかりませんでした。問題ありません。"
+
+#: src/components/manage/LibraryDoctor.tsx:232
+msgid "What is missing in the catalogue or does not seem to fit. Library Doctor changes nothing: each finding leads to the place where you can put it right."
+msgstr "カタログに不足しているものや、つじつまが合わないものを一覧にします。ライブラリドクターは何も変更しません。各項目から、修正できる場所に移動できます。"
+
+#. translators: %s: number of findings.
+#: src/components/manage/LibraryDoctor.tsx:288
+#, js-format
+msgid "%s finding"
+msgid_plural "%s findings"
+msgstr[0] "%s件の検出"
+
+#. translators: %s: number of checks.
+#: src/components/manage/LibraryDoctor.tsx:314
+#, js-format
+msgid "%s check found nothing"
+msgid_plural "%s checks found nothing"
+msgstr[0] "%s件のチェックは問題なし"
+
+#. translators: %s: number of items.
+#: src/components/manage/LibraryDoctor.tsx:337
+#, js-format
+msgid "%s item was looked at."
+msgid_plural "%s items were looked at."
+msgstr[0] "%s件のアイテムを調べました。"
+
+#. translators: 1: number of items, 2: number of people.
+#: src/components/manage/LibraryDoctor.tsx:347
+#, js-format
+msgid "Looked at: %1$s items and %2$s people. Not here: items of courses, and private items of other people."
+msgstr "調査対象：アイテム%1$s件、人物%2$s人。コースのアイテムと、他の人の非公開アイテムは含まれません。"
+
+#: src/components/manage/LibraryDoctor.tsx:149
+msgid "The stored files have not been looked through yet, so a missing file may not be listed here."
+msgstr "保存されたファイルはまだ確認されていないため、見つからないファイルがここに表示されないことがあります。"

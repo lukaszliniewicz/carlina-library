@@ -13,6 +13,8 @@ const mockNavigate = jest.fn();
 const mockConfirm = jest.fn(async () => true);
 const mockSettings = { prefix: 'free_library', features: {} };
 let mockEditorId: string | undefined = '23';
+let mockSearch = '';
+let mockLockedSteps: readonly number[] | undefined;
 let mockAIData: ConfiguredAIImport;
 let mockContentAutofocus = false;
 jest.mock('../../hooks/useAuth', () => ({
@@ -27,7 +29,7 @@ jest.mock('react-router-dom', () =>
     mockRouter({
         useParams: () => ({ id: mockEditorId }),
         useNavigate: () => mockNavigate,
-        useSearchParams: () => [new URLSearchParams()],
+        useSearchParams: () => [new URLSearchParams(mockSearch)],
     }),
 );
 jest.mock('@wordpress/api-fetch', () => ({ __esModule: true, default: jest.fn() }));
@@ -87,7 +89,13 @@ jest.mock('../modals/AIModeModal', () => {
             ) : null,
     };
 });
-jest.mock('../wizard/WizardProgress', () => ({ __esModule: true, default: () => null }));
+jest.mock('../wizard/WizardProgress', () => ({
+    __esModule: true,
+    default: ({ lockedSteps }: { lockedSteps?: readonly number[] }) => {
+        mockLockedSteps = lockedSteps;
+        return null;
+    },
+}));
 jest.mock('../wizard/TypeStep', () => ({ __esModule: true, default: () => null }));
 jest.mock('../translation/TranslationBibliographyPanel', () => ({
     __esModule: true,
@@ -153,6 +161,7 @@ const click = async (label: string) => {
 beforeEach(() => {
     jest.clearAllMocks();
     mockEditorId = '23';
+    mockSearch = '';
     mockContentAutofocus = false;
     mockAIData = {
         ...readAIImport('{"title":"AI title"}', new Set()),
@@ -280,4 +289,30 @@ test('an open dialog keeps focus while the AI import advances the step behind it
     expect(document.title).toBe('Details | Example Site');
     expect(shadow?.activeElement).toBe(apply);
     expect(host.ownerDocument.activeElement).not.toBe(panel);
+});
+
+test.each([
+    ['content', '2'],
+    ['details', '1'],
+    // An item that has a type keeps it.
+    ['type', '1'],
+    ['elsewhere', '1'],
+])('an address that names the step %s opens step %s', async (name, step) => {
+    mockSearch = `step=${name}`;
+    await render();
+    expect(host.querySelector('[data-editor-step]')?.getAttribute('data-editor-step')).toBe(step);
+    expect(mockLockedSteps).toEqual([0]);
+});
+
+test('an item without a type can be given one', async () => {
+    const item = (await fetchMock({ path: 'items/23' })) as Record<string, unknown>;
+    fetchMock.mockImplementation(async () => ({
+        ...item,
+        terms: { type: [] },
+        taxonomies: { free_library_type: '' },
+    }));
+    mockSearch = 'step=type';
+    await render();
+    expect(host.querySelector('[data-editor-step]')?.getAttribute('data-editor-step')).toBe('0');
+    expect(mockLockedSteps).toEqual([]);
 });

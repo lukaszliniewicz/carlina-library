@@ -1,5 +1,47 @@
 # MCP catalogue, navigation and command guidance
 
+## Library Doctor
+
+`library_get resource=doctor` asks what is missing or does not fit in the
+library. It changes nothing and remembers nothing, so what has been put right is
+gone from the next answer. It is for editors, and lists only items the caller may
+edit. Items that a course owns are left out.
+
+Without `params.check` it answers the number of findings of each check:
+
+```json
+{
+    "resource": "doctor"
+}
+```
+
+With it, one page of findings:
+
+```json
+{
+    "resource": "doctor",
+    "params": { "check": "no_cover", "page": 1, "per_page": 50 }
+}
+```
+
+`params.item` limits the answer to one item and everything below it, and leaves
+out the checks about people. `params.drafts=true` also looks at draft and pending
+items. `complete: false` means that time ran out before everything was looked at.
+`files_as_of` is the date of the last finished look at the stored files; `null`
+means there was none, and `file_gone` then counts only files of sources.
+
+The checks are `file_gone`, `no_file`, `file_waiting`, `contents_outdated`,
+`file_year`, `same_number`, `same_person`, `no_type`, `no_cover`,
+`no_description`, `no_date`, `no_language`, `nobody_named`, `no_publisher`,
+`no_number`, `no_contents`, `contents_draft`, `contents_names` and
+`unused_person`.
+
+A finding is a question to look into. Read the item (`resource=item_edit`) and
+its source, and correct it with the usual tools only if the source says so. Never
+merge people because their names are alike (`same_person`), and never make up a
+date, publisher, number, description or cover to clear a finding. Something that
+is right as it is stays on the list.
+
 ## Homepage highlights
 
 Homepage highlights are a small curated registry for the existing catalogue.

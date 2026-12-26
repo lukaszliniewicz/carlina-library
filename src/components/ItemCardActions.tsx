@@ -623,6 +623,23 @@ const CurrentItemCardActions = ({
                                             </>
                                         ),
                                     })}
+                                {canEdit &&
+                                    settings.is_editor_or_admin &&
+                                    renderRoutedAction({
+                                        to: `/manage?tab=doctor&item=${data.id}`,
+                                        href: getLibraryAbsolutePath(
+                                            `/manage?tab=doctor&item=${data.id}`,
+                                        ),
+                                        className:
+                                            'w-full text-start px-4 py-2 hover:fl-bg-sunken fl-text-link flex items-center justify-start',
+                                        onClick: (e) => e.stopPropagation(),
+                                        children: (
+                                            <>
+                                                <Icon name="stethoscope" className="me-2 text-sm" />
+                                                {__('Look for what is missing', 'free-library')}
+                                            </>
+                                        ),
+                                    })}
                                 {canDelete && (
                                     <button
                                         disabled={deletionDisabled}
