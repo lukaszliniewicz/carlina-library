@@ -1539,6 +1539,19 @@ class Free_Library_Bibliography_Service {
 	}
 
 	/**
+	 * Whether readers may be offered this file as far as rights go: one that a
+	 * program made needs the item's statement, any other file does not (ADR-0209).
+	 *
+	 * @param object|array<string,mixed> $version Version row with `id` and `source_version_id`.
+	 * @param mixed                      $raw     Raw extra_data of the item that offers it.
+	 * @return bool|null Null when the records could not be read.
+	 */
+	public static function rights_cover( object|array $version, mixed $raw ): ?bool {
+		$records = Free_Library_Derived_Editions::of_files( array( $version ) );
+		return null === $records ? null : ( ! $records || null !== self::rights_from_extra( $raw ) );
+	}
+
+	/**
 	 * The item's extra_data with this statement, recorded now. A statement
 	 * without a basis takes the stored one away. The caller holds the item and
 	 * decides whether it may be taken away.

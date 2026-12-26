@@ -510,6 +510,15 @@ check( true === publish()['changed'], 'rights need not be given again' );
 $GLOBALS['wpdb']->pdo->exec( 'UPDATE wp_free_library_item_versions SET item_id = 0 WHERE id = 34' );
 check( is_array( attach( request( $sha, array( 'key' => 'caller-key-0000005', 'staged_version_id' => 38 ) ) ) ), 'purged bytes may be brought again' );
 
+// The file is deleted but lives on as a link on another item: the record goes with it.
+$kept = array_key_first( Free_Library_Derived_Editions::of_versions( array( 34, 38 ) ) );
+$was  = Free_Library_Derived_Editions::of_versions( array( $kept ) )[ $kept ];
+check( true === Free_Library_Derived_Editions::pass_on( 999, 77, 6 ) && array() === Free_Library_Derived_Editions::of_versions( array( 77 ) ), 'a file that no program made has nothing to pass on' );
+check( true === Free_Library_Derived_Editions::pass_on( $kept, 77, 6 ), 'the record is passed on' );
+$now = Free_Library_Derived_Editions::of_versions( array( $kept, 77 ) );
+check( array( 77 ) === array_keys( $now ) && '6' === (string) $now[77]['item_id'] && $was['content_hash'] === $now[77]['content_hash'] && $was['tool'] === $now[77]['tool'], 'to the link, with all it says' );
+check( $was['request_hash'] !== $now[77]['request_hash'], 'and the old request no longer answers with a file of another item' );
+
 // ------------------------------------------------------------ Where the original is.
 
 function from( array $fields, array $data = array(), ?object $drive = null ) {

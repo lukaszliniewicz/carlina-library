@@ -572,7 +572,7 @@ class Free_Library_Media_Service {
 				}
 				$target = $this->checked_media_row_read(
 					static function () use ( $database, $items, $item_id ) {
-						return $database->query( $database->prepare( 'SELECT id,visibility,language_code FROM %i WHERE id = %d FOR UPDATE', $items, $item_id ) );
+						return $database->query( $database->prepare( 'SELECT id,visibility,language_code,extra_data FROM %i WHERE id = %d FOR UPDATE', $items, $item_id ) );
 					},
 					$item_id,
 					array( 'id' => $item_id ),
@@ -635,6 +635,14 @@ class Free_Library_Media_Service {
 				}
 				if ( Free_Library_Version_Withdrawal::is_withdrawn( $source ) || Free_Library_Version_Withdrawal::is_withdrawn( $canonical ) ) {
 					$result = new WP_Error( 'media_version_withdrawn', __( 'This file is withdrawn from readers. Offer it to readers again before linking it.', 'free-library' ), array( 'status' => 409 ) );
+					break;
+				}
+				$covered = Free_Library_Bibliography_Service::rights_cover( $source, $target->extra_data ?? null );
+				if ( null === $covered || ! $active() ) {
+					break;
+				}
+				if ( ! $covered ) {
+					$result = new WP_Error( 'media_version_rights_missing', __( 'A program made this file. State at this item by what right the Library may publish the work, then link the file.', 'free-library' ), array( 'status' => 409 ) );
 					break;
 				}
 				if ( self::DELETE_PENDING_STATUS === (string) $source->readiness_status || self::DELETE_PENDING_STATUS === (string) $canonical->readiness_status ) {
@@ -1968,7 +1976,7 @@ class Free_Library_Media_Service {
 					),
 					array( 'id' => $successor_id )
 				);
-				if ( false === $successor_saved ) {
+				if ( false === $successor_saved || ! Free_Library_Derived_Editions::pass_on( (int) $id, $successor_id, (int) ( $successor['item_id'] ?? 0 ) ) ) {
 					return new WP_Error( 'library_version_successor_failed', __( 'Provider ownership could not be transferred to a surviving media reference.', 'free-library' ), array( 'status' => 500 ) );
 				}
 

@@ -363,6 +363,14 @@ class FL_Persistence_DB {
 		}
 		return true;
 	}
+	/** Records of files made by machine, as rows. */
+	public array $editions = array();
+	public function get_results( $sql, $output = null ) {
+		flp_assert( str_contains( $sql, 'derived_editions' ) && ARRAY_A === $output, 'Only the records of editions are read as a list.' );
+		preg_match( '/version_id IN \(([0-9, ]+)\)/', $sql, $ids );
+		$ids = array_map( 'intval', explode( ',', $ids[1] ?? '' ) );
+		return $this->fault( 'editions', fn(): array => array_values( array_filter( $this->editions, static fn( $row ) => in_array( (int) $row['version_id'], $ids, true ) ) ) );
+	}
 	public function update( $table, $data, $where ) {
 		return $this->fault(
 			'update',
@@ -388,6 +396,13 @@ class FL_Persistence_DB {
 				return 1;
 			}
 		); }
+}
+/** The item's statement of rights, as the media service asks for it. */
+final class Free_Library_Bibliography_Service {
+	public static function rights_cover( $version, $raw ) {
+		$records = Free_Library_Derived_Editions::of_files( array( $version ) );
+		return null === $records ? null : ( ! $records || isset( json_decode( (string) $raw, true )['rights'] ) );
+	}
 }
 require_once dirname( __DIR__ ) . '/free-library/includes/services/class-free-library-media-service.php';
 $service = ( new ReflectionClass( 'Free_Library_Media_Service' ) )->newInstanceWithoutConstructor();
@@ -2575,5 +2590,25 @@ $db->versions[7]['readiness_status'] = 'waiting';
 $before                              = $db->versions;
 flp_error( $service->save_versions( 2, $branches['reference_insert'] ), 'media_version_waiting' );
 flp_assert( $before === $db->versions, 'No reference to a waiting edition is written.' );
+
+// A published one is linked only to an item that says by what right.
+$made_by_machine = array(
+	'id'            => 1,
+	'version_id'    => 7,
+	'kind'          => 'text',
+	'source_format' => 'pdf',
+);
+$db              = flp_branch( 'reference_insert' );
+$db->editions    = array( $made_by_machine );
+$before          = $db->versions;
+flp_error( $service->save_versions( 2, $branches['reference_insert'] ), 'media_version_rights_missing' );
+flp_assert( $before === $db->versions, 'No reference is written without the rights.' );
+$db->items[2]['extra_data'] = '{"rights":{"basis":"own"}}';
+flp_assert( true === $service->save_versions( 2, $branches['reference_insert'] ), 'With them it is linked.' );
+$db              = flp_branch( 'reference_insert' );
+$db->faults      = array( 'editions' => array( 'error' ) );
+$before          = $db->versions;
+flp_error( $service->save_versions( 2, $branches['reference_insert'] ), 'media_reference_save_failed' );
+flp_assert( $before === $db->versions, 'Records that cannot be read never count as none.' );
 
 echo "Media version persistence regression passed ({$GLOBALS['flp_checks']} assertions: claim/reference/URL/YouTube, reads/writes/readback, ownership, private preflight, canonical retirement, partial batches).\n";

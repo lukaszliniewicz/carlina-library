@@ -477,6 +477,10 @@ $GLOBALS['test_now'] = '2026-09-22 12:00:00';
 // The statement of rights itself is tested beside its service.
 final class Free_Library_Bibliography_Service {
 	public static function rights_from_extra( $raw ) { return json_decode( (string) $raw, true )['rights'] ?? null; }
+	public static function rights_cover( $version, $raw ) {
+		$records = Free_Library_Derived_Editions::of_files( array( $version ) );
+		return null === $records ? null : ( ! $records || null !== self::rights_from_extra( $raw ) );
+	}
 }
 
 require __DIR__ . '/../free-library/includes/services/class-free-library-item-file-service.php';
@@ -2020,6 +2024,8 @@ $db->editions = array(
 	array( 'id' => 1, 'version_id' => 880, 'request_hash' => str_repeat( 'd', 64 ), 'kind' => 'text', 'source_format' => 'pdf', 'published_at' => '2026-01-01 00:00:00' ),
 );
 $epub_body = array( 'old_version_id' => 880, 'staged_version_id' => 881, 'expected_revision' => 1, 'idempotency_key' => 'epub-replace-key-01', 'expected_sha256' => $new_epub_sha );
+check( is_err( $svc->preview_replace_epub( 88, $epub_body, 91 ), 'item_file_rights_missing' ) && is_err( $svc->execute_replace_epub( 88, $epub_body, 91 ), 'item_file_rights_missing' ), 'a corrected e-book is not offered while the item states no rights' );
+$db->items[88]['extra_data'] = json_encode( array( 'rights' => array( 'basis' => 'own' ) ) );
 $epub_replaced = $svc->execute_replace_epub( 88, $epub_body, 91 );
 $epub_old_meta = json_decode( (string) $db->versions[880]['source_metadata'], true );
 $epub_new_meta = json_decode( (string) $db->versions[881]['source_metadata'], true );
@@ -2029,6 +2035,10 @@ check( 30 === (int) ( $epub_old_meta['file_trash_v1']['retention_days'] ?? 0 ) &
 check( $new_epub_sha === ( $epub_new_meta['epub_verified_receipt']['sha256'] ?? '' ) && 'ready' === $db->versions[881]['readiness_status'], 'EPUB replacement validates bytes and stores plaintext digest' );
 check( is_err( $svc->preview_rollback( 88, array( 'replacement_version_id' => 881, 'expected_revision' => 2, 'idempotency_key' => 'cross-format-rollback-1' ), 91 ), 'item_file_not_a_replacement' ), 'PDF rollback refuses EPUB lineage' );
 $epub_rollback_body = array( 'replacement_version_id' => 881, 'expected_revision' => 2, 'idempotency_key' => 'epub-rollback-key-01' );
+$epub_stated = $db->items[88]['extra_data'];
+$db->items[88]['extra_data'] = json_encode( array_diff_key( json_decode( (string) $epub_stated, true ), array( 'rights' => 1 ) ) );
+check( is_err( $svc->preview_rollback_epub( 88, $epub_rollback_body, 91 ), 'item_file_rights_missing' ) && is_err( $svc->execute_rollback_epub( 88, $epub_rollback_body, 91 ), 'item_file_rights_missing' ) && 'trashed' === $db->versions[880]['readiness_status'], 'nor does a rollback bring one back without them' );
+$db->items[88]['extra_data'] = $epub_stated;
 $epub_rollback_preview = $svc->preview_rollback_epub( 88, $epub_rollback_body, 91 );
 $epub_rolled_back = $svc->execute_rollback_epub( 88, $epub_rollback_body, 91 );
 $epub_restored_meta = json_decode( (string) $db->versions[880]['source_metadata'], true );

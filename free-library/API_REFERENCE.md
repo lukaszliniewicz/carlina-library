@@ -1078,6 +1078,8 @@ Success changes nothing else of the item. The upload becomes a file of it with t
 
 `rights` may be left out when the item already states them. Success answers `{ edition, changed: true, content_revision }`; publishing what is published answers `changed: false`. Errors: `404 edition_not_found`, `409 edition_discarded` (in the trash), `409 edition_rights_missing`, and `409 edition_rights_stated` (the item states other rights; change them with the item's details).
 
+Every other way to offer such a file asks for the item's rights too: offering a withdrawn one again, replacing it with a corrected file and rolling that back answer `409 item_file_rights_missing`, and linking it to another item answers `409 media_version_rights_missing` until that item states its own.
+
 Discard an edition with `POST /items/{id}/files/trash`.
 
 #### `GET /editions`

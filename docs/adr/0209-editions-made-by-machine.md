@@ -22,7 +22,8 @@ decision before it is published existed only on paper.
    edit the item it does not exist, also by its exact address, and a way that is added later is closed by itself. Those who may edit the item can open, read and download it. A save of the whole form, restoring it from the
    trash and making a file the main one never publish it.
 4. **Publishing asks why we may.** The item states its rights once: in the public domain, our own work, or by permission of somebody named, with an optional note. Without that statement an edition cannot be published. It can be given in the
-   same call. Readers see it.
+   same call. Readers see it. Every later step that offers such a file asks again: reinstating, replacing it with a correction, rolling that back, and linking it to another item, which has to
+   state its own rights.
 5. **A person's agent may do what the person may.** Handing in, publishing and discarding ask for the same rights by every way in. The record says when an agent acted. No step is reserved for a screen.
 6. **Readers are told, next to the file,** that a machine made it and from what. The note comes from the record, so an editor cannot lose it by changing a label.
 7. **Discarding is the trash (ADR-0070).** The edition can be brought back for as long as any file, and then waits again.
@@ -30,7 +31,7 @@ decision before it is published existed only on paper.
 
 ## Consequences
 
-- A record lives as long as its version and is swept with the daily housekeeping afterwards.
+- A record lives as long as its version and is swept with the daily housekeeping afterwards. When the file is deleted but a link on another item keeps it, the record goes to that link.
 - A person may delete the original. The edition stays, and its record keeps the original's format and hash.
 - When the original is replaced by a better scan, the edition stays and still says what it was made from.
 - Where the hash of the original as it came is unknown and the file is encrypted, the Library has to read the file to compare it. A file above that limit is refused with its reason.

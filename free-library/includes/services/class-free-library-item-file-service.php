@@ -1468,6 +1468,9 @@ class Free_Library_Item_File_Service {
 			return $stage_check;
 		}
 		$old_check = $this->validate_replaceable_old_row( $old, $format );
+		if ( ! is_wp_error( $old_check ) ) {
+			$old_check = $this->assert_rights_stated( $item, $old );
+		}
 		if ( is_wp_error( $old_check ) ) {
 			return $old_check;
 		}
@@ -1604,6 +1607,10 @@ class Free_Library_Item_File_Service {
 			return self::invalid( 'library_version_not_ready', 409 );
 		} elseif ( array_key_exists( 'file_trash_v1', self::decode_version_meta( $predecessor->source_metadata ?? null ) ) ) {
 			return self::invalid( 'item_file_trash_marker_invalid', 409 );
+		}
+		$rights_check = $this->assert_rights_stated( $item, $predecessor );
+		if ( is_wp_error( $rights_check ) ) {
+			return $rights_check;
 		}
 		$prior_cover = 'pdf' === $format ? self::replacement_prior_cover( $predecessor ) : null;
 		return array(
@@ -2618,6 +2625,9 @@ class Free_Library_Item_File_Service {
 			return self::invalid( 'library_version_item_mismatch', 409 );
 		}
 		$old_check = $this->validate_replaceable_old_row( $old, $format );
+		if ( ! is_wp_error( $old_check ) ) {
+			$old_check = $this->assert_rights_stated( $auth['item'], $old );
+		}
 		if ( is_wp_error( $old_check ) ) {
 			return $old_check;
 		}
@@ -2732,6 +2742,9 @@ class Free_Library_Item_File_Service {
 				return Free_Library_Item_File_Transaction_Guard::abort( $in_transaction, $item_id, self::invalid( 'library_version_item_mismatch', 409 ) );
 			}
 			$locked_old_check = $this->validate_replaceable_old_row( $locked_old, $format );
+			if ( ! is_wp_error( $locked_old_check ) ) {
+				$locked_old_check = $this->assert_rights_stated( $locked_item, $locked_old );
+			}
 			if ( is_wp_error( $locked_old_check ) ) {
 				$this->cleanup_temp( $materialized );
 				return Free_Library_Item_File_Transaction_Guard::abort( $in_transaction, $item_id, $locked_old_check );
@@ -3148,6 +3161,10 @@ class Free_Library_Item_File_Service {
 				return Free_Library_Item_File_Transaction_Guard::abort( $in_transaction, $item_id, self::invalid( 'library_version_not_ready', 409 ) );
 			} elseif ( array_key_exists( 'file_trash_v1', self::decode_version_meta( $locked_old->source_metadata ?? null ) ) ) {
 				return Free_Library_Item_File_Transaction_Guard::abort( $in_transaction, $item_id, self::invalid( 'item_file_trash_marker_invalid', 409 ) );
+			}
+			$rights_check = $this->assert_rights_stated( $locked_item, $locked_old );
+			if ( is_wp_error( $rights_check ) ) {
+				return Free_Library_Item_File_Transaction_Guard::abort( $in_transaction, $item_id, $rights_check );
 			}
 
 			$capacity = Free_Library_Item_File_Receipt_Journal::assert_receipt_capacity( $locked_extra, $normalized['idempotency_key'] );
@@ -4196,14 +4213,22 @@ class Free_Library_Item_File_Service {
 			return self::invalid( 'item_file_not_withdrawn', 409 );
 		}
 		// The statement of rights may have been taken back while the file was withdrawn.
-		$records = Free_Library_Derived_Editions::of_files( array( $version ) );
-		if ( null === $records ) {
+		return $this->assert_rights_stated( $item, $version );
+	}
+
+	/**
+	 * Refuse to offer readers a file that a program made while the item does not say by what right (ADR-0209).
+	 *
+	 * @param object $item Raw SELECT * item row with dynamic properties.
+	 * @param object $version Version to be offered, or the one whose correction takes its place.
+	 * @return true|WP_Error
+	 */
+	private function assert_rights_stated( $item, $version ) {
+		$covered = Free_Library_Bibliography_Service::rights_cover( $version, $item->extra_data ?? null );
+		if ( null === $covered ) {
 			return self::invalid( 'item_file_database_unavailable', 500 );
 		}
-		if ( $records && null === Free_Library_Bibliography_Service::rights_from_extra( $item->extra_data ?? null ) ) {
-			return self::invalid( 'item_file_rights_missing', 409 );
-		}
-		return true;
+		return $covered ? true : self::invalid( 'item_file_rights_missing', 409 );
 	}
 
 	/**

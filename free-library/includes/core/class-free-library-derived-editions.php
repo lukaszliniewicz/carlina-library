@@ -180,6 +180,36 @@ final class Free_Library_Derived_Editions {
 	}
 
 	/**
+	 * A file that is deleted leaves its record to the link that lives on, so
+	 * readers there are still told how it was made. Joins the caller's transaction.
+	 *
+	 * @param int $from_id Version that is deleted.
+	 * @param int $to_id   Version that keeps the file.
+	 * @param int $item_id Its item.
+	 * @return bool False when it could not be written. True also when there was no record.
+	 */
+	public static function pass_on( int $from_id, int $to_id, int $item_id ): bool {
+		global $wpdb;
+		$rows = self::of_versions( array( $from_id, $to_id ) );
+		if ( null === $rows ) {
+			return false;
+		}
+		if ( ! isset( $rows[ $from_id ] ) || isset( $rows[ $to_id ] ) ) {
+			return true;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The plugin's own table.
+		return 1 === $wpdb->update(
+			self::table(),
+			array(
+				'version_id'   => $to_id,
+				'item_id'      => $item_id,
+				'request_hash' => hash( 'sha256', 'passed|' . $from_id . '|' . $to_id ),
+			),
+			array( 'version_id' => $from_id )
+		);
+	}
+
+	/**
 	 * What readers are told next to the file.
 	 *
 	 * @param EditionRow $row Record.
