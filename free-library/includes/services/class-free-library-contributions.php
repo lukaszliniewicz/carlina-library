@@ -65,23 +65,22 @@ final class Free_Library_Contributions {
 	}
 
 	/**
-	 * What is known about the entries of a version. The caller has checked that
-	 * the user may edit this version.
+	 * What is known about the entries of a version that the user may edit.
 	 *
 	 * @param int $version_id Version.
 	 * @return array{version_id:int,entries:list<array<string,mixed>>}|WP_Error
 	 */
 	public function of_version( int $version_id ): array|WP_Error {
 		try {
-			return $this->answer( $version_id, array() );
+			$allowed = $this->admit( $version_id );
+			return is_wp_error( $allowed ) ? $allowed : $this->answer( $version_id, array() );
 		} catch ( Throwable $error ) {
 			return $this->unavailable();
 		}
 	}
 
 	/**
-	 * Say what entries are and which are printings of one work. The caller has
-	 * checked that the user may edit this version.
+	 * Say what entries are and which are printings of one work.
 	 *
 	 * @param int                    $version_id Version.
 	 * @param array<array-key,mixed> $entries    As the route receives them.
@@ -97,7 +96,8 @@ final class Free_Library_Contributions {
 			if ( ! self::exists() ) {
 				return $this->unavailable();
 			}
-			$allowed = $this->check_targets( $changes );
+			$allowed = $this->admit( $version_id );
+			$allowed = is_wp_error( $allowed ) ? $allowed : $this->check_targets( $changes );
 			if ( is_wp_error( $allowed ) ) {
 				return $allowed;
 			}
@@ -312,6 +312,38 @@ final class Free_Library_Contributions {
 	}
 
 	/**
+	 * Whether the user may change the list of a version, in a library that takes
+	 * changes at the moment.
+	 *
+	 * @param int $version_id Version.
+	 * @return bool|WP_Error
+	 */
+	private function may_change( int $version_id ): bool|WP_Error {
+		$tocs    = new Free_Library_Version_TOC_Service();
+		$version = $tocs->get_version_record( $version_id );
+		if ( is_wp_error( $version ) ) {
+			return 'toc_version_not_found' === $version->get_error_code() ? false : $version;
+		}
+		$allowed = self::may_edit_version( $tocs, $version );
+		if ( true === $allowed && (int) ( $version->item_id ?? 0 ) > 0 && function_exists( 'free_library_assert_item_library_writable' ) ) {
+			$writable = free_library_assert_item_library_writable( (int) $version->item_id );
+			return is_wp_error( $writable ) ? $writable : true;
+		}
+		return $allowed;
+	}
+
+	/**
+	 * The version itself, whoever calls. The routes have asked before.
+	 *
+	 * @param int $version_id Version.
+	 * @return true|WP_Error
+	 */
+	private function admit( int $version_id ): bool|WP_Error {
+		$allowed = $this->may_change( $version_id );
+		return false === $allowed ? new WP_Error( 'toc_contributions_forbidden', __( 'You may not edit this table of contents.', 'free-library' ), array( 'status' => 403 ) ) : $allowed;
+	}
+
+	/**
 	 * A link changes the other version too, so the user has to be able to edit
 	 * it. One they may not edit answers like one that is not there.
 	 *
@@ -319,29 +351,15 @@ final class Free_Library_Contributions {
 	 * @return true|WP_Error
 	 */
 	private function check_targets( array $changes ): bool|WP_Error {
-		$tocs    = new Free_Library_Version_TOC_Service();
 		$checked = array();
 		foreach ( $changes as $change ) {
 			$target = $change['same_as']['version_id'] ?? 0;
 			if ( $target < 1 || isset( $checked[ $target ] ) ) {
 				continue;
 			}
-			$version = $tocs->get_version_record( $target );
-			if ( is_wp_error( $version ) ) {
-				return 'toc_version_not_found' === $version->get_error_code() ? $this->not_found( $change['id'] ) : $version;
-			}
-			$allowed = self::may_edit_version( $tocs, $version );
-			if ( is_wp_error( $allowed ) ) {
-				return $allowed;
-			}
-			if ( ! $allowed ) {
-				return $this->not_found( $change['id'] );
-			}
-			if ( (int) ( $version->item_id ?? 0 ) > 0 && function_exists( 'free_library_assert_item_library_writable' ) ) {
-				$writable = free_library_assert_item_library_writable( (int) $version->item_id );
-				if ( is_wp_error( $writable ) ) {
-					return $writable;
-				}
+			$allowed = $this->may_change( $target );
+			if ( true !== $allowed ) {
+				return false === $allowed ? $this->not_found( $change['id'] ) : $allowed;
 			}
 			$checked[ $target ] = true;
 		}
@@ -540,15 +558,17 @@ final class Free_Library_Contributions {
 	 * @return true|WP_Error
 	 */
 	private function write( array $before, array $after, array $fresh ): bool|WP_Error {
-		$stored = $before;
+		$stored  = $before;
+		$numbers = array();
 		foreach ( $fresh as $placeholder => $key ) {
 			if ( ! in_array( $placeholder, array_column( $after, 'work' ), true ) ) {
 				continue;
 			}
-			$number = $this->new_work( $after[ $key ], $stored[ $key ] ?? null );
+			$number = $this->new_work( $after[ $key ], $stored[ $key ] ?? null, $numbers );
 			if ( is_wp_error( $number ) ) {
 				return $number;
 			}
+			$numbers[]      = $number;
 			$stored[ $key ] = array_merge( $after[ $key ], array( 'work' => null ) );
 			foreach ( $after as &$fact ) {
 				if ( $fact['work'] === $placeholder ) {
@@ -572,11 +592,12 @@ final class Free_Library_Contributions {
 	 * started a work and left it has a row ID that the others still carry; its
 	 * row is then written afresh, for a number nobody has had.
 	 *
-	 * @param Fact      $target Target as wanted.
-	 * @param Fact|null $stored Its row as it stands.
+	 * @param Fact      $target  Target as wanted.
+	 * @param Fact|null $stored  Its row as it stands.
+	 * @param list<int> $numbers Numbers given in this change, which no row carries yet.
 	 * @return int|WP_Error
 	 */
-	private function new_work( array $target, ?array $stored ): int|WP_Error {
+	private function new_work( array $target, ?array $stored, array $numbers ): int|WP_Error {
 		global $wpdb;
 		$row  = array_merge( $target, array( 'work' => null ) );
 		$done = null === $stored ? $this->insert( $row ) : true;
@@ -593,7 +614,7 @@ final class Free_Library_Contributions {
 		if ( ! is_array( $taken ) || $this->errored() ) {
 			return $this->failure();
 		}
-		if ( array() === $taken ) {
+		if ( array() === $taken && ! in_array( $id, $numbers, true ) ) {
 			return $id;
 		}
 		$done = $this->remove( $row );

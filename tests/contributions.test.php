@@ -117,7 +117,12 @@ same( 'toc_contribution_target_not_found 404', $target( 999, $a ), 'no such vers
 same( 'toc_contribution_target_not_found 404', $target( 302, 'toc_' . str_repeat( '0', 24 ) ), 'no such entry' );
 $GLOBALS['principal'] = array( 'id' => 3, 'member' => true, 'editor' => false, 'groups' => array(), 'edits' => array( 201 ) );
 same( 'toc_contribution_target_not_found 404', $target( 302, id_of( 302, 'Concord 202' ) ), 'a version that may not be edited answers the same' );
+// The service asks for itself, whoever calls it.
+$elsewhere = array( array( 'id' => id_of( 302, 'Concord 202' ), 'genre' => 'paper' ) );
+same( 'toc_contributions_forbidden 403', refused( describe( 302, $elsewhere ) ), 'a list that the user may not edit' );
+same( 'toc_contributions_forbidden 403', refused( facts()->of_version( 302 ) ), 'nor read what editors say' );
 as_editor();
+same( 'toc_contributions_forbidden 403', refused( describe( 999, $elsewhere ) ), 'no such version' );
 same( array(), stored_facts(), 'refusals write nothing' );
 
 // A trial answers as the change would and writes nothing.
@@ -294,6 +299,22 @@ link_to( 306, 'Appendix 206', 303, 'Appendix 203' );
 $alone = id_of( 303, 'Appendix 203' );
 same( true, $tocs->delete( 306 ), 'a version is deleted' );
 same( array( '0', null ), array( (string) value( 'SELECT COUNT(*) FROM wp_free_library_version_toc_contributions WHERE version_id = 306' ), value( "SELECT work_id FROM wp_free_library_version_toc_contributions WHERE version_id = 303 AND toc_entry_id = '{$alone}'" ) ), 'with its facts and its pairs' );
+
+// Two new works that start from one entry in one change stay two.
+item( 213, array() );
+volume( 313, 213, array( entry( 'First' ), entry( 'Second' ), entry( 'Third' ), entry( 'Fourth' ) ) );
+$to_second = array( 'version_id' => 313, 'entry_id' => id_of( 313, 'Second' ) );
+described(
+	313,
+	array(
+		array( 'id' => id_of( 313, 'First' ), 'same_as' => $to_second ),
+		array( 'id' => id_of( 313, 'Third' ), 'same_as' => $to_second ),
+		array( 'id' => $to_second['entry_id'], 'same_as' => null ),
+		array( 'id' => id_of( 313, 'Fourth' ), 'same_as' => $to_second ),
+	)
+);
+$pairs = array_map( static fn( string $label ) => work( 313, $label ), array( 'First', 'Third', 'Second', 'Fourth' ) );
+check( null !== $pairs[0] && $pairs[0] === $pairs[1] && null !== $pairs[2] && $pairs[2] === $pairs[3] && $pairs[0] !== $pairs[2], 'two pairs, two works' );
 
 // The routes.
 $controller = new Free_Library_REST_TOCs_Controller();

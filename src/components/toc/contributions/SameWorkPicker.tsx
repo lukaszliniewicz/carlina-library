@@ -76,7 +76,8 @@ export default function SameWorkPicker({
                     ) : (
                         enough &&
                         read.status === 'ready' &&
-                        others.length === 0 && (
+                        others.length === 0 &&
+                        !read.hasMore && (
                             <p className="m-0 text-sm fl-text-muted">
                                 {__(
                                     'No other published table of contents has anything like this.',

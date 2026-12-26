@@ -219,3 +219,45 @@ test('links the same work in another volume and takes the link away again', asyn
     expect(sent.at(-1)).toEqual([{ id: paper.id, same_as: null }]);
     expect(host.textContent).not.toContain('Verhandlungen');
 });
+
+test('shows what is stored when a later slice of many changes is refused', async () => {
+    await open();
+    const usual = transport.getMockImplementation()!;
+    // The change is stored, but its answer is lost.
+    transport.mockImplementationOnce(async (options) => {
+        await usual(options);
+        throw new Error('offline');
+    });
+    await choose('What “A reply” is', 'poem');
+    await settle();
+    expect(host.querySelector('[role=alert]')?.textContent).toBe(
+        'The connection failed. Below is what is stored now.',
+    );
+    expect(control<HTMLSelectElement>('What “A reply” is').value).toBe('poem');
+});
+
+test('reads once, so that a late answer cannot bring back what was changed since', async () => {
+    await open();
+    await act(async () => {
+        const details = host.querySelector('details')!;
+        details.open = false;
+        details.dispatchEvent(new Event('toggle'));
+    });
+    await open();
+    expect(transport).toHaveBeenCalledTimes(1);
+});
+
+test('does not say that there is nothing while more could be read', async () => {
+    const own = Array.from({ length: 20 }, (_, index) =>
+        entryFixture(index + 1, { version_id: 11 }),
+    );
+    search.mockResolvedValue({
+        data: pageFixture(own, { total: 25, pages: 2 }),
+        headers: { get: () => null },
+    });
+    await open();
+    await act(async () => control('Say where else “On liberty” is printed').click());
+    await settle();
+    expect(host.textContent).not.toContain('No other published table of contents');
+    control('Show more papers and chapters');
+});

@@ -650,12 +650,6 @@ final class Free_Library_Version_TOC_Service {
 			return $this->error( 'toc_schema_unavailable', 'The TOC storage is unavailable.', 503 );
 		}
 		global $wpdb;
-		if ( class_exists( 'Free_Library_Contributions' ) ) {
-			$forgotten = ( new Free_Library_Contributions() )->forget_version( (int) $version_id );
-			if ( is_wp_error( $forgotten ) ) {
-				return $forgotten;
-			}
-		}
 		$author_status = $this->toc_authors_schema_status();
 		if ( ! empty( $author_status['probe_failed'] ) ) {
 			return $this->error( 'toc_schema_unavailable', 'The TOC storage could not be checked.', 503 );
@@ -669,6 +663,14 @@ final class Free_Library_Version_TOC_Service {
 		$deleted = $wpdb->delete( $this->table_name(), array( 'version_id' => (int) $version_id ), array( '%d' ) );
 		if ( false === $deleted ) {
 			return $this->error( 'toc_delete_failed', 'The version TOC could not be deleted.', 503 );
+		}
+		// Last, because nobody can say anything about the entries of a list that is
+		// gone. A deletion that stopped here is finished when it is repeated.
+		if ( class_exists( 'Free_Library_Contributions' ) ) {
+			$forgotten = ( new Free_Library_Contributions() )->forget_version( (int) $version_id );
+			if ( is_wp_error( $forgotten ) ) {
+				return $forgotten;
+			}
 		}
 		// The derived navigation cache is keyed by this version's fingerprint.
 		// Remove it with the version-owned state so a deletion leaves no option.

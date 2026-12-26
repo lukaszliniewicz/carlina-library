@@ -13,6 +13,10 @@ interface Read {
     facts: Contributions | null;
 }
 
+/** What is stored now, or null when it cannot be read. */
+const latest = (session: SessionSettings, versionId: number): Promise<Contributions | null> =>
+    readContributions(session, versionId).catch(() => null);
+
 /**
  * The facts about one list. Every change is saved by itself, one after the other, so that
  * the last answer is always the newest. Until it comes, the screen shows what was chosen.
@@ -40,13 +44,12 @@ export function useContributions(
         let wanted = true;
         setRefusal(null);
         setSaved(false);
-        readContributions({ rest_url: restUrl, rest_nonce: nonce }, versionId)
-            .then((facts) => {
-                if (wanted) setRead({ of: scope, facts });
-            })
-            .catch(() => {
-                if (wanted) setRead({ of: scope, facts: null });
-            });
+        // After the changes that are on their way, so that it cannot bring back what they replaced.
+        queue.current = queue.current.then(async () => {
+            if (!wanted) return;
+            const facts = await latest({ rest_url: restUrl, rest_nonce: nonce }, versionId);
+            if (wanted) setRead({ of: scope, facts });
+        });
         return () => {
             wanted = false;
         };
@@ -76,8 +79,11 @@ export function useContributions(
                 setRead({ of: scope, facts });
                 setSaved(true);
             } catch (error: unknown) {
-                if (shown.current === scope)
-                    setRefusal(error instanceof SourcesError ? error.message : '');
+                if (shown.current !== scope) return;
+                setRefusal(error instanceof SourcesError ? error.message : '');
+                // Part of it may be stored: an answer got lost, or a later slice was refused.
+                const facts = await latest({ rest_url: restUrl, rest_nonce: nonce }, versionId);
+                if (shown.current === scope) setRead({ of: scope, facts });
             } finally {
                 setWaiting((previous) => previous - 1);
                 setChosen(

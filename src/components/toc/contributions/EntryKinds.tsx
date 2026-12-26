@@ -71,7 +71,9 @@ export default function EntryKinds({
         <details
             className="mt-4 rounded-lg border p-3 fl-border-border fl-bg-surface"
             onToggle={(event) => {
-                if (event.target === event.currentTarget) setOpened(event.currentTarget.open);
+                // Read once: closing and opening again shows the same.
+                if (event.target === event.currentTarget && event.currentTarget.open)
+                    setOpened(true);
             }}
         >
             <summary className="cursor-pointer font-semibold fl-text-text">
@@ -94,6 +96,12 @@ export default function EntryKinds({
                     <button type="button" className="underline" onClick={known.again}>
                         {__('Retry', 'free-library')}
                     </button>
+                </p>
+            )}
+            {known.refusal !== null && (known.refusal || known.status === 'ready') && (
+                <p role="alert" className="m-0 text-sm fl-text-danger">
+                    {known.refusal ||
+                        __('The connection failed. Below is what is stored now.', 'free-library')}
                 </p>
             )}
             {known.status === 'ready' && (
@@ -144,12 +152,6 @@ export default function EntryKinds({
                             ? __('Saving…', 'free-library')
                             : known.saved && __('Saved.', 'free-library')}
                     </div>
-                    {known.refusal !== null && (
-                        <p role="alert" className="m-0 text-sm fl-text-danger">
-                            {known.refusal ||
-                                __('The change was not saved. Please try again.', 'free-library')}
-                        </p>
-                    )}
                     {/* eslint-disable-next-line jsx-a11y/no-redundant-roles -- Preserve list semantics in Safari when CSS hides markers. */}
                     <ol
                         role="list"
