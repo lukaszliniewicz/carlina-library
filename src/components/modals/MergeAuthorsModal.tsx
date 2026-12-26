@@ -38,6 +38,9 @@ interface Props {
 type Phase = 'idle' | 'confirming' | 'merging' | 'unconfirmed' | 'done';
 type Failure = 'session' | 'unconfirmed' | 'completion' | 'changed' | 'refused';
 
+/** One who remains and a hundred who are merged, as the server allows. */
+const MOST = 101;
+
 const hasCode = (value: unknown, code: string) =>
     value !== null && typeof value === 'object' && 'code' in value && value.code === code;
 const isChanged = (value: unknown) =>
@@ -102,7 +105,7 @@ const MergeAuthorsDialog = ({
     const choiceIds = choices.map(({ id }) => id);
     const selectionValid =
         choiceIds.length > 1 &&
-        choiceIds.length <= 101 &&
+        choiceIds.length <= MOST &&
         choiceIds.every((id) => id !== null) &&
         new Set(choiceIds).size === choiceIds.length;
     // Until somebody chooses, or the look says which one speaks for staying, it is the first.
@@ -290,7 +293,7 @@ const MergeAuthorsDialog = ({
                                             className="h-4 w-4"
                                         />
                                         <strong>
-                                            {person?.name || author.name || `ID ${author.id}`}
+                                            {person?.name || author.name || `#${author.id}`}
                                         </strong>
                                         {[
                                             person && aboutPerson(person),
@@ -317,7 +320,7 @@ const MergeAuthorsDialog = ({
                         })}
                     </ul>
                 </fieldset>
-                {!blocked && (
+                {!blocked && choiceIds.length < MOST && (
                     <AddPerson
                         restUrl={expected.restUrl ?? ''}
                         nonce={expected.nonce}

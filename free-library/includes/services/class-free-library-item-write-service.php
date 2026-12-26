@@ -284,8 +284,9 @@ class Free_Library_Item_Write_Service {
 	 * @return true|WP_Error
 	 */
 	private function preflight_author_names( $data, int $depth = 0 ): true|WP_Error {
-		// Too deep or circular input is refused by the hierarchy's own checks.
-		if ( ! is_array( $data ) || $depth > 8 ) {
+		// Too deep or circular input is refused by the hierarchy's own checks,
+		// and of an item that is only taken away nothing is saved.
+		if ( ! is_array( $data ) || $depth >= 256 || ( $depth > 0 && $this->is_terminal_structure_child( $data ) ) ) {
 			return true;
 		}
 		foreach ( is_array( $data['authors'] ?? null ) ? $data['authors'] : array() as $author ) {
@@ -297,7 +298,7 @@ class Free_Library_Item_Write_Service {
 				return $named;
 			}
 		}
-		foreach ( array( 'structure', 'auxiliary' ) as $family ) {
+		foreach ( array( 'structure', 'auxiliary', 'related_materials', 'children' ) as $family ) {
 			foreach ( is_array( $data[ $family ] ?? null ) ? $data[ $family ] : array() as $child ) {
 				$found = $this->preflight_author_names( $child, $depth + 1 );
 				if ( is_wp_error( $found ) ) {

@@ -2505,7 +2505,15 @@ final class Free_Library_Catalogue_Export_Service {
 	 * @return array<int,array<string,string>>|WP_Error
 	 */
 	private function author_identifiers( array $author_ids ) {
-		$rows = $this->author_rows( 'author_identifiers', 'SELECT author_id, scheme, value FROM %i WHERE author_id IN (', ') ORDER BY author_id ASC, scheme ASC', $author_ids );
+		$authors = $this->table( 'authors' );
+		if ( null === $authors ) {
+			return $this->error( 'catalogue_export_unavailable' );
+		}
+		// The person's row was read a moment earlier, so a public export asks again
+		// here: only what stands beside a confirmed person may leave.
+		$rows = 'public' === $this->scope
+			? $this->author_rows( 'author_identifiers', 'SELECT author_id, scheme, value FROM %i WHERE author_id IN (', ") AND author_id IN (SELECT id FROM %i WHERE certainty = 'confirmed') ORDER BY author_id ASC, scheme ASC", $author_ids, array( $authors ) )
+			: $this->author_rows( 'author_identifiers', 'SELECT author_id, scheme, value FROM %i WHERE author_id IN (', ') ORDER BY author_id ASC, scheme ASC', $author_ids );
 		if ( is_wp_error( $rows ) ) {
 			return $rows;
 		}
@@ -2541,17 +2549,18 @@ final class Free_Library_Catalogue_Export_Service {
 	 * @param literal-string $before Fixed SQL before the ID placeholders.
 	 * @param literal-string $after Fixed SQL after them.
 	 * @param array<int,int> $author_ids Author IDs.
+	 * @param list<string>   $more Values for the placeholders in what comes after.
 	 * @return array<int,array<string,mixed>>|WP_Error
 	 */
-	private function author_rows( string $name, string $before, string $after, array $author_ids ) {
+	private function author_rows( string $name, string $before, string $after, array $author_ids, array $more = array() ) {
 		$table = $this->table( $name );
 		if ( null === $table ) {
 			return $this->error( 'catalogue_export_unavailable' );
 		}
 		return $this->chunked_rows(
 			$author_ids,
-			function ( array $chunk ) use ( $table, $before, $after ) {
-				$sql = $this->prepare( $before . $this->placeholders( $chunk ) . $after, array_merge( array( $table ), $chunk ) );
+			function ( array $chunk ) use ( $table, $before, $after, $more ) {
+				$sql = $this->prepare( $before . $this->placeholders( $chunk ) . $after, array_merge( array( $table ), $chunk, $more ) );
 				return null === $sql ? $this->error( 'catalogue_export_query_failed' ) : $this->rows( $sql );
 			}
 		);

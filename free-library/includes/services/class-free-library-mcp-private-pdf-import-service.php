@@ -2377,7 +2377,8 @@ class Free_Library_MCP_Private_PDF_Import_Service {
 			if ( ! class_exists( 'Free_Library_Item_Write_Service' ) ) {
 				require_once __DIR__ . '/class-free-library-item-write-service.php';
 			}
-			// An import is a draft: somebody reads it before it is published.
+			// The file is stored by now and only its owner sees the item, so the
+			// oldest of several namesakes will do; the owner can choose another.
 			$this->item_write_service = new Free_Library_Item_Write_Service( true );
 		}
 		return $this->item_write_service;

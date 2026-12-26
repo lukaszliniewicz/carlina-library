@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from '@wordpress/element';
 import { SourcesError } from '../../manage/sources/sourcesTransport';
 import { lookAtMerge, type MergeLook, type MergeQuestion } from './mergeLook';
 

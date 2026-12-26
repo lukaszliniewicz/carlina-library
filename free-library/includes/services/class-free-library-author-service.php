@@ -59,7 +59,7 @@ class Free_Library_Author_Service {
 		$db               = Free_Library_Database::instance();
 		$authors          = $db->get_table_name( 'authors' );
 		$wpdb->last_error = '';
-		$people           = $wpdb->get_results( $wpdb->prepare( 'SELECT id, name, slug, network_user_id FROM %i WHERE name = %s ORDER BY id ASC LIMIT 20', $authors, $name ) );
+		$people           = $wpdb->get_results( $wpdb->prepare( 'SELECT id, name, slug, network_user_id FROM %i WHERE name = %s ORDER BY CASE WHEN network_user_id = %d THEN 0 ELSE 1 END, id ASC LIMIT 20', $authors, $name, $network_user_id > 0 ? $network_user_id : -1 ) );
 		if ( ! is_array( $people ) || ! $this->alias_diagnostic( $wpdb ) ) {
 			return new WP_Error( 'rest_network_author_lookup_failed', __( 'The author identity could not be checked.', 'free-library' ), array( 'status' => 503 ) );
 		}

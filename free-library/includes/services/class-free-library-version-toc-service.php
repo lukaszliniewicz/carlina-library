@@ -839,6 +839,7 @@ final class Free_Library_Version_TOC_Service {
 				}
 				$contributor['author_id'] = $replacements[ $author_id ];
 				$changed                  = true;
+				// As readers see it in the list; the index keeps the display name.
 				$printed                  = (string) $contributor['name'];
 				$key                      = $entry['id'] . "\n" . $position . "\n" . $printed;
 				if ( ! isset( $seen[ $key ] ) ) {
@@ -873,7 +874,7 @@ final class Free_Library_Version_TOC_Service {
 		$deleted          = $wpdb->delete( $table, array( 'version_id' => $version_id ), array( '%d' ) );
 		$failed           = $this->replacement_database_error();
 		if ( null !== $failed || false === $deleted ) {
-			return $failed ?? $this->error( 'toc_author_sync_failed', 'The TOC author relations could not be synchronized.', 503 );
+			return $failed ?? $this->error( 'toc_author_sync_failed', 'The TOC author relations could not be synchronised.', 503 );
 		}
 		$now    = $this->now();
 		$values = array();
@@ -896,7 +897,7 @@ final class Free_Library_Version_TOC_Service {
 			$inserted = $wpdb->query( $wpdb->prepare( "INSERT INTO %i (version_id, toc_entry_id, author_id, author_role, entry_state, display_name, date_created, date_modified) VALUES {$rows}", $table, ...array_merge( ...$chunk ) ) );
 			$failed   = $this->replacement_database_error();
 			if ( null !== $failed || count( $chunk ) !== $inserted ) {
-				return $failed ?? $this->error( 'toc_author_sync_failed', 'The TOC author relations could not be synchronized.', 503 );
+				return $failed ?? $this->error( 'toc_author_sync_failed', 'The TOC author relations could not be synchronised.', 503 );
 			}
 		}
 		return true;

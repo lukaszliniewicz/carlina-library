@@ -47,8 +47,7 @@ final class Free_Library_Author_Merge {
 	private $refusal = null;
 
 	/**
-	 * Run the merge or its trial. The caller has checked the permission and the
-	 * form of the arguments.
+	 * Run the merge or its trial. The caller has checked the form of the arguments.
 	 *
 	 * @param int         $primary_id      Person who remains.
 	 * @param list<int>   $merge_ids       People merged into them, in this order.
@@ -59,6 +58,9 @@ final class Free_Library_Author_Merge {
 	 * @throws RuntimeException When a pre-transaction dependency or failure reporter raises a runtime failure.
 	 */
 	public function run( int $primary_id, array $merge_ids, bool $make_pseudonyms, bool $dry_run = false, ?string $expected_state = null ) {
+		if ( ! free_library_is_editor_or_admin() ) {
+			return new WP_Error( 'rest_forbidden', __( 'You do not have permission to merge authors.', 'free-library' ), array( 'status' => 403 ) );
+		}
 		$this->author_contention = false;
 		$this->refusal           = null;
 
@@ -78,12 +80,18 @@ final class Free_Library_Author_Merge {
 			$primary_author = $authors_by_id[ $primary_id ];
 			$account        = $this->account_to_adopt( $authors_by_id, $primary_id, $merge_ids );
 
-			$state = $dry_run || null !== $expected_state
-				? $this->state( $wpdb, $authors_by_id, $primary_id, $merge_ids, $make_pseudonyms )
-				: '';
+			$elsewhere = array();
+			$state     = '';
+			if ( $dry_run || null !== $expected_state ) {
+				$elsewhere = apply_filters( 'free_library_author_merge_preview', array(), $primary_id, $merge_ids );
+				if ( ! $this->author_transaction_is_current( $wpdb ) ) {
+					throw new RuntimeException( 'external_reference_failed' );
+				}
+				$state = $this->state( $wpdb, $authors_by_id, $primary_id, $merge_ids, $make_pseudonyms, $elsewhere );
+			}
 
 			if ( $dry_run ) {
-				$preview = $this->preview( $wpdb, $authors_by_id, $primary_id, $merge_ids, $make_pseudonyms, $account, $state );
+				$preview = $this->preview( $wpdb, $authors_by_id, $primary_id, $merge_ids, $make_pseudonyms, $account, $state, $elsewhere );
 				if ( ! $this->rollback_author_transaction( $wpdb ) ) {
 					throw new RuntimeException( 'author_merge_failed' );
 				}
@@ -579,9 +587,10 @@ final class Free_Library_Author_Merge {
 	 * @param int                 $primary_id      Person who remains.
 	 * @param list<int>           $merge_ids       People merged.
 	 * @param bool                $make_pseudonyms Whether names are kept.
+	 * @param mixed               $elsewhere       What other plugins say they hold.
 	 * @throws RuntimeException When something could not be read.
 	 */
-	private function state( $wpdb, array $people, int $primary_id, array $merge_ids, bool $make_pseudonyms ): string {
+	private function state( $wpdb, array $people, int $primary_id, array $merge_ids, bool $make_pseudonyms, $elsewhere ): string {
 		$db  = Free_Library_Database::instance();
 		$ids = array_keys( $people );
 		sort( $ids );
@@ -600,7 +609,7 @@ final class Free_Library_Author_Merge {
 		$lists    = $versions
 			? $this->read( $wpdb, 'SELECT version_id, content_revision, draft_content_hash, published_content_hash FROM %i WHERE version_id IN (' . $this->places( $versions ) . ') ORDER BY version_id ASC', array_merge( array( $db->get_table_name( 'version_tocs' ) ), $versions ) )
 			: array();
-		return hash( 'sha256', (string) wp_json_encode( array( $primary_id, $merge_ids, $make_pseudonyms, $rows, $identifiers, $aliases, $credits, $lists ) ) );
+		return hash( 'sha256', (string) wp_json_encode( array( $primary_id, $merge_ids, $make_pseudonyms, $rows, $identifiers, $aliases, $credits, $lists, $elsewhere ) ) );
 	}
 
 	/**
@@ -613,10 +622,11 @@ final class Free_Library_Author_Merge {
 	 * @param bool                $make_pseudonyms Whether names are kept.
 	 * @param int|null            $account         Account to adopt, or null for a conflict.
 	 * @param string              $state           Fingerprint.
+	 * @param mixed               $elsewhere       What other plugins say they hold.
 	 * @return array<string,mixed>
 	 * @throws RuntimeException When something could not be read.
 	 */
-	private function preview( $wpdb, array $people, int $primary_id, array $merge_ids, bool $make_pseudonyms, ?int $account, string $state ): array {
+	private function preview( $wpdb, array $people, int $primary_id, array $merge_ids, bool $make_pseudonyms, ?int $account, string $state, $elsewhere ): array {
 		$db          = Free_Library_Database::instance();
 		$ids         = array_merge( array( $primary_id ), $merge_ids );
 		$refused     = null === $account ? $this->failure( 'author_merge_network_identity_conflict' ) : null;
@@ -721,11 +731,6 @@ final class Free_Library_Author_Merge {
 		}
 
 		$items = $this->visible_items( $wpdb, array_merge( array_column( $moves, 'item_id' ), array_column( $contents, 'item_id' ) ) );
-
-		$elsewhere = apply_filters( 'free_library_author_merge_preview', array(), $primary_id, $merge_ids );
-		if ( ! $this->author_transaction_is_current( $wpdb ) ) {
-			throw new RuntimeException( 'external_reference_failed' );
-		}
 
 		$inherited = $this->inherited( $people, $primary_id, $merge_ids );
 		$this->inherit_identifiers( $inherited, $identifiers, $primary_id, $merge_ids );

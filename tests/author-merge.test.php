@@ -575,6 +575,17 @@ foreach (
 family();
 $look = trial( array( 2, 3 ) );
 same( 'author_merge_changed 409', code( merge( array( 2, 3 ), true, false, $look['state'] ) ), 'keeping names is another merge' );
+$GLOBALS['filters']['free_library_author_merge_preview'] = static fn( $held ): array => $held + array( 'courses' => 2 );
+same( 'author_merge_changed 409', code( merge( array( 2, 3 ), false, false, $look['state'] ) ), 'and so is one that another plugin knows more of' );
+unset( $GLOBALS['filters']['free_library_author_merge_preview'] );
+
+// Whoever calls, only an editor merges or looks.
+$GLOBALS['editor'] = 0;
+$before            = snapshot();
+same( 'rest_forbidden 403', code( merge( array( 2, 3 ) ) ), 'nobody else merges' );
+same( 'rest_forbidden 403', code( merge( array( 2, 3 ), false, true ) ), 'or sees what a merge would do' );
+same( $before, snapshot(), 'and nothing is written' );
+$GLOBALS['editor'] = 1;
 
 // Refusals: the trial names them and the merge keeps to them.
 $refusals = array(
@@ -696,6 +707,10 @@ $call = static function ( string $method, array $arguments, bool $oldest = false
 $ambiguous = array( 'authors' => array( array( 'name' => 'Anna Smith' ) ) );
 same( 'author_name_ambiguous 409', code( $call( 'preflight_author_names', array( $ambiguous ) ) ), 'found before anything is written' );
 same( 'author_name_ambiguous 409', code( $call( 'preflight_author_names', array( array( 'structure' => array( $ambiguous ) ) ) ) ), 'also for an item saved along with it' );
+foreach ( array( 'auxiliary', 'related_materials', 'children' ) as $group ) {
+	same( 'author_name_ambiguous 409', code( $call( 'preflight_author_names', array( array( 'structure' => array( array( $group => array( $ambiguous ) ) ) ) ) ) ), 'wherever it stands' );
+}
+same( true, $call( 'preflight_author_names', array( array( 'structure' => array( array( 'id' => 9, 'detach' => '1' ) + $ambiguous ) ) ) ), 'an item that is taken away names nobody' );
 same( true, $call( 'preflight_author_names', array( $ambiguous, 0 ), true ), 'a draft goes on' );
 done_writing( $call( 'handle_authors', array( 1, array( 'authors' => array( array( 'name' => 'J. Carter' ), array( 'name' => 'Anna Smith' ) ) ) ), true ) );
 same(

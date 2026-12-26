@@ -117,6 +117,29 @@ same_person_assert(
 	'another name outranks an initial'
 );
 
+// What is known of people brings them together, or keeps them apart.
+$known = static fn( int $id, string $name, array $identifiers, bool $confirmed = false ): array => same_person_record( $id, $name ) + compact( 'identifiers', 'confirmed' );
+same_person_assert(
+	same_person_groups( $known( 1, 'Wren Holloway', array( 'viaf' => '7' ) ), $known( 2, 'Josiah Carter', array( 'viaf' => '7' ) ) ) === array( 'same_identifier:1,2' ),
+	'one identifier, two names'
+);
+same_person_assert(
+	same_person_groups( $known( 1, 'Josiah Carter', array( 'wikidata' => 'Q1' ) ), $known( 2, 'Josiah Carter', array( 'wikidata' => 'Q2' ) ) ) === array(),
+	'two identifiers of one kind are two people'
+);
+same_person_assert(
+	same_person_groups( $known( 1, 'Josiah Carter', array(), true ), $known( 2, 'Josiah Carter', array(), true ), $known( 3, 'Josiah Carter', array() ) ) === array( 'same_name:1,3' ),
+	'two confirmed people stay two'
+);
+same_person_assert(
+	same_person_groups(
+		$known( 1, 'Josiah Carter', array( 'wikidata' => 'Q1', 'isni' => '1' ) ),
+		$known( 2, 'Josiah Carter', array( 'wikidata' => 'Q2' ) ),
+		$known( 3, 'Josiah Carter', array( 'isni' => '2' ) )
+	) === array( 'same_name:2,3' ),
+	'one who fits nobody does not keep the others apart'
+);
+
 // Many people, most in families of their own.
 $many = array();
 for ( $id = 1; $id <= 5000; $id++ ) {

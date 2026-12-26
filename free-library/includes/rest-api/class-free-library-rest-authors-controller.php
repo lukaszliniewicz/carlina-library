@@ -1666,6 +1666,9 @@ class Free_Library_REST_Authors_Controller {
 		if ( is_array( $data ) && $read_context['is_editor'] && 'edit' !== $context && $request->get_param( 'editor_fields' ) ) {
 			// For agents, which read the public projection but may see more.
 			$data = $this->with_editor_certainty( $data, $author );
+			if ( ! $this->author_read_context_is_current( $wpdb, $read_context ) ) {
+				return $this->author_profile_read_error();
+			}
 			if ( is_wp_error( $data ) ) {
 				return $data;
 			}
