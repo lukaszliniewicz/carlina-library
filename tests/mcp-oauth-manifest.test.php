@@ -102,13 +102,13 @@ mcp_oauth_manifest_same(
 
 $expected_selectors = array(
 	'library_get'                => array( 'doctor', 'highlights', 'item', 'item_edit', 'item_by_slug', 'item_sharing', 'item_localizations', 'media_variants', 'bibliography', 'document_resource', 'author', 'collection', 'collection_by_slug', 'collection_sharing', 'reader_version', 'reader_link', 'user_settings', 'quick_filters', 'item_file_trash', 'capabilities' ),
-	'library_list'               => array( 'items', 'shared_items', 'content_languages', 'authors', 'collections', 'shared_collections', 'taxonomies', 'terms', 'comments', 'reading_progress', 'annotations', 'digest', 'user_bookmarks' ),
+	'library_list'               => array( 'items', 'shared_items', 'content_languages', 'authors', 'collections', 'shared_collections', 'taxonomies', 'terms', 'comments', 'reading_progress', 'annotations', 'digest', 'user_bookmarks', 'editions' ),
 	'library_search'             => array( 'items', 'authors', 'users', 'books', 'articles', 'contents_entries' ),
 	'library_create'             => array( 'item', 'localization', 'author', 'collection', 'term', 'comment', 'annotation', 'book_import', 'item_share', 'collection_share', 'periodical_issue' ),
 	'library_update'             => array( 'item_highlight', 'highlight_settings', 'item_patch', 'item_relations', 'item_activity', 'bibliography', 'item', 'localization', 'localization_transition', 'localization_unpublish', 'media_variant', 'item_order', 'quick_filters', 'author', 'author_merge', 'collection', 'collection_membership', 'term', 'terms_bulk', 'comment', 'reading_progress', 'annotation', 'user_settings', 'bookmark', 'moderation_approve', 'moderation_reject', 'items_bulk' ),
 	'library_delete'             => array( 'item', 'author', 'collection', 'term', 'comment', 'annotation', 'item_share', 'collection_share' ),
 	'library_ensure'             => array( 'network_author' ),
-	'library_upload'             => array( 'gdrive_upload_url', 'youtube_upload_url', 'process_gdrive_file', 'generate_previews', 'cleanup_previews', 'generate_item_pdf_cover', 'cancel_staged_file', 'rename_item_file', 'replace_item_pdf', 'rollback_item_pdf', 'attach_staged_epub', 'trash_item_file', 'restore_item_file', 'purge_item_file', 'replace_item_epub', 'rollback_item_epub' ),
+	'library_upload'             => array( 'gdrive_upload_url', 'youtube_upload_url', 'process_gdrive_file', 'generate_previews', 'cleanup_previews', 'generate_item_pdf_cover', 'cancel_staged_file', 'rename_item_file', 'replace_item_pdf', 'rollback_item_pdf', 'attach_staged_epub', 'trash_item_file', 'restore_item_file', 'purge_item_file', 'replace_item_epub', 'rollback_item_epub', 'attach_edition', 'publish_edition' ),
 	'library_toc'                => array( 'read', 'replace_draft', 'publish', 'contributions', 'describe' ),
 	'library_translation_runs'   => array( 'start', 'overview', 'status', 'claim', 'get_batch', 'renew', 'release', 'submit', 'cancel' ),
 	'library_translation_review' => array( 'summary', 'items', 'item', 'save', 'publish', 'check', 'withdraw', 'discard', 'history', 'version', 'confirm', 'accept', 'return', 'restore', 'suggestions', 'decide_suggestion' ),

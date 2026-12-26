@@ -449,6 +449,9 @@ if ( file_exists( FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-librar
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-localization-service.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-translation-review-provider.php';
 require_once __DIR__ . '/fixtures/origins-stand-in.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/core/class-free-library-derived-editions.php';
+require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/services/class-free-library-edition-service.php';
+require_once __DIR__ . '/fixtures/rights-stand-in.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/class-free-library-mcp-server.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-searches-controller.php';
 require_once FREE_LIBRARY_PLUGIN_DIR . 'includes/rest-api/class-free-library-rest-item-files-controller.php';
@@ -699,7 +702,7 @@ mcp_assert( array( 'resource', 'id' ) === $get_trash_schema['required'] && 1 ===
 mcp_assert( false === $get_trash_schema['properties']['params']['additionalProperties'] && array( 'limit', 'offset' ) === array_keys( $get_trash_schema['properties']['params']['properties'] ), 'Trashed-version reads should publish only the closed pagination fields.' );
 mcp_assert( 1 === $get_trash_schema['properties']['params']['properties']['limit']['minimum'] && 100 === $get_trash_schema['properties']['params']['properties']['limit']['maximum'] && 50 === $get_trash_schema['properties']['params']['properties']['limit']['default'] && 0 === $get_trash_schema['properties']['params']['properties']['offset']['minimum'] && 0 === $get_trash_schema['properties']['params']['properties']['offset']['default'], 'Trashed-version read pagination should publish its exact bounds and defaults.' );
 $upload_schema_variants = $tools_by_name['library_upload']['inputSchema']['oneOf'];
-mcp_assert( 16 === count( $upload_schema_variants ), 'Upload input should publish distinct Google Drive stage/process, item PDF-cover, bounded legacy-action, existing file commands, recoverable trash/EPUB replacement and reader-withdrawal contracts.' );
+mcp_assert( 18 === count( $upload_schema_variants ), 'Upload input should publish distinct Google Drive stage/process, item PDF-cover, bounded legacy-action, existing file commands, recoverable trash/EPUB replacement, reader-withdrawal and edition contracts.' );
 mcp_assert( array( 'file_name', 'file_type', 'file_size' ) === $upload_schema_variants[0]['properties']['data']['required'], 'Google Drive staging should publish every required file detail.' );
 mcp_assert( array( 'gdrive_id', 'staged_file_id' ) === $upload_schema_variants[1]['properties']['data']['required'], 'Google Drive processing should publish the exact staged row identifier contract.' );
 $item_pdf_cover_schema = $upload_schema_variants[2];
@@ -746,6 +749,10 @@ mcp_assert( array( 'item_id', 'version_id', 'expected_revision', 'idempotency_ke
 mcp_assert( false === $withdraw_schema['properties']['data']['additionalProperties'] && ! isset( $withdraw_schema['properties']['data']['properties']['retention_days'] ) && false === $reinstate_schema['properties']['data']['additionalProperties'], 'Withdraw and reinstate should reject unknown data and retention fields.' );
 mcp_assert( false !== strpos( $withdraw_schema['properties']['action']['description'], 'course history' ) && false !== strpos( $withdraw_schema['properties']['action']['description'], 'non-primary' ), 'Withdraw documentation should state that course history keeps the version and primaries are excluded.' );
 mcp_assert( 'trash_item_file' === $trash_schema['properties']['action']['const'], 'Attached-file trash should publish its dedicated action.' );
+list( $attach_edition_schema, $publish_edition_schema ) = array( $upload_schema_variants[16], $upload_schema_variants[17] );
+mcp_assert( 'attach_edition' === $attach_edition_schema['properties']['action']['const'] && 'publish_edition' === $publish_edition_schema['properties']['action']['const'], 'Editions should publish dedicated actions.' );
+mcp_assert( array( 'item_id', 'kind', 'source_version_id', 'source_sha256', 'staged_version_id', 'sha256', 'made_with', 'key' ) === $attach_edition_schema['properties']['data']['required'] && array( 'item_id', 'version_id' ) === $publish_edition_schema['properties']['data']['required'], 'Edition commands should require what their routes require.' );
+mcp_assert( false === $attach_edition_schema['properties']['data']['additionalProperties'] && false === $publish_edition_schema['properties']['data']['additionalProperties'], 'Edition commands should reject uncontracted data.' );
 mcp_assert( array( 'item_id', 'version_id', 'expected_revision', 'idempotency_key' ) === $trash_schema['properties']['data']['required'], 'Trash should require the routing ID, version, revision, and idempotency key.' );
 $trash_retention_schema = $trash_schema['properties']['data']['properties']['retention_days'];
 mcp_assert( isset( $trash_retention_schema ) && 'integer' === $trash_retention_schema['type'] && 1 === $trash_retention_schema['minimum'] && 3650 === $trash_retention_schema['maximum'] && 30 === $trash_retention_schema['default'], 'Trash should allow only its bounded integer retention field and default to 30 days.' );
@@ -3327,6 +3334,16 @@ $valid_file_commands = array(
         'route'     => '/free-library/v1/items/42/files/rollback-epub',
         'body'      => array( 'replacement_version_id' => 74, 'expected_revision' => 5, 'idempotency_key' => 'test-key-00000001' ),
     ),
+    array(
+        'arguments' => array( 'action' => 'attach_edition', 'data' => array( 'item_id' => 42, 'iarf_mcp_live_change_authorized' => true ) + array( 'kind' => 'text', 'source_version_id' => 71, 'source_sha256' => str_repeat( 'a', 64 ), 'staged_version_id' => 73, 'sha256' => str_repeat( 'b', 64 ), 'made_with' => array( 'tool' => 'Some Program' ), 'key' => 'test-key-00000001' ) ),
+        'route'     => '/free-library/v1/items/42/editions',
+        'body'      => array( 'kind' => 'text', 'source_version_id' => 71, 'source_sha256' => str_repeat( 'a', 64 ), 'staged_version_id' => 73, 'sha256' => str_repeat( 'b', 64 ), 'made_with' => array( 'tool' => 'Some Program' ), 'key' => 'test-key-00000001' ),
+    ),
+    array(
+        'arguments' => array( 'action' => 'publish_edition', 'data' => array( 'item_id' => 42, 'version_id' => 73, 'rights' => array( 'basis' => 'own' ), 'iarf_mcp_live_change_authorized' => true ) ),
+        'route'     => '/free-library/v1/items/42/editions/73/publish',
+        'body'      => array( 'rights' => array( 'basis' => 'own' ) ),
+    ),
 );
 foreach ( $valid_file_commands as $valid_file_case ) {
     $valid_file_call = $server->handle_post( mcp_request( array(
@@ -3335,7 +3352,7 @@ foreach ( $valid_file_commands as $valid_file_case ) {
     ) ) );
     $valid_file_result = $valid_file_call->get_data()['result'];
     if ( $file_service_available ) {
-        mcp_assert( false === $valid_file_result['isError'], 'A complete file command should dispatch when the core command service is available.' );
+        mcp_assert( false === $valid_file_result['isError'], 'A complete file command should dispatch when the core command service is available: ' . json_encode( $valid_file_case['arguments'] ) . json_encode( $valid_file_result ) );
         $valid_file_data = $valid_file_result['structuredContent']['data'];
         mcp_assert( $valid_file_case['route'] === $valid_file_data['route'], 'File commands should map to their exact item-file REST routes.' );
         mcp_assert( 'POST' === $GLOBALS['mcp_test_last_internal_request']->get_method(), 'File commands should use POST.' );

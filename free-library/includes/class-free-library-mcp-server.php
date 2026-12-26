@@ -629,7 +629,7 @@ class Free_Library_MCP_Server {
 			array(
 				'name'         => 'library_list',
 				'title'        => 'List library records',
-				'description'  => 'List items, authors, collections, taxonomies, terms, comments, reading data, digest entries, bookmarks, or shared records. Use params for filters and pagination.',
+				'description'  => 'List items, authors, collections, taxonomies, terms, comments, reading data, digest entries, bookmarks, or shared records. resource=editions lists editions made by machine that wait to be published, for editors. Use params for filters and pagination.',
 				'inputSchema'  => Free_Library_MCP_Tool_Schemas::get_list_input_schema(),
 				'outputSchema' => $output_schema,
 				'annotations'  => $this->get_annotations( 'List library records', true, false, true, false ),
@@ -677,7 +677,7 @@ class Free_Library_MCP_Server {
 			array(
 				'name'         => 'library_upload',
 				'title'        => 'Prepare and process library media',
-				'description'  => 'Prepare Google Drive or YouTube uploads, process previews/covers, cancel staged files, and run bounded existing-item file commands. Staging requires data.file_name, data.file_type, and positive data.file_size; processing requires data.gdrive_id and the positive data.staged_file_id. File commands put the routing item_id in the path and revision-bound fields in data, with current expected_revision and idempotency_key; replacements trash the predecessor for 30 days or indefinitely with retention_days=null, and expiry only permits explicit purge while current references block it. Replacement does not copy a PDF or EPUB table of contents. Rename, replacement, rollback, trash, restore, purge and EPUB attach require data.live_change_authorized=true (the legacy data.iarf_mcp_live_change_authorized alias is accepted and must agree if both are supplied) as a transport acknowledgment only; both are stripped before dispatch and never grant authorization. Previews need no acknowledgment. Binary multipart upload is excluded. Set dry_run=true or use library_preview to inspect the exact request without dispatching REST.',
+				'description'  => 'Prepare Google Drive or YouTube uploads, process previews/covers, cancel staged files, and run bounded existing-item file commands. Staging requires data.file_name, data.file_type, and positive data.file_size; processing requires data.gdrive_id and the positive data.staged_file_id. File commands put the routing item_id in the path and revision-bound fields in data, with current expected_revision and idempotency_key; replacements trash the predecessor for 30 days or indefinitely with retention_days=null, and expiry only permits explicit purge while current references block it. Replacement does not copy a PDF or EPUB table of contents. Rename, replacement, rollback, trash, restore, purge and EPUB attach require data.live_change_authorized=true (the legacy data.iarf_mcp_live_change_authorized alias is accepted and must agree if both are supplied) as a transport acknowledgment only; both are stripped before dispatch and never grant authorization. Previews need no acknowledgment. Binary multipart upload is excluded. Set dry_run=true or use library_preview to inspect the exact request without dispatching REST. For an edition made by machine (an EPUB made from a PDF of an item): download the original and hash those bytes, make the edition, upload it when it is finished (an upload nobody attaches is kept for a day; where files are stored on the server or in a bucket, send it to POST /uploads/file), attach it with action=attach_edition and tell the person where it waits. Use action=publish_edition only when the person asks for it. Both take data.live_change_authorized=true like the file commands, and their own fields instead of expected_revision and idempotency_key.',
 				'inputSchema'  => Free_Library_MCP_Tool_Schemas::get_upload_input_schema(),
 				'outputSchema' => $output_schema,
 				'annotations'  => $this->get_annotations( 'Prepare and process library media', false, true, false, true ),
@@ -1471,8 +1471,14 @@ class Free_Library_MCP_Server {
 			'withdraw_item_file'  => 'preview_withdraw',
 			'reinstate_item_file' => 'preview_reinstate',
 		);
-		$file_guarded    = isset( $preview_methods[ $upload_action ] );
-		if ( $file_guarded ) {
+		$edition_command = 'attach_edition' === $upload_action || 'publish_edition' === $upload_action;
+		$file_guarded    = isset( $preview_methods[ $upload_action ] ) || $edition_command;
+		if ( $edition_command ) {
+			$command_preview = $this->preview_edition_command( $upload_action, $arguments['data'] ?? array() );
+			if ( is_wp_error( $command_preview ) ) {
+				return $this->tool_error_result( $command_preview );
+			}
+		} elseif ( $file_guarded ) {
 			if ( ! class_exists( 'Free_Library_Item_File_Service' ) ) {
 				return $this->tool_error_result( $this->invalid_arguments( 'The ' . $upload_action . ' command is unavailable.' ) );
 			}
@@ -1896,7 +1902,7 @@ class Free_Library_MCP_Server {
 			if ( 'user_bookmarks' === $resource ) {
 				return array( 'resource', 'id', 'params', 'response' );
 			}
-			if ( in_array( $resource, array( 'shared_items', 'content_languages', 'authors', 'collections', 'shared_collections', 'taxonomies', 'comments', 'reading_progress', 'annotations', 'digest' ), true ) ) {
+			if ( in_array( $resource, array( 'shared_items', 'content_languages', 'authors', 'collections', 'shared_collections', 'taxonomies', 'comments', 'reading_progress', 'annotations', 'digest', 'editions' ), true ) ) {
 				return array( 'resource', 'params', 'response' );
 			}
 			return null;
@@ -3232,7 +3238,7 @@ class Free_Library_MCP_Server {
 			}
 		}
 
-		$paginated = array( 'items', 'authors', 'collections', 'reading_progress', 'annotations', 'digest' );
+		$paginated = array( 'items', 'authors', 'collections', 'reading_progress', 'annotations', 'digest', 'editions' );
 		if ( in_array( $resource_key, $paginated, true ) ) {
 			if ( ! isset( $params['per_page'] ) ) {
 				$params['per_page'] = 10;
@@ -3268,6 +3274,8 @@ class Free_Library_MCP_Server {
 				return $this->operation( 'GET', '/reader/annotations', $params );
 			case 'digest':
 				return $this->operation( 'GET', '/digest', $params );
+			case 'editions':
+				return $this->operation( 'GET', '/editions', $params );
 			case 'user_bookmarks':
 				return $this->operation_with_id( 'GET', '/users/%d/bookmarks', $arguments, $params );
 			default:
@@ -3644,6 +3652,7 @@ class Free_Library_MCP_Server {
 				'annotations'      => array( 'id', 'user_id', 'item_id', 'version_id', 'format', 'annotation_type', 'locator', 'selected_text', 'note', 'color', 'citation_text', 'tags', 'visibility', 'sort_key', 'created_at', 'updated_at', 'item' ),
 				'digest'           => array( 'id', 'title', 'type', 'permalink', 'date_created', 'author_text', 'thumbnail_url', 'description', 'is_recommendation' ),
 				'user_bookmarks'   => array( 'id' ),
+				'editions'         => array( 'total', 'page', 'pages', 'rows' ),
 			);
 			return $resources[ $resource_key ] ?? null;
 		}
@@ -4482,6 +4491,10 @@ class Free_Library_MCP_Server {
 		}
 		unset( $data['live_change_authorized'], $data['iarf_mcp_live_change_authorized'] );
 
+		if ( 'attach_edition' === $action || 'publish_edition' === $action ) {
+			return $this->resolve_edition_operation( $action, $item_id, $data );
+		}
+
 		if ( ! class_exists( 'Free_Library_Item_File_Service' ) ) {
 			return $this->invalid_arguments( 'The ' . $action . ' command is unavailable.' );
 		}
@@ -4507,6 +4520,54 @@ class Free_Library_MCP_Server {
 			return $normalized;
 		}
 		return $this->operation( 'POST', '/items/' . $item_id . '/files/' . $commands[ $action ][1], array(), $normalized );
+	}
+
+	/**
+	 * Resolve the commands of editions made by machine. The body goes to REST as
+	 * it came; it is checked here so that a wrong one is refused before that.
+	 *
+	 * @param string                 $action  attach_edition or publish_edition.
+	 * @param int                    $item_id Item.
+	 * @param array<array-key,mixed> $data    Body without the routing fields.
+	 * @return array<array-key,mixed>|WP_Error
+	 */
+	private function resolve_edition_operation( string $action, int $item_id, array $data ) {
+		if ( ! class_exists( 'Free_Library_Edition_Service' ) ) {
+			return $this->invalid_arguments( 'The ' . $action . ' command is unavailable.' );
+		}
+		$path = '/items/' . $item_id . '/editions';
+		if ( 'publish_edition' === $action ) {
+			if ( ! is_int( $data['version_id'] ?? null ) || $data['version_id'] < 1 ) {
+				return $this->invalid_arguments( 'publish_edition requires a positive integer data.version_id for route resolution.' );
+			}
+			$path .= '/' . $data['version_id'] . '/publish';
+			unset( $data['version_id'] );
+			$checked = Free_Library_Edition_Service::normalize_publish( $data );
+		} else {
+			$checked = Free_Library_Edition_Service::normalize_attach( $data );
+		}
+		return is_wp_error( $checked ) ? $checked : $this->operation( 'POST', $path, array(), $data );
+	}
+
+	/**
+	 * What an edition command would meet, without reading any file.
+	 *
+	 * @param string $action attach_edition or publish_edition.
+	 * @param mixed  $data   Tool data, already admitted by resolve_edition_operation().
+	 * @return array<string,mixed>|WP_Error
+	 */
+	private function preview_edition_command( string $action, $data ) {
+		$data    = is_array( $data ) ? $data : array();
+		$item_id = (int) ( $data['item_id'] ?? 0 );
+		$version = (int) ( $data['version_id'] ?? 0 );
+		unset( $data['item_id'], $data['live_change_authorized'], $data['iarf_mcp_live_change_authorized'] );
+		$service = new Free_Library_Edition_Service();
+		$actor   = (int) $this->resolve_actor_id();
+		if ( 'attach_edition' === $action ) {
+			return $service->preview_attach( $item_id, $data, $actor );
+		}
+		unset( $data['version_id'] );
+		return $service->publish( $item_id, $version, $data, $actor, true );
 	}
 
 	/**
