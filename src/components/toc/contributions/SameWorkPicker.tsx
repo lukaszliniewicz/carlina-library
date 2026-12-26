@@ -55,7 +55,7 @@ export default function SameWorkPicker({
                         label,
                     )}
                 </p>
-                <label htmlFor={searchId} className="block text-sm font-bold">
+                <label htmlFor={searchId} className="mt-4 block text-sm font-bold">
                     {__('Look for a person or a title', 'free-library')}
                 </label>
                 <SearchField
