@@ -18,7 +18,7 @@ msgstr ""
 msgid "%1$s requires WordPress %3$s or later. This site runs WordPress %2$s, so %1$s is inactive until WordPress is updated."
 msgstr ""
 
-#: free-library/free-library.php:623
+#: free-library/free-library.php:624
 #: free-library/includes/core/class-free-library-setup-adoption-page.php:726
 #: src/components/CollectionView.tsx:193
 #: src/components/ItemView.tsx:335
@@ -29,23 +29,23 @@ msgstr ""
 msgid "Catalogue"
 msgstr ""
 
-#: free-library/free-library.php:721
+#: free-library/free-library.php:722
 msgid "You do not have permission to authorize Google services."
 msgstr ""
 
-#: free-library/free-library.php:722
+#: free-library/free-library.php:723
 msgid "Authorization denied"
 msgstr ""
 
-#: free-library/free-library.php:734
+#: free-library/free-library.php:735
 msgid "Invalid authorization state"
 msgstr ""
 
-#: free-library/free-library.php:754
+#: free-library/free-library.php:755
 msgid "You do not have permission to disconnect Google Drive."
 msgstr ""
 
-#: free-library/free-library.php:770
+#: free-library/free-library.php:771
 msgid "You do not have permission to disconnect YouTube."
 msgstr ""
 
@@ -7550,7 +7550,7 @@ msgstr ""
 #: src/components/manage/AuthorManager.tsx:245
 #: src/components/manage/files/WhereFilesGo.tsx:137
 #: src/components/manage/FilesManager.tsx:307
-#: src/components/manage/LibraryDoctor.tsx:127
+#: src/components/manage/LibraryDoctor.tsx:133
 #: src/components/manage/sources/ChooseFolder.tsx:241
 #: src/components/manage/sources/CopyFiles.tsx:216
 #: src/components/manage/sources/LinkedFiles.tsx:252
@@ -10757,7 +10757,7 @@ msgid "Quick Filters"
 msgstr ""
 
 #: src/components/Manage.tsx:88
-#: src/components/manage/LibraryDoctor.tsx:229
+#: src/components/manage/LibraryDoctor.tsx:245
 msgid "Library Doctor"
 msgstr ""
 
@@ -12367,48 +12367,52 @@ msgstr ""
 msgid "Loading installation setup…"
 msgstr ""
 
-#: src/components/manage/LibraryDoctor.tsx:103
+#: src/components/manage/LibraryDoctor.tsx:109
 msgid "Only one item and what is below it."
 msgstr ""
 
-#: src/components/manage/LibraryDoctor.tsx:105
+#: src/components/manage/LibraryDoctor.tsx:111
 msgid "Look at everything"
 msgstr ""
 
-#: src/components/manage/LibraryDoctor.tsx:120
+#: src/components/manage/LibraryDoctor.tsx:126
 msgid "Also look at drafts"
 msgstr ""
 
-#: src/components/manage/LibraryDoctor.tsx:134
+#: src/components/manage/LibraryDoctor.tsx:140
 msgid "The Library is large, and the time ran out before everything was looked at. There may be more."
 msgstr ""
 
-#: src/components/manage/LibraryDoctor.tsx:148
+#: src/components/manage/LibraryDoctor.tsx:149
+msgid "The stored files have not been looked through yet, so a missing file may not be listed here."
+msgstr ""
+
+#: src/components/manage/LibraryDoctor.tsx:163
 msgid "All findings"
 msgstr ""
 
 #. translators: %s: date and time.
-#: src/components/manage/LibraryDoctor.tsx:166
+#: src/components/manage/LibraryDoctor.tsx:181
 #, js-format
 msgid "The stored files were last looked through on %s."
 msgstr ""
 
-#: src/components/manage/LibraryDoctor.tsx:175
-#: src/components/manage/LibraryDoctor.tsx:241
+#: src/components/manage/LibraryDoctor.tsx:191
+#: src/components/manage/LibraryDoctor.tsx:257
 msgid "Looking through the catalogue…"
 msgstr ""
 
-#: src/components/manage/LibraryDoctor.tsx:179
-#: src/components/manage/LibraryDoctor.tsx:246
+#: src/components/manage/LibraryDoctor.tsx:195
+#: src/components/manage/LibraryDoctor.tsx:263
 msgid "Nothing found. All is in order here."
 msgstr ""
 
-#: src/components/manage/LibraryDoctor.tsx:232
+#: src/components/manage/LibraryDoctor.tsx:248
 msgid "What is missing in the catalogue or does not seem to fit. Library Doctor changes nothing: each finding leads to the place where you can put it right."
 msgstr ""
 
 #. translators: %s: number of findings.
-#: src/components/manage/LibraryDoctor.tsx:288
+#: src/components/manage/LibraryDoctor.tsx:305
 #, js-format
 msgid "%s finding"
 msgid_plural "%s findings"
@@ -12416,7 +12420,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of checks.
-#: src/components/manage/LibraryDoctor.tsx:314
+#: src/components/manage/LibraryDoctor.tsx:331
 #, js-format
 msgid "%s check found nothing"
 msgid_plural "%s checks found nothing"
@@ -12424,7 +12428,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of items.
-#: src/components/manage/LibraryDoctor.tsx:337
+#: src/components/manage/LibraryDoctor.tsx:354
 #, js-format
 msgid "%s item was looked at."
 msgid_plural "%s items were looked at."
@@ -12432,7 +12436,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of items, 2: number of people.
-#: src/components/manage/LibraryDoctor.tsx:347
+#: src/components/manage/LibraryDoctor.tsx:364
 #, js-format
 msgid "Looked at: %1$s items and %2$s people. Not here: items of courses, and private items of other people."
 msgstr ""

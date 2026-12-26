@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "hi_IN",
-  "po_sha256": "0037b4466fc6088fc33e0b296d7c82325a4e5d58b27ce1eeeb9a01b019d0f058",
+  "po_sha256": "5e41ee4ecd8b90e0b124cd24542eac1aafa89d3d977ce7f1ce39b0bac234105e",
   "nplurals": 2,
   "entries": [
     {
@@ -5313,6 +5313,19 @@
       ],
       "flags": [],
       "msgstr": "तैयार करने वाले",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1bb9675e67",
+      "msgctxt": null,
+      "msgid": "The stored files have not been looked through yet, so a missing file may not be listed here.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibraryDoctor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "सहेजी गई फ़ाइलें अभी तक जाँची नहीं गई हैं, इसलिए हो सकता है कि कोई गायब फ़ाइल यहाँ न दिखे।",
       "msgstr_plural": null
     },
     {

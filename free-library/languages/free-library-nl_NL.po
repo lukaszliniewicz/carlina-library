@@ -21543,3 +21543,7 @@ msgstr[1] "%s items zijn bekeken."
 #, js-format
 msgid "Looked at: %1$s items and %2$s people. Not here: items of courses, and private items of other people."
 msgstr "Bekeken: %1$s items en %2$s personen. Niet meegenomen: items van cursussen en privé-items van anderen."
+
+#: src/components/manage/LibraryDoctor.tsx:149
+msgid "The stored files have not been looked through yet, so a missing file may not be listed here."
+msgstr "De opgeslagen bestanden zijn nog niet nagekeken. Een ontbrekend bestand staat hier dus misschien niet bij."

@@ -21543,3 +21543,7 @@ msgstr[1] "%s elem lett átnézve."
 #, js-format
 msgid "Looked at: %1$s items and %2$s people. Not here: items of courses, and private items of other people."
 msgstr "Átnézve: %1$s elem és %2$s személy. Nem tartoznak ide a kurzusok elemei és mások privát elemei."
+
+#: src/components/manage/LibraryDoctor.tsx:149
+msgid "The stored files have not been looked through yet, so a missing file may not be listed here."
+msgstr "A tárolt fájlok átnézése még nem történt meg, ezért előfordulhat, hogy egy hiányzó fájl itt nem szerepel."

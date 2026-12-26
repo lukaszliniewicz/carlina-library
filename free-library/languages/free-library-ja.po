@@ -21413,3 +21413,7 @@ msgstr[0] "%s件のアイテムを調べました。"
 #, js-format
 msgid "Looked at: %1$s items and %2$s people. Not here: items of courses, and private items of other people."
 msgstr "調査対象：アイテム%1$s件、人物%2$s人。コースのアイテムと、他の人の非公開アイテムは含まれません。"
+
+#: src/components/manage/LibraryDoctor.tsx:149
+msgid "The stored files have not been looked through yet, so a missing file may not be listed here."
+msgstr "保存されたファイルはまだ確認されていないため、見つからないファイルがここに表示されないことがあります。"

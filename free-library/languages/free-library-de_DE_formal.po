@@ -21543,3 +21543,7 @@ msgstr[1] "%s Einträge wurden geprüft."
 #, js-format
 msgid "Looked at: %1$s items and %2$s people. Not here: items of courses, and private items of other people."
 msgstr "Geprüft: %1$s Einträge und %2$s Personen. Nicht berücksichtigt: Einträge aus Kursen und private Einträge anderer."
+
+#: src/components/manage/LibraryDoctor.tsx:149
+msgid "The stored files have not been looked through yet, so a missing file may not be listed here."
+msgstr "Die gespeicherten Dateien wurden noch nicht durchgesehen. Eine fehlende Datei steht deshalb vielleicht nicht in dieser Liste."

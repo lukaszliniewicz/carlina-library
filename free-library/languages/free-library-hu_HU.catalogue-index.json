@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "hu_HU",
-  "po_sha256": "9599542e1c683e99f803d5ac05cb769d9ec444153b14791091f902d71ca026fa",
+  "po_sha256": "47e32812f67900a766a9e2b2600447afced4487b318737cf792816dd8e0d2932",
   "nplurals": 2,
   "entries": [
     {
@@ -5313,6 +5313,19 @@
       ],
       "flags": [],
       "msgstr": "Előkészítette",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1bb9675e67",
+      "msgctxt": null,
+      "msgid": "The stored files have not been looked through yet, so a missing file may not be listed here.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibraryDoctor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "A tárolt fájlok átnézése még nem történt meg, ezért előfordulhat, hogy egy hiányzó fájl itt nem szerepel.",
       "msgstr_plural": null
     },
     {

@@ -21543,3 +21543,7 @@ msgstr[1] "%s आइटम देखे गए।"
 #, js-format
 msgid "Looked at: %1$s items and %2$s people. Not here: items of courses, and private items of other people."
 msgstr "देखे गए: %1$s आइटम और %2$s लोग। इनमें शामिल नहीं: कोर्स के आइटम और दूसरे लोगों के निजी आइटम।"
+
+#: src/components/manage/LibraryDoctor.tsx:149
+msgid "The stored files have not been looked through yet, so a missing file may not be listed here."
+msgstr "सहेजी गई फ़ाइलें अभी तक जाँची नहीं गई हैं, इसलिए हो सकता है कि कोई गायब फ़ाइल यहाँ न दिखे।"

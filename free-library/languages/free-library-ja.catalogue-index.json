@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "ja",
-  "po_sha256": "376746ca523f3e612429ad747661065cb7626442a3b1afff06483230f7d06aa7",
+  "po_sha256": "dade1e8c554107eb7a0329240771fd2860116984d4bd297a61bbdc7c26a5dd4a",
   "nplurals": 1,
   "entries": [
     {
@@ -5309,6 +5309,19 @@
       ],
       "flags": [],
       "msgstr": "作成者",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1bb9675e67",
+      "msgctxt": null,
+      "msgid": "The stored files have not been looked through yet, so a missing file may not be listed here.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibraryDoctor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "保存されたファイルはまだ確認されていないため、見つからないファイルがここに表示されないことがあります。",
       "msgstr_plural": null
     },
     {

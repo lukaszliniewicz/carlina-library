@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "pl_PL",
-  "po_sha256": "5eeb18e1dd842e63e20ee1192c31c91a45e09569f79ee1fbc29d0bcb641eccb2",
+  "po_sha256": "ced6e598b1fa94c0682e9ac7076f301c4169aff031100d80455f347ac3ac351b",
   "nplurals": 3,
   "entries": [
     {
@@ -5317,6 +5317,19 @@
       ],
       "flags": [],
       "msgstr": "Przygotowane przez",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1bb9675e67",
+      "msgctxt": null,
+      "msgid": "The stored files have not been looked through yet, so a missing file may not be listed here.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibraryDoctor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "Zapisane pliki nie zostały jeszcze przejrzane, więc brakującego pliku może tu nie być.",
       "msgstr_plural": null
     },
     {

@@ -4,7 +4,7 @@
   "label": "Carlina Library",
   "version": "1.7.192",
   "locale": "nl_NL",
-  "po_sha256": "a2c760a37fac28ec48e53d96a3efba7507188367180270f2445533cab3177128",
+  "po_sha256": "c5153741e5b04eecf269853dca7eb3f89c0ca327da6addaf2788d014493820d8",
   "nplurals": 2,
   "entries": [
     {
@@ -5313,6 +5313,19 @@
       ],
       "flags": [],
       "msgstr": "Verzorgd door",
+      "msgstr_plural": null
+    },
+    {
+      "id": "1bb9675e67",
+      "msgctxt": null,
+      "msgid": "The stored files have not been looked through yet, so a missing file may not be listed here.",
+      "msgid_plural": null,
+      "comments": [],
+      "files": [
+        "src/components/manage/LibraryDoctor.tsx"
+      ],
+      "flags": [],
+      "msgstr": "De opgeslagen bestanden zijn nog niet nagekeken. Een ontbrekend bestand staat hier dus misschien niet bij.",
       "msgstr_plural": null
     },
     {
