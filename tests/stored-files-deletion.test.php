@@ -392,6 +392,11 @@ insert( 'wp_free_library_source_objects', array( 'object_path' => 'orphan.pdf' )
 insert( 'wp_wfu_log', array( 'filepath' => 'nothing' ) );
 delete_and_run( $drive, 'orphan.pdf' );
 same( 'gone', after( 'orphan.pdf' ), 'The name of a file in a source is no mention.' );
+$drive = site();
+$GLOBALS['wpdb']->pdo->exec( 'CREATE TABLE IF NOT EXISTS wp_free_library_origins (id INTEGER PRIMARY KEY, name TEXT)' );
+insert( 'wp_free_library_origins', array( 'name' => 'orphan.pdf' ) );
+delete_and_run( $drive, 'orphan.pdf' );
+same( 'gone', after( 'orphan.pdf' ), 'The name a file came with is no mention.' );
 check( in_array( 'wp_wfu_log', Free_Library_Stored_File_Search::tables(), true ), 'Only the tables of Wordfence are left out, not all that begin like them.' );
 
 $drive = site();

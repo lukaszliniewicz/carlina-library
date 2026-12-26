@@ -112,6 +112,12 @@ final class Test_WPDB {
 	public function esc_like( $text ) { return addcslashes( $text, '_%\\' ); }
 }
 
+/** Contents lists, as far as this step uses them: whose they are goes by the name of the file. */
+final class Free_Library_Version_TOC_Service {
+	public function source_fingerprint( $version ) { return hash( 'sha256', ( (object) $version )->id . ( (object) $version )->original_filename ); }
+	public function readiness() { return array( 'ready' => true ); }
+	public function table_name() { return 'wp_free_library_version_tocs'; }
+}
 final class Free_Library_REST_API {
 	public static function instance() { return new self(); }
 	public function get_namespace() { return 'free-library/v1'; }
@@ -318,6 +324,7 @@ function library(): void {
 	$GLOBALS['paths'] = array( 'local://scan' => $scan );
 	foreach ( array(
 		'items'              => 'id INTEGER PRIMARY KEY, parent_id INTEGER DEFAULT 0, title TEXT, status TEXT, visibility TEXT DEFAULT \'public\', author_id INTEGER, extra_data TEXT, content_revision INTEGER DEFAULT 1',
+		'version_tocs'       => 'version_id INTEGER PRIMARY KEY, draft_json TEXT, draft_content_hash TEXT, draft_source_fingerprint TEXT',
 		'item_versions'      => 'id INTEGER PRIMARY KEY, item_id INTEGER, author_id INTEGER, file_type TEXT, source_type TEXT, source_value TEXT, is_encrypted INTEGER DEFAULT 0, original_filename TEXT, language_code TEXT, variant_label TEXT, version_role TEXT, is_primary INTEGER DEFAULT 0, source_version_id INTEGER, source_metadata TEXT, readiness_status TEXT, source_hash TEXT',
 		'derived_editions'   => 'id INTEGER PRIMARY KEY, version_id INTEGER UNIQUE, item_id INTEGER, request_hash TEXT UNIQUE, kind TEXT, source_version_id INTEGER, source_format TEXT, source_hash TEXT, content_hash TEXT, size_bytes INTEGER, tool TEXT, tool_version TEXT, model TEXT, voice TEXT, settings TEXT, made_at TEXT, brought_at TEXT, brought_by INTEGER, brought_through TEXT, published_at TEXT, published_by INTEGER, published_through TEXT',
 		'origins'            => 'id INTEGER PRIMARY KEY, version_id INTEGER, content_hash TEXT, found_later INTEGER DEFAULT 0',
@@ -627,6 +634,21 @@ foreach ( array( 'local_file', 'media_library_id' ) as $type ) {
 }
 check( is_array( encrypted( array( array( 'content_hash' => 'sha256:' . str_repeat( '7', 64 ), 'found_later' => 1 ) ) ) ), 'a record found later for an encrypted file is not' );
 check( is_array( encrypted( array( array( 'content_hash' => 'sha256:' . str_repeat( '7', 64 ) ), array( 'content_hash' => null ) ) ) ), 'only the newest record counts' );
+
+// An upload that the server encrypted is stored as `book.epub.enc`. It comes back under its own name.
+library();
+$sha = staged( 34, 'One.', array( 'is_encrypted' => 1, 'original_filename' => 'book.epub.enc' ) );
+$put = $GLOBALS['dir'] . '/book.epub.enc';
+file_put_contents( $put, 'ENC:' . file_get_contents( $GLOBALS['paths']['local://staged34'] ) );
+$GLOBALS['paths']['local://staged34'] = $put;
+$contents = '[{"id":"one","label":"One","children":[]}]';
+row( 'version_tocs', array( 'version_id' => 34, 'draft_json' => $contents, 'draft_content_hash' => hash( 'sha256', $contents ), 'draft_source_fingerprint' => hash( 'sha256', '34book.epub.enc' ) ) );
+check( is_array( attach( request( $sha ) ) ), 'an encrypted upload comes back' );
+check( 'book.epub' === column( 'item_versions', 34, 'original_filename' ), 'under the name it had' );
+check( hash( 'sha256', '34book.epub' ) === $GLOBALS['wpdb']->get_var( 'SELECT draft_source_fingerprint FROM wp_free_library_version_tocs WHERE version_id = 34' ), 'and the contents list that was read from it is still of this file' );
+library();
+$sha = staged( 34, 'One.', array( 'original_filename' => 'book.epub.enc' ) );
+refused( attach( request( $sha ) ), 'item_file_extension_mismatch', 400, 'the ending of a file that is not encrypted is its own' );
 
 // A bucket: the record of origin; without it the bucket is asked for the file.
 library();

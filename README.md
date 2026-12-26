@@ -93,11 +93,12 @@ The next steps, roughly in order:
 4. **A deeper catalogue.** Papers and chapters in the search, with a page for
    everybody a table of contents names; a record of where each file came from;
    new issues of a periodical that start with what they share; and Library
-   Doctor, which lists what is broken, odd or missing. This is new in 1.7.193.
+   Doctor, which lists what is broken, odd or missing. This came with 1.7.193.
 5. **Derived editions.** EPUBs made from scans, audiobooks and translated
    editions, produced by external tools and brought back with a record of how
-   they were made. An EPUB made from a PDF can be brought back, looked at and
-   published now; an audio player and recordings come next.
+   they were made. An EPUB made from a PDF and an audiobook made from a text
+   can be brought back, looked at and published, and recordings can be listened
+   to in the browser. This is new in 1.7.194; translated editions come later.
 6. **Easier installation.** A Docker Compose bundle and a listing on
    WordPress.org.
 7. **Sharing.** Expiring links, invitations and moderation settings.

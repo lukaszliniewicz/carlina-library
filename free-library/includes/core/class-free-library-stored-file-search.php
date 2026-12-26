@@ -42,7 +42,8 @@ final class Free_Library_Stored_File_Search {
 		global $wpdb;
 		$prefix  = (string) $wpdb->prefix;
 		$skipped = array( $prefix . 'free_library_durable_jobs' );
-		foreach ( array_merge( array( 'stored_files', 'stored_file_uses' ), array_keys( Free_Library_Stored_File_Uses::TABLES ) ) as $name ) {
+		// The origins say what a file was called when it came, which is often what it is called still.
+		foreach ( array_merge( array( 'stored_files', 'stored_file_uses', 'origins' ), array_keys( Free_Library_Stored_File_Uses::TABLES ) ) as $name ) {
 			$skipped[] = Free_Library_Stored_Files_Table::name( $name );
 		}
 		$multisite = is_multisite();

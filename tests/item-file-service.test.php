@@ -298,6 +298,9 @@ final class File_Service_Test_DB {
 			if ( false !== strpos( $query, 'content_revision' ) ) return $this->items[ $id ]['content_revision'];
 			if ( false !== strpos( $query, 'extra_data' ) ) return $this->items[ $id ]['extra_data'];
 		}
+		if ( 'versions' === $table && 0 === strpos( $query, 'SELECT source_metadata ' ) ) {
+			return $this->versions[ $this->id_arg( $query, 'id' ) ]['source_metadata'] ?? null;
+		}
 		if ( 'versions' === $table && false !== strpos( $query, 'COUNT(*)' ) ) {
 			$item_id = $this->id_arg( $query, 'item_id' );
 			$exclude_id = $this->id_arg( $query, 'id <>' );
@@ -1640,11 +1643,12 @@ $db->items[40]['source_value'] = 'local://pe';
 $db->items[40]['original_filename'] = 'pe.pdf';
 $db->items[40]['is_encrypted'] = 0;
 seed_version( $db, 400, array( 'item_id' => 40, 'source_value' => 'local://pe', 'original_filename' => 'pe.pdf', 'is_primary' => 1, 'is_encrypted' => 0 ) );
-seed_version( $db, 410, array( 'item_id' => 0, 'author_id' => 91, 'source_value' => 'local://penc', 'original_filename' => 'enc.pdf', 'is_primary' => 0, 'is_encrypted' => 1 ) );
+seed_version( $db, 410, array( 'item_id' => 0, 'author_id' => 91, 'source_value' => 'local://penc', 'original_filename' => 'enc.pdf.enc', 'is_primary' => 0, 'is_encrypted' => 1 ) );
 $svc = new Free_Library_Item_File_Service( null, new Free_Library_Local_Storage() );
 $root_before_encrypted_replace = item_root_media_tuple( $db->items[40] );
 $enc_rep = $svc->execute_replace( 40, array( 'old_version_id' => 400, 'staged_version_id' => 410, 'expected_revision' => 1, 'idempotency_key' => 'encprop-key-0000001', 'expected_sha256' => hash( 'sha256', $penc_plain ) ), 91 );
 check( is_array( $enc_rep ) && 1 === (int) $db->versions[410]['is_encrypted'], 'replace retains encryption identity on the canonical version' );
+check( 'enc.pdf' === $db->versions[410]['original_filename'], 'and gives an encrypted upload back the name it had' );
 check( item_root_media_tuple_matches( $root_before_encrypted_replace, item_root_media_tuple( $db->items[40] ) ), 'encrypted replace preserves every retained root media field' );
 $enc_rb = $svc->execute_rollback( 40, array( 'replacement_version_id' => 410, 'expected_revision' => 2, 'idempotency_key' => 'encprop-key-0000002' ), 91 );
 check( is_array( $enc_rb ) && 0 === (int) $db->versions[400]['is_encrypted'], 'rollback retains encryption identity on the restored canonical version' );
@@ -2060,6 +2064,33 @@ $svc = new Free_Library_Item_File_Service( null, new Free_Library_Local_Storage(
 $epub_indefinite = $svc->execute_replace_epub( 90, array( 'old_version_id' => 900, 'staged_version_id' => 901, 'expected_revision' => 1, 'idempotency_key' => 'epub-null-retention-1', 'expected_sha256' => $new_epub_sha, 'retention_days' => null ), 91 );
 $epub_indefinite_meta = json_decode( (string) $db->versions[900]['source_metadata'], true );
 check( is_array( $epub_indefinite ) && 'ready' === $db->versions[900]['readiness_status'] && ! isset( $epub_indefinite_meta['file_trash_v1'] ), 'EPUB explicit null retention keeps predecessor ready and unmarked' );
+
+// An upload that the server encrypted is stored as `new.epub.enc` and is taken in under the name it had.
+$cipher_epub_path = $new_epub_path . '.enc';
+file_put_contents( $cipher_epub_path, 'ENC:' . file_get_contents( $new_epub_path ) );
+$GLOBALS['local_paths']['local://cipher-epub'] = $cipher_epub_path;
+seed_item( $db, 91, 1 );
+$db->items[91]['source_value'] = 'local://old-epub';
+seed_version( $db, 910, array( 'item_id' => 91, 'file_type' => 'epub', 'source_value' => 'local://old-epub', 'original_filename' => 'old.epub', 'is_primary' => 1 ) );
+$upload = array( 'item_id' => 0, 'author_id' => 91, 'file_type' => 'epub', 'source_value' => 'local://cipher-epub', 'original_filename' => 'new.epub.enc', 'is_encrypted' => 1 );
+seed_version( $db, 911, $upload );
+// A contents list was read from it when it came.
+$contents = static function ( int $id ) use ( $db ): void {
+	$json = '[{"id":"one","label":"One","children":[]}]';
+	$db->tocs[ $id ] = array( 'version_id' => $id, 'draft_json' => $json, 'draft_content_hash' => hash( 'sha256', $json ), 'draft_source_fingerprint' => ( new Free_Library_Version_TOC_Service() )->source_fingerprint( (object) $db->versions[ $id ] ) );
+};
+$current = static fn( int $id ): bool => ( new Free_Library_Version_TOC_Service() )->source_fingerprint( (object) $db->versions[ $id ] ) === $db->tocs[ $id ]['draft_source_fingerprint'];
+$contents( 911 );
+$ask = array( 'staged_version_id' => 911, 'expected_revision' => 1, 'idempotency_key' => 'epub-encrypted-attach', 'expected_sha256' => $new_epub_sha );
+check( is_array( $svc->preview_attach_epub( 91, $ask, 91 ) ) && is_array( $svc->execute_attach_epub( 91, $ask, 91 ) ) && 'new.epub' === $db->versions[911]['original_filename'], 'an encrypted e-book is attached under its own name' );
+check( $current( 911 ), 'and its contents list is still of this file' );
+seed_version( $db, 912, $upload );
+$contents( 912 );
+$ask = array( 'old_version_id' => 910, 'staged_version_id' => 912, 'expected_revision' => 2, 'idempotency_key' => 'epub-encrypted-replace', 'expected_sha256' => $new_epub_sha );
+check( is_array( $svc->execute_replace_epub( 91, $ask, 91 ) ) && 'new.epub' === $db->versions[912]['original_filename'], 'and replaces another one under it' );
+check( $current( 912 ) && isset( json_decode( (string) $db->versions[912]['source_metadata'], true )['epub_replacement'] ), 'with its contents list and the mark of the replacement' );
+check( 'new.epub.enc' === Free_Library_Item_File_Service::uploaded_name( (object) array( 'original_filename' => 'new.epub.enc', 'is_encrypted' => 0 ) ), 'the ending of a file that is not encrypted is its own' );
+@unlink( $cipher_epub_path );
 
 @unlink( $old_epub_path );
 @unlink( $new_epub_path );

@@ -432,7 +432,7 @@ final class Free_Library_Edition_Service {
 				);
 			}
 		}
-		$original  = (string) $staged->original_filename;
+		$original  = Free_Library_Item_File_Service::uploaded_name( $staged );
 		$expected  = $audio ? free_library_audio_format_for_version( $staged ) : 'epub';
 		$file_name = Free_Library_Item_File_Service::normalize_filename( $request['file_name'] ?? $original, $expected, $original );
 		if ( is_wp_error( $file_name ) ) {
@@ -627,6 +627,11 @@ final class Free_Library_Edition_Service {
 				);
 				if ( ! $added ) {
 					return self::error( 'edition_write_failed', 500 );
+				}
+				// A contents list that was read from the upload goes on with it under its own name.
+				$toc = Free_Library_Version_TOC_Rebind::locked( $staged, array( 'original_filename' => $locked['file_name'] ) );
+				if ( is_wp_error( $toc ) ) {
+					return $toc;
 				}
 				$revision = $this->next_revision( $item );
 				if ( is_wp_error( $revision ) ) {
